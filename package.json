@@ -643,6 +643,10 @@
             "types": "./dist/time-span/contracts/_module-exports.d.ts",
             "import": "./dist/time-span/contracts/_module-exports.js"
         },
+        "./tracer/contracts": {
+            "types": "./dist/tracer/contracts/_module-exports.d.ts",
+            "import": "./dist/tracer/contracts/_module-exports.js"
+        },
         "./transaction-context": {
             "types": "./dist/transaction-context/implementations/derivables/_module-exports.d.ts",
             "import": "./dist/transaction-context/implementations/derivables/_module-exports.js"
