@@ -115,18 +115,18 @@ export class Lock implements ILock, InternalSerdeIdentifiable {
         }
     }
 
-    runStream<TValue, TNext>(
-        stream: AsyncIterable<TValue, TNext>,
-    ): AsyncIterable<TValue, TNext> {
-        return new OnStreamLifeCycle({
-            stream,
-            onBeforeStart: async () => {
-                await this.acquireOrFail();
-            },
-            onEnd: async () => {
-                await this.release();
-            },
-        });
+    runStream<TValue>(stream: AsyncIterable<TValue>): ReadableStream<TValue> {
+        return ReadableStream.from(
+            new OnStreamLifeCycle({
+                stream,
+                onBeforeStart: async () => {
+                    await this.acquireOrFail();
+                },
+                onEnd: async () => {
+                    await this.release();
+                },
+            }),
+        );
     }
 
     async acquire(): Promise<boolean> {
