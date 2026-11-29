@@ -3,6 +3,8 @@
  */
 
 import {
+    createStream,
+    encode,
     isUint8ByteArrayEqualityTester,
     resolveStream,
 } from "@/test-utilities/functions/_module.js";
@@ -67,7 +69,7 @@ export function fileStorageAdapterTestSuite(
             test("Should return true when key exists", async () => {
                 const key = "a";
 
-                const data = new Uint8Array(Buffer.from("CONTENT", "utf8"));
+                const data = encode("CONTENT");
                 const contentType = "application/octet-stream";
                 await adapter.put(key, {
                     data,
@@ -86,12 +88,8 @@ export function fileStorageAdapterTestSuite(
                 const parentKey = "root";
                 const nestedKey = "root/nested";
 
-                const parentData = new Uint8Array(
-                    Buffer.from("PARENT_CONTENT", "utf8"),
-                );
-                const nestedData = new Uint8Array(
-                    Buffer.from("NESTED_CONTENT", "utf8"),
-                );
+                const parentData = encode("PARENT_CONTENT");
+                const nestedData = encode("NESTED_CONTENT");
                 const contentType = "application/octet-stream";
                 await adapter.put(parentKey, {
                     data: parentData,
@@ -130,7 +128,7 @@ export function fileStorageAdapterTestSuite(
             test("Should return AsyncIterable<Uint8Array> when key exists", async () => {
                 const key = "a";
 
-                const data = new Uint8Array(Buffer.from("CONTENT", "utf8"));
+                const data = encode("CONTENT");
                 const contentType = "application/octet-stream";
                 await adapter.put(key, {
                     data,
@@ -151,12 +149,8 @@ export function fileStorageAdapterTestSuite(
                 const parentKey = "root";
                 const nestedKey = "root/nested";
 
-                const parentData = new Uint8Array(
-                    Buffer.from("PARENT_CONTENT", "utf8"),
-                );
-                const nestedData = new Uint8Array(
-                    Buffer.from("NESTED_CONTENT", "utf8"),
-                );
+                const parentData = encode("PARENT_CONTENT");
+                const nestedData = encode("NESTED_CONTENT");
                 const contentType = "application/octet-stream";
                 await adapter.put(parentKey, {
                     data: parentData,
@@ -195,7 +189,7 @@ export function fileStorageAdapterTestSuite(
             test("Should return Uint8Array when key exists", async () => {
                 const key = "a";
 
-                const data = new Uint8Array(Buffer.from("CONTENT", "utf8"));
+                const data = encode("CONTENT");
                 const contentType = "application/octet-stream";
                 await adapter.put(key, {
                     data,
@@ -214,12 +208,8 @@ export function fileStorageAdapterTestSuite(
                 const parentKey = "root";
                 const nestedKey = "root/nested";
 
-                const parentData = new Uint8Array(
-                    Buffer.from("PARENT_CONTENT", "utf8"),
-                );
-                const nestedData = new Uint8Array(
-                    Buffer.from("NESTED_CONTENT", "utf8"),
-                );
+                const parentData = encode("PARENT_CONTENT");
+                const nestedData = encode("NESTED_CONTENT");
                 const contentType = "application/octet-stream";
                 await adapter.put(parentKey, {
                     data: parentData,
@@ -258,7 +248,7 @@ export function fileStorageAdapterTestSuite(
             test("Should return initial metadata with a null updatedAt after add method", async () => {
                 const key = "a.txt";
 
-                const data = new Uint8Array(Buffer.from("CONTENT", "utf8"));
+                const data = encode("CONTENT");
                 const contentType = "text/plain";
                 await adapter.put(key, {
                     data,
@@ -281,7 +271,7 @@ export function fileStorageAdapterTestSuite(
             test("Should return initial metadata with a null updatedAt after put method", async () => {
                 const key = "a.txt";
 
-                const data = new Uint8Array(Buffer.from("CONTENT", "utf8"));
+                const data = encode("CONTENT");
                 const contentType = "text/plain";
                 await adapter.put(key, {
                     data,
@@ -304,7 +294,7 @@ export function fileStorageAdapterTestSuite(
             test("Should return metadata with a valid updatedAt after add method followed by update method", async () => {
                 const key = "a.txt";
 
-                const data = new Uint8Array(Buffer.from("CONTENT", "utf8"));
+                const data = encode("CONTENT");
                 const contentType = "text/plain";
                 await adapter.put(key, {
                     data,
@@ -317,7 +307,7 @@ export function fileStorageAdapterTestSuite(
                 });
 
                 const newContentType = "application/octet-stream";
-                const newData = new Uint8Array(Buffer.from("CONTENT", "utf8"));
+                const newData = encode("CONTENT");
                 await adapter.put(key, {
                     data: newData,
                     cacheControl: null,
@@ -339,7 +329,7 @@ export function fileStorageAdapterTestSuite(
             test("Should return metadata with a valid updatedAt after put method followed by update method", async () => {
                 const key = "a.txt";
 
-                const data = new Uint8Array(Buffer.from("CONTENT", "utf8"));
+                const data = encode("CONTENT");
                 const contentType = "text/plain";
                 await adapter.put(key, {
                     data,
@@ -352,7 +342,7 @@ export function fileStorageAdapterTestSuite(
                 });
 
                 const newContentType = "application/octet-stream";
-                const newData = new Uint8Array(Buffer.from("CONTENT", "utf8"));
+                const newData = encode("CONTENT");
                 await adapter.put(key, {
                     data: newData,
                     cacheControl: null,
@@ -374,7 +364,7 @@ export function fileStorageAdapterTestSuite(
             test("Should return metadata with a valid updatedAt after put overwrites an existing file", async () => {
                 const key = "a.txt";
 
-                const data = new Uint8Array(Buffer.from("CONTENT", "utf8"));
+                const data = encode("CONTENT");
                 const contentType = "text/plain";
                 await adapter.put(key, {
                     data,
@@ -387,7 +377,7 @@ export function fileStorageAdapterTestSuite(
                 });
 
                 const newContentType = "application/octet-stream";
-                const newData = new Uint8Array(Buffer.from("CONTENT", "utf8"));
+                const newData = encode("CONTENT");
                 await adapter.put(key, {
                     data: newData,
                     cacheControl: null,
@@ -409,14 +399,10 @@ export function fileStorageAdapterTestSuite(
             test("Should return initial metadata with a null updatedAt after putStream method", async () => {
                 const key = "a.txt";
 
-                const data = new Uint8Array(Buffer.from("CONTENT", "utf8"));
+                const data = encode("CONTENT");
                 const contentType = "text/plain";
                 await adapter.putStream(key, {
-                    data: {
-                        async *[Symbol.asyncIterator](): AsyncIterator<Uint8Array> {
-                            yield Promise.resolve(data);
-                        },
-                    },
+                    data: createStream(data),
                     cacheControl: null,
                     contentDisposition: null,
                     contentEncoding: null,
@@ -436,14 +422,10 @@ export function fileStorageAdapterTestSuite(
             test("Should return initial metadata with a null updatedAt after putStream method", async () => {
                 const key = "a.txt";
 
-                const data = new Uint8Array(Buffer.from("CONTENT", "utf8"));
+                const data = encode("CONTENT");
                 const contentType = "text/plain";
                 await adapter.putStream(key, {
-                    data: {
-                        async *[Symbol.asyncIterator](): AsyncIterator<Uint8Array> {
-                            yield Promise.resolve(data);
-                        },
-                    },
+                    data: createStream(data),
                     cacheControl: null,
                     contentDisposition: null,
                     contentEncoding: null,
@@ -463,14 +445,10 @@ export function fileStorageAdapterTestSuite(
             test("Should return metadata with a valid updatedAt after putStream method followed by putStream method", async () => {
                 const key = "a.txt";
 
-                const data = new Uint8Array(Buffer.from("CONTENT", "utf8"));
+                const data = encode("CONTENT");
                 const contentType = "text/plain";
                 await adapter.putStream(key, {
-                    data: {
-                        async *[Symbol.asyncIterator](): AsyncIterator<Uint8Array> {
-                            yield Promise.resolve(data);
-                        },
-                    },
+                    data: createStream(data),
                     cacheControl: null,
                     contentDisposition: null,
                     contentEncoding: null,
@@ -480,13 +458,9 @@ export function fileStorageAdapterTestSuite(
                 });
 
                 const newContentType = "application/octet-stream";
-                const newData = new Uint8Array(Buffer.from("CONTENT", "utf8"));
+                const newData = encode("CONTENT");
                 await adapter.putStream(key, {
-                    data: {
-                        async *[Symbol.asyncIterator](): AsyncIterator<Uint8Array> {
-                            yield Promise.resolve(newData);
-                        },
-                    },
+                    data: createStream(newData),
                     cacheControl: null,
                     contentDisposition: null,
                     contentEncoding: null,
@@ -506,14 +480,10 @@ export function fileStorageAdapterTestSuite(
             test("Should return metadata with a valid updatedAt after putStream method followed by putStream method", async () => {
                 const key = "a.txt";
 
-                const data = new Uint8Array(Buffer.from("CONTENT", "utf8"));
+                const data = encode("CONTENT");
                 const contentType = "text/plain";
                 await adapter.putStream(key, {
-                    data: {
-                        async *[Symbol.asyncIterator](): AsyncIterator<Uint8Array> {
-                            yield Promise.resolve(data);
-                        },
-                    },
+                    data: createStream(data),
                     cacheControl: null,
                     contentDisposition: null,
                     contentEncoding: null,
@@ -523,13 +493,9 @@ export function fileStorageAdapterTestSuite(
                 });
 
                 const newContentType = "application/octet-stream";
-                const newData = new Uint8Array(Buffer.from("CONTENT", "utf8"));
+                const newData = encode("CONTENT");
                 await adapter.putStream(key, {
-                    data: {
-                        async *[Symbol.asyncIterator](): AsyncIterator<Uint8Array> {
-                            yield Promise.resolve(newData);
-                        },
-                    },
+                    data: createStream(newData),
                     cacheControl: null,
                     contentDisposition: null,
                     contentEncoding: null,
@@ -549,14 +515,10 @@ export function fileStorageAdapterTestSuite(
             test("Should return metadata with a valid updatedAt after putStream overwrites an existing file", async () => {
                 const key = "a.txt";
 
-                const data = new Uint8Array(Buffer.from("CONTENT", "utf8"));
+                const data = encode("CONTENT");
                 const contentType = "text/plain";
                 await adapter.putStream(key, {
-                    data: {
-                        async *[Symbol.asyncIterator](): AsyncIterator<Uint8Array> {
-                            yield Promise.resolve(data);
-                        },
-                    },
+                    data: createStream(data),
                     cacheControl: null,
                     contentDisposition: null,
                     contentEncoding: null,
@@ -566,13 +528,9 @@ export function fileStorageAdapterTestSuite(
                 });
 
                 const newContentType = "application/octet-stream";
-                const newData = new Uint8Array(Buffer.from("CONTENT", "utf8"));
+                const newData = encode("CONTENT");
                 await adapter.putStream(key, {
-                    data: {
-                        async *[Symbol.asyncIterator](): AsyncIterator<Uint8Array> {
-                            yield Promise.resolve(newData);
-                        },
-                    },
+                    data: createStream(newData),
                     cacheControl: null,
                     contentDisposition: null,
                     contentEncoding: null,
@@ -593,12 +551,8 @@ export function fileStorageAdapterTestSuite(
                 const parentKey = "root";
                 const nestedKey = "root/nested";
 
-                const parentData = new Uint8Array(
-                    Buffer.from("PARENT_CONTENT", "utf8"),
-                );
-                const nestedData = new Uint8Array(
-                    Buffer.from("NESTED_CONTENT", "utf8"),
-                );
+                const parentData = encode("PARENT_CONTENT");
+                const nestedData = encode("NESTED_CONTENT");
                 const contentType = "text/plain";
                 await adapter.put(parentKey, {
                     data: parentData,
@@ -631,7 +585,7 @@ export function fileStorageAdapterTestSuite(
             test("Should persist data when key doesnt exist", async () => {
                 const key = "a";
 
-                const data = new Uint8Array(Buffer.from("CONTENT", "utf8"));
+                const data = encode("CONTENT");
                 const contentType = "application/octet-stream";
                 await adapter.put(key, {
                     data,
@@ -649,7 +603,7 @@ export function fileStorageAdapterTestSuite(
             test("Should persist data when key exist", async () => {
                 const key = "a";
 
-                const data = new Uint8Array(Buffer.from("CONTENT", "utf8"));
+                const data = encode("CONTENT");
                 const contentType = "application/octet-stream";
                 await adapter.put(key, {
                     data,
@@ -661,7 +615,7 @@ export function fileStorageAdapterTestSuite(
                     fileSizeInBytes: data.length,
                 });
 
-                const newData = new Uint8Array(Buffer.from("CONTENT", "utf8"));
+                const newData = encode("CONTENT");
                 await adapter.put(key, {
                     data: newData,
                     cacheControl: null,
@@ -679,12 +633,8 @@ export function fileStorageAdapterTestSuite(
                 const parentKey = "root";
                 const nestedKey = "root/nested";
 
-                const parentData = new Uint8Array(
-                    Buffer.from("PARENT_CONTENT", "utf8"),
-                );
-                const nestedData = new Uint8Array(
-                    Buffer.from("NESTED_CONTENT", "utf8"),
-                );
+                const parentData = encode("PARENT_CONTENT");
+                const nestedData = encode("NESTED_CONTENT");
                 const contentType = "application/octet-stream";
                 await adapter.put(parentKey, {
                     data: parentData,
@@ -716,14 +666,10 @@ export function fileStorageAdapterTestSuite(
             test("Should persist data when key doesnt exist", async () => {
                 const key = "a";
 
-                const data = new Uint8Array(Buffer.from("CONTENT", "utf8"));
+                const data = encode("CONTENT");
                 const contentType = "application/octet-stream";
                 await adapter.putStream(key, {
-                    data: {
-                        async *[Symbol.asyncIterator](): AsyncIterator<Uint8Array> {
-                            yield Promise.resolve(data);
-                        },
-                    },
+                    data: createStream(data),
                     cacheControl: null,
                     contentDisposition: null,
                     contentEncoding: null,
@@ -738,7 +684,7 @@ export function fileStorageAdapterTestSuite(
             test("Should persist data when key exist", async () => {
                 const key = "a";
 
-                const data = new Uint8Array(Buffer.from("CONTENT", "utf8"));
+                const data = encode("CONTENT");
                 const contentType = "application/octet-stream";
                 await adapter.put(key, {
                     data,
@@ -750,13 +696,9 @@ export function fileStorageAdapterTestSuite(
                     fileSizeInBytes: data.length,
                 });
 
-                const newData = new Uint8Array(Buffer.from("CONTENT", "utf8"));
+                const newData = encode("CONTENT");
                 await adapter.putStream(key, {
-                    data: {
-                        async *[Symbol.asyncIterator](): AsyncIterator<Uint8Array> {
-                            yield Promise.resolve(newData);
-                        },
-                    },
+                    data: createStream(newData),
                     cacheControl: null,
                     contentDisposition: null,
                     contentEncoding: null,
@@ -772,19 +714,11 @@ export function fileStorageAdapterTestSuite(
                 const parentKey = "root";
                 const nestedKey = "root/nested";
 
-                const parentData = new Uint8Array(
-                    Buffer.from("PARENT_CONTENT", "utf8"),
-                );
-                const nestedData = new Uint8Array(
-                    Buffer.from("NESTED_CONTENT", "utf8"),
-                );
+                const parentData = encode("PARENT_CONTENT");
+                const nestedData = encode("NESTED_CONTENT");
                 const contentType = "application/octet-stream";
                 await adapter.putStream(parentKey, {
-                    data: {
-                        async *[Symbol.asyncIterator](): AsyncIterator<Uint8Array> {
-                            yield Promise.resolve(parentData);
-                        },
-                    },
+                    data: createStream(parentData),
                     cacheControl: null,
                     contentDisposition: null,
                     contentEncoding: null,
@@ -793,11 +727,7 @@ export function fileStorageAdapterTestSuite(
                     fileSizeInBytes: parentData.length,
                 });
                 await adapter.putStream(nestedKey, {
-                    data: {
-                        async *[Symbol.asyncIterator](): AsyncIterator<Uint8Array> {
-                            yield Promise.resolve(nestedData);
-                        },
-                    },
+                    data: createStream(nestedData),
                     cacheControl: null,
                     contentDisposition: null,
                     contentEncoding: null,
@@ -829,7 +759,7 @@ export function fileStorageAdapterTestSuite(
                 const noneExistingSource = "a";
 
                 const destination = "c";
-                const data = new Uint8Array(Buffer.from("CONTENT", "utf8"));
+                const data = encode("CONTENT");
                 const contentType = "application/octet-stream";
                 await adapter.put(destination, {
                     data,
@@ -850,9 +780,7 @@ export function fileStorageAdapterTestSuite(
             });
             test("Should return true when source exists and destination exists", async () => {
                 const source = "a";
-                const sourceData = new Uint8Array(
-                    Buffer.from("CONTENT", "utf8"),
-                );
+                const sourceData = encode("CONTENT");
                 const contentType = "application/octet-stream";
                 await adapter.put(source, {
                     data: sourceData,
@@ -865,9 +793,7 @@ export function fileStorageAdapterTestSuite(
                 });
 
                 const destination = "c";
-                const destinationData = new Uint8Array(
-                    Buffer.from("CONTENT", "utf8"),
-                );
+                const destinationData = encode("CONTENT");
                 await adapter.put(destination, {
                     data: destinationData,
                     cacheControl: null,
@@ -884,9 +810,7 @@ export function fileStorageAdapterTestSuite(
             });
             test("Should persist when source exists and destination exists", async () => {
                 const source = "a";
-                const sourceData = new Uint8Array(
-                    Buffer.from("CONTENT", "utf8"),
-                );
+                const sourceData = encode("CONTENT");
                 const contentType = "application/octet-stream";
                 await adapter.put(source, {
                     data: sourceData,
@@ -899,9 +823,7 @@ export function fileStorageAdapterTestSuite(
                 });
 
                 const destination = "c";
-                const destinationData = new Uint8Array(
-                    Buffer.from("CONTENT", "utf8"),
-                );
+                const destinationData = encode("CONTENT");
                 await adapter.put(destination, {
                     data: destinationData,
                     cacheControl: null,
@@ -919,9 +841,7 @@ export function fileStorageAdapterTestSuite(
             });
             test("Should return true when source exists and destination does not exists", async () => {
                 const source = "a";
-                const sourceData = new Uint8Array(
-                    Buffer.from("CONTENT", "utf8"),
-                );
+                const sourceData = encode("CONTENT");
                 const contentType = "application/octet-stream";
                 await adapter.put(source, {
                     data: sourceData,
@@ -940,9 +860,7 @@ export function fileStorageAdapterTestSuite(
             });
             test("Should persist data when source exists and destination does not exists", async () => {
                 const source = "a";
-                const sourceData = new Uint8Array(
-                    Buffer.from("CONTENT", "utf8"),
-                );
+                const sourceData = encode("CONTENT");
                 const contentType = "application/octet-stream";
                 await adapter.put(source, {
                     data: sourceData,
@@ -964,7 +882,7 @@ export function fileStorageAdapterTestSuite(
                 const parentKey = "root";
                 const nestedKey = "root/nested";
 
-                const data = new Uint8Array(Buffer.from("CONTENT", "utf8"));
+                const data = encode("CONTENT");
                 const contentType = "application/octet-stream";
                 await adapter.put(parentKey, {
                     data,
@@ -1002,7 +920,7 @@ export function fileStorageAdapterTestSuite(
                 const noneExistingSource = "a";
 
                 const destination = "c";
-                const data = new Uint8Array(Buffer.from("CONTENT", "utf8"));
+                const data = encode("CONTENT");
                 const contentType = "application/octet-stream";
                 await adapter.put(destination, {
                     data,
@@ -1023,9 +941,7 @@ export function fileStorageAdapterTestSuite(
             });
             test("Should return true when source exists and destination exists", async () => {
                 const source = "a";
-                const sourceData = new Uint8Array(
-                    Buffer.from("CONTENT", "utf8"),
-                );
+                const sourceData = encode("CONTENT");
                 const contentType = "application/octet-stream";
                 await adapter.put(source, {
                     data: sourceData,
@@ -1038,9 +954,7 @@ export function fileStorageAdapterTestSuite(
                 });
 
                 const destination = "c";
-                const destinationData = new Uint8Array(
-                    Buffer.from("CONTENT", "utf8"),
-                );
+                const destinationData = encode("CONTENT");
                 await adapter.put(destination, {
                     data: destinationData,
                     cacheControl: null,
@@ -1057,9 +971,7 @@ export function fileStorageAdapterTestSuite(
             });
             test("Should persist when source exists and destination exists", async () => {
                 const source = "a";
-                const sourceData = new Uint8Array(
-                    Buffer.from("CONTENT", "utf8"),
-                );
+                const sourceData = encode("CONTENT");
                 const contentType = "application/octet-stream";
                 await adapter.put(source, {
                     data: sourceData,
@@ -1072,9 +984,7 @@ export function fileStorageAdapterTestSuite(
                 });
 
                 const destination = "c";
-                const destinationData = new Uint8Array(
-                    Buffer.from("CONTENT", "utf8"),
-                );
+                const destinationData = encode("CONTENT");
                 await adapter.put(destination, {
                     data: destinationData,
                     cacheControl: null,
@@ -1092,9 +1002,7 @@ export function fileStorageAdapterTestSuite(
             });
             test("Should remove source when source exists and destination exists", async () => {
                 const source = "a";
-                const sourceData = new Uint8Array(
-                    Buffer.from("CONTENT", "utf8"),
-                );
+                const sourceData = encode("CONTENT");
                 const contentType = "application/octet-stream";
                 await adapter.put(source, {
                     data: sourceData,
@@ -1107,9 +1015,7 @@ export function fileStorageAdapterTestSuite(
                 });
 
                 const destination = "c";
-                const destinationData = new Uint8Array(
-                    Buffer.from("CONTENT", "utf8"),
-                );
+                const destinationData = encode("CONTENT");
                 await adapter.put(destination, {
                     data: destinationData,
                     cacheControl: null,
@@ -1127,9 +1033,7 @@ export function fileStorageAdapterTestSuite(
             });
             test("Should return true when source exists and destination does not exists", async () => {
                 const source = "a";
-                const sourceData = new Uint8Array(
-                    Buffer.from("CONTENT", "utf8"),
-                );
+                const sourceData = encode("CONTENT");
                 const contentType = "application/octet-stream";
                 await adapter.put(source, {
                     data: sourceData,
@@ -1148,9 +1052,7 @@ export function fileStorageAdapterTestSuite(
             });
             test("Should persist data when source exists and destination does not exists", async () => {
                 const source = "a";
-                const sourceData = new Uint8Array(
-                    Buffer.from("CONTENT", "utf8"),
-                );
+                const sourceData = encode("CONTENT");
                 const contentType = "application/octet-stream";
                 await adapter.put(source, {
                     data: sourceData,
@@ -1170,9 +1072,7 @@ export function fileStorageAdapterTestSuite(
             });
             test("Should remove source when source exists and destination does not exists", async () => {
                 const source = "a";
-                const sourceData = new Uint8Array(
-                    Buffer.from("CONTENT", "utf8"),
-                );
+                const sourceData = encode("CONTENT");
                 const contentType = "application/octet-stream";
                 await adapter.put(source, {
                     data: sourceData,
@@ -1194,7 +1094,7 @@ export function fileStorageAdapterTestSuite(
                 const parentKey = "root";
                 const nestedKey = "root/nested";
 
-                const data = new Uint8Array(Buffer.from("CONTENT", "utf8"));
+                const data = encode("CONTENT");
                 const contentType = "application/octet-stream";
                 await adapter.put(parentKey, {
                     data,
@@ -1218,7 +1118,7 @@ export function fileStorageAdapterTestSuite(
         });
         describe("method: removeMany", () => {
             test("Should persist removal of the keys that exists", async () => {
-                const data1 = new Uint8Array(Buffer.from("CONTENT_A", "utf8"));
+                const data1 = encode("CONTENT_A");
                 const contentType = "application/octet-stream";
                 await adapter.put("a", {
                     data: data1,
@@ -1230,7 +1130,7 @@ export function fileStorageAdapterTestSuite(
                     fileSizeInBytes: data1.length,
                 });
 
-                const data2 = new Uint8Array(Buffer.from("CONTENT_B", "utf8"));
+                const data2 = encode("CONTENT_B");
                 await adapter.put("b", {
                     data: data2,
                     cacheControl: null,
@@ -1241,7 +1141,7 @@ export function fileStorageAdapterTestSuite(
                     fileSizeInBytes: data2.length,
                 });
 
-                const data3 = new Uint8Array(Buffer.from("CONTENT_C", "utf8"));
+                const data3 = encode("CONTENT_C");
                 await adapter.put("c", {
                     data: data3,
                     cacheControl: null,
@@ -1265,12 +1165,8 @@ export function fileStorageAdapterTestSuite(
                 const parentKey = "root";
                 const nestedKey = "root/nested";
 
-                const parentData = new Uint8Array(
-                    Buffer.from("PARENT_CONTENT", "utf8"),
-                );
-                const nestedData = new Uint8Array(
-                    Buffer.from("NESTED_CONTENT", "utf8"),
-                );
+                const parentData = encode("PARENT_CONTENT");
+                const nestedData = encode("NESTED_CONTENT");
                 const contentType = "application/octet-stream";
                 await adapter.put(parentKey, {
                     data: parentData,
@@ -1302,7 +1198,7 @@ export function fileStorageAdapterTestSuite(
         });
         describe("method: removeByPrefix", () => {
             test(`Should remove all keys when prefix is ""`, async () => {
-                const dataA = new Uint8Array(Buffer.from("CONTENT_A", "utf8"));
+                const dataA = encode("CONTENT_A");
                 const contentType = "application/octet-stream";
                 await adapter.put("file-storage/a", {
                     data: dataA,
@@ -1314,7 +1210,7 @@ export function fileStorageAdapterTestSuite(
                     fileSizeInBytes: dataA.length,
                 });
 
-                const dataB = new Uint8Array(Buffer.from("CONTENT_B", "utf8"));
+                const dataB = encode("CONTENT_B");
                 await adapter.put("file-storage/b", {
                     data: dataB,
                     cacheControl: null,
@@ -1325,7 +1221,7 @@ export function fileStorageAdapterTestSuite(
                     fileSizeInBytes: dataB.length,
                 });
 
-                const dataC = new Uint8Array(Buffer.from("CONTENT_C", "utf8"));
+                const dataC = encode("CONTENT_C");
                 await adapter.put("c", {
                     data: dataC,
                     cacheControl: null,
@@ -1346,7 +1242,7 @@ export function fileStorageAdapterTestSuite(
                 expect(result).toEqual([null, null, null]);
             });
             test(`Should remove all keys that start with prefix "file-storage"`, async () => {
-                const dataA = new Uint8Array(Buffer.from("CONTENT_A", "utf8"));
+                const dataA = encode("CONTENT_A");
                 const contentType = "application/octet-stream";
                 await adapter.put("file-storage/a", {
                     data: dataA,
@@ -1358,7 +1254,7 @@ export function fileStorageAdapterTestSuite(
                     fileSizeInBytes: dataA.length,
                 });
 
-                const dataB = new Uint8Array(Buffer.from("CONTENT_B", "utf8"));
+                const dataB = encode("CONTENT_B");
                 await adapter.put("file-storage/b", {
                     data: dataB,
                     cacheControl: null,
@@ -1369,7 +1265,7 @@ export function fileStorageAdapterTestSuite(
                     fileSizeInBytes: dataB.length,
                 });
 
-                const dataC = new Uint8Array(Buffer.from("CONTENT_C", "utf8"));
+                const dataC = encode("CONTENT_C");
                 await adapter.put("c", {
                     data: dataC,
                     cacheControl: null,
@@ -1393,12 +1289,8 @@ export function fileStorageAdapterTestSuite(
                 const parentKey = "root";
                 const nestedKey = "root/nested";
 
-                const parentData = new Uint8Array(
-                    Buffer.from("PARENT_CONTENT", "utf8"),
-                );
-                const nestedData = new Uint8Array(
-                    Buffer.from("NESTED_CONTENT", "utf8"),
-                );
+                const parentData = encode("PARENT_CONTENT");
+                const nestedData = encode("NESTED_CONTENT");
                 const contentType = "application/octet-stream";
                 await adapter.put(parentKey, {
                     data: parentData,
@@ -1430,9 +1322,7 @@ export function fileStorageAdapterTestSuite(
             test("Should remove the keys root, root-a/b and root/b but keep the key b when given the prefix root", async () => {
                 const contentType = "application/octet-stream";
 
-                const dataRoot = new Uint8Array(
-                    Buffer.from("CONTENT_ROOT", "utf8"),
-                );
+                const dataRoot = encode("CONTENT_ROOT");
                 await adapter.put("root", {
                     data: dataRoot,
                     cacheControl: null,
@@ -1443,9 +1333,7 @@ export function fileStorageAdapterTestSuite(
                     fileSizeInBytes: dataRoot.length,
                 });
 
-                const dataRootDash = new Uint8Array(
-                    Buffer.from("CONTENT_ROOT_A", "utf8"),
-                );
+                const dataRootDash = encode("CONTENT_ROOT_A");
                 await adapter.put("root-a/b", {
                     data: dataRootDash,
                     cacheControl: null,
@@ -1456,9 +1344,7 @@ export function fileStorageAdapterTestSuite(
                     fileSizeInBytes: dataRootDash.length,
                 });
 
-                const dataRootSlash = new Uint8Array(
-                    Buffer.from("CONTENT_ROOT_B", "utf8"),
-                );
+                const dataRootSlash = encode("CONTENT_ROOT_B");
                 await adapter.put("root/b", {
                     data: dataRootSlash,
                     cacheControl: null,
@@ -1469,7 +1355,7 @@ export function fileStorageAdapterTestSuite(
                     fileSizeInBytes: dataRootSlash.length,
                 });
 
-                const dataB = new Uint8Array(Buffer.from("CONTENT_B", "utf8"));
+                const dataB = encode("CONTENT_B");
                 await adapter.put("b", {
                     data: dataB,
                     cacheControl: null,

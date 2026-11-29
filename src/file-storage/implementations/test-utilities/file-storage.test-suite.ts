@@ -5,6 +5,8 @@
 import { FileSize } from "@/file-size/implementations/_module-exports.js";
 import { KeyNotFoundFileError } from "@/file-storage/contracts/_module-exports.js";
 import {
+    createStream,
+    encode,
     isBytesArrayEqualityTester,
     resolveStream,
 } from "@/test-utilities/functions/_module.js";
@@ -73,7 +75,7 @@ export function fileStorageTestSuite(
                     const key = "a";
 
                     const text = "CONTENT";
-                    const data = new Uint8Array(Buffer.from(text, "utf8"));
+                    const data = encode(text);
                     const file = fileStorage.create(key);
                     await file.put({ data });
                     const result = await file.getText();
@@ -95,7 +97,7 @@ export function fileStorageTestSuite(
                     const key = "a";
 
                     const text = "CONTENT";
-                    const data = new Uint8Array(Buffer.from(text, "utf8"));
+                    const data = encode(text);
                     const file = fileStorage.create(key);
                     await file.put({ data });
                     const result = await file.getTextOrFail();
@@ -116,7 +118,7 @@ export function fileStorageTestSuite(
                 test("Should return Uint8Array when key exists", async () => {
                     const key = "a";
 
-                    const data = new Uint8Array(Buffer.from("CONTENT", "utf8"));
+                    const data = encode("CONTENT");
                     const file = fileStorage.create(key);
                     await file.put({ data });
                     const result = await file.getBytes();
@@ -137,7 +139,7 @@ export function fileStorageTestSuite(
                 test("Should return Uint8Array when key exists", async () => {
                     const key = "a";
 
-                    const data = new Uint8Array(Buffer.from("CONTENT", "utf8"));
+                    const data = encode("CONTENT");
                     const file = fileStorage.create(key);
                     await file.put({ data });
                     const result = await file.getBytesOrFail();
@@ -158,7 +160,7 @@ export function fileStorageTestSuite(
                 test("Should return ArrayBuffer when key exists", async () => {
                     const key = "a";
 
-                    const data = new Uint8Array(Buffer.from("CONTENT", "utf8"));
+                    const data = encode("CONTENT");
                     const file = fileStorage.create(key);
                     await file.put({ data });
                     const result = await file.getArrayBuffer();
@@ -179,7 +181,7 @@ export function fileStorageTestSuite(
                 test("Should return ArrayBuffer when key exists", async () => {
                     const key = "a";
 
-                    const data = new Uint8Array(Buffer.from("CONTENT", "utf8"));
+                    const data = encode("CONTENT");
                     const file = fileStorage.create(key);
                     await file.put({ data });
                     const result = await file.getArrayBufferOrFail();
@@ -200,7 +202,7 @@ export function fileStorageTestSuite(
                 test("Should return Readable when key exists", async () => {
                     const key = "a";
 
-                    const data = new Uint8Array(Buffer.from("CONTENT", "utf8"));
+                    const data = encode("CONTENT");
                     const file = fileStorage.create(key);
                     await file.put({ data });
                     const result = await resolveStream(
@@ -223,7 +225,7 @@ export function fileStorageTestSuite(
                 test("Should return Readable when key exists", async () => {
                     const key = "a";
 
-                    const data = new Uint8Array(Buffer.from("CONTENT", "utf8"));
+                    const data = encode("CONTENT");
                     const file = fileStorage.create(key);
                     await file.put({ data });
                     const result = await resolveStream(
@@ -241,12 +243,7 @@ export function fileStorageTestSuite(
                 });
                 test("Should return initial metadata with a null updatedAt after add method", async () => {
                     const file = fileStorage.create("a.json");
-                    const data = new Uint8Array(
-                        Buffer.from(
-                            JSON.stringify({ content: "CONTENT" }),
-                            "utf8",
-                        ),
-                    );
+                    const data = encode(JSON.stringify({ content: "CONTENT" }));
                     await file.put({ data });
                     const result = await file.getMetadata();
 
@@ -258,7 +255,7 @@ export function fileStorageTestSuite(
                     } satisfies FileMetadata);
                 });
                 test("Should return initial metadata with a null updatedAt after put method", async () => {
-                    const data = new Uint8Array(Buffer.from("CONTENT", "utf8"));
+                    const data = encode("CONTENT");
                     const file = fileStorage.create("a.txt");
                     await file.put({ data });
                     const result = await file.getMetadata();
@@ -271,14 +268,12 @@ export function fileStorageTestSuite(
                     } satisfies FileMetadata);
                 });
                 test("Should return metadata with a valid updatedAt after add method followed by update method", async () => {
-                    const data = new Uint8Array(Buffer.from("CONTENT", "utf8"));
+                    const data = encode("CONTENT");
                     const file = fileStorage.create("a.txt");
                     await file.put({ data });
 
                     const newContentType = "application/octet-stream";
-                    const newData = new Uint8Array(
-                        Buffer.from("CONTENT", "utf8"),
-                    );
+                    const newData = encode("CONTENT");
                     await file.put({
                         data: newData,
                         contentType: newContentType,
@@ -293,14 +288,12 @@ export function fileStorageTestSuite(
                     } satisfies FileMetadata);
                 });
                 test("Should return metadata with a valid updatedAt after put method followed by update method", async () => {
-                    const data = new Uint8Array(Buffer.from("CONTENT", "utf8"));
+                    const data = encode("CONTENT");
                     const file = fileStorage.create("a.txt");
                     await file.put({ data });
 
                     const newContentType = "application/octet-stream";
-                    const newData = new Uint8Array(
-                        Buffer.from("CONTENT", "utf8"),
-                    );
+                    const newData = encode("CONTENT");
                     await file.put({
                         data: newData,
                         contentType: newContentType,
@@ -315,14 +308,12 @@ export function fileStorageTestSuite(
                     } satisfies FileMetadata);
                 });
                 test("Should return metadata with a valid updatedAt after put overwrites an existing file", async () => {
-                    const data = new Uint8Array(Buffer.from("CONTENT", "utf8"));
+                    const data = encode("CONTENT");
                     const file = fileStorage.create("a.txt");
                     await file.put({ data });
 
                     const newContentType = "application/octet-stream";
-                    const newData = new Uint8Array(
-                        Buffer.from("CONTENT", "utf8"),
-                    );
+                    const newData = encode("CONTENT");
                     await file.put({
                         data: newData,
                         contentType: newContentType,
@@ -337,14 +328,10 @@ export function fileStorageTestSuite(
                     } satisfies FileMetadata);
                 });
                 test("Should return initial metadata with a null updatedAt after putStream method", async () => {
-                    const data = new Uint8Array(Buffer.from("CONTENT", "utf8"));
+                    const data = encode("CONTENT");
                     const file = fileStorage.create("a.txt");
                     await file.putStream({
-                        data: {
-                            async *[Symbol.asyncIterator](): AsyncIterator<Uint8Array> {
-                                yield Promise.resolve(data);
-                            },
-                        },
+                        data: createStream(data),
                     });
                     const result = await file.getMetadata();
 
@@ -356,14 +343,10 @@ export function fileStorageTestSuite(
                     } satisfies FileMetadata);
                 });
                 test("Should return initial metadata with a null updatedAt after putStream method", async () => {
-                    const data = new Uint8Array(Buffer.from("CONTENT", "utf8"));
+                    const data = encode("CONTENT");
                     const file = fileStorage.create("a.txt");
                     await file.putStream({
-                        data: {
-                            async *[Symbol.asyncIterator](): AsyncIterator<Uint8Array> {
-                                yield Promise.resolve(data);
-                            },
-                        },
+                        data: createStream(data),
                     });
                     const result = await file.getMetadata();
 
@@ -375,26 +358,16 @@ export function fileStorageTestSuite(
                     } satisfies FileMetadata);
                 });
                 test("Should return metadata with a valid updatedAt after putStream method followed by putStream method", async () => {
-                    const data = new Uint8Array(Buffer.from("CONTENT", "utf8"));
+                    const data = encode("CONTENT");
                     const file = fileStorage.create("a.txt");
                     await file.putStream({
-                        data: {
-                            async *[Symbol.asyncIterator](): AsyncIterator<Uint8Array> {
-                                yield Promise.resolve(data);
-                            },
-                        },
+                        data: createStream(data),
                     });
 
                     const newContentType = "application/octet-stream";
-                    const newData = new Uint8Array(
-                        Buffer.from("CONTENT", "utf8"),
-                    );
+                    const newData = encode("CONTENT");
                     await file.putStream({
-                        data: {
-                            async *[Symbol.asyncIterator](): AsyncIterator<Uint8Array> {
-                                yield Promise.resolve(newData);
-                            },
-                        },
+                        data: createStream(newData),
                         contentType: newContentType,
                     });
                     const result = await file.getMetadata();
@@ -407,26 +380,16 @@ export function fileStorageTestSuite(
                     } satisfies FileMetadata);
                 });
                 test("Should return metadata with a valid updatedAt after putStream method followed by putStream method", async () => {
-                    const data = new Uint8Array(Buffer.from("CONTENT", "utf8"));
+                    const data = encode("CONTENT");
                     const file = fileStorage.create("a.txt");
                     await file.putStream({
-                        data: {
-                            async *[Symbol.asyncIterator](): AsyncIterator<Uint8Array> {
-                                yield Promise.resolve(data);
-                            },
-                        },
+                        data: createStream(data),
                     });
 
                     const newContentType = "application/octet-stream";
-                    const newData = new Uint8Array(
-                        Buffer.from("CONTENT", "utf8"),
-                    );
+                    const newData = encode("CONTENT");
                     await file.putStream({
-                        data: {
-                            async *[Symbol.asyncIterator](): AsyncIterator<Uint8Array> {
-                                yield Promise.resolve(newData);
-                            },
-                        },
+                        data: createStream(newData),
                         contentType: newContentType,
                     });
                     const result = await file.getMetadata();
@@ -439,26 +402,16 @@ export function fileStorageTestSuite(
                     } satisfies FileMetadata);
                 });
                 test("Should return metadata with a valid updatedAt after putStream overwrites an existing file", async () => {
-                    const data = new Uint8Array(Buffer.from("CONTENT", "utf8"));
+                    const data = encode("CONTENT");
                     const file = fileStorage.create("a.txt");
                     await file.putStream({
-                        data: {
-                            async *[Symbol.asyncIterator](): AsyncIterator<Uint8Array> {
-                                yield Promise.resolve(data);
-                            },
-                        },
+                        data: createStream(data),
                     });
 
                     const newContentType = "application/octet-stream";
-                    const newData = new Uint8Array(
-                        Buffer.from("CONTENT", "utf8"),
-                    );
+                    const newData = encode("CONTENT");
                     await file.putStream({
-                        data: {
-                            async *[Symbol.asyncIterator](): AsyncIterator<Uint8Array> {
-                                yield Promise.resolve(newData);
-                            },
-                        },
+                        data: createStream(newData),
                         contentType: newContentType,
                     });
                     const result = await file.getMetadata();
@@ -479,12 +432,7 @@ export function fileStorageTestSuite(
                 });
                 test("Should return initial metadata with a null updatedAt after add method", async () => {
                     const file = fileStorage.create("a.json");
-                    const data = new Uint8Array(
-                        Buffer.from(
-                            JSON.stringify({ content: "CONTENT" }),
-                            "utf8",
-                        ),
-                    );
+                    const data = encode(JSON.stringify({ content: "CONTENT" }));
                     await file.put({ data });
                     const result = await file.getMetadataOrFail();
 
@@ -496,7 +444,7 @@ export function fileStorageTestSuite(
                     } satisfies FileMetadata);
                 });
                 test("Should return initial metadata with a null updatedAt after put method", async () => {
-                    const data = new Uint8Array(Buffer.from("CONTENT", "utf8"));
+                    const data = encode("CONTENT");
                     const file = fileStorage.create("a.txt");
                     await file.put({ data });
                     const result = await file.getMetadataOrFail();
@@ -509,14 +457,12 @@ export function fileStorageTestSuite(
                     } satisfies FileMetadata);
                 });
                 test("Should return metadata with a valid updatedAt after add method followed by update method", async () => {
-                    const data = new Uint8Array(Buffer.from("CONTENT", "utf8"));
+                    const data = encode("CONTENT");
                     const file = fileStorage.create("a.txt");
                     await file.put({ data });
 
                     const newContentType = "application/octet-stream";
-                    const newData = new Uint8Array(
-                        Buffer.from("CONTENT", "utf8"),
-                    );
+                    const newData = encode("CONTENT");
                     await file.put({
                         data: newData,
                         contentType: newContentType,
@@ -531,14 +477,12 @@ export function fileStorageTestSuite(
                     } satisfies FileMetadata);
                 });
                 test("Should return metadata with a valid updatedAt after put method followed by update method", async () => {
-                    const data = new Uint8Array(Buffer.from("CONTENT", "utf8"));
+                    const data = encode("CONTENT");
                     const file = fileStorage.create("a.txt");
                     await file.put({ data });
 
                     const newContentType = "application/octet-stream";
-                    const newData = new Uint8Array(
-                        Buffer.from("CONTENT", "utf8"),
-                    );
+                    const newData = encode("CONTENT");
                     await file.put({
                         data: newData,
                         contentType: newContentType,
@@ -553,14 +497,12 @@ export function fileStorageTestSuite(
                     } satisfies FileMetadata);
                 });
                 test("Should return metadata with a valid updatedAt after put overwrites an existing file", async () => {
-                    const data = new Uint8Array(Buffer.from("CONTENT", "utf8"));
+                    const data = encode("CONTENT");
                     const file = fileStorage.create("a.txt");
                     await file.put({ data });
 
                     const newContentType = "application/octet-stream";
-                    const newData = new Uint8Array(
-                        Buffer.from("CONTENT", "utf8"),
-                    );
+                    const newData = encode("CONTENT");
                     await file.put({
                         data: newData,
                         contentType: newContentType,
@@ -575,14 +517,10 @@ export function fileStorageTestSuite(
                     } satisfies FileMetadata);
                 });
                 test("Should return initial metadata with a null updatedAt after putStream method", async () => {
-                    const data = new Uint8Array(Buffer.from("CONTENT", "utf8"));
+                    const data = encode("CONTENT");
                     const file = fileStorage.create("a.txt");
                     await file.putStream({
-                        data: {
-                            async *[Symbol.asyncIterator](): AsyncIterator<Uint8Array> {
-                                yield Promise.resolve(data);
-                            },
-                        },
+                        data: createStream(data),
                     });
                     const result = await file.getMetadataOrFail();
 
@@ -594,14 +532,10 @@ export function fileStorageTestSuite(
                     } satisfies FileMetadata);
                 });
                 test("Should return initial metadata with a null updatedAt after putStream method", async () => {
-                    const data = new Uint8Array(Buffer.from("CONTENT", "utf8"));
+                    const data = encode("CONTENT");
                     const file = fileStorage.create("a.txt");
                     await file.putStream({
-                        data: {
-                            async *[Symbol.asyncIterator](): AsyncIterator<Uint8Array> {
-                                yield Promise.resolve(data);
-                            },
-                        },
+                        data: createStream(data),
                     });
                     const result = await file.getMetadataOrFail();
 
@@ -613,26 +547,16 @@ export function fileStorageTestSuite(
                     } satisfies FileMetadata);
                 });
                 test("Should return metadata with a valid updatedAt after putStream method followed by putStream method", async () => {
-                    const data = new Uint8Array(Buffer.from("CONTENT", "utf8"));
+                    const data = encode("CONTENT");
                     const file = fileStorage.create("a.txt");
                     await file.putStream({
-                        data: {
-                            async *[Symbol.asyncIterator](): AsyncIterator<Uint8Array> {
-                                yield Promise.resolve(data);
-                            },
-                        },
+                        data: createStream(data),
                     });
 
                     const newContentType = "application/octet-stream";
-                    const newData = new Uint8Array(
-                        Buffer.from("CONTENT", "utf8"),
-                    );
+                    const newData = encode("CONTENT");
                     await file.putStream({
-                        data: {
-                            async *[Symbol.asyncIterator](): AsyncIterator<Uint8Array> {
-                                yield Promise.resolve(newData);
-                            },
-                        },
+                        data: createStream(newData),
                         contentType: newContentType,
                     });
                     const result = await file.getMetadataOrFail();
@@ -645,26 +569,16 @@ export function fileStorageTestSuite(
                     } satisfies FileMetadata);
                 });
                 test("Should return metadata with a valid updatedAt after putStream method followed by putStream method", async () => {
-                    const data = new Uint8Array(Buffer.from("CONTENT", "utf8"));
+                    const data = encode("CONTENT");
                     const file = fileStorage.create("a.txt");
                     await file.putStream({
-                        data: {
-                            async *[Symbol.asyncIterator](): AsyncIterator<Uint8Array> {
-                                yield Promise.resolve(data);
-                            },
-                        },
+                        data: createStream(data),
                     });
 
                     const newContentType = "application/octet-stream";
-                    const newData = new Uint8Array(
-                        Buffer.from("CONTENT", "utf8"),
-                    );
+                    const newData = encode("CONTENT");
                     await file.putStream({
-                        data: {
-                            async *[Symbol.asyncIterator](): AsyncIterator<Uint8Array> {
-                                yield Promise.resolve(newData);
-                            },
-                        },
+                        data: createStream(newData),
                         contentType: newContentType,
                     });
                     const result = await file.getMetadataOrFail();
@@ -677,26 +591,16 @@ export function fileStorageTestSuite(
                     } satisfies FileMetadata);
                 });
                 test("Should return metadata with a valid updatedAt after putStream overwrites an existing file", async () => {
-                    const data = new Uint8Array(Buffer.from("CONTENT", "utf8"));
+                    const data = encode("CONTENT");
                     const file = fileStorage.create("a.txt");
                     await file.putStream({
-                        data: {
-                            async *[Symbol.asyncIterator](): AsyncIterator<Uint8Array> {
-                                yield Promise.resolve(data);
-                            },
-                        },
+                        data: createStream(data),
                     });
 
                     const newContentType = "application/octet-stream";
-                    const newData = new Uint8Array(
-                        Buffer.from("CONTENT", "utf8"),
-                    );
+                    const newData = encode("CONTENT");
                     await file.putStream({
-                        data: {
-                            async *[Symbol.asyncIterator](): AsyncIterator<Uint8Array> {
-                                yield Promise.resolve(newData);
-                            },
-                        },
+                        data: createStream(newData),
                         contentType: newContentType,
                     });
                     const result = await file.getMetadataOrFail();
@@ -757,7 +661,7 @@ export function fileStorageTestSuite(
                 test("Should persist data when key doesnt exist", async () => {
                     const key = "a";
 
-                    const data = new Uint8Array(Buffer.from("CONTENT", "utf8"));
+                    const data = encode("CONTENT");
                     const file = fileStorage.create(key);
                     await file.put({ data });
 
@@ -767,13 +671,11 @@ export function fileStorageTestSuite(
                 test("Should persist data when key exist", async () => {
                     const key = "a";
 
-                    const data = new Uint8Array(Buffer.from("CONTENT", "utf8"));
+                    const data = encode("CONTENT");
                     const file = fileStorage.create(key);
                     await file.put({ data });
 
-                    const newData = new Uint8Array(
-                        Buffer.from("CONTENT", "utf8"),
-                    );
+                    const newData = encode("CONTENT");
                     await file.put({ data: newData });
 
                     const result = await file.getBytes();
@@ -784,14 +686,10 @@ export function fileStorageTestSuite(
                 test("Should persist data when key doesnt exist", async () => {
                     const key = "a";
 
-                    const data = new Uint8Array(Buffer.from("CONTENT", "utf8"));
+                    const data = encode("CONTENT");
                     const file = fileStorage.create(key);
                     await file.putStream({
-                        data: {
-                            async *[Symbol.asyncIterator](): AsyncIterator<Uint8Array> {
-                                yield Promise.resolve(data);
-                            },
-                        },
+                        data: createStream(data),
                     });
 
                     const result = await file.getBytes();
@@ -800,19 +698,13 @@ export function fileStorageTestSuite(
                 test("Should persist data when key exist", async () => {
                     const key = "a";
 
-                    const data = new Uint8Array(Buffer.from("CONTENT", "utf8"));
+                    const data = encode("CONTENT");
                     const file = fileStorage.create(key);
                     await file.put({ data });
 
-                    const newData = new Uint8Array(
-                        Buffer.from("CONTENT", "utf8"),
-                    );
+                    const newData = encode("CONTENT");
                     await file.putStream({
-                        data: {
-                            async *[Symbol.asyncIterator](): AsyncIterator<Uint8Array> {
-                                yield Promise.resolve(newData);
-                            },
-                        },
+                        data: createStream(newData),
                     });
 
                     const result = await file.getBytes();
@@ -823,7 +715,7 @@ export function fileStorageTestSuite(
                 test("Should persit removal when key exist", async () => {
                     const key = "a";
 
-                    const data = new Uint8Array(Buffer.from("CONTENT", "utf8"));
+                    const data = encode("CONTENT");
                     const file = fileStorage.create(key);
                     await file.put({ data });
 
@@ -848,7 +740,7 @@ export function fileStorageTestSuite(
                     const noneExistingSource = "a";
 
                     const destination = "c";
-                    const data = new Uint8Array(Buffer.from("CONTENT", "utf8"));
+                    const data = encode("CONTENT");
                     await fileStorage.create(destination).put({
                         data,
                     });
@@ -861,18 +753,14 @@ export function fileStorageTestSuite(
                 });
                 test("Should return true when source exists and destination exists", async () => {
                     const source = "a";
-                    const sourceData = new Uint8Array(
-                        Buffer.from("CONTENT", "utf8"),
-                    );
+                    const sourceData = encode("CONTENT");
                     const sourceFile = fileStorage.create(source);
                     await sourceFile.put({
                         data: sourceData,
                     });
 
                     const destination = "c";
-                    const destinationData = new Uint8Array(
-                        Buffer.from("CONTENT", "utf8"),
-                    );
+                    const destinationData = encode("CONTENT");
                     await fileStorage.create(destination).put({
                         data: destinationData,
                     });
@@ -883,18 +771,14 @@ export function fileStorageTestSuite(
                 });
                 test("Should persist when source exists and destination exists", async () => {
                     const source = "a";
-                    const sourceData = new Uint8Array(
-                        Buffer.from("CONTENT", "utf8"),
-                    );
+                    const sourceData = encode("CONTENT");
                     const sourceFile = fileStorage.create(source);
                     await sourceFile.put({
                         data: sourceData,
                     });
 
                     const destination = "c";
-                    const destinationData = new Uint8Array(
-                        Buffer.from("CONTENT", "utf8"),
-                    );
+                    const destinationData = encode("CONTENT");
                     const destinationFile = fileStorage.create(destination);
                     await destinationFile.put({
                         data: destinationData,
@@ -907,9 +791,7 @@ export function fileStorageTestSuite(
                 });
                 test("Should return true when source exists and destination does not exists", async () => {
                     const source = "a";
-                    const sourceData = new Uint8Array(
-                        Buffer.from("CONTENT", "utf8"),
-                    );
+                    const sourceData = encode("CONTENT");
                     const sourceFile = fileStorage.create(source);
                     await sourceFile.put({
                         data: sourceData,
@@ -922,9 +804,7 @@ export function fileStorageTestSuite(
                 });
                 test("Should persist data when source exists and destination does not exists", async () => {
                     const source = "a";
-                    const sourceData = new Uint8Array(
-                        Buffer.from("CONTENT", "utf8"),
-                    );
+                    const sourceData = encode("CONTENT");
                     const sourceFile = fileStorage.create(source);
                     await sourceFile.put({
                         data: sourceData,
@@ -954,7 +834,7 @@ export function fileStorageTestSuite(
                     const noneExistingSource = "a";
 
                     const destination = "c";
-                    const data = new Uint8Array(Buffer.from("CONTENT", "utf8"));
+                    const data = encode("CONTENT");
                     await fileStorage.create(destination).put({
                         data,
                     });
@@ -967,18 +847,14 @@ export function fileStorageTestSuite(
                 });
                 test("Should not throw error when source exists and destination exists", async () => {
                     const source = "a";
-                    const sourceData = new Uint8Array(
-                        Buffer.from("CONTENT", "utf8"),
-                    );
+                    const sourceData = encode("CONTENT");
                     const sourceFile = fileStorage.create(source);
                     await sourceFile.put({
                         data: sourceData,
                     });
 
                     const destination = "c";
-                    const destinationData = new Uint8Array(
-                        Buffer.from("CONTENT", "utf8"),
-                    );
+                    const destinationData = encode("CONTENT");
                     await fileStorage.create(destination).put({
                         data: destinationData,
                     });
@@ -989,18 +865,14 @@ export function fileStorageTestSuite(
                 });
                 test("Should persist when source exists and destination exists", async () => {
                     const source = "a";
-                    const sourceData = new Uint8Array(
-                        Buffer.from("CONTENT", "utf8"),
-                    );
+                    const sourceData = encode("CONTENT");
                     const sourceFile = fileStorage.create(source);
                     await sourceFile.put({
                         data: sourceData,
                     });
 
                     const destination = "c";
-                    const destinationData = new Uint8Array(
-                        Buffer.from("CONTENT", "utf8"),
-                    );
+                    const destinationData = encode("CONTENT");
                     const destinationFile = fileStorage.create(destination);
                     await destinationFile.put({
                         data: destinationData,
@@ -1013,9 +885,7 @@ export function fileStorageTestSuite(
                 });
                 test("Should not throw error when source exists and destination does not exists", async () => {
                     const source = "a";
-                    const sourceData = new Uint8Array(
-                        Buffer.from("CONTENT", "utf8"),
-                    );
+                    const sourceData = encode("CONTENT");
                     const sourceFile = fileStorage.create(source);
                     await sourceFile.put({
                         data: sourceData,
@@ -1028,9 +898,7 @@ export function fileStorageTestSuite(
                 });
                 test("Should persist data when source exists and destination does not exists", async () => {
                     const source = "a";
-                    const sourceData = new Uint8Array(
-                        Buffer.from("CONTENT", "utf8"),
-                    );
+                    const sourceData = encode("CONTENT");
                     const sourceFile = fileStorage.create(source);
                     await sourceFile.put({
                         data: sourceData,
@@ -1060,7 +928,7 @@ export function fileStorageTestSuite(
                     const noneExistingSource = "a";
 
                     const destination = "c";
-                    const data = new Uint8Array(Buffer.from("CONTENT", "utf8"));
+                    const data = encode("CONTENT");
                     await fileStorage.create(destination).put({
                         data,
                     });
@@ -1073,18 +941,14 @@ export function fileStorageTestSuite(
                 });
                 test("Should return true when source exists and destination exists", async () => {
                     const source = "a";
-                    const sourceData = new Uint8Array(
-                        Buffer.from("CONTENT", "utf8"),
-                    );
+                    const sourceData = encode("CONTENT");
                     const sourceFile = fileStorage.create(source);
                     await sourceFile.put({
                         data: sourceData,
                     });
 
                     const destination = "c";
-                    const destinationData = new Uint8Array(
-                        Buffer.from("CONTENT", "utf8"),
-                    );
+                    const destinationData = encode("CONTENT");
                     await fileStorage.create(destination).put({
                         data: destinationData,
                     });
@@ -1095,18 +959,14 @@ export function fileStorageTestSuite(
                 });
                 test("Should persist when source exists and destination exists", async () => {
                     const source = "a";
-                    const sourceData = new Uint8Array(
-                        Buffer.from("CONTENT", "utf8"),
-                    );
+                    const sourceData = encode("CONTENT");
                     const sourceFile = fileStorage.create(source);
                     await sourceFile.put({
                         data: sourceData,
                     });
 
                     const destination = "c";
-                    const destinationData = new Uint8Array(
-                        Buffer.from("CONTENT", "utf8"),
-                    );
+                    const destinationData = encode("CONTENT");
                     const destinationFile = fileStorage.create(destination);
                     await destinationFile.put({
                         data: destinationData,
@@ -1119,9 +979,7 @@ export function fileStorageTestSuite(
                 });
                 test("Should return true when source exists and destination does not exists", async () => {
                     const source = "a";
-                    const sourceData = new Uint8Array(
-                        Buffer.from("CONTENT", "utf8"),
-                    );
+                    const sourceData = encode("CONTENT");
                     const sourceFile = fileStorage.create(source);
                     await sourceFile.put({
                         data: sourceData,
@@ -1134,9 +992,7 @@ export function fileStorageTestSuite(
                 });
                 test("Should persist data when source exists and destination does not exists", async () => {
                     const source = "a";
-                    const sourceData = new Uint8Array(
-                        Buffer.from("CONTENT", "utf8"),
-                    );
+                    const sourceData = encode("CONTENT");
                     const sourceFile = fileStorage.create(source);
                     await sourceFile.put({
                         data: sourceData,
@@ -1152,9 +1008,7 @@ export function fileStorageTestSuite(
                 });
                 test("Should remove source when source exists and destination does not exists", async () => {
                     const source = "a";
-                    const sourceData = new Uint8Array(
-                        Buffer.from("CONTENT", "utf8"),
-                    );
+                    const sourceData = encode("CONTENT");
                     const sourceFile = fileStorage.create(source);
                     await sourceFile.put({
                         data: sourceData,
@@ -1182,7 +1036,7 @@ export function fileStorageTestSuite(
                     const noneExistingSource = "a";
 
                     const destination = "c";
-                    const data = new Uint8Array(Buffer.from("CONTENT", "utf8"));
+                    const data = encode("CONTENT");
                     await fileStorage.create(destination).put({
                         data,
                     });
@@ -1195,18 +1049,14 @@ export function fileStorageTestSuite(
                 });
                 test("Should not throw error when source exists and destination exists", async () => {
                     const source = "a";
-                    const sourceData = new Uint8Array(
-                        Buffer.from("CONTENT", "utf8"),
-                    );
+                    const sourceData = encode("CONTENT");
                     const sourceFile = fileStorage.create(source);
                     await sourceFile.put({
                         data: sourceData,
                     });
 
                     const destination = "c";
-                    const destinationData = new Uint8Array(
-                        Buffer.from("CONTENT", "utf8"),
-                    );
+                    const destinationData = encode("CONTENT");
                     await fileStorage.create(destination).put({
                         data: destinationData,
                     });
@@ -1217,18 +1067,14 @@ export function fileStorageTestSuite(
                 });
                 test("Should persist when source exists and destination exists", async () => {
                     const source = "a";
-                    const sourceData = new Uint8Array(
-                        Buffer.from("CONTENT", "utf8"),
-                    );
+                    const sourceData = encode("CONTENT");
                     const sourceFile = fileStorage.create(source);
                     await sourceFile.put({
                         data: sourceData,
                     });
 
                     const destination = "c";
-                    const destinationData = new Uint8Array(
-                        Buffer.from("CONTENT", "utf8"),
-                    );
+                    const destinationData = encode("CONTENT");
                     const destinationFile = fileStorage.create(destination);
                     await destinationFile.put({
                         data: destinationData,
@@ -1241,9 +1087,7 @@ export function fileStorageTestSuite(
                 });
                 test("Should not throw error when source exists and destination does not exists", async () => {
                     const source = "a";
-                    const sourceData = new Uint8Array(
-                        Buffer.from("CONTENT", "utf8"),
-                    );
+                    const sourceData = encode("CONTENT");
                     const sourceFile = fileStorage.create(source);
                     await sourceFile.put({
                         data: sourceData,
@@ -1256,9 +1100,7 @@ export function fileStorageTestSuite(
                 });
                 test("Should persist data when source exists and destination does not exists", async () => {
                     const source = "a";
-                    const sourceData = new Uint8Array(
-                        Buffer.from("CONTENT", "utf8"),
-                    );
+                    const sourceData = encode("CONTENT");
                     const sourceFile = fileStorage.create(source);
                     await sourceFile.put({
                         data: sourceData,
@@ -1274,9 +1116,7 @@ export function fileStorageTestSuite(
                 });
                 test("Should remove source when source exists and destination does not exists", async () => {
                     const source = "a";
-                    const sourceData = new Uint8Array(
-                        Buffer.from("CONTENT", "utf8"),
-                    );
+                    const sourceData = encode("CONTENT");
                     const sourceFile = fileStorage.create(source);
                     await sourceFile.put({
                         data: sourceData,
@@ -1293,17 +1133,15 @@ export function fileStorageTestSuite(
                 test("Should persist removal of the keys that exists", async () => {
                     const fileA = fileStorage.create("a");
                     await fileA.put({
-                        data: new Uint8Array(Buffer.from("CONTENT_A", "utf8")),
+                        data: encode("CONTENT_A"),
                     });
 
                     const fileB = fileStorage.create("b");
                     await fileB.put({
-                        data: new Uint8Array(Buffer.from("CONTENT_B", "utf8")),
+                        data: encode("CONTENT_B"),
                     });
 
-                    const dataC = new Uint8Array(
-                        Buffer.from("CONTENT_C", "utf8"),
-                    );
+                    const dataC = encode("CONTENT_C");
                     const fileC = fileStorage.create("c");
                     await fileC.put({
                         data: dataC,
@@ -1323,19 +1161,19 @@ export function fileStorageTestSuite(
                 test("Should remove all the keys", async () => {
                     const fileA = fileStorage.create("a");
                     await fileA.put({
-                        data: new Uint8Array(Buffer.from("CONTENT_A", "utf8")),
+                        data: encode("CONTENT_A"),
                     });
                     const fileB = fileStorage.create("b");
                     await fileB.put({
-                        data: new Uint8Array(Buffer.from("CONTENT_B", "utf8")),
+                        data: encode("CONTENT_B"),
                     });
                     const fileC = fileStorage.create("c");
                     await fileC.put({
-                        data: new Uint8Array(Buffer.from("CONTENT_c", "utf8")),
+                        data: encode("CONTENT_c"),
                     });
                     const fileD = fileStorage.create("d");
                     await fileD.put({
-                        data: new Uint8Array(Buffer.from("CONTENT_d", "utf8")),
+                        data: encode("CONTENT_d"),
                     });
 
                     await fileStorage.clear();
