@@ -2,7 +2,9 @@
  * @module ExecutionContext
  */
 
+import { AsyncIterableWithContext } from "@/execution-context/implementations/derivables/execution-context/async-iterable-with-context.js";
 import { Context } from "@/execution-context/implementations/derivables/execution-context/context.js";
+import { IterableWithContext } from "@/execution-context/implementations/derivables/execution-context/iterable-with-context.js";
 import { NoOpContext } from "@/execution-context/implementations/derivables/execution-context/no-op-context.js";
 import { callInvocable, isAsyncIterable } from "@/utilities/_module-exports.js";
 
@@ -22,114 +24,6 @@ import type {
     InvocableFn,
     Lazyable,
 } from "@/utilities/_module-exports.js";
-
-/**
- * @internal
- */
-function asyncIteratorWithContext<TValue>(
-    iterator: AsyncIterator<TValue>,
-    context: ICopyableContext,
-    executionContextStorage: IExecutionContextAdapter<ICopyableContext>,
-): AsyncIterator<TValue> {
-    const iteratorNext = iterator.next.bind(iterator);
-    const iteratorReturn = iterator.return?.bind(iterator);
-    const iteratorThrow = iterator.throw?.bind(iterator);
-    return {
-        next(
-            ...[value]: [] | [unknown]
-        ): Promise<IteratorResult<TValue, unknown>> {
-            return executionContextStorage.run(context, () => {
-                return iteratorNext(value);
-            });
-        },
-        ...(iteratorReturn !== undefined && {
-            return(value?: unknown): Promise<IteratorResult<TValue, unknown>> {
-                return executionContextStorage.run(context, () => {
-                    return iteratorReturn(value);
-                });
-            },
-        }),
-        ...(iteratorThrow !== undefined && {
-            throw(e?: unknown): Promise<IteratorResult<TValue>> {
-                return executionContextStorage.run(context, () => {
-                    return iteratorThrow(e);
-                });
-            },
-        }),
-    };
-}
-
-/**
- * @internal
- */
-class AsyncIterableWithContext<TValue> implements AsyncIterable<TValue> {
-    constructor(
-        private readonly iterable: AsyncIterable<TValue>,
-        private readonly context: ICopyableContext,
-        private readonly executionContextStorage: IExecutionContextAdapter<ICopyableContext>,
-    ) {}
-
-    [Symbol.asyncIterator](): AsyncIterator<TValue> {
-        return asyncIteratorWithContext(
-            this.iterable[Symbol.asyncIterator](),
-            this.context,
-            this.executionContextStorage,
-        );
-    }
-}
-
-/**
- * @internal
- */
-function iteratorWithContext<TValue>(
-    iterator: Iterator<TValue>,
-    context: ICopyableContext,
-    executionContextStorage: IExecutionContextAdapter<ICopyableContext>,
-): Iterator<TValue> {
-    const iteratorNext = iterator.next.bind(iterator);
-    const iteratorReturn = iterator.return?.bind(iterator);
-    const iteratorThrow = iterator.throw?.bind(iterator);
-    return {
-        next(...[value]: [] | [unknown]): IteratorResult<TValue, unknown> {
-            return executionContextStorage.run(context, () => {
-                return iteratorNext(value);
-            });
-        },
-        ...(iteratorReturn !== undefined && {
-            return(value?: unknown): IteratorResult<TValue, unknown> {
-                return executionContextStorage.run(context, () => {
-                    return iteratorReturn(value);
-                });
-            },
-        }),
-        ...(iteratorThrow !== undefined && {
-            throw(e?: unknown): IteratorResult<TValue> {
-                return executionContextStorage.run(context, () => {
-                    return iteratorThrow(e);
-                });
-            },
-        }),
-    };
-}
-
-/**
- * @internal
- */
-class IterableWithContext<TValue> implements Iterable<TValue> {
-    constructor(
-        private readonly iterable: Iterable<TValue>,
-        private readonly context: ICopyableContext,
-        private readonly executionContextStorage: IExecutionContextAdapter<ICopyableContext>,
-    ) {}
-
-    [Symbol.iterator](): Iterator<TValue> {
-        return iteratorWithContext(
-            this.iterable[Symbol.iterator](),
-            this.context,
-            this.executionContextStorage,
-        );
-    }
-}
 
 /**
  * IMPORT_PATH: `"eridu-tech/execution-context"`
