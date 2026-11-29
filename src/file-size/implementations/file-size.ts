@@ -74,6 +74,10 @@ export class FileSize implements IFileSize, IComparable<IFileSize> {
         return new FileSize(petaBytes * FileSize.pbInBytes);
     }
 
+    static fromFileSize(fileSize: IFileSize): FileSize {
+        return new FileSize(fileSize[TO_BYTES]());
+    }
+
     private constructor(private readonly fileSizeInBytes: number) {
         this.fileSizeInBytes = Math.max(0, this.fileSizeInBytes);
     }
@@ -100,6 +104,70 @@ export class FileSize implements IFileSize, IComparable<IFileSize> {
 
     lte(value: IFileSize): boolean {
         return value[TO_BYTES]() >= this.toBytes();
+    }
+
+    addBytes(bytes: number): FileSize {
+        return new FileSize(this.toBytes() + bytes);
+    }
+
+    addKiloBytes(kiloBytes: number): FileSize {
+        return this.addBytes(FileSize.kbInBytes * kiloBytes);
+    }
+
+    addMegaBytes(megaBytes: number): FileSize {
+        return this.addBytes(FileSize.mbInBytes * megaBytes);
+    }
+
+    addGigaBytes(gigaBytes: number): FileSize {
+        return this.addBytes(FileSize.gbInBytes * gigaBytes);
+    }
+
+    addTeraBytes(teraBytes: number): FileSize {
+        return this.addBytes(FileSize.tbInBytes * teraBytes);
+    }
+
+    addPetaBytes(petaBytes: number): FileSize {
+        return this.addBytes(FileSize.pbInBytes * petaBytes);
+    }
+
+    addFileSize(fileSize: IFileSize): FileSize {
+        return this.addBytes(fileSize[TO_BYTES]());
+    }
+
+    subtractBytes(bytes: number): FileSize {
+        return new FileSize(this.toBytes() - bytes);
+    }
+
+    subtractKiloBytes(kiloBytes: number): FileSize {
+        return this.subtractBytes(FileSize.kbInBytes * kiloBytes);
+    }
+
+    subtractMegaBytes(megaBytes: number): FileSize {
+        return this.subtractBytes(FileSize.mbInBytes * megaBytes);
+    }
+
+    subtractGigaBytes(gigaBytes: number): FileSize {
+        return this.subtractBytes(FileSize.gbInBytes * gigaBytes);
+    }
+
+    subtractTeraBytes(teraBytes: number): FileSize {
+        return this.subtractBytes(FileSize.tbInBytes * teraBytes);
+    }
+
+    subtractPetaBytes(petaBytes: number): FileSize {
+        return this.subtractBytes(FileSize.pbInBytes * petaBytes);
+    }
+
+    subtractFileSize(fileSize: IFileSize): FileSize {
+        return this.subtractBytes(fileSize[TO_BYTES]());
+    }
+
+    multiply(value: number): FileSize {
+        return new FileSize(Math.round(this.toBytes() * value));
+    }
+
+    divide(value: number): FileSize {
+        return new FileSize(Math.round(this.toBytes() / value));
     }
 
     toBytes(): number {
