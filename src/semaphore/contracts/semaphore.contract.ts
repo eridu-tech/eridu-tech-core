@@ -78,14 +78,13 @@ export type ISemaphoreBase = {
      *
      * @template TValue - The type of the values yielded by the stream
      * @param stream - The stream to consume under semaphore protection
-     * @returns The values of `stream`, wrapped in a semaphore-aware async iterable
+     * @returns A readable stream of `stream`'s values; the slot is released when
+     * the stream ends
      * @throws {LimitReachedSemaphoreError} If all slots are already acquired
      * @throws {UnableToAcquireSemaphoreError} If the semaphore adapter fails with an unexpected error while acquiring a slot
      * @throws {UnableToReleaseSemaphoreError} If the semaphore adapter fails with an unexpected error while releasing the slot
      */
-    runStream<TValue, TNext>(
-        stream: AsyncIterable<TValue, TNext>,
-    ): AsyncIterable<TValue, TNext>;
+    runStream<TValue>(stream: AsyncIterable<TValue>): ReadableStream<TValue>;
 
     /**
      * Attempts to acquire a semaphore slot if the limit is not reached.
