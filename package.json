@@ -375,6 +375,10 @@
             "types": "./dist/http-router/implementations/middlewares/_module-exports.d.ts",
             "import": "./dist/http-router/implementations/middlewares/_module-exports.js"
         },
+        "./http-router/to-temp-file-storage-adapter": {
+            "types": "./dist/http-router/implementations/adapters/to-temp-file-storage-adapter/_module-exports.d.ts",
+            "import": "./dist/http-router/implementations/adapters/to-temp-file-storage-adapter/_module-exports.js"
+        },
         "./lazy-file": {
             "types": "./dist/lazy-file/_module-export.d.ts",
             "import": "./dist/lazy-file/_module-export.js"
