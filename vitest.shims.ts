@@ -31,6 +31,7 @@ type Infra =
     | "FileStorage"
     | "GenericPool"
     | "HttpRouter"
+    | "LazyFile"
     | "Lock"
     | "Log"
     | "Middleware"
