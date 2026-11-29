@@ -9,4 +9,6 @@ export type * from "@/http-router/contracts/http-res.contract.js";
 export * from "@/http-router/contracts/http-router.contract.js";
 export type * from "@/http-router/contracts/http-status.js";
 export * from "@/http-router/contracts/http.errors.js";
+export type * from "@/http-router/contracts/temp-file-storage-adapter.contract.js";
+export * from "@/http-router/contracts/temp-file-storage-adapter.errors.js";
 export * from "@/http-router/contracts/winter-tc-fetch.contract.js";
