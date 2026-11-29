@@ -122,18 +122,22 @@ You can provide synchronous or asynchronous [`Invocable<[], TValue | Promise<TVa
 :::
 
 The `runStream` method keeps a semaphore slot acquired for the whole lifetime of a stream.
-It calls `acquireOrFail` when iteration starts and calls `release` once iteration finishes, whether the stream is drained, the consumer stops early or the stream throws.
+It takes an `AsyncIterable` and returns a `ReadableStream` that calls `acquireOrFail` when the stream is first read and calls `release` once the stream finishes, whether it is drained, the consumer stops early or the stream throws.
 
 ```ts file=./samples/semaphore-run-stream.ts
 
 ```
 
 :::info
-The slot is not acquired until the first value is requested, so creating the stream does not take a slot yet.
+The returned `ReadableStream` can be read with `getReader()`, handed to a web `Response`, or iterated with `for await … of`.
 :::
 
 :::info
-Note the stream throws an error, before yielding any value, when the semaphore cannot be acquired.
+The slot is not acquired until the stream is read, so creating the stream does not take a slot yet.
+:::
+
+:::info
+Note the stream errors, before yielding any value, when the semaphore cannot be acquired.
 :::
 
 ### Semaphore instance variables

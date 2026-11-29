@@ -25,6 +25,8 @@ const fileStream = sftpPool.runStream(
     client,
 );
 
+// `runStream` returns a ReadableStream, which can be read with `getReader()`
+// or, as here, iterated with `for await`.
 for await (const chunk of fileStream) {
     process.stdout.write(chunk);
 }

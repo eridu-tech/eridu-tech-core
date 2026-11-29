@@ -15,7 +15,7 @@ The `eridu-tech/generic-pool` component reuses expensive resources instead of cr
 The contracts are exported from `eridu-tech/generic-pool/contracts`:
 
 - `IResourceFactory` creates a resource, destroys it and optionally validates it before it is reused.
-- `IGenericPoolBase` borrows a client with `acquireOrFail()`, returns it with `release()`, runs a callback with a client through `run()`, and holds a client for the lifetime of a stream through `runStream()`.
+- `IGenericPoolBase` borrows a client with `acquireOrFail()`, returns it with `release()`, runs a callback with a client through `run()`, and holds a client for the lifetime of a stream through `runStream()`. `runStream()` takes an `AsyncIterable` and returns a `ReadableStream`.
 - `IGenericPool` extends `IGenericPoolBase` with `close()`.
 
 ## QueuePool
@@ -41,13 +41,13 @@ Instead of `run()`, you can borrow a client manually. Always release it when you
 
 ```
 
-`run()` releases the client when the callback returns, which is too early for a stream that the caller keeps reading. `runStream()` keeps the client until the stream ends, whether it was read to the end, stopped early or failed, and releases it exactly once. The returned async iterable yields the same chunks as the stream you pass in:
+`run()` releases the client when the callback returns, which is too early for a stream that the caller keeps reading. `runStream()` keeps the client until the stream ends, whether it was read to the end, stopped early or failed, and releases it exactly once. The returned `ReadableStream` yields the same chunks as the stream you pass in:
 
 ```ts file=./samples/queue-pool-run-stream.ts
 
 ```
 
-`runStream(stream, client)` takes the async iterable to bind and a client you already acquired, and returns the async iterable directly. The pool never acquires a client for you, and a stream that is never iterated does not release its client, so release it yourself in that case.
+`runStream(stream, client)` takes the async iterable to bind and a client you already acquired, and returns a `ReadableStream` that can be read with `getReader()` or iterated with `for await … of`. The pool never acquires a client for you, and a stream that is never read does not release its client, so release it yourself in that case.
 
 A recycled connection is checked with the optional `IResourceFactory.validate()`. When it returns `false` or throws, the connection is ended and replaced, and the caller goes back to the front of the queue. Here `cwd()` reports whether the connection still responds:
 

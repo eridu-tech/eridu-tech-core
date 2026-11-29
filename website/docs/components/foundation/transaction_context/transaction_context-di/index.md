@@ -20,6 +20,7 @@ The proxy supports the `ITransactionContextResolver` operations:
 
 - `use(adapterName?)` returns a transaction runner that resolves the resolver from the container for each operation.
 - `run(...)` delegates to the default adapter's transaction runner.
+- `runStream(...)` delegates to the default adapter's transaction runner and returns the resulting `ReadableStream`.
 - `afterCommit(asyncInvocable, settings?)` resolves the resolver from the container and delegates to it.
 
 The proxy resolves the resolver lazily, so it supports the container's configured lifetimes. Scoped registrations must be used inside `container.run()`. Initialize the resolver from the container before using it.

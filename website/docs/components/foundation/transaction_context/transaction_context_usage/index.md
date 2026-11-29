@@ -141,11 +141,23 @@ Nested `run()` calls reuse the transaction that is already active instead of sta
 
 ```
 
+### Streaming inside a transaction
+
+`runStream()` wraps an `AsyncIterable` in a transaction and returns a `ReadableStream` of the same values. Use it when the code that produces the values must run inside a transaction for the whole lifetime of the stream, such as reading a large result set or piping one to a response:
+
+```ts file=./samples/transaction-context-run-stream.ts
+
+```
+
+The transaction starts when the stream is read, not when `runStream()` is called, so a stream that is never read never opens a transaction. A transaction started here is committed when the stream completes and aborted when the stream fails. Stopping early with `break` or `reader.cancel()` still completes the stream, so the transaction is committed with the values that were read.
+
+The iterable runs while the stream is read, so it resolves the transaction through `current`, `transaction` and `getTransactionOrFail()` exactly like code inside `run()`.
+
 ## Patterns
 
 ### Propagation modes
 
-`run()` accepts a propagation mode that decides how it behaves in relation to an existing transaction:
+`run()` and `runStream()` accept a propagation mode that decides how they behave in relation to an existing transaction:
 
 | Mode        | Transaction is active          | No transaction is active           |
 | ----------- | ------------------------------ | ---------------------------------- |
@@ -157,6 +169,12 @@ Nested `run()` calls reuse the transaction that is already active instead of sta
 `REQUIRED` is the default when no propagation mode is provided:
 
 ```ts file=./samples/transaction-context-propagation.ts
+
+```
+
+`runStream()` takes the same modes. Because a stream is lazy, its mode is resolved when the stream is read, so a failing `MANDATORY` or `NEVER` check errors on the first read:
+
+```ts file=./samples/transaction-context-run-stream-propagation.ts
 
 ```
 
@@ -191,7 +209,7 @@ You can create a context that never uses transactions with `TransactionContext.n
 ```
 
 :::info
-With a no-op context, `run()` invokes its invocable directly, `isInTransaction` is always `false`, `transaction` is always `null`, and `getTransactionOrFail()` always throws a `MandatoryPropagationError`.
+With a no-op context, `run()` invokes its invocable directly and `runStream()` yields the values of the iterable without a transaction, `isInTransaction` is always `false`, `transaction` is always `null`, and `getTransactionOrFail()` always throws a `MandatoryPropagationError`.
 :::
 
 ### Multiple databases
