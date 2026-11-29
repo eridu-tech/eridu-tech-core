@@ -1092,6 +1092,776 @@ describe(
             });
         });
 
+        describe("method: runStream", () => {
+            async function collectAsync<TValue>(
+                iterable: AsyncIterable<TValue>,
+            ): Promise<Array<TValue>> {
+                const values: Array<TValue> = [];
+                for await (const value of iterable) {
+                    values.push(value);
+                }
+                return values;
+            }
+
+            describe("Iterable", () => {
+                test("Should capture the surrounding run context", () => {
+                    const token = contextToken<number>("counter");
+
+                    const values = context.run(() => {
+                        context.put(token, 10);
+
+                        return [
+                            ...context.runStream(
+                                (function* () {
+                                    yield context.get(token);
+                                })(),
+                            ),
+                        ];
+                    });
+
+                    expect(values).toEqual([10]);
+                });
+
+                test("Should not leak stream mutations into the surrounding run context", () => {
+                    const token = contextToken<number>("counter");
+
+                    const result = context.run(() => {
+                        context.put(token, 10);
+
+                        const values = [
+                            ...context.runStream(
+                                (function* () {
+                                    context.update(token, 20);
+                                    yield context.get(token);
+                                })(),
+                            ),
+                        ];
+
+                        return { values, outerValue: context.get(token) };
+                    });
+
+                    expect(result.values).toEqual([20]);
+                    expect(result.outerValue).toBe(10);
+                });
+
+                test("Should snapshot the context when the stream is created", () => {
+                    const token = contextToken<number>("counter");
+
+                    const values = context.run(() => {
+                        context.put(token, 1);
+                        const iterable = context.runStream(
+                            (function* () {
+                                yield context.get(token);
+                            })(),
+                        );
+
+                        context.update(token, 2);
+
+                        return [...iterable];
+                    });
+
+                    expect(values).toEqual([1]);
+                });
+
+                test("Should keep the captured context after the surrounding run returns", () => {
+                    const token = contextToken<number>("counter");
+
+                    const iterable = context.run(() => {
+                        context.put(token, 42);
+                        return context.runStream(
+                            (function* () {
+                                yield context.get(token);
+                            })(),
+                        );
+                    });
+
+                    const producerValues: Array<number | null> = [];
+                    const consumerValues: Array<number | null> = [];
+                    for (const value of iterable) {
+                        producerValues.push(value);
+                        consumerValues.push(context.get(token));
+                    }
+
+                    expect(producerValues).toEqual([42]);
+                    expect(consumerValues).toEqual([null]);
+                    expect(context.get(token)).toBeNull();
+                });
+
+                test("Should provide a fresh context when created outside a run", () => {
+                    const token = contextToken<number>("counter");
+
+                    const iterable = context.runStream(
+                        (function* () {
+                            context.put(token, 1);
+                            yield context.get(token);
+                        })(),
+                    );
+
+                    const producerValues: Array<number | null> = [];
+                    const consumerValues: Array<number | null> = [];
+                    for (const value of iterable) {
+                        producerValues.push(value);
+                        consumerValues.push(context.get(token));
+                    }
+
+                    expect(producerValues).toEqual([1]);
+                    expect(consumerValues).toEqual([null]);
+                    expect(context.get(token)).toBeNull();
+                });
+
+                test("Should keep the consumer context separate from the stream snapshot", () => {
+                    const token = contextToken<number>("counter");
+
+                    const values = context.run(() => {
+                        context.put(token, 1);
+
+                        const seen: Array<number | null> = [];
+                        for (const value of context.runStream(
+                            (function* () {
+                                context.update(token, 2);
+                                yield context.get(token);
+                            })(),
+                        )) {
+                            seen.push(value, context.get(token));
+                        }
+
+                        return seen;
+                    });
+
+                    expect(values).toEqual([2, 1]);
+                });
+
+                test("Should run cleanup in the captured context when iteration is closed early", () => {
+                    const token = contextToken<number>("counter");
+                    let cleanupValue: number | null = null;
+
+                    const outerValue = context.run(() => {
+                        context.put(token, 1);
+
+                        for (const value of context.runStream(
+                            (function* () {
+                                try {
+                                    yield 1;
+                                    yield 2;
+                                } finally {
+                                    cleanupValue = context.get(token);
+                                }
+                            })(),
+                        )) {
+                            expect(value).toBe(1);
+                            break;
+                        }
+
+                        return context.get(token);
+                    });
+
+                    expect(cleanupValue).toBe(1);
+                    expect(outerValue).toBe(1);
+                });
+
+                test("Should run throw in the captured context", () => {
+                    const token = contextToken<number>("counter");
+                    let caughtValue: number | null = null;
+
+                    const iterable = context.run(() => {
+                        context.put(token, 1);
+                        return context.runStream(
+                            (function* () {
+                                try {
+                                    yield 1;
+                                } catch (error: unknown) {
+                                    caughtValue = context.get(token);
+                                    yield error;
+                                }
+                            })(),
+                        );
+                    });
+
+                    const iterator = iterable[Symbol.iterator]();
+                    expect(iterator.next()).toEqual({ done: false, value: 1 });
+
+                    const error = new Error("boom");
+                    expect(iterator.throw?.(error)).toEqual({
+                        done: false,
+                        value: error,
+                    });
+                    expect(caughtValue).toBe(1);
+                    expect(context.get(token)).toBeNull();
+                });
+
+                test("Should propagate iterable errors without leaking the captured context", () => {
+                    const token = contextToken<number>("counter");
+
+                    const outerValue = context.run(() => {
+                        context.put(token, 1);
+
+                        const iterable = context.runStream(
+                            (function* () {
+                                yield context.get(token);
+                                throw new Error("boom");
+                            })(),
+                        );
+
+                        expect(() => [...iterable]).toThrow("boom");
+
+                        return context.get(token);
+                    });
+
+                    expect(outerValue).toBe(1);
+                    expect(context.get(token)).toBeNull();
+                });
+
+                test("Should share the captured context across iterations of the same stream", () => {
+                    const token = contextToken<number>("counter");
+                    const source: Iterable<number> = {
+                        *[Symbol.iterator]() {
+                            context.update(
+                                token,
+                                (context.get(token) ?? 0) + 1,
+                            );
+                            yield context.get(token) ?? 0;
+
+                            context.update(
+                                token,
+                                (context.get(token) ?? 0) + 1,
+                            );
+                            yield context.get(token) ?? 0;
+                        },
+                    };
+
+                    const iterable = context.run(() => {
+                        context.put(token, 0);
+                        return context.runStream(source);
+                    });
+
+                    expect([...iterable]).toEqual([1, 2]);
+                    expect([...iterable]).toEqual([3, 4]);
+                    expect(context.get(token)).toBeNull();
+                });
+
+                test("Should omit return and throw when the source iterator has none", () => {
+                    const token = contextToken<number>("counter");
+                    const source: Iterable<number> = {
+                        [Symbol.iterator](): Iterator<number> {
+                            let started = false;
+                            return {
+                                next(): IteratorResult<number> {
+                                    if (started) {
+                                        return { done: true, value: undefined };
+                                    }
+                                    started = true;
+                                    return {
+                                        done: false,
+                                        value: context.get(token) ?? -1,
+                                    };
+                                },
+                            };
+                        },
+                    };
+
+                    const iterable = context.run(() => {
+                        context.put(token, 1);
+                        return context.runStream(source);
+                    });
+
+                    const iterator = iterable[Symbol.iterator]();
+                    expect("return" in iterator).toBe(false);
+                    expect("throw" in iterator).toBe(false);
+                    expect(iterator.next()).toEqual({
+                        done: false,
+                        value: 1,
+                    });
+                });
+
+                test("Should forward values sent into next", () => {
+                    const token = contextToken<number>("counter");
+
+                    const iterable = context.run(() => {
+                        context.put(token, 1);
+                        return context.runStream(
+                            (function* (): Generator<
+                                number | string,
+                                void,
+                                string
+                            > {
+                                const received = yield context.get(token) ?? 0;
+                                yield received;
+                            })(),
+                        );
+                    });
+
+                    const iterator = iterable[Symbol.iterator]();
+                    expect(iterator.next()).toEqual({ done: false, value: 1 });
+                    expect(iterator.next("sent")).toEqual({
+                        done: false,
+                        value: "sent",
+                    });
+                    expect(iterator.next()).toEqual({
+                        done: true,
+                        value: undefined,
+                    });
+                });
+
+                test("Should run a run inside a stream", () => {
+                    const token = contextToken<number>("counter");
+
+                    const result = context.run(() => {
+                        context.put(token, 5);
+
+                        const values = [
+                            ...context.runStream(
+                                (function* () {
+                                    yield context.run(() => {
+                                        const before = context.get(token);
+                                        context.update(token, 15);
+                                        return {
+                                            before,
+                                            after: context.get(token),
+                                        };
+                                    });
+
+                                    yield context.get(token);
+                                })(),
+                            ),
+                        ];
+
+                        return { values, outerValue: context.get(token) };
+                    });
+
+                    expect(result.values).toEqual([
+                        { before: 5, after: 15 },
+                        5,
+                    ]);
+                    expect(result.outerValue).toBe(5);
+                });
+
+                test("Should run a stream inside a stream", () => {
+                    const token = contextToken<number>("counter");
+
+                    const result = context.run(() => {
+                        context.put(token, 1);
+
+                        const values = [
+                            ...context.runStream(
+                                (function* () {
+                                    yield context.get(token);
+
+                                    yield [
+                                        ...context.runStream(
+                                            (function* () {
+                                                yield context.get(token);
+                                                context.update(token, 100);
+                                                yield context.get(token);
+                                            })(),
+                                        ),
+                                    ];
+
+                                    yield context.get(token);
+                                })(),
+                            ),
+                        ];
+
+                        return { values, outerValue: context.get(token) };
+                    });
+
+                    expect(result.values).toEqual([1, [1, 100], 1]);
+                    expect(result.outerValue).toBe(1);
+                });
+            });
+
+            describe("AsyncIterable", () => {
+                test("Should capture the surrounding run context", async () => {
+                    const token = contextToken<number>("counter");
+
+                    const values = await context.run(async () => {
+                        context.put(token, 10);
+
+                        return collectAsync(
+                            context.runStream(
+                                (async function* () {
+                                    await Promise.resolve();
+                                    yield context.get(token);
+                                })(),
+                            ),
+                        );
+                    });
+
+                    expect(values).toEqual([10]);
+                });
+
+                test("Should not leak stream mutations into the surrounding run context", async () => {
+                    const token = contextToken<number>("counter");
+
+                    const result = await context.run(async () => {
+                        context.put(token, 10);
+
+                        const values = await collectAsync(
+                            context.runStream(
+                                (async function* () {
+                                    await Promise.resolve();
+                                    context.update(token, 20);
+                                    yield context.get(token);
+                                })(),
+                            ),
+                        );
+
+                        return { values, outerValue: context.get(token) };
+                    });
+
+                    expect(result.values).toEqual([20]);
+                    expect(result.outerValue).toBe(10);
+                });
+
+                test("Should snapshot the context when the stream is created", async () => {
+                    const token = contextToken<number>("counter");
+
+                    const values = await context.run(async () => {
+                        context.put(token, 1);
+                        const iterable = context.runStream(
+                            (async function* () {
+                                await Promise.resolve();
+                                yield context.get(token);
+                            })(),
+                        );
+
+                        context.update(token, 2);
+
+                        return collectAsync(iterable);
+                    });
+
+                    expect(values).toEqual([1]);
+                });
+
+                test("Should keep the captured context after the surrounding run returns", async () => {
+                    const token = contextToken<number>("counter");
+
+                    const iterable = context.run(() => {
+                        context.put(token, 42);
+                        return context.runStream(
+                            (async function* () {
+                                await Promise.resolve();
+                                yield context.get(token);
+                            })(),
+                        );
+                    });
+
+                    const producerValues: Array<number | null> = [];
+                    const consumerValues: Array<number | null> = [];
+                    for await (const value of iterable) {
+                        producerValues.push(value);
+                        consumerValues.push(context.get(token));
+                    }
+
+                    expect(producerValues).toEqual([42]);
+                    expect(consumerValues).toEqual([null]);
+                    expect(context.get(token)).toBeNull();
+                });
+
+                test("Should provide a fresh context when created outside a run", async () => {
+                    const token = contextToken<number>("counter");
+
+                    const iterable = context.runStream(
+                        (async function* () {
+                            await Promise.resolve();
+                            context.put(token, 1);
+                            yield context.get(token);
+                        })(),
+                    );
+
+                    const producerValues: Array<number | null> = [];
+                    const consumerValues: Array<number | null> = [];
+                    for await (const value of iterable) {
+                        producerValues.push(value);
+                        consumerValues.push(context.get(token));
+                    }
+
+                    expect(producerValues).toEqual([1]);
+                    expect(consumerValues).toEqual([null]);
+                    expect(context.get(token)).toBeNull();
+                });
+
+                test("Should keep the consumer context separate from the stream snapshot", async () => {
+                    const token = contextToken<number>("counter");
+
+                    const values = await context.run(async () => {
+                        context.put(token, 1);
+
+                        const seen: Array<number | null> = [];
+                        for await (const value of context.runStream(
+                            (async function* () {
+                                await Promise.resolve();
+                                context.update(token, 2);
+                                yield context.get(token);
+                            })(),
+                        )) {
+                            seen.push(value, context.get(token));
+                        }
+
+                        return seen;
+                    });
+
+                    expect(values).toEqual([2, 1]);
+                });
+
+                test("Should run cleanup in the captured context when iteration is closed early", async () => {
+                    const token = contextToken<number>("counter");
+                    let cleanupValue: number | null = null;
+
+                    const outerValue = await context.run(async () => {
+                        context.put(token, 1);
+
+                        for await (const value of context.runStream(
+                            (async function* () {
+                                try {
+                                    await Promise.resolve();
+                                    yield 1;
+                                    yield 2;
+                                } finally {
+                                    cleanupValue = context.get(token);
+                                }
+                            })(),
+                        )) {
+                            expect(value).toBe(1);
+                            break;
+                        }
+
+                        return context.get(token);
+                    });
+
+                    expect(cleanupValue).toBe(1);
+                    expect(outerValue).toBe(1);
+                });
+
+                test("Should run throw in the captured context", async () => {
+                    const token = contextToken<number>("counter");
+                    let caughtValue: number | null = null;
+
+                    const iterable = context.run(() => {
+                        context.put(token, 1);
+                        return context.runStream(
+                            (async function* () {
+                                try {
+                                    await Promise.resolve();
+                                    yield 1;
+                                } catch (error: unknown) {
+                                    caughtValue = context.get(token);
+                                    yield error;
+                                }
+                            })(),
+                        );
+                    });
+
+                    const iterator = iterable[Symbol.asyncIterator]();
+                    expect(await iterator.next()).toEqual({
+                        done: false,
+                        value: 1,
+                    });
+
+                    const error = new Error("boom");
+                    expect(await iterator.throw?.(error)).toEqual({
+                        done: false,
+                        value: error,
+                    });
+                    expect(caughtValue).toBe(1);
+                    expect(context.get(token)).toBeNull();
+                });
+
+                test("Should propagate iterable errors without leaking the captured context", async () => {
+                    const token = contextToken<number>("counter");
+
+                    const outerValue = await context.run(async () => {
+                        context.put(token, 1);
+
+                        const iterable = context.runStream(
+                            (async function* () {
+                                await Promise.resolve();
+                                yield context.get(token);
+                                throw new Error("boom");
+                            })(),
+                        );
+
+                        await expect(collectAsync(iterable)).rejects.toThrow(
+                            "boom",
+                        );
+
+                        return context.get(token);
+                    });
+
+                    expect(outerValue).toBe(1);
+                    expect(context.get(token)).toBeNull();
+                });
+
+                test("Should share the captured context across iterations of the same stream", async () => {
+                    const token = contextToken<number>("counter");
+                    const source: AsyncIterable<number> = {
+                        async *[Symbol.asyncIterator]() {
+                            context.update(
+                                token,
+                                (context.get(token) ?? 0) + 1,
+                            );
+                            yield context.get(token) ?? 0;
+
+                            await Promise.resolve();
+
+                            context.update(
+                                token,
+                                (context.get(token) ?? 0) + 1,
+                            );
+                            yield context.get(token) ?? 0;
+                        },
+                    };
+
+                    const iterable = context.run(() => {
+                        context.put(token, 0);
+                        return context.runStream(source);
+                    });
+
+                    expect(await collectAsync(iterable)).toEqual([1, 2]);
+                    expect(await collectAsync(iterable)).toEqual([3, 4]);
+                    expect(context.get(token)).toBeNull();
+                });
+
+                test("Should omit return and throw when the source iterator has none", async () => {
+                    const token = contextToken<number>("counter");
+                    const source: AsyncIterable<number> = {
+                        [Symbol.asyncIterator](): AsyncIterator<number> {
+                            let started = false;
+                            return {
+                                next(): Promise<IteratorResult<number>> {
+                                    if (started) {
+                                        return Promise.resolve({
+                                            done: true,
+                                            value: undefined,
+                                        });
+                                    }
+                                    started = true;
+                                    return Promise.resolve({
+                                        done: false,
+                                        value: context.get(token) ?? -1,
+                                    });
+                                },
+                            };
+                        },
+                    };
+
+                    const iterable = context.run(() => {
+                        context.put(token, 1);
+                        return context.runStream(source);
+                    });
+
+                    const iterator = iterable[Symbol.asyncIterator]();
+                    expect("return" in iterator).toBe(false);
+                    expect("throw" in iterator).toBe(false);
+                    expect(await iterator.next()).toEqual({
+                        done: false,
+                        value: 1,
+                    });
+                });
+
+                test("Should forward values sent into next", async () => {
+                    const token = contextToken<number>("counter");
+
+                    const iterable = context.run(() => {
+                        context.put(token, 1);
+                        return context.runStream(
+                            (async function* (): AsyncGenerator<
+                                number | string,
+                                void,
+                                string
+                            > {
+                                const received = yield context.get(token) ?? 0;
+                                await Promise.resolve();
+                                yield received;
+                            })(),
+                        );
+                    });
+
+                    const iterator = iterable[Symbol.asyncIterator]();
+                    expect(await iterator.next()).toEqual({
+                        done: false,
+                        value: 1,
+                    });
+                    expect(await iterator.next("sent")).toEqual({
+                        done: false,
+                        value: "sent",
+                    });
+                    expect(await iterator.next()).toEqual({
+                        done: true,
+                        value: undefined,
+                    });
+                });
+
+                test("Should run a run inside a stream", async () => {
+                    const token = contextToken<number>("counter");
+
+                    const result = await context.run(async () => {
+                        context.put(token, 5);
+
+                        const values = await collectAsync(
+                            context.runStream(
+                                (async function* () {
+                                    await Promise.resolve();
+                                    yield context.run(() => {
+                                        const before = context.get(token);
+                                        context.update(token, 15);
+                                        return {
+                                            before,
+                                            after: context.get(token),
+                                        };
+                                    });
+
+                                    yield context.get(token);
+                                })(),
+                            ),
+                        );
+
+                        return { values, outerValue: context.get(token) };
+                    });
+
+                    expect(result.values).toEqual([
+                        { before: 5, after: 15 },
+                        5,
+                    ]);
+                    expect(result.outerValue).toBe(5);
+                });
+
+                test("Should run a stream inside a stream", async () => {
+                    const token = contextToken<number>("counter");
+
+                    const result = await context.run(async () => {
+                        context.put(token, 1);
+
+                        const values = await collectAsync(
+                            context.runStream(
+                                (async function* () {
+                                    await Promise.resolve();
+                                    yield context.get(token);
+
+                                    yield await collectAsync(
+                                        context.runStream(
+                                            (async function* () {
+                                                await Promise.resolve();
+                                                yield context.get(token);
+                                                context.update(token, 100);
+                                                yield context.get(token);
+                                            })(),
+                                        ),
+                                    );
+
+                                    yield context.get(token);
+                                })(),
+                            ),
+                        );
+
+                        return { values, outerValue: context.get(token) };
+                    });
+
+                    expect(result.values).toEqual([1, [1, 100], 1]);
+                    expect(result.outerValue).toBe(1);
+                });
+            });
+        });
+
         describe("method: contains (extended)", () => {
             test("Should work with different types in contains", () => {
                 const token =

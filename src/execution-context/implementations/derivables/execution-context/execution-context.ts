@@ -4,7 +4,7 @@
 
 import { Context } from "@/execution-context/implementations/derivables/execution-context/context.js";
 import { NoOpContext } from "@/execution-context/implementations/derivables/execution-context/no-op-context.js";
-import { callInvocable } from "@/utilities/_module-exports.js";
+import { callInvocable, isAsyncIterable } from "@/utilities/_module-exports.js";
 
 import type {
     ContextToken,
@@ -22,6 +22,114 @@ import type {
     InvocableFn,
     Lazyable,
 } from "@/utilities/_module-exports.js";
+
+/**
+ * @internal
+ */
+function asyncIteratorWithContext<TValue>(
+    iterator: AsyncIterator<TValue>,
+    context: ICopyableContext,
+    executionContextStorage: IExecutionContextAdapter<ICopyableContext>,
+): AsyncIterator<TValue> {
+    const iteratorNext = iterator.next.bind(iterator);
+    const iteratorReturn = iterator.return?.bind(iterator);
+    const iteratorThrow = iterator.throw?.bind(iterator);
+    return {
+        next(
+            ...[value]: [] | [unknown]
+        ): Promise<IteratorResult<TValue, unknown>> {
+            return executionContextStorage.run(context, () => {
+                return iteratorNext(value);
+            });
+        },
+        ...(iteratorReturn !== undefined && {
+            return(value?: unknown): Promise<IteratorResult<TValue, unknown>> {
+                return executionContextStorage.run(context, () => {
+                    return iteratorReturn(value);
+                });
+            },
+        }),
+        ...(iteratorThrow !== undefined && {
+            throw(e?: unknown): Promise<IteratorResult<TValue>> {
+                return executionContextStorage.run(context, () => {
+                    return iteratorThrow(e);
+                });
+            },
+        }),
+    };
+}
+
+/**
+ * @internal
+ */
+class AsyncIterableWithContext<TValue> implements AsyncIterable<TValue> {
+    constructor(
+        private readonly iterable: AsyncIterable<TValue>,
+        private readonly context: ICopyableContext,
+        private readonly executionContextStorage: IExecutionContextAdapter<ICopyableContext>,
+    ) {}
+
+    [Symbol.asyncIterator](): AsyncIterator<TValue> {
+        return asyncIteratorWithContext(
+            this.iterable[Symbol.asyncIterator](),
+            this.context,
+            this.executionContextStorage,
+        );
+    }
+}
+
+/**
+ * @internal
+ */
+function iteratorWithContext<TValue>(
+    iterator: Iterator<TValue>,
+    context: ICopyableContext,
+    executionContextStorage: IExecutionContextAdapter<ICopyableContext>,
+): Iterator<TValue> {
+    const iteratorNext = iterator.next.bind(iterator);
+    const iteratorReturn = iterator.return?.bind(iterator);
+    const iteratorThrow = iterator.throw?.bind(iterator);
+    return {
+        next(...[value]: [] | [unknown]): IteratorResult<TValue, unknown> {
+            return executionContextStorage.run(context, () => {
+                return iteratorNext(value);
+            });
+        },
+        ...(iteratorReturn !== undefined && {
+            return(value?: unknown): IteratorResult<TValue, unknown> {
+                return executionContextStorage.run(context, () => {
+                    return iteratorReturn(value);
+                });
+            },
+        }),
+        ...(iteratorThrow !== undefined && {
+            throw(e?: unknown): IteratorResult<TValue> {
+                return executionContextStorage.run(context, () => {
+                    return iteratorThrow(e);
+                });
+            },
+        }),
+    };
+}
+
+/**
+ * @internal
+ */
+class IterableWithContext<TValue> implements Iterable<TValue> {
+    constructor(
+        private readonly iterable: Iterable<TValue>,
+        private readonly context: ICopyableContext,
+        private readonly executionContextStorage: IExecutionContextAdapter<ICopyableContext>,
+    ) {}
+
+    [Symbol.iterator](): Iterator<TValue> {
+        return iteratorWithContext(
+            this.iterable[Symbol.iterator](),
+            this.context,
+            this.executionContextStorage,
+        );
+    }
+}
 
 /**
  * IMPORT_PATH: `"eridu-tech/execution-context"`
@@ -157,34 +265,47 @@ export class ExecutionContext implements IExecutionContext {
         return this.current.when(condition, ...invocables);
     }
 
-    run<TValue>(invocable: Invocable<[], TValue>): TValue {
+    private snapshot(): ICopyableContext {
         const currentContext = this.executionContextStorage.get();
-        const contextToRun =
-            currentContext === null
-                ? new Context(new Map())
-                : currentContext.copy();
-        return this.executionContextStorage.run(contextToRun, () => {
+        if (currentContext === null) {
+            return new Context(new Map());
+        }
+        return currentContext.copy();
+    }
+
+    run<TValue>(invocable: Invocable<[], TValue>): TValue {
+        return this.executionContextStorage.run(this.snapshot(), () => {
             return callInvocable(invocable);
         });
+    }
+
+    runStream<TValue>(iterable: AsyncIterable<TValue>): AsyncIterable<TValue>;
+    runStream<TValue>(iterable: Iterable<TValue>): Iterable<TValue>;
+    runStream<TValue>(
+        iterable: Iterable<TValue> | AsyncIterable<TValue>,
+    ): Iterable<TValue> | AsyncIterable<TValue> {
+        if (isAsyncIterable(iterable)) {
+            return new AsyncIterableWithContext(
+                iterable,
+                this.snapshot(),
+                this.executionContextStorage,
+            );
+        }
+        return new IterableWithContext(
+            iterable,
+            this.snapshot(),
+            this.executionContextStorage,
+        );
     }
 
     bind<TArgs extends Array<unknown>, TReturn>(
         fn: Invocable<[...args: TArgs], TReturn>,
     ): InvocableFn<[...args: TArgs], TReturn> {
-        // Capture the context at bind time
-        const currentContext = this.executionContextStorage.get();
-        const capturedContext =
-            currentContext === null
-                ? new Context(new Map())
-                : currentContext.copy();
-
+        const context = this.snapshot();
         return (...args: TArgs): TReturn => {
-            return this.executionContextStorage.run(
-                capturedContext.copy(),
-                () => {
-                    return callInvocable(fn, ...args);
-                },
-            );
+            return this.executionContextStorage.run(context, () => {
+                return callInvocable(fn, ...args);
+            });
         };
     }
 }

@@ -427,6 +427,9 @@ export type IExecutionContextBase = {
      */
     run<TValue>(invocable: Invocable<[], TValue>): TValue;
 
+    runStream<TValue>(iterable: AsyncIterable<TValue>): AsyncIterable<TValue>;
+    runStream<TValue>(iterable: Iterable<TValue>): Iterable<TValue>;
+
     /**
      * Binds a function to this execution context.
      *

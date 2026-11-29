@@ -42,6 +42,24 @@ You can bind a function to the current context, so it always executes with the c
 
 ```
 
+### Running streams with context
+
+You can wrap an iterable so the iterable's own code runs inside a snapshot of the current context with `runStream()`. Both `Iterable` and `AsyncIterable` are supported, and the returned value is an iterable of the same kind. The source is not consumed until the returned iterable is iterated:
+
+```ts file=./samples/run-stream.ts
+
+```
+
+The snapshot is captured when `runStream()` is called, not when iteration starts, so a stream created inside `run()` can still be iterated after the run has returned. Only the iterable's code sees the snapshot: the consumer's loop body keeps its own context, and mutations made inside the stream do not leak into the surrounding context.
+
+```ts file=./samples/run-stream-async.ts
+
+```
+
+:::info
+Early exit (`break` or `iterator.return()`) and `iterator.throw()` also execute the iterable's `finally` and `catch` blocks inside the snapshot.
+:::
+
 ## Patterns
 
 ### Type safety with context tokens
@@ -79,13 +97,14 @@ The library includes several contracts that separate concerns for different use 
 
 - `IReadableContext`: Read-only access to context values (safe for consumers that should not mutate context).
 - `IContext`: Adds all mutation methods (put, update, remove, etc.) for full context management.
-- `IExecutionContextBase`: Adds execution boundary methods (run, bind) for context propagation and isolation.
+- `IExecutionContextBase`: Adds execution boundary methods (run, bind, runStream) for context propagation and isolation.
 - `IExecutionContext`: Combines all of the above for complete context management and execution.
 
 #### `IExecutionContextBase`
 
 - `run(invocable)` — Runs a function within the current execution-context. All context values are accessible during execution.
 - `bind(fn)` — Returns a new function that, when called, executes the original function within the captured context.
+- `runStream(iterable)` — Wraps an `Iterable` or `AsyncIterable` so the iterable's own code executes within a snapshot of the captured context.
 
 #### `IContext`
 
