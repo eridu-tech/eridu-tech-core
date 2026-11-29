@@ -2,28 +2,65 @@
  * @module HttpRouter
  */
 
+import {
+    isMultipartRequest,
+    MultipartParseError,
+} from "@remix-run/multipart-parser/future";
 import { v4 } from "uuid";
 
+import { MultipartParsingError } from "@/http-router/contracts/temp-file-storage-adapter.errors.js";
 import { collectMultipartFields } from "@/http-router/implementations/middlewares/with-temp-file-storage/collect-multipart-fields.js";
+import { ParsedMultipartRequest } from "@/http-router/implementations/middlewares/with-temp-file-storage/parsed-multipart-request.js";
 import { resolveInvocable } from "@/utilities/_module-exports.js";
 
 import type { MultipartParserOptions } from "@remix-run/multipart-parser/future";
 
-import type { WinterTcMiddleware } from "@/http-router/contracts/_module-exports.js";
-import type { ITempFileStorageAdapter } from "@/http-router/implementations/middlewares/with-temp-file-storage/temp-file-storage-adapter.contract.js";
+import type {
+    ITempFileStorageAdapter,
+    WinterTcMiddleware,
+} from "@/http-router/contracts/_module-exports.js";
 import type { Invocable } from "@/utilities/_module-exports.js";
 
 /**
+ * Settings for {@link withTempFileStorage}.
+ *
  * IMPORT_PATH: `"eridu-tech/http-router/middlewares"`
  * @group Implementations
  */
 export type WithTempFileStorageSettings = {
+    /**
+     * Storage used to persist uploaded file parts.
+     */
     adapter: ITempFileStorageAdapter;
+
+    /**
+     * Limits and behavior passed to the multipart parser, such as
+     * `maxFileSize`, `maxParts`, and `maxTotalSize`.
+     */
     multipartSettings?: MultipartParserOptions;
+
+    /**
+     * Creates unique ids for stored files and for parts without a field name.
+     * Accepts a function or an invocable object. Defaults to UUID v4.
+     */
     createFileId?: Invocable<[], string>;
 };
 
 /**
+ * Middleware that parses `multipart/form-data` requests before they reach
+ * the next handler.
+ *
+ * File parts are written to the configured {@link ITempFileStorageAdapter}.
+ * The request passed to `next` has a `formData()` method that returns the
+ * already-parsed fields, so the body is not read again. Non-multipart
+ * requests are passed through unchanged.
+ *
+ * @param settings - Storage adapter and optional parser/id settings.
+ * @returns A middleware that exposes parsed multipart fields through
+ *   `request.formData()`.
+ * @throws {MultipartParsingError} When the multipart body can't be parsed. The
+ *   original parser error is available on the error's `cause`.
+ *
  * IMPORT_PATH: `"eridu-tech/http-router/middlewares"`
  * @group Implementations
  */
@@ -34,12 +71,24 @@ export function withTempFileStorage(
     const resolvedCreateFileId = resolveInvocable(createFileId);
 
     return async (request, next) => {
-        const multipartFields = await collectMultipartFields({
-            request,
-            adapter,
-            createFileId: resolvedCreateFileId,
-            multipartSettings,
-        });
-        return next(request);
+        try {
+            if (!isMultipartRequest(request)) {
+                return await next(request);
+            }
+            const multipartFields = await collectMultipartFields({
+                request,
+                adapter,
+                createFileId: resolvedCreateFileId,
+                multipartSettings,
+            });
+            return await next(
+                new ParsedMultipartRequest(request, multipartFields),
+            );
+        } catch (error: unknown) {
+            if (error instanceof MultipartParseError) {
+                throw MultipartParsingError.create(error);
+            }
+            throw error;
+        }
     };
 }
