@@ -2,9 +2,11 @@
  * @module ExecutionContext
  */
 
+import { AsyncIterableWithContext } from "@/execution-context/implementations/derivables/execution-context/async-iterable-with-context.js";
 import { Context } from "@/execution-context/implementations/derivables/execution-context/context.js";
+import { IterableWithContext } from "@/execution-context/implementations/derivables/execution-context/iterable-with-context.js";
 import { NoOpContext } from "@/execution-context/implementations/derivables/execution-context/no-op-context.js";
-import { callInvocable } from "@/utilities/_module-exports.js";
+import { callInvocable, isAsyncIterable } from "@/utilities/_module-exports.js";
 
 import type {
     ContextToken,
@@ -157,34 +159,47 @@ export class ExecutionContext implements IExecutionContext {
         return this.current.when(condition, ...invocables);
     }
 
-    run<TValue>(invocable: Invocable<[], TValue>): TValue {
+    private snapshot(): ICopyableContext {
         const currentContext = this.executionContextStorage.get();
-        const contextToRun =
-            currentContext === null
-                ? new Context(new Map())
-                : currentContext.copy();
-        return this.executionContextStorage.run(contextToRun, () => {
+        if (currentContext === null) {
+            return new Context(new Map());
+        }
+        return currentContext.copy();
+    }
+
+    run<TValue>(invocable: Invocable<[], TValue>): TValue {
+        return this.executionContextStorage.run(this.snapshot(), () => {
             return callInvocable(invocable);
         });
+    }
+
+    runStream<TValue>(iterable: AsyncIterable<TValue>): AsyncIterable<TValue>;
+    runStream<TValue>(iterable: Iterable<TValue>): Iterable<TValue>;
+    runStream<TValue>(
+        iterable: Iterable<TValue> | AsyncIterable<TValue>,
+    ): Iterable<TValue> | AsyncIterable<TValue> {
+        if (isAsyncIterable(iterable)) {
+            return new AsyncIterableWithContext(
+                iterable,
+                this.snapshot(),
+                this.executionContextStorage,
+            );
+        }
+        return new IterableWithContext(
+            iterable,
+            this.snapshot(),
+            this.executionContextStorage,
+        );
     }
 
     bind<TArgs extends Array<unknown>, TReturn>(
         fn: Invocable<[...args: TArgs], TReturn>,
     ): InvocableFn<[...args: TArgs], TReturn> {
-        // Capture the context at bind time
-        const currentContext = this.executionContextStorage.get();
-        const capturedContext =
-            currentContext === null
-                ? new Context(new Map())
-                : currentContext.copy();
-
+        const context = this.snapshot();
         return (...args: TArgs): TReturn => {
-            return this.executionContextStorage.run(
-                capturedContext.copy(),
-                () => {
-                    return callInvocable(fn, ...args);
-                },
-            );
+            return this.executionContextStorage.run(context, () => {
+                return callInvocable(fn, ...args);
+            });
         };
     }
 }

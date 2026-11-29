@@ -51,6 +51,23 @@ describe(
 
                 expect(result).toBe("result");
             });
+            test("Should delegate runStream:", () => {
+                const token = contextToken<number>("counter");
+
+                const result = executionContext.run(() => {
+                    executionContext.put(token, 1);
+
+                    return [
+                        ...executionContext.runStream(
+                            (function* () {
+                                yield executionContext.get(token);
+                            })(),
+                        ),
+                    ];
+                });
+
+                expect(result).toEqual([1]);
+            });
             test("Should delegate reads and writes:", () => {
                 const token = contextToken<string>("token");
 

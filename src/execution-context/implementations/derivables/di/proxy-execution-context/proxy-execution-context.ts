@@ -2,6 +2,8 @@
  * @module ExecutionContext
  */
 
+import { isAsyncIterable } from "@/utilities/_module-exports.js";
+
 import type {
     DiToken,
     IServiceResolver,
@@ -68,6 +70,20 @@ export class ProxyExecutionContext implements IExecutionContext {
         return this.container
             .resolveOrFail(this.executionContextToken)
             .run(invocable);
+    }
+
+    runStream<TValue>(iterable: AsyncIterable<TValue>): AsyncIterable<TValue>;
+    runStream<TValue>(iterable: Iterable<TValue>): Iterable<TValue>;
+    runStream<TValue>(
+        iterable: Iterable<TValue> | AsyncIterable<TValue>,
+    ): Iterable<TValue> | AsyncIterable<TValue> {
+        const executionContext = this.container.resolveOrFail(
+            this.executionContextToken,
+        );
+        if (isAsyncIterable(iterable)) {
+            return executionContext.runStream(iterable);
+        }
+        return executionContext.runStream(iterable);
     }
 
     bind<TArgs extends Array<unknown>, TReturn>(

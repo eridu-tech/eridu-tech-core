@@ -19,6 +19,7 @@ The `ProxyExecutionContext` class provides an [`IExecutionContext`](../execution
 The proxy supports the `IExecutionContext` operations:
 
 - `run(invocable)` resolves the execution context and runs the invocable inside its context.
+- `runStream(iterable)` resolves the execution context and wraps the iterable so its own code runs inside that context's snapshot.
 - Reads such as `get`, `exists`, `missing`, `contains`, `getOr` and `getOrFail` resolve the execution context for each operation.
 - Mutations such as `put`, `add`, `update`, `remove` and `when` return an `IContext`. A chain of mutations reuses a single resolution, so chained mutations are applied to the same execution context.
 
