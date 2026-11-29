@@ -94,9 +94,9 @@ export class ProxySharedLock<
         return this.getSharedLock().runReaderOrFail(asyncInvocable);
     }
 
-    runReaderStream<TValue, TNext>(
-        stream: AsyncIterable<TValue, TNext>,
-    ): AsyncIterable<TValue, TNext> {
+    runReaderStream<TValue>(
+        stream: AsyncIterable<TValue>,
+    ): ReadableStream<TValue> {
         return this.getSharedLock().runReaderStream(stream);
     }
 
@@ -130,9 +130,9 @@ export class ProxySharedLock<
         return this.getSharedLock().runWriterOrFail(asyncInvocable);
     }
 
-    runWriterStream<TValue, TNext>(
-        stream: AsyncIterable<TValue, TNext>,
-    ): AsyncIterable<TValue, TNext> {
+    runWriterStream<TValue>(
+        stream: AsyncIterable<TValue>,
+    ): ReadableStream<TValue> {
         return this.getSharedLock().runWriterStream(stream);
     }
 
