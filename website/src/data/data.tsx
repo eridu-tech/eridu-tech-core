@@ -26,6 +26,7 @@ import {
     Zap,
     Globe,
     HardDrive,
+    FileText,
     Radio,
     CircuitBoard,
     ArrowLeftRight,
@@ -461,6 +462,19 @@ const EXISTING_UTILITIES_RECORD = {
             <>
                 Wrap sensitive values so string conversion is redacted, with
                 explicit access and an optional serialization transformer.
+            </>
+        ),
+    } satisfies ComponentItemProps,
+    LAZY_FILE: {
+        name: "LazyFile",
+        icon: <FileText size="1.5rem" strokeWidth={1.5} />,
+        title: <>LazyFile</>,
+        link: "/docs/components/utilities/lazy_file",
+        maturity: 80,
+        description: (
+            <>
+                Lazy Blob and File implementations that read their content on
+                demand from arrays, async iterables, or streamed sources.
             </>
         ),
     } satisfies ComponentItemProps,
@@ -936,6 +950,7 @@ export const UTILITIES_EXISTING_ITEMS: ComponentItemProps[] = [
     COMPONENT_RECORD.INVOCABLE,
     COMPONENT_RECORD.CODEC,
     COMPONENT_RECORD.SECRET,
+    COMPONENT_RECORD.LAZY_FILE,
 ];
 
 export const EXISTING_ITEMS: ComponentItemProps[] = [
