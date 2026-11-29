@@ -102,11 +102,13 @@ export class OnStreamLifeCycle<TValue> implements AsyncIterable<TValue> {
         await this.beforeStart();
         try {
             await this.start();
+            let lastItem: unknown;
             for await (const item of this.settings.stream) {
                 await this.settings.onBeforeProcess?.(item);
-                yield item;
+                lastItem = yield item;
                 await this.settings.onAfterProcess?.(item);
             }
+            return lastItem;
         } catch (error: unknown) {
             await this.failure(error);
             throw error;

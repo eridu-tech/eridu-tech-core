@@ -94,9 +94,7 @@ export class ProxySemaphore<
         return this.getSemaphore().runOrFail(asyncInvocable);
     }
 
-    runStream<TValue, TNext>(
-        stream: AsyncIterable<TValue, TNext>,
-    ): AsyncIterable<TValue, TNext> {
+    runStream<TValue>(stream: AsyncIterable<TValue>): ReadableStream<TValue> {
         return this.getSemaphore().runStream(stream);
     }
 

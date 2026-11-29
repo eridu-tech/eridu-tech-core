@@ -34,8 +34,8 @@ export class NoOpPool<TClient> implements IGenericPool<TClient> {
     runStream<TValue>(
         stream: AsyncIterable<TValue>,
         _client: TClient,
-    ): AsyncIterable<TValue> {
-        return stream;
+    ): ReadableStream<TValue> {
+        return ReadableStream.from(stream);
     }
 
     acquireOrFail(): Promise<TClient> {

@@ -296,10 +296,12 @@ export class QueuePool<TClient> implements IGenericPool<TClient> {
     runStream<TValue>(
         stream: AsyncIterable<TValue>,
         client: TClient,
-    ): AsyncIterable<TValue> {
-        return new OnStreamLifeCycle({
-            stream,
-            onEnd: () => this._release(client),
-        });
+    ): ReadableStream<TValue> {
+        return ReadableStream.from(
+            new OnStreamLifeCycle({
+                stream,
+                onEnd: () => this._release(client),
+            }),
+        );
     }
 }

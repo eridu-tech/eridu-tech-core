@@ -130,18 +130,20 @@ export class SharedLock implements ISharedLock, InternalSerdeIdentifiable {
         }
     }
 
-    runReaderStream<TValue, TNext>(
-        stream: AsyncIterable<TValue, TNext>,
-    ): AsyncIterable<TValue, TNext> {
-        return new OnStreamLifeCycle({
-            stream,
-            onBeforeStart: async () => {
-                await this.acquireReaderOrFail();
-            },
-            onEnd: async () => {
-                await this.releaseReader();
-            },
-        });
+    runReaderStream<TValue>(
+        stream: AsyncIterable<TValue>,
+    ): ReadableStream<TValue> {
+        return ReadableStream.from(
+            new OnStreamLifeCycle({
+                stream,
+                onBeforeStart: async () => {
+                    await this.acquireReaderOrFail();
+                },
+                onEnd: async () => {
+                    await this.releaseReader();
+                },
+            }),
+        );
     }
 
     async acquireReader(): Promise<boolean> {
@@ -209,18 +211,20 @@ export class SharedLock implements ISharedLock, InternalSerdeIdentifiable {
         }
     }
 
-    runWriterStream<TValue, TNext>(
-        stream: AsyncIterable<TValue, TNext>,
-    ): AsyncIterable<TValue, TNext> {
-        return new OnStreamLifeCycle({
-            stream,
-            onBeforeStart: async () => {
-                await this.acquireWriterOrFail();
-            },
-            onEnd: async () => {
-                await this.releaseWriter();
-            },
-        });
+    runWriterStream<TValue>(
+        stream: AsyncIterable<TValue>,
+    ): ReadableStream<TValue> {
+        return ReadableStream.from(
+            new OnStreamLifeCycle({
+                stream,
+                onBeforeStart: async () => {
+                    await this.acquireWriterOrFail();
+                },
+                onEnd: async () => {
+                    await this.releaseWriter();
+                },
+            }),
+        );
     }
 
     async acquireWriter(): Promise<boolean> {

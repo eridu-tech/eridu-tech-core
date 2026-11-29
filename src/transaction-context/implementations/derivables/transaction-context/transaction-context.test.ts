@@ -64,6 +64,34 @@ async function captureError(promise: Promise<unknown>): Promise<unknown> {
     }
 }
 
+async function collectStream<TValue>(
+    stream: ReadableStream<TValue>,
+): Promise<Array<TValue>> {
+    const values: Array<TValue> = [];
+    const reader = stream.getReader();
+    for (;;) {
+        const result = await reader.read();
+        if (result.done) {
+            return values;
+        }
+        values.push(result.value);
+    }
+}
+
+async function* createStream(...items: Array<string>): AsyncIterable<string> {
+    await Promise.resolve();
+    yield* items;
+}
+
+async function* createFailingStream(
+    error: Error,
+    ...items: Array<string>
+): AsyncIterable<string> {
+    await Promise.resolve();
+    yield* items;
+    throw error;
+}
+
 describe(
     "class: TransactionContext",
     { tags: ["Derivables", "Implementations", "TransactionContext"] },
@@ -484,6 +512,370 @@ describe(
                 }).toThrow(
                     "run() was called with a propagation mode but no asyncInvocable",
                 );
+            });
+        });
+        describe("method: runStream", () => {
+            describe("TRANSACTION_PROPAGATION.REQUIRED", () => {
+                test("Should not start a transaction until the stream is read", async () => {
+                    const { transactionContext, start, commit } =
+                        createTransactionContext();
+
+                    const stream = transactionContext.runStream(
+                        createStream("first"),
+                    );
+
+                    expect(start).not.toHaveBeenCalled();
+                    expect(commit).not.toHaveBeenCalled();
+                    await expect(collectStream(stream)).resolves.toEqual([
+                        "first",
+                    ]);
+                    expect(start).toHaveBeenCalledOnce();
+                    expect(commit).toHaveBeenCalledOnce();
+                });
+                test("Should start a transaction when the stream is read and commit it when the stream ends", async () => {
+                    const { transactionContext, start, commit, abort } =
+                        createTransactionContext();
+
+                    const values = await collectStream(
+                        transactionContext.runStream(
+                            TRANSACTION_PROPAGATION.REQUIRED,
+                            createStream("first", "second"),
+                        ),
+                    );
+
+                    expect(values).toEqual(["first", "second"]);
+                    expect(start).toHaveBeenCalledOnce();
+                    expect(commit).toHaveBeenCalledOnce();
+                    expect(abort).not.toHaveBeenCalled();
+                });
+                test("Should use REQUIRED propagation when only an iterable is given", async () => {
+                    const { transactionContext, start, commit, abort } =
+                        createTransactionContext();
+
+                    const values = await collectStream(
+                        transactionContext.runStream(
+                            createStream("first", "second"),
+                        ),
+                    );
+
+                    expect(values).toEqual(["first", "second"]);
+                    expect(start).toHaveBeenCalledOnce();
+                    expect(commit).toHaveBeenCalledOnce();
+                    expect(abort).not.toHaveBeenCalled();
+                });
+                test("Should forward every value of the iterable in order", async () => {
+                    const { transactionContext } = createTransactionContext();
+
+                    const values = await collectStream(
+                        transactionContext.runStream(
+                            createStream("first", "second", "third"),
+                        ),
+                    );
+
+                    expect(values).toEqual(["first", "second", "third"]);
+                });
+                test("Should commit the transaction when the consumer stops reading early", async () => {
+                    const { transactionContext, commit, abort } =
+                        createTransactionContext();
+
+                    const reader = transactionContext
+                        .runStream(createStream("first", "second"))
+                        .getReader();
+
+                    await expect(reader.read()).resolves.toEqual({
+                        done: false,
+                        value: "first",
+                    });
+                    await reader.cancel();
+
+                    expect(commit).toHaveBeenCalledOnce();
+                    expect(abort).not.toHaveBeenCalled();
+                });
+                test("Should wrap a start failure in a StartTransactionError", async () => {
+                    const { transactionContext, start, commit, abort } =
+                        createTransactionContext();
+                    const startFailure = new Error("start failed");
+                    start.mockRejectedValueOnce(startFailure);
+
+                    const error = await captureError(
+                        collectStream(
+                            transactionContext.runStream(createStream("first")),
+                        ),
+                    );
+
+                    expect(error).toBeInstanceOf(StartTransactionError);
+                    expect((error as StartTransactionError).cause).toBe(
+                        startFailure,
+                    );
+                    expect(start).toHaveBeenCalledOnce();
+                    expect(commit).not.toHaveBeenCalled();
+                    expect(abort).not.toHaveBeenCalled();
+                });
+                test("Should wrap a commit failure in a CommitTransactionError and not abort", async () => {
+                    const { transactionContext, commit, abort } =
+                        createTransactionContext();
+                    const commitFailure = new Error("commit failed");
+                    commit.mockRejectedValueOnce(commitFailure);
+
+                    const error = await captureError(
+                        collectStream(
+                            transactionContext.runStream(createStream("first")),
+                        ),
+                    );
+
+                    expect(error).toBeInstanceOf(CommitTransactionError);
+                    expect((error as CommitTransactionError).cause).toBe(
+                        commitFailure,
+                    );
+                    expect(commit).toHaveBeenCalledOnce();
+                    expect(abort).not.toHaveBeenCalled();
+                });
+                test("Should abort and error the stream when the iterable throws", async () => {
+                    const { transactionContext, commit, abort } =
+                        createTransactionContext();
+                    const iterableError = new Error("stream failed");
+
+                    const error = await captureError(
+                        collectStream(
+                            transactionContext.runStream(
+                                createFailingStream(iterableError),
+                            ),
+                        ),
+                    );
+
+                    expect(error).toBe(iterableError);
+                    expect(commit).not.toHaveBeenCalled();
+                    expect(abort).toHaveBeenCalledOnce();
+                });
+                test("Should wrap an abort failure in an AbortTransactionError", async () => {
+                    const { transactionContext, abort } =
+                        createTransactionContext();
+                    const abortFailure = new Error("abort failed");
+                    abort.mockRejectedValueOnce(abortFailure);
+
+                    const error = await captureError(
+                        collectStream(
+                            transactionContext.runStream(
+                                createFailingStream(new Error("stream failed")),
+                            ),
+                        ),
+                    );
+
+                    expect(error).toBeInstanceOf(AbortTransactionError);
+                    expect((error as AbortTransactionError).cause).toBe(
+                        abortFailure,
+                    );
+                    expect(abort).toHaveBeenCalledOnce();
+                });
+                test("Should stream the iterable without a transaction when the adapter does not start a transaction", async () => {
+                    const { transactionContext, start, commit, abort } =
+                        createTransactionContext();
+                    start.mockResolvedValueOnce(null);
+
+                    const values = await collectStream(
+                        transactionContext.runStream(createStream("first")),
+                    );
+
+                    expect(values).toEqual(["first"]);
+                    expect(start).toHaveBeenCalledOnce();
+                    expect(commit).not.toHaveBeenCalled();
+                    expect(abort).not.toHaveBeenCalled();
+                });
+                test("Should reuse the active transaction when the stream is read inside run", async () => {
+                    const { transactionContext, start, commit, abort } =
+                        createTransactionContext();
+
+                    await transactionContext.run(
+                        TRANSACTION_PROPAGATION.REQUIRED,
+                        async () => {
+                            const values = await collectStream(
+                                transactionContext.runStream(
+                                    createStream("first", "second"),
+                                ),
+                            );
+                            expect(values).toEqual(["first", "second"]);
+                            expect(transactionContext.transaction).toBe(
+                                transactionClient,
+                            );
+                        },
+                    );
+
+                    expect(start).toHaveBeenCalledOnce();
+                    expect(commit).toHaveBeenCalledOnce();
+                    expect(abort).not.toHaveBeenCalled();
+                });
+                test("Should start a new transaction for every sequential stream", async () => {
+                    const { transactionContext, start, commit } =
+                        createTransactionContext();
+
+                    await collectStream(
+                        transactionContext.runStream(createStream("first")),
+                    );
+                    await collectStream(
+                        transactionContext.runStream(createStream("second")),
+                    );
+
+                    expect(start).toHaveBeenCalledTimes(2);
+                    expect(commit).toHaveBeenCalledTimes(2);
+                });
+            });
+            describe("TRANSACTION_PROPAGATION.SUPPORTS", () => {
+                test("Should stream the iterable without starting a transaction", async () => {
+                    const { transactionContext, start, commit, abort } =
+                        createTransactionContext();
+
+                    const values = await collectStream(
+                        transactionContext.runStream(
+                            TRANSACTION_PROPAGATION.SUPPORTS,
+                            createStream("first"),
+                        ),
+                    );
+
+                    expect(values).toEqual(["first"]);
+                    expect(start).not.toHaveBeenCalled();
+                    expect(commit).not.toHaveBeenCalled();
+                    expect(abort).not.toHaveBeenCalled();
+                });
+                test("Should propagate the iterable error without starting a transaction", async () => {
+                    const { transactionContext, start } =
+                        createTransactionContext();
+                    const iterableError = new Error("stream failed");
+
+                    const error = await captureError(
+                        collectStream(
+                            transactionContext.runStream(
+                                TRANSACTION_PROPAGATION.SUPPORTS,
+                                createFailingStream(iterableError),
+                            ),
+                        ),
+                    );
+
+                    expect(error).toBe(iterableError);
+                    expect(start).not.toHaveBeenCalled();
+                });
+                test("Should keep the transaction of the surrounding scope visible", async () => {
+                    const { transactionContext, start } =
+                        createTransactionContext();
+                    const seen: Array<boolean> = [];
+
+                    async function* observeTransaction(): AsyncIterable<string> {
+                        await Promise.resolve();
+                        seen.push(transactionContext.isInTransaction);
+                        yield "first";
+                    }
+
+                    await transactionContext.run(
+                        TRANSACTION_PROPAGATION.REQUIRED,
+                        async () => {
+                            const values = await collectStream(
+                                transactionContext.runStream(
+                                    TRANSACTION_PROPAGATION.SUPPORTS,
+                                    observeTransaction(),
+                                ),
+                            );
+                            expect(values).toEqual(["first"]);
+                        },
+                    );
+
+                    expect(seen).toEqual([true]);
+                    expect(start).toHaveBeenCalledOnce();
+                });
+            });
+            describe("TRANSACTION_PROPAGATION.MANDATORY", () => {
+                test("Should error the stream with a MandatoryPropagationError when no transaction is active", async () => {
+                    const { transactionContext, start } =
+                        createTransactionContext();
+
+                    const error = await captureError(
+                        collectStream(
+                            transactionContext.runStream(
+                                TRANSACTION_PROPAGATION.MANDATORY,
+                                createStream("first"),
+                            ),
+                        ),
+                    );
+
+                    expect(error).toBeInstanceOf(MandatoryPropagationError);
+                    expect((error as MandatoryPropagationError).message).toBe(
+                        `Cannot run with transaction propagation "MANDATORY" when no transaction is active`,
+                    );
+                    expect(start).not.toHaveBeenCalled();
+                });
+                test("Should stream the iterable when a transaction is active", async () => {
+                    const { transactionContext, start, commit, abort } =
+                        createTransactionContext();
+
+                    await transactionContext.run(
+                        TRANSACTION_PROPAGATION.REQUIRED,
+                        async () => {
+                            const values = await collectStream(
+                                transactionContext.runStream(
+                                    TRANSACTION_PROPAGATION.MANDATORY,
+                                    createStream("first"),
+                                ),
+                            );
+                            expect(values).toEqual(["first"]);
+                        },
+                    );
+
+                    expect(start).toHaveBeenCalledOnce();
+                    expect(commit).toHaveBeenCalledOnce();
+                    expect(abort).not.toHaveBeenCalled();
+                });
+            });
+            describe("TRANSACTION_PROPAGATION.NEVER", () => {
+                test("Should stream the iterable when no transaction is active", async () => {
+                    const { transactionContext, start } =
+                        createTransactionContext();
+
+                    const values = await collectStream(
+                        transactionContext.runStream(
+                            TRANSACTION_PROPAGATION.NEVER,
+                            createStream("first"),
+                        ),
+                    );
+
+                    expect(values).toEqual(["first"]);
+                    expect(start).not.toHaveBeenCalled();
+                });
+                test("Should error the stream with a NeverPropagationError when a transaction is active", async () => {
+                    const { transactionContext, commit, abort } =
+                        createTransactionContext();
+
+                    await transactionContext.run(
+                        TRANSACTION_PROPAGATION.REQUIRED,
+                        async () => {
+                            const error = await captureError(
+                                collectStream(
+                                    transactionContext.runStream(
+                                        TRANSACTION_PROPAGATION.NEVER,
+                                        createStream("first"),
+                                    ),
+                                ),
+                            );
+
+                            expect(error).toBeInstanceOf(NeverPropagationError);
+                            expect(
+                                (error as NeverPropagationError).message,
+                            ).toBe(
+                                `Cannot run with transaction propagation "NEVER" while a transaction is active`,
+                            );
+                        },
+                    );
+
+                    expect(commit).toHaveBeenCalledOnce();
+                    expect(abort).not.toHaveBeenCalled();
+                });
+            });
+            test("Should throw an UnexpectedError when a propagation mode is given without an iterable", () => {
+                const { transactionContext } = createTransactionContext();
+
+                expect(() => {
+                    void transactionContext.runStream(
+                        // @ts-expect-error - a propagation mode must be accompanied by an iterable
+                        TRANSACTION_PROPAGATION.REQUIRED,
+                    );
+                }).toThrow(UnexpectedError);
             });
         });
         describe("method: afterCommit", () => {

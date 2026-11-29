@@ -140,18 +140,22 @@ You can provide synchronous Invocable or async/promisable invocable as values fo
 :::
 
 The `runWriterStream` method keeps the shared-lock acquired as writer for the whole lifetime of a stream.
-It calls `acquireWriterOrFail` when iteration starts and calls `releaseWriter` once iteration finishes, whether the stream is drained, the consumer stops early or the stream throws.
+It takes an `AsyncIterable` and returns a `ReadableStream` that calls `acquireWriterOrFail` when the stream is first read and calls `releaseWriter` once the stream finishes, whether it is drained, the consumer stops early or the stream throws.
 
 ```ts file=./samples/shared-lock-run-writer-stream.ts
 
 ```
 
 :::info
-The writer lock is not acquired until the first value is requested, so creating the stream does not lock anything yet.
+The returned `ReadableStream` can be read with `getReader()`, handed to a web `Response`, or iterated with `for await … of`.
 :::
 
 :::info
-Note the stream throws an error, before yielding any value, when the shared-lock cannot be acquired as writer.
+The writer lock is not acquired until the stream is read, so creating the stream does not lock anything yet.
+:::
+
+:::info
+Note the stream errors, before yielding any value, when the shared-lock cannot be acquired as writer.
 :::
 
 ### Additional reader methods
@@ -184,18 +188,22 @@ You can provide synchronous Invocable or async/promisable invocable as values fo
 :::
 
 The `runReaderStream` method keeps a reader slot acquired for the whole lifetime of a stream.
-It calls `acquireReaderOrFail` when iteration starts and calls `releaseReader` once iteration finishes, whether the stream is drained, the consumer stops early or the stream throws.
+It takes an `AsyncIterable` and returns a `ReadableStream` that calls `acquireReaderOrFail` when the stream is first read and calls `releaseReader` once the stream finishes, whether it is drained, the consumer stops early or the stream throws.
 
 ```ts file=./samples/shared-lock-run-reader-stream.ts
 
 ```
 
 :::info
-A reader slot is not acquired until the first value is requested, so creating the stream does not take a slot yet.
+The returned `ReadableStream` can be read with `getReader()`, handed to a web `Response`, or iterated with `for await … of`.
 :::
 
 :::info
-Note the stream throws an error, before yielding any value, when the shared-lock cannot be acquired as reader.
+A reader slot is not acquired until the stream is read, so creating the stream does not take a slot yet.
+:::
+
+:::info
+Note the stream errors, before yielding any value, when the shared-lock cannot be acquired as reader.
 :::
 
 ### Additional methods

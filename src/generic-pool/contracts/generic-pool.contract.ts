@@ -53,14 +53,15 @@ export type IGenericPoolBase<TClient = unknown> = {
      * Binds a stream to a pooled client and releases that client once iteration
      * ends, including when the consumer stops early or the stream throws.
      *
-     * @param stream - The stream to bind to the client.
+     * @param stream - The async iterable to bind to the client.
      * @param client - An already acquired client, released once the stream ends.
-     * @returns The stream, which releases its client back to the pool when it ends.
+     * @returns A readable stream of `stream`'s values; the client is released back
+     * to the pool when the stream ends.
      */
     runStream<TValue>(
         stream: AsyncIterable<TValue>,
         client: TClient,
-    ): AsyncIterable<TValue>;
+    ): ReadableStream<TValue>;
 
     /**
      * Gets an available client from the pool.

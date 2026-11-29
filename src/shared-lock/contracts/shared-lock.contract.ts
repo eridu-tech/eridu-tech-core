@@ -9,12 +9,14 @@ import type { TimeSpan } from "@/time-span/implementations/_module-exports.js";
 import type { AsyncLazy, Invocable } from "@/utilities/_module-exports.js";
 
 /**
+ * Reader-side operations of a shared lock.
+ *
  * IMPORT_PATH: `"eridu-tech/shared-lock/contracts"`
  * @group Contracts
  */
 export type IReaderSemaphore = {
     /**
-     * The `runReaderOrFail` method wraps an {@link Invocable | `Invocable`} with the `acquireOrFail` and `release` method.
+     * The `runReaderOrFail` method wraps an {@link Invocable | `Invocable`} with the `acquireReaderOrFail` and `releaseReader` methods.
      * @throws {LimitReachedReaderSemaphoreError}
      * @throws {UnableToAcquireReaderSemaphoreError} If the shared-lock adapter fails with an unexpected error while acquiring a reader slot
      * @throws {UnableToReleaseReaderSemaphoreError} If the shared-lock adapter fails with an unexpected error while releasing the reader slot after the function completes
@@ -24,30 +26,30 @@ export type IReaderSemaphore = {
     ): Promise<TValue>;
 
     /**
-     * The `runReaderStream` method wraps an async iterable with the `acquireReaderOrFail` and `releaseReader` method.
+     * The `runReaderStream` method wraps an async iterable with the `acquireReaderOrFail` and `releaseReader` methods.
      * The reader slot is acquired when iteration starts and released once iteration finishes, fails or is stopped early.
      *
      * @template TValue - The type of the values yielded by the stream
      * @param stream - The stream to consume while holding the reader slot
-     * @returns The values of `stream`, wrapped in a shared-lock-aware async iterable
+     * @returns A readable stream of `stream`'s values; the reader slot is released when the stream ends
      * @throws {LimitReachedReaderSemaphoreError} If all reader slots are already acquired
      * @throws {UnableToAcquireReaderSemaphoreError} If the shared-lock adapter fails with an unexpected error while acquiring a reader slot
      * @throws {UnableToReleaseReaderSemaphoreError} If the shared-lock adapter fails with an unexpected error while releasing the reader slot
      */
-    runReaderStream<TValue, TNext>(
-        stream: AsyncIterable<TValue, TNext>,
-    ): AsyncIterable<TValue, TNext>;
+    runReaderStream<TValue>(
+        stream: AsyncIterable<TValue>,
+    ): ReadableStream<TValue>;
 
     /**
-     * The `acquireReader` method acquires an slots only if the slot limit is not reached.
+     * The `acquireReader` method acquires a reader slot only if the slot limit is not reached.
      *
-     * @returns Returns true if the slot limit is not reached otherwise false is returned.
+     * @returns Returns true if the reader slot was acquired, otherwise false.
      * @throws {UnableToAcquireReaderSemaphoreError} If the shared-lock adapter fails with an unexpected error while acquiring a reader slot
      */
     acquireReader(): Promise<boolean>;
 
     /**
-     * The `acquireReaderOrFail` method acquires an slots only if the slot limit is not reached.
+     * The `acquireReaderOrFail` method acquires a reader slot only if the slot limit is not reached.
      * Throws an error if the slot limit is reached.
      *
      * @throws {LimitReachedReaderSemaphoreError}
@@ -56,9 +58,9 @@ export type IReaderSemaphore = {
     acquireReaderOrFail(): Promise<void>;
 
     /**
-     * The `releaseReader` method releases the current slot.
+     * The `releaseReader` method releases the current reader slot.
      *
-     * @returns Returns true if the semaphore exists and has at least one busy slot or false.
+     * @returns Returns true if the reader slot was released, false if no reader slot was held.
      * @throws {UnableToReleaseReaderSemaphoreError} If the shared-lock adapter fails with an unexpected error while releasing the reader slot
      */
     releaseReader(): Promise<boolean>;
@@ -89,12 +91,14 @@ export type IReaderSemaphore = {
 };
 
 /**
+ * Writer-side operations of a shared lock.
+ *
  * IMPORT_PATH: `"eridu-tech/shared-lock/contracts"`
  * @group Contracts
  */
 export type IWriterLock = {
     /**
-     * The `runWriterOrFail` method wraps an {@link Invocable | `Invocable`} with the `acquireOrFail` and `release` method.
+     * The `runWriterOrFail` method wraps an {@link Invocable | `Invocable`} with the `acquireWriterOrFail` and `releaseWriter` methods.
      * @throws {FailedAcquireWriterLockError}
      * @throws {UnableToAcquireWriterLockError} If the shared-lock adapter fails with an unexpected error while acquiring a writer lock
      * @throws {UnableToReleaseWriterLockError} If the shared-lock adapter fails with an unexpected error while releasing the writer lock after the function completes
@@ -104,19 +108,19 @@ export type IWriterLock = {
     ): Promise<TValue>;
 
     /**
-     * The `runWriterStream` method wraps an async iterable with the `acquireWriterOrFail` and `releaseWriter` method.
+     * The `runWriterStream` method wraps an async iterable with the `acquireWriterOrFail` and `releaseWriter` methods.
      * The writer lock is acquired when iteration starts and released once iteration finishes, fails or is stopped early.
      *
      * @template TValue - The type of the values yielded by the stream
      * @param stream - The stream to consume while holding the writer lock
-     * @returns The values of `stream`, wrapped in a shared-lock-aware async iterable
+     * @returns A readable stream of `stream`'s values; the writer lock is released when the stream ends
      * @throws {FailedAcquireWriterLockError} If the lock is already acquired by a different owner
      * @throws {UnableToAcquireWriterLockError} If the shared-lock adapter fails with an unexpected error while acquiring a writer lock
      * @throws {UnableToReleaseWriterLockError} If the shared-lock adapter fails with an unexpected error while releasing the writer lock
      */
-    runWriterStream<TValue, TNext>(
-        stream: AsyncIterable<TValue, TNext>,
-    ): AsyncIterable<TValue, TNext>;
+    runWriterStream<TValue>(
+        stream: AsyncIterable<TValue>,
+    ): ReadableStream<TValue>;
 
     /**
      * The `acquireWriter` method acquires a lock only if the key is not already acquired by different owner.
@@ -138,7 +142,7 @@ export type IWriterLock = {
     /**
      * The `releaseWriter` method releases a lock if owned by the same owner.
      *
-     * @returns Returns true if the lock is released otherwise false is returned.
+     * @returns Returns true if the writer lock was released, false if it is not owned by this instance or does not exist.
      * @throws {UnableToReleaseWriterLockError} If the shared-lock adapter fails with an unexpected error while releasing the writer lock
      */
     releaseWriter(): Promise<boolean>;
@@ -172,11 +176,16 @@ export type IWriterLock = {
 };
 
 /**
+ * State and metadata methods for a shared lock instance.
+ *
  * IMPORT_PATH: `"eridu-tech/shared-lock/contracts"`
  * @group Contracts
  */
 export type ISharedLockStateMethods = {
     /**
+     * Returns the current state of the shared lock.
+     *
+     * @returns The current shared lock state.
      * @throws {UnableToGetStateSharedLockError} If the shared-lock adapter fails with an unexpected error while retrieving the shared lock state
      */
     getState(): Promise<ISharedLockState>;
@@ -203,6 +212,8 @@ export type ISharedLockStateMethods = {
 };
 
 /**
+ * Reader, writer and force-release operations of a shared lock.
+ *
  * IMPORT_PATH: `"eridu-tech/shared-lock/contracts"`
  * @group Contracts
  */
@@ -215,6 +226,8 @@ export type ISharedLockBase = IReaderSemaphore &
     };
 
 /**
+ * A complete shared lock combining its operations and state methods.
+ *
  * IMPORT_PATH: `"eridu-tech/shared-lock/contracts"`
  * @group Contracts
  */

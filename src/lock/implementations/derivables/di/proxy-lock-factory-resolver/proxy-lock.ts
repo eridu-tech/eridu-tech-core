@@ -88,9 +88,7 @@ export class ProxyLock<TAdapters extends string = string> implements ILock {
         return this.getLock().runOrFail(asyncInvocable);
     }
 
-    runStream<TValue, TNext>(
-        stream: AsyncIterable<TValue, TNext>,
-    ): AsyncIterable<TValue, TNext> {
+    runStream<TValue>(stream: AsyncIterable<TValue>): ReadableStream<TValue> {
         return this.getLock().runStream(stream);
     }
 

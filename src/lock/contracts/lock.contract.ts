@@ -73,15 +73,13 @@ export type ILockBase = {
      *
      * @template TValue - The type of the values yielded by the stream
      * @param stream - The stream to consume under lock
-     * @returns The values of `stream`, wrapped in a lock-aware async iterable
+     * @returns A readable stream of `stream`'s values; the lock is released when
+     * the stream ends
      * @throws {FailedAcquireLockError} If the lock is already held by a different owner
      * @throws {UnableToAcquireLockError} If the lock adapter fails with an unexpected error while acquiring the lock
-     * @throws {FailedReleaseLockError} If the lock is no longer held by this owner when the stream ends
      * @throws {UnableToReleaseLockError} If the lock adapter fails with an unexpected error while releasing the lock
      */
-    runStream<TValue, TNext>(
-        stream: AsyncIterable<TValue, TNext>,
-    ): AsyncIterable<TValue, TNext>;
+    runStream<TValue>(stream: AsyncIterable<TValue>): ReadableStream<TValue>;
 
     /**
      * Attempts to acquire the lock if not already held by another owner.
