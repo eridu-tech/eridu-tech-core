@@ -55,6 +55,9 @@ describe(
                     return callInvocable(asyncInvocable);
                     // eslint-disable-next-line @typescript-eslint/no-empty-object-type
                 }) as ITransactionContext<{}, {}>["run"],
+                runStream: () => {
+                    return new ReadableStream();
+                },
                 afterCommit: async (_asyncInvocable, _settings) => {},
             };
 

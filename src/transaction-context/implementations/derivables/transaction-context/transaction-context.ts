@@ -19,6 +19,9 @@ import {
     TRANSACTION_PROPAGATION,
 } from "@/transaction-context/contracts/_module-exports.js";
 import { NoOpTransactionAdapter } from "@/transaction-context/implementations/adapters/no-op-transaction-adapter/_module-exports.js";
+import { RunStreamWithMandatoryPropagation } from "@/transaction-context/implementations/derivables/transaction-context/run-stream-with-mandatory-propagation.js";
+import { RunStreamWithNeverPropagation } from "@/transaction-context/implementations/derivables/transaction-context/run-stream-with-never-propagation.js";
+import { RunStreamWithRequiredPropagation } from "@/transaction-context/implementations/derivables/transaction-context/run-stream-with-required-propagation.js";
 import {
     callInvocable,
     getConstructorName,
@@ -335,6 +338,76 @@ export class TransactionContext<
             return this.internalRun(
                 TRANSACTION_PROPAGATION.REQUIRED,
                 propagation,
+            );
+        }
+        throw UnexpectedError.create(
+            "run() was called with a propagation mode but no asyncInvocable",
+        );
+    }
+
+    private runStreamWithRequiredPropagation<TValue>(
+        iterable: AsyncIterable<TValue>,
+    ): AsyncIterable<TValue> {
+        return new RunStreamWithRequiredPropagation(
+            iterable,
+            this,
+            this.adapter,
+            this.executionContext,
+            this.token,
+        );
+    }
+
+    private runStreamWithSupportsPropagation<TValue>(
+        iterable: AsyncIterable<TValue>,
+    ): AsyncIterable<TValue> {
+        return iterable;
+    }
+
+    private runStreamWithMandatoryPropagation<TValue>(
+        iterable: AsyncIterable<TValue>,
+    ): AsyncIterable<TValue> {
+        return new RunStreamWithMandatoryPropagation(iterable, this);
+    }
+
+    private runStreamWithNeverPropagation<TValue>(
+        iterable: AsyncIterable<TValue>,
+    ): AsyncIterable<TValue> {
+        return new RunStreamWithNeverPropagation(iterable, this);
+    }
+
+    private internalRunStream<TValue>(
+        propagation: TransactionPropagation,
+        iterable: AsyncIterable<TValue>,
+    ): AsyncIterable<TValue> {
+        if (propagation === TRANSACTION_PROPAGATION.MANDATORY) {
+            return this.runStreamWithMandatoryPropagation(iterable);
+        } else if (propagation === TRANSACTION_PROPAGATION.NEVER) {
+            return this.runStreamWithNeverPropagation(iterable);
+        } else if (propagation === TRANSACTION_PROPAGATION.REQUIRED) {
+            return this.runStreamWithRequiredPropagation(iterable);
+        }
+        return this.runStreamWithSupportsPropagation(iterable);
+    }
+
+    runStream<TValue>(iterable: AsyncIterable<TValue>): ReadableStream<TValue>;
+    runStream<TValue>(
+        propagation: TransactionPropagation,
+        iterable: AsyncIterable<TValue>,
+    ): ReadableStream<TValue>;
+    runStream<TValue>(
+        propagation: TransactionPropagation | AsyncIterable<TValue>,
+        iterable?: AsyncIterable<TValue>,
+    ): ReadableStream<TValue> {
+        if (typeof propagation === "string" && iterable !== undefined) {
+            return ReadableStream.from(
+                this.internalRunStream(propagation, iterable),
+            );
+        } else if (typeof propagation !== "string") {
+            return ReadableStream.from(
+                this.internalRunStream(
+                    TRANSACTION_PROPAGATION.REQUIRED,
+                    propagation,
+                ),
             );
         }
         throw UnexpectedError.create(

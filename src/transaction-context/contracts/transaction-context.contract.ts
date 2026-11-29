@@ -76,6 +76,35 @@ export type ITransactionRunner = {
         propagation: TransactionPropagation,
         asyncInvocable: AsyncLazy<TValue>,
     ): Promise<TValue>;
+
+    /**
+     * Wraps an async iterable with a transaction using
+     * {@link TRANSACTION_PROPAGATION.REQUIRED | `REQUIRED`} propagation: reuses an
+     * active transaction, otherwise starts a new one.
+     *
+     * The transaction starts when the stream is read. A transaction started here is
+     * committed when the stream completes and aborted when the stream fails.
+     *
+     * @param iterable - The async iterable to wrap with the transaction.
+     * @returns A readable stream of the wrapped iterable's values.
+     */
+    runStream<TValue>(iterable: AsyncIterable<TValue>): ReadableStream<TValue>;
+
+    /**
+     * Wraps an async iterable with a transaction using the given
+     * {@link TransactionPropagation} mode.
+     *
+     * `SUPPORTS` streams without a transaction, `MANDATORY` fails when no transaction is
+     * active, and `NEVER` fails when one is active.
+     *
+     * @param propagation - How the stream relates to an existing transaction.
+     * @param iterable - The async iterable to wrap with the transaction.
+     * @returns A readable stream of the wrapped iterable's values.
+     */
+    runStream<TValue>(
+        propagation: TransactionPropagation,
+        iterable: AsyncIterable<TValue>,
+    ): ReadableStream<TValue>;
 };
 
 /**
@@ -142,7 +171,8 @@ export type ITransactionHooks = {
 };
 
 /**
- * Defines how {@link ITransactionContext.run | `run()`} should behave in relation to an
+ * Defines how {@link ITransactionContext.run | `run()`} and
+ * {@link ITransactionContext.runStream | `runStream()`} should behave in relation to an
  * existing transaction.
  * - `"REQUIRED"`: uses the existing transaction if available, otherwise starts a new one.
  * - `"SUPPORTS"`: uses the existing transaction if available, otherwise executes non-transactionally.
@@ -176,7 +206,8 @@ export const TRANSACTION_PROPAGATION = {
 
 /**
  * A propagation mode from {@link TRANSACTION_PROPAGATION} that controls how
- * {@link ITransactionRunner.run | `run()`} relates to an existing transaction.
+ * {@link ITransactionRunner.run | `run()`} and
+ * {@link ITransactionRunner.runStream | `runStream()`} relate to an existing transaction.
  *
  * IMPORT_PATH: `"eridu-tech/transaction-context/contracts"`
  * @group Contracts

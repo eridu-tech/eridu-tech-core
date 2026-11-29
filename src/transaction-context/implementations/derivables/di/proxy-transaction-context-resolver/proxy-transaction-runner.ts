@@ -27,6 +27,17 @@ export class ProxyTransactionRunner<
         private readonly adapterName: TAdapters | undefined,
     ) {}
 
+    runStream<TValue>(iterable: AsyncIterable<TValue>): ReadableStream<TValue>;
+    runStream<TValue>(
+        propagation: TransactionPropagation,
+        iterable: AsyncIterable<TValue>,
+    ): ReadableStream<TValue>;
+    // eslint-disable-next-line @typescript-eslint/require-await, @typescript-eslint/explicit-module-boundary-types
+    runStream(propagation: any, iterable?: any): ReadableStream {
+        // eslint-disable-next-line @typescript-eslint/no-unsafe-argument, @typescript-eslint/no-unsafe-return
+        return this.getRunner().runStream(propagation, iterable);
+    }
+
     private getRunner(): ITransactionRunner {
         const transactionContextResolver = this.container.resolveOrFail(
             this.resolverToken,
