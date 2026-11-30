@@ -145,21 +145,17 @@ export class KyselyCircuitBreakerAdapter
      * Note the `init` method needs to be called once before using the adapter.
      */
     async init(): Promise<void> {
-        // Should throw if the table already exists thats why the try catch is used.
-        try {
-            await this.trxCtx.client.schema
-                .createTable("circuitBreaker")
-                .addColumn("key", "varchar(255)", (col) =>
-                    col.primaryKey().notNull(),
-                )
-                .addColumn("data", this.isPostgres ? "jsonb" : "json", (col) =>
-                    col.notNull(),
-                )
-                .addColumn("lastTransitionFrom", "varchar(255)")
-                .execute();
-        } catch {
-            /* EMPTY */
-        }
+        await this.trxCtx.client.schema
+            .createTable("circuitBreaker")
+            .ifNotExists()
+            .addColumn("key", "varchar(255)", (col) =>
+                col.primaryKey().notNull(),
+            )
+            .addColumn("data", this.isPostgres ? "jsonb" : "json", (col) =>
+                col.notNull(),
+            )
+            .addColumn("lastTransitionFrom", "varchar(255)")
+            .execute();
     }
 
     /**
@@ -167,14 +163,10 @@ export class KyselyCircuitBreakerAdapter
      * Note all circuit breaker data will be removed.
      */
     async deInit(): Promise<void> {
-        // Should throw if the table does not exists thats why the try catch is used.
-        try {
-            await this.trxCtx.client.schema
-                .dropTable("circuitBreaker")
-                .execute();
-        } catch {
-            /* EMPTY */
-        }
+        await this.trxCtx.client.schema
+            .dropTable("circuitBreaker")
+            .ifExists()
+            .execute();
     }
 
     /**

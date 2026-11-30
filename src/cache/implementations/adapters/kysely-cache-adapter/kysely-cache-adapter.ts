@@ -94,28 +94,20 @@ export class KyselyCacheAdapter<TType = unknown>
     }
 
     async init(): Promise<void> {
-        // Should throw if the table already exists thats why the try catch is used.
-        try {
-            await this.transactionContext.client.schema
-                .createTable("cache")
-                .addColumn("key", "varchar(255)", (col) => col.primaryKey())
-                .addColumn("value", "varchar(255)", (col) => col.notNull())
-                .addColumn("expiration", "bigint")
-                .execute();
-        } catch {
-            /* EMPTY */
-        }
+        await this.transactionContext.client.schema
+            .createTable("cache")
+            .ifNotExists()
+            .addColumn("key", "varchar(255)", (col) => col.primaryKey())
+            .addColumn("value", "varchar(255)", (col) => col.notNull())
+            .addColumn("expiration", "bigint")
+            .execute();
 
-        // Should throw if the index already exists thats why the try catch is used.
-        try {
-            await this.transactionContext.client.schema
-                .createIndex("cache_expiration")
-                .on("cache")
-                .columns(["expiration"])
-                .execute();
-        } catch {
-            /* EMPTY */
-        }
+        await this.transactionContext.client.schema
+            .createIndex("cache_expiration")
+            .ifNotExists()
+            .on("cache")
+            .columns(["expiration"])
+            .execute();
     }
 
     /**
@@ -123,24 +115,15 @@ export class KyselyCacheAdapter<TType = unknown>
      * Note all cache data will be removed.
      */
     async deInit(): Promise<void> {
-        // Should throw if the index does not exists thats why the try catch is used.
-        try {
-            await this.transactionContext.client.schema
-                .dropIndex("cache_expiration")
-                .on("cache")
-                .execute();
-        } catch {
-            /* EMPTY */
-        }
+        await this.transactionContext.client.schema
+            .dropIndex("cache_expiration")
+            .ifExists()
+            .execute();
 
-        // Should throw if the table does not exists thats why the try catch is used.
-        try {
-            await this.transactionContext.client.schema
-                .dropTable("cache")
-                .execute();
-        } catch {
-            /* EMPTY */
-        }
+        await this.transactionContext.client.schema
+            .dropTable("cache")
+            .ifExists()
+            .execute();
     }
 
     async get(key: string): Promise<TType | null> {

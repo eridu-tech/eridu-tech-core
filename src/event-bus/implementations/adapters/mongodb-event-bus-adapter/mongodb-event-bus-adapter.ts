@@ -169,15 +169,10 @@ export class MongodbEventBusAdapter
     }
 
     async init(): Promise<void> {
-        // Should throw if the index already exists thats why the try catch is used.
-        try {
-            // MongoDB will remove event documents every minute once they're inserted.
-            await this.collection.createIndex("sendAt", {
-                expireAfterSeconds: this.expireAfterSeconds.toSeconds(),
-            });
-        } catch {
-            /* EMPTY */
-        }
+        // MongoDB will remove event documents every minute once they're inserted.
+        await this.collection.createIndex("sendAt", {
+            expireAfterSeconds: this.expireAfterSeconds.toSeconds(),
+        });
     }
 
     private mongodbListener = (

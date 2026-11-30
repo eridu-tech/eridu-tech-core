@@ -146,32 +146,24 @@ export class KyselyRateLimiterAdapter
      * Note the `init` method needs to be called once before using the adapter.
      */
     async init(): Promise<void> {
-        // Should throw if the table already exists thats why the try catch is used.
-        try {
-            await this.trxCtx.client.schema
-                .createTable("rateLimiter")
-                .addColumn("key", "varchar(255)", (col) =>
-                    col.primaryKey().notNull(),
-                )
-                .addColumn("data", this.isPostgres ? "jsonb" : "json", (col) =>
-                    col.notNull(),
-                )
-                .addColumn("expiration", "bigint")
-                .execute();
-        } catch {
-            /* EMPTY */
-        }
+        await this.trxCtx.client.schema
+            .createTable("rateLimiter")
+            .ifNotExists()
+            .addColumn("key", "varchar(255)", (col) =>
+                col.primaryKey().notNull(),
+            )
+            .addColumn("data", this.isPostgres ? "jsonb" : "json", (col) =>
+                col.notNull(),
+            )
+            .addColumn("expiration", "bigint")
+            .execute();
 
-        // Should throw if the index already exists thats why the try catch is used.
-        try {
-            await this.trxCtx.client.schema
-                .createIndex("rateLimiter_expiration")
-                .on("rateLimiter")
-                .column("expiration")
-                .execute();
-        } catch {
-            /* EMPTY */
-        }
+        await this.trxCtx.client.schema
+            .createIndex("rateLimiter_expiration")
+            .ifNotExists()
+            .on("rateLimiter")
+            .column("expiration")
+            .execute();
     }
 
     /**
@@ -179,22 +171,15 @@ export class KyselyRateLimiterAdapter
      * Note all rate-limiter data will be removed.
      */
     async deInit(): Promise<void> {
-        // Should throw if the index does not exists thats why the try catch is used.
-        try {
-            await this.trxCtx.client.schema
-                .dropIndex("rateLimiter_expiration")
-                .on("rateLimiter")
-                .execute();
-        } catch {
-            /* EMPTY */
-        }
+        await this.trxCtx.client.schema
+            .dropIndex("rateLimiter_expiration")
+            .ifExists()
+            .execute();
 
-        // Should throw if the table does not exists thats why the try catch is used.
-        try {
-            await this.trxCtx.client.schema.dropTable("rateLimiter").execute();
-        } catch {
-            /* EMPTY */
-        }
+        await this.trxCtx.client.schema
+            .dropTable("rateLimiter")
+            .ifExists()
+            .execute();
     }
 
     /**

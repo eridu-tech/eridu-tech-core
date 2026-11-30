@@ -81,22 +81,12 @@ export class KyselyLockAdapter
      * Note all lock data will be removed.
      */
     async deInit(): Promise<void> {
-        // Should throw if the index does not exists thats why the try catch is used.
-        try {
-            await this.trxCtx.client.schema
-                .dropIndex("lock_expiration")
-                .on("lock")
-                .execute();
-        } catch {
-            /* EMPTY */
-        }
+        await this.trxCtx.client.schema
+            .dropIndex("lock_expiration")
+            .ifExists()
+            .execute();
 
-        // Should throw if the table does not exists thats why the try catch is used.
-        try {
-            await this.trxCtx.client.schema.dropTable("lock").execute();
-        } catch {
-            /* EMPTY */
-        }
+        await this.trxCtx.client.schema.dropTable("lock").ifExists().execute();
     }
 
     /**
@@ -104,30 +94,22 @@ export class KyselyLockAdapter
      * Note the `init` method needs to be called once before using the adapter.
      */
     async init(): Promise<void> {
-        // Should throw if the table already exists thats why the try catch is used.
-        try {
-            await this.trxCtx.client.schema
-                .createTable("lock")
-                .addColumn("key", "varchar(255)", (col) =>
-                    col.primaryKey().notNull(),
-                )
-                .addColumn("owner", "varchar(255)", (col) => col.notNull())
-                .addColumn("expiration", "bigint")
-                .execute();
-        } catch {
-            /* EMPTY */
-        }
+        await this.trxCtx.client.schema
+            .createTable("lock")
+            .ifNotExists()
+            .addColumn("key", "varchar(255)", (col) =>
+                col.primaryKey().notNull(),
+            )
+            .addColumn("owner", "varchar(255)", (col) => col.notNull())
+            .addColumn("expiration", "bigint")
+            .execute();
 
-        // Should throw if the index already exists thats why the try catch is used.
-        try {
-            await this.trxCtx.client.schema
-                .createIndex("lock_expiration")
-                .on("lock")
-                .column("expiration")
-                .execute();
-        } catch {
-            /* EMPTY */
-        }
+        await this.trxCtx.client.schema
+            .createIndex("lock_expiration")
+            .ifNotExists()
+            .on("lock")
+            .column("expiration")
+            .execute();
     }
 
     async removeAllExpired(): Promise<void> {

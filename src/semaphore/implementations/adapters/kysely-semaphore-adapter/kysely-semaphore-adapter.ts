@@ -327,36 +327,28 @@ export class KyselySemaphoreAdapter
     }
 
     async init(): Promise<void> {
-        // Should throw if the table already exists thats why the try catch is used.
-        try {
-            await this.trxCtx.client.schema
-                .createTable("semaphore")
-                .addColumn("key", "varchar(255)", (col) =>
-                    col.notNull().primaryKey(),
-                )
-                .addColumn("limit", "integer", (col) => col.notNull())
-                .addColumn("slots", this.isPostgres ? "jsonb" : "json", (col) =>
-                    col.notNull(),
-                )
-                .addColumn(
-                    "expiration",
-                    this.isPostgres ? "double precision" : "real",
-                )
-                .execute();
-        } catch {
-            /* EMPTY */
-        }
+        await this.trxCtx.client.schema
+            .createTable("semaphore")
+            .ifNotExists()
+            .addColumn("key", "varchar(255)", (col) =>
+                col.notNull().primaryKey(),
+            )
+            .addColumn("limit", "integer", (col) => col.notNull())
+            .addColumn("slots", this.isPostgres ? "jsonb" : "json", (col) =>
+                col.notNull(),
+            )
+            .addColumn(
+                "expiration",
+                this.isPostgres ? "double precision" : "real",
+            )
+            .execute();
 
-        // Should throw if the index already exists thats why the try catch is used.
-        try {
-            await this.trxCtx.client.schema
-                .createIndex("semaphore_expiration")
-                .on("semaphore")
-                .column("expiration")
-                .execute();
-        } catch {
-            /* EMPTY */
-        }
+        await this.trxCtx.client.schema
+            .createIndex("semaphore_expiration")
+            .ifNotExists()
+            .on("semaphore")
+            .column("expiration")
+            .execute();
     }
 
     /**
@@ -364,22 +356,15 @@ export class KyselySemaphoreAdapter
      * Note all semaphore data will be removed.
      */
     async deInit(): Promise<void> {
-        // Should throw if the index does not exists thats why the try catch is used.
-        try {
-            await this.trxCtx.client.schema
-                .dropIndex("semaphore_expiration")
-                .on("semaphore")
-                .execute();
-        } catch {
-            /* EMPTY */
-        }
+        await this.trxCtx.client.schema
+            .dropIndex("semaphore_expiration")
+            .ifExists()
+            .execute();
 
-        // Should throw if the table does not exists thats why the try catch is used.
-        try {
-            await this.trxCtx.client.schema.dropTable("semaphore").execute();
-        } catch {
-            /* EMPTY */
-        }
+        await this.trxCtx.client.schema
+            .dropTable("semaphore")
+            .ifExists()
+            .execute();
     }
 
     async removeAllExpired(): Promise<void> {

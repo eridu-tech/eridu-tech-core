@@ -495,37 +495,26 @@ export class KyselySharedLockAdapter
     }
 
     async init(): Promise<void> {
-        // Should throw if the table already exists thats why the try catch is used.
-        try {
-            await this.trxCtx.client.schema
-                .createTable("sharedLock")
-                .addColumn("key", "varchar(255)", (col) =>
-                    col.notNull().primaryKey(),
-                )
-                .addColumn("writerLock", this.isPostgres ? "jsonb" : "json")
-                .addColumn(
-                    "readerSemaphore",
-                    this.isPostgres ? "jsonb" : "json",
-                )
-                .addColumn(
-                    "expiration",
-                    this.isPostgres ? "double precision" : "real",
-                )
-                .execute();
-        } catch {
-            /* EMPTY */
-        }
+        await this.trxCtx.client.schema
+            .createTable("sharedLock")
+            .ifNotExists()
+            .addColumn("key", "varchar(255)", (col) =>
+                col.notNull().primaryKey(),
+            )
+            .addColumn("writerLock", this.isPostgres ? "jsonb" : "json")
+            .addColumn("readerSemaphore", this.isPostgres ? "jsonb" : "json")
+            .addColumn(
+                "expiration",
+                this.isPostgres ? "double precision" : "real",
+            )
+            .execute();
 
-        // Should throw if the index already exists thats why the try catch is used.
-        try {
-            await this.trxCtx.client.schema
-                .createIndex("sharedLock_expiration")
-                .on("sharedLock")
-                .column("expiration")
-                .execute();
-        } catch {
-            /* EMPTY */
-        }
+        await this.trxCtx.client.schema
+            .createIndex("sharedLock_expiration")
+            .ifNotExists()
+            .on("sharedLock")
+            .column("expiration")
+            .execute();
     }
 
     /**
@@ -533,22 +522,15 @@ export class KyselySharedLockAdapter
      * Note all shared-lock data will be removed.
      */
     async deInit(): Promise<void> {
-        // Should throw if the index does not exists thats why the try catch is used.
-        try {
-            await this.trxCtx.client.schema
-                .dropIndex("sharedLock_expiration")
-                .on("sharedLock")
-                .execute();
-        } catch {
-            /* EMPTY */
-        }
+        await this.trxCtx.client.schema
+            .dropIndex("sharedLock_expiration")
+            .ifExists()
+            .execute();
 
-        // Should throw if the table does not exists thats why the try catch is used.
-        try {
-            await this.trxCtx.client.schema.dropTable("sharedLock").execute();
-        } catch {
-            /* EMPTY */
-        }
+        await this.trxCtx.client.schema
+            .dropTable("sharedLock")
+            .ifExists()
+            .execute();
     }
 
     async removeAllExpired(): Promise<void> {
