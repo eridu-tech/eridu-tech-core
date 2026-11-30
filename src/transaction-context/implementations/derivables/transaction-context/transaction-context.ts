@@ -99,9 +99,9 @@ export class TransactionContext<
     TClient = unknown,
     TTransactionClient = TClient,
 > implements ITransactionContext<TClient, TTransactionClient> {
-    private readonly token: ContextToken<ITransactionData<TTransactionClient>>;
-    private readonly adapter: ITransactionAdapter<TClient, TTransactionClient>;
-    private readonly executionContext: IExecutionContext;
+    readonly #token: ContextToken<ITransactionData<TTransactionClient>>;
+    readonly #adapter: ITransactionAdapter<TClient, TTransactionClient>;
+    readonly #executionContext: IExecutionContext;
 
     /**
      * Creates an {@link ITransactionContext} that never uses transactions.
@@ -137,7 +137,7 @@ export class TransactionContext<
         });
     }
 
-    private static enhanceTransaction<TClient_>(
+    static #enhanceTransaction<TClient_>(
         getAfterCommitHooks: InvocableFn<[], Array<AsyncLazy<void>>>,
     ): PluginFn<ITransaction<TClient_>> {
         return (adapter, enhance) => {
@@ -159,10 +159,7 @@ export class TransactionContext<
         };
     }
 
-    private static enhanceTransactionAdapter<
-        TClient_,
-        TTransactionClient_ = TClient_,
-    >(
+    static #enhanceTransactionAdapter<TClient_, TTransactionClient_ = TClient_>(
         getAfterCommitHooks: InvocableFn<[], Array<AsyncLazy<void>>>,
     ): PluginFn<ITransactionAdapter<TClient_, TTransactionClient_>> {
         return (adapter, enhance) => {
@@ -177,7 +174,7 @@ export class TransactionContext<
                     }
                     return withPlugin(
                         result,
-                        TransactionContext.enhanceTransaction(
+                        TransactionContext.#enhanceTransaction(
                             getAfterCommitHooks,
                         ),
                     );
@@ -196,19 +193,19 @@ export class TransactionContext<
             ),
             executionContext,
         } = settings;
-        this.token = token;
-        this.adapter = withPlugin(
+        this.#token = token;
+        this.#adapter = withPlugin(
             adapter,
-            TransactionContext.enhanceTransactionAdapter(() => {
-                const transactionData = this.executionContext.get(this.token);
+            TransactionContext.#enhanceTransactionAdapter(() => {
+                const transactionData = this.#executionContext.get(this.#token);
                 return transactionData?.afterCommit ?? [];
             }),
         );
-        this.executionContext = executionContext;
+        this.#executionContext = executionContext;
     }
 
     get client(): TClient {
-        return this.adapter.client;
+        return this.#adapter.client;
     }
 
     get isInTransaction(): boolean {
@@ -216,7 +213,7 @@ export class TransactionContext<
     }
 
     get transaction(): TTransactionClient | null {
-        return this.executionContext.get(this.token)?.client ?? null;
+        return this.#executionContext.get(this.#token)?.client ?? null;
     }
 
     get current(): TClient | TTransactionClient {
@@ -240,7 +237,7 @@ export class TransactionContext<
         settings: AfterCommitSettings = {},
     ): Promise<void> {
         const { runIfNoTransaction = true } = settings;
-        const transactionData = this.executionContext.get(this.token);
+        const transactionData = this.#executionContext.get(this.#token);
         if (transactionData === null && runIfNoTransaction) {
             await callInvocable(asyncInvocable);
         }
@@ -250,20 +247,20 @@ export class TransactionContext<
         transactionData.afterCommit.push(asyncInvocable);
     }
 
-    private runWithRequiredPropagation<TValue = void>(
+    #runWithRequiredPropagation<TValue = void>(
         asyncInvocable: AsyncLazy<TValue>,
     ): Promise<TValue> {
-        return this.executionContext.run(async () => {
+        return this.#executionContext.run(async () => {
             if (this.isInTransaction) {
                 return await callInvocable(asyncInvocable);
             }
-            const trx = await this.adapter.start();
+            const trx = await this.#adapter.start();
             if (trx === null) {
                 return await callInvocable(asyncInvocable);
             }
 
             try {
-                this.executionContext.add(this.token, {
+                this.#executionContext.add(this.#token, {
                     client: trx.client,
                     afterCommit: [],
                 });
@@ -284,43 +281,43 @@ export class TransactionContext<
         });
     }
 
-    private async runWithSupportsPropagation<TValue = void>(
+    async #runWithSupportsPropagation<TValue = void>(
         asyncInvocable: AsyncLazy<TValue>,
     ): Promise<TValue> {
         return callInvocable(asyncInvocable);
     }
 
-    private runWithMandatoryPropagation<TValue = void>(
+    #runWithMandatoryPropagation<TValue = void>(
         asyncInvocable: AsyncLazy<TValue>,
     ): Promise<TValue> {
-        return this.executionContext.run(async () => {
+        return this.#executionContext.run(async () => {
             this.getTransactionOrFail();
             return callInvocable(asyncInvocable);
         });
     }
 
-    private runWithNeverPropagation<TValue = void>(
+    #runWithNeverPropagation<TValue = void>(
         asyncInvocable: AsyncLazy<TValue>,
     ): Promise<TValue> {
-        return this.executionContext.run(async () => {
+        return this.#executionContext.run(async () => {
             if (this.isInTransaction) {
                 throw NeverPropagationError.create();
             }
             return callInvocable(asyncInvocable);
         });
     }
-    private internalRun<TValue = void>(
+    #internalRun<TValue = void>(
         propagation: TransactionPropagation,
         asyncInvocable: AsyncLazy<TValue>,
     ): Promise<TValue> {
         if (propagation === TRANSACTION_PROPAGATION.MANDATORY) {
-            return this.runWithMandatoryPropagation(asyncInvocable);
+            return this.#runWithMandatoryPropagation(asyncInvocable);
         } else if (propagation === TRANSACTION_PROPAGATION.NEVER) {
-            return this.runWithNeverPropagation(asyncInvocable);
+            return this.#runWithNeverPropagation(asyncInvocable);
         } else if (propagation === TRANSACTION_PROPAGATION.REQUIRED) {
-            return this.runWithRequiredPropagation(asyncInvocable);
+            return this.#runWithRequiredPropagation(asyncInvocable);
         }
-        return this.runWithSupportsPropagation(asyncInvocable);
+        return this.#runWithSupportsPropagation(asyncInvocable);
     }
 
     run<TValue = void>(asyncInvocable: AsyncLazy<TValue>): Promise<TValue>;
@@ -333,9 +330,9 @@ export class TransactionContext<
         asyncInvocable?: AsyncLazy<TValue>,
     ): Promise<TValue> {
         if (typeof propagation === "string" && asyncInvocable !== undefined) {
-            return this.internalRun(propagation, asyncInvocable);
+            return this.#internalRun(propagation, asyncInvocable);
         } else if (typeof propagation !== "string") {
-            return this.internalRun(
+            return this.#internalRun(
                 TRANSACTION_PROPAGATION.REQUIRED,
                 propagation,
             );
@@ -345,48 +342,48 @@ export class TransactionContext<
         );
     }
 
-    private runStreamWithRequiredPropagation<TValue>(
+    #runStreamWithRequiredPropagation<TValue>(
         iterable: AsyncIterable<TValue>,
     ): AsyncIterable<TValue> {
         return new RunStreamWithRequiredPropagation(
             iterable,
             this,
-            this.adapter,
-            this.executionContext,
-            this.token,
+            this.#adapter,
+            this.#executionContext,
+            this.#token,
         );
     }
 
-    private runStreamWithSupportsPropagation<TValue>(
+    #runStreamWithSupportsPropagation<TValue>(
         iterable: AsyncIterable<TValue>,
     ): AsyncIterable<TValue> {
         return iterable;
     }
 
-    private runStreamWithMandatoryPropagation<TValue>(
+    #runStreamWithMandatoryPropagation<TValue>(
         iterable: AsyncIterable<TValue>,
     ): AsyncIterable<TValue> {
         return new RunStreamWithMandatoryPropagation(iterable, this);
     }
 
-    private runStreamWithNeverPropagation<TValue>(
+    #runStreamWithNeverPropagation<TValue>(
         iterable: AsyncIterable<TValue>,
     ): AsyncIterable<TValue> {
         return new RunStreamWithNeverPropagation(iterable, this);
     }
 
-    private internalRunStream<TValue>(
+    #internalRunStream<TValue>(
         propagation: TransactionPropagation,
         iterable: AsyncIterable<TValue>,
     ): AsyncIterable<TValue> {
         if (propagation === TRANSACTION_PROPAGATION.MANDATORY) {
-            return this.runStreamWithMandatoryPropagation(iterable);
+            return this.#runStreamWithMandatoryPropagation(iterable);
         } else if (propagation === TRANSACTION_PROPAGATION.NEVER) {
-            return this.runStreamWithNeverPropagation(iterable);
+            return this.#runStreamWithNeverPropagation(iterable);
         } else if (propagation === TRANSACTION_PROPAGATION.REQUIRED) {
-            return this.runStreamWithRequiredPropagation(iterable);
+            return this.#runStreamWithRequiredPropagation(iterable);
         }
-        return this.runStreamWithSupportsPropagation(iterable);
+        return this.#runStreamWithSupportsPropagation(iterable);
     }
 
     runStream<TValue>(iterable: AsyncIterable<TValue>): ReadableStream<TValue>;
@@ -400,11 +397,11 @@ export class TransactionContext<
     ): ReadableStream<TValue> {
         if (typeof propagation === "string" && iterable !== undefined) {
             return ReadableStream.from(
-                this.internalRunStream(propagation, iterable),
+                this.#internalRunStream(propagation, iterable),
             );
         } else if (typeof propagation !== "string") {
             return ReadableStream.from(
-                this.internalRunStream(
+                this.#internalRunStream(
                     TRANSACTION_PROPAGATION.REQUIRED,
                     propagation,
                 ),

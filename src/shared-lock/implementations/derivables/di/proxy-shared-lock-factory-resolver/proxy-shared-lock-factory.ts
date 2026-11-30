@@ -23,30 +23,40 @@ import type { SharedLockFactorySettingsBase } from "@/shared-lock/implementation
 export class ProxySharedLockFactory<
     TAdapters extends string = string,
 > implements ISharedLockFactory {
+    readonly #container: Pick<IServiceResolver, "resolveOrFail">;
+    readonly #resolverToken: DiToken<ISharedLockFactoryResolver<TAdapters>>;
+    readonly #adapterName: TAdapters | undefined;
+    readonly #settings: Required<
+        Pick<SharedLockFactorySettingsBase, "defaultTtl" | "createLockId">
+    >;
+
     constructor(
-        private readonly container: Pick<IServiceResolver, "resolveOrFail">,
-        private readonly resolverToken: DiToken<
-            ISharedLockFactoryResolver<TAdapters>
-        >,
-        private readonly adapterName: TAdapters | undefined,
-        private readonly settings: Required<
+        container: Pick<IServiceResolver, "resolveOrFail">,
+        resolverToken: DiToken<ISharedLockFactoryResolver<TAdapters>>,
+        adapterName: TAdapters | undefined,
+        settings: Required<
             Pick<SharedLockFactorySettingsBase, "defaultTtl" | "createLockId">
         >,
-    ) {}
+    ) {
+        this.#container = container;
+        this.#resolverToken = resolverToken;
+        this.#adapterName = adapterName;
+        this.#settings = settings;
+    }
 
     create(
         key: string,
         settings: SharedLockFactoryCreateSettings,
     ): ISharedLock {
         const {
-            lockId = callInvocable(this.settings.createLockId),
-            ttl = this.settings.defaultTtl,
+            lockId = callInvocable(this.#settings.createLockId),
+            ttl = this.#settings.defaultTtl,
             limit,
         } = settings;
         return new ProxySharedLock(
-            this.container,
-            this.resolverToken,
-            this.adapterName,
+            this.#container,
+            this.#resolverToken,
+            this.#adapterName,
             key,
             {
                 lockId,

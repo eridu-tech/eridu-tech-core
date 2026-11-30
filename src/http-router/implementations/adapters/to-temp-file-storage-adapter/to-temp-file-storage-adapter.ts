@@ -22,13 +22,17 @@ import type {
  * @group Adapters
  */
 export class ToTempFileStorageAdapter implements ITempFileStorageAdapter {
-    constructor(private readonly adapter: IFileStorageAdapter) {}
+    readonly #adapter: IFileStorageAdapter;
+
+    constructor(adapter: IFileStorageAdapter) {
+        this.#adapter = adapter;
+    }
 
     async putStream(
         fileName: string,
         stream: WritableTempFileAdapterContent,
     ): Promise<void> {
-        await this.adapter.putStream(fileName, {
+        await this.#adapter.putStream(fileName, {
             data: stream.data,
             contentType: stream.contentType ?? "application/octet-stream",
             fileSizeInBytes: stream.fileSizeInBytes,
@@ -40,7 +44,7 @@ export class ToTempFileStorageAdapter implements ITempFileStorageAdapter {
     }
 
     async getStream(filename: string): Promise<FileAdapterStream | null> {
-        return await this.adapter.getStream(filename);
+        return await this.#adapter.getStream(filename);
     }
 
     /**
@@ -49,6 +53,6 @@ export class ToTempFileStorageAdapter implements ITempFileStorageAdapter {
      * @returns A promise that resolves when the storage has been cleared.
      */
     async clear(): Promise<void> {
-        await this.adapter.removeByPrefix("");
+        await this.#adapter.removeByPrefix("");
     }
 }

@@ -110,15 +110,15 @@ export type MongodbSharedLockEntryDocument = {
 export class MongodbSharedLockAdapter
     implements ISharedLockAdapter, IAsyncDeinitizable, IAsyncInitizable
 {
-    private static isSlotNotExpired = (
+    static #isSlotNotExpired = (
         slot: MongodbReaderSemaphoreSlotEntryDocument,
     ) => slot.expiration === null || slot.expiration > new Date();
 
-    private readonly trxCtx: Pick<
+    readonly #trxCtx: Pick<
         ITransactionConnection<Db, ClientSession>,
         "client" | "transaction"
     >;
-    private readonly collection: Collection<MongodbSharedLockEntryDocument>;
+    readonly #collection: Collection<MongodbSharedLockEntryDocument>;
 
     constructor(settings: MongodbSharedLockAdapterSettings) {
         const {
@@ -126,8 +126,8 @@ export class MongodbSharedLockAdapter
             collectionSettings,
             database,
         } = settings;
-        this.trxCtx = resolveTransactionAware(database);
-        this.collection = this.trxCtx.client.collection(
+        this.#trxCtx = resolveTransactionAware(database);
+        this.#collection = this.#trxCtx.client.collection(
             collectionName,
             collectionSettings,
         );
@@ -138,7 +138,7 @@ export class MongodbSharedLockAdapter
      * Note the `init` method needs to be called once before using the adapter.
      */
     async init(): Promise<void> {
-        await this.collection.createIndex(
+        await this.#collection.createIndex(
             {
                 key: 1,
             },
@@ -146,7 +146,7 @@ export class MongodbSharedLockAdapter
                 unique: true,
             },
         );
-        await this.collection.createIndex("expiration", {
+        await this.#collection.createIndex("expiration", {
             expireAfterSeconds: 0,
         });
     }
@@ -156,10 +156,10 @@ export class MongodbSharedLockAdapter
      * Note all shared-lock data will be removed.
      */
     async deInit(): Promise<void> {
-        await this.collection.drop();
+        await this.#collection.drop();
     }
 
-    private updateSemaphoreExpiration(): Array<Document> {
+    #updateSemaphoreExpiration(): Array<Document> {
         const hasUnexpireableSlotQuery = {
             $in: [
                 null,
@@ -225,7 +225,7 @@ export class MongodbSharedLockAdapter
         ];
     }
 
-    private removeWriterWhenReaderIsActive(): Array<Document> {
+    #removeWriterWhenReaderIsActive(): Array<Document> {
         return [
             {
                 $set: {
@@ -240,7 +240,7 @@ export class MongodbSharedLockAdapter
                     },
                 },
             },
-            ...this.updateSemaphoreExpiration(),
+            ...this.#updateSemaphoreExpiration(),
         ];
     }
 
@@ -260,7 +260,7 @@ export class MongodbSharedLockAdapter
                 },
             ],
         };
-        const sharedLock = await this.collection.findOneAndUpdate(
+        const sharedLock = await this.#collection.findOneAndUpdate(
             {
                 key,
             },
@@ -307,7 +307,7 @@ export class MongodbSharedLockAdapter
                         },
                     },
                 },
-                ...this.removeWriterWhenReaderIsActive(),
+                ...this.#removeWriterWhenReaderIsActive(),
             ],
             {
                 upsert: true,
@@ -316,7 +316,7 @@ export class MongodbSharedLockAdapter
                     writer: 1,
                     reader: 1,
                 },
-                session: this.trxCtx.transaction ?? undefined,
+                session: this.#trxCtx.transaction ?? undefined,
             },
         );
         if (sharedLock === null) {
@@ -360,7 +360,7 @@ export class MongodbSharedLockAdapter
                 $gt: new Date(),
             },
         };
-        const sharedLock = await this.collection.findOneAndDelete(
+        const sharedLock = await this.#collection.findOneAndDelete(
             {
                 key,
                 "writer.owner": lockId,
@@ -372,7 +372,7 @@ export class MongodbSharedLockAdapter
                     writer: 1,
                     reader: 1,
                 },
-                session: this.trxCtx.transaction ?? undefined,
+                session: this.#trxCtx.transaction ?? undefined,
             },
         );
         if (sharedLock === null) {
@@ -407,7 +407,7 @@ export class MongodbSharedLockAdapter
     ): Promise<boolean> {
         const now = new Date();
 
-        const lockData = await this.collection.findOneAndUpdate(
+        const lockData = await this.#collection.findOneAndUpdate(
             {
                 key,
                 writer: {
@@ -426,17 +426,14 @@ export class MongodbSharedLockAdapter
                 },
             },
             {
-                session: this.trxCtx.transaction ?? undefined,
+                session: this.#trxCtx.transaction ?? undefined,
             },
         );
 
         return lockData !== null;
     }
 
-    private initSemaphoreIfNotExistsStage(
-        key: string,
-        limit: number,
-    ): Document {
+    #initSemaphoreIfNotExistsStage(key: string, limit: number): Document {
         // Initialies the fields if they dont exist when upserting
         return {
             $set: {
@@ -454,7 +451,7 @@ export class MongodbSharedLockAdapter
         };
     }
 
-    private removeExpiredSlotsStage(): Document {
+    #removeExpiredSlotsStage(): Document {
         return {
             $set: {
                 "reader.slots": {
@@ -480,7 +477,7 @@ export class MongodbSharedLockAdapter
         };
     }
 
-    private removeReaderWhenWriterIsActive(): Document {
+    #removeReaderWhenWriterIsActive(): Document {
         return {
             $set: {
                 reader: {
@@ -532,13 +529,13 @@ export class MongodbSharedLockAdapter
                 },
             ],
         };
-        const sharedLock = await this.collection.findOneAndUpdate(
+        const sharedLock = await this.#collection.findOneAndUpdate(
             {
                 key,
             },
             [
-                this.initSemaphoreIfNotExistsStage(key, limit),
-                this.removeExpiredSlotsStage(),
+                this.#initSemaphoreIfNotExistsStage(key, limit),
+                this.#removeExpiredSlotsStage(),
                 {
                     $set: {
                         "reader.limit": {
@@ -586,8 +583,8 @@ export class MongodbSharedLockAdapter
                         },
                     },
                 },
-                ...this.updateSemaphoreExpiration(),
-                this.removeReaderWhenWriterIsActive(),
+                ...this.#updateSemaphoreExpiration(),
+                this.#removeReaderWhenWriterIsActive(),
             ],
             {
                 upsert: true,
@@ -596,7 +593,7 @@ export class MongodbSharedLockAdapter
                     writer: 1,
                     reader: 1,
                 },
-                session: this.trxCtx.transaction ?? undefined,
+                session: this.#trxCtx.transaction ?? undefined,
             },
         );
         if (sharedLock === null) {
@@ -615,7 +612,7 @@ export class MongodbSharedLockAdapter
         // We need to filter out expired slots from semaphoreData to ensure the data is current.
         // The update that handles slot expiration runs after this function.
         const unexpiredSlots = readerSemaphore.slots.filter(
-            MongodbSharedLockAdapter.isSlotNotExpired,
+            MongodbSharedLockAdapter.#isSlotNotExpired,
         );
         const hasReachedLimit = unexpiredSlots.length >= readerSemaphore.limit;
         if (hasReachedLimit) {
@@ -633,7 +630,7 @@ export class MongodbSharedLockAdapter
     }
 
     async releaseReader(key: string, slotId: string): Promise<boolean> {
-        const sharedLock = await this.collection.findOneAndUpdate(
+        const sharedLock = await this.#collection.findOneAndUpdate(
             {
                 key,
                 writer: {
@@ -644,7 +641,7 @@ export class MongodbSharedLockAdapter
                 },
             },
             [
-                this.removeExpiredSlotsStage(),
+                this.#removeExpiredSlotsStage(),
                 {
                     $set: {
                         "reader.slots": {
@@ -658,8 +655,8 @@ export class MongodbSharedLockAdapter
                         },
                     },
                 },
-                ...this.updateSemaphoreExpiration(),
-                this.removeReaderWhenWriterIsActive(),
+                ...this.#updateSemaphoreExpiration(),
+                this.#removeReaderWhenWriterIsActive(),
             ],
             {
                 projection: {
@@ -667,7 +664,7 @@ export class MongodbSharedLockAdapter
                     writer: 1,
                     reader: 1,
                 },
-                session: this.trxCtx.transaction ?? undefined,
+                session: this.#trxCtx.transaction ?? undefined,
             },
         );
         if (sharedLock === null) {
@@ -686,7 +683,7 @@ export class MongodbSharedLockAdapter
         const hasSlot = readerSemaphore.slots.some(
             (slot) =>
                 slot.id === slotId &&
-                MongodbSharedLockAdapter.isSlotNotExpired(slot),
+                MongodbSharedLockAdapter.#isSlotNotExpired(slot),
         );
         if (hasSlot) {
             return true;
@@ -706,7 +703,7 @@ export class MongodbSharedLockAdapter
         const isUnexpiredQuery = {
             $gt: ["$$slot.expiration", new Date()],
         };
-        const sharedLock = await this.collection.findOneAndUpdate(
+        const sharedLock = await this.#collection.findOneAndUpdate(
             {
                 key,
                 writer: {
@@ -717,7 +714,7 @@ export class MongodbSharedLockAdapter
                 },
             },
             [
-                this.removeExpiredSlotsStage(),
+                this.#removeExpiredSlotsStage(),
                 {
                     $set: {
                         "reader.slots": {
@@ -746,8 +743,8 @@ export class MongodbSharedLockAdapter
                         },
                     },
                 },
-                ...this.updateSemaphoreExpiration(),
-                this.removeReaderWhenWriterIsActive(),
+                ...this.#updateSemaphoreExpiration(),
+                this.#removeReaderWhenWriterIsActive(),
             ],
             {
                 projection: {
@@ -756,7 +753,7 @@ export class MongodbSharedLockAdapter
                     writer: 1,
                 },
                 returnDocument: "after",
-                session: this.trxCtx.transaction ?? undefined,
+                session: this.#trxCtx.transaction ?? undefined,
             },
         );
         if (sharedLock === null) {
@@ -773,18 +770,18 @@ export class MongodbSharedLockAdapter
         }
 
         const hasRefreshed = readerSemaphore.slots
-            .filter(MongodbSharedLockAdapter.isSlotNotExpired)
+            .filter(MongodbSharedLockAdapter.#isSlotNotExpired)
             .some((slot) => slot.id === slotId && slot.expiration !== null);
         return hasRefreshed;
     }
 
     async forceRelease(key: string): Promise<boolean> {
-        const sharedLock = await this.collection.findOneAndDelete(
+        const sharedLock = await this.#collection.findOneAndDelete(
             {
                 key,
             },
             {
-                session: this.trxCtx.transaction ?? undefined,
+                session: this.#trxCtx.transaction ?? undefined,
             },
         );
         if (sharedLock === null) {
@@ -803,7 +800,7 @@ export class MongodbSharedLockAdapter
 
         if (readerSemaphore !== null) {
             const unexpiredSlots = readerSemaphore.slots.filter(
-                MongodbSharedLockAdapter.isSlotNotExpired,
+                MongodbSharedLockAdapter.#isSlotNotExpired,
             );
 
             return unexpiredSlots.length > 0;
@@ -814,7 +811,7 @@ export class MongodbSharedLockAdapter
         );
     }
 
-    private static extractWriterState(
+    static #extractWriterState(
         reader: MongodbReaderSemaphoreEntryDocument | null,
         writer: MongodbWriterLockEntryDocument | null,
     ): Option<ISharedLockAdapterState | null> {
@@ -847,7 +844,7 @@ export class MongodbSharedLockAdapter
         return optionNone();
     }
 
-    private static extractReaderState(
+    static #extractReaderState(
         reader: MongodbReaderSemaphoreEntryDocument | null,
         writer: MongodbWriterLockEntryDocument | null,
     ): Option<ISharedLockAdapterState | null> {
@@ -883,7 +880,7 @@ export class MongodbSharedLockAdapter
     }
 
     async getState(key: string): Promise<ISharedLockAdapterState | null> {
-        const sharedLock = await this.collection.findOne(
+        const sharedLock = await this.#collection.findOne(
             { key },
             {
                 projection: {
@@ -891,7 +888,7 @@ export class MongodbSharedLockAdapter
                     reader: 1,
                     writer: 1,
                 },
-                session: this.trxCtx.transaction ?? undefined,
+                session: this.#trxCtx.transaction ?? undefined,
             },
         );
         if (sharedLock === null) {
@@ -900,7 +897,7 @@ export class MongodbSharedLockAdapter
 
         const { writer, reader } = sharedLock;
 
-        const writerState = MongodbSharedLockAdapter.extractWriterState(
+        const writerState = MongodbSharedLockAdapter.#extractWriterState(
             reader,
             writer,
         );
@@ -908,7 +905,7 @@ export class MongodbSharedLockAdapter
             return writerState.value;
         }
 
-        const readerState = MongodbSharedLockAdapter.extractReaderState(
+        const readerState = MongodbSharedLockAdapter.#extractReaderState(
             reader,
             writer,
         );

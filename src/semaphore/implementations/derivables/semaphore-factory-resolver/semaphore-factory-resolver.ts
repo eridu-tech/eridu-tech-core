@@ -56,18 +56,18 @@ export type SemaphoreFactoryResolverSettings<TAdapters extends string> =
 export class SemaphoreFactoryResolver<TAdapters extends string = string>
     implements ISemaphoreFactoryResolver<TAdapters>, IInitizable
 {
-    constructor(
-        private readonly settings: SemaphoreFactoryResolverSettings<TAdapters>,
-    ) {}
+    readonly #settings: SemaphoreFactoryResolverSettings<TAdapters>;
 
-    private readonly factories = {} as Partial<
-        Record<TAdapters, SemaphoreFactory>
-    >;
+    constructor(settings: SemaphoreFactoryResolverSettings<TAdapters>) {
+        this.#settings = settings;
+    }
+
+    readonly #factories = {} as Partial<Record<TAdapters, SemaphoreFactory>>;
 
     init(): void {
-        const { adapters, ...rest } = this.settings;
+        const { adapters, ...rest } = this.#settings;
         for (const adapterName in adapters) {
-            const adapter = this.settings.adapters[adapterName];
+            const adapter = this.#settings.adapters[adapterName];
             if (adapter === undefined) {
                 continue;
             }
@@ -77,24 +77,24 @@ export class SemaphoreFactoryResolver<TAdapters extends string = string>
                 serializationId: adapterName,
             });
             factory.init();
-            this.factories[adapterName] = factory;
+            this.#factories[adapterName] = factory;
         }
     }
 
     use(
-        adapterName: TAdapters | undefined = this.settings.defaultAdapter,
+        adapterName: TAdapters | undefined = this.#settings.defaultAdapter,
     ): ISemaphoreFactory {
         if (adapterName === undefined) {
             throw DefaultAdapterNotDefinedError.create(
                 SemaphoreFactory.name,
-                Object.keys(this.settings.adapters),
+                Object.keys(this.#settings.adapters),
             );
         }
-        const factory = this.factories[adapterName];
+        const factory = this.#factories[adapterName];
         if (factory === undefined) {
             throw UnregisteredAdapterError.create(
                 adapterName,
-                Object.keys(this.settings.adapters),
+                Object.keys(this.#settings.adapters),
             );
         }
         return factory;

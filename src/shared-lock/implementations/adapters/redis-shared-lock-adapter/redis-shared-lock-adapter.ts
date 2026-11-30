@@ -214,23 +214,24 @@ export type RedisSharedLockAdapterSettings = {
  * @group Adapters
  */
 export class RedisSharedLockAdapter implements ISharedLockAdapter, IInitizable {
-    private readonly database: Redis | Cluster;
-    private readonly useShardingKey: boolean;
+    readonly #database: Redis | Cluster;
+    readonly #useShardingKey: boolean;
 
     constructor(settings: RedisSharedLockAdapterSettings) {
         const { database, useShardingKey = true } = settings;
-        this.database = database;
-        this.useShardingKey = useShardingKey;
+        this.#database = database;
+        this.#useShardingKey = useShardingKey;
     }
 
-    private initAcquireWriterCommand(): void {
+    #initAcquireWriterCommand(): void {
         if (
-            typeof this.database.eridu_shared_lock_acquire_writer === "function"
+            typeof this.#database.eridu_shared_lock_acquire_writer ===
+            "function"
         ) {
             return;
         }
 
-        this.database.defineCommand("eridu_shared_lock_acquire_writer", {
+        this.#database.defineCommand("eridu_shared_lock_acquire_writer", {
             numberOfKeys: 3,
             lua: `
                 ${sharedLockFactoryLua}
@@ -248,14 +249,15 @@ export class RedisSharedLockAdapter implements ISharedLockAdapter, IInitizable {
         });
     }
 
-    private initReleaseWriterCommand(): void {
+    #initReleaseWriterCommand(): void {
         if (
-            typeof this.database.eridu_shared_lock_release_writer === "function"
+            typeof this.#database.eridu_shared_lock_release_writer ===
+            "function"
         ) {
             return;
         }
 
-        this.database.defineCommand("eridu_shared_lock_release_writer", {
+        this.#database.defineCommand("eridu_shared_lock_release_writer", {
             numberOfKeys: 3,
             lua: `
                 ${sharedLockFactoryLua}
@@ -272,14 +274,15 @@ export class RedisSharedLockAdapter implements ISharedLockAdapter, IInitizable {
         });
     }
 
-    private initRefreshWriterCommand(): void {
+    #initRefreshWriterCommand(): void {
         if (
-            typeof this.database.eridu_shared_lock_refresh_writer === "function"
+            typeof this.#database.eridu_shared_lock_refresh_writer ===
+            "function"
         ) {
             return;
         }
 
-        this.database.defineCommand("eridu_shared_lock_refresh_writer", {
+        this.#database.defineCommand("eridu_shared_lock_refresh_writer", {
             numberOfKeys: 3,
             lua: `
                 ${sharedLockFactoryLua}
@@ -297,14 +300,15 @@ export class RedisSharedLockAdapter implements ISharedLockAdapter, IInitizable {
         });
     }
 
-    private initAcquireReaderCommand(): void {
+    #initAcquireReaderCommand(): void {
         if (
-            typeof this.database.eridu_shared_lock_acquire_reader === "function"
+            typeof this.#database.eridu_shared_lock_acquire_reader ===
+            "function"
         ) {
             return;
         }
 
-        this.database.defineCommand("eridu_shared_lock_acquire_reader", {
+        this.#database.defineCommand("eridu_shared_lock_acquire_reader", {
             numberOfKeys: 3,
             lua: `
                 ${sharedLockFactoryLua}
@@ -323,14 +327,15 @@ export class RedisSharedLockAdapter implements ISharedLockAdapter, IInitizable {
         });
     }
 
-    private initReleaseReaderCommand(): void {
+    #initReleaseReaderCommand(): void {
         if (
-            typeof this.database.eridu_shared_lock_release_reader === "function"
+            typeof this.#database.eridu_shared_lock_release_reader ===
+            "function"
         ) {
             return;
         }
 
-        this.database.defineCommand("eridu_shared_lock_release_reader", {
+        this.#database.defineCommand("eridu_shared_lock_release_reader", {
             numberOfKeys: 3,
             lua: `
                 ${sharedLockFactoryLua}
@@ -347,14 +352,15 @@ export class RedisSharedLockAdapter implements ISharedLockAdapter, IInitizable {
         });
     }
 
-    private initRefreshReaderCommand(): void {
+    #initRefreshReaderCommand(): void {
         if (
-            typeof this.database.eridu_shared_lock_refresh_reader === "function"
+            typeof this.#database.eridu_shared_lock_refresh_reader ===
+            "function"
         ) {
             return;
         }
 
-        this.database.defineCommand("eridu_shared_lock_refresh_reader", {
+        this.#database.defineCommand("eridu_shared_lock_refresh_reader", {
             numberOfKeys: 3,
             lua: `
                 ${sharedLockFactoryLua}
@@ -372,14 +378,14 @@ export class RedisSharedLockAdapter implements ISharedLockAdapter, IInitizable {
         });
     }
 
-    private initForceReleaseCommand(): void {
+    #initForceReleaseCommand(): void {
         if (
-            typeof this.database.eridu_shared_lock_force_release === "function"
+            typeof this.#database.eridu_shared_lock_force_release === "function"
         ) {
             return;
         }
 
-        this.database.defineCommand("eridu_shared_lock_force_release", {
+        this.#database.defineCommand("eridu_shared_lock_force_release", {
             numberOfKeys: 3,
             lua: `
                 ${sharedLockFactoryLua}
@@ -395,12 +401,12 @@ export class RedisSharedLockAdapter implements ISharedLockAdapter, IInitizable {
         });
     }
 
-    private initGetStateCommand(): void {
-        if (typeof this.database.eridu_shared_lock_get_state === "function") {
+    #initGetStateCommand(): void {
+        if (typeof this.#database.eridu_shared_lock_get_state === "function") {
             return;
         }
 
-        this.database.defineCommand("eridu_shared_lock_get_state", {
+        this.#database.defineCommand("eridu_shared_lock_get_state", {
             numberOfKeys: 3,
             lua: `
                 ${sharedLockFactoryLua}
@@ -418,29 +424,29 @@ export class RedisSharedLockAdapter implements ISharedLockAdapter, IInitizable {
     }
 
     init(): void {
-        this.initAcquireWriterCommand();
-        this.initReleaseWriterCommand();
-        this.initRefreshWriterCommand();
-        this.initAcquireReaderCommand();
-        this.initReleaseReaderCommand();
-        this.initRefreshReaderCommand();
-        this.initForceReleaseCommand();
-        this.initGetStateCommand();
+        this.#initAcquireWriterCommand();
+        this.#initReleaseWriterCommand();
+        this.#initRefreshWriterCommand();
+        this.#initAcquireReaderCommand();
+        this.#initReleaseReaderCommand();
+        this.#initRefreshReaderCommand();
+        this.#initForceReleaseCommand();
+        this.#initGetStateCommand();
     }
 
-    private shardingKey(key: string): string {
-        if (this.useShardingKey && !containsRedisClusterHashTag(key)) {
+    #shardingKey(key: string): string {
+        if (this.#useShardingKey && !containsRedisClusterHashTag(key)) {
             return `{${key}}`;
         }
         return key;
     }
 
-    private toRedisKeys(key: string): {
+    #toRedisKeys(key: string): {
         writerKey: string;
         readerKey: string;
         readerLimitKey: string;
     } {
-        const hashTag = this.shardingKey(key);
+        const hashTag = this.#shardingKey(key);
         return {
             writerKey: `${hashTag}__writer`,
             readerKey: `${hashTag}__reader`,
@@ -453,8 +459,8 @@ export class RedisSharedLockAdapter implements ISharedLockAdapter, IInitizable {
         lockId: string,
         ttl: Date | null,
     ): Promise<boolean> {
-        const { writerKey, readerKey, readerLimitKey } = this.toRedisKeys(key);
-        const result = await this.database.eridu_shared_lock_acquire_writer(
+        const { writerKey, readerKey, readerLimitKey } = this.#toRedisKeys(key);
+        const result = await this.#database.eridu_shared_lock_acquire_writer(
             writerKey,
             readerKey,
             readerLimitKey,
@@ -466,8 +472,8 @@ export class RedisSharedLockAdapter implements ISharedLockAdapter, IInitizable {
     }
 
     async releaseWriter(key: string, lockId: string): Promise<boolean> {
-        const { writerKey, readerKey, readerLimitKey } = this.toRedisKeys(key);
-        const result = await this.database.eridu_shared_lock_release_writer(
+        const { writerKey, readerKey, readerLimitKey } = this.#toRedisKeys(key);
+        const result = await this.#database.eridu_shared_lock_release_writer(
             writerKey,
             readerKey,
             readerLimitKey,
@@ -482,8 +488,8 @@ export class RedisSharedLockAdapter implements ISharedLockAdapter, IInitizable {
         lockId: string,
         ttl: Date,
     ): Promise<boolean> {
-        const { writerKey, readerKey, readerLimitKey } = this.toRedisKeys(key);
-        const result = await this.database.eridu_shared_lock_refresh_writer(
+        const { writerKey, readerKey, readerLimitKey } = this.#toRedisKeys(key);
+        const result = await this.#database.eridu_shared_lock_refresh_writer(
             writerKey,
             readerKey,
             readerLimitKey,
@@ -496,8 +502,8 @@ export class RedisSharedLockAdapter implements ISharedLockAdapter, IInitizable {
 
     async acquireReader(settings: SharedLockAcquireSettings): Promise<boolean> {
         const { key, lockId, limit, ttl } = settings;
-        const { writerKey, readerKey, readerLimitKey } = this.toRedisKeys(key);
-        const result = await this.database.eridu_shared_lock_acquire_reader(
+        const { writerKey, readerKey, readerLimitKey } = this.#toRedisKeys(key);
+        const result = await this.#database.eridu_shared_lock_acquire_reader(
             writerKey,
             readerKey,
             readerLimitKey,
@@ -510,8 +516,8 @@ export class RedisSharedLockAdapter implements ISharedLockAdapter, IInitizable {
     }
 
     async releaseReader(key: string, lockId: string): Promise<boolean> {
-        const { writerKey, readerKey, readerLimitKey } = this.toRedisKeys(key);
-        const result = await this.database.eridu_shared_lock_release_reader(
+        const { writerKey, readerKey, readerLimitKey } = this.#toRedisKeys(key);
+        const result = await this.#database.eridu_shared_lock_release_reader(
             writerKey,
             readerKey,
             readerLimitKey,
@@ -526,8 +532,8 @@ export class RedisSharedLockAdapter implements ISharedLockAdapter, IInitizable {
         lockId: string,
         ttl: Date,
     ): Promise<boolean> {
-        const { writerKey, readerKey, readerLimitKey } = this.toRedisKeys(key);
-        const result = await this.database.eridu_shared_lock_refresh_reader(
+        const { writerKey, readerKey, readerLimitKey } = this.#toRedisKeys(key);
+        const result = await this.#database.eridu_shared_lock_refresh_reader(
             writerKey,
             readerKey,
             readerLimitKey,
@@ -539,8 +545,8 @@ export class RedisSharedLockAdapter implements ISharedLockAdapter, IInitizable {
     }
 
     async forceRelease(key: string): Promise<boolean> {
-        const { writerKey, readerKey, readerLimitKey } = this.toRedisKeys(key);
-        const result = await this.database.eridu_shared_lock_force_release(
+        const { writerKey, readerKey, readerLimitKey } = this.#toRedisKeys(key);
+        const result = await this.#database.eridu_shared_lock_force_release(
             writerKey,
             readerKey,
             readerLimitKey,
@@ -550,9 +556,9 @@ export class RedisSharedLockAdapter implements ISharedLockAdapter, IInitizable {
     }
 
     async getState(key: string): Promise<ISharedLockAdapterState | null> {
-        const { writerKey, readerKey, readerLimitKey } = this.toRedisKeys(key);
+        const { writerKey, readerKey, readerLimitKey } = this.#toRedisKeys(key);
         const json = JSON.parse(
-            await this.database.eridu_shared_lock_get_state(
+            await this.#database.eridu_shared_lock_get_state(
                 writerKey,
                 readerKey,
                 readerLimitKey,

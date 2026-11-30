@@ -42,13 +42,13 @@ export class CircuitBreakerSerdeTransformer implements ISerdeTransformer<
     ICircuitBreaker,
     ISerializedCircuitBreaker
 > {
-    private readonly adapter: ICircuitBreakerAdapter;
-    private readonly slowCallTime: TimeSpan;
-    private readonly errorPolicy: ErrorPolicy;
-    private readonly trigger: CircuitBreakerTrigger;
-    private readonly serializationId: string;
-    private readonly enableAsyncTracking: boolean;
-    private readonly waitUntil: WaitUntil;
+    readonly #adapter: ICircuitBreakerAdapter;
+    readonly #slowCallTime: TimeSpan;
+    readonly #errorPolicy: ErrorPolicy;
+    readonly #trigger: CircuitBreakerTrigger;
+    readonly #serializationId: string;
+    readonly #enableAsyncTracking: boolean;
+    readonly #waitUntil: WaitUntil;
 
     constructor(settings: CircuitBreakerSerdeTransformerSettings) {
         const {
@@ -61,17 +61,17 @@ export class CircuitBreakerSerdeTransformer implements ISerdeTransformer<
             waitUntil,
         } = settings;
 
-        this.waitUntil = waitUntil;
-        this.enableAsyncTracking = enableAsyncTracking;
-        this.adapter = adapter;
-        this.slowCallTime = slowCallTime;
-        this.errorPolicy = errorPolicy;
-        this.trigger = trigger;
-        this.serializationId = serializationId;
+        this.#waitUntil = waitUntil;
+        this.#enableAsyncTracking = enableAsyncTracking;
+        this.#adapter = adapter;
+        this.#slowCallTime = slowCallTime;
+        this.#errorPolicy = errorPolicy;
+        this.#trigger = trigger;
+        this.#serializationId = serializationId;
     }
 
     get name(): OneOrMore<string> {
-        return ["circuitBreaker", this.serializationId].filter(
+        return ["circuitBreaker", this.#serializationId].filter(
             (str) => str !== "",
         );
     }
@@ -85,7 +85,7 @@ export class CircuitBreakerSerdeTransformer implements ISerdeTransformer<
         }
 
         const isSerlizationIdMathcing =
-            this.serializationId === value.internalSerializationId();
+            this.#serializationId === value.internalSerializationId();
 
         return isSerlizationIdMathcing;
     }
@@ -94,14 +94,14 @@ export class CircuitBreakerSerdeTransformer implements ISerdeTransformer<
         const { key } = serializedValue;
 
         return new CircuitBreaker({
-            waitUntil: this.waitUntil,
-            enableAsyncTracking: this.enableAsyncTracking,
-            adapter: this.adapter,
+            waitUntil: this.#waitUntil,
+            enableAsyncTracking: this.#enableAsyncTracking,
+            adapter: this.#adapter,
             key,
-            slowCallTime: this.slowCallTime,
-            errorPolicy: this.errorPolicy,
-            trigger: this.trigger,
-            serializationId: this.serializationId,
+            slowCallTime: this.#slowCallTime,
+            errorPolicy: this.#errorPolicy,
+            trigger: this.#trigger,
+            serializationId: this.#serializationId,
         });
     }
 

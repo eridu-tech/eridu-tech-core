@@ -24,32 +24,34 @@ import type {
 export class MemorySemaphoreAdapter
     implements ISemaphoreAdapter, IAsyncDeinitizable, IAsyncPrunable
 {
+    readonly #map: Map<string, ISemaphoreAdapterState>;
+
     /**
      * You can also provide an `Map`.
      */
-    constructor(
-        private readonly map = new Map<string, ISemaphoreAdapterState>(),
-    ) {}
+    constructor(map = new Map<string, ISemaphoreAdapterState>()) {
+        this.#map = map;
+    }
 
-    private static isSlotExpired(expiration: Date | null): boolean {
+    static #isSlotExpired(expiration: Date | null): boolean {
         return expiration !== null && expiration <= new Date();
     }
 
-    private static removeExpiredSlots(semaphore: ISemaphoreAdapterState): void {
+    static #removeExpiredSlots(semaphore: ISemaphoreAdapterState): void {
         for (const [key, slot] of semaphore.acquiredSlots) {
-            if (!MemorySemaphoreAdapter.isSlotExpired(slot)) {
+            if (!MemorySemaphoreAdapter.#isSlotExpired(slot)) {
                 continue;
             }
             semaphore.acquiredSlots.delete(key);
         }
     }
 
-    private get(key: string): ISemaphoreAdapterState | null {
-        const semaphore = this.map.get(key);
+    #get(key: string): ISemaphoreAdapterState | null {
+        const semaphore = this.#map.get(key);
         if (semaphore === undefined) {
             return null;
         }
-        MemorySemaphoreAdapter.removeExpiredSlots(semaphore);
+        MemorySemaphoreAdapter.#removeExpiredSlots(semaphore);
         if (semaphore.acquiredSlots.size === 0) {
             return null;
         }
@@ -60,31 +62,31 @@ export class MemorySemaphoreAdapter
      * Removes all in-memory shared-lock data.
      */
     removeAllExpired(): Promise<void> {
-        for (const [key] of this.map) {
-            const semaphore = this.get(key);
+        for (const [key] of this.#map) {
+            const semaphore = this.#get(key);
             if (semaphore !== null) {
                 continue;
             }
-            this.map.delete(key);
+            this.#map.delete(key);
         }
         return Promise.resolve();
     }
 
     deInit(): Promise<void> {
-        this.map.clear();
+        this.#map.clear();
         return Promise.resolve();
     }
 
     acquire(settings: SemaphoreAcquireSettings): Promise<boolean> {
         const { key, slotId, limit, ttl } = settings;
-        let semaphoreEntry = this.get(key);
+        let semaphoreEntry = this.#get(key);
 
         if (semaphoreEntry === null) {
             semaphoreEntry = {
                 limit,
                 acquiredSlots: new Map(),
             };
-            this.map.set(key, semaphoreEntry);
+            this.#map.set(key, semaphoreEntry);
         }
 
         if (semaphoreEntry.acquiredSlots.size >= semaphoreEntry.limit) {
@@ -105,7 +107,7 @@ export class MemorySemaphoreAdapter
     }
 
     release(key: string, slotId: string): Promise<boolean> {
-        const semaphoreEntry = this.get(key);
+        const semaphoreEntry = this.#get(key);
         if (semaphoreEntry === null) {
             return Promise.resolve(false);
         }
@@ -118,24 +120,24 @@ export class MemorySemaphoreAdapter
         semaphoreEntry.acquiredSlots.delete(slotId);
 
         if (semaphoreEntry.acquiredSlots.size === 0) {
-            this.map.delete(key);
+            this.#map.delete(key);
         }
 
         return Promise.resolve(true);
     }
 
     forceReleaseAll(key: string): Promise<boolean> {
-        const semaphoreEntry = this.get(key);
+        const semaphoreEntry = this.#get(key);
         if (semaphoreEntry === null) {
             return Promise.resolve(false);
         }
         const hasSlots = semaphoreEntry.acquiredSlots.size > 0;
-        this.map.delete(key);
+        this.#map.delete(key);
         return Promise.resolve(hasSlots);
     }
 
     refresh(key: string, slotId: string, ttl: Date): Promise<boolean> {
-        const semaphoreEntry = this.get(key);
+        const semaphoreEntry = this.#get(key);
         if (semaphoreEntry === null) {
             return Promise.resolve(false);
         }
@@ -153,7 +155,7 @@ export class MemorySemaphoreAdapter
     }
 
     getState(key: string): Promise<ISemaphoreAdapterState | null> {
-        const semaphoreEntry = this.get(key);
+        const semaphoreEntry = this.#get(key);
         if (semaphoreEntry === null) {
             return Promise.resolve(null);
         }

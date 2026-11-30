@@ -10,10 +10,14 @@ import type { FileContent } from "@/file-storage/contracts/_module-exports.js";
  * @internal
  */
 export class ResolveFileStream implements AsyncIterable<Uint8Array> {
-    constructor(private readonly fileStream: AsyncIterable<FileContent>) {}
+    readonly #fileStream: AsyncIterable<FileContent>;
+
+    constructor(fileStream: AsyncIterable<FileContent>) {
+        this.#fileStream = fileStream;
+    }
 
     async *[Symbol.asyncIterator](): AsyncIterator<Uint8Array> {
-        for await (const content of this.fileStream) {
+        for await (const content of this.#fileStream) {
             yield resolveFileContent(content);
         }
     }

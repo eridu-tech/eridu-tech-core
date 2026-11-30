@@ -13,12 +13,19 @@ import type {
  * @internal
  */
 export class ListenerStore {
+    readonly #listenerMap: Map<
+        string,
+        Map<EventListener<any>, EventListenerFn<any>>
+    >;
+
     constructor(
-        private readonly listenerMap = new Map<
+        listenerMap = new Map<
             string,
             Map<EventListener<any>, EventListenerFn<any>>
         >(),
-    ) {}
+    ) {
+        this.#listenerMap = listenerMap;
+    }
 
     /**
      * Retrieves the listener if it exists. If the listener doesnt exists it will be added then retrieved.
@@ -28,10 +35,10 @@ export class ListenerStore {
         listener: EventListener<TInput>,
         listenerWrapper: EventListenerFn<TInput>,
     ): EventListenerFn<TInput> {
-        let eventMap = this.listenerMap.get(eventName);
+        let eventMap = this.#listenerMap.get(eventName);
         if (eventMap === undefined) {
             eventMap = new Map();
-            this.listenerMap.set(eventName, eventMap);
+            this.#listenerMap.set(eventName, eventMap);
         }
 
         let listenerFn_ = eventMap.get(listener);
@@ -51,7 +58,7 @@ export class ListenerStore {
         eventName: string,
         listener: EventListener<TInput>,
     ): EventListenerFn<TInput> | null {
-        const eventMap = this.listenerMap.get(eventName);
+        const eventMap = this.#listenerMap.get(eventName);
         if (eventMap === undefined) {
             return null;
         }
@@ -63,7 +70,7 @@ export class ListenerStore {
 
         eventMap.delete(listener);
         if (eventMap.size === 0) {
-            this.listenerMap.delete(eventName);
+            this.#listenerMap.delete(eventName);
         }
 
         return listenerFn;

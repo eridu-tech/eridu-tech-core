@@ -13,7 +13,11 @@ import type { ISerde } from "@/serde/contracts/_module-exports.js";
  * @internal
  */
 export class MongodbCacheAdapterSerde implements ISerde<string | number> {
-    constructor(private readonly serde: ISerde<string>) {}
+    readonly #serde: ISerde<string>;
+
+    constructor(serde: ISerde<string>) {
+        this.#serde = serde;
+    }
 
     serialize<TValue>(value: TValue): string | number {
         try {
@@ -24,7 +28,7 @@ export class MongodbCacheAdapterSerde implements ISerde<string | number> {
             ) {
                 return value;
             }
-            return this.serde.serialize(value);
+            return this.#serde.serialize(value);
         } catch (error: unknown) {
             throw UnableToSerializeSerdeError.create(error);
         }
@@ -35,7 +39,7 @@ export class MongodbCacheAdapterSerde implements ISerde<string | number> {
             if (typeof value === "number") {
                 return value as TValue;
             }
-            return this.serde.deserialize(value);
+            return this.#serde.deserialize(value);
         } catch (error: unknown) {
             throw UnableToDeserializeSerdeError.create(error);
         }

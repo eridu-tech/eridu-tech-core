@@ -83,13 +83,13 @@ export class SharedLock implements ISharedLock, InternalSerdeIdentifiable {
         };
     }
 
-    private readonly adapter: ISharedLockAdapter;
-    private readonly internalKey: string;
-    private readonly lockId: string;
-    private internalTtl: TimeSpan | null;
-    private readonly defaultRefreshTime: TimeSpan;
-    private readonly serializationId: string;
-    private readonly internalLimit: number;
+    readonly #adapter: ISharedLockAdapter;
+    readonly #internalKey: string;
+    readonly #lockId: string;
+    #internalTtl: TimeSpan | null;
+    readonly #defaultRefreshTime: TimeSpan;
+    readonly #serializationId: string;
+    readonly #internalLimit: number;
 
     constructor(settings: SharedLockSettings) {
         const {
@@ -102,13 +102,13 @@ export class SharedLock implements ISharedLock, InternalSerdeIdentifiable {
             key,
         } = settings;
 
-        this.internalKey = key;
-        this.internalLimit = limit;
-        this.serializationId = serializationId ?? "";
-        this.adapter = adapter;
-        this.lockId = lockId;
-        this.internalTtl = ttl;
-        this.defaultRefreshTime = defaultRefreshTime;
+        this.#internalKey = key;
+        this.#internalLimit = limit;
+        this.#serializationId = serializationId ?? "";
+        this.#adapter = adapter;
+        this.#lockId = lockId;
+        this.#internalTtl = ttl;
+        this.#defaultRefreshTime = defaultRefreshTime;
     }
 
     internalClassTag(): symbol {
@@ -116,7 +116,7 @@ export class SharedLock implements ISharedLock, InternalSerdeIdentifiable {
     }
 
     internalSerializationId(): string {
-        return this.serializationId;
+        return this.#serializationId;
     }
 
     async runReaderOrFail<TValue = void>(
@@ -147,45 +147,48 @@ export class SharedLock implements ISharedLock, InternalSerdeIdentifiable {
     }
 
     async acquireReader(): Promise<boolean> {
-        return await this.adapter.acquireReader({
-            key: this.internalKey,
-            lockId: this.lockId,
-            limit: this.internalLimit,
-            ttl: this.internalTtl?.toEndDate() ?? null,
+        return await this.#adapter.acquireReader({
+            key: this.#internalKey,
+            lockId: this.#lockId,
+            limit: this.#internalLimit,
+            ttl: this.#internalTtl?.toEndDate() ?? null,
         });
     }
 
     async acquireReaderOrFail(): Promise<void> {
         const hasAcquired = await this.acquireReader();
         if (!hasAcquired) {
-            throw LimitReachedReaderSemaphoreError.create(this.internalKey);
+            throw LimitReachedReaderSemaphoreError.create(this.#internalKey);
         }
     }
 
     async releaseReader(): Promise<boolean> {
-        return await this.adapter.releaseReader(this.internalKey, this.lockId);
+        return await this.#adapter.releaseReader(
+            this.#internalKey,
+            this.#lockId,
+        );
     }
 
     async releaseReaderOrFail(): Promise<void> {
         const hasReleased = await this.releaseReader();
         if (!hasReleased) {
             throw FailedReleaseReaderSemaphoreError.create(
-                this.internalKey,
-                this.lockId,
+                this.#internalKey,
+                this.#lockId,
             );
         }
     }
 
     async refreshReader(
-        ttl: ITimeSpan = this.defaultRefreshTime,
+        ttl: ITimeSpan = this.#defaultRefreshTime,
     ): Promise<boolean> {
-        const hasRefreshed = await this.adapter.refreshReader(
-            this.internalKey,
-            this.lockId,
+        const hasRefreshed = await this.#adapter.refreshReader(
+            this.#internalKey,
+            this.#lockId,
             TimeSpan.fromTimeSpan(ttl).toEndDate(),
         );
         if (hasRefreshed) {
-            this.internalTtl = TimeSpan.fromTimeSpan(ttl);
+            this.#internalTtl = TimeSpan.fromTimeSpan(ttl);
         }
         return hasRefreshed;
     }
@@ -194,8 +197,8 @@ export class SharedLock implements ISharedLock, InternalSerdeIdentifiable {
         const hasRefreshed = await this.refreshReader(ttl);
         if (!hasRefreshed) {
             throw FailedRefreshReaderSemaphoreError.create(
-                this.internalKey,
-                this.lockId,
+                this.#internalKey,
+                this.#lockId,
             );
         }
     }
@@ -228,44 +231,47 @@ export class SharedLock implements ISharedLock, InternalSerdeIdentifiable {
     }
 
     async acquireWriter(): Promise<boolean> {
-        return await this.adapter.acquireWriter(
-            this.internalKey,
-            this.lockId,
-            this.internalTtl?.toEndDate() ?? null,
+        return await this.#adapter.acquireWriter(
+            this.#internalKey,
+            this.#lockId,
+            this.#internalTtl?.toEndDate() ?? null,
         );
     }
 
     async acquireWriterOrFail(): Promise<void> {
         const hasAcquired = await this.acquireWriter();
         if (!hasAcquired) {
-            throw FailedAcquireWriterLockError.create(this.internalKey);
+            throw FailedAcquireWriterLockError.create(this.#internalKey);
         }
     }
 
     async releaseWriter(): Promise<boolean> {
-        return await this.adapter.releaseWriter(this.internalKey, this.lockId);
+        return await this.#adapter.releaseWriter(
+            this.#internalKey,
+            this.#lockId,
+        );
     }
 
     async releaseWriterOrFail(): Promise<void> {
         const hasRelased = await this.releaseWriter();
         if (!hasRelased) {
             throw FailedReleaseWriterLockError.create(
-                this.internalKey,
-                this.lockId,
+                this.#internalKey,
+                this.#lockId,
             );
         }
     }
 
     async refreshWriter(
-        ttl: ITimeSpan = this.defaultRefreshTime,
+        ttl: ITimeSpan = this.#defaultRefreshTime,
     ): Promise<boolean> {
-        const hasRefreshed = await this.adapter.refreshWriter(
-            this.internalKey,
-            this.lockId,
+        const hasRefreshed = await this.#adapter.refreshWriter(
+            this.#internalKey,
+            this.#lockId,
             TimeSpan.fromTimeSpan(ttl).toEndDate(),
         );
         if (hasRefreshed) {
-            this.internalTtl = TimeSpan.fromTimeSpan(ttl);
+            this.#internalTtl = TimeSpan.fromTimeSpan(ttl);
         }
         return hasRefreshed;
     }
@@ -274,36 +280,36 @@ export class SharedLock implements ISharedLock, InternalSerdeIdentifiable {
         const hasRefreshed = await this.refreshWriter(ttl);
         if (!hasRefreshed) {
             throw FailedRefreshWriterLockError.create(
-                this.internalKey,
-                this.lockId,
+                this.#internalKey,
+                this.#lockId,
             );
         }
     }
 
     get key(): string {
-        return this.internalKey;
+        return this.#internalKey;
     }
 
     get id(): string {
-        return this.lockId;
+        return this.#lockId;
     }
 
     get ttl(): TimeSpan | null {
-        return this.internalTtl;
+        return this.#internalTtl;
     }
 
     get limit(): number {
-        return this.internalLimit;
+        return this.#internalLimit;
     }
 
     async forceRelease(): Promise<boolean> {
-        return await this.adapter.forceRelease(this.internalKey);
+        return await this.#adapter.forceRelease(this.#internalKey);
     }
 
-    private extractWriterState(
+    #extractWriterState(
         state: ISharedLockAdapterState,
     ): Option<ISharedLockState> {
-        if (state.writer && state.writer.owner === this.lockId) {
+        if (state.writer && state.writer.owner === this.#lockId) {
             return optionSome({
                 type: SHARED_LOCK_STATE.WRITER_ACQUIRED,
                 remainingTime:
@@ -316,7 +322,7 @@ export class SharedLock implements ISharedLock, InternalSerdeIdentifiable {
             });
         }
 
-        if (state.writer && state.writer.owner !== this.lockId) {
+        if (state.writer && state.writer.owner !== this.#lockId) {
             return optionSome({
                 type: SHARED_LOCK_STATE.WRITER_UNAVAILABLE,
                 owner: state.writer.owner,
@@ -326,7 +332,7 @@ export class SharedLock implements ISharedLock, InternalSerdeIdentifiable {
         return optionNone();
     }
 
-    private extractReaderState(
+    #extractReaderState(
         state: ISharedLockAdapterState,
     ): Option<ISharedLockState> {
         if (
@@ -340,7 +346,7 @@ export class SharedLock implements ISharedLock, InternalSerdeIdentifiable {
             });
         }
 
-        const slotExpiration = state.reader?.acquiredSlots.get(this.lockId);
+        const slotExpiration = state.reader?.acquiredSlots.get(this.#lockId);
         if (state.reader !== null && slotExpiration === undefined) {
             return optionSome({
                 type: SHARED_LOCK_STATE.READER_UNACQUIRED,
@@ -374,19 +380,19 @@ export class SharedLock implements ISharedLock, InternalSerdeIdentifiable {
     }
 
     async getState(): Promise<ISharedLockState> {
-        const state = await this.adapter.getState(this.internalKey);
+        const state = await this.#adapter.getState(this.#internalKey);
         if (state === null) {
             return {
                 type: SHARED_LOCK_STATE.EXPIRED,
             } satisfies ISharedLockExpiredState;
         }
 
-        const writerState = this.extractWriterState(state);
+        const writerState = this.#extractWriterState(state);
         if (writerState.type === OPTION.SOME) {
             return writerState.value;
         }
 
-        const readerState = this.extractReaderState(state);
+        const readerState = this.#extractReaderState(state);
         if (readerState.type === OPTION.SOME) {
             return readerState.value;
         }

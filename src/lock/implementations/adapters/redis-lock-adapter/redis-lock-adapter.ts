@@ -124,21 +124,21 @@ export type RedisLockAdapterSettings = {
  * @group Adapters
  */
 export class RedisLockAdapter implements ILockAdapter, IInitizable {
-    private readonly database: Redis | Cluster;
-    private readonly useShardingKey: boolean;
+    readonly #database: Redis | Cluster;
+    readonly #useShardingKey: boolean;
 
     constructor(settings: RedisLockAdapterSettings) {
         const { database, useShardingKey = true } = settings;
-        this.database = database;
-        this.useShardingKey = useShardingKey;
+        this.#database = database;
+        this.#useShardingKey = useShardingKey;
     }
 
-    private initAcquireCommand(): void {
-        if (typeof this.database.eridu_lock_acquire === "function") {
+    #initAcquireCommand(): void {
+        if (typeof this.#database.eridu_lock_acquire === "function") {
             return;
         }
 
-        this.database.defineCommand("eridu_lock_acquire", {
+        this.#database.defineCommand("eridu_lock_acquire", {
             numberOfKeys: 1,
             lua: `
                 ${lockFactoryLua}
@@ -154,12 +154,12 @@ export class RedisLockAdapter implements ILockAdapter, IInitizable {
         });
     }
 
-    private initReleaseCommand(): void {
-        if (typeof this.database.eridu_lock_release === "function") {
+    #initReleaseCommand(): void {
+        if (typeof this.#database.eridu_lock_release === "function") {
             return;
         }
 
-        this.database.defineCommand("eridu_lock_release", {
+        this.#database.defineCommand("eridu_lock_release", {
             numberOfKeys: 1,
             lua: `
                 ${lockFactoryLua}
@@ -174,12 +174,12 @@ export class RedisLockAdapter implements ILockAdapter, IInitizable {
         });
     }
 
-    private initForceReleaseCommand(): void {
-        if (typeof this.database.eridu_lock_force_release === "function") {
+    #initForceReleaseCommand(): void {
+        if (typeof this.#database.eridu_lock_force_release === "function") {
             return;
         }
 
-        this.database.defineCommand("eridu_lock_force_release", {
+        this.#database.defineCommand("eridu_lock_force_release", {
             numberOfKeys: 1,
             lua: `
                 ${lockFactoryLua}
@@ -193,12 +193,12 @@ export class RedisLockAdapter implements ILockAdapter, IInitizable {
         });
     }
 
-    private initRefreshCommand(): void {
-        if (typeof this.database.eridu_lock_refresh === "function") {
+    #initRefreshCommand(): void {
+        if (typeof this.#database.eridu_lock_refresh === "function") {
             return;
         }
 
-        this.database.defineCommand("eridu_lock_refresh", {
+        this.#database.defineCommand("eridu_lock_refresh", {
             numberOfKeys: 1,
             lua: `
                 ${lockFactoryLua}
@@ -214,12 +214,12 @@ export class RedisLockAdapter implements ILockAdapter, IInitizable {
         });
     }
 
-    private initGetStateCommand(): void {
-        if (typeof this.database.eridu_lock_get_state === "function") {
+    #initGetStateCommand(): void {
+        if (typeof this.#database.eridu_lock_get_state === "function") {
             return;
         }
 
-        this.database.defineCommand("eridu_lock_get_state", {
+        this.#database.defineCommand("eridu_lock_get_state", {
             numberOfKeys: 1,
             lua: `
                 ${lockFactoryLua}
@@ -235,15 +235,15 @@ export class RedisLockAdapter implements ILockAdapter, IInitizable {
     }
 
     init(): void {
-        this.initAcquireCommand();
-        this.initReleaseCommand();
-        this.initForceReleaseCommand();
-        this.initRefreshCommand();
-        this.initGetStateCommand();
+        this.#initAcquireCommand();
+        this.#initReleaseCommand();
+        this.#initForceReleaseCommand();
+        this.#initRefreshCommand();
+        this.#initGetStateCommand();
     }
 
-    private shardingKey(key: string): string {
-        if (this.useShardingKey && !containsRedisClusterHashTag(key)) {
+    #shardingKey(key: string): string {
+        if (this.#useShardingKey && !containsRedisClusterHashTag(key)) {
             return `{${key}}`;
         }
         return key;
@@ -254,8 +254,8 @@ export class RedisLockAdapter implements ILockAdapter, IInitizable {
         lockId: string,
         ttl: Date | null,
     ): Promise<boolean> {
-        const result = await this.database.eridu_lock_acquire(
-            this.shardingKey(key),
+        const result = await this.#database.eridu_lock_acquire(
+            this.#shardingKey(key),
             lockId,
             ttl?.getTime() ?? null,
             Date.now(),
@@ -264,8 +264,8 @@ export class RedisLockAdapter implements ILockAdapter, IInitizable {
     }
 
     async release(key: string, lockId: string): Promise<boolean> {
-        const result = await this.database.eridu_lock_release(
-            this.shardingKey(key),
+        const result = await this.#database.eridu_lock_release(
+            this.#shardingKey(key),
             lockId,
             Date.now(),
         );
@@ -273,16 +273,16 @@ export class RedisLockAdapter implements ILockAdapter, IInitizable {
     }
 
     async forceRelease(key: string): Promise<boolean> {
-        const result = await this.database.eridu_lock_force_release(
-            this.shardingKey(key),
+        const result = await this.#database.eridu_lock_force_release(
+            this.#shardingKey(key),
             Date.now(),
         );
         return result === 1;
     }
 
     async refresh(key: string, lockId: string, ttl: Date): Promise<boolean> {
-        const result = await this.database.eridu_lock_refresh(
-            this.shardingKey(key),
+        const result = await this.#database.eridu_lock_refresh(
+            this.#shardingKey(key),
             lockId,
             ttl.getTime(),
             Date.now(),
@@ -292,8 +292,8 @@ export class RedisLockAdapter implements ILockAdapter, IInitizable {
 
     async getState(key: string): Promise<ILockAdapterState | null> {
         const json = JSON.parse(
-            await this.database.eridu_lock_get_state(
-                this.shardingKey(key),
+            await this.#database.eridu_lock_get_state(
+                this.#shardingKey(key),
                 Date.now(),
             ),
         ) as IRedisJsonLockState | null;

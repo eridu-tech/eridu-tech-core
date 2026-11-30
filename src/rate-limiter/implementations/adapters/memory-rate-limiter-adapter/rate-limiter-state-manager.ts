@@ -12,10 +12,16 @@ import type { InternalRateLimiterPolicy } from "@/rate-limiter/implementations/a
  * @internal
  */
 export class RateLimiterStateManager<TMetrics = unknown> {
+    readonly #rateLimiterPolicy: InternalRateLimiterPolicy<TMetrics>;
+    readonly #backoffPolicy: BackoffPolicy;
+
     constructor(
-        private readonly rateLimiterPolicy: InternalRateLimiterPolicy<TMetrics>,
-        private readonly backoffPolicy: BackoffPolicy,
-    ) {}
+        rateLimiterPolicy: InternalRateLimiterPolicy<TMetrics>,
+        backoffPolicy: BackoffPolicy,
+    ) {
+        this.#rateLimiterPolicy = rateLimiterPolicy;
+        this.#backoffPolicy = backoffPolicy;
+    }
 
     updateState =
         (limit: number, currentDate: Date) =>
@@ -23,15 +29,15 @@ export class RateLimiterStateManager<TMetrics = unknown> {
             currentState: AllRateLimiterState<TMetrics>,
         ): AllRateLimiterState<TMetrics> => {
             if (currentState.type === RATE_LIMITER_STATE.ALLOWED) {
-                return this.rateLimiterPolicy.whenAllowed(
+                return this.#rateLimiterPolicy.whenAllowed(
                     currentState,
                     limit,
                     currentDate,
                 );
             }
-            return this.rateLimiterPolicy.whenBlocked(currentState, {
+            return this.#rateLimiterPolicy.whenBlocked(currentState, {
                 currentDate,
-                backoffPolicy: this.backoffPolicy,
+                backoffPolicy: this.#backoffPolicy,
             });
         };
 
@@ -41,12 +47,12 @@ export class RateLimiterStateManager<TMetrics = unknown> {
             currentState: AllRateLimiterState<TMetrics>,
         ): AllRateLimiterState<TMetrics> => {
             if (currentState.type === RATE_LIMITER_STATE.ALLOWED) {
-                return this.rateLimiterPolicy.trackWhenAllowed(
+                return this.#rateLimiterPolicy.trackWhenAllowed(
                     currentState,
                     currentDate,
                 );
             }
 
-            return this.rateLimiterPolicy.trackWhenBlocked(currentState);
+            return this.#rateLimiterPolicy.trackWhenBlocked(currentState);
         };
 }

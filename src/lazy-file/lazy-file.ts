@@ -13,7 +13,7 @@ import type { LazyableFileContent } from "@/lazy-file/types.js";
  * @group Derivables
  */
 export class LazyFile extends File {
-    private readonly content: BlobContent;
+    readonly #content: BlobContent;
 
     constructor(
         fileBits: LazyableFileContent,
@@ -21,7 +21,7 @@ export class LazyFile extends File {
         options?: FilePropertyBag,
     ) {
         super([], fileName, options);
-        this.content = new BlobContent(
+        this.#content = new BlobContent(
             resolveLazyableFileContent(fileBits),
             (...args) => new LazyBlob(...args),
         );
@@ -33,7 +33,7 @@ export class LazyFile extends File {
      * [MDN Reference](https://developer.mozilla.org/en-US/docs/Web/API/Blob/arrayBuffer)
      */
     override async arrayBuffer(): Promise<ArrayBuffer> {
-        return this.content.arrayBuffer();
+        return this.#content.arrayBuffer();
     }
 
     /**
@@ -42,7 +42,7 @@ export class LazyFile extends File {
      * [MDN Reference](https://developer.mozilla.org/en-US/docs/Web/API/Blob/bytes)
      */
     override async bytes(): Promise<Uint8Array<ArrayBuffer>> {
-        return this.content.bytes();
+        return this.#content.bytes();
     }
 
     /**
@@ -51,7 +51,7 @@ export class LazyFile extends File {
      * [MDN Reference](https://developer.mozilla.org/en-US/docs/Web/API/Blob/size)
      */
     override get size(): number {
-        return this.content.size;
+        return this.#content.size;
     }
 
     /**
@@ -60,7 +60,7 @@ export class LazyFile extends File {
      * [MDN Reference](https://developer.mozilla.org/en-US/docs/Web/API/Blob/slice)
      */
     override slice(start?: number, end?: number, contentType?: string): Blob {
-        return this.content.slice(start, end, contentType);
+        return this.#content.slice(start, end, contentType);
     }
 
     /**
@@ -69,7 +69,7 @@ export class LazyFile extends File {
      * [MDN Reference](https://developer.mozilla.org/en-US/docs/Web/API/Blob/stream)
      */
     override stream(): ReadableStream<Uint8Array<ArrayBuffer>> {
-        return this.content.stream();
+        return this.#content.stream();
     }
 
     /**
@@ -78,6 +78,6 @@ export class LazyFile extends File {
      * [MDN Reference](https://developer.mozilla.org/en-US/docs/Web/API/Blob/text)
      */
     override text(): Promise<string> {
-        return this.content.text();
+        return this.#content.text();
     }
 }

@@ -9,15 +9,21 @@ import type { StandardSchemaV1 } from "@standard-schema/spec";
  * @internal
  */
 export class ValidateIterable<TInput, TOutput> implements Iterable<TOutput> {
+    readonly #iterable: Iterable<TInput>;
+    readonly #schema: StandardSchemaV1<TInput, TOutput>;
+
     constructor(
-        private readonly iterable: Iterable<TInput>,
-        private readonly schema: StandardSchemaV1<TInput, TOutput>,
-    ) {}
+        iterable: Iterable<TInput>,
+        schema: StandardSchemaV1<TInput, TOutput>,
+    ) {
+        this.#iterable = iterable;
+        this.#schema = schema;
+    }
 
     *[Symbol.iterator](): Iterator<TOutput> {
-        for (const item of this.iterable) {
+        for (const item of this.#iterable) {
             try {
-                yield validateSync(this.schema, item);
+                yield validateSync(this.#schema, item);
             } catch (error: unknown) {
                 if (!(error instanceof ValidationError)) {
                     throw error;

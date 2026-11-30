@@ -85,15 +85,14 @@ export type MongodbSemaphoreAdapterSettings = {
 export class MongodbSemaphoreAdapter
     implements ISemaphoreAdapter, IAsyncDeinitizable, IAsyncInitizable
 {
-    private static isSlotNotExpired = (
-        slot: MongodbSemaphoreSlotEntryDocument,
-    ) => slot.expiration === null || slot.expiration > new Date();
+    static #isSlotNotExpired = (slot: MongodbSemaphoreSlotEntryDocument) =>
+        slot.expiration === null || slot.expiration > new Date();
 
-    private readonly trxCtx: Pick<
+    readonly #trxCtx: Pick<
         ITransactionConnection<Db, ClientSession>,
         "client" | "transaction"
     >;
-    private readonly collection: Collection<MongodbSemaphoreEntryDocument>;
+    readonly #collection: Collection<MongodbSemaphoreEntryDocument>;
 
     constructor(settings: MongodbSemaphoreAdapterSettings) {
         const {
@@ -101,15 +100,15 @@ export class MongodbSemaphoreAdapter
             collectionSettings,
             database,
         } = settings;
-        this.trxCtx = resolveTransactionAware(database);
-        this.collection = this.trxCtx.client.collection(
+        this.#trxCtx = resolveTransactionAware(database);
+        this.#collection = this.#trxCtx.client.collection(
             collectionName,
             collectionSettings,
         );
     }
 
     async init(): Promise<void> {
-        await this.collection.createIndex(
+        await this.#collection.createIndex(
             {
                 key: 1,
             },
@@ -117,7 +116,7 @@ export class MongodbSemaphoreAdapter
                 unique: true,
             },
         );
-        await this.collection.createIndex("expiration", {
+        await this.#collection.createIndex("expiration", {
             expireAfterSeconds: 0,
         });
     }
@@ -127,13 +126,10 @@ export class MongodbSemaphoreAdapter
      * Note all semaphore data will be removed.
      */
     async deInit(): Promise<void> {
-        await this.collection.drop();
+        await this.#collection.drop();
     }
 
-    private initSemaphoreIfNotExistsStage(
-        key: string,
-        limit: number,
-    ): Document {
+    #initSemaphoreIfNotExistsStage(key: string, limit: number): Document {
         // Initialies the fields if they dont exist when upserting
         return {
             $set: {
@@ -148,7 +144,7 @@ export class MongodbSemaphoreAdapter
         };
     }
 
-    private removeExpiredSlotsStage(): Document {
+    #removeExpiredSlotsStage(): Document {
         return {
             $set: {
                 slots: {
@@ -174,7 +170,7 @@ export class MongodbSemaphoreAdapter
         };
     }
 
-    private updateSemaphoreExpiration(): Array<Document> {
+    #updateSemaphoreExpiration(): Array<Document> {
         const hasUnexpireableSlotQuery = {
             $in: [
                 null,
@@ -251,13 +247,13 @@ export class MongodbSemaphoreAdapter
                 },
             ],
         };
-        const semaphoreData = await this.collection.findOneAndUpdate(
+        const semaphoreData = await this.#collection.findOneAndUpdate(
             {
                 key,
             },
             [
-                this.initSemaphoreIfNotExistsStage(key, limit),
-                this.removeExpiredSlotsStage(),
+                this.#initSemaphoreIfNotExistsStage(key, limit),
+                this.#removeExpiredSlotsStage(),
                 {
                     $set: {
                         limit: {
@@ -305,7 +301,7 @@ export class MongodbSemaphoreAdapter
                         },
                     },
                 },
-                ...this.updateSemaphoreExpiration(),
+                ...this.#updateSemaphoreExpiration(),
             ],
             {
                 upsert: true,
@@ -314,7 +310,7 @@ export class MongodbSemaphoreAdapter
                     limit: 1,
                     slots: 1,
                 },
-                session: this.trxCtx.transaction ?? undefined,
+                session: this.#trxCtx.transaction ?? undefined,
             },
         );
         if (semaphoreData === null) {
@@ -324,7 +320,7 @@ export class MongodbSemaphoreAdapter
         // We need to filter out expired slots from semaphoreData to ensure the data is current.
         // The update that handles slot expiration runs after this function.
         const unexpiredSlots = semaphoreData.slots.filter(
-            MongodbSemaphoreAdapter.isSlotNotExpired,
+            MongodbSemaphoreAdapter.#isSlotNotExpired,
         );
         const hasReachedLimit = unexpiredSlots.length >= semaphoreData.limit;
         if (hasReachedLimit) {
@@ -342,12 +338,12 @@ export class MongodbSemaphoreAdapter
     }
 
     async release(key: string, slotId: string): Promise<boolean> {
-        const semaphoreData = await this.collection.findOneAndUpdate(
+        const semaphoreData = await this.#collection.findOneAndUpdate(
             {
                 key,
             },
             [
-                this.removeExpiredSlotsStage(),
+                this.#removeExpiredSlotsStage(),
                 {
                     $set: {
                         slots: {
@@ -361,14 +357,14 @@ export class MongodbSemaphoreAdapter
                         },
                     },
                 },
-                ...this.updateSemaphoreExpiration(),
+                ...this.#updateSemaphoreExpiration(),
             ],
             {
                 projection: {
                     _id: 0,
                     slots: 1,
                 },
-                session: this.trxCtx.transaction ?? undefined,
+                session: this.#trxCtx.transaction ?? undefined,
             },
         );
         if (semaphoreData === null) {
@@ -378,7 +374,7 @@ export class MongodbSemaphoreAdapter
         const hasSlot = semaphoreData.slots.some(
             (slot) =>
                 slot.id === slotId &&
-                MongodbSemaphoreAdapter.isSlotNotExpired(slot),
+                MongodbSemaphoreAdapter.#isSlotNotExpired(slot),
         );
         if (hasSlot) {
             return true;
@@ -388,20 +384,20 @@ export class MongodbSemaphoreAdapter
     }
 
     async forceReleaseAll(key: string): Promise<boolean> {
-        const semaphoreData = await this.collection.findOneAndDelete(
+        const semaphoreData = await this.#collection.findOneAndDelete(
             {
                 key,
             },
             {
                 projection: { _id: 0, slots: 1 },
-                session: this.trxCtx.transaction ?? undefined,
+                session: this.#trxCtx.transaction ?? undefined,
             },
         );
         if (semaphoreData === null) {
             return false;
         }
         const unexpiredSlots = semaphoreData.slots.filter(
-            MongodbSemaphoreAdapter.isSlotNotExpired,
+            MongodbSemaphoreAdapter.#isSlotNotExpired,
         );
 
         return unexpiredSlots.length > 0;
@@ -414,12 +410,12 @@ export class MongodbSemaphoreAdapter
         const isUnexpiredQuery = {
             $gt: ["$$slot.expiration", new Date()],
         };
-        const semaphoreData = await this.collection.findOneAndUpdate(
+        const semaphoreData = await this.#collection.findOneAndUpdate(
             {
                 key,
             },
             [
-                this.removeExpiredSlotsStage(),
+                this.#removeExpiredSlotsStage(),
                 {
                     $set: {
                         slots: {
@@ -448,7 +444,7 @@ export class MongodbSemaphoreAdapter
                         },
                     },
                 },
-                ...this.updateSemaphoreExpiration(),
+                ...this.#updateSemaphoreExpiration(),
             ],
             {
                 projection: {
@@ -456,7 +452,7 @@ export class MongodbSemaphoreAdapter
                     slots: 1,
                 },
                 returnDocument: "after",
-                session: this.trxCtx.transaction ?? undefined,
+                session: this.#trxCtx.transaction ?? undefined,
             },
         );
 
@@ -465,13 +461,13 @@ export class MongodbSemaphoreAdapter
         }
 
         const hasRefreshed = semaphoreData.slots
-            .filter(MongodbSemaphoreAdapter.isSlotNotExpired)
+            .filter(MongodbSemaphoreAdapter.#isSlotNotExpired)
             .some((slot) => slot.id === slotId && slot.expiration !== null);
         return hasRefreshed;
     }
 
     async getState(key: string): Promise<ISemaphoreAdapterState | null> {
-        const semaphore = await this.collection.findOne(
+        const semaphore = await this.#collection.findOne(
             { key },
             {
                 projection: {
@@ -479,7 +475,7 @@ export class MongodbSemaphoreAdapter
                     slots: 1,
                     limit: 1,
                 },
-                session: this.trxCtx.transaction ?? undefined,
+                session: this.#trxCtx.transaction ?? undefined,
             },
         );
         if (semaphore === null) {

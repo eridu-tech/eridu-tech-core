@@ -24,31 +24,35 @@ import type {
  * @group Adapters
  */
 export class ToLockAdapter implements ILockAdapter {
-    constructor(private readonly adapter: ISharedLockAdapter) {}
+    readonly #adapter: ISharedLockAdapter;
+
+    constructor(adapter: ISharedLockAdapter) {
+        this.#adapter = adapter;
+    }
 
     acquire(key: string, lockId: string, ttl: Date | null): Promise<boolean> {
-        return this.adapter.acquireWriter(key, lockId, ttl);
+        return this.#adapter.acquireWriter(key, lockId, ttl);
     }
 
     release(key: string, lockId: string): Promise<boolean> {
-        return this.adapter.releaseWriter(key, lockId);
+        return this.#adapter.releaseWriter(key, lockId);
     }
 
     forceRelease(key: string): Promise<boolean> {
-        return this.adapter.forceRelease(key);
+        return this.#adapter.forceRelease(key);
     }
 
     refresh(key: string, lockId: string, ttl: Date): Promise<boolean> {
-        return this.adapter.refreshWriter(key, lockId, ttl);
+        return this.#adapter.refreshWriter(key, lockId, ttl);
     }
 
-    private static toLockState(
+    static #toLockState(
         sharedLockState: ISharedLockAdapterState | null,
     ): ILockAdapterState | null {
         return sharedLockState?.writer ?? null;
     }
 
     async getState(key: string): Promise<ILockAdapterState | null> {
-        return ToLockAdapter.toLockState(await this.adapter.getState(key));
+        return ToLockAdapter.#toLockState(await this.#adapter.getState(key));
     }
 }

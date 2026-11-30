@@ -66,14 +66,14 @@ export class KyselyLockAdapter
         IAsyncInitizable,
         IAsyncPrunable
 {
-    private readonly trxCtx: Pick<
+    readonly #trxCtx: Pick<
         ITransactionConnection<Kysely<KyselyLockTables>>,
         "client" | "current"
     >;
 
     constructor(settings: KyselyLockAdapterSettings) {
         const { database } = settings;
-        this.trxCtx = resolveTransactionAware(database);
+        this.#trxCtx = resolveTransactionAware(database);
     }
 
     /**
@@ -81,12 +81,12 @@ export class KyselyLockAdapter
      * Note all lock data will be removed.
      */
     async deInit(): Promise<void> {
-        await this.trxCtx.client.schema
+        await this.#trxCtx.client.schema
             .dropIndex("lock_expiration")
             .ifExists()
             .execute();
 
-        await this.trxCtx.client.schema.dropTable("lock").ifExists().execute();
+        await this.#trxCtx.client.schema.dropTable("lock").ifExists().execute();
     }
 
     /**
@@ -94,7 +94,7 @@ export class KyselyLockAdapter
      * Note the `init` method needs to be called once before using the adapter.
      */
     async init(): Promise<void> {
-        await this.trxCtx.client.schema
+        await this.#trxCtx.client.schema
             .createTable("lock")
             .ifNotExists()
             .addColumn("key", "varchar(255)", (col) =>
@@ -104,7 +104,7 @@ export class KyselyLockAdapter
             .addColumn("expiration", "bigint")
             .execute();
 
-        await this.trxCtx.client.schema
+        await this.#trxCtx.client.schema
             .createIndex("lock_expiration")
             .ifNotExists()
             .on("lock")
@@ -113,7 +113,7 @@ export class KyselyLockAdapter
     }
 
     async removeAllExpired(): Promise<void> {
-        await this.trxCtx.client
+        await this.#trxCtx.client
             .deleteFrom("lock")
             .where("lock.expiration", "<=", Date.now())
             .execute();
@@ -127,7 +127,7 @@ export class KyselyLockAdapter
         const now = Date.now();
         const expiration = ttl?.getTime() ?? null;
 
-        const lock = await this.trxCtx.current
+        const lock = await this.#trxCtx.current
             .insertInto("lock")
             .values({
                 key,
@@ -169,7 +169,7 @@ export class KyselyLockAdapter
     }
 
     async release(key: string, lockId: string): Promise<boolean> {
-        const lock = await this.trxCtx.current
+        const lock = await this.#trxCtx.current
             .deleteFrom("lock")
             .where("lock.key", "=", key)
             .where("lock.owner", "=", lockId)
@@ -186,7 +186,7 @@ export class KyselyLockAdapter
     }
 
     async forceRelease(key: string): Promise<boolean> {
-        const lock = await this.trxCtx.current
+        const lock = await this.#trxCtx.current
             .deleteFrom("lock")
             .where("lock.key", "=", key)
             .returning("lock.expiration")
@@ -202,7 +202,7 @@ export class KyselyLockAdapter
     }
 
     async refresh(key: string, lockId: string, ttl: Date): Promise<boolean> {
-        const lock = await this.trxCtx.current
+        const lock = await this.#trxCtx.current
             .updateTable("lock")
             .set({
                 expiration: ttl.getTime(),
@@ -222,7 +222,7 @@ export class KyselyLockAdapter
     }
 
     async getState(key: string): Promise<ILockAdapterState | null> {
-        const lock = await this.trxCtx.current
+        const lock = await this.#trxCtx.current
             .selectFrom("lock")
             .where("lock.key", "=", key)
             .select(["lock.owner", "lock.expiration"])

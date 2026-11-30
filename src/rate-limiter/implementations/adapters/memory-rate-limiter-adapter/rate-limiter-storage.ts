@@ -49,28 +49,28 @@ export type AtomicUpdateArgs<TMetrics> = {
 export class RateLimiterStorage<TMetrics = unknown>
     implements IDeinitizable, IPrunable
 {
-    private readonly simpleStorage = new SimpleRateLimiterStorage<
+    readonly #simpleStorage = new SimpleRateLimiterStorage<
         AllRateLimiterState<TMetrics>
     >();
-    private readonly rateLimiterPolicy: InternalRateLimiterPolicy<TMetrics>;
-    private readonly backoffPolicy: BackoffPolicy;
+    readonly #rateLimiterPolicy: InternalRateLimiterPolicy<TMetrics>;
+    readonly #backoffPolicy: BackoffPolicy;
 
     constructor(settings: RateLimiterStorageSettings<TMetrics>) {
         const { rateLimiterPolicy, backoffPolicy } = settings;
 
-        this.rateLimiterPolicy = rateLimiterPolicy;
-        this.backoffPolicy = backoffPolicy;
+        this.#rateLimiterPolicy = rateLimiterPolicy;
+        this.#backoffPolicy = backoffPolicy;
     }
 
     removeAllExpired(): void {
-        this.simpleStorage.removeAllExpired();
+        this.#simpleStorage.removeAllExpired();
     }
 
     deInit(): void {
-        this.simpleStorage.deInit();
+        this.#simpleStorage.deInit();
     }
 
-    private static resolveStorageData<TMetrics_>(
+    static #resolveStorageData<TMetrics_>(
         data: MemoryRateLimiterData<AllRateLimiterState<TMetrics_>> | null,
     ): AllRateLimiterState<TMetrics_> | null {
         if (data === null) {
@@ -82,15 +82,15 @@ export class RateLimiterStorage<TMetrics = unknown>
         return data.state;
     }
 
-    private toAdapterState(
+    #toAdapterState(
         state: AllRateLimiterState<TMetrics>,
     ): IRateLimiterStorageState {
         const currentDate = new Date();
         return {
             success: state.type === RATE_LIMITER_STATE.ALLOWED,
-            attempt: this.rateLimiterPolicy.getAttempts(state, currentDate),
-            resetTime: this.rateLimiterPolicy.getExpiration(state, {
-                backoffPolicy: this.backoffPolicy,
+            attempt: this.#rateLimiterPolicy.getAttempts(state, currentDate),
+            resetTime: this.#rateLimiterPolicy.getExpiration(state, {
+                backoffPolicy: this.#backoffPolicy,
                 currentDate,
             }),
         };
@@ -98,38 +98,38 @@ export class RateLimiterStorage<TMetrics = unknown>
 
     update(args: AtomicUpdateArgs<TMetrics>): IRateLimiterStorageState {
         const currentDate = new Date();
-        let currentState = RateLimiterStorage.resolveStorageData(
-            this.simpleStorage.find(args.key),
+        let currentState = RateLimiterStorage.#resolveStorageData(
+            this.#simpleStorage.find(args.key),
         );
         if (currentState === null) {
-            currentState = this.rateLimiterPolicy.initialState(currentDate);
+            currentState = this.#rateLimiterPolicy.initialState(currentDate);
         }
 
         const newState = args.update(currentState);
 
-        this.simpleStorage.upsert(
+        this.#simpleStorage.upsert(
             args.key,
             newState,
-            this.rateLimiterPolicy.getExpiration(newState, {
-                backoffPolicy: this.backoffPolicy,
+            this.#rateLimiterPolicy.getExpiration(newState, {
+                backoffPolicy: this.#backoffPolicy,
                 currentDate,
             }),
         );
 
-        return this.toAdapterState(newState);
+        return this.#toAdapterState(newState);
     }
 
     find(key: string): IRateLimiterStorageState | null {
-        const state = RateLimiterStorage.resolveStorageData(
-            this.simpleStorage.find(key),
+        const state = RateLimiterStorage.#resolveStorageData(
+            this.#simpleStorage.find(key),
         );
         if (state === null) {
             return null;
         }
-        return this.toAdapterState(state);
+        return this.#toAdapterState(state);
     }
 
     remove(key: string): void {
-        this.simpleStorage.remove(key);
+        this.#simpleStorage.remove(key);
     }
 }

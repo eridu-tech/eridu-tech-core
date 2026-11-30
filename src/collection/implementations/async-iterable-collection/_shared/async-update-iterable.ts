@@ -18,35 +18,43 @@ export class AsyncChangeIterable<
     TFilterOutput extends TInput,
     TMapOutput,
 > implements AsyncIterable<TInput | TFilterOutput | TMapOutput> {
+    #collection: IAsyncCollection<TInput>;
+    #predicateFn: AsyncPredicate<
+        TInput,
+        IAsyncCollection<TInput>,
+        TFilterOutput
+    >;
+    #mapFn: AsyncMap<TFilterOutput, IAsyncCollection<TInput>, TMapOutput>;
+
     constructor(
-        private collection: IAsyncCollection<TInput>,
-        private predicateFn: AsyncPredicate<
+        collection: IAsyncCollection<TInput>,
+        predicateFn: AsyncPredicate<
             TInput,
             IAsyncCollection<TInput>,
             TFilterOutput
         >,
-        private mapFn: AsyncMap<
-            TFilterOutput,
-            IAsyncCollection<TInput>,
-            TMapOutput
-        >,
-    ) {}
+        mapFn: AsyncMap<TFilterOutput, IAsyncCollection<TInput>, TMapOutput>,
+    ) {
+        this.#collection = collection;
+        this.#predicateFn = predicateFn;
+        this.#mapFn = mapFn;
+    }
 
     async *[Symbol.asyncIterator](): AsyncIterator<
         TInput | TFilterOutput | TMapOutput
     > {
-        for await (const [index, item] of this.collection.entries()) {
+        for await (const [index, item] of this.#collection.entries()) {
             if (
-                await resolveInvocable(this.predicateFn)(
+                await resolveInvocable(this.#predicateFn)(
                     item,
                     index,
-                    this.collection,
+                    this.#collection,
                 )
             ) {
-                yield resolveInvocable(this.mapFn)(
+                yield resolveInvocable(this.#mapFn)(
                     item as TFilterOutput,
                     index,
-                    this.collection,
+                    this.#collection,
                 );
             } else {
                 yield item;

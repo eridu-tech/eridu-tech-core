@@ -53,22 +53,20 @@ export class ProxyEventBusResolver<
     TAdapters extends string = string,
     TEventMap extends BaseEventMap = BaseEventMap,
 > implements IEventBusResolver<TAdapters, TEventMap> {
-    private readonly container: Pick<IContainer, "resolveOrFail" | "onInit">;
-    private readonly resolverToken: DiToken<
-        IEventBusResolver<TAdapters, TEventMap>
-    >;
+    readonly #container: Pick<IContainer, "resolveOrFail" | "onInit">;
+    readonly #resolverToken: DiToken<IEventBusResolver<TAdapters, TEventMap>>;
 
     constructor(settings: EventBusResolverSettings<TAdapters, TEventMap>) {
-        this.container = settings.container;
-        this.resolverToken = settings.resolverToken;
+        this.#container = settings.container;
+        this.#resolverToken = settings.resolverToken;
     }
 
     async addListener<TEventName extends keyof TEventMap>(
         eventNames: OneOrArray<TEventName>,
         listener: EventListener<InferEvent<TEventMap, TEventName>>,
     ): Promise<void> {
-        this.container.onInit(
-            { resolver: this.resolverToken },
+        this.#container.onInit(
+            { resolver: this.#resolverToken },
             async (deps) => {
                 await deps.resolver.addListener(eventNames, listener);
             },
@@ -78,8 +76,8 @@ export class ProxyEventBusResolver<
 
     use(adapterName?: TAdapters): IEventDispatcher<TEventMap> {
         return new ProxyEventDispatcher(
-            this.container,
-            this.resolverToken,
+            this.#container,
+            this.#resolverToken,
             adapterName,
         );
     }

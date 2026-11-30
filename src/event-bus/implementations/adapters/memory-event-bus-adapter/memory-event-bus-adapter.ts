@@ -46,8 +46,8 @@ export type MemoryEventBusAdapterSettings = {
  * @group Adapters
  */
 export class MemoryEventBusAdapter implements IEventBusAdapter, IDeinitizable {
-    private readonly eventEmitter: EventEmitter;
-    private readonly transactionHooks: ITransactionHooks;
+    readonly #eventEmitter: EventEmitter;
+    readonly #transactionHooks: ITransactionHooks;
 
     /**
      * You can also provide an {@link EventEmitter | `EventEmitter`} that will be used dispatching the events in memory.
@@ -58,19 +58,19 @@ export class MemoryEventBusAdapter implements IEventBusAdapter, IDeinitizable {
             transactionHooks = TransactionContext.noOp(null),
         } = settings;
 
-        this.transactionHooks = transactionHooks;
-        this.eventEmitter = eventEmitter;
+        this.#transactionHooks = transactionHooks;
+        this.#eventEmitter = eventEmitter;
     }
 
     deInit(): void {
-        this.eventEmitter.removeAllListeners();
+        this.#eventEmitter.removeAllListeners();
     }
 
     addListener(
         eventName: string,
         listener: EventListenerFn<BaseEvent>,
     ): Promise<void> {
-        this.eventEmitter.on(eventName, listener);
+        this.#eventEmitter.on(eventName, listener);
         return Promise.resolve();
     }
 
@@ -78,13 +78,13 @@ export class MemoryEventBusAdapter implements IEventBusAdapter, IDeinitizable {
         eventName: string,
         listener: EventListenerFn<BaseEvent>,
     ): Promise<void> {
-        this.eventEmitter.off(eventName, listener);
+        this.#eventEmitter.off(eventName, listener);
         return Promise.resolve();
     }
 
     dispatch(eventName: string, eventData: BaseEvent): Promise<void> {
-        return this.transactionHooks.afterCommit(() => {
-            this.eventEmitter.emit(eventName, eventData);
+        return this.#transactionHooks.afterCommit(() => {
+            this.#eventEmitter.emit(eventName, eventData);
         });
     }
 }

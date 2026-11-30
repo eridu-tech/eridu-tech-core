@@ -64,12 +64,10 @@ export type MemoryRateLimiterAdapterSettings = {
 export class MemoryRateLimiterAdapter
     implements IRateLimiterAdapter, IDeinitizable, IPrunable
 {
-    private readonly rateLimiterStorage: RateLimiterStorage<any>;
-    private readonly rateLimiterStateManager: RateLimiterStateManager<any>;
+    readonly #rateLimiterStorage: RateLimiterStorage<any>;
+    readonly #rateLimiterStateManager: RateLimiterStateManager<any>;
 
-    private static selectBackoff(
-        backoffPolicy: BackoffSettingsEnum,
-    ): BackoffPolicy {
+    static #selectBackoff(backoffPolicy: BackoffSettingsEnum): BackoffPolicy {
         if (backoffPolicy.type === "CONSTANT") {
             return constantBackoff(backoffPolicy);
         } else if (backoffPolicy.type === "LINEAR") {
@@ -80,7 +78,7 @@ export class MemoryRateLimiterAdapter
         return polynomialBackoff(backoffPolicy);
     }
 
-    private static selectLimiter(
+    static #selectLimiter(
         rateLimiterPolicy: RateLimiterPolicySettingsEnum,
     ): IRateLimiterPolicy<any> {
         if (rateLimiterPolicy.type === LIMITER_POLICIES.FIXED_WINDOW) {
@@ -99,36 +97,36 @@ export class MemoryRateLimiterAdapter
             },
         } = settings;
 
-        const backoff = MemoryRateLimiterAdapter.selectBackoff(
+        const backoff = MemoryRateLimiterAdapter.#selectBackoff(
             resolveBackoffSettingsEnum(backoffPolicy),
         );
         const limiter =
-            MemoryRateLimiterAdapter.selectLimiter(rateLimiterPolicy);
+            MemoryRateLimiterAdapter.#selectLimiter(rateLimiterPolicy);
 
         const internalRateLimiterPolicy = new InternalRateLimiterPolicy(
             limiter,
         );
 
-        this.rateLimiterStorage = new RateLimiterStorage({
+        this.#rateLimiterStorage = new RateLimiterStorage({
             rateLimiterPolicy: internalRateLimiterPolicy,
             backoffPolicy: backoff,
         });
-        this.rateLimiterStateManager = new RateLimiterStateManager(
+        this.#rateLimiterStateManager = new RateLimiterStateManager(
             internalRateLimiterPolicy,
             backoff,
         );
     }
 
     removeAllExpired(): void {
-        this.rateLimiterStorage.removeAllExpired();
+        this.#rateLimiterStorage.removeAllExpired();
     }
 
     deInit(): void {
-        this.rateLimiterStorage.deInit();
+        this.#rateLimiterStorage.deInit();
     }
 
     getState(key: string): Promise<IRateLimiterAdapterState | null> {
-        const state = this.rateLimiterStorage.find(key);
+        const state = this.#rateLimiterStorage.find(key);
         if (state === null) {
             return Promise.resolve(null);
         }
@@ -141,12 +139,12 @@ export class MemoryRateLimiterAdapter
 
     updateState(key: string, limit: number): Promise<IRateLimiterAdapterState> {
         const currentDate = new Date();
-        const track = this.rateLimiterStateManager.track(currentDate);
-        const updateState = this.rateLimiterStateManager.updateState(
+        const track = this.#rateLimiterStateManager.track(currentDate);
+        const updateState = this.#rateLimiterStateManager.updateState(
             limit,
             currentDate,
         );
-        const state = this.rateLimiterStorage.update({
+        const state = this.#rateLimiterStorage.update({
             key,
             update: (prevState) => {
                 const newState1 = track(prevState);
@@ -162,7 +160,7 @@ export class MemoryRateLimiterAdapter
     }
 
     reset(key: string): Promise<void> {
-        this.rateLimiterStorage.remove(key);
+        this.#rateLimiterStorage.remove(key);
         return Promise.resolve();
     }
 }

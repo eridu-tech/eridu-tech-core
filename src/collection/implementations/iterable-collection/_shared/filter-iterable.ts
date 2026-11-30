@@ -16,19 +16,25 @@ export class FilterIterable<
     TInput,
     TOutput extends TInput,
 > implements Iterable<TOutput> {
+    #collection: ICollection<TInput>;
+    #predicateFn: PredicateInvocable<TInput, ICollection<TInput>, TOutput>;
+
     constructor(
-        private collection: ICollection<TInput>,
-        private predicateFn: PredicateInvocable<
-            TInput,
-            ICollection<TInput>,
-            TOutput
-        >,
-    ) {}
+        collection: ICollection<TInput>,
+        predicateFn: PredicateInvocable<TInput, ICollection<TInput>, TOutput>,
+    ) {
+        this.#collection = collection;
+        this.#predicateFn = predicateFn;
+    }
 
     *[Symbol.iterator](): Iterator<TOutput> {
-        for (const [index, item] of this.collection.entries()) {
+        for (const [index, item] of this.#collection.entries()) {
             if (
-                resolveInvocable(this.predicateFn)(item, index, this.collection)
+                resolveInvocable(this.#predicateFn)(
+                    item,
+                    index,
+                    this.#collection,
+                )
             ) {
                 yield item as TOutput;
             }

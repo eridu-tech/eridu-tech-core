@@ -14,19 +14,28 @@ export class RunStreamWithNeverPropagation<
     TTransactionClient,
     TValue,
 > implements AsyncIterable<TValue> {
+    readonly #iterable: AsyncIterable<TValue>;
+    readonly #transactionConnection: Pick<
+        ITransactionConnection<TClient, TTransactionClient>,
+        "isInTransaction"
+    >;
+
     constructor(
-        private readonly iterable: AsyncIterable<TValue>,
-        private readonly transactionConnection: Pick<
+        iterable: AsyncIterable<TValue>,
+        transactionConnection: Pick<
             ITransactionConnection<TClient, TTransactionClient>,
             "isInTransaction"
         >,
-    ) {}
+    ) {
+        this.#iterable = iterable;
+        this.#transactionConnection = transactionConnection;
+    }
 
     async *[Symbol.asyncIterator](): AsyncIterator<TValue> {
-        if (this.transactionConnection.isInTransaction) {
+        if (this.#transactionConnection.isInTransaction) {
             throw NeverPropagationError.create();
         }
-        const result: unknown = yield* this.iterable;
+        const result: unknown = yield* this.#iterable;
         return result;
     }
 }

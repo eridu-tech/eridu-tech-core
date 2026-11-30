@@ -10,16 +10,19 @@ import type { Comparator } from "@/collection/contracts/_module-exports.js";
  * @internal
  */
 export class SortIterable<TInput> implements Iterable<TInput> {
-    constructor(
-        private iterable: Iterable<TInput>,
-        private comparator?: Comparator<TInput>,
-    ) {}
+    #iterable: Iterable<TInput>;
+    #comparator?: Comparator<TInput>;
+
+    constructor(iterable: Iterable<TInput>, comparator?: Comparator<TInput>) {
+        this.#iterable = iterable;
+        this.#comparator = comparator;
+    }
 
     *[Symbol.iterator](): Iterator<TInput> {
-        if (this.comparator === undefined) {
-            yield* [...this.iterable].sort();
+        if (this.#comparator === undefined) {
+            yield* [...this.#iterable].sort();
             return;
         }
-        yield* [...this.iterable].sort(resolveInvocable(this.comparator));
+        yield* [...this.#iterable].sort(resolveInvocable(this.#comparator));
     }
 }

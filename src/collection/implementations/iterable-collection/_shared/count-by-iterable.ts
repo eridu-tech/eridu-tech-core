@@ -15,19 +15,25 @@ import type {
 export class CountByIterable<TInput, TOutput = TInput> implements Iterable<
     [TOutput, number]
 > {
+    #collection: ICollection<TInput>;
+    #selectFn: Map<TInput, ICollection<TInput>, TOutput>;
+
     constructor(
-        private collection: ICollection<TInput>,
-        private selectFn: Map<TInput, ICollection<TInput>, TOutput> = (item) =>
+        collection: ICollection<TInput>,
+        selectFn: Map<TInput, ICollection<TInput>, TOutput> = (item) =>
             item as unknown as TOutput,
-    ) {}
+    ) {
+        this.#collection = collection;
+        this.#selectFn = selectFn;
+    }
 
     *[Symbol.iterator](): Iterator<[TOutput, number]> {
         const map = new Map<TOutput, number>();
-        for (const [index, item] of this.collection.entries()) {
-            const key = resolveInvocable(this.selectFn)(
+        for (const [index, item] of this.#collection.entries()) {
+            const key = resolveInvocable(this.#selectFn)(
                 item,
                 index,
-                this.collection,
+                this.#collection,
             );
             if (!map.has(key)) {
                 map.set(key, 0);

@@ -44,46 +44,49 @@ export class FileSize implements IFileSize, IComparable<IFileSize> {
         },
     };
 
-    private static kbInBytes = 1000;
-    private static mbInBytes = 1000 * FileSize.kbInBytes;
-    private static gbInBytes = 1000 * FileSize.mbInBytes;
-    private static tbInBytes = 1000 * FileSize.gbInBytes;
-    private static pbInBytes = 1000 * FileSize.tbInBytes;
+    static #kbInBytes = 1000;
+    static #mbInBytes = 1000 * FileSize.#kbInBytes;
+    static #gbInBytes = 1000 * FileSize.#mbInBytes;
+    static #tbInBytes = 1000 * FileSize.#gbInBytes;
+    static #pbInBytes = 1000 * FileSize.#tbInBytes;
 
     static fromBytes(bytes: number): FileSize {
         return new FileSize(bytes);
     }
 
     static fromKiloBytes(kiloBytes: number): FileSize {
-        return new FileSize(kiloBytes * FileSize.kbInBytes);
+        return new FileSize(kiloBytes * FileSize.#kbInBytes);
     }
 
     static fromMegaBytes(megaBytes: number): FileSize {
-        return new FileSize(megaBytes * FileSize.mbInBytes);
+        return new FileSize(megaBytes * FileSize.#mbInBytes);
     }
 
     static fromGigaBytes(gigaBytes: number): FileSize {
-        return new FileSize(gigaBytes * FileSize.gbInBytes);
+        return new FileSize(gigaBytes * FileSize.#gbInBytes);
     }
 
     static fromTeraBytes(teraBytes: number): FileSize {
-        return new FileSize(teraBytes * FileSize.tbInBytes);
+        return new FileSize(teraBytes * FileSize.#tbInBytes);
     }
 
     static fromPetaBytes(petaBytes: number): FileSize {
-        return new FileSize(petaBytes * FileSize.pbInBytes);
+        return new FileSize(petaBytes * FileSize.#pbInBytes);
     }
 
     static fromFileSize(fileSize: IFileSize): FileSize {
         return new FileSize(fileSize[TO_BYTES]());
     }
 
-    private constructor(private readonly fileSizeInBytes: number) {
-        this.fileSizeInBytes = Math.max(0, this.fileSizeInBytes);
+    readonly #fileSizeInBytes: number;
+
+    private constructor(fileSizeInBytes: number) {
+        this.#fileSizeInBytes = fileSizeInBytes;
+        this.#fileSizeInBytes = Math.max(0, this.#fileSizeInBytes);
     }
 
     [TO_BYTES](): number {
-        return this.fileSizeInBytes;
+        return this.#fileSizeInBytes;
     }
 
     equals(value: IFileSize): boolean {
@@ -111,23 +114,23 @@ export class FileSize implements IFileSize, IComparable<IFileSize> {
     }
 
     addKiloBytes(kiloBytes: number): FileSize {
-        return this.addBytes(FileSize.kbInBytes * kiloBytes);
+        return this.addBytes(FileSize.#kbInBytes * kiloBytes);
     }
 
     addMegaBytes(megaBytes: number): FileSize {
-        return this.addBytes(FileSize.mbInBytes * megaBytes);
+        return this.addBytes(FileSize.#mbInBytes * megaBytes);
     }
 
     addGigaBytes(gigaBytes: number): FileSize {
-        return this.addBytes(FileSize.gbInBytes * gigaBytes);
+        return this.addBytes(FileSize.#gbInBytes * gigaBytes);
     }
 
     addTeraBytes(teraBytes: number): FileSize {
-        return this.addBytes(FileSize.tbInBytes * teraBytes);
+        return this.addBytes(FileSize.#tbInBytes * teraBytes);
     }
 
     addPetaBytes(petaBytes: number): FileSize {
-        return this.addBytes(FileSize.pbInBytes * petaBytes);
+        return this.addBytes(FileSize.#pbInBytes * petaBytes);
     }
 
     addFileSize(fileSize: IFileSize): FileSize {
@@ -139,23 +142,23 @@ export class FileSize implements IFileSize, IComparable<IFileSize> {
     }
 
     subtractKiloBytes(kiloBytes: number): FileSize {
-        return this.subtractBytes(FileSize.kbInBytes * kiloBytes);
+        return this.subtractBytes(FileSize.#kbInBytes * kiloBytes);
     }
 
     subtractMegaBytes(megaBytes: number): FileSize {
-        return this.subtractBytes(FileSize.mbInBytes * megaBytes);
+        return this.subtractBytes(FileSize.#mbInBytes * megaBytes);
     }
 
     subtractGigaBytes(gigaBytes: number): FileSize {
-        return this.subtractBytes(FileSize.gbInBytes * gigaBytes);
+        return this.subtractBytes(FileSize.#gbInBytes * gigaBytes);
     }
 
     subtractTeraBytes(teraBytes: number): FileSize {
-        return this.subtractBytes(FileSize.tbInBytes * teraBytes);
+        return this.subtractBytes(FileSize.#tbInBytes * teraBytes);
     }
 
     subtractPetaBytes(petaBytes: number): FileSize {
-        return this.subtractBytes(FileSize.pbInBytes * petaBytes);
+        return this.subtractBytes(FileSize.#pbInBytes * petaBytes);
     }
 
     subtractFileSize(fileSize: IFileSize): FileSize {
@@ -175,22 +178,22 @@ export class FileSize implements IFileSize, IComparable<IFileSize> {
     }
 
     toKiloBytes(): number {
-        return Math.floor(this.toBytes() / FileSize.kbInBytes);
+        return Math.floor(this.toBytes() / FileSize.#kbInBytes);
     }
 
     toMegaBytes(): number {
-        return Math.floor(this.toBytes() / FileSize.mbInBytes);
+        return Math.floor(this.toBytes() / FileSize.#mbInBytes);
     }
 
     toGigaBytes(): number {
-        return Math.floor(this.toBytes() / FileSize.gbInBytes);
+        return Math.floor(this.toBytes() / FileSize.#gbInBytes);
     }
 
     toTeraBytes(): number {
-        return Math.floor(this.toBytes() / FileSize.tbInBytes);
+        return Math.floor(this.toBytes() / FileSize.#tbInBytes);
     }
 
     toPetaBytes(): number {
-        return Math.floor(this.toBytes() / FileSize.pbInBytes);
+        return Math.floor(this.toBytes() / FileSize.#pbInBytes);
     }
 }

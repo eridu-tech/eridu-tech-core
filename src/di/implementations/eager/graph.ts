@@ -40,16 +40,16 @@ const edgeToString = (edge: Edge): string =>
  * @internal
  */
 export class Graph<TNodeProp = unknown, TEdgeProp = unknown> {
-    private nodeProps = new Map<Node, TNodeProp | null>();
-    private edgeProps = new Map<Node, Map<Node, TEdgeProp | null>>();
-    private reversedEdges = new Map<Node, Set<Node>>();
+    #nodeProps = new Map<Node, TNodeProp | null>();
+    #edgeProps = new Map<Node, Map<Node, TEdgeProp | null>>();
+    #reversedEdges = new Map<Node, Set<Node>>();
 
     constructor(args?: GraphSettings<TNodeProp, TEdgeProp>) {
         const nodeProps = args?.nodeProps;
         const edgeProps = args?.edgeProps;
 
         if (nodeProps !== undefined) {
-            this.throwIfDuplicateNodesFound(nodeProps);
+            this.#throwIfDuplicateNodesFound(nodeProps);
 
             for (const [node, property] of nodeProps) {
                 if (property === null) {
@@ -61,7 +61,7 @@ export class Graph<TNodeProp = unknown, TEdgeProp = unknown> {
         }
 
         if (edgeProps !== undefined) {
-            this.throwIfDuplicateEdgeFound(edgeProps);
+            this.#throwIfDuplicateEdgeFound(edgeProps);
 
             for (const [edge, property] of edgeProps) {
                 if (property === null) {
@@ -96,7 +96,7 @@ export class Graph<TNodeProp = unknown, TEdgeProp = unknown> {
         return new Graph({ edgeProps, nodeProps });
     }
 
-    private throwIfDuplicateNodesFound(props: Array<NodePropEntry<TNodeProp>>) {
+    #throwIfDuplicateNodesFound(props: Array<NodePropEntry<TNodeProp>>) {
         const nodeSet = new Set<Node>();
         const duplicates: Array<Node> = [];
 
@@ -117,7 +117,7 @@ export class Graph<TNodeProp = unknown, TEdgeProp = unknown> {
         }
     }
 
-    private throwIfDuplicateEdgeFound(props: Array<EdgePropEntry<TEdgeProp>>) {
+    #throwIfDuplicateEdgeFound(props: Array<EdgePropEntry<TEdgeProp>>) {
         const edgesMap = new Map<Node, Set<Node>>();
         const duplicates: Array<Edge> = [];
 
@@ -152,21 +152,21 @@ export class Graph<TNodeProp = unknown, TEdgeProp = unknown> {
     }
 
     hasNode(node: Node): boolean {
-        return this.nodeProps.has(node);
+        return this.#nodeProps.has(node);
     }
 
     hasEdge(edge: Edge): boolean {
         const [sourceNode, targetNode] = edge;
-        return this.edgeProps.get(sourceNode)?.has(targetNode) ?? false;
+        return this.#edgeProps.get(sourceNode)?.has(targetNode) ?? false;
     }
 
     getNodeProperty(nodeId: Node): TNodeProp | null {
-        return this.nodeProps.get(nodeId) ?? null;
+        return this.#nodeProps.get(nodeId) ?? null;
     }
 
     getEdgeProperty(edge: Edge): TEdgeProp | null {
         const [sourceNode, targetNode] = edge;
-        return this.edgeProps.get(sourceNode)?.get(targetNode) ?? null;
+        return this.#edgeProps.get(sourceNode)?.get(targetNode) ?? null;
     }
 
     getNodePropertyOrThrow(key: Node): TNodeProp {
@@ -194,12 +194,12 @@ export class Graph<TNodeProp = unknown, TEdgeProp = unknown> {
     }
 
     setNodeProperty(key: Node, value: TNodeProp): void {
-        this.nodeProps.set(key, value);
+        this.#nodeProps.set(key, value);
     }
 
     addNode(node: Node): void {
-        if (!this.nodeProps.has(node)) {
-            this.nodeProps.set(node, null);
+        if (!this.#nodeProps.has(node)) {
+            this.#nodeProps.set(node, null);
         }
     }
 
@@ -213,35 +213,35 @@ export class Graph<TNodeProp = unknown, TEdgeProp = unknown> {
         }
 
         const neighbor =
-            this.edgeProps.get(sourceNode) ?? new Map<Node, TEdgeProp>();
+            this.#edgeProps.get(sourceNode) ?? new Map<Node, TEdgeProp>();
         neighbor.set(targetNode, value);
-        this.edgeProps.set(sourceNode, neighbor);
+        this.#edgeProps.set(sourceNode, neighbor);
 
         const inNeighbor =
-            this.reversedEdges.get(targetNode) ?? new Set<Node>();
+            this.#reversedEdges.get(targetNode) ?? new Set<Node>();
         inNeighbor.add(sourceNode);
-        this.reversedEdges.set(targetNode, inNeighbor);
+        this.#reversedEdges.set(targetNode, inNeighbor);
     }
 
     addEdge(edge: Edge): void {
         const [sourceNode, targetNode] = edge;
 
         const neighbor =
-            this.edgeProps.get(sourceNode) ?? new Map<Node, TEdgeProp>();
+            this.#edgeProps.get(sourceNode) ?? new Map<Node, TEdgeProp>();
 
         const inNeighbor =
-            this.reversedEdges.get(targetNode) ?? new Set<Node>();
+            this.#reversedEdges.get(targetNode) ?? new Set<Node>();
 
         if (!neighbor.has(targetNode)) {
             neighbor.set(targetNode, null);
         }
-        this.edgeProps.set(sourceNode, neighbor);
+        this.#edgeProps.set(sourceNode, neighbor);
 
         if (!inNeighbor.has(sourceNode)) {
             inNeighbor.add(sourceNode);
         }
 
-        this.reversedEdges.set(targetNode, inNeighbor);
+        this.#reversedEdges.set(targetNode, inNeighbor);
 
         this.addNode(sourceNode);
         this.addNode(targetNode);
@@ -249,30 +249,30 @@ export class Graph<TNodeProp = unknown, TEdgeProp = unknown> {
 
     removeEdge(edge: Edge): void {
         const [sourceNode, targetNode] = edge;
-        this.edgeProps.get(sourceNode)?.delete(targetNode);
-        this.reversedEdges.get(targetNode)?.delete(sourceNode);
+        this.#edgeProps.get(sourceNode)?.delete(targetNode);
+        this.#reversedEdges.get(targetNode)?.delete(sourceNode);
 
-        if (this.edgeProps.get(sourceNode)?.size === 0) {
-            this.edgeProps.delete(sourceNode);
+        if (this.#edgeProps.get(sourceNode)?.size === 0) {
+            this.#edgeProps.delete(sourceNode);
         }
 
-        if (this.reversedEdges.get(targetNode)?.size === 0) {
-            this.reversedEdges.delete(targetNode);
+        if (this.#reversedEdges.get(targetNode)?.size === 0) {
+            this.#reversedEdges.delete(targetNode);
         }
     }
 
     removeNode(node: Node): void {
-        const outgoingTargets = this.edgeProps.get(node);
-        const incomingSources = this.reversedEdges.get(node);
+        const outgoingTargets = this.#edgeProps.get(node);
+        const incomingSources = this.#reversedEdges.get(node);
 
         // Remove the node's outgoing edges from the reverse index, visiting
         // only its known successors.
         if (outgoingTargets !== undefined) {
             for (const targetNode of outgoingTargets.keys()) {
-                const sources = this.reversedEdges.get(targetNode);
+                const sources = this.#reversedEdges.get(targetNode);
                 sources?.delete(node);
                 if (sources?.size === 0) {
-                    this.reversedEdges.delete(targetNode);
+                    this.#reversedEdges.delete(targetNode);
                 }
             }
         }
@@ -281,25 +281,25 @@ export class Graph<TNodeProp = unknown, TEdgeProp = unknown> {
         // only its known predecessors.
         if (incomingSources !== undefined) {
             for (const sourceNode of incomingSources) {
-                const targets = this.edgeProps.get(sourceNode);
+                const targets = this.#edgeProps.get(sourceNode);
                 targets?.delete(node);
                 if (targets?.size === 0) {
-                    this.edgeProps.delete(sourceNode);
+                    this.#edgeProps.delete(sourceNode);
                 }
             }
         }
 
-        this.nodeProps.delete(node);
-        this.edgeProps.delete(node);
-        this.reversedEdges.delete(node);
+        this.#nodeProps.delete(node);
+        this.#edgeProps.delete(node);
+        this.#reversedEdges.delete(node);
     }
 
     nodes(): Array<Node> {
-        return [...this.nodeProps.keys()];
+        return [...this.#nodeProps.keys()];
     }
 
     edges(): Array<Edge> {
-        return [...this.edgeProps.entries()].flatMap(([node, neighborsMap]) =>
+        return [...this.#edgeProps.entries()].flatMap(([node, neighborsMap]) =>
             [...neighborsMap.keys()].map(
                 (neighborNode) => [node, neighborNode] satisfies Edge,
             ),
@@ -307,7 +307,7 @@ export class Graph<TNodeProp = unknown, TEdgeProp = unknown> {
     }
 
     getSuccessorEdgesOf(node: Node): Array<Edge> {
-        const neighbors = this.edgeProps.get(node)?.keys();
+        const neighbors = this.#edgeProps.get(node)?.keys();
         if (neighbors === undefined) {
             return [];
         }
@@ -317,7 +317,7 @@ export class Graph<TNodeProp = unknown, TEdgeProp = unknown> {
     }
 
     getPredecessorEdgesOf(node: Node): Array<Edge> {
-        const inNeighbor = this.reversedEdges.get(node)?.keys();
+        const inNeighbor = this.#reversedEdges.get(node)?.keys();
         if (inNeighbor === undefined) {
             return [];
         }

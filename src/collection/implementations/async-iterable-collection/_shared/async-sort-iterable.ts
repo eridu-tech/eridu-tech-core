@@ -13,18 +13,24 @@ import type {
  * @internal
  */
 export class AsyncSortIterable<TInput> implements AsyncIterable<TInput> {
+    #collection: IAsyncCollection<TInput>;
+    #comparator?: Comparator<TInput>;
+
     constructor(
-        private collection: IAsyncCollection<TInput>,
-        private comparator?: Comparator<TInput>,
-    ) {}
+        collection: IAsyncCollection<TInput>,
+        comparator?: Comparator<TInput>,
+    ) {
+        this.#collection = collection;
+        this.#comparator = comparator;
+    }
 
     async *[Symbol.asyncIterator](): AsyncIterator<TInput> {
-        if (this.comparator === undefined) {
-            yield* [...(await this.collection.toArray())].sort();
+        if (this.#comparator === undefined) {
+            yield* [...(await this.#collection.toArray())].sort();
             return;
         }
-        yield* [...(await this.collection.toArray())].sort(
-            resolveInvocable(this.comparator),
+        yield* [...(await this.#collection.toArray())].sort(
+            resolveInvocable(this.#comparator),
         );
     }
 }

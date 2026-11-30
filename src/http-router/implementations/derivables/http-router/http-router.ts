@@ -156,9 +156,9 @@ type ResolveRouteReturn = {
  * @group Implementations
  */
 export class HttpRouter implements IHttpRouter {
-    private readonly router: Router<RouterEntry>;
-    private readonly httpRouterBase: HttpRouterBase;
-    private readonly middlewares: OneOrMore<WinterTcMiddleware>;
+    readonly #router: Router<RouterEntry>;
+    readonly #httpRouterBase: HttpRouterBase;
+    readonly #middlewares: OneOrMore<WinterTcMiddleware>;
 
     readonly fetch: WinterTcRequestHandler;
 
@@ -170,11 +170,11 @@ export class HttpRouter implements IHttpRouter {
     constructor(settings: HttpRouterSettings) {
         const { router, middlewares = [], baseUrl = "/" } = settings;
 
-        this.router = router;
-        this.middlewares = middlewares;
-        this.httpRouterBase = new HttpRouterBase(baseUrl, [], this.router);
+        this.#router = router;
+        this.#middlewares = middlewares;
+        this.#httpRouterBase = new HttpRouterBase(baseUrl, [], this.#router);
         const handleRequest = use(async (req) => {
-            const routeResult = HttpRouter.resolveRoute(this.router, req);
+            const routeResult = HttpRouter.#resolveRoute(this.#router, req);
             if (routeResult === null) {
                 return httpResHelpers.notFound().buildWebRes();
             }
@@ -182,12 +182,12 @@ export class HttpRouter implements IHttpRouter {
             const { endpointMatch, middlewareMatches, paramsStash } =
                 routeResult;
 
-            const rawParams = HttpRouter.resolveParams(
+            const rawParams = HttpRouter.#resolveParams(
                 endpointMatch[1],
                 paramsStash,
             );
 
-            const httpRes = await HttpRouter.buildHandlerChain(
+            const httpRes = await HttpRouter.#buildHandlerChain(
                 req,
                 rawParams,
                 endpointMatch,
@@ -195,13 +195,13 @@ export class HttpRouter implements IHttpRouter {
             );
 
             return httpRes.buildWebRes();
-        }, this.middlewares);
+        }, this.#middlewares);
 
         this.fetch = async (request) => {
             try {
                 return await handleRequest(request);
             } catch (error: unknown) {
-                return HttpRouter.errorToWebRes(error);
+                return HttpRouter.#errorToWebRes(error);
             }
         };
     }
@@ -230,7 +230,7 @@ export class HttpRouter implements IHttpRouter {
         };
     }
 
-    private static errorToWebRes(error: unknown): Response {
+    static #errorToWebRes(error: unknown): Response {
         if (!(error instanceof HttpError)) {
             return httpResHelpers
                 .text("Unexpected error occurred")
@@ -256,7 +256,7 @@ export class HttpRouter implements IHttpRouter {
         return response.buildWebRes();
     }
 
-    private static resolveRoute(
+    static #resolveRoute(
         router: Router<RouterEntry>,
         request: Request,
     ): ResolveRouteReturn | null {
@@ -291,19 +291,20 @@ export class HttpRouter implements IHttpRouter {
         };
     }
 
-    private static isParamIndexMap(
-        map: Params | ParamIndexMap,
-    ): map is ParamIndexMap {
+    static #isParamIndexMap(map: Params | ParamIndexMap): map is ParamIndexMap {
         // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
         const [firstValue] = Object.values(map);
         return firstValue !== undefined && typeof firstValue === "number";
     }
 
-    private static resolveParams(
+    static #resolveParams(
         paramMap: Params | ParamIndexMap,
         paramsStash: ParamStash | undefined,
     ): StringInputs {
-        if (paramsStash !== undefined && HttpRouter.isParamIndexMap(paramMap)) {
+        if (
+            paramsStash !== undefined &&
+            HttpRouter.#isParamIndexMap(paramMap)
+        ) {
             return Object.fromEntries(
                 Object.entries(paramMap).map(([name, index]) => [
                     name,
@@ -314,7 +315,7 @@ export class HttpRouter implements IHttpRouter {
         return paramMap as StringInputs;
     }
 
-    private static async buildHandlerChain(
+    static async #buildHandlerChain(
         request: Request,
         rawParams: StringInputs,
         endpointMatch: EndpointMatch,
@@ -355,11 +356,11 @@ export class HttpRouter implements IHttpRouter {
     }
 
     use(middleware: HttpMiddleware): IHttpRouterBase {
-        return this.httpRouterBase.use(middleware);
+        return this.#httpRouterBase.use(middleware);
     }
 
     endpoint(endpoint: IHttpEndpoint): IHttpRouterBase {
-        return this.httpRouterBase.endpoint(endpoint);
+        return this.#httpRouterBase.endpoint(endpoint);
     }
 
     group(group: HttpRouteGroup): IHttpRouterBase;
@@ -369,11 +370,11 @@ export class HttpRouter implements IHttpRouter {
         group?: HttpRouteGroup,
     ): IHttpRouterBase {
         if (isInvocable(prefixOrGroup)) {
-            return this.httpRouterBase.group(prefixOrGroup);
+            return this.#httpRouterBase.group(prefixOrGroup);
         }
 
         if (group !== undefined && typeof prefixOrGroup === "string") {
-            return this.httpRouterBase.group(prefixOrGroup, group);
+            return this.#httpRouterBase.group(prefixOrGroup, group);
         }
 
         throw new TypeError(

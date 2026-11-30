@@ -139,21 +139,21 @@ type SemaphoreKeys = {
  * @group Adapters
  */
 export class RedisSemaphoreAdapter implements ISemaphoreAdapter, IInitizable {
-    private readonly database: Redis | Cluster;
-    private readonly useShardingKey: boolean;
+    readonly #database: Redis | Cluster;
+    readonly #useShardingKey: boolean;
 
     constructor(settings: RedisSemaphoreAdapterSettings) {
         const { database, useShardingKey = true } = settings;
-        this.database = database;
-        this.useShardingKey = useShardingKey;
+        this.#database = database;
+        this.#useShardingKey = useShardingKey;
     }
 
-    private initAcquireCommand(): void {
-        if (typeof this.database.eridu_semaphore_acquire === "function") {
+    #initAcquireCommand(): void {
+        if (typeof this.#database.eridu_semaphore_acquire === "function") {
             return;
         }
 
-        this.database.defineCommand("eridu_semaphore_acquire", {
+        this.#database.defineCommand("eridu_semaphore_acquire", {
             numberOfKeys: 2,
             lua: `
                 ${semaphoreFactoryLua}
@@ -171,11 +171,11 @@ export class RedisSemaphoreAdapter implements ISemaphoreAdapter, IInitizable {
         });
     }
 
-    private initReleaseCommand(): void {
-        if (typeof this.database.eridu_semaphore_release === "function") {
+    #initReleaseCommand(): void {
+        if (typeof this.#database.eridu_semaphore_release === "function") {
             return;
         }
-        this.database.defineCommand("eridu_semaphore_release", {
+        this.#database.defineCommand("eridu_semaphore_release", {
             numberOfKeys: 2,
             lua: `
                 ${semaphoreFactoryLua}
@@ -191,15 +191,15 @@ export class RedisSemaphoreAdapter implements ISemaphoreAdapter, IInitizable {
         });
     }
 
-    private initForceReleaseAllCommand(): void {
+    #initForceReleaseAllCommand(): void {
         if (
-            typeof this.database.eridu_semaphore_force_release_all ===
+            typeof this.#database.eridu_semaphore_force_release_all ===
             "function"
         ) {
             return;
         }
 
-        this.database.defineCommand("eridu_semaphore_force_release_all", {
+        this.#database.defineCommand("eridu_semaphore_force_release_all", {
             numberOfKeys: 2,
             lua: `
                 ${semaphoreFactoryLua}
@@ -214,12 +214,12 @@ export class RedisSemaphoreAdapter implements ISemaphoreAdapter, IInitizable {
         });
     }
 
-    private initRefreshCommand(): void {
-        if (typeof this.database.eridu_semaphore_refresh === "function") {
+    #initRefreshCommand(): void {
+        if (typeof this.#database.eridu_semaphore_refresh === "function") {
             return;
         }
 
-        this.database.defineCommand("eridu_semaphore_refresh", {
+        this.#database.defineCommand("eridu_semaphore_refresh", {
             numberOfKeys: 2,
             lua: `
                 ${semaphoreFactoryLua}
@@ -236,12 +236,12 @@ export class RedisSemaphoreAdapter implements ISemaphoreAdapter, IInitizable {
         });
     }
 
-    private initGetStateCommand(): void {
-        if (typeof this.database.eridu_semaphore_get_state === "function") {
+    #initGetStateCommand(): void {
+        if (typeof this.#database.eridu_semaphore_get_state === "function") {
             return;
         }
 
-        this.database.defineCommand("eridu_semaphore_get_state", {
+        this.#database.defineCommand("eridu_semaphore_get_state", {
             numberOfKeys: 2,
             lua: `
                 ${semaphoreFactoryLua}
@@ -258,22 +258,22 @@ export class RedisSemaphoreAdapter implements ISemaphoreAdapter, IInitizable {
     }
 
     init(): void {
-        this.initAcquireCommand();
-        this.initReleaseCommand();
-        this.initForceReleaseAllCommand();
-        this.initRefreshCommand();
-        this.initGetStateCommand();
+        this.#initAcquireCommand();
+        this.#initReleaseCommand();
+        this.#initForceReleaseAllCommand();
+        this.#initRefreshCommand();
+        this.#initGetStateCommand();
     }
 
-    private shardingKey(key: string): string {
-        if (this.useShardingKey && !containsRedisClusterHashTag(key)) {
+    #shardingKey(key: string): string {
+        if (this.#useShardingKey && !containsRedisClusterHashTag(key)) {
             return `{${key}}`;
         }
         return key;
     }
 
-    private toRedisKeys(key: string): SemaphoreKeys {
-        const slotKey = this.shardingKey(key);
+    #toRedisKeys(key: string): SemaphoreKeys {
+        const slotKey = this.#shardingKey(key);
         return {
             slotKey,
             limitKey: `${slotKey}__limit`,
@@ -282,8 +282,8 @@ export class RedisSemaphoreAdapter implements ISemaphoreAdapter, IInitizable {
 
     async acquire(settings: SemaphoreAcquireSettings): Promise<boolean> {
         const { key, slotId, limit, ttl } = settings;
-        const { slotKey, limitKey } = this.toRedisKeys(key);
-        const result = await this.database.eridu_semaphore_acquire(
+        const { slotKey, limitKey } = this.#toRedisKeys(key);
+        const result = await this.#database.eridu_semaphore_acquire(
             slotKey,
             limitKey,
             slotId,
@@ -295,8 +295,8 @@ export class RedisSemaphoreAdapter implements ISemaphoreAdapter, IInitizable {
     }
 
     async release(key: string, slotId: string): Promise<boolean> {
-        const { slotKey, limitKey } = this.toRedisKeys(key);
-        const result = await this.database.eridu_semaphore_release(
+        const { slotKey, limitKey } = this.#toRedisKeys(key);
+        const result = await this.#database.eridu_semaphore_release(
             slotKey,
             limitKey,
             slotId,
@@ -306,9 +306,9 @@ export class RedisSemaphoreAdapter implements ISemaphoreAdapter, IInitizable {
     }
 
     async forceReleaseAll(key: string): Promise<boolean> {
-        const { slotKey, limitKey } = this.toRedisKeys(key);
+        const { slotKey, limitKey } = this.#toRedisKeys(key);
         const hasDeleted =
-            await this.database.eridu_semaphore_force_release_all(
+            await this.#database.eridu_semaphore_force_release_all(
                 slotKey,
                 limitKey,
                 Date.now(),
@@ -317,8 +317,8 @@ export class RedisSemaphoreAdapter implements ISemaphoreAdapter, IInitizable {
     }
 
     async refresh(key: string, slotId: string, ttl: Date): Promise<boolean> {
-        const { slotKey, limitKey } = this.toRedisKeys(key);
-        const result = await this.database.eridu_semaphore_refresh(
+        const { slotKey, limitKey } = this.#toRedisKeys(key);
+        const result = await this.#database.eridu_semaphore_refresh(
             slotKey,
             limitKey,
             slotId,
@@ -329,9 +329,9 @@ export class RedisSemaphoreAdapter implements ISemaphoreAdapter, IInitizable {
     }
 
     async getState(key: string): Promise<ISemaphoreAdapterState | null> {
-        const { slotKey, limitKey } = this.toRedisKeys(key);
+        const { slotKey, limitKey } = this.#toRedisKeys(key);
         const json = JSON.parse(
-            await this.database.eridu_semaphore_get_state(
+            await this.#database.eridu_semaphore_get_state(
                 slotKey,
                 limitKey,
                 Date.now(),

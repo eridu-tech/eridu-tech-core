@@ -68,24 +68,23 @@ export type CurrentRegistry<T> = {
  * @internal
  */
 export class RegistryManager {
-    private baseRegistry: Registry<RegisterElement> =
-        new Registry<RegisterElement>();
-    private currentScopedRegistry: CurrentRegistry<RegisterElement>;
-    private executionContext: IExecutionContext;
+    #baseRegistry: Registry<RegisterElement> = new Registry<RegisterElement>();
+    #currentScopedRegistry: CurrentRegistry<RegisterElement>;
+    #executionContext: IExecutionContext;
 
     constructor(
         currentReg: CurrentRegistry<RegisterElement>,
         executionContext: IExecutionContext,
     ) {
-        this.currentScopedRegistry = currentReg;
-        this.executionContext = executionContext;
+        this.#currentScopedRegistry = currentReg;
+        this.#executionContext = executionContext;
     }
 
-    private currentScopedOrBaseRegistry(): Registry<RegisterElement> {
-        const scopedRegistry = this.currentScopedRegistry.get();
+    #currentScopedOrBaseRegistry(): Registry<RegisterElement> {
+        const scopedRegistry = this.#currentScopedRegistry.get();
         const noScopedRegistry = scopedRegistry === null;
         if (noScopedRegistry) {
-            return this.baseRegistry;
+            return this.#baseRegistry;
         }
 
         return scopedRegistry;
@@ -134,16 +133,16 @@ export class RegistryManager {
     }): void {
         switch (args.type) {
             case INTERNAL_LIFETIME.SINGLETON:
-                this.saveInBaseRegistry(args.token, args.value);
+                this.#saveInBaseRegistry(args.token, args.value);
                 break;
             case INTERNAL_LIFETIME.SCOPED:
-                this.saveInCurrentScopedOrBaseRegistry(args.token, args.value);
+                this.#saveInCurrentScopedOrBaseRegistry(args.token, args.value);
                 break;
             case INTERNAL_LIFETIME.TRANSIENT:
-                this.saveInBaseRegistry(args.token, args.value);
+                this.#saveInBaseRegistry(args.token, args.value);
                 break;
             case INTERNAL_LIFETIME.DYNAMIC:
-                this.executionContext.put(args.token, args.value[VALUE_KEY]);
+                this.#executionContext.put(args.token, args.value[VALUE_KEY]);
                 break;
             default:
                 throw UnexpectedError.create(
@@ -158,13 +157,13 @@ export class RegistryManager {
     }): RegisterElement | null {
         switch (args.type) {
             case INTERNAL_LIFETIME.SINGLETON:
-                return this.baseRegistry.get(args.token);
+                return this.#baseRegistry.get(args.token);
             case INTERNAL_LIFETIME.SCOPED:
-                return this.currentScopedOrBaseRegistry().get(args.token);
+                return this.#currentScopedOrBaseRegistry().get(args.token);
             case INTERNAL_LIFETIME.TRANSIENT:
-                return this.baseRegistry.get(args.token);
+                return this.#baseRegistry.get(args.token);
             case INTERNAL_LIFETIME.DYNAMIC: {
-                const value = this.executionContext.get(args.token);
+                const value = this.#executionContext.get(args.token);
                 if (value === null) {
                     return null;
                 }
@@ -180,13 +179,13 @@ export class RegistryManager {
     has(args: { token: DiToken; type: InternalLifetime }): boolean {
         switch (args.type) {
             case INTERNAL_LIFETIME.SINGLETON:
-                return this.baseRegistry.has(args.token);
+                return this.#baseRegistry.has(args.token);
             case INTERNAL_LIFETIME.SCOPED:
-                return this.currentScopedOrBaseRegistry().has(args.token);
+                return this.#currentScopedOrBaseRegistry().has(args.token);
             case INTERNAL_LIFETIME.TRANSIENT:
-                return this.baseRegistry.has(args.token);
+                return this.#baseRegistry.has(args.token);
             case INTERNAL_LIFETIME.DYNAMIC: {
-                return this.executionContext.exists(args.token);
+                return this.#executionContext.exists(args.token);
             }
             default:
                 throw UnexpectedError.create(
@@ -201,15 +200,15 @@ export class RegistryManager {
     }): RegisterElement {
         switch (args.type) {
             case INTERNAL_LIFETIME.SINGLETON:
-                return this.baseRegistry.getOrThrow(args.token);
+                return this.#baseRegistry.getOrThrow(args.token);
             case INTERNAL_LIFETIME.SCOPED:
-                return this.currentScopedOrBaseRegistry().getOrThrow(
+                return this.#currentScopedOrBaseRegistry().getOrThrow(
                     args.token,
                 );
             case INTERNAL_LIFETIME.TRANSIENT:
-                return this.baseRegistry.getOrThrow(args.token);
+                return this.#baseRegistry.getOrThrow(args.token);
             case INTERNAL_LIFETIME.DYNAMIC: {
-                const value = this.executionContext.getOrFail(args.token);
+                const value = this.#executionContext.getOrFail(args.token);
                 return { type: REGISTER_ELEMENT_TYPE.DIRECT, value };
             }
             default:
@@ -245,25 +244,25 @@ export class RegistryManager {
         return element[VALUE_KEY];
     }
 
-    private saveInBaseRegistry(token: DiToken, element: RegisterElement): void {
-        this.baseRegistry.set(token, element);
+    #saveInBaseRegistry(token: DiToken, element: RegisterElement): void {
+        this.#baseRegistry.set(token, element);
     }
 
-    private saveInCurrentScopedOrBaseRegistry(
+    #saveInCurrentScopedOrBaseRegistry(
         token: DiToken,
         element: RegisterElement,
     ): void {
-        this.currentScopedOrBaseRegistry().set(token, element);
+        this.#currentScopedOrBaseRegistry().set(token, element);
     }
 
     initNewScopedRegistry(): void {
         const oldLayer: Registry<RegisterElement> =
-            this.currentScopedOrBaseRegistry();
+            this.#currentScopedOrBaseRegistry();
         const newLayer = new Registry(oldLayer);
-        this.currentScopedRegistry.set(newLayer);
+        this.#currentScopedRegistry.set(newLayer);
     }
 
     public clear(): void {
-        this.currentScopedOrBaseRegistry().clear();
+        this.#currentScopedOrBaseRegistry().clear();
     }
 }

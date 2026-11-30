@@ -120,12 +120,12 @@ export type SharedLockFactorySettings = SharedLockFactorySettingsBase & {
  * @group Derivables
  */
 export class SharedLockFactory implements ISharedLockFactory, IInitizable {
-    private readonly adapter: ISharedLockAdapter;
-    private readonly creatLockId: Invocable<[], string>;
-    private readonly defaultTtl: TimeSpan | null;
-    private readonly defaultRefreshTime: TimeSpan;
-    private readonly serde: OneOrMore<ISerdeRegister>;
-    private readonly serializationId: string;
+    readonly #adapter: ISharedLockAdapter;
+    readonly #creatLockId: Invocable<[], string>;
+    readonly #defaultTtl: TimeSpan | null;
+    readonly #defaultRefreshTime: TimeSpan;
+    readonly #serde: OneOrMore<ISerdeRegister>;
+    readonly #serializationId: string;
 
     constructor(settings: SharedLockFactorySettings) {
         const {
@@ -137,14 +137,17 @@ export class SharedLockFactory implements ISharedLockFactory, IInitizable {
             serializationId,
         } = settings;
 
-        this.serde = serde;
-        this.defaultRefreshTime = TimeSpan.fromTimeSpan(defaultRefreshTime);
-        this.creatLockId = createLockId;
-        this.defaultTtl =
+        this.#serde = serde;
+        this.#defaultRefreshTime = TimeSpan.fromTimeSpan(defaultRefreshTime);
+        this.#creatLockId = createLockId;
+        this.#defaultTtl =
             defaultTtl === null ? null : TimeSpan.fromTimeSpan(defaultTtl);
-        this.serializationId = resolveSerializationId(serializationId, adapter);
+        this.#serializationId = resolveSerializationId(
+            serializationId,
+            adapter,
+        );
 
-        this.adapter = withPlugin(
+        this.#adapter = withPlugin(
             {
                 acquireWriter: (key, lockId, ttl) =>
                     adapter.acquireWriter(key, lockId, ttl),
@@ -167,11 +170,11 @@ export class SharedLockFactory implements ISharedLockFactory, IInitizable {
 
     init(): void {
         const transformer = new SharedLockSerdeTransformer({
-            adapter: this.adapter,
-            defaultRefreshTime: this.defaultRefreshTime,
-            serializationId: this.serializationId,
+            adapter: this.#adapter,
+            defaultRefreshTime: this.#defaultRefreshTime,
+            serializationId: this.#serializationId,
         });
-        for (const serde of resolveOneOrMore(this.serde)) {
+        for (const serde of resolveOneOrMore(this.#serde)) {
             serde.registerCustom(transformer, CORE);
         }
     }
@@ -181,19 +184,19 @@ export class SharedLockFactory implements ISharedLockFactory, IInitizable {
         settings: SharedLockFactoryCreateSettings,
     ): ISharedLock {
         const {
-            ttl = this.defaultTtl,
-            lockId = callInvocable(this.creatLockId),
+            ttl = this.#defaultTtl,
+            lockId = callInvocable(this.#creatLockId),
             limit,
         } = settings;
 
         return new SharedLock({
             limit,
-            adapter: this.adapter,
+            adapter: this.#adapter,
             key,
             lockId,
             ttl: ttl === null ? null : TimeSpan.fromTimeSpan(ttl),
-            serializationId: this.serializationId,
-            defaultRefreshTime: this.defaultRefreshTime,
+            serializationId: this.#serializationId,
+            defaultRefreshTime: this.#defaultRefreshTime,
         });
     }
 }

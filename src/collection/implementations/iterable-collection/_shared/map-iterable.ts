@@ -13,14 +13,20 @@ import type {
  * @internal
  */
 export class MapIterable<TInput, TOutput> implements Iterable<TOutput> {
+    #collection: ICollection<TInput>;
+    #mapFn: Map<TInput, ICollection<TInput>, TOutput>;
+
     constructor(
-        private collection: ICollection<TInput>,
-        private mapFn: Map<TInput, ICollection<TInput>, TOutput>,
-    ) {}
+        collection: ICollection<TInput>,
+        mapFn: Map<TInput, ICollection<TInput>, TOutput>,
+    ) {
+        this.#collection = collection;
+        this.#mapFn = mapFn;
+    }
 
     *[Symbol.iterator](): Iterator<TOutput> {
-        for (const [index, item] of this.collection.entries()) {
-            yield resolveInvocable(this.mapFn)(item, index, this.collection);
+        for (const [index, item] of this.#collection.entries()) {
+            yield resolveInvocable(this.#mapFn)(item, index, this.#collection);
         }
     }
 }

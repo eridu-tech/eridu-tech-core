@@ -15,18 +15,28 @@ import type {
 export class CrossJoinIterable<TInput, TExtended = TInput> implements Iterable<
     CrossJoinResult<TInput, TExtended>
 > {
+    readonly #collection: ICollection<TInput>;
+    readonly #iterable: Iterable<TExtended>;
+    readonly #makeCollection: <TInput_>(
+        iterable_: Iterable<TInput_>,
+    ) => ICollection<TInput_>;
+
     constructor(
-        private readonly collection: ICollection<TInput>,
-        private readonly iterable: Iterable<TExtended>,
-        private readonly makeCollection: <TInput_>(
+        collection: ICollection<TInput>,
+        iterable: Iterable<TExtended>,
+        makeCollection: <TInput_>(
             iterable_: Iterable<TInput_>,
         ) => ICollection<TInput_>,
-    ) {}
+    ) {
+        this.#collection = collection;
+        this.#iterable = iterable;
+        this.#makeCollection = makeCollection;
+    }
 
     *[Symbol.iterator](): Iterator<CrossJoinResult<TInput, TExtended>> {
-        for (const itemA of this.collection) {
-            for (const itemB of this.iterable) {
-                let collection = this.makeCollection<TInput | TExtended>([]);
+        for (const itemA of this.#collection) {
+            for (const itemB of this.#iterable) {
+                let collection = this.#makeCollection<TInput | TExtended>([]);
                 if (isIterable<TInput | TExtended>(itemA)) {
                     collection = collection.append(itemA);
                 } else {

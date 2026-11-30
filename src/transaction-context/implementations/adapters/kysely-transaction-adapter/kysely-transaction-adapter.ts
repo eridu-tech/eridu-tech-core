@@ -87,8 +87,8 @@ export class KyselyTransactionAdapter implements ITransactionAdapter<
      * The base Kysely client that operates outside of any transaction.
      */
     readonly client: Kysely<any>;
-    private readonly accessMode: AccessMode;
-    private readonly isolationLevel: IsolationLevel;
+    readonly #accessMode: AccessMode;
+    readonly #isolationLevel: IsolationLevel;
 
     /**
      * Creates a new `KyselyTransactionAdapter`.
@@ -102,8 +102,8 @@ export class KyselyTransactionAdapter implements ITransactionAdapter<
             isolationLevel = "serializable",
         } = settings;
         this.client = database;
-        this.accessMode = accessMode;
-        this.isolationLevel = isolationLevel;
+        this.#accessMode = accessMode;
+        this.#isolationLevel = isolationLevel;
     }
 
     /**
@@ -116,8 +116,8 @@ export class KyselyTransactionAdapter implements ITransactionAdapter<
         return new Transaction(
             await this.client
                 .startTransaction()
-                .setAccessMode(this.accessMode)
-                .setIsolationLevel(this.isolationLevel)
+                .setAccessMode(this.#accessMode)
+                .setIsolationLevel(this.#isolationLevel)
                 .execute(),
         );
     }

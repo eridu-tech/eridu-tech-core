@@ -40,8 +40,8 @@ import type { ITransactionConnection } from "@/transaction-context/contracts/_mo
  * @internal
  */
 export class MongodbCountBreaker implements ICircuitBreakerAdapter {
-    private static readonly POLICY = BREAKER_POLICIES.COUNT;
-    private static readonly TEMP_FIELDS = [
+    static readonly #POLICY = BREAKER_POLICIES.COUNT;
+    static readonly #TEMP_FIELDS = [
         "__countingSamples",
         "__currentSamples",
         "__total",
@@ -50,15 +50,13 @@ export class MongodbCountBreaker implements ICircuitBreakerAdapter {
         "__newSamples",
     ];
 
-    private static getInitialMetrics(): CountBreakerMetrics {
+    static #getInitialMetrics(): CountBreakerMetrics {
         return {
             samples: [],
         };
     }
 
-    private static resolveCountingStages(
-        samplesExpression: string,
-    ): Array<Document> {
+    static #resolveCountingStages(samplesExpression: string): Array<Document> {
         return [
             {
                 $set: {
@@ -101,37 +99,44 @@ export class MongodbCountBreaker implements ICircuitBreakerAdapter {
         ];
     }
 
-    private readonly initialMetrics = MongodbCountBreaker.getInitialMetrics();
+    readonly #initialMetrics = MongodbCountBreaker.#getInitialMetrics();
+
+    readonly #circuitBreakerPolicy: Required<CountBreakerSettingsEnum>;
+    readonly #backoffPolicy: Required<SerializedBackoffSettingsEnum>;
+    readonly #collection: Collection<MongodbCircuitBreakerEntryDocument>;
+    readonly #trxCtx: Pick<
+        ITransactionConnection<Db, ClientSession>,
+        "transaction"
+    >;
 
     constructor(
-        private readonly circuitBreakerPolicy: Required<CountBreakerSettingsEnum>,
-        private readonly backoffPolicy: Required<SerializedBackoffSettingsEnum>,
-        private readonly collection: Collection<MongodbCircuitBreakerEntryDocument>,
-        private readonly trxCtx: Pick<
-            ITransactionConnection<Db, ClientSession>,
-            "transaction"
-        >,
-    ) {}
+        circuitBreakerPolicy: Required<CountBreakerSettingsEnum>,
+        backoffPolicy: Required<SerializedBackoffSettingsEnum>,
+        collection: Collection<MongodbCircuitBreakerEntryDocument>,
+        trxCtx: Pick<ITransactionConnection<Db, ClientSession>, "transaction">,
+    ) {
+        this.#circuitBreakerPolicy = circuitBreakerPolicy;
+        this.#backoffPolicy = backoffPolicy;
+        this.#collection = collection;
+        this.#trxCtx = trxCtx;
+    }
 
-    private getUpdateStatePipeline(
-        key: string,
-        randomValue: number,
-    ): Array<Document> {
+    #getUpdateStatePipeline(key: string, randomValue: number): Array<Document> {
         const { failureThreshold, successThreshold, minimumNumberOfCalls } =
-            this.circuitBreakerPolicy;
+            this.#circuitBreakerPolicy;
         return [
             ...resolveStoredStateStages({
                 key,
-                policyType: MongodbCountBreaker.POLICY,
-                initialMetrics: this.initialMetrics,
+                policyType: MongodbCountBreaker.#POLICY,
+                initialMetrics: this.#initialMetrics,
             }),
-            ...MongodbCountBreaker.resolveCountingStages(
+            ...MongodbCountBreaker.#resolveCountingStages(
                 "$__state.metrics.samples",
             ),
             resolveUpdateStateStage({
-                backoffPolicy: this.backoffPolicy,
+                backoffPolicy: this.#backoffPolicy,
                 randomValue,
-                initialMetrics: this.initialMetrics,
+                initialMetrics: this.#initialMetrics,
                 whenClosed: {
                     $and: [
                         { $gt: ["$__total", minimumNumberOfCalls] },
@@ -169,7 +174,7 @@ export class MongodbCountBreaker implements ICircuitBreakerAdapter {
                                         },
                                     ],
                                 },
-                                resolveClosedState(this.initialMetrics),
+                                resolveClosedState(this.#initialMetrics),
                                 resolveOpenState({
                                     $add: ["$__state.attempt", 1],
                                 }),
@@ -178,18 +183,18 @@ export class MongodbCountBreaker implements ICircuitBreakerAdapter {
                     ],
                 },
             }),
-            resolveWriteStage(MongodbCountBreaker.POLICY),
-            resolveUnsetStage(MongodbCountBreaker.TEMP_FIELDS),
+            resolveWriteStage(MongodbCountBreaker.#POLICY),
+            resolveUnsetStage(MongodbCountBreaker.#TEMP_FIELDS),
         ];
     }
 
-    private getTrackPipeline(key: string, success: boolean): Array<Document> {
-        const { size } = this.circuitBreakerPolicy;
+    #getTrackPipeline(key: string, success: boolean): Array<Document> {
+        const { size } = this.#circuitBreakerPolicy;
         return [
             ...resolveStoredStateStages({
                 key,
-                policyType: MongodbCountBreaker.POLICY,
-                initialMetrics: this.initialMetrics,
+                policyType: MongodbCountBreaker.#POLICY,
+                initialMetrics: this.#initialMetrics,
             }),
             {
                 $set: {
@@ -240,19 +245,19 @@ export class MongodbCountBreaker implements ICircuitBreakerAdapter {
                 closedMetrics: { samples: "$__newSamples" },
                 halfOpenMetrics: { samples: "$__newSamples" },
             }),
-            resolveWriteStage(MongodbCountBreaker.POLICY),
-            resolveUnsetStage(MongodbCountBreaker.TEMP_FIELDS),
+            resolveWriteStage(MongodbCountBreaker.#POLICY),
+            resolveUnsetStage(MongodbCountBreaker.#TEMP_FIELDS),
         ];
     }
 
     async getState(key: string): Promise<CircuitBreakerState> {
-        const document = await this.collection.findOne(
+        const document = await this.#collection.findOne(
             { key },
-            { session: this.trxCtx.transaction ?? undefined },
+            { session: this.#trxCtx.transaction ?? undefined },
         );
         if (
             document === null ||
-            document.data.type !== MongodbCountBreaker.POLICY
+            document.data.type !== MongodbCountBreaker.#POLICY
         ) {
             return CIRCUIT_BREAKER_STATE.CLOSED;
         }
@@ -260,13 +265,13 @@ export class MongodbCountBreaker implements ICircuitBreakerAdapter {
     }
 
     async updateState(key: string): Promise<CircuitBreakerStateTransition> {
-        const document = await this.collection.findOneAndUpdate(
+        const document = await this.#collection.findOneAndUpdate(
             { key },
-            this.getUpdateStatePipeline(key, Math.random()),
+            this.#getUpdateStatePipeline(key, Math.random()),
             {
                 upsert: true,
                 returnDocument: "after",
-                session: this.trxCtx.transaction ?? undefined,
+                session: this.#trxCtx.transaction ?? undefined,
             },
         );
         if (document === null) {
@@ -281,14 +286,14 @@ export class MongodbCountBreaker implements ICircuitBreakerAdapter {
     }
 
     async isolate(key: string): Promise<void> {
-        await this.collection.updateOne(
+        await this.#collection.updateOne(
             { key },
             [
                 {
                     $set: {
                         key,
                         data: {
-                            type: MongodbCountBreaker.POLICY,
+                            type: MongodbCountBreaker.#POLICY,
                             state: {
                                 type: CIRCUIT_BREAKER_STATE.ISOLATED,
                             },
@@ -298,37 +303,37 @@ export class MongodbCountBreaker implements ICircuitBreakerAdapter {
             ],
             {
                 upsert: true,
-                session: this.trxCtx.transaction ?? undefined,
+                session: this.#trxCtx.transaction ?? undefined,
             },
         );
     }
 
     async trackFailure(key: string): Promise<void> {
-        await this.collection.updateOne(
+        await this.#collection.updateOne(
             { key },
-            this.getTrackPipeline(key, false),
+            this.#getTrackPipeline(key, false),
             {
                 upsert: true,
-                session: this.trxCtx.transaction ?? undefined,
+                session: this.#trxCtx.transaction ?? undefined,
             },
         );
     }
 
     async trackSuccess(key: string): Promise<void> {
-        await this.collection.updateOne(
+        await this.#collection.updateOne(
             { key },
-            this.getTrackPipeline(key, true),
+            this.#getTrackPipeline(key, true),
             {
                 upsert: true,
-                session: this.trxCtx.transaction ?? undefined,
+                session: this.#trxCtx.transaction ?? undefined,
             },
         );
     }
 
     async reset(key: string): Promise<void> {
-        await this.collection.deleteOne(
+        await this.#collection.deleteOne(
             { key },
-            { session: this.trxCtx.transaction ?? undefined },
+            { session: this.#trxCtx.transaction ?? undefined },
         );
     }
 }

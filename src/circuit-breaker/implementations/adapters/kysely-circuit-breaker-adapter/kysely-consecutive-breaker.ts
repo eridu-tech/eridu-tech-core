@@ -41,10 +41,10 @@ import type { ITransactionConnection } from "@/transaction-context/contracts/_mo
  * @internal
  */
 export class KyselyConsecutiveBreaker implements ICircuitBreakerAdapter {
-    private static readonly POLICY = BREAKER_POLICIES.CONSECUTIVE;
-    private static readonly COLUMN = "circuitBreaker.data";
+    static readonly #POLICY = BREAKER_POLICIES.CONSECUTIVE;
+    static readonly #COLUMN = "circuitBreaker.data";
 
-    private static resolveMetrics(
+    static #resolveMetrics(
         failureCount: RawBuilder<number>,
         successCount: RawBuilder<number>,
         isPostgres: boolean,
@@ -58,7 +58,7 @@ export class KyselyConsecutiveBreaker implements ICircuitBreakerAdapter {
         );
     }
 
-    private static resolveClosedState(
+    static #resolveClosedState(
         failureCount: RawBuilder<number>,
         successCount: RawBuilder<number>,
         isPostgres: boolean,
@@ -68,7 +68,7 @@ export class KyselyConsecutiveBreaker implements ICircuitBreakerAdapter {
                 ["type", sql.lit(CIRCUIT_BREAKER_STATE.CLOSED)],
                 [
                     "metrics",
-                    KyselyConsecutiveBreaker.resolveMetrics(
+                    KyselyConsecutiveBreaker.#resolveMetrics(
                         failureCount,
                         successCount,
                         isPostgres,
@@ -79,7 +79,7 @@ export class KyselyConsecutiveBreaker implements ICircuitBreakerAdapter {
         );
     }
 
-    private static resolveHalfOpenState(
+    static #resolveHalfOpenState(
         attempt: RawBuilder<number>,
         failureCount: RawBuilder<number>,
         successCount: RawBuilder<number>,
@@ -91,7 +91,7 @@ export class KyselyConsecutiveBreaker implements ICircuitBreakerAdapter {
                 ["attempt", attempt],
                 [
                     "metrics",
-                    KyselyConsecutiveBreaker.resolveMetrics(
+                    KyselyConsecutiveBreaker.#resolveMetrics(
                         failureCount,
                         successCount,
                         isPostgres,
@@ -102,7 +102,7 @@ export class KyselyConsecutiveBreaker implements ICircuitBreakerAdapter {
         );
     }
 
-    private static resolveOpenState(
+    static #resolveOpenState(
         attempt: RawBuilder<number>,
         startedAt: RawBuilder<number>,
         isPostgres: boolean,
@@ -117,54 +117,65 @@ export class KyselyConsecutiveBreaker implements ICircuitBreakerAdapter {
         );
     }
 
-    private static resolveIsolatedState(
-        isPostgres: boolean,
-    ): RawBuilder<string> {
+    static #resolveIsolatedState(isPostgres: boolean): RawBuilder<string> {
         return resolveJsonObjectExpression(
             [["type", sql.lit(CIRCUIT_BREAKER_STATE.ISOLATED)]],
             isPostgres,
         );
     }
 
-    private static resolveData(
+    static #resolveData(
         state: RawBuilder<unknown>,
         isPostgres: boolean,
     ): RawBuilder<string> {
         return resolveJsonObjectExpression(
             [
-                ["type", sql.lit(KyselyConsecutiveBreaker.POLICY)],
+                ["type", sql.lit(KyselyConsecutiveBreaker.#POLICY)],
                 ["state", state],
             ],
             isPostgres,
         );
     }
 
+    readonly #circuitBreakerPolicy: Required<ConsecutiveBreakerSettingsEnum>;
+    readonly #backoffPolicy: Required<SerializedBackoffSettingsEnum>;
+    readonly #trxCtx: Pick<
+        ITransactionConnection<Kysely<KyselyCircuitBreakerTables>>,
+        "current"
+    >;
+    readonly #isPostgres: boolean;
+
     constructor(
-        private readonly circuitBreakerPolicy: Required<ConsecutiveBreakerSettingsEnum>,
-        private readonly backoffPolicy: Required<SerializedBackoffSettingsEnum>,
-        private readonly trxCtx: Pick<
+        circuitBreakerPolicy: Required<ConsecutiveBreakerSettingsEnum>,
+        backoffPolicy: Required<SerializedBackoffSettingsEnum>,
+        trxCtx: Pick<
             ITransactionConnection<Kysely<KyselyCircuitBreakerTables>>,
             "current"
         >,
-        private readonly isPostgres: boolean,
-    ) {}
-
-    private get failureThreshold(): number {
-        return this.circuitBreakerPolicy.failureThreshold;
+        isPostgres: boolean,
+    ) {
+        this.#circuitBreakerPolicy = circuitBreakerPolicy;
+        this.#backoffPolicy = backoffPolicy;
+        this.#trxCtx = trxCtx;
+        this.#isPostgres = isPostgres;
     }
 
-    private get successThreshold(): number {
-        return this.circuitBreakerPolicy.successThreshold;
+    get #failureThreshold(): number {
+        return this.#circuitBreakerPolicy.failureThreshold;
     }
 
-    private resolveInitialData(): RawBuilder<string> {
-        return KyselyConsecutiveBreaker.resolveData(
-            KyselyConsecutiveBreaker.resolveClosedState(
+    get #successThreshold(): number {
+        return this.#circuitBreakerPolicy.successThreshold;
+    }
+
+    #resolveInitialData(): RawBuilder<string> {
+        return KyselyConsecutiveBreaker.#resolveData(
+            KyselyConsecutiveBreaker.#resolveClosedState(
                 resolveNumberLiteral(0),
                 resolveNumberLiteral(0),
-                this.isPostgres,
+                this.#isPostgres,
             ),
-            this.isPostgres,
+            this.#isPostgres,
         );
     }
 
@@ -172,18 +183,18 @@ export class KyselyConsecutiveBreaker implements ICircuitBreakerAdapter {
      * State written when no row exists yet, mirroring `track` applied to the
      * initial metrics.
      */
-    private resolveFreshTrackedData(success: boolean): RawBuilder<string> {
-        return KyselyConsecutiveBreaker.resolveData(
-            KyselyConsecutiveBreaker.resolveClosedState(
+    #resolveFreshTrackedData(success: boolean): RawBuilder<string> {
+        return KyselyConsecutiveBreaker.#resolveData(
+            KyselyConsecutiveBreaker.#resolveClosedState(
                 resolveNumberLiteral(success ? 0 : 1),
                 resolveNumberLiteral(0),
-                this.isPostgres,
+                this.#isPostgres,
             ),
-            this.isPostgres,
+            this.#isPostgres,
         );
     }
 
-    private resolveColumns(): {
+    #resolveColumns(): {
         isCurrent: RawBuilder<boolean>;
         stateType: RawBuilder<string | null>;
         failureCount: RawBuilder<number | null>;
@@ -191,8 +202,8 @@ export class KyselyConsecutiveBreaker implements ICircuitBreakerAdapter {
         attempt: RawBuilder<number | null>;
         startedAt: RawBuilder<number | null>;
     } {
-        const { isPostgres } = this;
-        const column = KyselyConsecutiveBreaker.COLUMN;
+        const isPostgres = this.#isPostgres;
+        const column = KyselyConsecutiveBreaker.#COLUMN;
         const type = resolveJsonTextExpression(column, ["type"], isPostgres);
         const stateType = resolveJsonTextExpression(
             column,
@@ -201,7 +212,7 @@ export class KyselyConsecutiveBreaker implements ICircuitBreakerAdapter {
         );
         return {
             isCurrent: sql<boolean>`(${type} = ${sql.lit(
-                KyselyConsecutiveBreaker.POLICY,
+                KyselyConsecutiveBreaker.#POLICY,
             )} and ${stateType} is not null)`,
             stateType,
             failureCount: resolveJsonNumberExpression(
@@ -230,11 +241,11 @@ export class KyselyConsecutiveBreaker implements ICircuitBreakerAdapter {
     /**
      * Mirrors `CircuitBreakerStateManager.updateState`.
      */
-    private resolveNextData(
+    #resolveNextData(
         now: number,
         randomValue: number,
     ): { data: RawBuilder<string>; lastTransitionFrom: RawBuilder<string> } {
-        const { isPostgres } = this;
+        const isPostgres = this.#isPostgres;
         const {
             isCurrent,
             stateType,
@@ -242,9 +253,9 @@ export class KyselyConsecutiveBreaker implements ICircuitBreakerAdapter {
             successCount,
             attempt,
             startedAt,
-        } = this.resolveColumns();
+        } = this.#resolveColumns();
         const nowLiteral = resolveNumberLiteral(now);
-        const closed = KyselyConsecutiveBreaker.resolveClosedState(
+        const closed = KyselyConsecutiveBreaker.#resolveClosedState(
             resolveIntegerExpression(
                 sql<number>`coalesce(${failureCount}, 0)`,
                 isPostgres,
@@ -255,7 +266,7 @@ export class KyselyConsecutiveBreaker implements ICircuitBreakerAdapter {
             ),
             isPostgres,
         );
-        const open = KyselyConsecutiveBreaker.resolveOpenState(
+        const open = KyselyConsecutiveBreaker.#resolveOpenState(
             resolveIntegerExpression(
                 sql<number>`coalesce(${attempt}, 0)`,
                 isPostgres,
@@ -266,12 +277,12 @@ export class KyselyConsecutiveBreaker implements ICircuitBreakerAdapter {
             ),
             isPostgres,
         );
-        const reopened = KyselyConsecutiveBreaker.resolveOpenState(
+        const reopened = KyselyConsecutiveBreaker.#resolveOpenState(
             resolveNumberLiteral(1),
             nowLiteral,
             isPostgres,
         );
-        const halfOpened = KyselyConsecutiveBreaker.resolveHalfOpenState(
+        const halfOpened = KyselyConsecutiveBreaker.#resolveHalfOpenState(
             resolveIntegerExpression(
                 sql<number>`coalesce(${attempt}, 0)`,
                 isPostgres,
@@ -281,7 +292,7 @@ export class KyselyConsecutiveBreaker implements ICircuitBreakerAdapter {
             isPostgres,
         );
         const isWaitTimeOver = sql<boolean>`(coalesce(${startedAt}, ${nowLiteral}) + ${resolveBackoffDelayExpression(
-            this.backoffPolicy,
+            this.#backoffPolicy,
             resolveIntegerExpression(
                 sql<number>`coalesce(${attempt}, 0)`,
                 isPostgres,
@@ -290,10 +301,10 @@ export class KyselyConsecutiveBreaker implements ICircuitBreakerAdapter {
             isPostgres,
         )} <= ${nowLiteral})`;
         const closedTransition = sql`(case when coalesce(${failureCount}, 0) >= ${resolveNumberLiteral(
-            this.failureThreshold,
+            this.#failureThreshold,
         )} then ${reopened} else ${closed} end)`;
         const openTransition = sql`(case when ${isWaitTimeOver} then ${halfOpened} else ${open} end)`;
-        const halfOpenTransition = sql`(case when coalesce(${failureCount}, 0) > 0 then ${KyselyConsecutiveBreaker.resolveOpenState(
+        const halfOpenTransition = sql`(case when coalesce(${failureCount}, 0) > 0 then ${KyselyConsecutiveBreaker.#resolveOpenState(
             resolveIntegerExpression(
                 sql<number>`coalesce(${attempt}, 0) + 1`,
                 isPostgres,
@@ -301,12 +312,12 @@ export class KyselyConsecutiveBreaker implements ICircuitBreakerAdapter {
             nowLiteral,
             isPostgres,
         )} when coalesce(${successCount}, 0) >= ${resolveNumberLiteral(
-            this.successThreshold,
-        )} then ${KyselyConsecutiveBreaker.resolveClosedState(
+            this.#successThreshold,
+        )} then ${KyselyConsecutiveBreaker.#resolveClosedState(
             resolveNumberLiteral(0),
             resolveNumberLiteral(0),
             isPostgres,
-        )} else ${KyselyConsecutiveBreaker.resolveHalfOpenState(
+        )} else ${KyselyConsecutiveBreaker.#resolveHalfOpenState(
             resolveIntegerExpression(
                 sql<number>`coalesce(${attempt}, 0)`,
                 isPostgres,
@@ -321,7 +332,7 @@ export class KyselyConsecutiveBreaker implements ICircuitBreakerAdapter {
             ),
             isPostgres,
         )} end)`;
-        const state = sql`(case when not ${isCurrent} then ${KyselyConsecutiveBreaker.resolveClosedState(
+        const state = sql`(case when not ${isCurrent} then ${KyselyConsecutiveBreaker.#resolveClosedState(
             resolveNumberLiteral(0),
             resolveNumberLiteral(0),
             isPostgres,
@@ -331,11 +342,11 @@ export class KyselyConsecutiveBreaker implements ICircuitBreakerAdapter {
             CIRCUIT_BREAKER_STATE.OPEN,
         )} then ${openTransition} when ${stateType} = ${sql.lit(
             CIRCUIT_BREAKER_STATE.HALF_OPEN,
-        )} then ${halfOpenTransition} else ${KyselyConsecutiveBreaker.resolveIsolatedState(
+        )} then ${halfOpenTransition} else ${KyselyConsecutiveBreaker.#resolveIsolatedState(
             isPostgres,
         )} end)`;
         return {
-            data: KyselyConsecutiveBreaker.resolveData(state, isPostgres),
+            data: KyselyConsecutiveBreaker.#resolveData(state, isPostgres),
             lastTransitionFrom: sql<string>`(case when ${isCurrent} then ${stateType} else ${sql.lit(
                 CIRCUIT_BREAKER_STATE.CLOSED,
             )} end)`,
@@ -345,11 +356,11 @@ export class KyselyConsecutiveBreaker implements ICircuitBreakerAdapter {
     /**
      * Mirrors `CircuitBreakerStateManager.trackFailure` and `trackSuccess`.
      */
-    private resolveTrackedData(success: boolean): {
+    #resolveTrackedData(success: boolean): {
         data: RawBuilder<string>;
         lastTransitionFrom: RawBuilder<string>;
     } {
-        const { isPostgres } = this;
+        const isPostgres = this.#isPostgres;
         const {
             isCurrent,
             stateType,
@@ -357,7 +368,7 @@ export class KyselyConsecutiveBreaker implements ICircuitBreakerAdapter {
             successCount,
             attempt,
             startedAt,
-        } = this.resolveColumns();
+        } = this.#resolveColumns();
         const trackedFailureCount = resolveIntegerExpression(
             sql<number>`coalesce(${failureCount}, 0) + ${success ? 0 : 1}`,
             isPostgres,
@@ -367,12 +378,12 @@ export class KyselyConsecutiveBreaker implements ICircuitBreakerAdapter {
             isPostgres,
         );
         const closedTracked = success
-            ? KyselyConsecutiveBreaker.resolveClosedState(
+            ? KyselyConsecutiveBreaker.#resolveClosedState(
                   resolveNumberLiteral(0),
                   resolveNumberLiteral(0),
                   isPostgres,
               )
-            : KyselyConsecutiveBreaker.resolveClosedState(
+            : KyselyConsecutiveBreaker.#resolveClosedState(
                   trackedFailureCount,
                   resolveIntegerExpression(
                       sql<number>`coalesce(${successCount}, 0)`,
@@ -380,7 +391,7 @@ export class KyselyConsecutiveBreaker implements ICircuitBreakerAdapter {
                   ),
                   isPostgres,
               );
-        const halfOpenTracked = KyselyConsecutiveBreaker.resolveHalfOpenState(
+        const halfOpenTracked = KyselyConsecutiveBreaker.#resolveHalfOpenState(
             resolveIntegerExpression(
                 sql<number>`coalesce(${attempt}, 0)`,
                 isPostgres,
@@ -399,7 +410,7 @@ export class KyselyConsecutiveBreaker implements ICircuitBreakerAdapter {
                   ),
             isPostgres,
         );
-        const open = KyselyConsecutiveBreaker.resolveOpenState(
+        const open = KyselyConsecutiveBreaker.#resolveOpenState(
             resolveIntegerExpression(
                 sql<number>`coalesce(${attempt}, 0)`,
                 isPostgres,
@@ -416,11 +427,11 @@ export class KyselyConsecutiveBreaker implements ICircuitBreakerAdapter {
             CIRCUIT_BREAKER_STATE.HALF_OPEN,
         )} then ${halfOpenTracked} when ${stateType} = ${sql.lit(
             CIRCUIT_BREAKER_STATE.OPEN,
-        )} then ${open} else ${KyselyConsecutiveBreaker.resolveIsolatedState(
+        )} then ${open} else ${KyselyConsecutiveBreaker.#resolveIsolatedState(
             isPostgres,
         )} end)`;
         return {
-            data: KyselyConsecutiveBreaker.resolveData(state, isPostgres),
+            data: KyselyConsecutiveBreaker.#resolveData(state, isPostgres),
             lastTransitionFrom: sql<string>`(case when ${isCurrent} then ${stateType} else ${sql.lit(
                 CIRCUIT_BREAKER_STATE.CLOSED,
             )} end)`,
@@ -428,7 +439,7 @@ export class KyselyConsecutiveBreaker implements ICircuitBreakerAdapter {
     }
 
     async getState(key: string): Promise<CircuitBreakerState> {
-        const row = await this.trxCtx.current
+        const row = await this.#trxCtx.current
             .selectFrom("circuitBreaker")
             .where("circuitBreaker.key", "=", key)
             .select(["circuitBreaker.data"])
@@ -437,19 +448,19 @@ export class KyselyConsecutiveBreaker implements ICircuitBreakerAdapter {
             return CIRCUIT_BREAKER_STATE.CLOSED;
         }
         const data = parseCircuitBreakerData(row.data);
-        if (data.type !== KyselyConsecutiveBreaker.POLICY) {
+        if (data.type !== KyselyConsecutiveBreaker.#POLICY) {
             return CIRCUIT_BREAKER_STATE.CLOSED;
         }
         return data.state.type;
     }
 
     async updateState(key: string): Promise<CircuitBreakerStateTransition> {
-        const next = this.resolveNextData(Date.now(), Math.random());
-        const row = await this.trxCtx.current
+        const next = this.#resolveNextData(Date.now(), Math.random());
+        const row = await this.#trxCtx.current
             .insertInto("circuitBreaker")
             .values({
                 key,
-                data: this.resolveInitialData(),
+                data: this.#resolveInitialData(),
                 lastTransitionFrom: CIRCUIT_BREAKER_STATE.CLOSED,
             })
             .onConflict((oc) =>
@@ -464,7 +475,7 @@ export class KyselyConsecutiveBreaker implements ICircuitBreakerAdapter {
             ])
             .executeTakeFirstOrThrow();
         const data = parseCircuitBreakerData(row.data);
-        if (data.type !== KyselyConsecutiveBreaker.POLICY) {
+        if (data.type !== KyselyConsecutiveBreaker.#POLICY) {
             throw UnexpectedError.create(
                 "KyselyConsecutiveBreaker stored an unexpected breaker policy",
             );
@@ -477,12 +488,12 @@ export class KyselyConsecutiveBreaker implements ICircuitBreakerAdapter {
     }
 
     async isolate(key: string): Promise<void> {
-        const { isCurrent, stateType } = this.resolveColumns();
-        const data = KyselyConsecutiveBreaker.resolveData(
-            KyselyConsecutiveBreaker.resolveIsolatedState(this.isPostgres),
-            this.isPostgres,
+        const { isCurrent, stateType } = this.#resolveColumns();
+        const data = KyselyConsecutiveBreaker.#resolveData(
+            KyselyConsecutiveBreaker.#resolveIsolatedState(this.#isPostgres),
+            this.#isPostgres,
         );
-        await this.trxCtx.current
+        await this.#trxCtx.current
             .insertInto("circuitBreaker")
             .values({
                 key,
@@ -501,23 +512,20 @@ export class KyselyConsecutiveBreaker implements ICircuitBreakerAdapter {
     }
 
     async trackFailure(key: string): Promise<void> {
-        await this.writeTrackedState(key, false);
+        await this.#writeTrackedState(key, false);
     }
 
     async trackSuccess(key: string): Promise<void> {
-        await this.writeTrackedState(key, true);
+        await this.#writeTrackedState(key, true);
     }
 
-    private async writeTrackedState(
-        key: string,
-        success: boolean,
-    ): Promise<void> {
-        const next = this.resolveTrackedData(success);
-        await this.trxCtx.current
+    async #writeTrackedState(key: string, success: boolean): Promise<void> {
+        const next = this.#resolveTrackedData(success);
+        await this.#trxCtx.current
             .insertInto("circuitBreaker")
             .values({
                 key,
-                data: this.resolveFreshTrackedData(success),
+                data: this.#resolveFreshTrackedData(success),
                 lastTransitionFrom: CIRCUIT_BREAKER_STATE.CLOSED,
             })
             .onConflict((oc) =>
@@ -530,7 +538,7 @@ export class KyselyConsecutiveBreaker implements ICircuitBreakerAdapter {
     }
 
     async reset(key: string): Promise<void> {
-        await this.trxCtx.current
+        await this.#trxCtx.current
             .deleteFrom("circuitBreaker")
             .where("circuitBreaker.key", "=", key)
             .execute();

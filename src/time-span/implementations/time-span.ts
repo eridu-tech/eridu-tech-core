@@ -69,13 +69,16 @@ export class TimeSpan implements ITimeSpan, IComparable<ITimeSpan> {
         },
     };
 
-    private static secondInMilliseconds = 1000;
-    private static minuteInMilliseconds = 60 * TimeSpan.secondInMilliseconds;
-    private static hourInMilliseconds = 60 * TimeSpan.minuteInMilliseconds;
-    private static dayInMilliseconds = 24 * TimeSpan.hourInMilliseconds;
+    static #secondInMilliseconds = 1000;
+    static #minuteInMilliseconds = 60 * TimeSpan.#secondInMilliseconds;
+    static #hourInMilliseconds = 60 * TimeSpan.#minuteInMilliseconds;
+    static #dayInMilliseconds = 24 * TimeSpan.#hourInMilliseconds;
 
-    private constructor(private readonly milliseconds: number = 0) {
-        this.milliseconds = Math.max(0, this.milliseconds);
+    readonly #milliseconds: number;
+
+    private constructor(milliseconds: number = 0) {
+        this.#milliseconds = milliseconds;
+        this.#milliseconds = Math.max(0, this.#milliseconds);
     }
 
     equals(value: ITimeSpan): boolean {
@@ -102,7 +105,7 @@ export class TimeSpan implements ITimeSpan, IComparable<ITimeSpan> {
      * Converts it to readable string
      */
     toString(): string {
-        return format(this.milliseconds);
+        return format(this.#milliseconds);
     }
 
     static fromMilliseconds(milliseconds: number): TimeSpan {
@@ -157,19 +160,19 @@ export class TimeSpan implements ITimeSpan, IComparable<ITimeSpan> {
     }
 
     addSeconds(seconds: number): TimeSpan {
-        return this.addMilliseconds(TimeSpan.secondInMilliseconds * seconds);
+        return this.addMilliseconds(TimeSpan.#secondInMilliseconds * seconds);
     }
 
     addMinutes(minutes: number): TimeSpan {
-        return this.addMilliseconds(TimeSpan.minuteInMilliseconds * minutes);
+        return this.addMilliseconds(TimeSpan.#minuteInMilliseconds * minutes);
     }
 
     addHours(hours: number): TimeSpan {
-        return this.addMilliseconds(TimeSpan.hourInMilliseconds * hours);
+        return this.addMilliseconds(TimeSpan.#hourInMilliseconds * hours);
     }
 
     addDays(days: number): TimeSpan {
-        return this.addMilliseconds(TimeSpan.dayInMilliseconds * days);
+        return this.addMilliseconds(TimeSpan.#dayInMilliseconds * days);
     }
 
     addTimeSpan(timeSpan: ITimeSpan): TimeSpan {
@@ -182,22 +185,22 @@ export class TimeSpan implements ITimeSpan, IComparable<ITimeSpan> {
 
     subtractSeconds(seconds: number): TimeSpan {
         return this.subtractMilliseconds(
-            TimeSpan.secondInMilliseconds * seconds,
+            TimeSpan.#secondInMilliseconds * seconds,
         );
     }
 
     subtractMinutes(minutes: number): TimeSpan {
         return this.subtractMilliseconds(
-            TimeSpan.minuteInMilliseconds * minutes,
+            TimeSpan.#minuteInMilliseconds * minutes,
         );
     }
 
     subtractHours(hours: number): TimeSpan {
-        return this.subtractMilliseconds(TimeSpan.hourInMilliseconds * hours);
+        return this.subtractMilliseconds(TimeSpan.#hourInMilliseconds * hours);
     }
 
     subtractDays(days: number): TimeSpan {
-        return this.subtractMilliseconds(TimeSpan.dayInMilliseconds * days);
+        return this.subtractMilliseconds(TimeSpan.#dayInMilliseconds * days);
     }
 
     subtractTimeSpan(timeSpan: ITimeSpan): TimeSpan {
@@ -213,7 +216,7 @@ export class TimeSpan implements ITimeSpan, IComparable<ITimeSpan> {
     }
 
     [TO_MILLISECONDS](): number {
-        return this.milliseconds;
+        return this.#milliseconds;
     }
 
     toMilliseconds(): number {
@@ -221,19 +224,19 @@ export class TimeSpan implements ITimeSpan, IComparable<ITimeSpan> {
     }
 
     toSeconds(): number {
-        return Math.floor(this.milliseconds / TimeSpan.secondInMilliseconds);
+        return Math.floor(this.#milliseconds / TimeSpan.#secondInMilliseconds);
     }
 
     toMinutes(): number {
-        return Math.floor(this.milliseconds / TimeSpan.minuteInMilliseconds);
+        return Math.floor(this.#milliseconds / TimeSpan.#minuteInMilliseconds);
     }
 
     toHours(): number {
-        return Math.floor(this.milliseconds / TimeSpan.hourInMilliseconds);
+        return Math.floor(this.#milliseconds / TimeSpan.#hourInMilliseconds);
     }
 
     toDays(): number {
-        return Math.floor(this.milliseconds / TimeSpan.dayInMilliseconds);
+        return Math.floor(this.#milliseconds / TimeSpan.#dayInMilliseconds);
     }
 
     /**

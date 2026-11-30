@@ -28,28 +28,38 @@ import type { AsyncLazy } from "@/utilities/_module-exports.js";
 export class ProxySharedLock<
     TAdapters extends string = string,
 > implements ISharedLock {
-    private sharedLock: ISharedLock | null = null;
+    #sharedLock: ISharedLock | null = null;
+
+    readonly #container: Pick<IServiceResolver, "resolveOrFail">;
+    readonly #resolverToken: DiToken<ISharedLockFactoryResolver<TAdapters>>;
+    readonly #adapterName: TAdapters | undefined;
+    readonly #resourceKey: string;
+    readonly #createSettings: Required<SharedLockFactoryCreateSettings>;
 
     constructor(
-        private readonly container: Pick<IServiceResolver, "resolveOrFail">,
-        private readonly resolverToken: DiToken<
-            ISharedLockFactoryResolver<TAdapters>
-        >,
-        private readonly adapterName: TAdapters | undefined,
-        private readonly resourceKey: string,
-        private readonly createSettings: Required<SharedLockFactoryCreateSettings>,
-    ) {}
+        container: Pick<IServiceResolver, "resolveOrFail">,
+        resolverToken: DiToken<ISharedLockFactoryResolver<TAdapters>>,
+        adapterName: TAdapters | undefined,
+        resourceKey: string,
+        createSettings: Required<SharedLockFactoryCreateSettings>,
+    ) {
+        this.#container = container;
+        this.#resolverToken = resolverToken;
+        this.#adapterName = adapterName;
+        this.#resourceKey = resourceKey;
+        this.#createSettings = createSettings;
+    }
 
-    private getSharedLock(): ISharedLock {
-        const factoryResolver = this.container.resolveOrFail(
-            this.resolverToken,
+    #getSharedLock(): ISharedLock {
+        const factoryResolver = this.#container.resolveOrFail(
+            this.#resolverToken,
         );
-        if (this.sharedLock === null) {
-            this.sharedLock = factoryResolver
-                .use(this.adapterName)
-                .create(this.resourceKey, this.createSettings);
+        if (this.#sharedLock === null) {
+            this.#sharedLock = factoryResolver
+                .use(this.#adapterName)
+                .create(this.#resourceKey, this.#createSettings);
         }
-        return this.sharedLock;
+        return this.#sharedLock;
     }
 
     internalClassTag(): symbol {
@@ -57,7 +67,7 @@ export class ProxySharedLock<
     }
 
     internalSerializationId(): string {
-        const sharedLock = this.getSharedLock();
+        const sharedLock = this.#getSharedLock();
         if (!isInternalSerdeIdentifiable(sharedLock)) {
             throw UnexpectedError.create(
                 "Cannot serialize the resolved shared lock, it does not implement internal serialization",
@@ -67,100 +77,100 @@ export class ProxySharedLock<
     }
 
     get key(): string {
-        return this.resourceKey;
+        return this.#resourceKey;
     }
 
     get id(): string {
-        return this.createSettings.lockId;
+        return this.#createSettings.lockId;
     }
 
     get ttl(): TimeSpan | null {
-        return this.createSettings.ttl === null
+        return this.#createSettings.ttl === null
             ? null
-            : TimeSpan.fromTimeSpan(this.createSettings.ttl);
+            : TimeSpan.fromTimeSpan(this.#createSettings.ttl);
     }
 
     get limit(): number {
-        return this.createSettings.limit;
+        return this.#createSettings.limit;
     }
 
     async getState(): Promise<ISharedLockState> {
-        return this.getSharedLock().getState();
+        return this.#getSharedLock().getState();
     }
 
     async runReaderOrFail<TValue = void>(
         asyncInvocable: AsyncLazy<TValue>,
     ): Promise<TValue> {
-        return this.getSharedLock().runReaderOrFail(asyncInvocable);
+        return this.#getSharedLock().runReaderOrFail(asyncInvocable);
     }
 
     runReaderStream<TValue>(
         stream: AsyncIterable<TValue>,
     ): ReadableStream<TValue> {
-        return this.getSharedLock().runReaderStream(stream);
+        return this.#getSharedLock().runReaderStream(stream);
     }
 
     async acquireReader(): Promise<boolean> {
-        return this.getSharedLock().acquireReader();
+        return this.#getSharedLock().acquireReader();
     }
 
     async acquireReaderOrFail(): Promise<void> {
-        return this.getSharedLock().acquireReaderOrFail();
+        return this.#getSharedLock().acquireReaderOrFail();
     }
 
     async releaseReader(): Promise<boolean> {
-        return this.getSharedLock().releaseReader();
+        return this.#getSharedLock().releaseReader();
     }
 
     async releaseReaderOrFail(): Promise<void> {
-        return this.getSharedLock().releaseReaderOrFail();
+        return this.#getSharedLock().releaseReaderOrFail();
     }
 
     async refreshReader(ttl?: ITimeSpan): Promise<boolean> {
-        return this.getSharedLock().refreshReader(ttl);
+        return this.#getSharedLock().refreshReader(ttl);
     }
 
     async refreshReaderOrFail(ttl?: ITimeSpan): Promise<void> {
-        return this.getSharedLock().refreshReaderOrFail(ttl);
+        return this.#getSharedLock().refreshReaderOrFail(ttl);
     }
 
     async runWriterOrFail<TValue = void>(
         asyncInvocable: AsyncLazy<TValue>,
     ): Promise<TValue> {
-        return this.getSharedLock().runWriterOrFail(asyncInvocable);
+        return this.#getSharedLock().runWriterOrFail(asyncInvocable);
     }
 
     runWriterStream<TValue>(
         stream: AsyncIterable<TValue>,
     ): ReadableStream<TValue> {
-        return this.getSharedLock().runWriterStream(stream);
+        return this.#getSharedLock().runWriterStream(stream);
     }
 
     async acquireWriter(): Promise<boolean> {
-        return this.getSharedLock().acquireWriter();
+        return this.#getSharedLock().acquireWriter();
     }
 
     async acquireWriterOrFail(): Promise<void> {
-        return this.getSharedLock().acquireWriterOrFail();
+        return this.#getSharedLock().acquireWriterOrFail();
     }
 
     async releaseWriter(): Promise<boolean> {
-        return this.getSharedLock().releaseWriter();
+        return this.#getSharedLock().releaseWriter();
     }
 
     async releaseWriterOrFail(): Promise<void> {
-        return this.getSharedLock().releaseWriterOrFail();
+        return this.#getSharedLock().releaseWriterOrFail();
     }
 
     async refreshWriter(ttl?: ITimeSpan): Promise<boolean> {
-        return this.getSharedLock().refreshWriter(ttl);
+        return this.#getSharedLock().refreshWriter(ttl);
     }
 
     async refreshWriterOrFail(ttl?: ITimeSpan): Promise<void> {
-        return this.getSharedLock().refreshWriterOrFail(ttl);
+        return this.#getSharedLock().refreshWriterOrFail(ttl);
     }
 
     async forceRelease(): Promise<boolean> {
-        return this.getSharedLock().forceRelease();
+        return this.#getSharedLock().forceRelease();
     }
 }

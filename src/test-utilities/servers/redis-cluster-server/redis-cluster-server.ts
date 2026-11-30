@@ -70,15 +70,14 @@ type RedisClusterServerNodeHandle = {
  * @internal
  */
 export class RedisClusterServer implements ITestServer<RedisClusterServerConnectionSettings> {
-    private static readonly NODE_COUNT = 2;
-    private static readonly REDIS_PORT = 6379;
-    private static readonly SLOT_COUNT = 16_384;
+    static readonly #NODE_COUNT = 2;
+    static readonly #REDIS_PORT = 6379;
+    static readonly #SLOT_COUNT = 16_384;
 
-    private startedNetwork: StartedNetwork | null = null;
-    private startedContainers: Array<StartedRedisContainer> = [];
-    private connectionSettings: RedisClusterServerConnectionSettings | null =
-        null;
-    private readonly settings: Required<RedisClusterServerSettings>;
+    #startedNetwork: StartedNetwork | null = null;
+    #startedContainers: Array<StartedRedisContainer> = [];
+    #connectionSettings: RedisClusterServerConnectionSettings | null = null;
+    readonly #settings: Required<RedisClusterServerSettings>;
 
     constructor(settings: RedisClusterServerSettings = {}) {
         const {
@@ -86,17 +85,17 @@ export class RedisClusterServer implements ITestServer<RedisClusterServerConnect
             startupTimeout = TimeSpan.fromMinutes(2),
         } = settings;
 
-        this.settings = {
+        this.#settings = {
             IMAGE,
             startupTimeout,
         };
     }
 
-    private async startNode(
+    async #startNode(
         network: StartedNetwork,
         index: number,
     ): Promise<StartedRedisContainer> {
-        return new RedisContainer(this.settings.IMAGE)
+        return new RedisContainer(this.#settings.IMAGE)
             .withNetwork(network)
             .withNetworkAliases(`redis-node-${String(index + 1)}`)
             .withCommand([
@@ -108,7 +107,7 @@ export class RedisClusterServer implements ITestServer<RedisClusterServerConnect
             .start();
     }
 
-    private static createNodeHandles(
+    static #createNodeHandles(
         network: StartedNetwork,
         containers: Array<StartedRedisContainer>,
     ): Array<RedisClusterServerNodeHandle> {
@@ -116,7 +115,7 @@ export class RedisClusterServer implements ITestServer<RedisClusterServerConnect
         return containers.map((container) => ({
             client: new Redis({
                 host: "127.0.0.1",
-                port: container.getMappedPort(RedisClusterServer.REDIS_PORT),
+                port: container.getMappedPort(RedisClusterServer.#REDIS_PORT),
                 lazyConnect: true,
             }),
             internalAddress: container.getIpAddress(networkName),
@@ -126,7 +125,7 @@ export class RedisClusterServer implements ITestServer<RedisClusterServerConnect
     // `redis-cli --cluster create` refuses to create a cluster with less than
     // three masters, so the nodes are introduced to each other and the hash
     // slots are distributed manually.
-    private static async createCluster(
+    static async #createCluster(
         nodes: Array<RedisClusterServerNodeHandle>,
         startupTimeout: TimeSpan,
     ): Promise<void> {
@@ -144,13 +143,13 @@ export class RedisClusterServer implements ITestServer<RedisClusterServerConnect
                 }),
             );
 
-            const slotsPerNode = RedisClusterServer.SLOT_COUNT / nodes.length;
+            const slotsPerNode = RedisClusterServer.#SLOT_COUNT / nodes.length;
             for (const [index, node] of nodes.entries()) {
                 if (node !== seedNode) {
                     await node.client.cluster(
                         "MEET",
                         seedNode.internalAddress,
-                        RedisClusterServer.REDIS_PORT,
+                        RedisClusterServer.#REDIS_PORT,
                     );
                 }
                 const firstSlot = index * slotsPerNode;
@@ -161,7 +160,7 @@ export class RedisClusterServer implements ITestServer<RedisClusterServerConnect
                 await node.client.cluster("ADDSLOTS", ...slots);
             }
 
-            await RedisClusterServer.waitUntilClusterIsReady(
+            await RedisClusterServer.#waitUntilClusterIsReady(
                 nodes,
                 startupTimeout,
             );
@@ -172,7 +171,7 @@ export class RedisClusterServer implements ITestServer<RedisClusterServerConnect
         }
     }
 
-    private static async waitUntilClusterIsReady(
+    static async #waitUntilClusterIsReady(
         nodes: Array<RedisClusterServerNodeHandle>,
         startupTimeout: TimeSpan,
     ): Promise<void> {
@@ -201,7 +200,7 @@ export class RedisClusterServer implements ITestServer<RedisClusterServerConnect
         }
     }
 
-    private static toConnectionSettings(
+    static #toConnectionSettings(
         network: StartedNetwork,
         containers: Array<StartedRedisContainer>,
     ): RedisClusterServerConnectionSettings {
@@ -211,11 +210,11 @@ export class RedisClusterServer implements ITestServer<RedisClusterServerConnect
         for (const container of containers) {
             const node = {
                 host: container.getHost(),
-                port: container.getMappedPort(RedisClusterServer.REDIS_PORT),
+                port: container.getMappedPort(RedisClusterServer.#REDIS_PORT),
             };
             nodes.push(node);
             natMap[
-                `${container.getIpAddress(networkName)}:${String(RedisClusterServer.REDIS_PORT)}`
+                `${container.getIpAddress(networkName)}:${String(RedisClusterServer.#REDIS_PORT)}`
             ] = node;
         }
         return { nodes, natMap };
@@ -227,14 +226,14 @@ export class RedisClusterServer implements ITestServer<RedisClusterServerConnect
         try {
             for (
                 let index = 0;
-                index < RedisClusterServer.NODE_COUNT;
+                index < RedisClusterServer.#NODE_COUNT;
                 index++
             ) {
-                containers.push(await this.startNode(network, index));
+                containers.push(await this.#startNode(network, index));
             }
-            await RedisClusterServer.createCluster(
-                RedisClusterServer.createNodeHandles(network, containers),
-                this.settings.startupTimeout,
+            await RedisClusterServer.#createCluster(
+                RedisClusterServer.#createNodeHandles(network, containers),
+                this.#settings.startupTimeout,
             );
         } catch (error) {
             await Promise.all(
@@ -243,9 +242,9 @@ export class RedisClusterServer implements ITestServer<RedisClusterServerConnect
             await network.stop();
             throw error;
         }
-        this.startedNetwork = network;
-        this.startedContainers = containers;
-        this.connectionSettings = RedisClusterServer.toConnectionSettings(
+        this.#startedNetwork = network;
+        this.#startedContainers = containers;
+        this.#connectionSettings = RedisClusterServer.#toConnectionSettings(
             network,
             containers,
         );
@@ -253,22 +252,22 @@ export class RedisClusterServer implements ITestServer<RedisClusterServerConnect
 
     async deInit(): Promise<void> {
         await Promise.all(
-            this.startedContainers.map(
+            this.#startedContainers.map(
                 async (container) => await container.stop(),
             ),
         );
-        await this.startedNetwork?.stop();
-        this.startedContainers = [];
-        this.startedNetwork = null;
-        this.connectionSettings = null;
+        await this.#startedNetwork?.stop();
+        this.#startedContainers = [];
+        this.#startedNetwork = null;
+        this.#connectionSettings = null;
     }
 
     getSettings(): RedisClusterServerConnectionSettings {
-        if (this.connectionSettings === null) {
+        if (this.#connectionSettings === null) {
             throw UnexpectedError.create(
                 "RedisClusterServer.init() must be called before using the server",
             );
         }
-        return this.connectionSettings;
+        return this.#connectionSettings;
     }
 }

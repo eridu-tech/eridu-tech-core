@@ -33,22 +33,22 @@ export class RateLimiterSerdeTransformer implements ISerdeTransformer<
     IRateLimiter,
     ISerializedRateLimiter
 > {
-    private readonly adapter: IRateLimiterAdapter;
-    private readonly errorPolicy: ErrorPolicy;
-    private readonly serializationId: string;
-    private readonly onlyError: boolean;
+    readonly #adapter: IRateLimiterAdapter;
+    readonly #errorPolicy: ErrorPolicy;
+    readonly #serializationId: string;
+    readonly #onlyError: boolean;
 
     constructor(settings: RateLimiterSerdeTransformerSettings) {
         const { adapter, serializationId, errorPolicy, onlyError } = settings;
 
-        this.onlyError = onlyError;
-        this.serializationId = serializationId ?? "";
-        this.adapter = adapter;
-        this.errorPolicy = errorPolicy;
+        this.#onlyError = onlyError;
+        this.#serializationId = serializationId ?? "";
+        this.#adapter = adapter;
+        this.#errorPolicy = errorPolicy;
     }
 
     get name(): OneOrMore<string> {
-        return ["rateLimiter", this.serializationId].filter(
+        return ["rateLimiter", this.#serializationId].filter(
             (str) => str !== "",
         );
     }
@@ -61,7 +61,7 @@ export class RateLimiterSerdeTransformer implements ISerdeTransformer<
         }
 
         const isSerlizationIdMathcing =
-            this.serializationId === value.internalSerializationId();
+            this.#serializationId === value.internalSerializationId();
 
         return isSerlizationIdMathcing;
     }
@@ -70,12 +70,12 @@ export class RateLimiterSerdeTransformer implements ISerdeTransformer<
         const { key, limit } = serializedValue;
 
         return new RateLimiter({
-            adapter: this.adapter,
+            adapter: this.#adapter,
             key,
             limit,
-            onlyError: this.onlyError,
-            errorPolicy: this.errorPolicy,
-            serializationId: this.serializationId,
+            onlyError: this.#onlyError,
+            errorPolicy: this.#errorPolicy,
+            serializationId: this.#serializationId,
         });
     }
 

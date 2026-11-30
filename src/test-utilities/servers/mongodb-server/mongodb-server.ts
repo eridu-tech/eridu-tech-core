@@ -39,10 +39,10 @@ export type MongodbServerConnectionSettings = {
  * @internal
  */
 export class MongodbServer implements ITestServer<MongodbServerConnectionSettings> {
-    private static readonly REPLICA_SET_NAME = "rs0";
-    private startedContainer: StartedMongoDBContainer | null = null;
-    private uri: string | null = null;
-    private readonly settings: Required<MongodbServerSettings>;
+    static readonly #REPLICA_SET_NAME = "rs0";
+    #startedContainer: StartedMongoDBContainer | null = null;
+    #uri: string | null = null;
+    readonly #settings: Required<MongodbServerSettings>;
 
     constructor(settings: MongodbServerSettings = {}) {
         const {
@@ -50,14 +50,14 @@ export class MongodbServer implements ITestServer<MongodbServerConnectionSetting
             startupTimeout = TimeSpan.fromMinutes(2),
         } = settings;
 
-        this.settings = {
+        this.#settings = {
             IMAGE,
             startupTimeout,
         };
     }
 
     // A single-node replica set is required for transactions to work.
-    private static async initReplicaSet(
+    static async #initReplicaSet(
         container: StartedMongoDBContainer,
         startupTimeout: TimeSpan,
     ): Promise<void> {
@@ -69,7 +69,7 @@ export class MongodbServer implements ITestServer<MongodbServerConnectionSetting
             try {
                 await admin.command({
                     replSetInitiate: {
-                        _id: MongodbServer.REPLICA_SET_NAME,
+                        _id: MongodbServer.#REPLICA_SET_NAME,
                         members: [{ _id: 0, host: "localhost:27017" }],
                     },
                 });
@@ -104,31 +104,31 @@ export class MongodbServer implements ITestServer<MongodbServerConnectionSetting
 
     async init(): Promise<void> {
         const container = await new MongoDBContainer(
-            this.settings.IMAGE,
+            this.#settings.IMAGE,
         ).start();
         try {
-            await MongodbServer.initReplicaSet(
+            await MongodbServer.#initReplicaSet(
                 container,
-                this.settings.startupTimeout,
+                this.#settings.startupTimeout,
             );
         } catch (error) {
             await container.stop();
             throw error;
         }
-        this.startedContainer = container;
-        this.uri = `${container.getConnectionString()}?replicaSet=${MongodbServer.REPLICA_SET_NAME}&directConnection=true`;
+        this.#startedContainer = container;
+        this.#uri = `${container.getConnectionString()}?replicaSet=${MongodbServer.#REPLICA_SET_NAME}&directConnection=true`;
     }
 
     async deInit(): Promise<void> {
-        await this.startedContainer?.stop();
+        await this.#startedContainer?.stop();
     }
 
     getSettings(): MongodbServerConnectionSettings {
-        if (this.uri === null) {
+        if (this.#uri === null) {
             throw UnexpectedError.create(
                 "MongodbServer.init() must be called before using the server",
             );
         }
-        return { url: this.uri };
+        return { url: this.#uri };
     }
 }

@@ -89,12 +89,12 @@ export class KyselyRateLimiterAdapter
         IAsyncDeinitizable,
         IAsyncPrunable
 {
-    private readonly adapter: IRateLimiterAdapter;
-    private readonly trxCtx: Pick<
+    readonly #adapter: IRateLimiterAdapter;
+    readonly #trxCtx: Pick<
         ITransactionContext<Kysely<KyselyRateLimiterTables>>,
         "client" | "current"
     >;
-    private readonly isPostgres: boolean;
+    readonly #isPostgres: boolean;
 
     constructor(settings: KyselyRateLimiterAdapterSettings) {
         const {
@@ -102,10 +102,11 @@ export class KyselyRateLimiterAdapter
             backoffPolicy = { type: BACKOFFS.EXPONENTIAL },
             rateLimiterPolicy = { type: LIMITER_POLICIES.FIXED_WINDOW },
         } = settings;
-        this.trxCtx = resolveTransactionAware(database);
-        this.isPostgres =
-            this.trxCtx.client.getExecutor().adapter instanceof PostgresAdapter;
-        this.adapter = this.selectLimiter(
+        this.#trxCtx = resolveTransactionAware(database);
+        this.#isPostgres =
+            this.#trxCtx.client.getExecutor().adapter instanceof
+            PostgresAdapter;
+        this.#adapter = this.#selectLimiter(
             rateLimiterPolicy,
             serializeBackoffSettingsEnum(backoffPolicy),
         );
@@ -115,13 +116,13 @@ export class KyselyRateLimiterAdapter
      * Note unexpired entries are kept, so this is safe to call periodically.
      */
     async removeAllExpired(): Promise<void> {
-        await this.trxCtx.current
+        await this.#trxCtx.current
             .deleteFrom("rateLimiter")
             .where("rateLimiter.expiration", "<=", Date.now())
             .execute();
     }
 
-    private selectLimiter(
+    #selectLimiter(
         rateLimiterPolicy: RateLimiterPolicySettingsEnum,
         backoffPolicy: Required<SerializedBackoffSettingsEnum>,
     ): IRateLimiterAdapter {
@@ -129,15 +130,15 @@ export class KyselyRateLimiterAdapter
             return new KyselyFixedWindowLimiter(
                 serializeFixedWindowLimiterSettings(rateLimiterPolicy),
                 backoffPolicy,
-                this.trxCtx,
-                this.isPostgres,
+                this.#trxCtx,
+                this.#isPostgres,
             );
         }
         return new KyselySlidingWindowLimiter(
             serializeSlidingWindowLimiterSettings(rateLimiterPolicy),
             backoffPolicy,
-            this.trxCtx,
-            this.isPostgres,
+            this.#trxCtx,
+            this.#isPostgres,
         );
     }
 
@@ -146,19 +147,19 @@ export class KyselyRateLimiterAdapter
      * Note the `init` method needs to be called once before using the adapter.
      */
     async init(): Promise<void> {
-        await this.trxCtx.client.schema
+        await this.#trxCtx.client.schema
             .createTable("rateLimiter")
             .ifNotExists()
             .addColumn("key", "varchar(255)", (col) =>
                 col.primaryKey().notNull(),
             )
-            .addColumn("data", this.isPostgres ? "jsonb" : "json", (col) =>
+            .addColumn("data", this.#isPostgres ? "jsonb" : "json", (col) =>
                 col.notNull(),
             )
             .addColumn("expiration", "bigint")
             .execute();
 
-        await this.trxCtx.client.schema
+        await this.#trxCtx.client.schema
             .createIndex("rateLimiter_expiration")
             .ifNotExists()
             .on("rateLimiter")
@@ -171,12 +172,12 @@ export class KyselyRateLimiterAdapter
      * Note all rate-limiter data will be removed.
      */
     async deInit(): Promise<void> {
-        await this.trxCtx.client.schema
+        await this.#trxCtx.client.schema
             .dropIndex("rateLimiter_expiration")
             .ifExists()
             .execute();
 
-        await this.trxCtx.client.schema
+        await this.#trxCtx.client.schema
             .dropTable("rateLimiter")
             .ifExists()
             .execute();
@@ -186,7 +187,7 @@ export class KyselyRateLimiterAdapter
      * Returns the stored state for `key`, or `null` when no unexpired row exists.
      */
     getState(key: string): Promise<IRateLimiterAdapterState | null> {
-        return this.adapter.getState(key);
+        return this.#adapter.getState(key);
     }
 
     /**
@@ -196,13 +197,13 @@ export class KyselyRateLimiterAdapter
      * configured window; blocked attempts are retried according to the backoff policy.
      */
     updateState(key: string, limit: number): Promise<IRateLimiterAdapterState> {
-        return this.adapter.updateState(key, limit);
+        return this.#adapter.updateState(key, limit);
     }
 
     /**
      * Removes the stored state for `key`.
      */
     reset(key: string): Promise<void> {
-        return this.adapter.reset(key);
+        return this.#adapter.reset(key);
     }
 }

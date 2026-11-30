@@ -54,19 +54,19 @@ export type EnvAccessorSettings<
 export class EnvAccessor<
     TEnvConfig extends BaseEnvConfig,
 > implements IEnvAccessor<TEnvConfig> {
-    private envConfig: TEnvConfig | null = null;
+    #envConfig: TEnvConfig | null = null;
 
-    private readonly schema: StandardSchemaV1<
+    readonly #schema: StandardSchemaV1<
         Partial<Record<string, string>>,
         TEnvConfig
     >;
 
-    private readonly sources: OneOrMore<AsyncLazyable<RawEnvConfig>>;
+    readonly #sources: OneOrMore<AsyncLazyable<RawEnvConfig>>;
 
     constructor(settings: EnvAccessorSettings<TEnvConfig>) {
         const { schema, sources } = settings;
-        this.schema = schema;
-        this.sources = sources;
+        this.#schema = schema;
+        this.#sources = sources;
     }
 
     /**
@@ -75,7 +75,7 @@ export class EnvAccessor<
      * @returns Promise that resolves when initialization is complete.
      */
     async init(): Promise<void> {
-        const resolvedSource = resolveOneOrMore(this.sources).map<
+        const resolvedSource = resolveOneOrMore(this.#sources).map<
             AsyncLazy<RawEnvConfig>
         >((source) => {
             if (isInvocable(source)) {
@@ -92,16 +92,16 @@ export class EnvAccessor<
             };
         }
 
-        this.envConfig = await validate(this.schema, mergedRawConfig);
+        this.#envConfig = await validate(this.#schema, mergedRawConfig);
     }
 
     get<TField extends keyof TEnvConfig, TValue extends TEnvConfig[TField]>(
         field: TField,
     ): UndefinedToNull<TValue> {
-        if (this.envConfig === null) {
+        if (this.#envConfig === null) {
             throw UninitializedEnvAccessorError.create();
         }
-        const value = this.envConfig[field] ?? null;
+        const value = this.#envConfig[field] ?? null;
         return value as UndefinedToNull<TValue>;
     }
 

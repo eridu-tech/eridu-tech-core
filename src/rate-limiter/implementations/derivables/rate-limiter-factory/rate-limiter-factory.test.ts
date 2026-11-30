@@ -402,25 +402,27 @@ describe(
         describe("Serde tests:", () => {
             test("Should differentiate between different adapters", async () => {
                 class WrapperRateLimiterAdapter implements IRateLimiterAdapter {
-                    constructor(
-                        private readonly adapter_: IRateLimiterAdapter,
-                    ) {}
+                    readonly #adapter_: IRateLimiterAdapter;
+
+                    constructor(adapter_: IRateLimiterAdapter) {
+                        this.#adapter_ = adapter_;
+                    }
 
                     getState(
                         key: string,
                     ): Promise<IRateLimiterAdapterState | null> {
-                        return this.adapter_.getState(key);
+                        return this.#adapter_.getState(key);
                     }
 
                     updateState(
                         key: string,
                         limit: number,
                     ): Promise<IRateLimiterAdapterState> {
-                        return this.adapter_.updateState(key, limit);
+                        return this.#adapter_.updateState(key, limit);
                     }
 
                     reset(key: string): Promise<void> {
-                        return this.adapter_.reset(key);
+                        return this.#adapter_.reset(key);
                     }
                 }
 

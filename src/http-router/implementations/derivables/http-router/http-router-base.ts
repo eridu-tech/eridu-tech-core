@@ -36,14 +36,22 @@ const DEFAULT_METHODS: Array<HttpMethod> = [
  * @internal
  */
 export class HttpRouterBase implements IHttpRouterBase {
+    readonly #prefix: string;
+    readonly #middlewares: Array<HttpMiddleware>;
+    readonly #router: Router<RouterEntry>;
+
     constructor(
-        private readonly prefix: string,
-        private readonly middlewares: Array<HttpMiddleware>,
-        private readonly router: Router<RouterEntry>,
-    ) {}
+        prefix: string,
+        middlewares: Array<HttpMiddleware>,
+        router: Router<RouterEntry>,
+    ) {
+        this.#prefix = prefix;
+        this.#middlewares = middlewares;
+        this.#router = router;
+    }
 
     use(middleware: HttpMiddleware): IHttpRouterBase {
-        this.middlewares.push(middleware);
+        this.#middlewares.push(middleware);
         return this;
     }
 
@@ -58,26 +66,26 @@ export class HttpRouterBase implements IHttpRouterBase {
         const endpointMiddlewares: Array<HttpMiddleware> = [];
         callInvocable(middlewares, new MiddlewareBuilder(endpointMiddlewares));
 
-        const prefixedUrl = withPrefix(this.prefix, url);
+        const prefixedUrl = withPrefix(this.#prefix, url);
 
         for (const method of resolveOneOrMore(methods)) {
             const methodLowerCase = method.toLowerCase();
 
-            for (const middleware of this.middlewares) {
-                this.router.add(methodLowerCase, prefixedUrl, {
+            for (const middleware of this.#middlewares) {
+                this.#router.add(methodLowerCase, prefixedUrl, {
                     type: "middleware",
                     middleware,
                 });
             }
 
             for (const middleware of endpointMiddlewares) {
-                this.router.add(methodLowerCase, prefixedUrl, {
+                this.#router.add(methodLowerCase, prefixedUrl, {
                     type: "middleware",
                     middleware,
                 });
             }
 
-            this.router.add(methodLowerCase, prefixedUrl, {
+            this.#router.add(methodLowerCase, prefixedUrl, {
                 type: "endpoint",
                 endpoint: endpoint_,
             });
@@ -96,9 +104,9 @@ export class HttpRouterBase implements IHttpRouterBase {
             callInvocable(
                 prefixOrGroup,
                 new HttpRouterBase(
-                    withPrefix(this.prefix, "/"),
-                    this.middlewares,
-                    this.router,
+                    withPrefix(this.#prefix, "/"),
+                    this.#middlewares,
+                    this.#router,
                 ),
             );
             return this;
@@ -108,9 +116,9 @@ export class HttpRouterBase implements IHttpRouterBase {
             callInvocable(
                 group,
                 new HttpRouterBase(
-                    withPrefix(this.prefix, prefixOrGroup),
-                    this.middlewares,
-                    this.router,
+                    withPrefix(this.#prefix, prefixOrGroup),
+                    this.#middlewares,
+                    this.#router,
                 ),
             );
             return this;

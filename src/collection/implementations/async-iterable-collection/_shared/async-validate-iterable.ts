@@ -12,15 +12,21 @@ export class AsyncValidateIterable<
     TInput,
     TOutput,
 > implements AsyncIterable<TOutput> {
+    readonly #iterable: AsyncIterable<TInput>;
+    readonly #schema: StandardSchemaV1<TInput, TOutput>;
+
     constructor(
-        private readonly iterable: AsyncIterable<TInput>,
-        private readonly schema: StandardSchemaV1<TInput, TOutput>,
-    ) {}
+        iterable: AsyncIterable<TInput>,
+        schema: StandardSchemaV1<TInput, TOutput>,
+    ) {
+        this.#iterable = iterable;
+        this.#schema = schema;
+    }
 
     async *[Symbol.asyncIterator](): AsyncIterator<TOutput> {
-        for await (const item of this.iterable) {
+        for await (const item of this.#iterable) {
             try {
-                yield await validate(this.schema, item);
+                yield await validate(this.#schema, item);
             } catch (error: unknown) {
                 if (!(error instanceof ValidationError)) {
                     throw error;

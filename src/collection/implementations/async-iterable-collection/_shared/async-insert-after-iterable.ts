@@ -20,26 +20,34 @@ export class AsyncInsertAfterIterable<
     TInput,
     TExtended,
 > implements AsyncIterable<TInput | TExtended> {
+    #collection: IAsyncCollection<TInput>;
+    #predicateFn: AsyncPredicate<TInput, IAsyncCollection<TInput>>;
+    #iterable: AsyncIterableValue<TInput | TExtended>;
+
     constructor(
-        private collection: IAsyncCollection<TInput>,
-        private predicateFn: AsyncPredicate<TInput, IAsyncCollection<TInput>>,
-        private iterable: AsyncIterableValue<TInput | TExtended>,
-    ) {}
+        collection: IAsyncCollection<TInput>,
+        predicateFn: AsyncPredicate<TInput, IAsyncCollection<TInput>>,
+        iterable: AsyncIterableValue<TInput | TExtended>,
+    ) {
+        this.#collection = collection;
+        this.#predicateFn = predicateFn;
+        this.#iterable = iterable;
+    }
 
     async *[Symbol.asyncIterator](): AsyncIterator<TInput | TExtended> {
         let hasMatched = false,
             index = 0;
-        for await (const item of this.collection) {
+        for await (const item of this.#collection) {
             yield item;
             if (
                 !hasMatched &&
-                (await resolveInvocable(this.predicateFn)(
+                (await resolveInvocable(this.#predicateFn)(
                     item,
                     index,
-                    this.collection,
+                    this.#collection,
                 ))
             ) {
-                yield* resolveAsyncIterableValue(this.iterable);
+                yield* resolveAsyncIterableValue(this.#iterable);
                 hasMatched = true;
             }
             index++;

@@ -25,24 +25,34 @@ import type { ITransactionConnection } from "@/transaction-context/contracts/_mo
  * @internal
  */
 export class MongodbFixedWindowLimiter implements IRateLimiterAdapter {
-    constructor(
-        private readonly limiterPolicy: Required<SerializedFixedWindowLimiterSettings>,
-        private readonly backoffPolicy: Required<SerializedBackoffSettingsEnum>,
-        private readonly collection: Collection<MongodbRateLimiterEntryDocument>,
-        private readonly trxCtx: Pick<
-            ITransactionConnection<Db, ClientSession>,
-            "transaction"
-        >,
-    ) {}
+    readonly #limiterPolicy: Required<SerializedFixedWindowLimiterSettings>;
+    readonly #backoffPolicy: Required<SerializedBackoffSettingsEnum>;
+    readonly #collection: Collection<MongodbRateLimiterEntryDocument>;
+    readonly #trxCtx: Pick<
+        ITransactionConnection<Db, ClientSession>,
+        "transaction"
+    >;
 
-    private getUpdateStatePipeline(
+    constructor(
+        limiterPolicy: Required<SerializedFixedWindowLimiterSettings>,
+        backoffPolicy: Required<SerializedBackoffSettingsEnum>,
+        collection: Collection<MongodbRateLimiterEntryDocument>,
+        trxCtx: Pick<ITransactionConnection<Db, ClientSession>, "transaction">,
+    ) {
+        this.#limiterPolicy = limiterPolicy;
+        this.#backoffPolicy = backoffPolicy;
+        this.#collection = collection;
+        this.#trxCtx = trxCtx;
+    }
+
+    #getUpdateStatePipeline(
         key: string,
         limit: number,
         currentDate: Date,
         randomValue: number,
     ): Array<Document> {
         const now = currentDate.getTime();
-        const { window } = this.limiterPolicy;
+        const { window } = this.#limiterPolicy;
         const isCurrent = {
             $and: [
                 { $eq: ["$data.type", LIMITER_POLICIES.FIXED_WINDOW] },
@@ -78,7 +88,7 @@ export class MongodbFixedWindowLimiter implements IRateLimiterAdapter {
                     $add: [
                         "$__tracked.startedAt",
                         resolveBackoffDelayExpression(
-                            this.backoffPolicy,
+                            this.#backoffPolicy,
                             "$__tracked.attempt",
                             randomValue,
                         ),
@@ -207,7 +217,7 @@ export class MongodbFixedWindowLimiter implements IRateLimiterAdapter {
                                 $add: [
                                     currentDate,
                                     resolveBackoffDelayExpression(
-                                        this.backoffPolicy,
+                                        this.#backoffPolicy,
                                         "$__result.attempt",
                                         randomValue,
                                     ),
@@ -232,9 +242,9 @@ export class MongodbFixedWindowLimiter implements IRateLimiterAdapter {
     }
 
     async getState(key: string): Promise<IRateLimiterAdapterState | null> {
-        const document = await this.collection.findOne(
+        const document = await this.#collection.findOne(
             { key },
-            { session: this.trxCtx.transaction ?? undefined },
+            { session: this.#trxCtx.transaction ?? undefined },
         );
         if (document === null || document.expiration <= new Date()) {
             return null;
@@ -251,13 +261,18 @@ export class MongodbFixedWindowLimiter implements IRateLimiterAdapter {
         limit: number,
     ): Promise<IRateLimiterAdapterState> {
         const currentDate = new Date();
-        const document = await this.collection.findOneAndUpdate(
+        const document = await this.#collection.findOneAndUpdate(
             { key },
-            this.getUpdateStatePipeline(key, limit, currentDate, Math.random()),
+            this.#getUpdateStatePipeline(
+                key,
+                limit,
+                currentDate,
+                Math.random(),
+            ),
             {
                 upsert: true,
                 returnDocument: "after",
-                session: this.trxCtx.transaction ?? undefined,
+                session: this.#trxCtx.transaction ?? undefined,
             },
         );
         if (document === null) {
@@ -275,9 +290,9 @@ export class MongodbFixedWindowLimiter implements IRateLimiterAdapter {
     }
 
     async reset(key: string): Promise<void> {
-        await this.collection.deleteOne(
+        await this.#collection.deleteOne(
             { key },
-            { session: this.trxCtx.transaction ?? undefined },
+            { session: this.#trxCtx.transaction ?? undefined },
         );
     }
 }

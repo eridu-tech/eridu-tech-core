@@ -120,15 +120,15 @@ export class AsyncIterableCollection<
         return new AsyncIterableCollection(iterableA).zip(iterableB);
     }
 
-    private static DEFAULT_CHUNK_SIZE = 1024;
+    static #DEFAULT_CHUNK_SIZE = 1024;
 
-    private static makeCollection = <TInput_>(
+    static #makeCollection = <TInput_>(
         iterable: AsyncIterableValue<TInput_>,
     ): IAsyncCollection<TInput_> => {
         return new AsyncIterableCollection<TInput_>(iterable);
     };
 
-    private readonly iterable: AsyncIterable<TInput>;
+    readonly #iterable: AsyncIterable<TInput>;
 
     /**
      * The `constructor` takes an {@link Iterable | `Iterable`} or {@link AsyncIterable | `AsyncIterable`}.
@@ -146,11 +146,11 @@ export class AsyncIterableCollection<
      * Works with any `AsyncIterable`.
      */
     constructor(iterable: AsyncIterableValue<TInput> = []) {
-        this.iterable = resolveAsyncIterableValue(iterable);
+        this.#iterable = resolveAsyncIterableValue(iterable);
     }
 
     async *[Symbol.asyncIterator](): AsyncIterator<TInput> {
-        yield* this.iterable;
+        yield* this.#iterable;
     }
 
     toIterator(): AsyncIterator<TInput, void> {
@@ -595,7 +595,7 @@ export class AsyncIterableCollection<
             new AsyncChunkIterable(
                 this,
                 chunkSize,
-                AsyncIterableCollection.makeCollection,
+                AsyncIterableCollection.#makeCollection,
             ),
         );
     }
@@ -607,7 +607,7 @@ export class AsyncIterableCollection<
             new AsyncChunkWhileIterable(
                 this,
                 predicateFn,
-                AsyncIterableCollection.makeCollection,
+                AsyncIterableCollection.#makeCollection,
             ),
         );
     }
@@ -617,7 +617,7 @@ export class AsyncIterableCollection<
             new AsyncSplitIterable(
                 this,
                 chunkAmount,
-                AsyncIterableCollection.makeCollection,
+                AsyncIterableCollection.#makeCollection,
             ),
         );
     }
@@ -629,7 +629,7 @@ export class AsyncIterableCollection<
             new AsyncPartionIterable(
                 this,
                 predicateFn,
-                AsyncIterableCollection.makeCollection,
+                AsyncIterableCollection.#makeCollection,
             ),
         );
     }
@@ -650,7 +650,7 @@ export class AsyncIterableCollection<
             new AsyncGroupByIterable(
                 this,
                 selectFn,
-                AsyncIterableCollection.makeCollection,
+                AsyncIterableCollection.#makeCollection,
             ),
         );
     }
@@ -703,7 +703,7 @@ export class AsyncIterableCollection<
             new AsyncRepeatIterable(
                 this,
                 amount,
-                AsyncIterableCollection.makeCollection,
+                AsyncIterableCollection.#makeCollection,
             ),
         );
     }
@@ -717,7 +717,7 @@ export class AsyncIterableCollection<
                 this,
                 maxLength,
                 fillItems,
-                AsyncIterableCollection.makeCollection,
+                AsyncIterableCollection.#makeCollection,
             ),
         );
     }
@@ -731,7 +731,7 @@ export class AsyncIterableCollection<
                 this,
                 maxLength,
                 fillItems,
-                AsyncIterableCollection.makeCollection,
+                AsyncIterableCollection.#makeCollection,
             ),
         );
     }
@@ -783,7 +783,7 @@ export class AsyncIterableCollection<
             new AsyncCrossJoinIterable(
                 this,
                 iterable,
-                AsyncIterableCollection.makeCollection,
+                AsyncIterableCollection.#makeCollection,
             ),
         );
     }
@@ -806,8 +806,8 @@ export class AsyncIterableCollection<
         return new AsyncIterableCollection(
             new AsyncReverseIterable(
                 this,
-                chunkSize ?? AsyncIterableCollection.DEFAULT_CHUNK_SIZE,
-                AsyncIterableCollection.makeCollection,
+                chunkSize ?? AsyncIterableCollection.#DEFAULT_CHUNK_SIZE,
+                AsyncIterableCollection.#makeCollection,
             ),
         );
     }
@@ -818,7 +818,7 @@ export class AsyncIterableCollection<
         );
     }
 
-    private async first_<TOutput extends TInput>(
+    async #first_<TOutput extends TInput>(
         predicateFn: AsyncPredicate<
             TInput,
             IAsyncCollection<TInput>,
@@ -838,7 +838,7 @@ export class AsyncIterableCollection<
     async first<TOutput extends TInput>(
         predicateFn?: AsyncPredicate<TInput, IAsyncCollection<TInput>, TOutput>,
     ): Promise<TOutput | null> {
-        const result = await this.first_(predicateFn);
+        const result = await this.#first_(predicateFn);
         if (result.type === OPTION.SOME) {
             return result.value;
         }
@@ -853,7 +853,7 @@ export class AsyncIterableCollection<
             TOutput
         > = () => true,
     ): Promise<TOutput | TExtended> {
-        const result = await this.first_(predicateFn);
+        const result = await this.#first_(predicateFn);
         if (result.type === OPTION.SOME) {
             return result.value;
         }
@@ -863,14 +863,14 @@ export class AsyncIterableCollection<
     async firstOrFail<TOutput extends TInput>(
         predicateFn?: AsyncPredicate<TInput, IAsyncCollection<TInput>, TOutput>,
     ): Promise<TOutput> {
-        const result = await this.first_(predicateFn);
+        const result = await this.#first_(predicateFn);
         if (result.type === OPTION.NONE) {
             throw ItemNotFoundCollectionError.create();
         }
         return result.value;
     }
 
-    private async last_<TOutput extends TInput>(
+    async #last_<TOutput extends TInput>(
         predicateFn: AsyncPredicate<
             TInput,
             IAsyncCollection<TInput>,
@@ -894,7 +894,7 @@ export class AsyncIterableCollection<
     async last<TOutput extends TInput>(
         predicateFn?: AsyncPredicate<TInput, IAsyncCollection<TInput>, TOutput>,
     ): Promise<TOutput | null> {
-        const result = await this.last_(predicateFn);
+        const result = await this.#last_(predicateFn);
         if (result.type === OPTION.SOME) {
             return result.value;
         }
@@ -909,7 +909,7 @@ export class AsyncIterableCollection<
             TOutput
         > = () => true,
     ): Promise<TOutput | TExtended> {
-        const result = await this.last_(predicateFn);
+        const result = await this.#last_(predicateFn);
         if (result.type === OPTION.SOME) {
             return result.value;
         }
@@ -919,14 +919,14 @@ export class AsyncIterableCollection<
     async lastOrFail<TOutput extends TInput>(
         predicateFn?: AsyncPredicate<TInput, IAsyncCollection<TInput>, TOutput>,
     ): Promise<TOutput> {
-        const result = await this.last_(predicateFn);
+        const result = await this.#last_(predicateFn);
         if (result.type === OPTION.NONE) {
             throw ItemNotFoundCollectionError.create();
         }
         return result.value;
     }
 
-    private async before_<TOutput extends TInput>(
+    async #before_<TOutput extends TInput>(
         predicateFn: AsyncPredicate<
             TInput,
             IAsyncCollection<TInput>,
@@ -951,7 +951,7 @@ export class AsyncIterableCollection<
     async before<TOutput extends TInput>(
         predicateFn?: AsyncPredicate<TInput, IAsyncCollection<TInput>, TOutput>,
     ): Promise<TOutput | null> {
-        const result = await this.before_(predicateFn);
+        const result = await this.#before_(predicateFn);
         if (result.type === OPTION.SOME) {
             return result.value;
         }
@@ -966,7 +966,7 @@ export class AsyncIterableCollection<
             TOutput
         > = () => true,
     ): Promise<TOutput | TExtended> {
-        const result = await this.before_(predicateFn);
+        const result = await this.#before_(predicateFn);
         if (result.type === OPTION.SOME) {
             return result.value;
         }
@@ -976,14 +976,14 @@ export class AsyncIterableCollection<
     async beforeOrFail<TOutput extends TInput>(
         predicateFn?: AsyncPredicate<TInput, IAsyncCollection<TInput>, TOutput>,
     ): Promise<TOutput> {
-        const result = await this.before_(predicateFn);
+        const result = await this.#before_(predicateFn);
         if (result.type === OPTION.NONE) {
             throw ItemNotFoundCollectionError.create();
         }
         return result.value;
     }
 
-    private async after_<TOutput extends TInput>(
+    async #after_<TOutput extends TInput>(
         predicateFn: AsyncPredicate<
             TInput,
             IAsyncCollection<TInput>,
@@ -1005,7 +1005,7 @@ export class AsyncIterableCollection<
     async after<TOutput extends TInput>(
         predicateFn?: AsyncPredicate<TInput, IAsyncCollection<TInput>, TOutput>,
     ): Promise<TOutput | null> {
-        const result = await this.after_(predicateFn);
+        const result = await this.#after_(predicateFn);
         if (result.type === OPTION.SOME) {
             return result.value;
         }
@@ -1020,7 +1020,7 @@ export class AsyncIterableCollection<
             TOutput
         > = () => true,
     ): Promise<TOutput | TExtended> {
-        const result = await this.after_(predicateFn);
+        const result = await this.#after_(predicateFn);
         if (result.type === OPTION.SOME) {
             return result.value;
         }
@@ -1030,7 +1030,7 @@ export class AsyncIterableCollection<
     async afterOrFail<TOutput extends TInput>(
         predicateFn?: AsyncPredicate<TInput, IAsyncCollection<TInput>, TOutput>,
     ): Promise<TOutput> {
-        const result = await this.after_(predicateFn);
+        const result = await this.#after_(predicateFn);
         if (result.type === OPTION.NONE) {
             throw ItemNotFoundCollectionError.create();
         }

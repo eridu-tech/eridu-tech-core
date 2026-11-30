@@ -41,8 +41,8 @@ import type { ITransactionConnection } from "@/transaction-context/contracts/_mo
  * @internal
  */
 export class MongodbSamplingBreaker implements ICircuitBreakerAdapter {
-    private static readonly POLICY = BREAKER_POLICIES.SAMPLING;
-    private static readonly TEMP_FIELDS = [
+    static readonly #POLICY = BREAKER_POLICIES.SAMPLING;
+    static readonly #TEMP_FIELDS = [
         "__countingSamples",
         "__currentSamples",
         "__total",
@@ -55,15 +55,13 @@ export class MongodbSamplingBreaker implements ICircuitBreakerAdapter {
         "__samples",
     ];
 
-    private static getInitialMetrics(): SamplingBreakerMetrics {
+    static #getInitialMetrics(): SamplingBreakerMetrics {
         return {
             samples: [],
         };
     }
 
-    private static resolveCountingStages(
-        samplesExpression: string,
-    ): Array<Document> {
+    static #resolveCountingStages(samplesExpression: string): Array<Document> {
         return [
             {
                 $set: {
@@ -108,47 +106,53 @@ export class MongodbSamplingBreaker implements ICircuitBreakerAdapter {
         ];
     }
 
-    private readonly initialMetrics =
-        MongodbSamplingBreaker.getInitialMetrics();
+    readonly #initialMetrics = MongodbSamplingBreaker.#getInitialMetrics();
+
+    readonly #circuitBreakerPolicy: Required<SerializedSamplingBreakerSettingsEnum>;
+    readonly #backoffPolicy: Required<SerializedBackoffSettingsEnum>;
+    readonly #collection: Collection<MongodbCircuitBreakerEntryDocument>;
+    readonly #trxCtx: Pick<
+        ITransactionConnection<Db, ClientSession>,
+        "transaction"
+    >;
 
     constructor(
-        private readonly circuitBreakerPolicy: Required<SerializedSamplingBreakerSettingsEnum>,
-        private readonly backoffPolicy: Required<SerializedBackoffSettingsEnum>,
-        private readonly collection: Collection<MongodbCircuitBreakerEntryDocument>,
-        private readonly trxCtx: Pick<
-            ITransactionConnection<Db, ClientSession>,
-            "transaction"
-        >,
-    ) {}
+        circuitBreakerPolicy: Required<SerializedSamplingBreakerSettingsEnum>,
+        backoffPolicy: Required<SerializedBackoffSettingsEnum>,
+        collection: Collection<MongodbCircuitBreakerEntryDocument>,
+        trxCtx: Pick<ITransactionConnection<Db, ClientSession>, "transaction">,
+    ) {
+        this.#circuitBreakerPolicy = circuitBreakerPolicy;
+        this.#backoffPolicy = backoffPolicy;
+        this.#collection = collection;
+        this.#trxCtx = trxCtx;
+    }
 
     /**
      * Mirrors `SamplingBreaker.isMiniumNotMet`.
      */
-    private getMinimumNumberOfCalls(): number {
-        const { timeSpan, minimumRps } = this.circuitBreakerPolicy;
+    #getMinimumNumberOfCalls(): number {
+        const { timeSpan, minimumRps } = this.#circuitBreakerPolicy;
         return Math.ceil(Math.floor(timeSpan / 1000) * minimumRps);
     }
 
-    private getUpdateStatePipeline(
-        key: string,
-        randomValue: number,
-    ): Array<Document> {
+    #getUpdateStatePipeline(key: string, randomValue: number): Array<Document> {
         const { failureThreshold, successThreshold } =
-            this.circuitBreakerPolicy;
-        const minimumNumberOfCalls = this.getMinimumNumberOfCalls();
+            this.#circuitBreakerPolicy;
+        const minimumNumberOfCalls = this.#getMinimumNumberOfCalls();
         return [
             ...resolveStoredStateStages({
                 key,
-                policyType: MongodbSamplingBreaker.POLICY,
-                initialMetrics: this.initialMetrics,
+                policyType: MongodbSamplingBreaker.#POLICY,
+                initialMetrics: this.#initialMetrics,
             }),
-            ...MongodbSamplingBreaker.resolveCountingStages(
+            ...MongodbSamplingBreaker.#resolveCountingStages(
                 "$__state.metrics.samples",
             ),
             resolveUpdateStateStage({
-                backoffPolicy: this.backoffPolicy,
+                backoffPolicy: this.#backoffPolicy,
                 randomValue,
-                initialMetrics: this.initialMetrics,
+                initialMetrics: this.#initialMetrics,
                 whenClosed: {
                     $and: [
                         { $gte: ["$__total", minimumNumberOfCalls] },
@@ -186,7 +190,7 @@ export class MongodbSamplingBreaker implements ICircuitBreakerAdapter {
                                         },
                                     ],
                                 },
-                                resolveClosedState(this.initialMetrics),
+                                resolveClosedState(this.#initialMetrics),
                                 resolveOpenState({
                                     $add: ["$__state.attempt", 1],
                                 }),
@@ -195,13 +199,13 @@ export class MongodbSamplingBreaker implements ICircuitBreakerAdapter {
                     ],
                 },
             }),
-            resolveWriteStage(MongodbSamplingBreaker.POLICY),
-            resolveUnsetStage(MongodbSamplingBreaker.TEMP_FIELDS),
+            resolveWriteStage(MongodbSamplingBreaker.#POLICY),
+            resolveUnsetStage(MongodbSamplingBreaker.#TEMP_FIELDS),
         ];
     }
 
-    private getTrackPipeline(key: string, success: boolean): Array<Document> {
-        const { timeSpan, sampleTimeSpan } = this.circuitBreakerPolicy;
+    #getTrackPipeline(key: string, success: boolean): Array<Document> {
+        const { timeSpan, sampleTimeSpan } = this.#circuitBreakerPolicy;
         const increment = success
             ? {
                   successes: { $add: ["$__lastSample.successes", 1] },
@@ -212,8 +216,8 @@ export class MongodbSamplingBreaker implements ICircuitBreakerAdapter {
         return [
             ...resolveStoredStateStages({
                 key,
-                policyType: MongodbSamplingBreaker.POLICY,
-                initialMetrics: this.initialMetrics,
+                policyType: MongodbSamplingBreaker.#POLICY,
+                initialMetrics: this.#initialMetrics,
             }),
             {
                 $set: {
@@ -344,19 +348,19 @@ export class MongodbSamplingBreaker implements ICircuitBreakerAdapter {
                 closedMetrics: { samples: "$__samples" },
                 halfOpenMetrics: { samples: "$__samples" },
             }),
-            resolveWriteStage(MongodbSamplingBreaker.POLICY),
-            resolveUnsetStage(MongodbSamplingBreaker.TEMP_FIELDS),
+            resolveWriteStage(MongodbSamplingBreaker.#POLICY),
+            resolveUnsetStage(MongodbSamplingBreaker.#TEMP_FIELDS),
         ];
     }
 
     async getState(key: string): Promise<CircuitBreakerState> {
-        const document = await this.collection.findOne(
+        const document = await this.#collection.findOne(
             { key },
-            { session: this.trxCtx.transaction ?? undefined },
+            { session: this.#trxCtx.transaction ?? undefined },
         );
         if (
             document === null ||
-            document.data.type !== MongodbSamplingBreaker.POLICY
+            document.data.type !== MongodbSamplingBreaker.#POLICY
         ) {
             return CIRCUIT_BREAKER_STATE.CLOSED;
         }
@@ -364,13 +368,13 @@ export class MongodbSamplingBreaker implements ICircuitBreakerAdapter {
     }
 
     async updateState(key: string): Promise<CircuitBreakerStateTransition> {
-        const document = await this.collection.findOneAndUpdate(
+        const document = await this.#collection.findOneAndUpdate(
             { key },
-            this.getUpdateStatePipeline(key, Math.random()),
+            this.#getUpdateStatePipeline(key, Math.random()),
             {
                 upsert: true,
                 returnDocument: "after",
-                session: this.trxCtx.transaction ?? undefined,
+                session: this.#trxCtx.transaction ?? undefined,
             },
         );
         if (document === null) {
@@ -385,14 +389,14 @@ export class MongodbSamplingBreaker implements ICircuitBreakerAdapter {
     }
 
     async isolate(key: string): Promise<void> {
-        await this.collection.updateOne(
+        await this.#collection.updateOne(
             { key },
             [
                 {
                     $set: {
                         key,
                         data: {
-                            type: MongodbSamplingBreaker.POLICY,
+                            type: MongodbSamplingBreaker.#POLICY,
                             state: {
                                 type: CIRCUIT_BREAKER_STATE.ISOLATED,
                             },
@@ -402,37 +406,37 @@ export class MongodbSamplingBreaker implements ICircuitBreakerAdapter {
             ],
             {
                 upsert: true,
-                session: this.trxCtx.transaction ?? undefined,
+                session: this.#trxCtx.transaction ?? undefined,
             },
         );
     }
 
     async trackFailure(key: string): Promise<void> {
-        await this.collection.updateOne(
+        await this.#collection.updateOne(
             { key },
-            this.getTrackPipeline(key, false),
+            this.#getTrackPipeline(key, false),
             {
                 upsert: true,
-                session: this.trxCtx.transaction ?? undefined,
+                session: this.#trxCtx.transaction ?? undefined,
             },
         );
     }
 
     async trackSuccess(key: string): Promise<void> {
-        await this.collection.updateOne(
+        await this.#collection.updateOne(
             { key },
-            this.getTrackPipeline(key, true),
+            this.#getTrackPipeline(key, true),
             {
                 upsert: true,
-                session: this.trxCtx.transaction ?? undefined,
+                session: this.#trxCtx.transaction ?? undefined,
             },
         );
     }
 
     async reset(key: string): Promise<void> {
-        await this.collection.deleteOne(
+        await this.#collection.deleteOne(
             { key },
-            { session: this.trxCtx.transaction ?? undefined },
+            { session: this.#trxCtx.transaction ?? undefined },
         );
     }
 }

@@ -13,13 +13,19 @@ import type {
  * @internal
  */
 export class TapIterable<TInput> implements Iterable<TInput> {
+    #collection: ICollection<TInput>;
+    #callback: Tap<ICollection<TInput>>;
+
     constructor(
-        private collection: ICollection<TInput>,
-        private callback: Tap<ICollection<TInput>>,
-    ) {}
+        collection: ICollection<TInput>,
+        callback: Tap<ICollection<TInput>>,
+    ) {
+        this.#collection = collection;
+        this.#callback = callback;
+    }
 
     *[Symbol.iterator](): Iterator<TInput> {
-        resolveInvocable(this.callback)(this.collection);
-        yield* this.collection;
+        resolveInvocable(this.#callback)(this.#collection);
+        yield* this.#collection;
     }
 }

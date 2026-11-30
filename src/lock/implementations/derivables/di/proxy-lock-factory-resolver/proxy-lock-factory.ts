@@ -23,26 +23,36 @@ import type { LockFactorySettingsBase } from "@/lock/implementations/derivables/
 export class ProxyLockFactory<
     TAdapters extends string = string,
 > implements ILockFactory {
+    readonly #container: Pick<IServiceResolver, "resolveOrFail">;
+    readonly #resolverToken: DiToken<ILockFactoryResolver<TAdapters>>;
+    readonly #adapterName: TAdapters | undefined;
+    readonly #settings: Required<
+        Pick<LockFactorySettingsBase, "defaultTtl" | "createLockId">
+    >;
+
     constructor(
-        private readonly container: Pick<IServiceResolver, "resolveOrFail">,
-        private readonly resolverToken: DiToken<
-            ILockFactoryResolver<TAdapters>
-        >,
-        private readonly adapterName: TAdapters | undefined,
-        private readonly settings: Required<
+        container: Pick<IServiceResolver, "resolveOrFail">,
+        resolverToken: DiToken<ILockFactoryResolver<TAdapters>>,
+        adapterName: TAdapters | undefined,
+        settings: Required<
             Pick<LockFactorySettingsBase, "defaultTtl" | "createLockId">
         >,
-    ) {}
+    ) {
+        this.#container = container;
+        this.#resolverToken = resolverToken;
+        this.#adapterName = adapterName;
+        this.#settings = settings;
+    }
 
     create(key: string, settings: LockFactoryCreateSettings = {}): ILock {
         const {
-            lockId = callInvocable(this.settings.createLockId),
-            ttl = this.settings.defaultTtl,
+            lockId = callInvocable(this.#settings.createLockId),
+            ttl = this.#settings.defaultTtl,
         } = settings;
         return new ProxyLock(
-            this.container,
-            this.resolverToken,
-            this.adapterName,
+            this.#container,
+            this.#resolverToken,
+            this.#adapterName,
             key,
             {
                 lockId,

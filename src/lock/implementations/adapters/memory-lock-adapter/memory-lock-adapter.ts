@@ -23,13 +23,17 @@ import type {
 export class MemoryLockAdapter
     implements ILockAdapter, IAsyncDeinitizable, IAsyncPrunable
 {
+    readonly #map: Map<string, ILockAdapterState>;
+
     /**
      * You can also provide an `Map`.
      */
-    constructor(private readonly map = new Map<string, ILockAdapterState>()) {}
+    constructor(map = new Map<string, ILockAdapterState>()) {
+        this.#map = map;
+    }
 
-    private get(key: string): ILockAdapterState | null {
-        const lockEntry = this.map.get(key);
+    #get(key: string): ILockAdapterState | null {
+        const lockEntry = this.#map.get(key);
         if (lockEntry === undefined) {
             return null;
         }
@@ -46,12 +50,12 @@ export class MemoryLockAdapter
      * Removes all in-memory shared-lock data.
      */
     removeAllExpired(): Promise<void> {
-        for (const key of this.map.keys()) {
-            if (this.get(key) !== null) {
+        for (const key of this.#map.keys()) {
+            if (this.#get(key) !== null) {
                 continue;
             }
 
-            this.map.delete(key);
+            this.#map.delete(key);
         }
         return Promise.resolve();
     }
@@ -60,16 +64,16 @@ export class MemoryLockAdapter
      * Removes all in-memory lock data.
      */
     deInit(): Promise<void> {
-        this.map.clear();
+        this.#map.clear();
         return Promise.resolve();
     }
 
     acquire(key: string, lockId: string, ttl: Date | null): Promise<boolean> {
-        const existingEntry = this.get(key);
+        const existingEntry = this.#get(key);
         if (existingEntry !== null && existingEntry.owner !== lockId) {
             return Promise.resolve(false);
         }
-        this.map.set(key, {
+        this.#map.set(key, {
             owner: lockId,
             expiration: ttl ?? null,
         });
@@ -77,28 +81,28 @@ export class MemoryLockAdapter
     }
 
     release(key: string, lockId: string): Promise<boolean> {
-        const lockEntry = this.get(key);
+        const lockEntry = this.#get(key);
         if (lockEntry === null) {
             return Promise.resolve(false);
         }
         if (lockEntry.owner !== lockId) {
             return Promise.resolve(false);
         }
-        this.map.delete(key);
+        this.#map.delete(key);
         return Promise.resolve(true);
     }
 
     forceRelease(key: string): Promise<boolean> {
-        const lockEntry = this.get(key);
+        const lockEntry = this.#get(key);
         if (lockEntry === null) {
             return Promise.resolve(false);
         }
-        this.map.delete(key);
+        this.#map.delete(key);
         return Promise.resolve(true);
     }
 
     refresh(key: string, lockId: string, ttl: Date): Promise<boolean> {
-        const lockEntry = this.get(key);
+        const lockEntry = this.#get(key);
         if (lockEntry === null) {
             return Promise.resolve(false);
         }
@@ -113,7 +117,7 @@ export class MemoryLockAdapter
     }
 
     getState(key: string): Promise<ILockAdapterState | null> {
-        const lockEntry = this.get(key);
+        const lockEntry = this.#get(key);
         if (lockEntry === null) {
             return Promise.resolve(null);
         }

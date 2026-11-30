@@ -20,22 +20,32 @@ import type { AsyncIterableValue } from "@/utilities/_module-exports.js";
 export class AsyncCrossJoinIterable<TInput, TExtended> implements AsyncIterable<
     CrossJoinResult<TInput, TExtended>
 > {
+    #collection: IAsyncCollection<TInput>;
+    #iterable: AsyncIterableValue<TExtended>;
+    #makeCollection: <TInput_>(
+        iterable_: AsyncIterableValue<TInput_>,
+    ) => IAsyncCollection<TInput_>;
+
     constructor(
-        private collection: IAsyncCollection<TInput>,
-        private iterable: AsyncIterableValue<TExtended>,
-        private makeCollection: <TInput_>(
+        collection: IAsyncCollection<TInput>,
+        iterable: AsyncIterableValue<TExtended>,
+        makeCollection: <TInput_>(
             iterable_: AsyncIterableValue<TInput_>,
         ) => IAsyncCollection<TInput_>,
-    ) {}
+    ) {
+        this.#collection = collection;
+        this.#iterable = iterable;
+        this.#makeCollection = makeCollection;
+    }
 
     async *[Symbol.asyncIterator](): AsyncIterator<
         CrossJoinResult<TInput, TExtended>
     > {
-        for await (const itemA of this.collection) {
+        for await (const itemA of this.#collection) {
             for await (const itemB of resolveAsyncIterableValue(
-                this.iterable,
+                this.#iterable,
             )) {
-                let collection = this.makeCollection<TInput | TExtended>([]);
+                let collection = this.#makeCollection<TInput | TExtended>([]);
                 if (
                     isIterable<TInput | TExtended>(itemA) ||
                     isAsyncIterable<TInput | TExtended>(itemA)

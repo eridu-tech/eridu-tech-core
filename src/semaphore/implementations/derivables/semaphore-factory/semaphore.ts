@@ -73,13 +73,13 @@ export class Semaphore implements ISemaphore, InternalSerdeIdentifiable {
         };
     }
 
-    private readonly slotId: string;
-    private readonly internalLimit: number;
-    private readonly adapter: ISemaphoreAdapter;
-    private readonly internalKey: string;
-    private internalTtl: TimeSpan | null;
-    private readonly defaultRefreshTime: TimeSpan;
-    private readonly serializationId: string;
+    readonly #slotId: string;
+    readonly #internalLimit: number;
+    readonly #adapter: ISemaphoreAdapter;
+    readonly #internalKey: string;
+    #internalTtl: TimeSpan | null;
+    readonly #defaultRefreshTime: TimeSpan;
+    readonly #serializationId: string;
 
     constructor(settings: SemaphoreSettings) {
         const {
@@ -92,13 +92,13 @@ export class Semaphore implements ISemaphore, InternalSerdeIdentifiable {
             defaultRefreshTime,
         } = settings;
 
-        this.slotId = slotId;
-        this.internalLimit = limit;
-        this.serializationId = serializationId ?? "";
-        this.adapter = adapter;
-        this.internalKey = key;
-        this.internalTtl = ttl;
-        this.defaultRefreshTime = defaultRefreshTime;
+        this.#slotId = slotId;
+        this.#internalLimit = limit;
+        this.#serializationId = serializationId ?? "";
+        this.#adapter = adapter;
+        this.#internalKey = key;
+        this.#internalTtl = ttl;
+        this.#defaultRefreshTime = defaultRefreshTime;
     }
 
     internalClassTag(): symbol {
@@ -106,7 +106,7 @@ export class Semaphore implements ISemaphore, InternalSerdeIdentifiable {
     }
 
     internalSerializationId(): string {
-        return this.serializationId;
+        return this.#serializationId;
     }
 
     async runOrFail<TValue = void>(
@@ -135,47 +135,47 @@ export class Semaphore implements ISemaphore, InternalSerdeIdentifiable {
     }
 
     async acquire(): Promise<boolean> {
-        return await this.adapter.acquire({
-            key: this.internalKey,
-            slotId: this.slotId,
-            limit: this.internalLimit,
-            ttl: this.internalTtl?.toEndDate() ?? null,
+        return await this.#adapter.acquire({
+            key: this.#internalKey,
+            slotId: this.#slotId,
+            limit: this.#internalLimit,
+            ttl: this.#internalTtl?.toEndDate() ?? null,
         });
     }
 
     async acquireOrFail(): Promise<void> {
         const hasAcquired = await this.acquire();
         if (!hasAcquired) {
-            throw LimitReachedSemaphoreError.create(this.internalKey);
+            throw LimitReachedSemaphoreError.create(this.#internalKey);
         }
     }
 
     async release(): Promise<boolean> {
-        return await this.adapter.release(this.internalKey, this.slotId);
+        return await this.#adapter.release(this.#internalKey, this.#slotId);
     }
 
     async releaseOrFail(): Promise<void> {
         const hasReleased = await this.release();
         if (!hasReleased) {
             throw FailedReleaseSemaphoreError.create(
-                this.internalKey,
-                this.slotId,
+                this.#internalKey,
+                this.#slotId,
             );
         }
     }
 
     async forceReleaseAll(): Promise<boolean> {
-        return await this.adapter.forceReleaseAll(this.internalKey);
+        return await this.#adapter.forceReleaseAll(this.#internalKey);
     }
 
-    async refresh(ttl: ITimeSpan = this.defaultRefreshTime): Promise<boolean> {
-        const hasRefreshed = await this.adapter.refresh(
-            this.internalKey,
-            this.slotId,
+    async refresh(ttl: ITimeSpan = this.#defaultRefreshTime): Promise<boolean> {
+        const hasRefreshed = await this.#adapter.refresh(
+            this.#internalKey,
+            this.#slotId,
             TimeSpan.fromTimeSpan(ttl).toEndDate(),
         );
         if (hasRefreshed) {
-            this.internalTtl = TimeSpan.fromTimeSpan(ttl);
+            this.#internalTtl = TimeSpan.fromTimeSpan(ttl);
         }
         return hasRefreshed;
     }
@@ -184,30 +184,30 @@ export class Semaphore implements ISemaphore, InternalSerdeIdentifiable {
         const hasRefreshed = await this.refresh(ttl);
         if (!hasRefreshed) {
             throw FailedRefreshSemaphoreError.create(
-                this.internalKey,
-                this.slotId,
+                this.#internalKey,
+                this.#slotId,
             );
         }
     }
 
     get id(): string {
-        return this.slotId;
+        return this.#slotId;
     }
 
     get ttl(): TimeSpan | null {
-        return this.internalTtl;
+        return this.#internalTtl;
     }
 
     get key(): string {
-        return this.internalKey;
+        return this.#internalKey;
     }
 
     get limit(): number {
-        return this.internalLimit;
+        return this.#internalLimit;
     }
 
     async getState(): Promise<ISemaphoreState> {
-        const state = await this.adapter.getState(this.internalKey);
+        const state = await this.#adapter.getState(this.#internalKey);
         if (state === null) {
             return {
                 type: SEMAPHORE_STATE.EXPIRED,
@@ -222,7 +222,7 @@ export class Semaphore implements ISemaphore, InternalSerdeIdentifiable {
             };
         }
 
-        const slot = state.acquiredSlots.get(this.slotId);
+        const slot = state.acquiredSlots.get(this.#slotId);
         if (slot === undefined) {
             return {
                 type: SEMAPHORE_STATE.UNACQUIRED,

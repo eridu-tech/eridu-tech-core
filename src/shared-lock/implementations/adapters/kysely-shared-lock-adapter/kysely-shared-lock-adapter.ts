@@ -123,7 +123,7 @@ export class KyselySharedLockAdapter
         IAsyncInitizable,
         IAsyncPrunable
 {
-    private static toWriterLock(
+    static #toWriterLock(
         writerLock: KyselyWriterLockEntry | string | null,
     ): KyselyWriterLockEntry | null {
         if (writerLock === null) {
@@ -135,7 +135,7 @@ export class KyselySharedLockAdapter
         return writerLock;
     }
 
-    private static toReaderSemaphore(
+    static #toReaderSemaphore(
         readerSemaphore: KyselyReaderSemaphoreEntry | string | null,
     ): KyselyReaderSemaphoreEntry | null {
         if (readerSemaphore === null) {
@@ -147,85 +147,86 @@ export class KyselySharedLockAdapter
         return readerSemaphore;
     }
 
-    private static isSlotNotExpired(
+    static #isSlotNotExpired(
         slot: KyselyReaderSemaphoreSlotEntry,
         now: number,
     ): boolean {
         return slot.expiration === null || slot.expiration > now;
     }
 
-    private static isWriterNotExpired(
+    static #isWriterNotExpired(
         writerLock: KyselyWriterLockEntry,
         now: number,
     ): boolean {
         return writerLock.expiration === null || writerLock.expiration > now;
     }
 
-    private readonly trxCtx: Pick<
+    readonly #trxCtx: Pick<
         ITransactionContext<Kysely<KyselySharedLockTables>>,
         "client" | "current"
     >;
-    private readonly isPostgres: boolean;
+    readonly #isPostgres: boolean;
 
     constructor(settings: KyselySharedLockAdapterSettings) {
         const { database } = settings;
-        this.trxCtx = resolveTransactionAware(database);
-        this.isPostgres =
-            this.trxCtx.client.getExecutor().adapter instanceof PostgresAdapter;
+        this.#trxCtx = resolveTransactionAware(database);
+        this.#isPostgres =
+            this.#trxCtx.client.getExecutor().adapter instanceof
+            PostgresAdapter;
     }
 
-    private writerLockRef(): RawBuilder<unknown> {
+    #writerLockRef(): RawBuilder<unknown> {
         return sql.ref("sharedLock.writerLock");
     }
 
-    private readerSemaphoreRef(): RawBuilder<unknown> {
+    #readerSemaphoreRef(): RawBuilder<unknown> {
         return sql.ref("sharedLock.readerSemaphore");
     }
 
-    private writerOwnerExpression(): RawBuilder<string | null> {
-        return this.isPostgres
-            ? sql<string | null>`${this.writerLockRef()}->>'owner'`
+    #writerOwnerExpression(): RawBuilder<string | null> {
+        return this.#isPostgres
+            ? sql<string | null>`${this.#writerLockRef()}->>'owner'`
             : sql<
                   string | null
-              >`json_extract(${this.writerLockRef()}, '$.owner')`;
+              >`json_extract(${this.#writerLockRef()}, '$.owner')`;
     }
 
-    private writerExpirationExpression(): RawBuilder<number | null> {
-        return this.isPostgres
+    #writerExpirationExpression(): RawBuilder<number | null> {
+        return this.#isPostgres
             ? sql<
                   number | null
-              >`(${this.writerLockRef()}->>'expiration')::double precision`
+              >`(${this.#writerLockRef()}->>'expiration')::double precision`
             : sql<
                   number | null
-              >`json_extract(${this.writerLockRef()}, '$.expiration')`;
+              >`json_extract(${this.#writerLockRef()}, '$.expiration')`;
     }
 
-    private readerLimitExpression(): RawBuilder<number | null> {
-        return this.isPostgres
+    #readerLimitExpression(): RawBuilder<number | null> {
+        return this.#isPostgres
             ? sql<
                   number | null
-              >`(${this.readerSemaphoreRef()}->>'limit')::integer`
+              >`(${this.#readerSemaphoreRef()}->>'limit')::integer`
             : sql<
                   number | null
-              >`json_extract(${this.readerSemaphoreRef()}, '$.limit')`;
+              >`json_extract(${this.#readerSemaphoreRef()}, '$.limit')`;
     }
 
-    private slotsTable() {
-        const slots: RawBuilder<unknown> = this.isPostgres
-            ? sql`jsonb_array_elements(${this.readerSemaphoreRef()}->'slots') WITH ORDINALITY`
-            : sql`json_each(${this.readerSemaphoreRef()}, '$.slots')`;
-        return this.trxCtx.current.selectFrom(slots.as("slot"));
+    #slotsTable() {
+        const slots: RawBuilder<unknown> = this.#isPostgres
+            ? sql`jsonb_array_elements(${this.#readerSemaphoreRef()}->'slots') WITH ORDINALITY`
+            : sql`json_each(${this.#readerSemaphoreRef()}, '$.slots')`;
+        return this.#trxCtx.current.selectFrom(slots.as("slot"));
     }
 
-    private slotIdExpression(): RawBuilder<string> {
-        if (this.isPostgres) {
+    #slotIdExpression(): RawBuilder<string> {
+        if (this.#isPostgres) {
             return sql<string>`slot.value->>'id'`;
         }
         return sql<string>`json_extract(slot.value, '$.id')`;
     }
 
-    private slotExpirationExpression(): RawBuilder<number | null> {
-        if (this.isPostgres) {
+    #slotExpirationExpression(): RawBuilder<number | null> {
+        if (this.#isPostgres) {
             return sql<
                 number | null
             >`(slot.value->>'expiration')::double precision`;
@@ -233,45 +234,45 @@ export class KyselySharedLockAdapter
         return sql<number | null>`json_extract(slot.value, '$.expiration')`;
     }
 
-    private slotIndexExpression(): RawBuilder<number> {
-        if (this.isPostgres) {
+    #slotIndexExpression(): RawBuilder<number> {
+        if (this.#isPostgres) {
             return sql<number>`slot.ordinality`;
         }
         return sql<number>`slot.key`;
     }
 
-    private jsonArrayLength(slots: RawBuilder<unknown>): RawBuilder<number> {
-        if (this.isPostgres) {
+    #jsonArrayLength(slots: RawBuilder<unknown>): RawBuilder<number> {
+        if (this.#isPostgres) {
             return sql<number>`jsonb_array_length(${slots})`;
         }
         return sql<number>`json_array_length(${slots})`;
     }
 
-    private textValue(value: string): RawBuilder<string> {
-        if (this.isPostgres) {
+    #textValue(value: string): RawBuilder<string> {
+        if (this.#isPostgres) {
             return sql<string>`${value}::text`;
         }
         return sql<string>`${value}`;
     }
 
-    private integerValue(value: number): RawBuilder<number> {
-        if (this.isPostgres) {
+    #integerValue(value: number): RawBuilder<number> {
+        if (this.#isPostgres) {
             return sql<number>`${value}::integer`;
         }
         return sql<number>`${value}`;
     }
 
-    private floatValue(value: number | null): RawBuilder<number | null> {
-        if (this.isPostgres) {
+    #floatValue(value: number | null): RawBuilder<number | null> {
+        if (this.#isPostgres) {
             return sql<number | null>`${value}::double precision`;
         }
         return sql<number | null>`${value}`;
     }
 
-    private slotsArray(
+    #slotsArray(
         query: Parameters<typeof jsonArrayFromSqlite>[0],
     ): RawBuilder<Array<KyselyReaderSemaphoreSlotEntry>> {
-        if (this.isPostgres) {
+        if (this.#isPostgres) {
             return sql<
                 Array<KyselyReaderSemaphoreSlotEntry>
             >`${jsonArrayFromPostgres(query)}::jsonb`;
@@ -281,25 +282,25 @@ export class KyselySharedLockAdapter
         >;
     }
 
-    private slotObject(slot: {
+    #slotObject(slot: {
         id: string;
         expiration: number | null;
     }): RawBuilder<unknown> {
         const values = {
-            id: this.textValue(slot.id),
-            expiration: this.floatValue(slot.expiration),
+            id: this.#textValue(slot.id),
+            expiration: this.#floatValue(slot.expiration),
         };
-        if (this.isPostgres) {
+        if (this.#isPostgres) {
             return jsonBuildObjectPostgres(values);
         }
         return jsonBuildObjectSqlite(values);
     }
 
-    private appendSlot(
+    #appendSlot(
         slots: RawBuilder<unknown>,
         slot: RawBuilder<unknown>,
     ): RawBuilder<Array<KyselyReaderSemaphoreSlotEntry>> {
-        if (this.isPostgres) {
+        if (this.#isPostgres) {
             return sql<
                 Array<KyselyReaderSemaphoreSlotEntry>
             >`${slots} || jsonb_build_array(${slot})`;
@@ -309,42 +310,40 @@ export class KyselySharedLockAdapter
         >`json_insert(${slots}, '$[#]', ${slot})`;
     }
 
-    private insertedSlots(
+    #insertedSlots(
         slotId: string,
         expiration: number | null,
     ): RawBuilder<Array<KyselyReaderSemaphoreSlotEntry>> {
-        return this.slotsArray(
-            this.trxCtx.current.selectNoFrom([
-                this.textValue(slotId).as("id"),
-                this.floatValue(expiration).as("expiration"),
+        return this.#slotsArray(
+            this.#trxCtx.current.selectNoFrom([
+                this.#textValue(slotId).as("id"),
+                this.#floatValue(expiration).as("expiration"),
             ]),
         );
     }
 
-    private writerLockValue(
+    #writerLockValue(
         owner: string,
         expiration: number | null,
     ): RawBuilder<KyselyWriterLockEntry> {
-        if (this.isPostgres) {
-            return sql<KyselyWriterLockEntry>`jsonb_build_object('owner', ${this.textValue(owner)}, 'expiration', ${this.floatValue(expiration)})`;
+        if (this.#isPostgres) {
+            return sql<KyselyWriterLockEntry>`jsonb_build_object('owner', ${this.#textValue(owner)}, 'expiration', ${this.#floatValue(expiration)})`;
         }
-        return sql<KyselyWriterLockEntry>`json_object('owner', ${this.textValue(owner)}, 'expiration', ${this.floatValue(expiration)})`;
+        return sql<KyselyWriterLockEntry>`json_object('owner', ${this.#textValue(owner)}, 'expiration', ${this.#floatValue(expiration)})`;
     }
 
-    private refreshedWriterLock(
-        ttl: number,
-    ): RawBuilder<KyselyWriterLockEntry> {
-        if (this.isPostgres) {
-            return sql<KyselyWriterLockEntry>`jsonb_set(${this.writerLockRef()}, '{expiration}', to_jsonb(${this.floatValue(ttl)}))`;
+    #refreshedWriterLock(ttl: number): RawBuilder<KyselyWriterLockEntry> {
+        if (this.#isPostgres) {
+            return sql<KyselyWriterLockEntry>`jsonb_set(${this.#writerLockRef()}, '{expiration}', to_jsonb(${this.#floatValue(ttl)}))`;
         }
-        return sql<KyselyWriterLockEntry>`json_set(${this.writerLockRef()}, '$.expiration', ${ttl})`;
+        return sql<KyselyWriterLockEntry>`json_set(${this.#writerLockRef()}, '$.expiration', ${ttl})`;
     }
 
-    private readerSemaphoreValue(
+    #readerSemaphoreValue(
         limit: Expression<unknown>,
         slots: Expression<unknown>,
     ): RawBuilder<KyselyReaderSemaphoreEntry> {
-        if (this.isPostgres) {
+        if (this.#isPostgres) {
             return sql<KyselyReaderSemaphoreEntry>`jsonb_build_object('limit', ${limit}, 'slots', ${slots})`;
         }
         return sql<KyselyReaderSemaphoreEntry>`json_object('limit', ${limit}, 'slots', json(${slots}))`;
@@ -355,11 +354,11 @@ export class KyselySharedLockAdapter
      * writer is held, and of the latest reader slot while a reader semaphore is
      * held. A row without active writer or readers expires immediately.
      */
-    private expirationValue(
+    #expirationValue(
         slots: Expression<unknown>,
         now: number,
     ): RawBuilder<number | null> {
-        if (this.isPostgres) {
+        if (this.#isPostgres) {
             return sql<number | null>`case
                 when jsonb_array_length(${slots}) = 0 then ${now - 60000}
                 when exists (select 1 from jsonb_array_elements(${slots}) as s where s->>'expiration' is null) then null
@@ -373,63 +372,57 @@ export class KyselySharedLockAdapter
         end`;
     }
 
-    private slotNotExpiredCondition<TDatabase, TTable extends keyof TDatabase>(
+    #slotNotExpiredCondition<TDatabase, TTable extends keyof TDatabase>(
         eb: ExpressionBuilder<TDatabase, TTable>,
         now: number,
     ): Expression<SqlBool> {
-        const expiration = this.slotExpirationExpression();
+        const expiration = this.#slotExpirationExpression();
         return eb.or([eb(expiration, "is", null), eb(expiration, ">", now)]);
     }
 
-    private unexpiredSlotCondition<TDatabase, TTable extends keyof TDatabase>(
+    #unexpiredSlotCondition<TDatabase, TTable extends keyof TDatabase>(
         eb: ExpressionBuilder<TDatabase, TTable>,
         slotId: string,
         now: number,
     ): Expression<SqlBool> {
         return eb.and([
-            eb(this.slotIdExpression(), "=", slotId),
-            this.slotNotExpiredCondition(eb, now),
+            eb(this.#slotIdExpression(), "=", slotId),
+            this.#slotNotExpiredCondition(eb, now),
         ]);
     }
 
-    private unexpiredExpirableSlotCondition<
-        TDatabase,
-        TTable extends keyof TDatabase,
-    >(
+    #unexpiredExpirableSlotCondition<TDatabase, TTable extends keyof TDatabase>(
         eb: ExpressionBuilder<TDatabase, TTable>,
         slotId: string,
         now: number,
     ): Expression<SqlBool> {
-        const expiration = this.slotExpirationExpression();
+        const expiration = this.#slotExpirationExpression();
         return eb.and([
-            eb(this.slotIdExpression(), "=", slotId),
+            eb(this.#slotIdExpression(), "=", slotId),
             eb(expiration, "is not", null),
             eb(expiration, ">", now),
         ]);
     }
 
-    private writerActiveCondition<TDatabase, TTable extends keyof TDatabase>(
+    #writerActiveCondition<TDatabase, TTable extends keyof TDatabase>(
         eb: ExpressionBuilder<TDatabase, TTable>,
         now: number,
     ): Expression<SqlBool> {
-        const owner = this.writerOwnerExpression();
-        const expiration = this.writerExpirationExpression();
+        const owner = this.#writerOwnerExpression();
+        const expiration = this.#writerExpirationExpression();
         return eb.and([
             eb(owner, "is not", null),
             eb.or([eb(expiration, "is", null), eb(expiration, ">", now)]),
         ]);
     }
 
-    private writerAcquirableCondition<
-        TDatabase,
-        TTable extends keyof TDatabase,
-    >(
+    #writerAcquirableCondition<TDatabase, TTable extends keyof TDatabase>(
         eb: ExpressionBuilder<TDatabase, TTable>,
         lockId: string,
         now: number,
     ): Expression<SqlBool> {
-        const owner = this.writerOwnerExpression();
-        const expiration = this.writerExpirationExpression();
+        const owner = this.#writerOwnerExpression();
+        const expiration = this.#writerExpirationExpression();
         return eb.or([
             eb(owner, "is", null),
             eb(expiration, "<=", now),
@@ -437,79 +430,76 @@ export class KyselySharedLockAdapter
         ]);
     }
 
-    private writerNotExpiredCondition<
-        TDatabase,
-        TTable extends keyof TDatabase,
-    >(
+    #writerNotExpiredCondition<TDatabase, TTable extends keyof TDatabase>(
         eb: ExpressionBuilder<TDatabase, TTable>,
         now: number,
     ): Expression<SqlBool> {
-        const expiration = this.writerExpirationExpression();
+        const expiration = this.#writerExpirationExpression();
         return eb.or([eb(expiration, "is", null), eb(expiration, ">", now)]);
     }
 
-    private unexpiredSlotRows(now: number) {
-        return this.slotsTable()
+    #unexpiredSlotRows(now: number) {
+        return this.#slotsTable()
             .select([
-                this.slotIdExpression().as("id"),
-                this.slotExpirationExpression().as("expiration"),
+                this.#slotIdExpression().as("id"),
+                this.#slotExpirationExpression().as("expiration"),
             ])
-            .where((eb) => this.slotNotExpiredCondition(eb, now))
-            .orderBy(this.slotIndexExpression());
+            .where((eb) => this.#slotNotExpiredCondition(eb, now))
+            .orderBy(this.#slotIndexExpression());
     }
 
-    private refreshedSlotRows(slotId: string, ttl: number, now: number) {
-        return this.slotsTable()
+    #refreshedSlotRows(slotId: string, ttl: number, now: number) {
+        return this.#slotsTable()
             .select((eb) => [
-                this.slotIdExpression().as("id"),
+                this.#slotIdExpression().as("id"),
                 eb
                     .case()
-                    .when(eb(this.slotIdExpression(), "=", slotId))
-                    .then(this.floatValue(ttl))
-                    .else(this.slotExpirationExpression())
+                    .when(eb(this.#slotIdExpression(), "=", slotId))
+                    .then(this.#floatValue(ttl))
+                    .else(this.#slotExpirationExpression())
                     .end()
                     .as("expiration"),
             ])
-            .where((eb) => this.slotNotExpiredCondition(eb, now))
-            .orderBy(this.slotIndexExpression());
+            .where((eb) => this.#slotNotExpiredCondition(eb, now))
+            .orderBy(this.#slotIndexExpression());
     }
 
-    private unexpiredSlotsQuery(now: number) {
-        return this.slotsTable()
+    #unexpiredSlotsQuery(now: number) {
+        return this.#slotsTable()
             .select(sql`1`.as("one"))
-            .where((eb) => this.slotNotExpiredCondition(eb, now));
+            .where((eb) => this.#slotNotExpiredCondition(eb, now));
     }
 
-    private unexpiredSlotQuery(slotId: string, now: number) {
-        return this.slotsTable()
+    #unexpiredSlotQuery(slotId: string, now: number) {
+        return this.#slotsTable()
             .select(sql`1`.as("one"))
-            .where((eb) => this.unexpiredSlotCondition(eb, slotId, now));
+            .where((eb) => this.#unexpiredSlotCondition(eb, slotId, now));
     }
 
-    private unexpiredExpirableSlotQuery(slotId: string, now: number) {
-        return this.slotsTable()
+    #unexpiredExpirableSlotQuery(slotId: string, now: number) {
+        return this.#slotsTable()
             .select(sql`1`.as("one"))
             .where((eb) =>
-                this.unexpiredExpirableSlotCondition(eb, slotId, now),
+                this.#unexpiredExpirableSlotCondition(eb, slotId, now),
             );
     }
 
     async init(): Promise<void> {
-        await this.trxCtx.client.schema
+        await this.#trxCtx.client.schema
             .createTable("sharedLock")
             .ifNotExists()
             .addColumn("key", "varchar(255)", (col) =>
                 col.notNull().primaryKey(),
             )
-            .addColumn("writerLock", this.isPostgres ? "jsonb" : "json")
-            .addColumn("readerSemaphore", this.isPostgres ? "jsonb" : "json")
+            .addColumn("writerLock", this.#isPostgres ? "jsonb" : "json")
+            .addColumn("readerSemaphore", this.#isPostgres ? "jsonb" : "json")
             .addColumn(
                 "expiration",
-                this.isPostgres ? "double precision" : "real",
+                this.#isPostgres ? "double precision" : "real",
             )
             .execute();
 
-        await this.trxCtx.client.schema
+        await this.#trxCtx.client.schema
             .createIndex("sharedLock_expiration")
             .ifNotExists()
             .on("sharedLock")
@@ -522,19 +512,19 @@ export class KyselySharedLockAdapter
      * Note all shared-lock data will be removed.
      */
     async deInit(): Promise<void> {
-        await this.trxCtx.client.schema
+        await this.#trxCtx.client.schema
             .dropIndex("sharedLock_expiration")
             .ifExists()
             .execute();
 
-        await this.trxCtx.client.schema
+        await this.#trxCtx.client.schema
             .dropTable("sharedLock")
             .ifExists()
             .execute();
     }
 
     async removeAllExpired(): Promise<void> {
-        await this.trxCtx.current
+        await this.#trxCtx.current
             .deleteFrom("sharedLock")
             .where("sharedLock.expiration", "<=", Date.now())
             .execute();
@@ -547,9 +537,9 @@ export class KyselySharedLockAdapter
     ): Promise<boolean> {
         const now = Date.now();
         const expiration = ttl?.getTime() ?? null;
-        const writerLock = this.writerLockValue(lockId, expiration);
+        const writerLock = this.#writerLockValue(lockId, expiration);
 
-        const writer = await this.trxCtx.current
+        const writer = await this.#trxCtx.current
             .insertInto("sharedLock")
             .values({
                 key,
@@ -563,8 +553,8 @@ export class KyselySharedLockAdapter
                     .doUpdateSet({ writerLock, expiration })
                     .where((eb) =>
                         eb.and([
-                            this.writerAcquirableCondition(eb, lockId, now),
-                            eb.not(eb.exists(this.unexpiredSlotsQuery(now))),
+                            this.#writerAcquirableCondition(eb, lockId, now),
+                            eb.not(eb.exists(this.#unexpiredSlotsQuery(now))),
                         ]),
                     ),
             )
@@ -576,13 +566,13 @@ export class KyselySharedLockAdapter
 
     async releaseWriter(key: string, lockId: string): Promise<boolean> {
         const now = Date.now();
-        const writer = await this.trxCtx.current
+        const writer = await this.#trxCtx.current
             .deleteFrom("sharedLock")
             .where("sharedLock.key", "=", key)
             .where((eb) =>
                 eb.and([
-                    eb(this.writerOwnerExpression(), "=", lockId),
-                    this.writerNotExpiredCondition(eb, now),
+                    eb(this.#writerOwnerExpression(), "=", lockId),
+                    this.#writerNotExpiredCondition(eb, now),
                 ]),
             )
             .returning("sharedLock.key")
@@ -597,18 +587,18 @@ export class KyselySharedLockAdapter
         ttl: Date,
     ): Promise<boolean> {
         const now = Date.now();
-        const writer = await this.trxCtx.current
+        const writer = await this.#trxCtx.current
             .updateTable("sharedLock")
             .set({
-                writerLock: this.refreshedWriterLock(ttl.getTime()),
+                writerLock: this.#refreshedWriterLock(ttl.getTime()),
                 expiration: ttl.getTime(),
             })
             .where("sharedLock.key", "=", key)
             .where((eb) =>
                 eb.and([
-                    eb(this.writerOwnerExpression(), "=", lockId),
-                    eb(this.writerExpirationExpression(), "is not", null),
-                    eb(this.writerExpirationExpression(), ">", now),
+                    eb(this.#writerOwnerExpression(), "=", lockId),
+                    eb(this.#writerExpirationExpression(), "is not", null),
+                    eb(this.#writerExpirationExpression(), ">", now),
                 ]),
             )
             .returning("sharedLock.key")
@@ -621,25 +611,25 @@ export class KyselySharedLockAdapter
         const { key, lockId, limit, ttl } = settings;
         const now = Date.now();
         const expiration = ttl?.getTime() ?? null;
-        const insertedSlots = this.insertedSlots(lockId, expiration);
+        const insertedSlots = this.#insertedSlots(lockId, expiration);
 
-        const reader = await this.trxCtx.current
+        const reader = await this.#trxCtx.current
             .insertInto("sharedLock")
             .values({
                 key,
                 writerLock: null,
-                readerSemaphore: this.readerSemaphoreValue(
-                    this.integerValue(limit),
+                readerSemaphore: this.#readerSemaphoreValue(
+                    this.#integerValue(limit),
                     insertedSlots,
                 ),
-                expiration: this.expirationValue(insertedSlots, now),
+                expiration: this.#expirationValue(insertedSlots, now),
             })
             .onConflict((oc) =>
                 oc
                     .column("key")
                     .doUpdateSet((eb) => {
-                        const unexpiredSlots = this.slotsArray(
-                            this.unexpiredSlotRows(now),
+                        const unexpiredSlots = this.#slotsArray(
+                            this.#unexpiredSlotRows(now),
                         );
 
                         // When no slots are held the limit may be updated,
@@ -648,23 +638,25 @@ export class KyselySharedLockAdapter
                             .case()
                             .when(
                                 eb(
-                                    this.jsonArrayLength(unexpiredSlots),
+                                    this.#jsonArrayLength(unexpiredSlots),
                                     "=",
                                     0,
                                 ),
                             )
-                            .then(this.integerValue(limit))
-                            .else(this.readerLimitExpression())
+                            .then(this.#integerValue(limit))
+                            .else(this.#readerLimitExpression())
                             .end() as Expression<number>;
 
                         const shouldAppendSlot = eb.and([
                             eb(
-                                this.jsonArrayLength(unexpiredSlots),
+                                this.#jsonArrayLength(unexpiredSlots),
                                 "<",
                                 nextLimit,
                             ),
                             eb.not(
-                                eb.exists(this.unexpiredSlotQuery(lockId, now)),
+                                eb.exists(
+                                    this.#unexpiredSlotQuery(lockId, now),
+                                ),
                             ),
                         ]);
 
@@ -672,9 +664,12 @@ export class KyselySharedLockAdapter
                             .case()
                             .when(shouldAppendSlot)
                             .then(
-                                this.appendSlot(
+                                this.#appendSlot(
                                     unexpiredSlots,
-                                    this.slotObject({ id: lockId, expiration }),
+                                    this.#slotObject({
+                                        id: lockId,
+                                        expiration,
+                                    }),
                                 ),
                             )
                             .else(unexpiredSlots)
@@ -683,14 +678,16 @@ export class KyselySharedLockAdapter
                         >;
 
                         return {
-                            readerSemaphore: this.readerSemaphoreValue(
+                            readerSemaphore: this.#readerSemaphoreValue(
                                 nextLimit,
                                 nextSlots,
                             ),
-                            expiration: this.expirationValue(nextSlots, now),
+                            expiration: this.#expirationValue(nextSlots, now),
                         };
                     })
-                    .where((eb) => eb.not(this.writerActiveCondition(eb, now))),
+                    .where((eb) =>
+                        eb.not(this.#writerActiveCondition(eb, now)),
+                    ),
             )
             .returning("sharedLock.readerSemaphore")
             .executeTakeFirst();
@@ -699,7 +696,7 @@ export class KyselySharedLockAdapter
             return false;
         }
 
-        const readerSemaphore = KyselySharedLockAdapter.toReaderSemaphore(
+        const readerSemaphore = KyselySharedLockAdapter.#toReaderSemaphore(
             reader.readerSemaphore,
         );
         return (
@@ -710,24 +707,24 @@ export class KyselySharedLockAdapter
 
     async releaseReader(key: string, slotId: string): Promise<boolean> {
         const now = Date.now();
-        const reader = await this.trxCtx.current
+        const reader = await this.#trxCtx.current
             .updateTable("sharedLock")
             .set((eb) => {
-                const nextSlots = this.slotsArray(
-                    this.unexpiredSlotRows(now).where(
-                        eb(this.slotIdExpression(), "<>", slotId),
+                const nextSlots = this.#slotsArray(
+                    this.#unexpiredSlotRows(now).where(
+                        eb(this.#slotIdExpression(), "<>", slotId),
                     ),
                 );
                 return {
-                    readerSemaphore: this.readerSemaphoreValue(
-                        this.readerLimitExpression(),
+                    readerSemaphore: this.#readerSemaphoreValue(
+                        this.#readerLimitExpression(),
                         nextSlots,
                     ),
-                    expiration: this.expirationValue(nextSlots, now),
+                    expiration: this.#expirationValue(nextSlots, now),
                 };
             })
             .where("sharedLock.key", "=", key)
-            .where((eb) => eb.exists(this.unexpiredSlotQuery(slotId, now)))
+            .where((eb) => eb.exists(this.#unexpiredSlotQuery(slotId, now)))
             .returning("sharedLock.key")
             .executeTakeFirst();
 
@@ -740,23 +737,23 @@ export class KyselySharedLockAdapter
         ttl: Date,
     ): Promise<boolean> {
         const now = Date.now();
-        const reader = await this.trxCtx.current
+        const reader = await this.#trxCtx.current
             .updateTable("sharedLock")
             .set(() => {
-                const nextSlots = this.slotsArray(
-                    this.refreshedSlotRows(slotId, ttl.getTime(), now),
+                const nextSlots = this.#slotsArray(
+                    this.#refreshedSlotRows(slotId, ttl.getTime(), now),
                 );
                 return {
-                    readerSemaphore: this.readerSemaphoreValue(
-                        this.readerLimitExpression(),
+                    readerSemaphore: this.#readerSemaphoreValue(
+                        this.#readerLimitExpression(),
                         nextSlots,
                     ),
-                    expiration: this.expirationValue(nextSlots, now),
+                    expiration: this.#expirationValue(nextSlots, now),
                 };
             })
             .where("sharedLock.key", "=", key)
             .where((eb) =>
-                eb.exists(this.unexpiredExpirableSlotQuery(slotId, now)),
+                eb.exists(this.#unexpiredExpirableSlotQuery(slotId, now)),
             )
             .returning("sharedLock.key")
             .executeTakeFirst();
@@ -766,7 +763,7 @@ export class KyselySharedLockAdapter
 
     async forceRelease(key: string): Promise<boolean> {
         const now = Date.now();
-        const sharedLock = await this.trxCtx.current
+        const sharedLock = await this.#trxCtx.current
             .deleteFrom("sharedLock")
             .where("sharedLock.key", "=", key)
             .returning(["sharedLock.writerLock", "sharedLock.readerSemaphore"])
@@ -776,14 +773,14 @@ export class KyselySharedLockAdapter
             return false;
         }
 
-        const writerLock = KyselySharedLockAdapter.toWriterLock(
+        const writerLock = KyselySharedLockAdapter.#toWriterLock(
             sharedLock.writerLock,
         );
         if (writerLock !== null) {
-            return KyselySharedLockAdapter.isWriterNotExpired(writerLock, now);
+            return KyselySharedLockAdapter.#isWriterNotExpired(writerLock, now);
         }
 
-        const readerSemaphore = KyselySharedLockAdapter.toReaderSemaphore(
+        const readerSemaphore = KyselySharedLockAdapter.#toReaderSemaphore(
             sharedLock.readerSemaphore,
         );
         if (readerSemaphore === null) {
@@ -791,13 +788,13 @@ export class KyselySharedLockAdapter
         }
 
         return readerSemaphore.slots.some((slot) =>
-            KyselySharedLockAdapter.isSlotNotExpired(slot, now),
+            KyselySharedLockAdapter.#isSlotNotExpired(slot, now),
         );
     }
 
     async getState(key: string): Promise<ISharedLockAdapterState | null> {
         const now = Date.now();
-        const sharedLock = await this.trxCtx.current
+        const sharedLock = await this.#trxCtx.current
             .selectFrom("sharedLock")
             .where("sharedLock.key", "=", key)
             .select(["sharedLock.writerLock", "sharedLock.readerSemaphore"])
@@ -807,7 +804,7 @@ export class KyselySharedLockAdapter
             return null;
         }
 
-        const writer = KyselySharedLockAdapter.toWriterState(
+        const writer = KyselySharedLockAdapter.#toWriterState(
             sharedLock.writerLock,
             now,
         );
@@ -815,7 +812,7 @@ export class KyselySharedLockAdapter
             return { writer, reader: null };
         }
 
-        const reader = KyselySharedLockAdapter.toReaderState(
+        const reader = KyselySharedLockAdapter.#toReaderState(
             sharedLock.readerSemaphore,
             now,
         );
@@ -826,14 +823,14 @@ export class KyselySharedLockAdapter
         return null;
     }
 
-    private static toWriterState(
+    static #toWriterState(
         value: KyselyWriterLockEntry | string | null,
         now: number,
     ): IWriterLockAdapterState | null {
-        const writerLock = KyselySharedLockAdapter.toWriterLock(value);
+        const writerLock = KyselySharedLockAdapter.#toWriterLock(value);
         if (
             writerLock === null ||
-            !KyselySharedLockAdapter.isWriterNotExpired(writerLock, now)
+            !KyselySharedLockAdapter.#isWriterNotExpired(writerLock, now)
         ) {
             return null;
         }
@@ -847,18 +844,18 @@ export class KyselySharedLockAdapter
         };
     }
 
-    private static toReaderState(
+    static #toReaderState(
         value: KyselyReaderSemaphoreEntry | string | null,
         now: number,
     ): IReaderSemaphoreAdapterState | null {
         const readerSemaphore =
-            KyselySharedLockAdapter.toReaderSemaphore(value);
+            KyselySharedLockAdapter.#toReaderSemaphore(value);
         if (readerSemaphore === null) {
             return null;
         }
 
         const unexpiredSlots = readerSemaphore.slots.filter((slot) =>
-            KyselySharedLockAdapter.isSlotNotExpired(slot, now),
+            KyselySharedLockAdapter.#isSlotNotExpired(slot, now),
         );
         if (unexpiredSlots.length === 0) {
             return null;

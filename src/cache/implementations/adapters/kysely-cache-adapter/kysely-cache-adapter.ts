@@ -71,30 +71,30 @@ export class KyselyCacheAdapter<TType = unknown>
         IAsyncDeinitizable,
         IAsyncPrunable
 {
-    private readonly isMysql: boolean;
-    private readonly serde: ISerde<string>;
-    private readonly transactionContext: ITransactionContext<
+    readonly #isMysql: boolean;
+    readonly #serde: ISerde<string>;
+    readonly #transactionContext: ITransactionContext<
         Kysely<KyselyCacheTables>
     >;
 
     constructor(settings: KyselyCacheAdapterSettings) {
         const { transactionContext, serde } = settings;
-        this.transactionContext = transactionContext;
-        this.serde = serde;
-        this.isMysql =
-            this.transactionContext.client.getExecutor().adapter instanceof
+        this.#transactionContext = transactionContext;
+        this.#serde = serde;
+        this.#isMysql =
+            this.#transactionContext.client.getExecutor().adapter instanceof
             MysqlAdapter;
     }
 
     async removeAllExpired(): Promise<void> {
-        await this.transactionContext.client
+        await this.#transactionContext.client
             .deleteFrom("cache")
             .where("cache.expiration", "<=", Date.now())
             .execute();
     }
 
     async init(): Promise<void> {
-        await this.transactionContext.client.schema
+        await this.#transactionContext.client.schema
             .createTable("cache")
             .ifNotExists()
             .addColumn("key", "varchar(255)", (col) => col.primaryKey())
@@ -102,7 +102,7 @@ export class KyselyCacheAdapter<TType = unknown>
             .addColumn("expiration", "bigint")
             .execute();
 
-        await this.transactionContext.client.schema
+        await this.#transactionContext.client.schema
             .createIndex("cache_expiration")
             .ifNotExists()
             .on("cache")
@@ -115,19 +115,19 @@ export class KyselyCacheAdapter<TType = unknown>
      * Note all cache data will be removed.
      */
     async deInit(): Promise<void> {
-        await this.transactionContext.client.schema
+        await this.#transactionContext.client.schema
             .dropIndex("cache_expiration")
             .ifExists()
             .execute();
 
-        await this.transactionContext.client.schema
+        await this.#transactionContext.client.schema
             .dropTable("cache")
             .ifExists()
             .execute();
     }
 
     async get(key: string): Promise<TType | null> {
-        const row = await this.transactionContext.current
+        const row = await this.#transactionContext.current
             .selectFrom("cache")
             .where("cache.key", "=", key)
             .select(["cache.value", "cache.expiration"])
@@ -141,13 +141,13 @@ export class KyselyCacheAdapter<TType = unknown>
             return null;
         }
 
-        return this.serde.deserialize(row.value);
+        return this.#serde.deserialize(row.value);
     }
 
     async getAndRemove(key: string): Promise<TType | null> {
-        if (this.isMysql) {
-            return await this.transactionContext.run(async () => {
-                const row = await this.transactionContext.current
+        if (this.#isMysql) {
+            return await this.#transactionContext.run(async () => {
+                const row = await this.#transactionContext.current
                     .selectFrom("cache")
                     .where("cache.key", "=", key)
                     .select(["cache.value", "cache.expiration"])
@@ -157,7 +157,7 @@ export class KyselyCacheAdapter<TType = unknown>
                     return null;
                 }
 
-                await this.transactionContext.current
+                await this.#transactionContext.current
                     .deleteFrom("cache")
                     .where("cache.key", "=", key)
                     .execute();
@@ -169,11 +169,11 @@ export class KyselyCacheAdapter<TType = unknown>
                     return null;
                 }
 
-                return this.serde.deserialize(row.value);
+                return this.#serde.deserialize(row.value);
             });
         }
 
-        const row = await this.transactionContext.current
+        const row = await this.#transactionContext.current
             .deleteFrom("cache")
             .where("cache.key", "=", key)
             .returning(["cache.value", "cache.expiration"])
@@ -187,12 +187,12 @@ export class KyselyCacheAdapter<TType = unknown>
             return null;
         }
 
-        return this.serde.deserialize(row.value);
+        return this.#serde.deserialize(row.value);
     }
 
     async add(key: string, value: TType, ttl: Date | null): Promise<boolean> {
-        return await this.transactionContext.run(async () => {
-            const existing = await this.transactionContext.current
+        return await this.#transactionContext.run(async () => {
+            const existing = await this.#transactionContext.current
                 .selectFrom("cache")
                 .where("cache.key", "=", key)
                 .select("cache.expiration")
@@ -207,13 +207,13 @@ export class KyselyCacheAdapter<TType = unknown>
                 }
             }
 
-            const serializedValue = this.serde.serialize(value);
+            const serializedValue = this.#serde.serialize(value);
             const expiration = ttl?.getTime() ?? null;
 
-            await this.transactionContext.current
+            await this.#transactionContext.current
                 .insertInto("cache")
                 .values({ key, value: serializedValue, expiration })
-                .$if(!this.isMysql, (eb) =>
+                .$if(!this.#isMysql, (eb) =>
                     eb.onConflict((oc) =>
                         oc.column("key").doUpdateSet({
                             key,
@@ -222,7 +222,7 @@ export class KyselyCacheAdapter<TType = unknown>
                         }),
                     ),
                 )
-                .$if(this.isMysql, (eb) =>
+                .$if(this.#isMysql, (eb) =>
                     eb.onDuplicateKeyUpdate({
                         key,
                         value: serializedValue,
@@ -240,8 +240,8 @@ export class KyselyCacheAdapter<TType = unknown>
         valueToAdd: InvocableFn<[], Promisable<TType>>,
         ttl: Date | null,
     ): Promise<TType> {
-        return await this.transactionContext.run(async () => {
-            const existing = await this.transactionContext.current
+        return await this.#transactionContext.run(async () => {
+            const existing = await this.#transactionContext.current
                 .selectFrom("cache")
                 .where("cache.key", "=", key)
                 .select(["cache.value", "cache.expiration"])
@@ -252,17 +252,17 @@ export class KyselyCacheAdapter<TType = unknown>
                     existing.expiration !== null &&
                     Number(existing.expiration) <= Date.now();
                 if (!isExpired) {
-                    return this.serde.deserialize(existing.value);
+                    return this.#serde.deserialize(existing.value);
                 }
             }
 
-            const serializedValue = this.serde.serialize(valueToAdd());
+            const serializedValue = this.#serde.serialize(valueToAdd());
             const expiration = ttl?.getTime() ?? null;
 
-            await this.transactionContext.current
+            await this.#transactionContext.current
                 .insertInto("cache")
                 .values({ key, value: serializedValue, expiration })
-                .$if(!this.isMysql, (eb) =>
+                .$if(!this.#isMysql, (eb) =>
                     eb.onConflict((oc) =>
                         oc.column("key").doUpdateSet({
                             key,
@@ -271,7 +271,7 @@ export class KyselyCacheAdapter<TType = unknown>
                         }),
                     ),
                 )
-                .$if(this.isMysql, (eb) =>
+                .$if(this.#isMysql, (eb) =>
                     eb.onDuplicateKeyUpdate({
                         key,
                         value: serializedValue,
@@ -285,8 +285,8 @@ export class KyselyCacheAdapter<TType = unknown>
     }
 
     async put(key: string, value: TType, ttl: Date | null): Promise<boolean> {
-        return await this.transactionContext.run(async () => {
-            const existing = await this.transactionContext.current
+        return await this.#transactionContext.run(async () => {
+            const existing = await this.#transactionContext.current
                 .selectFrom("cache")
                 .where("cache.key", "=", key)
                 .select("cache.expiration")
@@ -300,13 +300,13 @@ export class KyselyCacheAdapter<TType = unknown>
                 keyExistedAndNotExpired = !isExpired;
             }
 
-            const serializedValue = this.serde.serialize(value);
+            const serializedValue = this.#serde.serialize(value);
             const expiration = ttl?.getTime() ?? null;
 
-            await this.transactionContext.current
+            await this.#transactionContext.current
                 .insertInto("cache")
                 .values({ key, value: serializedValue, expiration })
-                .$if(!this.isMysql, (eb) =>
+                .$if(!this.#isMysql, (eb) =>
                     eb.onConflict((oc) =>
                         oc.column("key").doUpdateSet({
                             key,
@@ -315,7 +315,7 @@ export class KyselyCacheAdapter<TType = unknown>
                         }),
                     ),
                 )
-                .$if(this.isMysql, (eb) =>
+                .$if(this.#isMysql, (eb) =>
                     eb.onDuplicateKeyUpdate({
                         key,
                         value: serializedValue,
@@ -329,8 +329,8 @@ export class KyselyCacheAdapter<TType = unknown>
     }
 
     async update(key: string, value: TType): Promise<boolean> {
-        const serializedValue = this.serde.serialize(value);
-        const result = await this.transactionContext.current
+        const serializedValue = this.#serde.serialize(value);
+        const result = await this.#transactionContext.current
             .updateTable("cache")
             .where("cache.key", "=", key)
             .where((eb) =>
@@ -346,8 +346,8 @@ export class KyselyCacheAdapter<TType = unknown>
     }
 
     async increment(key: string, value: number): Promise<boolean> {
-        return await this.transactionContext.run(async () => {
-            const existing = await this.transactionContext.current
+        return await this.#transactionContext.run(async () => {
+            const existing = await this.#transactionContext.current
                 .selectFrom("cache")
                 .where("cache.key", "=", key)
                 .where((eb) =>
@@ -363,7 +363,7 @@ export class KyselyCacheAdapter<TType = unknown>
                 return false;
             }
 
-            const currentValue = this.serde.deserialize(existing.value);
+            const currentValue = this.#serde.deserialize(existing.value);
 
             if (typeof currentValue !== "number" || isNaN(currentValue)) {
                 throw new TypeError(
@@ -373,10 +373,10 @@ export class KyselyCacheAdapter<TType = unknown>
 
             const newValue = currentValue + value;
 
-            await this.transactionContext.current
+            await this.#transactionContext.current
                 .updateTable("cache")
                 .where("cache.key", "=", key)
-                .set({ value: this.serde.serialize(newValue) })
+                .set({ value: this.#serde.serialize(newValue) })
                 .execute();
 
             return true;
@@ -388,7 +388,7 @@ export class KyselyCacheAdapter<TType = unknown>
             return false;
         }
 
-        const result = await this.transactionContext.current
+        const result = await this.#transactionContext.current
             .deleteFrom("cache")
             .where("cache.key", "in", keys)
             .execute();
@@ -396,16 +396,16 @@ export class KyselyCacheAdapter<TType = unknown>
         return Number(result[0]?.numDeletedRows ?? 0n) > 0;
     }
 
-    private async removeAll(): Promise<void> {
-        await this.transactionContext.current.deleteFrom("cache").execute();
+    async #removeAll(): Promise<void> {
+        await this.#transactionContext.current.deleteFrom("cache").execute();
     }
 
     async removeByPrefix(prefix: string): Promise<void> {
         if (prefix === "") {
-            await this.removeAll();
+            await this.#removeAll();
             return;
         }
-        await this.transactionContext.current
+        await this.#transactionContext.current
             .deleteFrom("cache")
             .where("cache.key", "like", `${prefix}%`)
             .execute();

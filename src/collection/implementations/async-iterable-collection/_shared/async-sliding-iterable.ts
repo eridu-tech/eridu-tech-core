@@ -10,23 +10,31 @@ import type { IAsyncCollection } from "@/collection/contracts/_module-exports.js
 export class AsyncSlidingIteralbe<TInput> implements AsyncIterable<
     IAsyncCollection<TInput>
 > {
+    #collection: IAsyncCollection<TInput>;
+    #chunkSize: number;
+    #step: number;
+
     constructor(
-        private collection: IAsyncCollection<TInput>,
-        private chunkSize: number,
-        private step: number,
-    ) {}
+        collection: IAsyncCollection<TInput>,
+        chunkSize: number,
+        step: number,
+    ) {
+        this.#collection = collection;
+        this.#chunkSize = chunkSize;
+        this.#step = step;
+    }
 
     async *[Symbol.asyncIterator](): AsyncIterator<IAsyncCollection<TInput>> {
-        if (this.step <= 0) {
+        if (this.#step <= 0) {
             return;
         }
-        const size = await this.collection.size();
+        const size = await this.#collection.size();
 
-        for (let index = 0; index < size; index += this.step) {
+        for (let index = 0; index < size; index += this.#step) {
             const start = index;
-            const end = index + this.chunkSize;
+            const end = index + this.#chunkSize;
 
-            yield this.collection.slice(start, end);
+            yield this.#collection.slice(start, end);
 
             if (end >= size) {
                 break;

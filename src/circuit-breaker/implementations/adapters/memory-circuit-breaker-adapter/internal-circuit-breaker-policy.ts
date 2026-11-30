@@ -31,15 +31,19 @@ export type BackoffPolicySettings = {
  * @internal
  */
 export class InternalCircuitBreakerPolicy<TMetrics = unknown> {
-    constructor(
-        private readonly circuitBreakerPolicy: ICircuitBreakerPolicy<TMetrics>,
-    ) {}
+    readonly #circuitBreakerPolicy: ICircuitBreakerPolicy<TMetrics>;
 
-    private isMetricsEqual(metricsA: TMetrics, metricsB: TMetrics): boolean {
-        return this.circuitBreakerPolicy.isEqual?.(metricsA, metricsB) ?? false;
+    constructor(circuitBreakerPolicy: ICircuitBreakerPolicy<TMetrics>) {
+        this.#circuitBreakerPolicy = circuitBreakerPolicy;
     }
 
-    private isClosedStateEqual(
+    #isMetricsEqual(metricsA: TMetrics, metricsB: TMetrics): boolean {
+        return (
+            this.#circuitBreakerPolicy.isEqual?.(metricsA, metricsB) ?? false
+        );
+    }
+
+    #isClosedStateEqual(
         stateA: AllCircuitBreakerState<TMetrics>,
         stateB: AllCircuitBreakerState<TMetrics>,
     ): boolean {
@@ -47,12 +51,12 @@ export class InternalCircuitBreakerPolicy<TMetrics = unknown> {
             stateA.type === CIRCUIT_BREAKER_STATE.CLOSED &&
             stateB.type === CIRCUIT_BREAKER_STATE.CLOSED
         ) {
-            return this.isMetricsEqual(stateA.metrics, stateB.metrics);
+            return this.#isMetricsEqual(stateA.metrics, stateB.metrics);
         }
         return false;
     }
 
-    private isOpenedStateEqual(
+    #isOpenedStateEqual(
         stateA: AllCircuitBreakerState<TMetrics>,
         stateB: AllCircuitBreakerState<TMetrics>,
     ): boolean {
@@ -68,7 +72,7 @@ export class InternalCircuitBreakerPolicy<TMetrics = unknown> {
         return false;
     }
 
-    private isHalfOpenedStateEqual(
+    #isHalfOpenedStateEqual(
         stateA: AllCircuitBreakerState<TMetrics>,
         stateB: AllCircuitBreakerState<TMetrics>,
     ): boolean {
@@ -78,13 +82,13 @@ export class InternalCircuitBreakerPolicy<TMetrics = unknown> {
         ) {
             return (
                 stateA.attempt === stateB.attempt &&
-                this.isMetricsEqual(stateA.metrics, stateB.metrics)
+                this.#isMetricsEqual(stateA.metrics, stateB.metrics)
             );
         }
         return false;
     }
 
-    private isIsolatedStateEqual(
+    #isIsolatedStateEqual(
         stateA: AllCircuitBreakerState<TMetrics>,
         stateB: AllCircuitBreakerState<TMetrics>,
     ): boolean {
@@ -102,17 +106,17 @@ export class InternalCircuitBreakerPolicy<TMetrics = unknown> {
         stateB: AllCircuitBreakerState<TMetrics>,
     ): boolean {
         return (
-            this.isClosedStateEqual(stateA, stateB) ||
-            this.isOpenedStateEqual(stateA, stateB) ||
-            this.isHalfOpenedStateEqual(stateA, stateB) ||
-            this.isIsolatedStateEqual(stateA, stateB)
+            this.#isClosedStateEqual(stateA, stateB) ||
+            this.#isOpenedStateEqual(stateA, stateB) ||
+            this.#isHalfOpenedStateEqual(stateA, stateB) ||
+            this.#isIsolatedStateEqual(stateA, stateB)
         );
     }
 
     initialState(): ClosedState<TMetrics> {
         return {
             type: CIRCUIT_BREAKER_STATE.CLOSED,
-            metrics: this.circuitBreakerPolicy.initialMetrics(),
+            metrics: this.#circuitBreakerPolicy.initialMetrics(),
         };
     }
 
@@ -120,7 +124,7 @@ export class InternalCircuitBreakerPolicy<TMetrics = unknown> {
         currentState: ClosedState<TMetrics>,
         currentDate: Date,
     ): ClosedState<TMetrics> | OpenState {
-        const transition = this.circuitBreakerPolicy.whenClosed(
+        const transition = this.#circuitBreakerPolicy.whenClosed(
             currentState.metrics,
             new Date(currentDate),
         );
@@ -148,7 +152,7 @@ export class InternalCircuitBreakerPolicy<TMetrics = unknown> {
             return {
                 type: CIRCUIT_BREAKER_STATE.HALF_OPEN,
                 attempt: currentState.attempt,
-                metrics: this.circuitBreakerPolicy.initialMetrics(),
+                metrics: this.#circuitBreakerPolicy.initialMetrics(),
             };
         }
 
@@ -159,7 +163,7 @@ export class InternalCircuitBreakerPolicy<TMetrics = unknown> {
         currentState: HalfOpenState<TMetrics>,
         currentDate: Date,
     ): ClosedState<TMetrics> | OpenState | HalfOpenState<TMetrics> {
-        const transition = this.circuitBreakerPolicy.whenHalfOpened(
+        const transition = this.#circuitBreakerPolicy.whenHalfOpened(
             currentState.metrics,
             new Date(currentDate),
         );
@@ -169,7 +173,7 @@ export class InternalCircuitBreakerPolicy<TMetrics = unknown> {
         if (transition === HALF_OPEN_TRANSITIONS.TO_CLOSED) {
             return {
                 type: CIRCUIT_BREAKER_STATE.CLOSED,
-                metrics: this.circuitBreakerPolicy.initialMetrics(),
+                metrics: this.#circuitBreakerPolicy.initialMetrics(),
             };
         }
         return {
@@ -183,11 +187,11 @@ export class InternalCircuitBreakerPolicy<TMetrics = unknown> {
         currentState: ClosedState<TMetrics>,
         currentDate: Date,
     ): ClosedState<TMetrics> {
-        const newMetrics = this.circuitBreakerPolicy.trackSuccess(
+        const newMetrics = this.#circuitBreakerPolicy.trackSuccess(
             currentState,
             {
                 currentDate: new Date(currentDate),
-                initialMetrics: this.circuitBreakerPolicy.initialMetrics(),
+                initialMetrics: this.#circuitBreakerPolicy.initialMetrics(),
             },
         );
         return {
@@ -200,11 +204,11 @@ export class InternalCircuitBreakerPolicy<TMetrics = unknown> {
         currentState: ClosedState<TMetrics>,
         currentDate: Date,
     ): ClosedState<TMetrics> {
-        const newMetrics = this.circuitBreakerPolicy.trackFailure(
+        const newMetrics = this.#circuitBreakerPolicy.trackFailure(
             currentState,
             {
                 currentDate: new Date(currentDate),
-                initialMetrics: this.circuitBreakerPolicy.initialMetrics(),
+                initialMetrics: this.#circuitBreakerPolicy.initialMetrics(),
             },
         );
         return {
@@ -217,11 +221,11 @@ export class InternalCircuitBreakerPolicy<TMetrics = unknown> {
         currentState: HalfOpenState<TMetrics>,
         currentDate: Date,
     ): HalfOpenState<TMetrics> {
-        const newMetrics = this.circuitBreakerPolicy.trackSuccess(
+        const newMetrics = this.#circuitBreakerPolicy.trackSuccess(
             currentState,
             {
                 currentDate: new Date(currentDate),
-                initialMetrics: this.circuitBreakerPolicy.initialMetrics(),
+                initialMetrics: this.#circuitBreakerPolicy.initialMetrics(),
             },
         );
         return {
@@ -234,11 +238,11 @@ export class InternalCircuitBreakerPolicy<TMetrics = unknown> {
         currentState: HalfOpenState<TMetrics>,
         currentDate: Date,
     ): HalfOpenState<TMetrics> {
-        const newMetrics = this.circuitBreakerPolicy.trackFailure(
+        const newMetrics = this.#circuitBreakerPolicy.trackFailure(
             currentState,
             {
                 currentDate: new Date(currentDate),
-                initialMetrics: this.circuitBreakerPolicy.initialMetrics(),
+                initialMetrics: this.#circuitBreakerPolicy.initialMetrics(),
             },
         );
         return {

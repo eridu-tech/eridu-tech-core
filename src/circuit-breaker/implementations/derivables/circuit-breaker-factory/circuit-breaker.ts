@@ -74,14 +74,14 @@ export class CircuitBreaker
         };
     }
 
-    private readonly waitUntil: WaitUntil;
-    private readonly internalKey: string;
-    private readonly errorPolicy: ErrorPolicy;
-    private readonly trigger: CircuitBreakerTrigger;
-    private readonly slowCallTime: TimeSpan;
-    private readonly adapter: ICircuitBreakerAdapter;
-    private readonly serializationId: string;
-    private readonly enableAsyncTracking: boolean;
+    readonly #waitUntil: WaitUntil;
+    readonly #internalKey: string;
+    readonly #errorPolicy: ErrorPolicy;
+    readonly #trigger: CircuitBreakerTrigger;
+    readonly #slowCallTime: TimeSpan;
+    readonly #adapter: ICircuitBreakerAdapter;
+    readonly #serializationId: string;
+    readonly #enableAsyncTracking: boolean;
 
     constructor(settings: CircuitBreakerSettings) {
         const {
@@ -95,14 +95,14 @@ export class CircuitBreaker
             waitUntil,
         } = settings;
 
-        this.waitUntil = waitUntil;
-        this.enableAsyncTracking = enableAsyncTracking;
-        this.internalKey = key;
-        this.errorPolicy = errorPolicy;
-        this.trigger = trigger;
-        this.adapter = adapter;
-        this.slowCallTime = slowCallTime;
-        this.serializationId = serializationId;
+        this.#waitUntil = waitUntil;
+        this.#enableAsyncTracking = enableAsyncTracking;
+        this.#internalKey = key;
+        this.#errorPolicy = errorPolicy;
+        this.#trigger = trigger;
+        this.#adapter = adapter;
+        this.#slowCallTime = slowCallTime;
+        this.#serializationId = serializationId;
     }
 
     internalClassTag(): symbol {
@@ -110,65 +110,65 @@ export class CircuitBreaker
     }
 
     internalSerializationId(): string {
-        return this.serializationId;
+        return this.#serializationId;
     }
 
     get key(): string {
-        return this.internalKey;
+        return this.#internalKey;
     }
 
     async getState(): Promise<CircuitBreakerState> {
-        return this.adapter.getState(this.internalKey);
+        return this.#adapter.getState(this.#internalKey);
     }
 
-    private async trackFailure(): Promise<void> {
-        if (this.enableAsyncTracking) {
+    async #trackFailure(): Promise<void> {
+        if (this.#enableAsyncTracking) {
             callInvocable(
-                this.waitUntil,
-                this.adapter.trackFailure(this.internalKey),
+                this.#waitUntil,
+                this.#adapter.trackFailure(this.#internalKey),
             );
             return;
         }
-        await this.adapter.trackFailure(this.internalKey);
+        await this.#adapter.trackFailure(this.#internalKey);
     }
 
-    private async trackSuccess(): Promise<void> {
-        if (this.enableAsyncTracking) {
+    async #trackSuccess(): Promise<void> {
+        if (this.#enableAsyncTracking) {
             callInvocable(
-                this.waitUntil,
-                this.adapter.trackSuccess(this.internalKey),
+                this.#waitUntil,
+                this.#adapter.trackSuccess(this.#internalKey),
             );
             return;
         }
-        await this.adapter.trackSuccess(this.internalKey);
+        await this.#adapter.trackSuccess(this.#internalKey);
     }
 
-    private async trackErrorWrapper<TValue = void>(
+    async #trackErrorWrapper<TValue = void>(
         fn: InvocableFn<[], Promise<TValue>>,
     ): Promise<TValue> {
         try {
             return await fn();
         } catch (error: unknown) {
             const isErrorMatching = await callErrorPolicyOnThrow(
-                this.errorPolicy,
+                this.#errorPolicy,
                 error,
             );
             const shouldRecordError =
-                this.trigger === CIRCUIT_BREAKER_TRIGGER.BOTH ||
-                this.trigger === CIRCUIT_BREAKER_TRIGGER.ONLY_ERROR;
+                this.#trigger === CIRCUIT_BREAKER_TRIGGER.BOTH ||
+                this.#trigger === CIRCUIT_BREAKER_TRIGGER.ONLY_ERROR;
 
             if (shouldRecordError && isErrorMatching) {
-                if (this.enableAsyncTracking) {
-                    callInvocable(this.waitUntil, this.trackFailure());
+                if (this.#enableAsyncTracking) {
+                    callInvocable(this.#waitUntil, this.#trackFailure());
                 } else {
-                    await this.trackFailure();
+                    await this.#trackFailure();
                 }
             }
             throw error;
         }
     }
 
-    private async trackSlowCallWrapper<TValue = void>(
+    async #trackSlowCallWrapper<TValue = void>(
         fn: InvocableFn<[], Promise<TValue>>,
     ): Promise<TValue> {
         const start = performance.now();
@@ -180,54 +180,54 @@ export class CircuitBreaker
         const executionTime = TimeSpan.fromMilliseconds(end - start);
 
         const shouldRecordSlowCall =
-            this.trigger === CIRCUIT_BREAKER_TRIGGER.BOTH ||
-            this.trigger === CIRCUIT_BREAKER_TRIGGER.ONLY_SLOW_CALL;
-        const isCallSlow = executionTime.gte(this.slowCallTime);
+            this.#trigger === CIRCUIT_BREAKER_TRIGGER.BOTH ||
+            this.#trigger === CIRCUIT_BREAKER_TRIGGER.ONLY_SLOW_CALL;
+        const isCallSlow = executionTime.gte(this.#slowCallTime);
 
         if (shouldRecordSlowCall && isCallSlow) {
-            await this.trackFailure();
+            await this.#trackFailure();
         }
         if (shouldRecordSlowCall && !isCallSlow) {
-            await this.trackSuccess();
+            await this.#trackSuccess();
         }
         if (!shouldRecordSlowCall) {
-            await this.trackSuccess();
+            await this.#trackSuccess();
         }
 
         return value;
     }
 
-    private async guard(): Promise<void> {
-        const transition = await this.adapter.updateState(this.internalKey);
+    async #guard(): Promise<void> {
+        const transition = await this.#adapter.updateState(this.#internalKey);
 
         const isInOpenState = transition.to === CIRCUIT_BREAKER_STATE.OPEN;
         if (isInOpenState) {
-            throw OpenCircuitBreakerError.create(this.internalKey);
+            throw OpenCircuitBreakerError.create(this.#internalKey);
         }
         const isIsolatedState =
             transition.to === CIRCUIT_BREAKER_STATE.ISOLATED;
         if (isIsolatedState) {
-            throw IsolatedCircuitBreakerError.create(this.internalKey);
+            throw IsolatedCircuitBreakerError.create(this.#internalKey);
         }
     }
 
     async runOrFail<TValue = void>(
         asyncInvocable: AsyncLazy<TValue>,
     ): Promise<TValue> {
-        await this.guard();
+        await this.#guard();
 
-        return await this.trackErrorWrapper(async () => {
-            return await this.trackSlowCallWrapper(async () => {
+        return await this.#trackErrorWrapper(async () => {
+            return await this.#trackSlowCallWrapper(async () => {
                 return await resolveAsyncLazyable(asyncInvocable);
             });
         });
     }
 
     async reset(): Promise<void> {
-        await this.adapter.reset(this.internalKey);
+        await this.#adapter.reset(this.#internalKey);
     }
 
     async isolate(): Promise<void> {
-        await this.adapter.isolate(this.internalKey);
+        await this.#adapter.isolate(this.#internalKey);
     }
 }

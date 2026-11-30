@@ -120,12 +120,12 @@ export type LockFactorySettings = LockFactorySettingsBase & {
  * @group Derivables
  */
 export class LockFactory implements ILockFactory, IInitizable {
-    private readonly adapter: ILockAdapter;
-    private readonly creatLockId: Invocable<[], string>;
-    private readonly defaultTtl: TimeSpan | null;
-    private readonly defaultRefreshTime: TimeSpan;
-    private readonly serde: OneOrMore<ISerdeRegister>;
-    private readonly serializationId: string;
+    readonly #adapter: ILockAdapter;
+    readonly #creatLockId: Invocable<[], string>;
+    readonly #defaultTtl: TimeSpan | null;
+    readonly #defaultRefreshTime: TimeSpan;
+    readonly #serde: OneOrMore<ISerdeRegister>;
+    readonly #serializationId: string;
 
     constructor(settings: LockFactorySettings) {
         const {
@@ -137,14 +137,17 @@ export class LockFactory implements ILockFactory, IInitizable {
             serializationId,
         } = settings;
 
-        this.serde = serde;
-        this.defaultRefreshTime = TimeSpan.fromTimeSpan(defaultRefreshTime);
-        this.creatLockId = createLockId;
-        this.defaultTtl =
+        this.#serde = serde;
+        this.#defaultRefreshTime = TimeSpan.fromTimeSpan(defaultRefreshTime);
+        this.#creatLockId = createLockId;
+        this.#defaultTtl =
             defaultTtl === null ? null : TimeSpan.fromTimeSpan(defaultTtl);
-        this.serializationId = resolveSerializationId(serializationId, adapter);
+        this.#serializationId = resolveSerializationId(
+            serializationId,
+            adapter,
+        );
 
-        this.adapter = withPlugin(
+        this.#adapter = withPlugin(
             {
                 acquire: (key, lockId, ttl) =>
                     adapter.acquire(key, lockId, ttl),
@@ -160,28 +163,28 @@ export class LockFactory implements ILockFactory, IInitizable {
 
     init(): void {
         const transformer = new LockSerdeTransformer({
-            adapter: this.adapter,
-            defaultRefreshTime: this.defaultRefreshTime,
-            serializationId: this.serializationId,
+            adapter: this.#adapter,
+            defaultRefreshTime: this.#defaultRefreshTime,
+            serializationId: this.#serializationId,
         });
-        for (const serde of resolveOneOrMore(this.serde)) {
+        for (const serde of resolveOneOrMore(this.#serde)) {
             serde.registerCustom(transformer, CORE);
         }
     }
 
     create(key: string, settings: LockFactoryCreateSettings = {}): ILock {
         const {
-            ttl = this.defaultTtl,
-            lockId = callInvocable(this.creatLockId),
+            ttl = this.#defaultTtl,
+            lockId = callInvocable(this.#creatLockId),
         } = settings;
 
         return new Lock({
-            adapter: this.adapter,
+            adapter: this.#adapter,
             key,
             lockId,
             ttl: ttl === null ? null : TimeSpan.fromTimeSpan(ttl),
-            serializationId: this.serializationId,
-            defaultRefreshTime: this.defaultRefreshTime,
+            serializationId: this.#serializationId,
+            defaultRefreshTime: this.#defaultRefreshTime,
         });
     }
 }

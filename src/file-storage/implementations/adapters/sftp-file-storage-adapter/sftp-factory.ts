@@ -39,14 +39,18 @@ export type SftpFactorySettings = {
  * @group Adapters
  */
 export class SftpFactory implements IResourceFactory<SftpClient> {
-    constructor(private readonly settings: SftpFactorySettings = {}) {}
+    readonly #settings: SftpFactorySettings;
+
+    constructor(settings: SftpFactorySettings = {}) {
+        this.#settings = settings;
+    }
 
     async create(): Promise<SftpClient> {
         const client = new SftpClient(
-            this.settings.name,
-            this.settings.callbacks,
+            this.#settings.name,
+            this.#settings.callbacks,
         );
-        await client.connect(this.settings.connectionSettings ?? {});
+        await client.connect(this.#settings.connectionSettings ?? {});
         return client;
     }
 

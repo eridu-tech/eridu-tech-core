@@ -55,20 +55,20 @@ export class ConfigAccessor<
     TInputConfig extends BaseConfig,
     TOutputConfig extends BaseConfig = TInputConfig,
 > implements IConfigAccessor<TOutputConfig> {
-    private readonly configObject: TOutputConfig;
+    readonly #configObject: TOutputConfig;
 
     constructor(settings: ConfigAccessorSettings<TOutputConfig, TInputConfig>) {
         const { config: configObject, schema } = settings;
 
         if (schema !== undefined) {
-            this.configObject = validateSync(schema, configObject);
+            this.#configObject = validateSync(schema, configObject);
         } else {
             // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
-            this.configObject = configObject as any;
+            this.#configObject = configObject as any;
         }
     }
 
-    private extractPathSegments(path: string): PathSegments {
+    #extractPathSegments(path: string): PathSegments {
         const path_ = path;
         const [root, nested, ...rest] = path_.split(".");
         if (rest.length > 0) {
@@ -91,9 +91,9 @@ export class ConfigAccessor<
         path: TPath,
     ): PathValue<TOutputConfig, TPath> {
         const { root: field, nested: nestedField } =
-            this.extractPathSegments(path);
+            this.#extractPathSegments(path);
 
-        const configObject_: BaseConfig = this.configObject;
+        const configObject_: BaseConfig = this.#configObject;
 
         if (
             // Is array

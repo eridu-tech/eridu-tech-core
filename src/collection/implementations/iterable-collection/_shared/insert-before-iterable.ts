@@ -15,20 +15,32 @@ import type {
 export class InsertBeforeIterable<TInput, TExtended> implements Iterable<
     TInput | TExtended
 > {
+    #collection: ICollection<TInput>;
+    #predicateFn: PredicateInvocable<TInput, ICollection<TInput>>;
+    #iterable: Iterable<TInput | TExtended>;
+
     constructor(
-        private collection: ICollection<TInput>,
-        private predicateFn: PredicateInvocable<TInput, ICollection<TInput>>,
-        private iterable: Iterable<TInput | TExtended>,
-    ) {}
+        collection: ICollection<TInput>,
+        predicateFn: PredicateInvocable<TInput, ICollection<TInput>>,
+        iterable: Iterable<TInput | TExtended>,
+    ) {
+        this.#collection = collection;
+        this.#predicateFn = predicateFn;
+        this.#iterable = iterable;
+    }
 
     *[Symbol.iterator](): Iterator<TInput | TExtended> {
         let hasMatched = false;
-        for (const [index, item] of this.collection.entries()) {
+        for (const [index, item] of this.#collection.entries()) {
             if (
                 !hasMatched &&
-                resolveInvocable(this.predicateFn)(item, index, this.collection)
+                resolveInvocable(this.#predicateFn)(
+                    item,
+                    index,
+                    this.#collection,
+                )
             ) {
-                yield* this.iterable;
+                yield* this.#iterable;
                 hasMatched = true;
             }
             yield item;

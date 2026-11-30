@@ -95,12 +95,12 @@ export type MongodbCircuitBreakerAdapterSettings = {
 export class MongodbCircuitBreakerAdapter
     implements ICircuitBreakerAdapter, IAsyncInitizable, IAsyncDeinitizable
 {
-    private readonly adapter: ICircuitBreakerAdapter;
-    private readonly trxCtx: Pick<
+    readonly #adapter: ICircuitBreakerAdapter;
+    readonly #trxCtx: Pick<
         ITransactionConnection<Db, ClientSession>,
         "client" | "transaction"
     >;
-    private readonly collection: Collection<MongodbCircuitBreakerEntryDocument>;
+    readonly #collection: Collection<MongodbCircuitBreakerEntryDocument>;
 
     constructor(settings: MongodbCircuitBreakerAdapterSettings) {
         const {
@@ -113,18 +113,18 @@ export class MongodbCircuitBreakerAdapter
                 failureThreshold: 5,
             },
         } = settings;
-        this.trxCtx = resolveTransactionAware(database);
-        this.collection = this.trxCtx.client.collection(
+        this.#trxCtx = resolveTransactionAware(database);
+        this.#collection = this.#trxCtx.client.collection(
             collectionName,
             collectionSettings,
         );
-        this.adapter = this.selectBreaker(
+        this.#adapter = this.#selectBreaker(
             serializeCircuitBreakerPolicySettingsEnum(circuitBreakerPolicy),
             serializeBackoffSettingsEnum(backoffPolicy),
         );
     }
 
-    private selectBreaker(
+    #selectBreaker(
         circuitBreakerPolicy: Required<SerializedCircuitBreakerPolicySettingsEnum>,
         backoffPolicy: Required<SerializedBackoffSettingsEnum>,
     ): ICircuitBreakerAdapter {
@@ -132,23 +132,23 @@ export class MongodbCircuitBreakerAdapter
             return new MongodbConsecutiveBreaker(
                 circuitBreakerPolicy,
                 backoffPolicy,
-                this.collection,
-                this.trxCtx,
+                this.#collection,
+                this.#trxCtx,
             );
         }
         if (circuitBreakerPolicy.type === BREAKER_POLICIES.SAMPLING) {
             return new MongodbSamplingBreaker(
                 circuitBreakerPolicy,
                 backoffPolicy,
-                this.collection,
-                this.trxCtx,
+                this.#collection,
+                this.#trxCtx,
             );
         }
         return new MongodbCountBreaker(
             circuitBreakerPolicy,
             backoffPolicy,
-            this.collection,
-            this.trxCtx,
+            this.#collection,
+            this.#trxCtx,
         );
     }
 
@@ -157,7 +157,7 @@ export class MongodbCircuitBreakerAdapter
      * Note the `init` method needs to be called once before using the adapter.
      */
     async init(): Promise<void> {
-        await this.collection.createIndex(
+        await this.#collection.createIndex(
             {
                 key: 1,
             },
@@ -172,48 +172,48 @@ export class MongodbCircuitBreakerAdapter
      * Note all circuit breaker data will be removed.
      */
     async deInit(): Promise<void> {
-        await this.collection.drop();
+        await this.#collection.drop();
     }
 
     /**
      * Returns the stored state for `key`, or `CLOSED` when nothing is stored yet.
      */
     getState(key: string): Promise<CircuitBreakerState> {
-        return this.adapter.getState(key);
+        return this.#adapter.getState(key);
     }
 
     /**
      * Evaluates the breaker policy for `key` and returns the resulting transition.
      */
     updateState(key: string): Promise<CircuitBreakerStateTransition> {
-        return this.adapter.updateState(key);
+        return this.#adapter.updateState(key);
     }
 
     /**
      * Records a failure for `key`.
      */
     trackFailure(key: string): Promise<void> {
-        return this.adapter.trackFailure(key);
+        return this.#adapter.trackFailure(key);
     }
 
     /**
      * Records a success for `key`.
      */
     trackSuccess(key: string): Promise<void> {
-        return this.adapter.trackSuccess(key);
+        return this.#adapter.trackSuccess(key);
     }
 
     /**
      * Forces `key` into the `ISOLATED` state.
      */
     isolate(key: string): Promise<void> {
-        return this.adapter.isolate(key);
+        return this.#adapter.isolate(key);
     }
 
     /**
      * Removes the stored state for `key`.
      */
     reset(key: string): Promise<void> {
-        return this.adapter.reset(key);
+        return this.#adapter.reset(key);
     }
 }

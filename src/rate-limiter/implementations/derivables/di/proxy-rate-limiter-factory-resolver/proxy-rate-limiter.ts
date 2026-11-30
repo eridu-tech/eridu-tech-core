@@ -26,28 +26,38 @@ import type { AsyncLazy } from "@/utilities/_module-exports.js";
 export class ProxyRateLimiter<
     TAdapters extends string = string,
 > implements IRateLimiter {
-    private rateLimiter: IRateLimiter | null = null;
+    #rateLimiter: IRateLimiter | null = null;
+
+    readonly #container: Pick<IServiceResolver, "resolveOrFail">;
+    readonly #resolverToken: DiToken<IRateLimiterFactoryResolver<TAdapters>>;
+    readonly #adapterName: TAdapters | undefined;
+    readonly #resourceKey: string;
+    readonly #createSettings: RateLimiterFactoryCreateSettings;
 
     constructor(
-        private readonly container: Pick<IServiceResolver, "resolveOrFail">,
-        private readonly resolverToken: DiToken<
-            IRateLimiterFactoryResolver<TAdapters>
-        >,
-        private readonly adapterName: TAdapters | undefined,
-        private readonly resourceKey: string,
-        private readonly createSettings: RateLimiterFactoryCreateSettings,
-    ) {}
+        container: Pick<IServiceResolver, "resolveOrFail">,
+        resolverToken: DiToken<IRateLimiterFactoryResolver<TAdapters>>,
+        adapterName: TAdapters | undefined,
+        resourceKey: string,
+        createSettings: RateLimiterFactoryCreateSettings,
+    ) {
+        this.#container = container;
+        this.#resolverToken = resolverToken;
+        this.#adapterName = adapterName;
+        this.#resourceKey = resourceKey;
+        this.#createSettings = createSettings;
+    }
 
-    private getRateLimiter(): IRateLimiter {
-        const factoryResolver = this.container.resolveOrFail(
-            this.resolverToken,
+    #getRateLimiter(): IRateLimiter {
+        const factoryResolver = this.#container.resolveOrFail(
+            this.#resolverToken,
         );
-        if (this.rateLimiter === null) {
-            this.rateLimiter = factoryResolver
-                .use(this.adapterName)
-                .create(this.resourceKey, this.createSettings);
+        if (this.#rateLimiter === null) {
+            this.#rateLimiter = factoryResolver
+                .use(this.#adapterName)
+                .create(this.#resourceKey, this.#createSettings);
         }
-        return this.rateLimiter;
+        return this.#rateLimiter;
     }
 
     internalClassTag(): symbol {
@@ -55,7 +65,7 @@ export class ProxyRateLimiter<
     }
 
     internalSerializationId(): string {
-        const rateLimiter = this.getRateLimiter();
+        const rateLimiter = this.#getRateLimiter();
         if (!isInternalSerdeIdentifiable(rateLimiter)) {
             throw UnexpectedError.create(
                 "Cannot serialize the resolved rate limiter, it does not implement internal serialization",
@@ -65,24 +75,24 @@ export class ProxyRateLimiter<
     }
 
     get key(): string {
-        return this.resourceKey;
+        return this.#resourceKey;
     }
 
     get limit(): number {
-        return this.createSettings.limit;
+        return this.#createSettings.limit;
     }
 
     async getState(): Promise<RateLimiterState> {
-        return this.getRateLimiter().getState();
+        return this.#getRateLimiter().getState();
     }
 
     async runOrFail<TValue = void>(
         asyncInvocable: AsyncLazy<TValue>,
     ): Promise<TValue> {
-        return this.getRateLimiter().runOrFail(asyncInvocable);
+        return this.#getRateLimiter().runOrFail(asyncInvocable);
     }
 
     async reset(): Promise<void> {
-        return this.getRateLimiter().reset();
+        return this.#getRateLimiter().reset();
     }
 }

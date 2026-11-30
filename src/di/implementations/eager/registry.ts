@@ -10,33 +10,37 @@ import type { DiToken } from "@/di/contracts/_module-exports.js";
  * @internal
  */
 export class Registry<T> {
-    private map = new Map<DiToken, T>();
+    #map = new Map<DiToken, T>();
 
-    constructor(private parent?: Registry<T> | (() => Registry<T>)) {}
+    #parent?: Registry<T> | (() => Registry<T>);
 
-    private getParent(): Registry<T> | undefined {
-        if (this.parent === undefined) {
+    constructor(parent?: Registry<T> | (() => Registry<T>)) {
+        this.#parent = parent;
+    }
+
+    #getParent(): Registry<T> | undefined {
+        if (this.#parent === undefined) {
             return undefined;
-        } else if (this.parent instanceof Registry) {
-            return this.parent;
+        } else if (this.#parent instanceof Registry) {
+            return this.#parent;
         } else {
-            return this.parent();
+            return this.#parent();
         }
     }
 
     has(token: DiToken): boolean {
-        if (this.map.has(token)) {
+        if (this.#map.has(token)) {
             return true;
         }
-        return this.getParent()?.has(token) ?? false;
+        return this.#getParent()?.has(token) ?? false;
     }
 
     get(token: DiToken): T | null {
-        if (this.map.has(token)) {
-            const value = this.map.get(token);
+        if (this.#map.has(token)) {
+            const value = this.#map.get(token);
             return value === undefined ? null : value;
         }
-        return this.getParent()?.get(token) ?? null;
+        return this.#getParent()?.get(token) ?? null;
     }
 
     getOrThrow(token: DiToken): T {
@@ -62,11 +66,11 @@ export class Registry<T> {
     }
 
     set(token: DiToken, value: T): void {
-        this.map.set(token, value);
+        this.#map.set(token, value);
     }
 
     clear(): void {
-        this.map.clear();
-        this.getParent()?.clear();
+        this.#map.clear();
+        this.#getParent()?.clear();
     }
 }

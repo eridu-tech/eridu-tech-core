@@ -628,29 +628,31 @@ describe(
         describe("Serde tests:", () => {
             test("Should differentiate between different adapters", async () => {
                 class WrapperCircuitBreakerAdapter implements ICircuitBreakerAdapter {
-                    constructor(
-                        private readonly adapter_: ICircuitBreakerAdapter,
-                    ) {}
+                    readonly #adapter_: ICircuitBreakerAdapter;
+
+                    constructor(adapter_: ICircuitBreakerAdapter) {
+                        this.#adapter_ = adapter_;
+                    }
 
                     getState(key: string): Promise<CircuitBreakerState> {
-                        return this.adapter_.getState(key);
+                        return this.#adapter_.getState(key);
                     }
                     updateState(
                         key: string,
                     ): Promise<CircuitBreakerStateTransition> {
-                        return this.adapter_.updateState(key);
+                        return this.#adapter_.updateState(key);
                     }
                     isolate(key: string): Promise<void> {
-                        return this.adapter_.isolate(key);
+                        return this.#adapter_.isolate(key);
                     }
                     trackFailure(key: string): Promise<void> {
-                        return this.adapter_.trackFailure(key);
+                        return this.#adapter_.trackFailure(key);
                     }
                     trackSuccess(key: string): Promise<void> {
-                        return this.adapter_.trackSuccess(key);
+                        return this.#adapter_.trackSuccess(key);
                     }
                     reset(key: string): Promise<void> {
-                        return this.adapter_.reset(key);
+                        return this.#adapter_.reset(key);
                     }
                 }
 

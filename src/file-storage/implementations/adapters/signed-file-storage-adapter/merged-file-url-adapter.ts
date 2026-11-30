@@ -13,34 +13,38 @@ import type {
  * @internal
  */
 export class MergedFileUrlAdapter implements IFileUrlAdapter {
-    private readonly noOpUrlAdapter = new NoOpFileUrlAdapter();
+    readonly #noOpUrlAdapter = new NoOpFileUrlAdapter();
 
-    constructor(private readonly adapter: Partial<IFileUrlAdapter>) {}
+    readonly #adapter: Partial<IFileUrlAdapter>;
+
+    constructor(adapter: Partial<IFileUrlAdapter>) {
+        this.#adapter = adapter;
+    }
 
     async getPublicUrl(key: string): Promise<string> {
-        if (this.adapter.getPublicUrl === undefined) {
-            return this.noOpUrlAdapter.getPublicUrl(key);
+        if (this.#adapter.getPublicUrl === undefined) {
+            return this.#noOpUrlAdapter.getPublicUrl(key);
         }
-        return this.adapter.getPublicUrl(key);
+        return this.#adapter.getPublicUrl(key);
     }
 
     async getSignedDownloadUrl(
         key: string,
         settings: FileAdapterSignedDownloadUrlSettings,
     ): Promise<string> {
-        if (this.adapter.getSignedDownloadUrl === undefined) {
-            return this.noOpUrlAdapter.getSignedDownloadUrl(key, settings);
+        if (this.#adapter.getSignedDownloadUrl === undefined) {
+            return this.#noOpUrlAdapter.getSignedDownloadUrl(key, settings);
         }
-        return this.adapter.getSignedDownloadUrl(key, settings);
+        return this.#adapter.getSignedDownloadUrl(key, settings);
     }
 
     async getSignedUploadUrl(
         key: string,
         settings: FileAdapterSignedUploadUrlSettings,
     ): Promise<string> {
-        if (this.adapter.getSignedUploadUrl === undefined) {
-            return this.noOpUrlAdapter.getSignedUploadUrl(key, settings);
+        if (this.#adapter.getSignedUploadUrl === undefined) {
+            return this.#noOpUrlAdapter.getSignedUploadUrl(key, settings);
         }
-        return this.adapter.getSignedUploadUrl(key, settings);
+        return this.#adapter.getSignedUploadUrl(key, settings);
     }
 }

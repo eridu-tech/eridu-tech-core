@@ -12,7 +12,11 @@ import type { ISerde } from "@/serde/contracts/_module-exports.js";
  * @internal
  */
 export class RedisCacheAdapterSerde implements ISerde<string> {
-    constructor(private readonly serde: ISerde<string>) {}
+    readonly #serde: ISerde<string>;
+
+    constructor(serde: ISerde<string>) {
+        this.#serde = serde;
+    }
 
     serialize<TValue>(value: TValue): string {
         try {
@@ -23,7 +27,7 @@ export class RedisCacheAdapterSerde implements ISerde<string> {
             ) {
                 return String(value);
             }
-            return this.serde.serialize(value);
+            return this.#serde.serialize(value);
         } catch (error: unknown) {
             throw UnableToSerializeSerdeError.create(error);
         }
@@ -35,7 +39,7 @@ export class RedisCacheAdapterSerde implements ISerde<string> {
             if (isNumberRegex.test(value)) {
                 return Number(value) as TValue;
             }
-            return this.serde.deserialize(value);
+            return this.#serde.deserialize(value);
         } catch (error: unknown) {
             throw UnableToDeserializeSerdeError.create(error);
         }

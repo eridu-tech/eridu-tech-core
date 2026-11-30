@@ -58,7 +58,7 @@ export type RedisCacheAdapterSettings = {
 export class RedisCacheAdapter<
     TType = unknown,
 > implements ICacheAdapter<TType> {
-    private static isRedisTypeError(
+    static #isRedisTypeError(
         // eslint-disable-next-line @typescript-eslint/no-explicit-any, @typescript-eslint/explicit-module-boundary-types
         value: any,
     ): boolean {
@@ -74,27 +74,27 @@ export class RedisCacheAdapter<
      * Escapes the characters that are special in a Redis glob pattern, plus the
      * escape character itself, so a prefix is matched literally.
      */
-    private static escapeRedisChars(value: string): string {
+    static #escapeRedisChars(value: string): string {
         return value.replace(/[\\*?[\]]/g, (char) => `\\${char}`);
     }
 
-    private readonly serde: ISerde<string>;
-    private readonly database: Redis;
+    readonly #serde: ISerde<string>;
+    readonly #database: Redis;
 
     constructor(settings: RedisCacheAdapterSettings) {
         const { database, serde } = settings;
-        this.database = database;
-        this.serde = new RedisCacheAdapterSerde(serde);
-        this.initIncrementCommand();
-        this.initGetOrAddCommand();
+        this.#database = database;
+        this.#serde = new RedisCacheAdapterSerde(serde);
+        this.#initIncrementCommand();
+        this.#initGetOrAddCommand();
     }
 
-    private initGetOrAddCommand(): void {
-        if (typeof this.database.eridu_cache_get_or_add === "function") {
+    #initGetOrAddCommand(): void {
+        if (typeof this.#database.eridu_cache_get_or_add === "function") {
             return;
         }
 
-        this.database.defineCommand("eridu_cache_get_or_add", {
+        this.#database.defineCommand("eridu_cache_get_or_add", {
             numberOfKeys: 1,
             lua: `
                 local key = KEYS[1]
@@ -119,22 +119,22 @@ export class RedisCacheAdapter<
         valueToAdd: InvocableFn<[], Promisable<TType>>,
         ttl: Date | null,
     ): Promise<TType> {
-        const serializedValue = this.serde.serialize(valueToAdd());
+        const serializedValue = this.#serde.serialize(valueToAdd());
         const ttlInMs = ttl?.getTime() ?? -1;
-        const result = await this.database.eridu_cache_get_or_add(
+        const result = await this.#database.eridu_cache_get_or_add(
             key,
             serializedValue,
             ttlInMs,
         );
-        return this.serde.deserialize(result);
+        return this.#serde.deserialize(result);
     }
 
-    private initIncrementCommand(): void {
-        if (typeof this.database.eridu_cache_increment === "function") {
+    #initIncrementCommand(): void {
+        if (typeof this.#database.eridu_cache_increment === "function") {
             return;
         }
 
-        this.database.defineCommand("eridu_cache_increment", {
+        this.#database.defineCommand("eridu_cache_increment", {
             numberOfKeys: 1,
             lua: `
                 local hasKey = redis.call("exists", KEYS[1])
@@ -149,28 +149,28 @@ export class RedisCacheAdapter<
     }
 
     async get(key: string): Promise<TType | null> {
-        const value = await this.database.get(key);
+        const value = await this.#database.get(key);
         if (value === null) {
             return null;
         }
-        return this.serde.deserialize(value);
+        return this.#serde.deserialize(value);
     }
 
     async getAndRemove(key: string): Promise<TType | null> {
-        const value = await this.database.getdel(key);
+        const value = await this.#database.getdel(key);
         if (value === null) {
             return null;
         }
-        return this.serde.deserialize(value);
+        return this.#serde.deserialize(value);
     }
 
     async add(key: string, value: TType, ttl: Date | null): Promise<boolean> {
-        const serializedValue = this.serde.serialize(value);
+        const serializedValue = this.#serde.serialize(value);
         if (ttl === null) {
-            const result = await this.database.set(key, serializedValue, "NX");
+            const result = await this.#database.set(key, serializedValue, "NX");
             return result === "OK";
         }
-        const result = await this.database.set(
+        const result = await this.#database.set(
             key,
             serializedValue,
             "PXAT",
@@ -181,12 +181,16 @@ export class RedisCacheAdapter<
     }
 
     async put(key: string, value: TType, ttl: Date | null): Promise<boolean> {
-        const serializedValue = this.serde.serialize(value);
+        const serializedValue = this.#serde.serialize(value);
         if (ttl === null) {
-            const result = await this.database.set(key, serializedValue, "GET");
+            const result = await this.#database.set(
+                key,
+                serializedValue,
+                "GET",
+            );
             return result !== null;
         }
-        const result = await this.database.set(
+        const result = await this.#database.set(
             key,
             serializedValue,
             "PXAT",
@@ -197,9 +201,9 @@ export class RedisCacheAdapter<
     }
 
     async update(key: string, value: TType): Promise<boolean> {
-        const result = await this.database.set(
+        const result = await this.#database.set(
             key,
-            this.serde.serialize(value),
+            this.#serde.serialize(value),
             "XX",
         );
         return result === "OK";
@@ -207,14 +211,14 @@ export class RedisCacheAdapter<
 
     async increment(key: string, value: number): Promise<boolean> {
         try {
-            const redisResult = await this.database.eridu_cache_increment(
+            const redisResult = await this.#database.eridu_cache_increment(
                 key,
-                this.serde.serialize(value),
+                this.#serde.serialize(value),
             );
             const keyExists = redisResult === 1;
             return keyExists;
         } catch (error: unknown) {
-            if (!RedisCacheAdapter.isRedisTypeError(error)) {
+            if (!RedisCacheAdapter.#isRedisTypeError(error)) {
                 throw error;
             }
             throw new TypeError(
@@ -224,21 +228,21 @@ export class RedisCacheAdapter<
     }
 
     async removeMany(keys: Array<string>): Promise<boolean> {
-        const deleteResult = await this.database.del(...keys);
+        const deleteResult = await this.#database.del(...keys);
         return deleteResult > 0;
     }
 
-    private async removeAll(): Promise<void> {
-        await this.database.flushdb();
+    async #removeAll(): Promise<void> {
+        await this.#database.flushdb();
     }
 
     async removeByPrefix(prefix: string): Promise<void> {
         if (prefix === "") {
-            await this.removeAll();
+            await this.#removeAll();
             return;
         }
-        for await (const elements of this.database.scanStream({
-            match: `${RedisCacheAdapter.escapeRedisChars(prefix)}*`,
+        for await (const elements of this.#database.scanStream({
+            match: `${RedisCacheAdapter.#escapeRedisChars(prefix)}*`,
         })) {
             if (!Array.isArray(elements)) {
                 throw UnexpectedError.create(
@@ -257,7 +261,7 @@ export class RedisCacheAdapter<
                 continue;
             }
 
-            await this.database.del(strElements);
+            await this.#database.del(strElements);
         }
     }
 }

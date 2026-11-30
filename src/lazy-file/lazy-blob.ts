@@ -12,11 +12,11 @@ import type { LazyableFileContent } from "@/lazy-file/types.js";
  * @group Derivables
  */
 export class LazyBlob extends Blob {
-    private readonly content: BlobContent;
+    readonly #content: BlobContent;
 
     constructor(blobParts: LazyableFileContent, options?: BlobPropertyBag) {
         super([], options);
-        this.content = new BlobContent(
+        this.#content = new BlobContent(
             resolveLazyableFileContent(blobParts),
             (...args) => new LazyBlob(...args),
         );
@@ -28,7 +28,7 @@ export class LazyBlob extends Blob {
      * [MDN Reference](https://developer.mozilla.org/en-US/docs/Web/API/Blob/arrayBuffer)
      */
     override async arrayBuffer(): Promise<ArrayBuffer> {
-        return this.content.arrayBuffer();
+        return this.#content.arrayBuffer();
     }
 
     /**
@@ -37,7 +37,7 @@ export class LazyBlob extends Blob {
      * [MDN Reference](https://developer.mozilla.org/en-US/docs/Web/API/Blob/bytes)
      */
     override async bytes(): Promise<Uint8Array<ArrayBuffer>> {
-        return this.content.bytes();
+        return this.#content.bytes();
     }
 
     /**
@@ -46,7 +46,7 @@ export class LazyBlob extends Blob {
      * [MDN Reference](https://developer.mozilla.org/en-US/docs/Web/API/Blob/size)
      */
     override get size(): number {
-        return this.content.size;
+        return this.#content.size;
     }
 
     /**
@@ -55,7 +55,7 @@ export class LazyBlob extends Blob {
      * [MDN Reference](https://developer.mozilla.org/en-US/docs/Web/API/Blob/slice)
      */
     override slice(start?: number, end?: number, contentType?: string): Blob {
-        return this.content.slice(start, end, contentType);
+        return this.#content.slice(start, end, contentType);
     }
 
     /**
@@ -64,7 +64,7 @@ export class LazyBlob extends Blob {
      * [MDN Reference](https://developer.mozilla.org/en-US/docs/Web/API/Blob/stream)
      */
     override stream(): ReadableStream<Uint8Array<ArrayBuffer>> {
-        return this.content.stream();
+        return this.#content.stream();
     }
 
     /**
@@ -73,6 +73,6 @@ export class LazyBlob extends Blob {
      * [MDN Reference](https://developer.mozilla.org/en-US/docs/Web/API/Blob/text)
      */
     override async text(): Promise<string> {
-        return this.content.text();
+        return this.#content.text();
     }
 }

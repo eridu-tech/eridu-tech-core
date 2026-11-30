@@ -54,16 +54,18 @@ export type CacheResolverSettings<
 export class CacheResolver<TAdapters extends string = string, TType = unknown>
     implements ICacheResolver<TAdapters, TType>, IInitizable
 {
-    constructor(
-        private readonly settings: CacheResolverSettings<TAdapters, TType>,
-    ) {}
+    readonly #settings: CacheResolverSettings<TAdapters, TType>;
 
-    private readonly factories = {} as Partial<Record<TAdapters, Cache<TType>>>;
+    constructor(settings: CacheResolverSettings<TAdapters, TType>) {
+        this.#settings = settings;
+    }
+
+    readonly #factories = {} as Partial<Record<TAdapters, Cache<TType>>>;
 
     init(): void {
-        const { adapters, ...rest } = this.settings;
+        const { adapters, ...rest } = this.#settings;
         for (const adapterName in adapters) {
-            const adapter = this.settings.adapters[adapterName];
+            const adapter = this.#settings.adapters[adapterName];
             if (adapter === undefined) {
                 continue;
             }
@@ -71,24 +73,24 @@ export class CacheResolver<TAdapters extends string = string, TType = unknown>
                 ...rest,
                 adapter,
             });
-            this.factories[adapterName] = factory as Cache<TType>;
+            this.#factories[adapterName] = factory as Cache<TType>;
         }
     }
 
     use(
-        adapterName: TAdapters | undefined = this.settings.defaultAdapter,
+        adapterName: TAdapters | undefined = this.#settings.defaultAdapter,
     ): ICache<TType> {
         if (adapterName === undefined) {
             throw DefaultAdapterNotDefinedError.create(
                 Cache.name,
-                Object.keys(this.settings.adapters),
+                Object.keys(this.#settings.adapters),
             );
         }
-        const cache = this.factories[adapterName];
+        const cache = this.#factories[adapterName];
         if (cache === undefined) {
             throw UnregisteredAdapterError.create(
                 adapterName,
-                Object.keys(this.settings.adapters),
+                Object.keys(this.#settings.adapters),
             );
         }
         return cache;

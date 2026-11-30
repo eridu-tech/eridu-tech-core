@@ -87,12 +87,12 @@ export type KyselyCircuitBreakerAdapterSettings = {
 export class KyselyCircuitBreakerAdapter
     implements ICircuitBreakerAdapter, IAsyncInitizable, IAsyncDeinitizable
 {
-    private readonly adapter: ICircuitBreakerAdapter;
-    private readonly trxCtx: Pick<
+    readonly #adapter: ICircuitBreakerAdapter;
+    readonly #trxCtx: Pick<
         ITransactionContext<Kysely<KyselyCircuitBreakerTables>>,
         "client" | "current"
     >;
-    private readonly isPostgres: boolean;
+    readonly #isPostgres: boolean;
 
     constructor(settings: KyselyCircuitBreakerAdapterSettings) {
         const {
@@ -103,16 +103,17 @@ export class KyselyCircuitBreakerAdapter
                 failureThreshold: 5,
             },
         } = settings;
-        this.trxCtx = resolveTransactionAware(database);
-        this.isPostgres =
-            this.trxCtx.client.getExecutor().adapter instanceof PostgresAdapter;
-        this.adapter = this.selectBreaker(
+        this.#trxCtx = resolveTransactionAware(database);
+        this.#isPostgres =
+            this.#trxCtx.client.getExecutor().adapter instanceof
+            PostgresAdapter;
+        this.#adapter = this.#selectBreaker(
             serializeCircuitBreakerPolicySettingsEnum(circuitBreakerPolicy),
             serializeBackoffSettingsEnum(backoffPolicy),
         );
     }
 
-    private selectBreaker(
+    #selectBreaker(
         circuitBreakerPolicy: Required<SerializedCircuitBreakerPolicySettingsEnum>,
         backoffPolicy: Required<SerializedBackoffSettingsEnum>,
     ): ICircuitBreakerAdapter {
@@ -120,23 +121,23 @@ export class KyselyCircuitBreakerAdapter
             return new KyselyConsecutiveBreaker(
                 circuitBreakerPolicy,
                 backoffPolicy,
-                this.trxCtx,
-                this.isPostgres,
+                this.#trxCtx,
+                this.#isPostgres,
             );
         }
         if (circuitBreakerPolicy.type === BREAKER_POLICIES.SAMPLING) {
             return new KyselySamplingBreaker(
                 circuitBreakerPolicy,
                 backoffPolicy,
-                this.trxCtx,
-                this.isPostgres,
+                this.#trxCtx,
+                this.#isPostgres,
             );
         }
         return new KyselyCountBreaker(
             circuitBreakerPolicy,
             backoffPolicy,
-            this.trxCtx,
-            this.isPostgres,
+            this.#trxCtx,
+            this.#isPostgres,
         );
     }
 
@@ -145,13 +146,13 @@ export class KyselyCircuitBreakerAdapter
      * Note the `init` method needs to be called once before using the adapter.
      */
     async init(): Promise<void> {
-        await this.trxCtx.client.schema
+        await this.#trxCtx.client.schema
             .createTable("circuitBreaker")
             .ifNotExists()
             .addColumn("key", "varchar(255)", (col) =>
                 col.primaryKey().notNull(),
             )
-            .addColumn("data", this.isPostgres ? "jsonb" : "json", (col) =>
+            .addColumn("data", this.#isPostgres ? "jsonb" : "json", (col) =>
                 col.notNull(),
             )
             .addColumn("lastTransitionFrom", "varchar(255)")
@@ -163,7 +164,7 @@ export class KyselyCircuitBreakerAdapter
      * Note all circuit breaker data will be removed.
      */
     async deInit(): Promise<void> {
-        await this.trxCtx.client.schema
+        await this.#trxCtx.client.schema
             .dropTable("circuitBreaker")
             .ifExists()
             .execute();
@@ -173,41 +174,41 @@ export class KyselyCircuitBreakerAdapter
      * Returns the stored state for `key`, or `CLOSED` when nothing is stored yet.
      */
     getState(key: string): Promise<CircuitBreakerState> {
-        return this.adapter.getState(key);
+        return this.#adapter.getState(key);
     }
 
     /**
      * Evaluates the breaker policy for `key` and returns the resulting transition.
      */
     updateState(key: string): Promise<CircuitBreakerStateTransition> {
-        return this.adapter.updateState(key);
+        return this.#adapter.updateState(key);
     }
 
     /**
      * Records a failure for `key`.
      */
     trackFailure(key: string): Promise<void> {
-        return this.adapter.trackFailure(key);
+        return this.#adapter.trackFailure(key);
     }
 
     /**
      * Records a success for `key`.
      */
     trackSuccess(key: string): Promise<void> {
-        return this.adapter.trackSuccess(key);
+        return this.#adapter.trackSuccess(key);
     }
 
     /**
      * Forces `key` into the `ISOLATED` state.
      */
     isolate(key: string): Promise<void> {
-        return this.adapter.isolate(key);
+        return this.#adapter.isolate(key);
     }
 
     /**
      * Removes the stored state for `key`.
      */
     reset(key: string): Promise<void> {
-        return this.adapter.reset(key);
+        return this.#adapter.reset(key);
     }
 }

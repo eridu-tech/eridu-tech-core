@@ -51,9 +51,9 @@ export type SftpServerSettings = {
  * @internal
  */
 export class SftpServer implements ITestServer<SftpClient.ConnectOptions> {
-    private static readonly SFTP_IMAGE = "atmoz/sftp";
-    private startedContainer: StartedTestContainer | null = null;
-    private readonly settings: Required<SftpServerSettings>;
+    static readonly #SFTP_IMAGE = "atmoz/sftp";
+    #startedContainer: StartedTestContainer | null = null;
+    readonly #settings: Required<SftpServerSettings>;
 
     constructor(settings: SftpServerSettings = {}) {
         const {
@@ -65,7 +65,7 @@ export class SftpServer implements ITestServer<SftpClient.ConnectOptions> {
             env = {},
         } = settings;
 
-        this.settings = {
+        this.#settings = {
             USER_NAME,
             USER_PASS,
             SFTP_PORT,
@@ -76,13 +76,13 @@ export class SftpServer implements ITestServer<SftpClient.ConnectOptions> {
     }
 
     async init(): Promise<void> {
-        this.startedContainer = await new GenericContainer(
-            SftpServer.SFTP_IMAGE,
+        this.#startedContainer = await new GenericContainer(
+            SftpServer.#SFTP_IMAGE,
         )
-            .withExposedPorts(this.settings.SFTP_PORT)
-            .withEnvironment(this.settings.env)
+            .withExposedPorts(this.#settings.SFTP_PORT)
+            .withEnvironment(this.#settings.env)
             .withCommand([
-                `${this.settings.USER_NAME}:${this.settings.USER_PASS}:::${this.settings.HOME_DIRECTORY}`,
+                `${this.#settings.USER_NAME}:${this.#settings.USER_PASS}:::${this.#settings.HOME_DIRECTORY}`,
             ])
             .withWaitStrategy(
                 Wait.forAll([
@@ -91,35 +91,35 @@ export class SftpServer implements ITestServer<SftpClient.ConnectOptions> {
                     // arguments, so regex syntax such as `\\.` or the surrounding
                     // slashes would never match the container output.
                     Wait.forLogMessage(
-                        `Server listening on 0.0.0.0 port ${String(this.settings.SFTP_PORT)}.`,
+                        `Server listening on 0.0.0.0 port ${String(this.#settings.SFTP_PORT)}.`,
                     ),
                 ]).withStartupTimeout(
-                    this.settings.startupTimeout.toMilliseconds(),
+                    this.#settings.startupTimeout.toMilliseconds(),
                 ),
             )
             .start();
     }
 
     async deInit(): Promise<void> {
-        await this.startedContainer?.stop();
+        await this.#startedContainer?.stop();
     }
 
-    private requireContainer(): StartedTestContainer {
-        if (this.startedContainer === null) {
+    #requireContainer(): StartedTestContainer {
+        if (this.#startedContainer === null) {
             throw UnexpectedError.create(
                 "SftpServer.init() must be called before using the server",
             );
         }
-        return this.startedContainer;
+        return this.#startedContainer;
     }
 
     getSettings(): SftpClient.ConnectOptions {
-        const container = this.requireContainer();
+        const container = this.#requireContainer();
         return {
             host: container.getHost(),
-            port: container.getMappedPort(this.settings.SFTP_PORT),
-            username: this.settings.USER_NAME,
-            password: this.settings.USER_PASS,
+            port: container.getMappedPort(this.#settings.SFTP_PORT),
+            username: this.#settings.USER_NAME,
+            password: this.#settings.USER_PASS,
         };
     }
 
@@ -127,6 +127,6 @@ export class SftpServer implements ITestServer<SftpClient.ConnectOptions> {
      * Absolute path of the directory the SFTP user is chrooted to.
      */
     getHomeDirectory(): string {
-        return `/${this.settings.HOME_DIRECTORY.replace(/^\/+/, "")}`;
+        return `/${this.#settings.HOME_DIRECTORY.replace(/^\/+/, "")}`;
     }
 }

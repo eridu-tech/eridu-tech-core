@@ -13,13 +13,19 @@ import type {
  * @internal
  */
 export class AsyncTapIterable<TInput> implements AsyncIterable<TInput> {
+    #collection: IAsyncCollection<TInput>;
+    #callback: AsyncTap<IAsyncCollection<TInput>>;
+
     constructor(
-        private collection: IAsyncCollection<TInput>,
-        private callback: AsyncTap<IAsyncCollection<TInput>>,
-    ) {}
+        collection: IAsyncCollection<TInput>,
+        callback: AsyncTap<IAsyncCollection<TInput>>,
+    ) {
+        this.#collection = collection;
+        this.#callback = callback;
+    }
 
     async *[Symbol.asyncIterator](): AsyncIterator<TInput> {
-        await resolveInvocable(this.callback)(this.collection);
-        yield* this.collection;
+        await resolveInvocable(this.#callback)(this.#collection);
+        yield* this.#collection;
     }
 }

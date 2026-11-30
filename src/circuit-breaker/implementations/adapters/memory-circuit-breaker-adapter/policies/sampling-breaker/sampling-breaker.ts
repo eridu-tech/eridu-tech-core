@@ -37,11 +37,11 @@ type ProccesedMetricData = {
  * @internal
  */
 export class SamplingBreaker implements ICircuitBreakerPolicy<SamplingBreakerMetrics> {
-    private readonly failureThreshold: number;
-    private readonly successThreshold: number;
-    private readonly timeSpan: TimeSpan;
-    private readonly sampleTimeSpan: TimeSpan;
-    private readonly minimumRps: number;
+    readonly #failureThreshold: number;
+    readonly #successThreshold: number;
+    readonly #timeSpan: TimeSpan;
+    readonly #sampleTimeSpan: TimeSpan;
+    readonly #minimumRps: number;
 
     constructor(settings: SamplingBreakerSettings = {}) {
         const {
@@ -52,11 +52,11 @@ export class SamplingBreaker implements ICircuitBreakerPolicy<SamplingBreakerMet
             minimumRps,
         } = resolveSamplingBreakerSettings(settings);
 
-        this.failureThreshold = failureThreshold;
-        this.successThreshold = successThreshold;
-        this.timeSpan = TimeSpan.fromTimeSpan(timeSpan);
-        this.sampleTimeSpan = TimeSpan.fromTimeSpan(sampleTimeSpan);
-        this.minimumRps = minimumRps;
+        this.#failureThreshold = failureThreshold;
+        this.#successThreshold = successThreshold;
+        this.#timeSpan = TimeSpan.fromTimeSpan(timeSpan);
+        this.#sampleTimeSpan = TimeSpan.fromTimeSpan(sampleTimeSpan);
+        this.#minimumRps = minimumRps;
     }
 
     initialMetrics(): SamplingBreakerMetrics {
@@ -65,7 +65,7 @@ export class SamplingBreaker implements ICircuitBreakerPolicy<SamplingBreakerMet
         };
     }
 
-    private static getProccesedMetricData(
+    static #getProccesedMetricData(
         currentMetrics: SamplingBreakerMetrics,
     ): ProccesedMetricData {
         let totalFailures = 0;
@@ -82,8 +82,8 @@ export class SamplingBreaker implements ICircuitBreakerPolicy<SamplingBreakerMet
         };
     }
 
-    private isMiniumNotMet(total: number): boolean {
-        return total < Math.ceil(this.timeSpan.toSeconds() * this.minimumRps);
+    #isMiniumNotMet(total: number): boolean {
+        return total < Math.ceil(this.#timeSpan.toSeconds() * this.#minimumRps);
     }
 
     whenClosed(
@@ -91,13 +91,13 @@ export class SamplingBreaker implements ICircuitBreakerPolicy<SamplingBreakerMet
         _currentDate: Date,
     ): ClosedTransitions {
         const { total, totalFailures } =
-            SamplingBreaker.getProccesedMetricData(currentMetrics);
+            SamplingBreaker.#getProccesedMetricData(currentMetrics);
 
-        if (this.isMiniumNotMet(total)) {
+        if (this.#isMiniumNotMet(total)) {
             return CLOSED_TRANSITIONS.NONE;
         }
 
-        const failureCount = Math.ceil(this.failureThreshold * total);
+        const failureCount = Math.ceil(this.#failureThreshold * total);
         const hasFailed = totalFailures > failureCount;
         if (hasFailed) {
             return CLOSED_TRANSITIONS.TO_OPEN;
@@ -111,13 +111,13 @@ export class SamplingBreaker implements ICircuitBreakerPolicy<SamplingBreakerMet
         _currentDate: Date,
     ): HalfOpenTransitions {
         const { total, totalSuccesses } =
-            SamplingBreaker.getProccesedMetricData(currentMetrics);
+            SamplingBreaker.#getProccesedMetricData(currentMetrics);
 
-        if (this.isMiniumNotMet(total)) {
+        if (this.#isMiniumNotMet(total)) {
             return HALF_OPEN_TRANSITIONS.NONE;
         }
 
-        const successCount = Math.ceil(this.successThreshold * total);
+        const successCount = Math.ceil(this.#successThreshold * total);
         const hasSucceeded = totalSuccesses > successCount;
         if (hasSucceeded) {
             return HALF_OPEN_TRANSITIONS.TO_CLOSED;
@@ -125,37 +125,37 @@ export class SamplingBreaker implements ICircuitBreakerPolicy<SamplingBreakerMet
         return HALF_OPEN_TRANSITIONS.TO_OPEN;
     }
 
-    private isWithinWindow(currentDate: Date) {
+    #isWithinWindow(currentDate: Date) {
         return (sample: Sample): boolean => {
-            const windowStart = this.timeSpan.toStartDate(currentDate);
-            const sampleEnd = this.sampleTimeSpan.toEndDate(
+            const windowStart = this.#timeSpan.toStartDate(currentDate);
+            const sampleEnd = this.#sampleTimeSpan.toEndDate(
                 new Date(sample.startedAt),
             );
             return sampleEnd >= windowStart;
         };
     }
 
-    private hasSampleEnded(sample: Sample, currentDate: Date): boolean {
+    #hasSampleEnded(sample: Sample, currentDate: Date): boolean {
         return (
-            this.sampleTimeSpan.toEndDate(new Date(sample.startedAt)) <=
+            this.#sampleTimeSpan.toEndDate(new Date(sample.startedAt)) <=
             currentDate
         );
     }
 
-    private track(
+    #track(
         success: boolean,
         currentState: CircuitBreakerTrackState<SamplingBreakerMetrics>,
         settings: CircuitBreakerTrackSettings<SamplingBreakerMetrics>,
     ): SamplingBreakerMetrics {
         const samples = [...currentState.metrics.samples].filter(
-            this.isWithinWindow(settings.currentDate),
+            this.#isWithinWindow(settings.currentDate),
         );
 
         const lastSample = samples.at(-1);
         let currentSample: Sample;
         if (
             lastSample === undefined ||
-            this.hasSampleEnded(lastSample, settings.currentDate)
+            this.#hasSampleEnded(lastSample, settings.currentDate)
         ) {
             currentSample = {
                 failures: 0,
@@ -183,14 +183,14 @@ export class SamplingBreaker implements ICircuitBreakerPolicy<SamplingBreakerMet
         currentState: CircuitBreakerTrackState<SamplingBreakerMetrics>,
         settings: CircuitBreakerTrackSettings<SamplingBreakerMetrics>,
     ): SamplingBreakerMetrics {
-        return this.track(false, currentState, settings);
+        return this.#track(false, currentState, settings);
     }
 
     trackSuccess(
         currentState: CircuitBreakerTrackState<SamplingBreakerMetrics>,
         settings: CircuitBreakerTrackSettings<SamplingBreakerMetrics>,
     ): SamplingBreakerMetrics {
-        return this.track(true, currentState, settings);
+        return this.#track(true, currentState, settings);
     }
 
     isEqual(

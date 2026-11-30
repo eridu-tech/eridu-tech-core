@@ -8,18 +8,28 @@ import { normalizeSliceIndex } from "@/lazy-file/get-offset-size.js";
  * @internal
  */
 export class ToSlicedStream implements AsyncIterable<Uint8Array<ArrayBuffer>> {
+    readonly #stream: AsyncIterable<Uint8Array<ArrayBuffer>>;
+    readonly #totalByteLength: number;
+    readonly #start: number;
+    readonly #end: number | undefined;
+
     constructor(
-        private readonly stream: AsyncIterable<Uint8Array<ArrayBuffer>>,
-        private readonly totalByteLength: number,
-        private readonly start: number,
-        private readonly end: number | undefined,
-    ) {}
+        stream: AsyncIterable<Uint8Array<ArrayBuffer>>,
+        totalByteLength: number,
+        start: number,
+        end: number | undefined,
+    ) {
+        this.#stream = stream;
+        this.#totalByteLength = totalByteLength;
+        this.#start = start;
+        this.#end = end;
+    }
 
     async *[Symbol.asyncIterator](): AsyncIterator<Uint8Array<ArrayBuffer>> {
-        const start = normalizeSliceIndex(this.start, this.totalByteLength);
+        const start = normalizeSliceIndex(this.#start, this.#totalByteLength);
         const end = normalizeSliceIndex(
-            this.end ?? this.totalByteLength,
-            this.totalByteLength,
+            this.#end ?? this.#totalByteLength,
+            this.#totalByteLength,
         );
 
         if (start >= end) {
@@ -27,7 +37,7 @@ export class ToSlicedStream implements AsyncIterable<Uint8Array<ArrayBuffer>> {
         }
 
         let offset = 0;
-        for await (const chunk of this.stream) {
+        for await (const chunk of this.#stream) {
             const chunkStart = offset;
             const chunkEnd = offset + chunk.byteLength;
             offset = chunkEnd;

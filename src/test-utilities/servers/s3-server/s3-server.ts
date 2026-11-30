@@ -74,9 +74,9 @@ export type S3ServerSettings = {
  * @internal
  */
 export class S3Server implements ITestServer<S3ClientConfig> {
-    private static readonly S3_IMAGE = "dxflrs/garage:v2.4.1";
-    private startedContainer: StartedTestContainer | null = null;
-    private readonly settings: Required<S3ServerSettings>;
+    static readonly #S3_IMAGE = "dxflrs/garage:v2.4.1";
+    #startedContainer: StartedTestContainer | null = null;
+    readonly #settings: Required<S3ServerSettings>;
 
     constructor(settings: S3ServerSettings = {}) {
         const {
@@ -93,7 +93,7 @@ export class S3Server implements ITestServer<S3ClientConfig> {
             env = {},
         } = settings;
 
-        this.settings = {
+        this.#settings = {
             BUCKET,
             ACCESS_KEY_ID,
             SECRET_ACCESS_KEY,
@@ -111,7 +111,7 @@ export class S3Server implements ITestServer<S3ClientConfig> {
     // Garage requires a configuration file, the `--single-node` and
     // `--default-bucket` flags create the cluster layout, the access key and the
     // bucket used by the tests.
-    private getConfig(): string {
+    #getConfig(): string {
         return `
 metadata_dir = "/tmp/meta"
 data_dir = "/tmp/data"
@@ -119,33 +119,33 @@ db_engine = "sqlite"
 
 replication_factor = 1
 
-rpc_bind_addr = "[::]:${String(this.settings.RPC_PORT)}"
-rpc_public_addr = "127.0.0.1:${String(this.settings.RPC_PORT)}"
-rpc_secret = "${this.settings.RPC_SECRET}"
+rpc_bind_addr = "[::]:${String(this.#settings.RPC_PORT)}"
+rpc_public_addr = "127.0.0.1:${String(this.#settings.RPC_PORT)}"
+rpc_secret = "${this.#settings.RPC_SECRET}"
 
 [s3_api]
-s3_region = "${this.settings.REGION}"
-api_bind_addr = "[::]:${String(this.settings.S3_PORT)}"
+s3_region = "${this.#settings.REGION}"
+api_bind_addr = "[::]:${String(this.#settings.S3_PORT)}"
 
 [s3_web]
-bind_addr = "[::]:${String(this.settings.WEB_PORT)}"
-root_domain = "${this.settings.ROOT_DOMAIN}"
+bind_addr = "[::]:${String(this.#settings.WEB_PORT)}"
+root_domain = "${this.#settings.ROOT_DOMAIN}"
 index = "index.html"
 `;
     }
 
     async init(): Promise<void> {
-        this.startedContainer = await new GenericContainer(S3Server.S3_IMAGE)
+        this.#startedContainer = await new GenericContainer(S3Server.#S3_IMAGE)
             .withCopyContentToContainer([
-                { content: this.getConfig(), target: "/etc/garage.toml" },
+                { content: this.#getConfig(), target: "/etc/garage.toml" },
             ])
             .withEnvironment({
-                ...this.settings.env,
-                GARAGE_DEFAULT_ACCESS_KEY: this.settings.ACCESS_KEY_ID,
-                GARAGE_DEFAULT_SECRET_KEY: this.settings.SECRET_ACCESS_KEY,
-                GARAGE_DEFAULT_BUCKET: this.settings.BUCKET,
+                ...this.#settings.env,
+                GARAGE_DEFAULT_ACCESS_KEY: this.#settings.ACCESS_KEY_ID,
+                GARAGE_DEFAULT_SECRET_KEY: this.#settings.SECRET_ACCESS_KEY,
+                GARAGE_DEFAULT_BUCKET: this.#settings.BUCKET,
             })
-            .withExposedPorts(this.settings.S3_PORT, this.settings.WEB_PORT)
+            .withExposedPorts(this.#settings.S3_PORT, this.#settings.WEB_PORT)
             .withCommand([
                 "/garage",
                 "server",
@@ -156,46 +156,46 @@ index = "index.html"
                 Wait.forLogMessage(
                     "S3 API server listening on",
                 ).withStartupTimeout(
-                    this.settings.startupTimeout.toMilliseconds(),
+                    this.#settings.startupTimeout.toMilliseconds(),
                 ),
             )
             .start();
     }
 
     async deInit(): Promise<void> {
-        await this.startedContainer?.stop();
+        await this.#startedContainer?.stop();
     }
 
-    private requireContainer(): StartedTestContainer {
-        if (this.startedContainer === null) {
+    #requireContainer(): StartedTestContainer {
+        if (this.#startedContainer === null) {
             throw UnexpectedError.create(
                 "S3Server.init() must be called before using the server",
             );
         }
-        return this.startedContainer;
+        return this.#startedContainer;
     }
 
     getBucket(): string {
-        return this.settings.BUCKET;
+        return this.#settings.BUCKET;
     }
 
     getEndpoint(): string {
-        const container = this.requireContainer();
-        return `http://${container.getHost()}:${String(container.getMappedPort(this.settings.S3_PORT))}`;
+        const container = this.#requireContainer();
+        return `http://${container.getHost()}:${String(container.getMappedPort(this.#settings.S3_PORT))}`;
     }
 
-    getBucketWebUrl(bucket: string = this.settings.BUCKET): string {
-        const container = this.requireContainer();
-        return `http://${bucket}${this.settings.ROOT_DOMAIN}:${String(container.getMappedPort(this.settings.WEB_PORT))}`;
+    getBucketWebUrl(bucket: string = this.#settings.BUCKET): string {
+        const container = this.#requireContainer();
+        return `http://${bucket}${this.#settings.ROOT_DOMAIN}:${String(container.getMappedPort(this.#settings.WEB_PORT))}`;
     }
 
     getSettings(): S3ClientConfig {
         return {
             endpoint: this.getEndpoint(),
-            region: this.settings.REGION,
+            region: this.#settings.REGION,
             credentials: {
-                accessKeyId: this.settings.ACCESS_KEY_ID,
-                secretAccessKey: this.settings.SECRET_ACCESS_KEY,
+                accessKeyId: this.#settings.ACCESS_KEY_ID,
+                secretAccessKey: this.#settings.SECRET_ACCESS_KEY,
             },
             forcePathStyle: true,
             // Garage rejects presigned uploads when the SDK attaches a

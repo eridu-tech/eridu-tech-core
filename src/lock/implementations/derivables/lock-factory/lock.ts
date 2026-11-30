@@ -71,12 +71,12 @@ export class Lock implements ILock, InternalSerdeIdentifiable {
         };
     }
 
-    private readonly adapter: ILockAdapter;
-    private readonly internalKey: string;
-    private readonly lockId: string;
-    private internalTtl: TimeSpan | null;
-    private readonly defaultRefreshTime: TimeSpan;
-    private readonly serializationId: string;
+    readonly #adapter: ILockAdapter;
+    readonly #internalKey: string;
+    readonly #lockId: string;
+    #internalTtl: TimeSpan | null;
+    readonly #defaultRefreshTime: TimeSpan;
+    readonly #serializationId: string;
 
     constructor(settings: LockSettings) {
         const {
@@ -88,12 +88,12 @@ export class Lock implements ILock, InternalSerdeIdentifiable {
             defaultRefreshTime,
         } = settings;
 
-        this.serializationId = serializationId ?? "";
-        this.adapter = adapter;
-        this.internalKey = key;
-        this.lockId = lockId;
-        this.internalTtl = ttl;
-        this.defaultRefreshTime = defaultRefreshTime;
+        this.#serializationId = serializationId ?? "";
+        this.#adapter = adapter;
+        this.#internalKey = key;
+        this.#lockId = lockId;
+        this.#internalTtl = ttl;
+        this.#defaultRefreshTime = defaultRefreshTime;
     }
 
     internalClassTag(): symbol {
@@ -101,7 +101,7 @@ export class Lock implements ILock, InternalSerdeIdentifiable {
     }
 
     internalSerializationId(): string {
-        return this.serializationId;
+        return this.#serializationId;
     }
 
     async runOrFail<TValue = void>(
@@ -130,43 +130,46 @@ export class Lock implements ILock, InternalSerdeIdentifiable {
     }
 
     async acquire(): Promise<boolean> {
-        return await this.adapter.acquire(
-            this.internalKey,
-            this.lockId,
-            this.internalTtl?.toEndDate() ?? null,
+        return await this.#adapter.acquire(
+            this.#internalKey,
+            this.#lockId,
+            this.#internalTtl?.toEndDate() ?? null,
         );
     }
 
     async acquireOrFail(): Promise<void> {
         const hasAcquired = await this.acquire();
         if (!hasAcquired) {
-            throw FailedAcquireLockError.create(this.internalKey);
+            throw FailedAcquireLockError.create(this.#internalKey);
         }
     }
 
     async release(): Promise<boolean> {
-        return await this.adapter.release(this.internalKey, this.lockId);
+        return await this.#adapter.release(this.#internalKey, this.#lockId);
     }
 
     async releaseOrFail(): Promise<void> {
         const hasRelased = await this.release();
         if (!hasRelased) {
-            throw FailedReleaseLockError.create(this.internalKey, this.lockId);
+            throw FailedReleaseLockError.create(
+                this.#internalKey,
+                this.#lockId,
+            );
         }
     }
 
     async forceRelease(): Promise<boolean> {
-        return await this.adapter.forceRelease(this.internalKey);
+        return await this.#adapter.forceRelease(this.#internalKey);
     }
 
-    async refresh(ttl: ITimeSpan = this.defaultRefreshTime): Promise<boolean> {
-        const hasRefreshed = await this.adapter.refresh(
-            this.internalKey,
-            this.lockId,
+    async refresh(ttl: ITimeSpan = this.#defaultRefreshTime): Promise<boolean> {
+        const hasRefreshed = await this.#adapter.refresh(
+            this.#internalKey,
+            this.#lockId,
             TimeSpan.fromTimeSpan(ttl).toEndDate(),
         );
         if (hasRefreshed) {
-            this.internalTtl = TimeSpan.fromTimeSpan(ttl);
+            this.#internalTtl = TimeSpan.fromTimeSpan(ttl);
         }
         return hasRefreshed;
     }
@@ -174,30 +177,33 @@ export class Lock implements ILock, InternalSerdeIdentifiable {
     async refreshOrFail(ttl?: ITimeSpan): Promise<void> {
         const hasRefreshed = await this.refresh(ttl);
         if (!hasRefreshed) {
-            throw FailedRefreshLockError.create(this.internalKey, this.lockId);
+            throw FailedRefreshLockError.create(
+                this.#internalKey,
+                this.#lockId,
+            );
         }
     }
 
     get key(): string {
-        return this.internalKey;
+        return this.#internalKey;
     }
 
     get id(): string {
-        return this.lockId;
+        return this.#lockId;
     }
 
     get ttl(): TimeSpan | null {
-        return this.internalTtl;
+        return this.#internalTtl;
     }
 
     async getState(): Promise<ILockState> {
-        const state = await this.adapter.getState(this.internalKey);
+        const state = await this.#adapter.getState(this.#internalKey);
         if (state === null) {
             return {
                 type: LOCK_STATE.EXPIRED,
             } satisfies ILockExpiredState;
         }
-        if (state.owner === this.lockId) {
+        if (state.owner === this.#lockId) {
             return {
                 type: LOCK_STATE.ACQUIRED,
                 remainingTime:
