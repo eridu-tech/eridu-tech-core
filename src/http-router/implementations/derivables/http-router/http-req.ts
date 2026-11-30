@@ -234,7 +234,7 @@ export class HttpReq implements IHttpReq {
         return new HttpReq(request, _rawParams);
     }
 
-    private static deserializeCookies(headers: Headers): StringInputs {
+    static #deserializeCookies(headers: Headers): StringInputs {
         const cookie = headers.get("Cookie");
         if (cookie === null) {
             return {};
@@ -265,7 +265,7 @@ export class HttpReq implements IHttpReq {
         return deserializedCookies;
     }
 
-    private static serializeCookies(cookies: StringInputs): string {
+    static #serializeCookies(cookies: StringInputs): string {
         return [...Object.entries(cookies)]
             .filter((part): part is [string, string] => {
                 const [_key, value] = part;
@@ -278,7 +278,7 @@ export class HttpReq implements IHttpReq {
             .trim();
     }
 
-    private static buildTestUrl(
+    static #buildTestUrl(
         hostname: string,
         url: string,
         searchParams: MultiStringInputs,
@@ -304,7 +304,7 @@ export class HttpReq implements IHttpReq {
         return url;
     }
 
-    private static buildTestHeaders(
+    static #buildTestHeaders(
         headers: StringInputs,
         cookies: StringInputs,
     ): Headers {
@@ -317,18 +317,18 @@ export class HttpReq implements IHttpReq {
             ),
         );
 
-        const cookiesFromHeaders = HttpReq.deserializeCookies(finalHeaders);
+        const cookiesFromHeaders = HttpReq.#deserializeCookies(finalHeaders);
 
         const finalCookies = {
             ...cookiesFromHeaders,
             ...cookies,
         };
-        finalHeaders.set("Cookie", HttpReq.serializeCookies(finalCookies));
+        finalHeaders.set("Cookie", HttpReq.#serializeCookies(finalCookies));
 
         return finalHeaders;
     }
 
-    private static buildJsonTestBody(
+    static #buildJsonTestBody(
         finalHeaders: Headers,
         body: TestReqJsonBody,
     ): string {
@@ -336,7 +336,7 @@ export class HttpReq implements IHttpReq {
         return JSON.stringify(body.data);
     }
 
-    private static buildUrlEncodedTestBody(
+    static #buildUrlEncodedTestBody(
         finalHeaders: Headers,
         body: TestReqUrlEncodedBody,
     ): string {
@@ -352,7 +352,7 @@ export class HttpReq implements IHttpReq {
         return String(searchParams);
     }
 
-    private static buildMultipartFormDataTestBody(
+    static #buildMultipartFormDataTestBody(
         finalHeaders: Headers,
         body: TestReqMultipartFormDataBody,
     ): FormData {
@@ -381,19 +381,19 @@ export class HttpReq implements IHttpReq {
         return formData;
     }
 
-    private static buildTestBody(
+    static #buildTestBody(
         finalHeaders: Headers,
         body: TestReqBody | undefined,
     ): any {
         let finalBody: any;
         if (body?.type === "application/json") {
-            return HttpReq.buildJsonTestBody(finalHeaders, body);
+            return HttpReq.#buildJsonTestBody(finalHeaders, body);
         }
         if (body?.type === "application/x-www-form-urlencoded") {
-            return HttpReq.buildUrlEncodedTestBody(finalHeaders, body);
+            return HttpReq.#buildUrlEncodedTestBody(finalHeaders, body);
         }
         if (body?.type === "multipart/form-data") {
-            return HttpReq.buildMultipartFormDataTestBody(finalHeaders, body);
+            return HttpReq.#buildMultipartFormDataTestBody(finalHeaders, body);
         }
         if (body?.type === "custom") {
             // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
@@ -429,12 +429,12 @@ export class HttpReq implements IHttpReq {
             body,
         } = settings;
 
-        const finalUrl = HttpReq.buildTestUrl(hostname, url, searchParams);
+        const finalUrl = HttpReq.#buildTestUrl(hostname, url, searchParams);
 
-        const finalHeaders = HttpReq.buildTestHeaders(headers, cookies);
+        const finalHeaders = HttpReq.#buildTestHeaders(headers, cookies);
 
         // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
-        const finalBody = HttpReq.buildTestBody(finalHeaders, body);
+        const finalBody = HttpReq.#buildTestBody(finalHeaders, body);
 
         const request = new Request(finalUrl, {
             headers: finalHeaders,
@@ -446,27 +446,30 @@ export class HttpReq implements IHttpReq {
         return new HttpReq(request, params);
     }
 
-    private constructor(
-        private readonly request: Request,
-        private readonly rawParamsData: StringInputs = {},
-    ) {}
+    readonly #request: Request;
+    readonly #rawParamsData: StringInputs;
+
+    private constructor(request: Request, rawParamsData: StringInputs = {}) {
+        this.#request = request;
+        this.#rawParamsData = rawParamsData;
+    }
 
     async *[Symbol.asyncIterator](): AsyncIterator<unknown> {
-        if (this.request.body) {
-            yield* this.request.body;
+        if (this.#request.body) {
+            yield* this.#request.body;
         }
     }
 
     text(): Promise<string> {
-        return this.request.text();
+        return this.#request.text();
     }
 
     get readableStream(): ReadableStream<unknown> | null {
-        return this.request.body;
+        return this.#request.body;
     }
 
     get signal(): AbortSignal {
-        return this.request.signal;
+        return this.#request.signal;
     }
 
     cookies(): StringInputs;
@@ -476,7 +479,7 @@ export class HttpReq implements IHttpReq {
     cookies(
         schema?: StandardSchemaV1<StringInputs, CoercibleStringInputs>,
     ): CoercibleStringInputs {
-        const cookies = HttpReq.deserializeCookies(this.request.headers);
+        const cookies = HttpReq.#deserializeCookies(this.#request.headers);
         if (schema === undefined) {
             return cookies;
         }
@@ -486,17 +489,17 @@ export class HttpReq implements IHttpReq {
     }
 
     get method(): HttpMethod {
-        return this.request.method;
+        return this.#request.method;
     }
 
     get url(): string {
-        return this.request.url;
+        return this.#request.url;
     }
 
     json(): Promise<unknown>;
     json<TJSon>(schema: StandardSchemaV1<unknown, TJSon>): Promise<TJSon>;
     async json(schema?: StandardSchemaV1): Promise<unknown> {
-        const json = await this.request.json();
+        const json = await this.#request.json();
         if (schema === undefined) {
             return json;
         }
@@ -505,20 +508,20 @@ export class HttpReq implements IHttpReq {
         });
     }
 
-    private rawFormDataPromise: Promise<FormData> | null = null;
+    #rawFormDataPromise: Promise<FormData> | null = null;
 
-    private async getRawFormDataPromise(): Promise<FormData> {
-        if (this.rawFormDataPromise === null) {
+    async #getRawFormDataPromise(): Promise<FormData> {
+        if (this.#rawFormDataPromise === null) {
             // eslint-disable-next-line @typescript-eslint/no-deprecated
-            this.rawFormDataPromise = this.request.formData();
-            return this.rawFormDataPromise;
+            this.#rawFormDataPromise = this.#request.formData();
+            return this.#rawFormDataPromise;
         }
-        return this.rawFormDataPromise;
+        return this.#rawFormDataPromise;
     }
 
     async formData(): Promise<RawFormData> {
         // eslint-disable-next-line @typescript-eslint/no-deprecated
-        const formData = await this.getRawFormDataPromise();
+        const formData = await this.#getRawFormDataPromise();
         const result: Record<
             string,
             OneOrArray<string> | OneOrArray<IHttpFile>
@@ -549,7 +552,7 @@ export class HttpReq implements IHttpReq {
         return result;
     }
 
-    private async rawFields(): Promise<MultiStringInputs> {
+    async #rawFields(): Promise<MultiStringInputs> {
         return Object.fromEntries(
             Object.entries(await this.formData()).filter(
                 (item): item is [string, OneOrArray<string>] => {
@@ -591,7 +594,7 @@ export class HttpReq implements IHttpReq {
             CoercibleMultiStringInputs
         >,
     ): Promise<CoercibleMultiStringInputs> {
-        const fields = await this.rawFields();
+        const fields = await this.#rawFields();
         if (schema === undefined) {
             return fields;
         }
@@ -600,7 +603,7 @@ export class HttpReq implements IHttpReq {
         });
     }
 
-    private async rawFiles(): Promise<Array<[string, OneOrArray<IHttpFile>]>> {
+    async #rawFiles(): Promise<Array<[string, OneOrArray<IHttpFile>]>> {
         return Object.entries(await this.formData()).filter(
             (item): item is [string, OneOrArray<IHttpFile>] => {
                 const [_key, value] = item;
@@ -613,8 +616,8 @@ export class HttpReq implements IHttpReq {
         );
     }
 
-    private async rawFileCollections(): Promise<HttpReqFiles> {
-        const rawFiles = await this.rawFiles();
+    async #rawFileCollections(): Promise<HttpReqFiles> {
+        const rawFiles = await this.#rawFiles();
         return Object.fromEntries(
             rawFiles.map<[string, IHttpFileCollection]>(([key, files]) => {
                 return [
@@ -625,7 +628,7 @@ export class HttpReq implements IHttpReq {
         );
     }
 
-    private static validateFileSize(
+    static #validateFileSize(
         staticFileDef: StaticFileDef,
         collection: IHttpFileCollection,
     ): string | null {
@@ -646,7 +649,7 @@ export class HttpReq implements IHttpReq {
         return null;
     }
 
-    private static validateContentType(
+    static #validateContentType(
         staticFileDef: StaticFileDef,
         collection: IHttpFileCollection,
     ): string | null {
@@ -663,7 +666,7 @@ export class HttpReq implements IHttpReq {
         return null;
     }
 
-    private static validateName(
+    static #validateName(
         staticFileDef: StaticFileDef,
         collection: IHttpFileCollection,
     ): string | null {
@@ -683,7 +686,7 @@ export class HttpReq implements IHttpReq {
         return null;
     }
 
-    private static validateFileAmount(
+    static #validateFileAmount(
         staticFileDef: StaticFileDef,
         collection: IHttpFileCollection,
     ): string | null {
@@ -708,15 +711,15 @@ export class HttpReq implements IHttpReq {
         return null;
     }
 
-    private static staticFileDefToDynamic(
+    static #staticFileDefToDynamic(
         staticFileDef: StaticFileDef,
     ): DynamicFileDef {
         return (collection) => {
             const results = [
-                HttpReq.validateFileAmount(staticFileDef, collection),
-                HttpReq.validateFileSize(staticFileDef, collection),
-                HttpReq.validateContentType(staticFileDef, collection),
-                HttpReq.validateName(staticFileDef, collection),
+                HttpReq.#validateFileAmount(staticFileDef, collection),
+                HttpReq.#validateFileSize(staticFileDef, collection),
+                HttpReq.#validateContentType(staticFileDef, collection),
+                HttpReq.#validateName(staticFileDef, collection),
             ];
 
             for (const result of results) {
@@ -728,7 +731,7 @@ export class HttpReq implements IHttpReq {
             return null;
         };
     }
-    private resolveFileInputDefs(
+    #resolveFileInputDefs(
         schema: FileInputs,
     ): Partial<Record<string, DynamicFileDef>> {
         return Object.fromEntries(
@@ -741,7 +744,7 @@ export class HttpReq implements IHttpReq {
                     if (def === undefined) {
                         return [field, def];
                     }
-                    return [field, HttpReq.staticFileDefToDynamic(def)];
+                    return [field, HttpReq.#staticFileDefToDynamic(def)];
                 },
             ),
         );
@@ -752,12 +755,12 @@ export class HttpReq implements IHttpReq {
         schema: TFiles,
     ): Promise<HttpReqFiles<TFiles>>;
     async files(schema?: FileInputs): Promise<HttpReqFiles> {
-        const fileCollections = await this.rawFileCollections();
+        const fileCollections = await this.#rawFileCollections();
         if (schema === undefined) {
             return fileCollections;
         }
-        const resolvedSchema = this.resolveFileInputDefs(schema);
-        HttpReq.validateFileCollections(resolvedSchema, fileCollections);
+        const resolvedSchema = this.#resolveFileInputDefs(schema);
+        HttpReq.#validateFileCollections(resolvedSchema, fileCollections);
         const fields = Object.keys(schema);
         return Object.fromEntries(
             Object.entries(fileCollections).filter(([field]) => {
@@ -766,7 +769,7 @@ export class HttpReq implements IHttpReq {
         );
     }
 
-    private static validateFileCollections(
+    static #validateFileCollections(
         resolvedSchema: Partial<Record<string, DynamicFileDef>>,
         fileCollections: Record<string, IHttpFileCollection>,
     ): void {
@@ -815,14 +818,14 @@ export class HttpReq implements IHttpReq {
         schema?: StandardSchemaV1<StringInputs, CoercibleStringInputs>,
     ): CoercibleStringInputs {
         if (schema === undefined) {
-            return this.rawParamsData;
+            return this.#rawParamsData;
         }
         return HttpReq.convertValidationErrorSync(() => {
-            return validateSync(schema, this.rawParamsData);
+            return validateSync(schema, this.#rawParamsData);
         });
     }
 
-    private rawSearchParams(): MultiStringInputs {
+    #rawSearchParams(): MultiStringInputs {
         const result: Record<string, OneOrArray<string>> = {};
         const searchParams = new URL(this.url).searchParams;
         for (const key of new Set(searchParams.keys())) {
@@ -847,7 +850,7 @@ export class HttpReq implements IHttpReq {
             CoercibleMultiStringInputs
         >,
     ): CoercibleStringInputs {
-        const searchParams = this.rawSearchParams();
+        const searchParams = this.#rawSearchParams();
         if (schema === undefined) {
             return searchParams;
         }
@@ -863,7 +866,7 @@ export class HttpReq implements IHttpReq {
     headers(
         schema?: StandardSchemaV1<StringInputs, CoercibleStringInputs>,
     ): CoercibleStringInputs {
-        const headers = Object.fromEntries(this.request.headers.entries());
+        const headers = Object.fromEntries(this.#request.headers.entries());
         if (schema === undefined) {
             return headers;
         }
@@ -873,18 +876,18 @@ export class HttpReq implements IHttpReq {
     }
 
     arrayBuffer(): Promise<ArrayBuffer> {
-        return this.request.arrayBuffer();
+        return this.#request.arrayBuffer();
     }
 
     bytes(): Promise<Uint8Array> {
-        return this.request.bytes();
+        return this.#request.bytes();
     }
 
     blob(): Promise<Blob> {
-        return this.request.blob();
+        return this.#request.blob();
     }
 
     get webReq(): Request {
-        return this.request;
+        return this.#request;
     }
 }

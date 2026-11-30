@@ -12,17 +12,23 @@ import type { AsyncIterableValue } from "@/utilities/_module-exports.js";
 export class AsyncZipIterable<TInput, TExtended> implements AsyncIterable<
     [TInput, TExtended]
 > {
+    #iterableA: AsyncIterableValue<TInput>;
+    #iterableB: AsyncIterableValue<TExtended>;
+
     constructor(
-        private iterableA: AsyncIterableValue<TInput>,
-        private iterableB: AsyncIterableValue<TExtended>,
-    ) {}
+        iterableA: AsyncIterableValue<TInput>,
+        iterableB: AsyncIterableValue<TExtended>,
+    ) {
+        this.#iterableA = iterableA;
+        this.#iterableB = iterableB;
+    }
 
     async *[Symbol.asyncIterator](): AsyncIterator<[TInput, TExtended]> {
-        const iteratorA = resolveAsyncIterableValue(this.iterableA)[
+        const iteratorA = resolveAsyncIterableValue(this.#iterableA)[
             Symbol.asyncIterator
         ]();
 
-        const iteratorB = resolveAsyncIterableValue(this.iterableB)[
+        const iteratorB = resolveAsyncIterableValue(this.#iterableB)[
             Symbol.asyncIterator
         ]();
 

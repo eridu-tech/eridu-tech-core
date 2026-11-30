@@ -42,20 +42,22 @@ class KyselyTableAliasCollector extends OperationNodeTransformer {
  * @internal
  */
 class KyselyTableNameTransformer extends OperationNodeTransformer {
-    constructor(
-        private readonly tableNames: KyselyTableNameMap,
-        private readonly aliases: ReadonlySet<string>,
-    ) {
+    readonly #tableNames: KyselyTableNameMap;
+    readonly #aliases: ReadonlySet<string>;
+
+    constructor(tableNames: KyselyTableNameMap, aliases: ReadonlySet<string>) {
         super();
+        this.#tableNames = tableNames;
+        this.#aliases = aliases;
     }
 
     protected override transformTable(node: TableNode): TableNode {
         const currentTableName = node.table.identifier.name;
-        if (this.aliases.has(currentTableName)) {
+        if (this.#aliases.has(currentTableName)) {
             return super.transformTable(node);
         }
 
-        const resolvedTableName = this.tableNames[currentTableName];
+        const resolvedTableName = this.#tableNames[currentTableName];
         if (
             resolvedTableName === undefined ||
             resolvedTableName === currentTableName
@@ -80,13 +82,17 @@ class KyselyTableNameTransformer extends OperationNodeTransformer {
  * @internal
  */
 export class WithKyselyTableName implements KyselyPlugin {
-    constructor(private readonly tableNames: KyselyTableNameMap) {}
+    readonly #tableNames: KyselyTableNameMap;
+
+    constructor(tableNames: KyselyTableNameMap) {
+        this.#tableNames = tableNames;
+    }
 
     transformQuery(args: PluginTransformQueryArgs): RootOperationNode {
         const aliasCollector = new KyselyTableAliasCollector();
         aliasCollector.transformNode(args.node);
         const transformer = new KyselyTableNameTransformer(
-            this.tableNames,
+            this.#tableNames,
             aliasCollector.aliases,
         );
         return transformer.transformNode(args.node, args.queryId);

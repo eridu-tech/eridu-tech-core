@@ -13,19 +13,25 @@ import type {
  * @internal
  */
 export class SkipUntilIterable<TInput> implements Iterable<TInput> {
+    #collection: ICollection<TInput>;
+    #predicateFn: PredicateInvocable<TInput, ICollection<TInput>>;
+
     constructor(
-        private collection: ICollection<TInput>,
-        private predicateFn: PredicateInvocable<TInput, ICollection<TInput>>,
-    ) {}
+        collection: ICollection<TInput>,
+        predicateFn: PredicateInvocable<TInput, ICollection<TInput>>,
+    ) {
+        this.#collection = collection;
+        this.#predicateFn = predicateFn;
+    }
 
     *[Symbol.iterator](): Iterator<TInput> {
         let hasMatched = false;
-        for (const [index, item] of this.collection.entries()) {
+        for (const [index, item] of this.#collection.entries()) {
             if (!hasMatched) {
-                hasMatched = resolveInvocable(this.predicateFn)(
+                hasMatched = resolveInvocable(this.#predicateFn)(
                     item,
                     index,
-                    this.collection,
+                    this.#collection,
                 );
             }
             if (hasMatched) {

@@ -57,16 +57,18 @@ export type FileStorageResolverSettings<TAdapters extends string = string> =
 export class FileStorageResolver<TAdapters extends string = string>
     implements IFileStorageResolver<TAdapters>, IInitizable
 {
-    constructor(
-        private readonly settings: FileStorageResolverSettings<TAdapters>,
-    ) {}
+    readonly #settings: FileStorageResolverSettings<TAdapters>;
 
-    private readonly storages = {} as Partial<Record<TAdapters, FileStorage>>;
+    constructor(settings: FileStorageResolverSettings<TAdapters>) {
+        this.#settings = settings;
+    }
+
+    readonly #storages = {} as Partial<Record<TAdapters, FileStorage>>;
 
     init(): void {
-        const { adapters, ...rest } = this.settings;
+        const { adapters, ...rest } = this.#settings;
         for (const adapterName in adapters) {
-            const adapter = this.settings.adapters[adapterName];
+            const adapter = this.#settings.adapters[adapterName];
             if (adapter === undefined) {
                 continue;
             }
@@ -76,24 +78,24 @@ export class FileStorageResolver<TAdapters extends string = string>
                 serializationId: adapterName,
             });
             factory.init();
-            this.storages[adapterName] = factory;
+            this.#storages[adapterName] = factory;
         }
     }
 
     use(
-        adapterName: TAdapters | undefined = this.settings.defaultAdapter,
+        adapterName: TAdapters | undefined = this.#settings.defaultAdapter,
     ): IFileStorage {
         if (adapterName === undefined) {
             throw DefaultAdapterNotDefinedError.create(
                 FileStorage.name,
-                Object.keys(this.settings.adapters),
+                Object.keys(this.#settings.adapters),
             );
         }
-        const factory = this.storages[adapterName];
+        const factory = this.#storages[adapterName];
         if (factory === undefined) {
             throw UnregisteredAdapterError.create(
                 adapterName,
-                Object.keys(this.settings.adapters),
+                Object.keys(this.#settings.adapters),
             );
         }
         return factory;

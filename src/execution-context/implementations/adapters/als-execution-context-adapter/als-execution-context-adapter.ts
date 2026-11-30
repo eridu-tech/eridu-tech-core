@@ -24,13 +24,13 @@ import type { InvocableFn } from "@/utilities/_module-exports.js";
 export class AlsExecutionContextAdapter<
     TValue,
 > implements IExecutionContextAdapter<TValue> {
-    private readonly als = new AsyncLocalStorage<TValue>();
+    readonly #als = new AsyncLocalStorage<TValue>();
 
     get(): TValue | null {
-        return this.als.getStore() ?? null;
+        return this.#als.getStore() ?? null;
     }
 
     run<TReturn>(context: TValue, fn: InvocableFn<[], TReturn>): TReturn {
-        return this.als.run(context, fn);
+        return this.#als.run(context, fn);
     }
 }

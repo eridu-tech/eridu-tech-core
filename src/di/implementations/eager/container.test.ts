@@ -86,21 +86,28 @@ class MockDatabase implements IDatabase {
 }
 
 class UserService implements IUserService {
-    constructor(private readonly db: IDatabase) {}
+    readonly #db: IDatabase;
+
+    constructor(db: IDatabase) {
+        this.#db = db;
+    }
     async getUser(id: string): Promise<{ name: string }> {
-        await this.db.query(`SELECT * FROM users WHERE id = ${id}`);
+        await this.#db.query(`SELECT * FROM users WHERE id = ${id}`);
         return { name: "John" };
     }
 }
 
 class UserController {
-    constructor(
-        private readonly userService: IUserService,
-        private readonly logger: ILogger,
-    ) {}
+    readonly #userService: IUserService;
+    readonly #logger: ILogger;
+
+    constructor(userService: IUserService, logger: ILogger) {
+        this.#userService = userService;
+        this.#logger = logger;
+    }
     async handleRequest(userId: string): Promise<void> {
-        const user = await this.userService.getUser(userId);
-        this.logger.log(`Found user: ${user.name}`);
+        const user = await this.#userService.getUser(userId);
+        this.#logger.log(`Found user: ${user.name}`);
     }
 }
 

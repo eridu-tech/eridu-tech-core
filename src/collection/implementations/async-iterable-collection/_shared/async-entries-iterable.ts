@@ -12,11 +12,15 @@ import type { AsyncIterableValue } from "@/utilities/_module-exports.js";
 export class AsyncEntriesIterable<TInput> implements AsyncIterable<
     [number, TInput]
 > {
-    constructor(private iterable: AsyncIterableValue<TInput>) {}
+    #iterable: AsyncIterableValue<TInput>;
+
+    constructor(iterable: AsyncIterableValue<TInput>) {
+        this.#iterable = iterable;
+    }
 
     async *[Symbol.asyncIterator](): AsyncIterator<[number, TInput]> {
         let index = 0;
-        for await (const item of resolveAsyncIterableValue(this.iterable)) {
+        for await (const item of resolveAsyncIterableValue(this.#iterable)) {
             yield [index, item];
             index++;
         }

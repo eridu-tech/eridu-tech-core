@@ -58,22 +58,20 @@ export class ProxyCircuitBreakerFactoryResolver<
 >
     implements ICircuitBreakerFactoryResolver<TAdapters>, ICircuitBreakerFactory
 {
-    private readonly container: Pick<IServiceResolver, "resolveOrFail">;
-    private readonly resolverToken: DiToken<
-        ICircuitBreakerFactoryResolver<TAdapters>
-    >;
+    readonly #container: Pick<IServiceResolver, "resolveOrFail">;
+    readonly #resolverToken: DiToken<ICircuitBreakerFactoryResolver<TAdapters>>;
 
     constructor(
         settings: ProxyCircuitBreakerFactoryResolverSettings<TAdapters>,
     ) {
-        this.container = settings.container;
-        this.resolverToken = settings.resolverToken;
+        this.#container = settings.container;
+        this.#resolverToken = settings.resolverToken;
     }
 
     use(adapterName?: TAdapters): ICircuitBreakerFactory {
         return new ProxyCircuitBreakerFactory(
-            this.container,
-            this.resolverToken,
+            this.#container,
+            this.#resolverToken,
             adapterName,
         );
     }

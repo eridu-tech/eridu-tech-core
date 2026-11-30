@@ -33,20 +33,20 @@ export class SharedLockSerdeTransformer implements ISerdeTransformer<
     ISharedLock,
     ISerializedSharedLock
 > {
-    private readonly adapter: ISharedLockAdapter;
-    private readonly defaultRefreshTime: TimeSpan;
-    private readonly serializationId: string;
+    readonly #adapter: ISharedLockAdapter;
+    readonly #defaultRefreshTime: TimeSpan;
+    readonly #serializationId: string;
 
     constructor(settings: SharedLockSerdeTransformerSettings) {
         const { adapter, defaultRefreshTime, serializationId } = settings;
 
-        this.serializationId = serializationId ?? "";
-        this.adapter = adapter;
-        this.defaultRefreshTime = defaultRefreshTime;
+        this.#serializationId = serializationId ?? "";
+        this.#adapter = adapter;
+        this.#defaultRefreshTime = defaultRefreshTime;
     }
 
     get name(): OneOrMore<string> {
-        return ["shared-lock", this.serializationId].filter(
+        return ["shared-lock", this.#serializationId].filter(
             (str) => str !== "",
         );
     }
@@ -60,7 +60,7 @@ export class SharedLockSerdeTransformer implements ISerdeTransformer<
         }
 
         const isSerlizationIdMathcing =
-            this.serializationId === value.internalSerializationId();
+            this.#serializationId === value.internalSerializationId();
 
         return isSerlizationIdMathcing;
     }
@@ -69,12 +69,12 @@ export class SharedLockSerdeTransformer implements ISerdeTransformer<
         const { key, lockId, limit, ttlInMs } = serializedValue;
         return new SharedLock({
             lockId,
-            adapter: this.adapter,
+            adapter: this.#adapter,
             key,
             limit,
-            serializationId: this.serializationId,
+            serializationId: this.#serializationId,
             ttl: ttlInMs === null ? null : TimeSpan.fromMilliseconds(ttlInMs),
-            defaultRefreshTime: this.defaultRefreshTime,
+            defaultRefreshTime: this.#defaultRefreshTime,
         });
     }
 

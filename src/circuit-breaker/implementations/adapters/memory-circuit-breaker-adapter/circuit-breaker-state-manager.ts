@@ -12,26 +12,32 @@ import type { CircuitBreakerUpdateStateFn } from "@/circuit-breaker/implementati
  * @internal
  */
 export class CircuitBreakerStateManager<TMetrics = unknown> {
+    readonly #circuitBreakerPolicy: InternalCircuitBreakerPolicy<TMetrics>;
+    readonly #backoffPolicy: BackoffPolicy;
+
     constructor(
-        private readonly circuitBreakerPolicy: InternalCircuitBreakerPolicy<TMetrics>,
-        private readonly backoffPolicy: BackoffPolicy,
-    ) {}
+        circuitBreakerPolicy: InternalCircuitBreakerPolicy<TMetrics>,
+        backoffPolicy: BackoffPolicy,
+    ) {
+        this.#circuitBreakerPolicy = circuitBreakerPolicy;
+        this.#backoffPolicy = backoffPolicy;
+    }
 
     updateState: CircuitBreakerUpdateStateFn<TMetrics> = (
         currentState,
         currentDate,
     ) => {
         if (currentState.type === CIRCUIT_BREAKER_STATE.CLOSED) {
-            return this.circuitBreakerPolicy.whenClosed(
+            return this.#circuitBreakerPolicy.whenClosed(
                 currentState,
                 currentDate,
             );
         }
 
         if (currentState.type === CIRCUIT_BREAKER_STATE.OPEN) {
-            return this.circuitBreakerPolicy.whenOpened(currentState, {
+            return this.#circuitBreakerPolicy.whenOpened(currentState, {
                 currentDate,
-                backoffPolicy: this.backoffPolicy,
+                backoffPolicy: this.#backoffPolicy,
             });
         }
 
@@ -39,7 +45,7 @@ export class CircuitBreakerStateManager<TMetrics = unknown> {
             return currentState;
         }
 
-        return this.circuitBreakerPolicy.whenHalfOpened(
+        return this.#circuitBreakerPolicy.whenHalfOpened(
             currentState,
             currentDate,
         );
@@ -50,14 +56,14 @@ export class CircuitBreakerStateManager<TMetrics = unknown> {
         currentDate,
     ) => {
         if (currentState.type === CIRCUIT_BREAKER_STATE.CLOSED) {
-            return this.circuitBreakerPolicy.trackFailureWhenClosed(
+            return this.#circuitBreakerPolicy.trackFailureWhenClosed(
                 currentState,
                 currentDate,
             );
         }
 
         if (currentState.type === CIRCUIT_BREAKER_STATE.HALF_OPEN) {
-            return this.circuitBreakerPolicy.trackFailureWhenHalfOpened(
+            return this.#circuitBreakerPolicy.trackFailureWhenHalfOpened(
                 currentState,
                 currentDate,
             );
@@ -71,14 +77,14 @@ export class CircuitBreakerStateManager<TMetrics = unknown> {
         currentDate,
     ) => {
         if (currentState.type === CIRCUIT_BREAKER_STATE.CLOSED) {
-            return this.circuitBreakerPolicy.trackSuccessWhenClosed(
+            return this.#circuitBreakerPolicy.trackSuccessWhenClosed(
                 currentState,
                 currentDate,
             );
         }
 
         if (currentState.type === CIRCUIT_BREAKER_STATE.HALF_OPEN) {
-            return this.circuitBreakerPolicy.trackSuccessWhenHalfOpened(
+            return this.#circuitBreakerPolicy.trackSuccessWhenHalfOpened(
                 currentState,
                 currentDate,
             );

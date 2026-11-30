@@ -202,7 +202,7 @@ export class InvalidGraphDiError
 
     readonly info: InvalidGraphData;
 
-    private static createInvalidEdgeRelationshipError(
+    static #createInvalidEdgeRelationshipError(
         settings: Extract<
             InvalidGraphCreateData,
             { flag: typeof InvalidGraphDiError.FLAG.INVALID_EDGE_RELATIONSHIP }
@@ -245,7 +245,7 @@ export class InvalidGraphDiError
         });
     }
 
-    private static createCycleDependencyError(
+    static #createCycleDependencyError(
         settings: Extract<
             InvalidGraphCreateData,
             { flag: typeof InvalidGraphDiError.FLAG.CYCLE_DEPENDENCY }
@@ -273,7 +273,7 @@ export class InvalidGraphDiError
         );
     }
 
-    private static createUndeclaredDependenciesError(
+    static #createUndeclaredDependenciesError(
         settings: Extract<
             InvalidGraphCreateData,
             { flag: typeof InvalidGraphDiError.FLAG.UNDECLARED_DEPENDENCIES }
@@ -321,13 +321,13 @@ export class InvalidGraphDiError
     static create(data: InvalidGraphCreateData): InvalidGraphDiError {
         switch (data.flag) {
             case InvalidGraphDiError.FLAG.INVALID_EDGE_RELATIONSHIP:
-                return InvalidGraphDiError.createInvalidEdgeRelationshipError(
+                return InvalidGraphDiError.#createInvalidEdgeRelationshipError(
                     data,
                 );
             case InvalidGraphDiError.FLAG.CYCLE_DEPENDENCY:
-                return InvalidGraphDiError.createCycleDependencyError(data);
+                return InvalidGraphDiError.#createCycleDependencyError(data);
             case InvalidGraphDiError.FLAG.UNDECLARED_DEPENDENCIES:
-                return InvalidGraphDiError.createUndeclaredDependenciesError(
+                return InvalidGraphDiError.#createUndeclaredDependenciesError(
                     data,
                 );
         }

@@ -69,6 +69,11 @@ export type MongodbTransactionAdapterSettings = {
  * @internal
  */
 export class MongodbTransaction implements ITransaction<ClientSession> {
+    readonly #mongodbSettings: Omit<
+        MongodbTransactionAdapterSettings,
+        "client" | "database"
+    >;
+
     /**
      * Creates a new `MongodbTransaction`.
      *
@@ -77,11 +82,13 @@ export class MongodbTransaction implements ITransaction<ClientSession> {
      */
     constructor(
         readonly client: ClientSession,
-        private readonly mongodbSettings: Omit<
+        mongodbSettings: Omit<
             MongodbTransactionAdapterSettings,
             "client" | "database"
         >,
-    ) {}
+    ) {
+        this.#mongodbSettings = mongodbSettings;
+    }
 
     /**
      * Commits the session's transaction and ends the session.
@@ -92,11 +99,11 @@ export class MongodbTransaction implements ITransaction<ClientSession> {
         try {
             await this.client.commitTransaction({
                 timeoutMS:
-                    this.mongodbSettings.commitTimeout?.[TO_MILLISECONDS](),
+                    this.#mongodbSettings.commitTimeout?.[TO_MILLISECONDS](),
             });
         } finally {
             await this.client.endSession(
-                this.mongodbSettings.endSessionSettings,
+                this.#mongodbSettings.endSessionSettings,
             );
         }
     }
@@ -110,11 +117,11 @@ export class MongodbTransaction implements ITransaction<ClientSession> {
         try {
             await this.client.abortTransaction({
                 timeoutMS:
-                    this.mongodbSettings.abortTimeout?.[TO_MILLISECONDS](),
+                    this.#mongodbSettings.abortTimeout?.[TO_MILLISECONDS](),
             });
         } finally {
             await this.client.endSession(
-                this.mongodbSettings.endSessionSettings,
+                this.#mongodbSettings.endSessionSettings,
             );
         }
     }
@@ -133,9 +140,9 @@ export class MongodbTransactionAdapter implements ITransactionAdapter<
     Db,
     ClientSession
 > {
-    private readonly rawClient: MongoClient;
-    private readonly database: Db;
-    private readonly mongodbSettings: Omit<
+    readonly #rawClient: MongoClient;
+    readonly #database: Db;
+    readonly #mongodbSettings: Omit<
         MongodbTransactionAdapterSettings,
         "client" | "database"
     >;
@@ -147,17 +154,17 @@ export class MongodbTransactionAdapter implements ITransactionAdapter<
      */
     constructor(settings: MongodbTransactionAdapterSettings) {
         const { client, database, ...mongodbSettings } = settings;
-        this.rawClient = client;
-        this.database = database;
+        this.#rawClient = client;
+        this.#database = database;
 
-        this.mongodbSettings = mongodbSettings;
+        this.#mongodbSettings = mongodbSettings;
     }
 
     /**
      * The base database that operates outside of any transaction.
      */
     get client(): Db {
-        return this.database;
+        return this.#database;
     }
 
     /**
@@ -166,12 +173,14 @@ export class MongodbTransactionAdapter implements ITransactionAdapter<
      * @returns A promise that resolves to the new MongoDB transaction.
      */
     start(): Promise<ITransaction<ClientSession>> {
-        const session = this.rawClient.startSession(
-            this.mongodbSettings.startSessionSettings,
+        const session = this.#rawClient.startSession(
+            this.#mongodbSettings.startSessionSettings,
         );
-        session.startTransaction(this.mongodbSettings.startTransactionSettings);
+        session.startTransaction(
+            this.#mongodbSettings.startTransactionSettings,
+        );
         return Promise.resolve(
-            new MongodbTransaction(session, this.mongodbSettings),
+            new MongodbTransaction(session, this.#mongodbSettings),
         );
     }
 }

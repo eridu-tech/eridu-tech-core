@@ -66,8 +66,8 @@ export type WebdavFileStorageAdapterSettings = {
  * @group Adapters
  */
 export class WebdavFileStorageAdapter implements IFileStorageAdapter {
-    private readonly client: WebDAVClient;
-    private readonly keyPathMapper: FsKeyPathMapper;
+    readonly #client: WebDAVClient;
+    readonly #keyPathMapper: FsKeyPathMapper;
 
     constructor(settings: WebdavFileStorageAdapterSettings) {
         const {
@@ -75,16 +75,16 @@ export class WebdavFileStorageAdapter implements IFileStorageAdapter {
             codec = new Base64UrlCodec(),
             delimiter = "/",
         } = settings;
-        this.client = client;
-        this.keyPathMapper = new FsKeyPathMapper(delimiter, codec);
+        this.#client = client;
+        this.#keyPathMapper = new FsKeyPathMapper(delimiter, codec);
     }
 
     async exists(key: string): Promise<boolean> {
-        const path = this.keyPathMapper.toPath(key);
-        return await this.client.exists(path);
+        const path = this.#keyPathMapper.toPath(key);
+        return await this.#client.exists(path);
     }
 
-    private static resolveReadableLike(readableLike: ReadableLike): Readable {
+    static #resolveReadableLike(readableLike: ReadableLike): Readable {
         if (readableLike instanceof Readable) {
             return readableLike;
         }
@@ -98,18 +98,18 @@ export class WebdavFileStorageAdapter implements IFileStorageAdapter {
     }
 
     async getStream(key: string): Promise<FileAdapterStream | null> {
-        const path = this.keyPathMapper.toPath(key);
-        if (!(await this.client.exists(path))) {
+        const path = this.#keyPathMapper.toPath(key);
+        if (!(await this.#client.exists(path))) {
             return null;
         }
 
-        const readable = WebdavFileStorageAdapter.resolveReadableLike(
-            this.client.createReadStream(path),
+        const readable = WebdavFileStorageAdapter.#resolveReadableLike(
+            this.#client.createReadStream(path),
         );
         return readable;
     }
 
-    private static resolveWebDavData(
+    static #resolveWebDavData(
         value: string | BufferLike | ResponseDataDetailed<string | BufferLike>,
     ): Uint8Array {
         if (value instanceof ArrayBuffer) {
@@ -124,7 +124,7 @@ export class WebdavFileStorageAdapter implements IFileStorageAdapter {
         );
     }
 
-    private static isFileNotFoundError(error: unknown): boolean {
+    static #isFileNotFoundError(error: unknown): boolean {
         return (
             error instanceof Error &&
             error.message === "Invalid response: 404 Not Found"
@@ -133,24 +133,24 @@ export class WebdavFileStorageAdapter implements IFileStorageAdapter {
 
     async getBytes(key: string): Promise<Uint8Array | null> {
         try {
-            const path = this.keyPathMapper.toPath(key);
-            const data = await this.client.getFileContents(path);
-            return WebdavFileStorageAdapter.resolveWebDavData(data);
+            const path = this.#keyPathMapper.toPath(key);
+            const data = await this.#client.getFileContents(path);
+            return WebdavFileStorageAdapter.#resolveWebDavData(data);
         } catch (error: unknown) {
-            if (WebdavFileStorageAdapter.isFileNotFoundError(error)) {
+            if (WebdavFileStorageAdapter.#isFileNotFoundError(error)) {
                 return null;
             }
             throw error;
         }
     }
 
-    private static resolveWebdavStat(
+    static #resolveWebdavStat(
         fileStat: FileStat | ResponseDataDetailed<FileStat>,
     ): FileStat {
         return "data" in fileStat ? fileStat.data : fileStat;
     }
 
-    private static toStats(fileStat: FileStat): etag.StatsLike {
+    static #toStats(fileStat: FileStat): etag.StatsLike {
         if (!Number.isFinite(fileStat.size) || fileStat.size < 0) {
             throw UnexpectedError.create(
                 `WebDAV stat size is invalid: ${String(fileStat.size)}`,
@@ -177,9 +177,9 @@ export class WebdavFileStorageAdapter implements IFileStorageAdapter {
         };
     }
 
-    private static toFileMetadata(stat: FileStat): FileAdapterMetadata {
+    static #toFileMetadata(stat: FileStat): FileAdapterMetadata {
         return {
-            etag: stat.etag ?? etag(this.toStats(stat)),
+            etag: stat.etag ?? etag(this.#toStats(stat)),
             contentType: null,
             fileSizeInBytes: stat.size,
             updatedAt: new Date(stat.lastmod),
@@ -188,13 +188,13 @@ export class WebdavFileStorageAdapter implements IFileStorageAdapter {
 
     async getMetaData(key: string): Promise<FileAdapterMetadata | null> {
         try {
-            const path = this.keyPathMapper.toPath(key);
-            const webdavStat = await this.client.stat(path);
+            const path = this.#keyPathMapper.toPath(key);
+            const webdavStat = await this.#client.stat(path);
             const resolvedWebdavStat =
-                WebdavFileStorageAdapter.resolveWebdavStat(webdavStat);
-            return WebdavFileStorageAdapter.toFileMetadata(resolvedWebdavStat);
+                WebdavFileStorageAdapter.#resolveWebdavStat(webdavStat);
+            return WebdavFileStorageAdapter.#toFileMetadata(resolvedWebdavStat);
         } catch (error: unknown) {
-            if (WebdavFileStorageAdapter.isFileNotFoundError(error)) {
+            if (WebdavFileStorageAdapter.#isFileNotFoundError(error)) {
                 return null;
             }
             throw error;
@@ -202,19 +202,19 @@ export class WebdavFileStorageAdapter implements IFileStorageAdapter {
     }
 
     async put(key: string, content: WritableFileAdapterContent): Promise<void> {
-        const path = this.keyPathMapper.toPath(key);
-        const directory = this.keyPathMapper.toDirectoryPath(key);
+        const path = this.#keyPathMapper.toPath(key);
+        const directory = this.#keyPathMapper.toDirectoryPath(key);
 
-        await this.client.createDirectory(directory, {
+        await this.#client.createDirectory(directory, {
             recursive: true,
         });
-        await this.client.putFileContents(path, Buffer.from(content.data), {
+        await this.#client.putFileContents(path, Buffer.from(content.data), {
             overwrite: true,
             contentLength: content.fileSizeInBytes,
         });
     }
 
-    private static resolveWritableLike(writableLike: WritableLike): Writable {
+    static #resolveWritableLike(writableLike: WritableLike): Writable {
         if (writableLike instanceof Writable) {
             return writableLike;
         }
@@ -237,32 +237,32 @@ export class WebdavFileStorageAdapter implements IFileStorageAdapter {
         key: string,
         stream: WritableFileAdapterStream,
     ): Promise<void> {
-        const path = this.keyPathMapper.toPath(key);
-        const directory = this.keyPathMapper.toDirectoryPath(key);
+        const path = this.#keyPathMapper.toPath(key);
+        const directory = this.#keyPathMapper.toDirectoryPath(key);
 
-        await this.client.createDirectory(directory, {
+        await this.#client.createDirectory(directory, {
             recursive: true,
         });
-        const writeStream = WebdavFileStorageAdapter.resolveWritableLike(
-            this.client.createWriteStream(path, {
+        const writeStream = WebdavFileStorageAdapter.#resolveWritableLike(
+            this.#client.createWriteStream(path, {
                 overwrite: true,
             }),
         );
         await pipeline(stream.data, writeStream);
     }
 
-    private async _removeMany(keys: Array<string>): Promise<void> {
+    async #_removeMany(keys: Array<string>): Promise<void> {
         const promises = [
             ...new Set(
                 keys.map((key) => {
-                    return this.keyPathMapper.toPath(key);
+                    return this.#keyPathMapper.toPath(key);
                 }),
             ),
         ].map(async (path) => {
             try {
-                await this.client.deleteFile(path);
+                await this.#client.deleteFile(path);
             } catch (error: unknown) {
-                if (WebdavFileStorageAdapter.isFileNotFoundError(error)) {
+                if (WebdavFileStorageAdapter.#isFileNotFoundError(error)) {
                     return;
                 }
                 throw error;
@@ -271,22 +271,22 @@ export class WebdavFileStorageAdapter implements IFileStorageAdapter {
         await Promise.all(promises);
     }
 
-    private async _copy(source: string, destination: string): Promise<boolean> {
+    async #_copy(source: string, destination: string): Promise<boolean> {
         try {
-            const sourcePath = this.keyPathMapper.toPath(source);
-            const destinationPath = this.keyPathMapper.toPath(destination);
+            const sourcePath = this.#keyPathMapper.toPath(source);
+            const destinationPath = this.#keyPathMapper.toPath(destination);
             const destinationDirectory =
-                this.keyPathMapper.toDirectoryPath(destination);
+                this.#keyPathMapper.toDirectoryPath(destination);
 
-            await this.client.createDirectory(destinationDirectory, {
+            await this.#client.createDirectory(destinationDirectory, {
                 recursive: true,
             });
-            await this.client.copyFile(sourcePath, destinationPath, {
+            await this.#client.copyFile(sourcePath, destinationPath, {
                 overwrite: true,
             });
             return true;
         } catch (error: unknown) {
-            if (WebdavFileStorageAdapter.isFileNotFoundError(error)) {
+            if (WebdavFileStorageAdapter.#isFileNotFoundError(error)) {
                 return false;
             }
             throw error;
@@ -294,41 +294,41 @@ export class WebdavFileStorageAdapter implements IFileStorageAdapter {
     }
 
     copy(source: string, destination: string): Promise<boolean> {
-        return this._copy(source, destination);
+        return this.#_copy(source, destination);
     }
 
     async move(source: string, destination: string): Promise<boolean> {
-        const hasMoved = await this._copy(source, destination);
+        const hasMoved = await this.#_copy(source, destination);
         if (hasMoved) {
-            await this._removeMany([source]);
+            await this.#_removeMany([source]);
         }
         return hasMoved;
     }
 
     async removeMany(keys: Array<string>): Promise<void> {
-        return this._removeMany(keys);
+        return this.#_removeMany(keys);
     }
 
-    private async removeDir(path: string): Promise<void> {
-        const items = await this.client.getDirectoryContents(path);
+    async #removeDir(path: string): Promise<void> {
+        const items = await this.#client.getDirectoryContents(path);
         for (const item of items) {
-            await this.client.deleteFile(item.filename);
+            await this.#client.deleteFile(item.filename);
         }
     }
 
     async removeByPrefix(prefix: string): Promise<void> {
         if (prefix === "") {
-            await this.removeDir("/");
+            await this.#removeDir("/");
             return;
         }
 
-        const items = await this.client.getDirectoryContents("/", {
+        const items = await this.#client.getDirectoryContents("/", {
             deep: true,
         });
         const files = items.filter((item) => item.type === "file");
         for (const file of files) {
             if (
-                !this.keyPathMapper
+                !this.#keyPathMapper
                     .fromPath(file.filename)
                     .slice(1)
                     .startsWith(prefix)
@@ -337,9 +337,9 @@ export class WebdavFileStorageAdapter implements IFileStorageAdapter {
             }
 
             try {
-                await this.client.deleteFile(file.filename);
+                await this.#client.deleteFile(file.filename);
             } catch (error: unknown) {
-                if (WebdavFileStorageAdapter.isFileNotFoundError(error)) {
+                if (WebdavFileStorageAdapter.#isFileNotFoundError(error)) {
                     continue;
                 }
                 throw error;

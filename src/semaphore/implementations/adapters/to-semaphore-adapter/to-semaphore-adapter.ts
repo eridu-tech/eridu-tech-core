@@ -25,37 +25,41 @@ import type {
  * @group Adapters
  */
 export class ToSemaphoreAdapter implements ISemaphoreAdapter {
-    constructor(private readonly adapter: ISharedLockAdapter) {}
+    readonly #adapter: ISharedLockAdapter;
+
+    constructor(adapter: ISharedLockAdapter) {
+        this.#adapter = adapter;
+    }
 
     acquire(settings: SemaphoreAcquireSettings): Promise<boolean> {
         const { slotId, ...rest } = settings;
-        return this.adapter.acquireReader({
+        return this.#adapter.acquireReader({
             ...rest,
             lockId: slotId,
         });
     }
 
     release(key: string, slotId: string): Promise<boolean> {
-        return this.adapter.releaseReader(key, slotId);
+        return this.#adapter.releaseReader(key, slotId);
     }
 
     forceReleaseAll(key: string): Promise<boolean> {
-        return this.adapter.forceRelease(key);
+        return this.#adapter.forceRelease(key);
     }
 
     refresh(key: string, slotId: string, ttl: Date): Promise<boolean> {
-        return this.adapter.refreshReader(key, slotId, ttl);
+        return this.#adapter.refreshReader(key, slotId, ttl);
     }
 
-    private static toSemaphoreState(
+    static #toSemaphoreState(
         sharedLockState: ISharedLockAdapterState | null,
     ): ISemaphoreAdapterState | null {
         return sharedLockState?.reader ?? null;
     }
 
     async getState(key: string): Promise<ISemaphoreAdapterState | null> {
-        return ToSemaphoreAdapter.toSemaphoreState(
-            await this.adapter.getState(key),
+        return ToSemaphoreAdapter.#toSemaphoreState(
+            await this.#adapter.getState(key),
         );
     }
 }

@@ -123,18 +123,18 @@ export type MongodbEventDocument = {
 export class MongodbEventBusAdapter
     implements IEventBusAdapter, IAsyncInitizable, IAsyncDeinitizable
 {
-    private readonly trxCtx: Pick<
+    readonly #trxCtx: Pick<
         ITransactionConnection<Db, ClientSession>,
         "client" | "transaction" | "isInTransaction"
     >;
-    private readonly serde: ISerde<string>;
-    private readonly collection: Collection<MongodbEventDocument>;
-    private readonly eventEmitter = new EventEmitter();
-    private readonly transactionHooks: ITransactionHooks;
-    private readonly changeStreamSettings: ChangeStreamOptions | undefined;
-    private changeStream: ChangeStream<MongodbEventDocument> | null = null;
-    private readonly expireAfterSeconds: TimeSpan;
-    private consumePromise: Promise<void> | null = null;
+    readonly #serde: ISerde<string>;
+    readonly #collection: Collection<MongodbEventDocument>;
+    readonly #eventEmitter = new EventEmitter();
+    readonly #transactionHooks: ITransactionHooks;
+    readonly #changeStreamSettings: ChangeStreamOptions | undefined;
+    #changeStream: ChangeStream<MongodbEventDocument> | null = null;
+    readonly #expireAfterSeconds: TimeSpan;
+    #consumePromise: Promise<void> | null = null;
 
     constructor(settings: MongodbEventBusAdapterSettings) {
         const {
@@ -147,72 +147,72 @@ export class MongodbEventBusAdapter
             transactionHooks = TransactionContext.noOp(null),
         } = settings;
 
-        this.changeStreamSettings = changeStreamSettings;
-        this.trxCtx = resolveTransactionAware(database);
-        this.transactionHooks = transactionHooks;
-        this.collection = this.trxCtx.client.collection(
+        this.#changeStreamSettings = changeStreamSettings;
+        this.#trxCtx = resolveTransactionAware(database);
+        this.#transactionHooks = transactionHooks;
+        this.#collection = this.#trxCtx.client.collection(
             collectionName,
             collectionSettings,
         );
-        this.serde = serde;
-        this.expireAfterSeconds = TimeSpan.fromTimeSpan(expireAfterSeconds);
+        this.#serde = serde;
+        this.#expireAfterSeconds = TimeSpan.fromTimeSpan(expireAfterSeconds);
     }
 
-    private async close(): Promise<void> {
-        await this.changeStream?.close();
-        this.consumePromise = null;
+    async #close(): Promise<void> {
+        await this.#changeStream?.close();
+        this.#consumePromise = null;
     }
 
     async deInit(): Promise<void> {
-        await this.close();
-        this.eventEmitter.removeAllListeners();
+        await this.#close();
+        this.#eventEmitter.removeAllListeners();
     }
 
     async init(): Promise<void> {
         // MongoDB will remove event documents every minute once they're inserted.
-        await this.collection.createIndex("sendAt", {
-            expireAfterSeconds: this.expireAfterSeconds.toSeconds(),
+        await this.#collection.createIndex("sendAt", {
+            expireAfterSeconds: this.#expireAfterSeconds.toSeconds(),
         });
     }
 
-    private mongodbListener = (
+    #mongodbListener = (
         document: ChangeStreamDocument<MongodbEventDocument>,
     ): void => {
         if (document.operationType !== "insert") {
             return;
         }
-        this.eventEmitter.emit(
+        this.#eventEmitter.emit(
             document.fullDocument.eventName,
-            this.serde.deserialize(document.fullDocument.eventData),
+            this.#serde.deserialize(document.fullDocument.eventData),
         );
     };
 
-    private async consume(
+    async #consume(
         first: ChangeStreamDocument<MongodbEventDocument> | null,
     ): Promise<void> {
         if (first !== null) {
-            this.mongodbListener(first);
+            this.#mongodbListener(first);
         }
 
-        if (this.changeStream === null) {
+        if (this.#changeStream === null) {
             return;
         }
 
-        for await (const change of this.changeStream) {
-            this.mongodbListener(change);
+        for await (const change of this.#changeStream) {
+            this.#mongodbListener(change);
         }
     }
 
-    private totalListenerCount(): number {
+    #totalListenerCount(): number {
         let count = 0;
-        for (const eventName of this.eventEmitter.eventNames()) {
-            count += this.eventEmitter.listenerCount(eventName);
+        for (const eventName of this.#eventEmitter.eventNames()) {
+            count += this.#eventEmitter.listenerCount(eventName);
         }
         return count;
     }
 
-    private async open(): Promise<void> {
-        this.changeStream = this.collection.watch<MongodbEventDocument>(
+    async #open(): Promise<void> {
+        this.#changeStream = this.#collection.watch<MongodbEventDocument>(
             [
                 {
                     $match: {
@@ -220,51 +220,48 @@ export class MongodbEventBusAdapter
                     },
                 },
             ],
-            this.changeStreamSettings,
+            this.#changeStreamSettings,
         );
-        const initialDocument = await this.changeStream.tryNext();
-        this.consumePromise = this.consume(initialDocument).catch(() => {});
+        const initialDocument = await this.#changeStream.tryNext();
+        this.#consumePromise = this.#consume(initialDocument).catch(() => {});
     }
 
     async addListener(
         eventName: string,
         listener: EventListenerFn<BaseEvent>,
     ): Promise<void> {
-        if (this.totalListenerCount() === 0 && this.consumePromise === null) {
-            await this.open();
+        if (this.#totalListenerCount() === 0 && this.#consumePromise === null) {
+            await this.#open();
         }
 
-        this.eventEmitter.on(eventName, listener);
+        this.#eventEmitter.on(eventName, listener);
     }
 
     async removeListener(
         eventName: string,
         listener: EventListenerFn<BaseEvent>,
     ): Promise<void> {
-        this.eventEmitter.off(eventName, listener);
+        this.#eventEmitter.off(eventName, listener);
 
         if (
-            this.totalListenerCount() === 0 &&
-            this.changeStream &&
-            !this.changeStream.closed
+            this.#totalListenerCount() === 0 &&
+            this.#changeStream &&
+            !this.#changeStream.closed
         ) {
-            await this.close();
+            await this.#close();
         }
     }
 
-    private async _dispatch(
-        eventName: string,
-        eventData: BaseEvent,
-    ): Promise<void> {
-        const insertResult = await this.collection.insertOne(
+    async #_dispatch(eventName: string, eventData: BaseEvent): Promise<void> {
+        const insertResult = await this.#collection.insertOne(
             {
                 _id: new ObjectId(),
                 eventName,
-                eventData: this.serde.serialize(eventData),
+                eventData: this.#serde.serialize(eventData),
                 sendAt: new Date(),
             },
             {
-                session: this.trxCtx.transaction ?? undefined,
+                session: this.#trxCtx.transaction ?? undefined,
             },
         );
         if (!insertResult.acknowledged) {
@@ -276,12 +273,12 @@ export class MongodbEventBusAdapter
 
     async dispatch(eventName: string, eventData: BaseEvent): Promise<void> {
         // is in mongodb transaction join instead.
-        if (this.trxCtx.isInTransaction) {
-            await this._dispatch(eventName, eventData);
+        if (this.#trxCtx.isInTransaction) {
+            await this.#_dispatch(eventName, eventData);
             return;
         }
-        return this.transactionHooks.afterCommit(async () => {
-            await this._dispatch(eventName, eventData);
+        return this.#transactionHooks.afterCommit(async () => {
+            await this.#_dispatch(eventName, eventData);
         });
     }
 }

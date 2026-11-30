@@ -30,20 +30,20 @@ export class LockSerdeTransformer implements ISerdeTransformer<
     ILock,
     ISerializedLock
 > {
-    private readonly adapter: ILockAdapter;
-    private readonly defaultRefreshTime: TimeSpan;
-    private readonly serializationId: string;
+    readonly #adapter: ILockAdapter;
+    readonly #defaultRefreshTime: TimeSpan;
+    readonly #serializationId: string;
 
     constructor(settings: LockSerdeTransformerSettings) {
         const { adapter, defaultRefreshTime, serializationId } = settings;
 
-        this.serializationId = serializationId ?? "";
-        this.adapter = adapter;
-        this.defaultRefreshTime = defaultRefreshTime;
+        this.#serializationId = serializationId ?? "";
+        this.#adapter = adapter;
+        this.#defaultRefreshTime = defaultRefreshTime;
     }
 
     get name(): OneOrMore<string> {
-        return ["lock", this.serializationId].filter((str) => str !== "");
+        return ["lock", this.#serializationId].filter((str) => str !== "");
     }
 
     isApplicable(value: unknown): value is ILock {
@@ -55,7 +55,7 @@ export class LockSerdeTransformer implements ISerdeTransformer<
         }
 
         const isSerlizationIdMathcing =
-            this.serializationId === value.internalSerializationId();
+            this.#serializationId === value.internalSerializationId();
 
         return isSerlizationIdMathcing;
     }
@@ -64,12 +64,12 @@ export class LockSerdeTransformer implements ISerdeTransformer<
         const { key, ttlInMs, lockId } = serializedValue;
 
         return new Lock({
-            adapter: this.adapter,
+            adapter: this.#adapter,
             key,
             lockId,
-            serializationId: this.serializationId,
+            serializationId: this.#serializationId,
             ttl: ttlInMs === null ? null : TimeSpan.fromMilliseconds(ttlInMs),
-            defaultRefreshTime: this.defaultRefreshTime,
+            defaultRefreshTime: this.#defaultRefreshTime,
         });
     }
 

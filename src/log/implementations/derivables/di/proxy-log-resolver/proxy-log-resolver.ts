@@ -65,16 +65,20 @@ export type ProxyLogResolverSettings<TTransports extends string = string> = {
 export class ProxyLogResolver<TTransports extends string = string>
     implements ILog, ILogResolver<TTransports>
 {
-    private readonly container: Pick<IServiceResolver, "resolveOrFail">;
-    private readonly resolverToken: DiToken<ILogResolver<TTransports>>;
+    readonly #container: Pick<IServiceResolver, "resolveOrFail">;
+    readonly #resolverToken: DiToken<ILogResolver<TTransports>>;
 
     constructor(settings: ProxyLogResolverSettings<TTransports>) {
-        this.container = settings.container;
-        this.resolverToken = settings.resolverToken;
+        this.#container = settings.container;
+        this.#resolverToken = settings.resolverToken;
     }
 
     use(transportName?: TTransports): ILog {
-        return new ProxyLog(this.container, this.resolverToken, transportName);
+        return new ProxyLog(
+            this.#container,
+            this.#resolverToken,
+            transportName,
+        );
     }
 
     debug(messages: Array<unknown>, extraInfo?: LogExtraInfo): void {

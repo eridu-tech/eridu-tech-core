@@ -54,18 +54,18 @@ export type ProxyFileStorageResolverSettings<
 export class ProxyFileStorageResolver<TAdapters extends string = string>
     implements IFileStorageResolver<TAdapters>, IFileStorage
 {
-    private readonly container: Pick<IServiceResolver, "resolveOrFail">;
-    private readonly resolverToken: DiToken<IFileStorageResolver<TAdapters>>;
+    readonly #container: Pick<IServiceResolver, "resolveOrFail">;
+    readonly #resolverToken: DiToken<IFileStorageResolver<TAdapters>>;
 
     constructor(settings: ProxyFileStorageResolverSettings<TAdapters>) {
-        this.container = settings.container;
-        this.resolverToken = settings.resolverToken;
+        this.#container = settings.container;
+        this.#resolverToken = settings.resolverToken;
     }
 
     use(adapterName?: TAdapters): IFileStorage {
         return new ProxyFileStorage(
-            this.container,
-            this.resolverToken,
+            this.#container,
+            this.#resolverToken,
             adapterName,
         );
     }

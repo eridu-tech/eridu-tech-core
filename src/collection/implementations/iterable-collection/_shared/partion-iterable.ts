@@ -13,28 +13,42 @@ import type {
  * @internal
  */
 export class PartionIterable<TInput> implements Iterable<ICollection<TInput>> {
-    constructor(
-        private collection: ICollection<TInput>,
-        private predicateFn: PredicateInvocable<TInput, ICollection<TInput>>,
+    #collection: ICollection<TInput>;
+    #predicateFn: PredicateInvocable<TInput, ICollection<TInput>>;
+    #makeCollection: <TInput_>(
+        iterable: Iterable<TInput_>,
+    ) => ICollection<TInput_>;
 
-        private makeCollection: <TInput_>(
+    constructor(
+        collection: ICollection<TInput>,
+        predicateFn: PredicateInvocable<TInput, ICollection<TInput>>,
+
+        makeCollection: <TInput_>(
             iterable: Iterable<TInput_>,
         ) => ICollection<TInput_>,
-    ) {}
+    ) {
+        this.#collection = collection;
+        this.#predicateFn = predicateFn;
+        this.#makeCollection = makeCollection;
+    }
 
     *[Symbol.iterator](): Iterator<ICollection<TInput>> {
         const arrayA: Array<TInput> = [];
         const arrayB: Array<TInput> = [];
-        for (const [index, item] of this.collection.entries()) {
+        for (const [index, item] of this.#collection.entries()) {
             if (
-                resolveInvocable(this.predicateFn)(item, index, this.collection)
+                resolveInvocable(this.#predicateFn)(
+                    item,
+                    index,
+                    this.#collection,
+                )
             ) {
                 arrayA.push(item);
             } else {
                 arrayB.push(item);
             }
         }
-        yield this.makeCollection(arrayA);
-        yield this.makeCollection(arrayB);
+        yield this.#makeCollection(arrayA);
+        yield this.#makeCollection(arrayB);
     }
 }

@@ -13,18 +13,27 @@ import type { InvocableFn } from "@/utilities/_module-exports.js";
  * @internal
  */
 export class BlobContent {
+    readonly #content: LazyFileContent;
+    readonly #createLazyBlob: InvocableFn<
+        ConstructorParameters<typeof LazyBlob>,
+        LazyBlob
+    >;
+
     constructor(
-        private readonly content: LazyFileContent,
-        private readonly createLazyBlob: InvocableFn<
+        content: LazyFileContent,
+        createLazyBlob: InvocableFn<
             ConstructorParameters<typeof LazyBlob>,
             LazyBlob
         >,
-    ) {}
+    ) {
+        this.#content = content;
+        this.#createLazyBlob = createLazyBlob;
+    }
 
-    private async _bytes(): Promise<Uint8Array<ArrayBuffer>> {
+    async #_bytes(): Promise<Uint8Array<ArrayBuffer>> {
         const bytes = new Uint8Array(this.size);
         let offset = 0;
-        for await (const chunk of this.content.stream) {
+        for await (const chunk of this.#content.stream) {
             bytes.set(chunk, offset);
             offset += chunk.length;
         }
@@ -32,26 +41,26 @@ export class BlobContent {
     }
 
     async arrayBuffer(): Promise<ArrayBuffer> {
-        return (await this._bytes()).buffer;
+        return (await this.#_bytes()).buffer;
     }
 
     async bytes(): Promise<Uint8Array<ArrayBuffer>> {
-        return this._bytes();
+        return this.#_bytes();
     }
 
     get size(): number {
-        return this.content.byteLength;
+        return this.#content.byteLength;
     }
 
     slice(start = 0, end?: number, contentType = ""): LazyBlob {
-        const newSize = getOffsetSize(this.content.byteLength, start, end);
+        const newSize = getOffsetSize(this.#content.byteLength, start, end);
 
-        return this.createLazyBlob(
+        return this.#createLazyBlob(
             {
                 byteLength: newSize,
                 stream: new ToSlicedStream(
-                    this.content.stream,
-                    this.content.byteLength,
+                    this.#content.stream,
+                    this.#content.byteLength,
                     start,
                     end,
                 ),
@@ -63,10 +72,10 @@ export class BlobContent {
     }
 
     stream(): ReadableStream<Uint8Array<ArrayBuffer>> {
-        return ReadableStream.from(this.content.stream);
+        return ReadableStream.from(this.#content.stream);
     }
 
     async text(): Promise<string> {
-        return new TextDecoder("utf-8").decode(await this._bytes());
+        return new TextDecoder("utf-8").decode(await this.#_bytes());
     }
 }

@@ -72,11 +72,11 @@ export type MongodbLockEntryDocument = {
 export class MongodbLockAdapter
     implements ILockAdapter, IAsyncDeinitizable, IAsyncInitizable
 {
-    private readonly trxCtx: Pick<
+    readonly #trxCtx: Pick<
         ITransactionConnection<Db, ClientSession>,
         "client" | "transaction"
     >;
-    private readonly collection: Collection<MongodbLockEntryDocument>;
+    readonly #collection: Collection<MongodbLockEntryDocument>;
 
     constructor(settings: MongodbLockAdapterSettings) {
         const {
@@ -84,8 +84,8 @@ export class MongodbLockAdapter
             collectionSettings,
             database,
         } = settings;
-        this.trxCtx = resolveTransactionAware(database);
-        this.collection = this.trxCtx.client.collection(
+        this.#trxCtx = resolveTransactionAware(database);
+        this.#collection = this.#trxCtx.client.collection(
             collectionName,
             collectionSettings,
         );
@@ -96,7 +96,7 @@ export class MongodbLockAdapter
      * Note the `init` method needs to be called once before using the adapter.
      */
     async init(): Promise<void> {
-        await this.collection.createIndex(
+        await this.#collection.createIndex(
             {
                 key: 1,
             },
@@ -104,7 +104,7 @@ export class MongodbLockAdapter
                 unique: true,
             },
         );
-        await this.collection.createIndex("expiration", {
+        await this.#collection.createIndex("expiration", {
             expireAfterSeconds: 0,
         });
     }
@@ -114,7 +114,7 @@ export class MongodbLockAdapter
      * Note all lock data will be removed.
      */
     async deInit(): Promise<void> {
-        await this.collection.drop();
+        await this.#collection.drop();
     }
 
     async acquire(
@@ -133,7 +133,7 @@ export class MongodbLockAdapter
                 },
             ],
         };
-        const lockData = await this.collection.findOneAndUpdate(
+        const lockData = await this.#collection.findOneAndUpdate(
             {
                 key,
             },
@@ -170,7 +170,7 @@ export class MongodbLockAdapter
             ],
             {
                 upsert: true,
-                session: this.trxCtx.transaction ?? undefined,
+                session: this.#trxCtx.transaction ?? undefined,
             },
         );
         if (lockData === null) {
@@ -196,14 +196,14 @@ export class MongodbLockAdapter
                 $gt: new Date(),
             },
         };
-        const lockData = await this.collection.findOneAndDelete(
+        const lockData = await this.#collection.findOneAndDelete(
             {
                 key,
                 owner: lockId,
                 $or: [isUnexpirableQuery, isUnexpiredQuery],
             },
             {
-                session: this.trxCtx.transaction ?? undefined,
+                session: this.#trxCtx.transaction ?? undefined,
             },
         );
 
@@ -224,10 +224,10 @@ export class MongodbLockAdapter
     }
 
     async forceRelease(key: string): Promise<boolean> {
-        const lockData = await this.collection.findOneAndDelete(
+        const lockData = await this.#collection.findOneAndDelete(
             { key },
             {
-                session: this.trxCtx.transaction ?? undefined,
+                session: this.#trxCtx.transaction ?? undefined,
             },
         );
         if (lockData === null) {
@@ -243,7 +243,7 @@ export class MongodbLockAdapter
     async refresh(key: string, lockId: string, ttl: Date): Promise<boolean> {
         const now = new Date();
 
-        const lockData = await this.collection.findOneAndUpdate(
+        const lockData = await this.#collection.findOneAndUpdate(
             {
                 key,
                 owner: lockId,
@@ -258,7 +258,7 @@ export class MongodbLockAdapter
                 },
             },
             {
-                session: this.trxCtx.transaction ?? undefined,
+                session: this.#trxCtx.transaction ?? undefined,
             },
         );
 
@@ -266,12 +266,12 @@ export class MongodbLockAdapter
     }
 
     async getState(key: string): Promise<ILockAdapterState | null> {
-        const lockData = await this.collection.findOne(
+        const lockData = await this.#collection.findOne(
             {
                 key,
             },
             {
-                session: this.trxCtx.transaction ?? undefined,
+                session: this.#trxCtx.transaction ?? undefined,
             },
         );
         if (lockData === null) {

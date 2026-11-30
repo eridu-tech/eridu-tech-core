@@ -10,45 +10,49 @@ import type { IHttpFile } from "@/http-router/contracts/_module-exports.js";
  * @internal
  */
 export class HttpFile implements IHttpFile {
-    constructor(private readonly file: File) {}
+    readonly #file: File;
+
+    constructor(file: File) {
+        this.#file = file;
+    }
 
     async *[Symbol.asyncIterator](): AsyncIterator<Uint8Array> {
-        yield* this.file.stream();
+        yield* this.#file.stream();
     }
 
     asText(): Promise<string> {
-        return this.file.text();
+        return this.#file.text();
     }
 
     asBytes(): Promise<Uint8Array> {
-        return this.file.bytes();
+        return this.#file.bytes();
     }
 
     asArrayBuffer(): Promise<ArrayBuffer> {
-        return this.file.arrayBuffer();
+        return this.#file.arrayBuffer();
     }
 
     asReadableStream(): ReadableStream<Uint8Array> {
-        return this.file.stream();
+        return this.#file.stream();
     }
 
     asFile(): File {
-        return this.file;
+        return this.#file;
     }
 
     get fileSize(): FileSize {
-        return FileSize.fromBytes(this.file.size);
+        return FileSize.fromBytes(this.#file.size);
     }
 
     get name(): string {
-        return this.file.name;
+        return this.#file.name;
     }
 
     get lastModified(): Date {
-        return new Date(this.file.lastModified);
+        return new Date(this.#file.lastModified);
     }
 
     get contentType(): string {
-        return this.file.type;
+        return this.#file.type;
     }
 }

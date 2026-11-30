@@ -8,14 +8,17 @@
 export class ZipIterable<TInput, TExtended> implements Iterable<
     [TInput, TExtended]
 > {
-    constructor(
-        private iterableA: Iterable<TInput>,
-        private iterableB: Iterable<TExtended>,
-    ) {}
+    #iterableA: Iterable<TInput>;
+    #iterableB: Iterable<TExtended>;
+
+    constructor(iterableA: Iterable<TInput>, iterableB: Iterable<TExtended>) {
+        this.#iterableA = iterableA;
+        this.#iterableB = iterableB;
+    }
 
     *[Symbol.iterator](): Iterator<[TInput, TExtended]> {
-        const iteratorA = this.iterableA[Symbol.iterator](),
-            iteratorB = this.iterableB[Symbol.iterator]();
+        const iteratorA = this.#iterableA[Symbol.iterator](),
+            iteratorB = this.#iterableB[Symbol.iterator]();
         // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
         while (true) {
             const itemA = iteratorA.next(),

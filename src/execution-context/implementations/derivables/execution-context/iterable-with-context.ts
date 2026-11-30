@@ -45,17 +45,25 @@ function iteratorWithContext<TValue>(
  * @internal
  */
 export class IterableWithContext<TValue> implements Iterable<TValue> {
+    readonly #iterable: Iterable<TValue>;
+    readonly #context: ICopyableContext;
+    readonly #executionContextStorage: IExecutionContextAdapter<ICopyableContext>;
+
     constructor(
-        private readonly iterable: Iterable<TValue>,
-        private readonly context: ICopyableContext,
-        private readonly executionContextStorage: IExecutionContextAdapter<ICopyableContext>,
-    ) {}
+        iterable: Iterable<TValue>,
+        context: ICopyableContext,
+        executionContextStorage: IExecutionContextAdapter<ICopyableContext>,
+    ) {
+        this.#iterable = iterable;
+        this.#context = context;
+        this.#executionContextStorage = executionContextStorage;
+    }
 
     [Symbol.iterator](): Iterator<TValue> {
         return iteratorWithContext(
-            this.iterable[Symbol.iterator](),
-            this.context,
-            this.executionContextStorage,
+            this.#iterable[Symbol.iterator](),
+            this.#context,
+            this.#executionContextStorage,
         );
     }
 }

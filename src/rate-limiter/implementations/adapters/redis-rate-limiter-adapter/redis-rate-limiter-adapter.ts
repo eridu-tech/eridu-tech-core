@@ -111,13 +111,13 @@ export type RedisRateLimiterAdapterSettings = {
 export class RedisRateLimiterAdapter
     implements IRateLimiterAdapter, IInitizable
 {
-    private readonly backoff: Required<BackoffSettingsEnum>;
+    readonly #backoff: Required<BackoffSettingsEnum>;
 
-    private readonly policy: Required<RateLimiterPolicySettingsEnum>;
+    readonly #policy: Required<RateLimiterPolicySettingsEnum>;
 
-    private readonly database: Redis | Cluster;
+    readonly #database: Redis | Cluster;
 
-    private readonly useShardingKey: boolean;
+    readonly #useShardingKey: boolean;
 
     constructor(settings: RedisRateLimiterAdapterSettings) {
         const {
@@ -131,25 +131,25 @@ export class RedisRateLimiterAdapter
             },
         } = settings;
 
-        this.database = database;
-        this.useShardingKey = useShardingKey;
-        this.backoff = resolveBackoffSettingsEnum(backoffPolicy);
-        this.policy = resolveRateLimiterPolicySettings(rateLimiterPolicy);
+        this.#database = database;
+        this.#useShardingKey = useShardingKey;
+        this.#backoff = resolveBackoffSettingsEnum(backoffPolicy);
+        this.#policy = resolveRateLimiterPolicySettings(rateLimiterPolicy);
     }
 
-    private shardingKey(key: string): string {
-        if (this.useShardingKey && !containsRedisClusterHashTag(key)) {
+    #shardingKey(key: string): string {
+        if (this.#useShardingKey && !containsRedisClusterHashTag(key)) {
             return `{${key}}`;
         }
         return key;
     }
 
-    private initGetStateCommand(): void {
-        if (typeof this.database.eridu_rate_limiter_get_state === "function") {
+    #initGetStateCommand(): void {
+        if (typeof this.#database.eridu_rate_limiter_get_state === "function") {
             return;
         }
 
-        this.database.defineCommand("eridu_rate_limiter_get_state", {
+        this.#database.defineCommand("eridu_rate_limiter_get_state", {
             numberOfKeys: 1,
             lua: `
             ${rateLimiterFactoryLua}
@@ -166,14 +166,14 @@ export class RedisRateLimiterAdapter
         });
     }
 
-    private initUpdateStateCommmand(): void {
+    #initUpdateStateCommmand(): void {
         if (
-            typeof this.database.eridu_rate_limiter_update_state === "function"
+            typeof this.#database.eridu_rate_limiter_update_state === "function"
         ) {
             return;
         }
 
-        this.database.defineCommand("eridu_rate_limiter_update_state", {
+        this.#database.defineCommand("eridu_rate_limiter_update_state", {
             numberOfKeys: 1,
             lua: `
             ${rateLimiterFactoryLua}
@@ -201,15 +201,17 @@ export class RedisRateLimiterAdapter
     }
 
     init(): void {
-        this.initGetStateCommand();
-        this.initUpdateStateCommmand();
+        this.#initGetStateCommand();
+        this.#initUpdateStateCommmand();
     }
 
     async getState(key: string): Promise<IRateLimiterAdapterState | null> {
-        const json = await this.database.eridu_rate_limiter_get_state(
-            this.shardingKey(key),
-            JSON.stringify(serializeBackoffSettingsEnum(this.backoff)),
-            JSON.stringify(serializeRateLimiterPolicySettingsEnum(this.policy)),
+        const json = await this.#database.eridu_rate_limiter_get_state(
+            this.#shardingKey(key),
+            JSON.stringify(serializeBackoffSettingsEnum(this.#backoff)),
+            JSON.stringify(
+                serializeRateLimiterPolicySettingsEnum(this.#policy),
+            ),
             Date.now(),
         );
         const state = JSON.parse(json) as IRedisJsonRateLimiterState | null;
@@ -227,11 +229,13 @@ export class RedisRateLimiterAdapter
         key: string,
         limit: number,
     ): Promise<IRateLimiterAdapterState> {
-        const json = await this.database.eridu_rate_limiter_update_state(
-            this.shardingKey(key),
+        const json = await this.#database.eridu_rate_limiter_update_state(
+            this.#shardingKey(key),
             limit,
-            JSON.stringify(serializeBackoffSettingsEnum(this.backoff)),
-            JSON.stringify(serializeRateLimiterPolicySettingsEnum(this.policy)),
+            JSON.stringify(serializeBackoffSettingsEnum(this.#backoff)),
+            JSON.stringify(
+                serializeRateLimiterPolicySettingsEnum(this.#policy),
+            ),
             Date.now(),
         );
         const state = JSON.parse(json) as IRedisJsonRateLimiterState;
@@ -243,6 +247,6 @@ export class RedisRateLimiterAdapter
     }
 
     async reset(key: string): Promise<void> {
-        await this.database.del(this.shardingKey(key));
+        await this.#database.del(this.#shardingKey(key));
     }
 }

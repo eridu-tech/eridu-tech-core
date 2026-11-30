@@ -108,13 +108,13 @@ declare module "ioredis" {
 export class RedisCircuitBreakerAdapter
     implements ICircuitBreakerAdapter, IInitizable
 {
-    private readonly backoff: Required<BackoffSettingsEnum>;
+    readonly #backoff: Required<BackoffSettingsEnum>;
 
-    private readonly policy: Required<CircuitBreakerPolicySettingsEnum>;
+    readonly #policy: Required<CircuitBreakerPolicySettingsEnum>;
 
-    private readonly database: Redis | Cluster;
+    readonly #database: Redis | Cluster;
 
-    private readonly useShardingKey: boolean;
+    readonly #useShardingKey: boolean;
 
     constructor(settings: RedisCircuitBreakerAdapterSettings) {
         const {
@@ -128,28 +128,29 @@ export class RedisCircuitBreakerAdapter
             },
         } = settings;
 
-        this.database = database;
-        this.useShardingKey = useShardingKey;
-        this.backoff = resolveBackoffSettingsEnum(backoffPolicy);
-        this.policy = resolveCircuitBreakerPolicySettings(circuitBreakerPolicy);
+        this.#database = database;
+        this.#useShardingKey = useShardingKey;
+        this.#backoff = resolveBackoffSettingsEnum(backoffPolicy);
+        this.#policy =
+            resolveCircuitBreakerPolicySettings(circuitBreakerPolicy);
     }
 
-    private shardingKey(key: string): string {
-        if (this.useShardingKey && !containsRedisClusterHashTag(key)) {
+    #shardingKey(key: string): string {
+        if (this.#useShardingKey && !containsRedisClusterHashTag(key)) {
             return `{${key}}`;
         }
         return key;
     }
 
-    private initUpdateStateCommmand(): void {
+    #initUpdateStateCommmand(): void {
         if (
-            typeof this.database.eridu_circuit_breaker_update_state ===
+            typeof this.#database.eridu_circuit_breaker_update_state ===
             "function"
         ) {
             return;
         }
 
-        this.database.defineCommand("eridu_circuit_breaker_update_state", {
+        this.#database.defineCommand("eridu_circuit_breaker_update_state", {
             numberOfKeys: 1,
             lua: `
             ${circuitBreakerFactoryLua}
@@ -166,15 +167,15 @@ export class RedisCircuitBreakerAdapter
         });
     }
 
-    private initTrackFailureCommmand(): void {
+    #initTrackFailureCommmand(): void {
         if (
-            typeof this.database.eridu_circuit_breaker_track_failure ===
+            typeof this.#database.eridu_circuit_breaker_track_failure ===
             "function"
         ) {
             return;
         }
 
-        this.database.defineCommand("eridu_circuit_breaker_track_failure", {
+        this.#database.defineCommand("eridu_circuit_breaker_track_failure", {
             numberOfKeys: 1,
             lua: `
             ${circuitBreakerFactoryLua}
@@ -190,15 +191,15 @@ export class RedisCircuitBreakerAdapter
         });
     }
 
-    private initTrackSuccessCommmand(): void {
+    #initTrackSuccessCommmand(): void {
         if (
-            typeof this.database.eridu_circuit_breaker_track_success ===
+            typeof this.#database.eridu_circuit_breaker_track_success ===
             "function"
         ) {
             return;
         }
 
-        this.database.defineCommand("eridu_circuit_breaker_track_success", {
+        this.#database.defineCommand("eridu_circuit_breaker_track_success", {
             numberOfKeys: 1,
             lua: `
             ${circuitBreakerFactoryLua}
@@ -215,13 +216,13 @@ export class RedisCircuitBreakerAdapter
     }
 
     init(): void {
-        this.initUpdateStateCommmand();
-        this.initTrackFailureCommmand();
-        this.initTrackSuccessCommmand();
+        this.#initUpdateStateCommmand();
+        this.#initTrackFailureCommmand();
+        this.#initTrackSuccessCommmand();
     }
 
     async getState(key: string): Promise<CircuitBreakerState> {
-        const value = await this.database.get(this.shardingKey(key));
+        const value = await this.#database.get(this.#shardingKey(key));
         if (value === null) {
             return CIRCUIT_BREAKER_STATE.CLOSED;
         }
@@ -230,11 +231,11 @@ export class RedisCircuitBreakerAdapter
     }
 
     async updateState(key: string): Promise<CircuitBreakerStateTransition> {
-        const value = await this.database.eridu_circuit_breaker_update_state(
-            this.shardingKey(key),
-            JSON.stringify(serializeBackoffSettingsEnum(this.backoff)),
+        const value = await this.#database.eridu_circuit_breaker_update_state(
+            this.#shardingKey(key),
+            JSON.stringify(serializeBackoffSettingsEnum(this.#backoff)),
             JSON.stringify(
-                serializeCircuitBreakerPolicySettingsEnum(this.policy),
+                serializeCircuitBreakerPolicySettingsEnum(this.#policy),
             ),
             Date.now(),
         );
@@ -242,8 +243,8 @@ export class RedisCircuitBreakerAdapter
     }
 
     async isolate(key: string): Promise<void> {
-        await this.database.set(
-            this.shardingKey(key),
+        await this.#database.set(
+            this.#shardingKey(key),
             JSON.stringify({
                 type: CIRCUIT_BREAKER_STATE.ISOLATED,
             }),
@@ -251,28 +252,28 @@ export class RedisCircuitBreakerAdapter
     }
 
     async trackFailure(key: string): Promise<void> {
-        await this.database.eridu_circuit_breaker_track_failure(
-            this.shardingKey(key),
-            JSON.stringify(serializeBackoffSettingsEnum(this.backoff)),
+        await this.#database.eridu_circuit_breaker_track_failure(
+            this.#shardingKey(key),
+            JSON.stringify(serializeBackoffSettingsEnum(this.#backoff)),
             JSON.stringify(
-                serializeCircuitBreakerPolicySettingsEnum(this.policy),
+                serializeCircuitBreakerPolicySettingsEnum(this.#policy),
             ),
             Date.now(),
         );
     }
 
     async trackSuccess(key: string): Promise<void> {
-        await this.database.eridu_circuit_breaker_track_success(
-            this.shardingKey(key),
-            JSON.stringify(serializeBackoffSettingsEnum(this.backoff)),
+        await this.#database.eridu_circuit_breaker_track_success(
+            this.#shardingKey(key),
+            JSON.stringify(serializeBackoffSettingsEnum(this.#backoff)),
             JSON.stringify(
-                serializeCircuitBreakerPolicySettingsEnum(this.policy),
+                serializeCircuitBreakerPolicySettingsEnum(this.#policy),
             ),
             Date.now(),
         );
     }
 
     async reset(key: string): Promise<void> {
-        await this.database.del(this.shardingKey(key));
+        await this.#database.del(this.#shardingKey(key));
     }
 }

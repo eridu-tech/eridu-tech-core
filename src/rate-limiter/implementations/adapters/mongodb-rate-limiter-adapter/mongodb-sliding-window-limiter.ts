@@ -33,7 +33,7 @@ export class MongodbSlidingWindowLimiter implements IRateLimiterAdapter {
      * falling back to `0` when the window has no entry. Entries are keyed by the
      * window start as a string, so `$objectToArray` is used instead of a lookup.
      */
-    private static getWindowValueExpression(
+    static #getWindowValueExpression(
         entriesExpression: string,
         windowValue: number,
     ): Document {
@@ -67,24 +67,34 @@ export class MongodbSlidingWindowLimiter implements IRateLimiterAdapter {
         };
     }
 
-    constructor(
-        private readonly rateLimiterPolicy: Required<SerializedSlidingWindowLimiterSettings>,
-        private readonly backoffPolicy: Required<SerializedBackoffSettingsEnum>,
-        private readonly collection: Collection<MongodbRateLimiterEntryDocument>,
-        private readonly trxCtx: Pick<
-            ITransactionConnection<Db, ClientSession>,
-            "transaction"
-        >,
-    ) {}
+    readonly #rateLimiterPolicy: Required<SerializedSlidingWindowLimiterSettings>;
+    readonly #backoffPolicy: Required<SerializedBackoffSettingsEnum>;
+    readonly #collection: Collection<MongodbRateLimiterEntryDocument>;
+    readonly #trxCtx: Pick<
+        ITransactionConnection<Db, ClientSession>,
+        "transaction"
+    >;
 
-    private getUpdateStatePipeline(
+    constructor(
+        rateLimiterPolicy: Required<SerializedSlidingWindowLimiterSettings>,
+        backoffPolicy: Required<SerializedBackoffSettingsEnum>,
+        collection: Collection<MongodbRateLimiterEntryDocument>,
+        trxCtx: Pick<ITransactionConnection<Db, ClientSession>, "transaction">,
+    ) {
+        this.#rateLimiterPolicy = rateLimiterPolicy;
+        this.#backoffPolicy = backoffPolicy;
+        this.#collection = collection;
+        this.#trxCtx = trxCtx;
+    }
+
+    #getUpdateStatePipeline(
         key: string,
         limit: number,
         currentDate: Date,
         randomValue: number,
     ): Array<Document> {
         const now = currentDate.getTime();
-        const { window, margin } = this.rateLimiterPolicy;
+        const { window, margin } = this.#rateLimiterPolicy;
         const currentWindow = resolveSlidingWindowStart(currentDate, window);
         const previousWindow = currentWindow - window;
         const previousWindowFactor = 1 - (now % window) / window;
@@ -116,7 +126,7 @@ export class MongodbSlidingWindowLimiter implements IRateLimiterAdapter {
                     $add: [
                         "$__tracked.startedAt",
                         resolveBackoffDelayExpression(
-                            this.backoffPolicy,
+                            this.#backoffPolicy,
                             "$__tracked.attempt",
                             randomValue,
                         ),
@@ -149,7 +159,7 @@ export class MongodbSlidingWindowLimiter implements IRateLimiterAdapter {
             {
                 $set: {
                     __currentAttempt:
-                        MongodbSlidingWindowLimiter.getWindowValueExpression(
+                        MongodbSlidingWindowLimiter.#getWindowValueExpression(
                             "$__entries",
                             currentWindow,
                         ),
@@ -157,7 +167,7 @@ export class MongodbSlidingWindowLimiter implements IRateLimiterAdapter {
                         $floor: {
                             $multiply: [
                                 previousWindowFactor,
-                                MongodbSlidingWindowLimiter.getWindowValueExpression(
+                                MongodbSlidingWindowLimiter.#getWindowValueExpression(
                                     "$__entries",
                                     previousWindow,
                                 ),
@@ -307,7 +317,7 @@ export class MongodbSlidingWindowLimiter implements IRateLimiterAdapter {
                                 $add: [
                                     currentDate,
                                     resolveBackoffDelayExpression(
-                                        this.backoffPolicy,
+                                        this.#backoffPolicy,
                                         "$__result.attempt",
                                         randomValue,
                                     ),
@@ -337,9 +347,9 @@ export class MongodbSlidingWindowLimiter implements IRateLimiterAdapter {
     }
 
     async getState(key: string): Promise<IRateLimiterAdapterState | null> {
-        const document = await this.collection.findOne(
+        const document = await this.#collection.findOne(
             { key },
-            { session: this.trxCtx.transaction ?? undefined },
+            { session: this.#trxCtx.transaction ?? undefined },
         );
         const currentDate = new Date();
         if (document === null || document.expiration <= currentDate) {
@@ -353,7 +363,7 @@ export class MongodbSlidingWindowLimiter implements IRateLimiterAdapter {
             data,
             document.expiration,
             currentDate,
-            this.rateLimiterPolicy.window,
+            this.#rateLimiterPolicy.window,
         );
     }
 
@@ -362,13 +372,18 @@ export class MongodbSlidingWindowLimiter implements IRateLimiterAdapter {
         limit: number,
     ): Promise<IRateLimiterAdapterState> {
         const currentDate = new Date();
-        const document = await this.collection.findOneAndUpdate(
+        const document = await this.#collection.findOneAndUpdate(
             { key },
-            this.getUpdateStatePipeline(key, limit, currentDate, Math.random()),
+            this.#getUpdateStatePipeline(
+                key,
+                limit,
+                currentDate,
+                Math.random(),
+            ),
             {
                 upsert: true,
                 returnDocument: "after",
-                session: this.trxCtx.transaction ?? undefined,
+                session: this.#trxCtx.transaction ?? undefined,
             },
         );
         if (document === null) {
@@ -386,14 +401,14 @@ export class MongodbSlidingWindowLimiter implements IRateLimiterAdapter {
             data,
             document.expiration,
             currentDate,
-            this.rateLimiterPolicy.window,
+            this.#rateLimiterPolicy.window,
         );
     }
 
     async reset(key: string): Promise<void> {
-        await this.collection.deleteOne(
+        await this.#collection.deleteOne(
             { key },
-            { session: this.trxCtx.transaction ?? undefined },
+            { session: this.#trxCtx.transaction ?? undefined },
         );
     }
 }

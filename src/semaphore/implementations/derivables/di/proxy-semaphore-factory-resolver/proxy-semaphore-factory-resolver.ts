@@ -63,11 +63,9 @@ export type ProxySemaphoreFactoryResolverSettings<
 export class ProxySemaphoreFactoryResolver<TAdapters extends string = string>
     implements ISemaphoreFactoryResolver<TAdapters>, ISemaphoreFactory
 {
-    private readonly container: Pick<IServiceResolver, "resolveOrFail">;
-    private readonly resolverToken: DiToken<
-        ISemaphoreFactoryResolver<TAdapters>
-    >;
-    private readonly settings: Required<
+    readonly #container: Pick<IServiceResolver, "resolveOrFail">;
+    readonly #resolverToken: DiToken<ISemaphoreFactoryResolver<TAdapters>>;
+    readonly #settings: Required<
         Pick<SemaphoreFactorySettingsBase, "defaultTtl" | "createSlotId">
     >;
 
@@ -79,9 +77,9 @@ export class ProxySemaphoreFactoryResolver<TAdapters extends string = string>
             defaultTtl = TimeSpan.fromMinutes(5),
         } = settings;
 
-        this.container = container;
-        this.resolverToken = resolverToken;
-        this.settings = {
+        this.#container = container;
+        this.#resolverToken = resolverToken;
+        this.#settings = {
             createSlotId,
             defaultTtl,
         };
@@ -89,10 +87,10 @@ export class ProxySemaphoreFactoryResolver<TAdapters extends string = string>
 
     use(adapterName?: TAdapters): ISemaphoreFactory {
         return new ProxySemaphoreFactory(
-            this.container,
-            this.resolverToken,
+            this.#container,
+            this.#resolverToken,
             adapterName,
-            this.settings,
+            this.#settings,
         );
     }
 

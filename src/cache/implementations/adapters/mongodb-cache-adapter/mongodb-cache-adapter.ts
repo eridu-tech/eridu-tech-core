@@ -80,7 +80,7 @@ export type MongodbCacheEntryDocument = {
 export class MongodbCacheAdapter<TType = unknown>
     implements ICacheAdapter<TType>, IAsyncInitizable, IAsyncDeinitizable
 {
-    private static filterUnexpiredKeys(
+    static #filterUnexpiredKeys(
         keys: Array<string>,
     ): Filter<MongodbCacheEntryDocument> {
         const hasNoExpiration: Filter<MongodbCacheEntryDocument> = {
@@ -118,9 +118,7 @@ export class MongodbCacheAdapter<TType = unknown>
         };
     }
 
-    private static isMongodbIncrementError(
-        value: unknown,
-    ): value is MongoServerError {
+    static #isMongodbIncrementError(value: unknown): value is MongoServerError {
         return (
             value instanceof MongoServerError &&
             value.code !== undefined &&
@@ -130,12 +128,12 @@ export class MongodbCacheAdapter<TType = unknown>
         );
     }
 
-    private readonly trxCtx: Pick<
+    readonly #trxCtx: Pick<
         ITransactionConnection<Db, ClientSession>,
         "client" | "transaction"
     >;
-    private readonly serde: ISerde<string | number>;
-    private readonly collection: Collection<MongodbCacheEntryDocument>;
+    readonly #serde: ISerde<string | number>;
+    readonly #collection: Collection<MongodbCacheEntryDocument>;
 
     constructor(settings: MongodbCacheAdapterSettings) {
         const {
@@ -145,13 +143,13 @@ export class MongodbCacheAdapter<TType = unknown>
             serde,
         } = settings;
 
-        this.trxCtx = resolveTransactionAware(database);
+        this.#trxCtx = resolveTransactionAware(database);
 
-        this.collection = this.trxCtx.client.collection(
+        this.#collection = this.#trxCtx.client.collection(
             collectionName,
             collectionSettings,
         );
-        this.serde = new MongodbCacheAdapterSerde(serde);
+        this.#serde = new MongodbCacheAdapterSerde(serde);
     }
 
     async getOrAdd(
@@ -168,8 +166,8 @@ export class MongodbCacheAdapter<TType = unknown>
         const hasExpirationAndExpiredQuery = {
             $and: [hasExpirationQuery, hasExpiredQuery],
         };
-        const serializedValue = this.serde.serialize(valueToAdd());
-        const document = await this.collection.findOneAndUpdate(
+        const serializedValue = this.#serde.serialize(valueToAdd());
+        const document = await this.#collection.findOneAndUpdate(
             {
                 key,
             },
@@ -200,7 +198,7 @@ export class MongodbCacheAdapter<TType = unknown>
                     value: 1,
                     expiration: 1,
                 },
-                session: this.trxCtx.transaction ?? undefined,
+                session: this.#trxCtx.transaction ?? undefined,
             },
         );
 
@@ -210,7 +208,7 @@ export class MongodbCacheAdapter<TType = unknown>
 
         const { expiration, value } = document;
         if (expiration === null) {
-            return this.serde.deserialize(value);
+            return this.#serde.deserialize(value);
         }
 
         const hasExpired = expiration.getTime() <= new Date().getTime();
@@ -218,7 +216,7 @@ export class MongodbCacheAdapter<TType = unknown>
             return valueToAdd();
         }
 
-        return this.serde.deserialize(value);
+        return this.#serde.deserialize(value);
     }
 
     /**
@@ -226,7 +224,7 @@ export class MongodbCacheAdapter<TType = unknown>
      * Note the `init` method needs to be called once before using the adapter.
      */
     async init(): Promise<void> {
-        await this.collection.createIndex(
+        await this.#collection.createIndex(
             {
                 key: 1,
             },
@@ -234,7 +232,7 @@ export class MongodbCacheAdapter<TType = unknown>
                 unique: true,
             },
         );
-        await this.collection.createIndex("expiration", {
+        await this.#collection.createIndex("expiration", {
             expireAfterSeconds: 0,
         });
     }
@@ -244,10 +242,10 @@ export class MongodbCacheAdapter<TType = unknown>
      * Note all cache data will be removed.
      */
     async deInit(): Promise<void> {
-        await this.collection.drop();
+        await this.#collection.drop();
     }
 
-    private async getDocValue(
+    async #getDocValue(
         document: MongodbCacheEntryDocument | null,
     ): Promise<TType | null> {
         if (document === null) {
@@ -255,17 +253,17 @@ export class MongodbCacheAdapter<TType = unknown>
         }
         const { expiration, value } = document;
         if (expiration === null) {
-            return this.serde.deserialize(value);
+            return this.#serde.deserialize(value);
         }
         const hasExpired = expiration.getTime() <= new Date().getTime();
         if (hasExpired) {
             return null;
         }
-        return this.serde.deserialize(value);
+        return this.#serde.deserialize(value);
     }
 
     async get(key: string): Promise<TType | null> {
-        const document = await this.collection.findOne(
+        const document = await this.#collection.findOne(
             {
                 key,
             },
@@ -275,14 +273,14 @@ export class MongodbCacheAdapter<TType = unknown>
                     expiration: 1,
                     value: 1,
                 },
-                session: this.trxCtx.transaction ?? undefined,
+                session: this.#trxCtx.transaction ?? undefined,
             },
         );
-        return this.getDocValue(document);
+        return this.#getDocValue(document);
     }
 
     async getAndRemove(key: string): Promise<TType | null> {
-        const document = await this.collection.findOneAndDelete(
+        const document = await this.#collection.findOneAndDelete(
             {
                 key,
             },
@@ -292,13 +290,13 @@ export class MongodbCacheAdapter<TType = unknown>
                     expiration: 1,
                     value: 1,
                 },
-                session: this.trxCtx.transaction ?? undefined,
+                session: this.#trxCtx.transaction ?? undefined,
             },
         );
-        return this.getDocValue(document);
+        return this.#getDocValue(document);
     }
 
-    private isDocExpired(document: MongodbCacheEntryDocument | null): boolean {
+    #isDocExpired(document: MongodbCacheEntryDocument | null): boolean {
         if (document === null) {
             return true;
         }
@@ -320,8 +318,8 @@ export class MongodbCacheAdapter<TType = unknown>
         const hasExpirationAndExpiredQuery = {
             $and: [hasExpirationQuery, hasExpiredQuery],
         };
-        const serializedValue = this.serde.serialize(value);
-        const document = await this.collection.findOneAndUpdate(
+        const serializedValue = this.#serde.serialize(value);
+        const document = await this.#collection.findOneAndUpdate(
             {
                 key,
             },
@@ -351,20 +349,20 @@ export class MongodbCacheAdapter<TType = unknown>
                     _id: 0,
                     expiration: 1,
                 },
-                session: this.trxCtx.transaction ?? undefined,
+                session: this.#trxCtx.transaction ?? undefined,
             },
         );
-        return this.isDocExpired(document);
+        return this.#isDocExpired(document);
     }
 
     async put(key: string, value: TType, ttl: Date | null): Promise<boolean> {
-        const document = await this.collection.findOneAndUpdate(
+        const document = await this.#collection.findOneAndUpdate(
             {
                 key,
             },
             {
                 $set: {
-                    value: this.serde.serialize(value),
+                    value: this.#serde.serialize(value),
                     expiration: ttl ?? null,
                 },
             },
@@ -374,22 +372,22 @@ export class MongodbCacheAdapter<TType = unknown>
                     _id: 0,
                     expiration: 1,
                 },
-                session: this.trxCtx.transaction ?? undefined,
+                session: this.#trxCtx.transaction ?? undefined,
             },
         );
-        return !this.isDocExpired(document);
+        return !this.#isDocExpired(document);
     }
 
     async update(key: string, value: TType): Promise<boolean> {
-        const updateResult = await this.collection.updateOne(
-            MongodbCacheAdapter.filterUnexpiredKeys([key]),
+        const updateResult = await this.#collection.updateOne(
+            MongodbCacheAdapter.#filterUnexpiredKeys([key]),
             {
                 $set: {
-                    value: this.serde.serialize(value),
+                    value: this.#serde.serialize(value),
                 },
             },
             {
-                session: this.trxCtx.transaction ?? undefined,
+                session: this.#trxCtx.transaction ?? undefined,
             },
         );
         if (!updateResult.acknowledged) {
@@ -400,15 +398,15 @@ export class MongodbCacheAdapter<TType = unknown>
 
     async increment(key: string, value: number): Promise<boolean> {
         try {
-            const updateResult = await this.collection.updateOne(
-                MongodbCacheAdapter.filterUnexpiredKeys([key]),
+            const updateResult = await this.#collection.updateOne(
+                MongodbCacheAdapter.#filterUnexpiredKeys([key]),
                 {
                     $inc: {
                         value,
                     } as Record<string, number>,
                 },
                 {
-                    session: this.trxCtx.transaction ?? undefined,
+                    session: this.#trxCtx.transaction ?? undefined,
                 },
             );
             if (!updateResult.acknowledged) {
@@ -418,7 +416,7 @@ export class MongodbCacheAdapter<TType = unknown>
             }
             return updateResult.modifiedCount > 0;
         } catch (error: unknown) {
-            if (MongodbCacheAdapter.isMongodbIncrementError(error)) {
+            if (MongodbCacheAdapter.#isMongodbIncrementError(error)) {
                 throw new TypeError(
                     `Unable to increment or decrement none number type key "${key}"`,
                 );
@@ -428,10 +426,10 @@ export class MongodbCacheAdapter<TType = unknown>
     }
 
     async removeMany(keys: Array<string>): Promise<boolean> {
-        const deleteResult = await this.collection.deleteMany(
-            MongodbCacheAdapter.filterUnexpiredKeys(keys),
+        const deleteResult = await this.#collection.deleteMany(
+            MongodbCacheAdapter.#filterUnexpiredKeys(keys),
             {
-                session: this.trxCtx.transaction ?? undefined,
+                session: this.#trxCtx.transaction ?? undefined,
             },
         );
         if (!deleteResult.acknowledged) {
@@ -442,11 +440,11 @@ export class MongodbCacheAdapter<TType = unknown>
         return deleteResult.deletedCount > 0;
     }
 
-    private async removeAll(): Promise<void> {
-        const mongodbResult = await this.collection.deleteMany(
+    async #removeAll(): Promise<void> {
+        const mongodbResult = await this.#collection.deleteMany(
             {},
             {
-                session: this.trxCtx.transaction ?? undefined,
+                session: this.#trxCtx.transaction ?? undefined,
             },
         );
         if (!mongodbResult.acknowledged) {
@@ -458,17 +456,17 @@ export class MongodbCacheAdapter<TType = unknown>
 
     async removeByPrefix(prefix: string): Promise<void> {
         if (prefix === "") {
-            await this.removeAll();
+            await this.#removeAll();
             return;
         }
-        const mongodbResult = await this.collection.deleteMany(
+        const mongodbResult = await this.#collection.deleteMany(
             {
                 key: {
                     $regex: new RegExp(`^${escapeStringRegexp(prefix)}`),
                 },
             },
             {
-                session: this.trxCtx.transaction ?? undefined,
+                session: this.#trxCtx.transaction ?? undefined,
             },
         );
         if (!mongodbResult.acknowledged) {

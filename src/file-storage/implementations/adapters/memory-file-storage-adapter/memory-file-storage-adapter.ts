@@ -39,25 +39,29 @@ export type MemoryFile = {
 export class MemoryFileStorageAdapter
     implements IFileStorageAdapter, IAsyncDeinitizable
 {
+    readonly #map: Map<string, MemoryFile>;
+
     /**
      * You can provide an optional {@link Map | `Map`}, that will be used for storing the data.
      */
-    constructor(private readonly map = new Map<string, MemoryFile>()) {}
+    constructor(map = new Map<string, MemoryFile>()) {
+        this.#map = map;
+    }
 
     /**
      * Removes all in-memory file data.
      */
     deInit(): Promise<void> {
-        this.map.clear();
+        this.#map.clear();
         return Promise.resolve();
     }
 
     exists(key: string): Promise<boolean> {
-        return Promise.resolve(this.map.has(key));
+        return Promise.resolve(this.#map.has(key));
     }
 
     getStream(key: string): Promise<FileAdapterStream | null> {
-        const file = this.map.get(key);
+        const file = this.#map.get(key);
         if (file === undefined) {
             return Promise.resolve(null);
         }
@@ -69,7 +73,7 @@ export class MemoryFileStorageAdapter
     }
 
     getBytes(key: string): Promise<Uint8Array | null> {
-        const file = this.map.get(key);
+        const file = this.#map.get(key);
         if (file === undefined) {
             return Promise.resolve(null);
         }
@@ -77,7 +81,7 @@ export class MemoryFileStorageAdapter
     }
 
     getMetaData(key: string): Promise<FileAdapterMetadata | null> {
-        const file = this.map.get(key);
+        const file = this.#map.get(key);
         if (file === undefined) {
             return Promise.resolve(null);
         }
@@ -92,13 +96,13 @@ export class MemoryFileStorageAdapter
     }
 
     add(key: string, content: WritableFileAdapterContent): Promise<boolean> {
-        if (this.map.has(key)) {
+        if (this.#map.has(key)) {
             return Promise.resolve(false);
         }
         const contentData = Buffer.from(content.data);
         const copiedBuffer = Buffer.alloc(contentData.byteLength);
         contentData.copy(copiedBuffer);
-        this.map.set(key, {
+        this.#map.set(key, {
             data: copiedBuffer,
             metadata: {
                 etag: etag(copiedBuffer),
@@ -113,14 +117,14 @@ export class MemoryFileStorageAdapter
         key: string,
         stream: WritableFileAdapterStream,
     ): Promise<boolean> {
-        if (this.map.has(key)) {
+        if (this.#map.has(key)) {
             return Promise.resolve(false);
         }
         let totalData = Buffer.from([]);
         for await (const chunk of stream.data) {
             totalData = Buffer.concat([totalData, chunk]);
         }
-        this.map.set(key, {
+        this.#map.set(key, {
             data: totalData,
             metadata: {
                 etag: etag(totalData),
@@ -132,7 +136,7 @@ export class MemoryFileStorageAdapter
     }
 
     update(key: string, content: WritableFileAdapterContent): Promise<boolean> {
-        let file = this.map.get(key);
+        let file = this.#map.get(key);
         if (file === undefined) {
             return Promise.resolve(false);
         }
@@ -148,7 +152,7 @@ export class MemoryFileStorageAdapter
                 updatedAt: new Date(),
             },
         };
-        this.map.set(key, file);
+        this.#map.set(key, file);
         return Promise.resolve(true);
     }
 
@@ -156,7 +160,7 @@ export class MemoryFileStorageAdapter
         key: string,
         stream: WritableFileAdapterStream,
     ): Promise<boolean> {
-        let file = this.map.get(key);
+        let file = this.#map.get(key);
         if (file === undefined) {
             return Promise.resolve(false);
         }
@@ -172,7 +176,7 @@ export class MemoryFileStorageAdapter
                 updatedAt: new Date(),
             },
         };
-        this.map.set(key, file);
+        this.#map.set(key, file);
         return Promise.resolve(true);
     }
 
@@ -180,7 +184,7 @@ export class MemoryFileStorageAdapter
         const contentData = Buffer.from(content.data);
         const copiedBuffer = Buffer.alloc(contentData.byteLength);
         contentData.copy(copiedBuffer);
-        this.map.set(key, {
+        this.#map.set(key, {
             data: copiedBuffer,
             metadata: {
                 etag: etag(copiedBuffer),
@@ -199,7 +203,7 @@ export class MemoryFileStorageAdapter
         for await (const chunk of stream.data) {
             totalData = Buffer.concat([totalData, chunk]);
         }
-        this.map.set(key, {
+        this.#map.set(key, {
             data: totalData,
             metadata: {
                 etag: etag(totalData),
@@ -210,17 +214,14 @@ export class MemoryFileStorageAdapter
         return Promise.resolve();
     }
 
-    private internalCopyAndReplace(
-        source: string,
-        destination: string,
-    ): boolean {
-        const sourceFile = this.map.get(source);
+    #internalCopyAndReplace(source: string, destination: string): boolean {
+        const sourceFile = this.#map.get(source);
         if (sourceFile === undefined) {
             return false;
         }
         const copiedBuffer = Buffer.alloc(sourceFile.data.byteLength);
         sourceFile.data.copy(copiedBuffer);
-        this.map.set(destination, {
+        this.#map.set(destination, {
             data: copiedBuffer,
             metadata: structuredClone(sourceFile.metadata),
         });
@@ -229,35 +230,35 @@ export class MemoryFileStorageAdapter
 
     async copy(source: string, destination: string): Promise<boolean> {
         return Promise.resolve(
-            this.internalCopyAndReplace(source, destination),
+            this.#internalCopyAndReplace(source, destination),
         );
     }
 
-    private internalRemoveMany(keys: Array<string>): void {
+    #internalRemoveMany(keys: Array<string>): void {
         for (const key of keys) {
-            this.map.delete(key);
+            this.#map.delete(key);
         }
     }
 
     async move(source: string, destination: string): Promise<boolean> {
-        const hasMoved = this.internalCopyAndReplace(source, destination);
+        const hasMoved = this.#internalCopyAndReplace(source, destination);
         if (hasMoved) {
-            this.internalRemoveMany([source]);
+            this.#internalRemoveMany([source]);
         }
         return Promise.resolve(hasMoved);
     }
 
     async removeMany(keys: Array<string>): Promise<void> {
-        this.internalRemoveMany(keys);
+        this.#internalRemoveMany(keys);
         return Promise.resolve();
     }
 
     removeByPrefix(prefix: string): Promise<void> {
-        for (const [key] of this.map) {
+        for (const [key] of this.#map) {
             if (!key.startsWith(prefix)) {
                 continue;
             }
-            this.map.delete(key);
+            this.#map.delete(key);
         }
         return Promise.resolve();
     }

@@ -6,13 +6,16 @@
  * @internal
  */
 class RangeIterable implements Iterable<number> {
-    constructor(
-        private from: number,
-        private to: number,
-    ) {}
+    #from: number;
+    #to: number;
+
+    constructor(from: number, to: number) {
+        this.#from = from;
+        this.#to = to;
+    }
 
     *[Symbol.iterator](): Iterator<number> {
-        for (let i = this.from; i <= this.to; i++) {
+        for (let i = this.#from; i <= this.#to; i++) {
             yield i;
         }
     }

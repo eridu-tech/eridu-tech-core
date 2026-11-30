@@ -75,8 +75,8 @@ export type CacheSettings<TType = unknown> = CacheSettingsBase<TType> & {
  * @group Derivables
  */
 export class Cache<TType = unknown> implements ICache<TType> {
-    private readonly adapter: ICacheAdapter<TType>;
-    private readonly defaultTtl: TimeSpan | null;
+    readonly #adapter: ICacheAdapter<TType>;
+    readonly #defaultTtl: TimeSpan | null;
 
     constructor(settings: CacheSettings<TType>) {
         const {
@@ -86,12 +86,12 @@ export class Cache<TType = unknown> implements ICache<TType> {
             shouldValidateOutput,
         } = settings;
 
-        this.defaultTtl =
+        this.#defaultTtl =
             defaultTtl === null ? null : TimeSpan.fromTimeSpan(defaultTtl);
 
-        this.adapter = adapter;
+        this.#adapter = adapter;
         if (schema) {
-            this.adapter = withPlugin(
+            this.#adapter = withPlugin(
                 adapter,
                 withCacheSchema({
                     schema,
@@ -112,7 +112,7 @@ export class Cache<TType = unknown> implements ICache<TType> {
     }
 
     async get(key: string): Promise<TType | null> {
-        return await this.adapter.get(key);
+        return await this.#adapter.get(key);
     }
 
     async getOrFail(key: string): Promise<TType> {
@@ -124,7 +124,7 @@ export class Cache<TType = unknown> implements ICache<TType> {
     }
 
     async getAndRemove(key: string): Promise<TType | null> {
-        return await this.adapter.getAndRemove(key);
+        return await this.#adapter.getAndRemove(key);
     }
 
     async getOr(
@@ -143,9 +143,9 @@ export class Cache<TType = unknown> implements ICache<TType> {
     async getOrAdd(
         key: string,
         valueToAdd: AsyncLazyable<TType>,
-        ttl: ITimeSpan | null = this.defaultTtl,
+        ttl: ITimeSpan | null = this.#defaultTtl,
     ): Promise<TType> {
-        return await this.adapter.getOrAdd(
+        return await this.#adapter.getOrAdd(
             key,
             () => {
                 if (isInvocable(valueToAdd)) {
@@ -160,9 +160,9 @@ export class Cache<TType = unknown> implements ICache<TType> {
     async add(
         key: string,
         value: TType,
-        ttl: ITimeSpan | null = this.defaultTtl,
+        ttl: ITimeSpan | null = this.#defaultTtl,
     ): Promise<boolean> {
-        const hasAdded = await this.adapter.add(
+        const hasAdded = await this.#adapter.add(
             key,
             value,
             ttl === null ? null : TimeSpan.fromTimeSpan(ttl).toEndDate(),
@@ -174,7 +174,7 @@ export class Cache<TType = unknown> implements ICache<TType> {
     async addOrFail(
         key: string,
         value: TType,
-        ttl: ITimeSpan | null = this.defaultTtl,
+        ttl: ITimeSpan | null = this.#defaultTtl,
     ): Promise<void> {
         const isNotFound = await this.add(key, value, ttl);
         if (!isNotFound) {
@@ -185,9 +185,9 @@ export class Cache<TType = unknown> implements ICache<TType> {
     async put(
         key: string,
         value: TType,
-        ttl: ITimeSpan | null = this.defaultTtl,
+        ttl: ITimeSpan | null = this.#defaultTtl,
     ): Promise<boolean> {
-        const hasUpdated = await this.adapter.put(
+        const hasUpdated = await this.#adapter.put(
             key,
             value,
             ttl === null ? null : TimeSpan.fromTimeSpan(ttl).toEndDate(),
@@ -196,7 +196,7 @@ export class Cache<TType = unknown> implements ICache<TType> {
     }
 
     async update(key: string, value: TType): Promise<boolean> {
-        const hasUpdated = await this.adapter.update(key, value);
+        const hasUpdated = await this.#adapter.update(key, value);
 
         return hasUpdated;
     }
@@ -212,7 +212,7 @@ export class Cache<TType = unknown> implements ICache<TType> {
         key: string,
         value = 1 as Extract<TType, number>,
     ): Promise<boolean> {
-        const hasUpdated = await this.adapter.increment(key, value);
+        const hasUpdated = await this.#adapter.increment(key, value);
 
         return hasUpdated;
     }
@@ -245,7 +245,7 @@ export class Cache<TType = unknown> implements ICache<TType> {
     }
 
     async remove(key: string): Promise<boolean> {
-        const hasRemoved = await this.adapter.removeMany([key]);
+        const hasRemoved = await this.#adapter.removeMany([key]);
 
         return hasRemoved;
     }
@@ -262,11 +262,11 @@ export class Cache<TType = unknown> implements ICache<TType> {
         if (keysArr.length === 0) {
             return true;
         }
-        const hasRemovedAtLeastOne = await this.adapter.removeMany(keys);
+        const hasRemovedAtLeastOne = await this.#adapter.removeMany(keys);
         return hasRemovedAtLeastOne;
     }
 
     async clear(): Promise<void> {
-        await this.adapter.removeByPrefix("");
+        await this.#adapter.removeByPrefix("");
     }
 }

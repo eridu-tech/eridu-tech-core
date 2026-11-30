@@ -33,12 +33,16 @@ import type {
  * @internal
  */
 export class Context implements ICopyableContext {
-    constructor(private readonly map: Map<DiToken, unknown>) {}
+    readonly #map: Map<DiToken, unknown>;
+
+    constructor(map: Map<DiToken, unknown>) {
+        this.#map = map;
+    }
 
     copy(): ICopyableContext {
         return new Context(
             new Map(
-                [...this.map].map<[DiToken, unknown]>(([key, value]) => {
+                [...this.#map].map<[DiToken, unknown]>(([key, value]) => {
                     if (Array.isArray(value)) {
                         return [key, [...(value as Array<unknown>)]];
                     }
@@ -73,22 +77,22 @@ export class Context implements ICopyableContext {
     }
 
     exists<TValue>(token: ContextToken<TValue>): boolean {
-        return this.map.has(token);
+        return this.#map.has(token);
     }
 
     missing<TValue>(token: ContextToken<TValue>): boolean {
         return !this.exists(token);
     }
 
-    private get_<TValue>(token: ContextToken<TValue>): Option<TValue> {
-        if (!this.map.has(token)) {
+    #get_<TValue>(token: ContextToken<TValue>): Option<TValue> {
+        if (!this.#map.has(token)) {
             return optionNone();
         }
-        return optionSome(this.map.get(token) as TValue);
+        return optionSome(this.#map.get(token) as TValue);
     }
 
     get<TValue>(token: ContextToken<TValue>): TValue | null {
-        const item = this.get_(token);
+        const item = this.#get_(token);
         if (item.type === OPTION.NONE) {
             return null;
         }
@@ -99,7 +103,7 @@ export class Context implements ICopyableContext {
         token: ContextToken<TValue>,
         defaultValue: Lazyable<TValue>,
     ): TValue {
-        const item = this.get_(token);
+        const item = this.#get_(token);
         if (item.type === OPTION.NONE) {
             return resolveLazyable(defaultValue);
         }
@@ -115,14 +119,14 @@ export class Context implements ICopyableContext {
     }
 
     add<TValue>(token: ContextToken<TValue>, value: NoInfer<TValue>): IContext {
-        if (!this.map.has(token)) {
-            this.map.set(token, value);
+        if (!this.#map.has(token)) {
+            this.#map.set(token, value);
         }
         return this;
     }
 
     put<TValue>(token: ContextToken<TValue>, value: NoInfer<TValue>): IContext {
-        this.map.set(token, value);
+        this.#map.set(token, value);
         return this;
     }
 
@@ -179,8 +183,8 @@ export class Context implements ICopyableContext {
         token: ContextToken<TValue>,
         value: NoInfer<TValue>,
     ): IContext {
-        if (this.map.has(token)) {
-            this.map.set(token, value);
+        if (this.#map.has(token)) {
+            this.#map.set(token, value);
         }
         return this;
     }
@@ -226,7 +230,7 @@ export class Context implements ICopyableContext {
     }
 
     remove<TValue>(token: ContextToken<TValue>): IContext {
-        this.map.delete(token);
+        this.#map.delete(token);
         return this;
     }
 

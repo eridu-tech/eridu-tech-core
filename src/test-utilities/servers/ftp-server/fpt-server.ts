@@ -84,9 +84,9 @@ export type FtpServerSettings = {
  * @internal
  */
 export class FtpServer implements ITestServer<AccessOptions> {
-    private static readonly FTP_IMAGE = "stilliard/pure-ftpd:hardened";
-    private startedContainer: StartedTestContainer | null = null;
-    private readonly settings: Required<FtpServerSettings>;
+    static readonly #FTP_IMAGE = "stilliard/pure-ftpd:hardened";
+    #startedContainer: StartedTestContainer | null = null;
+    readonly #settings: Required<FtpServerSettings>;
 
     constructor(settings: FtpServerSettings = {}) {
         const {
@@ -106,7 +106,7 @@ export class FtpServer implements ITestServer<AccessOptions> {
             ...rest
         } = settings;
 
-        this.settings = {
+        this.#settings = {
             FTP_USER_NAME,
             FTP_USER_PASS,
             FTP_PORT,
@@ -128,60 +128,62 @@ export class FtpServer implements ITestServer<AccessOptions> {
         const PASSIVE_PORTS = Array.from(
             {
                 length:
-                    this.settings.PASSIVE_PORT_END -
-                    this.settings.PASSIVE_PORT_START +
+                    this.#settings.PASSIVE_PORT_END -
+                    this.#settings.PASSIVE_PORT_START +
                     1,
             },
-            (_, index) => this.settings.PASSIVE_PORT_START + index,
+            (_, index) => this.#settings.PASSIVE_PORT_START + index,
         );
-        this.startedContainer = await new GenericContainer(FtpServer.FTP_IMAGE)
+        this.#startedContainer = await new GenericContainer(
+            FtpServer.#FTP_IMAGE,
+        )
             // The server advertises the passive ports itself, so they must be published 1:1.
             .withExposedPorts(
-                this.settings.FTP_PORT,
+                this.#settings.FTP_PORT,
                 ...PASSIVE_PORTS.map((port) => ({
                     container: port,
                     host: port,
                 })),
             )
             .withEnvironment({
-                ...this.settings.env,
-                FTP_USER_NAME: this.settings.FTP_USER_NAME,
-                FTP_USER_PASS: this.settings.FTP_USER_PASS,
-                FTP_USER_HOME: `/home/ftpusers/${this.settings.FTP_USER_NAME}`,
+                ...this.#settings.env,
+                FTP_USER_NAME: this.#settings.FTP_USER_NAME,
+                FTP_USER_PASS: this.#settings.FTP_USER_PASS,
+                FTP_USER_HOME: `/home/ftpusers/${this.#settings.FTP_USER_NAME}`,
                 FTP_PASSIVE_PORTS: [
-                    this.settings.PASSIVE_PORT_START,
-                    this.settings.PASSIVE_PORT_END,
+                    this.#settings.PASSIVE_PORT_START,
+                    this.#settings.PASSIVE_PORT_END,
                 ].join(":"),
-                PUBLICHOST: this.settings.PUBLICHOST,
-                ADDED_FLAGS: this.settings.ADDED_FLAGS,
-                TLS_CN: this.settings.TLS_CN,
-                TLS_ORG: this.settings.TLS_ORG,
-                TLS_C: this.settings.TLS_C,
-                TLS_USE_DSAPRAM: this.settings.TLS_USE_DSAPRAM,
+                PUBLICHOST: this.#settings.PUBLICHOST,
+                ADDED_FLAGS: this.#settings.ADDED_FLAGS,
+                TLS_CN: this.#settings.TLS_CN,
+                TLS_ORG: this.#settings.TLS_ORG,
+                TLS_C: this.#settings.TLS_C,
+                TLS_USE_DSAPRAM: this.#settings.TLS_USE_DSAPRAM,
             })
             .withWaitStrategy(
                 Wait.forSuccessfulCommand(
                     "bash -c 'exec 3<>/dev/tcp/127.0.0.1/21'",
                 ).withStartupTimeout(
-                    this.settings.startupTimeout.toMilliseconds(),
+                    this.#settings.startupTimeout.toMilliseconds(),
                 ),
             )
             .start();
     }
 
     async deInit(): Promise<void> {
-        await this.startedContainer?.stop();
+        await this.#startedContainer?.stop();
     }
 
     getSettings(): AccessOptions {
-        if (this.startedContainer === null) {
+        if (this.#startedContainer === null) {
             throw UnexpectedError.create("!!__MESSAGE__!!");
         }
         return {
-            host: this.startedContainer.getHost(),
-            port: this.startedContainer.getMappedPort(this.settings.FTP_PORT),
-            user: this.settings.FTP_USER_NAME,
-            password: this.settings.FTP_USER_PASS,
+            host: this.#startedContainer.getHost(),
+            port: this.#startedContainer.getMappedPort(this.#settings.FTP_PORT),
+            user: this.#settings.FTP_USER_NAME,
+            password: this.#settings.FTP_USER_PASS,
         };
     }
 }

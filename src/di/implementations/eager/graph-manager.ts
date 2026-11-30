@@ -190,31 +190,31 @@ export type DepsToEdgesArgs<
  * @internal
  */
 export class GraphManager {
-    private graph: Graph<NodeProps, EdgeProps>;
-    private overrideSet = new Set<Node>();
-    private readonly maxInvalidEdgeInError?: number;
-    private readonly maxCyclesInError?: number;
-    private readonly maxUndeclaredDependenciesInError?: number;
+    #graph: Graph<NodeProps, EdgeProps>;
+    #overrideSet = new Set<Node>();
+    readonly #maxInvalidEdgeInError?: number;
+    readonly #maxCyclesInError?: number;
+    readonly #maxUndeclaredDependenciesInError?: number;
 
     constructor(args?: GraphManagerSettings) {
-        this.graph = args?.graph ?? new Graph<NodeProps, EdgeProps>();
-        this.maxInvalidEdgeInError = args?.maxInvalidEdgeInError;
-        this.maxCyclesInError = args?.maxCyclesInError;
-        this.maxUndeclaredDependenciesInError =
+        this.#graph = args?.graph ?? new Graph<NodeProps, EdgeProps>();
+        this.#maxInvalidEdgeInError = args?.maxInvalidEdgeInError;
+        this.#maxCyclesInError = args?.maxCyclesInError;
+        this.#maxUndeclaredDependenciesInError =
             args?.maxUndeclaredDependenciesInError;
     }
 
     copy(): GraphManager {
-        const graphCopy = this.graph.copy();
-        const overrideSetCopy = new Set(this.overrideSet);
+        const graphCopy = this.#graph.copy();
+        const overrideSetCopy = new Set(this.#overrideSet);
 
         const graphManagerCopy = new GraphManager({
             graph: graphCopy,
             overrideSet: overrideSetCopy,
-            maxCyclesInError: this.maxCyclesInError,
-            maxInvalidEdgeInError: this.maxInvalidEdgeInError,
+            maxCyclesInError: this.#maxCyclesInError,
+            maxInvalidEdgeInError: this.#maxInvalidEdgeInError,
             maxUndeclaredDependenciesInError:
-                this.maxUndeclaredDependenciesInError,
+                this.#maxUndeclaredDependenciesInError,
         });
 
         return graphManagerCopy;
@@ -231,7 +231,7 @@ export class GraphManager {
         return this.nodes().filter((node) => this.hasNodeProperty(node));
     }
 
-    private declaredSuccessorsOf(node: Node): Array<Node> {
+    #declaredSuccessorsOf(node: Node): Array<Node> {
         return this.getSuccessorsOf(node).filter((successor) =>
             this.hasNodeProperty(successor),
         );
@@ -252,7 +252,7 @@ export class GraphManager {
                     flag: InvalidGraphDiError.FLAG.UNDECLARED_DEPENDENCIES,
                     undeclaredDependencies: missing.slice(
                         undefined,
-                        this.maxUndeclaredDependenciesInError,
+                        this.#maxUndeclaredDependenciesInError,
                     ),
                 }),
             };
@@ -296,7 +296,7 @@ export class GraphManager {
                     flag: InvalidGraphDiError.FLAG.INVALID_EDGE_RELATIONSHIP,
                     edgeErrorInfos: errors.slice(
                         undefined,
-                        this.maxInvalidEdgeInError,
+                        this.#maxInvalidEdgeInError,
                     ),
                 }),
             };
@@ -312,7 +312,7 @@ export class GraphManager {
                 valid: false,
                 error: InvalidGraphDiError.create({
                     flag: InvalidGraphDiError.FLAG.CYCLE_DEPENDENCY,
-                    cycles: cycles.slice(undefined, this.maxCyclesInError),
+                    cycles: cycles.slice(undefined, this.#maxCyclesInError),
                 }),
             };
         }
@@ -320,7 +320,7 @@ export class GraphManager {
         return { valid: true };
     }
 
-    private depsToEdges<
+    #depsToEdges<
         TDeps extends DepRecord = EmptyRecord,
         TRegisteredType = unknown,
     >(args: DepsToEdgesArgs<TDeps, TRegisteredType>) {
@@ -344,7 +344,7 @@ export class GraphManager {
         TDeps extends DepRecord = EmptyRecord,
         TRegisteredType = unknown,
     >(settings: FactoryRegistration<TDeps, TRegisteredType>): void {
-        const edges = this.depsToEdges(settings);
+        const edges = this.#depsToEdges(settings);
 
         this.setNodeProperty(settings.token, {
             lifetime: settings.lifetime,
@@ -371,7 +371,7 @@ export class GraphManager {
         | { success: true }
         | { success: false; error: CanNotOverrideServiceDiError } {
         const nodeDoNotExist = !this.hasNodeProperty(settings.token);
-        const nodeAlreadyOverridden = this.overrideSet.has(settings.token);
+        const nodeAlreadyOverridden = this.#overrideSet.has(settings.token);
 
         if (nodeDoNotExist) {
             return {
@@ -407,25 +407,25 @@ export class GraphManager {
 
         const factory = settings.factory;
 
-        this.graph.setNodeProperty(settings.token, {
+        this.#graph.setNodeProperty(settings.token, {
             lifetime: nodeProps.lifetime,
             service: factory as ServiceFactory,
         });
 
-        this.overrideSet.add(settings.token);
+        this.#overrideSet.add(settings.token);
 
         const edgesToBeDeleted = this.getSuccessorEdgesOf(settings.token);
 
         // remove old edges
         edgesToBeDeleted.forEach((edge) => {
-            this.graph.removeEdge(edge);
+            this.#graph.removeEdge(edge);
         });
 
-        const newEdgesToBeAdded = this.depsToEdges(settings);
+        const newEdgesToBeAdded = this.#depsToEdges(settings);
 
         // new edges added
         newEdgesToBeAdded.forEach(([edge, value]) => {
-            this.graph.setEdgeProperty(edge, value);
+            this.#graph.setEdgeProperty(edge, value);
         });
 
         return { success: true };
@@ -438,7 +438,7 @@ export class GraphManager {
             throw UnexpectedError.create("Expected node to be transient");
         }
         const nodesVisited = visitedNodes({
-            getNeighbors: (node) => this.declaredSuccessorsOf(node),
+            getNeighbors: (node) => this.#declaredSuccessorsOf(node),
             breakBranchSearch: (node) => {
                 return this.getLifespan(node) === INTERNAL_LIFETIME.SCOPED;
             },
@@ -461,7 +461,7 @@ export class GraphManager {
             throw UnexpectedError.create("Expected node to be scoped");
         }
         const nodesVisited = visitedNodes({
-            getNeighbors: (node) => this.declaredSuccessorsOf(node),
+            getNeighbors: (node) => this.#declaredSuccessorsOf(node),
             node: nodeId,
         });
         const dynamicNodeVisited = nodesVisited.filter((visited) =>
@@ -471,7 +471,7 @@ export class GraphManager {
     }
 
     dependencyOf(node: Node): Array<Node> {
-        return this.declaredSuccessorsOf(node);
+        return this.#declaredSuccessorsOf(node);
     }
 
     getArgKey(edge: Edge): EdgeProps["arg"] {
@@ -507,7 +507,7 @@ export class GraphManager {
     }
 
     getLifespan(key: Node): InternalLifetime {
-        return this.graph.getNodePropertyOrThrow(key).lifetime;
+        return this.#graph.getNodePropertyOrThrow(key).lifetime;
     }
 
     getSingletonNodeOrThrow(nodeId: Node): SingletonNodeProps {
@@ -560,56 +560,56 @@ export class GraphManager {
     }
 
     isOverridden(nodeId: Node): boolean {
-        return this.overrideSet.has(nodeId);
+        return this.#overrideSet.has(nodeId);
     }
 
     setNodeProperty(key: Node, value: NodeProps): void {
-        this.graph.setNodeProperty(key, value);
+        this.#graph.setNodeProperty(key, value);
     }
 
     setEdgeProperty(edge: Edge, value: EdgeProps): void {
-        this.graph.setEdgeProperty(edge, value);
+        this.#graph.setEdgeProperty(edge, value);
     }
 
     hasNodeProperty(node: Node): boolean {
-        return this.graph.hasNodeProperty(node);
+        return this.#graph.hasNodeProperty(node);
     }
     hasEdgeProperty(edge: Edge): boolean {
-        return this.graph.hasEdgeProperty(edge);
+        return this.#graph.hasEdgeProperty(edge);
     }
     getNodeProperty(nodeId: Node): NodeProps | null {
-        return this.graph.getNodeProperty(nodeId);
+        return this.#graph.getNodeProperty(nodeId);
     }
 
     getEdgeProperty(edge: Edge): EdgeProps | null {
-        return this.graph.getEdgeProperty(edge);
+        return this.#graph.getEdgeProperty(edge);
     }
 
     getNodePropertyOrThrow(key: Node): NodeProps {
-        return this.graph.getNodePropertyOrThrow(key);
+        return this.#graph.getNodePropertyOrThrow(key);
     }
 
     getEdgePropertyOrThrow(edge: Edge): EdgeProps {
-        return this.graph.getEdgePropertyOrThrow(edge);
+        return this.#graph.getEdgePropertyOrThrow(edge);
     }
     nodes(): Array<Node> {
-        return this.graph.nodes();
+        return this.#graph.nodes();
     }
     edges(): Array<Edge> {
-        return this.graph.edges();
+        return this.#graph.edges();
     }
     getSuccessorEdgesOf(node: Node): Array<Edge> {
-        return this.graph.getSuccessorEdgesOf(node);
+        return this.#graph.getSuccessorEdgesOf(node);
     }
 
     getPredecessorEdgesOf(node: Node): Array<Edge> {
-        return this.graph.getPredecessorEdgesOf(node);
+        return this.#graph.getPredecessorEdgesOf(node);
     }
 
     getPredecessorsOf(node: Node): Array<Node> {
-        return this.graph.getPredecessorsOf(node);
+        return this.#graph.getPredecessorsOf(node);
     }
     getSuccessorsOf(node: Node): Array<Node> {
-        return this.graph.getSuccessorsOf(node);
+        return this.#graph.getSuccessorsOf(node);
     }
 }

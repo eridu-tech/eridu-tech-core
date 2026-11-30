@@ -22,39 +22,49 @@ export class RunStreamWithRequiredPropagation<
     TTransactionClient,
     TValue,
 > implements AsyncIterable<TValue> {
+    readonly #iterable: AsyncIterable<TValue>;
+    readonly #transactionConnection: Pick<
+        ITransactionConnection<TClient, TTransactionClient>,
+        "isInTransaction"
+    >;
+    readonly #adapter: ITransactionAdapter<TClient, TTransactionClient>;
+    readonly #executionContext: IExecutionContext;
+    readonly #token: ContextToken<ITransactionData<TTransactionClient>>;
+
     constructor(
-        private readonly iterable: AsyncIterable<TValue>,
-        private readonly transactionConnection: Pick<
+        iterable: AsyncIterable<TValue>,
+        transactionConnection: Pick<
             ITransactionConnection<TClient, TTransactionClient>,
             "isInTransaction"
         >,
-        private readonly adapter: ITransactionAdapter<
-            TClient,
-            TTransactionClient
-        >,
-        private readonly executionContext: IExecutionContext,
-        private readonly token: ContextToken<
-            ITransactionData<TTransactionClient>
-        >,
-    ) {}
+        adapter: ITransactionAdapter<TClient, TTransactionClient>,
+        executionContext: IExecutionContext,
+        token: ContextToken<ITransactionData<TTransactionClient>>,
+    ) {
+        this.#iterable = iterable;
+        this.#transactionConnection = transactionConnection;
+        this.#adapter = adapter;
+        this.#executionContext = executionContext;
+        this.#token = token;
+    }
 
     async *[Symbol.asyncIterator](): AsyncIterator<TValue> {
-        if (this.transactionConnection.isInTransaction) {
-            const result: unknown = yield* this.iterable;
+        if (this.#transactionConnection.isInTransaction) {
+            const result: unknown = yield* this.#iterable;
             return result;
         }
-        const trx = await this.adapter.start();
+        const trx = await this.#adapter.start();
         if (trx === null) {
-            const result: unknown = yield* this.iterable;
+            const result: unknown = yield* this.#iterable;
             return result;
         }
 
         try {
-            this.executionContext.add(this.token, {
+            this.#executionContext.add(this.#token, {
                 client: trx.client,
                 afterCommit: [],
             });
-            const result: unknown = yield* this.iterable;
+            const result: unknown = yield* this.#iterable;
 
             await trx.commit();
 

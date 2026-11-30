@@ -66,12 +66,10 @@ export type MemoryCircuitBreakerAdapterSettings = {
 export class MemoryCircuitBreakerAdapter<TMetrics = unknown>
     implements ICircuitBreakerAdapter, IDeinitizable
 {
-    private readonly circuitBreakerStorage: CircuitBreakerStorage<TMetrics>;
-    private readonly circuitBreakerStateManager: CircuitBreakerStateManager<TMetrics>;
+    readonly #circuitBreakerStorage: CircuitBreakerStorage<TMetrics>;
+    readonly #circuitBreakerStateManager: CircuitBreakerStateManager<TMetrics>;
 
-    private static selectBackoff(
-        backoffPolicy: BackoffSettingsEnum,
-    ): BackoffPolicy {
+    static #selectBackoff(backoffPolicy: BackoffSettingsEnum): BackoffPolicy {
         if (backoffPolicy.type === BACKOFFS.CONSTANT) {
             return constantBackoff(backoffPolicy);
         }
@@ -84,7 +82,7 @@ export class MemoryCircuitBreakerAdapter<TMetrics = unknown>
         return polynomialBackoff(backoffPolicy);
     }
 
-    private static selectBreaker(
+    static #selectBreaker(
         circuitBreakerPolicy: CircuitBreakerPolicySettingsEnum,
     ): ICircuitBreakerPolicy<any> {
         if (circuitBreakerPolicy.type === BREAKER_POLICIES.CONSECUTIVE) {
@@ -107,67 +105,67 @@ export class MemoryCircuitBreakerAdapter<TMetrics = unknown>
             },
         } = settings;
 
-        const backoff = MemoryCircuitBreakerAdapter.selectBackoff(
+        const backoff = MemoryCircuitBreakerAdapter.#selectBackoff(
             resolveBackoffSettingsEnum(backoffPolicy),
         );
         const breaker =
-            MemoryCircuitBreakerAdapter.selectBreaker(circuitBreakerPolicy);
+            MemoryCircuitBreakerAdapter.#selectBreaker(circuitBreakerPolicy);
 
         const internalCircuitBreakerPolicy = new InternalCircuitBreakerPolicy(
             breaker as ICircuitBreakerPolicy<TMetrics>,
         );
 
-        this.circuitBreakerStorage = new CircuitBreakerStorage(
+        this.#circuitBreakerStorage = new CircuitBreakerStorage(
             internalCircuitBreakerPolicy,
         );
-        this.circuitBreakerStateManager = new CircuitBreakerStateManager(
+        this.#circuitBreakerStateManager = new CircuitBreakerStateManager(
             internalCircuitBreakerPolicy,
             backoff,
         );
     }
 
     deInit(): void {
-        this.circuitBreakerStorage.deInit();
+        this.#circuitBreakerStorage.deInit();
     }
 
     getState(key: string): Promise<CircuitBreakerState> {
-        return Promise.resolve(this.circuitBreakerStorage.find(key).type);
+        return Promise.resolve(this.#circuitBreakerStorage.find(key).type);
     }
 
     updateState(key: string): Promise<CircuitBreakerStateTransition> {
         return Promise.resolve(
-            this.circuitBreakerStorage.update(
+            this.#circuitBreakerStorage.update(
                 key,
-                this.circuitBreakerStateManager.updateState,
+                this.#circuitBreakerStateManager.updateState,
             ),
         );
     }
 
     trackFailure(key: string): Promise<void> {
-        this.circuitBreakerStorage.update(
+        this.#circuitBreakerStorage.update(
             key,
-            this.circuitBreakerStateManager.trackFailure,
+            this.#circuitBreakerStateManager.trackFailure,
         );
         return Promise.resolve();
     }
 
     trackSuccess(key: string): Promise<void> {
-        this.circuitBreakerStorage.update(
+        this.#circuitBreakerStorage.update(
             key,
-            this.circuitBreakerStateManager.trackSuccess,
+            this.#circuitBreakerStateManager.trackSuccess,
         );
         return Promise.resolve();
     }
 
     reset(key: string): Promise<void> {
-        this.circuitBreakerStorage.remove(key);
+        this.#circuitBreakerStorage.remove(key);
         return Promise.resolve();
     }
 
     isolate(key: string): Promise<void> {
-        this.circuitBreakerStorage.update(
+        this.#circuitBreakerStorage.update(
             key,
-            this.circuitBreakerStateManager.isolate,
+            this.#circuitBreakerStateManager.isolate,
         );
         return Promise.resolve();
     }

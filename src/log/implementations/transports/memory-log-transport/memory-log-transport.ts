@@ -18,23 +18,23 @@ import type {
  * @group Transports
  */
 export class MemoryLogTransport implements ILogTransport {
-    private readonly logEntries: Array<LogData> = [];
+    readonly #logEntries: Array<LogData> = [];
 
     /**
      * Entries received so far, in the order they were logged.
      */
     get entries(): ReadonlyArray<ReadonlyDeep<LogData>> {
-        return this.logEntries;
+        return this.#logEntries;
     }
 
     log(data: LogData): void {
-        this.logEntries.push(data);
+        this.#logEntries.push(data);
     }
 
     /**
      * Removes every stored entry.
      */
     clear(): void {
-        this.logEntries.length = 0;
+        this.#logEntries.length = 0;
     }
 }

@@ -90,4 +90,32 @@ describe("function: copyObj", { tags: ["Utilities"] }, () => {
         expect(copiedInstance.getAge()).toBe(instance.getAge());
         expect(copiedInstance.getGreeting()).toBe(instance.getGreeting());
     });
+    test("Should keep native private members accessible on the copied instance", () => {
+        class Counter {
+            readonly #count: number;
+
+            constructor(count: number) {
+                this.#count = count;
+            }
+
+            get count(): number {
+                return this.#count;
+            }
+
+            increment(): number {
+                return this.#incrementBy(1);
+            }
+
+            #incrementBy(step: number): number {
+                return this.#count + step;
+            }
+        }
+
+        const instance = new Counter(1);
+        const copiedInstance = copyObj(instance);
+
+        expect(copiedInstance).not.toBe(instance);
+        expect(copiedInstance.count).toBe(1);
+        expect(copiedInstance.increment()).toBe(2);
+    });
 });

@@ -92,12 +92,12 @@ export type MongodbRateLimiterSettings = {
 export class MongdobRateLimiter
     implements IRateLimiterAdapter, IAsyncInitizable, IAsyncDeinitizable
 {
-    private readonly adapter: IRateLimiterAdapter;
-    private readonly trxCtx: Pick<
+    readonly #adapter: IRateLimiterAdapter;
+    readonly #trxCtx: Pick<
         ITransactionConnection<Db, ClientSession>,
         "client" | "transaction"
     >;
-    private readonly collection: Collection<MongodbRateLimiterEntryDocument>;
+    readonly #collection: Collection<MongodbRateLimiterEntryDocument>;
 
     constructor(settings: MongodbRateLimiterSettings) {
         const {
@@ -107,18 +107,18 @@ export class MongdobRateLimiter
             backoffPolicy = { type: BACKOFFS.EXPONENTIAL },
             rateLimiterPolicy = { type: LIMITER_POLICIES.FIXED_WINDOW },
         } = settings;
-        this.trxCtx = resolveTransactionAware(database);
-        this.collection = this.trxCtx.client.collection(
+        this.#trxCtx = resolveTransactionAware(database);
+        this.#collection = this.#trxCtx.client.collection(
             collectionName,
             collectionSettings,
         );
-        this.adapter = this.selectLimiter(
+        this.#adapter = this.#selectLimiter(
             rateLimiterPolicy,
             serializeBackoffSettingsEnum(backoffPolicy),
         );
     }
 
-    private selectLimiter(
+    #selectLimiter(
         rateLimiterPolicy: RateLimiterPolicySettingsEnum,
         backoffPolicy: Required<SerializedBackoffSettingsEnum>,
     ): IRateLimiterAdapter {
@@ -126,15 +126,15 @@ export class MongdobRateLimiter
             return new MongodbFixedWindowLimiter(
                 serializeFixedWindowLimiterSettings(rateLimiterPolicy),
                 backoffPolicy,
-                this.collection,
-                this.trxCtx,
+                this.#collection,
+                this.#trxCtx,
             );
         }
         return new MongodbSlidingWindowLimiter(
             serializeSlidingWindowLimiterSettings(rateLimiterPolicy),
             backoffPolicy,
-            this.collection,
-            this.trxCtx,
+            this.#collection,
+            this.#trxCtx,
         );
     }
 
@@ -143,7 +143,7 @@ export class MongdobRateLimiter
      * Note the `init` method needs to be called once before using the adapter.
      */
     async init(): Promise<void> {
-        await this.collection.createIndex(
+        await this.#collection.createIndex(
             {
                 key: 1,
             },
@@ -151,7 +151,7 @@ export class MongdobRateLimiter
                 unique: true,
             },
         );
-        await this.collection.createIndex("expiration", {
+        await this.#collection.createIndex("expiration", {
             expireAfterSeconds: 0,
         });
     }
@@ -161,14 +161,14 @@ export class MongdobRateLimiter
      * Note all rate-limiter data will be removed.
      */
     async deInit(): Promise<void> {
-        await this.collection.drop();
+        await this.#collection.drop();
     }
 
     /**
      * Returns the stored state for `key`, or `null` when no unexpired entry exists.
      */
     getState(key: string): Promise<IRateLimiterAdapterState | null> {
-        return this.adapter.getState(key);
+        return this.#adapter.getState(key);
     }
 
     /**
@@ -178,13 +178,13 @@ export class MongdobRateLimiter
      * configured window; blocked attempts are retried according to the backoff policy.
      */
     updateState(key: string, limit: number): Promise<IRateLimiterAdapterState> {
-        return this.adapter.updateState(key, limit);
+        return this.#adapter.updateState(key, limit);
     }
 
     /**
      * Removes the stored state for `key`.
      */
     reset(key: string): Promise<void> {
-        return this.adapter.reset(key);
+        return this.#adapter.reset(key);
     }
 }

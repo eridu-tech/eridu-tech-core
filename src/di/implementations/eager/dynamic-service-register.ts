@@ -12,25 +12,29 @@ import type {
  * @internal
  */
 export class DynamicServiceRegister implements IDynamicServiceRegister {
-    constructor(private args: IDynamicServiceRegister) {}
+    #args: IDynamicServiceRegister;
+
+    constructor(args: IDynamicServiceRegister) {
+        this.#args = args;
+    }
 
     set<TRegisteredType = unknown>(
         settings: DynamicRegistration<TRegisteredType>,
     ): void {
         const value = settings.value;
-        this.args.set({ token: settings.token, value });
+        this.#args.set({ token: settings.token, value });
     }
     get<TRegisteredType>(
         token: DiToken<TRegisteredType>,
     ): TRegisteredType | null {
-        return this.args.get(token);
+        return this.#args.get(token);
     }
     getOrFail<TRegisteredType>(
         token: DiToken<TRegisteredType>,
     ): TRegisteredType {
-        return this.args.getOrFail(token);
+        return this.#args.getOrFail(token);
     }
     has(token: DiToken): boolean {
-        return this.args.has(token);
+        return this.#args.has(token);
     }
 }

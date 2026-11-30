@@ -21,22 +21,28 @@ import type {
 export class ProxyCircuitBreakerFactory<
     TAdapters extends string = string,
 > implements ICircuitBreakerFactory {
+    readonly #container: Pick<IServiceResolver, "resolveOrFail">;
+    readonly #resolverToken: DiToken<ICircuitBreakerFactoryResolver<TAdapters>>;
+    readonly #adapterName: TAdapters | undefined;
+
     constructor(
-        private readonly container: Pick<IServiceResolver, "resolveOrFail">,
-        private readonly resolverToken: DiToken<
-            ICircuitBreakerFactoryResolver<TAdapters>
-        >,
-        private readonly adapterName: TAdapters | undefined,
-    ) {}
+        container: Pick<IServiceResolver, "resolveOrFail">,
+        resolverToken: DiToken<ICircuitBreakerFactoryResolver<TAdapters>>,
+        adapterName: TAdapters | undefined,
+    ) {
+        this.#container = container;
+        this.#resolverToken = resolverToken;
+        this.#adapterName = adapterName;
+    }
 
     create(
         key: string,
         settings?: CircuitBreakerFactoryCreateSettings,
     ): ICircuitBreaker {
         return new ProxyCircuitBreaker(
-            this.container,
-            this.resolverToken,
-            this.adapterName,
+            this.#container,
+            this.#resolverToken,
+            this.#adapterName,
             key,
             settings,
         );

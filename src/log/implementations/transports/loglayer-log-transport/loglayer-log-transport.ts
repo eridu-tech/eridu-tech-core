@@ -65,19 +65,17 @@ export type LogLayerLogTransportSettings = {
  * @group Transports
  */
 export class LogLayerLogTransport implements ILogTransport {
-    private readonly logLayer: LogLayer;
-    private readonly includeLoggedAt: boolean;
+    readonly #logLayer: LogLayer;
+    readonly #includeLoggedAt: boolean;
 
     constructor(settings: LogLayerLogTransportSettings) {
         const { log, includeLoggedAt = true } = settings;
 
-        this.logLayer = log;
-        this.includeLoggedAt = includeLoggedAt;
+        this.#logLayer = log;
+        this.#includeLoggedAt = includeLoggedAt;
     }
 
-    private spansToMilliseconds(
-        spans: LogSpans,
-    ): Partial<Record<string, number>> {
+    #spansToMilliseconds(spans: LogSpans): Partial<Record<string, number>> {
         return Object.fromEntries(
             Object.entries(spans)
                 .map(([key, value]) => {
@@ -93,23 +91,23 @@ export class LogLayerLogTransport implements ILogTransport {
         const { spans, loggedAt, metadata, error, level, messages, group } =
             data;
         const newSpans =
-            spans === undefined ? undefined : this.spansToMilliseconds(spans);
+            spans === undefined ? undefined : this.#spansToMilliseconds(spans);
 
         const logData = {
             logLevel: LOG_LAYER_LEVELS[level],
             messages: messages as Array<LogLayerMessage>,
             metadata: {
                 attributes: metadata,
-                ...(this.includeLoggedAt && { loggedAt: new Date(loggedAt) }),
+                ...(this.#includeLoggedAt && { loggedAt: new Date(loggedAt) }),
                 spans: newSpans,
             },
             ...(error !== undefined && { error }),
         } as const;
 
         if (group === undefined) {
-            this.logLayer.raw(logData);
+            this.#logLayer.raw(logData);
         } else {
-            this.logLayer.withPrefix(`[${group}]`).raw(logData);
+            this.#logLayer.withPrefix(`[${group}]`).raw(logData);
         }
     }
 }

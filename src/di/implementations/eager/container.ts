@@ -84,33 +84,36 @@ export class Container implements IContainer {
         UNINITIALIZED: Symbol("Container is uninitialized."),
         TERMINATED: Symbol("Container is terminated."),
     } as const;
-    private readonly SCOPE_DEPTH_COUNT_KEY = genericToken<number>(
+    readonly #SCOPE_DEPTH_COUNT_KEY = genericToken<number>(
         "The depth level associated with current scope",
     );
 
-    private readonly INSIDE_DYNAMIC_SERVICE_PROVIDER_STATUS_KEY =
+    readonly #INSIDE_DYNAMIC_SERVICE_PROVIDER_STATUS_KEY =
         genericToken<boolean>(
             "Boolean indicator if container is inside DynamicServiceProvider",
         );
-    private graphManager: GraphManager;
-    private readonly initHandlers: Array<DiHook> = [];
-    private readonly deInitHandlers: Array<DiHook> = [];
-    private readonly registryManager: RegistryManager;
-    private currentState: TState = Container.STATE.UNINITIALIZED;
+    #graphManager: GraphManager;
+    readonly #initHandlers: Array<DiHook> = [];
+    readonly #deInitHandlers: Array<DiHook> = [];
+    readonly #registryManager: RegistryManager;
+    #currentState: TState = Container.STATE.UNINITIALIZED;
 
-    constructor(private readonly settings: ContainerSettings) {
-        this.registryManager = RegistryManager.withExecutionContext(
-            this.settings.executionContext,
+    readonly #settings: ContainerSettings;
+
+    constructor(settings: ContainerSettings) {
+        this.#settings = settings;
+        this.#registryManager = RegistryManager.withExecutionContext(
+            this.#settings.executionContext,
         );
-        this.graphManager = new GraphManager({
+        this.#graphManager = new GraphManager({
             maxCyclesInError: 10,
             maxInvalidEdgeInError: 100,
             maxUndeclaredDependenciesInError: 100,
         });
     }
 
-    private throwIfContainerAlreadyInitialized(methodName: string) {
-        if (this.currentState !== Container.STATE.UNINITIALIZED) {
+    #throwIfContainerAlreadyInitialized(methodName: string) {
+        if (this.#currentState !== Container.STATE.UNINITIALIZED) {
             throw InvalidMethodCallDiError.create({
                 methodName,
                 flag: InvalidMethodCallDiError.FLAG.ALREADY_INITIALIZED,
@@ -118,8 +121,8 @@ export class Container implements IContainer {
         }
     }
 
-    private throwIfContainerNotActive(methodName: string) {
-        if (this.currentState !== Container.STATE.ACTIVE) {
+    #throwIfContainerNotActive(methodName: string) {
+        if (this.#currentState !== Container.STATE.ACTIVE) {
             throw InvalidMethodCallDiError.create({
                 methodName,
                 flag: InvalidMethodCallDiError.FLAG.NOT_ACTIVE,
@@ -127,8 +130,8 @@ export class Container implements IContainer {
         }
     }
 
-    private throwIfTokenAlreadyRegistered(token: DiToken) {
-        if (this.graphManager.hasNodeProperty(token)) {
+    #throwIfTokenAlreadyRegistered(token: DiToken) {
+        if (this.#graphManager.hasNodeProperty(token)) {
             throw CanNotRegisterServiceDiError.create({
                 flag: CanNotRegisterServiceDiError.FLAG.ALREADY_REGISTERED,
                 token,
@@ -136,8 +139,8 @@ export class Container implements IContainer {
         }
     }
 
-    private throwIfInsideRunScope(methodName: string) {
-        if (this.isInsideRunScope()) {
+    #throwIfInsideRunScope(methodName: string) {
+        if (this.#isInsideRunScope()) {
             throw InvalidMethodCallDiError.create({
                 methodName,
                 flag: InvalidMethodCallDiError.FLAG.INSIDE_RUN,
@@ -145,8 +148,8 @@ export class Container implements IContainer {
         }
     }
 
-    private throwIfInsideDynamicServiceProvider(methodName: string) {
-        if (this.isInsideDynamicServiceProvider()) {
+    #throwIfInsideDynamicServiceProvider(methodName: string) {
+        if (this.#isInsideDynamicServiceProvider()) {
             throw InvalidMethodCallDiError.create({
                 methodName,
                 flag: InvalidMethodCallDiError.FLAG.INSIDE_DYNAMIC_REGISTRATION,
@@ -154,7 +157,7 @@ export class Container implements IContainer {
         }
     }
 
-    private transformArrayDepToRecordDep<T>(
+    #transformArrayDepToRecordDep<T>(
         entries: Array<{ key: string | number; value: T }>,
     ): Partial<Record<string, T>> {
         return Object.fromEntries(
@@ -162,78 +165,80 @@ export class Container implements IContainer {
         );
     }
 
-    private incOrInitScopeDepthCounter(): void {
-        this.settings.executionContext.putIncrement(this.SCOPE_DEPTH_COUNT_KEY);
+    #incOrInitScopeDepthCounter(): void {
+        this.#settings.executionContext.putIncrement(
+            this.#SCOPE_DEPTH_COUNT_KEY,
+        );
     }
 
-    private isInsideRunScope(): boolean {
+    #isInsideRunScope(): boolean {
         return (
-            this.settings.executionContext.get(this.SCOPE_DEPTH_COUNT_KEY) !==
+            this.#settings.executionContext.get(this.#SCOPE_DEPTH_COUNT_KEY) !==
             null
         );
     }
 
-    private isInsideDynamicServiceProvider(): boolean {
+    #isInsideDynamicServiceProvider(): boolean {
         return (
-            this.settings.executionContext.get(
-                this.INSIDE_DYNAMIC_SERVICE_PROVIDER_STATUS_KEY,
+            this.#settings.executionContext.get(
+                this.#INSIDE_DYNAMIC_SERVICE_PROVIDER_STATUS_KEY,
             ) ?? false
         );
     }
 
-    private setInsideDynamicServiceProviderStatusTo(status: boolean): void {
-        this.settings.executionContext.put(
-            this.INSIDE_DYNAMIC_SERVICE_PROVIDER_STATUS_KEY,
+    #setInsideDynamicServiceProviderStatusTo(status: boolean): void {
+        this.#settings.executionContext.put(
+            this.#INSIDE_DYNAMIC_SERVICE_PROVIDER_STATUS_KEY,
             status,
         );
     }
 
-    private isOutsideRunScope(): boolean {
-        return !this.isInsideRunScope();
+    #isOutsideRunScope(): boolean {
+        return !this.#isInsideRunScope();
     }
 
-    private async initSingletonsValues(): Promise<void> {
-        const singletons = this.graphManager
+    async #initSingletonsValues(): Promise<void> {
+        const singletons = this.#graphManager
             .declaredNodes()
-            .filter((node) => this.graphManager.isSingleton(node));
+            .filter((node) => this.#graphManager.isSingleton(node));
 
         const getSingletonNeighbors = (node: Node) =>
-            this.graphManager
+            this.#graphManager
                 .dependencyOf(node)
-                .filter(() => this.graphManager.isSingleton(node));
+                .filter(() => this.#graphManager.isSingleton(node));
 
         const getSingletonPredecessor = (nodeId: Node) =>
-            this.graphManager
+            this.#graphManager
                 .getPredecessorsOf(nodeId)
-                .filter((node) => this.graphManager.isSingleton(node));
+                .filter((node) => this.#graphManager.isSingleton(node));
 
         await eagerInitialization<Node>({
             getSuccessors: getSingletonNeighbors,
             getPredecessors: getSingletonPredecessor,
             initNode: async (nodeId) => {
-                const factoryArrayArgs = this.graphManager
+                const factoryArrayArgs = this.#graphManager
                     .dependencyOf(nodeId)
                     .map((dep) => ({
-                        key: this.graphManager.getArgKey([nodeId, dep]),
-                        value: this.registryManager.getAsValueOrThrow({
+                        key: this.#graphManager.getArgKey([nodeId, dep]),
+                        value: this.#registryManager.getAsValueOrThrow({
                             token: dep,
-                            type: this.graphManager.getLifespan(dep),
+                            type: this.#graphManager.getLifespan(dep),
                         }),
                     }));
 
                 const factoryArgs =
-                    this.transformArrayDepToRecordDep(factoryArrayArgs);
+                    this.#transformArrayDepToRecordDep(factoryArrayArgs);
 
                 const serviceFactory =
-                    this.graphManager.getSingletonNodeOrThrow(nodeId).service;
+                    this.#graphManager.getSingletonNodeOrThrow(nodeId).service;
 
                 const value = await callInvocable(
                     serviceFactory,
                     factoryArgs,
-                    this.settings.executionContext,
+                    this.#settings.executionContext,
                 );
 
-                this.registryManager.save({
+                this.#registryManager.save({
                     type: INTERNAL_LIFETIME.SINGLETON,
                     token: nodeId,
                     value: {
@@ -246,20 +251,20 @@ export class Container implements IContainer {
         });
     }
 
-    private async initTransientFactories(): Promise<void> {
-        const transients = this.graphManager
+    async #initTransientFactories(): Promise<void> {
+        const transients = this.#graphManager
             .declaredNodes()
-            .filter((node) => this.graphManager.isTransient(node));
+            .filter((node) => this.#graphManager.isTransient(node));
 
         const getTransientNeighbors = (node: Node) =>
-            this.graphManager.dependencyOf(node).filter((dep) => {
-                return this.graphManager.isTransient(dep);
+            this.#graphManager.dependencyOf(node).filter((dep) => {
+                return this.#graphManager.isTransient(dep);
             });
 
         const getTransientPredecessors = (nodeId: Node) =>
-            this.graphManager
+            this.#graphManager
                 .getPredecessorsOf(nodeId)
-                .filter((node) => this.graphManager.isTransient(node));
+                .filter((node) => this.#graphManager.isTransient(node));
 
         const reuse = createFunctionCache();
 
@@ -270,15 +275,15 @@ export class Container implements IContainer {
                 const factoryArrayArgs: Array<{
                     key: string | number;
                     value: () => unknown;
-                }> = this.graphManager.dependencyOf(nodeId).map((dep) => {
+                }> = this.#graphManager.dependencyOf(nodeId).map((dep) => {
                     if (
-                        this.graphManager.isSingleton(dep) ||
-                        this.graphManager.isScoped(dep)
+                        this.#graphManager.isSingleton(dep) ||
+                        this.#graphManager.isScoped(dep)
                     ) {
                         const getValueLazy = () =>
-                            this.registryManager.getAsValueOrThrow({
+                            this.#registryManager.getAsValueOrThrow({
                                 token: dep,
-                                type: this.graphManager.getLifespan(dep),
+                                type: this.#graphManager.getLifespan(dep),
                             });
 
                         const cachedFunction = reuse({
@@ -287,17 +292,17 @@ export class Container implements IContainer {
                         });
 
                         return {
-                            key: this.graphManager.getArgKey([nodeId, dep]),
+                            key: this.#graphManager.getArgKey([nodeId, dep]),
                             value: cachedFunction,
                         };
-                    } else if (this.graphManager.isTransient(dep)) {
+                    } else if (this.#graphManager.isTransient(dep)) {
                         const valueAsFunc =
-                            this.registryManager.getAsFunctionOrThrow({
+                            this.#registryManager.getAsFunctionOrThrow({
                                 token: dep,
-                                type: this.graphManager.getLifespan(dep),
+                                type: this.#graphManager.getLifespan(dep),
                             });
                         return {
-                            key: this.graphManager.getArgKey([nodeId, dep]),
+                            key: this.#graphManager.getArgKey([nodeId, dep]),
                             value: valueAsFunc,
                         };
                     }
@@ -311,7 +316,7 @@ export class Container implements IContainer {
                 });
 
                 const serviceFactory =
-                    this.graphManager.getTransientNodeOrThrow(nodeId).service;
+                    this.#graphManager.getTransientNodeOrThrow(nodeId).service;
 
                 const zeroArgsServiceFactory = () => {
                     const resolvedInputs = factoryArrayArgs.map((entry) => ({
@@ -320,16 +325,16 @@ export class Container implements IContainer {
                     }));
 
                     const resolvedFactoryArgs =
-                        this.transformArrayDepToRecordDep(resolvedInputs);
+                        this.#transformArrayDepToRecordDep(resolvedInputs);
 
                     return callInvocable(
                         serviceFactory,
                         resolvedFactoryArgs,
-                        this.settings.executionContext,
+                        this.#settings.executionContext,
                     );
                 };
 
-                this.registryManager.save({
+                this.#registryManager.save({
                     type: INTERNAL_LIFETIME.TRANSIENT,
                     token: nodeId,
                     value: {
@@ -342,48 +347,48 @@ export class Container implements IContainer {
         });
     }
 
-    private async initScopedValues(): Promise<void> {
-        const scoped = this.graphManager
+    async #initScopedValues(): Promise<void> {
+        const scoped = this.#graphManager
             .declaredNodes()
-            .filter((node) => this.graphManager.isScoped(node));
+            .filter((node) => this.#graphManager.isScoped(node));
 
         const getScopedNeighbors = (nodeId: Node) =>
-            this.graphManager
+            this.#graphManager
                 .dependencyOf(nodeId)
-                .filter((node) => this.graphManager.isScoped(node));
+                .filter((node) => this.#graphManager.isScoped(node));
 
         const getScopedPredecessor = (nodeId: Node) =>
-            this.graphManager
+            this.#graphManager
                 .getPredecessorsOf(nodeId)
-                .filter((node) => this.graphManager.isScoped(node));
+                .filter((node) => this.#graphManager.isScoped(node));
 
         await eagerInitialization<Node>({
             getSuccessors: getScopedNeighbors,
             getPredecessors: getScopedPredecessor,
             initNode: async (nodeId) => {
-                const factoryArrayArgs = this.graphManager
+                const factoryArrayArgs = this.#graphManager
                     .dependencyOf(nodeId)
                     .map((dep) => ({
-                        key: this.graphManager.getArgKey([nodeId, dep]),
-                        value: this.registryManager.getAsValueOrThrow({
+                        key: this.#graphManager.getArgKey([nodeId, dep]),
+                        value: this.#registryManager.getAsValueOrThrow({
                             token: dep,
-                            type: this.graphManager.getLifespan(dep),
+                            type: this.#graphManager.getLifespan(dep),
                         }),
                     }));
 
                 const factoryArgs =
-                    this.transformArrayDepToRecordDep(factoryArrayArgs);
+                    this.#transformArrayDepToRecordDep(factoryArrayArgs);
 
                 const serviceFactory =
-                    this.graphManager.getScopedNodeOrThrow(nodeId).service;
+                    this.#graphManager.getScopedNodeOrThrow(nodeId).service;
 
                 const value = await callInvocable(
                     serviceFactory,
                     factoryArgs,
-                    this.settings.executionContext,
+                    this.#settings.executionContext,
                 );
 
-                this.registryManager.save({
+                this.#registryManager.save({
                     type: INTERNAL_LIFETIME.SCOPED,
                     token: nodeId,
                     value: {
@@ -396,10 +401,7 @@ export class Container implements IContainer {
         });
     }
 
-    private async runHooks(
-        hooks: Array<DiHook>,
-        allSettled = false,
-    ): Promise<void> {
+    async #runHooks(hooks: Array<DiHook>, allSettled = false): Promise<void> {
         const handlers = hooks.map(async (hanlder) => {
             await callInvocable(hanlder, this);
         });
@@ -418,44 +420,44 @@ export class Container implements IContainer {
     }
 
     async init(): Promise<void> {
-        this.throwIfContainerAlreadyInitialized(this.init.name);
-        this.throwIfInsideRunScope(this.init.name);
+        this.#throwIfContainerAlreadyInitialized(this.init.name);
+        this.#throwIfInsideRunScope(this.init.name);
 
-        const status = this.graphManager.validateGraph();
+        const status = this.#graphManager.validateGraph();
         if (!status.valid) {
             throw status.error;
         }
 
-        await this.initSingletonsValues();
-        await this.initTransientFactories();
+        await this.#initSingletonsValues();
+        await this.#initTransientFactories();
 
-        this.currentState = Container.STATE.ACTIVE;
+        this.#currentState = Container.STATE.ACTIVE;
         try {
-            await this.runHooks(this.initHandlers);
+            await this.#runHooks(this.#initHandlers);
         } catch (error) {
             // A failed init hook means initialization is incomplete. Move to a
             // non-active state so retries and resolve calls cannot use the
             // partially initialized container.
-            this.currentState = Container.STATE.TERMINATED;
+            this.#currentState = Container.STATE.TERMINATED;
             throw error;
         }
     }
 
     async deInit(): Promise<void> {
-        this.throwIfContainerNotActive(this.deInit.name);
-        this.throwIfInsideRunScope(this.deInit.name);
+        this.#throwIfContainerNotActive(this.deInit.name);
+        this.#throwIfInsideRunScope(this.deInit.name);
 
         try {
             // Run every deInit handler even if one rejects, so all cleanup
             // hooks get a chance to execute.
-            await this.runHooks(this.deInitHandlers, true);
+            await this.#runHooks(this.#deInitHandlers, true);
         } finally {
-            this.registryManager.clear();
-            this.currentState = Container.STATE.TERMINATED;
+            this.#registryManager.clear();
+            this.#currentState = Container.STATE.TERMINATED;
         }
     }
 
-    private async resolveContainerHookDeps(
+    async #resolveContainerHookDeps(
         container: IServiceResolver,
         deps: DepsTokens,
     ): Promise<DepRecord> {
@@ -479,16 +481,16 @@ export class Container implements IContainer {
         );
     }
 
-    private basicOnInit(handler: DiHook): void {
-        this.throwIfContainerAlreadyInitialized(this.basicOnInit.name);
-        this.throwIfInsideRunScope(this.basicOnInit.name);
+    #basicOnInit(handler: DiHook): void {
+        this.#throwIfContainerAlreadyInitialized(this.#basicOnInit.name);
+        this.#throwIfInsideRunScope(this.#basicOnInit.name);
 
-        this.initHandlers.push(handler);
+        this.#initHandlers.push(handler);
     }
 
-    private depsOnInit(deps: DepsTokens, listener: ContainerListener): void {
-        this.basicOnInit(async (container) => {
-            const resolvedDeps = await this.resolveContainerHookDeps(
+    #depsOnInit(deps: DepsTokens, listener: ContainerListener): void {
+        this.#basicOnInit(async (container) => {
+            const resolvedDeps = await this.#resolveContainerHookDeps(
                 container,
                 deps,
             );
@@ -506,11 +508,11 @@ export class Container implements IContainer {
         listener?: ContainerListener,
     ): void {
         if (isInvocable(depsOrListener)) {
-            this.depsOnInit({}, depsOrListener);
+            this.#depsOnInit({}, depsOrListener);
             return;
         }
         if (!isInvocable(depsOrListener) && listener !== undefined) {
-            this.depsOnInit(depsOrListener, listener);
+            this.#depsOnInit(depsOrListener, listener);
             return;
         }
         throw UnexpectedError.create(
@@ -518,16 +520,16 @@ export class Container implements IContainer {
         );
     }
 
-    private basicOnDeInit(handler: DiHook): void {
-        this.throwIfContainerAlreadyInitialized(this.basicOnDeInit.name);
-        this.throwIfInsideRunScope(this.basicOnDeInit.name);
+    #basicOnDeInit(handler: DiHook): void {
+        this.#throwIfContainerAlreadyInitialized(this.#basicOnDeInit.name);
+        this.#throwIfInsideRunScope(this.#basicOnDeInit.name);
 
-        this.deInitHandlers.push(handler);
+        this.#deInitHandlers.push(handler);
     }
 
-    private depOnDeInit(deps: DepsTokens, listener: ContainerListener): void {
-        this.basicOnDeInit(async (container) => {
-            const resolvedDeps = await this.resolveContainerHookDeps(
+    #depOnDeInit(deps: DepsTokens, listener: ContainerListener): void {
+        this.#basicOnDeInit(async (container) => {
+            const resolvedDeps = await this.#resolveContainerHookDeps(
                 container,
                 deps,
             );
@@ -545,11 +547,11 @@ export class Container implements IContainer {
         listener?: ContainerListener,
     ): void {
         if (isInvocable(depsOrListener)) {
-            this.depOnDeInit({}, depsOrListener);
+            this.#depOnDeInit({}, depsOrListener);
             return;
         }
         if (!isInvocable(depsOrListener) && listener !== undefined) {
-            this.depOnDeInit(depsOrListener, listener);
+            this.#depOnDeInit(depsOrListener, listener);
             return;
         }
         throw UnexpectedError.create(
@@ -557,14 +559,14 @@ export class Container implements IContainer {
         );
     }
 
-    private createDynamicServiceRegister(): IDynamicServiceRegister {
+    #createDynamicServiceRegister(): IDynamicServiceRegister {
         const exists = <T>(token: DiToken<T>) => {
-            return this.graphManager.hasNodeProperty(token);
+            return this.#graphManager.hasNodeProperty(token);
         };
 
         const isDynamic = <T>(token: DiToken<T>) => {
             return (
-                this.graphManager.getNodePropertyOrThrow(token).lifetime ===
+                this.#graphManager.getNodePropertyOrThrow(token).lifetime ===
                 INTERNAL_LIFETIME.DYNAMIC
             );
         };
@@ -577,7 +579,7 @@ export class Container implements IContainer {
                 return false;
             }
 
-            return this._has(token);
+            return this.#_has(token);
         };
 
         const get = <T>(token: DiToken<T>) => {
@@ -588,7 +590,7 @@ export class Container implements IContainer {
                 return null;
             }
 
-            return this._resolve(token);
+            return this.#_resolve(token);
         };
 
         const getOrFail = <T>(token: DiToken<T>) => {
@@ -607,7 +609,7 @@ export class Container implements IContainer {
                 });
             }
 
-            return this._resolveOrFail(token);
+            return this.#_resolveOrFail(token);
         };
 
         const set = <T>(args: { token: DiToken<T>; value: T }) => {
@@ -627,7 +629,7 @@ export class Container implements IContainer {
                 });
             }
 
-            this.registryManager.save({
+            this.#registryManager.save({
                 token: args.token,
                 type: INTERNAL_LIFETIME.DYNAMIC,
                 value: {
@@ -646,25 +648,25 @@ export class Container implements IContainer {
     }
 
     async run<TValue = void>(settings: RunSettings<TValue>): Promise<TValue> {
-        this.throwIfContainerNotActive(this.run.name);
-        this.throwIfInsideDynamicServiceProvider(this.run.name);
+        this.#throwIfContainerNotActive(this.run.name);
+        this.#throwIfInsideDynamicServiceProvider(this.run.name);
 
-        return this.settings.executionContext.run(async () => {
+        return this.#settings.executionContext.run(async () => {
             const dynamicServiceRegister: IDynamicServiceRegister =
-                this.createDynamicServiceRegister();
+                this.#createDynamicServiceRegister();
 
-            this.incOrInitScopeDepthCounter();
-            this.registryManager.initNewScopedRegistry();
+            this.#incOrInitScopeDepthCounter();
+            this.#registryManager.initNewScopedRegistry();
 
             if (settings.registration !== undefined) {
-                this.setInsideDynamicServiceProviderStatusTo(true);
+                this.#setInsideDynamicServiceProviderStatusTo(true);
                 await callInvocable(
                     settings.registration,
                     dynamicServiceRegister,
                 );
-                this.setInsideDynamicServiceProviderStatusTo(false);
+                this.#setInsideDynamicServiceProviderStatusTo(false);
             }
-            await this.initScopedValues();
+            await this.#initScopedValues();
 
             const value = await callInvocable(settings.scope);
             return value;
@@ -675,14 +677,14 @@ export class Container implements IContainer {
         TDeps extends DepRecord = EmptyRecord,
         TRegisteredType = unknown,
     >(settings: FactoryRegistration<TDeps, TRegisteredType>): void {
-        this.throwIfContainerAlreadyInitialized(this.registerFactory.name);
-        this.throwIfInsideRunScope(this.registerFactory.name);
-        this.throwIfTokenAlreadyRegistered(settings.token);
-        this.graphManager.registerFactory(settings);
-        this.registerServiceHooks(settings);
+        this.#throwIfContainerAlreadyInitialized(this.registerFactory.name);
+        this.#throwIfInsideRunScope(this.registerFactory.name);
+        this.#throwIfTokenAlreadyRegistered(settings.token);
+        this.#graphManager.registerFactory(settings);
+        this.#registerServiceHooks(settings);
     }
 
-    private registerServiceHooks<
+    #registerServiceHooks<
         TDeps extends DepRecord = EmptyRecord,
         TRegisteredType = unknown,
     >(
@@ -722,8 +724,8 @@ export class Container implements IContainer {
     registerValue<TRegisteredType = unknown>(
         settings: ValueRegistration<TRegisteredType>,
     ): void {
-        this.throwIfContainerAlreadyInitialized(this.registerValue.name);
-        this.throwIfInsideRunScope(this.registerValue.name);
+        this.#throwIfContainerAlreadyInitialized(this.registerValue.name);
+        this.#throwIfInsideRunScope(this.registerValue.name);
 
         this.registerFactory({
             deps: {},
@@ -736,10 +738,10 @@ export class Container implements IContainer {
     }
 
     registerDynamic(token: DiToken): void {
-        this.throwIfContainerAlreadyInitialized(this.registerDynamic.name);
-        this.throwIfInsideRunScope(this.registerDynamic.name);
-        this.throwIfTokenAlreadyRegistered(token);
-        this.graphManager.registerDynamic(token);
+        this.#throwIfContainerAlreadyInitialized(this.registerDynamic.name);
+        this.#throwIfInsideRunScope(this.registerDynamic.name);
+        this.#throwIfTokenAlreadyRegistered(token);
+        this.#graphManager.registerDynamic(token);
     }
 
     registerAlias<TRegisteredType>(
@@ -759,16 +761,16 @@ export class Container implements IContainer {
         });
     }
 
-    private resolveOrGiveExplanation<TType>(token: DiToken<TType>):
+    #resolveOrGiveExplanation<TType>(token: DiToken<TType>):
         | { success: true; value: TType }
         | {
               success: false;
               explanation: CanNotResolveServiceDiErrorCreateData;
           } {
         const tokenExistInIsolatedRegistry =
-            this.registryManager.existInIsolatedRegistry(token);
+            this.#registryManager.existInIsolatedRegistry(token);
 
-        const tokenExistInGraph = this.graphManager.hasNodeProperty(token);
+        const tokenExistInGraph = this.#graphManager.hasNodeProperty(token);
 
         if (!tokenExistInGraph && !tokenExistInIsolatedRegistry) {
             return {
@@ -787,24 +789,24 @@ export class Container implements IContainer {
             );
         }
 
-        if (this.graphManager.isSingleton(token)) {
-            return this.resolveSingleton(token);
+        if (this.#graphManager.isSingleton(token)) {
+            return this.#resolveSingleton(token);
         }
-        if (this.graphManager.isTransient(token)) {
-            return this.resolveTransient(token);
+        if (this.#graphManager.isTransient(token)) {
+            return this.#resolveTransient(token);
         }
-        if (this.graphManager.isScoped(token)) {
-            return this.resolveScoped(token);
+        if (this.#graphManager.isScoped(token)) {
+            return this.#resolveScoped(token);
         }
-        if (this.graphManager.isDynamic(token)) {
-            return this.resolveDynamic(token);
+        if (this.#graphManager.isDynamic(token)) {
+            return this.#resolveDynamic(token);
         }
         throw UnexpectedError.create("unknown type");
     }
 
     // internal resolver. Do not care if called inside DynamicServiceProvider unlike public
-    private _resolve<TType>(token: DiToken<TType>): TType | null {
-        const res = this.resolveOrGiveExplanation(token);
+    #_resolve<TType>(token: DiToken<TType>): TType | null {
+        const res = this.#resolveOrGiveExplanation(token);
         if (res.success) {
             return res.value;
         }
@@ -812,8 +814,8 @@ export class Container implements IContainer {
     }
 
     // internal resolveOrFail. Do not care if called inside DynamicServiceProvider unlike public
-    private _resolveOrFail<TType>(token: DiToken<TType>): TType {
-        const result = this.resolveOrGiveExplanation(token);
+    #_resolveOrFail<TType>(token: DiToken<TType>): TType {
+        const result = this.#resolveOrGiveExplanation(token);
         if (!result.success) {
             throw CanNotResolveServiceDiError.create(result.explanation);
         }
@@ -821,23 +823,23 @@ export class Container implements IContainer {
     }
 
     resolve<TType>(token: DiToken<TType>): TType | null {
-        this.throwIfContainerNotActive(this.resolve.name);
-        this.throwIfInsideDynamicServiceProvider(this.resolve.name);
+        this.#throwIfContainerNotActive(this.resolve.name);
+        this.#throwIfInsideDynamicServiceProvider(this.resolve.name);
 
-        return this._resolve(token);
+        return this.#_resolve(token);
     }
 
-    private assumeType<TType>(value: unknown): TType {
+    #assumeType<TType>(value: unknown): TType {
         return value as TType;
     }
 
-    private resolveSingleton<TType>(token: DiToken<TType>):
+    #resolveSingleton<TType>(token: DiToken<TType>):
         | { success: true; value: TType }
         | {
               success: false;
               explanation: CanNotResolveServiceDiErrorCreateData;
           } {
-        if (!this.graphManager.isSingleton(token)) {
+        if (!this.#graphManager.isSingleton(token)) {
             throw UnexpectedError.create(
                 `Excepted token to exist in graph and be singleton`,
                 {
@@ -845,7 +847,7 @@ export class Container implements IContainer {
                 },
             );
         }
-        const value = this.registryManager.getAsValueOrThrow({
+        const value = this.#registryManager.getAsValueOrThrow({
             token,
             type: INTERNAL_LIFETIME.SINGLETON,
         });
@@ -861,16 +863,16 @@ export class Container implements IContainer {
             };
         }
 
-        return { success: true, value: this.assumeType<TType>(value) };
+        return { success: true, value: this.#assumeType<TType>(value) };
     }
 
-    private resolveTransient<TType>(token: DiToken<TType>):
+    #resolveTransient<TType>(token: DiToken<TType>):
         | { success: true; value: TType }
         | {
               success: false;
               explanation: CanNotResolveServiceDiErrorCreateData;
           } {
-        if (!this.graphManager.isTransient(token)) {
+        if (!this.#graphManager.isTransient(token)) {
             throw UnexpectedError.create(
                 `Excepted token to exist in graph and be transient`,
                 {
@@ -879,10 +881,10 @@ export class Container implements IContainer {
             );
         }
         const includeScopedNodes =
-            this.graphManager.ancestorOfTransientNodeIncludeScopedNodes(token);
+            this.#graphManager.ancestorOfTransientNodeIncludeScopedNodes(token);
 
         const canNotResolve =
-            includeScopedNodes.status && this.isOutsideRunScope();
+            includeScopedNodes.status && this.#isOutsideRunScope();
 
         if (canNotResolve) {
             return {
@@ -896,7 +898,7 @@ export class Container implements IContainer {
             };
         }
 
-        const factory = this.registryManager.getAsFunctionOrThrow({
+        const factory = this.#registryManager.getAsFunctionOrThrow({
             token,
             type: INTERNAL_LIFETIME.TRANSIENT,
         });
@@ -912,16 +914,16 @@ export class Container implements IContainer {
                 },
             };
         }
-        return { success: true, value: this.assumeType<TType>(value) };
+        return { success: true, value: this.#assumeType<TType>(value) };
     }
 
-    private resolveScoped<TType>(token: DiToken<TType>):
+    #resolveScoped<TType>(token: DiToken<TType>):
         | { success: true; value: TType }
         | {
               success: false;
               explanation: CanNotResolveServiceDiErrorCreateData;
           } {
-        if (!this.graphManager.isScoped(token)) {
+        if (!this.#graphManager.isScoped(token)) {
             throw UnexpectedError.create(
                 `Excepted token to exist in graph and be scoped`,
                 {
@@ -930,7 +932,7 @@ export class Container implements IContainer {
             );
         }
 
-        const outsideRun = !this.isInsideRunScope();
+        const outsideRun = !this.#isInsideRunScope();
 
         if (outsideRun) {
             return {
@@ -944,10 +946,10 @@ export class Container implements IContainer {
         }
 
         const dynamicNodes =
-            this.graphManager.getDynamicAncestralNodesOfScopedNode(token);
+            this.#graphManager.getDynamicAncestralNodesOfScopedNode(token);
         const dynamicTokensWithoutValue = dynamicNodes.filter(
             (node) =>
-                !this.registryManager.has({
+                !this.#registryManager.has({
                     token: node,
                     type: INTERNAL_LIFETIME.DYNAMIC,
                 }),
@@ -964,7 +966,7 @@ export class Container implements IContainer {
             };
         }
 
-        const value = this.registryManager.getAsValueOrThrow({
+        const value = this.#registryManager.getAsValueOrThrow({
             token,
             type: INTERNAL_LIFETIME.SCOPED,
         });
@@ -978,16 +980,16 @@ export class Container implements IContainer {
                 },
             };
         }
-        return { success: true, value: this.assumeType<TType>(value) };
+        return { success: true, value: this.#assumeType<TType>(value) };
     }
 
-    private resolveDynamic<TType>(token: DiToken<TType>):
+    #resolveDynamic<TType>(token: DiToken<TType>):
         | { success: true; value: TType }
         | {
               success: false;
               explanation: CanNotResolveServiceDiErrorCreateData;
           } {
-        if (!this.graphManager.isDynamic(token)) {
+        if (!this.#graphManager.isDynamic(token)) {
             throw UnexpectedError.create(
                 `Excepted token to exist in graph and be dynamic`,
                 {
@@ -995,7 +997,7 @@ export class Container implements IContainer {
                 },
             );
         }
-        const outsideRun = !this.isInsideRunScope();
+        const outsideRun = !this.#isInsideRunScope();
 
         if (outsideRun) {
             return {
@@ -1009,7 +1011,7 @@ export class Container implements IContainer {
         }
 
         if (
-            !this.registryManager.has({
+            !this.#registryManager.has({
                 token,
                 type: INTERNAL_LIFETIME.DYNAMIC,
             })
@@ -1024,7 +1026,7 @@ export class Container implements IContainer {
             };
         }
 
-        const value = this.registryManager.getAsValueOrThrow({
+        const value = this.#registryManager.getAsValueOrThrow({
             token,
             type: INTERNAL_LIFETIME.DYNAMIC,
         });
@@ -1039,17 +1041,17 @@ export class Container implements IContainer {
                 },
             };
         }
-        return { success: true, value: this.assumeType<TType>(value) };
+        return { success: true, value: this.#assumeType<TType>(value) };
     }
 
     resolveOr<TType>(
         token: DiToken<TType>,
         defaultValue: NoInfer<TType>,
     ): TType {
-        this.throwIfContainerNotActive(this.resolveOr.name);
-        this.throwIfInsideDynamicServiceProvider(this.resolveOr.name);
+        this.#throwIfContainerNotActive(this.resolveOr.name);
+        this.#throwIfInsideDynamicServiceProvider(this.resolveOr.name);
 
-        const result = this.resolveOrGiveExplanation(token);
+        const result = this.#resolveOrGiveExplanation(token);
         if (result.success) {
             return result.value;
         }
@@ -1057,32 +1059,32 @@ export class Container implements IContainer {
     }
 
     resolveOrFail<TType>(token: DiToken<TType>): TType {
-        this.throwIfContainerNotActive(this.resolveOrFail.name);
-        this.throwIfInsideDynamicServiceProvider(this.resolveOrFail.name);
+        this.#throwIfContainerNotActive(this.resolveOrFail.name);
+        this.#throwIfInsideDynamicServiceProvider(this.resolveOrFail.name);
 
-        return this._resolveOrFail(token);
+        return this.#_resolveOrFail(token);
     }
 
     // internal has. Do not care if called inside DynamicServiceProvider unlike public
-    private _has(token: DiToken): boolean {
-        const res = this._resolve(token);
+    #_has(token: DiToken): boolean {
+        const res = this.#_resolve(token);
         return res !== null;
     }
 
     has(token: DiToken): boolean {
-        this.throwIfContainerNotActive(this.resolve.name);
-        this.throwIfInsideDynamicServiceProvider(this.resolve.name);
-        return this._has(token);
+        this.#throwIfContainerNotActive(this.resolve.name);
+        this.#throwIfInsideDynamicServiceProvider(this.resolve.name);
+        return this.#_has(token);
     }
 
     overrideFactory<
         TDeps extends DepRecord = EmptyRecord,
         TRegisteredType = unknown,
     >(settings: FactoryRegistrationBase<TDeps, TRegisteredType>): void {
-        this.throwIfContainerAlreadyInitialized(this.overrideFactory.name);
-        this.throwIfInsideRunScope(this.overrideFactory.name);
+        this.#throwIfContainerAlreadyInitialized(this.overrideFactory.name);
+        this.#throwIfInsideRunScope(this.overrideFactory.name);
 
-        const status = this.graphManager.overrideFactory(settings);
+        const status = this.#graphManager.overrideFactory(settings);
         if (!status.success) {
             throw status.error;
         }
@@ -1091,8 +1093,8 @@ export class Container implements IContainer {
     overrideValue<TRegisteredType = unknown>(
         settings: ValueRegistration<TRegisteredType>,
     ): void {
-        this.throwIfContainerAlreadyInitialized(this.overrideValue.name);
-        this.throwIfInsideRunScope(this.overrideValue.name);
+        this.#throwIfContainerAlreadyInitialized(this.overrideValue.name);
+        this.#throwIfInsideRunScope(this.overrideValue.name);
 
         this.overrideFactory({
             deps: {},
@@ -1102,17 +1104,17 @@ export class Container implements IContainer {
     }
 
     fork(): IContainer {
-        this.throwIfContainerAlreadyInitialized(this.fork.name);
-        this.throwIfInsideRunScope(this.fork.name);
+        this.#throwIfContainerAlreadyInitialized(this.fork.name);
+        this.#throwIfInsideRunScope(this.fork.name);
 
-        const forked = new Container(this.settings);
-        this.initHandlers.forEach((hook) => {
-            forked.basicOnInit(hook);
+        const forked = new Container(this.#settings);
+        this.#initHandlers.forEach((hook) => {
+            forked.#basicOnInit(hook);
         });
-        this.deInitHandlers.forEach((hook) => {
-            forked.basicOnDeInit(hook);
+        this.#deInitHandlers.forEach((hook) => {
+            forked.#basicOnDeInit(hook);
         });
-        forked.graphManager = this.graphManager.copy();
+        forked.#graphManager = this.#graphManager.copy();
         return forked;
     }
 }

@@ -47,17 +47,25 @@ function asyncIteratorWithContext<TValue>(
  * @internal
  */
 export class AsyncIterableWithContext<TValue> implements AsyncIterable<TValue> {
+    readonly #iterable: AsyncIterable<TValue>;
+    readonly #context: ICopyableContext;
+    readonly #executionContextStorage: IExecutionContextAdapter<ICopyableContext>;
+
     constructor(
-        private readonly iterable: AsyncIterable<TValue>,
-        private readonly context: ICopyableContext,
-        private readonly executionContextStorage: IExecutionContextAdapter<ICopyableContext>,
-    ) {}
+        iterable: AsyncIterable<TValue>,
+        context: ICopyableContext,
+        executionContextStorage: IExecutionContextAdapter<ICopyableContext>,
+    ) {
+        this.#iterable = iterable;
+        this.#context = context;
+        this.#executionContextStorage = executionContextStorage;
+    }
 
     [Symbol.asyncIterator](): AsyncIterator<TValue> {
         return asyncIteratorWithContext(
-            this.iterable[Symbol.asyncIterator](),
-            this.context,
-            this.executionContextStorage,
+            this.#iterable[Symbol.asyncIterator](),
+            this.#context,
+            this.#executionContextStorage,
         );
     }
 }

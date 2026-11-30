@@ -55,17 +55,19 @@ export type MemorySharedLockData = {
 export class MemorySharedLockAdapter
     implements ISharedLockAdapter, IAsyncDeinitizable, IAsyncPrunable
 {
+    readonly #map: Map<string, MemorySharedLockData>;
+
     /**
      * You can also provide an `Map`.
      */
-    constructor(
-        private readonly map = new Map<string, MemorySharedLockData>(),
-    ) {}
+    constructor(map = new Map<string, MemorySharedLockData>()) {
+        this.#map = map;
+    }
 
-    private getWriter(
+    #getWriter(
         key: string,
     ): MemorySharedWriterLockEntryData | "not-found" | "reader-active" {
-        const sharedLockEntry = this.map.get(key);
+        const sharedLockEntry = this.#map.get(key);
         if (sharedLockEntry === undefined) {
             return "not-found";
         }
@@ -90,25 +92,25 @@ export class MemorySharedLockAdapter
         return writerLock;
     }
 
-    private static isSlotExpired(expiration: Date | null): boolean {
+    static #isSlotExpired(expiration: Date | null): boolean {
         return expiration !== null && expiration <= new Date();
     }
 
-    private static removeExpiredSlots(
+    static #removeExpiredSlots(
         sharedLock: MemorySharedReaderSemaphoreEntryData,
     ): void {
         for (const [key, slot] of sharedLock.slots) {
-            if (!MemorySharedLockAdapter.isSlotExpired(slot)) {
+            if (!MemorySharedLockAdapter.#isSlotExpired(slot)) {
                 continue;
             }
             sharedLock.slots.delete(key);
         }
     }
 
-    private getReader(
+    #getReader(
         key: string,
     ): MemorySharedReaderSemaphoreEntryData | "not-found" | "writer-active" {
-        const sharedLock = this.map.get(key);
+        const sharedLock = this.#map.get(key);
         if (sharedLock === undefined) {
             return "not-found";
         }
@@ -124,7 +126,7 @@ export class MemorySharedLockAdapter
         if (readerSemaphore === null) {
             return "not-found";
         }
-        MemorySharedLockAdapter.removeExpiredSlots(readerSemaphore);
+        MemorySharedLockAdapter.#removeExpiredSlots(readerSemaphore);
         if (readerSemaphore.slots.size === 0) {
             return "not-found";
         }
@@ -132,20 +134,20 @@ export class MemorySharedLockAdapter
     }
 
     removeAllExpired(): Promise<void> {
-        for (const key of this.map.keys()) {
-            if (this.getWriter(key) === "not-found") {
-                this.map.delete(key);
+        for (const key of this.#map.keys()) {
+            if (this.#getWriter(key) === "not-found") {
+                this.#map.delete(key);
             }
 
-            if (this.getReader(key) === "not-found") {
-                this.map.delete(key);
+            if (this.#getReader(key) === "not-found") {
+                this.#map.delete(key);
             }
         }
         return Promise.resolve();
     }
 
     deInit(): Promise<void> {
-        this.map.clear();
+        this.#map.clear();
         return Promise.resolve();
     }
 
@@ -154,14 +156,14 @@ export class MemorySharedLockAdapter
         lockId: string,
         ttl: Date | null,
     ): Promise<boolean> {
-        const lockEntry = this.getWriter(key);
+        const lockEntry = this.#getWriter(key);
         if (lockEntry === "reader-active") {
             return Promise.resolve(false);
         }
         if (lockEntry !== "not-found" && lockEntry.owner !== lockId) {
             return Promise.resolve(false);
         }
-        this.map.set(key, {
+        this.#map.set(key, {
             readerSemaphore: null,
             writerLock: {
                 owner: lockId,
@@ -172,19 +174,19 @@ export class MemorySharedLockAdapter
     }
 
     releaseWriter(key: string, lockId: string): Promise<boolean> {
-        const lockEntry = this.getWriter(key);
+        const lockEntry = this.#getWriter(key);
         if (lockEntry === "not-found" || lockEntry === "reader-active") {
             return Promise.resolve(false);
         }
         if (lockEntry.owner !== lockId) {
             return Promise.resolve(false);
         }
-        this.map.delete(key);
+        this.#map.delete(key);
         return Promise.resolve(true);
     }
 
     refreshWriter(key: string, lockId: string, ttl: Date): Promise<boolean> {
-        const lockEntry = this.getWriter(key);
+        const lockEntry = this.#getWriter(key);
         if (lockEntry === "not-found" || lockEntry == "reader-active") {
             return Promise.resolve(false);
         }
@@ -200,7 +202,7 @@ export class MemorySharedLockAdapter
 
     acquireReader(settings: SharedLockAcquireSettings): Promise<boolean> {
         const { key, lockId, limit, ttl } = settings;
-        let semaphoreEntry = this.getReader(key);
+        let semaphoreEntry = this.#getReader(key);
         if (semaphoreEntry === "writer-active") {
             return Promise.resolve(false);
         }
@@ -209,7 +211,7 @@ export class MemorySharedLockAdapter
                 limit,
                 slots: new Map(),
             };
-            this.map.set(key, {
+            this.#map.set(key, {
                 writerLock: null,
                 readerSemaphore: semaphoreEntry,
             });
@@ -233,7 +235,7 @@ export class MemorySharedLockAdapter
     }
 
     releaseReader(key: string, slotId: string): Promise<boolean> {
-        const semaphoreEntry = this.getReader(key);
+        const semaphoreEntry = this.#getReader(key);
         if (
             semaphoreEntry === "not-found" ||
             semaphoreEntry === "writer-active"
@@ -249,14 +251,14 @@ export class MemorySharedLockAdapter
         semaphoreEntry.slots.delete(slotId);
 
         if (semaphoreEntry.slots.size === 0) {
-            this.map.delete(key);
+            this.#map.delete(key);
         }
 
         return Promise.resolve(true);
     }
 
     refreshReader(key: string, slotId: string, ttl: Date): Promise<boolean> {
-        const semaphoreEntry = this.getReader(key);
+        const semaphoreEntry = this.#getReader(key);
         if (
             semaphoreEntry === "not-found" ||
             semaphoreEntry === "writer-active"
@@ -277,17 +279,17 @@ export class MemorySharedLockAdapter
     }
 
     forceRelease(key: string): Promise<boolean> {
-        const reader = this.getReader(key);
-        const writer = this.getWriter(key);
+        const reader = this.#getReader(key);
+        const writer = this.#getWriter(key);
         const hasSharedLock =
             typeof reader !== "string" || typeof writer !== "string";
-        this.map.delete(key);
+        this.#map.delete(key);
 
         return Promise.resolve(hasSharedLock);
     }
 
-    private getWriterState(key: string): IWriterLockAdapterState | null {
-        const lockEntry = this.getWriter(key);
+    #getWriterState(key: string): IWriterLockAdapterState | null {
+        const lockEntry = this.#getWriter(key);
         if (lockEntry === "not-found" || lockEntry === "reader-active") {
             return null;
         }
@@ -297,8 +299,8 @@ export class MemorySharedLockAdapter
         };
     }
 
-    private getReaderState(key: string): IReaderSemaphoreAdapterState | null {
-        const semaphoreEntry = this.getReader(key);
+    #getReaderState(key: string): IReaderSemaphoreAdapterState | null {
+        const semaphoreEntry = this.#getReader(key);
         if (
             semaphoreEntry === "not-found" ||
             semaphoreEntry === "writer-active"
@@ -315,8 +317,8 @@ export class MemorySharedLockAdapter
     }
 
     getState(key: string): Promise<ISharedLockAdapterState | null> {
-        const writerState = this.getWriterState(key);
-        const readerState = this.getReaderState(key);
+        const writerState = this.#getWriterState(key);
+        const readerState = this.#getReaderState(key);
         if (writerState === null && readerState === null) {
             return Promise.resolve(null);
         }

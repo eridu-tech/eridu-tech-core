@@ -96,24 +96,34 @@ export type SftpFileStorageAdapterSettings = {
  * @internal
  */
 class SftpRecursiveFileWalker implements AsyncIterable<string> {
+    readonly #client: SftpClient;
+    readonly #path: string;
+    readonly #join: (...paths: Array<string>) => string;
+    readonly #normalize: (path_: string) => string;
+
     constructor(
-        private readonly client: SftpClient,
-        private readonly path: string,
-        private readonly join: (...paths: Array<string>) => string,
-        private readonly normalize: (path_: string) => string,
-    ) {}
+        client: SftpClient,
+        path: string,
+        join: (...paths: Array<string>) => string,
+        normalize: (path_: string) => string,
+    ) {
+        this.#client = client;
+        this.#path = path;
+        this.#join = join;
+        this.#normalize = normalize;
+    }
 
     async *[Symbol.asyncIterator](): AsyncIterator<string> {
-        const results = await this.client.list(this.path);
+        const results = await this.#client.list(this.#path);
         for (const result of results) {
             const isDirectory = result.type === "d";
-            const path = this.join(this.path, result.name);
+            const path = this.#join(this.#path, result.name);
             if (isDirectory) {
                 yield* new SftpRecursiveFileWalker(
-                    this.client,
-                    this.normalize(path),
-                    this.join,
-                    this.normalize,
+                    this.#client,
+                    this.#normalize(path),
+                    this.#join,
+                    this.#normalize,
                 );
             } else {
                 yield path;
@@ -127,10 +137,10 @@ class SftpRecursiveFileWalker implements AsyncIterable<string> {
  * @group Adapters
  */
 export class SftpFileStorageAdapter implements IFileStorageAdapter {
-    private readonly keyPathMapper: FsKeyPathMapper;
-    private readonly location: string;
-    private readonly pathType: PathType;
-    private readonly pool: IGenericPoolBase<SftpClient>;
+    readonly #keyPathMapper: FsKeyPathMapper;
+    readonly #location: string;
+    readonly #pathType: PathType;
+    readonly #pool: IGenericPoolBase<SftpClient>;
 
     constructor(settings: SftpFileStorageAdapterSettings) {
         const {
@@ -140,86 +150,86 @@ export class SftpFileStorageAdapter implements IFileStorageAdapter {
             location = "/",
             pathType = PATH_TYPE.POSIX,
         } = settings;
-        this.keyPathMapper = new FsKeyPathMapper(delimiter, codec);
-        this.pathType = pathType;
-        this.location = location;
-        this.pool = pool;
+        this.#keyPathMapper = new FsKeyPathMapper(delimiter, codec);
+        this.#pathType = pathType;
+        this.#location = location;
+        this.#pool = pool;
     }
 
-    private normalize(path: string): string {
-        if (this.pathType === "posix") {
+    #normalize(path: string): string {
+        if (this.#pathType === "posix") {
             return posix.normalize(path);
         }
         return win32.normalize(path);
     }
 
-    private resolve(...paths: Array<string>): string {
-        if (this.pathType === "posix") {
+    #resolve(...paths: Array<string>): string {
+        if (this.#pathType === "posix") {
             return posix.resolve(...paths);
         }
         return win32.resolve(...paths);
     }
 
-    private join(...paths: Array<string>): string {
-        if (this.pathType === "posix") {
+    #join(...paths: Array<string>): string {
+        if (this.#pathType === "posix") {
             return posix.join(...paths);
         }
         return win32.join(...paths);
     }
 
-    private toPath(key: string): string {
-        return this.normalize(
-            this.join(
-                this.resolve("/", this.location),
-                this.keyPathMapper.toPath(key),
+    #toPath(key: string): string {
+        return this.#normalize(
+            this.#join(
+                this.#resolve("/", this.#location),
+                this.#keyPathMapper.toPath(key),
             ),
         );
     }
 
-    private toDirectoryPath(key: string): string {
-        return this.normalize(
-            this.join(
-                this.resolve("/", this.location),
-                this.keyPathMapper.toDirectoryPath(key),
+    #toDirectoryPath(key: string): string {
+        return this.#normalize(
+            this.#join(
+                this.#resolve("/", this.#location),
+                this.#keyPathMapper.toDirectoryPath(key),
             ),
         );
     }
 
     async exists(key: string): Promise<boolean> {
-        return await this.pool.run(async (client) => {
-            const filePath = this.toPath(key);
+        return await this.#pool.run(async (client) => {
+            const filePath = this.#toPath(key);
             return (await client.exists(filePath)) !== false;
         });
     }
 
     async getStream(key: string): Promise<FileAdapterStream | null> {
-        const filePath = this.toPath(key);
-        const client = await this.pool.acquireOrFail();
+        const filePath = this.#toPath(key);
+        const client = await this.#pool.acquireOrFail();
 
         let isNotFound: boolean;
         try {
             const existsResult = await client.exists(filePath);
             isNotFound = existsResult === false;
         } catch (error: unknown) {
-            await this.pool.release(client);
+            await this.#pool.release(client);
             throw error;
         }
 
         if (isNotFound) {
-            await this.pool.release(client);
+            await this.#pool.release(client);
             return null;
         }
 
-        return this.pool.runStream<Uint8Array>(
+        return this.#pool.runStream<Uint8Array>(
             client.createReadStream(filePath),
             client,
         );
     }
 
     async getBytes(key: string): Promise<Uint8Array | null> {
-        return await this.pool.run(async (client) => {
+        return await this.#pool.run(async (client) => {
             try {
-                const filePath = this.toPath(key);
+                const filePath = this.#toPath(key);
                 const file = await client.get(filePath);
                 if (!(file instanceof Buffer)) {
                     throw UnexpectedError.create(
@@ -239,7 +249,7 @@ export class SftpFileStorageAdapter implements IFileStorageAdapter {
         });
     }
 
-    private static toStats(fileStat: SftpClient.FileStats): etag.StatsLike {
+    static #toStats(fileStat: SftpClient.FileStats): etag.StatsLike {
         if (!Number.isFinite(fileStat.size) || fileStat.size < 0) {
             throw UnexpectedError.create(
                 `SFTP stat size is invalid: ${String(fileStat.size)}`,
@@ -266,7 +276,7 @@ export class SftpFileStorageAdapter implements IFileStorageAdapter {
         };
     }
 
-    private static toFileMetadata(stat: etag.StatsLike): FileAdapterMetadata {
+    static #toFileMetadata(stat: etag.StatsLike): FileAdapterMetadata {
         return {
             etag: etag(stat),
             contentType: null,
@@ -276,12 +286,12 @@ export class SftpFileStorageAdapter implements IFileStorageAdapter {
     }
 
     async getMetaData(key: string): Promise<FileAdapterMetadata | null> {
-        return await this.pool.run(async (client) => {
+        return await this.#pool.run(async (client) => {
             try {
-                const filePath = this.toPath(key);
+                const filePath = this.#toPath(key);
                 const sftpStat = await client.stat(filePath);
-                const stats = SftpFileStorageAdapter.toStats(sftpStat);
-                return SftpFileStorageAdapter.toFileMetadata(stats);
+                const stats = SftpFileStorageAdapter.#toStats(sftpStat);
+                return SftpFileStorageAdapter.#toFileMetadata(stats);
             } catch (error: unknown) {
                 const isFileNotFoundError =
                     error instanceof Error &&
@@ -295,9 +305,9 @@ export class SftpFileStorageAdapter implements IFileStorageAdapter {
     }
 
     async put(key: string, content: WritableFileAdapterContent): Promise<void> {
-        await this.pool.run(async (client) => {
-            await client.mkdir(this.toDirectoryPath(key), true);
-            await client.put(Buffer.from(content.data), this.toPath(key));
+        await this.#pool.run(async (client) => {
+            await client.mkdir(this.#toDirectoryPath(key), true);
+            await client.put(Buffer.from(content.data), this.#toPath(key));
         });
     }
 
@@ -305,21 +315,18 @@ export class SftpFileStorageAdapter implements IFileStorageAdapter {
         key: string,
         stream: WritableFileAdapterStream,
     ): Promise<void> {
-        await this.pool.run(async (client) => {
-            await client.mkdir(this.toDirectoryPath(key), true);
-            const writeStream = client.createWriteStream(this.toPath(key));
+        await this.#pool.run(async (client) => {
+            await client.mkdir(this.#toDirectoryPath(key), true);
+            const writeStream = client.createWriteStream(this.#toPath(key));
             await pipeline(Readable.from(stream.data), writeStream);
         });
     }
 
     // Removes sequentially, one at a time
-    private async _removeMany(
-        client: SftpClient,
-        keys: Array<string>,
-    ): Promise<void> {
+    async #_removeMany(client: SftpClient, keys: Array<string>): Promise<void> {
         const paths = new Set(
             keys.map((key) => {
-                return this.toPath(key);
+                return this.#toPath(key);
             }),
         );
         for (const path of paths) {
@@ -337,15 +344,15 @@ export class SftpFileStorageAdapter implements IFileStorageAdapter {
         }
     }
 
-    private async _copy(
+    async #_copy(
         client: SftpClient,
         source: string,
         destination: string,
     ): Promise<boolean> {
         try {
-            const sourceFilePath = this.toPath(source);
-            const destinationFilePath = this.toPath(destination);
-            const destinationDir = this.toDirectoryPath(destination);
+            const sourceFilePath = this.#toPath(source);
+            const destinationFilePath = this.#toPath(destination);
+            const destinationDir = this.#toDirectoryPath(destination);
             await client.mkdir(destinationDir, true);
             await client.rcopy(sourceFilePath, destinationFilePath);
             return true;
@@ -362,18 +369,18 @@ export class SftpFileStorageAdapter implements IFileStorageAdapter {
     }
 
     async copy(source: string, destination: string): Promise<boolean> {
-        return await this.pool.run(async (client) => {
-            await this._removeMany(client, [destination]);
-            return await this._copy(client, source, destination);
+        return await this.#pool.run(async (client) => {
+            await this.#_removeMany(client, [destination]);
+            return await this.#_copy(client, source, destination);
         });
     }
 
     async move(source: string, destination: string): Promise<boolean> {
-        return await this.pool.run(async (client) => {
-            await this._removeMany(client, [destination]);
-            const hasMoved = await this._copy(client, source, destination);
+        return await this.#pool.run(async (client) => {
+            await this.#_removeMany(client, [destination]);
+            const hasMoved = await this.#_copy(client, source, destination);
             if (hasMoved) {
-                await this._removeMany(client, [source]);
+                await this.#_removeMany(client, [source]);
             }
             return hasMoved;
         });
@@ -382,30 +389,30 @@ export class SftpFileStorageAdapter implements IFileStorageAdapter {
     // Removes in parallel, multiple at a time
     async removeMany(keys: Array<string>): Promise<void> {
         const promises = keys.map((key) => {
-            return this.pool.run(async (client) => {
-                await this._removeMany(client, [key]);
+            return this.#pool.run(async (client) => {
+                await this.#_removeMany(client, [key]);
             });
         });
         await Promise.all(promises);
     }
 
     async removeByPrefix(prefix: string): Promise<void> {
-        await this.pool.run(async (client) => {
+        await this.#pool.run(async (client) => {
             const fileWalker = new SftpRecursiveFileWalker(
                 client,
-                this.resolve("/", this.location),
-                (...args) => this.join(...args),
-                (...args) => this.normalize(...args),
+                this.#resolve("/", this.#location),
+                (...args) => this.#join(...args),
+                (...args) => this.#normalize(...args),
             );
 
             for await (const path of fileWalker) {
                 if (
-                    !this.keyPathMapper
+                    !this.#keyPathMapper
                         .fromPath(
                             // On windows they left slashes \\, this.keyPathMapper.fromPath method expects left slashes
                             path.replaceAll(/\\/g, "/"),
                         )
-                        .startsWith(this.join(this.location, prefix))
+                        .startsWith(this.#join(this.#location, prefix))
                 ) {
                     continue;
                 }

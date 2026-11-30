@@ -121,12 +121,12 @@ export type SemaphoreFactorySettings = SemaphoreFactorySettingsBase & {
  * @group Derivables
  */
 export class SemaphoreFactory implements ISemaphoreFactory, IInitizable {
-    private readonly adapter: ISemaphoreAdapter;
-    private readonly defaultTtl: TimeSpan | null;
-    private readonly defaultRefreshTime: TimeSpan;
-    private readonly serde: OneOrMore<ISerdeRegister>;
-    private readonly serializationId: string;
-    private readonly createSlotId: Invocable<[], string>;
+    readonly #adapter: ISemaphoreAdapter;
+    readonly #defaultTtl: TimeSpan | null;
+    readonly #defaultRefreshTime: TimeSpan;
+    readonly #serde: OneOrMore<ISerdeRegister>;
+    readonly #serializationId: string;
+    readonly #createSlotId: Invocable<[], string>;
 
     constructor(settings: SemaphoreFactorySettings) {
         const {
@@ -138,14 +138,17 @@ export class SemaphoreFactory implements ISemaphoreFactory, IInitizable {
             serializationId,
         } = settings;
 
-        this.createSlotId = createSlotId;
-        this.serde = serde;
-        this.defaultRefreshTime = TimeSpan.fromTimeSpan(defaultRefreshTime);
-        this.defaultTtl =
+        this.#createSlotId = createSlotId;
+        this.#serde = serde;
+        this.#defaultRefreshTime = TimeSpan.fromTimeSpan(defaultRefreshTime);
+        this.#defaultTtl =
             defaultTtl === null ? null : TimeSpan.fromTimeSpan(defaultTtl);
-        this.serializationId = resolveSerializationId(serializationId, adapter);
+        this.#serializationId = resolveSerializationId(
+            serializationId,
+            adapter,
+        );
 
-        this.adapter = withPlugin(
+        this.#adapter = withPlugin(
             {
                 acquire: (acquireSettings) => adapter.acquire(acquireSettings),
                 release: (key, slotId) => adapter.release(key, slotId),
@@ -160,31 +163,31 @@ export class SemaphoreFactory implements ISemaphoreFactory, IInitizable {
 
     init(): void {
         const transformer = new SemaphoreSerdeTransformer({
-            adapter: this.adapter,
-            defaultRefreshTime: this.defaultRefreshTime,
-            serializationId: this.serializationId,
+            adapter: this.#adapter,
+            defaultRefreshTime: this.#defaultRefreshTime,
+            serializationId: this.#serializationId,
         });
-        for (const serde of resolveOneOrMore(this.serde)) {
+        for (const serde of resolveOneOrMore(this.#serde)) {
             serde.registerCustom(transformer, CORE);
         }
     }
 
     create(key: string, settings: SemaphoreFactoryCreateSettings): ISemaphore {
         const {
-            ttl = this.defaultTtl,
+            ttl = this.#defaultTtl,
             limit,
-            slotId = callInvocable(this.createSlotId),
+            slotId = callInvocable(this.#createSlotId),
         } = settings;
         isPositiveNbr(limit);
 
         return new Semaphore({
             slotId,
             limit,
-            adapter: this.adapter,
+            adapter: this.#adapter,
             key,
             ttl: ttl === null ? null : TimeSpan.fromTimeSpan(ttl),
-            serializationId: this.serializationId,
-            defaultRefreshTime: this.defaultRefreshTime,
+            serializationId: this.#serializationId,
+            defaultRefreshTime: this.#defaultRefreshTime,
         });
     }
 }

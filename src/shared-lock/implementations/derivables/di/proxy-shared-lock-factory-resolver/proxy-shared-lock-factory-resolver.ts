@@ -63,11 +63,9 @@ export type ProxySharedLockFactoryResolverSettings<
 export class ProxySharedLockFactoryResolver<TAdapters extends string = string>
     implements ISharedLockFactoryResolver<TAdapters>, ISharedLockFactory
 {
-    private readonly container: Pick<IServiceResolver, "resolveOrFail">;
-    private readonly resolverToken: DiToken<
-        ISharedLockFactoryResolver<TAdapters>
-    >;
-    private readonly settings: Required<
+    readonly #container: Pick<IServiceResolver, "resolveOrFail">;
+    readonly #resolverToken: DiToken<ISharedLockFactoryResolver<TAdapters>>;
+    readonly #settings: Required<
         Pick<SharedLockFactorySettingsBase, "defaultTtl" | "createLockId">
     >;
 
@@ -79,9 +77,9 @@ export class ProxySharedLockFactoryResolver<TAdapters extends string = string>
             defaultTtl = TimeSpan.fromMinutes(5),
         } = settings;
 
-        this.container = container;
-        this.resolverToken = resolverToken;
-        this.settings = {
+        this.#container = container;
+        this.#resolverToken = resolverToken;
+        this.#settings = {
             createLockId,
             defaultTtl,
         };
@@ -89,10 +87,10 @@ export class ProxySharedLockFactoryResolver<TAdapters extends string = string>
 
     use(adapterName?: TAdapters): ISharedLockFactory {
         return new ProxySharedLockFactory(
-            this.container,
-            this.resolverToken,
+            this.#container,
+            this.#resolverToken,
             adapterName,
-            this.settings,
+            this.#settings,
         );
     }
 

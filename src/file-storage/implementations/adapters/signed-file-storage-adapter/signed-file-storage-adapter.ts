@@ -56,72 +56,72 @@ export type SignedFileStorageAdapterSettings = {
  * @group Adapters
  */
 export class SignedFileStorageAdapter implements ISignedFileStorageAdapter {
-    private readonly urlAdapter: IFileUrlAdapter;
-    private readonly adapter: IFileStorageAdapter;
+    readonly #urlAdapter: IFileUrlAdapter;
+    readonly #adapter: IFileStorageAdapter;
 
     /**
      * @param settings - Configuration providing the underlying file storage adapter and the URL adapter.
      */
     constructor(settings: SignedFileStorageAdapterSettings) {
         const { adapter, urlAdapter: urlAdapter } = settings;
-        this.adapter = adapter;
-        this.urlAdapter = new MergedFileUrlAdapter(urlAdapter);
+        this.#adapter = adapter;
+        this.#urlAdapter = new MergedFileUrlAdapter(urlAdapter);
     }
     put(key: string, content: WritableFileAdapterContent): Promise<void> {
-        return this.adapter.put(key, content);
+        return this.#adapter.put(key, content);
     }
 
     putStream(key: string, stream: WritableFileAdapterStream): Promise<void> {
-        return this.adapter.putStream(key, stream);
+        return this.#adapter.putStream(key, stream);
     }
 
     copy(source: string, destination: string): Promise<boolean> {
-        return this.adapter.copy(source, destination);
+        return this.#adapter.copy(source, destination);
     }
 
     move(source: string, destination: string): Promise<boolean> {
-        return this.adapter.move(source, destination);
+        return this.#adapter.move(source, destination);
     }
 
     removeMany(keys: Array<string>): Promise<void> {
-        return this.adapter.removeMany(keys);
+        return this.#adapter.removeMany(keys);
     }
 
     removeByPrefix(prefix: string): Promise<void> {
-        return this.adapter.removeByPrefix(prefix);
+        return this.#adapter.removeByPrefix(prefix);
     }
 
     getPublicUrl(key: string): Promise<string> {
-        return this.urlAdapter.getPublicUrl(key);
+        return this.#urlAdapter.getPublicUrl(key);
     }
 
     getSignedDownloadUrl(
         key: string,
         settings: FileAdapterSignedDownloadUrlSettings,
     ): Promise<string> {
-        return this.urlAdapter.getSignedDownloadUrl(key, settings);
+        return this.#urlAdapter.getSignedDownloadUrl(key, settings);
     }
 
     getSignedUploadUrl(
         key: string,
         settings: FileAdapterSignedUploadUrlSettings,
     ): Promise<string> {
-        return this.urlAdapter.getSignedUploadUrl(key, settings);
+        return this.#urlAdapter.getSignedUploadUrl(key, settings);
     }
 
     exists(key: string): Promise<boolean> {
-        return this.adapter.exists(key);
+        return this.#adapter.exists(key);
     }
 
     getStream(key: string): Promise<FileAdapterStream | null> {
-        return this.adapter.getStream(key);
+        return this.#adapter.getStream(key);
     }
 
     getBytes(key: string): Promise<Uint8Array | null> {
-        return this.adapter.getBytes(key);
+        return this.#adapter.getBytes(key);
     }
 
     getMetaData(key: string): Promise<FileAdapterMetadata | null> {
-        return this.adapter.getMetaData(key);
+        return this.#adapter.getMetaData(key);
     }
 }

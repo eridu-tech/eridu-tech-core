@@ -56,64 +56,68 @@ export type OnStreamLifeCycleSettings<TValue = unknown> = {
  * @internal
  */
 export class OnStreamLifeCycle<TValue> implements AsyncIterable<TValue> {
-    private hasBeforeStarted = false;
+    #hasBeforeStarted = false;
 
-    private hasStarted = false;
+    #hasStarted = false;
 
-    private hasEnded = false;
+    #hasEnded = false;
 
-    private hasFailed = false;
+    #hasFailed = false;
 
-    constructor(private readonly settings: OnStreamLifeCycleSettings<TValue>) {}
+    readonly #settings: OnStreamLifeCycleSettings<TValue>;
 
-    private async beforeStart(): Promise<void> {
-        if (this.hasBeforeStarted) {
-            return;
-        }
-        this.hasBeforeStarted = true;
-        await this.settings.onBeforeStart?.();
+    constructor(settings: OnStreamLifeCycleSettings<TValue>) {
+        this.#settings = settings;
     }
 
-    private async start(): Promise<void> {
-        if (this.hasStarted) {
+    async #beforeStart(): Promise<void> {
+        if (this.#hasBeforeStarted) {
             return;
         }
-        this.hasStarted = true;
-        await this.settings.onStart?.();
+        this.#hasBeforeStarted = true;
+        await this.#settings.onBeforeStart?.();
     }
 
-    private async end(): Promise<void> {
-        if (this.hasEnded) {
+    async #start(): Promise<void> {
+        if (this.#hasStarted) {
             return;
         }
-        this.hasEnded = true;
-        await this.settings.onEnd?.();
+        this.#hasStarted = true;
+        await this.#settings.onStart?.();
     }
 
-    private async failure(error: unknown): Promise<void> {
-        if (this.hasFailed) {
+    async #end(): Promise<void> {
+        if (this.#hasEnded) {
             return;
         }
-        this.hasFailed = true;
-        await this.settings.onFailure?.(error);
+        this.#hasEnded = true;
+        await this.#settings.onEnd?.();
+    }
+
+    async #failure(error: unknown): Promise<void> {
+        if (this.#hasFailed) {
+            return;
+        }
+        this.#hasFailed = true;
+        await this.#settings.onFailure?.(error);
     }
 
     async *[Symbol.asyncIterator](): AsyncIterator<TValue> {
-        await this.beforeStart();
+        await this.#beforeStart();
         try {
-            await this.start();
+            await this.#start();
             let lastItem: unknown;
-            for await (const item of this.settings.stream) {
-                await this.settings.onBeforeProcess?.(item);
+            for await (const item of this.#settings.stream) {
+                await this.#settings.onBeforeProcess?.(item);
                 lastItem = yield item;
-                await this.settings.onAfterProcess?.(item);
+                await this.#settings.onAfterProcess?.(item);
             }
             return lastItem;
         } catch (error: unknown) {
-            await this.failure(error);
+            await this.#failure(error);
             throw error;
         } finally {
-            await this.end();
+            await this.#end();
         }
     }
 }

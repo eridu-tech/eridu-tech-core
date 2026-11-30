@@ -11,23 +11,33 @@ import type { AsyncIterableValue } from "@/utilities/_module-exports.js";
 export class AsyncChunkIterable<TInput> implements AsyncIterable<
     IAsyncCollection<TInput>
 > {
+    #collection: IAsyncCollection<TInput>;
+    #chunkSize: number;
+    #makeCollection: <TInput_>(
+        iterable: AsyncIterableValue<TInput_>,
+    ) => IAsyncCollection<TInput_>;
+
     constructor(
-        private collection: IAsyncCollection<TInput>,
-        private chunkSize: number,
-        private makeCollection: <TInput_>(
+        collection: IAsyncCollection<TInput>,
+        chunkSize: number,
+        makeCollection: <TInput_>(
             iterable: AsyncIterableValue<TInput_>,
         ) => IAsyncCollection<TInput_>,
-    ) {}
+    ) {
+        this.#collection = collection;
+        this.#chunkSize = chunkSize;
+        this.#makeCollection = makeCollection;
+    }
 
     async *[Symbol.asyncIterator](): AsyncIterator<IAsyncCollection<TInput>> {
         const array: Array<TInput> = [];
         let currentChunkSize = 0;
         let isFirstIteration = true;
-        for await (const item of this.collection) {
-            currentChunkSize %= this.chunkSize;
+        for await (const item of this.#collection) {
+            currentChunkSize %= this.#chunkSize;
             const isFilled = currentChunkSize === 0;
             if (!isFirstIteration && isFilled) {
-                yield this.makeCollection(array);
+                yield this.#makeCollection(array);
                 array.length = 0;
             }
             array.push(item);
@@ -36,7 +46,7 @@ export class AsyncChunkIterable<TInput> implements AsyncIterable<
         }
         const hasRest = currentChunkSize !== 0;
         if (hasRest) {
-            yield this.makeCollection(array);
+            yield this.#makeCollection(array);
         }
     }
 }

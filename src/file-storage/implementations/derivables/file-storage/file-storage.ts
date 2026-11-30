@@ -102,13 +102,13 @@ export type FileStorageSettings = FileStorageSettingsBase & {
  * @group Derivables
  */
 export class FileStorage implements IFileStorage, IInitizable {
-    private readonly adapter: ISignedFileStorageAdapter;
-    private readonly serde: OneOrMore<ISerdeRegister>;
-    private readonly serializationId: string;
-    private readonly defaultContentDisposition: string | null;
-    private readonly defaultContentEncoding: string | null;
-    private readonly defaultCacheControl: string | null;
-    private readonly defaultContentLanguage: string | null;
+    readonly #adapter: ISignedFileStorageAdapter;
+    readonly #serde: OneOrMore<ISerdeRegister>;
+    readonly #serializationId: string;
+    readonly #defaultContentDisposition: string | null;
+    readonly #defaultContentEncoding: string | null;
+    readonly #defaultCacheControl: string | null;
+    readonly #defaultContentLanguage: string | null;
 
     constructor(settings: FileStorageSettings) {
         const {
@@ -121,11 +121,11 @@ export class FileStorage implements IFileStorage, IInitizable {
             defaultContentLanguage = null,
         } = settings;
 
-        this.defaultContentDisposition = defaultContentDisposition;
-        this.defaultContentEncoding = defaultContentEncoding;
-        this.defaultCacheControl = defaultCacheControl;
-        this.defaultContentLanguage = defaultContentLanguage;
-        this.adapter = withPlugin(
+        this.#defaultContentDisposition = defaultContentDisposition;
+        this.#defaultContentEncoding = defaultContentEncoding;
+        this.#defaultCacheControl = defaultCacheControl;
+        this.#defaultContentLanguage = defaultContentLanguage;
+        this.#adapter = withPlugin(
             {
                 getPublicUrl: (key) => adapter.getPublicUrl(key),
                 getSignedDownloadUrl: (key, downloadSettings) =>
@@ -147,45 +147,48 @@ export class FileStorage implements IFileStorage, IInitizable {
             },
             handleUnexpectedFileStorageAdapterError(),
         );
-        this.serde = serde;
-        this.serializationId = resolveSerializationId(serializationId, adapter);
+        this.#serde = serde;
+        this.#serializationId = resolveSerializationId(
+            serializationId,
+            adapter,
+        );
     }
 
     init(): void {
         const transformer = new FileSerdeTransformer({
-            defaultCacheControl: this.defaultCacheControl,
-            defaultContentDisposition: this.defaultContentDisposition,
-            defaultContentEncoding: this.defaultContentEncoding,
-            defaultContentLanguage: this.defaultContentLanguage,
-            adapter: this.adapter,
-            serializationId: this.serializationId,
+            defaultCacheControl: this.#defaultCacheControl,
+            defaultContentDisposition: this.#defaultContentDisposition,
+            defaultContentEncoding: this.#defaultContentEncoding,
+            defaultContentLanguage: this.#defaultContentLanguage,
+            adapter: this.#adapter,
+            serializationId: this.#serializationId,
         });
-        for (const serde of resolveOneOrMore(this.serde)) {
+        for (const serde of resolveOneOrMore(this.#serde)) {
             serde.registerCustom(transformer, CORE);
         }
     }
 
     create(key: string): IFile {
         return new File({
-            defaultCacheControl: this.defaultCacheControl,
-            defaultContentDisposition: this.defaultContentDisposition,
-            defaultContentEncoding: this.defaultContentEncoding,
-            defaultContentLanguage: this.defaultContentLanguage,
-            adapter: this.adapter,
+            defaultCacheControl: this.#defaultCacheControl,
+            defaultContentDisposition: this.#defaultContentDisposition,
+            defaultContentEncoding: this.#defaultContentEncoding,
+            defaultContentLanguage: this.#defaultContentLanguage,
+            adapter: this.#adapter,
             key,
             originalKey: key,
-            serializationId: this.serializationId,
+            serializationId: this.#serializationId,
         });
     }
 
     async clear(): Promise<void> {
-        await this.adapter.removeByPrefix("");
+        await this.#adapter.removeByPrefix("");
     }
 
     async removeMany(files: Array<IFile>): Promise<void> {
         const keys = files.map((file) => {
             return file.key;
         });
-        await this.adapter.removeMany(keys);
+        await this.#adapter.removeMany(keys);
     }
 }

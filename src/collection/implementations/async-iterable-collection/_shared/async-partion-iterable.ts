@@ -16,23 +16,33 @@ import type { AsyncIterableValue } from "@/utilities/_module-exports.js";
 export class AsyncPartionIterable<TInput> implements AsyncIterable<
     IAsyncCollection<TInput>
 > {
+    #collection: IAsyncCollection<TInput>;
+    #predicateFn: AsyncPredicate<TInput, IAsyncCollection<TInput>>;
+    #makeCollection: <TInput_>(
+        iterable: AsyncIterableValue<TInput_>,
+    ) => IAsyncCollection<TInput_>;
+
     constructor(
-        private collection: IAsyncCollection<TInput>,
-        private predicateFn: AsyncPredicate<TInput, IAsyncCollection<TInput>>,
-        private makeCollection: <TInput_>(
+        collection: IAsyncCollection<TInput>,
+        predicateFn: AsyncPredicate<TInput, IAsyncCollection<TInput>>,
+        makeCollection: <TInput_>(
             iterable: AsyncIterableValue<TInput_>,
         ) => IAsyncCollection<TInput_>,
-    ) {}
+    ) {
+        this.#collection = collection;
+        this.#predicateFn = predicateFn;
+        this.#makeCollection = makeCollection;
+    }
 
     async *[Symbol.asyncIterator](): AsyncIterator<IAsyncCollection<TInput>> {
         const arrayA: Array<TInput> = [];
         const arrayB: Array<TInput> = [];
-        for await (const [index, item] of this.collection.entries()) {
+        for await (const [index, item] of this.#collection.entries()) {
             if (
-                await resolveInvocable(this.predicateFn)(
+                await resolveInvocable(this.#predicateFn)(
                     item,
                     index,
-                    this.collection,
+                    this.#collection,
                 )
             ) {
                 arrayA.push(item);
@@ -40,7 +50,7 @@ export class AsyncPartionIterable<TInput> implements AsyncIterable<
                 arrayB.push(item);
             }
         }
-        yield this.makeCollection(arrayA);
-        yield this.makeCollection(arrayB);
+        yield this.#makeCollection(arrayA);
+        yield this.#makeCollection(arrayB);
     }
 }

@@ -29,29 +29,38 @@ import type {
 export class ProxyCircuitBreaker<TAdapters extends string = string>
     implements ICircuitBreaker, InternalSerdeIdentifiable
 {
-    private circuitBreaker: ICircuitBreaker | null = null;
+    #circuitBreaker: ICircuitBreaker | null = null;
+
+    readonly #container: Pick<IServiceResolver, "resolveOrFail">;
+    readonly #resolverToken: DiToken<ICircuitBreakerFactoryResolver<TAdapters>>;
+    readonly #adapterName: TAdapters | undefined;
+    readonly #resourceKey: string;
+    readonly #createSettings: CircuitBreakerFactoryCreateSettings | undefined;
 
     constructor(
-        private readonly container: Pick<IServiceResolver, "resolveOrFail">,
-        private readonly resolverToken: DiToken<
-            ICircuitBreakerFactoryResolver<TAdapters>
-        >,
-        private readonly adapterName: TAdapters | undefined,
-        private readonly resourceKey: string,
-        private readonly createSettings:
-            CircuitBreakerFactoryCreateSettings | undefined,
-    ) {}
+        container: Pick<IServiceResolver, "resolveOrFail">,
+        resolverToken: DiToken<ICircuitBreakerFactoryResolver<TAdapters>>,
+        adapterName: TAdapters | undefined,
+        resourceKey: string,
+        createSettings: CircuitBreakerFactoryCreateSettings | undefined,
+    ) {
+        this.#container = container;
+        this.#resolverToken = resolverToken;
+        this.#adapterName = adapterName;
+        this.#resourceKey = resourceKey;
+        this.#createSettings = createSettings;
+    }
 
-    private getCircuitBreaker(): ICircuitBreaker {
-        const factoryResolver = this.container.resolveOrFail(
-            this.resolverToken,
+    #getCircuitBreaker(): ICircuitBreaker {
+        const factoryResolver = this.#container.resolveOrFail(
+            this.#resolverToken,
         );
-        if (this.circuitBreaker === null) {
-            this.circuitBreaker = factoryResolver
-                .use(this.adapterName)
-                .create(this.resourceKey, this.createSettings);
+        if (this.#circuitBreaker === null) {
+            this.#circuitBreaker = factoryResolver
+                .use(this.#adapterName)
+                .create(this.#resourceKey, this.#createSettings);
         }
-        return this.circuitBreaker;
+        return this.#circuitBreaker;
     }
 
     internalClassTag(): symbol {
@@ -59,7 +68,7 @@ export class ProxyCircuitBreaker<TAdapters extends string = string>
     }
 
     internalSerializationId(): string {
-        const circuitBreaker = this.getCircuitBreaker();
+        const circuitBreaker = this.#getCircuitBreaker();
         if (!isInternalSerdeIdentifiable(circuitBreaker)) {
             throw UnexpectedError.create(
                 "Cannot serialize the resolved circuit breaker, it does not implement internal serialization",
@@ -69,24 +78,24 @@ export class ProxyCircuitBreaker<TAdapters extends string = string>
     }
 
     get key(): string {
-        return this.resourceKey;
+        return this.#resourceKey;
     }
 
     async getState(): Promise<CircuitBreakerState> {
-        return this.getCircuitBreaker().getState();
+        return this.#getCircuitBreaker().getState();
     }
 
     async runOrFail<TValue = void>(
         asyncInvocable: AsyncLazy<TValue>,
     ): Promise<TValue> {
-        return this.getCircuitBreaker().runOrFail(asyncInvocable);
+        return this.#getCircuitBreaker().runOrFail(asyncInvocable);
     }
 
     async isolate(): Promise<void> {
-        return this.getCircuitBreaker().isolate();
+        return this.#getCircuitBreaker().isolate();
     }
 
     async reset(): Promise<void> {
-        return this.getCircuitBreaker().reset();
+        return this.#getCircuitBreaker().reset();
     }
 }

@@ -16,22 +16,26 @@ export class AsyncUniqueIterable<
     TInput,
     TOutput,
 > implements AsyncIterable<TInput> {
+    #collection: IAsyncCollection<TInput>;
+    #callback: AsyncMap<TInput, IAsyncCollection<TInput>, TOutput>;
+
     constructor(
-        private collection: IAsyncCollection<TInput>,
-        private callback: AsyncMap<
-            TInput,
-            IAsyncCollection<TInput>,
-            TOutput
-        > = (item) => item as unknown as TOutput,
-    ) {}
+        collection: IAsyncCollection<TInput>,
+        callback: AsyncMap<TInput, IAsyncCollection<TInput>, TOutput> = (
+            item,
+        ) => item as unknown as TOutput,
+    ) {
+        this.#collection = collection;
+        this.#callback = callback;
+    }
 
     async *[Symbol.asyncIterator](): AsyncIterator<TInput> {
         const set = new Set<TOutput>([]);
-        for await (const [index, item] of this.collection.entries()) {
-            const item_ = await resolveInvocable(this.callback)(
+        for await (const [index, item] of this.#collection.entries()) {
+            const item_ = await resolveInvocable(this.#callback)(
                 item,
                 index,
-                this.collection,
+                this.#collection,
             );
             if (!set.has(item_)) {
                 yield item;

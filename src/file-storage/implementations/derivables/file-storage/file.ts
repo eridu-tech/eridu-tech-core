@@ -61,15 +61,15 @@ export class File implements IFile, InternalSerdeIdentifiable {
         };
     }
 
-    private static readonly DEFAULT_CONTENT_TYPE = "application/octet-stream";
+    static readonly #DEFAULT_CONTENT_TYPE = "application/octet-stream";
 
-    private readonly adapter: ISignedFileStorageAdapter;
-    private readonly internalKey: string;
-    private readonly serializationId: string;
-    private readonly defaultContentDisposition: string | null;
-    private readonly defaultContentEncoding: string | null;
-    private readonly defaultCacheControl: string | null;
-    private readonly defaultContentLanguage: string | null;
+    readonly #adapter: ISignedFileStorageAdapter;
+    readonly #internalKey: string;
+    readonly #serializationId: string;
+    readonly #defaultContentDisposition: string | null;
+    readonly #defaultContentEncoding: string | null;
+    readonly #defaultCacheControl: string | null;
+    readonly #defaultContentLanguage: string | null;
 
     constructor(settings: FileSettings) {
         const {
@@ -82,13 +82,13 @@ export class File implements IFile, InternalSerdeIdentifiable {
             defaultContentLanguage,
         } = settings;
 
-        this.adapter = adapter;
-        this.internalKey = key;
-        this.serializationId = serializationId ?? "";
-        this.defaultContentDisposition = defaultContentDisposition;
-        this.defaultContentEncoding = defaultContentEncoding;
-        this.defaultCacheControl = defaultCacheControl;
-        this.defaultContentLanguage = defaultContentLanguage;
+        this.#adapter = adapter;
+        this.#internalKey = key;
+        this.#serializationId = serializationId ?? "";
+        this.#defaultContentDisposition = defaultContentDisposition;
+        this.#defaultContentEncoding = defaultContentEncoding;
+        this.#defaultCacheControl = defaultCacheControl;
+        this.#defaultContentLanguage = defaultContentLanguage;
     }
 
     internalClassTag(): symbol {
@@ -96,7 +96,7 @@ export class File implements IFile, InternalSerdeIdentifiable {
     }
 
     internalSerializationId(): string {
-        return this.serializationId;
+        return this.#serializationId;
     }
 
     async getText(): Promise<string | null> {
@@ -110,19 +110,19 @@ export class File implements IFile, InternalSerdeIdentifiable {
     async getTextOrFail(): Promise<string> {
         const text = await this.getText();
         if (text === null) {
-            throw KeyNotFoundFileError.create(this.internalKey);
+            throw KeyNotFoundFileError.create(this.#internalKey);
         }
         return text;
     }
 
     async getBytes(): Promise<Uint8Array | null> {
-        return await this.adapter.getBytes(this.internalKey);
+        return await this.#adapter.getBytes(this.#internalKey);
     }
 
     async getBytesOrFail(): Promise<Uint8Array> {
         const bytes = await this.getBytes();
         if (bytes === null) {
-            throw KeyNotFoundFileError.create(this.internalKey);
+            throw KeyNotFoundFileError.create(this.#internalKey);
         }
         return bytes;
     }
@@ -138,13 +138,13 @@ export class File implements IFile, InternalSerdeIdentifiable {
     async getArrayBufferOrFail(): Promise<ArrayBuffer> {
         const arrayBuffer = await this.getArrayBuffer();
         if (arrayBuffer === null) {
-            throw KeyNotFoundFileError.create(this.internalKey);
+            throw KeyNotFoundFileError.create(this.#internalKey);
         }
         return arrayBuffer;
     }
 
     async getReadableStream(): Promise<ReadableStream<Uint8Array> | null> {
-        const stream = await this.adapter.getStream(this.internalKey);
+        const stream = await this.#adapter.getStream(this.#internalKey);
         if (stream === null) {
             return null;
         }
@@ -154,13 +154,13 @@ export class File implements IFile, InternalSerdeIdentifiable {
     async getReadableStreamOrFail(): Promise<ReadableStream<Uint8Array>> {
         const stream = await this.getReadableStream();
         if (stream === null) {
-            throw KeyNotFoundFileError.create(this.internalKey);
+            throw KeyNotFoundFileError.create(this.#internalKey);
         }
         return stream;
     }
 
     async getMetadata(): Promise<FileMetadata | null> {
-        const metadata = await this.adapter.getMetaData(this.internalKey);
+        const metadata = await this.#adapter.getMetaData(this.#internalKey);
         if (metadata === null) {
             return null;
         }
@@ -175,13 +175,13 @@ export class File implements IFile, InternalSerdeIdentifiable {
     async getMetadataOrFail(): Promise<FileMetadata> {
         const metadata = await this.getMetadata();
         if (metadata === null) {
-            throw KeyNotFoundFileError.create(this.internalKey);
+            throw KeyNotFoundFileError.create(this.#internalKey);
         }
         return metadata;
     }
 
     async exists(): Promise<boolean> {
-        return await this.adapter.exists(this.internalKey);
+        return await this.#adapter.exists(this.#internalKey);
     }
 
     async missing(): Promise<boolean> {
@@ -189,15 +189,15 @@ export class File implements IFile, InternalSerdeIdentifiable {
     }
 
     async put(content: WritableFileContent): Promise<void> {
-        const { data, contentType = File.DEFAULT_CONTENT_TYPE } = content;
+        const { data, contentType = File.#DEFAULT_CONTENT_TYPE } = content;
         const resolvedData = resolveFileContent(data);
-        await this.adapter.put(this.internalKey, {
+        await this.#adapter.put(this.#internalKey, {
             data: resolvedData,
             contentType,
-            contentDisposition: this.defaultContentDisposition,
-            contentEncoding: this.defaultContentEncoding,
-            cacheControl: this.defaultCacheControl,
-            contentLanguage: this.defaultContentLanguage,
+            contentDisposition: this.#defaultContentDisposition,
+            contentEncoding: this.#defaultContentEncoding,
+            cacheControl: this.#defaultCacheControl,
+            contentLanguage: this.#defaultContentLanguage,
             fileSizeInBytes: resolvedData.length,
         });
     }
@@ -206,47 +206,47 @@ export class File implements IFile, InternalSerdeIdentifiable {
         const {
             data,
             fileSize = null,
-            contentType = File.DEFAULT_CONTENT_TYPE,
+            contentType = File.#DEFAULT_CONTENT_TYPE,
         } = stream;
-        await this.adapter.putStream(this.internalKey, {
+        await this.#adapter.putStream(this.#internalKey, {
             data: new ResolveFileStream(data),
             fileSizeInBytes: fileSize?.[TO_BYTES]() ?? null,
             contentType,
-            contentDisposition: this.defaultContentDisposition,
-            contentEncoding: this.defaultContentEncoding,
-            cacheControl: this.defaultCacheControl,
-            contentLanguage: this.defaultContentLanguage,
+            contentDisposition: this.#defaultContentDisposition,
+            contentEncoding: this.#defaultContentEncoding,
+            cacheControl: this.#defaultCacheControl,
+            contentLanguage: this.#defaultContentLanguage,
         });
     }
 
     async remove(): Promise<void> {
-        await this.adapter.removeMany([this.internalKey]);
+        await this.#adapter.removeMany([this.#internalKey]);
     }
 
     async copy(destination: string): Promise<boolean> {
-        return await this.adapter.copy(this.internalKey, destination);
+        return await this.#adapter.copy(this.#internalKey, destination);
     }
 
     async copyOrFail(destination: string): Promise<void> {
         const hasCopied = await this.copy(destination);
         if (!hasCopied) {
-            throw KeyNotFoundFileError.create(this.internalKey);
+            throw KeyNotFoundFileError.create(this.#internalKey);
         }
     }
 
     async move(destination: string): Promise<boolean> {
-        return await this.adapter.move(this.internalKey, destination);
+        return await this.#adapter.move(this.#internalKey, destination);
     }
 
     async moveOrFail(destination: string): Promise<void> {
         const hasCopied = await this.move(destination);
         if (!hasCopied) {
-            throw KeyNotFoundFileError.create(this.internalKey);
+            throw KeyNotFoundFileError.create(this.#internalKey);
         }
     }
 
     async getPublicUrl(): Promise<string> {
-        return await this.adapter.getPublicUrl(this.internalKey);
+        return await this.#adapter.getPublicUrl(this.#internalKey);
     }
 
     async getSignedUploadUrl(
@@ -254,9 +254,9 @@ export class File implements IFile, InternalSerdeIdentifiable {
     ): Promise<string> {
         const {
             ttl = TimeSpan.fromMinutes(10),
-            contentType = File.DEFAULT_CONTENT_TYPE,
+            contentType = File.#DEFAULT_CONTENT_TYPE,
         } = options;
-        return await this.adapter.getSignedUploadUrl(this.internalKey, {
+        return await this.#adapter.getSignedUploadUrl(this.#internalKey, {
             expirationInSeconds: TimeSpan.fromTimeSpan(ttl).toSeconds(),
             contentType,
         });
@@ -267,10 +267,10 @@ export class File implements IFile, InternalSerdeIdentifiable {
     ): Promise<string> {
         const {
             ttl: expiration = TimeSpan.fromMinutes(10),
-            contentType = File.DEFAULT_CONTENT_TYPE,
+            contentType = File.#DEFAULT_CONTENT_TYPE,
             contentDisposition = null,
         } = options;
-        return await this.adapter.getSignedDownloadUrl(this.internalKey, {
+        return await this.#adapter.getSignedDownloadUrl(this.#internalKey, {
             expirationInSeconds: TimeSpan.fromTimeSpan(expiration).toSeconds(),
             contentType,
             contentDisposition,
@@ -278,6 +278,6 @@ export class File implements IFile, InternalSerdeIdentifiable {
     }
 
     get key(): string {
-        return this.internalKey;
+        return this.#internalKey;
     }
 }

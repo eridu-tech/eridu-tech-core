@@ -143,15 +143,15 @@ export class IterableCollection<
         return new IterableCollection(iterableA).zip(iterableB);
     }
 
-    private static DEFAULT_CHUNK_SIZE = 1024;
+    static #DEFAULT_CHUNK_SIZE = 1024;
 
-    private static makeCollection = <TInput_>(
+    static #makeCollection = <TInput_>(
         iterable: IterableValue<TInput_> = [],
     ): ICollection<TInput_> => {
         return new IterableCollection<TInput_>(iterable);
     };
 
-    private readonly iterable: Iterable<TInput>;
+    readonly #iterable: Iterable<TInput>;
 
     /**
      * The `constructor` takes an {@link Iterable | `Iterable`}.
@@ -167,11 +167,11 @@ export class IterableCollection<
      * Works with any `Iterable`.
      */
     constructor(iterable: IterableValue<TInput>) {
-        this.iterable = resolveIterableValue(iterable);
+        this.#iterable = resolveIterableValue(iterable);
     }
 
     *[Symbol.iterator](): Iterator<TInput> {
-        yield* this.iterable;
+        yield* this.#iterable;
     }
 
     toIterator(): Iterator<TInput, void> {
@@ -577,7 +577,7 @@ export class IterableCollection<
             new ChunkIterable(
                 this,
                 chunkSize,
-                IterableCollection.makeCollection,
+                IterableCollection.#makeCollection,
             ),
         );
     }
@@ -589,7 +589,7 @@ export class IterableCollection<
             new ChunkWhileIterable(
                 this,
                 predicateFn,
-                IterableCollection.makeCollection,
+                IterableCollection.#makeCollection,
             ),
         );
     }
@@ -599,7 +599,7 @@ export class IterableCollection<
             new SplitIterable(
                 this,
                 chunkAmount,
-                IterableCollection.makeCollection,
+                IterableCollection.#makeCollection,
             ),
         );
     }
@@ -611,7 +611,7 @@ export class IterableCollection<
             new PartionIterable(
                 this,
                 predicateFn,
-                IterableCollection.makeCollection,
+                IterableCollection.#makeCollection,
             ),
         );
     }
@@ -632,7 +632,7 @@ export class IterableCollection<
             new GroupByIterable(
                 this,
                 selectFn,
-                IterableCollection.makeCollection,
+                IterableCollection.#makeCollection,
             ),
         );
     }
@@ -673,7 +673,11 @@ export class IterableCollection<
 
     repeat(amount: number): ICollection<TInput> {
         return new IterableCollection(
-            new RepeatIterable(this, amount, IterableCollection.makeCollection),
+            new RepeatIterable(
+                this,
+                amount,
+                IterableCollection.#makeCollection,
+            ),
         );
     }
 
@@ -686,7 +690,7 @@ export class IterableCollection<
                 this,
                 maxLength,
                 resolveIterableValue(fillItems),
-                IterableCollection.makeCollection,
+                IterableCollection.#makeCollection,
             ),
         );
     }
@@ -700,7 +704,7 @@ export class IterableCollection<
                 this,
                 maxLength,
                 resolveIterableValue(fillItems),
-                IterableCollection.makeCollection,
+                IterableCollection.#makeCollection,
             ),
         );
     }
@@ -758,7 +762,7 @@ export class IterableCollection<
             new CrossJoinIterable(
                 this,
                 resolveIterableValue(iterable),
-                IterableCollection.makeCollection,
+                IterableCollection.#makeCollection,
             ),
         );
     }
@@ -776,13 +780,13 @@ export class IterableCollection<
     }
 
     reverse(
-        chunkSize = IterableCollection.DEFAULT_CHUNK_SIZE,
+        chunkSize = IterableCollection.#DEFAULT_CHUNK_SIZE,
     ): ICollection<TInput> {
         return new IterableCollection(
             new ReverseIterable(
                 this,
                 chunkSize,
-                IterableCollection.makeCollection,
+                IterableCollection.#makeCollection,
             ),
         );
     }
@@ -791,7 +795,7 @@ export class IterableCollection<
         return new IterableCollection(new ShuffleIterable(this, mathRandom));
     }
 
-    private first_<TOutput extends TInput>(
+    #first_<TOutput extends TInput>(
         predicateFn: PredicateInvocable<
             TInput,
             ICollection<TInput>,
@@ -811,7 +815,7 @@ export class IterableCollection<
     first<TOutput extends TInput>(
         predicateFn?: PredicateInvocable<TInput, ICollection<TInput>, TOutput>,
     ): TOutput | null {
-        const result = this.first_(predicateFn);
+        const result = this.#first_(predicateFn);
         if (result.type === OPTION.SOME) {
             return result.value;
         }
@@ -826,7 +830,7 @@ export class IterableCollection<
             TOutput
         > = () => true,
     ): TOutput | TExtended {
-        const result = this.first_(predicateFn);
+        const result = this.#first_(predicateFn);
         if (result.type === OPTION.SOME) {
             return result.value;
         }
@@ -836,14 +840,14 @@ export class IterableCollection<
     firstOrFail<TOutput extends TInput>(
         predicateFn?: PredicateInvocable<TInput, ICollection<TInput>, TOutput>,
     ): TOutput {
-        const result = this.first_(predicateFn);
+        const result = this.#first_(predicateFn);
         if (result.type === OPTION.NONE) {
             throw ItemNotFoundCollectionError.create();
         }
         return result.value;
     }
 
-    private last_<TOutput extends TInput>(
+    #last_<TOutput extends TInput>(
         predicateFn: PredicateInvocable<
             TInput,
             ICollection<TInput>,
@@ -867,7 +871,7 @@ export class IterableCollection<
     last<TOutput extends TInput>(
         predicateFn?: PredicateInvocable<TInput, ICollection<TInput>, TOutput>,
     ): TOutput | null {
-        const result = this.last_(predicateFn);
+        const result = this.#last_(predicateFn);
         if (result.type === OPTION.SOME) {
             return result.value;
         }
@@ -882,7 +886,7 @@ export class IterableCollection<
             TOutput
         > = () => true,
     ): TOutput | TExtended {
-        const result = this.last_(predicateFn);
+        const result = this.#last_(predicateFn);
         if (result.type === OPTION.SOME) {
             return result.value;
         }
@@ -892,14 +896,14 @@ export class IterableCollection<
     lastOrFail<TOutput extends TInput>(
         predicateFn?: PredicateInvocable<TInput, ICollection<TInput>, TOutput>,
     ): TOutput {
-        const result = this.last_(predicateFn);
+        const result = this.#last_(predicateFn);
         if (result.type === OPTION.NONE) {
             throw ItemNotFoundCollectionError.create();
         }
         return result.value;
     }
 
-    private before_<TOutput extends TInput>(
+    #before_<TOutput extends TInput>(
         predicateFn: PredicateInvocable<
             TInput,
             ICollection<TInput>,
@@ -924,7 +928,7 @@ export class IterableCollection<
     before<TOutput extends TInput>(
         predicateFn?: PredicateInvocable<TInput, ICollection<TInput>, TOutput>,
     ): TOutput | null {
-        const result = this.before_(predicateFn);
+        const result = this.#before_(predicateFn);
         if (result.type === OPTION.SOME) {
             return result.value;
         }
@@ -939,7 +943,7 @@ export class IterableCollection<
             TOutput
         > = () => true,
     ): TOutput | TExtended {
-        const result = this.before_(predicateFn);
+        const result = this.#before_(predicateFn);
         if (result.type === OPTION.SOME) {
             return result.value;
         }
@@ -949,14 +953,14 @@ export class IterableCollection<
     beforeOrFail<TOutput extends TInput>(
         predicateFn?: PredicateInvocable<TInput, ICollection<TInput>, TOutput>,
     ): TOutput {
-        const result = this.before_(predicateFn);
+        const result = this.#before_(predicateFn);
         if (result.type === OPTION.NONE) {
             throw ItemNotFoundCollectionError.create();
         }
         return result.value;
     }
 
-    private after_<TOutput extends TInput>(
+    #after_<TOutput extends TInput>(
         predicateFn: PredicateInvocable<
             TInput,
             ICollection<TInput>,
@@ -978,7 +982,7 @@ export class IterableCollection<
     after<TOutput extends TInput>(
         predicateFn?: PredicateInvocable<TInput, ICollection<TInput>, TOutput>,
     ): TOutput | null {
-        const result = this.after_(predicateFn);
+        const result = this.#after_(predicateFn);
         if (result.type === OPTION.SOME) {
             return result.value;
         }
@@ -993,7 +997,7 @@ export class IterableCollection<
             TOutput
         > = () => true,
     ): TOutput | TExtended {
-        const result = this.after_(predicateFn);
+        const result = this.#after_(predicateFn);
         if (result.type === OPTION.SOME) {
             return result.value;
         }
@@ -1003,7 +1007,7 @@ export class IterableCollection<
     afterOrFail<TOutput extends TInput>(
         predicateFn?: PredicateInvocable<TInput, ICollection<TInput>, TOutput>,
     ): TOutput {
-        const result = this.after_(predicateFn);
+        const result = this.#after_(predicateFn);
         if (result.type === OPTION.NONE) {
             throw ItemNotFoundCollectionError.create();
         }

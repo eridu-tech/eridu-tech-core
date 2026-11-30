@@ -27,14 +27,14 @@ import type {
  * @internal
  */
 export class ConsecutiveBreaker implements ICircuitBreakerPolicy<ConsecutiveBreakerMetrics> {
-    private readonly failureThreshold: number;
-    private readonly successThreshold: number;
+    readonly #failureThreshold: number;
+    readonly #successThreshold: number;
 
     constructor(settings: ConsecutiveBreakerSettings = {}) {
         const { failureThreshold, successThreshold } =
             resolveConsecutiveBreakerSettings(settings);
-        this.failureThreshold = failureThreshold;
-        this.successThreshold = successThreshold;
+        this.#failureThreshold = failureThreshold;
+        this.#successThreshold = successThreshold;
     }
 
     initialMetrics(): ConsecutiveBreakerMetrics {
@@ -48,7 +48,7 @@ export class ConsecutiveBreaker implements ICircuitBreakerPolicy<ConsecutiveBrea
         currentMetrics: ConsecutiveBreakerMetrics,
         _currentDate: Date,
     ): ClosedTransitions {
-        const hasFailed = currentMetrics.failureCount >= this.failureThreshold;
+        const hasFailed = currentMetrics.failureCount >= this.#failureThreshold;
         if (hasFailed) {
             return CLOSED_TRANSITIONS.TO_OPEN;
         }
@@ -64,7 +64,7 @@ export class ConsecutiveBreaker implements ICircuitBreakerPolicy<ConsecutiveBrea
             return HALF_OPEN_TRANSITIONS.TO_OPEN;
         }
         const hasSucceeded =
-            currentMetrics.successCount >= this.successThreshold;
+            currentMetrics.successCount >= this.#successThreshold;
         if (hasSucceeded) {
             return HALF_OPEN_TRANSITIONS.TO_CLOSED;
         }

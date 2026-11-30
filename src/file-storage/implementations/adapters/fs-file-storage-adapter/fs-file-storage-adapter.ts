@@ -80,15 +80,19 @@ export type FsFileStorageAdapterSettings = {
  * @internal
  */
 class FsRecursiveFileWalker implements AsyncIterable<string> {
-    constructor(private readonly path: string) {}
+    readonly #path: string;
+
+    constructor(path: string) {
+        this.#path = path;
+    }
 
     async *[Symbol.asyncIterator](): AsyncIterator<string> {
-        const results = await readdir(this.path, {
+        const results = await readdir(this.#path, {
             recursive: false,
             withFileTypes: true,
         });
         for (const result of results) {
-            const path = join(this.path, result.name);
+            const path = join(this.#path, result.name);
             if (result.isDirectory()) {
                 yield* new FsRecursiveFileWalker(normalize(path));
             } else {
@@ -107,8 +111,8 @@ class FsRecursiveFileWalker implements AsyncIterable<string> {
 export class FsFileStorageAdapter
     implements IFileStorageAdapter, IAsyncDeinitizable, IAsyncInitizable
 {
-    private readonly location: string;
-    private readonly keyPathMapper: FsKeyPathMapper;
+    readonly #location: string;
+    readonly #keyPathMapper: FsKeyPathMapper;
 
     constructor(settings: FsFileStorageAdapterSettings) {
         const {
@@ -116,41 +120,41 @@ export class FsFileStorageAdapter
             delimiter = "/",
             codec = new Base64UrlCodec(),
         } = settings;
-        this.location = location;
-        this.keyPathMapper = new FsKeyPathMapper(delimiter, codec);
+        this.#location = location;
+        this.#keyPathMapper = new FsKeyPathMapper(delimiter, codec);
     }
 
     /**
      * Creates the root foolder where the files will be saved.
      */
     async init(): Promise<void> {
-        const dirStat = statSync(this.location, {
+        const dirStat = statSync(this.#location, {
             throwIfNoEntry: false,
         });
         if (dirStat?.isDirectory() === true) {
             return;
         }
 
-        await mkdir(this.location);
+        await mkdir(this.#location);
     }
 
     /**
      * Removes the root foolder where the files are saved.
      */
     async deInit(): Promise<void> {
-        const dirStat = statSync(this.location, {
+        const dirStat = statSync(this.#location, {
             throwIfNoEntry: false,
         });
         if (dirStat?.isDirectory() !== true) {
             return;
         }
 
-        await rm(this.location, {
+        await rm(this.#location, {
             recursive: true,
         });
     }
 
-    private static isFileNotFoundError(error: unknown): boolean {
+    static #isFileNotFoundError(error: unknown): boolean {
         return (
             error instanceof Error &&
             "code" in error &&
@@ -159,36 +163,36 @@ export class FsFileStorageAdapter
         );
     }
 
-    private static async isFileFound(path: string): Promise<boolean> {
+    static async #isFileFound(path: string): Promise<boolean> {
         try {
             const fileStat = await stat(path);
             return fileStat.isFile();
         } catch (error: unknown) {
-            if (FsFileStorageAdapter.isFileNotFoundError(error)) {
+            if (FsFileStorageAdapter.#isFileNotFoundError(error)) {
                 return false;
             }
             throw error;
         }
     }
 
-    private toPath(key: string): string {
-        return normalize(join(this.location, this.keyPathMapper.toPath(key)));
+    #toPath(key: string): string {
+        return normalize(join(this.#location, this.#keyPathMapper.toPath(key)));
     }
 
-    private toDirectoryPath(key: string): string {
+    #toDirectoryPath(key: string): string {
         return normalize(
-            join(this.location, this.keyPathMapper.toDirectoryPath(key)),
+            join(this.#location, this.#keyPathMapper.toDirectoryPath(key)),
         );
     }
 
     async exists(key: string): Promise<boolean> {
-        const path = this.toPath(key);
-        return FsFileStorageAdapter.isFileFound(path);
+        const path = this.#toPath(key);
+        return FsFileStorageAdapter.#isFileFound(path);
     }
 
     async getStream(key: string): Promise<FileAdapterStream | null> {
-        const path = this.toPath(key);
-        if (!(await FsFileStorageAdapter.isFileFound(path))) {
+        const path = this.#toPath(key);
+        if (!(await FsFileStorageAdapter.#isFileFound(path))) {
             return null;
         }
         return createReadStream(path);
@@ -196,11 +200,11 @@ export class FsFileStorageAdapter
 
     async getBytes(key: string): Promise<Uint8Array | null> {
         try {
-            const path = this.toPath(key);
+            const path = this.#toPath(key);
             const file = await readFile(path);
             return new Uint8Array(file);
         } catch (error: unknown) {
-            if (FsFileStorageAdapter.isFileNotFoundError(error)) {
+            if (FsFileStorageAdapter.#isFileNotFoundError(error)) {
                 return null;
             }
             throw error;
@@ -209,7 +213,7 @@ export class FsFileStorageAdapter
 
     async getMetaData(key: string): Promise<FileAdapterMetadata | null> {
         try {
-            const path = this.toPath(key);
+            const path = this.#toPath(key);
             const pathStat = await stat(path);
             return {
                 etag: etag(pathStat),
@@ -218,7 +222,7 @@ export class FsFileStorageAdapter
                 updatedAt: pathStat.mtime,
             };
         } catch (error: unknown) {
-            if (FsFileStorageAdapter.isFileNotFoundError(error)) {
+            if (FsFileStorageAdapter.#isFileNotFoundError(error)) {
                 return null;
             }
             throw error;
@@ -226,34 +230,34 @@ export class FsFileStorageAdapter
     }
 
     async put(key: string, content: WritableFileAdapterContent): Promise<void> {
-        await mkdir(this.toDirectoryPath(key), {
+        await mkdir(this.#toDirectoryPath(key), {
             recursive: true,
         });
-        await writeFile(this.toPath(key), content.data);
+        await writeFile(this.#toPath(key), content.data);
     }
 
     async putStream(
         key: string,
         stream: WritableFileAdapterStream,
     ): Promise<void> {
-        await mkdir(this.toDirectoryPath(key), {
+        await mkdir(this.#toDirectoryPath(key), {
             recursive: true,
         });
-        const writeStream = createWriteStream(this.toPath(key));
+        const writeStream = createWriteStream(this.#toPath(key));
         await pipeline(stream.data, writeStream);
     }
 
-    private async _copy(source: string, destination: string): Promise<boolean> {
+    async #_copy(source: string, destination: string): Promise<boolean> {
         try {
-            const sourcePath = this.toPath(source);
-            const destinationPath = this.toPath(destination);
-            await mkdir(this.toDirectoryPath(destination), {
+            const sourcePath = this.#toPath(source);
+            const destinationPath = this.#toPath(destination);
+            await mkdir(this.#toDirectoryPath(destination), {
                 recursive: true,
             });
             await copyFile(sourcePath, destinationPath);
             return true;
         } catch (error: unknown) {
-            if (FsFileStorageAdapter.isFileNotFoundError(error)) {
+            if (FsFileStorageAdapter.#isFileNotFoundError(error)) {
                 return false;
             }
             throw error;
@@ -261,21 +265,21 @@ export class FsFileStorageAdapter
     }
 
     async copy(source: string, destination: string): Promise<boolean> {
-        return this._copy(source, destination);
+        return this.#_copy(source, destination);
     }
 
-    private async _removeMany(keys: Array<string>): Promise<void> {
+    async #_removeMany(keys: Array<string>): Promise<void> {
         const promises = [
             ...new Set(
                 keys.map((key) => {
-                    return this.toPath(key);
+                    return this.#toPath(key);
                 }),
             ),
         ].map(async (path) => {
             try {
                 await rm(path);
             } catch (error: unknown) {
-                if (FsFileStorageAdapter.isFileNotFoundError(error)) {
+                if (FsFileStorageAdapter.#isFileNotFoundError(error)) {
                     return;
                 }
                 throw error;
@@ -285,21 +289,21 @@ export class FsFileStorageAdapter
     }
 
     async move(source: string, destination: string): Promise<boolean> {
-        const hasMoved = await this._copy(source, destination);
+        const hasMoved = await this.#_copy(source, destination);
         if (hasMoved) {
-            await this._removeMany([source]);
+            await this.#_removeMany([source]);
         }
         return hasMoved;
     }
 
     async removeMany(keys: Array<string>): Promise<void> {
-        return this._removeMany(keys);
+        return this.#_removeMany(keys);
     }
 
-    private pathStartsWithPrefix(realPath: string, prefix: string): boolean {
-        const key = this.keyPathMapper.fromPath(
+    #pathStartsWithPrefix(realPath: string, prefix: string): boolean {
+        const key = this.#keyPathMapper.fromPath(
             // On windows they left slashes \\, this.keyPathMapper.fromPath method expects left slashes
-            relative(this.location, realPath).replaceAll(/\\/g, "/"),
+            relative(this.#location, realPath).replaceAll(/\\/g, "/"),
         );
 
         return key.startsWith(prefix);
@@ -307,7 +311,7 @@ export class FsFileStorageAdapter
 
     async removeByPrefix(prefix: string): Promise<void> {
         if (prefix === "") {
-            await rm(normalize(this.location), {
+            await rm(normalize(this.#location), {
                 recursive: true,
             });
 
@@ -315,9 +319,9 @@ export class FsFileStorageAdapter
         }
 
         for await (const path of new FsRecursiveFileWalker(
-            normalize(this.location),
+            normalize(this.#location),
         )) {
-            if (!this.pathStartsWithPrefix(path, prefix)) {
+            if (!this.#pathStartsWithPrefix(path, prefix)) {
                 continue;
             }
             try {
@@ -325,7 +329,7 @@ export class FsFileStorageAdapter
                     recursive: true,
                 });
             } catch (error: unknown) {
-                if (FsFileStorageAdapter.isFileNotFoundError(error)) {
+                if (FsFileStorageAdapter.#isFileNotFoundError(error)) {
                     continue;
                 }
                 throw error;

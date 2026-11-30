@@ -10,10 +10,14 @@ import type {
  * @internal
  */
 export class MiddlewareBuilder implements IMiddlewareBuilder {
-    constructor(private readonly middlewares: Array<HttpMiddleware>) {}
+    readonly #middlewares: Array<HttpMiddleware>;
+
+    constructor(middlewares: Array<HttpMiddleware>) {
+        this.#middlewares = middlewares;
+    }
 
     use(middleware: HttpMiddleware): IMiddlewareBuilder {
-        this.middlewares.push(middleware);
+        this.#middlewares.push(middleware);
         return this;
     }
 }

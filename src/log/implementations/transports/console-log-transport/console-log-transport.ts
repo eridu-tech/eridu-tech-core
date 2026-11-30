@@ -22,7 +22,7 @@ import type {
  * @group Transports
  */
 export class ConsoleLogTransport implements ILogTransport {
-    private logToConsole(level: AllLogLevels, data: unknown) {
+    #logToConsole(level: AllLogLevels, data: unknown) {
         if (level === LOG_LEVEL.DEBUG) {
             console.debug(data);
         }
@@ -43,9 +43,7 @@ export class ConsoleLogTransport implements ILogTransport {
         }
     }
 
-    private spansToMilliseconds(
-        spans: LogSpans,
-    ): Partial<Record<string, number>> {
+    #spansToMilliseconds(spans: LogSpans): Partial<Record<string, number>> {
         return Object.fromEntries(
             Object.entries(spans)
                 .map(([key, value]) => {
@@ -60,7 +58,7 @@ export class ConsoleLogTransport implements ILogTransport {
     log(data: LogData): void {
         const { spans, loggedAt, metadata, error, ...rest } = data;
         const newSpans =
-            spans === undefined ? undefined : this.spansToMilliseconds(spans);
+            spans === undefined ? undefined : this.#spansToMilliseconds(spans);
 
         const newData = {
             ...rest,
@@ -70,6 +68,6 @@ export class ConsoleLogTransport implements ILogTransport {
             ...(error !== undefined && { error }),
         };
 
-        this.logToConsole(rest.level, newData);
+        this.#logToConsole(rest.level, newData);
     }
 }

@@ -29,7 +29,11 @@ export type NoOpPoolSettings<TClient = unknown> = {
  * @group Implementations
  */
 export class NoOpPool<TClient> implements IGenericPool<TClient> {
-    constructor(private readonly settings: NoOpPoolSettings<TClient>) {}
+    readonly #settings: NoOpPoolSettings<TClient>;
+
+    constructor(settings: NoOpPoolSettings<TClient>) {
+        this.#settings = settings;
+    }
 
     runStream<TValue>(
         stream: AsyncIterable<TValue>,
@@ -39,7 +43,7 @@ export class NoOpPool<TClient> implements IGenericPool<TClient> {
     }
 
     acquireOrFail(): Promise<TClient> {
-        return Promise.resolve(this.settings.client);
+        return Promise.resolve(this.#settings.client);
     }
 
     release(_client: TClient): Promise<void> {
@@ -49,10 +53,10 @@ export class NoOpPool<TClient> implements IGenericPool<TClient> {
     async run<TReturn>(
         fn: Invocable<[client: TClient], Promisable<TReturn>>,
     ): Promise<TReturn> {
-        return callInvocable(fn, this.settings.client);
+        return callInvocable(fn, this.#settings.client);
     }
 
     async close(): Promise<void> {
-        return this.settings.destroy(this.settings.client);
+        return this.#settings.destroy(this.#settings.client);
     }
 }

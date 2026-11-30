@@ -26,14 +26,16 @@ export type BackoffPolicySettings = {
  * @internal
  */
 export class InternalRateLimiterPolicy<TMetrics = unknown> {
-    constructor(
-        private readonly rateLimiterPolicy: IRateLimiterPolicy<TMetrics>,
-    ) {}
+    readonly #rateLimiterPolicy: IRateLimiterPolicy<TMetrics>;
+
+    constructor(rateLimiterPolicy: IRateLimiterPolicy<TMetrics>) {
+        this.#rateLimiterPolicy = rateLimiterPolicy;
+    }
 
     initialState(currentDate: Date): AllowedState<TMetrics> {
         return {
             type: RATE_LIMITER_STATE.ALLOWED,
-            metrics: this.rateLimiterPolicy.initialMetrics(currentDate),
+            metrics: this.#rateLimiterPolicy.initialMetrics(currentDate),
         };
     }
 
@@ -43,7 +45,7 @@ export class InternalRateLimiterPolicy<TMetrics = unknown> {
         currentDate: Date,
     ): AllRateLimiterState<TMetrics> {
         if (
-            this.rateLimiterPolicy.shouldBlock(
+            this.#rateLimiterPolicy.shouldBlock(
                 currentState.metrics,
                 limit,
                 currentDate,
@@ -73,7 +75,7 @@ export class InternalRateLimiterPolicy<TMetrics = unknown> {
         if (isWaitTimeOver) {
             return {
                 type: RATE_LIMITER_STATE.ALLOWED,
-                metrics: this.rateLimiterPolicy.initialMetrics(
+                metrics: this.#rateLimiterPolicy.initialMetrics(
                     settings.currentDate,
                 ),
             };
@@ -88,7 +90,7 @@ export class InternalRateLimiterPolicy<TMetrics = unknown> {
     ): AllowedState<TMetrics> {
         return {
             type: currentState.type,
-            metrics: this.rateLimiterPolicy.updateMetrics(
+            metrics: this.#rateLimiterPolicy.updateMetrics(
                 currentState.metrics,
                 currentDate,
             ),
@@ -108,7 +110,7 @@ export class InternalRateLimiterPolicy<TMetrics = unknown> {
         settings: BackoffPolicySettings,
     ): Date {
         if (currentState.type === RATE_LIMITER_STATE.ALLOWED) {
-            return this.rateLimiterPolicy.getExpiration(
+            return this.#rateLimiterPolicy.getExpiration(
                 currentState.metrics,
                 settings.currentDate,
             );
@@ -124,7 +126,7 @@ export class InternalRateLimiterPolicy<TMetrics = unknown> {
         currentDate: Date,
     ): number {
         if (currentState.type === RATE_LIMITER_STATE.ALLOWED) {
-            return this.rateLimiterPolicy.getAttempts(
+            return this.#rateLimiterPolicy.getAttempts(
                 currentState.metrics,
                 currentDate,
             );

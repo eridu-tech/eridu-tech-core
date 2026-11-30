@@ -67,26 +67,26 @@ export type RedisEventBusAdapterSettings = {
 export class RedisEventBusAdapter
     implements IEventBusAdapter, IAsyncDeinitizable
 {
-    private readonly serde: ISerde<string>;
-    private readonly dispatcherClient: Redis | Cluster;
-    private readonly listenerClient: Redis | Cluster;
-    private readonly eventEmitter = new EventEmitter();
-    private readonly transactionHooks: ITransactionHooks;
-    private readonly useShardingKey: boolean;
-    private isDeInitialized = false;
+    readonly #serde: ISerde<string>;
+    readonly #dispatcherClient: Redis | Cluster;
+    readonly #listenerClient: Redis | Cluster;
+    readonly #eventEmitter = new EventEmitter();
+    readonly #transactionHooks: ITransactionHooks;
+    readonly #useShardingKey: boolean;
+    #isDeInitialized = false;
 
-    private static duplicateClient(client: Redis | Cluster): Redis | Cluster {
+    static #duplicateClient(client: Redis | Cluster): Redis | Cluster {
         if (client instanceof Cluster) {
             return client.duplicate();
         }
         return client.duplicate();
     }
 
-    private registerListener(client: Redis | Cluster): void {
+    #registerListener(client: Redis | Cluster): void {
         if (client instanceof Cluster) {
-            this.listenerClient.on("smessage", this.redisListener);
+            this.#listenerClient.on("smessage", this.#redisListener);
         }
-        this.listenerClient.on("message", this.redisListener);
+        this.#listenerClient.on("message", this.#redisListener);
     }
 
     constructor(settings: RedisEventBusAdapterSettings) {
@@ -97,33 +97,33 @@ export class RedisEventBusAdapter
             transactionHooks = TransactionContext.noOp(null),
         } = settings;
 
-        this.useShardingKey = useShardingKey;
-        this.transactionHooks = transactionHooks;
-        this.dispatcherClient = client;
-        this.listenerClient = RedisEventBusAdapter.duplicateClient(client);
-        this.serde = serde;
+        this.#useShardingKey = useShardingKey;
+        this.#transactionHooks = transactionHooks;
+        this.#dispatcherClient = client;
+        this.#listenerClient = RedisEventBusAdapter.#duplicateClient(client);
+        this.#serde = serde;
 
-        this.registerListener(client);
+        this.#registerListener(client);
     }
 
-    private redisListener = (channel: string, message: string): void => {
-        this.eventEmitter.emit(channel, this.serde.deserialize(message));
+    #redisListener = (channel: string, message: string): void => {
+        this.#eventEmitter.emit(channel, this.#serde.deserialize(message));
     };
 
-    private async redisSubscribe(eventName: string): Promise<void> {
-        if (this.listenerClient instanceof Redis) {
-            await this.listenerClient.subscribe(eventName);
+    async #redisSubscribe(eventName: string): Promise<void> {
+        if (this.#listenerClient instanceof Redis) {
+            await this.#listenerClient.subscribe(eventName);
             return;
         }
         if (containsRedisClusterHashTag(eventName)) {
-            await this.listenerClient.ssubscribe(eventName);
+            await this.#listenerClient.ssubscribe(eventName);
             return;
         }
-        await this.listenerClient.subscribe(eventName);
+        await this.#listenerClient.subscribe(eventName);
     }
 
-    private shardingKey(key: string): string {
-        if (this.useShardingKey && !containsRedisClusterHashTag(key)) {
+    #shardingKey(key: string): string {
+        if (this.#useShardingKey && !containsRedisClusterHashTag(key)) {
             return `{${key}}`;
         }
         return key;
@@ -133,65 +133,65 @@ export class RedisEventBusAdapter
         eventName: string,
         listener: EventListenerFn<BaseEvent>,
     ): Promise<void> {
-        eventName = this.shardingKey(eventName);
-        if (this.eventEmitter.listenerCount(eventName) === 0) {
-            await this.redisSubscribe(eventName);
+        eventName = this.#shardingKey(eventName);
+        if (this.#eventEmitter.listenerCount(eventName) === 0) {
+            await this.#redisSubscribe(eventName);
         }
 
-        this.eventEmitter.on(eventName, listener);
+        this.#eventEmitter.on(eventName, listener);
     }
 
-    private async redisUnsubscribe(eventName?: string): Promise<void> {
+    async #redisUnsubscribe(eventName?: string): Promise<void> {
         if (eventName === undefined) {
-            if (this.listenerClient instanceof Redis) {
-                await this.listenerClient.unsubscribe();
+            if (this.#listenerClient instanceof Redis) {
+                await this.#listenerClient.unsubscribe();
                 return;
             }
-            await this.listenerClient.sunsubscribe();
+            await this.#listenerClient.sunsubscribe();
             return;
         }
-        if (this.listenerClient instanceof Redis) {
-            await this.listenerClient.unsubscribe(eventName);
+        if (this.#listenerClient instanceof Redis) {
+            await this.#listenerClient.unsubscribe(eventName);
             return;
         }
         if (containsRedisClusterHashTag(eventName)) {
-            await this.listenerClient.sunsubscribe(eventName);
+            await this.#listenerClient.sunsubscribe(eventName);
             return;
         }
-        await this.listenerClient.unsubscribe(eventName);
+        await this.#listenerClient.unsubscribe(eventName);
     }
 
     async removeListener(
         eventName: string,
         listener: EventListenerFn<BaseEvent>,
     ): Promise<void> {
-        eventName = this.shardingKey(eventName);
-        this.eventEmitter.off(eventName, listener);
+        eventName = this.#shardingKey(eventName);
+        this.#eventEmitter.off(eventName, listener);
 
-        if (this.eventEmitter.listenerCount(eventName) === 0) {
-            await this.redisUnsubscribe(eventName);
+        if (this.#eventEmitter.listenerCount(eventName) === 0) {
+            await this.#redisUnsubscribe(eventName);
         }
     }
 
-    private async redisPublish(
-        eventName: string,
-        message: string,
-    ): Promise<void> {
-        if (this.dispatcherClient instanceof Redis) {
-            await this.dispatcherClient.publish(eventName, message);
+    async #redisPublish(eventName: string, message: string): Promise<void> {
+        if (this.#dispatcherClient instanceof Redis) {
+            await this.#dispatcherClient.publish(eventName, message);
             return;
         }
         if (containsRedisClusterHashTag(eventName)) {
-            await this.dispatcherClient.spublish(eventName, message);
+            await this.#dispatcherClient.spublish(eventName, message);
             return;
         }
-        await this.dispatcherClient.publish(eventName, message);
+        await this.#dispatcherClient.publish(eventName, message);
     }
 
     dispatch(eventName: string, eventData: BaseEvent): Promise<void> {
-        eventName = this.shardingKey(eventName);
-        return this.transactionHooks.afterCommit(async () => {
-            await this.redisPublish(eventName, this.serde.serialize(eventData));
+        eventName = this.#shardingKey(eventName);
+        return this.#transactionHooks.afterCommit(async () => {
+            await this.#redisPublish(
+                eventName,
+                this.#serde.serialize(eventData),
+            );
         });
     }
 
@@ -200,17 +200,17 @@ export class RedisEventBusAdapter
      * closes the dedicated listener connection.
      */
     async deInit(): Promise<void> {
-        if (this.isDeInitialized) {
+        if (this.#isDeInitialized) {
             return;
         }
-        this.isDeInitialized = true;
+        this.#isDeInitialized = true;
 
-        this.listenerClient.removeListener("message", this.redisListener);
-        this.eventEmitter.removeAllListeners();
+        this.#listenerClient.removeListener("message", this.#redisListener);
+        this.#eventEmitter.removeAllListeners();
         try {
-            await this.redisUnsubscribe();
+            await this.#redisUnsubscribe();
         } finally {
-            await this.listenerClient.quit();
+            await this.#listenerClient.quit();
         }
     }
 }

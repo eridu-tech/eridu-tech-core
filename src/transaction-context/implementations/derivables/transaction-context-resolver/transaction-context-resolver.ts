@@ -65,18 +65,20 @@ export class TransactionContextResolver<TAdapters extends string = string>
         ITransactionContextResolver<TAdapters>,
         IInitizable
 {
-    private hooks?: ITransactionHooks;
+    #hooks?: ITransactionHooks;
 
-    constructor(
-        private readonly settings: TransactionContextResolverSettings<TAdapters>,
-    ) {}
+    readonly #settings: TransactionContextResolverSettings<TAdapters>;
 
-    private readonly transactionContexts = {} as Partial<
+    constructor(settings: TransactionContextResolverSettings<TAdapters>) {
+        this.#settings = settings;
+    }
+
+    readonly #transactionContexts = {} as Partial<
         Record<TAdapters, TransactionContext>
     >;
 
     init(): void {
-        const { adapters, executionContext } = this.settings;
+        const { adapters, executionContext } = this.#settings;
         for (const adapterName in adapters) {
             const adapter = adapters[adapterName];
             if (adapter === undefined) {
@@ -87,30 +89,30 @@ export class TransactionContextResolver<TAdapters extends string = string>
                 executionContext,
                 token: genericToken<any>(adapterName),
             });
-            this.transactionContexts[adapterName] = transactionContext;
+            this.#transactionContexts[adapterName] = transactionContext;
         }
         const transactionContexts = Object.values(
-            this.transactionContexts,
+            this.#transactionContexts,
         ).filter((transactionContext) => {
             return transactionContext instanceof TransactionContext;
         });
-        this.hooks = new MultiTransactionHooks(transactionContexts);
+        this.#hooks = new MultiTransactionHooks(transactionContexts);
     }
 
     use(
-        adapterName: TAdapters | undefined = this.settings.defaultAdapter,
+        adapterName: TAdapters | undefined = this.#settings.defaultAdapter,
     ): ITransactionContextBase<any> {
         if (adapterName === undefined) {
             throw DefaultAdapterNotDefinedError.create(
                 TransactionContext.name,
-                Object.keys(this.settings.adapters),
+                Object.keys(this.#settings.adapters),
             );
         }
-        const transactionContext = this.transactionContexts[adapterName];
+        const transactionContext = this.#transactionContexts[adapterName];
         if (transactionContext === undefined) {
             throw UnregisteredAdapterError.create(
                 adapterName,
-                Object.keys(this.settings.adapters),
+                Object.keys(this.#settings.adapters),
             );
         }
         return transactionContext;
@@ -120,6 +122,6 @@ export class TransactionContextResolver<TAdapters extends string = string>
         asyncInvocable: AsyncLazy<void>,
         settings?: AfterCommitSettings,
     ): Promise<void> {
-        await this.hooks?.afterCommit(asyncInvocable, settings);
+        await this.#hooks?.afterCommit(asyncInvocable, settings);
     }
 }

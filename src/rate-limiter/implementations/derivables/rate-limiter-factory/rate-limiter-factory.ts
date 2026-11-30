@@ -96,11 +96,11 @@ export type RateLimiterFactorySettings = RateLimiterFactorySettingsBase & {
  * @group Derivables
  */
 export class RateLimiterFactory implements IRateLimiterFactory, IInitizable {
-    private readonly adapter: IRateLimiterAdapter;
-    private readonly onlyError: boolean;
-    private readonly defaultErrorPolicy: ErrorPolicy;
-    private readonly serde: OneOrMore<ISerdeRegister>;
-    private readonly serializationId: string;
+    readonly #adapter: IRateLimiterAdapter;
+    readonly #onlyError: boolean;
+    readonly #defaultErrorPolicy: ErrorPolicy;
+    readonly #serde: OneOrMore<ISerdeRegister>;
+    readonly #serializationId: string;
 
     constructor(settings: RateLimiterFactorySettings) {
         const {
@@ -111,8 +111,11 @@ export class RateLimiterFactory implements IRateLimiterFactory, IInitizable {
             serializationId,
         } = settings;
 
-        this.serializationId = resolveSerializationId(serializationId, adapter);
-        this.adapter = withPlugin(
+        this.#serializationId = resolveSerializationId(
+            serializationId,
+            adapter,
+        );
+        this.#adapter = withPlugin(
             {
                 getState: (key) => adapter.getState(key),
                 updateState: (key, limit) => adapter.updateState(key, limit),
@@ -120,19 +123,19 @@ export class RateLimiterFactory implements IRateLimiterFactory, IInitizable {
             },
             handleUnexpectedRateLimiterAdapterError(),
         );
-        this.onlyError = onlyError;
-        this.defaultErrorPolicy = defaultErrorPolicy;
-        this.serde = serde;
+        this.#onlyError = onlyError;
+        this.#defaultErrorPolicy = defaultErrorPolicy;
+        this.#serde = serde;
     }
 
     init(): void {
         const transformer = new RateLimiterSerdeTransformer({
-            adapter: this.adapter,
-            onlyError: this.onlyError,
-            errorPolicy: this.defaultErrorPolicy,
-            serializationId: this.serializationId,
+            adapter: this.#adapter,
+            onlyError: this.#onlyError,
+            errorPolicy: this.#defaultErrorPolicy,
+            serializationId: this.#serializationId,
         });
-        for (const serde of resolveOneOrMore(this.serde)) {
+        for (const serde of resolveOneOrMore(this.#serde)) {
             serde.registerCustom(transformer, CORE);
         }
     }
@@ -142,17 +145,17 @@ export class RateLimiterFactory implements IRateLimiterFactory, IInitizable {
         settings: RateLimiterFactoryCreateSettings,
     ): IRateLimiter {
         const {
-            errorPolicy = this.defaultErrorPolicy,
-            onlyError = this.onlyError,
+            errorPolicy = this.#defaultErrorPolicy,
+            onlyError = this.#onlyError,
             limit,
         } = settings;
         return new RateLimiter({
             limit,
-            adapter: this.adapter,
+            adapter: this.#adapter,
             key,
             errorPolicy,
             onlyError,
-            serializationId: this.serializationId,
+            serializationId: this.#serializationId,
         });
     }
 }

@@ -122,11 +122,11 @@ export const defaultPublicUrlGenerator: S3FilePublicUrlGenerator = async ({
 export class S3FileStorageAdapter
     implements ISignedFileStorageAdapter, IAsyncDeinitizable, IAsyncInitizable
 {
-    private readonly client: S3Client;
-    private readonly bucket: string;
-    private readonly cdnUrl: string | null;
-    private readonly serverSideEncryption: ServerSideEncryption | undefined;
-    private readonly publicUrlGenerator: S3FilePublicUrlGenerator;
+    readonly #client: S3Client;
+    readonly #bucket: string;
+    readonly #cdnUrl: string | null;
+    readonly #serverSideEncryption: ServerSideEncryption | undefined;
+    readonly #publicUrlGenerator: S3FilePublicUrlGenerator;
 
     constructor(settings: S3FileStorageAdapterSettings) {
         const {
@@ -137,11 +137,11 @@ export class S3FileStorageAdapter
             publicUrlGenerator = defaultPublicUrlGenerator,
         } = settings;
 
-        this.client = client;
-        this.bucket = bucket;
-        this.cdnUrl = cdnUrl;
-        this.serverSideEncryption = serverSideEncryption ?? undefined;
-        this.publicUrlGenerator = publicUrlGenerator;
+        this.#client = client;
+        this.#bucket = bucket;
+        this.#cdnUrl = cdnUrl;
+        this.#serverSideEncryption = serverSideEncryption ?? undefined;
+        this.#publicUrlGenerator = publicUrlGenerator;
     }
 
     /**
@@ -149,9 +149,9 @@ export class S3FileStorageAdapter
      */
     async init(): Promise<void> {
         try {
-            await this.client.send(
+            await this.#client.send(
                 new CreateBucketCommand({
-                    Bucket: this.bucket,
+                    Bucket: this.#bucket,
                 }),
             );
         } catch {
@@ -164,9 +164,9 @@ export class S3FileStorageAdapter
      */
     async deInit(): Promise<void> {
         try {
-            await this.client.send(
+            await this.#client.send(
                 new DeleteBucketCommand({
-                    Bucket: this.bucket,
+                    Bucket: this.#bucket,
                 }),
             );
         } catch {
@@ -174,10 +174,7 @@ export class S3FileStorageAdapter
         }
     }
 
-    private static throwUnlessS3StatusError(
-        error: unknown,
-        statusCode: number,
-    ): void {
+    static #throwUnlessS3StatusError(error: unknown, statusCode: number): void {
         if (!(error instanceof S3ServiceException)) {
             throw error;
         }
@@ -187,14 +184,14 @@ export class S3FileStorageAdapter
     }
 
     async getPublicUrl(key: string): Promise<string> {
-        if (this.cdnUrl !== null) {
-            return new URL(key, this.cdnUrl).toString();
+        if (this.#cdnUrl !== null) {
+            return new URL(key, this.#cdnUrl).toString();
         }
 
-        return await callInvocable(this.publicUrlGenerator, {
+        return await callInvocable(this.#publicUrlGenerator, {
             key,
-            bucket: this.bucket,
-            client: this.client,
+            bucket: this.#bucket,
+            client: this.#client,
         });
     }
 
@@ -203,9 +200,9 @@ export class S3FileStorageAdapter
         settings: FileAdapterSignedDownloadUrlSettings,
     ): Promise<string> {
         return await getSignedUrl(
-            this.client,
+            this.#client,
             new GetObjectCommand({
-                Bucket: this.bucket,
+                Bucket: this.#bucket,
                 Key: key,
                 ResponseContentType: settings.contentType ?? undefined,
                 ResponseContentDisposition:
@@ -222,10 +219,10 @@ export class S3FileStorageAdapter
         settings: FileAdapterSignedUploadUrlSettings,
     ): Promise<string> {
         return await getSignedUrl(
-            this.client,
+            this.#client,
             new PutObjectCommand({
-                ServerSideEncryption: this.serverSideEncryption,
-                Bucket: this.bucket,
+                ServerSideEncryption: this.#serverSideEncryption,
+                Bucket: this.#bucket,
                 Key: key,
                 ContentType: settings.contentType ?? undefined,
             }),
@@ -235,30 +232,30 @@ export class S3FileStorageAdapter
         );
     }
 
-    private async _exists(key: string): Promise<boolean> {
+    async #_exists(key: string): Promise<boolean> {
         try {
-            const response = await this.client.send(
+            const response = await this.#client.send(
                 new HeadObjectCommand({
-                    Bucket: this.bucket,
+                    Bucket: this.#bucket,
                     Key: key,
                 }),
             );
             return response.$metadata.httpStatusCode === 200;
         } catch (error: unknown) {
-            S3FileStorageAdapter.throwUnlessS3StatusError(error, 404);
+            S3FileStorageAdapter.#throwUnlessS3StatusError(error, 404);
             return false;
         }
     }
 
     async exists(key: string): Promise<boolean> {
-        return this._exists(key);
+        return this.#_exists(key);
     }
 
     async getStream(key: string): Promise<FileAdapterStream | null> {
         try {
-            const response = await this.client.send(
+            const response = await this.#client.send(
                 new GetObjectCommand({
-                    Bucket: this.bucket,
+                    Bucket: this.#bucket,
                     Key: key,
                 }),
             );
@@ -267,16 +264,16 @@ export class S3FileStorageAdapter
             }
             return response.Body.transformToWebStream();
         } catch (error: unknown) {
-            S3FileStorageAdapter.throwUnlessS3StatusError(error, 404);
+            S3FileStorageAdapter.#throwUnlessS3StatusError(error, 404);
             return null;
         }
     }
 
     async getBytes(key: string): Promise<Uint8Array | null> {
         try {
-            const response = await this.client.send(
+            const response = await this.#client.send(
                 new GetObjectCommand({
-                    Bucket: this.bucket,
+                    Bucket: this.#bucket,
                     Key: key,
                 }),
             );
@@ -285,16 +282,16 @@ export class S3FileStorageAdapter
             }
             return await response.Body.transformToByteArray();
         } catch (error: unknown) {
-            S3FileStorageAdapter.throwUnlessS3StatusError(error, 404);
+            S3FileStorageAdapter.#throwUnlessS3StatusError(error, 404);
             return null;
         }
     }
 
     async getMetaData(key: string): Promise<FileAdapterMetadata | null> {
         try {
-            const response = await this.client.send(
+            const response = await this.#client.send(
                 new HeadObjectCommand({
-                    Bucket: this.bucket,
+                    Bucket: this.#bucket,
                     Key: key,
                 }),
             );
@@ -323,14 +320,12 @@ export class S3FileStorageAdapter
                 updatedAt: response.LastModified,
             } satisfies FileAdapterMetadata;
         } catch (error: unknown) {
-            S3FileStorageAdapter.throwUnlessS3StatusError(error, 404);
+            S3FileStorageAdapter.#throwUnlessS3StatusError(error, 404);
             return null;
         }
     }
 
-    private static async resolveStreamSettings(
-        stream: WritableFileAdapterStream,
-    ) {
+    static async #resolveStreamSettings(stream: WritableFileAdapterStream) {
         return {
             Body:
                 stream.fileSizeInBytes === null
@@ -341,10 +336,10 @@ export class S3FileStorageAdapter
     }
 
     async put(key: string, content: WritableFileAdapterContent): Promise<void> {
-        await this.client.send(
+        await this.#client.send(
             new PutObjectCommand({
-                ServerSideEncryption: this.serverSideEncryption,
-                Bucket: this.bucket,
+                ServerSideEncryption: this.#serverSideEncryption,
+                Bucket: this.#bucket,
                 Key: key,
                 Body: content.data,
                 ContentType: content.contentType,
@@ -360,12 +355,12 @@ export class S3FileStorageAdapter
         key: string,
         stream: WritableFileAdapterStream,
     ): Promise<void> {
-        await this.client.send(
+        await this.#client.send(
             new PutObjectCommand({
-                ServerSideEncryption: this.serverSideEncryption,
-                Bucket: this.bucket,
+                ServerSideEncryption: this.#serverSideEncryption,
+                Bucket: this.#bucket,
                 Key: key,
-                ...(await S3FileStorageAdapter.resolveStreamSettings(stream)),
+                ...(await S3FileStorageAdapter.#resolveStreamSettings(stream)),
                 ContentType: stream.contentType,
                 CacheControl: stream.cacheControl ?? undefined,
                 ContentDisposition: stream.contentDisposition ?? undefined,
@@ -375,39 +370,39 @@ export class S3FileStorageAdapter
         );
     }
 
-    private async _copy(source: string, destination: string): Promise<boolean> {
+    async #_copy(source: string, destination: string): Promise<boolean> {
         try {
-            await this.client.send(
+            await this.#client.send(
                 new CopyObjectCommand({
-                    ServerSideEncryption: this.serverSideEncryption,
-                    Bucket: this.bucket,
+                    ServerSideEncryption: this.#serverSideEncryption,
+                    Bucket: this.#bucket,
                     Key: destination,
-                    CopySource: `${this.bucket}/${source}`,
+                    CopySource: `${this.#bucket}/${source}`,
                 }),
             );
             return true;
         } catch (error: unknown) {
-            S3FileStorageAdapter.throwUnlessS3StatusError(error, 404);
+            S3FileStorageAdapter.#throwUnlessS3StatusError(error, 404);
             return false;
         }
     }
 
     async copy(source: string, destination: string): Promise<boolean> {
-        return this._copy(source, destination);
+        return this.#_copy(source, destination);
     }
 
     async move(source: string, destination: string): Promise<boolean> {
-        const hasMoved = await this._copy(source, destination);
+        const hasMoved = await this.#_copy(source, destination);
         if (hasMoved) {
-            await this._removeMany([source]);
+            await this.#_removeMany([source]);
         }
         return hasMoved;
     }
 
-    private async _removeMany(keys: Array<string>): Promise<void> {
-        await this.client.send(
+    async #_removeMany(keys: Array<string>): Promise<void> {
+        await this.#client.send(
             new DeleteObjectsCommand({
-                Bucket: this.bucket,
+                Bucket: this.#bucket,
                 Delete: {
                     Objects: keys.map((key) => ({ Key: key })),
                 },
@@ -416,13 +411,13 @@ export class S3FileStorageAdapter
     }
 
     async removeMany(keys: Array<string>): Promise<void> {
-        return this._removeMany(keys);
+        return this.#_removeMany(keys);
     }
 
     async removeByPrefix(prefix: string): Promise<void> {
-        const listResponse = await this.client.send(
+        const listResponse = await this.#client.send(
             new ListObjectsCommand({
-                Bucket: this.bucket,
+                Bucket: this.#bucket,
                 Prefix: prefix,
             }),
         );
@@ -433,6 +428,6 @@ export class S3FileStorageAdapter
             listResponse.Contents?.map((item) => item.Key).filter(
                 (key) => key !== undefined,
             ) ?? [];
-        await this._removeMany(keysToDelete);
+        await this.#_removeMany(keysToDelete);
     }
 }

@@ -25,11 +25,11 @@ import type {
  * @group Serde
  */
 export class SuperJsonSerde implements IFlexibleSerde<string> {
-    private readonly superJson = new SuperJson();
+    readonly #superJson = new SuperJson();
 
     serialize<TValue>(value: TValue): string {
         try {
-            return this.superJson.stringify(value);
+            return this.#superJson.stringify(value);
         } catch (error: unknown) {
             throw UnableToSerializeSerdeError.create(error);
         }
@@ -37,7 +37,7 @@ export class SuperJsonSerde implements IFlexibleSerde<string> {
 
     deserialize<TValue>(serializedValue: string): TValue {
         try {
-            return this.superJson.parse(serializedValue);
+            return this.#superJson.parse(serializedValue);
         } catch (error: unknown) {
             throw UnableToDeserializeSerdeError.create(error);
         }
@@ -51,14 +51,14 @@ export class SuperJsonSerde implements IFlexibleSerde<string> {
     ): this {
         // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
         const customTransformer =
-            this.superJson.customTransformerRegistry.findByName(
+            this.#superJson.customTransformerRegistry.findByName(
                 resolveOneOrMoreStr(transformer.name),
             ) as any;
         const hasAlreadyCustomTransformer = customTransformer !== undefined;
         if (hasAlreadyCustomTransformer) {
             return this;
         }
-        this.superJson.registerCustom<any, any>(
+        this.#superJson.registerCustom<any, any>(
             {
                 isApplicable(value: any): value is any {
                     return transformer.isApplicable(value);

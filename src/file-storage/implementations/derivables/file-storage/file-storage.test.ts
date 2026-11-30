@@ -65,71 +65,74 @@ describe(
                 const key = "a";
 
                 class Adapter1 implements ISignedFileStorageAdapter {
-                    private readonly adapter: SignedFileStorageAdapter;
+                    readonly #adapter: SignedFileStorageAdapter;
                     constructor() {
-                        this.adapter = new SignedFileStorageAdapter({
+                        this.#adapter = new SignedFileStorageAdapter({
                             adapter: new MemoryFileStorageAdapter(),
                             urlAdapter: {},
                         });
                     }
                     getPublicUrl(key: string): Promise<string> {
-                        return this.adapter.getPublicUrl(key);
+                        return this.#adapter.getPublicUrl(key);
                     }
                     getSignedDownloadUrl(
                         key: string,
                         settings: FileAdapterSignedDownloadUrlSettings,
                     ): Promise<string> {
-                        return this.adapter.getSignedDownloadUrl(key, settings);
+                        return this.#adapter.getSignedDownloadUrl(
+                            key,
+                            settings,
+                        );
                     }
                     getSignedUploadUrl(
                         key: string,
                         settings: FileAdapterSignedUploadUrlSettings,
                     ): Promise<string> {
-                        return this.adapter.getSignedUploadUrl(key, settings);
+                        return this.#adapter.getSignedUploadUrl(key, settings);
                     }
                     exists(key: string): Promise<boolean> {
-                        return this.adapter.exists(key);
+                        return this.#adapter.exists(key);
                     }
                     getStream(key: string): Promise<FileAdapterStream | null> {
-                        return this.adapter.getStream(key);
+                        return this.#adapter.getStream(key);
                     }
                     getBytes(key: string): Promise<Uint8Array | null> {
-                        return this.adapter.getBytes(key);
+                        return this.#adapter.getBytes(key);
                     }
                     getMetaData(
                         key: string,
                     ): Promise<FileAdapterMetadata | null> {
-                        return this.adapter.getMetaData(key);
+                        return this.#adapter.getMetaData(key);
                     }
                     put(
                         key: string,
                         content: WritableFileAdapterContent,
                     ): Promise<void> {
-                        return this.adapter.put(key, content);
+                        return this.#adapter.put(key, content);
                     }
                     putStream(
                         key: string,
                         stream: WritableFileAdapterStream,
                     ): Promise<void> {
-                        return this.adapter.putStream(key, stream);
+                        return this.#adapter.putStream(key, stream);
                     }
                     copy(
                         source: string,
                         destination: string,
                     ): Promise<boolean> {
-                        return this.adapter.copy(source, destination);
+                        return this.#adapter.copy(source, destination);
                     }
                     move(
                         source: string,
                         destination: string,
                     ): Promise<boolean> {
-                        return this.adapter.move(source, destination);
+                        return this.#adapter.move(source, destination);
                     }
                     removeMany(keys: Array<string>): Promise<void> {
-                        return this.adapter.removeMany(keys);
+                        return this.#adapter.removeMany(keys);
                     }
                     removeByPrefix(prefix: string): Promise<void> {
-                        return this.adapter.removeByPrefix(prefix);
+                        return this.#adapter.removeByPrefix(prefix);
                     }
                 }
                 const adapter1 = new Adapter1();
@@ -144,71 +147,74 @@ describe(
                 await file1.put({ data: data1 });
 
                 class Adapter2 implements ISignedFileStorageAdapter {
-                    private readonly adapter: SignedFileStorageAdapter;
+                    readonly #adapter: SignedFileStorageAdapter;
                     constructor() {
-                        this.adapter = new SignedFileStorageAdapter({
+                        this.#adapter = new SignedFileStorageAdapter({
                             adapter: new MemoryFileStorageAdapter(),
                             urlAdapter: {},
                         });
                     }
                     getPublicUrl(key: string): Promise<string> {
-                        return this.adapter.getPublicUrl(key);
+                        return this.#adapter.getPublicUrl(key);
                     }
                     getSignedDownloadUrl(
                         key: string,
                         settings: FileAdapterSignedDownloadUrlSettings,
                     ): Promise<string> {
-                        return this.adapter.getSignedDownloadUrl(key, settings);
+                        return this.#adapter.getSignedDownloadUrl(
+                            key,
+                            settings,
+                        );
                     }
                     getSignedUploadUrl(
                         key: string,
                         settings: FileAdapterSignedUploadUrlSettings,
                     ): Promise<string> {
-                        return this.adapter.getSignedUploadUrl(key, settings);
+                        return this.#adapter.getSignedUploadUrl(key, settings);
                     }
                     exists(key: string): Promise<boolean> {
-                        return this.adapter.exists(key);
+                        return this.#adapter.exists(key);
                     }
                     getStream(key: string): Promise<FileAdapterStream | null> {
-                        return this.adapter.getStream(key);
+                        return this.#adapter.getStream(key);
                     }
                     getBytes(key: string): Promise<Uint8Array | null> {
-                        return this.adapter.getBytes(key);
+                        return this.#adapter.getBytes(key);
                     }
                     getMetaData(
                         key: string,
                     ): Promise<FileAdapterMetadata | null> {
-                        return this.adapter.getMetaData(key);
+                        return this.#adapter.getMetaData(key);
                     }
                     put(
                         key: string,
                         content: WritableFileAdapterContent,
                     ): Promise<void> {
-                        return this.adapter.put(key, content);
+                        return this.#adapter.put(key, content);
                     }
                     putStream(
                         key: string,
                         stream: WritableFileAdapterStream,
                     ): Promise<void> {
-                        return this.adapter.putStream(key, stream);
+                        return this.#adapter.putStream(key, stream);
                     }
                     copy(
                         source: string,
                         destination: string,
                     ): Promise<boolean> {
-                        return this.adapter.copy(source, destination);
+                        return this.#adapter.copy(source, destination);
                     }
                     move(
                         source: string,
                         destination: string,
                     ): Promise<boolean> {
-                        return this.adapter.move(source, destination);
+                        return this.#adapter.move(source, destination);
                     }
                     removeMany(keys: Array<string>): Promise<void> {
-                        return this.adapter.removeMany(keys);
+                        return this.#adapter.removeMany(keys);
                     }
                     removeByPrefix(prefix: string): Promise<void> {
-                        return this.adapter.removeByPrefix(prefix);
+                        return this.#adapter.removeByPrefix(prefix);
                     }
                 }
                 const adapter2 = new Adapter2();

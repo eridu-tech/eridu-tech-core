@@ -62,19 +62,16 @@ export class EventBusResolver<
 >
     implements IEventBusResolver<TAdapters, TEventMap>, IInitizable
 {
-    constructor(
-        private readonly settings: EventBusResolverSettings<
-            TAdapters,
-            TEventMap
-        >,
-    ) {}
+    readonly #settings: EventBusResolverSettings<TAdapters, TEventMap>;
 
-    private readonly factories = {} as Partial<
-        Record<TAdapters, EventBus<TEventMap>>
-    >;
+    constructor(settings: EventBusResolverSettings<TAdapters, TEventMap>) {
+        this.#settings = settings;
+    }
+
+    readonly #factories = {} as Partial<Record<TAdapters, EventBus<TEventMap>>>;
 
     init(): void {
-        const { adapters, ...rest } = this.settings;
+        const { adapters, ...rest } = this.#settings;
         for (const adapterName in adapters) {
             const adapter = adapters[adapterName];
             if (adapter === undefined) {
@@ -84,7 +81,7 @@ export class EventBusResolver<
                 adapter,
                 ...rest,
             });
-            this.factories[adapterName] = eventBus;
+            this.#factories[adapterName] = eventBus;
         }
     }
 
@@ -96,8 +93,8 @@ export class EventBusResolver<
         eventNames: OneOrArray<TEventName>,
         listener: EventListener<InferEvent<TEventMap, TEventName>>,
     ): Promise<void> {
-        for (const adapterName in this.factories) {
-            const eventBus = this.factories[adapterName];
+        for (const adapterName in this.#factories) {
+            const eventBus = this.#factories[adapterName];
             if (eventBus === undefined) {
                 continue;
             }
@@ -106,19 +103,19 @@ export class EventBusResolver<
     }
 
     use(
-        adapterName: TAdapters | undefined = this.settings.defaultAdapter,
+        adapterName: TAdapters | undefined = this.#settings.defaultAdapter,
     ): IEventDispatcher<TEventMap> {
         if (adapterName === undefined) {
             throw DefaultAdapterNotDefinedError.create(
                 EventBus.name,
-                Object.keys(this.settings.adapters),
+                Object.keys(this.#settings.adapters),
             );
         }
-        const eventBus = this.factories[adapterName];
+        const eventBus = this.#factories[adapterName];
         if (eventBus === undefined) {
             throw UnregisteredAdapterError.create(
                 adapterName,
-                Object.keys(this.settings.adapters),
+                Object.keys(this.#settings.adapters),
             );
         }
         return eventBus;

@@ -26,28 +26,38 @@ import type { AsyncLazy } from "@/utilities/_module-exports.js";
  * @internal
  */
 export class ProxyLock<TAdapters extends string = string> implements ILock {
-    private lock: ILock | null = null;
+    #lock: ILock | null = null;
+
+    readonly #container: Pick<IServiceResolver, "resolveOrFail">;
+    readonly #resolverToken: DiToken<ILockFactoryResolver<TAdapters>>;
+    readonly #adapterName: TAdapters | undefined;
+    readonly #resourceKey: string;
+    readonly #createSettings: Required<LockFactoryCreateSettings>;
 
     constructor(
-        private readonly container: Pick<IServiceResolver, "resolveOrFail">,
-        private readonly resolverToken: DiToken<
-            ILockFactoryResolver<TAdapters>
-        >,
-        private readonly adapterName: TAdapters | undefined,
-        private readonly resourceKey: string,
-        private readonly createSettings: Required<LockFactoryCreateSettings>,
-    ) {}
+        container: Pick<IServiceResolver, "resolveOrFail">,
+        resolverToken: DiToken<ILockFactoryResolver<TAdapters>>,
+        adapterName: TAdapters | undefined,
+        resourceKey: string,
+        createSettings: Required<LockFactoryCreateSettings>,
+    ) {
+        this.#container = container;
+        this.#resolverToken = resolverToken;
+        this.#adapterName = adapterName;
+        this.#resourceKey = resourceKey;
+        this.#createSettings = createSettings;
+    }
 
-    private getLock(): ILock {
-        const factoryResolver = this.container.resolveOrFail(
-            this.resolverToken,
+    #getLock(): ILock {
+        const factoryResolver = this.#container.resolveOrFail(
+            this.#resolverToken,
         );
-        if (this.lock === null) {
-            this.lock = factoryResolver
-                .use(this.adapterName)
-                .create(this.resourceKey, this.createSettings);
+        if (this.#lock === null) {
+            this.#lock = factoryResolver
+                .use(this.#adapterName)
+                .create(this.#resourceKey, this.#createSettings);
         }
-        return this.lock;
+        return this.#lock;
     }
 
     internalClassTag(): symbol {
@@ -55,7 +65,7 @@ export class ProxyLock<TAdapters extends string = string> implements ILock {
     }
 
     internalSerializationId(): string {
-        const lock = this.getLock();
+        const lock = this.#getLock();
         if (!isInternalSerdeIdentifiable(lock)) {
             throw UnexpectedError.create(
                 "Cannot serialize the resolved lock, it does not implement internal serialization",
@@ -65,58 +75,58 @@ export class ProxyLock<TAdapters extends string = string> implements ILock {
     }
 
     get key(): string {
-        return this.resourceKey;
+        return this.#resourceKey;
     }
 
     get id(): string {
-        return this.createSettings.lockId;
+        return this.#createSettings.lockId;
     }
 
     get ttl(): TimeSpan | null {
-        return this.createSettings.ttl === null
+        return this.#createSettings.ttl === null
             ? null
-            : TimeSpan.fromTimeSpan(this.createSettings.ttl);
+            : TimeSpan.fromTimeSpan(this.#createSettings.ttl);
     }
 
     async getState(): Promise<ILockState> {
-        return this.getLock().getState();
+        return this.#getLock().getState();
     }
 
     async runOrFail<TValue = void>(
         asyncInvocable: AsyncLazy<TValue>,
     ): Promise<TValue> {
-        return this.getLock().runOrFail(asyncInvocable);
+        return this.#getLock().runOrFail(asyncInvocable);
     }
 
     runStream<TValue>(stream: AsyncIterable<TValue>): ReadableStream<TValue> {
-        return this.getLock().runStream(stream);
+        return this.#getLock().runStream(stream);
     }
 
     async acquire(): Promise<boolean> {
-        return this.getLock().acquire();
+        return this.#getLock().acquire();
     }
 
     async acquireOrFail(): Promise<void> {
-        return this.getLock().acquireOrFail();
+        return this.#getLock().acquireOrFail();
     }
 
     async release(): Promise<boolean> {
-        return this.getLock().release();
+        return this.#getLock().release();
     }
 
     async releaseOrFail(): Promise<void> {
-        return this.getLock().releaseOrFail();
+        return this.#getLock().releaseOrFail();
     }
 
     async forceRelease(): Promise<boolean> {
-        return this.getLock().forceRelease();
+        return this.#getLock().forceRelease();
     }
 
     async refresh(ttl?: ITimeSpan): Promise<boolean> {
-        return this.getLock().refresh(ttl);
+        return this.#getLock().refresh(ttl);
     }
 
     async refreshOrFail(ttl?: ITimeSpan): Promise<void> {
-        return this.getLock().refreshOrFail(ttl);
+        return this.#getLock().refreshOrFail(ttl);
     }
 }

@@ -144,14 +144,14 @@ export type CircuitBreakerFactorySettings =
 export class CircuitBreakerFactory
     implements ICircuitBreakerFactory, IInitizable
 {
-    private readonly adapter: ICircuitBreakerAdapter;
-    private readonly defaultSlowCallTime: TimeSpan;
-    private readonly defaultTrigger: CircuitBreakerTrigger;
-    private readonly defaultErrorPolicy: ErrorPolicy;
-    private readonly serde: OneOrMore<ISerdeRegister>;
-    private readonly serializationId: string;
-    private readonly enableAsyncTracking: boolean;
-    private readonly waitUntil: WaitUntil;
+    readonly #adapter: ICircuitBreakerAdapter;
+    readonly #defaultSlowCallTime: TimeSpan;
+    readonly #defaultTrigger: CircuitBreakerTrigger;
+    readonly #defaultErrorPolicy: ErrorPolicy;
+    readonly #serde: OneOrMore<ISerdeRegister>;
+    readonly #serializationId: string;
+    readonly #enableAsyncTracking: boolean;
+    readonly #waitUntil: WaitUntil;
 
     constructor(settings: CircuitBreakerFactorySettings) {
         const {
@@ -165,9 +165,9 @@ export class CircuitBreakerFactory
             waitUntil = defaultWaitUntil,
         } = settings;
 
-        this.waitUntil = waitUntil;
-        this.enableAsyncTracking = enableAsyncTracking;
-        this.adapter = withPlugin(
+        this.#waitUntil = waitUntil;
+        this.#enableAsyncTracking = enableAsyncTracking;
+        this.#adapter = withPlugin(
             {
                 getState: (key) => adapter.getState(key),
                 updateState: (key) => adapter.updateState(key),
@@ -178,24 +178,27 @@ export class CircuitBreakerFactory
             },
             handleUnexpectedCircuitBreakerAdapterError(),
         );
-        this.defaultSlowCallTime = TimeSpan.fromTimeSpan(defaultSlowCallTime);
-        this.defaultTrigger = defaultTrigger;
-        this.defaultErrorPolicy = defaultErrorPolicy;
-        this.serde = serde;
-        this.serializationId = resolveSerializationId(serializationId, adapter);
+        this.#defaultSlowCallTime = TimeSpan.fromTimeSpan(defaultSlowCallTime);
+        this.#defaultTrigger = defaultTrigger;
+        this.#defaultErrorPolicy = defaultErrorPolicy;
+        this.#serde = serde;
+        this.#serializationId = resolveSerializationId(
+            serializationId,
+            adapter,
+        );
     }
 
     init(): void {
         const transformer = new CircuitBreakerSerdeTransformer({
-            waitUntil: this.waitUntil,
-            enableAsyncTracking: this.enableAsyncTracking,
-            adapter: this.adapter,
-            slowCallTime: this.defaultSlowCallTime,
-            errorPolicy: this.defaultErrorPolicy,
-            trigger: this.defaultTrigger,
-            serializationId: this.serializationId,
+            waitUntil: this.#waitUntil,
+            enableAsyncTracking: this.#enableAsyncTracking,
+            adapter: this.#adapter,
+            slowCallTime: this.#defaultSlowCallTime,
+            errorPolicy: this.#defaultErrorPolicy,
+            trigger: this.#defaultTrigger,
+            serializationId: this.#serializationId,
         });
-        for (const serde of resolveOneOrMore(this.serde)) {
+        for (const serde of resolveOneOrMore(this.#serde)) {
             serde.registerCustom(transformer, CORE);
         }
     }
@@ -205,20 +208,20 @@ export class CircuitBreakerFactory
         settings: CircuitBreakerFactoryCreateSettings = {},
     ): ICircuitBreaker {
         const {
-            errorPolicy = this.defaultErrorPolicy,
-            trigger = this.defaultTrigger,
-            slowCallTime = this.defaultSlowCallTime,
+            errorPolicy = this.#defaultErrorPolicy,
+            trigger = this.#defaultTrigger,
+            slowCallTime = this.#defaultSlowCallTime,
         } = settings;
 
         return new CircuitBreaker({
-            waitUntil: this.waitUntil,
-            enableAsyncTracking: this.enableAsyncTracking,
-            adapter: this.adapter,
+            waitUntil: this.#waitUntil,
+            enableAsyncTracking: this.#enableAsyncTracking,
+            adapter: this.#adapter,
             key,
             slowCallTime: TimeSpan.fromTimeSpan(slowCallTime),
             errorPolicy,
             trigger,
-            serializationId: this.serializationId,
+            serializationId: this.#serializationId,
         });
     }
 }

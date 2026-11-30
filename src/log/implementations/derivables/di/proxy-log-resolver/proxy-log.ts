@@ -19,46 +19,54 @@ import type { Lazy } from "@/utilities/_module-exports.js";
  * @internal
  */
 export class ProxyLog<TTransports extends string = string> implements ILog {
-    constructor(
-        private readonly container: Pick<IServiceResolver, "resolveOrFail">,
-        private readonly resolverToken: DiToken<ILogResolver<TTransports>>,
-        private readonly transportName: TTransports | undefined,
-    ) {}
+    readonly #container: Pick<IServiceResolver, "resolveOrFail">;
+    readonly #resolverToken: DiToken<ILogResolver<TTransports>>;
+    readonly #transportName: TTransports | undefined;
 
-    private getLogger(): ILog {
-        const logResolver = this.container.resolveOrFail(this.resolverToken);
-        return logResolver.use(this.transportName);
+    constructor(
+        container: Pick<IServiceResolver, "resolveOrFail">,
+        resolverToken: DiToken<ILogResolver<TTransports>>,
+        transportName: TTransports | undefined,
+    ) {
+        this.#container = container;
+        this.#resolverToken = resolverToken;
+        this.#transportName = transportName;
+    }
+
+    #getLogger(): ILog {
+        const logResolver = this.#container.resolveOrFail(this.#resolverToken);
+        return logResolver.use(this.#transportName);
     }
 
     debug(messages: Array<unknown>, extraInfo?: LogExtraInfo): void {
-        this.getLogger().debug(messages, extraInfo);
+        this.#getLogger().debug(messages, extraInfo);
     }
 
     verbose(messages: Array<unknown>, extraInfo?: LogExtraInfo): void {
-        this.getLogger().verbose(messages, extraInfo);
+        this.#getLogger().verbose(messages, extraInfo);
     }
 
     info(messages: Array<unknown>, extraInfo?: LogExtraInfo): void {
-        this.getLogger().info(messages, extraInfo);
+        this.#getLogger().info(messages, extraInfo);
     }
 
     warn(messages: Array<unknown>, extraInfo?: FailureLogExtraInfo): void {
-        this.getLogger().warn(messages, extraInfo);
+        this.#getLogger().warn(messages, extraInfo);
     }
 
     error(messages: Array<unknown>, extraInfo?: FailureLogExtraInfo): void {
-        this.getLogger().error(messages, extraInfo);
+        this.#getLogger().error(messages, extraInfo);
     }
 
     fatal(messages: Array<unknown>, extraInfo?: FailureLogExtraInfo): void {
-        this.getLogger().fatal(messages, extraInfo);
+        this.#getLogger().fatal(messages, extraInfo);
     }
 
     run<TValue = void>(
         invocable: Lazy<TValue>,
         settings?: RunLogSettings,
     ): TValue {
-        return this.getLogger().run(invocable, settings);
+        return this.#getLogger().run(invocable, settings);
     }
 
     putMetadata(values: Partial<Record<string, unknown>>): void;
@@ -68,9 +76,9 @@ export class ProxyLog<TTransports extends string = string> implements ILog {
         value?: unknown,
     ): void {
         if (typeof keyOrValue === "string") {
-            this.getLogger().putMetadata(keyOrValue, value);
+            this.#getLogger().putMetadata(keyOrValue, value);
             return;
         }
-        this.getLogger().putMetadata(keyOrValue);
+        this.#getLogger().putMetadata(keyOrValue);
     }
 }

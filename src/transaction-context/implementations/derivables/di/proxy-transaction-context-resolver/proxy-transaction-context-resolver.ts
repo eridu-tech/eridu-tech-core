@@ -56,20 +56,18 @@ export type ProxyTransactionContextResolverSettings<
 export class ProxyTransactionContextResolver<
     TAdapters extends string = string,
 > implements ITransactionContextResolver<TAdapters> {
-    private readonly container: Pick<IServiceResolver, "resolveOrFail">;
-    private readonly resolverToken: DiToken<
-        ITransactionContextResolver<TAdapters>
-    >;
+    readonly #container: Pick<IServiceResolver, "resolveOrFail">;
+    readonly #resolverToken: DiToken<ITransactionContextResolver<TAdapters>>;
 
     constructor(settings: ProxyTransactionContextResolverSettings<TAdapters>) {
-        this.container = settings.container;
-        this.resolverToken = settings.resolverToken;
+        this.#container = settings.container;
+        this.#resolverToken = settings.resolverToken;
     }
 
     use(adapterName?: TAdapters): ITransactionRunner {
         return new ProxyTransactionRunner(
-            this.container,
-            this.resolverToken,
+            this.#container,
+            this.#resolverToken,
             adapterName,
         );
     }
@@ -89,8 +87,8 @@ export class ProxyTransactionContextResolver<
         asyncInvocable: AsyncLazy<void>,
         settings?: AfterCommitSettings,
     ): Promise<void> {
-        return this.container
-            .resolveOrFail(this.resolverToken)
+        return this.#container
+            .resolveOrFail(this.#resolverToken)
             .afterCommit(asyncInvocable, settings);
     }
 }

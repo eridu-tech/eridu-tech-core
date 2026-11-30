@@ -13,15 +13,25 @@ import type {
  * @internal
  */
 export class TakeUntilIterable<TInput> implements Iterable<TInput> {
+    #collection: ICollection<TInput>;
+    #predicateFn: PredicateInvocable<TInput, ICollection<TInput>>;
+
     constructor(
-        private collection: ICollection<TInput>,
-        private predicateFn: PredicateInvocable<TInput, ICollection<TInput>>,
-    ) {}
+        collection: ICollection<TInput>,
+        predicateFn: PredicateInvocable<TInput, ICollection<TInput>>,
+    ) {
+        this.#collection = collection;
+        this.#predicateFn = predicateFn;
+    }
 
     *[Symbol.iterator](): Iterator<TInput> {
-        for (const [index, item] of this.collection.entries()) {
+        for (const [index, item] of this.#collection.entries()) {
             if (
-                resolveInvocable(this.predicateFn)(item, index, this.collection)
+                resolveInvocable(this.#predicateFn)(
+                    item,
+                    index,
+                    this.#collection,
+                )
             ) {
                 break;
             }

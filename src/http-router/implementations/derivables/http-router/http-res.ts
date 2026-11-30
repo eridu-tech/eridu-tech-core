@@ -46,11 +46,10 @@ export type IHttpResSettings = {
  * @group Implementations
  */
 export class HttpRes implements IHttpRes {
-    private headers: Headers;
-    private status: number | null;
-    private statusText: string | null;
-    private body:
-        string | ArrayBuffer | Uint8Array | AsyncIterable<unknown> | null;
+    #headers: Headers;
+    #status: number | null;
+    #statusText: string | null;
+    #body: string | ArrayBuffer | Uint8Array | AsyncIterable<unknown> | null;
 
     constructor(settings: IHttpResSettings = {}) {
         const {
@@ -60,10 +59,10 @@ export class HttpRes implements IHttpRes {
             body = null,
         } = settings;
 
-        this.headers = headers;
-        this.status = status;
-        this.statusText = statusText;
-        this.body = body;
+        this.#headers = headers;
+        this.#status = status;
+        this.#statusText = statusText;
+        this.#body = body;
     }
 
     setContentType(type: HttpResContentType): IHttpRes {
@@ -106,38 +105,38 @@ export class HttpRes implements IHttpRes {
     }
 
     setHeader(key: string, value: string): IHttpRes {
-        this.headers.set(key, value);
+        this.#headers.set(key, value);
         return this;
     }
 
     appendHeader(key: string, value: string): IHttpRes {
-        this.headers.append(key, value);
+        this.#headers.append(key, value);
         return this;
     }
 
     getHeader(key: string): string | null {
-        return this.headers.get(key) ?? null;
+        return this.#headers.get(key) ?? null;
     }
 
     setStatus(status: HttpStatus | number): IHttpRes {
-        this.status = Number(status);
+        this.#status = Number(status);
         return this;
     }
 
     setStatusText(statusText: string): IHttpRes {
-        this.statusText = statusText;
+        this.#statusText = statusText;
         return this;
     }
 
     setBody(
         content: string | ArrayBuffer | Uint8Array | AsyncIterable<Uint8Array>,
     ): IHttpRes {
-        this.body = content;
+        this.#body = content;
         return this;
     }
 
     // eslint-disable-next-line sonarjs/cyclomatic-complexity
-    private static serializeCookie(cookie: CookieEntry): string {
+    static #serializeCookie(cookie: CookieEntry): string {
         const parts: Array<string> = [];
 
         let name = cookie.name;
@@ -195,12 +194,12 @@ export class HttpRes implements IHttpRes {
     }
 
     // eslint-disable-next-line sonarjs/cyclomatic-complexity
-    private static serializeCookiePut(
+    static #serializeCookiePut(
         name: string,
         value: string,
         settings: CookieSetSettings = {},
     ): string {
-        return HttpRes.serializeCookie({
+        return HttpRes.#serializeCookie({
             name,
             value,
             expires: settings.expires ?? null,
@@ -216,14 +215,11 @@ export class HttpRes implements IHttpRes {
         });
     }
 
-    private static isSetCookieHeader(headerName: string): boolean {
+    static #isSetCookieHeader(headerName: string): boolean {
         return headerName.toLowerCase() === "set-cookie";
     }
 
-    private static isCookieMatching(
-        headerValue: string,
-        cookieName: string,
-    ): boolean {
+    static #isCookieMatching(headerValue: string, cookieName: string): boolean {
         const equalityCharIndex = headerValue.indexOf("=");
         if (equalityCharIndex === -1) {
             throw new TypeError(
@@ -246,26 +242,26 @@ export class HttpRes implements IHttpRes {
         }
 
         if (!this.hasCookies(name)) {
-            this.headers.append(
+            this.#headers.append(
                 "Set-Cookie",
-                HttpRes.serializeCookiePut(name, value, settings),
+                HttpRes.#serializeCookiePut(name, value, settings),
             );
             return this;
         }
 
-        this.headers = new Headers(
-            [...this.headers].map(([headerName, headerValue]) => {
-                if (!HttpRes.isSetCookieHeader(headerName)) {
+        this.#headers = new Headers(
+            [...this.#headers].map(([headerName, headerValue]) => {
+                if (!HttpRes.#isSetCookieHeader(headerName)) {
                     return [headerName, headerValue];
                 }
 
-                if (!HttpRes.isCookieMatching(headerValue, name)) {
+                if (!HttpRes.#isCookieMatching(headerValue, name)) {
                     return [headerName, headerValue];
                 }
 
                 return [
                     headerName,
-                    HttpRes.serializeCookiePut(name, value, settings),
+                    HttpRes.#serializeCookiePut(name, value, settings),
                 ];
             }),
         );
@@ -273,11 +269,11 @@ export class HttpRes implements IHttpRes {
         return this;
     }
 
-    private static serializeCookieRemoval(
+    static #serializeCookieRemoval(
         name: string,
         settings: CookieScope = {},
     ): string {
-        return HttpRes.serializeCookie({
+        return HttpRes.#serializeCookie({
             path: settings.path ?? null,
             secure: settings.secure ?? false,
             domain: settings.domain ?? null,
@@ -299,26 +295,26 @@ export class HttpRes implements IHttpRes {
         }
 
         if (!this.hasCookies(name)) {
-            this.headers.append(
+            this.#headers.append(
                 "Set-Cookie",
-                HttpRes.serializeCookieRemoval(name, settings),
+                HttpRes.#serializeCookieRemoval(name, settings),
             );
             return this;
         }
 
-        this.headers = new Headers(
-            [...this.headers].map(([headerName, headerValue]) => {
-                if (!HttpRes.isSetCookieHeader(headerName)) {
+        this.#headers = new Headers(
+            [...this.#headers].map(([headerName, headerValue]) => {
+                if (!HttpRes.#isSetCookieHeader(headerName)) {
                     return [headerName, headerValue];
                 }
 
-                if (!HttpRes.isCookieMatching(headerValue, name)) {
+                if (!HttpRes.#isCookieMatching(headerValue, name)) {
                     return [headerName, headerValue];
                 }
 
                 return [
                     headerName,
-                    HttpRes.serializeCookieRemoval(name, settings),
+                    HttpRes.#serializeCookieRemoval(name, settings),
                 ];
             }),
         );
@@ -327,9 +323,9 @@ export class HttpRes implements IHttpRes {
 
     withoutCookies(name?: string): IHttpRes {
         if (name === undefined) {
-            this.headers = new Headers(
-                [...this.headers].filter(
-                    ([headerName]) => !HttpRes.isSetCookieHeader(headerName),
+            this.#headers = new Headers(
+                [...this.#headers].filter(
+                    ([headerName]) => !HttpRes.#isSetCookieHeader(headerName),
                 ),
             );
             return this;
@@ -339,13 +335,13 @@ export class HttpRes implements IHttpRes {
             throw new TypeError("Cookie name must be a string.");
         }
 
-        this.headers = new Headers(
-            [...this.headers].filter(([headerName, headerValue]) => {
-                if (!HttpRes.isSetCookieHeader(headerName)) {
+        this.#headers = new Headers(
+            [...this.#headers].filter(([headerName, headerValue]) => {
+                if (!HttpRes.#isSetCookieHeader(headerName)) {
                     return true;
                 }
 
-                return !HttpRes.isCookieMatching(headerValue, name);
+                return !HttpRes.#isCookieMatching(headerValue, name);
             }),
         );
 
@@ -353,8 +349,8 @@ export class HttpRes implements IHttpRes {
     }
 
     hasCookies(name?: string): boolean {
-        const cookies = [...this.headers].filter(([headerName]) =>
-            HttpRes.isSetCookieHeader(headerName),
+        const cookies = [...this.#headers].filter(([headerName]) =>
+            HttpRes.#isSetCookieHeader(headerName),
         );
 
         if (name === undefined) {
@@ -366,7 +362,7 @@ export class HttpRes implements IHttpRes {
         }
 
         return cookies.some(([_headerName, headerValue]) =>
-            HttpRes.isCookieMatching(headerValue, name),
+            HttpRes.#isCookieMatching(headerValue, name),
         );
     }
 
@@ -378,17 +374,17 @@ export class HttpRes implements IHttpRes {
             | ReadableStream<unknown>
             | undefined;
 
-        if (isAsyncIterable(this.body)) {
-            body = ReadableStream.from(this.body);
+        if (isAsyncIterable(this.#body)) {
+            body = ReadableStream.from(this.#body);
         } else {
-            body = this.body ?? undefined;
+            body = this.#body ?? undefined;
         }
 
         // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
         return new Response(body as any, {
-            status: this.status ?? undefined,
-            statusText: this.statusText ?? undefined,
-            headers: this.headers,
+            status: this.#status ?? undefined,
+            statusText: this.#statusText ?? undefined,
+            headers: this.#headers,
         });
     }
 }

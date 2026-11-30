@@ -63,9 +63,9 @@ export type ProxyLockFactoryResolverSettings<
 export class ProxyLockFactoryResolver<TAdapters extends string = string>
     implements ILockFactoryResolver<TAdapters>, ILockFactory
 {
-    private readonly container: Pick<IServiceResolver, "resolveOrFail">;
-    private readonly resolverToken: DiToken<ILockFactoryResolver<TAdapters>>;
-    private readonly settings: Required<
+    readonly #container: Pick<IServiceResolver, "resolveOrFail">;
+    readonly #resolverToken: DiToken<ILockFactoryResolver<TAdapters>>;
+    readonly #settings: Required<
         Pick<LockFactorySettingsBase, "defaultTtl" | "createLockId">
     >;
 
@@ -77,9 +77,9 @@ export class ProxyLockFactoryResolver<TAdapters extends string = string>
             defaultTtl = TimeSpan.fromMinutes(5),
         } = settings;
 
-        this.container = container;
-        this.resolverToken = resolverToken;
-        this.settings = {
+        this.#container = container;
+        this.#resolverToken = resolverToken;
+        this.#settings = {
             createLockId,
             defaultTtl,
         };
@@ -87,10 +87,10 @@ export class ProxyLockFactoryResolver<TAdapters extends string = string>
 
     use(adapterName?: TAdapters): ILockFactory {
         return new ProxyLockFactory(
-            this.container,
-            this.resolverToken,
+            this.#container,
+            this.#resolverToken,
             adapterName,
-            this.settings,
+            this.#settings,
         );
     }
 

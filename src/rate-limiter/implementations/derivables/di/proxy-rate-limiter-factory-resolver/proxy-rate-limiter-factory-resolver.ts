@@ -55,20 +55,18 @@ export type ProxyRateLimiterFactoryResolverSettings<
 export class ProxyRateLimiterFactoryResolver<TAdapters extends string = string>
     implements IRateLimiterFactoryResolver<TAdapters>, IRateLimiterFactory
 {
-    private readonly container: Pick<IServiceResolver, "resolveOrFail">;
-    private readonly resolverToken: DiToken<
-        IRateLimiterFactoryResolver<TAdapters>
-    >;
+    readonly #container: Pick<IServiceResolver, "resolveOrFail">;
+    readonly #resolverToken: DiToken<IRateLimiterFactoryResolver<TAdapters>>;
 
     constructor(settings: ProxyRateLimiterFactoryResolverSettings<TAdapters>) {
-        this.container = settings.container;
-        this.resolverToken = settings.resolverToken;
+        this.#container = settings.container;
+        this.#resolverToken = settings.resolverToken;
     }
 
     use(adapterName?: TAdapters): IRateLimiterFactory {
         return new ProxyRateLimiterFactory(
-            this.container,
-            this.resolverToken,
+            this.#container,
+            this.#resolverToken,
             adapterName,
         );
     }

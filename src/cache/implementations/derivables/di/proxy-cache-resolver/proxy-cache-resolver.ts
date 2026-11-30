@@ -58,16 +58,20 @@ export class ProxyCacheResolver<
 >
     implements ICache<TType>, ICacheResolver<TAdapters, TType>
 {
-    private readonly container: Pick<IServiceResolver, "resolveOrFail">;
-    private readonly resolverToken: DiToken<ICacheResolver<TAdapters, TType>>;
+    readonly #container: Pick<IServiceResolver, "resolveOrFail">;
+    readonly #resolverToken: DiToken<ICacheResolver<TAdapters, TType>>;
 
     constructor(settings: ProxyCacheResolverSettings<TAdapters, TType>) {
-        this.container = settings.container;
-        this.resolverToken = settings.resolverToken;
+        this.#container = settings.container;
+        this.#resolverToken = settings.resolverToken;
     }
 
     use(adapterName?: TAdapters): ICache<TType> {
-        return new ProxyCache(this.container, this.resolverToken, adapterName);
+        return new ProxyCache(
+            this.#container,
+            this.#resolverToken,
+            adapterName,
+        );
     }
 
     exists(key: string): Promise<boolean> {

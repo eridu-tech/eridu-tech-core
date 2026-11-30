@@ -35,12 +35,12 @@ export class FileSerdeTransformer implements ISerdeTransformer<
     IFile,
     ISerializedFile
 > {
-    private readonly adapter: ISignedFileStorageAdapter;
-    private readonly serializationId: string;
-    private readonly defaultContentDisposition: string | null;
-    private readonly defaultContentEncoding: string | null;
-    private readonly defaultCacheControl: string | null;
-    private readonly defaultContentLanguage: string | null;
+    readonly #adapter: ISignedFileStorageAdapter;
+    readonly #serializationId: string;
+    readonly #defaultContentDisposition: string | null;
+    readonly #defaultContentEncoding: string | null;
+    readonly #defaultCacheControl: string | null;
+    readonly #defaultContentLanguage: string | null;
 
     constructor(settings: FileSerdeTransformerSettings) {
         const {
@@ -52,16 +52,16 @@ export class FileSerdeTransformer implements ISerdeTransformer<
             defaultContentLanguage,
         } = settings;
 
-        this.adapter = adapter;
-        this.serializationId = serializationId ?? "";
-        this.defaultCacheControl = defaultCacheControl;
-        this.defaultContentDisposition = defaultContentDisposition;
-        this.defaultContentEncoding = defaultContentEncoding;
-        this.defaultContentLanguage = defaultContentLanguage;
+        this.#adapter = adapter;
+        this.#serializationId = serializationId ?? "";
+        this.#defaultCacheControl = defaultCacheControl;
+        this.#defaultContentDisposition = defaultContentDisposition;
+        this.#defaultContentEncoding = defaultContentEncoding;
+        this.#defaultContentLanguage = defaultContentLanguage;
     }
 
     get name(): OneOrMore<string> {
-        return ["file", this.serializationId].filter((str) => str !== "");
+        return ["file", this.#serializationId].filter((str) => str !== "");
     }
 
     isApplicable(value: unknown): value is IFile {
@@ -73,7 +73,7 @@ export class FileSerdeTransformer implements ISerdeTransformer<
         }
 
         const isSerlizationIdMathcing =
-            this.serializationId === value.internalSerializationId();
+            this.#serializationId === value.internalSerializationId();
 
         return isSerlizationIdMathcing;
     }
@@ -83,13 +83,13 @@ export class FileSerdeTransformer implements ISerdeTransformer<
 
         return new File({
             originalKey: key,
-            defaultCacheControl: this.defaultCacheControl,
-            defaultContentDisposition: this.defaultContentDisposition,
-            defaultContentEncoding: this.defaultContentEncoding,
-            defaultContentLanguage: this.defaultContentLanguage,
-            adapter: this.adapter,
+            defaultCacheControl: this.#defaultCacheControl,
+            defaultContentDisposition: this.#defaultContentDisposition,
+            defaultContentEncoding: this.#defaultContentEncoding,
+            defaultContentLanguage: this.#defaultContentLanguage,
+            adapter: this.#adapter,
             key,
-            serializationId: this.serializationId,
+            serializationId: this.#serializationId,
         });
     }
 

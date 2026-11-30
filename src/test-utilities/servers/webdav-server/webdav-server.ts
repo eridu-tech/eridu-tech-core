@@ -57,9 +57,9 @@ export type WebdavServerConnectionSettings = {
  * @internal
  */
 export class WebdavServer implements ITestServer<WebdavServerConnectionSettings> {
-    private static readonly WEBDAV_IMAGE = "hacdias/webdav:v5.17.1";
-    private startedContainer: StartedTestContainer | null = null;
-    private readonly settings: Required<WebdavServerSettings>;
+    static readonly #WEBDAV_IMAGE = "hacdias/webdav:v5.17.1";
+    #startedContainer: StartedTestContainer | null = null;
+    readonly #settings: Required<WebdavServerSettings>;
 
     constructor(settings: WebdavServerSettings = {}) {
         const {
@@ -71,7 +71,7 @@ export class WebdavServer implements ITestServer<WebdavServerConnectionSettings>
             env = {},
         } = settings;
 
-        this.settings = {
+        this.#settings = {
             USER_NAME,
             USER_PASS,
             PORT,
@@ -83,59 +83,59 @@ export class WebdavServer implements ITestServer<WebdavServerConnectionSettings>
 
     // hacdias/webdav only reads its configuration from a file, so it is copied
     // into the scratch-based image before the container starts.
-    private getConfig(): string {
+    #getConfig(): string {
         return `
 address: 0.0.0.0
-port: ${String(this.settings.PORT)}
-directory: ${this.settings.DIRECTORY}
+port: ${String(this.#settings.PORT)}
+directory: ${this.#settings.DIRECTORY}
 permissions: CRUD
 users:
-  - username: ${this.settings.USER_NAME}
-    password: ${this.settings.USER_PASS}
+  - username: ${this.#settings.USER_NAME}
+    password: ${this.#settings.USER_PASS}
 `;
     }
 
     async init(): Promise<void> {
-        this.startedContainer = await new GenericContainer(
-            WebdavServer.WEBDAV_IMAGE,
+        this.#startedContainer = await new GenericContainer(
+            WebdavServer.#WEBDAV_IMAGE,
         )
             .withCopyContentToContainer([
-                { content: this.getConfig(), target: "/config.yml" },
+                { content: this.#getConfig(), target: "/config.yml" },
             ])
-            .withEnvironment(this.settings.env)
-            .withTmpFs({ [this.settings.DIRECTORY]: "rw" })
-            .withExposedPorts(this.settings.PORT)
+            .withEnvironment(this.#settings.env)
+            .withTmpFs({ [this.#settings.DIRECTORY]: "rw" })
+            .withExposedPorts(this.#settings.PORT)
             .withCommand(["-c", "/config.yml"])
             .withWaitStrategy(
-                Wait.forHttp("/", this.settings.PORT)
+                Wait.forHttp("/", this.#settings.PORT)
                     .withBasicCredentials(
-                        this.settings.USER_NAME,
-                        this.settings.USER_PASS,
+                        this.#settings.USER_NAME,
+                        this.#settings.USER_PASS,
                     )
                     .forStatusCodeMatching((statusCode) => {
                         return statusCode >= 200 && statusCode < 300;
                     })
                     .withStartupTimeout(
-                        this.settings.startupTimeout.toMilliseconds(),
+                        this.#settings.startupTimeout.toMilliseconds(),
                     ),
             )
             .start();
     }
 
     async deInit(): Promise<void> {
-        await this.startedContainer?.stop();
+        await this.#startedContainer?.stop();
     }
 
     getSettings(): WebdavServerConnectionSettings {
-        if (this.startedContainer === null) {
+        if (this.#startedContainer === null) {
             throw UnexpectedError.create(
                 "WebdavServer.init() must be called before using the server",
             );
         }
         return {
-            url: `http://${this.startedContainer.getHost()}:${String(this.startedContainer.getMappedPort(this.settings.PORT))}`,
-            username: this.settings.USER_NAME,
-            password: this.settings.USER_PASS,
+            url: `http://${this.#startedContainer.getHost()}:${String(this.#startedContainer.getMappedPort(this.#settings.PORT))}`,
+            username: this.#settings.USER_NAME,
+            password: this.#settings.USER_PASS,
         };
     }
 }

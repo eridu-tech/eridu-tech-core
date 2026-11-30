@@ -18,15 +18,18 @@ import type { InvocableFn, Lazy } from "@/utilities/_module-exports.js";
  * @internal
  */
 export class ComposedLog implements ILog {
-    constructor(
-        private readonly logs: Array<ILog>,
-        private readonly throwWhenAllFail: boolean,
-    ) {}
+    readonly #logs: Array<ILog>;
+    readonly #throwWhenAllFail: boolean;
 
-    private forEachLog(fn: InvocableFn<[log: ILog], void>): void {
+    constructor(logs: Array<ILog>, throwWhenAllFail: boolean) {
+        this.#logs = logs;
+        this.#throwWhenAllFail = throwWhenAllFail;
+    }
+
+    #forEachLog(fn: InvocableFn<[log: ILog], void>): void {
         const errors: Array<unknown> = [];
 
-        for (const log of this.logs) {
+        for (const log of this.#logs) {
             try {
                 fn(log);
             } catch (error: unknown) {
@@ -42,48 +45,48 @@ export class ComposedLog implements ILog {
         });
 
         const atLeastOneFailed = errorCauses.length > 0;
-        if (!this.throwWhenAllFail && atLeastOneFailed) {
+        if (!this.#throwWhenAllFail && atLeastOneFailed) {
             throw UnableToLogError.create(new AggregateError(errorCauses));
         }
 
-        const allFailed = errorCauses.length === this.logs.length;
-        if (this.throwWhenAllFail && allFailed) {
+        const allFailed = errorCauses.length === this.#logs.length;
+        if (this.#throwWhenAllFail && allFailed) {
             throw UnableToLogError.create(new AggregateError(errorCauses));
         }
     }
 
     debug(messages: Array<unknown>, extraInfo?: LogExtraInfo): void {
-        this.forEachLog((log) => {
+        this.#forEachLog((log) => {
             log.debug(messages, extraInfo);
         });
     }
 
     verbose(messages: Array<unknown>, extraInfo?: LogExtraInfo): void {
-        this.forEachLog((log) => {
+        this.#forEachLog((log) => {
             log.verbose(messages, extraInfo);
         });
     }
 
     info(messages: Array<unknown>, extraInfo?: LogExtraInfo): void {
-        this.forEachLog((log) => {
+        this.#forEachLog((log) => {
             log.info(messages, extraInfo);
         });
     }
 
     warn(messages: Array<unknown>, extraInfo?: FailureLogExtraInfo): void {
-        this.forEachLog((log) => {
+        this.#forEachLog((log) => {
             log.warn(messages, extraInfo);
         });
     }
 
     error(messages: Array<unknown>, extraInfo?: FailureLogExtraInfo): void {
-        this.forEachLog((log) => {
+        this.#forEachLog((log) => {
             log.error(messages, extraInfo);
         });
     }
 
     fatal(messages: Array<unknown>, extraInfo?: FailureLogExtraInfo): void {
-        this.forEachLog((log) => {
+        this.#forEachLog((log) => {
             log.fatal(messages, extraInfo);
         });
     }
@@ -92,7 +95,7 @@ export class ComposedLog implements ILog {
         invocable: Lazy<TValue>,
         settings?: RunLogSettings,
     ): TValue {
-        for (const log of this.logs) {
+        for (const log of this.#logs) {
             const tempInvocable = invocable;
             invocable = () => log.run(tempInvocable, settings);
         }
@@ -103,13 +106,13 @@ export class ComposedLog implements ILog {
     putMetadata(key: string, value: unknown): void;
     putMetadata(keyOrValues: string | LogMetadata, value?: unknown): void {
         if (typeof keyOrValues === "string") {
-            for (const log of this.logs) {
+            for (const log of this.#logs) {
                 log.putMetadata(keyOrValues, value);
             }
             return;
         }
 
-        for (const log of this.logs) {
+        for (const log of this.#logs) {
             log.putMetadata(keyOrValues);
         }
     }

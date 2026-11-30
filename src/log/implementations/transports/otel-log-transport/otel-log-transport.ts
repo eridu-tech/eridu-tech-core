@@ -44,7 +44,7 @@ export type OtelLogTransportSettings = {
  * @group Transports
  */
 export class OtelLogTransport implements ILogTransport {
-    private static logLayerLevels: Record<AllLogLevels, number> = {
+    static #logLayerLevels: Record<AllLogLevels, number> = {
         fatal: SeverityNumber.FATAL,
         error: SeverityNumber.ERROR,
         warn: SeverityNumber.WARN,
@@ -53,21 +53,19 @@ export class OtelLogTransport implements ILogTransport {
         verbose: SeverityNumber.TRACE,
     };
 
-    private static getSeverityNumber(level: AllLogLevels): SeverityNumber {
-        return OtelLogTransport.logLayerLevels[level];
+    static #getSeverityNumber(level: AllLogLevels): SeverityNumber {
+        return OtelLogTransport.#logLayerLevels[level];
     }
 
-    private readonly otelLogger: Logger;
+    readonly #otelLogger: Logger;
 
     constructor(settings: OtelLogTransportSettings = {}) {
         const { log = logs.getLogger("eridu-tech") } = settings;
 
-        this.otelLogger = log;
+        this.#otelLogger = log;
     }
 
-    private spansToMilliseconds(
-        spans: LogSpans,
-    ): Partial<Record<string, number>> {
+    #spansToMilliseconds(spans: LogSpans): Partial<Record<string, number>> {
         return Object.fromEntries(
             Object.entries(spans)
                 .map(([key, value]) => {
@@ -82,10 +80,10 @@ export class OtelLogTransport implements ILogTransport {
     log(data: LogData): void {
         const { spans, metadata, error, level, messages, group } = data;
         const newSpans =
-            spans === undefined ? undefined : this.spansToMilliseconds(spans);
+            spans === undefined ? undefined : this.#spansToMilliseconds(spans);
 
-        this.otelLogger.emit({
-            severityNumber: OtelLogTransport.getSeverityNumber(level),
+        this.#otelLogger.emit({
+            severityNumber: OtelLogTransport.#getSeverityNumber(level),
             severityText: level,
             body: messages,
             attributes: {

@@ -26,27 +26,35 @@ import type {
  * @internal
  */
 export class ProxyFile<TAdapters extends string = string> implements IFile {
-    private file: IFile | null = null;
+    #file: IFile | null = null;
+
+    readonly #container: Pick<IServiceResolver, "resolveOrFail">;
+    readonly #resolverToken: DiToken<IFileStorageResolver<TAdapters>>;
+    readonly #adapterName: TAdapters | undefined;
+    readonly #resourceKey: string;
 
     constructor(
-        private readonly container: Pick<IServiceResolver, "resolveOrFail">,
-        private readonly resolverToken: DiToken<
-            IFileStorageResolver<TAdapters>
-        >,
-        private readonly adapterName: TAdapters | undefined,
-        private readonly resourceKey: string,
-    ) {}
+        container: Pick<IServiceResolver, "resolveOrFail">,
+        resolverToken: DiToken<IFileStorageResolver<TAdapters>>,
+        adapterName: TAdapters | undefined,
+        resourceKey: string,
+    ) {
+        this.#container = container;
+        this.#resolverToken = resolverToken;
+        this.#adapterName = adapterName;
+        this.#resourceKey = resourceKey;
+    }
 
-    private getFile(): IFile {
-        const fileStorageResolver = this.container.resolveOrFail(
-            this.resolverToken,
+    #getFile(): IFile {
+        const fileStorageResolver = this.#container.resolveOrFail(
+            this.#resolverToken,
         );
-        if (this.file === null) {
-            this.file = fileStorageResolver
-                .use(this.adapterName)
-                .create(this.resourceKey);
+        if (this.#file === null) {
+            this.#file = fileStorageResolver
+                .use(this.#adapterName)
+                .create(this.#resourceKey);
         }
-        return this.file;
+        return this.#file;
     }
 
     internalClassTag(): symbol {
@@ -54,7 +62,7 @@ export class ProxyFile<TAdapters extends string = string> implements IFile {
     }
 
     internalSerializationId(): string {
-        const file = this.getFile();
+        const file = this.#getFile();
         if (!isInternalSerdeIdentifiable(file)) {
             throw UnexpectedError.create(
                 "Cannot serialize the resolved file, it does not implement internal serialization",
@@ -64,96 +72,96 @@ export class ProxyFile<TAdapters extends string = string> implements IFile {
     }
 
     get key(): string {
-        return this.resourceKey;
+        return this.#resourceKey;
     }
 
     async getText(): Promise<string | null> {
-        return this.getFile().getText();
+        return this.#getFile().getText();
     }
 
     async getTextOrFail(): Promise<string> {
-        return this.getFile().getTextOrFail();
+        return this.#getFile().getTextOrFail();
     }
 
     async getBytes(): Promise<Uint8Array | null> {
-        return this.getFile().getBytes();
+        return this.#getFile().getBytes();
     }
 
     async getBytesOrFail(): Promise<Uint8Array> {
-        return this.getFile().getBytesOrFail();
+        return this.#getFile().getBytesOrFail();
     }
 
     async getArrayBuffer(): Promise<ArrayBuffer | null> {
-        return this.getFile().getArrayBuffer();
+        return this.#getFile().getArrayBuffer();
     }
 
     async getArrayBufferOrFail(): Promise<ArrayBuffer> {
-        return this.getFile().getArrayBufferOrFail();
+        return this.#getFile().getArrayBufferOrFail();
     }
 
     async getReadableStream(): Promise<ReadableStream<Uint8Array> | null> {
-        return this.getFile().getReadableStream();
+        return this.#getFile().getReadableStream();
     }
 
     async getReadableStreamOrFail(): Promise<ReadableStream<Uint8Array>> {
-        return this.getFile().getReadableStreamOrFail();
+        return this.#getFile().getReadableStreamOrFail();
     }
 
     async getMetadata(): Promise<FileMetadata | null> {
-        return this.getFile().getMetadata();
+        return this.#getFile().getMetadata();
     }
 
     async getMetadataOrFail(): Promise<FileMetadata> {
-        return this.getFile().getMetadataOrFail();
+        return this.#getFile().getMetadataOrFail();
     }
 
     async exists(): Promise<boolean> {
-        return this.getFile().exists();
+        return this.#getFile().exists();
     }
 
     async missing(): Promise<boolean> {
-        return this.getFile().missing();
+        return this.#getFile().missing();
     }
 
     async getPublicUrl(): Promise<string> {
-        return this.getFile().getPublicUrl();
+        return this.#getFile().getPublicUrl();
     }
 
     async getSignedDownloadUrl(
         options?: FileDownloadUrlOptions,
     ): Promise<string> {
-        return this.getFile().getSignedDownloadUrl(options);
+        return this.#getFile().getSignedDownloadUrl(options);
     }
 
     async put(content: WritableFileContent): Promise<void> {
-        return this.getFile().put(content);
+        return this.#getFile().put(content);
     }
 
     async putStream(stream: WritableFileStream): Promise<void> {
-        return this.getFile().putStream(stream);
+        return this.#getFile().putStream(stream);
     }
 
     async remove(): Promise<void> {
-        return this.getFile().remove();
+        return this.#getFile().remove();
     }
 
     async copy(destination: string): Promise<boolean> {
-        return this.getFile().copy(destination);
+        return this.#getFile().copy(destination);
     }
 
     async copyOrFail(destination: string): Promise<void> {
-        return this.getFile().copyOrFail(destination);
+        return this.#getFile().copyOrFail(destination);
     }
 
     async move(destination: string): Promise<boolean> {
-        return this.getFile().move(destination);
+        return this.#getFile().move(destination);
     }
 
     async moveOrFail(destination: string): Promise<void> {
-        return this.getFile().moveOrFail(destination);
+        return this.#getFile().moveOrFail(destination);
     }
 
     async getSignedUploadUrl(options?: FileUploadUrlOptions): Promise<string> {
-        return this.getFile().getSignedUploadUrl(options);
+        return this.#getFile().getSignedUploadUrl(options);
     }
 }

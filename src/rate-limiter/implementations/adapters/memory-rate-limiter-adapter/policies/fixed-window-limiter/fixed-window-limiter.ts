@@ -15,11 +15,11 @@ import type { IRateLimiterPolicy } from "@/rate-limiter/implementations/adapters
  * @internal
  */
 export class FixedWindowLimiter implements IRateLimiterPolicy<FixedWindowLimiterMetrics> {
-    private readonly window: TimeSpan;
+    readonly #window: TimeSpan;
 
     constructor(settings: FixedWindowLimiterSettings = {}) {
         const { window } = resolveFixedWindowLimiterSettings(settings);
-        this.window = TimeSpan.fromTimeSpan(window);
+        this.#window = TimeSpan.fromTimeSpan(window);
     }
 
     initialMetrics(currentDate: Date): FixedWindowLimiterMetrics {
@@ -37,7 +37,7 @@ export class FixedWindowLimiter implements IRateLimiterPolicy<FixedWindowLimiter
         const timeSinceLastAttempt =
             currentDate.getTime() - currentMetrics.lastAttemptAt;
         return (
-            timeSinceLastAttempt < this.window.toMilliseconds() &&
+            timeSinceLastAttempt < this.#window.toMilliseconds() &&
             currentMetrics.attempt > limit
         );
     }
@@ -46,7 +46,7 @@ export class FixedWindowLimiter implements IRateLimiterPolicy<FixedWindowLimiter
         currentMetrics: FixedWindowLimiterMetrics,
         _currentDate: Date,
     ): Date {
-        return this.window.toEndDate(new Date(currentMetrics.lastAttemptAt));
+        return this.#window.toEndDate(new Date(currentMetrics.lastAttemptAt));
     }
 
     getAttempts(

@@ -66,14 +66,18 @@ export type LogResolverSettings<TTransports extends string = string> =
 export class LogResolver<TTransports extends string = string>
     implements ILogResolver<TTransports>, IInitizable
 {
-    private readonly factories = {} as Partial<Record<TTransports, Log>>;
+    readonly #factories = {} as Partial<Record<TTransports, Log>>;
 
-    constructor(private readonly settings: LogResolverSettings<TTransports>) {}
+    readonly #settings: LogResolverSettings<TTransports>;
+
+    constructor(settings: LogResolverSettings<TTransports>) {
+        this.#settings = settings;
+    }
 
     init(): void {
-        const { transports, ...rest } = this.settings;
+        const { transports, ...rest } = this.#settings;
         for (const transportName in transports) {
-            const transport = this.settings.transports[transportName];
+            const transport = this.#settings.transports[transportName];
             if (transport === undefined) {
                 continue;
             }
@@ -81,35 +85,35 @@ export class LogResolver<TTransports extends string = string>
                 ...rest,
                 transport,
             });
-            this.factories[transportName] = factory;
+            this.#factories[transportName] = factory;
         }
     }
 
     use(
-        transportNames: OneOrMore<TTransports> | undefined = this.settings
+        transportNames: OneOrMore<TTransports> | undefined = this.#settings
             .defaultTransport,
     ): ILog {
         if (transportNames === undefined) {
             throw DefaultAdapterNotDefinedError.create(
                 Log.name,
-                Object.keys(this.settings.transports),
+                Object.keys(this.#settings.transports),
             );
         }
         const resolvedTransportNames = resolveOneOrMore(transportNames);
 
         const logs = resolvedTransportNames.map<ILog>((transportName) => {
-            const log = this.factories[transportName];
+            const log = this.#factories[transportName];
             if (log === undefined) {
                 throw UnregisteredAdapterError.create(
                     transportName,
-                    Object.keys(this.settings.transports),
+                    Object.keys(this.#settings.transports),
                 );
             }
             return log;
         });
         const composedLog = new ComposedLog(
             logs,
-            this.settings.throwWhenAllFail ?? true,
+            this.#settings.throwWhenAllFail ?? true,
         );
 
         return composedLog;

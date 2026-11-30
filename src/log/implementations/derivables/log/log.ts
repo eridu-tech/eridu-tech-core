@@ -92,11 +92,11 @@ type Frame = {
  * @group Transports
  */
 export class Log implements ILog {
-    private readonly transport: ILogTransport;
-    private readonly executionContext: IExecutionContext;
-    private readonly spansToken: ContextToken<Array<Frame>>;
-    private readonly metadataToken: ContextToken<LogMetadata>;
-    private readonly groupNameToken: ContextToken<string>;
+    readonly #transport: ILogTransport;
+    readonly #executionContext: IExecutionContext;
+    readonly #spansToken: ContextToken<Array<Frame>>;
+    readonly #metadataToken: ContextToken<LogMetadata>;
+    readonly #groupNameToken: ContextToken<string>;
 
     constructor(settings: LogSettings) {
         const {
@@ -115,15 +115,15 @@ export class Log implements ILog {
             ),
         } = settings;
 
-        this.spansToken = spansToken;
-        this.metadataToken = metadataToken;
-        this.groupNameToken = groupNameToken;
-        this.transport = transport;
-        this.executionContext = executionContext;
+        this.#spansToken = spansToken;
+        this.#metadataToken = metadataToken;
+        this.#groupNameToken = groupNameToken;
+        this.#transport = transport;
+        this.#executionContext = executionContext;
     }
 
-    private getSpans(): Partial<Record<string, TimeSpan>> {
-        const frames = this.executionContext.getOr(this.spansToken, []);
+    #getSpans(): Partial<Record<string, TimeSpan>> {
+        const frames = this.#executionContext.getOr(this.#spansToken, []);
         const now = performance.now();
         return Object.fromEntries(
             [...frames]
@@ -135,37 +135,37 @@ export class Log implements ILog {
         );
     }
 
-    private getMetadata(): Required<Pick<LogData, "metadata" | "spans">> {
+    #getMetadata(): Required<Pick<LogData, "metadata" | "spans">> {
         return {
-            spans: this.getSpans(),
-            metadata: this.executionContext.getOr(this.metadataToken, {}),
+            spans: this.#getSpans(),
+            metadata: this.#executionContext.getOr(this.#metadataToken, {}),
         };
     }
 
-    private static getCurrentDateAsUnixTimestampInMs(): number {
+    static #getCurrentDateAsUnixTimestampInMs(): number {
         return performance.timeOrigin + performance.now();
     }
 
-    private getGroupName(): string | undefined {
-        return this.executionContext.get(this.groupNameToken) ?? undefined;
+    #getGroupName(): string | undefined {
+        return this.#executionContext.get(this.#groupNameToken) ?? undefined;
     }
 
-    private log(
+    #log(
         level: AllLogLevels,
         messages: Array<unknown>,
         extraInfo: FailureLogExtraInfo = {},
     ): void {
         try {
-            const { group = this.getGroupName(), metadata, error } = extraInfo;
-            const { metadata: scopedMetadata, spans } = this.getMetadata();
+            const { group = this.#getGroupName(), metadata, error } = extraInfo;
+            const { metadata: scopedMetadata, spans } = this.#getMetadata();
 
             const combinedMetadata = {
                 ...scopedMetadata,
                 ...metadata,
             };
-            this.transport.log({
+            this.#transport.log({
                 level,
-                loggedAt: Log.getCurrentDateAsUnixTimestampInMs(),
+                loggedAt: Log.#getCurrentDateAsUnixTimestampInMs(),
                 messages,
                 metadata: isObjectEmpty(combinedMetadata)
                     ? undefined
@@ -180,46 +180,46 @@ export class Log implements ILog {
     }
 
     debug(messages: Array<unknown>, extraInfo?: LogExtraInfo): void {
-        this.log(LOG_LEVEL.DEBUG, messages, extraInfo);
+        this.#log(LOG_LEVEL.DEBUG, messages, extraInfo);
     }
 
     verbose(messages: Array<unknown>, extraInfo?: LogExtraInfo): void {
-        this.log(LOG_LEVEL.VERBOSE, messages, extraInfo);
+        this.#log(LOG_LEVEL.VERBOSE, messages, extraInfo);
     }
 
     info(messages: Array<unknown>, extraInfo?: LogExtraInfo): void {
-        this.log(LOG_LEVEL.INFO, messages, extraInfo);
+        this.#log(LOG_LEVEL.INFO, messages, extraInfo);
     }
 
     warn(messages: Array<unknown>, extraInfo?: FailureLogExtraInfo): void {
-        this.log(LOG_LEVEL.WARN, messages, extraInfo);
+        this.#log(LOG_LEVEL.WARN, messages, extraInfo);
     }
 
     error(messages: Array<unknown>, extraInfo?: FailureLogExtraInfo): void {
-        this.log(LOG_LEVEL.ERROR, messages, extraInfo);
+        this.#log(LOG_LEVEL.ERROR, messages, extraInfo);
     }
 
     fatal(messages: Array<unknown>, extraInfo?: FailureLogExtraInfo): void {
-        this.log(LOG_LEVEL.FATAL, messages, extraInfo);
+        this.#log(LOG_LEVEL.FATAL, messages, extraInfo);
     }
 
-    private openSpan(name: string): void {
-        this.executionContext.putPush(this.spansToken, {
+    #openSpan(name: string): void {
+        this.#executionContext.putPush(this.#spansToken, {
             name,
             startedAt: performance.now(),
         });
     }
 
-    private saveMetadata(values: LogMetadata): void {
-        const metadata = this.executionContext.getOr(this.metadataToken, {});
-        this.executionContext.put(this.metadataToken, {
+    #saveMetadata(values: LogMetadata): void {
+        const metadata = this.#executionContext.getOr(this.#metadataToken, {});
+        this.#executionContext.put(this.#metadataToken, {
             ...metadata,
             ...values,
         });
     }
 
-    private setGroupName(name: string): void {
-        this.executionContext.put(this.groupNameToken, name);
+    #setGroupName(name: string): void {
+        this.#executionContext.put(this.#groupNameToken, name);
     }
 
     run<TValue = void>(
@@ -227,15 +227,15 @@ export class Log implements ILog {
         settings: RunLogSettings = {},
     ): TValue {
         const { group, metadata, span } = settings;
-        return this.executionContext.run(() => {
+        return this.#executionContext.run(() => {
             if (group !== undefined) {
-                this.setGroupName(group);
+                this.#setGroupName(group);
             }
             if (metadata !== undefined) {
-                this.saveMetadata(metadata);
+                this.#saveMetadata(metadata);
             }
             if (span !== undefined) {
-                this.openSpan(span);
+                this.#openSpan(span);
             }
             return callInvocable(invocable);
         });
@@ -245,11 +245,11 @@ export class Log implements ILog {
     putMetadata(values: LogMetadata): void;
     putMetadata(keyOrValues: string | LogMetadata, value?: unknown): void {
         if (typeof keyOrValues === "string") {
-            this.saveMetadata({
+            this.#saveMetadata({
                 [keyOrValues]: value,
             });
             return;
         }
-        this.saveMetadata(keyOrValues);
+        this.#saveMetadata(keyOrValues);
     }
 }
