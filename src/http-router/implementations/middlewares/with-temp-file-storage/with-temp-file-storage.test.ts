@@ -5,6 +5,7 @@
 import { MultipartParseError } from "@remix-run/multipart-parser/future";
 import { beforeEach, describe, expect, test } from "vitest";
 
+import { FileSize } from "@/file-size/implementations/_module-exports.js";
 import { MemoryFileStorageAdapter } from "@/file-storage/implementations/adapters/memory-file-storage-adapter/_module-exports.js";
 import { MultipartParsingError } from "@/http-router/contracts/temp-file-storage-adapter.errors.js";
 import { ToTempFileStorageAdapter } from "@/http-router/implementations/adapters/to-temp-file-storage-adapter/_module-exports.js";
@@ -211,6 +212,83 @@ describe(
                 "file-1_docs_a.txt",
                 "file-2_docs_b.txt",
             ]);
+        });
+
+        test("Should convert multipartSettings FileSize values into parser byte limits", async () => {
+            const limitedRouter = new HttpRouter({
+                router: defaultHttpRouterAdapter(),
+                middlewares: withTempFileStorage({
+                    adapter: new ToTempFileStorageAdapter(
+                        new MemoryFileStorageAdapter(map),
+                    ),
+                    multipartSettings: { maxFileSize: FileSize.fromBytes(4) },
+                }),
+            });
+            limitedRouter.endpoint({
+                url: "/upload",
+                method: ["POST"],
+                handler: ({ text }) => text("stored"),
+            });
+
+            const response = await limitedRouter.fetch(
+                createUploadRequest("/upload", (formData) => {
+                    formData.append(
+                        "upload",
+                        new File(["hello"], "hello.txt", {
+                            type: "text/plain",
+                        }),
+                    );
+                }),
+            );
+
+            expect(response.status).toBe(500);
+            expect(map.size).toBe(0);
+        });
+
+        test("Should pass maxParts to the parser", async () => {
+            const limitedRouter = new HttpRouter({
+                router: defaultHttpRouterAdapter(),
+                middlewares: withTempFileStorage({
+                    adapter: new ToTempFileStorageAdapter(
+                        new MemoryFileStorageAdapter(map),
+                    ),
+                    multipartSettings: { maxParts: 1 },
+                }),
+            });
+            limitedRouter.endpoint({
+                url: "/upload",
+                method: ["POST"],
+                handler: ({ text }) => text("parsed"),
+            });
+
+            const response = await limitedRouter.fetch(
+                createUploadRequest("/upload", (formData) => {
+                    formData.append("first", "1");
+                    formData.append("second", "2");
+                }),
+            );
+
+            expect(response.status).toBe(500);
+        });
+
+        test("Should apply the default multipart limits", async () => {
+            router.endpoint({
+                url: "/upload",
+                method: ["POST"],
+                handler: ({ text }) => text("stored"),
+            });
+
+            const response = await router.fetch(
+                createUploadRequest("/upload", (formData) => {
+                    formData.append(
+                        "upload",
+                        new File([new Uint8Array(2_000_001)], "big.bin"),
+                    );
+                }),
+            );
+
+            expect(response.status).toBe(500);
+            expect(map.size).toBe(0);
         });
 
         test("Should pass non-multipart requests through to the handler unchanged", async () => {

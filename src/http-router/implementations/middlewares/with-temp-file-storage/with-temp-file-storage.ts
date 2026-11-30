@@ -8,18 +8,72 @@ import {
 } from "@remix-run/multipart-parser/future";
 import { v4 } from "uuid";
 
+import { TO_BYTES } from "@/file-size/contracts/_module-exports.js";
+import { FileSize } from "@/file-size/implementations/_module-exports.js";
 import { MultipartParsingError } from "@/http-router/contracts/temp-file-storage-adapter.errors.js";
 import { collectMultipartFields } from "@/http-router/implementations/middlewares/with-temp-file-storage/collect-multipart-fields.js";
 import { ParsedMultipartRequest } from "@/http-router/implementations/middlewares/with-temp-file-storage/parsed-multipart-request.js";
 import { resolveInvocable } from "@/utilities/_module-exports.js";
 
-import type { MultipartParserOptions } from "@remix-run/multipart-parser/future";
-
+import type { IFileSize } from "@/file-size/contracts/_module-exports.js";
 import type {
     ITempFileStorageAdapter,
     WinterTcMiddleware,
 } from "@/http-router/contracts/_module-exports.js";
 import type { Invocable } from "@/utilities/_module-exports.js";
+
+/**
+ * Limits applied to a `multipart/form-data` request. The defaults match
+ * `parseMultipartRequest` from `@remix-run/multipart-parser`.
+ *
+ * IMPORT_PATH: `"eridu-tech/http-router/middlewares"`
+ * @group Implementations
+ */
+export type MultipartParserSettings = {
+    /**
+     * Maximum allowed size of a single part header.
+     *
+     * @default
+     * ```ts
+     * import { FileSize } from "eridu-tech/file-size";
+     *
+     * FileSize.fromKiloBytes(8)
+     * ```
+     */
+    maxHeaderSize?: IFileSize;
+
+    /**
+     * Maximum allowed size of a single part.
+     *
+     * @default
+     * ```ts
+     * import { FileSize } from "eridu-tech/file-size";
+     *
+     * FileSize.fromMegaBytes(2)
+     * ```
+     */
+    maxFileSize?: IFileSize;
+
+    /**
+     * Maximum allowed number of parts in the request.
+     *
+     * @default 1000
+     */
+    maxParts?: number;
+
+    /**
+     * Maximum allowed size of all part content combined, derived from
+     * `maxFileSize`.
+     *
+     * @default
+     * ```ts
+     * import { FileSize } from "eridu-tech/file-size";
+     *
+     * FileSize.fromFileSize(maxFileSize).multiply(20).addMegaBytes(1)
+     * ```
+     */
+    maxTotalSize?: IFileSize;
+};
 
 /**
  * Settings for {@link withTempFileStorage}.
@@ -37,7 +91,7 @@ export type WithTempFileStorageSettings = {
      * Limits and behavior passed to the multipart parser, such as
      * `maxFileSize`, `maxParts`, and `maxTotalSize`.
      */
-    multipartSettings?: MultipartParserOptions;
+    multipartSettings?: MultipartParserSettings;
 
     /**
      * Creates unique ids for stored files and for parts without a field name.
@@ -45,6 +99,11 @@ export type WithTempFileStorageSettings = {
      */
     createFileId?: Invocable<[], string>;
 };
+
+/**
+ * @internal
+ */
+const MAX_TOTAL_SIZE_ALLOWANCE = 20;
 
 /**
  * Middleware that parses `multipart/form-data` requests before they reach
@@ -67,7 +126,18 @@ export type WithTempFileStorageSettings = {
 export function withTempFileStorage(
     settings: WithTempFileStorageSettings,
 ): WinterTcMiddleware {
-    const { adapter, createFileId = () => v4(), multipartSettings } = settings;
+    const {
+        adapter,
+        createFileId = () => v4(),
+        multipartSettings: {
+            maxHeaderSize = FileSize.fromKiloBytes(8),
+            maxFileSize = FileSize.fromMegaBytes(2),
+            maxParts = 1000,
+            maxTotalSize = FileSize.fromFileSize(maxFileSize)
+                .multiply(MAX_TOTAL_SIZE_ALLOWANCE)
+                .addMegaBytes(1),
+        } = {},
+    } = settings;
     const resolvedCreateFileId = resolveInvocable(createFileId);
 
     return async (request, next) => {
@@ -79,7 +149,12 @@ export function withTempFileStorage(
                 request,
                 adapter,
                 createFileId: resolvedCreateFileId,
-                multipartSettings,
+                multipartSettings: {
+                    maxHeaderSize: maxHeaderSize[TO_BYTES](),
+                    maxFileSize: maxFileSize[TO_BYTES](),
+                    maxParts,
+                    maxTotalSize: maxTotalSize[TO_BYTES](),
+                },
             });
             return await next(
                 new ParsedMultipartRequest(request, multipartFields),
