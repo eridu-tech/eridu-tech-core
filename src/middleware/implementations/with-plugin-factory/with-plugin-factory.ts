@@ -39,6 +39,11 @@ export function withPluginFactory(enhance_: Enhance): WithPlugin {
 }
 
 /**
+ * Default {@link WithPlugin} implementation.
+ *
+ * Applies plugins to a copy of the instance, leaving the original untouched. Plugins run
+ * in reverse order so the first listed plugin wraps outermost.
+ *
  * IMPORT_PATH: `eridu-tech/middleware`
  * @group Implementations
  */

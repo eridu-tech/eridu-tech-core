@@ -10,16 +10,14 @@ import type {
 } from "@/utilities/_module-exports.js";
 
 /**
- * Represents the next middleware function in the chain.
+ * Continues the chain to the next middleware, or to the wrapped function for the last one.
  *
- * When invoked, continues execution to the next middleware or the final function.
- * Allows middleware to decide whether to proceed with execution and with what arguments.
+ * Accepts optional replacement arguments, so each middleware can change what runs next.
  *
- * @typeParam TParameters - Type of arguments passed through the middleware chain
- * @typeParam TReturn - Type of value returned from the function
+ * @typeParam TParameters - Argument tuple of the wrapped function
+ * @typeParam TReturn - Return type of the wrapped function
  *
  * @see {@link MiddlewareArgs | `MiddlewareArgs`}
- * @see {@link MiddlewareFn | `MiddlewareFn`}
  *
  * IMPORT_PATH: `eridu-tech/middleware/contracts`
  * @group Contracts
@@ -30,16 +28,12 @@ export type NextFn<
 > = InvocableFn<[args?: TParameters], TReturn>;
 
 /**
- * Arguments passed to middleware functions during execution.
+ * Values available to every middleware.
  *
- * Contains the original function arguments, a reference to the next middleware in the chain.
- *
- * @typeParam TParameters - Type of arguments passed to the function
- * @typeParam TReturn - Type of value returned from the function
+ * @typeParam TParameters - Argument tuple of the wrapped function
+ * @typeParam TReturn - Return type of the wrapped function
  *
  * @see {@link NextFn | `NextFn`}
- * @see {@link MiddlewareFn | `MiddlewareFn`}
- * @see {@link IContext | `IContext`}
  *
  * IMPORT_PATH: `eridu-tech/middleware/contracts`
  * @group Contracts
@@ -48,32 +42,24 @@ export type MiddlewareArgs<
     TParameters extends Array<unknown> = Array<unknown>,
     TReturn = unknown,
 > = {
-    /**
-     * The arguments passed to the original function
-     */
+    /** Arguments passed to the wrapped function. */
     args: TParameters;
 
-    /**
-     * Function to call the next middleware or final function
-     */
+    /** Runs the next middleware, or the wrapped function. */
     next: NextFn<TParameters, TReturn>;
 
-    /**
-     * The name of the function.
-     */
+    /** Name of the wrapped function. */
     name: string;
 };
 
 /**
- * Middleware implementation as an object with invocation method.
+ * Object-form middleware: an `invoke` method plus an optional execution priority.
  *
- * Allows middleware to be defined as a class or object with an `invoke` method.
- * The priority property determines the order of execution (lower priority executes first).
+ * Lower `priority` runs first; defaults to `0`.
  *
- * @typeParam TParameters - Type of arguments passed to the function
- * @typeParam TReturn - Type of value returned from the function
+ * @typeParam TParameters - Argument tuple of the wrapped function
+ * @typeParam TReturn - Return type of the wrapped function
  *
- * @see {@link MiddlewareFn | `MiddlewareFn`}
  * @see {@link Middleware | `Middleware`}
  *
  * IMPORT_PATH: `eridu-tech/middleware/contracts`
@@ -88,13 +74,12 @@ export type IMiddlewareObject<
 };
 
 /**
- * Middleware implementation as a function.
+ * Function-form middleware.
  *
- * A function-based middleware that receives {@link MiddlewareArgs | `MiddlewareArgs`} and returns the result
- * of processing. This is the most common and flexible way to define middleware.
+ * Receives {@link MiddlewareArgs | `MiddlewareArgs`} and returns the result of the chain.
  *
- * @typeParam TParameters - Type of arguments passed to the function
- * @typeParam TReturn - Type of value returned from the function
+ * @typeParam TParameters - Argument tuple of the wrapped function
+ * @typeParam TReturn - Return type of the wrapped function
  *
  * IMPORT_PATH: `eridu-tech/middleware/contracts`
  * @group Contracts
@@ -105,21 +90,15 @@ export type MiddlewareFn<
 > = InvocableFn<[args: MiddlewareArgs<TParameters, TReturn>], TReturn>;
 
 /**
- * Defines a middleware function with type inference.
+ * Types a middleware function and returns it unchanged.
  *
- * A convenience helper that ensures the provided handler conforms to the
- * {@link MiddlewareFn} signature while preserving exact parameter and
- * return types. This allows TypeScript to infer narrower types for
- * `TParameters` and `TReturn` without needing explicit generic annotations
- * on the handler.
+ * Lets TypeScript infer `TParameters` and `TReturn` from the handler instead of
+ * requiring explicit generics.
  *
- * Use this when defining middleware functions to get accurate type checking
- * and IntelliSense without sacrificing type safety.
- *
- * @typeParam TParameters - Type of arguments passed through the middleware chain
- * @typeParam TReturn - Type of value returned from the function
- * @param middleware - A function conforming to {@link MiddlewareFn}.
- * @returns The same handler, typed as {@link MiddlewareFn}.
+ * @typeParam TParameters - Argument tuple of the wrapped function
+ * @typeParam TReturn - Return type of the wrapped function
+ * @param middleware - Handler conforming to {@link MiddlewareFn}
+ * @returns The same handler, typed as {@link MiddlewareFn}
  *
  * IMPORT_PATH: `eridu-tech/middleware/contracts`
  * @group Contracts
@@ -134,24 +113,14 @@ export function defineMiddleware<
 }
 
 /**
- * A middleware in the execution chain.
+ * A middleware, either a function ({@link MiddlewareFn}) or an object ({@link IMiddlewareObject}).
  *
- * Can be either a function or an object implementation. Both forms have access to
- * the original arguments, the next middleware function.
+ * Middleware runs in priority order (lower first) and can change the arguments passed
+ * to `next`, skip the rest of the chain, or replace the returned value.
  *
- * Middlewares are executed in order of priority (lower priority first), and each
- * middleware can:
- * - Log or monitor function calls
- * - Modify arguments before passing to next middleware
- * - Cache results
- * - Handle errors
- * - Modify return values
+ * @typeParam TParameters - Argument tuple of the wrapped function
+ * @typeParam TReturn - Return type of the wrapped function
  *
- * @typeParam TParameters - Type of arguments passed to the function
- * @typeParam TReturn - Type of value returned from the function
- *
- * @see {@link MiddlewareFn | `MiddlewareFn`}
- * @see {@link IMiddlewareObject | `IMiddlewareObject`}
  * @see {@link MiddlewareArgs | `MiddlewareArgs`}
  *
  * IMPORT_PATH: `eridu-tech/middleware/contracts`
@@ -165,23 +134,20 @@ export type Middleware<
     | IMiddlewareObject<TParameters, TReturn>;
 
 /**
- * Function that applies a middleware chain to an invocable function or object.
+ * Wraps an invocable with a middleware chain.
  *
- * Wraps the provided invocable with the specified middlewares, creating a new function
- * that executes all middlewares in priority order before delegating to the original
- * invocable.
+ * Returns a new function that runs all middleware in priority order before
+ * delegating to the original invocable; the original is left untouched.
  *
- * @typeParam TParameters - Type of arguments passed to the invocable
- * @typeParam TReturn - Type of value returned from the invocable
+ * @typeParam TParameters - Argument tuple of the wrapped invocable
+ * @typeParam TReturn - Return type of the wrapped invocable
  *
- * @param invocable - The function or object to wrap with middleware
- * @param middlewares - One or more middleware to apply, executed in priority order
+ * @param invocable - Function or object to wrap
+ * @param middlewares - One or more middleware, executed in priority order
  *
- * @returns A new invocable function that applies the middleware chain
+ * @returns A new function applying the middleware chain
  *
- * @see {@link UseFactorySettings | `UseFactorySettings`}
  * @see {@link Middleware | `Middleware`}
- * @see {@link Invocable | `Invocable`}
  *
  * IMPORT_PATH: `eridu-tech/middleware/contracts`
  * @group Contracts

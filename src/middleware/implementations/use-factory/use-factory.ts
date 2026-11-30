@@ -110,6 +110,11 @@ export function useFactory(): Use {
 }
 
 /**
+ * Default {@link Use} implementation.
+ *
+ * Middleware runs in ascending priority (default `0`); equal priorities keep their
+ * given order. The innermost middleware calls the wrapped invocable through `next`.
+ *
  * IMPORT_PATH: `eridu-tech/middleware`
  * @group Implementations
  */

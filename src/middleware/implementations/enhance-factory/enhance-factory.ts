@@ -51,6 +51,12 @@ export function enhanceFactory(use_: Use): Enhance {
 }
 
 /**
+ * Default {@link Enhance} implementation, built on {@link use}.
+ *
+ * Replaces `obj[field]` with a middleware-wrapped version bound to `obj`, keeping the
+ * original method name. Does nothing when the field is `undefined` and throws a
+ * `TypeError` when it is not a function.
+ *
  * IMPORT_PATH: `eridu-tech/middleware`
  * @group Implementations
  */

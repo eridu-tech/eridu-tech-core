@@ -6,13 +6,9 @@ import type { Middleware } from "@/middleware/contracts/use.contract.js";
 import type { InvocableFn, OneOrMore } from "@/utilities/_module-exports.js";
 
 /**
- * Extracts the keys of an object whose values are invocable functions.
+ * Method names of `TInstance` whose values are invocable.
  *
- * This utility type filters the keys of `TInstance` to only include those
- * that are functions, enabling type-safe method selection when applying
- * middleware to specific methods of an object.
- *
- * @typeParam TInstance - The object type to extract method names from
+ * @typeParam TInstance - Object type to extract method names from
  *
  * IMPORT_PATH: `eridu-tech/middleware/contracts`
  * @group Contracts
@@ -27,13 +23,9 @@ export type InferMethodNames<TInstance> = {
 }[keyof TInstance];
 
 /**
- * Infers the parameter tuple type from an invocable function or method.
+ * Argument tuple of an invocable.
  *
- * Given an invocable value, extracts its arguments as a tuple type.
- * This is used internally by the middleware system to derive the correct
- * type parameters for middleware from the enhanced method's signature.
- *
- * @typeParam TValue - The invocable type to extract parameters from
+ * @typeParam TValue - Invocable type to extract parameters from
  *
  * IMPORT_PATH: `eridu-tech/middleware/contracts`
  * @group Contracts
@@ -42,13 +34,9 @@ export type InferParameters<TValue> =
     TValue extends InvocableFn<infer R, any> ? R : never;
 
 /**
- * Infers the return type from an invocable function or method.
+ * Return type of an invocable.
  *
- * Given an invocable value, extracts its return type.
- * This is used internally by the middleware system to derive the correct
- * type parameters for middleware from the enhanced method's return type.
- *
- * @typeParam TValue - The invocable type to extract the return type from
+ * @typeParam TValue - Invocable type to extract the return type from
  *
  * IMPORT_PATH: `eridu-tech/middleware/contracts`
  * @group Contracts
@@ -57,31 +45,22 @@ export type InferReturn<TValue> =
     TValue extends InvocableFn<Array<any>, infer R> ? R : never;
 
 /**
- * Enhances a method on an object by wrapping it with one or more middleware.
+ * Wraps a method on an object with one or more middleware, in place.
  *
- * Unlike {@link Use | `Use`}, which creates a new standalone wrapped function,
- * `Enhance` mutates the target object **in-place** by replacing `obj[field]` with
- * a version that runs through the middleware chain before delegating to the
- * original method.
+ * `obj[field]` is replaced by a version that runs the middleware chain before the
+ * original method, so callers keep invoking the method as before. Works with object
+ * literal, static, instance and prototype methods.
  *
- * This is useful for augmenting existing class instances or objects with
- * cross-cutting concerns (logging, caching, retry, metrics, etc.) without
- * changing their public API — callers continue to invoke the method the same way.
+ * @typeParam TInstance - Type of the object containing the method
+ * @typeParam TField - Name of the method to wrap
  *
- * `Enhance` works with object literal methods, static class methods, class instance methods, class prototype methods.
+ * @param obj - Object whose method is enhanced
+ * @param field - Method to wrap with middleware
+ * @param middlewares - One or more middleware, executed in priority order
  *
- * @typeParam TInstance - The type of the object containing the method
- * @typeParam TField - The method name (constrained to invocable keys of `TInstance`)
+ * @returns `void` — `obj[field]` is replaced directly
  *
- * @param obj - The target object whose method will be enhanced
- * @param field - The name of the method to wrap with middleware
- * @param middlewares - One or more middleware to apply, executed in priority order
- *
- * @returns `void` — the object is mutated directly
- *
- * @see {@link Use | `Use`} — creates a new wrapped function without mutation
- * @see {@link Middleware | `Middleware`} — the middleware type
- * @see {@link enhanceFactory | `enhanceFactory`} — factory to create an `Enhance` function
+ * @see {@link Use | `Use`} — returns a new wrapped function instead of mutating
  *
  * IMPORT_PATH: `eridu-tech/middleware/contracts`
  * @group Contracts
