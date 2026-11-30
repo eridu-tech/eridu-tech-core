@@ -143,28 +143,17 @@ export class MongdobRateLimiter
      * Note the `init` method needs to be called once before using the adapter.
      */
     async init(): Promise<void> {
-        // Should throw if the index already exists thats why the try catch is used.
-        try {
-            await this.collection.createIndex(
-                {
-                    key: 1,
-                },
-                {
-                    unique: true,
-                },
-            );
-        } catch {
-            /* EMPTY */
-        }
-
-        // Should throw if the index already exists thats why the try catch is used.
-        try {
-            await this.collection.createIndex("expiration", {
-                expireAfterSeconds: 0,
-            });
-        } catch {
-            /* EMPTY */
-        }
+        await this.collection.createIndex(
+            {
+                key: 1,
+            },
+            {
+                unique: true,
+            },
+        );
+        await this.collection.createIndex("expiration", {
+            expireAfterSeconds: 0,
+        });
     }
 
     /**
@@ -172,19 +161,7 @@ export class MongdobRateLimiter
      * Note all rate-limiter data will be removed.
      */
     async deInit(): Promise<void> {
-        // Should throw if the collection already does not exists thats why the try catch is used.
-        try {
-            await this.collection.dropIndexes();
-        } catch {
-            /* EMPTY */
-        }
-
-        // Should throw if the collection already does not exists thats why the try catch is used.
-        try {
-            await this.collection.drop();
-        } catch {
-            /* EMPTY */
-        }
+        await this.collection.drop();
     }
 
     /**
