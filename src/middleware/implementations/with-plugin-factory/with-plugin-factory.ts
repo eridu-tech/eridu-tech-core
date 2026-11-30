@@ -29,8 +29,9 @@ export function withPluginFactory(enhance_: Enhance): WithPlugin {
         for (const plugin of resolveOneOrMore(plugins).reverse()) {
             callInvocable(
                 plugin,
-                copyOfInstance,
-                enhance_,
+                (field, middlewares) => {
+                    enhance_(copyOfInstance, field, middlewares);
+                },
                 getConstructorName(instance),
             );
         }

@@ -2,7 +2,12 @@
  * @module Middleware
  */
 
-import type { Enhance } from "@/middleware/contracts/enhance.contract.js";
+import type {
+    InferMethodNames,
+    InferParameters,
+    InferReturn,
+} from "@/middleware/contracts/enhance.contract.js";
+import type { Middleware } from "@/middleware/contracts/use.contract.js";
 import type {
     InvocableFn,
     IInvocableObject,
@@ -10,7 +15,31 @@ import type {
 } from "@/utilities/_module-exports.js";
 
 /**
- * Arguments passed to every plugin.
+ * Applies middleware to a method of the plugin's instance.
+ *
+ * Plugins call it as `enhance(field, middlewares)`; {@link WithPlugin} supplies the
+ * instance, so plugins never touch it directly.
+ *
+ * @typeParam TInstance - Type of the instance being configured
+ *
+ * IMPORT_PATH: `eridu-tech/middleware/contracts`
+ * @group Contracts
+ */
+export type PluginEnhance<TInstance> = <
+    TField extends InferMethodNames<TInstance>,
+>(
+    field: TField,
+    middlewares: OneOrMore<
+        Middleware<
+            InferParameters<TInstance[TField]>,
+            InferReturn<TInstance[TField]>
+        >
+    >,
+) => void;
+
+/**
+ * Arguments passed to every plugin: an instance-bound {@link PluginEnhance} and the
+ * class name.
  *
  * @typeParam TInstance - Type of the instance being configured
  *
@@ -18,21 +47,19 @@ import type {
  * @group Contracts
  */
 export type PluginArgs<TInstance = unknown> = [
-    currentInstance: TInstance,
-    enhance: Enhance,
+    enhance: PluginEnhance<TInstance>,
     className: string,
 ];
 
 /**
- * Function-form plugin, invoked as `(instance, enhance, className) => void`.
+ * Function-form plugin.
  *
  * Suited to simple, stateless configuration. Use {@link IPluginObject} when the
  * plugin needs its own state or dependencies.
  *
  * @typeParam TInstance - Type of the instance being configured
  *
- * @param instance - Instance to configure
- * @param enhance - {@link Enhance} utility for wrapping methods with middleware
+ * @param enhance - Instance-bound {@link PluginEnhance} for wrapping methods
  * @param className - Name of the instance's class
  *
  * IMPORT_PATH: `eridu-tech/middleware/contracts`
@@ -69,7 +96,7 @@ export type Plugin<TInstance> = PluginFn<TInstance> | IPluginObject<TInstance>;
  * Applies one or more plugins to an instance.
  *
  * Plugins run last-to-first, so the first listed plugin wraps outermost. Each receives
- * the same copy of the instance, an {@link Enhance} utility and the class name.
+ * an instance-bound {@link PluginEnhance} and the class name.
  *
  * @typeParam TInstance - Type of the instance being configured
  *
@@ -79,7 +106,7 @@ export type Plugin<TInstance> = PluginFn<TInstance> | IPluginObject<TInstance>;
  * @returns A configured copy of `instance`
  *
  * @see {@link Plugin | `Plugin`}
- * @see {@link Enhance | `Enhance`}
+ * @see {@link PluginEnhance | `PluginEnhance`}
  *
  * IMPORT_PATH: `eridu-tech/middleware/contracts`
  * @group Contracts

@@ -3,7 +3,6 @@ import { afterEach, describe, expect, test, vi } from "vitest";
 import { enhanceFactory } from "@/middleware/implementations/enhance-factory/enhance-factory.js";
 import { useFactory } from "@/middleware/implementations/use-factory/_module.js";
 import { withPluginFactory } from "@/middleware/implementations/with-plugin-factory/with-plugin-factory.js";
-import { getConstructorName } from "@/utilities/_module-exports.js";
 
 import type {
     Enhance,
@@ -33,11 +32,8 @@ describe(
 
             const middlewareA = vi.fn<MiddlewareFn<[value: string], void>>();
 
-            const plugin: PluginFn<typeof objectLiteral> = (
-                instance,
-                enhanceFn,
-            ) => {
-                enhanceFn(instance, "methodA", middlewareA);
+            const plugin: PluginFn<typeof objectLiteral> = (enhanceFn) => {
+                enhanceFn("methodA", middlewareA);
             };
 
             withPlugin(objectLiteral, plugin);
@@ -56,11 +52,8 @@ describe(
 
             const middlewareA = vi.fn<MiddlewareFn<[value: string], void>>();
 
-            const plugin: PluginFn<typeof objectLiteral> = (
-                instance,
-                enhanceFn,
-            ) => {
-                enhanceFn(instance, "methodA", middlewareA);
+            const plugin: PluginFn<typeof objectLiteral> = (enhanceFn) => {
+                enhanceFn("methodA", middlewareA);
             };
 
             const enhancedInstance = withPlugin(objectLiteral, plugin);
@@ -82,11 +75,8 @@ describe(
 
             const middlewareA = vi.fn<MiddlewareFn<[value: string], void>>();
 
-            const plugin: PluginFn<typeof objectLiteral> = (
-                instance,
-                enhanceFn,
-            ) => {
-                enhanceFn(instance, "methodA", middlewareA);
+            const plugin: PluginFn<typeof objectLiteral> = (enhanceFn) => {
+                enhanceFn("methodA", middlewareA);
             };
 
             const methodName = objectLiteral.methodA.name;
@@ -113,8 +103,8 @@ describe(
 
             const middlewareA = vi.fn<MiddlewareFn<[value: string], void>>();
 
-            const plugin: PluginFn<Test> = (inst, enhanceFn) => {
-                enhanceFn(inst, "methodA", middlewareA);
+            const plugin: PluginFn<Test> = (enhanceFn) => {
+                enhanceFn("methodA", middlewareA);
             };
 
             withPlugin(instance, plugin);
@@ -134,8 +124,8 @@ describe(
 
             const middlewareA = vi.fn<MiddlewareFn<[value: string], void>>();
 
-            const plugin: PluginFn<Test> = (inst, enhanceFn) => {
-                enhanceFn(inst, "methodA", middlewareA);
+            const plugin: PluginFn<Test> = (enhanceFn) => {
+                enhanceFn("methodA", middlewareA);
             };
 
             const enhancedInstance = withPlugin(instance, plugin);
@@ -159,8 +149,8 @@ describe(
 
             const middlewareA = vi.fn<MiddlewareFn<[value: string], void>>();
 
-            const plugin: PluginFn<Test> = (inst, enhanceFn) => {
-                enhanceFn(inst, "methodA", middlewareA);
+            const plugin: PluginFn<Test> = (enhanceFn) => {
+                enhanceFn("methodA", middlewareA);
             };
 
             const enhancedInstance = withPlugin(instance, plugin);
@@ -319,8 +309,8 @@ describe(
 
             const executionOrder: Array<string> = [];
 
-            const pluginA: PluginFn<typeof obj> = (instance, enhanceFn) => {
-                enhanceFn(instance, "method", ({ args, next }) => {
+            const pluginA: PluginFn<typeof obj> = (enhanceFn) => {
+                enhanceFn("method", ({ args, next }) => {
                     executionOrder.push("middlewareA before");
                     const result = next(args);
                     executionOrder.push("middlewareA after");
@@ -328,8 +318,8 @@ describe(
                 });
             };
 
-            const pluginB: PluginFn<typeof obj> = (instance, enhanceFn) => {
-                enhanceFn(instance, "method", ({ args, next }) => {
+            const pluginB: PluginFn<typeof obj> = (enhanceFn) => {
+                enhanceFn("method", ({ args, next }) => {
                     executionOrder.push("middlewareB before");
                     const result = next(args);
                     executionOrder.push("middlewareB after");
@@ -346,24 +336,6 @@ describe(
                 "middlewareB after",
                 "middlewareA after",
             ]);
-        });
-        test("Should call a single plugin when provided directly (not wrapped in an array)", () => {
-            const enhance = vi.fn() as Enhance;
-            const withPlugin = withPluginFactory(enhance);
-
-            const obj = {
-                method(_value: string): void {},
-            };
-
-            const plugin = vi.fn<PluginFn<typeof obj>>();
-
-            withPlugin(obj, plugin);
-
-            expect(plugin).toHaveBeenCalledExactlyOnceWith(
-                obj,
-                enhance,
-                getConstructorName(obj),
-            );
         });
     },
 );
