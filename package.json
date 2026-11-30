@@ -375,6 +375,14 @@
             "types": "./dist/http-router/implementations/middlewares/_module-exports.d.ts",
             "import": "./dist/http-router/implementations/middlewares/_module-exports.js"
         },
+        "./http-router/to-temp-file-storage-adapter": {
+            "types": "./dist/http-router/implementations/adapters/to-temp-file-storage-adapter/_module-exports.d.ts",
+            "import": "./dist/http-router/implementations/adapters/to-temp-file-storage-adapter/_module-exports.js"
+        },
+        "./lazy-file": {
+            "types": "./dist/lazy-file/_module-export.d.ts",
+            "import": "./dist/lazy-file/_module-export.js"
+        },
         "./lock": {
             "types": "./dist/lock/implementations/derivables/_module-exports.d.ts",
             "import": "./dist/lock/implementations/derivables/_module-exports.js"
@@ -823,6 +831,7 @@
     },
     "dependencies": {
         "@lukeed/ms": "^2.0.2",
+        "@remix-run/multipart-parser": "^1.1.2",
         "escape-string-regexp": "^5.0.0",
         "etag": "^1.8.1",
         "eventemitter3": "^5.0.4",

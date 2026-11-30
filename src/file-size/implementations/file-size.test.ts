@@ -47,6 +47,16 @@ describe(
             });
         });
 
+        describe("static method: fromFileSize", () => {
+            test("Should create a file size from an IFileSize", () => {
+                expect(
+                    FileSize.fromFileSize({
+                        [TO_BYTES]: () => 1_500,
+                    }).toBytes(),
+                ).toBe(1_500);
+            });
+        });
+
         test("Should clamp negative values to zero", () => {
             expect(FileSize.fromBytes(-1).toBytes()).toBe(0);
             expect(FileSize.fromKiloBytes(-1).toBytes()).toBe(0);
@@ -158,6 +168,171 @@ describe(
                 expect(
                     FileSize.fromKiloBytes(2).lte(FileSize.fromKiloBytes(1)),
                 ).toBe(false);
+            });
+        });
+
+        describe("method: addBytes", () => {
+            test("Should increase the size by bytes", () => {
+                expect(FileSize.fromBytes(100).addBytes(50).toBytes()).toBe(
+                    150,
+                );
+            });
+        });
+
+        describe("method: addKiloBytes", () => {
+            test("Should increase the size by kilobytes", () => {
+                expect(
+                    FileSize.fromKiloBytes(1).addKiloBytes(2).toBytes(),
+                ).toBe(3_000);
+            });
+        });
+
+        describe("method: addMegaBytes", () => {
+            test("Should increase the size by megabytes", () => {
+                expect(
+                    FileSize.fromMegaBytes(1).addMegaBytes(2).toBytes(),
+                ).toBe(3_000_000);
+            });
+        });
+
+        describe("method: addGigaBytes", () => {
+            test("Should increase the size by gigabytes", () => {
+                expect(
+                    FileSize.fromGigaBytes(1).addGigaBytes(2).toBytes(),
+                ).toBe(3_000_000_000);
+            });
+        });
+
+        describe("method: addTeraBytes", () => {
+            test("Should increase the size by terabytes", () => {
+                expect(
+                    FileSize.fromTeraBytes(1).addTeraBytes(2).toBytes(),
+                ).toBe(3_000_000_000_000);
+            });
+        });
+
+        describe("method: addPetaBytes", () => {
+            test("Should increase the size by petabytes", () => {
+                expect(
+                    FileSize.fromPetaBytes(1).addPetaBytes(2).toBytes(),
+                ).toBe(3_000_000_000_000_000);
+            });
+        });
+
+        describe("method: addFileSize", () => {
+            test("Should increase the size by an IFileSize", () => {
+                expect(
+                    FileSize.fromBytes(1_000)
+                        .addFileSize({ [TO_BYTES]: () => 500 })
+                        .toBytes(),
+                ).toBe(1_500);
+            });
+        });
+
+        describe("method: subtractBytes", () => {
+            test("Should decrease the size by bytes", () => {
+                expect(
+                    FileSize.fromBytes(100).subtractBytes(40).toBytes(),
+                ).toBe(60);
+            });
+        });
+
+        describe("method: subtractKiloBytes", () => {
+            test("Should decrease the size by kilobytes", () => {
+                expect(
+                    FileSize.fromKiloBytes(3).subtractKiloBytes(2).toBytes(),
+                ).toBe(1_000);
+            });
+        });
+
+        describe("method: subtractMegaBytes", () => {
+            test("Should decrease the size by megabytes", () => {
+                expect(
+                    FileSize.fromMegaBytes(3).subtractMegaBytes(2).toBytes(),
+                ).toBe(1_000_000);
+            });
+        });
+
+        describe("method: subtractGigaBytes", () => {
+            test("Should decrease the size by gigabytes", () => {
+                expect(
+                    FileSize.fromGigaBytes(3).subtractGigaBytes(2).toBytes(),
+                ).toBe(1_000_000_000);
+            });
+        });
+
+        describe("method: subtractTeraBytes", () => {
+            test("Should decrease the size by terabytes", () => {
+                expect(
+                    FileSize.fromTeraBytes(3).subtractTeraBytes(2).toBytes(),
+                ).toBe(1_000_000_000_000);
+            });
+        });
+
+        describe("method: subtractPetaBytes", () => {
+            test("Should decrease the size by petabytes", () => {
+                expect(
+                    FileSize.fromPetaBytes(3).subtractPetaBytes(2).toBytes(),
+                ).toBe(1_000_000_000_000_000);
+            });
+        });
+
+        describe("method: subtractFileSize", () => {
+            test("Should decrease the size by an IFileSize", () => {
+                expect(
+                    FileSize.fromBytes(1_000)
+                        .subtractFileSize({ [TO_BYTES]: () => 400 })
+                        .toBytes(),
+                ).toBe(600);
+            });
+
+            test("Should clamp the result to zero when the result is negative", () => {
+                expect(
+                    FileSize.fromBytes(100)
+                        .subtractFileSize({ [TO_BYTES]: () => 500 })
+                        .toBytes(),
+                ).toBe(0);
+                expect(
+                    FileSize.fromBytes(100).subtractBytes(500).toBytes(),
+                ).toBe(0);
+                expect(
+                    FileSize.fromBytes(100).subtractKiloBytes(1).toBytes(),
+                ).toBe(0);
+            });
+        });
+
+        describe("method: multiply", () => {
+            test("Should multiply the size", () => {
+                expect(FileSize.fromKiloBytes(1).multiply(3).toBytes()).toBe(
+                    3_000,
+                );
+            });
+
+            test("Should round the result", () => {
+                expect(FileSize.fromBytes(10).multiply(1.5).toBytes()).toBe(15);
+                expect(FileSize.fromBytes(10).multiply(1.55).toBytes()).toBe(
+                    16,
+                );
+            });
+
+            test("Should clamp the result to zero when negative", () => {
+                expect(FileSize.fromKiloBytes(1).multiply(-1).toBytes()).toBe(
+                    0,
+                );
+            });
+        });
+
+        describe("method: divide", () => {
+            test("Should divide the size", () => {
+                expect(FileSize.fromKiloBytes(1).divide(4).toBytes()).toBe(250);
+            });
+
+            test("Should round the result", () => {
+                expect(FileSize.fromBytes(1_000).divide(3).toBytes()).toBe(333);
+            });
+
+            test("Should clamp the result to zero when negative", () => {
+                expect(FileSize.fromKiloBytes(1).divide(-1).toBytes()).toBe(0);
             });
         });
 

@@ -1,7 +1,10 @@
 /**
  * @module FileStorage
  */
-import { isBytesArrayEqualityTester } from "@/test-utilities/functions/_module.js";
+import {
+    encode,
+    isBytesArrayEqualityTester,
+} from "@/test-utilities/functions/_module.js";
 
 import type { beforeEach, ExpectStatic, SuiteAPI, TestAPI } from "vitest";
 
@@ -57,7 +60,7 @@ export function fileStorageSerdeTestSuite(
         });
         test("Should allow get data from a deserialized file instance", async () => {
             const file = fileStorage.create("a.txt");
-            const data = new Uint8Array(Buffer.from("CONTENT", "utf8"));
+            const data = encode("CONTENT");
             await file.put({ data });
             const deserializedFile = serde.deserialize<IFile>(
                 serde.serialize(file),
@@ -69,13 +72,13 @@ export function fileStorageSerdeTestSuite(
         });
         test("Should allow update data on a deserialized file instance", async () => {
             const file = fileStorage.create("a.txt");
-            const data = new Uint8Array(Buffer.from("CONTENT", "utf8"));
+            const data = encode("CONTENT");
             await file.put({ data });
             const deserializedFile = serde.deserialize<IFile>(
                 serde.serialize(file),
             );
 
-            const newData = new Uint8Array(Buffer.from("NEW_CONTENT", "utf8"));
+            const newData = encode("NEW_CONTENT");
             await deserializedFile.put({
                 data: newData,
             });
@@ -85,13 +88,13 @@ export function fileStorageSerdeTestSuite(
         });
         test("Should allow put data on a deserialized file instance", async () => {
             const file = fileStorage.create("a.txt");
-            const data = new Uint8Array(Buffer.from("CONTENT", "utf8"));
+            const data = encode("CONTENT");
             await file.put({ data });
             const deserializedFile = serde.deserialize<IFile>(
                 serde.serialize(file),
             );
 
-            const newData = new Uint8Array(Buffer.from("NEW_CONTENT", "utf8"));
+            const newData = encode("NEW_CONTENT");
             await deserializedFile.put({
                 data: newData,
             });
@@ -101,7 +104,7 @@ export function fileStorageSerdeTestSuite(
         });
         test("Should allow remove data on a deserialized file instance", async () => {
             const file = fileStorage.create("a.txt");
-            const data = new Uint8Array(Buffer.from("CONTENT", "utf8"));
+            const data = encode("CONTENT");
             await file.put({ data });
             const deserializedFile = serde.deserialize<IFile>(
                 serde.serialize(file),

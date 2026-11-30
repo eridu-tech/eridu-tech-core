@@ -127,6 +127,10 @@ export default defineConfig({
                 description: "All http-router tests",
             },
             {
+                name: "LazyFile",
+                description: "All lazy-file tests",
+            },
+            {
                 name: "Lock",
                 description: "All lock tests",
             },
