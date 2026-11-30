@@ -23,20 +23,20 @@ export function withLockPrefix(prefix: string): PluginFn<ILockAdapter> {
     function withPrefix(key: string): string {
         return prefix + key;
     }
-    return (adapter, enhance) => {
-        enhance(adapter, "acquire", ({ args: [key, ...rest], next }) => {
+    return (enhance) => {
+        enhance("acquire", ({ args: [key, ...rest], next }) => {
             return next([withPrefix(key), ...rest]);
         });
-        enhance(adapter, "forceRelease", ({ args: [key, ...rest], next }) => {
+        enhance("forceRelease", ({ args: [key, ...rest], next }) => {
             return next([withPrefix(key), ...rest]);
         });
-        enhance(adapter, "getState", ({ args: [key, ...rest], next }) => {
+        enhance("getState", ({ args: [key, ...rest], next }) => {
             return next([withPrefix(key), ...rest]);
         });
-        enhance(adapter, "refresh", ({ args: [key, ...rest], next }) => {
+        enhance("refresh", ({ args: [key, ...rest], next }) => {
             return next([withPrefix(key), ...rest]);
         });
-        enhance(adapter, "release", ({ args: [key, ...rest], next }) => {
+        enhance("release", ({ args: [key, ...rest], next }) => {
             return next([withPrefix(key), ...rest]);
         });
     };

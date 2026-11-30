@@ -23,8 +23,8 @@ import type { PluginFn } from "@/middleware/contracts/_module-exports.js";
  * @group Plugins
  */
 export function withLockLogging(log: ILog): PluginFn<ILockAdapter> {
-    return (adapter, enhance, adapterName) => {
-        enhance(adapter, "acquire", [
+    return (enhance, adapterName) => {
+        enhance("acquire", [
             async ({ args: [key, lockId, ttl], next }) => {
                 try {
                     const hasAcquired = await next();
@@ -47,7 +47,7 @@ export function withLockLogging(log: ILog): PluginFn<ILockAdapter> {
                 }
             },
         ]);
-        enhance(adapter, "forceRelease", [
+        enhance("forceRelease", [
             async ({ args: [key], next }) => {
                 try {
                     const hasForceReleased = await next();
@@ -68,7 +68,7 @@ export function withLockLogging(log: ILog): PluginFn<ILockAdapter> {
                 }
             },
         ]);
-        enhance(adapter, "getState", [
+        enhance("getState", [
             async ({ args: [key], next }) => {
                 try {
                     const state = await next();
@@ -89,7 +89,7 @@ export function withLockLogging(log: ILog): PluginFn<ILockAdapter> {
                 }
             },
         ]);
-        enhance(adapter, "refresh", [
+        enhance("refresh", [
             async ({ args: [key, lockId, ttl], next }) => {
                 try {
                     const hasRefreshed = await next();
@@ -112,7 +112,7 @@ export function withLockLogging(log: ILog): PluginFn<ILockAdapter> {
                 }
             },
         ]);
-        enhance(adapter, "release", [
+        enhance("release", [
             async ({ args: [key, lockId], next }) => {
                 try {
                     const hasReleased = await next();

@@ -25,8 +25,8 @@ import type { IRateLimiterAdapter } from "@/rate-limiter/contracts/_module-expor
 export function withRateLimiterLogging(
     log: ILog,
 ): PluginFn<IRateLimiterAdapter> {
-    return (adapter, enhance, adapterName) => {
-        enhance(adapter, "getState", [
+    return (enhance, adapterName) => {
+        enhance("getState", [
             async ({ args: [key], next }) => {
                 try {
                     const state = await next();
@@ -47,7 +47,7 @@ export function withRateLimiterLogging(
                 }
             },
         ]);
-        enhance(adapter, "reset", [
+        enhance("reset", [
             async ({ args: [key], next }) => {
                 try {
                     await next();
@@ -66,7 +66,7 @@ export function withRateLimiterLogging(
                 }
             },
         ]);
-        enhance(adapter, "updateState", [
+        enhance("updateState", [
             async ({ args: [key, limit], next }) => {
                 try {
                     const state = await next();

@@ -63,14 +63,14 @@ export function withCacheJitter(
             }),
         );
     }
-    return (adapter, enhance) => {
-        enhance(adapter, "add", ({ args: [key, value, ttl], next }) => {
+    return (enhance) => {
+        enhance("add", ({ args: [key, value, ttl], next }) => {
             return next([key, value, ttlWithJitter(ttl)]);
         });
-        enhance(adapter, "put", ({ args: [key, value, ttl], next }) => {
+        enhance("put", ({ args: [key, value, ttl], next }) => {
             return next([key, value, ttlWithJitter(ttl)]);
         });
-        enhance(adapter, "getOrAdd", ({ args: [key, value, ttl], next }) => {
+        enhance("getOrAdd", ({ args: [key, value, ttl], next }) => {
             return next([key, value, ttlWithJitter(ttl)]);
         });
     };

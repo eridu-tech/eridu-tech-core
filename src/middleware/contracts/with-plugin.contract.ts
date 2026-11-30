@@ -113,5 +113,5 @@ export type Plugin<TInstance> = PluginFn<TInstance> | IPluginObject<TInstance>;
  */
 export type WithPlugin = <TInstance extends object>(
     instance: TInstance,
-    plugins: OneOrMore<Plugin<TInstance>>,
+    plugins: OneOrMore<Plugin<NoInfer<TInstance>>>,
 ) => TInstance;

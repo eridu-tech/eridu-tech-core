@@ -27,36 +27,36 @@ import type { PluginFn } from "@/middleware/contracts/_module-exports.js";
  * @internal
  */
 export function handleUnexpectedLockAdapterError(): PluginFn<ILockAdapter> {
-    return (adapter, enhance) => {
-        enhance(adapter, "acquire", async ({ args: [key], next }) => {
+    return (enhance) => {
+        enhance("acquire", async ({ args: [key], next }) => {
             try {
                 return await next();
             } catch (cause) {
                 throw UnableToAcquireLockError.create(key, cause);
             }
         });
-        enhance(adapter, "release", async ({ args: [key, lockId], next }) => {
+        enhance("release", async ({ args: [key, lockId], next }) => {
             try {
                 return await next();
             } catch (cause) {
                 throw UnableToReleaseLockError.create(key, lockId, cause);
             }
         });
-        enhance(adapter, "forceRelease", async ({ args: [key], next }) => {
+        enhance("forceRelease", async ({ args: [key], next }) => {
             try {
                 return await next();
             } catch (cause) {
                 throw UnableToForceReleaseLockError.create(key, cause);
             }
         });
-        enhance(adapter, "refresh", async ({ args: [key, lockId], next }) => {
+        enhance("refresh", async ({ args: [key, lockId], next }) => {
             try {
                 return await next();
             } catch (cause) {
                 throw UnableToRefreshLockError.create(key, lockId, cause);
             }
         });
-        enhance(adapter, "getState", async ({ args: [key], next }) => {
+        enhance("getState", async ({ args: [key], next }) => {
             try {
                 return await next();
             } catch (cause) {

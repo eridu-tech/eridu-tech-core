@@ -40,60 +40,44 @@ export function withFileStorageKeyValidator(
         }
         return key;
     }
-    return (adapter, enhance) => {
-        enhance(adapter, "getPublicUrl", ({ args: [key, ...rest], next }) => {
+    return (enhance) => {
+        enhance("getPublicUrl", ({ args: [key, ...rest], next }) => {
             return next([handleKey(key), ...rest]);
         });
-        enhance(
-            adapter,
-            "getSignedDownloadUrl",
-            ({ args: [key, ...rest], next }) => {
-                return next([handleKey(key), ...rest]);
-            },
-        );
-        enhance(
-            adapter,
-            "getSignedUploadUrl",
-            ({ args: [key, ...rest], next }) => {
-                return next([handleKey(key), ...rest]);
-            },
-        );
-        enhance(adapter, "exists", ({ args: [key, ...rest], next }) => {
+        enhance("getSignedDownloadUrl", ({ args: [key, ...rest], next }) => {
             return next([handleKey(key), ...rest]);
         });
-        enhance(adapter, "getStream", ({ args: [key, ...rest], next }) => {
+        enhance("getSignedUploadUrl", ({ args: [key, ...rest], next }) => {
             return next([handleKey(key), ...rest]);
         });
-        enhance(adapter, "getBytes", ({ args: [key, ...rest], next }) => {
+        enhance("exists", ({ args: [key, ...rest], next }) => {
             return next([handleKey(key), ...rest]);
         });
-        enhance(adapter, "getMetaData", ({ args: [key, ...rest], next }) => {
+        enhance("getStream", ({ args: [key, ...rest], next }) => {
             return next([handleKey(key), ...rest]);
         });
-        enhance(adapter, "put", ({ args: [key, ...rest], next }) => {
+        enhance("getBytes", ({ args: [key, ...rest], next }) => {
             return next([handleKey(key), ...rest]);
         });
-        enhance(adapter, "putStream", ({ args: [key, ...rest], next }) => {
+        enhance("getMetaData", ({ args: [key, ...rest], next }) => {
             return next([handleKey(key), ...rest]);
         });
-        enhance(
-            adapter,
-            "copy",
-            ({ args: [srcKey, destKey, ...rest], next }) => {
-                return next([handleKey(srcKey), handleKey(destKey), ...rest]);
-            },
-        );
-        enhance(
-            adapter,
-            "move",
-            ({ args: [srcKey, destKey, ...rest], next }) => {
-                return next([handleKey(srcKey), handleKey(destKey), ...rest]);
-            },
-        );
-        enhance(adapter, "removeMany", ({ args: [keys, ...rest], next }) => {
+        enhance("put", ({ args: [key, ...rest], next }) => {
+            return next([handleKey(key), ...rest]);
+        });
+        enhance("putStream", ({ args: [key, ...rest], next }) => {
+            return next([handleKey(key), ...rest]);
+        });
+        enhance("copy", ({ args: [srcKey, destKey, ...rest], next }) => {
+            return next([handleKey(srcKey), handleKey(destKey), ...rest]);
+        });
+        enhance("move", ({ args: [srcKey, destKey, ...rest], next }) => {
+            return next([handleKey(srcKey), handleKey(destKey), ...rest]);
+        });
+        enhance("removeMany", ({ args: [keys, ...rest], next }) => {
             return next([keys.map(handleKey), ...rest]);
         });
-        enhance(adapter, "removeByPrefix", ({ args: [key, ...rest], next }) => {
+        enhance("removeByPrefix", ({ args: [key, ...rest], next }) => {
             return next([handleKey(key), ...rest]);
         });
     };

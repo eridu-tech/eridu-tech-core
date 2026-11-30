@@ -27,8 +27,8 @@ import type { PluginFn } from "@/middleware/contracts/_module-exports.js";
 export function withFileStorageLogging(
     log: ILog,
 ): PluginFn<IFileStorageAdapter> {
-    return (adapter, enhance, adapterName) => {
-        enhance(adapter, "copy", [
+    return (enhance, adapterName) => {
+        enhance("copy", [
             async ({ args: [source, destination], next }) => {
                 try {
                     const result = await next();
@@ -50,7 +50,7 @@ export function withFileStorageLogging(
                 }
             },
         ]);
-        enhance(adapter, "exists", [
+        enhance("exists", [
             async ({ args: [key], next }) => {
                 try {
                     const result = await next();
@@ -71,7 +71,7 @@ export function withFileStorageLogging(
                 }
             },
         ]);
-        enhance(adapter, "getBytes", [
+        enhance("getBytes", [
             async ({ args: [key], next }) => {
                 try {
                     const result = await next();
@@ -91,7 +91,7 @@ export function withFileStorageLogging(
                 }
             },
         ]);
-        enhance(adapter, "getMetaData", [
+        enhance("getMetaData", [
             async ({ args: [key], next }) => {
                 try {
                     const result = await next();
@@ -112,7 +112,7 @@ export function withFileStorageLogging(
                 }
             },
         ]);
-        enhance(adapter, "getStream", [
+        enhance("getStream", [
             async ({ args: [key], next }) => {
                 try {
                     const result = await next();
@@ -132,7 +132,7 @@ export function withFileStorageLogging(
                 }
             },
         ]);
-        enhance(adapter, "move", [
+        enhance("move", [
             async ({ args: [source, destination], next }) => {
                 try {
                     const result = await next();
@@ -154,7 +154,7 @@ export function withFileStorageLogging(
                 }
             },
         ]);
-        enhance(adapter, "put", [
+        enhance("put", [
             async ({ args: [key, { data: _, ...content }], next }) => {
                 try {
                     await next();
@@ -174,7 +174,7 @@ export function withFileStorageLogging(
                 }
             },
         ]);
-        enhance(adapter, "putStream", [
+        enhance("putStream", [
             async ({ args: [key, { data: _, ...stream }], next }) => {
                 try {
                     await next();
@@ -194,7 +194,7 @@ export function withFileStorageLogging(
                 }
             },
         ]);
-        enhance(adapter, "removeByPrefix", [
+        enhance("removeByPrefix", [
             async ({ args: [prefix], next }) => {
                 try {
                     await next();
@@ -213,7 +213,7 @@ export function withFileStorageLogging(
                 }
             },
         ]);
-        enhance(adapter, "removeMany", [
+        enhance("removeMany", [
             async ({ args: [keys], next }) => {
                 try {
                     await next();

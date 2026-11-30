@@ -23,7 +23,7 @@ import type { OneOrMore } from "@/utilities/_module-exports.js";
 export function withPluginFactory(enhance_: Enhance): WithPlugin {
     return <TInstance extends object>(
         instance: TInstance,
-        plugins: OneOrMore<Plugin<TInstance>>,
+        plugins: OneOrMore<Plugin<NoInfer<TInstance>>>,
     ): TInstance => {
         const copyOfInstance = copyObj(instance);
         for (const plugin of resolveOneOrMore(plugins).reverse()) {

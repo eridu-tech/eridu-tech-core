@@ -47,36 +47,36 @@ import type { ISemaphoreAdapter } from "@/semaphore/contracts/_module-exports.js
  * @internal
  */
 export function handleUnexpectedSemaphoreAdapterError(): PluginFn<ISemaphoreAdapter> {
-    return (adapter, enhance) => {
-        enhance(adapter, "acquire", async ({ args: [settings], next }) => {
+    return (enhance) => {
+        enhance("acquire", async ({ args: [settings], next }) => {
             try {
                 return await next();
             } catch (cause) {
                 throw UnableToAcquireSemaphoreError.create(settings.key, cause);
             }
         });
-        enhance(adapter, "release", async ({ args: [key, slotId], next }) => {
+        enhance("release", async ({ args: [key, slotId], next }) => {
             try {
                 return await next();
             } catch (cause) {
                 throw UnableToReleaseSemaphoreError.create(key, slotId, cause);
             }
         });
-        enhance(adapter, "forceReleaseAll", async ({ args: [key], next }) => {
+        enhance("forceReleaseAll", async ({ args: [key], next }) => {
             try {
                 return await next();
             } catch (cause) {
                 throw UnableToForceReleaseAllSemaphoreError.create(key, cause);
             }
         });
-        enhance(adapter, "refresh", async ({ args: [key, slotId], next }) => {
+        enhance("refresh", async ({ args: [key, slotId], next }) => {
             try {
                 return await next();
             } catch (cause) {
                 throw UnableToRefreshSemaphoreError.create(key, slotId, cause);
             }
         });
-        enhance(adapter, "getState", async ({ args: [key], next }) => {
+        enhance("getState", async ({ args: [key], next }) => {
             try {
                 return await next();
             } catch (cause) {

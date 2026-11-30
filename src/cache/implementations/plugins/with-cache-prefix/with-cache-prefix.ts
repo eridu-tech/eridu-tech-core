@@ -23,32 +23,32 @@ export function withCachePrefix(prefix: string): PluginFn<ICacheAdapter> {
     function withPrefix(key: string): string {
         return prefix + key;
     }
-    return (adapter, enhance) => {
-        enhance(adapter, "add", ({ args: [key, ...rest], next }) => {
+    return (enhance) => {
+        enhance("add", ({ args: [key, ...rest], next }) => {
             return next([withPrefix(key), ...rest]);
         });
-        enhance(adapter, "get", ({ args: [key, ...rest], next }) => {
+        enhance("get", ({ args: [key, ...rest], next }) => {
             return next([withPrefix(key), ...rest]);
         });
-        enhance(adapter, "getAndRemove", ({ args: [key, ...rest], next }) => {
+        enhance("getAndRemove", ({ args: [key, ...rest], next }) => {
             return next([withPrefix(key), ...rest]);
         });
-        enhance(adapter, "increment", ({ args: [key, ...rest], next }) => {
+        enhance("increment", ({ args: [key, ...rest], next }) => {
             return next([withPrefix(key), ...rest]);
         });
-        enhance(adapter, "put", ({ args: [key, ...rest], next }) => {
+        enhance("put", ({ args: [key, ...rest], next }) => {
             return next([withPrefix(key), ...rest]);
         });
-        enhance(adapter, "removeByPrefix", ({ args: [key, ...rest], next }) => {
+        enhance("removeByPrefix", ({ args: [key, ...rest], next }) => {
             return next([withPrefix(key), ...rest]);
         });
-        enhance(adapter, "removeMany", ({ args: [keys, ...rest], next }) => {
+        enhance("removeMany", ({ args: [keys, ...rest], next }) => {
             return next([keys.map(withPrefix), ...rest]);
         });
-        enhance(adapter, "update", ({ args: [key, ...rest], next }) => {
+        enhance("update", ({ args: [key, ...rest], next }) => {
             return next([withPrefix(key), ...rest]);
         });
-        enhance(adapter, "getOrAdd", ({ args: [key, ...rest], next }) => {
+        enhance("getOrAdd", ({ args: [key, ...rest], next }) => {
             return next([withPrefix(key), ...rest]);
         });
     };

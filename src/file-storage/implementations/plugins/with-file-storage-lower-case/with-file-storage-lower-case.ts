@@ -24,68 +24,44 @@ import type { PluginFn } from "@/middleware/contracts/_module-exports.js";
 export function withFileStorageLowerCase(): PluginFn<
     Partial<IFileUrlAdapter> & IFileStorageAdapter
 > {
-    return (adapter, enhance) => {
-        enhance(adapter, "getPublicUrl", ({ args: [key, ...rest], next }) => {
+    return (enhance) => {
+        enhance("getPublicUrl", ({ args: [key, ...rest], next }) => {
             return next([key.toLowerCase(), ...rest]);
         });
-        enhance(
-            adapter,
-            "getSignedDownloadUrl",
-            ({ args: [key, ...rest], next }) => {
-                return next([key.toLowerCase(), ...rest]);
-            },
-        );
-        enhance(
-            adapter,
-            "getSignedUploadUrl",
-            ({ args: [key, ...rest], next }) => {
-                return next([key.toLowerCase(), ...rest]);
-            },
-        );
-        enhance(adapter, "exists", ({ args: [key, ...rest], next }) => {
+        enhance("getSignedDownloadUrl", ({ args: [key, ...rest], next }) => {
             return next([key.toLowerCase(), ...rest]);
         });
-        enhance(adapter, "getStream", ({ args: [key, ...rest], next }) => {
+        enhance("getSignedUploadUrl", ({ args: [key, ...rest], next }) => {
             return next([key.toLowerCase(), ...rest]);
         });
-        enhance(adapter, "getBytes", ({ args: [key, ...rest], next }) => {
+        enhance("exists", ({ args: [key, ...rest], next }) => {
             return next([key.toLowerCase(), ...rest]);
         });
-        enhance(adapter, "getMetaData", ({ args: [key, ...rest], next }) => {
+        enhance("getStream", ({ args: [key, ...rest], next }) => {
             return next([key.toLowerCase(), ...rest]);
         });
-        enhance(adapter, "put", ({ args: [key, ...rest], next }) => {
+        enhance("getBytes", ({ args: [key, ...rest], next }) => {
             return next([key.toLowerCase(), ...rest]);
         });
-        enhance(adapter, "putStream", ({ args: [key, ...rest], next }) => {
+        enhance("getMetaData", ({ args: [key, ...rest], next }) => {
             return next([key.toLowerCase(), ...rest]);
         });
-        enhance(
-            adapter,
-            "copy",
-            ({ args: [srcKey, destKey, ...rest], next }) => {
-                return next([
-                    srcKey.toLowerCase(),
-                    destKey.toLowerCase(),
-                    ...rest,
-                ]);
-            },
-        );
-        enhance(
-            adapter,
-            "move",
-            ({ args: [srcKey, destKey, ...rest], next }) => {
-                return next([
-                    srcKey.toLowerCase(),
-                    destKey.toLowerCase(),
-                    ...rest,
-                ]);
-            },
-        );
-        enhance(adapter, "removeMany", ({ args: [keys, ...rest], next }) => {
+        enhance("put", ({ args: [key, ...rest], next }) => {
+            return next([key.toLowerCase(), ...rest]);
+        });
+        enhance("putStream", ({ args: [key, ...rest], next }) => {
+            return next([key.toLowerCase(), ...rest]);
+        });
+        enhance("copy", ({ args: [srcKey, destKey, ...rest], next }) => {
+            return next([srcKey.toLowerCase(), destKey.toLowerCase(), ...rest]);
+        });
+        enhance("move", ({ args: [srcKey, destKey, ...rest], next }) => {
+            return next([srcKey.toLowerCase(), destKey.toLowerCase(), ...rest]);
+        });
+        enhance("removeMany", ({ args: [keys, ...rest], next }) => {
             return next([keys.map((key) => key.toLowerCase()), ...rest]);
         });
-        enhance(adapter, "removeByPrefix", ({ args: [key, ...rest], next }) => {
+        enhance("removeByPrefix", ({ args: [key, ...rest], next }) => {
             return next([key.toLowerCase(), ...rest]);
         });
     };

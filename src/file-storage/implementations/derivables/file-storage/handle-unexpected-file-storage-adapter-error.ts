@@ -47,71 +47,57 @@ import type { PluginFn } from "@/middleware/contracts/_module-exports.js";
  * @internal
  */
 export function handleUnexpectedFileStorageAdapterError(): PluginFn<ISignedFileStorageAdapter> {
-    return (adapter, enhance) => {
-        enhance(adapter, "getPublicUrl", async ({ args: [key], next }) => {
+    return (enhance) => {
+        enhance("getPublicUrl", async ({ args: [key], next }) => {
             try {
                 return await next();
             } catch (cause) {
                 throw UnableToGetPublicUrlFileError.create(key, cause);
             }
         });
-        enhance(
-            adapter,
-            "getSignedDownloadUrl",
-            async ({ args: [key], next }) => {
-                try {
-                    return await next();
-                } catch (cause) {
-                    throw UnableToGetSignedDownloadUrlFileError.create(
-                        key,
-                        cause,
-                    );
-                }
-            },
-        );
-        enhance(
-            adapter,
-            "getSignedUploadUrl",
-            async ({ args: [key], next }) => {
-                try {
-                    return await next();
-                } catch (cause) {
-                    throw UnableToGetSignedUploadUrlFileError.create(
-                        key,
-                        cause,
-                    );
-                }
-            },
-        );
-        enhance(adapter, "exists", async ({ args: [key], next }) => {
+        enhance("getSignedDownloadUrl", async ({ args: [key], next }) => {
+            try {
+                return await next();
+            } catch (cause) {
+                throw UnableToGetSignedDownloadUrlFileError.create(key, cause);
+            }
+        });
+        enhance("getSignedUploadUrl", async ({ args: [key], next }) => {
+            try {
+                return await next();
+            } catch (cause) {
+                throw UnableToGetSignedUploadUrlFileError.create(key, cause);
+            }
+        });
+        enhance("exists", async ({ args: [key], next }) => {
             try {
                 return await next();
             } catch (cause) {
                 throw UnableToExistsFileError.create(key, cause);
             }
         });
-        enhance(adapter, "getStream", async ({ args: [key], next }) => {
+        enhance("getStream", async ({ args: [key], next }) => {
             try {
                 return await next();
             } catch (cause) {
                 throw UnableToGetStreamFileError.create(key, cause);
             }
         });
-        enhance(adapter, "getBytes", async ({ args: [key], next }) => {
+        enhance("getBytes", async ({ args: [key], next }) => {
             try {
                 return await next();
             } catch (cause) {
                 throw UnableToGetBytesFileError.create(key, cause);
             }
         });
-        enhance(adapter, "getMetaData", async ({ args: [key], next }) => {
+        enhance("getMetaData", async ({ args: [key], next }) => {
             try {
                 return await next();
             } catch (cause) {
                 throw UnableToGetMetaDataFileError.create(key, cause);
             }
         });
-        enhance(adapter, "put", async ({ args: [key], next }) => {
+        enhance("put", async ({ args: [key], next }) => {
             try {
                 await next();
                 return;
@@ -119,7 +105,7 @@ export function handleUnexpectedFileStorageAdapterError(): PluginFn<ISignedFileS
                 throw UnableToPutFileError.create(key, cause);
             }
         });
-        enhance(adapter, "putStream", async ({ args: [key], next }) => {
+        enhance("putStream", async ({ args: [key], next }) => {
             try {
                 await next();
                 return;
@@ -127,37 +113,21 @@ export function handleUnexpectedFileStorageAdapterError(): PluginFn<ISignedFileS
                 throw UnableToPutStreamFileError.create(key, cause);
             }
         });
-        enhance(
-            adapter,
-            "copy",
-            async ({ args: [source, destination], next }) => {
-                try {
-                    return await next();
-                } catch (cause) {
-                    throw UnableToCopyFileError.create(
-                        source,
-                        destination,
-                        cause,
-                    );
-                }
-            },
-        );
-        enhance(
-            adapter,
-            "move",
-            async ({ args: [source, destination], next }) => {
-                try {
-                    return await next();
-                } catch (cause) {
-                    throw UnableToMoveFileError.create(
-                        source,
-                        destination,
-                        cause,
-                    );
-                }
-            },
-        );
-        enhance(adapter, "removeMany", async ({ args: [keys], next }) => {
+        enhance("copy", async ({ args: [source, destination], next }) => {
+            try {
+                return await next();
+            } catch (cause) {
+                throw UnableToCopyFileError.create(source, destination, cause);
+            }
+        });
+        enhance("move", async ({ args: [source, destination], next }) => {
+            try {
+                return await next();
+            } catch (cause) {
+                throw UnableToMoveFileError.create(source, destination, cause);
+            }
+        });
+        enhance("removeMany", async ({ args: [keys], next }) => {
             try {
                 await next();
                 return;
@@ -165,7 +135,7 @@ export function handleUnexpectedFileStorageAdapterError(): PluginFn<ISignedFileS
                 throw UnableToRemoveManyFileError.create(keys, cause);
             }
         });
-        enhance(adapter, "removeByPrefix", async ({ args: [prefix], next }) => {
+        enhance("removeByPrefix", async ({ args: [prefix], next }) => {
             try {
                 await next();
                 return;
