@@ -76,8 +76,9 @@ so reading them does not buffer the whole upload in memory.
 - An unparsable body throws `MultipartParsingError` with the parser error on
   `cause`, and a stored part that has disappeared throws
   `TempFileNotFoundError`.
-- Stored files are kept until they are deleted, so call `adapter.clear()` on a
-  schedule to remove detached temp files.
+- The middleware only writes temp files; it never deletes them. Call
+  `adapter.clear()` on an interval to remove unused data, for example from the
+  job scheduler of your choice or a `setInterval` timer.
 
 Since it is a Winter TC middleware too, it can parse uploads for a Hono
 application as well. Hono's `c.req.formData()` then resolves with the fields

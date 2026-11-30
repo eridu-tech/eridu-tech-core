@@ -60,7 +60,14 @@ export type ITempFileStorageAdapter = {
     getStream(filename: string): Promise<FileAdapterStream | null>;
 
     /**
-     * Removes every temp file stored by this adapter. Call this on interval to clear all detached files. Call it inside job scheduler.
+     * Removes every temp file stored by this adapter.
+     *
+     * Handlers only write temp files, so call `clear()` on an interval to remove
+     * the ones that are no longer used, for example from the job scheduler of
+     * your choice or a `setInterval` timer.
+     *
+     * Files removed by `clear()` can no longer be read: readers throw
+     * `TempFileNotFoundError`.
      *
      * @returns A promise that resolves when all files have been removed.
      */

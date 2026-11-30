@@ -5,6 +5,7 @@ import { S3FileStorageAdapter } from "eridu-tech/file-storage/s3-file-storage-ad
 import { HttpRouter, defaultHttpRouterAdapter } from "eridu-tech/http-router";
 import { withTempFileStorage } from "eridu-tech/http-router/middlewares";
 import { ToTempFileStorageAdapter } from "eridu-tech/http-router/to-temp-file-storage-adapter";
+import { TimeSpan } from "eridu-tech/time-span";
 
 const s3Client = new S3Client({
     credentials: {
@@ -47,6 +48,11 @@ router.endpoint({
     },
 });
 
-// Detached temp files are kept until they are removed, so clear them from a
-// scheduled job.
-await tempStorage.clear();
+// Temp files are never deleted by the middleware, so clear them on an interval
+// to remove the ones that are no longer used. A job scheduler works as well.
+setInterval(
+    () => {
+        void tempStorage.clear();
+    },
+    TimeSpan.fromHours(1).toMilliseconds(),
+);
