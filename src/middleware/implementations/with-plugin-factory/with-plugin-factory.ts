@@ -14,6 +14,7 @@ import type {
     Plugin,
     WithPlugin,
     Enhance,
+    PluginEnhance,
 } from "@/middleware/contracts/_module-exports.js";
 import type { OneOrMore } from "@/utilities/_module-exports.js";
 
@@ -27,13 +28,17 @@ export function withPluginFactory(enhance_: Enhance): WithPlugin {
     ): TInstance => {
         const copyOfInstance = copyObj(instance);
         for (const plugin of resolveOneOrMore(plugins).reverse()) {
-            callInvocable(
-                plugin,
-                (field, middlewares) => {
-                    enhance_(copyOfInstance, field, middlewares);
-                },
-                getConstructorName(instance),
-            );
+            const pluginEnhance: PluginEnhance<TInstance> = (
+                field,
+                middlewares,
+            ) => {
+                enhance_(copyOfInstance, field, middlewares);
+            };
+            callInvocable(plugin, {
+                enhance: pluginEnhance,
+                adapter: copyOfInstance,
+                className: getConstructorName(instance),
+            });
         }
         return copyOfInstance;
     };

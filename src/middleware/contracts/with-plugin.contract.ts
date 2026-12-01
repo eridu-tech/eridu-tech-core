@@ -17,8 +17,8 @@ import type {
 /**
  * Applies middleware to a method of the plugin's instance.
  *
- * Plugins call it as `enhance(field, middlewares)`; {@link WithPlugin} supplies the
- * instance, so plugins never touch it directly.
+ * Plugins call it as `enhance(field, middlewares)`; the target instance is supplied
+ * by {@link WithPlugin}.
  *
  * @typeParam TInstance - Type of the instance being configured
  *
@@ -38,8 +38,7 @@ export type PluginEnhance<TInstance> = <
 ) => void;
 
 /**
- * Arguments passed to every plugin: an instance-bound {@link PluginEnhance} and the
- * class name.
+ * Arguments passed to every plugin.
  *
  * @typeParam TInstance - Type of the instance being configured
  *
@@ -47,8 +46,16 @@ export type PluginEnhance<TInstance> = <
  * @group Contracts
  */
 export type PluginArgs<TInstance = unknown> = [
-    enhance: PluginEnhance<TInstance>,
-    className: string,
+    arg: {
+        /** Instance-bound {@link PluginEnhance} for wrapping methods. */
+        enhance: PluginEnhance<TInstance>;
+
+        /** Copy of the instance being configured. */
+        adapter: TInstance;
+
+        /** Name of the instance's class. */
+        className: string;
+    },
 ];
 
 /**
@@ -58,9 +65,6 @@ export type PluginArgs<TInstance = unknown> = [
  * plugin needs its own state or dependencies.
  *
  * @typeParam TInstance - Type of the instance being configured
- *
- * @param enhance - Instance-bound {@link PluginEnhance} for wrapping methods
- * @param className - Name of the instance's class
  *
  * IMPORT_PATH: `eridu-tech/middleware/contracts`
  * @group Contracts
@@ -96,7 +100,8 @@ export type Plugin<TInstance> = PluginFn<TInstance> | IPluginObject<TInstance>;
  * Applies one or more plugins to an instance.
  *
  * Plugins run last-to-first, so the first listed plugin wraps outermost. Each receives
- * an instance-bound {@link PluginEnhance} and the class name.
+ * an object with an instance-bound {@link PluginEnhance}, the configured copy and the
+ * class name.
  *
  * @typeParam TInstance - Type of the instance being configured
  *

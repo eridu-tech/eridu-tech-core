@@ -32,7 +32,9 @@ describe(
 
             const middlewareA = vi.fn<MiddlewareFn<[value: string], void>>();
 
-            const plugin: PluginFn<typeof objectLiteral> = (enhanceFn) => {
+            const plugin: PluginFn<typeof objectLiteral> = ({
+                enhance: enhanceFn,
+            }) => {
                 enhanceFn("methodA", middlewareA);
             };
 
@@ -52,7 +54,9 @@ describe(
 
             const middlewareA = vi.fn<MiddlewareFn<[value: string], void>>();
 
-            const plugin: PluginFn<typeof objectLiteral> = (enhanceFn) => {
+            const plugin: PluginFn<typeof objectLiteral> = ({
+                enhance: enhanceFn,
+            }) => {
                 enhanceFn("methodA", middlewareA);
             };
 
@@ -75,7 +79,9 @@ describe(
 
             const middlewareA = vi.fn<MiddlewareFn<[value: string], void>>();
 
-            const plugin: PluginFn<typeof objectLiteral> = (enhanceFn) => {
+            const plugin: PluginFn<typeof objectLiteral> = ({
+                enhance: enhanceFn,
+            }) => {
                 enhanceFn("methodA", middlewareA);
             };
 
@@ -103,7 +109,7 @@ describe(
 
             const middlewareA = vi.fn<MiddlewareFn<[value: string], void>>();
 
-            const plugin: PluginFn<Test> = (enhanceFn) => {
+            const plugin: PluginFn<Test> = ({ enhance: enhanceFn }) => {
                 enhanceFn("methodA", middlewareA);
             };
 
@@ -124,7 +130,7 @@ describe(
 
             const middlewareA = vi.fn<MiddlewareFn<[value: string], void>>();
 
-            const plugin: PluginFn<Test> = (enhanceFn) => {
+            const plugin: PluginFn<Test> = ({ enhance: enhanceFn }) => {
                 enhanceFn("methodA", middlewareA);
             };
 
@@ -149,7 +155,7 @@ describe(
 
             const middlewareA = vi.fn<MiddlewareFn<[value: string], void>>();
 
-            const plugin: PluginFn<Test> = (enhanceFn) => {
+            const plugin: PluginFn<Test> = ({ enhance: enhanceFn }) => {
                 enhanceFn("methodA", middlewareA);
             };
 
@@ -309,7 +315,7 @@ describe(
 
             const executionOrder: Array<string> = [];
 
-            const pluginA: PluginFn<typeof obj> = (enhanceFn) => {
+            const pluginA: PluginFn<typeof obj> = ({ enhance: enhanceFn }) => {
                 enhanceFn("method", ({ args, next }) => {
                     executionOrder.push("middlewareA before");
                     const result = next(args);
@@ -318,7 +324,7 @@ describe(
                 });
             };
 
-            const pluginB: PluginFn<typeof obj> = (enhanceFn) => {
+            const pluginB: PluginFn<typeof obj> = ({ enhance: enhanceFn }) => {
                 enhanceFn("method", ({ args, next }) => {
                     executionOrder.push("middlewareB before");
                     const result = next(args);
