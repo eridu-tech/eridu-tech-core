@@ -170,7 +170,10 @@ export type FactoryRegistrationBase<
 
 /**
  * Optional lifecycle hooks for a service registration.
- * Each hook receives the resolved service instance and may be async.
+ *
+ * `onAfterInit` and `onBeforeDeInit` receive the resolved service instance and
+ * may be async. `onBeforeInit` and `onAfterDeInit` run outside the service
+ * lifetime, so they receive no instance.
  *
  * @typeParam TRegisteredType - The type of the registered service.
  *
@@ -178,20 +181,26 @@ export type FactoryRegistrationBase<
  * @group Contracts
  */
 export type ServiceHooks<TRegisteredType = unknown> = {
+    /** Invoked before the container is initialized, when no service instance exists yet. */
     onBeforeInit?: InvocableFn<[listener: EmptyListener], void>;
 
-    /** Invoked after the container is initialized, with the resolved service instance. */
+    /**
+     * Invoked after the container is initialized, with the resolved service instance.
+     */
     onAfterInit?: Invocable<
         [registration: NoInfer<TRegisteredType>],
         Promisable<void>
     >;
 
-    /** Invoked before the container is deinitialized, with the resolved service instance. */
+    /**
+     * Invoked before the container is deinitialized, with the resolved service instance.
+     */
     onBeforeDeInit?: Invocable<
         [registration: NoInfer<TRegisteredType>],
         Promisable<void>
     >;
 
+    /** Invoked after the container is deinitialized, when the service instance is already gone. */
     onAfterDeInit?: InvocableFn<[listener: EmptyListener], void>;
 };
 
@@ -659,25 +668,60 @@ export type ContainerListener<TDeps extends DepRecord = DepRecord> = Invocable<
 export type EmptyListener = Invocable<[], Promisable<void>>;
 
 /**
+ * Container lifecycle hooks.
+ *
+ * Listeners run in lifecycle order: initialization → `onAfterInit` →
+ * `onBeforeDeInit` → deinitialization.
+ *
  * IMPORT_PATH: `"eridu-tech/di/contracts"`
  * @group Contracts
  */
 export type IContainerHooks = {
-    onBeforeInit(listener: EmptyListener): void;
-
+    /**
+     * Registers a listener that runs after the container is initialized,
+     * receiving the dependencies resolved from `deps`.
+     *
+     * @param deps - The tokens to resolve and pass to the listener.
+     * @param listener - Called with the resolved dependencies.
+     *
+     * @throws {@link InvalidMethodCallDiError} When called after {@link IContainer.init} or inside {@link IContainer.run}.
+     */
     onAfterInit<TDeps extends DepRecord>(
         deps: DepsTokens<TDeps>,
         listener: ContainerListener<TDeps>,
     ): void;
+
+    /**
+     * Registers a listener that runs after the container is initialized.
+     *
+     * @param listener - Called with no arguments.
+     *
+     * @throws {@link InvalidMethodCallDiError} When called after {@link IContainer.init} or inside {@link IContainer.run}.
+     */
     onAfterInit(listener: EmptyListener): void;
 
+    /**
+     * Registers a listener that runs before the container is deinitialized,
+     * receiving the dependencies resolved from `deps`.
+     *
+     * @param deps - The tokens to resolve and pass to the listener.
+     * @param listener - Called with the resolved dependencies.
+     *
+     * @throws {@link InvalidMethodCallDiError} When called after {@link IContainer.init} or inside {@link IContainer.run}.
+     */
     onBeforeDeInit<TDeps extends DepRecord>(
         deps: DepsTokens<TDeps>,
         listener: ContainerListener<TDeps>,
     ): void;
-    onBeforeDeInit(listener: EmptyListener): void;
 
-    onAfterDeInit(listener: EmptyListener): void;
+    /**
+     * Registers a listener that runs before the container is deinitialized.
+     *
+     * @param listener - Called with no arguments.
+     *
+     * @throws {@link InvalidMethodCallDiError} When called after {@link IContainer.init} or inside {@link IContainer.run}.
+     */
+    onBeforeDeInit(listener: EmptyListener): void;
 };
 
 /**

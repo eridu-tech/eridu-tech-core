@@ -94,7 +94,9 @@ export class Container implements IContainer {
         );
     #graphManager: GraphManager;
     readonly #afterInitHandlers: Array<DiHook> = [];
+    readonly #afterDeInitHandlers: Array<EmptyListener> = [];
     readonly #beforeDeInitHandlers: Array<DiHook> = [];
+    readonly #beforeInitHandlers: Array<EmptyListener> = [];
     readonly #registryManager: RegistryManager;
     #currentState: TState = Container.STATE.UNINITIALIZED;
 
@@ -499,11 +501,17 @@ export class Container implements IContainer {
     }
 
     onBeforeInit(listener: EmptyListener): void {
-        throw new Error("Method not implemented.");
+        this.#throwIfContainerAlreadyInitialized(this.#basicAfterOnInit.name);
+        this.#throwIfInsideRunScope(this.#basicAfterOnInit.name);
+
+        this.#beforeInitHandlers.push(listener);
     }
 
     onAfterDeInit(listener: EmptyListener): void {
-        throw new Error("Method not implemented.");
+        this.#throwIfContainerAlreadyInitialized(this.#basicAfterOnInit.name);
+        this.#throwIfInsideRunScope(this.#basicAfterOnInit.name);
+
+        this.#afterDeInitHandlers.push(listener);
     }
 
     onAfterInit<TDeps extends DepRecord>(
@@ -709,7 +717,7 @@ export class Container implements IContainer {
                 settings.onAfterInit !== undefined)
         ) {
             throw UnexpectedError.create(
-                `Service hooks (onInit/onDeInit) are only supported for singleton services, but token "${tokenToString(settings.token)}" was registered with the "${settings.lifetime}" lifetime.`,
+                `Service hooks (onAfterInit/onBeforeDeInit) are only supported for singleton services, but token "${tokenToString(settings.token)}" was registered with the "${settings.lifetime}" lifetime.`,
             );
         }
 

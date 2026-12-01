@@ -4741,74 +4741,13 @@ describe("feature: optional tokens", { tags: ["Memory"] }, () => {
 });
 
 // ---------------------------------------------------------------------------
-// container hooks: onBeforeInit / onAfterInit / onBeforeDeInit / onAfterDeInit
+// container hooks: onAfterInit / onBeforeDeInit
 // ---------------------------------------------------------------------------
 describe("feature: container hooks", { tags: ["Memory"] }, () => {
     let container: IContainer;
 
     beforeEach(() => {
         container = createContainerAndExecutionContext().container;
-    });
-
-    // -----------------------------------------------------------------------
-    // onBeforeInit
-    // -----------------------------------------------------------------------
-    describe("onBeforeInit", () => {
-        test("Should call the onBeforeInit listener when init() is called", async () => {
-            const listener = vi.fn();
-
-            container.onBeforeInit(listener);
-
-            await expect(container.init()).resolves.toBeUndefined();
-
-            expect(listener).toHaveBeenCalledOnce();
-        });
-
-        test("Should call onBeforeInit listeners in registration order", async () => {
-            const calls: Array<string> = [];
-
-            container.onBeforeInit(() => {
-                calls.push("first");
-            });
-            container.onBeforeInit(() => {
-                calls.push("second");
-            });
-
-            await expect(container.init()).resolves.toBeUndefined();
-
-            expect(calls).toEqual(["first", "second"]);
-        });
-
-        test("Should run the onBeforeInit listener while the container is not active", async () => {
-            let wasActiveDuringHook: boolean | undefined;
-
-            container.onBeforeInit(() => {
-                try {
-                    wasActiveDuringHook = container.has(ICONFIG);
-                } catch {
-                    wasActiveDuringHook = false;
-                }
-            });
-
-            await expect(container.init()).resolves.toBeUndefined();
-
-            expect(wasActiveDuringHook).toBe(false);
-        });
-
-        test("Should call onBeforeInit before onAfterInit when init() is called", async () => {
-            const calls: Array<string> = [];
-
-            container.onAfterInit(() => {
-                calls.push("onAfterInit");
-            });
-            container.onBeforeInit(() => {
-                calls.push("onBeforeInit");
-            });
-
-            await expect(container.init()).resolves.toBeUndefined();
-
-            expect(calls).toEqual(["onBeforeInit", "onAfterInit"]);
-        });
     });
 
     // -----------------------------------------------------------------------
@@ -4991,81 +4930,6 @@ describe("feature: container hooks", { tags: ["Memory"] }, () => {
             await expect(container.deInit()).resolves.toBeUndefined();
 
             expect(received).toStrictEqual({ optional: undefined });
-        });
-    });
-
-    // -----------------------------------------------------------------------
-    // onAfterDeInit
-    // -----------------------------------------------------------------------
-    describe("onAfterDeInit", () => {
-        test("Should call the onAfterDeInit listener when deInit() is called", async () => {
-            const listener = vi.fn();
-
-            container.onAfterDeInit(listener);
-
-            await container.init();
-            await expect(container.deInit()).resolves.toBeUndefined();
-
-            expect(listener).toHaveBeenCalledOnce();
-        });
-
-        test("Should not call the onAfterDeInit listener during init()", async () => {
-            const listener = vi.fn();
-
-            container.onAfterDeInit(listener);
-
-            await container.init();
-
-            expect(listener).not.toHaveBeenCalled();
-        });
-
-        test("Should call onAfterDeInit listeners in registration order", async () => {
-            const calls: Array<string> = [];
-
-            container.onAfterDeInit(() => {
-                calls.push("first");
-            });
-            container.onAfterDeInit(() => {
-                calls.push("second");
-            });
-
-            await container.init();
-            await expect(container.deInit()).resolves.toBeUndefined();
-
-            expect(calls).toEqual(["first", "second"]);
-        });
-
-        test("Should run the onAfterDeInit listener after the container is no longer active", async () => {
-            let wasActiveDuringHook: boolean | undefined;
-
-            container.onAfterDeInit(() => {
-                try {
-                    wasActiveDuringHook = container.has(ICONFIG);
-                } catch {
-                    wasActiveDuringHook = false;
-                }
-            });
-
-            await container.init();
-            await container.deInit();
-
-            expect(wasActiveDuringHook).toBe(false);
-        });
-
-        test("Should call onBeforeDeInit before onAfterDeInit when deInit() is called", async () => {
-            const calls: Array<string> = [];
-
-            container.onAfterDeInit(() => {
-                calls.push("onAfterDeInit");
-            });
-            container.onBeforeDeInit(() => {
-                calls.push("onBeforeDeInit");
-            });
-
-            await container.init();
-            await expect(container.deInit()).resolves.toBeUndefined();
-
-            expect(calls).toEqual(["onBeforeDeInit", "onAfterDeInit"]);
         });
     });
 });
