@@ -150,6 +150,10 @@ export type DepsTokens<TDeps extends DepRecord = DepRecord> = {
     [K in keyof TDeps]: DiToken<TDeps[K]>;
 };
 
+/**
+ * IMPORT_PATH: `"eridu-tech/di/contracts"`
+ * @group Contracts
+ */
 export type FactoryRegistrationBase<
     TDeps extends DepRecord = DepRecord,
     TRegisteredType = unknown,
@@ -174,33 +178,61 @@ export type FactoryRegistrationBase<
  * @group Contracts
  */
 export type ServiceHooks<TRegisteredType = unknown> = {
+    onBeforeInit?: InvocableFn<[listener: EmptyListener], void>;
+
     /** Invoked after the container is initialized, with the resolved service instance. */
-    onInit?: Invocable<
+    onAfterInit?: Invocable<
         [registration: NoInfer<TRegisteredType>],
         Promisable<void>
     >;
 
     /** Invoked before the container is deinitialized, with the resolved service instance. */
-    onDeInit?: Invocable<
+    onBeforeDeInit?: Invocable<
         [registration: NoInfer<TRegisteredType>],
         Promisable<void>
     >;
+
+    onAfterDeInit?: InvocableFn<[listener: EmptyListener], void>;
 };
 
+/**
+ * Optional enhancement for a service registration.
+ * The enhancer receives the resolved service instance and returns the
+ * instance that replaces it.
+ *
+ * @typeParam TRegisteredType - The type of the registered service.
+ *
+ * IMPORT_PATH: `"eridu-tech/di/contracts"`
+ * @group Contracts
+ */
+export type ServiceEnhancer<TRegisteredType> = {
+    enhance?: InvocableFn<[instance: TRegisteredType], TRegisteredType>;
+};
+
+/**
+ * IMPORT_PATH: `"eridu-tech/di/contracts"`
+ * @group Contracts
+ */
 export type FactoryRegistrationSingleton<
     TDeps extends DepRecord = DepRecord,
     TRegisteredType = unknown,
 > = ServiceHooks<TRegisteredType> &
+    ServiceEnhancer<TRegisteredType> &
     FactoryRegistrationBase<TDeps, TRegisteredType> & {
         lifetime: (typeof LIFETIME)["SINGLETON"];
     };
 
+/**
+ * IMPORT_PATH: `"eridu-tech/di/contracts"`
+ * @group Contracts
+ */
 export type FactoryRegistrationNoneSingleton<
     TDeps extends DepRecord = DepRecord,
     TRegisteredType = unknown,
-> = FactoryRegistrationBase<TDeps, TRegisteredType> & {
-    lifetime: (typeof LIFETIME)["TRANSIENT"] | (typeof LIFETIME)["SCOPED"];
-};
+> = FactoryRegistrationBase<TDeps, TRegisteredType> &
+    ServiceEnhancer<TRegisteredType> & {
+        lifetime: (typeof LIFETIME)["TRANSIENT"] | (typeof LIFETIME)["SCOPED"];
+    };
 
 /**
  * Configuration for registering a factory-based service.
@@ -228,13 +260,14 @@ export type FactoryRegistration<
  * @group Contracts
  */
 export type ValueRegistration<TRegisteredType = unknown> =
-    ServiceHooks<TRegisteredType> & {
-        /** The token used to identify and resolve this service. */
-        token: DiToken<TRegisteredType>;
+    ServiceHooks<TRegisteredType> &
+        ServiceEnhancer<TRegisteredType> & {
+            /** The token used to identify and resolve this service. */
+            token: DiToken<TRegisteredType>;
 
-        /** The pre-constructed value to register. */
-        value: TRegisteredType;
-    };
+            /** The pre-constructed value to register. */
+            value: TRegisteredType;
+        };
 
 /**
  * Configuration for registering a token as an alias of another token.
@@ -245,13 +278,14 @@ export type ValueRegistration<TRegisteredType = unknown> =
  * IMPORT_PATH: `"eridu-tech/di/contracts"`
  * @group Contracts
  */
-export type AliasRegistration<TRegisteredType = unknown> = {
-    /** The token of the existing service to alias. */
-    target: DiToken<TRegisteredType>;
+export type AliasRegistration<TRegisteredType = unknown> =
+    ServiceEnhancer<TRegisteredType> & {
+        /** The token of the existing service to alias. */
+        target: DiToken<TRegisteredType>;
 
-    /** The token that resolves the same service as `target`. */
-    alias: DiToken<TRegisteredType>;
-};
+        /** The token that resolves the same service as `target`. */
+        alias: DiToken<TRegisteredType>;
+    };
 
 /**
  * Core service registration interface providing factory, class, value,
@@ -609,25 +643,41 @@ export type IContainerFork = {
     fork(): IContainer;
 };
 
+/**
+ * IMPORT_PATH: `"eridu-tech/di/contracts"`
+ * @group Contracts
+ */
 export type ContainerListener<TDeps extends DepRecord = DepRecord> = Invocable<
     [deps: TDeps],
     Promisable<void>
 >;
 
+/**
+ * IMPORT_PATH: `"eridu-tech/di/contracts"`
+ * @group Contracts
+ */
 export type EmptyListener = Invocable<[], Promisable<void>>;
 
+/**
+ * IMPORT_PATH: `"eridu-tech/di/contracts"`
+ * @group Contracts
+ */
 export type IContainerHooks = {
-    onInit<TDeps extends DepRecord>(
-        deps: DepsTokens<TDeps>,
-        listener: ContainerListener<TDeps>,
-    ): void;
-    onInit(listener: EmptyListener): void;
+    onBeforeInit(listener: EmptyListener): void;
 
-    onDeInit<TDeps extends DepRecord>(
+    onAfterInit<TDeps extends DepRecord>(
         deps: DepsTokens<TDeps>,
         listener: ContainerListener<TDeps>,
     ): void;
-    onDeInit(listener: EmptyListener): void;
+    onAfterInit(listener: EmptyListener): void;
+
+    onBeforeDeInit<TDeps extends DepRecord>(
+        deps: DepsTokens<TDeps>,
+        listener: ContainerListener<TDeps>,
+    ): void;
+    onBeforeDeInit(listener: EmptyListener): void;
+
+    onAfterDeInit(listener: EmptyListener): void;
 };
 
 /**
