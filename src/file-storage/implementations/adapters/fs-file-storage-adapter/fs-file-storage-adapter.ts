@@ -247,7 +247,7 @@ export class FsFileStorageAdapter
         await pipeline(stream.data, writeStream);
     }
 
-    async #_copy(source: string, destination: string): Promise<boolean> {
+    async #copy(source: string, destination: string): Promise<boolean> {
         try {
             const sourcePath = this.#toPath(source);
             const destinationPath = this.#toPath(destination);
@@ -265,10 +265,10 @@ export class FsFileStorageAdapter
     }
 
     async copy(source: string, destination: string): Promise<boolean> {
-        return this.#_copy(source, destination);
+        return this.#copy(source, destination);
     }
 
-    async #_removeMany(keys: Array<string>): Promise<void> {
+    async #removeMany(keys: Array<string>): Promise<void> {
         const promises = [
             ...new Set(
                 keys.map((key) => {
@@ -289,15 +289,15 @@ export class FsFileStorageAdapter
     }
 
     async move(source: string, destination: string): Promise<boolean> {
-        const hasMoved = await this.#_copy(source, destination);
+        const hasMoved = await this.#copy(source, destination);
         if (hasMoved) {
-            await this.#_removeMany([source]);
+            await this.#removeMany([source]);
         }
         return hasMoved;
     }
 
     async removeMany(keys: Array<string>): Promise<void> {
-        return this.#_removeMany(keys);
+        return this.#removeMany(keys);
     }
 
     #pathStartsWithPrefix(realPath: string, prefix: string): boolean {

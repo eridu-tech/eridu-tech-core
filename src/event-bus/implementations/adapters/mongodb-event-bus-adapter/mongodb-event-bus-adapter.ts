@@ -252,7 +252,7 @@ export class MongodbEventBusAdapter
         }
     }
 
-    async #_dispatch(eventName: string, eventData: BaseEvent): Promise<void> {
+    async #dispatch(eventName: string, eventData: BaseEvent): Promise<void> {
         const insertResult = await this.#collection.insertOne(
             {
                 _id: new ObjectId(),
@@ -274,11 +274,11 @@ export class MongodbEventBusAdapter
     async dispatch(eventName: string, eventData: BaseEvent): Promise<void> {
         // is in mongodb transaction join instead.
         if (this.#trxCtx.isInTransaction) {
-            await this.#_dispatch(eventName, eventData);
+            await this.#dispatch(eventName, eventData);
             return;
         }
         return this.#transactionHooks.afterCommit(async () => {
-            await this.#_dispatch(eventName, eventData);
+            await this.#dispatch(eventName, eventData);
         });
     }
 }

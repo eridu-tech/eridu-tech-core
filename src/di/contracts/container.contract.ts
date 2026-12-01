@@ -172,8 +172,7 @@ export type FactoryRegistrationBase<
  * Optional lifecycle hooks for a service registration.
  *
  * `onAfterInit` and `onBeforeDeInit` receive the resolved service instance and
- * may be async. `onBeforeInit` and `onAfterDeInit` run outside the service
- * lifetime, so they receive no instance.
+ * may be async.
  *
  * @typeParam TRegisteredType - The type of the registered service.
  *
@@ -181,9 +180,6 @@ export type FactoryRegistrationBase<
  * @group Contracts
  */
 export type ServiceHooks<TRegisteredType = unknown> = {
-    /** Invoked before the container is initialized, when no service instance exists yet. */
-    onBeforeInit?: InvocableFn<[listener: EmptyListener], void>;
-
     /**
      * Invoked after the container is initialized, with the resolved service instance.
      */
@@ -199,9 +195,6 @@ export type ServiceHooks<TRegisteredType = unknown> = {
         [registration: NoInfer<TRegisteredType>],
         Promisable<void>
     >;
-
-    /** Invoked after the container is deinitialized, when the service instance is already gone. */
-    onAfterDeInit?: InvocableFn<[listener: EmptyListener], void>;
 };
 
 /**

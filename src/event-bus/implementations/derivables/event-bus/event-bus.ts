@@ -107,7 +107,7 @@ export class EventBus<
     /**
      * Thist instance variable is only used for testing!
      */
-    readonly #_onUncaughtRejection: InvocableFn<[error: unknown], void>;
+    readonly #onUncaughtRejection: InvocableFn<[error: unknown], void>;
 
     constructor(settings: EventBusSettings<TEventMap>) {
         const {
@@ -141,7 +141,7 @@ export class EventBus<
                 shouldValidateListeners ? withListenerTracking(plugin) : plugin,
             ]);
         }
-        this.#_onUncaughtRejection = _onUncaughtRejection;
+        this.#onUncaughtRejection = _onUncaughtRejection;
     }
 
     #createWrappedListener<TEventName extends keyof TEventMap>(
@@ -155,12 +155,12 @@ export class EventBus<
                     type: eventName,
                 });
             } catch (error: unknown) {
-                this.#_onUncaughtRejection(error);
+                this.#onUncaughtRejection(error);
             }
         };
     }
 
-    async #_addListener<TEventName extends keyof TEventMap>(
+    async #addListener<TEventName extends keyof TEventMap>(
         eventName: TEventName,
         listener: EventListener<InferEvent<TEventMap, TEventName>>,
     ): Promise<void> {
@@ -190,11 +190,11 @@ export class EventBus<
         listener: EventListener<InferEvent<TEventMap, TEventName>>,
     ): Promise<void> {
         for (const eventName of resolveOneOrMore<TEventName>(eventNames)) {
-            await this.#_addListener(eventName, listener);
+            await this.#addListener(eventName, listener);
         }
     }
 
-    async #_removeListener<TEventName extends keyof TEventMap>(
+    async #removeListener<TEventName extends keyof TEventMap>(
         eventName: TEventName,
         listener: EventListener<InferEvent<TEventMap, TEventName>>,
     ): Promise<void> {
@@ -223,7 +223,7 @@ export class EventBus<
         listener: EventListener<InferEvent<TEventMap, TEventName>>,
     ): Promise<void> {
         for (const eventName of resolveOneOrMore<TEventName>(eventNames)) {
-            await this.#_removeListener(eventName, listener);
+            await this.#removeListener(eventName, listener);
         }
     }
 
@@ -243,7 +243,7 @@ export class EventBus<
                 const resolvedListener = resolveInvocable(listener);
                 await resolvedListener(event_);
             } catch (error: unknown) {
-                this.#_onUncaughtRejection(error);
+                this.#onUncaughtRejection(error);
             } finally {
                 await this.removeListener(eventName, listener);
             }
@@ -286,7 +286,7 @@ export class EventBus<
         return unsubscribe;
     }
 
-    async #_subscribe<TEventName extends keyof TEventMap>(
+    async #subscribe<TEventName extends keyof TEventMap>(
         eventName: TEventName,
         listener: EventListener<InferEvent<TEventMap, TEventName>>,
     ): Promise<Unsubscribe> {
@@ -303,7 +303,7 @@ export class EventBus<
     ): Promise<Unsubscribe> {
         const unsubscribeArr: Array<Unsubscribe> = [];
         for (const eventName of resolveOneOrMore<TEventName>(eventNames)) {
-            const unsubscribe = await this.#_subscribe(eventName, listener);
+            const unsubscribe = await this.#subscribe(eventName, listener);
             unsubscribeArr.push(unsubscribe);
         }
         return async () => {

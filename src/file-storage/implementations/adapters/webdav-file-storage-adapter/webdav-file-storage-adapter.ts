@@ -251,7 +251,7 @@ export class WebdavFileStorageAdapter implements IFileStorageAdapter {
         await pipeline(stream.data, writeStream);
     }
 
-    async #_removeMany(keys: Array<string>): Promise<void> {
+    async #removeMany(keys: Array<string>): Promise<void> {
         const promises = [
             ...new Set(
                 keys.map((key) => {
@@ -271,7 +271,7 @@ export class WebdavFileStorageAdapter implements IFileStorageAdapter {
         await Promise.all(promises);
     }
 
-    async #_copy(source: string, destination: string): Promise<boolean> {
+    async #copy(source: string, destination: string): Promise<boolean> {
         try {
             const sourcePath = this.#keyPathMapper.toPath(source);
             const destinationPath = this.#keyPathMapper.toPath(destination);
@@ -294,19 +294,19 @@ export class WebdavFileStorageAdapter implements IFileStorageAdapter {
     }
 
     copy(source: string, destination: string): Promise<boolean> {
-        return this.#_copy(source, destination);
+        return this.#copy(source, destination);
     }
 
     async move(source: string, destination: string): Promise<boolean> {
-        const hasMoved = await this.#_copy(source, destination);
+        const hasMoved = await this.#copy(source, destination);
         if (hasMoved) {
-            await this.#_removeMany([source]);
+            await this.#removeMany([source]);
         }
         return hasMoved;
     }
 
     async removeMany(keys: Array<string>): Promise<void> {
-        return this.#_removeMany(keys);
+        return this.#removeMany(keys);
     }
 
     async #removeDir(path: string): Promise<void> {

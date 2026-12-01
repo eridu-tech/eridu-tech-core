@@ -70,7 +70,7 @@ export class RateLimiter implements IRateLimiter, InternalSerdeIdentifiable {
     }
 
     readonly #internalKey: string;
-    readonly #_limit: number;
+    readonly #limit: number;
     readonly #errorPolicy: ErrorPolicy;
     readonly #onlyError: boolean;
     readonly #adapter: IRateLimiterAdapter;
@@ -81,7 +81,7 @@ export class RateLimiter implements IRateLimiter, InternalSerdeIdentifiable {
             settings;
 
         this.#serializationId = serializationId ?? "";
-        this.#_limit = limit;
+        this.#limit = limit;
         this.#internalKey = key;
         this.#errorPolicy = errorPolicy;
         this.#onlyError = onlyError;
@@ -138,7 +138,7 @@ export class RateLimiter implements IRateLimiter, InternalSerdeIdentifiable {
     }
 
     get limit(): number {
-        return this.#_limit;
+        return this.#limit;
     }
 
     async #trackErrorWrapper<TValue>(
