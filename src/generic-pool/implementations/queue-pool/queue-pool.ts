@@ -140,7 +140,7 @@ export class QueuePool<TClient> implements IGenericPool<TClient> {
     /**
      * Releasing a client that was not acquired from the pool is a no-op.
      */
-    async #_release(client: TClient): Promise<void> {
+    async #release(client: TClient): Promise<void> {
         if (!this.#borrowedClients.delete(client)) {
             return;
         }
@@ -154,7 +154,7 @@ export class QueuePool<TClient> implements IGenericPool<TClient> {
     }
 
     async release(client: TClient): Promise<void> {
-        return this.#_release(client);
+        return this.#release(client);
     }
 
     async close(): Promise<void> {
@@ -295,7 +295,7 @@ export class QueuePool<TClient> implements IGenericPool<TClient> {
         try {
             return await callInvocable(fn, client);
         } finally {
-            await this.#_release(client);
+            await this.#release(client);
         }
     }
 
@@ -306,7 +306,7 @@ export class QueuePool<TClient> implements IGenericPool<TClient> {
         return ReadableStream.from(
             new OnStreamLifeCycle({
                 stream,
-                onEnd: () => this.#_release(client),
+                onEnd: () => this.#release(client),
             }),
         );
     }

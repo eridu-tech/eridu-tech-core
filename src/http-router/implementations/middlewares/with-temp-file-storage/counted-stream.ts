@@ -17,10 +17,10 @@ export class CountedStream implements FileAdapterStream {
      * Number of bytes yielded so far. It's only the final size once the stream
      * has been consumed to the end.
      */
-    #_byteLength = 0;
+    #byteLength = 0;
 
     get byteLength(): number {
-        return this.#_byteLength;
+        return this.#byteLength;
     }
 
     readonly #source: FileAdapterStream;
@@ -31,7 +31,7 @@ export class CountedStream implements FileAdapterStream {
 
     async *[Symbol.asyncIterator](): AsyncIterator<Uint8Array> {
         for await (const chunk of this.#source) {
-            this.#_byteLength += chunk.byteLength;
+            this.#byteLength += chunk.byteLength;
             yield chunk;
         }
     }

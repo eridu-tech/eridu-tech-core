@@ -27,7 +27,7 @@ export class MultiTransactionHooks implements ITransactionHooks {
         );
     }
 
-    async #_afterCommit(asyncInvocable: AsyncLazy<void>): Promise<void> {
+    async #afterCommit(asyncInvocable: AsyncLazy<void>): Promise<void> {
         for (const transactionContext of this.#transactionContexts) {
             await transactionContext.afterCommit(asyncInvocable, {
                 runIfNoTransaction: false,
@@ -44,6 +44,6 @@ export class MultiTransactionHooks implements ITransactionHooks {
             await callInvocable(asyncInvocable);
             return;
         }
-        await this.#_afterCommit(asyncInvocable);
+        await this.#afterCommit(asyncInvocable);
     }
 }

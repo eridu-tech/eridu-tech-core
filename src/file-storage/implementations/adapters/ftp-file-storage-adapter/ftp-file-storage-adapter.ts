@@ -231,7 +231,7 @@ export class FtpFileStorageAdapter implements IFileStorageAdapter {
             ),
         );
     }
-    async #_exists(client: Client, key: string): Promise<boolean> {
+    async #exists(client: Client, key: string): Promise<boolean> {
         try {
             const path = this.#toPath(key);
             await client.size(path);
@@ -249,7 +249,7 @@ export class FtpFileStorageAdapter implements IFileStorageAdapter {
 
     async exists(key: string): Promise<boolean> {
         return await this.#pool.run(async (client) => {
-            return this.#_exists(client, key);
+            return this.#exists(client, key);
         });
     }
 
@@ -258,7 +258,7 @@ export class FtpFileStorageAdapter implements IFileStorageAdapter {
 
         let isNotFound: boolean;
         try {
-            const isFound = await this.#_exists(client, key);
+            const isFound = await this.#exists(client, key);
             isNotFound = !isFound;
         } catch (error: unknown) {
             await this.#pool.release(client);
@@ -406,7 +406,7 @@ export class FtpFileStorageAdapter implements IFileStorageAdapter {
         });
     }
 
-    async #_copy(source: string, destination: string): Promise<boolean> {
+    async #copy(source: string, destination: string): Promise<boolean> {
         const bridge = new PassThrough();
 
         const sourcePath = this.#toPath(source);
@@ -437,11 +437,11 @@ export class FtpFileStorageAdapter implements IFileStorageAdapter {
     }
 
     async copy(source: string, destination: string): Promise<boolean> {
-        return this.#_copy(source, destination);
+        return this.#copy(source, destination);
     }
 
     // Removes sequentially, one at a time
-    async #_removeMany(client: Client, keys: Array<string>): Promise<void> {
+    async #removeMany(client: Client, keys: Array<string>): Promise<void> {
         const paths = new Set(
             keys.map((key) => {
                 return this.#toPath(key);
@@ -462,10 +462,10 @@ export class FtpFileStorageAdapter implements IFileStorageAdapter {
     }
 
     async move(source: string, destination: string): Promise<boolean> {
-        const hasCopied = await this.#_copy(source, destination);
+        const hasCopied = await this.#copy(source, destination);
         if (hasCopied) {
             await this.#pool.run(async (client) => {
-                await this.#_removeMany(client, [source]);
+                await this.#removeMany(client, [source]);
             });
         }
         return hasCopied;
@@ -475,7 +475,7 @@ export class FtpFileStorageAdapter implements IFileStorageAdapter {
     async removeMany(keys: Array<string>): Promise<void> {
         const promises = keys.map((key) => {
             return this.#pool.run(async (client) => {
-                await this.#_removeMany(client, [key]);
+                await this.#removeMany(client, [key]);
             });
         });
         await Promise.all(promises);

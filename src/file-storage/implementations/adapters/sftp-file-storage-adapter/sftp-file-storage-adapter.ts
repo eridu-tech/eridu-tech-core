@@ -323,7 +323,7 @@ export class SftpFileStorageAdapter implements IFileStorageAdapter {
     }
 
     // Removes sequentially, one at a time
-    async #_removeMany(client: SftpClient, keys: Array<string>): Promise<void> {
+    async #removeMany(client: SftpClient, keys: Array<string>): Promise<void> {
         const paths = new Set(
             keys.map((key) => {
                 return this.#toPath(key);
@@ -344,7 +344,7 @@ export class SftpFileStorageAdapter implements IFileStorageAdapter {
         }
     }
 
-    async #_copy(
+    async #copy(
         client: SftpClient,
         source: string,
         destination: string,
@@ -370,17 +370,17 @@ export class SftpFileStorageAdapter implements IFileStorageAdapter {
 
     async copy(source: string, destination: string): Promise<boolean> {
         return await this.#pool.run(async (client) => {
-            await this.#_removeMany(client, [destination]);
-            return await this.#_copy(client, source, destination);
+            await this.#removeMany(client, [destination]);
+            return await this.#copy(client, source, destination);
         });
     }
 
     async move(source: string, destination: string): Promise<boolean> {
         return await this.#pool.run(async (client) => {
-            await this.#_removeMany(client, [destination]);
-            const hasMoved = await this.#_copy(client, source, destination);
+            await this.#removeMany(client, [destination]);
+            const hasMoved = await this.#copy(client, source, destination);
             if (hasMoved) {
-                await this.#_removeMany(client, [source]);
+                await this.#removeMany(client, [source]);
             }
             return hasMoved;
         });
@@ -390,7 +390,7 @@ export class SftpFileStorageAdapter implements IFileStorageAdapter {
     async removeMany(keys: Array<string>): Promise<void> {
         const promises = keys.map((key) => {
             return this.#pool.run(async (client) => {
-                await this.#_removeMany(client, [key]);
+                await this.#removeMany(client, [key]);
             });
         });
         await Promise.all(promises);

@@ -232,7 +232,7 @@ export class S3FileStorageAdapter
         );
     }
 
-    async #_exists(key: string): Promise<boolean> {
+    async #exists(key: string): Promise<boolean> {
         try {
             const response = await this.#client.send(
                 new HeadObjectCommand({
@@ -248,7 +248,7 @@ export class S3FileStorageAdapter
     }
 
     async exists(key: string): Promise<boolean> {
-        return this.#_exists(key);
+        return this.#exists(key);
     }
 
     async getStream(key: string): Promise<FileAdapterStream | null> {
@@ -370,7 +370,7 @@ export class S3FileStorageAdapter
         );
     }
 
-    async #_copy(source: string, destination: string): Promise<boolean> {
+    async #copy(source: string, destination: string): Promise<boolean> {
         try {
             await this.#client.send(
                 new CopyObjectCommand({
@@ -388,18 +388,18 @@ export class S3FileStorageAdapter
     }
 
     async copy(source: string, destination: string): Promise<boolean> {
-        return this.#_copy(source, destination);
+        return this.#copy(source, destination);
     }
 
     async move(source: string, destination: string): Promise<boolean> {
-        const hasMoved = await this.#_copy(source, destination);
+        const hasMoved = await this.#copy(source, destination);
         if (hasMoved) {
-            await this.#_removeMany([source]);
+            await this.#removeMany([source]);
         }
         return hasMoved;
     }
 
-    async #_removeMany(keys: Array<string>): Promise<void> {
+    async #removeMany(keys: Array<string>): Promise<void> {
         await this.#client.send(
             new DeleteObjectsCommand({
                 Bucket: this.#bucket,
@@ -411,7 +411,7 @@ export class S3FileStorageAdapter
     }
 
     async removeMany(keys: Array<string>): Promise<void> {
-        return this.#_removeMany(keys);
+        return this.#removeMany(keys);
     }
 
     async removeByPrefix(prefix: string): Promise<void> {
@@ -428,6 +428,6 @@ export class S3FileStorageAdapter
             listResponse.Contents?.map((item) => item.Key).filter(
                 (key) => key !== undefined,
             ) ?? [];
-        await this.#_removeMany(keysToDelete);
+        await this.#removeMany(keysToDelete);
     }
 }

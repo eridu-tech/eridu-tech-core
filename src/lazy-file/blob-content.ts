@@ -30,7 +30,7 @@ export class BlobContent {
         this.#createLazyBlob = createLazyBlob;
     }
 
-    async #_bytes(): Promise<Uint8Array<ArrayBuffer>> {
+    async #bytes(): Promise<Uint8Array<ArrayBuffer>> {
         const bytes = new Uint8Array(this.size);
         let offset = 0;
         for await (const chunk of this.#content.stream) {
@@ -41,11 +41,11 @@ export class BlobContent {
     }
 
     async arrayBuffer(): Promise<ArrayBuffer> {
-        return (await this.#_bytes()).buffer;
+        return (await this.#bytes()).buffer;
     }
 
     async bytes(): Promise<Uint8Array<ArrayBuffer>> {
-        return this.#_bytes();
+        return this.#bytes();
     }
 
     get size(): number {
@@ -76,6 +76,6 @@ export class BlobContent {
     }
 
     async text(): Promise<string> {
-        return new TextDecoder("utf-8").decode(await this.#_bytes());
+        return new TextDecoder("utf-8").decode(await this.#bytes());
     }
 }

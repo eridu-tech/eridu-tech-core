@@ -94,9 +94,7 @@ export class Container implements IContainer {
         );
     #graphManager: GraphManager;
     readonly #afterInitHandlers: Array<DiHook> = [];
-    readonly #afterDeInitHandlers: Array<EmptyListener> = [];
     readonly #beforeDeInitHandlers: Array<DiHook> = [];
-    readonly #beforeInitHandlers: Array<EmptyListener> = [];
     readonly #registryManager: RegistryManager;
     #currentState: TState = Container.STATE.UNINITIALIZED;
 
@@ -500,20 +498,6 @@ export class Container implements IContainer {
         });
     }
 
-    onBeforeInit(listener: EmptyListener): void {
-        this.#throwIfContainerAlreadyInitialized(this.#basicAfterOnInit.name);
-        this.#throwIfInsideRunScope(this.#basicAfterOnInit.name);
-
-        this.#beforeInitHandlers.push(listener);
-    }
-
-    onAfterDeInit(listener: EmptyListener): void {
-        this.#throwIfContainerAlreadyInitialized(this.#basicAfterOnInit.name);
-        this.#throwIfInsideRunScope(this.#basicAfterOnInit.name);
-
-        this.#afterDeInitHandlers.push(listener);
-    }
-
     onAfterInit<TDeps extends DepRecord>(
         deps: DepsTokens<TDeps>,
         listener: ContainerListener<TDeps>,
@@ -597,7 +581,7 @@ export class Container implements IContainer {
                 return false;
             }
 
-            return this.#_has(token);
+            return this.#has(token);
         };
 
         const get = <T>(token: DiToken<T>) => {
@@ -608,7 +592,7 @@ export class Container implements IContainer {
                 return null;
             }
 
-            return this.#_resolve(token);
+            return this.#resolve(token);
         };
 
         const getOrFail = <T>(token: DiToken<T>) => {
@@ -627,7 +611,7 @@ export class Container implements IContainer {
                 });
             }
 
-            return this.#_resolveOrFail(token);
+            return this.#resolveOrFail(token);
         };
 
         const set = <T>(args: { token: DiToken<T>; value: T }) => {
@@ -832,7 +816,7 @@ export class Container implements IContainer {
     }
 
     // internal resolver. Do not care if called inside DynamicServiceProvider unlike public
-    #_resolve<TType>(token: DiToken<TType>): TType | null {
+    #resolve<TType>(token: DiToken<TType>): TType | null {
         const res = this.#resolveOrGiveExplanation(token);
         if (res.success) {
             return res.value;
@@ -841,7 +825,7 @@ export class Container implements IContainer {
     }
 
     // internal resolveOrFail. Do not care if called inside DynamicServiceProvider unlike public
-    #_resolveOrFail<TType>(token: DiToken<TType>): TType {
+    #resolveOrFail<TType>(token: DiToken<TType>): TType {
         const result = this.#resolveOrGiveExplanation(token);
         if (!result.success) {
             throw CanNotResolveServiceDiError.create(result.explanation);
@@ -853,7 +837,7 @@ export class Container implements IContainer {
         this.#throwIfContainerNotActive(this.resolve.name);
         this.#throwIfInsideDynamicServiceProvider(this.resolve.name);
 
-        return this.#_resolve(token);
+        return this.#resolve(token);
     }
 
     #assumeType<TType>(value: unknown): TType {
@@ -1089,19 +1073,19 @@ export class Container implements IContainer {
         this.#throwIfContainerNotActive(this.resolveOrFail.name);
         this.#throwIfInsideDynamicServiceProvider(this.resolveOrFail.name);
 
-        return this.#_resolveOrFail(token);
+        return this.#resolveOrFail(token);
     }
 
     // internal has. Do not care if called inside DynamicServiceProvider unlike public
-    #_has(token: DiToken): boolean {
-        const res = this.#_resolve(token);
+    #has(token: DiToken): boolean {
+        const res = this.#resolve(token);
         return res !== null;
     }
 
     has(token: DiToken): boolean {
         this.#throwIfContainerNotActive(this.resolve.name);
         this.#throwIfInsideDynamicServiceProvider(this.resolve.name);
-        return this.#_has(token);
+        return this.#has(token);
     }
 
     overrideFactory<
