@@ -4,6 +4,7 @@ import { useFactory } from "@/middleware/implementations/use-factory/use-factory
 
 import type {
     MiddlewareArgs,
+    MiddlewareFn,
     NextFn,
 } from "@/middleware/contracts/_module-exports.js";
 
@@ -122,6 +123,69 @@ describe(
             ]);
             fn();
             expect(order).toEqual(["first", "second", "third", "fn"]);
+        });
+        test("Should wrap the invocable passed to the curried form", () => {
+            const order: Array<string> = [];
+            const use = useFactory();
+            const middleware: MiddlewareFn<[number, number], number> = ({
+                args,
+                next,
+            }) => {
+                order.push("before");
+                return next(args);
+            };
+
+            const wrap = use(middleware);
+            const fn = wrap((a, b) => {
+                order.push("fn");
+                return a + b;
+            });
+
+            expect(order).toEqual([]);
+            expect(fn(1, 2)).toBe(3);
+            expect(order).toEqual(["before", "fn"]);
+        });
+        test("Should let the curried form be reused for multiple invocables", () => {
+            const use = useFactory();
+            const middleware = vi.fn<MiddlewareFn<[number], number>>(
+                ({ args, next }) => next(args),
+            );
+
+            const wrap = use(middleware);
+            const double = wrap((x: number) => x * 2);
+            const square = wrap((x: number) => x * x);
+
+            expect(double(3)).toBe(6);
+            expect(square(3)).toBe(9);
+            expect(middleware).toHaveBeenCalledTimes(2);
+        });
+        test("Should execute middlewares in priority order when using the curried form", () => {
+            const order: Array<string> = [];
+            const use = useFactory();
+            const wrap = use<Array<unknown>, string>([
+                {
+                    priority: 20,
+                    invoke({ args, next }) {
+                        order.push("priority-20");
+                        return next(args);
+                    },
+                },
+                {
+                    priority: 0,
+                    invoke({ args, next }) {
+                        order.push("priority-0");
+                        return next(args);
+                    },
+                },
+            ]);
+
+            const fn = wrap(() => {
+                order.push("fn");
+                return "done";
+            });
+
+            expect(fn()).toBe("done");
+            expect(order).toEqual(["priority-0", "priority-20", "fn"]);
         });
         describe("MiddlewareArgs passed to middleware handlers", () => {
             test("Should pass correct args to middleware", () => {

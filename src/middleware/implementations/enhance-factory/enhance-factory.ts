@@ -3,6 +3,7 @@
  */
 
 import { use } from "@/middleware/implementations/use-factory/_module.js";
+import { keysOf } from "@/utilities/_module-exports.js";
 
 import type {
     Enhance,
@@ -18,17 +19,12 @@ import type { InvocableFn, OneOrMore } from "@/utilities/_module-exports.js";
  * @internal
  */
 export function enhanceFactory(use_: Use): Enhance {
-    return <TInstance, TField extends InferMethodNames<TInstance>>(
-        obj: TInstance,
-        field: TField,
-        middlewares: OneOrMore<
-            Middleware<
-                InferParameters<TInstance[TField]>,
-                InferReturn<TInstance[TField]>
-            >
-        >,
-    ): void => {
-        const fn = obj[field] as InvocableFn<any, any>;
+    function internalEnhance(
+        instance: Partial<Record<string | number | symbol, unknown>>,
+        field: string | number | symbol,
+        middlewares: OneOrMore<Middleware>,
+    ): void {
+        const fn = instance[field] as InvocableFn<any, any>;
         if (typeof fn === "undefined") {
             return fn;
         }
@@ -38,16 +34,57 @@ export function enhanceFactory(use_: Use): Enhance {
             );
         }
 
-        const enhancedFn = use_(fn.bind(obj), middlewares);
+        const enhancedFn = use_(fn.bind(instance), middlewares);
         Object.defineProperty(enhancedFn, "name", {
             // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
-            value: (obj[field] as any).name,
+            value: (instance[field] as any).name,
             configurable: true,
         });
 
         // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
-        obj[field] = enhancedFn as any;
-    };
+        instance[field] = enhancedFn as any;
+    }
+
+    function enhance<TInstance, TField extends InferMethodNames<TInstance>>(
+        instance: TInstance,
+        field: TField,
+        middlewares: OneOrMore<
+            Middleware<
+                InferParameters<TInstance[TField]>,
+                InferReturn<TInstance[TField]>
+            >
+        >,
+    ): void;
+    function enhance<TInstance>(
+        instance: TInstance,
+        middlewares: OneOrMore<Middleware>,
+    ): void;
+    function enhance(
+        instance: Partial<Record<string | number | symbol, unknown>>,
+        fieldOrMiddleware: string | number | symbol | OneOrMore<Middleware>,
+        middlewares?: OneOrMore<Middleware>,
+    ): void {
+        if (middlewares !== undefined) {
+            internalEnhance(
+                instance,
+                fieldOrMiddleware as string | number | symbol,
+                middlewares,
+            );
+            return;
+        }
+        for (const field of keysOf(instance, true)) {
+            if (typeof instance[field] !== "function") {
+                continue;
+            }
+            internalEnhance(
+                instance,
+                field,
+                fieldOrMiddleware as OneOrMore<Middleware>,
+            );
+        }
+    }
+
+    return enhance;
 }
 
 /**

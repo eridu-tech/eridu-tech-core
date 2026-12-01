@@ -134,25 +134,43 @@ export type Middleware<
     | IMiddlewareObject<TParameters, TReturn>;
 
 /**
- * Wraps an invocable with a middleware chain.
+ * Wraps an invocable with a middleware chain, returning a new function.
  *
- * Returns a new function that runs all middleware in priority order before
- * delegating to the original invocable; the original is left untouched.
- *
- * @typeParam TParameters - Argument tuple of the wrapped invocable
- * @typeParam TReturn - Return type of the wrapped invocable
- *
- * @param invocable - Function or object to wrap
- * @param middlewares - One or more middleware, executed in priority order
- *
- * @returns A new function applying the middleware chain
+ * Middleware runs in priority order (lower first) before delegating to the original,
+ * which is left untouched. Each overload also has a curried form.
  *
  * @see {@link Middleware | `Middleware`}
  *
  * IMPORT_PATH: `eridu-tech/middleware/contracts`
  * @group Contracts
  */
-export type Use = <TParameters extends Array<unknown>, TReturn>(
-    invocable: Invocable<TParameters, TReturn>,
-    middlewares: OneOrMore<Middleware<TParameters, TReturn>>,
-) => InvocableFn<TParameters, TReturn>;
+export type Use = {
+    /**
+     * Wraps `invocable` with `middlewares`.
+     *
+     * @typeParam TParameters - Argument tuple of the wrapped invocable
+     * @typeParam TReturn - Return type of the wrapped invocable
+     * @param invocable - Function or invocable object to wrap
+     * @param middlewares - One middleware or an array; lower priority runs first
+     * @returns A new function that runs the middleware chain
+     */
+    <TParameters extends Array<unknown>, TReturn>(
+        invocable: Invocable<TParameters, TReturn>,
+        middlewares: OneOrMore<Middleware<TParameters, TReturn>>,
+    ): InvocableFn<TParameters, TReturn>;
+
+    /**
+     * Curried form: returns a function that wraps the invocable it is called with.
+     *
+     * @typeParam TParameters - Argument tuple of the wrapped invocable
+     * @typeParam TReturn - Return type of the wrapped invocable
+     * @param middlewares - One middleware or an array; lower priority runs first
+     * @returns A function that takes an invocable and returns its wrapped version
+     */
+    <TParameters extends Array<unknown>, TReturn>(
+        middlewares: OneOrMore<Middleware<TParameters, TReturn>>,
+    ): InvocableFn<
+        [invocable: Invocable<TParameters, TReturn>],
+        InvocableFn<TParameters, TReturn>
+    >;
+};

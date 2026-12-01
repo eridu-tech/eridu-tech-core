@@ -15,6 +15,7 @@ export * from "@/utilities/functions/is-nullable.js";
 export * from "@/utilities/functions/is-positive-nbr.js";
 export * from "@/utilities/functions/is-standard-schema.js";
 export * from "@/utilities/functions/iterable-to-async-iterable.js";
+export * from "@/utilities/functions/keys-of.js";
 export * from "@/utilities/functions/lazy.js";
 export * from "@/utilities/functions/object.js";
 export * from "@/utilities/functions/option.js";

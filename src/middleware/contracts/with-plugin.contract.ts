@@ -25,17 +25,33 @@ import type {
  * IMPORT_PATH: `eridu-tech/middleware/contracts`
  * @group Contracts
  */
-export type PluginEnhance<TInstance> = <
-    TField extends InferMethodNames<TInstance>,
->(
-    field: TField,
-    middlewares: OneOrMore<
-        Middleware<
-            InferParameters<TInstance[TField]>,
-            InferReturn<TInstance[TField]>
-        >
-    >,
-) => void;
+export type PluginEnhance<TInstance> = {
+    /**
+     * Wraps one method of the instance; its name is kept and callers are unaffected.
+     *
+     * @typeParam TField - Method of the instance to wrap
+     * @param field - Name of the method to wrap
+     * @param middlewares - Middleware run in priority order
+     * @returns `void`
+     */
+    <TField extends InferMethodNames<TInstance>>(
+        field: TField,
+        middlewares: OneOrMore<
+            Middleware<
+                InferParameters<TInstance[TField]>,
+                InferReturn<TInstance[TField]>
+            >
+        >,
+    ): void;
+
+    /**
+     * Wraps every method of the instance; JS private (`#`) members are skipped.
+     *
+     * @param middlewares - Middleware run in priority order
+     * @returns `void`
+     */
+    (middlewares: OneOrMore<Middleware>): void;
+};
 
 /**
  * Arguments passed to every plugin.
@@ -97,18 +113,10 @@ export type IPluginObject<TInstance> = IInvocableObject<
 export type Plugin<TInstance> = PluginFn<TInstance> | IPluginObject<TInstance>;
 
 /**
- * Applies one or more plugins to an instance.
+ * Applies plugins to an instance and returns a configured copy.
  *
- * Plugins run last-to-first, so the first listed plugin wraps outermost. Each receives
- * an object with an instance-bound {@link PluginEnhance}, the configured copy and the
- * class name.
- *
- * @typeParam TInstance - Type of the instance being configured
- *
- * @param instance - Instance to configure; it is not modified
- * @param plugins - A single plugin or iterable of plugins
- *
- * @returns A configured copy of `instance`
+ * Plugins run last-to-first, so the first listed plugin wraps outermost. Each plugin
+ * receives the args described in {@link PluginArgs}.
  *
  * @see {@link Plugin | `Plugin`}
  * @see {@link PluginEnhance | `PluginEnhance`}
@@ -116,7 +124,29 @@ export type Plugin<TInstance> = PluginFn<TInstance> | IPluginObject<TInstance>;
  * IMPORT_PATH: `eridu-tech/middleware/contracts`
  * @group Contracts
  */
-export type WithPlugin = <TInstance extends object>(
-    instance: TInstance,
-    plugins: OneOrMore<Plugin<NoInfer<TInstance>>>,
-) => TInstance;
+export type WithPlugin = {
+    /**
+     * Applies `plugins` to `instance`.
+     *
+     * @typeParam TInstance - Type of the instance being configured
+     * @param instance - Instance to configure; it is not modified
+     * @param plugins - One plugin or an array of plugins
+     * @returns A configured copy of `instance`
+     */
+    <TInstance extends object>(
+        instance: TInstance,
+        plugins: OneOrMore<Plugin<NoInfer<TInstance>>>,
+    ): TInstance;
+
+    /**
+     * Curried form: returns a function that applies `plugins` to the instance it is
+     * called with.
+     *
+     * @typeParam TInstance - Type of the instance being configured
+     * @param plugins - One plugin or an array of plugins
+     * @returns A function that configures and returns the instance it receives
+     */
+    <TInstance extends object>(
+        plugins: OneOrMore<Plugin<NoInfer<TInstance>>>,
+    ): InvocableFn<[instance: TInstance], TInstance>;
+};
