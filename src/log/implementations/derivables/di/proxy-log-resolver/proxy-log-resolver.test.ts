@@ -47,7 +47,7 @@ describe(
                             executionContext,
                         });
                     },
-                    onInit: (resolver) => {
+                    onAfterInit: (resolver) => {
                         resolver.init();
                     },
                     deps: {},

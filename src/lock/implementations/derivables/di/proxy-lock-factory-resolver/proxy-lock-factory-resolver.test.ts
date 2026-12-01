@@ -60,7 +60,7 @@ describe(
                             serde,
                         });
                     },
-                    onInit: (factory) => {
+                    onAfterInit: (factory) => {
                         factory.init();
                     },
                     deps: {},

@@ -25,7 +25,7 @@ export type EventBusResolverSettings<
     TEventMap extends BaseEventMap = BaseEventMap,
 > = {
     /** Container used to resolve the registered event-bus resolver. */
-    container: Pick<IContainer, "resolveOrFail" | "onInit">;
+    container: Pick<IContainer, "resolveOrFail" | "onAfterInit">;
 
     /** Token used to resolve the `IEventBusResolver` from the container. */
     resolverToken: DiToken<IEventBusResolver<TAdapters, TEventMap>>;
@@ -53,7 +53,7 @@ export class ProxyEventBusResolver<
     TAdapters extends string = string,
     TEventMap extends BaseEventMap = BaseEventMap,
 > implements IEventBusResolver<TAdapters, TEventMap> {
-    readonly #container: Pick<IContainer, "resolveOrFail" | "onInit">;
+    readonly #container: Pick<IContainer, "resolveOrFail" | "onAfterInit">;
     readonly #resolverToken: DiToken<IEventBusResolver<TAdapters, TEventMap>>;
 
     constructor(settings: EventBusResolverSettings<TAdapters, TEventMap>) {
@@ -65,7 +65,7 @@ export class ProxyEventBusResolver<
         eventNames: OneOrArray<TEventName>,
         listener: EventListener<InferEvent<TEventMap, TEventName>>,
     ): Promise<void> {
-        this.#container.onInit(
+        this.#container.onAfterInit(
             { resolver: this.#resolverToken },
             async (deps) => {
                 await deps.resolver.addListener(eventNames, listener);

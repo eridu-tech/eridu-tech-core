@@ -93,8 +93,10 @@ export class Container implements IContainer {
             "Boolean indicator if container is inside DynamicServiceProvider",
         );
     #graphManager: GraphManager;
-    readonly #initHandlers: Array<DiHook> = [];
-    readonly #deInitHandlers: Array<DiHook> = [];
+    readonly #afterInitHandlers: Array<DiHook> = [];
+    readonly #afterDeInitHandlers: Array<EmptyListener> = [];
+    readonly #beforeDeInitHandlers: Array<DiHook> = [];
+    readonly #beforeInitHandlers: Array<EmptyListener> = [];
     readonly #registryManager: RegistryManager;
     #currentState: TState = Container.STATE.UNINITIALIZED;
 
@@ -433,7 +435,7 @@ export class Container implements IContainer {
 
         this.#currentState = Container.STATE.ACTIVE;
         try {
-            await this.#runHooks(this.#initHandlers);
+            await this.#runHooks(this.#afterInitHandlers);
         } catch (error) {
             // A failed init hook means initialization is incomplete. Move to a
             // non-active state so retries and resolve calls cannot use the
@@ -450,7 +452,7 @@ export class Container implements IContainer {
         try {
             // Run every deInit handler even if one rejects, so all cleanup
             // hooks get a chance to execute.
-            await this.#runHooks(this.#deInitHandlers, true);
+            await this.#runHooks(this.#beforeDeInitHandlers, true);
         } finally {
             this.#registryManager.clear();
             this.#currentState = Container.STATE.TERMINATED;
@@ -481,15 +483,15 @@ export class Container implements IContainer {
         );
     }
 
-    #basicOnInit(handler: DiHook): void {
-        this.#throwIfContainerAlreadyInitialized(this.#basicOnInit.name);
-        this.#throwIfInsideRunScope(this.#basicOnInit.name);
+    #basicAfterOnInit(handler: DiHook): void {
+        this.#throwIfContainerAlreadyInitialized(this.#basicAfterOnInit.name);
+        this.#throwIfInsideRunScope(this.#basicAfterOnInit.name);
 
-        this.#initHandlers.push(handler);
+        this.#afterInitHandlers.push(handler);
     }
 
-    #depsOnInit(deps: DepsTokens, listener: ContainerListener): void {
-        this.#basicOnInit(async (container) => {
+    #depsAfterOnInit(deps: DepsTokens, listener: ContainerListener): void {
+        this.#basicAfterOnInit(async (container) => {
             const resolvedDeps = await this.#resolveContainerHookDeps(
                 container,
                 deps,
@@ -498,21 +500,35 @@ export class Container implements IContainer {
         });
     }
 
-    onInit<TDeps extends DepRecord>(
+    onBeforeInit(listener: EmptyListener): void {
+        this.#throwIfContainerAlreadyInitialized(this.#basicAfterOnInit.name);
+        this.#throwIfInsideRunScope(this.#basicAfterOnInit.name);
+
+        this.#beforeInitHandlers.push(listener);
+    }
+
+    onAfterDeInit(listener: EmptyListener): void {
+        this.#throwIfContainerAlreadyInitialized(this.#basicAfterOnInit.name);
+        this.#throwIfInsideRunScope(this.#basicAfterOnInit.name);
+
+        this.#afterDeInitHandlers.push(listener);
+    }
+
+    onAfterInit<TDeps extends DepRecord>(
         deps: DepsTokens<TDeps>,
         listener: ContainerListener<TDeps>,
     ): void;
-    onInit(listener: EmptyListener): void;
-    onInit(
+    onAfterInit(listener: EmptyListener): void;
+    onAfterInit(
         depsOrListener: DepsTokens | EmptyListener,
         listener?: ContainerListener,
     ): void {
         if (isInvocable(depsOrListener)) {
-            this.#depsOnInit({}, depsOrListener);
+            this.#depsAfterOnInit({}, depsOrListener);
             return;
         }
         if (!isInvocable(depsOrListener) && listener !== undefined) {
-            this.#depsOnInit(depsOrListener, listener);
+            this.#depsAfterOnInit(depsOrListener, listener);
             return;
         }
         throw UnexpectedError.create(
@@ -520,15 +536,17 @@ export class Container implements IContainer {
         );
     }
 
-    #basicOnDeInit(handler: DiHook): void {
-        this.#throwIfContainerAlreadyInitialized(this.#basicOnDeInit.name);
-        this.#throwIfInsideRunScope(this.#basicOnDeInit.name);
+    #basicOnBeforeDeInit(handler: DiHook): void {
+        this.#throwIfContainerAlreadyInitialized(
+            this.#basicOnBeforeDeInit.name,
+        );
+        this.#throwIfInsideRunScope(this.#basicOnBeforeDeInit.name);
 
-        this.#deInitHandlers.push(handler);
+        this.#beforeDeInitHandlers.push(handler);
     }
 
-    #depOnDeInit(deps: DepsTokens, listener: ContainerListener): void {
-        this.#basicOnDeInit(async (container) => {
+    #depBeforeOnDeInit(deps: DepsTokens, listener: ContainerListener): void {
+        this.#basicOnBeforeDeInit(async (container) => {
             const resolvedDeps = await this.#resolveContainerHookDeps(
                 container,
                 deps,
@@ -537,21 +555,21 @@ export class Container implements IContainer {
         });
     }
 
-    onDeInit<TDeps extends DepRecord>(
+    onBeforeDeInit<TDeps extends DepRecord>(
         deps: DepsTokens<TDeps>,
         listener: ContainerListener<TDeps>,
     ): void;
-    onDeInit(listener: EmptyListener): void;
-    onDeInit(
+    onBeforeDeInit(listener: EmptyListener): void;
+    onBeforeDeInit(
         depsOrListener: DepsTokens | EmptyListener,
         listener?: ContainerListener,
     ): void {
         if (isInvocable(depsOrListener)) {
-            this.#depOnDeInit({}, depsOrListener);
+            this.#depBeforeOnDeInit({}, depsOrListener);
             return;
         }
         if (!isInvocable(depsOrListener) && listener !== undefined) {
-            this.#depOnDeInit(depsOrListener, listener);
+            this.#depBeforeOnDeInit(depsOrListener, listener);
             return;
         }
         throw UnexpectedError.create(
@@ -695,29 +713,36 @@ export class Container implements IContainer {
     ): void {
         if (
             settings.lifetime !== LIFETIME.SINGLETON &&
-            (settings.onDeInit !== undefined || settings.onInit !== undefined)
+            (settings.onBeforeDeInit !== undefined ||
+                settings.onAfterInit !== undefined)
         ) {
             throw UnexpectedError.create(
-                `Service hooks (onInit/onDeInit) are only supported for singleton services, but token "${tokenToString(settings.token)}" was registered with the "${settings.lifetime}" lifetime.`,
+                `Service hooks (onAfterInit/onBeforeDeInit) are only supported for singleton services, but token "${tokenToString(settings.token)}" was registered with the "${settings.lifetime}" lifetime.`,
             );
         }
 
-        if (settings.onInit !== undefined) {
-            this.onInit({ service: settings.token }, async ({ service }) => {
-                if (settings.onInit === undefined) {
-                    return;
-                }
-                await callInvocable(settings.onInit, service);
-            });
+        if (settings.onAfterInit !== undefined) {
+            this.onAfterInit(
+                { service: settings.token },
+                async ({ service }) => {
+                    if (settings.onAfterInit === undefined) {
+                        return;
+                    }
+                    await callInvocable(settings.onAfterInit, service);
+                },
+            );
         }
 
-        if (settings.onDeInit !== undefined) {
-            this.onDeInit({ service: settings.token }, async ({ service }) => {
-                if (settings.onDeInit === undefined) {
-                    return;
-                }
-                await callInvocable(settings.onDeInit, service);
-            });
+        if (settings.onBeforeDeInit !== undefined) {
+            this.onBeforeDeInit(
+                { service: settings.token },
+                async ({ service }) => {
+                    if (settings.onBeforeDeInit === undefined) {
+                        return;
+                    }
+                    await callInvocable(settings.onBeforeDeInit, service);
+                },
+            );
         }
     }
 
@@ -732,8 +757,9 @@ export class Container implements IContainer {
             token: settings.token,
             factory: () => settings.value,
             lifetime: INTERNAL_LIFETIME.SINGLETON,
-            onInit: settings.onInit,
-            onDeInit: settings.onDeInit,
+            onAfterInit: settings.onAfterInit,
+            onBeforeDeInit: settings.onBeforeDeInit,
+            enhance: settings.enhance,
         });
     }
 
@@ -758,6 +784,7 @@ export class Container implements IContainer {
                 target: targetToken,
             },
             lifetime: LIFETIME.SINGLETON,
+            enhance: settings.enhance,
         });
     }
 
@@ -1108,11 +1135,11 @@ export class Container implements IContainer {
         this.#throwIfInsideRunScope(this.fork.name);
 
         const forked = new Container(this.#settings);
-        this.#initHandlers.forEach((hook) => {
-            forked.#basicOnInit(hook);
+        this.#afterInitHandlers.forEach((hook) => {
+            forked.#basicAfterOnInit(hook);
         });
-        this.#deInitHandlers.forEach((hook) => {
-            forked.#basicOnDeInit(hook);
+        this.#beforeDeInitHandlers.forEach((hook) => {
+            forked.#basicOnBeforeDeInit(hook);
         });
         forked.#graphManager = this.#graphManager.copy();
         return forked;
