@@ -7,20 +7,16 @@ import type { IEventBusAdapter } from "eridu-tech/event-bus/contracts";
 const adapter = new MemoryEventBusAdapter();
 
 // A plugin that wraps listeners, e.g. to add logging or validation
-const loggingPlugin: PluginFn<IEventBusAdapter> = (instance, enhance) => {
-    enhance(
-        instance,
-        "addListener",
-        ({ args: [eventName, listener], next }) => {
-            return next([
-                eventName,
-                (event) => {
-                    console.log(`Received "${eventName}"`);
-                    return listener(event);
-                },
-            ]);
-        },
-    );
+const loggingPlugin: PluginFn<IEventBusAdapter> = ({ enhance }) => {
+    enhance("addListener", ({ args: [eventName, listener], next }) => {
+        return next([
+            eventName,
+            (event) => {
+                console.log(`Received "${eventName}"`);
+                return listener(event);
+            },
+        ]);
+    });
 };
 
 // Apply listener tracking around a plugin that wraps listeners

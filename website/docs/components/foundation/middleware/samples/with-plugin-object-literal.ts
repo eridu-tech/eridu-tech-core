@@ -27,10 +27,10 @@ const calculator = {
     },
 };
 
-const loggingPlugin: PluginFn<typeof calculator> = (obj, enhance) => {
-    enhance(obj, "add", withPerformanceLogging());
+const loggingPlugin: PluginFn<typeof calculator> = ({ enhance }) => {
+    enhance("add", withPerformanceLogging());
 
-    enhance(obj, "subtract", withPerformanceLogging());
+    enhance("subtract", withPerformanceLogging());
 };
 
 const enhancedCalc = withPlugin(calculator, loggingPlugin);
