@@ -9,7 +9,7 @@ const withTiming: MiddlewareFn<[name: string], string> = ({ args, next }) => {
 };
 
 // Build the middleware chain once
-const wrap = use(withTiming);
+const wrap = use<[name: string], string>(withTiming);
 
 // Apply it to any invocable with the same signature
 const greet = wrap((name: string) => `Hello, ${name}!`);

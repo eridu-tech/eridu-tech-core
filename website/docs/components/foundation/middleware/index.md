@@ -32,7 +32,7 @@ Use the `use` function to apply one or more middlewares to a function:
 
 ### Curried form
 
-Pass only the middlewares to get back a function that takes the invocable. The chain is built once and can be reused for any function with the same signature:
+Pass only the middlewares to get back a function that takes the invocable. The chain is built once and can be reused for any function with the same signature. The type parameters are passed explicitly because middlewares do not drive inference:
 
 ```ts file=./samples/use-curried.ts
 

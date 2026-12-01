@@ -48,7 +48,7 @@ const load = use((id: string) => Promise.resolve(id), withLogging);
 
 ```ts
 // Build the chain once and reuse it for any invocable of the same signature
-const wrap = use(withLogging);
+const wrap = use<[id: string], Promise<string>>(withLogging);
 const load = wrap((id: string) => Promise.resolve(id));
 ```
 

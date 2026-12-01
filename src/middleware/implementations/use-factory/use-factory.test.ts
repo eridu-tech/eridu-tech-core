@@ -135,7 +135,7 @@ describe(
                 return next(args);
             };
 
-            const wrap = use(middleware);
+            const wrap = use<[number, number], number>(middleware);
             const fn = wrap((a, b) => {
                 order.push("fn");
                 return a + b;
@@ -151,7 +151,7 @@ describe(
                 ({ args, next }) => next(args),
             );
 
-            const wrap = use(middleware);
+            const wrap = use<[number], number>(middleware);
             const double = wrap((x: number) => x * 2);
             const square = wrap((x: number) => x * x);
 

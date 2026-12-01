@@ -168,7 +168,9 @@ export type Use = {
      * @returns A function that takes an invocable and returns its wrapped version
      */
     <TParameters extends Array<unknown>, TReturn>(
-        middlewares: OneOrMore<Middleware<TParameters, TReturn>>,
+        middlewares: OneOrMore<
+            Middleware<NoInfer<TParameters>, NoInfer<TReturn>>
+        >,
     ): InvocableFn<
         [invocable: Invocable<TParameters, TReturn>],
         InvocableFn<TParameters, TReturn>
