@@ -18,6 +18,7 @@ import {
     isOptionalToken,
     tokenToString,
 } from "@/di/implementations/eager/utils.js";
+import { callInvocable } from "@/utilities/_module-exports.js";
 import { UnexpectedError } from "@/utilities/errors.js";
 
 import type {
@@ -41,6 +42,7 @@ import type {
     Edge,
     InternalLifetime,
 } from "@/di/implementations/eager/_shared.js";
+import type { InvocableFn } from "@/utilities/_module-exports.js";
 
 /**
  * @internal
@@ -346,9 +348,17 @@ export class GraphManager {
     >(settings: FactoryRegistration<TDeps, TRegisteredType>): void {
         const edges = this.#depsToEdges(settings);
 
+        const enhance = (settings.enhance ??
+            ((instance) => instance)) as InvocableFn<[instance: unknown]>;
+        const factory: ServiceFactory = (...args) => {
+            return enhance(
+                callInvocable(settings.factory as ServiceFactory, ...args),
+            );
+        };
+
         this.setNodeProperty(settings.token, {
             lifetime: settings.lifetime,
-            service: settings.factory as ServiceFactory,
+            service: factory,
         });
 
         edges.forEach(([edge, value]) => {

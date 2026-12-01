@@ -4741,13 +4741,74 @@ describe("feature: optional tokens", { tags: ["Memory"] }, () => {
 });
 
 // ---------------------------------------------------------------------------
-// container hooks: onAfterInit / onBeforeDeInit with a deps record (IContainerHooks)
+// container hooks: onBeforeInit / onAfterInit / onBeforeDeInit / onAfterDeInit
 // ---------------------------------------------------------------------------
 describe("feature: container hooks", { tags: ["Memory"] }, () => {
     let container: IContainer;
 
     beforeEach(() => {
         container = createContainerAndExecutionContext().container;
+    });
+
+    // -----------------------------------------------------------------------
+    // onBeforeInit
+    // -----------------------------------------------------------------------
+    describe("onBeforeInit", () => {
+        test("Should call the onBeforeInit listener when init() is called", async () => {
+            const listener = vi.fn();
+
+            container.onBeforeInit(listener);
+
+            await expect(container.init()).resolves.toBeUndefined();
+
+            expect(listener).toHaveBeenCalledOnce();
+        });
+
+        test("Should call onBeforeInit listeners in registration order", async () => {
+            const calls: Array<string> = [];
+
+            container.onBeforeInit(() => {
+                calls.push("first");
+            });
+            container.onBeforeInit(() => {
+                calls.push("second");
+            });
+
+            await expect(container.init()).resolves.toBeUndefined();
+
+            expect(calls).toEqual(["first", "second"]);
+        });
+
+        test("Should run the onBeforeInit listener while the container is not active", async () => {
+            let wasActiveDuringHook: boolean | undefined;
+
+            container.onBeforeInit(() => {
+                try {
+                    wasActiveDuringHook = container.has(ICONFIG);
+                } catch {
+                    wasActiveDuringHook = false;
+                }
+            });
+
+            await expect(container.init()).resolves.toBeUndefined();
+
+            expect(wasActiveDuringHook).toBe(false);
+        });
+
+        test("Should call onBeforeInit before onAfterInit when init() is called", async () => {
+            const calls: Array<string> = [];
+
+            container.onAfterInit(() => {
+                calls.push("onAfterInit");
+            });
+            container.onBeforeInit(() => {
+                calls.push("onBeforeInit");
+            });
+
+            await expect(container.init()).resolves.toBeUndefined();
+
+            expect(calls).toEqual(["onBeforeInit", "onAfterInit"]);
+        });
     });
 
     // -----------------------------------------------------------------------
@@ -4930,6 +4991,307 @@ describe("feature: container hooks", { tags: ["Memory"] }, () => {
             await expect(container.deInit()).resolves.toBeUndefined();
 
             expect(received).toStrictEqual({ optional: undefined });
+        });
+    });
+
+    // -----------------------------------------------------------------------
+    // onAfterDeInit
+    // -----------------------------------------------------------------------
+    describe("onAfterDeInit", () => {
+        test("Should call the onAfterDeInit listener when deInit() is called", async () => {
+            const listener = vi.fn();
+
+            container.onAfterDeInit(listener);
+
+            await container.init();
+            await expect(container.deInit()).resolves.toBeUndefined();
+
+            expect(listener).toHaveBeenCalledOnce();
+        });
+
+        test("Should not call the onAfterDeInit listener during init()", async () => {
+            const listener = vi.fn();
+
+            container.onAfterDeInit(listener);
+
+            await container.init();
+
+            expect(listener).not.toHaveBeenCalled();
+        });
+
+        test("Should call onAfterDeInit listeners in registration order", async () => {
+            const calls: Array<string> = [];
+
+            container.onAfterDeInit(() => {
+                calls.push("first");
+            });
+            container.onAfterDeInit(() => {
+                calls.push("second");
+            });
+
+            await container.init();
+            await expect(container.deInit()).resolves.toBeUndefined();
+
+            expect(calls).toEqual(["first", "second"]);
+        });
+
+        test("Should run the onAfterDeInit listener after the container is no longer active", async () => {
+            let wasActiveDuringHook: boolean | undefined;
+
+            container.onAfterDeInit(() => {
+                try {
+                    wasActiveDuringHook = container.has(ICONFIG);
+                } catch {
+                    wasActiveDuringHook = false;
+                }
+            });
+
+            await container.init();
+            await container.deInit();
+
+            expect(wasActiveDuringHook).toBe(false);
+        });
+
+        test("Should call onBeforeDeInit before onAfterDeInit when deInit() is called", async () => {
+            const calls: Array<string> = [];
+
+            container.onAfterDeInit(() => {
+                calls.push("onAfterDeInit");
+            });
+            container.onBeforeDeInit(() => {
+                calls.push("onBeforeDeInit");
+            });
+
+            await container.init();
+            await expect(container.deInit()).resolves.toBeUndefined();
+
+            expect(calls).toEqual(["onBeforeDeInit", "onAfterDeInit"]);
+        });
+    });
+});
+
+// ---------------------------------------------------------------------------
+// service enhance: the registration enhance callback (ServiceEnhancer)
+// ---------------------------------------------------------------------------
+describe("feature: service enhance", { tags: ["Memory"] }, () => {
+    let container: IContainer;
+
+    beforeEach(() => {
+        container = createContainerAndExecutionContext().container;
+    });
+
+    // -----------------------------------------------------------------------
+    // singleton factories
+    // -----------------------------------------------------------------------
+    describe("singleton factories", () => {
+        test("Should pass the instance created by the factory to enhance", async () => {
+            const instance: ILogger = { log: vi.fn() };
+            const enhance = vi.fn((service: ILogger) => service);
+
+            container.registerFactory({
+                token: ILOGGER,
+                factory: () => instance,
+                deps: {},
+                lifetime: LIFETIME.SINGLETON,
+                enhance,
+            });
+
+            await container.init();
+
+            expect(enhance).toHaveBeenCalledExactlyOnceWith(instance);
+        });
+
+        test("Should resolve the instance returned by enhance", async () => {
+            const instance: ILogger = { log: vi.fn() };
+            const enhanced: ILogger = { log: vi.fn() };
+
+            container.registerFactory({
+                token: ILOGGER,
+                factory: () => instance,
+                deps: {},
+                lifetime: LIFETIME.SINGLETON,
+                enhance: () => enhanced,
+            });
+
+            await container.init();
+
+            expect(container.resolveOrFail(ILOGGER)).toBe(enhanced);
+        });
+
+        test("Should apply enhance once for a singleton resolved multiple times", async () => {
+            const instance: ILogger = { log: vi.fn() };
+            const enhance = vi.fn((service: ILogger) => service);
+
+            container.registerFactory({
+                token: ILOGGER,
+                factory: () => instance,
+                deps: {},
+                lifetime: LIFETIME.SINGLETON,
+                enhance,
+            });
+
+            await container.init();
+            const first = container.resolveOrFail(ILOGGER);
+            const second = container.resolveOrFail(ILOGGER);
+
+            expect(enhance).toHaveBeenCalledOnce();
+            expect(first).toBe(second);
+            expect(first).toBe(instance);
+        });
+    });
+
+    // -----------------------------------------------------------------------
+    // value registrations
+    // -----------------------------------------------------------------------
+    describe("value registrations", () => {
+        test("Should pass the registered value to enhance", async () => {
+            const value: IConfig = {
+                apiUrl: "https://api.example.com",
+                timeout: 5000,
+            };
+            const enhance = vi.fn((config: IConfig) => config);
+
+            container.registerValue({
+                token: ICONFIG,
+                value,
+                enhance,
+            });
+
+            await container.init();
+
+            expect(enhance).toHaveBeenCalledExactlyOnceWith(value);
+        });
+
+        test("Should resolve the instance returned by enhance", async () => {
+            const value: IConfig = {
+                apiUrl: "https://api.example.com",
+                timeout: 5000,
+            };
+            const enhanced: IConfig = {
+                apiUrl: "https://enhanced.example.com",
+                timeout: 1000,
+            };
+
+            container.registerValue({
+                token: ICONFIG,
+                value,
+                enhance: () => enhanced,
+            });
+
+            await container.init();
+
+            expect(container.resolveOrFail(ICONFIG)).toBe(enhanced);
+        });
+    });
+
+    // -----------------------------------------------------------------------
+    // transient factories
+    // -----------------------------------------------------------------------
+    describe("transient factories", () => {
+        test("Should apply enhance to every transient instance", async () => {
+            const TOKEN = genericToken<{ id: number }>("TransientService");
+            let sequence = 0;
+            const enhance = vi.fn((service: { id: number }) => ({
+                id: service.id + 100,
+            }));
+
+            container.registerFactory({
+                token: TOKEN,
+                factory: () => ({ id: ++sequence }),
+                deps: {},
+                lifetime: LIFETIME.TRANSIENT,
+                enhance,
+            });
+
+            await container.init();
+            const first = container.resolveOrFail(TOKEN);
+            const second = container.resolveOrFail(TOKEN);
+
+            expect(enhance).toHaveBeenCalledTimes(2);
+            expect(first).not.toBe(second);
+            expect(first.id).toBe(101);
+            expect(second.id).toBe(102);
+        });
+    });
+
+    // -----------------------------------------------------------------------
+    // scoped factories
+    // -----------------------------------------------------------------------
+    describe("scoped factories", () => {
+        test("Should apply enhance once per scope", async () => {
+            const enhance = vi.fn((service: ILogger) => service);
+
+            container.registerFactory({
+                token: ILOGGER,
+                factory: () => ({ log: vi.fn() }),
+                deps: {},
+                lifetime: LIFETIME.SCOPED,
+                enhance,
+            });
+
+            await container.init();
+            await container.run({
+                scope: () => {
+                    const first = container.resolveOrFail(ILOGGER);
+                    const second = container.resolveOrFail(ILOGGER);
+
+                    expect(first).toBe(second);
+                },
+            });
+            await container.run({
+                scope: () => {
+                    container.resolveOrFail(ILOGGER);
+                },
+            });
+
+            expect(enhance).toHaveBeenCalledTimes(2);
+        });
+    });
+
+    // -----------------------------------------------------------------------
+    // alias registrations
+    // -----------------------------------------------------------------------
+    describe("alias registrations", () => {
+        test("Should resolve the enhanced instance through the alias", async () => {
+            const ALIAS = genericToken<ILogger>("AliasLogger");
+            const target: ILogger = { log: vi.fn() };
+            const enhanced: ILogger = { log: vi.fn() };
+
+            container.registerValue({ token: ILOGGER, value: target });
+            container.registerAlias({
+                target: ILOGGER,
+                alias: ALIAS,
+                enhance: () => enhanced,
+            });
+
+            await container.init();
+
+            expect(container.resolveOrFail(ALIAS)).toBe(enhanced);
+            expect(container.resolveOrFail(ILOGGER)).toBe(target);
+        });
+    });
+
+    // -----------------------------------------------------------------------
+    // lifecycle hooks
+    // -----------------------------------------------------------------------
+    describe("lifecycle hooks", () => {
+        test("Should pass the enhanced instance to the onAfterInit hook", async () => {
+            const instance: ILogger = { log: vi.fn() };
+            const enhanced: ILogger = { log: vi.fn() };
+            const hook = vi.fn();
+
+            container.registerFactory({
+                token: ILOGGER,
+                factory: () => instance,
+                deps: {},
+                lifetime: LIFETIME.SINGLETON,
+                enhance: () => enhanced,
+                onAfterInit: hook,
+            });
+
+            await container.init();
+
+            expect(hook).toHaveBeenCalledExactlyOnceWith(enhanced);
         });
     });
 });
