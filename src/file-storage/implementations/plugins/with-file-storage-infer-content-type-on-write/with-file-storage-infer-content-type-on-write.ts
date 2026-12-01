@@ -65,7 +65,7 @@ export function withFileStorageInferContentTypeOnWrite(
         }
         return inferredContentType;
     }
-    return (enhance) => {
+    return ({ enhance }) => {
         if (inferSignedDownloadUrl) {
             enhance(
                 "getSignedDownloadUrl",

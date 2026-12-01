@@ -63,7 +63,7 @@ export function withCacheJitter(
             }),
         );
     }
-    return (enhance) => {
+    return ({ enhance }) => {
         enhance("add", ({ args: [key, value, ttl], next }) => {
             return next([key, value, ttlWithJitter(ttl)]);
         });

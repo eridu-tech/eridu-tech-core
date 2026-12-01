@@ -24,7 +24,7 @@ import type { PluginFn } from "@/middleware/contracts/_module-exports.js";
  * @group Plugins
  */
 export function withEventBusLogging(log: ILog): PluginFn<IEventBusAdapter> {
-    return (enhance, adapterName) => {
+    return ({ enhance, className: adapterName }) => {
         enhance("addListener", [
             async ({ args: [eventName], next }) => {
                 try {

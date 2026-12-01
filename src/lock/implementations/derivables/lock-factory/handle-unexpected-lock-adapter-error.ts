@@ -27,7 +27,7 @@ import type { PluginFn } from "@/middleware/contracts/_module-exports.js";
  * @internal
  */
 export function handleUnexpectedLockAdapterError(): PluginFn<ILockAdapter> {
-    return (enhance) => {
+    return ({ enhance }) => {
         enhance("acquire", async ({ args: [key], next }) => {
             try {
                 return await next();

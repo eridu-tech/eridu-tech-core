@@ -24,7 +24,7 @@ import type { ISemaphoreAdapter } from "@/semaphore/contracts/_module-exports.js
  * @group Plugins
  */
 export function withSemaphoreLogging(log: ILog): PluginFn<ISemaphoreAdapter> {
-    return (enhance, adapterName) => {
+    return ({ enhance, className: adapterName }) => {
         enhance("acquire", [
             async ({ args: [{ key, slotId, limit, ttl }], next }) => {
                 try {

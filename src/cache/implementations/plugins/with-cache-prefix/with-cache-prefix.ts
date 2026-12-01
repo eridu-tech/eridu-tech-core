@@ -23,7 +23,7 @@ export function withCachePrefix(prefix: string): PluginFn<ICacheAdapter> {
     function withPrefix(key: string): string {
         return prefix + key;
     }
-    return (enhance) => {
+    return ({ enhance }) => {
         enhance("add", ({ args: [key, ...rest], next }) => {
             return next([withPrefix(key), ...rest]);
         });

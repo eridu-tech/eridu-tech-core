@@ -23,7 +23,7 @@ export function withLockPrefix(prefix: string): PluginFn<ILockAdapter> {
     function withPrefix(key: string): string {
         return prefix + key;
     }
-    return (enhance) => {
+    return ({ enhance }) => {
         enhance("acquire", ({ args: [key, ...rest], next }) => {
             return next([withPrefix(key), ...rest]);
         });

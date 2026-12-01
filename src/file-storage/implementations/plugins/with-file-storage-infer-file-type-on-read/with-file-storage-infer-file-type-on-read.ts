@@ -32,7 +32,7 @@ import type { PluginFn } from "@/middleware/contracts/_module-exports.js";
  * @group Plugins
  */
 export function withFileStorageInferFileTypeOnRead(): PluginFn<IFileStorageAdapter> {
-    return (enhance) => {
+    return ({ enhance, adapter }) => {
         enhance("getMetaData", async ({ args: [key], next }) => {
             const metadata = await next([key]);
             if (metadata === null) {

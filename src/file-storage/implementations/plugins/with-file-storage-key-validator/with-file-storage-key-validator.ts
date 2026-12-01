@@ -40,7 +40,7 @@ export function withFileStorageKeyValidator(
         }
         return key;
     }
-    return (enhance) => {
+    return ({ enhance }) => {
         enhance("getPublicUrl", ({ args: [key, ...rest], next }) => {
             return next([handleKey(key), ...rest]);
         });

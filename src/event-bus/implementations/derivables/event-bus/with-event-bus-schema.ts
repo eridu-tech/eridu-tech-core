@@ -79,7 +79,7 @@ export function withEventBusSchema(
     settings: WithEventBusSchemaSettings,
 ): PluginFn<IEventBusAdapter> {
     const { eventMapSchema, shouldValidateListeners = true } = settings;
-    return (enhance) => {
+    return ({ enhance }) => {
         enhance("dispatch", async ({ args: [eventName, eventData], next }) => {
             const schema = eventMapSchema[eventName];
             if (schema !== undefined) {

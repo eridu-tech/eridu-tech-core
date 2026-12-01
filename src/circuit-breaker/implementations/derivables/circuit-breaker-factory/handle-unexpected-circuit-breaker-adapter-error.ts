@@ -33,7 +33,7 @@ import type { PluginFn } from "@/middleware/contracts/_module-exports.js";
  * @internal
  */
 export function handleUnexpectedCircuitBreakerAdapterError(): PluginFn<ICircuitBreakerAdapter> {
-    return (enhance) => {
+    return ({ enhance }) => {
         enhance("getState", async ({ args: [key], next }) => {
             try {
                 return await next();

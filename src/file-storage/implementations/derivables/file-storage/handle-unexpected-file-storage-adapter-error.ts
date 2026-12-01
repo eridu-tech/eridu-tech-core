@@ -47,7 +47,7 @@ import type { PluginFn } from "@/middleware/contracts/_module-exports.js";
  * @internal
  */
 export function handleUnexpectedFileStorageAdapterError(): PluginFn<ISignedFileStorageAdapter> {
-    return (enhance) => {
+    return ({ enhance }) => {
         enhance("getPublicUrl", async ({ args: [key], next }) => {
             try {
                 return await next();

@@ -27,7 +27,7 @@ import type { PluginFn } from "@/middleware/contracts/_module-exports.js";
 export function withFileStorageLogging(
     log: ILog,
 ): PluginFn<IFileStorageAdapter> {
-    return (enhance, adapterName) => {
+    return ({ enhance, className: adapterName }) => {
         enhance("copy", [
             async ({ args: [source, destination], next }) => {
                 try {

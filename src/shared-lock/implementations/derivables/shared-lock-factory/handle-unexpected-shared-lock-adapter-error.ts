@@ -37,7 +37,7 @@ import type { ISharedLockAdapter } from "@/shared-lock/contracts/_module-exports
  * @internal
  */
 export function handleUnexpectedSharedLockAdapterError(): PluginFn<ISharedLockAdapter> {
-    return (enhance) => {
+    return ({ enhance }) => {
         enhance("acquireWriter", async ({ args: [key, lockId], next }) => {
             try {
                 return await next();

@@ -27,7 +27,7 @@ import type { PluginFn } from "@/middleware/contracts/_module-exports.js";
  * @internal
  */
 export function handleUnexpectedEventBusAdapterError(): PluginFn<IEventBusAdapter> {
-    return (enhance) => {
+    return ({ enhance }) => {
         enhance("dispatch", async ({ args: [eventName], next }) => {
             try {
                 await next();

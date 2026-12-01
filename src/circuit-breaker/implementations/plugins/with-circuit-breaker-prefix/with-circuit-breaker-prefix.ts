@@ -25,7 +25,7 @@ export function withCircuitBreakerPrefix(
     function withPrefix(key: string): string {
         return prefix + key;
     }
-    return (enhance) => {
+    return ({ enhance }) => {
         enhance("getState", ({ args: [key], next }) => {
             return next([withPrefix(key)]);
         });

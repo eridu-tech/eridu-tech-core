@@ -60,7 +60,7 @@ export function withCacheSchema(
 ): PluginFn<ICacheAdapter> {
     const { schema, shouldValidateOutput = true } = settings;
 
-    return (enhance) => {
+    return ({ enhance }) => {
         if (shouldValidateOutput) {
             enhance("get", async ({ next }) => {
                 const value = await next();

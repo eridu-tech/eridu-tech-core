@@ -28,7 +28,7 @@ export function withFileStoragePrefix(
     function withPrefix(key: string): string {
         return prefix + key;
     }
-    return (enhance) => {
+    return ({ enhance }) => {
         enhance("getPublicUrl", ({ args: [key, ...rest], next }) => {
             return next([withPrefix(key), ...rest]);
         });

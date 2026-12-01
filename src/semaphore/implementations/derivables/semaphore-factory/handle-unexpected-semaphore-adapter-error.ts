@@ -47,7 +47,7 @@ import type { ISemaphoreAdapter } from "@/semaphore/contracts/_module-exports.js
  * @internal
  */
 export function handleUnexpectedSemaphoreAdapterError(): PluginFn<ISemaphoreAdapter> {
-    return (enhance) => {
+    return ({ enhance }) => {
         enhance("acquire", async ({ args: [settings], next }) => {
             try {
                 return await next();

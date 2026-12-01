@@ -25,7 +25,7 @@ export function withSharedLockPrefix(
     function withPrefix(key: string): string {
         return prefix + key;
     }
-    return (enhance) => {
+    return ({ enhance }) => {
         enhance("forceRelease", ({ args: [key, ...rest], next }) => {
             return next([withPrefix(key), ...rest]);
         });

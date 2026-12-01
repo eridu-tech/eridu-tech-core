@@ -24,7 +24,7 @@ import type { PluginFn } from "@/middleware/contracts/_module-exports.js";
 export function withFileStorageLowerCase(): PluginFn<
     Partial<IFileUrlAdapter> & IFileStorageAdapter
 > {
-    return (enhance) => {
+    return ({ enhance }) => {
         enhance("getPublicUrl", ({ args: [key, ...rest], next }) => {
             return next([key.toLowerCase(), ...rest]);
         });

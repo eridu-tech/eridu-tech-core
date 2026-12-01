@@ -87,7 +87,7 @@ export function withCacheWriteLock(
             "getOrAdd",
         ],
     } = settings;
-    return (enhance) => {
+    return ({ enhance }) => {
         if (
             onlyMethods.includes(
                 "getAndRemove" satisfies WithCacheWriteLockMethods,

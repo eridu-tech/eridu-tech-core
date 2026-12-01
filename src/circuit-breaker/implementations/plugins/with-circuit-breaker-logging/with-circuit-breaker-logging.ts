@@ -24,7 +24,7 @@ import type { PluginFn } from "@/middleware/contracts/_module-exports.js";
 export function withCircuitBreakerLogging(
     log: Pick<ILog, "debug" | "error">,
 ): PluginFn<ICircuitBreakerAdapter> {
-    return (enhance, adapterName) => {
+    return ({ enhance, className: adapterName }) => {
         enhance("getState", [
             async ({ args: [key], next }) => {
                 try {

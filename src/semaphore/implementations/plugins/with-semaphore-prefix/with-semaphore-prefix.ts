@@ -25,7 +25,7 @@ export function withSemaphorePrefix(
     function withPrefix(key: string): string {
         return prefix + key;
     }
-    return (enhance) => {
+    return ({ enhance }) => {
         enhance("acquire", ({ args: [{ key, ...rest }], next }) => {
             return next([
                 {

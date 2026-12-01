@@ -24,7 +24,7 @@ import type { ISharedLockAdapter } from "@/shared-lock/contracts/_module-exports
  * @group Plugins
  */
 export function withSharedLockLogging(log: ILog): PluginFn<ISharedLockAdapter> {
-    return (enhance, adapterName) => {
+    return ({ enhance, className: adapterName }) => {
         enhance("acquireReader", [
             async ({ args: [{ key, lockId, limit, ttl }], next }) => {
                 try {

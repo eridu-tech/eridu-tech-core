@@ -23,7 +23,7 @@ import type { PluginFn } from "@/middleware/contracts/_module-exports.js";
  * @group Plugins
  */
 export function withLockLogging(log: ILog): PluginFn<ILockAdapter> {
-    return (enhance, adapterName) => {
+    return ({ enhance, className: adapterName }) => {
         enhance("acquire", [
             async ({ args: [key, lockId, ttl], next }) => {
                 try {
