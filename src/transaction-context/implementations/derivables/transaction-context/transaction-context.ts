@@ -140,13 +140,13 @@ export class TransactionContext<
     static #enhanceTransaction<TClient_>(
         getAfterCommitHooks: InvocableFn<[], Array<AsyncLazy<void>>>,
     ): PluginFn<ITransaction<TClient_>> {
-        return (adapter, enhance) => {
-            enhance(adapter, "abort", [
+        return ({ enhance }) => {
+            enhance("abort", [
                 withOnError((_, error) => {
                     throw AbortTransactionError.create(error);
                 }),
             ]);
-            enhance(adapter, "commit", [
+            enhance("commit", [
                 withOnError((_, error) => {
                     throw CommitTransactionError.create(error);
                 }),
@@ -162,8 +162,8 @@ export class TransactionContext<
     static #enhanceTransactionAdapter<TClient_, TTransactionClient_ = TClient_>(
         getAfterCommitHooks: InvocableFn<[], Array<AsyncLazy<void>>>,
     ): PluginFn<ITransactionAdapter<TClient_, TTransactionClient_>> {
-        return (adapter, enhance) => {
-            enhance(adapter, "start", [
+        return ({ enhance }) => {
+            enhance("start", [
                 withOnError((_, error) => {
                     throw StartTransactionError.create(error);
                 }),

@@ -8,15 +8,14 @@ import type { MiddlewareFn } from "@/middleware/contracts/_module-exports.js";
 import type { Invocable, Promisable } from "@/utilities/_module-exports.js";
 
 /**
- * Callback invoked before the wrapped function executes.
+ * Called before the wrapped function executes.
  *
- * Receives the original argument tuple and may return a new tuple to replace it.
- * Returning `void`/`undefined` keeps the original arguments. May be async.
+ * Receives the arguments. Return a new argument tuple to replace them, or
+ * `void`/`undefined` to keep the original. May be async.
  *
- * @typeParam TParameters - Tuple type of the arguments passed to the wrapped function
+ * @typeParam TParameters - Argument tuple of the wrapped function
  *
  * @see {@link withBeforeHook | `withBeforeHook`}
- * @see {@link BeforeHookSync | `BeforeHookSync`}
  *
  * IMPORT_PATH: `eridu-tech/middleware`
  * @group Implementations
@@ -26,19 +25,18 @@ export type BeforeHook<TParameters extends Array<unknown> = Array<unknown>> =
     Invocable<[args: TParameters], Promisable<TParameters | void>>;
 
 /**
- * Creates middleware that runs a {@link BeforeHook | `BeforeHook`} before the wrapped function.
+ * Middleware that runs a {@link BeforeHook} before the wrapped function.
  *
- * The hook receives the arguments before execution and can replace them by returning a new tuple.
- * Returning nothing keeps the original arguments. The hook is always awaited before the wrapped
- * function is invoked.
+ * The hook is awaited, and its returned arguments (when any) are passed to the wrapped
+ * function instead of the original ones.
  *
- * @typeParam TParameters - Tuple type of the arguments passed to the wrapped function
+ * @typeParam TParameters - Argument tuple of the wrapped function
  * @typeParam TReturn - Return type of the wrapped function
  * @param callback - Hook invoked with the arguments before execution
- * @returns Middleware function that applies the before hook
+ * @returns Middleware that applies the hook
  *
  * @see {@link BeforeHook | `BeforeHook`}
- * @see {@link withBeforeHookSync | `withBeforeHookSync`}
+ * @see {@link withBeforeHookSync | `withBeforeHookSync`} — synchronous variant
  *
  * IMPORT_PATH: `eridu-tech/middleware`
  * @group Implementations

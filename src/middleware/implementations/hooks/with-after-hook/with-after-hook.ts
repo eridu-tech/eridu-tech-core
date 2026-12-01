@@ -8,17 +8,15 @@ import type { MiddlewareFn } from "@/middleware/contracts/_module-exports.js";
 import type { Invocable, Promisable } from "@/utilities/_module-exports.js";
 
 /**
- * Callback invoked after the wrapped function resolves successfully.
+ * Called after the wrapped function succeeds.
  *
- * Receives the arguments and the result. May return a replacement result;
- * returning `void`/`undefined` keeps the original result. May be async.
- * Not called when the wrapped function throws (use {@link OnErrorHook | `OnErrorHook`} for that).
+ * Receives the arguments and result. Return a value to replace the result, or
+ * `void`/`undefined` to keep it. May be async. Not called when the function throws.
  *
- * @typeParam TParameters - Tuple type of the arguments passed to the wrapped function
+ * @typeParam TParameters - Argument tuple of the wrapped function
  * @typeParam TReturn - Return type of the wrapped function
  *
  * @see {@link withAfterHook | `withAfterHook`}
- * @see {@link AfterHookSync | `AfterHookSync`}
  *
  * IMPORT_PATH: `eridu-tech/middleware`
  * @group Implementations
@@ -30,20 +28,18 @@ export type AfterHook<
 > = Invocable<[args: TParameters, result: TReturn], Promisable<TReturn | void>>;
 
 /**
- * Creates middleware that runs an {@link AfterHook | `AfterHook`} after the wrapped function.
+ * Middleware that runs an {@link AfterHook} after the wrapped function succeeds.
  *
- * The hook receives the arguments and the successful result, and can replace the result by
- * returning a new value. Returning nothing keeps the original result. The hook is always awaited,
- * so it completes before the result is returned. If the wrapped function throws, the hook is
- * skipped and the error propagates.
+ * The hook is awaited before the result is returned. If the wrapped function throws,
+ * the hook is skipped and the error propagates.
  *
- * @typeParam TParameters - Tuple type of the arguments passed to the wrapped function
+ * @typeParam TParameters - Argument tuple of the wrapped function
  * @typeParam TReturn - Return type of the wrapped function
- * @param callback - Hook invoked with the arguments and result after execution
- * @returns Middleware function that applies the after hook
+ * @param callback - Hook invoked with the arguments and result
+ * @returns Middleware that applies the hook
  *
  * @see {@link AfterHook | `AfterHook`}
- * @see {@link withAfterHookSync | `withAfterHookSync`}
+ * @see {@link withAfterHookSync | `withAfterHookSync`} — synchronous variant
  *
  * IMPORT_PATH: `eridu-tech/middleware`
  * @group Implementations

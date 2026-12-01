@@ -25,14 +25,14 @@ export function withRateLimiterPrefix(
     function withPrefix(key: string): string {
         return prefix + key;
     }
-    return (adapter, enhance) => {
-        enhance(adapter, "getState", ({ args: [key, ...rest], next }) => {
+    return ({ enhance }) => {
+        enhance("getState", ({ args: [key, ...rest], next }) => {
             return next([withPrefix(key), ...rest]);
         });
-        enhance(adapter, "reset", ({ args: [key, ...rest], next }) => {
+        enhance("reset", ({ args: [key, ...rest], next }) => {
             return next([withPrefix(key), ...rest]);
         });
-        enhance(adapter, "updateState", ({ args: [key, ...rest], next }) => {
+        enhance("updateState", ({ args: [key, ...rest], next }) => {
             return next([withPrefix(key), ...rest]);
         });
     };

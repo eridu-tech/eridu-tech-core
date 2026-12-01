@@ -65,10 +65,9 @@ export function withFileStorageInferContentTypeOnWrite(
         }
         return inferredContentType;
     }
-    return (adapter, enhance) => {
+    return ({ enhance }) => {
         if (inferSignedDownloadUrl) {
             enhance(
-                adapter,
                 "getSignedDownloadUrl",
                 ({ args: [key, { contentType, ...restSettings }], next }) => {
                     return next([
@@ -86,7 +85,6 @@ export function withFileStorageInferContentTypeOnWrite(
         }
         if (inferSignedUploadUrl) {
             enhance(
-                adapter,
                 "getSignedUploadUrl",
                 ({ args: [key, { contentType, ...restSettings }], next }) => {
                     return next([
@@ -102,7 +100,7 @@ export function withFileStorageInferContentTypeOnWrite(
                 },
             );
         }
-        enhance(adapter, "put", ({ args: [key, { ...restContent }], next }) => {
+        enhance("put", ({ args: [key, { ...restContent }], next }) => {
             return next([
                 key,
                 {
@@ -111,18 +109,14 @@ export function withFileStorageInferContentTypeOnWrite(
                 },
             ]);
         });
-        enhance(
-            adapter,
-            "putStream",
-            ({ args: [key, { ...restContent }], next }) => {
-                return next([
-                    key,
-                    {
-                        ...restContent,
-                        contentType: inferContentType(key),
-                    },
-                ]);
-            },
-        );
+        enhance("putStream", ({ args: [key, { ...restContent }], next }) => {
+            return next([
+                key,
+                {
+                    ...restContent,
+                    contentType: inferContentType(key),
+                },
+            ]);
+        });
     };
 }

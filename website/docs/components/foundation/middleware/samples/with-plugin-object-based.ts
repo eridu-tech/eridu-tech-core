@@ -1,8 +1,8 @@
 import { withPlugin } from "eridu-tech/middleware";
 import {
-    type Enhance,
     type IPluginObject,
     type MiddlewareFn,
+    type PluginArgs,
 } from "eridu-tech/middleware/contracts";
 import { UserService } from "./with-plugin-class.js";
 
@@ -17,7 +17,7 @@ const client = new MetricsClient();
 class MetricsPlugin implements IPluginObject<UserService> {
     constructor(private readonly metricsClient: MetricsClient) {}
 
-    invoke(service: UserService, enhance: Enhance): void {
+    invoke({ enhance }: PluginArgs<UserService>[0]): void {
         const metricsMiddleware: MiddlewareFn<
             [string],
             Promise<{ name: string }>
@@ -29,7 +29,7 @@ class MetricsPlugin implements IPluginObject<UserService> {
             return result;
         };
 
-        enhance(service, "getUser", metricsMiddleware);
+        enhance("getUser", metricsMiddleware);
     }
 }
 

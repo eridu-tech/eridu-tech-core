@@ -21,10 +21,7 @@ describe(
         });
 
         test("Should track and resolve listeners when user plugin does not wrap listeners", async () => {
-            const passthroughPlugin: PluginFn<IEventBusAdapter> = (
-                _adapter,
-                _enhance,
-            ) => {
+            const passthroughPlugin: PluginFn<IEventBusAdapter> = () => {
                 // No-op plugin that does not wrap anything
             };
 
@@ -45,10 +42,7 @@ describe(
             expect(listener).toHaveBeenCalledTimes(1);
         });
         test("Should pass through removeListener unchanged for a listener that was never added", async () => {
-            const passthroughPlugin: PluginFn<IEventBusAdapter> = (
-                _adapter,
-                _enhance,
-            ) => {};
+            const passthroughPlugin: PluginFn<IEventBusAdapter> = () => {};
 
             const enhancedAdapter = withPlugin(
                 adapter,

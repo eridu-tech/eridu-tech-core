@@ -35,11 +35,10 @@ export function withListenerTracking(
 ): PluginFn<IEventBusAdapter> {
     const listenerStore = new ListenerStore(new Map());
 
-    return (adapter, enhance, adapterName) => {
-        callInvocable(plugin, adapter, enhance, adapterName);
+    return ({ enhance, adapter, className }) => {
+        callInvocable(plugin, { enhance, adapter, className });
 
         enhance(
-            adapter,
             "addListener",
             async ({ args: [eventName, listener], next }) => {
                 const wrappedListener = listenerStore.getOrAdd(
@@ -52,7 +51,6 @@ export function withListenerTracking(
         );
 
         enhance(
-            adapter,
             "removeListener",
             async ({ args: [eventName, listener], next }) => {
                 const wrappedListener = listenerStore.getAndRemove(

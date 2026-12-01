@@ -30,6 +30,14 @@ Use the `use` function to apply one or more middlewares to a function:
 
 ```
 
+### Curried form
+
+Pass only the middlewares to get back a function that takes the invocable. The chain is built once and can be reused for any function with the same signature. The type parameters are passed explicitly because middlewares do not drive inference:
+
+```ts file=./samples/use-curried.ts
+
+```
+
 ### Applying multiple middlewares
 
 You can apply multiple middlewares, which are executed in order of their priority:
@@ -140,10 +148,29 @@ You can enhance all instances of a class by enhancing its prototype:
 
 ```
 
+### Enhancing Every Method
+
+Omit the field to wrap every method of the object in place:
+
+```ts file=./samples/enhance-all-methods.ts
+
+```
+
+Non-function members, accessors and JS private (`#`) members are skipped, so only real methods are wrapped.
+
+### Enhancing Inherited and Static Methods
+
+Wrapping every method walks the prototype chain, so methods and static methods inherited from a parent class are wrapped as well. JS private (`#`) members of the parent stay untouched:
+
+```ts file=./samples/enhance-inherited.ts
+
+```
+
 ### How it Works
 
-- The `enhance` function replaces the specified method on the object with a wrapped version that runs the provided middleware pipeline.
-- If the target property is not a function, a `TypeError` is thrown.
+- `enhance(instance, field, middlewares)` replaces the specified method on the object with a wrapped version that runs the provided middleware pipeline.
+- `enhance(instance, middlewares)` wraps every method of the object at once, including static methods and methods inherited from parent classes.
+- When a field is passed explicitly and the target property is not a function, a `TypeError` is thrown.
 - Multiple middlewares can be provided (as an array or single value).
 
 :::danger
@@ -186,12 +213,29 @@ For plugins with state or configuration, use the object form:
 
 ```
 
+### Curried form
+
+Pass only the plugins to get back a function that takes the instance, so one plugin configuration can be reused across instances. The type parameter is passed explicitly because plugins do not drive inference:
+
+```ts file=./samples/with-plugin-curried.ts
+
+```
+
+### Plugin arguments
+
+Every plugin receives a single object (typed as `PluginArgs`):
+
+- `enhance` — wraps methods of the copy; already bound, so no adapter argument is needed.
+- `adapter` — the copy being configured, for plugins that need to read or set other members.
+- `className` — the name of the configured class.
+
 ### How it Works
 
 - `withPlugin` **always** creates a copy of the target (whether a class instance or object literal), preserving the original unchanged.
-- Each plugin is invoked in order, receiving the copied target and the `enhance` function.
-- The `enhance` function wraps the specified method with a middleware pipeline in-place on the copy.
+- Each plugin is invoked in order and receives a single argument object with `enhance`, `adapter` (the copy being configured) and `className`.
+- `enhance` is already bound to the copy, so plugins call `enhance(field, middlewares)` without passing the adapter, or `enhance(middlewares)` to wrap every method.
 - The enhanced copy is returned, leaving the original untouched.
+- Because every method is discovered through the prototype chain, methods and static methods inherited from parent classes are wrapped too.
 
 :::danger
 Because `withPlugin` uses `enhance` under the hood, the same edge case applies: if one enhanced method internally calls another enhanced method via `this`, the middleware will apply **twice**. Be mindful of inter-method calls when applying plugins that enhance multiple methods on the same instance.

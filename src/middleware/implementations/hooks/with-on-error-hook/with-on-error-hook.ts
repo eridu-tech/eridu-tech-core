@@ -8,15 +8,14 @@ import type { MiddlewareFn } from "@/middleware/contracts/_module-exports.js";
 import type { Invocable, Promisable } from "@/utilities/_module-exports.js";
 
 /**
- * Callback invoked when the wrapped function throws.
+ * Called when the wrapped function throws.
  *
- * Receives the arguments and the thrown error. It is for side effects only: the error is always
- * re-thrown after the hook runs. May be async.
+ * Receives the arguments and the error. For side effects only: the error is always
+ * re-thrown. May be async.
  *
- * @typeParam TParameters - Tuple type of the arguments passed to the wrapped function
+ * @typeParam TParameters - Argument tuple of the wrapped function
  *
  * @see {@link withOnError | `withOnError`}
- * @see {@link OnErrorHookSync | `OnErrorHookSync`}
  *
  * IMPORT_PATH: `eridu-tech/middleware`
  * @group Implementations
@@ -25,19 +24,17 @@ export type OnErrorHook<TParameters extends Array<unknown> = Array<unknown>> =
     Invocable<[args: TParameters, error: unknown], Promisable<void>>;
 
 /**
- * Creates middleware that runs an {@link OnErrorHook | `OnErrorHook`} when the wrapped function throws.
+ * Middleware that runs an {@link OnErrorHook} when the wrapped function throws.
  *
- * The hook receives the arguments and the error, then the error is always re-thrown unchanged.
- * The hook is always awaited before the error propagates. If the wrapped function succeeds, the
- * hook is not called.
+ * The hook is awaited, then the original error is re-thrown unchanged. Not called on success.
  *
- * @typeParam TParameters - Tuple type of the arguments passed to the wrapped function
+ * @typeParam TParameters - Argument tuple of the wrapped function
  * @typeParam TReturn - Return type of the wrapped function
- * @param callback - Hook invoked with the arguments and the thrown error
- * @returns Middleware function that applies the error hook
+ * @param callback - Hook invoked with the arguments and the error
+ * @returns Middleware that applies the hook
  *
  * @see {@link OnErrorHook | `OnErrorHook`}
- * @see {@link withOnErrorSync | `withOnErrorSync`}
+ * @see {@link withOnErrorSync | `withOnErrorSync`} — synchronous variant
  *
  * IMPORT_PATH: `eridu-tech/middleware`
  * @group Implementations

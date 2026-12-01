@@ -7,37 +7,29 @@ import type { IEventBusAdapter } from "eridu-tech/event-bus/contracts";
 const adapter = new MemoryEventBusAdapter();
 
 // Plugin A: wraps listeners, e.g. to add logging
-const pluginA: PluginFn<IEventBusAdapter> = (instance, enhance) => {
-    enhance(
-        instance,
-        "addListener",
-        ({ args: [eventName, listener], next }) => {
-            return next([
-                eventName,
-                (event) => {
-                    console.log(`[A] Received "${eventName}"`);
-                    return listener(event);
-                },
-            ]);
-        },
-    );
+const pluginA: PluginFn<IEventBusAdapter> = ({ enhance }) => {
+    enhance("addListener", ({ args: [eventName, listener], next }) => {
+        return next([
+            eventName,
+            (event) => {
+                console.log(`[A] Received "${eventName}"`);
+                return listener(event);
+            },
+        ]);
+    });
 };
 
 // Plugin B: another plugin that wraps listeners, e.g. to add validation
-const pluginB: PluginFn<IEventBusAdapter> = (instance, enhance) => {
-    enhance(
-        instance,
-        "addListener",
-        ({ args: [eventName, listener], next }) => {
-            return next([
-                eventName,
-                (event) => {
-                    console.log(`[B] Received "${eventName}"`);
-                    return listener(event);
-                },
-            ]);
-        },
-    );
+const pluginB: PluginFn<IEventBusAdapter> = ({ enhance }) => {
+    enhance("addListener", ({ args: [eventName, listener], next }) => {
+        return next([
+            eventName,
+            (event) => {
+                console.log(`[B] Received "${eventName}"`);
+                return listener(event);
+            },
+        ]);
+    });
 };
 
 // Compose multiple tracking-wrapped plugins

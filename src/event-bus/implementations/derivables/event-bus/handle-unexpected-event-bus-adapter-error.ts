@@ -27,8 +27,8 @@ import type { PluginFn } from "@/middleware/contracts/_module-exports.js";
  * @internal
  */
 export function handleUnexpectedEventBusAdapterError(): PluginFn<IEventBusAdapter> {
-    return (adapter, enhance) => {
-        enhance(adapter, "dispatch", async ({ args: [eventName], next }) => {
+    return ({ enhance }) => {
+        enhance("dispatch", async ({ args: [eventName], next }) => {
             try {
                 await next();
                 return;
@@ -36,7 +36,7 @@ export function handleUnexpectedEventBusAdapterError(): PluginFn<IEventBusAdapte
                 throw UnableToDispatchEventBusError.create(eventName, cause);
             }
         });
-        enhance(adapter, "addListener", async ({ args: [eventName], next }) => {
+        enhance("addListener", async ({ args: [eventName], next }) => {
             try {
                 await next();
                 return;
@@ -44,20 +44,16 @@ export function handleUnexpectedEventBusAdapterError(): PluginFn<IEventBusAdapte
                 throw UnableToAddListenerEventBusError.create(eventName, cause);
             }
         });
-        enhance(
-            adapter,
-            "removeListener",
-            async ({ args: [eventName], next }) => {
-                try {
-                    await next();
-                    return;
-                } catch (cause) {
-                    throw UnableToRemoveListenerEventBusError.create(
-                        eventName,
-                        cause,
-                    );
-                }
-            },
-        );
+        enhance("removeListener", async ({ args: [eventName], next }) => {
+            try {
+                await next();
+                return;
+            } catch (cause) {
+                throw UnableToRemoveListenerEventBusError.create(
+                    eventName,
+                    cause,
+                );
+            }
+        });
     };
 }

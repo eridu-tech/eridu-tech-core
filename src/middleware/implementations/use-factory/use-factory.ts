@@ -72,10 +72,10 @@ const DEFAULT_PRIORITY = 0;
  * @internal
  */
 export function useFactory(): Use {
-    return <TParameters extends Array<unknown>, TReturn>(
+    function internalUse<TParameters extends Array<unknown>, TReturn>(
         invocable: Invocable<TParameters, TReturn>,
         middlewares: OneOrMore<Middleware<TParameters, TReturn>>,
-    ): InvocableFn<TParameters, TReturn> => {
+    ): InvocableFn<TParameters, TReturn> {
         let func = resolveInvocable(invocable);
         for (const middleware of resolveMiddlewares(
             middlewares,
@@ -106,10 +106,55 @@ export function useFactory(): Use {
             return prevFunc(...args_);
         };
         return func;
-    };
+    }
+
+    function use<TParameters extends Array<unknown>, TReturn>(
+        invocable: Invocable<TParameters, TReturn>,
+        middlewares: OneOrMore<Middleware<TParameters, TReturn>>,
+    ): InvocableFn<TParameters, TReturn>;
+    function use<TParameters extends Array<unknown>, TReturn>(
+        middlewares: OneOrMore<Middleware<TParameters, TReturn>>,
+    ): InvocableFn<
+        [invocable: Invocable<TParameters, TReturn>],
+        InvocableFn<TParameters, TReturn>
+    >;
+    function use<TParameters extends Array<unknown>, TReturn>(
+        invocableOrMiddlewares:
+            | Invocable<TParameters, TReturn>
+            | OneOrMore<Middleware<TParameters, TReturn>>,
+        middlewares?: OneOrMore<Middleware<TParameters, TReturn>>,
+    ):
+        | InvocableFn<TParameters, TReturn>
+        | InvocableFn<
+              [invocable: Invocable<TParameters, TReturn>],
+              InvocableFn<TParameters, TReturn>
+          > {
+        if (middlewares === undefined) {
+            return (invocable_: Invocable<TParameters, TReturn>) => {
+                return internalUse(
+                    invocable_,
+                    invocableOrMiddlewares as OneOrMore<
+                        Middleware<TParameters, TReturn>
+                    >,
+                );
+            };
+        }
+
+        return internalUse(
+            invocableOrMiddlewares as Invocable<TParameters, TReturn>,
+            middlewares,
+        );
+    }
+
+    return use;
 }
 
 /**
+ * Default {@link Use} implementation.
+ *
+ * Middleware runs in ascending priority (default `0`); equal priorities keep their
+ * given order. The innermost middleware calls the wrapped invocable through `next`.
+ *
  * IMPORT_PATH: `eridu-tech/middleware`
  * @group Implementations
  */

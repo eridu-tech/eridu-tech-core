@@ -2,7 +2,12 @@
  * @module Middleware
  */
 
-import type { Enhance } from "@/middleware/contracts/enhance.contract.js";
+import type {
+    InferMethodNames,
+    InferParameters,
+    InferReturn,
+} from "@/middleware/contracts/enhance.contract.js";
+import type { Middleware } from "@/middleware/contracts/use.contract.js";
 import type {
     InvocableFn,
     IInvocableObject,
@@ -10,30 +15,72 @@ import type {
 } from "@/utilities/_module-exports.js";
 
 /**
+ * Applies middleware to a method of the plugin's instance.
+ *
+ * Plugins call it as `enhance(field, middlewares)`; the target instance is supplied
+ * by {@link WithPlugin}.
+ *
+ * @typeParam TInstance - Type of the instance being configured
+ *
+ * IMPORT_PATH: `eridu-tech/middleware/contracts`
+ * @group Contracts
+ */
+export type PluginEnhance<TInstance> = {
+    /**
+     * Wraps one method of the instance; its name is kept and callers are unaffected.
+     *
+     * @typeParam TField - Method of the instance to wrap
+     * @param field - Name of the method to wrap
+     * @param middlewares - Middleware run in priority order
+     * @returns `void`
+     */
+    <TField extends InferMethodNames<TInstance>>(
+        field: TField,
+        middlewares: OneOrMore<
+            Middleware<
+                InferParameters<TInstance[TField]>,
+                InferReturn<TInstance[TField]>
+            >
+        >,
+    ): void;
+
+    /**
+     * Wraps every method of the instance; JS private (`#`) members are skipped.
+     *
+     * @param middlewares - Middleware run in priority order
+     * @returns `void`
+     */
+    (middlewares: OneOrMore<Middleware>): void;
+};
+
+/**
+ * Arguments passed to every plugin.
+ *
+ * @typeParam TInstance - Type of the instance being configured
+ *
  * IMPORT_PATH: `eridu-tech/middleware/contracts`
  * @group Contracts
  */
 export type PluginArgs<TInstance = unknown> = [
-    currentInstance: TInstance,
-    enhance: Enhance,
-    className: string,
+    arg: {
+        /** Instance-bound {@link PluginEnhance} for wrapping methods. */
+        enhance: PluginEnhance<TInstance>;
+
+        /** Copy of the instance being configured. */
+        adapter: TInstance;
+
+        /** Name of the instance's class. */
+        className: string;
+    },
 ];
 
 /**
- * A function-based plugin that receives the target instance and an {@link Enhance} utility.
+ * Function-form plugin.
  *
- * Plugins are used to apply side effects or configuration to an object instance
- * during middleware setup. The plugin receives the instance directly and can
- * enhance its methods, set properties, or perform any initialization logic.
+ * Suited to simple, stateless configuration. Use {@link IPluginObject} when the
+ * plugin needs its own state or dependencies.
  *
- * Use this when a simple function is sufficient for the plugin logic.
- * For more complex plugins that carry state or configuration, use
- * {@link IPluginObject} instead.
- *
- * @typeParam TInstance - The type of the target instance being configured
- *
- * @param instance - The target instance to configure
- * @param enhance - The {@link Enhance} utility for wrapping methods with middleware
+ * @typeParam TInstance - Type of the instance being configured
  *
  * IMPORT_PATH: `eridu-tech/middleware/contracts`
  * @group Contracts
@@ -41,17 +88,11 @@ export type PluginArgs<TInstance = unknown> = [
 export type PluginFn<TInstance> = InvocableFn<PluginArgs<TInstance>, void>;
 
 /**
- * An object-based plugin that receives the target instance and an {@link Enhance} utility.
+ * Object-form plugin with an `invoke` method.
  *
- * This is the object-oriented counterpart to {@link PluginFn}. Implement the
- * `invoke` method to define the plugin's behavior. Object-based plugins are
- * useful when the plugin needs to carry its own state, configuration, or
- * dependencies.
+ * Use it when the plugin carries state, configuration or dependencies.
  *
- * @typeParam TInstance - The type of the target instance being configured
- *
- * @param instance - The target instance to configure
- * @param enhance - The {@link Enhance} utility for wrapping methods with middleware
+ * @typeParam TInstance - Type of the instance being configured
  *
  * IMPORT_PATH: `eridu-tech/middleware/contracts`
  * @group Contracts
@@ -62,14 +103,9 @@ export type IPluginObject<TInstance> = IInvocableObject<
 >;
 
 /**
- * A plugin that can be either a function ({@link PluginFn}) or an object
- * ({@link IPluginObject}).
+ * A plugin, as a function ({@link PluginFn}) or an object ({@link IPluginObject}).
  *
- * This union type allows plugins to be defined in whichever form best fits
- * the use case — a lightweight function for simple logic, or an object with
- * encapsulated state for complex scenarios.
- *
- * @typeParam TInstance - The type of the target instance being configured
+ * @typeParam TInstance - Type of the instance being configured
  *
  * IMPORT_PATH: `eridu-tech/middleware/contracts`
  * @group Contracts
@@ -77,29 +113,40 @@ export type IPluginObject<TInstance> = IInvocableObject<
 export type Plugin<TInstance> = PluginFn<TInstance> | IPluginObject<TInstance>;
 
 /**
- * Applies one or more plugins to a target instance.
+ * Applies plugins to an instance and returns a configured copy.
  *
- * Each plugin is invoked in the order provided, receiving the instance and an
- * {@link Enhance} utility to optionally wrap its methods with middleware.
- * Plugins are run against the same instance reference, allowing them to
- * collectively configure the object.
+ * Plugins run last-to-first, so the first listed plugin wraps outermost. Each plugin
+ * receives the args described in {@link PluginArgs}.
  *
- * @typeParam TInstance - The type of the target instance being configured
- *
- * @param instance - The target instance to apply plugins to
- * @param plugins - A single plugin or iterable of plugins to apply
- *
- * @returns The same instance after all plugins have been applied
- *
- * @see {@link PluginFn | `PluginFn`}
- * @see {@link IPluginObject | `IPluginObject`}
  * @see {@link Plugin | `Plugin`}
- * @see {@link Enhance | `Enhance`}
+ * @see {@link PluginEnhance | `PluginEnhance`}
  *
  * IMPORT_PATH: `eridu-tech/middleware/contracts`
  * @group Contracts
  */
-export type WithPlugin = <TInstance extends object>(
-    instance: TInstance,
-    plugins: OneOrMore<Plugin<TInstance>>,
-) => TInstance;
+export type WithPlugin = {
+    /**
+     * Applies `plugins` to `instance`.
+     *
+     * @typeParam TInstance - Type of the instance being configured
+     * @param instance - Instance to configure; it is not modified
+     * @param plugins - One plugin or an array of plugins
+     * @returns A configured copy of `instance`
+     */
+    <TInstance extends object>(
+        instance: TInstance,
+        plugins: OneOrMore<Plugin<NoInfer<TInstance>>>,
+    ): TInstance;
+
+    /**
+     * Curried form: returns a function that applies `plugins` to the instance it is
+     * called with.
+     *
+     * @typeParam TInstance - Type of the instance being configured
+     * @param plugins - One plugin or an array of plugins
+     * @returns A function that configures and returns the instance it receives
+     */
+    <TInstance extends object>(
+        plugins: OneOrMore<Plugin<NoInfer<TInstance>>>,
+    ): InvocableFn<[instance: TInstance], TInstance>;
+};

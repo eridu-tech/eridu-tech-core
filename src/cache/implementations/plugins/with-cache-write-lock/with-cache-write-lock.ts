@@ -87,25 +87,25 @@ export function withCacheWriteLock(
             "getOrAdd",
         ],
     } = settings;
-    return (adapter, enhance) => {
+    return ({ enhance }) => {
         if (
             onlyMethods.includes(
                 "getAndRemove" satisfies WithCacheWriteLockMethods,
             )
         ) {
-            enhance(adapter, "getAndRemove", ({ args: [key], next }) => {
+            enhance("getAndRemove", ({ args: [key], next }) => {
                 return lockFactory.create(key).runOrFail(next);
             });
         }
 
         if (onlyMethods.includes("add" satisfies WithCacheWriteLockMethods)) {
-            enhance(adapter, "add", ({ args: [key], next }) => {
+            enhance("add", ({ args: [key], next }) => {
                 return lockFactory.create(key).runOrFail(next);
             });
         }
 
         if (onlyMethods.includes("put" satisfies WithCacheWriteLockMethods)) {
-            enhance(adapter, "put", ({ args: [key], next }) => {
+            enhance("put", ({ args: [key], next }) => {
                 return lockFactory.create(key).runOrFail(next);
             });
         }
@@ -113,7 +113,7 @@ export function withCacheWriteLock(
         if (
             onlyMethods.includes("update" satisfies WithCacheWriteLockMethods)
         ) {
-            enhance(adapter, "update", ({ args: [key], next }) => {
+            enhance("update", ({ args: [key], next }) => {
                 return lockFactory.create(key).runOrFail(next);
             });
         }
@@ -123,7 +123,7 @@ export function withCacheWriteLock(
                 "increment" satisfies WithCacheWriteLockMethods,
             )
         ) {
-            enhance(adapter, "increment", ({ args: [key], next }) => {
+            enhance("increment", ({ args: [key], next }) => {
                 return lockFactory.create(key).runOrFail(next);
             });
         }
@@ -133,7 +133,7 @@ export function withCacheWriteLock(
                 "removeMany" satisfies WithCacheWriteLockMethods,
             )
         ) {
-            enhance(adapter, "removeMany", ({ args: [keys], next }) => {
+            enhance("removeMany", ({ args: [keys], next }) => {
                 let fn = () => next();
                 for (const key of [...new Set(keys)].reverse()) {
                     const prevFn = fn;
@@ -146,7 +146,7 @@ export function withCacheWriteLock(
         if (
             onlyMethods.includes("getOrAdd" satisfies WithCacheWriteLockMethods)
         ) {
-            enhance(adapter, "getOrAdd", async ({ args: [key], next }) => {
+            enhance("getOrAdd", async ({ args: [key], next }) => {
                 return lockFactory.create(key).runOrFail(next);
             });
         }

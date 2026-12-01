@@ -33,22 +33,22 @@ import type { PluginFn } from "@/middleware/contracts/_module-exports.js";
  * @internal
  */
 export function handleUnexpectedCircuitBreakerAdapterError(): PluginFn<ICircuitBreakerAdapter> {
-    return (adapter, enhance) => {
-        enhance(adapter, "getState", async ({ args: [key], next }) => {
+    return ({ enhance }) => {
+        enhance("getState", async ({ args: [key], next }) => {
             try {
                 return await next();
             } catch (cause) {
                 throw UnableToGetStateCircuitBreakerError.create(key, cause);
             }
         });
-        enhance(adapter, "updateState", async ({ args: [key], next }) => {
+        enhance("updateState", async ({ args: [key], next }) => {
             try {
                 return await next();
             } catch (cause) {
                 throw UnableToUpdateStateCircuitBreakerError.create(key, cause);
             }
         });
-        enhance(adapter, "isolate", async ({ args: [key], next }) => {
+        enhance("isolate", async ({ args: [key], next }) => {
             try {
                 await next();
                 return;
@@ -56,7 +56,7 @@ export function handleUnexpectedCircuitBreakerAdapterError(): PluginFn<ICircuitB
                 throw UnableToIsolateCircuitBreakerError.create(key, cause);
             }
         });
-        enhance(adapter, "trackFailure", async ({ args: [key], next }) => {
+        enhance("trackFailure", async ({ args: [key], next }) => {
             try {
                 await next();
                 return;
@@ -67,7 +67,7 @@ export function handleUnexpectedCircuitBreakerAdapterError(): PluginFn<ICircuitB
                 );
             }
         });
-        enhance(adapter, "trackSuccess", async ({ args: [key], next }) => {
+        enhance("trackSuccess", async ({ args: [key], next }) => {
             try {
                 await next();
                 return;
@@ -78,7 +78,7 @@ export function handleUnexpectedCircuitBreakerAdapterError(): PluginFn<ICircuitB
                 );
             }
         });
-        enhance(adapter, "reset", async ({ args: [key], next }) => {
+        enhance("reset", async ({ args: [key], next }) => {
             try {
                 await next();
                 return;

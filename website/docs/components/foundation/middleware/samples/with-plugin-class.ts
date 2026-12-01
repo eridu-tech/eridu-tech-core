@@ -29,10 +29,10 @@ function withPerformanceLogging<
 }
 
 // Define a logging plugin
-export const loggingPlugin: PluginFn<UserService> = (service, enhance) => {
-    enhance(service, "getUser", withPerformanceLogging());
+export const loggingPlugin: PluginFn<UserService> = ({ enhance }) => {
+    enhance("getUser", withPerformanceLogging());
 
-    enhance(service, "deleteUser", withPerformanceLogging());
+    enhance("deleteUser", withPerformanceLogging());
 };
 
 // Apply the plugin to a class instance

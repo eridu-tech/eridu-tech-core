@@ -76,6 +76,10 @@ function bindOwnMembers(instance: object, copy: object): void {
 
 /**
  * Rebinds the members inherited from `proto` and its ancestors on `copy`.
+ *
+ * `Function.prototype` is excluded: its members are inherited by the copy through
+ * the prototype chain already, and rebinding them would expose them as own members
+ * of a copied class, including the non-writable `Symbol.hasInstance`.
  */
 function bindInheritedMembers(
     instance: object,
@@ -83,7 +87,11 @@ function bindInheritedMembers(
     proto: object,
 ): void {
     let current: object | null = proto;
-    while (current !== null && current !== Object.prototype) {
+    while (
+        current !== null &&
+        current !== Object.prototype &&
+        current !== Function.prototype
+    ) {
         for (const key of Reflect.ownKeys(current)) {
             const descriptor = Object.getOwnPropertyDescriptor(current, key);
             if (

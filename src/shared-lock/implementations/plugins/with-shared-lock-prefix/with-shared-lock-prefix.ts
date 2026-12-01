@@ -25,40 +25,36 @@ export function withSharedLockPrefix(
     function withPrefix(key: string): string {
         return prefix + key;
     }
-    return (adapter, enhance) => {
-        enhance(adapter, "forceRelease", ({ args: [key, ...rest], next }) => {
+    return ({ enhance }) => {
+        enhance("forceRelease", ({ args: [key, ...rest], next }) => {
             return next([withPrefix(key), ...rest]);
         });
-        enhance(adapter, "getState", ({ args: [key, ...rest], next }) => {
-            return next([withPrefix(key), ...rest]);
-        });
-
-        enhance(adapter, "acquireWriter", ({ args: [key, ...rest], next }) => {
-            return next([withPrefix(key), ...rest]);
-        });
-        enhance(adapter, "refreshWriter", ({ args: [key, ...rest], next }) => {
-            return next([withPrefix(key), ...rest]);
-        });
-        enhance(adapter, "releaseWriter", ({ args: [key, ...rest], next }) => {
+        enhance("getState", ({ args: [key, ...rest], next }) => {
             return next([withPrefix(key), ...rest]);
         });
 
-        enhance(
-            adapter,
-            "acquireReader",
-            ({ args: [{ key, ...rest }], next }) => {
-                return next([
-                    {
-                        key: withPrefix(key),
-                        ...rest,
-                    },
-                ]);
-            },
-        );
-        enhance(adapter, "refreshReader", ({ args: [key, ...rest], next }) => {
+        enhance("acquireWriter", ({ args: [key, ...rest], next }) => {
             return next([withPrefix(key), ...rest]);
         });
-        enhance(adapter, "releaseReader", ({ args: [key, ...rest], next }) => {
+        enhance("refreshWriter", ({ args: [key, ...rest], next }) => {
+            return next([withPrefix(key), ...rest]);
+        });
+        enhance("releaseWriter", ({ args: [key, ...rest], next }) => {
+            return next([withPrefix(key), ...rest]);
+        });
+
+        enhance("acquireReader", ({ args: [{ key, ...rest }], next }) => {
+            return next([
+                {
+                    key: withPrefix(key),
+                    ...rest,
+                },
+            ]);
+        });
+        enhance("refreshReader", ({ args: [key, ...rest], next }) => {
+            return next([withPrefix(key), ...rest]);
+        });
+        enhance("releaseReader", ({ args: [key, ...rest], next }) => {
             return next([withPrefix(key), ...rest]);
         });
     };
