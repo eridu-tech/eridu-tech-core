@@ -63,7 +63,7 @@ describe(
                             serde,
                         });
                     },
-                    onInit: (service) => {
+                    onAfterInit: (service) => {
                         service.init();
                     },
                     deps: {},

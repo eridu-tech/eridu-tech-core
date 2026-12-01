@@ -52,7 +52,7 @@ describe(
                             });
                         return resolver;
                     },
-                    onInit: (factory) => {
+                    onAfterInit: (factory) => {
                         factory.init();
                     },
                     deps: {},

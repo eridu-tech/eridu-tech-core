@@ -69,7 +69,7 @@ describe(
                             defaultAdapter: "adapter1",
                         });
                     },
-                    onInit: (resolver) => {
+                    onAfterInit: (resolver) => {
                         resolver.init();
                     },
                     deps: {},

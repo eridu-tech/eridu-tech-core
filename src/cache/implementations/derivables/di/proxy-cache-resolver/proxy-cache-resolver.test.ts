@@ -55,7 +55,7 @@ describe(
                             defaultAdapter: "adapter1",
                         });
                     },
-                    onInit: (factory) => {
+                    onAfterInit: (factory) => {
                         factory.init();
                     },
                     deps: {},
