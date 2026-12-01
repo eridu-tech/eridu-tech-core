@@ -498,12 +498,19 @@ export class Container implements IContainer {
         });
     }
 
-    onInit<TDeps extends DepRecord>(
+    onBeforeInit(listener: EmptyListener): void {
+        throw new Error("Method not implemented.");
+    }
+    onAfterDeInit(listener: EmptyListener): void {
+        throw new Error("Method not implemented.");
+    }
+
+    onAfterInit<TDeps extends DepRecord>(
         deps: DepsTokens<TDeps>,
         listener: ContainerListener<TDeps>,
     ): void;
-    onInit(listener: EmptyListener): void;
-    onInit(
+    onAfterInit(listener: EmptyListener): void;
+    onAfterInit(
         depsOrListener: DepsTokens | EmptyListener,
         listener?: ContainerListener,
     ): void {
@@ -537,12 +544,12 @@ export class Container implements IContainer {
         });
     }
 
-    onDeInit<TDeps extends DepRecord>(
+    onBeforeDeInit<TDeps extends DepRecord>(
         deps: DepsTokens<TDeps>,
         listener: ContainerListener<TDeps>,
     ): void;
-    onDeInit(listener: EmptyListener): void;
-    onDeInit(
+    onBeforeDeInit(listener: EmptyListener): void;
+    onBeforeDeInit(
         depsOrListener: DepsTokens | EmptyListener,
         listener?: ContainerListener,
     ): void {
@@ -695,29 +702,36 @@ export class Container implements IContainer {
     ): void {
         if (
             settings.lifetime !== LIFETIME.SINGLETON &&
-            (settings.onDeInit !== undefined || settings.onInit !== undefined)
+            (settings.onBeforeDeInit !== undefined ||
+                settings.onAfterInit !== undefined)
         ) {
             throw UnexpectedError.create(
                 `Service hooks (onInit/onDeInit) are only supported for singleton services, but token "${tokenToString(settings.token)}" was registered with the "${settings.lifetime}" lifetime.`,
             );
         }
 
-        if (settings.onInit !== undefined) {
-            this.onInit({ service: settings.token }, async ({ service }) => {
-                if (settings.onInit === undefined) {
-                    return;
-                }
-                await callInvocable(settings.onInit, service);
-            });
+        if (settings.onAfterInit !== undefined) {
+            this.onAfterInit(
+                { service: settings.token },
+                async ({ service }) => {
+                    if (settings.onAfterInit === undefined) {
+                        return;
+                    }
+                    await callInvocable(settings.onAfterInit, service);
+                },
+            );
         }
 
-        if (settings.onDeInit !== undefined) {
-            this.onDeInit({ service: settings.token }, async ({ service }) => {
-                if (settings.onDeInit === undefined) {
-                    return;
-                }
-                await callInvocable(settings.onDeInit, service);
-            });
+        if (settings.onBeforeDeInit !== undefined) {
+            this.onBeforeDeInit(
+                { service: settings.token },
+                async ({ service }) => {
+                    if (settings.onBeforeDeInit === undefined) {
+                        return;
+                    }
+                    await callInvocable(settings.onBeforeDeInit, service);
+                },
+            );
         }
     }
 
@@ -732,8 +746,8 @@ export class Container implements IContainer {
             token: settings.token,
             factory: () => settings.value,
             lifetime: INTERNAL_LIFETIME.SINGLETON,
-            onInit: settings.onInit,
-            onDeInit: settings.onDeInit,
+            onAfterInit: settings.onAfterInit,
+            onBeforeDeInit: settings.onBeforeDeInit,
         });
     }
 
