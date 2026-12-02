@@ -28,12 +28,10 @@ import type {
  * IMPORT_PATH: `"eridu-tech/di/contracts"`
  * @group Contracts
  */
-export function genericToken<TRegisteredType>(
-    id: string,
-): DiToken<TRegisteredType> {
+export function genericToken<TType>(id: string): DiToken<TType> {
     return {
         description: id,
-    } as ContextToken<TRegisteredType>;
+    } as ContextToken<TType>;
 }
 
 /**
@@ -50,7 +48,7 @@ export const isOptionalTokenSymbol = Symbol("isOptionalTokenSymbol");
  *
  * When an optional token is used in a factory's `deps` record, the
  * corresponding dependency received by the factory is typed as
- * `TRegisteredType | undefined` instead of `TRegisteredType`.
+ * `TType | undefined` instead of `TType`.
  *
  * @param token - The token to create an optional variant of.
  * @returns A new token, with its resolved type widened to include `undefined`.
@@ -58,11 +56,11 @@ export const isOptionalTokenSymbol = Symbol("isOptionalTokenSymbol");
  * IMPORT_PATH: `"eridu-tech/di/contracts"`
  * @group Contracts
  */
-export function optionalToken<TRegisteredType>(
-    token: DiToken<TRegisteredType>,
-): DiToken<TRegisteredType | undefined> {
+export function optionalToken<TType>(
+    token: DiToken<TType>,
+): DiToken<TType | undefined> {
     const optionalTokenVariant = Object.create(token) as DiToken<
-        TRegisteredType | undefined
+        TType | undefined
     >;
     Object.defineProperty(optionalTokenVariant, isOptionalTokenSymbol, {
         value: true,
@@ -74,12 +72,12 @@ export function optionalToken<TRegisteredType>(
  * Token used to identify a registered service in {@link IContainer}.
  *
  * This is a type alias for {@link ContextToken}.
- * @typeParam TRegisteredType - The type of the registered service.
+ * @typeParam TType - The type of the registered service.
  *
  * IMPORT_PATH: `"eridu-tech/di/contracts"`
  * @group Contracts
  */
-export type DiToken<TRegisteredType = unknown> = ContextToken<TRegisteredType>;
+export type DiToken<TType = unknown> = ContextToken<TType>;
 
 /**
  * A record that maps dependency argument names to their resolved types.
@@ -103,19 +101,16 @@ export type EmptyRecord = {};
  * Receives resolved dependencies followed by the current
  * {@link IExecutionContext}.
  *
+ * @typeParam TType - The type this factory produces.
  * @typeParam TDeps - Record of dependency names mapped to their types.
- * @typeParam TRegisteredType - The type this factory produces.
  *
  * IMPORT_PATH: `"eridu-tech/di/contracts"`
  * @group Contracts
  */
 export type ServiceFactory<
+    TType = unknown,
     TDeps extends DepRecord = DepRecord,
-    TRegisteredType = unknown,
-> = Invocable<
-    [deps: TDeps, executionContext: IExecutionContext],
-    TRegisteredType
->;
+> = Invocable<[deps: TDeps, executionContext: IExecutionContext], TType>;
 
 /**
  * All possible lifetime options for {@link IServiceRegisterBase.registerFactory}.
@@ -155,18 +150,27 @@ export type DepsTokens<TDeps extends DepRecord = DepRecord> = {
  * @group Contracts
  */
 export type FactoryRegistrationBase<
+    TType = unknown,
     TDeps extends DepRecord = DepRecord,
-    TRegisteredType = unknown,
 > = {
     /** The token used to identify and resolve this service. */
-    token: DiToken<TRegisteredType>;
+    token: DiToken<TType>;
 
     /** The factory function that creates the service instance. */
-    factory: ServiceFactory<TDeps, TRegisteredType>;
+    factory: ServiceFactory<TType, TDeps>;
 
     /** The dependency tokens to resolve and inject into the factory. */
     deps: DepsTokens<TDeps>;
 };
+
+/**
+ * IMPORT_PATH: `"eridu-tech/di/contracts"`
+ * @group Contracts
+ */
+export type ServiceHook<TType> = Invocable<
+    [registration: NoInfer<TType>],
+    Promisable<void>
+>;
 
 /**
  * Optional lifecycle hooks for a service registration.
@@ -174,41 +178,46 @@ export type FactoryRegistrationBase<
  * `onAfterInit` and `onBeforeDeInit` receive the resolved service instance and
  * may be async.
  *
- * @typeParam TRegisteredType - The type of the registered service.
+ * @typeParam TType - The type of the registered service.
  *
  * IMPORT_PATH: `"eridu-tech/di/contracts"`
  * @group Contracts
  */
-export type ServiceHooks<TRegisteredType = unknown> = {
+export type ServiceHooks<TType = unknown> = {
     /**
      * Invoked after the container is initialized, with the resolved service instance.
      */
-    onAfterInit?: Invocable<
-        [registration: NoInfer<TRegisteredType>],
-        Promisable<void>
-    >;
+    onAfterInit?: ServiceHook<TType>;
 
     /**
      * Invoked before the container is deinitialized, with the resolved service instance.
      */
-    onBeforeDeInit?: Invocable<
-        [registration: NoInfer<TRegisteredType>],
-        Promisable<void>
-    >;
+    onBeforeDeInit?: ServiceHook<TType>;
 };
+
+/**
+ * @typeParam TType - The type of the registered service.
+ *
+ * IMPORT_PATH: `"eridu-tech/di/contracts"`
+ * @group Contracts
+ */
+export type ServiceEnhancer<TType = unknown> = InvocableFn<
+    [instance: TType],
+    TType
+>;
 
 /**
  * Optional enhancement for a service registration.
  * The enhancer receives the resolved service instance and returns the
  * instance that replaces it.
  *
- * @typeParam TRegisteredType - The type of the registered service.
+ * @typeParam TType - The type of the registered service.
  *
  * IMPORT_PATH: `"eridu-tech/di/contracts"`
  * @group Contracts
  */
-export type ServiceEnhancer<TRegisteredType> = {
-    enhance?: InvocableFn<[instance: TRegisteredType], TRegisteredType>;
+export type ServiceEnhancerSettings<TType = unknown> = {
+    enhance?: ServiceEnhancer<TType>;
 };
 
 /**
@@ -216,11 +225,11 @@ export type ServiceEnhancer<TRegisteredType> = {
  * @group Contracts
  */
 export type FactoryRegistrationSingleton<
+    TType = unknown,
     TDeps extends DepRecord = DepRecord,
-    TRegisteredType = unknown,
-> = ServiceHooks<TRegisteredType> &
-    ServiceEnhancer<TRegisteredType> &
-    FactoryRegistrationBase<TDeps, TRegisteredType> & {
+> = ServiceHooks<TType> &
+    ServiceEnhancerSettings<TType> &
+    FactoryRegistrationBase<TType, TDeps> & {
         lifetime: (typeof LIFETIME)["SINGLETON"];
     };
 
@@ -229,64 +238,63 @@ export type FactoryRegistrationSingleton<
  * @group Contracts
  */
 export type FactoryRegistrationNoneSingleton<
+    TType = unknown,
     TDeps extends DepRecord = DepRecord,
-    TRegisteredType = unknown,
-> = FactoryRegistrationBase<TDeps, TRegisteredType> &
-    ServiceEnhancer<TRegisteredType> & {
+> = FactoryRegistrationBase<TType, TDeps> &
+    ServiceEnhancerSettings<TType> & {
         lifetime: (typeof LIFETIME)["TRANSIENT"] | (typeof LIFETIME)["SCOPED"];
     };
 
 /**
  * Configuration for registering a factory-based service.
  *
+ * @typeParam TType - The type produced by the factory.
  * @typeParam TDeps - Record of dependency names mapped to the types the factory consumes.
- * @typeParam TRegisteredType - The type produced by the factory.
  *
  * IMPORT_PATH: `"eridu-tech/di/contracts"`
  * @group Contracts
  */
 export type FactoryRegistration<
+    TType = unknown,
     TDeps extends DepRecord = DepRecord,
-    TRegisteredType = unknown,
 > =
-    | FactoryRegistrationSingleton<TDeps, TRegisteredType>
-    | FactoryRegistrationNoneSingleton<TDeps, TRegisteredType>;
+    | FactoryRegistrationSingleton<TType, TDeps>
+    | FactoryRegistrationNoneSingleton<TType, TDeps>;
 
 /**
  * Configuration for registering a pre-constructed value as a service.
  * Value registrations are always resolved as singletons.
  *
- * @typeParam TRegisteredType - The type of the value.
+ * @typeParam TType - The type of the value.
  *
  * IMPORT_PATH: `"eridu-tech/di/contracts"`
  * @group Contracts
  */
-export type ValueRegistration<TRegisteredType = unknown> =
-    ServiceHooks<TRegisteredType> &
-        ServiceEnhancer<TRegisteredType> & {
-            /** The token used to identify and resolve this service. */
-            token: DiToken<TRegisteredType>;
+export type ValueRegistration<TType = unknown> = ServiceHooks<TType> &
+    ServiceEnhancerSettings<TType> & {
+        /** The token used to identify and resolve this service. */
+        token: DiToken<TType>;
 
-            /** The pre-constructed value to register. */
-            value: TRegisteredType;
-        };
+        /** The pre-constructed value to register. */
+        value: TType;
+    };
 
 /**
  * Configuration for registering a token as an alias of another token.
  * Resolving the alias resolves the same service as its target.
  *
- * @typeParam TRegisteredType - The type of the aliased service.
+ * @typeParam TType - The type of the aliased service.
  *
  * IMPORT_PATH: `"eridu-tech/di/contracts"`
  * @group Contracts
  */
-export type AliasRegistration<TRegisteredType = unknown> =
-    ServiceEnhancer<TRegisteredType> & {
+export type AliasRegistration<TType = unknown> =
+    ServiceEnhancerSettings<TType> & {
         /** The token of the existing service to alias. */
-        target: DiToken<TRegisteredType>;
+        target: DiToken<TType>;
 
         /** The token that resolves the same service as `target`. */
-        alias: DiToken<TRegisteredType>;
+        alias: DiToken<TType>;
     };
 
 /**
@@ -305,11 +313,8 @@ export type IServiceRegisterBase = {
      * @throws {@link InvalidMethodCallDiError} When called after {@link IContainer.init} or inside a {@link IContainer.run} scope.
      * @throws {@link CanNotRegisterServiceDiError} When the token already has a registration.
      */
-    registerFactory<
-        TDeps extends DepRecord = EmptyRecord,
-        TRegisteredType = unknown,
-    >(
-        settings: FactoryRegistration<TDeps, TRegisteredType>,
+    registerFactory<TType = unknown, TDeps extends DepRecord = EmptyRecord>(
+        settings: FactoryRegistration<TType, TDeps>,
     ): void;
 
     /**
@@ -320,9 +325,7 @@ export type IServiceRegisterBase = {
      * @throws {@link InvalidMethodCallDiError} When called after {@link IContainer.init}.
      * @throws {@link CanNotRegisterServiceDiError} When the token already has a registration.
      */
-    registerValue<TRegisteredType = unknown>(
-        settings: ValueRegistration<TRegisteredType>,
-    ): void;
+    registerValue<TType = unknown>(settings: ValueRegistration<TType>): void;
 
     /**
      * Registers a token whose value will be provided dynamically at runtime
@@ -344,9 +347,7 @@ export type IServiceRegisterBase = {
      * @throws {@link InvalidMethodCallDiError} When called after {@link IContainer.init}.
      * @throws {@link CanNotRegisterServiceDiError} When the alias token already has a registration.
      */
-    registerAlias<TRegisteredType>(
-        settings: AliasRegistration<TRegisteredType>,
-    ): void;
+    registerAlias<TType>(settings: AliasRegistration<TType>): void;
 };
 
 /**
@@ -385,10 +386,7 @@ export type IServiceResolver = {
      * @throws {@link InvalidMethodCallDiError} If the container is inactive (e.g., called before {@link IContainer.init} or after {@link IContainer.deInit}).
      * @returns The resolved service, or `defaultValue` if not found.
      */
-    resolveOr<TType>(
-        token: DiToken<TType>,
-        defaultValue: NoInfer<TType>,
-    ): TType;
+    resolveOr<TType>(token: DiToken<TType>, defaultValue: TType): TType;
 
     /**
      * Resolves a service by token throwing {@link CanNotResolveServiceDiError} if not found.
@@ -424,34 +422,34 @@ export type IServiceResolver = {
  * A callback that provides a dynamic value for a token at runtime,
  * receiving the current {@link IExecutionContext}.
  *
- * @typeParam TRegisteredType - The type of the dynamic value.
+ * @typeParam TType - The type of the dynamic value.
  *
  * IMPORT_PATH: `"eridu-tech/di/contracts"`
  * @group Contracts
  */
-export type DynamicValue<TRegisteredType = unknown> = Invocable<
+export type DynamicValue<TType = unknown> = Invocable<
     [executionContext: IExecutionContext],
-    Promisable<TRegisteredType>
+    Promisable<TType>
 >;
 
 /**
  * Configuration for setting a dynamic value at runtime via
  * {@link IDynamicServiceRegister.set}.
  *
- * @typeParam TRegisteredType - The type of the value.
+ * @typeParam TType - The type of the value.
  *
  * IMPORT_PATH: `"eridu-tech/di/contracts"`
  * @group Contracts
  */
-export type DynamicRegistration<TRegisteredType = unknown> = {
+export type DynamicRegistration<TType = unknown> = {
     /** The token whose dynamic value is being set. */
-    token: DiToken<TRegisteredType>;
+    token: DiToken<TType>;
 
     /**
      * A static value, or a {@link DynamicValueWrapper} wrapping a callback
      * that computes the value from the execution context.
      */
-    value: TRegisteredType;
+    value: TType;
 };
 
 /**
@@ -477,9 +475,7 @@ export type IDynamicServiceRegister = {
      * This method sets the token directly on the execution context. If the token already exists in the execution context, it will be implicitly overwritten.
      * If the token do not exists in the execution context it will be put inside execution context with token as key.
      */
-    set<TRegisteredType = unknown>(
-        args: DynamicRegistration<TRegisteredType>,
-    ): void;
+    set<TType = unknown>(args: DynamicRegistration<TType>): void;
 
     /**
      * Retrieves the registered value from the execution context for a given dynamic token.
@@ -488,9 +484,7 @@ export type IDynamicServiceRegister = {
      * @returns The registered value for the dynamic token or `null` if token is not registered as dynamic with {@link IContainer.registerDynamic} or do not exist in the execution context.
      *
      */
-    get<TRegisteredType>(
-        token: DiToken<TRegisteredType>,
-    ): TRegisteredType | null;
+    get<TType>(token: DiToken<TType>): TType | null;
 
     /**
      * Retrieves the registered value from the execution context for a given dynamic token, throwing an error if it cannot be resolved.
@@ -500,9 +494,7 @@ export type IDynamicServiceRegister = {
      * @throws {@link CanNotResolveServiceDiError} When token is not registered as dynamic with {@link IContainer.registerDynamic} or do not exist in the execution context.
      *
      */
-    getOrFail<TRegisteredType>(
-        token: DiToken<TRegisteredType>,
-    ): TRegisteredType;
+    getOrFail<TType>(token: DiToken<TType>): TType;
 
     /**
      * Checks whether a value can be resolved for a given dynamic token.
@@ -607,11 +599,8 @@ export type IServiceOverrider = {
      * @throws {@link InvalidMethodCallDiError} When called after {@link IContainer.init}.
      * @throws {@link CanNotOverrideServiceDiError} When can not override the service.
      */
-    overrideFactory<
-        TDeps extends DepRecord = EmptyRecord,
-        TRegisteredType = unknown,
-    >(
-        settings: FactoryRegistrationBase<TDeps, TRegisteredType>,
+    overrideFactory<TType = unknown, TDeps extends DepRecord = EmptyRecord>(
+        settings: FactoryRegistrationBase<TType, TDeps>,
     ): void;
 
     /**
@@ -622,9 +611,7 @@ export type IServiceOverrider = {
      * @throws {@link InvalidMethodCallDiError} When called after {@link IContainer.init}.
      * @throws {@link CanNotOverrideServiceDiError} When can not override the service.
      */
-    overrideValue<TRegisteredType = unknown>(
-        settings: ValueRegistration<TRegisteredType>,
-    ): void;
+    overrideValue<TType = unknown>(settings: ValueRegistration<TType>): void;
 };
 
 /**
@@ -649,7 +636,7 @@ export type IContainerFork = {
  * IMPORT_PATH: `"eridu-tech/di/contracts"`
  * @group Contracts
  */
-export type ContainerListener<TDeps extends DepRecord = DepRecord> = Invocable<
+export type ContainerHook<TDeps extends DepRecord = DepRecord> = Invocable<
     [deps: TDeps],
     Promisable<void>
 >;
@@ -675,23 +662,23 @@ export type IContainerHooks = {
      * receiving the dependencies resolved from `deps`.
      *
      * @param deps - The tokens to resolve and pass to the listener.
-     * @param listener - Called with the resolved dependencies.
+     * @param hook - Called with the resolved dependencies.
      *
      * @throws {@link InvalidMethodCallDiError} When called after {@link IContainer.init} or inside {@link IContainer.run}.
      */
     onAfterInit<TDeps extends DepRecord>(
         deps: DepsTokens<TDeps>,
-        listener: ContainerListener<TDeps>,
+        hook: ContainerHook<TDeps>,
     ): void;
 
     /**
      * Registers a listener that runs after the container is initialized.
      *
-     * @param listener - Called with no arguments.
+     * @param hook - Called with no arguments.
      *
      * @throws {@link InvalidMethodCallDiError} When called after {@link IContainer.init} or inside {@link IContainer.run}.
      */
-    onAfterInit(listener: EmptyListener): void;
+    onAfterInit(hook: EmptyListener): void;
 
     /**
      * Registers a listener that runs before the container is deinitialized,
@@ -704,7 +691,7 @@ export type IContainerHooks = {
      */
     onBeforeDeInit<TDeps extends DepRecord>(
         deps: DepsTokens<TDeps>,
-        listener: ContainerListener<TDeps>,
+        listener: ContainerHook<TDeps>,
     ): void;
 
     /**

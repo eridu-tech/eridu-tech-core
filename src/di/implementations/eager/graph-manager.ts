@@ -179,8 +179,8 @@ export type GraphManagerSettings = {
  * @internal
  */
 export type DepsToEdgesArgs<
-    TDeps extends DepRecord = EmptyRecord,
     TRegisteredType = unknown,
+    TDeps extends DepRecord = EmptyRecord,
 > = {
     /** The token that owns the dependencies. */
     token: DiToken<TRegisteredType>;
@@ -323,9 +323,9 @@ export class GraphManager {
     }
 
     #depsToEdges<
-        TDeps extends DepRecord = EmptyRecord,
         TRegisteredType = unknown,
-    >(args: DepsToEdgesArgs<TDeps, TRegisteredType>) {
+        TDeps extends DepRecord = EmptyRecord,
+    >(args: DepsToEdgesArgs<TRegisteredType, TDeps>) {
         const keys = Object.keys(args.deps);
 
         const edges: Array<[Edge, EdgeProps]> = keys.map((key) => {
@@ -343,9 +343,9 @@ export class GraphManager {
     }
 
     registerFactory<
-        TDeps extends DepRecord = EmptyRecord,
         TRegisteredType = unknown,
-    >(settings: FactoryRegistration<TDeps, TRegisteredType>): void {
+        TDeps extends DepRecord = EmptyRecord,
+    >(settings: FactoryRegistration<TRegisteredType, TDeps>): void {
         const edges = this.#depsToEdges(settings);
 
         const enhance = (settings.enhance ??
@@ -373,10 +373,10 @@ export class GraphManager {
     }
 
     overrideFactory<
-        TDeps extends DepRecord = EmptyRecord,
         TRegisteredType = unknown,
+        TDeps extends DepRecord = EmptyRecord,
     >(
-        settings: FactoryRegistrationBase<TDeps, TRegisteredType>,
+        settings: FactoryRegistrationBase<TRegisteredType, TDeps>,
     ):
         | { success: true }
         | { success: false; error: CanNotOverrideServiceDiError } {

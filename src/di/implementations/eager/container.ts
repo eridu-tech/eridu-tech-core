@@ -43,7 +43,7 @@ import type {
     ServiceHooks,
     FactoryRegistrationBase,
     DepsTokens,
-    ContainerListener,
+    ContainerHook,
     EmptyListener,
 } from "@/di/contracts/_module-exports.js";
 import type { CanNotResolveServiceDiErrorCreateData } from "@/di/contracts/container.errors.js";
@@ -488,7 +488,7 @@ export class Container implements IContainer {
         this.#afterInitHandlers.push(handler);
     }
 
-    #depsAfterOnInit(deps: DepsTokens, listener: ContainerListener): void {
+    #depsAfterOnInit(deps: DepsTokens, listener: ContainerHook): void {
         this.#basicAfterOnInit(async (container) => {
             const resolvedDeps = await this.#resolveContainerHookDeps(
                 container,
@@ -500,12 +500,12 @@ export class Container implements IContainer {
 
     onAfterInit<TDeps extends DepRecord>(
         deps: DepsTokens<TDeps>,
-        listener: ContainerListener<TDeps>,
+        listener: ContainerHook<TDeps>,
     ): void;
     onAfterInit(listener: EmptyListener): void;
     onAfterInit(
         depsOrListener: DepsTokens | EmptyListener,
-        listener?: ContainerListener,
+        listener?: ContainerHook,
     ): void {
         if (isInvocable(depsOrListener)) {
             this.#depsAfterOnInit({}, depsOrListener);
@@ -529,7 +529,7 @@ export class Container implements IContainer {
         this.#beforeDeInitHandlers.push(handler);
     }
 
-    #depBeforeOnDeInit(deps: DepsTokens, listener: ContainerListener): void {
+    #depBeforeOnDeInit(deps: DepsTokens, listener: ContainerHook): void {
         this.#basicOnBeforeDeInit(async (container) => {
             const resolvedDeps = await this.#resolveContainerHookDeps(
                 container,
@@ -541,12 +541,12 @@ export class Container implements IContainer {
 
     onBeforeDeInit<TDeps extends DepRecord>(
         deps: DepsTokens<TDeps>,
-        listener: ContainerListener<TDeps>,
+        listener: ContainerHook<TDeps>,
     ): void;
     onBeforeDeInit(listener: EmptyListener): void;
     onBeforeDeInit(
         depsOrListener: DepsTokens | EmptyListener,
-        listener?: ContainerListener,
+        listener?: ContainerHook,
     ): void {
         if (isInvocable(depsOrListener)) {
             this.#depBeforeOnDeInit({}, depsOrListener);
@@ -676,9 +676,9 @@ export class Container implements IContainer {
     }
 
     registerFactory<
-        TDeps extends DepRecord = EmptyRecord,
         TRegisteredType = unknown,
-    >(settings: FactoryRegistration<TDeps, TRegisteredType>): void {
+        TDeps extends DepRecord = EmptyRecord,
+    >(settings: FactoryRegistration<TRegisteredType, TDeps>): void {
         this.#throwIfContainerAlreadyInitialized(this.registerFactory.name);
         this.#throwIfInsideRunScope(this.registerFactory.name);
         this.#throwIfTokenAlreadyRegistered(settings.token);
@@ -687,11 +687,11 @@ export class Container implements IContainer {
     }
 
     #registerServiceHooks<
-        TDeps extends DepRecord = EmptyRecord,
         TRegisteredType = unknown,
+        TDeps extends DepRecord = EmptyRecord,
     >(
         settings: ServiceHooks<TRegisteredType> &
-            FactoryRegistrationBase<TDeps, TRegisteredType> & {
+            FactoryRegistrationBase<TRegisteredType, TDeps> & {
                 lifetime: Lifetime;
             },
     ): void {
@@ -1089,9 +1089,9 @@ export class Container implements IContainer {
     }
 
     overrideFactory<
-        TDeps extends DepRecord = EmptyRecord,
         TRegisteredType = unknown,
-    >(settings: FactoryRegistrationBase<TDeps, TRegisteredType>): void {
+        TDeps extends DepRecord = EmptyRecord,
+    >(settings: FactoryRegistrationBase<TRegisteredType, TDeps>): void {
         this.#throwIfContainerAlreadyInitialized(this.overrideFactory.name);
         this.#throwIfInsideRunScope(this.overrideFactory.name);
 

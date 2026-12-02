@@ -128,16 +128,16 @@ function dependency<TDeps extends DepRecord = EmptyRecord>(
     deps: DepsTokens<TDeps>,
 ): {
     factory: <TRegisteredType = unknown>(
-        func: ServiceFactory<TDeps, TRegisteredType>,
+        func: ServiceFactory<TRegisteredType, TDeps>,
     ) => {
         lifeTime: (lifetime: Lifetime) => {
             reuseToken: (
                 token: DiToken<TRegisteredType>,
-            ) => FactoryRegistration<TDeps, TRegisteredType>;
+            ) => FactoryRegistration<TRegisteredType, TDeps>;
 
             createToken: (
                 description: string,
-            ) => FactoryRegistration<TDeps, TRegisteredType>;
+            ) => FactoryRegistration<TRegisteredType, TDeps>;
         };
     };
 } {
