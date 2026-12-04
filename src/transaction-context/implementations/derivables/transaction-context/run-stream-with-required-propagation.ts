@@ -59,17 +59,25 @@ export class RunStreamWithRequiredPropagation<
             return result;
         }
 
+        let settled = false;
         try {
             this.#executionContext.add(this.#token, {
                 client: trx.client,
+                beforeStart: [],
+                afterStart: [],
+                beforeCommit: [],
                 afterCommit: [],
+                beforeAbort: [],
+                afterAbort: [],
             });
             const result: unknown = yield* this.#iterable;
 
+            settled = true;
             await trx.commit();
 
             return result;
         } catch (error: unknown) {
+            settled = true;
             if (error instanceof CommitTransactionError) {
                 throw error;
             }
@@ -77,6 +85,10 @@ export class RunStreamWithRequiredPropagation<
             await trx.abort();
 
             throw error;
+        } finally {
+            if (!settled) {
+                await trx.commit();
+            }
         }
     }
 }
