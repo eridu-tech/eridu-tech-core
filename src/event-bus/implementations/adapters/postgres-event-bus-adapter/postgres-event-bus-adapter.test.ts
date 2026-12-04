@@ -365,11 +365,13 @@ describe(
                 await trxAwareAdapter.addListener("eventA", listenerFn);
 
                 try {
-                    await transactionContext.run(async () => {
-                        await trxAwareAdapter.dispatch("eventA", {
-                            data: "A",
-                        });
-                        throw new Error("Transaction failed");
+                    await transactionContext.run({
+                        scope: async () => {
+                            await trxAwareAdapter.dispatch("eventA", {
+                                data: "A",
+                            });
+                            throw new Error("Transaction failed");
+                        },
                     });
                 } catch {
                     /* EMPTY */
@@ -382,9 +384,11 @@ describe(
                 const listenerFn = vi.fn();
                 await trxAwareAdapter.addListener("eventA", listenerFn);
 
-                await transactionContext.run(async () => {
-                    await trxAwareAdapter.dispatch("eventA", { data: "A" });
-                    expect(listenerFn).not.toHaveBeenCalled();
+                await transactionContext.run({
+                    scope: async () => {
+                        await trxAwareAdapter.dispatch("eventA", { data: "A" });
+                        expect(listenerFn).not.toHaveBeenCalled();
+                    },
                 });
 
                 await delay(dispatchDelay);
