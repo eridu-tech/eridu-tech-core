@@ -38,7 +38,7 @@ import type {
     TransactionRunSettings,
     TransactionStreamSettings,
     ITransactionHookObject,
-    AbraIbra,
+    TransactionHooksInput,
 } from "@/transaction-context/contracts/_module-exports.js";
 import type { TransactionHooks } from "@/transaction-context/implementations/derivables/transaction-context/with-transaction-hooks.js";
 import type { AsyncLazy } from "@/utilities/_module-exports.js";
@@ -339,7 +339,9 @@ export class TransactionContext<
         return this.#runWithSupportsPropagation(asyncInvocable);
     }
 
-    static #resolveHooks(hooks: AbraIbra): Array<ITransactionHookObject> {
+    static #resolveHooks(
+        hooks: TransactionHooksInput,
+    ): Array<ITransactionHookObject> {
         return resolveOneOrMore(hooks).map<ITransactionHookObject>((item) => {
             if (isInvocable(item)) {
                 return {
@@ -353,7 +355,7 @@ export class TransactionContext<
 
     async #registerHooks(
         hookName: keyof TransactionHooks,
-        hooks: AbraIbra = [],
+        hooks: TransactionHooksInput = [],
     ): Promise<void> {
         for (const {
             hook,
@@ -365,21 +367,30 @@ export class TransactionContext<
         }
     }
 
-    static async #executeHooks(hooks: AbraIbra = []): Promise<void> {
-        for (const { hook } of TransactionContext.#resolveHooks(hooks)) {
-            await callInvocable(hook);
-        }
-    }
-
     async run<TValue = void>(
         settings: TransactionRunSettings<TValue>,
     ): Promise<TValue> {
-        const { scope, propagation, beforeStart, afterStart } = settings;
+        const {
+            scope,
+            propagation,
+            beforeStart,
+            afterStart,
+            beforeCommit,
+            afterCommit,
+            beforeAbort,
+            afterAbort,
+        } = settings;
 
-        await TransactionContext.#executeHooks(beforeStart);
+        await this.#registerHooks("beforeStart", beforeStart);
+        await this.#registerHooks("afterStart", afterStart);
+
+        await this.#registerHooks("beforeCommit", beforeCommit);
+        await this.#registerHooks("afterCommit", afterCommit);
+
+        await this.#registerHooks("beforeAbort", beforeAbort);
+        await this.#registerHooks("afterAbort", afterAbort);
 
         return this.#internalRun(propagation, async () => {
-            await TransactionContext.#executeHooks(afterStart);
             return callInvocable(scope);
         });
     }
@@ -431,15 +442,28 @@ export class TransactionContext<
     runStream<TValue>(
         settings: TransactionStreamSettings<TValue>,
     ): ReadableStream<TValue> {
-        const { iterable, propagation, beforeStart, afterStart } = settings;
+        const {
+            iterable,
+            propagation,
+            beforeStart,
+            afterStart,
+            beforeCommit,
+            afterCommit,
+            beforeAbort,
+            afterAbort,
+        } = settings;
 
         return ReadableStream.from(
             new OnStreamLifeCycle({
                 onBeforeStart: async () => {
-                    await TransactionContext.#executeHooks(beforeStart);
-                },
-                onStart: async () => {
-                    await TransactionContext.#executeHooks(afterStart);
+                    await this.#registerHooks("beforeStart", beforeStart);
+                    await this.#registerHooks("afterStart", afterStart);
+
+                    await this.#registerHooks("beforeCommit", beforeCommit);
+                    await this.#registerHooks("afterCommit", afterCommit);
+
+                    await this.#registerHooks("beforeAbort", beforeAbort);
+                    await this.#registerHooks("afterAbort", afterAbort);
                 },
                 stream: this.#internalRunStream(propagation, iterable),
             }),
