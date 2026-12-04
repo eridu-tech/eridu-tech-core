@@ -1,4 +1,4 @@
-import { describe, test, expect } from "vitest";
+import { describe, test, expect, vi } from "vitest";
 
 import { AlsExecutionContextAdapter } from "@/execution-context/implementations/adapters/als-execution-context-adapter/als-execution-context-adapter.js";
 
@@ -31,13 +31,11 @@ describe(
         describe("method: run", () => {
             test("Should execute the provided function", () => {
                 const adapter = new AlsExecutionContextAdapter<string>();
-                let functionExecuted = false;
+                const fn = vi.fn();
 
-                adapter.run("context", () => {
-                    functionExecuted = true;
-                });
+                adapter.run("context", fn);
 
-                expect(functionExecuted).toBe(true);
+                expect(fn).toHaveBeenCalledOnce();
             });
             test("Should return the function's return value", () => {
                 const adapter = new AlsExecutionContextAdapter<string>();

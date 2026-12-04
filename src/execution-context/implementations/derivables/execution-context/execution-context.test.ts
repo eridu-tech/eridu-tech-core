@@ -1,4 +1,4 @@
-import { describe, test, expect, beforeEach } from "vitest";
+import { describe, test, expect, beforeEach, vi } from "vitest";
 
 import { contextToken } from "@/execution-context/contracts/_module-exports.js";
 import { NotFoundExecutionContextError } from "@/execution-context/contracts/execution-context.errors.js";
@@ -862,23 +862,15 @@ describe(
 
             test("Should evaluate condition lazily", () => {
                 const token = contextToken<number>("counter");
+                const condition = vi.fn((): boolean => true);
 
                 const result = context.run(() => {
-                    let conditionEvaluated = false;
-                    context.when(
-                        () => {
-                            conditionEvaluated = true;
-                            return true;
-                        },
-                        (ctx) => ctx.put(token, 100),
-                    );
-                    return {
-                        evaluated: conditionEvaluated,
-                        value: context.get(token),
-                    };
+                    context.when(condition, (ctx) => ctx.put(token, 100));
+                    return context.get(token);
                 });
 
-                expect(result).toEqual({ evaluated: true, value: 100 });
+                expect(condition).toHaveBeenCalledOnce();
+                expect(result).toBe(100);
             });
 
             test("Should execute multiple invocables in sequence", () => {
@@ -1953,18 +1945,15 @@ describe(
 
             test("Should only call lazy default when needed", () => {
                 const token = contextToken<string>("key");
+                const lazyDefault = vi.fn((): string => "lazy");
 
-                let called = false;
                 const result = context.run(() => {
                     context.put(token, "value");
-                    return context.getOr(token, () => {
-                        called = true;
-                        return "lazy";
-                    });
+                    return context.getOr(token, lazyDefault);
                 });
 
                 expect(result).toBe("value");
-                expect(called).toBe(false);
+                expect(lazyDefault).not.toHaveBeenCalled();
             });
         });
 
@@ -2049,18 +2038,12 @@ describe(
             });
 
             test("Should support lazy conditions", () => {
-                let conditionEvaluated = false;
+                const condition = vi.fn((): boolean => true);
 
                 context.run(() => {
-                    context.when(
-                        () => {
-                            conditionEvaluated = true;
-                            return true;
-                        },
-                        (ctx) => ctx,
-                    );
+                    context.when(condition, (ctx) => ctx);
 
-                    expect(conditionEvaluated).toBe(true);
+                    expect(condition).toHaveBeenCalledOnce();
                 });
             });
 
@@ -3026,29 +3009,23 @@ describe(
             describe("method: when", () => {
                 test("With true condition is no-op when not in run context", () => {
                     const token = contextToken<number>("counter");
+                    const invocable = vi.fn(() => context);
 
-                    let invoked = false;
-                    context.when(true, () => {
-                        invoked = true;
-                        return context;
-                    });
+                    context.when(true, invocable);
 
                     // Invocable was not called because not in run context
-                    expect(invoked).toBe(false);
+                    expect(invocable).not.toHaveBeenCalled();
                     expect(context.get(token)).toBeNull();
                 });
 
                 test("With false condition is no-op when not in run context", () => {
                     const token = contextToken<number>("counter");
+                    const invocable = vi.fn(() => context);
 
-                    let invoked = false;
-                    context.when(false, () => {
-                        invoked = true;
-                        return context;
-                    });
+                    context.when(false, invocable);
 
                     // Invocable was not called (expected)
-                    expect(invoked).toBe(false);
+                    expect(invocable).not.toHaveBeenCalled();
                     expect(context.get(token)).toBeNull();
                 });
             });
