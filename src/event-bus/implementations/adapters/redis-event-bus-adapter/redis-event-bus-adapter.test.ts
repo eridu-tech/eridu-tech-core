@@ -284,13 +284,16 @@ describe(
                 const listenerFn = vi.fn();
                 await trxAwareAdapter.addListener("eventA", listenerFn);
 
+                const callsInsideScope: Array<number> = [];
+
                 await transactionContext.run({
                     scope: async () => {
                         await trxAwareAdapter.dispatch("eventA", { data: "A" });
-                        expect(listenerFn).not.toHaveBeenCalled();
+                        callsInsideScope.push(listenerFn.mock.calls.length);
                     },
                 });
 
+                expect(callsInsideScope).toEqual([0]);
                 await delay(dispatchDelay);
                 expect(listenerFn).toHaveBeenCalledTimes(1);
                 expect(listenerFn).toHaveBeenCalledWith({ data: "A" });
