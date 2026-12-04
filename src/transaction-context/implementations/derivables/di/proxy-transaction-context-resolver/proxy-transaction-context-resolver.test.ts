@@ -68,19 +68,23 @@ describe(
             });
 
             test("Default adapter:", async () => {
-                await transactionContext.run(async () => {});
+                await transactionContext.run({ scope: async () => {} });
 
                 expect(start1).toHaveBeenCalledExactlyOnceWith();
                 expect(start2).not.toHaveBeenCalled();
             });
             test("Adapter 1:", async () => {
-                await transactionContext.use("adapter1").run(async () => {});
+                await transactionContext
+                    .use("adapter1")
+                    .run({ scope: async () => {} });
 
                 expect(start1).toHaveBeenCalledExactlyOnceWith();
                 expect(start2).not.toHaveBeenCalled();
             });
             test("Adapter 2:", async () => {
-                await transactionContext.use("adapter2").run(async () => {});
+                await transactionContext
+                    .use("adapter2")
+                    .run({ scope: async () => {} });
 
                 expect(start2).toHaveBeenCalledExactlyOnceWith();
                 expect(start1).not.toHaveBeenCalled();
@@ -88,14 +92,18 @@ describe(
             test("Runs afterCommit callbacks for different adapters:", async () => {
                 const afterCommit1 = vi.fn(() => Promise.resolve());
 
-                await transactionContext.use("adapter1").run(async () => {
-                    await transactionContext.afterCommit(afterCommit1);
+                await transactionContext.use("adapter1").run({
+                    scope: async () => {
+                        await transactionContext.afterCommit(afterCommit1);
+                    },
                 });
                 expect(afterCommit1).toHaveBeenCalledOnce();
 
                 const afterCommit2 = vi.fn(() => Promise.resolve());
-                await transactionContext.use("adapter2").run(async () => {
-                    await transactionContext.afterCommit(afterCommit2);
+                await transactionContext.use("adapter2").run({
+                    scope: async () => {
+                        await transactionContext.afterCommit(afterCommit2);
+                    },
                 });
                 expect(afterCommit2).toHaveBeenCalledOnce();
             });
@@ -143,19 +151,23 @@ describe(
             });
 
             test("Default adapter:", async () => {
-                await transactionContext.run(async () => {});
+                await transactionContext.run({ scope: async () => {} });
 
                 expect(start1).toHaveBeenCalledExactlyOnceWith();
                 expect(start2).not.toHaveBeenCalled();
             });
             test("Adapter 1:", async () => {
-                await transactionContext.use("adapter1").run(async () => {});
+                await transactionContext
+                    .use("adapter1")
+                    .run({ scope: async () => {} });
 
                 expect(start1).toHaveBeenCalledExactlyOnceWith();
                 expect(start2).not.toHaveBeenCalled();
             });
             test("Adapter 2:", async () => {
-                await transactionContext.use("adapter2").run(async () => {});
+                await transactionContext
+                    .use("adapter2")
+                    .run({ scope: async () => {} });
 
                 expect(start2).toHaveBeenCalledExactlyOnceWith();
                 expect(start1).not.toHaveBeenCalled();
@@ -163,14 +175,18 @@ describe(
             test("Runs afterCommit callbacks for different adapters:", async () => {
                 const afterCommit1 = vi.fn(() => Promise.resolve());
 
-                await transactionContext.use("adapter1").run(async () => {
-                    await transactionContext.afterCommit(afterCommit1);
+                await transactionContext.use("adapter1").run({
+                    scope: async () => {
+                        await transactionContext.afterCommit(afterCommit1);
+                    },
                 });
                 expect(afterCommit1).toHaveBeenCalledOnce();
 
                 const afterCommit2 = vi.fn(() => Promise.resolve());
-                await transactionContext.use("adapter2").run(async () => {
-                    await transactionContext.afterCommit(afterCommit2);
+                await transactionContext.use("adapter2").run({
+                    scope: async () => {
+                        await transactionContext.afterCommit(afterCommit2);
+                    },
                 });
                 expect(afterCommit2).toHaveBeenCalledOnce();
             });
@@ -220,7 +236,7 @@ describe(
             test("Default adapter:", async () => {
                 await container.run({
                     scope: async () => {
-                        await transactionContext.run(async () => {});
+                        await transactionContext.run({ scope: async () => {} });
                     },
                 });
 
@@ -232,7 +248,7 @@ describe(
                     scope: async () => {
                         await transactionContext
                             .use("adapter1")
-                            .run(async () => {});
+                            .run({ scope: async () => {} });
                     },
                 });
 
@@ -244,7 +260,7 @@ describe(
                     scope: async () => {
                         await transactionContext
                             .use("adapter2")
-                            .run(async () => {});
+                            .run({ scope: async () => {} });
                     },
                 });
 
@@ -255,13 +271,13 @@ describe(
                 const afterCommit1 = vi.fn(() => Promise.resolve());
                 await container.run({
                     scope: async () => {
-                        await transactionContext
-                            .use("adapter1")
-                            .run(async () => {
+                        await transactionContext.use("adapter1").run({
+                            scope: async () => {
                                 await transactionContext.afterCommit(
                                     afterCommit1,
                                 );
-                            });
+                            },
+                        });
                     },
                 });
                 expect(afterCommit1).toHaveBeenCalledOnce();
@@ -269,13 +285,13 @@ describe(
                 const afterCommit2 = vi.fn(() => Promise.resolve());
                 await container.run({
                     scope: async () => {
-                        await transactionContext
-                            .use("adapter2")
-                            .run(async () => {
+                        await transactionContext.use("adapter2").run({
+                            scope: async () => {
                                 await transactionContext.afterCommit(
                                     afterCommit2,
                                 );
-                            });
+                            },
+                        });
                     },
                 });
                 expect(afterCommit2).toHaveBeenCalledOnce();
