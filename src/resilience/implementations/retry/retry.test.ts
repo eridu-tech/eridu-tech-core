@@ -251,17 +251,18 @@ describe(
                     backoffPolicy: () => TimeSpan.fromMilliseconds(0),
                 });
 
-                await expect(
-                    middleware({ args: [], next: nextFn, name: "" }),
-                ).rejects.toSatisfy((error: unknown) => {
-                    expect(error).toBeInstanceOf(RetryResilienceError);
-                    const retryError = error as RetryResilienceError;
-                    expect(retryError.errors).toHaveLength(2);
-                    expect(retryError.errors[0]).toBe(error1);
-                    expect(retryError.errors[1]).toBe(error2);
-                    expect(retryError.maxAttempts).toBe(2);
-                    return true;
-                });
+                const error = await middleware({
+                    args: [],
+                    next: nextFn,
+                    name: "",
+                }).catch((reason: unknown) => reason);
+
+                expect(error).toBeInstanceOf(RetryResilienceError);
+                const retryError = error as RetryResilienceError;
+                expect(retryError.errors).toHaveLength(2);
+                expect(retryError.errors[0]).toBe(error1);
+                expect(retryError.errors[1]).toBe(error2);
+                expect(retryError.maxAttempts).toBe(2);
             });
         });
 
@@ -592,15 +593,16 @@ describe(
                     backoffPolicy: () => TimeSpan.fromMilliseconds(0),
                 });
 
-                await expect(
-                    middleware({ args: [], next: nextFn, name: "" }),
-                ).rejects.toSatisfy((error: unknown) => {
-                    expect(error).toBeInstanceOf(RetryResilienceError);
-                    const retryError = error as RetryResilienceError;
-                    expect(retryError.errors).toHaveLength(2);
-                    expect(retryError.errors).toEqual([false, false]);
-                    return true;
-                });
+                const error = await middleware({
+                    args: [],
+                    next: nextFn,
+                    name: "",
+                }).catch((reason: unknown) => reason);
+
+                expect(error).toBeInstanceOf(RetryResilienceError);
+                const retryError = error as RetryResilienceError;
+                expect(retryError.errors).toHaveLength(2);
+                expect(retryError.errors).toEqual([false, false]);
             });
         });
 
