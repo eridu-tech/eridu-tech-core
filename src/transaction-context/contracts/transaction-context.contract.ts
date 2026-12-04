@@ -115,27 +115,9 @@ export type TransactionSettings = {
     afterStart?: TransactionHooksInput;
 
     /**
-     * Runs before the active transaction commits.
-     */
-    beforeCommit?: TransactionHooksInput;
-
-    /**
-     * Runs after the active transaction commits.
-     */
-    afterCommit?: TransactionHooksInput;
-
-    /**
-     * Runs before the active transaction aborts.
-     */
-    beforeAbort?: TransactionHooksInput;
-
-    /**
-     * Runs after the active transaction aborts.
-     */
-    afterAbort?: TransactionHooksInput;
-
-    /**
      * How the operation relates to an existing transaction.
+     *
+     * @default TRANSACTION_PROPAGATION.REQUIRED
      */
     propagation?: TransactionPropagation;
 };
@@ -227,38 +209,6 @@ export type ITransactionContextBase<
  * @group Contracts
  */
 export type ITransactionHooks = {
-    /**
-     * Registers an invocable to run before a transaction starts.
-     *
-     * When no transaction is active, the invocable runs immediately if
-     * {@link TransactionHookSettings.runIfNoTransaction | `runIfNoTransaction`} is `true`;
-     * otherwise it is discarded.
-     *
-     * @param asyncInvocable - The invocable to run before the transaction starts.
-     * @param settings - Controls behaviour when no transaction is active.
-     * @returns A promise that resolves once the invocable is registered or run.
-     */
-    beforeStart(
-        asyncInvocable: AsyncLazy<void>,
-        settings?: TransactionHookSettings,
-    ): Promise<void>;
-
-    /**
-     * Registers an invocable to run after a transaction starts.
-     *
-     * When no transaction is active, the invocable runs immediately if
-     * {@link TransactionHookSettings.runIfNoTransaction | `runIfNoTransaction`} is `true`;
-     * otherwise it is discarded.
-     *
-     * @param asyncInvocable - The invocable to run after the transaction starts.
-     * @param settings - Controls behaviour when no transaction is active.
-     * @returns A promise that resolves once the invocable is registered or run.
-     */
-    afterStart(
-        asyncInvocable: AsyncLazy<void>,
-        settings?: TransactionHookSettings,
-    ): Promise<void>;
-
     /**
      * Registers an invocable to run before the active transaction commits.
      *
