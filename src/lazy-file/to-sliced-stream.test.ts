@@ -2,7 +2,7 @@
  * @module LazyFile
  */
 
-import { describe, expect, test } from "vitest";
+import { describe, expect, test, vi } from "vitest";
 
 import { ToSlicedStream } from "@/lazy-file/to-sliced-stream.js";
 
@@ -224,12 +224,12 @@ describe(
         });
 
         test("Should not read the source stream when the range is empty", async () => {
-            let isRead = false;
+            const onRead = vi.fn();
             const source = {
                 async *[Symbol.asyncIterator](): AsyncIterator<
                     Uint8Array<ArrayBuffer>
                 > {
-                    isRead = true;
+                    onRead();
                     yield Promise.resolve(new Uint8Array([0]));
                 },
             };
@@ -237,7 +237,7 @@ describe(
             const stream = new ToSlicedStream(source, TOTAL_BYTE_LENGTH, 5, 5);
 
             await expect(collect(stream)).resolves.toEqual([]);
-            expect(isRead).toBe(false);
+            expect(onRead).not.toHaveBeenCalled();
         });
     },
 );
