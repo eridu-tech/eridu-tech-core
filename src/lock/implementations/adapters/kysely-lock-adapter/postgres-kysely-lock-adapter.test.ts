@@ -228,10 +228,12 @@ describe(
                 await trxAdapter.init();
 
                 try {
-                    await trxCtx.run(async () => {
-                        await trxAdapter.acquire("a", "1", null);
-                        await trxAdapter.acquire("b", "1", null);
-                        throw new Error("Transaction failure");
+                    await trxCtx.run({
+                        scope: async () => {
+                            await trxAdapter.acquire("a", "1", null);
+                            await trxAdapter.acquire("b", "1", null);
+                            throw new Error("Transaction failure");
+                        },
                     });
                 } catch {
                     /* EMPTY */
@@ -247,9 +249,11 @@ describe(
             test("Should persist changes when the transaction succeeds", async () => {
                 await trxAdapter.init();
 
-                await trxCtx.run(async () => {
-                    await trxAdapter.acquire("a", "1", null);
-                    await trxAdapter.acquire("b", "1", null);
+                await trxCtx.run({
+                    scope: async () => {
+                        await trxAdapter.acquire("a", "1", null);
+                        await trxAdapter.acquire("b", "1", null);
+                    },
                 });
 
                 const rows = await database
