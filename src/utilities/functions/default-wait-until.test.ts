@@ -33,11 +33,15 @@ describe("function: defaultWaitUntil", { tags: ["Utilities"] }, () => {
         callInvocable(defaultWaitUntil, Promise.reject(error));
 
         await vi.waitFor(() => {
-            expect(errorSpy).toHaveBeenCalledExactlyOnceWith(
-                "Unhandled promise rejection:",
-                error,
-            );
+            if (errorSpy.mock.calls.length === 0) {
+                throw new Error("console.error was not called");
+            }
         });
+
+        expect(errorSpy).toHaveBeenCalledExactlyOnceWith(
+            "Unhandled promise rejection:",
+            error,
+        );
     });
     test("Should not rethrow the rejection", async () => {
         vi.spyOn(console, "error").mockImplementation(() => {});
