@@ -89,7 +89,13 @@ export type ITransactionHookObject = TransactionHookSettings & {
  */
 export type TransactionHook = AsyncLazy<void> | ITransactionHookObject;
 
-export type AbraIbra = OneOrMore<TransactionHook>;
+/**
+ * One or more transaction hooks, as accepted by {@link TransactionSettings}.
+ *
+ * IMPORT_PATH: `"eridu-tech/transaction-context/contracts"`
+ * @group Contracts
+ */
+export type TransactionHooksInput = OneOrMore<TransactionHook>;
 
 /**
  * Settings shared by transaction-aware operations.
@@ -98,11 +104,39 @@ export type AbraIbra = OneOrMore<TransactionHook>;
  * @group Contracts
  */
 export type TransactionSettings = {
-    beforeStart?: AbraIbra;
+    /**
+     * Runs before the transaction starts.
+     */
+    beforeStart?: TransactionHooksInput;
 
-    afterStart?: AbraIbra;
+    /**
+     * Runs after the transaction starts.
+     */
+    afterStart?: TransactionHooksInput;
 
-    /** How the operation relates to an existing transaction. */
+    /**
+     * Runs before the active transaction commits.
+     */
+    beforeCommit?: TransactionHooksInput;
+
+    /**
+     * Runs after the active transaction commits.
+     */
+    afterCommit?: TransactionHooksInput;
+
+    /**
+     * Runs before the active transaction aborts.
+     */
+    beforeAbort?: TransactionHooksInput;
+
+    /**
+     * Runs after the active transaction aborts.
+     */
+    afterAbort?: TransactionHooksInput;
+
+    /**
+     * How the operation relates to an existing transaction.
+     */
     propagation?: TransactionPropagation;
 };
 
