@@ -153,6 +153,8 @@ export type FactoryRegistrationBase<
     TType = unknown,
     TDeps extends DepRecord = DepRecord,
 > = {
+    enhance?: ServiceEnhancer<TType>;
+
     /** The token used to identify and resolve this service. */
     token: DiToken<TType>;
 
@@ -207,20 +209,6 @@ export type ServiceEnhancer<TType = unknown> = InvocableFn<
 >;
 
 /**
- * Optional enhancement for a service registration.
- * The enhancer receives the resolved service instance and returns the
- * instance that replaces it.
- *
- * @typeParam TType - The type of the registered service.
- *
- * IMPORT_PATH: `"eridu-tech/di/contracts"`
- * @group Contracts
- */
-export type ServiceEnhancerSettings<TType = unknown> = {
-    enhance?: ServiceEnhancer<TType>;
-};
-
-/**
  * IMPORT_PATH: `"eridu-tech/di/contracts"`
  * @group Contracts
  */
@@ -228,7 +216,6 @@ export type FactoryRegistrationSingleton<
     TType = unknown,
     TDeps extends DepRecord = DepRecord,
 > = ServiceHooks<TType> &
-    ServiceEnhancerSettings<TType> &
     FactoryRegistrationBase<TType, TDeps> & {
         lifetime: (typeof LIFETIME)["SINGLETON"];
     };
@@ -240,10 +227,9 @@ export type FactoryRegistrationSingleton<
 export type FactoryRegistrationNoneSingleton<
     TType = unknown,
     TDeps extends DepRecord = DepRecord,
-> = FactoryRegistrationBase<TType, TDeps> &
-    ServiceEnhancerSettings<TType> & {
-        lifetime: (typeof LIFETIME)["TRANSIENT"] | (typeof LIFETIME)["SCOPED"];
-    };
+> = FactoryRegistrationBase<TType, TDeps> & {
+    lifetime: (typeof LIFETIME)["TRANSIENT"] | (typeof LIFETIME)["SCOPED"];
+};
 
 /**
  * Configuration for registering a factory-based service.
@@ -270,14 +256,15 @@ export type FactoryRegistration<
  * IMPORT_PATH: `"eridu-tech/di/contracts"`
  * @group Contracts
  */
-export type ValueRegistration<TType = unknown> = ServiceHooks<TType> &
-    ServiceEnhancerSettings<TType> & {
-        /** The token used to identify and resolve this service. */
-        token: DiToken<TType>;
+export type ValueRegistration<TType = unknown> = ServiceHooks<TType> & {
+    enhance?: ServiceEnhancer<TType>;
 
-        /** The pre-constructed value to register. */
-        value: TType;
-    };
+    /** The token used to identify and resolve this service. */
+    token: DiToken<TType>;
+
+    /** The pre-constructed value to register. */
+    value: TType;
+};
 
 /**
  * Configuration for registering a token as an alias of another token.
@@ -288,14 +275,15 @@ export type ValueRegistration<TType = unknown> = ServiceHooks<TType> &
  * IMPORT_PATH: `"eridu-tech/di/contracts"`
  * @group Contracts
  */
-export type AliasRegistration<TType = unknown> =
-    ServiceEnhancerSettings<TType> & {
-        /** The token of the existing service to alias. */
-        target: DiToken<TType>;
+export type AliasRegistration<TType = unknown> = {
+    enhance?: ServiceEnhancer<TType>;
 
-        /** The token that resolves the same service as `target`. */
-        alias: DiToken<TType>;
-    };
+    /** The token of the existing service to alias. */
+    target: DiToken<TType>;
+
+    /** The token that resolves the same service as `target`. */
+    alias: DiToken<TType>;
+};
 
 /**
  * Core service registration interface providing factory, class, value,
@@ -336,7 +324,7 @@ export type IServiceRegisterBase = {
      * @throws {@link InvalidMethodCallDiError} When called after {@link IContainer.init}.
      * @throws {@link CanNotRegisterServiceDiError} When the token already has a registration.
      */
-    registerDynamic(token: DiToken): void;
+    registerDynamic<TType>(token: DiToken<TType>): void;
 
     /**
      * Registers a token as an alias of another token, so resolving the alias
