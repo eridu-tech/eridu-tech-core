@@ -1,6 +1,6 @@
 import Sqlite from "better-sqlite3";
 import { Kysely, SqliteDialect } from "kysely";
-import { afterEach, beforeEach, describe, expect, test } from "vitest";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 
 import { contextToken } from "@/execution-context/contracts/_module-exports.js";
 import { AlsExecutionContextAdapter } from "@/execution-context/implementations/adapters/als-execution-context-adapter/_module-exports.js";
@@ -15,7 +15,6 @@ import { KyselyTransactionAdapter } from "@/transaction-context/implementations/
 import { TransactionContext } from "@/transaction-context/implementations/derivables/transaction-context/transaction-context.js";
 
 import type { Database as SqliteDatabase } from "better-sqlite3";
-import type { Generated } from "kysely";
 
 import type { ITransactionData } from "@/transaction-context/implementations/derivables/transaction-context/transaction-context.js";
 
@@ -26,43 +25,23 @@ type Database = {
     };
 };
 
-type AuditDatabase = {
-    event: {
-        id: Generated<number>;
-        name: string;
-    };
-};
-
 describe(
     "class: TransactionContext",
     { tags: ["Memory", "Derivables", "Implementations", "TransactionContext"] },
     () => {
         let database: SqliteDatabase;
-        let auditDatabase: SqliteDatabase;
         let kysely: Kysely<Database>;
-        let auditKysely: Kysely<AuditDatabase>;
         let transactionContext: TransactionContext<Kysely<Database>>;
 
         beforeEach(async () => {
             database = new Sqlite(":memory:");
-            auditDatabase = new Sqlite(":memory:");
             kysely = new Kysely({
                 dialect: new SqliteDialect({ database }),
-            });
-            auditKysely = new Kysely({
-                dialect: new SqliteDialect({ database: auditDatabase }),
             });
 
             await kysely.schema
                 .createTable("person")
                 .addColumn("id", "integer", (column) => column.primaryKey())
-                .addColumn("name", "varchar(255)", (column) => column.notNull())
-                .execute();
-            await auditKysely.schema
-                .createTable("event")
-                .addColumn("id", "integer", (column) =>
-                    column.primaryKey().autoIncrement(),
-                )
                 .addColumn("name", "varchar(255)", (column) => column.notNull())
                 .execute();
 
@@ -79,26 +58,7 @@ describe(
 
         afterEach(() => {
             database.close();
-            auditDatabase.close();
         });
-
-        function createHook(name: string): () => Promise<void> {
-            return async () => {
-                await auditKysely
-                    .insertInto("event")
-                    .values({ name })
-                    .execute();
-            };
-        }
-
-        async function readEvents(): Promise<Array<string>> {
-            const rows = await auditKysely
-                .selectFrom("event")
-                .select("name")
-                .orderBy("id")
-                .execute();
-            return rows.map((row) => row.name);
-        }
 
         async function readPersons(): Promise<
             Array<{ id: number; name: string }>
@@ -161,17 +121,17 @@ describe(
                 ]);
             });
             test("Should run without a transaction with SUPPORTS propagation", async () => {
-                let wasInTransaction = true;
+                const scope = vi.fn(async (): Promise<void> => {
+                    expect(transactionContext.isInTransaction).toBe(false);
+                    await insertPerson(1, "eridu");
+                });
 
                 await transactionContext.run({
                     propagation: TRANSACTION_PROPAGATION.SUPPORTS,
-                    scope: async () => {
-                        wasInTransaction = transactionContext.isInTransaction;
-                        await insertPerson(1, "eridu");
-                    },
+                    scope,
                 });
 
-                expect(wasInTransaction).toBe(false);
+                expect(scope).toHaveBeenCalledOnce();
                 await expect(readPersons()).resolves.toEqual([
                     { id: 1, name: "eridu" },
                 ]);
@@ -229,50 +189,61 @@ describe(
 
         describe("hook: beforeStart", () => {
             test("Should run before the transaction starts", async () => {
-                let wasInTransaction = true;
+                const beforeStart = vi.fn((): void => {
+                    expect(transactionContext.isInTransaction).toBe(false);
+                });
 
                 await transactionContext.run({
-                    beforeStart: async () => {
-                        wasInTransaction = transactionContext.isInTransaction;
-                        await createHook("beforeStart")();
-                    },
+                    beforeStart,
                     scope: async () => {
                         await insertPerson(1, "eridu");
                     },
                 });
 
-                expect(wasInTransaction).toBe(false);
-                await expect(readEvents()).resolves.toEqual(["beforeStart"]);
+                expect(beforeStart).toHaveBeenCalledOnce();
                 await expect(readPersons()).resolves.toEqual([
                     { id: 1, name: "eridu" },
                 ]);
             });
             test("Should run every beforeStart hook in registration order", async () => {
+                const firstBeforeStart = vi.fn((): Promise<void> =>
+                    Promise.resolve(),
+                );
+                const secondBeforeStart = vi.fn((): Promise<void> =>
+                    Promise.resolve(),
+                );
+
                 await transactionContext.run({
-                    beforeStart: [
-                        createHook("beforeStart:1"),
-                        createHook("beforeStart:2"),
-                    ],
+                    beforeStart: [firstBeforeStart, secondBeforeStart],
                     scope: async () => {},
                 });
 
-                await expect(readEvents()).resolves.toEqual([
-                    "beforeStart:1",
-                    "beforeStart:2",
-                ]);
+                expect(firstBeforeStart).toHaveBeenCalledOnce();
+                expect(secondBeforeStart).toHaveBeenCalledOnce();
+                expect(
+                    firstBeforeStart.mock.invocationCallOrder[0],
+                ).toBeLessThan(
+                    secondBeforeStart.mock.invocationCallOrder[0] as number,
+                );
             });
             test("Should not start the transaction when a beforeStart hook throws", async () => {
                 const failure = new Error("beforeStart failed");
+                const beforeStart = vi.fn((): Promise<void> =>
+                    Promise.reject(failure),
+                );
+                const scope = vi.fn(async (): Promise<void> => {
+                    await insertPerson(1, "eridu");
+                });
 
                 await expect(
                     transactionContext.run({
-                        beforeStart: () => Promise.reject(failure),
-                        scope: async () => {
-                            await insertPerson(1, "eridu");
-                        },
+                        beforeStart,
+                        scope,
                     }),
                 ).rejects.toBe(failure);
 
+                expect(beforeStart).toHaveBeenCalledOnce();
+                expect(scope).not.toHaveBeenCalled();
                 expect(transactionContext.isInTransaction).toBe(false);
                 await expect(readPersons()).resolves.toEqual([]);
             });
@@ -280,110 +251,131 @@ describe(
 
         describe("hook: afterStart", () => {
             test("Should run after the transaction starts", async () => {
-                let wasInTransaction = false;
+                const afterStart = vi.fn(async (): Promise<void> => {
+                    expect(transactionContext.isInTransaction).toBe(true);
+                    await insertPerson(1, "afterStart");
+                });
 
                 await transactionContext.run({
-                    afterStart: async () => {
-                        wasInTransaction = transactionContext.isInTransaction;
-                        await insertPerson(1, "afterStart");
-                    },
+                    afterStart,
                     scope: async () => {},
                 });
 
-                expect(wasInTransaction).toBe(true);
+                expect(afterStart).toHaveBeenCalledOnce();
                 await expect(readPersons()).resolves.toEqual([
                     { id: 1, name: "afterStart" },
                 ]);
             });
             test("Should run every afterStart hook in registration order", async () => {
+                const firstAfterStart = vi.fn((): Promise<void> =>
+                    Promise.resolve(),
+                );
+                const secondAfterStart = vi.fn((): Promise<void> =>
+                    Promise.resolve(),
+                );
+
                 await transactionContext.run({
-                    afterStart: [
-                        createHook("afterStart:1"),
-                        createHook("afterStart:2"),
-                    ],
+                    afterStart: [firstAfterStart, secondAfterStart],
                     scope: async () => {},
                 });
 
-                await expect(readEvents()).resolves.toEqual([
-                    "afterStart:1",
-                    "afterStart:2",
-                ]);
+                expect(firstAfterStart).toHaveBeenCalledOnce();
+                expect(secondAfterStart).toHaveBeenCalledOnce();
+                expect(
+                    firstAfterStart.mock.invocationCallOrder[0],
+                ).toBeLessThan(
+                    secondAfterStart.mock.invocationCallOrder[0] as number,
+                );
             });
             test("Should not run the scope when an afterStart hook throws", async () => {
                 const failure = new Error("afterStart failed");
-                let scopeRan = false;
+                const afterStart = vi.fn((): Promise<void> =>
+                    Promise.reject(failure),
+                );
+                const scope = vi.fn(async (): Promise<void> => {
+                    await insertPerson(1, "eridu");
+                });
 
                 await expect(
                     transactionContext.run({
-                        afterStart: () => Promise.reject(failure),
-                        scope: async () => {
-                            scopeRan = true;
-                            await insertPerson(1, "eridu");
-                        },
+                        afterStart,
+                        scope,
                     }),
                 ).rejects.toBe(failure);
 
-                expect(scopeRan).toBe(false);
+                expect(afterStart).toHaveBeenCalledOnce();
+                expect(scope).not.toHaveBeenCalled();
                 await expect(readPersons()).resolves.toEqual([]);
             });
         });
 
         describe("hook: beforeCommit", () => {
             test("Should run while the transaction is active before commit", async () => {
+                const beforeCommit = vi.fn(async (): Promise<void> => {
+                    expect(transactionContext.isInTransaction).toBe(true);
+                    await expect(
+                        transactionContext.current
+                            .selectFrom("person")
+                            .selectAll()
+                            .execute(),
+                    ).resolves.toEqual([{ id: 1, name: "eridu" }]);
+                });
+
                 await transactionContext.run({
                     scope: async () => {
                         await insertPerson(1, "eridu");
-                        await transactionContext.beforeCommit(async () => {
-                            expect(transactionContext.isInTransaction).toBe(
-                                true,
-                            );
-                            await expect(
-                                transactionContext.current
-                                    .selectFrom("person")
-                                    .selectAll()
-                                    .execute(),
-                            ).resolves.toEqual([{ id: 1, name: "eridu" }]);
-                            await createHook("beforeCommit")();
-                        });
+                        await transactionContext.beforeCommit(beforeCommit);
                     },
                 });
 
-                await expect(readEvents()).resolves.toEqual(["beforeCommit"]);
+                expect(beforeCommit).toHaveBeenCalledOnce();
                 await expect(readPersons()).resolves.toEqual([
                     { id: 1, name: "eridu" },
                 ]);
             });
             test("Should run every beforeCommit hook in registration order", async () => {
+                const firstBeforeCommit = vi.fn((): Promise<void> =>
+                    Promise.resolve(),
+                );
+                const secondBeforeCommit = vi.fn((): Promise<void> =>
+                    Promise.resolve(),
+                );
+
                 await transactionContext.run({
                     scope: async () => {
                         await transactionContext.beforeCommit(
-                            createHook("beforeCommit:1"),
+                            firstBeforeCommit,
                         );
                         await transactionContext.beforeCommit(
-                            createHook("beforeCommit:2"),
+                            secondBeforeCommit,
                         );
                     },
                 });
 
-                await expect(readEvents()).resolves.toEqual([
-                    "beforeCommit:1",
-                    "beforeCommit:2",
-                ]);
+                expect(firstBeforeCommit).toHaveBeenCalledOnce();
+                expect(secondBeforeCommit).toHaveBeenCalledOnce();
+                expect(
+                    firstBeforeCommit.mock.invocationCallOrder[0],
+                ).toBeLessThan(
+                    secondBeforeCommit.mock.invocationCallOrder[0] as number,
+                );
             });
             test("Should surface a beforeCommit hook failure as CommitTransactionError", async () => {
                 const failure = new Error("beforeCommit failed");
+                const beforeCommit = vi.fn((): Promise<void> =>
+                    Promise.reject(failure),
+                );
 
                 const error = await transactionContext
                     .run({
                         scope: async () => {
                             await insertPerson(1, "eridu");
-                            await transactionContext.beforeCommit(() =>
-                                Promise.reject(failure),
-                            );
+                            await transactionContext.beforeCommit(beforeCommit);
                         },
                     })
                     .catch((reason: unknown) => reason);
 
+                expect(beforeCommit).toHaveBeenCalledOnce();
                 expect(error).toBeInstanceOf(CommitTransactionError);
                 expect((error as Error).cause).toBe(failure);
             });
@@ -391,263 +383,341 @@ describe(
 
         describe("hook: afterCommit", () => {
             test("Should run after the transaction commits", async () => {
+                const afterCommit = vi.fn(async (): Promise<void> => {
+                    await expect(readPersons()).resolves.toEqual([
+                        { id: 1, name: "eridu" },
+                    ]);
+                });
+
                 await transactionContext.run({
                     scope: async () => {
                         await insertPerson(1, "eridu");
-                        await transactionContext.afterCommit(async () => {
-                            await expect(readPersons()).resolves.toEqual([
-                                { id: 1, name: "eridu" },
-                            ]);
-                            await createHook("afterCommit")();
-                        });
+                        await transactionContext.afterCommit(afterCommit);
                     },
                 });
 
-                await expect(readEvents()).resolves.toEqual(["afterCommit"]);
+                expect(afterCommit).toHaveBeenCalledOnce();
             });
             test("Should run every afterCommit hook in registration order", async () => {
+                const firstAfterCommit = vi.fn((): Promise<void> =>
+                    Promise.resolve(),
+                );
+                const secondAfterCommit = vi.fn((): Promise<void> =>
+                    Promise.resolve(),
+                );
+
                 await transactionContext.run({
                     scope: async () => {
-                        await transactionContext.afterCommit(
-                            createHook("afterCommit:1"),
-                        );
-                        await transactionContext.afterCommit(
-                            createHook("afterCommit:2"),
-                        );
+                        await transactionContext.afterCommit(firstAfterCommit);
+                        await transactionContext.afterCommit(secondAfterCommit);
                     },
                 });
 
-                await expect(readEvents()).resolves.toEqual([
-                    "afterCommit:1",
-                    "afterCommit:2",
-                ]);
+                expect(firstAfterCommit).toHaveBeenCalledOnce();
+                expect(secondAfterCommit).toHaveBeenCalledOnce();
+                expect(
+                    firstAfterCommit.mock.invocationCallOrder[0],
+                ).toBeLessThan(
+                    secondAfterCommit.mock.invocationCallOrder[0] as number,
+                );
             });
             test("Should not run afterCommit hooks when the scope throws", async () => {
                 const failure = new Error("scope failed");
+                const afterCommit = vi.fn((): Promise<void> =>
+                    Promise.resolve(),
+                );
 
                 await expect(
                     transactionContext.run({
                         scope: async () => {
-                            await transactionContext.afterCommit(
-                                createHook("afterCommit"),
-                            );
+                            await transactionContext.afterCommit(afterCommit);
                             throw failure;
                         },
                     }),
                 ).rejects.toBe(failure);
 
-                await expect(readEvents()).resolves.toEqual([]);
+                expect(afterCommit).not.toHaveBeenCalled();
             });
         });
 
         describe("hook: beforeAbort", () => {
             test("Should run while the transaction is active before abort", async () => {
                 const failure = new Error("scope failed");
+                const beforeAbort = vi.fn(async (): Promise<void> => {
+                    expect(transactionContext.isInTransaction).toBe(true);
+                    await expect(
+                        transactionContext.current
+                            .selectFrom("person")
+                            .selectAll()
+                            .execute(),
+                    ).resolves.toEqual([{ id: 1, name: "eridu" }]);
+                });
 
                 await expect(
                     transactionContext.run({
                         scope: async () => {
                             await insertPerson(1, "eridu");
-                            await transactionContext.beforeAbort(async () => {
-                                expect(transactionContext.isInTransaction).toBe(
-                                    true,
-                                );
-                                await expect(
-                                    transactionContext.current
-                                        .selectFrom("person")
-                                        .selectAll()
-                                        .execute(),
-                                ).resolves.toEqual([{ id: 1, name: "eridu" }]);
-                                await createHook("beforeAbort")();
-                            });
+                            await transactionContext.beforeAbort(beforeAbort);
                             throw failure;
                         },
                     }),
                 ).rejects.toBe(failure);
 
-                await expect(readEvents()).resolves.toEqual(["beforeAbort"]);
+                expect(beforeAbort).toHaveBeenCalledOnce();
                 await expect(readPersons()).resolves.toEqual([]);
             });
             test("Should run every beforeAbort hook in registration order", async () => {
                 const failure = new Error("scope failed");
+                const firstBeforeAbort = vi.fn((): Promise<void> =>
+                    Promise.resolve(),
+                );
+                const secondBeforeAbort = vi.fn((): Promise<void> =>
+                    Promise.resolve(),
+                );
 
                 await expect(
                     transactionContext.run({
                         scope: async () => {
                             await transactionContext.beforeAbort(
-                                createHook("beforeAbort:1"),
+                                firstBeforeAbort,
                             );
                             await transactionContext.beforeAbort(
-                                createHook("beforeAbort:2"),
+                                secondBeforeAbort,
                             );
                             throw failure;
                         },
                     }),
                 ).rejects.toBe(failure);
 
-                await expect(readEvents()).resolves.toEqual([
-                    "beforeAbort:1",
-                    "beforeAbort:2",
-                ]);
+                expect(firstBeforeAbort).toHaveBeenCalledOnce();
+                expect(secondBeforeAbort).toHaveBeenCalledOnce();
+                expect(
+                    firstBeforeAbort.mock.invocationCallOrder[0],
+                ).toBeLessThan(
+                    secondBeforeAbort.mock.invocationCallOrder[0] as number,
+                );
             });
         });
 
         describe("hook: afterAbort", () => {
             test("Should run after the transaction aborts", async () => {
                 const failure = new Error("scope failed");
+                const afterAbort = vi.fn(async (): Promise<void> => {
+                    await expect(readPersons()).resolves.toEqual([]);
+                });
 
                 await expect(
                     transactionContext.run({
                         scope: async () => {
                             await insertPerson(1, "eridu");
-                            await transactionContext.afterAbort(async () => {
-                                await expect(readPersons()).resolves.toEqual(
-                                    [],
-                                );
-                                await createHook("afterAbort")();
-                            });
+                            await transactionContext.afterAbort(afterAbort);
                             throw failure;
                         },
                     }),
                 ).rejects.toBe(failure);
 
-                await expect(readEvents()).resolves.toEqual(["afterAbort"]);
+                expect(afterAbort).toHaveBeenCalledOnce();
             });
             test("Should run every afterAbort hook in registration order", async () => {
                 const failure = new Error("scope failed");
+                const firstAfterAbort = vi.fn((): Promise<void> =>
+                    Promise.resolve(),
+                );
+                const secondAfterAbort = vi.fn((): Promise<void> =>
+                    Promise.resolve(),
+                );
 
                 await expect(
                     transactionContext.run({
                         scope: async () => {
                             await transactionContext.afterAbort(
-                                createHook("afterAbort:1"),
+                                firstAfterAbort,
                             );
                             await transactionContext.afterAbort(
-                                createHook("afterAbort:2"),
+                                secondAfterAbort,
                             );
                             throw failure;
                         },
                     }),
                 ).rejects.toBe(failure);
 
-                await expect(readEvents()).resolves.toEqual([
-                    "afterAbort:1",
-                    "afterAbort:2",
-                ]);
+                expect(firstAfterAbort).toHaveBeenCalledOnce();
+                expect(secondAfterAbort).toHaveBeenCalledOnce();
+                expect(
+                    firstAfterAbort.mock.invocationCallOrder[0],
+                ).toBeLessThan(
+                    secondAfterAbort.mock.invocationCallOrder[0] as number,
+                );
             });
             test("Should not run afterAbort hooks when the transaction commits", async () => {
+                const afterAbort = vi.fn((): Promise<void> =>
+                    Promise.resolve(),
+                );
+
                 await transactionContext.run({
                     scope: async () => {
-                        await transactionContext.afterAbort(
-                            createHook("afterAbort"),
-                        );
+                        await transactionContext.afterAbort(afterAbort);
                     },
                 });
 
-                await expect(readEvents()).resolves.toEqual([]);
+                expect(afterAbort).not.toHaveBeenCalled();
             });
         });
 
         describe("hook ordering", () => {
             test("Should run start and commit hooks in phase order", async () => {
+                const beforeStart = vi.fn((): Promise<void> =>
+                    Promise.resolve(),
+                );
+                const afterStart = vi.fn((): Promise<void> =>
+                    Promise.resolve(),
+                );
+                const beforeCommit = vi.fn((): Promise<void> =>
+                    Promise.resolve(),
+                );
+                const afterCommit = vi.fn((): Promise<void> =>
+                    Promise.resolve(),
+                );
+
                 await transactionContext.run({
-                    beforeStart: createHook("beforeStart"),
-                    afterStart: createHook("afterStart"),
+                    beforeStart,
+                    afterStart,
                     scope: async () => {
-                        await transactionContext.beforeCommit(
-                            createHook("beforeCommit"),
-                        );
-                        await transactionContext.afterCommit(
-                            createHook("afterCommit"),
-                        );
+                        await transactionContext.beforeCommit(beforeCommit);
+                        await transactionContext.afterCommit(afterCommit);
                     },
                 });
 
-                await expect(readEvents()).resolves.toEqual([
-                    "beforeStart",
-                    "afterStart",
-                    "beforeCommit",
-                    "afterCommit",
-                ]);
+                expect(beforeStart).toHaveBeenCalledOnce();
+                expect(afterStart).toHaveBeenCalledOnce();
+                expect(beforeCommit).toHaveBeenCalledOnce();
+                expect(afterCommit).toHaveBeenCalledOnce();
+                expect(beforeStart.mock.invocationCallOrder[0]).toBeLessThan(
+                    afterStart.mock.invocationCallOrder[0] as number,
+                );
+                expect(afterStart.mock.invocationCallOrder[0]).toBeLessThan(
+                    beforeCommit.mock.invocationCallOrder[0] as number,
+                );
+                expect(beforeCommit.mock.invocationCallOrder[0]).toBeLessThan(
+                    afterCommit.mock.invocationCallOrder[0] as number,
+                );
             });
             test("Should run abort hooks in phase order", async () => {
                 const failure = new Error("scope failed");
+                const beforeStart = vi.fn((): Promise<void> =>
+                    Promise.resolve(),
+                );
+                const afterStart = vi.fn((): Promise<void> =>
+                    Promise.resolve(),
+                );
+                const beforeAbort = vi.fn((): Promise<void> =>
+                    Promise.resolve(),
+                );
+                const afterAbort = vi.fn((): Promise<void> =>
+                    Promise.resolve(),
+                );
 
                 await expect(
                     transactionContext.run({
-                        beforeStart: createHook("beforeStart"),
-                        afterStart: createHook("afterStart"),
+                        beforeStart,
+                        afterStart,
                         scope: async () => {
-                            await transactionContext.beforeAbort(
-                                createHook("beforeAbort"),
-                            );
-                            await transactionContext.afterAbort(
-                                createHook("afterAbort"),
-                            );
+                            await transactionContext.beforeAbort(beforeAbort);
+                            await transactionContext.afterAbort(afterAbort);
                             throw failure;
                         },
                     }),
                 ).rejects.toBe(failure);
 
-                await expect(readEvents()).resolves.toEqual([
-                    "beforeStart",
-                    "afterStart",
-                    "beforeAbort",
-                    "afterAbort",
-                ]);
+                expect(beforeStart).toHaveBeenCalledOnce();
+                expect(afterStart).toHaveBeenCalledOnce();
+                expect(beforeAbort).toHaveBeenCalledOnce();
+                expect(afterAbort).toHaveBeenCalledOnce();
+                expect(beforeStart.mock.invocationCallOrder[0]).toBeLessThan(
+                    afterStart.mock.invocationCallOrder[0] as number,
+                );
+                expect(afterStart.mock.invocationCallOrder[0]).toBeLessThan(
+                    beforeAbort.mock.invocationCallOrder[0] as number,
+                );
+                expect(beforeAbort.mock.invocationCallOrder[0]).toBeLessThan(
+                    afterAbort.mock.invocationCallOrder[0] as number,
+                );
             });
         });
 
         describe("hooks without an active transaction", () => {
             test("Should run beforeStart hooks immediately for a SUPPORTS run", async () => {
+                const beforeStart = vi.fn((): Promise<void> =>
+                    Promise.resolve(),
+                );
+
                 await transactionContext.run({
                     propagation: TRANSACTION_PROPAGATION.SUPPORTS,
-                    beforeStart: createHook("beforeStart"),
+                    beforeStart,
                     scope: async () => {},
                 });
 
-                await expect(readEvents()).resolves.toEqual(["beforeStart"]);
+                expect(beforeStart).toHaveBeenCalledOnce();
             });
             test("Should run afterStart hooks immediately for a SUPPORTS run", async () => {
+                const afterStart = vi.fn((): Promise<void> =>
+                    Promise.resolve(),
+                );
+
                 await transactionContext.run({
                     propagation: TRANSACTION_PROPAGATION.SUPPORTS,
-                    afterStart: createHook("afterStart"),
+                    afterStart,
                     scope: async () => {},
                 });
 
-                await expect(readEvents()).resolves.toEqual(["afterStart"]);
+                expect(afterStart).toHaveBeenCalledOnce();
             });
             test("Should run beforeCommit hooks immediately when no transaction is active", async () => {
-                await transactionContext.beforeCommit(
-                    createHook("beforeCommit"),
+                const beforeCommit = vi.fn((): Promise<void> =>
+                    Promise.resolve(),
                 );
 
-                await expect(readEvents()).resolves.toEqual(["beforeCommit"]);
+                await transactionContext.beforeCommit(beforeCommit);
+
+                expect(beforeCommit).toHaveBeenCalledOnce();
             });
             test("Should run afterCommit hooks immediately when no transaction is active", async () => {
-                await transactionContext.afterCommit(createHook("afterCommit"));
-
-                await expect(readEvents()).resolves.toEqual(["afterCommit"]);
-            });
-            test("Should run beforeAbort hooks immediately when no transaction is active", async () => {
-                await transactionContext.beforeAbort(createHook("beforeAbort"));
-
-                await expect(readEvents()).resolves.toEqual(["beforeAbort"]);
-            });
-            test("Should run afterAbort hooks immediately when no transaction is active", async () => {
-                await transactionContext.afterAbort(createHook("afterAbort"));
-
-                await expect(readEvents()).resolves.toEqual(["afterAbort"]);
-            });
-            test("Should not run the hook when runIfNoTransaction is false", async () => {
-                await transactionContext.afterCommit(
-                    createHook("afterCommit"),
-                    {
-                        runIfNoTransaction: false,
-                    },
+                const afterCommit = vi.fn((): Promise<void> =>
+                    Promise.resolve(),
                 );
 
-                await expect(readEvents()).resolves.toEqual([]);
+                await transactionContext.afterCommit(afterCommit);
+
+                expect(afterCommit).toHaveBeenCalledOnce();
+            });
+            test("Should run beforeAbort hooks immediately when no transaction is active", async () => {
+                const beforeAbort = vi.fn((): Promise<void> =>
+                    Promise.resolve(),
+                );
+
+                await transactionContext.beforeAbort(beforeAbort);
+
+                expect(beforeAbort).toHaveBeenCalledOnce();
+            });
+            test("Should run afterAbort hooks immediately when no transaction is active", async () => {
+                const afterAbort = vi.fn((): Promise<void> =>
+                    Promise.resolve(),
+                );
+
+                await transactionContext.afterAbort(afterAbort);
+
+                expect(afterAbort).toHaveBeenCalledOnce();
+            });
+            test("Should not run the hook when runIfNoTransaction is false", async () => {
+                const afterCommit = vi.fn((): Promise<void> =>
+                    Promise.resolve(),
+                );
+
+                await transactionContext.afterCommit(afterCommit, {
+                    runIfNoTransaction: false,
+                });
+
+                expect(afterCommit).not.toHaveBeenCalled();
             });
         });
     },

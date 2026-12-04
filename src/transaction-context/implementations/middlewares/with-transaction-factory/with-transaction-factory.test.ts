@@ -79,15 +79,13 @@ describe(
                 transactionContextResolver,
             );
 
-            let wasInvoked = false;
-            function fn(_value: string): Promise<void> {
-                wasInvoked = true;
-                return Promise.resolve();
-            }
+            const fn = vi.fn((_value: string): Promise<void> =>
+                Promise.resolve(),
+            );
 
             await use(fn, withTransaction())("value");
 
-            expect(wasInvoked).toBe(true);
+            expect(fn).toHaveBeenCalledExactlyOnceWith("value");
         });
         test("Should pass through the wrapped function's arguments and return value", async () => {
             const withTransaction = withTransactionFactory(
