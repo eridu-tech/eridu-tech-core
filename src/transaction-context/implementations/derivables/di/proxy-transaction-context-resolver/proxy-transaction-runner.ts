@@ -9,9 +9,9 @@ import type {
 import type {
     ITransactionContextResolver,
     ITransactionRunner,
-    TransactionPropagation,
+    TransactionRunSettings,
+    TransactionStreamSettings,
 } from "@/transaction-context/contracts/_module-exports.js";
-import type { AsyncLazy } from "@/utilities/_module-exports.js";
 
 /**
  * @internal
@@ -33,15 +33,16 @@ export class ProxyTransactionRunner<
         this.#adapterName = adapterName;
     }
 
-    runStream<TValue>(iterable: AsyncIterable<TValue>): ReadableStream<TValue>;
+    run<TValue = void>(
+        settings: TransactionRunSettings<TValue>,
+    ): Promise<TValue> {
+        return this.#getRunner().run(settings);
+    }
+
     runStream<TValue>(
-        propagation: TransactionPropagation,
-        iterable: AsyncIterable<TValue>,
-    ): ReadableStream<TValue>;
-    // eslint-disable-next-line @typescript-eslint/require-await, @typescript-eslint/explicit-module-boundary-types
-    runStream(propagation: any, iterable?: any): ReadableStream {
-        // eslint-disable-next-line @typescript-eslint/no-unsafe-argument, @typescript-eslint/no-unsafe-return
-        return this.#getRunner().runStream(propagation, iterable);
+        settings: TransactionStreamSettings<TValue>,
+    ): ReadableStream<TValue> {
+        return this.#getRunner().runStream(settings);
     }
 
     #getRunner(): ITransactionRunner {
@@ -49,16 +50,5 @@ export class ProxyTransactionRunner<
             this.#resolverToken,
         );
         return transactionContextResolver.use(this.#adapterName);
-    }
-
-    run<TValue = void>(asyncInvocable: AsyncLazy<TValue>): Promise<TValue>;
-    run<TValue = void>(
-        propagation: TransactionPropagation,
-        asyncInvocable: AsyncLazy<TValue>,
-    ): Promise<TValue>;
-    // eslint-disable-next-line @typescript-eslint/explicit-module-boundary-types
-    async run(propagation: any, asyncInvocable?: any): Promise<any> {
-        // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
-        return this.#getRunner().run(propagation, asyncInvocable);
     }
 }

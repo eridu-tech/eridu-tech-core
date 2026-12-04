@@ -9,10 +9,11 @@ import type {
     IServiceResolver,
 } from "@/di/contracts/_module-exports.js";
 import type {
-    AfterCommitSettings,
+    TransactionHookSettings,
     ITransactionContextResolver,
     ITransactionRunner,
-    TransactionPropagation,
+    TransactionRunSettings,
+    TransactionStreamSettings,
 } from "@/transaction-context/contracts/_module-exports.js";
 import type { AsyncLazy } from "@/utilities/_module-exports.js";
 
@@ -72,23 +73,69 @@ export class ProxyTransactionContextResolver<
         );
     }
 
-    run<TValue = void>(asyncInvocable: AsyncLazy<TValue>): Promise<TValue>;
     run<TValue = void>(
-        propagation: TransactionPropagation,
-        asyncInvocable: AsyncLazy<TValue>,
-    ): Promise<TValue>;
-    // eslint-disable-next-line @typescript-eslint/explicit-module-boundary-types
-    run(propagation: any, asyncInvocable?: any): Promise<any> {
-        // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
-        return this.use().run(propagation, asyncInvocable);
+        settings: TransactionRunSettings<TValue>,
+    ): Promise<TValue> {
+        return this.use().run(settings);
+    }
+
+    runStream<TValue>(
+        settings: TransactionStreamSettings<TValue>,
+    ): ReadableStream<TValue> {
+        return this.use().runStream(settings);
+    }
+
+    async beforeStart(
+        asyncInvocable: AsyncLazy<void>,
+        settings?: TransactionHookSettings,
+    ): Promise<void> {
+        return this.#container
+            .resolveOrFail(this.#resolverToken)
+            .beforeStart(asyncInvocable, settings);
+    }
+
+    async afterStart(
+        asyncInvocable: AsyncLazy<void>,
+        settings?: TransactionHookSettings,
+    ): Promise<void> {
+        return this.#container
+            .resolveOrFail(this.#resolverToken)
+            .afterStart(asyncInvocable, settings);
     }
 
     async afterCommit(
         asyncInvocable: AsyncLazy<void>,
-        settings?: AfterCommitSettings,
+        settings?: TransactionHookSettings,
     ): Promise<void> {
         return this.#container
             .resolveOrFail(this.#resolverToken)
             .afterCommit(asyncInvocable, settings);
+    }
+
+    async beforeCommit(
+        asyncInvocable: AsyncLazy<void>,
+        settings?: TransactionHookSettings,
+    ): Promise<void> {
+        return this.#container
+            .resolveOrFail(this.#resolverToken)
+            .beforeCommit(asyncInvocable, settings);
+    }
+
+    async beforeAbort(
+        asyncInvocable: AsyncLazy<void>,
+        settings?: TransactionHookSettings,
+    ): Promise<void> {
+        return this.#container
+            .resolveOrFail(this.#resolverToken)
+            .beforeAbort(asyncInvocable, settings);
+    }
+
+    async afterAbort(
+        asyncInvocable: AsyncLazy<void>,
+        settings?: TransactionHookSettings,
+    ): Promise<void> {
+        return this.#container
+            .resolveOrFail(this.#resolverToken)
+            .afterAbort(asyncInvocable, settings);
     }
 }
