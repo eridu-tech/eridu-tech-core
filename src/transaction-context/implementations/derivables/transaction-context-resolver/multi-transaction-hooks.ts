@@ -29,7 +29,10 @@ export class MultiTransactionHooks implements ITransactionHooks {
     }
 
     async #registerHook(
-        hook: keyof TransactionHooks,
+        hook: keyof Pick<
+            TransactionHooks,
+            "afterAbort" | "beforeAbort" | "afterCommit" | "beforeCommit"
+        >,
         asyncInvocable: AsyncLazy<void>,
     ): Promise<void> {
         for (const transactionContext of this.#transactionContexts) {
@@ -52,7 +55,10 @@ export class MultiTransactionHooks implements ITransactionHooks {
     }
 
     async #runOrRegisterHook(
-        hook: keyof TransactionHooks,
+        hook: keyof Pick<
+            TransactionHooks,
+            "afterAbort" | "beforeAbort" | "afterCommit" | "beforeCommit"
+        >,
         asyncInvocable: AsyncLazy<void>,
         settings?: TransactionHookSettings,
     ): Promise<void> {
@@ -60,20 +66,6 @@ export class MultiTransactionHooks implements ITransactionHooks {
             return;
         }
         await this.#registerHook(hook, asyncInvocable);
-    }
-
-    beforeStart(
-        asyncInvocable: AsyncLazy<void>,
-        settings?: TransactionHookSettings,
-    ): Promise<void> {
-        return this.#runOrRegisterHook("beforeStart", asyncInvocable, settings);
-    }
-
-    afterStart(
-        asyncInvocable: AsyncLazy<void>,
-        settings?: TransactionHookSettings,
-    ): Promise<void> {
-        return this.#runOrRegisterHook("afterStart", asyncInvocable, settings);
     }
 
     beforeCommit(

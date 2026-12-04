@@ -118,20 +118,6 @@ export class TransactionContextResolver<TAdapters extends string = string>
         return transactionContext;
     }
 
-    async beforeStart(
-        asyncInvocable: AsyncLazy<void>,
-        settings?: TransactionHookSettings,
-    ): Promise<void> {
-        await this.#hooks?.beforeStart(asyncInvocable, settings);
-    }
-
-    async afterStart(
-        asyncInvocable: AsyncLazy<void>,
-        settings?: TransactionHookSettings,
-    ): Promise<void> {
-        await this.#hooks?.afterStart(asyncInvocable, settings);
-    }
-
     async beforeCommit(
         asyncInvocable: AsyncLazy<void>,
         settings?: TransactionHookSettings,

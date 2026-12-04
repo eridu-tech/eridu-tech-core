@@ -85,24 +85,6 @@ export class ProxyTransactionContextResolver<
         return this.use().runStream(settings);
     }
 
-    async beforeStart(
-        asyncInvocable: AsyncLazy<void>,
-        settings?: TransactionHookSettings,
-    ): Promise<void> {
-        return this.#container
-            .resolveOrFail(this.#resolverToken)
-            .beforeStart(asyncInvocable, settings);
-    }
-
-    async afterStart(
-        asyncInvocable: AsyncLazy<void>,
-        settings?: TransactionHookSettings,
-    ): Promise<void> {
-        return this.#container
-            .resolveOrFail(this.#resolverToken)
-            .afterStart(asyncInvocable, settings);
-    }
-
     async afterCommit(
         asyncInvocable: AsyncLazy<void>,
         settings?: TransactionHookSettings,
