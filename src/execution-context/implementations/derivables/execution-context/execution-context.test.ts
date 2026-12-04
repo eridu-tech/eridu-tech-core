@@ -806,12 +806,12 @@ describe(
 
                 const result = context.run(() => {
                     context.put(token, "Oscar");
-                    expect(context.exists(token)).toBe(true);
+                    const existed = context.exists(token);
                     context.remove(token);
-                    return context.exists(token);
+                    return { existed, exists: context.exists(token) };
                 });
 
-                expect(result).toBe(false);
+                expect(result).toEqual({ existed: true, exists: false });
             });
 
             test("Should do nothing if key missing", () => {
@@ -912,12 +912,12 @@ describe(
                 // Second run starts fresh - modifications from first run aren't visible
                 const innerResult = context.run(() => {
                     // Token doesn't exist here (fresh run)
-                    expect(context.exists(token)).toBe(false);
+                    const existed = context.exists(token);
                     context.put(token, 20);
-                    return context.get(token);
+                    return { existed, value: context.get(token) };
                 });
 
-                expect(innerResult).toBe(20);
+                expect(innerResult).toEqual({ existed: false, value: 20 });
 
                 // Third run also starts fresh
                 const outerResult = context.run(() => {
@@ -934,9 +934,9 @@ describe(
                     context.put(token, 5);
 
                     const innerResult = context.run(() => {
-                        expect(context.get(token)).toBe(5);
+                        const seen = context.get(token);
                         context.update(token, 15);
-                        return context.get(token);
+                        return { seen, value: context.get(token) };
                     });
 
                     return {
@@ -945,7 +945,10 @@ describe(
                     };
                 });
 
-                expect(result).toEqual({ inner: 15, outer: 5 });
+                expect(result).toEqual({
+                    inner: { seen: 5, value: 15 },
+                    outer: 5,
+                });
             });
 
             test("Should maintain separate contexts for nested runs", () => {
@@ -1226,6 +1229,7 @@ describe(
                 test("Should run cleanup in the captured context when iteration is closed early", () => {
                     const token = contextToken<number>("counter");
                     let cleanupValue: number | null = null;
+                    const yielded: Array<number> = [];
 
                     const outerValue = context.run(() => {
                         context.put(token, 1);
@@ -1240,13 +1244,14 @@ describe(
                                 }
                             })(),
                         )) {
-                            expect(value).toBe(1);
+                            yielded.push(value);
                             break;
                         }
 
                         return context.get(token);
                     });
 
+                    expect(yielded).toEqual([1]);
                     expect(cleanupValue).toBe(1);
                     expect(outerValue).toBe(1);
                 });
@@ -1283,6 +1288,7 @@ describe(
 
                 test("Should propagate iterable errors without leaking the captured context", () => {
                     const token = contextToken<number>("counter");
+                    const errors: Array<unknown> = [];
 
                     const outerValue = context.run(() => {
                         context.put(token, 1);
@@ -1294,11 +1300,19 @@ describe(
                             })(),
                         );
 
-                        expect(() => [...iterable]).toThrow("boom");
+                        const iterator = iterable[Symbol.iterator]();
+                        iterator.next();
+                        try {
+                            iterator.next();
+                        } catch (reason: unknown) {
+                            errors.push(reason);
+                        }
 
                         return context.get(token);
                     });
 
+                    expect(errors).toHaveLength(1);
+                    expect((errors[0] as Error).message).toBe("boom");
                     expect(outerValue).toBe(1);
                     expect(context.get(token)).toBeNull();
                 });
@@ -1598,6 +1612,7 @@ describe(
                 test("Should run cleanup in the captured context when iteration is closed early", async () => {
                     const token = contextToken<number>("counter");
                     let cleanupValue: number | null = null;
+                    const yielded: Array<number> = [];
 
                     const outerValue = await context.run(async () => {
                         context.put(token, 1);
@@ -1613,13 +1628,14 @@ describe(
                                 }
                             })(),
                         )) {
-                            expect(value).toBe(1);
+                            yielded.push(value);
                             break;
                         }
 
                         return context.get(token);
                     });
 
+                    expect(yielded).toEqual([1]);
                     expect(cleanupValue).toBe(1);
                     expect(outerValue).toBe(1);
                 });
@@ -1660,6 +1676,7 @@ describe(
 
                 test("Should propagate iterable errors without leaking the captured context", async () => {
                     const token = contextToken<number>("counter");
+                    const errors: Array<unknown> = [];
 
                     const outerValue = await context.run(async () => {
                         context.put(token, 1);
@@ -1672,12 +1689,17 @@ describe(
                             })(),
                         );
 
-                        await expect(collectAsync(iterable)).rejects.toThrow(
-                            "boom",
-                        );
+                        try {
+                            await collectAsync(iterable);
+                        } catch (reason: unknown) {
+                            errors.push(reason);
+                        }
 
                         return context.get(token);
                     });
+
+                    expect(errors).toHaveLength(1);
+                    expect((errors[0] as Error).message).toBe("boom");
 
                     expect(outerValue).toBe(1);
                     expect(context.get(token)).toBeNull();
@@ -2032,9 +2054,9 @@ describe(
                             return context;
                         },
                     );
-
-                    expect(invocations).toEqual([1, 2, 3]);
                 });
+
+                expect(invocations).toEqual([1, 2, 3]);
             });
 
             test("Should support lazy conditions", () => {
@@ -2042,15 +2064,15 @@ describe(
 
                 context.run(() => {
                     context.when(condition, (ctx) => ctx);
-
-                    expect(condition).toHaveBeenCalledOnce();
                 });
+
+                expect(condition).toHaveBeenCalledOnce();
             });
 
             test("Should pass context to each invocable", () => {
                 const token = contextToken<number>("count");
 
-                context.run(() => {
+                const value = context.run(() => {
                     context.put(token, 0);
 
                     context.when(
@@ -2065,8 +2087,10 @@ describe(
                         },
                     );
 
-                    expect(context.get(token)).toBe(2);
+                    return context.get(token);
                 });
+
+                expect(value).toBe(2);
             });
 
             test("Should return context even when condition is false", () => {
