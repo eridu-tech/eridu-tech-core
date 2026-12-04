@@ -678,20 +678,19 @@ describe(
                     apiUrl: "https://api.example.com",
                     timeout: 5000,
                 };
-                let isActiveDuringHook = false;
+                const onAfterInit = vi.fn((): void => {
+                    expect(container.resolveOrFail(ICONFIG)).toBe(value);
+                });
 
                 container.registerValue({
                     token: ICONFIG,
                     value,
-                    onAfterInit: () => {
-                        isActiveDuringHook =
-                            container.resolveOrFail(ICONFIG) === value;
-                    },
+                    onAfterInit,
                 });
 
                 await container.init();
 
-                expect(isActiveDuringHook).toBe(true);
+                expect(onAfterInit).toHaveBeenCalledOnce();
             });
 
             test("Should run the onBeforeDeInit hook while the container is active", async () => {
@@ -699,21 +698,20 @@ describe(
                     apiUrl: "https://api.example.com",
                     timeout: 5000,
                 };
-                let isActiveDuringHook = false;
+                const onBeforeDeInit = vi.fn((): void => {
+                    expect(container.resolveOrFail(ICONFIG)).toBe(value);
+                });
 
                 container.registerValue({
                     token: ICONFIG,
                     value,
-                    onBeforeDeInit: () => {
-                        isActiveDuringHook =
-                            container.resolveOrFail(ICONFIG) === value;
-                    },
+                    onBeforeDeInit,
                 });
 
                 await container.init();
                 await container.deInit();
 
-                expect(isActiveDuringHook).toBe(true);
+                expect(onBeforeDeInit).toHaveBeenCalledOnce();
             });
         });
 
