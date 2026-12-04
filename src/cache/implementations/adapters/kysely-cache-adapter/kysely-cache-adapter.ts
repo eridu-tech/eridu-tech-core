@@ -146,30 +146,32 @@ export class KyselyCacheAdapter<TType = unknown>
 
     async getAndRemove(key: string): Promise<TType | null> {
         if (this.#isMysql) {
-            return await this.#transactionContext.run(async () => {
-                const row = await this.#transactionContext.current
-                    .selectFrom("cache")
-                    .where("cache.key", "=", key)
-                    .select(["cache.value", "cache.expiration"])
-                    .executeTakeFirst();
+            return await this.#transactionContext.run({
+                scope: async () => {
+                    const row = await this.#transactionContext.current
+                        .selectFrom("cache")
+                        .where("cache.key", "=", key)
+                        .select(["cache.value", "cache.expiration"])
+                        .executeTakeFirst();
 
-                if (!row) {
-                    return null;
-                }
+                    if (!row) {
+                        return null;
+                    }
 
-                await this.#transactionContext.current
-                    .deleteFrom("cache")
-                    .where("cache.key", "=", key)
-                    .execute();
+                    await this.#transactionContext.current
+                        .deleteFrom("cache")
+                        .where("cache.key", "=", key)
+                        .execute();
 
-                if (
-                    row.expiration !== null &&
-                    Number(row.expiration) <= Date.now()
-                ) {
-                    return null;
-                }
+                    if (
+                        row.expiration !== null &&
+                        Number(row.expiration) <= Date.now()
+                    ) {
+                        return null;
+                    }
 
-                return this.#serde.deserialize(row.value);
+                    return this.#serde.deserialize(row.value);
+                },
             });
         }
 
@@ -191,47 +193,49 @@ export class KyselyCacheAdapter<TType = unknown>
     }
 
     async add(key: string, value: TType, ttl: Date | null): Promise<boolean> {
-        return await this.#transactionContext.run(async () => {
-            const existing = await this.#transactionContext.current
-                .selectFrom("cache")
-                .where("cache.key", "=", key)
-                .select("cache.expiration")
-                .executeTakeFirst();
+        return await this.#transactionContext.run({
+            scope: async () => {
+                const existing = await this.#transactionContext.current
+                    .selectFrom("cache")
+                    .where("cache.key", "=", key)
+                    .select("cache.expiration")
+                    .executeTakeFirst();
 
-            if (existing) {
-                const isExpired =
-                    existing.expiration !== null &&
-                    Number(existing.expiration) <= Date.now();
-                if (!isExpired) {
-                    return false;
+                if (existing) {
+                    const isExpired =
+                        existing.expiration !== null &&
+                        Number(existing.expiration) <= Date.now();
+                    if (!isExpired) {
+                        return false;
+                    }
                 }
-            }
 
-            const serializedValue = this.#serde.serialize(value);
-            const expiration = ttl?.getTime() ?? null;
+                const serializedValue = this.#serde.serialize(value);
+                const expiration = ttl?.getTime() ?? null;
 
-            await this.#transactionContext.current
-                .insertInto("cache")
-                .values({ key, value: serializedValue, expiration })
-                .$if(!this.#isMysql, (eb) =>
-                    eb.onConflict((oc) =>
-                        oc.column("key").doUpdateSet({
+                await this.#transactionContext.current
+                    .insertInto("cache")
+                    .values({ key, value: serializedValue, expiration })
+                    .$if(!this.#isMysql, (eb) =>
+                        eb.onConflict((oc) =>
+                            oc.column("key").doUpdateSet({
+                                key,
+                                value: serializedValue,
+                                expiration,
+                            }),
+                        ),
+                    )
+                    .$if(this.#isMysql, (eb) =>
+                        eb.onDuplicateKeyUpdate({
                             key,
                             value: serializedValue,
                             expiration,
                         }),
-                    ),
-                )
-                .$if(this.#isMysql, (eb) =>
-                    eb.onDuplicateKeyUpdate({
-                        key,
-                        value: serializedValue,
-                        expiration,
-                    }),
-                )
-                .execute();
+                    )
+                    .execute();
 
-            return true;
+                return true;
+            },
         });
     }
 
@@ -240,91 +244,95 @@ export class KyselyCacheAdapter<TType = unknown>
         valueToAdd: InvocableFn<[], Promisable<TType>>,
         ttl: Date | null,
     ): Promise<TType> {
-        return await this.#transactionContext.run(async () => {
-            const existing = await this.#transactionContext.current
-                .selectFrom("cache")
-                .where("cache.key", "=", key)
-                .select(["cache.value", "cache.expiration"])
-                .executeTakeFirst();
+        return await this.#transactionContext.run({
+            scope: async () => {
+                const existing = await this.#transactionContext.current
+                    .selectFrom("cache")
+                    .where("cache.key", "=", key)
+                    .select(["cache.value", "cache.expiration"])
+                    .executeTakeFirst();
 
-            if (existing) {
-                const isExpired =
-                    existing.expiration !== null &&
-                    Number(existing.expiration) <= Date.now();
-                if (!isExpired) {
-                    return this.#serde.deserialize(existing.value);
+                if (existing) {
+                    const isExpired =
+                        existing.expiration !== null &&
+                        Number(existing.expiration) <= Date.now();
+                    if (!isExpired) {
+                        return this.#serde.deserialize(existing.value);
+                    }
                 }
-            }
 
-            const serializedValue = this.#serde.serialize(valueToAdd());
-            const expiration = ttl?.getTime() ?? null;
+                const serializedValue = this.#serde.serialize(valueToAdd());
+                const expiration = ttl?.getTime() ?? null;
 
-            await this.#transactionContext.current
-                .insertInto("cache")
-                .values({ key, value: serializedValue, expiration })
-                .$if(!this.#isMysql, (eb) =>
-                    eb.onConflict((oc) =>
-                        oc.column("key").doUpdateSet({
+                await this.#transactionContext.current
+                    .insertInto("cache")
+                    .values({ key, value: serializedValue, expiration })
+                    .$if(!this.#isMysql, (eb) =>
+                        eb.onConflict((oc) =>
+                            oc.column("key").doUpdateSet({
+                                key,
+                                value: serializedValue,
+                                expiration,
+                            }),
+                        ),
+                    )
+                    .$if(this.#isMysql, (eb) =>
+                        eb.onDuplicateKeyUpdate({
                             key,
                             value: serializedValue,
                             expiration,
                         }),
-                    ),
-                )
-                .$if(this.#isMysql, (eb) =>
-                    eb.onDuplicateKeyUpdate({
-                        key,
-                        value: serializedValue,
-                        expiration,
-                    }),
-                )
-                .execute();
+                    )
+                    .execute();
 
-            return valueToAdd();
+                return valueToAdd();
+            },
         });
     }
 
     async put(key: string, value: TType, ttl: Date | null): Promise<boolean> {
-        return await this.#transactionContext.run(async () => {
-            const existing = await this.#transactionContext.current
-                .selectFrom("cache")
-                .where("cache.key", "=", key)
-                .select("cache.expiration")
-                .executeTakeFirst();
+        return await this.#transactionContext.run({
+            scope: async () => {
+                const existing = await this.#transactionContext.current
+                    .selectFrom("cache")
+                    .where("cache.key", "=", key)
+                    .select("cache.expiration")
+                    .executeTakeFirst();
 
-            let keyExistedAndNotExpired = false;
-            if (existing) {
-                const isExpired =
-                    existing.expiration !== null &&
-                    Number(existing.expiration) <= Date.now();
-                keyExistedAndNotExpired = !isExpired;
-            }
+                let keyExistedAndNotExpired = false;
+                if (existing) {
+                    const isExpired =
+                        existing.expiration !== null &&
+                        Number(existing.expiration) <= Date.now();
+                    keyExistedAndNotExpired = !isExpired;
+                }
 
-            const serializedValue = this.#serde.serialize(value);
-            const expiration = ttl?.getTime() ?? null;
+                const serializedValue = this.#serde.serialize(value);
+                const expiration = ttl?.getTime() ?? null;
 
-            await this.#transactionContext.current
-                .insertInto("cache")
-                .values({ key, value: serializedValue, expiration })
-                .$if(!this.#isMysql, (eb) =>
-                    eb.onConflict((oc) =>
-                        oc.column("key").doUpdateSet({
+                await this.#transactionContext.current
+                    .insertInto("cache")
+                    .values({ key, value: serializedValue, expiration })
+                    .$if(!this.#isMysql, (eb) =>
+                        eb.onConflict((oc) =>
+                            oc.column("key").doUpdateSet({
+                                key,
+                                value: serializedValue,
+                                expiration,
+                            }),
+                        ),
+                    )
+                    .$if(this.#isMysql, (eb) =>
+                        eb.onDuplicateKeyUpdate({
                             key,
                             value: serializedValue,
                             expiration,
                         }),
-                    ),
-                )
-                .$if(this.#isMysql, (eb) =>
-                    eb.onDuplicateKeyUpdate({
-                        key,
-                        value: serializedValue,
-                        expiration,
-                    }),
-                )
-                .execute();
+                    )
+                    .execute();
 
-            return keyExistedAndNotExpired;
+                return keyExistedAndNotExpired;
+            },
         });
     }
 
@@ -346,40 +354,42 @@ export class KyselyCacheAdapter<TType = unknown>
     }
 
     async increment(key: string, value: number): Promise<boolean> {
-        return await this.#transactionContext.run(async () => {
-            const existing = await this.#transactionContext.current
-                .selectFrom("cache")
-                .where("cache.key", "=", key)
-                .where((eb) =>
-                    eb.or([
-                        eb("cache.expiration", "is", null),
-                        eb("cache.expiration", ">", Date.now()),
-                    ]),
-                )
-                .select("cache.value")
-                .executeTakeFirst();
+        return await this.#transactionContext.run({
+            scope: async () => {
+                const existing = await this.#transactionContext.current
+                    .selectFrom("cache")
+                    .where("cache.key", "=", key)
+                    .where((eb) =>
+                        eb.or([
+                            eb("cache.expiration", "is", null),
+                            eb("cache.expiration", ">", Date.now()),
+                        ]),
+                    )
+                    .select("cache.value")
+                    .executeTakeFirst();
 
-            if (!existing) {
-                return false;
-            }
+                if (!existing) {
+                    return false;
+                }
 
-            const currentValue = this.#serde.deserialize(existing.value);
+                const currentValue = this.#serde.deserialize(existing.value);
 
-            if (typeof currentValue !== "number" || isNaN(currentValue)) {
-                throw new TypeError(
-                    `Unable to increment or decrement none number type key "${key}"`,
-                );
-            }
+                if (typeof currentValue !== "number" || isNaN(currentValue)) {
+                    throw new TypeError(
+                        `Unable to increment or decrement none number type key "${key}"`,
+                    );
+                }
 
-            const newValue = currentValue + value;
+                const newValue = currentValue + value;
 
-            await this.#transactionContext.current
-                .updateTable("cache")
-                .where("cache.key", "=", key)
-                .set({ value: this.#serde.serialize(newValue) })
-                .execute();
+                await this.#transactionContext.current
+                    .updateTable("cache")
+                    .where("cache.key", "=", key)
+                    .set({ value: this.#serde.serialize(newValue) })
+                    .execute();
 
-            return true;
+                return true;
+            },
         });
     }
 
