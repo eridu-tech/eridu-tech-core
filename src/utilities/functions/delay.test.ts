@@ -10,31 +10,27 @@ describe("function: delay", { tags: ["Utilities"] }, () => {
 
     test("Should resolve after the given time", async () => {
         vi.useFakeTimers();
-        let settled = false;
+        const onResolve = vi.fn();
 
-        const promise = delay(TimeSpan.fromMilliseconds(100)).then(() => {
-            settled = true;
-        });
+        const promise = delay(TimeSpan.fromMilliseconds(100)).then(onResolve);
 
         await vi.advanceTimersByTimeAsync(99);
-        expect(settled).toBe(false);
+        expect(onResolve).not.toHaveBeenCalled();
 
         await vi.advanceTimersByTimeAsync(1);
         await promise;
-        expect(settled).toBe(true);
+        expect(onResolve).toHaveBeenCalledOnce();
     });
     test("Should resolve without a signal", async () => {
         vi.useFakeTimers();
-        let settled = false;
+        const onResolve = vi.fn();
 
-        const promise = delay(TimeSpan.fromMilliseconds(5)).then(() => {
-            settled = true;
-        });
+        const promise = delay(TimeSpan.fromMilliseconds(5)).then(onResolve);
 
         await vi.advanceTimersByTimeAsync(5);
         await promise;
 
-        expect(settled).toBe(true);
+        expect(onResolve).toHaveBeenCalledOnce();
     });
     test("Should reject with the abort reason when the signal is already aborted", async () => {
         const controller = new AbortController();
@@ -75,21 +71,16 @@ describe("function: delay", { tags: ["Utilities"] }, () => {
     test("Should not resolve after the signal is aborted", async () => {
         vi.useFakeTimers();
         const controller = new AbortController();
-        let settled = false;
+        const onResolve = vi.fn();
 
         const promise = delay(
             TimeSpan.fromMilliseconds(1000),
             controller.signal,
-        ).then(
-            () => {
-                settled = true;
-            },
-            () => {},
-        );
+        ).then(onResolve, () => {});
         controller.abort(new Error("stopped"));
         await vi.advanceTimersByTimeAsync(1000);
         await promise;
 
-        expect(settled).toBe(false);
+        expect(onResolve).not.toHaveBeenCalled();
     });
 });
