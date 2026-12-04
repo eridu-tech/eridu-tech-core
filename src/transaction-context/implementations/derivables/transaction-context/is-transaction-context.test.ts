@@ -58,8 +58,6 @@ describe(
                 ): ReadableStream<TValue> => {
                     return new ReadableStream<TValue>();
                 },
-                beforeStart: async (_asyncInvocable, _settings) => {},
-                afterStart: async (_asyncInvocable, _settings) => {},
                 beforeCommit: async (_asyncInvocable, _settings) => {},
                 afterCommit: async (_asyncInvocable, _settings) => {},
                 beforeAbort: async (_asyncInvocable, _settings) => {},
