@@ -49,10 +49,10 @@ describe(
             }
             await use(fn, withTransaction())("value");
 
-            expect(spy).toHaveBeenCalledExactlyOnceWith(
-                TRANSACTION_PROPAGATION.REQUIRED,
-                expect.any(Function),
-            );
+            expect(spy).toHaveBeenCalledExactlyOnceWith({
+                propagation: TRANSACTION_PROPAGATION.REQUIRED,
+                scope: expect.any(Function) as () => Promise<void>,
+            });
         });
         test("Should use the configured propagation", async () => {
             const spy = vi.spyOn(TransactionContext.prototype, "run");
@@ -69,10 +69,10 @@ describe(
                 }),
             )("value");
 
-            expect(spy).toHaveBeenCalledExactlyOnceWith(
-                TRANSACTION_PROPAGATION.SUPPORTS,
-                expect.any(Function),
-            );
+            expect(spy).toHaveBeenCalledExactlyOnceWith({
+                propagation: TRANSACTION_PROPAGATION.SUPPORTS,
+                scope: expect.any(Function) as () => Promise<void>,
+            });
         });
         test("Should invoke the wrapped function when the transaction context runs the invocable", async () => {
             const withTransaction = withTransactionFactory(

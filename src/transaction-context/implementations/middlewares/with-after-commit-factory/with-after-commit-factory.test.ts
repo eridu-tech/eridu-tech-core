@@ -8,7 +8,7 @@ import { TransactionContextResolver } from "@/transaction-context/implementation
 import { TransactionContext } from "@/transaction-context/implementations/derivables/transaction-context/transaction-context.js";
 import { withAfterCommitFactory } from "@/transaction-context/implementations/middlewares/with-after-commit-factory/with-after-commit-factory.js";
 
-import type { AfterCommitSettings } from "@/transaction-context/contracts/_module-exports.js";
+import type { TransactionHookSettings } from "@/transaction-context/contracts/_module-exports.js";
 
 describe(
     "function: withAfterCommitFactory",
@@ -61,7 +61,7 @@ describe(
             const withAfterCommit = withAfterCommitFactory(transactionContext);
             const settings = {
                 runIfNoTransaction: false,
-            } satisfies AfterCommitSettings;
+            } satisfies TransactionHookSettings;
 
             function fn(): Promise<void> {
                 return Promise.resolve();
@@ -87,8 +87,10 @@ describe(
             const withAfterCommit = withAfterCommitFactory(resolver);
             const fn = vi.fn((): Promise<void> => Promise.resolve());
 
-            await resolver.use("memory").run(async () => {
-                await use(fn, withAfterCommit())();
+            await resolver.use("memory").run({
+                scope: async () => {
+                    await use(fn, withAfterCommit())();
+                },
             });
 
             expect(fn).toHaveBeenCalledOnce();
