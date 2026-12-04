@@ -678,8 +678,9 @@ describe(
                     apiUrl: "https://api.example.com",
                     timeout: 5000,
                 };
+                const observed: Array<unknown> = [];
                 const onAfterInit = vi.fn((): void => {
-                    expect(container.resolveOrFail(ICONFIG)).toBe(value);
+                    observed.push(container.resolveOrFail(ICONFIG));
                 });
 
                 container.registerValue({
@@ -691,6 +692,7 @@ describe(
                 await container.init();
 
                 expect(onAfterInit).toHaveBeenCalledOnce();
+                expect(observed).toEqual([value]);
             });
 
             test("Should run the onBeforeDeInit hook while the container is active", async () => {
@@ -698,8 +700,9 @@ describe(
                     apiUrl: "https://api.example.com",
                     timeout: 5000,
                 };
+                const observed: Array<unknown> = [];
                 const onBeforeDeInit = vi.fn((): void => {
-                    expect(container.resolveOrFail(ICONFIG)).toBe(value);
+                    observed.push(container.resolveOrFail(ICONFIG));
                 });
 
                 container.registerValue({
@@ -712,6 +715,7 @@ describe(
                 await container.deInit();
 
                 expect(onBeforeDeInit).toHaveBeenCalledOnce();
+                expect(observed).toEqual([value]);
             });
         });
 
@@ -953,6 +957,7 @@ describe(
                 container.registerDynamic(REQUEST_ID);
 
                 // Execute within a scope (simulating a request)
+                const observations: Array<unknown> = [];
                 await container.init();
                 await container.run({
                     registration: (register) => {
@@ -962,18 +967,21 @@ describe(
                         });
                     },
                     scope: async () => {
-                        const requestId = container.resolveOrFail(REQUEST_ID);
-                        expect(requestId).toBe("req-001");
+                        observations.push(container.resolveOrFail(REQUEST_ID));
 
                         const userService =
                             container.resolveOrFail(IUSER_SERVICE);
-                        const user = await userService.getUser("42");
-                        expect(user).toEqual({ name: "John Doe" });
+                        observations.push(await userService.getUser("42"));
 
-                        const config = container.resolveOrFail(ICONFIG);
-                        expect(config.apiUrl).toBe("https://api.example.com");
+                        observations.push(container.resolveOrFail(ICONFIG));
                     },
                 });
+
+                expect(observations).toEqual([
+                    "req-001",
+                    { name: "John Doe" },
+                    { apiUrl: "https://api.example.com", timeout: 5000 },
+                ]);
             });
 
             test("Should support testing workflow: register → fork → override → resolve", async () => {
@@ -5092,12 +5100,13 @@ describe("feature: service enhance", { tags: ["Memory"] }, () => {
             });
 
             await container.init();
+            const firstScope: Array<ILogger> = [];
             await container.run({
                 scope: () => {
-                    const first = container.resolveOrFail(ILOGGER);
-                    const second = container.resolveOrFail(ILOGGER);
-
-                    expect(first).toBe(second);
+                    firstScope.push(
+                        container.resolveOrFail(ILOGGER),
+                        container.resolveOrFail(ILOGGER),
+                    );
                 },
             });
             await container.run({
@@ -5106,6 +5115,8 @@ describe("feature: service enhance", { tags: ["Memory"] }, () => {
                 },
             });
 
+            expect(firstScope).toHaveLength(2);
+            expect(firstScope[0]).toBe(firstScope[1]);
             expect(enhance).toHaveBeenCalledTimes(2);
         });
     });
