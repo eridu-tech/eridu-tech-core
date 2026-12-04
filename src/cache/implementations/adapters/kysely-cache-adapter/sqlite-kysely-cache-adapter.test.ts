@@ -224,10 +224,12 @@ describe(
                 await adapter.init();
 
                 try {
-                    await trxCtx.run(async () => {
-                        await adapter.add("a", 1, null);
-                        await adapter.add("b", 1, null);
-                        throw new Error("Transaction failure");
+                    await trxCtx.run({
+                        scope: async () => {
+                            await adapter.add("a", 1, null);
+                            await adapter.add("b", 1, null);
+                            throw new Error("Transaction failure");
+                        },
                     });
                 } catch {
                     /* EMPTY */
@@ -248,9 +250,11 @@ describe(
                 });
                 await adapter.init();
 
-                await trxCtx.run(async () => {
-                    await adapter.add("a", 1, null);
-                    await adapter.add("b", 1, null);
+                await trxCtx.run({
+                    scope: async () => {
+                        await adapter.add("a", 1, null);
+                        await adapter.add("b", 1, null);
+                    },
                 });
 
                 const rows = await trxCtx.client
