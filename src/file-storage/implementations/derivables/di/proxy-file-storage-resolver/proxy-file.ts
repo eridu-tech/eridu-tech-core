@@ -13,9 +13,9 @@ import type {
     IServiceResolver,
 } from "@/di/contracts/_module-exports.js";
 import type {
-    FileDownloadUrlOptions,
+    FileDownloadUrlSettings,
     FileMetadata,
-    FileUploadUrlOptions,
+    FileUploadUrlSettings,
     IFile,
     IFileStorageResolver,
     WritableFileContent,
@@ -128,7 +128,7 @@ export class ProxyFile<TAdapters extends string = string> implements IFile {
     }
 
     async getSignedDownloadUrl(
-        options?: FileDownloadUrlOptions,
+        options?: FileDownloadUrlSettings,
     ): Promise<string> {
         return this.#getFile().getSignedDownloadUrl(options);
     }
@@ -161,7 +161,7 @@ export class ProxyFile<TAdapters extends string = string> implements IFile {
         return this.#getFile().moveOrFail(destination);
     }
 
-    async getSignedUploadUrl(options?: FileUploadUrlOptions): Promise<string> {
+    async getSignedUploadUrl(options?: FileUploadUrlSettings): Promise<string> {
         return this.#getFile().getSignedUploadUrl(options);
     }
 }

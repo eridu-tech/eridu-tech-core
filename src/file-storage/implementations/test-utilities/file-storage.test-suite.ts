@@ -1148,7 +1148,7 @@ export function fileStorageTestSuite(
                         data: dataC,
                     });
 
-                    await fileStorage.removeMany([fileA, fileB]);
+                    await fileStorage.removeMany(["a", "b"]);
 
                     const result = [
                         await fileA.getBytes(),
@@ -1156,6 +1156,68 @@ export function fileStorageTestSuite(
                         await fileC.getBytes(),
                     ];
                     expect(result).toEqual([null, null, dataC]);
+                });
+                test("Should persist removal when given a single key", async () => {
+                    const fileA = fileStorage.create("a");
+                    await fileA.put({
+                        data: encode("CONTENT_A"),
+                    });
+                    const dataB = encode("CONTENT_B");
+                    const fileB = fileStorage.create("b");
+                    await fileB.put({
+                        data: dataB,
+                    });
+
+                    await fileStorage.removeMany("a");
+
+                    const result = [
+                        await fileA.getBytes(),
+                        await fileB.getBytes(),
+                    ];
+                    expect(result).toEqual([null, dataB]);
+                });
+                test("Should persist removal when given many keys", async () => {
+                    const fileA = fileStorage.create("a");
+                    await fileA.put({
+                        data: encode("CONTENT_A"),
+                    });
+                    const fileB = fileStorage.create("b");
+                    await fileB.put({
+                        data: encode("CONTENT_B"),
+                    });
+                    const dataC = encode("CONTENT_C");
+                    const fileC = fileStorage.create("c");
+                    await fileC.put({
+                        data: dataC,
+                    });
+
+                    await fileStorage.removeMany(["a", "b"]);
+
+                    const result = [
+                        await fileA.getBytes(),
+                        await fileB.getBytes(),
+                        await fileC.getBytes(),
+                    ];
+                    expect(result).toEqual([null, null, dataC]);
+                });
+                test("Should persist removal when given a set of keys", async () => {
+                    const fileA = fileStorage.create("a");
+                    await fileA.put({
+                        data: encode("CONTENT_A"),
+                    });
+                    const dataB = encode("CONTENT_B");
+                    const fileB = fileStorage.create("b");
+                    await fileB.put({
+                        data: dataB,
+                    });
+
+                    await fileStorage.removeMany(new Set(["a"]));
+
+                    const result = [
+                        await fileA.getBytes(),
+                        await fileB.getBytes(),
+                    ];
+                    expect(result).toEqual([null, dataB]);
                 });
             });
             describe("method: saveHttpFiles", () => {
@@ -1256,6 +1318,355 @@ export function fileStorageTestSuite(
                         await fileD.getBytes(),
                     ];
                     expect(results).toEqual([null, null, null, null]);
+                });
+            });
+        });
+
+        describe("Flat api tests:", () => {
+            describe("method: getText", () => {
+                test("Should return null when key does not exists", async () => {
+                    const result = await fileStorage.getText("a");
+
+                    expect(result).toBeNull();
+                });
+                test("Should return text when key exists", async () => {
+                    const key = "a";
+                    const text = "CONTENT";
+                    await fileStorage.put(key, { data: encode(text) });
+
+                    const result = await fileStorage.getText(key);
+
+                    expect(result).toEqual(text);
+                });
+            });
+            describe("method: getTextOrFail", () => {
+                test("Should throw KeyNotFoundFileError when key does not exists", async () => {
+                    const result = fileStorage.getTextOrFail("a");
+
+                    await expect(result).rejects.toThrow(KeyNotFoundFileError);
+                });
+                test("Should return text when key exists", async () => {
+                    const key = "a";
+                    const text = "CONTENT";
+                    await fileStorage.put(key, { data: encode(text) });
+
+                    const result = await fileStorage.getTextOrFail(key);
+
+                    expect(result).toEqual(text);
+                });
+            });
+            describe("method: getBytes", () => {
+                test("Should return null when key does not exists", async () => {
+                    const result = await fileStorage.getBytes("a");
+
+                    expect(result).toBeNull();
+                });
+                test("Should return Uint8Array when key exists", async () => {
+                    const key = "a";
+                    const data = encode("CONTENT");
+                    await fileStorage.put(key, { data });
+
+                    const result = await fileStorage.getBytes(key);
+
+                    expect(result).toEqual(data);
+                });
+            });
+            describe("method: getBytesOrFail", () => {
+                test("Should throw KeyNotFoundFileError when key does not exists", async () => {
+                    const result = fileStorage.getBytesOrFail("a");
+
+                    await expect(result).rejects.toThrow(KeyNotFoundFileError);
+                });
+                test("Should return Uint8Array when key exists", async () => {
+                    const key = "a";
+                    const data = encode("CONTENT");
+                    await fileStorage.put(key, { data });
+
+                    const result = await fileStorage.getBytesOrFail(key);
+
+                    expect(result).toEqual(data);
+                });
+            });
+            describe("method: getArrayBuffer", () => {
+                test("Should return null when key does not exists", async () => {
+                    const result = await fileStorage.getArrayBuffer("a");
+
+                    expect(result).toBeNull();
+                });
+                test("Should return ArrayBuffer when key exists", async () => {
+                    const key = "a";
+                    const data = encode("CONTENT");
+                    await fileStorage.put(key, { data });
+
+                    const result = await fileStorage.getArrayBuffer(key);
+
+                    expect(result).toEqual(data);
+                });
+            });
+            describe("method: getArrayBufferOrFail", () => {
+                test("Should throw KeyNotFoundFileError when key does not exists", async () => {
+                    const result = fileStorage.getArrayBufferOrFail("a");
+
+                    await expect(result).rejects.toThrow(KeyNotFoundFileError);
+                });
+                test("Should return ArrayBuffer when key exists", async () => {
+                    const key = "a";
+                    const data = encode("CONTENT");
+                    await fileStorage.put(key, { data });
+
+                    const result = await fileStorage.getArrayBufferOrFail(key);
+
+                    expect(result).toEqual(data);
+                });
+            });
+            describe("method: getReadableStream", () => {
+                test("Should return null when key does not exists", async () => {
+                    const result = await fileStorage.getReadableStream("a");
+
+                    expect(result).toBeNull();
+                });
+                test("Should return Readable when key exists", async () => {
+                    const key = "a";
+                    const data = encode("CONTENT");
+                    await fileStorage.put(key, { data });
+
+                    const result = await resolveStream(
+                        await fileStorage.getReadableStream(key),
+                    );
+
+                    expect(result).toEqual(data);
+                });
+            });
+            describe("method: getReadableStreamOrFail", () => {
+                test("Should throw KeyNotFoundFileError when key does not exists", async () => {
+                    const result = fileStorage.getReadableStreamOrFail("a");
+
+                    await expect(result).rejects.toThrow(KeyNotFoundFileError);
+                });
+                test("Should return Readable when key exists", async () => {
+                    const key = "a";
+                    const data = encode("CONTENT");
+                    await fileStorage.put(key, { data });
+
+                    const result = await resolveStream(
+                        await fileStorage.getReadableStreamOrFail(key),
+                    );
+
+                    expect(result).toEqual(data);
+                });
+            });
+            describe("method: getMetadata", () => {
+                test("Should return null when key does not exists", async () => {
+                    const result = await fileStorage.getMetadata("a");
+
+                    expect(result).toBeNull();
+                });
+                test("Should return metadata when key exists", async () => {
+                    const key = "a.txt";
+                    const data = encode("CONTENT");
+                    await fileStorage.put(key, { data });
+
+                    const result = await fileStorage.getMetadata(key);
+
+                    expect(result).toEqual({
+                        etag: expect.any(String) as string,
+                        contentType: "application/octet-stream",
+                        fileSize: FileSize.fromBytes(data.byteLength),
+                        updatedAt: expect.any(Date) as Date,
+                    } satisfies FileMetadata);
+                });
+            });
+            describe("method: getMetadataOrFail", () => {
+                test("Should throw KeyNotFoundFileError when key does not exists", async () => {
+                    const result = fileStorage.getMetadataOrFail("a");
+
+                    await expect(result).rejects.toThrow(KeyNotFoundFileError);
+                });
+                test("Should return metadata when key exists", async () => {
+                    const key = "a.txt";
+                    const data = encode("CONTENT");
+                    await fileStorage.put(key, { data });
+
+                    const result = await fileStorage.getMetadataOrFail(key);
+
+                    expect(result).toEqual({
+                        etag: expect.any(String) as string,
+                        contentType: "application/octet-stream",
+                        fileSize: FileSize.fromBytes(data.byteLength),
+                        updatedAt: expect.any(Date) as Date,
+                    } satisfies FileMetadata);
+                });
+            });
+            describe("method: exists", () => {
+                test("Should return false when key does not exists", async () => {
+                    const result = await fileStorage.exists("a");
+
+                    expect(result).toBe(false);
+                });
+                test("Should return true when key exists", async () => {
+                    const key = "a";
+                    await fileStorage.put(key, { data: encode("CONTENT") });
+
+                    const result = await fileStorage.exists(key);
+
+                    expect(result).toBe(true);
+                });
+            });
+            describe("method: missing", () => {
+                test("Should return true when key does not exists", async () => {
+                    const result = await fileStorage.missing("a");
+
+                    expect(result).toBe(true);
+                });
+                test("Should return false when key exists", async () => {
+                    const key = "a";
+                    await fileStorage.put(key, { data: encode("CONTENT") });
+
+                    const result = await fileStorage.missing(key);
+
+                    expect(result).toBe(false);
+                });
+            });
+            describe("method: put", () => {
+                test("Should persist data when key doesnt exist", async () => {
+                    const key = "a";
+                    const data = encode("CONTENT");
+
+                    await fileStorage.put(key, { data });
+
+                    const result = await fileStorage.getBytes(key);
+                    expect(result).toEqual(data);
+                });
+                test("Should persist data when key exist", async () => {
+                    const key = "a";
+                    await fileStorage.put(key, {
+                        data: encode("OLD_CONTENT"),
+                    });
+                    const newData = encode("NEW_CONTENT");
+
+                    await fileStorage.put(key, { data: newData });
+
+                    const result = await fileStorage.getBytes(key);
+                    expect(result).toEqual(newData);
+                });
+            });
+            describe("method: putStream", () => {
+                test("Should persist data when key doesnt exist", async () => {
+                    const key = "a";
+                    const data = encode("CONTENT");
+
+                    await fileStorage.putStream(key, {
+                        data: createStream(data),
+                    });
+
+                    const result = await fileStorage.getBytes(key);
+                    expect(result).toEqual(data);
+                });
+                test("Should persist data when key exist", async () => {
+                    const key = "a";
+                    await fileStorage.put(key, { data: encode("CONTENT") });
+                    const newData = encode("NEW_CONTENT");
+
+                    await fileStorage.putStream(key, {
+                        data: createStream(newData),
+                    });
+
+                    const result = await fileStorage.getBytes(key);
+                    expect(result).toEqual(newData);
+                });
+            });
+            describe("method: copy", () => {
+                test("Should return false when source does not exists", async () => {
+                    const result = await fileStorage.copy("a", "c");
+
+                    expect(result).toBe(false);
+                });
+                test("Should return true when source exists", async () => {
+                    const source = "a";
+                    await fileStorage.put(source, { data: encode("CONTENT") });
+
+                    const result = await fileStorage.copy(source, "c");
+
+                    expect(result).toBe(true);
+                });
+                test("Should persist data when source exists", async () => {
+                    const source = "a";
+                    const sourceData = encode("CONTENT");
+                    await fileStorage.put(source, { data: sourceData });
+                    const destination = "c";
+
+                    await fileStorage.copy(source, destination);
+
+                    const result = await fileStorage.getBytes(destination);
+                    expect(result).toEqual(sourceData);
+                });
+            });
+            describe("method: copyOrFail", () => {
+                test("Should throw KeyNotFoundFileError when source does not exists", async () => {
+                    const result = fileStorage.copyOrFail("a", "c");
+
+                    await expect(result).rejects.toThrow(KeyNotFoundFileError);
+                });
+                test("Should persist data when source exists", async () => {
+                    const source = "a";
+                    const sourceData = encode("CONTENT");
+                    await fileStorage.put(source, { data: sourceData });
+                    const destination = "c";
+
+                    await fileStorage.copyOrFail(source, destination);
+
+                    const result = await fileStorage.getBytes(destination);
+                    expect(result).toEqual(sourceData);
+                });
+            });
+            describe("method: move", () => {
+                test("Should return false when source does not exists", async () => {
+                    const result = await fileStorage.move("a", "c");
+
+                    expect(result).toBe(false);
+                });
+                test("Should return true when source exists", async () => {
+                    const source = "a";
+                    await fileStorage.put(source, { data: encode("CONTENT") });
+
+                    const result = await fileStorage.move(source, "c");
+
+                    expect(result).toBe(true);
+                });
+                test("Should persist data and remove source when source exists", async () => {
+                    const source = "a";
+                    const sourceData = encode("CONTENT");
+                    await fileStorage.put(source, { data: sourceData });
+                    const destination = "c";
+
+                    await fileStorage.move(source, destination);
+
+                    const result = [
+                        await fileStorage.getBytes(source),
+                        await fileStorage.getBytes(destination),
+                    ];
+                    expect(result).toEqual([null, sourceData]);
+                });
+            });
+            describe("method: moveOrFail", () => {
+                test("Should throw KeyNotFoundFileError when source does not exists", async () => {
+                    const result = fileStorage.moveOrFail("a", "c");
+
+                    await expect(result).rejects.toThrow(KeyNotFoundFileError);
+                });
+                test("Should persist data and remove source when source exists", async () => {
+                    const source = "a";
+                    const sourceData = encode("CONTENT");
+                    await fileStorage.put(source, { data: sourceData });
+                    const destination = "c";
+
+                    await fileStorage.moveOrFail(source, destination);
+
+                    const result = [
+                        await fileStorage.getBytes(source),
+                        await fileStorage.getBytes(destination),
+                    ];
+                    expect(result).toEqual([null, sourceData]);
                 });
             });
         });

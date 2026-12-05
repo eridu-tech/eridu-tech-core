@@ -10,7 +10,7 @@ import { isInternalSerdeIdentifiable } from "@/utilities/_module-exports.js";
 
 import type {
     IFile,
-    ISignedFileStorageAdapter,
+    IFileStorageBase,
 } from "@/file-storage/contracts/_module-exports.js";
 import type { ISerializedFile } from "@/file-storage/implementations/derivables/file-storage/file.js";
 import type { ISerdeTransformer } from "@/serde/contracts/_module-exports.js";
@@ -24,7 +24,7 @@ export type FileSerdeTransformerSettings = {
     defaultContentEncoding: string | null;
     defaultCacheControl: string | null;
     defaultContentLanguage: string | null;
-    adapter: ISignedFileStorageAdapter;
+    fileStorageBase: IFileStorageBase;
     serializationId?: string;
 };
 
@@ -35,7 +35,7 @@ export class FileSerdeTransformer implements ISerdeTransformer<
     IFile,
     ISerializedFile
 > {
-    readonly #adapter: ISignedFileStorageAdapter;
+    readonly #fileStorageBase: IFileStorageBase;
     readonly #serializationId: string;
     readonly #defaultContentDisposition: string | null;
     readonly #defaultContentEncoding: string | null;
@@ -44,7 +44,7 @@ export class FileSerdeTransformer implements ISerdeTransformer<
 
     constructor(settings: FileSerdeTransformerSettings) {
         const {
-            adapter,
+            fileStorageBase,
             serializationId,
             defaultCacheControl,
             defaultContentDisposition,
@@ -52,7 +52,7 @@ export class FileSerdeTransformer implements ISerdeTransformer<
             defaultContentLanguage,
         } = settings;
 
-        this.#adapter = adapter;
+        this.#fileStorageBase = fileStorageBase;
         this.#serializationId = serializationId ?? "";
         this.#defaultCacheControl = defaultCacheControl;
         this.#defaultContentDisposition = defaultContentDisposition;
@@ -82,12 +82,11 @@ export class FileSerdeTransformer implements ISerdeTransformer<
         const { key } = serializedValue;
 
         return new File({
-            originalKey: key,
             defaultCacheControl: this.#defaultCacheControl,
             defaultContentDisposition: this.#defaultContentDisposition,
             defaultContentEncoding: this.#defaultContentEncoding,
             defaultContentLanguage: this.#defaultContentLanguage,
-            adapter: this.#adapter,
+            fileStorage: this.#fileStorageBase,
             key,
             serializationId: this.#serializationId,
         });
