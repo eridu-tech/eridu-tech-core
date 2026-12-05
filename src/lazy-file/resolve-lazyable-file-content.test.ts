@@ -5,20 +5,11 @@
 import { describe, expect, test } from "vitest";
 
 import { resolveLazyableFileContent } from "@/lazy-file/resolve-lazyable-file-content.js";
+import { collectAsync } from "@/test-utilities/functions/_module.js";
 
 import type { BlobPart } from "node:buffer";
 
 import type { LazyFileContent } from "@/lazy-file/types.js";
-
-async function collect(
-    iterable: AsyncIterable<Uint8Array<ArrayBuffer>>,
-): Promise<Array<Uint8Array<ArrayBuffer>>> {
-    const chunks: Array<Uint8Array<ArrayBuffer>> = [];
-    for await (const chunk of iterable) {
-        chunks.push(chunk);
-    }
-    return chunks;
-}
 
 describe(
     "function: resolveLazyableFileContent",
@@ -39,7 +30,7 @@ describe(
             const result = resolveLazyableFileContent(content);
 
             expect(result).toBe(content);
-            const chunks = await collect(result.stream);
+            const chunks = await collectAsync(result.stream);
             expect(chunks.map((chunk) => Array.from(chunk))).toEqual([[0x01]]);
         });
 
@@ -49,7 +40,7 @@ describe(
             const result = resolveLazyableFileContent(parts);
 
             expect(result.byteLength).toBe(3);
-            const chunks = await collect(result.stream);
+            const chunks = await collectAsync(result.stream);
 
             expect(chunks.map((chunk) => Array.from(chunk))).toEqual([
                 [0x61, 0x62],
@@ -61,7 +52,7 @@ describe(
             const result = resolveLazyableFileContent([]);
 
             expect(result.byteLength).toBe(0);
-            await expect(collect(result.stream)).resolves.toEqual([]);
+            await expect(collectAsync(result.stream)).resolves.toEqual([]);
         });
     },
 );

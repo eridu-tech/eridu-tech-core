@@ -5,16 +5,7 @@
 import { describe, expect, test } from "vitest";
 
 import { ToBytesStream } from "@/lazy-file/to-bytes-stream.js";
-
-async function collect(
-    iterable: AsyncIterable<Uint8Array>,
-): Promise<Array<Uint8Array>> {
-    const chunks: Array<Uint8Array> = [];
-    for await (const chunk of iterable) {
-        chunks.push(chunk);
-    }
-    return chunks;
-}
+import { collectAsync } from "@/test-utilities/functions/_module.js";
 
 describe(
     "class: ToBytesStream",
@@ -23,13 +14,13 @@ describe(
         test("Should yield no chunks when content is empty", async () => {
             const stream = new ToBytesStream([]);
 
-            await expect(collect(stream)).resolves.toEqual([]);
+            await expect(collectAsync(stream)).resolves.toEqual([]);
         });
 
         test("Should encode string parts as UTF-8 bytes", async () => {
             const stream = new ToBytesStream(["héllo"]);
 
-            const chunks = await collect(stream);
+            const chunks = await collectAsync(stream);
 
             expect(chunks.map((chunk) => Array.from(chunk))).toEqual([
                 [0x68, 0xc3, 0xa9, 0x6c, 0x6c, 0x6f],
@@ -39,7 +30,7 @@ describe(
         test("Should yield the bytes of a Blob part", async () => {
             const stream = new ToBytesStream([new Blob(["hello"])]);
 
-            const chunks = await collect(stream);
+            const chunks = await collectAsync(stream);
 
             expect(chunks.map((chunk) => Array.from(chunk))).toEqual([
                 [0x68, 0x65, 0x6c, 0x6c, 0x6f],
@@ -50,7 +41,7 @@ describe(
             const buffer = new Uint8Array([0x01, 0x02, 0x03]).buffer;
             const stream = new ToBytesStream([buffer]);
 
-            const chunks = await collect(stream);
+            const chunks = await collectAsync(stream);
 
             expect(chunks.map((chunk) => Array.from(chunk))).toEqual([
                 [0x01, 0x02, 0x03],
@@ -63,7 +54,7 @@ describe(
             ]).subarray(1, 4);
             const stream = new ToBytesStream([view]);
 
-            const chunks = await collect(stream);
+            const chunks = await collectAsync(stream);
 
             expect(chunks.map((chunk) => Array.from(chunk))).toEqual([
                 [0x01, 0x02, 0x03],
@@ -75,7 +66,7 @@ describe(
                 .buffer;
             const stream = new ToBytesStream([new DataView(buffer, 1, 3)]);
 
-            const chunks = await collect(stream);
+            const chunks = await collectAsync(stream);
 
             expect(chunks.map((chunk) => Array.from(chunk))).toEqual([
                 [0x01, 0x02, 0x03],
@@ -91,7 +82,7 @@ describe(
                 new Uint8Array([0x63]),
             ]);
 
-            const chunks = await collect(stream);
+            const chunks = await collectAsync(stream);
 
             expect(chunks.map((chunk) => Array.from(chunk))).toEqual([
                 [0x61],

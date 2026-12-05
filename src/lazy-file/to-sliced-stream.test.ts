@@ -5,6 +5,7 @@
 import { describe, expect, test, vi } from "vitest";
 
 import { ToSlicedStream } from "@/lazy-file/to-sliced-stream.js";
+import { collectAsync } from "@/test-utilities/functions/_module.js";
 
 const TOTAL_BYTE_LENGTH = 10;
 
@@ -33,11 +34,8 @@ function createContent(): AsyncIterable<Uint8Array<ArrayBuffer>> {
 async function collect(
     iterable: AsyncIterable<Uint8Array<ArrayBuffer>>,
 ): Promise<Array<number>> {
-    const bytes: Array<number> = [];
-    for await (const chunk of iterable) {
-        bytes.push(...chunk);
-    }
-    return bytes;
+    const chunks = await collectAsync(iterable);
+    return chunks.flatMap((chunk) => [...chunk]);
 }
 
 describe(
