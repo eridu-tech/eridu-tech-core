@@ -2,15 +2,17 @@
 "eridu-tech": minor
 ---
 
-Rework the transaction-context contracts around settings objects and expose all six lifecycle hooks.
+Rework the transaction-context contracts around settings objects and add lifecycle hooks.
 
 - `ITransactionRunner.run()` now takes `TransactionRunSettings` (`{ scope, propagation?, beforeStart?, afterStart? }`) instead of an invocable plus an optional propagation argument.
 - `ITransactionRunner.runStream()` now takes `TransactionStreamSettings` (`{ iterable, propagation?, beforeStart?, afterStart? }`).
-- `TransactionSettings` is the shared shape for both, and a hook is either a plain invocable or an `ITransactionHookObject` (`{ hook, runIfNoTransaction? }`).
-- `ITransactionHooks` exposes `beforeStart()`, `afterStart()`, `beforeCommit()`, `afterCommit()`, `beforeAbort()`, and `afterAbort()`. `TransactionContext`, `MultiTransactionHooks`, `TransactionContextResolver`, and the DI proxies implement them.
+- `TransactionSettings` is the shared shape for both. `beforeStart` and `afterStart` accept one or more hooks (`TransactionHooksInput`), where a hook is either a plain invocable or an `ITransactionHookObject` (`{ hook, runIfNoTransaction? }`).
+- `ITransactionHooks` exposes `beforeCommit()`, `afterCommit()`, `beforeAbort()`, and `afterAbort()`. `TransactionContext`, `MultiTransactionHooks`, `TransactionContextResolver`, and the DI proxies implement them.
+- `AfterCommitSettings` is renamed to `TransactionHookSettings`; `TransactionHook`, `ITransactionHookObject`, and `TransactionHooksInput` are new exported types.
 - Hooks registered for the same phase run in registration order. When no transaction is active, `runIfNoTransaction` (default `true`) decides whether the hook runs immediately or is discarded.
+- `beforeStart` and `afterStart` only run when `REQUIRED` propagation starts a new transaction. When an active transaction is reused, or another propagation mode is used, they are skipped. For `runStream()`, they run when the stream is consumed and starts its own transaction.
 - A `REQUIRED`-propagation stream now commits when the consumer stops reading early.
-- New middlewares: `withBeforeCommitFactory`, `withBeforeAbortFactory`, and `withAfterAbortFactory`.
+- New middlewares: `withBeforeCommitFactory`, `withBeforeAbortFactory`, and `withAfterAbortFactory`; `withAfterCommitFactory` now accepts `TransactionHookSettings`.
 
 ## Hooks
 
