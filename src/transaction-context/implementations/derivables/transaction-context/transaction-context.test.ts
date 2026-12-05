@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { contextToken } from "@/execution-context/contracts/_module-exports.js";
 import { AlsExecutionContextAdapter } from "@/execution-context/implementations/adapters/als-execution-context-adapter/_module-exports.js";
 import { ExecutionContext } from "@/execution-context/implementations/derivables/_module-exports.js";
+import { collectAsync } from "@/test-utilities/functions/_module.js";
 import {
     CommitTransactionError,
     MandatoryPropagationError,
@@ -102,6 +103,24 @@ describe(
                 ).rejects.toBe(failure);
 
                 await expect(readPersons()).resolves.toEqual([]);
+            });
+            test("Should return the value returned by the scope", async () => {
+                const result = await transactionContext.run({
+                    scope: () => Promise.resolve("scope-result"),
+                });
+
+                expect(result).toBe("scope-result");
+            });
+            test("Should leave the context without a transaction after the scope completes", async () => {
+                await transactionContext.run({
+                    scope: async () => {
+                        await insertPerson(1, "eridu");
+                    },
+                });
+
+                expect(transactionContext.isInTransaction).toBe(false);
+                expect(transactionContext.transaction).toBeNull();
+                expect(transactionContext.current).toBe(kysely);
             });
             test("Should reuse the active transaction for a nested run", async () => {
                 await transactionContext.run({
@@ -732,6 +751,168 @@ describe(
                 });
 
                 expect(afterCommit).not.toHaveBeenCalled();
+            });
+        });
+
+        describe("runStream: transaction lifecycle", () => {
+            test("Should pass every iterable value through in order", async () => {
+                const values = await collectAsync(
+                    transactionContext.runStream({
+                        iterable: (async function* () {
+                            await Promise.resolve();
+                            yield 1;
+                            yield 2;
+                        })(),
+                    }),
+                );
+
+                expect(values).toEqual([1, 2]);
+                expect(transactionContext.isInTransaction).toBe(false);
+            });
+            test("Should propagate the iterable error to the stream consumer", async () => {
+                const failure = new Error("iterable failed");
+
+                const error = await collectAsync(
+                    transactionContext.runStream({
+                        iterable: (async function* () {
+                            await Promise.resolve();
+                            yield 1;
+                            throw failure;
+                        })(),
+                    }),
+                ).catch((reason: unknown) => reason);
+
+                expect(error).toBe(failure);
+            });
+            test("Should stop producing values when the stream is closed early", async () => {
+                const produced: Array<number> = [];
+
+                for await (const _value of transactionContext.runStream({
+                    iterable: (async function* () {
+                        await Promise.resolve();
+                        produced.push(1);
+                        yield 1;
+                        produced.push(2);
+                        yield 2;
+                    })(),
+                })) {
+                    break;
+                }
+
+                expect(produced).toEqual([1]);
+            });
+            test("Should reuse the active transaction for a nested runStream", async () => {
+                const values: Array<Array<number>> = [];
+
+                await transactionContext.run({
+                    scope: async () => {
+                        await insertPerson(1, "outer");
+                        values.push(
+                            await collectAsync(
+                                transactionContext.runStream({
+                                    iterable: (async function* () {
+                                        await insertPerson(2, "inner");
+                                        yield 1;
+                                    })(),
+                                }),
+                            ),
+                        );
+                    },
+                });
+
+                expect(values).toEqual([[1]]);
+                await expect(readPersons()).resolves.toEqual([
+                    { id: 1, name: "outer" },
+                    { id: 2, name: "inner" },
+                ]);
+            });
+            test("Should run without a transaction with SUPPORTS propagation", async () => {
+                const wasInTransaction: Array<boolean> = [];
+
+                const values = await collectAsync(
+                    transactionContext.runStream({
+                        propagation: TRANSACTION_PROPAGATION.SUPPORTS,
+                        iterable: (async function* () {
+                            wasInTransaction.push(
+                                transactionContext.isInTransaction,
+                            );
+                            await insertPerson(1, "eridu");
+                            yield 1;
+                        })(),
+                    }),
+                );
+
+                expect(values).toEqual([1]);
+                expect(wasInTransaction).toEqual([false]);
+                await expect(readPersons()).resolves.toEqual([
+                    { id: 1, name: "eridu" },
+                ]);
+            });
+            test("Should throw MandatoryPropagationError with MANDATORY when no transaction is active", async () => {
+                const error = await collectAsync(
+                    transactionContext.runStream({
+                        propagation: TRANSACTION_PROPAGATION.MANDATORY,
+                        iterable: (async function* () {
+                            await Promise.resolve();
+                            yield 1;
+                        })(),
+                    }),
+                ).catch((reason: unknown) => reason);
+
+                expect(error).toBeInstanceOf(MandatoryPropagationError);
+            });
+            test("Should throw NeverPropagationError with NEVER inside a transaction", async () => {
+                const errors: Array<unknown> = [];
+
+                await transactionContext.run({
+                    scope: async () => {
+                        errors.push(
+                            await collectAsync(
+                                transactionContext.runStream({
+                                    propagation: TRANSACTION_PROPAGATION.NEVER,
+                                    iterable: (async function* () {
+                                        await Promise.resolve();
+                                        yield 1;
+                                    })(),
+                                }),
+                            ).catch((reason: unknown) => reason),
+                        );
+                    },
+                });
+
+                expect(errors).toHaveLength(1);
+                expect(errors[0]).toBeInstanceOf(NeverPropagationError);
+            });
+            test("Should not start the transaction until the stream is consumed", async () => {
+                const stream = transactionContext.runStream({
+                    iterable: (async function* () {
+                        await Promise.resolve();
+                        yield 1;
+                    })(),
+                });
+
+                expect(transactionContext.isInTransaction).toBe(false);
+
+                await collectAsync(stream);
+
+                expect(transactionContext.isInTransaction).toBe(false);
+            });
+        });
+
+        describe("runStream: connection state", () => {
+            test("Should leave the context without a transaction after the stream completes", async () => {
+                await collectAsync(
+                    transactionContext.runStream({
+                        iterable: (async function* () {
+                            await Promise.resolve();
+                            yield 1;
+                        })(),
+                    }),
+                );
+
+                expect(transactionContext.isInTransaction).toBe(false);
+                expect(transactionContext.transaction).toBeNull();
+                expect(transactionContext.current).toBe(kysely);
             });
         });
     },

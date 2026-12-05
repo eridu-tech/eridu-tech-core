@@ -22,7 +22,6 @@ import {
     callInvocable,
     getConstructorName,
     isInvocable,
-    OnStreamLifeCycle,
     resolveOneOrMore,
 } from "@/utilities/_module-exports.js";
 
@@ -267,12 +266,12 @@ export class TransactionContext<
     ): Promise<TValue> {
         const { beforeStart, afterStart } = settings;
         return this.#executionContext.run(async () => {
-            await this.#registerHooks("beforeStart", beforeStart);
-            await this.#registerHooks("afterStart", afterStart);
-
             if (this.isInTransaction) {
                 return await callInvocable(asyncInvocable);
             }
+
+            await this.#registerHooks("beforeStart", beforeStart);
+            await this.#registerHooks("afterStart", afterStart);
 
             const trx = await this.#adapter.start();
             if (trx === null) {
@@ -386,14 +385,17 @@ export class TransactionContext<
 
     #runStreamWithRequiredPropagation<TValue>(
         iterable: AsyncIterable<TValue>,
+        hooks: Pick<TransactionSettings, "afterStart" | "beforeStart">,
     ): AsyncIterable<TValue> {
-        return new RunStreamWithRequiredPropagation(
+        return new RunStreamWithRequiredPropagation({
             iterable,
-            this,
-            this.#adapter,
-            this.#executionContext,
-            this.#token,
-        );
+            hooks,
+            transactionConnection: this,
+            adapter: this.#adapter,
+            executionContext: this.#executionContext,
+            token: this.#token,
+            registerHooks: this.#registerHooks,
+        });
     }
 
     #runStreamWithSupportsPropagation<TValue>(
@@ -417,13 +419,14 @@ export class TransactionContext<
     #internalRunStream<TValue>(
         propagation: TransactionPropagation = TRANSACTION_PROPAGATION.REQUIRED,
         iterable: AsyncIterable<TValue>,
+        hooks: Pick<TransactionSettings, "afterStart" | "beforeStart">,
     ): AsyncIterable<TValue> {
         if (propagation === TRANSACTION_PROPAGATION.MANDATORY) {
             return this.#runStreamWithMandatoryPropagation(iterable);
         } else if (propagation === TRANSACTION_PROPAGATION.NEVER) {
             return this.#runStreamWithNeverPropagation(iterable);
         } else if (propagation === TRANSACTION_PROPAGATION.REQUIRED) {
-            return this.#runStreamWithRequiredPropagation(iterable);
+            return this.#runStreamWithRequiredPropagation(iterable, hooks);
         }
         return this.#runStreamWithSupportsPropagation(iterable);
     }
@@ -431,16 +434,10 @@ export class TransactionContext<
     runStream<TValue>(
         settings: TransactionStreamSettings<TValue>,
     ): ReadableStream<TValue> {
-        const { iterable, propagation, beforeStart, afterStart } = settings;
+        const { iterable, propagation, ...hooks } = settings;
 
         return ReadableStream.from(
-            new OnStreamLifeCycle({
-                onBeforeStart: async () => {
-                    await this.#registerHooks("beforeStart", beforeStart);
-                    await this.#registerHooks("afterStart", afterStart);
-                },
-                stream: this.#internalRunStream(propagation, iterable),
-            }),
+            this.#internalRunStream(propagation, iterable, hooks),
         );
     }
 }
