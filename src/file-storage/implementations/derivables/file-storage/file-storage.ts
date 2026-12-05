@@ -25,7 +25,6 @@ import type {
     WritableFileContent,
     WritableFileStream,
 } from "@/file-storage/contracts/_module-exports.js";
-import type { IHttpFile } from "@/http-router/contracts/_module-exports.js";
 import type { ISerdeRegister } from "@/serde/contracts/_module-exports.js";
 import type { IInitizable, OneOrMore } from "@/utilities/_module-exports.js";
 
@@ -254,10 +253,6 @@ export class FileStorage implements IFileStorage, IInitizable {
         setting?: FileUploadUrlSettings,
     ): Promise<string> {
         return this.#fileStorageBase.getSignedUploadUrl(key, setting);
-    }
-
-    saveHttpFiles(httpFiles: OneOrMore<IHttpFile>): Promise<void> {
-        return this.#fileStorageBase.saveHttpFiles(httpFiles);
     }
 
     clear(): Promise<void> {

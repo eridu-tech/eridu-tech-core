@@ -4,7 +4,6 @@
 
 import { FileSize } from "@/file-size/implementations/_module-exports.js";
 import { KeyNotFoundFileError } from "@/file-storage/contracts/_module-exports.js";
-import { HttpFile } from "@/http-router/implementations/derivables/http-router/http-file.js";
 import {
     createStream,
     encode,
@@ -1218,76 +1217,6 @@ export function fileStorageTestSuite(
                         await fileB.getBytes(),
                     ];
                     expect(result).toEqual([null, dataB]);
-                });
-            });
-            describe("method: saveHttpFiles", () => {
-                test("Should persist a single http file under its name", async () => {
-                    const name = "a.txt";
-                    const text = "CONTENT";
-                    const httpFile = new HttpFile(
-                        new File([text], name, { type: "text/plain" }),
-                    );
-
-                    await fileStorage.saveHttpFiles(httpFile);
-
-                    const result = await fileStorage.create(name).getBytes();
-                    expect(result).toEqual(encode(text));
-                });
-                test("Should persist the contentType and fileSize of the http file", async () => {
-                    const name = "a.txt";
-                    const text = "CONTENT";
-                    const httpFile = new HttpFile(
-                        new File([text], name, { type: "text/plain" }),
-                    );
-
-                    await fileStorage.saveHttpFiles(httpFile);
-
-                    const result = await fileStorage.create(name).getMetadata();
-                    expect(result).toEqual({
-                        etag: expect.any(String) as string,
-                        contentType: "text/plain",
-                        fileSize: FileSize.fromBytes(encode(text).byteLength),
-                        updatedAt: expect.any(Date) as Date,
-                    } satisfies FileMetadata);
-                });
-                test("Should persist all http files when given an array", async () => {
-                    const httpFiles = [
-                        new HttpFile(
-                            new File(["CONTENT_A"], "a.txt", {
-                                type: "text/plain",
-                            }),
-                        ),
-                        new HttpFile(
-                            new File(["CONTENT_B"], "b.txt", {
-                                type: "text/plain",
-                            }),
-                        ),
-                    ];
-
-                    await fileStorage.saveHttpFiles(httpFiles);
-
-                    const results = [
-                        await fileStorage.create("a.txt").getBytes(),
-                        await fileStorage.create("b.txt").getBytes(),
-                    ];
-                    expect(results).toEqual([
-                        encode("CONTENT_A"),
-                        encode("CONTENT_B"),
-                    ]);
-                });
-                test("Should overwrite the existing file with the same name", async () => {
-                    const name = "a.txt";
-                    await fileStorage
-                        .create(name)
-                        .put({ data: encode("OLD_CONTENT") });
-                    const httpFile = new HttpFile(
-                        new File(["NEW_CONTENT"], name, { type: "text/plain" }),
-                    );
-
-                    await fileStorage.saveHttpFiles(httpFile);
-
-                    const result = await fileStorage.create(name).getBytes();
-                    expect(result).toEqual(encode("NEW_CONTENT"));
                 });
             });
             describe("method: clear", () => {

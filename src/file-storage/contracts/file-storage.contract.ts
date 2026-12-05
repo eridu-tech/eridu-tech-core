@@ -9,11 +9,6 @@ import type {
     WritableFileContent,
     WritableFileStream,
 } from "@/file-storage/contracts/file.contract.js";
-import type {
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    IHttpFileCollection,
-    IHttpFile,
-} from "@/http-router/contracts/_module-exports.js";
 import type { OneOrMore } from "@/utilities/_module-exports.js";
 
 /**
@@ -201,16 +196,6 @@ export type IWritableFileStorage = {
         key: string,
         settings?: FileUploadUrlSettings,
     ): Promise<string>;
-
-    /**
-     * Saves one or more uploaded HTTP files.
-     *
-     * Each file is stored under its {@link IHttpFile | `IHttpFile`} `name` along with its `contentType` and `fileSize`, overwriting any existing file with the same key.
-     *
-     * @param httpFiles A single HTTP file, or an iterable of HTTP files such as an {@link IHttpFileCollection | `IHttpFileCollection`}
-     * @throws {UnableToPutStreamFileError} If the file storage adapter fails with an unexpected error while writing a file
-     */
-    saveHttpFiles(httpFiles: OneOrMore<IHttpFile>): Promise<void>;
 
     /**
      * @throws {UnableToRemoveByPrefixFileError} If the file storage adapter fails with an unexpected error while removing the files

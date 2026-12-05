@@ -19,7 +19,6 @@ import type {
     WritableFileContent,
     WritableFileStream,
 } from "@/file-storage/contracts/_module-exports.js";
-import type { IHttpFile } from "@/http-router/contracts/_module-exports.js";
 import type { ISerdeRegister } from "@/serde/contracts/_module-exports.js";
 import type { OneOrMore } from "@/utilities/_module-exports.js";
 
@@ -309,17 +308,5 @@ export class FileStorageBase implements IFileStorageBase {
 
     async removeMany(files: OneOrMore<string>): Promise<void> {
         await this.#adapter.removeMany(resolveOneOrMore(files));
-    }
-
-    async saveHttpFiles(httpFiles: OneOrMore<IHttpFile>): Promise<void> {
-        const resolvedHttpFiles = resolveOneOrMore(httpFiles);
-        const promises = resolvedHttpFiles.map(async (httpFile) => {
-            await this.putStream(httpFile.name, {
-                data: httpFile,
-                contentType: httpFile.contentType,
-                fileSize: httpFile.fileSize,
-            });
-        });
-        await Promise.all(promises);
     }
 }
