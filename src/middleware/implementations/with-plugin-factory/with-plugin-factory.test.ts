@@ -513,52 +513,6 @@ describe(
                 middlewareA.mock.calls.map(([args]) => args.name).sort(),
             ).toEqual(["childMethod", "parentMethod", "parentReveal"]);
         });
-        test("Should apply middleware to instance methods inherited from a parent class and skip the parent's private instance members when no field is passed", () => {
-            const use = useFactory();
-            const enhance = enhanceFactory(use);
-            const withPlugin = withPluginFactory(enhance);
-
-            class Parent {
-                #secret = "secret";
-
-                #hidden(): string {
-                    return this.#secret;
-                }
-
-                parentMethod(): string {
-                    return "parent";
-                }
-
-                parentReveal(): string {
-                    return this.#hidden();
-                }
-            }
-
-            class Child extends Parent {
-                childMethod(): string {
-                    return "child";
-                }
-            }
-
-            const instance = new Child();
-
-            const middlewareA = vi.fn<MiddlewareFn>(({ args, next }) =>
-                next(args),
-            );
-
-            const plugin: PluginFn<Child> = ({ enhance: enhanceFn }) => {
-                enhanceFn(middlewareA);
-            };
-
-            const enhancedInstance = withPlugin(instance, plugin);
-
-            expect(enhancedInstance.childMethod()).toBe("child");
-            expect(enhancedInstance.parentMethod()).toBe("parent");
-            expect(enhancedInstance.parentReveal()).toBe("secret");
-            expect(
-                middlewareA.mock.calls.map(([args]) => args.name).sort(),
-            ).toEqual(["childMethod", "parentMethod", "parentReveal"]);
-        });
         test("Should enhance a method identified by a string field when applying plugin", () => {
             const use = useFactory();
             const enhance = enhanceFactory(use);

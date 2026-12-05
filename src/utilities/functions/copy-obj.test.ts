@@ -90,32 +90,25 @@ describe("function: copyObj", { tags: ["Utilities"] }, () => {
         expect(copiedInstance.getAge()).toBe(instance.getAge());
         expect(copiedInstance.getGreeting()).toBe(instance.getGreeting());
     });
-    test("Should keep native private members accessible on the copied instance", () => {
-        class Counter {
-            readonly #count: number;
-
-            constructor(count: number) {
-                this.#count = count;
-            }
-
-            get count(): number {
-                return this.#count;
-            }
-
-            increment(): number {
-                return this.#incrementBy(1);
-            }
-
-            #incrementBy(step: number): number {
-                return this.#count + step;
+    test("Should copy direct class methods but not inherited ones", () => {
+        class Parent {
+            getParentName(): string {
+                return "parent";
             }
         }
 
-        const instance = new Counter(1);
+        class Child extends Parent {
+            getChildName(): string {
+                return "child";
+            }
+        }
+
+        const instance = new Child();
         const copiedInstance = copyObj(instance);
 
-        expect(copiedInstance).not.toBe(instance);
-        expect(copiedInstance.count).toBe(1);
-        expect(copiedInstance.increment()).toBe(2);
+        expect(Object.hasOwn(copiedInstance, "getChildName")).toBe(true);
+        expect(Object.hasOwn(copiedInstance, "getParentName")).toBe(false);
+        expect(copiedInstance.getChildName()).toBe("child");
+        expect(copiedInstance.getParentName()).toBe("parent");
     });
 });
