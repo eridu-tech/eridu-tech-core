@@ -1,5 +1,648 @@
 # @daiso-tech/core
 
+## 0.76.0
+
+### Minor Changes
+
+- fd35dbb: Add `runStream` to the generic pool so a stream can borrow a client for its whole lifetime.
+
+    - `IGenericPoolBase.runStream(stream, client)` binds an `AsyncIterable` to an already acquired client and returns a `ReadableStream` of the same values. The client is released exactly once when the stream ends: after it is drained, when the consumer cancels or stops early, and when the iterable throws. The release is awaited after the wrapped stream has closed, so the client is never handed back midway through teardown.
+    - `runStream` is synchronous and does not acquire a client, so the caller passes one obtained with `acquireOrFail`.
+    - A stream that is never read does not release its client. Call `release` in your own `finally` block when you bind a stream and never consume it.
+    - `QueuePool` releases the client through its stream lifecycle wrapper, and `NoOpPool` returns `ReadableStream.from(stream)`.
+    - `runStream` is part of `IGenericPoolBase` exported from `eridu-tech/generic-pool/contracts`.
+
+- 8aa3579: Add the `eridu-tech/lazy-file` entry point with lazy `Blob` and `File` implementations.
+
+    - `LazyBlob` and `LazyFile` extend the platform `Blob`/`File`, so `instanceof Blob` and `instanceof File` checks keep working.
+    - Content can be provided as `BlobPart[]` or as an already-lazy `{ stream, byteLength }` source; it is read only when the blob/file is consumed.
+    - The full `Blob`/`File` read API is implemented: `size`, `type`, `arrayBuffer()`, `bytes()`, `slice()`, `stream()` and `text()`, with `LazyFile` also exposing `name` and `lastModified`.
+    - `slice()` follows the `Blob.slice()` `start`/`end` rules: negative indexes count from the end, indexes are clamped to the content size, and ranges where `start >= end` produce an empty blob.
+
+- b9ad045: Add `runStream` to the lock so a stream can run while the lock is held for its whole lifetime.
+
+    - `ILock.runStream(stream)` wraps an `AsyncIterable` and returns a `ReadableStream` of its values. The lock is acquired before the first value and released exactly once when the stream ends: after it is drained, when the consumer cancels or stops early (`break`, `reader.cancel()` or `iterator.return()`), and when the iterable throws.
+    - Nothing is acquired until the first value is requested, so building the stream does not lock anything yet.
+    - A failed acquire throws before any value is yielded (`FailedAcquireLockError`, `UnableToAcquireLockError`), and no release is attempted because nothing was acquired.
+    - The release is awaited, so the lock is never given back midway through teardown.
+    - `Lock` and `ProxyLock` implement `runStream`, which is part of `ILock` exported from `eridu-tech/lock/contracts`.
+
+- eff3b8c: Add `runStream` to the execution context so an iterable can run inside a snapshot of the current context.
+
+    - `IExecutionContext.runStream(iterable)` accepts an `Iterable<TValue>` or an `AsyncIterable<TValue>` and returns an iterable of the same kind. It does not consume the source: nothing is pulled until the returned iterable is iterated.
+    - The context is snapshotted when `runStream` is called, not when iteration starts, so a stream created inside `run()` can still be iterated after the run has returned.
+    - Each `next`, `return` and `throw` call on the wrapped iterator runs inside the captured snapshot, so the iterable's own code (for example a generator body) reads and writes that context. The consumer's `for…of`/`for await` body keeps its own context and is not switched to the snapshot.
+    - Mutations made inside the stream apply to the snapshot and never leak into the surrounding context. A `run`, `bind` or nested `runStream` created inside the stream starts from the stream snapshot and leaves it unchanged.
+    - Closing the iteration early (`break` or `iterator.return()`) and throwing into the iterator (`iterator.throw()`) run the iterable's `finally`/`catch` blocks inside the snapshot, so cleanup sees the same context.
+    - `ExecutionContext` and `ProxyExecutionContext` implement `runStream`, and the overloads are part of `IExecutionContext` exported from `eridu-tech/execution-context/contracts`.
+
+- e7c2ec7: Add `runStream` to the semaphore so a stream can run while holding a slot for its whole lifetime.
+
+    - `ISemaphore.runStream(stream)` wraps an `AsyncIterable` and returns a `ReadableStream` of its values. A slot is acquired before the first value and released exactly once when the stream ends: after it is drained, when the consumer cancels or stops early (`break`, `reader.cancel()` or `iterator.return()`), and when the iterable throws.
+    - Nothing is acquired until the first value is requested, so building the stream does not hold a slot yet.
+    - A failed acquire throws before any value is yielded (`LimitReachedSemaphoreError`, `UnableToAcquireSemaphoreError`), and no release is attempted because nothing was acquired.
+    - The release is awaited, so the slot is never given back midway through teardown.
+    - `Semaphore` and `ProxySemaphore` implement `runStream`, which is part of `ISemaphore` exported from `eridu-tech/semaphore/contracts`.
+
+- d72d6b9: Add stream helpers to the shared lock so a stream can run while holding a reader slot or the writer lock for its whole lifetime.
+
+    - `ISharedLock.runReaderStream(stream)` wraps an `AsyncIterable` and returns a `ReadableStream` of its values. A reader slot is acquired before the first value and released exactly once when the stream ends: after it is drained, when the consumer cancels or stops early, and when the iterable throws.
+    - `ISharedLock.runWriterStream(stream)` does the same for the writer lock.
+    - Nothing is acquired until the first value is requested. A failed acquire throws before any value is yielded (`LimitReachedReaderSemaphoreError`, `FailedAcquireWriterLockError`, ...), and no release is attempted because nothing was acquired.
+    - The release is awaited, so the reader slot or writer lock is never given back midway through teardown.
+    - `SharedLock` and `ProxySharedLock` implement both members, which are part of `ISharedLock` exported from `eridu-tech/shared-lock/contracts`.
+
+- 1b200fd: Add `runStream` to the transaction context so an async iterable can be wrapped with a transaction.
+
+    - `ITransactionRunner.runStream(iterable)` wraps an `AsyncIterable` with a transaction and returns a `ReadableStream` of its values. With `REQUIRED` propagation it reuses an active transaction, otherwise starts a new one when the stream is read.
+    - A transaction started by the stream is committed when the stream completes and aborted when the stream fails.
+    - `runStream(propagation, iterable)` accepts an explicit `TransactionPropagation` mode: `SUPPORTS` streams without a transaction, `MANDATORY` fails when none is active, and `NEVER` fails when one is active.
+    - `TransactionContext` and `ProxyTransactionRunner` implement the overloads, which are part of `ITransactionRunner` exported from `eridu-tech/transaction-context/contracts`.
+
+- 94dc22a: Add the Kysely circuit breaker adapter at `eridu-tech/circuit-breaker/kysely-circuit-breaker-adapter`.
+
+    - `KyselyCircuitBreakerAdapter` stores the consecutive, count or sampling breaker state in a `circuitBreaker` table (`KyselyCircuitBreakerAdapterSettings` takes a transaction-aware `Kysely` instance and applies the configured `backoffPolicy` and `circuitBreakerPolicy`). Export `KyselyCircuitBreakerTables` from the same subpath to type the table.
+    - The adapter implements `IAsyncInitizable` and `IAsyncDeinitizable`: call `init()` once to create the table, and `deInit()` to remove it.
+    - Every operation is a single `insert ... on conflict ... returning` statement and never starts a transaction of its own; it joins the ambient transaction of the given `database`. The adapter has been tested with `sqlite` and `postgres`.
+
+- 2a94839: Add `MemoryCircuitBreakerAdapter` at `eridu-tech/circuit-breaker/memory-circuit-breaker-adapter`.
+
+    - `MemoryCircuitBreakerAdapter` owns its storage and applies the configured `CONSECUTIVE`, `COUNT` or `SAMPLING` policy. `MemoryCircuitBreakerAdapterSettings` only takes `backoffPolicy` and `circuitBreakerPolicy`, so no storage wiring is needed.
+    - The adapter implements `IDeinitizable` (`deInit()`, which is synchronous).
+    - State is process-local, so it is shared neither between processes nor across restarts.
+
+- a971300: Add the MongoDB circuit breaker adapter at `eridu-tech/circuit-breaker/mongodb-circuit-breaker-adapter`.
+
+    - `MongodbCircuitBreakerAdapter` stores the consecutive, count or sampling breaker state in a MongoDB collection (`MongodbCircuitBreakerAdapterSettings` takes a transaction-aware `database`, an optional `collectionName` and optional `collectionSettings`) and applies the configured `backoffPolicy` and `circuitBreakerPolicy`.
+    - The adapter implements `IAsyncInitizable` and `IAsyncDeinitizable`: call `init()` once to create the unique `key` index, and `deInit()` to remove the collection.
+    - Every operation is a single MongoDB call and never starts a transaction of its own; it joins the ambient transaction of the given `database`.
+
+- 925d9ed: Consolidate the circuit breaker policy API in `eridu-tech/circuit-breaker/contracts` and remove the `eridu-tech/circuit-breaker/policies` module.
+
+    - `BREAKER_POLICIES`, `ConsecutiveBreakerSettings`, `CountBreakerSettings`, `SamplingBreakerSettings`, their `*SettingsEnum` variants and `CircuitBreakerPolicySettingsEnum` now live in `eridu-tech/circuit-breaker/contracts`. Import them from there instead of `eridu-tech/circuit-breaker/policies`.
+    - The public `ConsecutiveBreaker`, `CountBreaker` and `SamplingBreaker` policy classes, their `resolve*Settings` helpers, the `Serialized*` settings types, `ICircuitBreakerPolicy`, `CircuitBreakerTrackState`, `CircuitBreakerTrackSettings`, `CLOSED_TRANSITIONS`, `HALF_OPEN_TRANSITIONS`, `ClosedTransitions` and `HalfOpenTransitions` are no longer exported; the adapters apply the policy internally.
+    - Per-policy metrics and state types are exported from `eridu-tech/circuit-breaker/contracts` as `ConsecutiveBreakerMetrics`, `CountBreakerMetrics`, `Sample`, `SamplingBreakerMetrics`, `ClosedState`, `HalfOpenState`, `OpenState`, `IsolatedState` and `AllCircuitBreakerState`. `CircuitBreakerClosedState` and `CircuitBreakerHalfOpenState` are renamed to `ClosedState` and `HalfOpenState`.
+    - `ConsecutiveBreakerStateEnum`, `CountBreakerStateEnum`, `SamplingBreakerStateEnum` and `CircuitBreakerStateEnum` describe the stored policy state and are exported from `eridu-tech/circuit-breaker/contracts`.
+
+- 59d8297: Remove the standalone circuit breaker storage adapters and the `ICircuitBreakerStorageAdapter` contract.
+
+    - `ICircuitBreakerStorageAdapter` is gone from `eridu-tech/circuit-breaker/contracts`, and `circuitBreakerStorageAdapterTestSuite` is gone from `eridu-tech/circuit-breaker/test-utilities`. No public contract exposes the storage layer anymore.
+    - `DatabaseCircuitBreakerAdapter` and `DatabaseCircuitBreakerAdapterSettings` are removed, together with the `eridu-tech/circuit-breaker/database-circuit-breaker-adapter` subpath. Use `MemoryCircuitBreakerAdapter`, `MongodbCircuitBreakerAdapter` or `KyselyCircuitBreakerAdapter` instead.
+    - `MongodbCircuitBreakerStorageAdapter`, `KyselyCircuitBreakerStorageAdapter` (including its Postgres and SQLite backends), `MemoryCircuitBreakerStorageAdapter` and `NoOpCircuitBreakerStorageAdapter` and their settings types are removed, together with their package subpaths. There is no storage-adapter plug-in point left; every adapter owns its own persistence.
+
+- c2eeac7: Give the DI lifecycle hooks stage-explicit names and let a registration enhance the instance it produces.
+
+    - `ServiceHooks`: `onInit` is renamed to `onAfterInit` and `onDeInit` to `onBeforeDeInit`. Both still receive the resolved singleton instance.
+    - `IContainerHooks`: the `onInit(deps, listener)` / `onInit(listener)` overloads become `onAfterInit(...)`, and the `onDeInit(...)` overloads become `onBeforeDeInit(...)`. Registering a container hook after `init()`, or inside `run()`, still throws `InvalidMethodCallDiError`.
+    - `ServiceEnhancer` adds an optional `enhance` callback to factory (all lifetimes), value and alias registrations. It receives the instance the registration produces and returns the instance that replaces it.
+    - `enhance` is synchronous and runs each time an instance is produced: once for a singleton, once per scope, and on every transient resolution. An alias enhances only its own resolution.
+    - Hooks and injected dependencies see the enhanced instance.
+    - The eager `Container` implements the renames and `enhance`; everything is exported from `eridu-tech/di/contracts`.
+
+    ## Before and after
+
+    **Before**
+
+    ```ts
+    container.registerFactory({
+        token: Cache,
+        factory: () => new MemoryCacheAdapter(),
+        deps: {},
+        lifetime: LIFETIME.SINGLETON,
+        onInit: (cache) => cache.warmUp(),
+        onDeInit: (cache) => cache.clear(),
+    });
+
+    const cache = withPlugin(
+        container.resolveOrFail(Cache),
+        withCachePrefix("app:"),
+    );
+    ```
+
+    **After**
+
+    ```ts
+    container.registerFactory({
+        token: Cache,
+        factory: () => new MemoryCacheAdapter(),
+        deps: {},
+        lifetime: LIFETIME.SINGLETON,
+        onAfterInit: (cache) => cache.warmUp(),
+        onBeforeDeInit: (cache) => cache.clear(),
+        // Applied by the container; consumers get the enhanced instance
+        enhance: withPlugin<ICacheAdapter>(withCachePrefix("app:")),
+    });
+    ```
+
+    ## Enhancing a registration
+
+    `enhance` receives the instance the registration produces and returns the instance that replaces it. The curried `withPlugin(plugins)` fits that shape, so it can be passed directly, as in the factory registration above, and it works the same on value and alias registrations:
+
+    ```ts
+    container.registerValue({
+        token: CONFIG,
+        value: rawConfig,
+        enhance: withPlugin(withConfigDefaults()),
+    });
+    ```
+
+    If the service is a function, use the curried `use(middlewares)` instead. It returns the same `(instance) => instance` shape:
+
+    ```ts
+    container.registerFactory({
+        token: LOAD_USER,
+        factory: () => {
+            return (id: string) => {
+                return userRepository.find(id);
+            };
+        },
+        deps: { userRepository: UserRepository },
+        lifetime: LIFETIME.SINGLETON,
+        enhance: use(withLogging),
+    });
+    ```
+
+    Both `withPlugin` and `use` accept one plugin or middleware, or an array of them.
+
+- 17feaae: Add arithmetic helpers to `FileSize` so sizes can be combined without converting to bytes by hand.
+
+    - `FileSize.fromFileSize(fileSize)` creates a `FileSize` from any `IFileSize` implementation.
+    - `addBytes`, `addKiloBytes`, `addMegaBytes`, `addGigaBytes`, `addTeraBytes`, `addPetaBytes` and `addFileSize` increase the size and return a new `FileSize`.
+    - `subtractBytes`, `subtractKiloBytes`, `subtractMegaBytes`, `subtractGigaBytes`, `subtractTeraBytes`, `subtractPetaBytes` and `subtractFileSize` decrease the size and return a new `FileSize`.
+    - `multiply(factor)` and `divide(divisor)` scale the size and round the result to whole bytes.
+    - Results are never negative: sizes that would go below zero are clamped to `0`, matching the existing constructor behavior.
+
+    `FileSize` is exported from `eridu-tech/file-size`.
+
+- c92b54c: Give `IFileStorage` a flat, key-based API next to the `IFile` handle API.
+
+    - The contract is split into `IReadableFileStorage`, `IWritableFileStorage`, `IFileStorageBase` (`IReadableFileStorage & IWritableFileStorage`) and `IFileStorage` (`IFileStorageBase & IFileFactory`). `create(key)` is unchanged.
+    - Read methods take a key: `getText`, `getTextOrFail`, `getBytes`, `getBytesOrFail`, `getArrayBuffer`, `getArrayBufferOrFail`, `getReadableStream`, `getReadableStreamOrFail`, `getMetadata`, `getMetadataOrFail`, `exists`, `missing`, `getPublicUrl` and `getSignedDownloadUrl(key, settings?)`. The non-`OrFail` variants return `null` when the key is missing; the `OrFail` ones throw `KeyNotFoundFileError`.
+    - Write methods take a key: `put(key, content)`, `putStream(key, stream)`, `copy(source, destination)`, `copyOrFail`, `move`, `moveOrFail`, `getSignedUploadUrl(key, settings?)`, `clear` and `removeMany`.
+    - `put`, `putStream` and the URL methods apply the same storage-level defaults (`application/octet-stream` content type, plus the configured content disposition, encoding, cache control and content language) and throw the same `UnableTo*FileError` errors as the `IFile` methods, so both APIs behave identically.
+    - `IFile` is now a thin key-bound view over the flat implementation, so the handle and flat APIs cannot drift apart. Serde round-tripping through `FileSerdeTransformer` is unchanged.
+
+    Breaking changes:
+
+    - `removeMany(files)` now takes `OneOrMore<string>` (keys only) and no longer accepts `IFile` values. Pass `file.key` instead.
+    - `FileDownloadUrlOptions` is renamed to `FileDownloadUrlSettings` and `FileUploadUrlOptions` to `FileUploadUrlSettings`.
+    - `IFile` is split into `IReadableFile` + `IWritableFile`, with `IFile` remaining their intersection. `IFile` members are unchanged.
+
+    The new storage contracts are exported from `eridu-tech/file-storage/contracts`.
+
+    ## Before and after
+
+    ```ts
+    // Before
+    const file = fileStorage.create("avatar.png");
+    await file.put({ data });
+    const bytes = await file.getBytes();
+    await fileStorage.removeMany([file, otherFile]);
+
+    // After
+    await fileStorage.put("avatar.png", { data });
+    const bytes = await fileStorage.getBytes("avatar.png");
+    await fileStorage.removeMany(["avatar.png", otherFile.key]);
+    ```
+
+- fd35dbb: `FtpFactory.destroy` now waits for the client connection to close.
+
+    - `destroy(client)` returns `Promise<void>` and resolves only after the FTP control socket has emitted `close`, so a destroyed client is fully shut down before the pool frees the resource slot and creates or hands out another one.
+    - `Client.close()` from `basic-ftp` is synchronous and only starts the teardown, so the previous `void` implementation released the slot while the socket was still closing.
+    - `IResourceFactory.destroy` already accepts `Promisable<void>`, so the resource factory contract is unchanged. Only direct callers of `FtpFactory.destroy` are affected: they must `await` the returned promise if they relied on the connection being gone afterwards.
+
+- fd06350: `KyselyLockAdapterSettings` takes a transaction-aware `database` instead of a `transactionContext`.
+
+    - `new KyselyLockAdapter({ database })` accepts either a `Kysely<KyselyLockTables>` instance or an `ITransactionContext<Kysely<KyselyLockTables>>`. A plain `Kysely` instance is wrapped in a no-op transaction context, so a single-database setup no longer has to build a `TransactionContext`. Passing a `TransactionContext` behaves as before: the adapter's operations join the context's active transaction.
+    - The `transactionContext` setting is gone. Rename it to `database` and pass either the context or its underlying `Kysely` instance.
+
+- ccd94e2: `KyselySemaphoreAdapterSettings` takes a transaction-aware `database` instead of a `transactionContext`, and the adapter stores its slots as JSON.
+
+    - `new KyselySemaphoreAdapter({ database })` accepts either a `Kysely<KyselySemaphoreTables>` instance or an `ITransactionContext<Kysely<KyselySemaphoreTables>>`. A plain `Kysely` instance is wrapped in a no-op transaction context, so a single-database setup no longer has to build a `TransactionContext`. Passing a `TransactionContext` behaves as before: the adapter's operations join the context's active transaction.
+    - The `transactionContext` setting is gone. Rename it to `database` and pass either the context or its underlying `Kysely` instance.
+    - The `semaphoreSlot` table is gone. `init()` now creates a single `semaphore` table with four columns: `key`, `limit`, a JSON `slots` column (`{ id, expiration }[]`) and an `expiration` column (`double precision` on postgres, `real` on sqlite, or null), and the `KyselySemaphoreTables` type only has the `semaphore` key. Existing deployments must recreate the tables (or migrate their rows) before using the new schema.
+    - Every adapter operation is now a single SQL statement. `acquire`, `release` and `refresh` use one atomic `INSERT ... ON CONFLICT DO UPDATE`/`UPDATE ... RETURNING` that reads and writes the JSON slots in place, so no transaction or read-modify-write round trip is needed.
+    - The `expiration` column mirrors the MongoDB adapter's `expiration` field. It holds the latest acquired slot expiration while at least one slot is held, a past timestamp when no slot is held anymore and `null` when one of the slots never expires.
+    - `removeAllExpired` deletes the semaphores whose `expiration` is in the past, so it relies on the `semaphore_expiration` index instead of inspecting the JSON slots. Call it periodically (for example, using a cron job).
+
+- 8b1ccae: `KyselySharedLockAdapterSettings` takes a transaction-aware `database` instead of a `transactionContext`, and the adapter stores the whole shared-lock state in a single table.
+
+    - `new KyselySharedLockAdapter({ database })` accepts either a `Kysely<KyselySharedLockTables>` instance or an `ITransactionContext<Kysely<KyselySharedLockTables>>`. A plain `Kysely` instance is wrapped in a no-op transaction context, so a single-database setup no longer has to build a `TransactionContext`.
+    - The `transactionContext` setting is gone. Rename it to `database` and pass either the context or its underlying `Kysely` instance.
+    - The `writerLock` and `readerSemaphore` tables are gone. `init()` now creates a single `sharedLock` table with four columns: `key`, a JSON `writerLock` column (`{ owner, expiration }` or null), a JSON `readerSemaphore` column (`{ limit, slots }` or null) and an `expiration` column (`double precision` on postgres, `real` on sqlite, or null). `KyselySharedLockTables` only has the `sharedLock` key, and `KyselyWriterLockTable`, `KyselyReaderSemaphoreTable` and `KyselyReaderSemaphoreSlotTable` are replaced by `KyselyWriterLockEntry`, `KyselyReaderSemaphoreEntry` and `KyselyReaderSemaphoreSlotEntry`. Existing deployments must recreate the tables (or migrate their rows) before using the new schema.
+    - Every adapter operation is now a single SQL statement that reads and writes both JSON columns in place, so writer and reader acquisitions serialize on the same row and no transaction or read-modify-write round trip is needed.
+    - The `expiration` column mirrors the MongoDB adapter's `expiration` field. It holds the writer expiration while a writer holds the lock, the latest unexpired reader slot expiration while readers hold it, a past timestamp when no slot is held anymore and `null` when the state never expires. Releasing a writer or forcing a release deletes the row.
+    - `removeAllExpired` deletes the rows whose `expiration` is in the past, so it relies on the `sharedLock_expiration` index instead of inspecting the JSON columns. Call it periodically (for example, using a cron job).
+
+- f987888: Expand the middleware contracts in `eridu-tech/middleware/contracts` with overloaded signatures, curried forms, and a plugin helper that can wrap every method at once.
+
+    - `Use` now has two overloads: `use(invocable, middlewares)` behaves as before, and the curried `use(middlewares)` returns a function that takes the invocable, so one middleware chain can be reused across several invocables.
+    - `WithPlugin` gains the matching curried form: `withPlugin(plugins)` returns `(instance: TInstance) => TInstance`, letting a set of plugins be defined once and applied to many instances. Plugins still run last-to-first.
+    - `Enhance` accepts a call without a field: `enhance(instance, middlewares)` wraps every method of the instance in place. Existing `enhance(instance, field, middlewares)` calls are unchanged.
+    - `PluginEnhance` mirrors that overload, so a plugin can call `enhance(middlewares)` to wrap every method of the instance it received.
+    - The `enhance` handed to plugins no longer requires the adapter as its first argument. `PluginArgs` exposes a pre-bound `enhance`, so plugins call `enhance(field, middlewares)` instead of `enhance(adapter, field, middlewares)`, and the copy being configured is implied.
+    - Wrapping every method only affects methods: non-function members, accessors and JS private (`#`) members are skipped, while static methods and methods inherited from parent classes are included.
+    - The copy that plugins enhance keeps the private (`#`) state of methods and accessors declared on the instance's own class, because they are rebound to the original instance. Inherited methods stay on the prototype chain, so an inherited method that relies on its declaring class's private state cannot run against that copy.
+    - The contracts that used a single call signature are now object types with one documented block per overload, so each form is described where it is used and the type-level JSDoc is much shorter.
+
+    ## Before and after
+
+    ### `PluginArgs`: an argument object, with `enhance` already bound to the adapter
+
+    **Before**
+
+    ```ts
+    // Plugins received the instance, the unbound enhance utility and the class name
+    const plugin: PluginFn<MyService> = (instance, enhance) => {
+        enhance(instance, "save", withLogging);
+    };
+    ```
+
+    **After**
+
+    ```ts
+    // Plugins receive an object; enhance already targets the copy being configured
+    const plugin: PluginFn<MyService> = ({ enhance }) => {
+        enhance("save", withLogging);
+        enhance(withLogging); // every method
+    };
+    ```
+
+    ### `use`: a curried middleware chain
+
+    **Before**
+
+    ```ts
+    // The invocable had to be present when the chain was built
+    const load = use((id: string) => Promise.resolve(id), withLogging);
+    ```
+
+    **After**
+
+    ```ts
+    // Build the chain once and reuse it for any invocable of the same signature
+    const wrap = use<[id: string], Promise<string>>(withLogging);
+    const load = wrap((id: string) => Promise.resolve(id));
+    ```
+
+    ### `withPlugin`: curried plugins
+
+    **Before**
+
+    ```ts
+    const configured = withPlugin(service, loggingPlugin);
+    ```
+
+    **After**
+
+    ```ts
+    // The type parameter is explicit because plugins are excluded from inference
+    const configure = withPlugin<MyService>(loggingPlugin);
+    const configured = configure(service);
+    ```
+
+    ### `enhance`: every method in a single call
+
+    **Before**
+
+    ```ts
+    enhance(service, "save", withLogging);
+    enhance(service, "load", withLogging);
+    ```
+
+    **After**
+
+    ```ts
+    // Includes static methods and methods inherited from parent classes
+    enhance(service, withLogging);
+    ```
+
+- b1ad2f9: Add the MongoDB event bus adapter.
+
+    ## Features
+    - `MongodbEventBusAdapter` dispatches events by inserting documents into a MongoDB collection and listens to them through a change stream, so multiple processes connected to the same database and collection receive every event.
+    - The adapter accepts `collectionName`, `collectionSettings` and `transactionHooks` settings, and implements `deInit` for cleanup.
+    - The `database` setting is transaction aware, so a `TransactionContext` can be supplied to insert dispatched events within the active transaction.
+    - Import it from `eridu-tech/event-bus/mongodb-event-bus-adapter`.
+
+- 9d9840e: Add the PostgreSQL event bus adapter at `eridu-tech/event-bus/postgres-event-bus-adapter`.
+
+    - `PostgresEventBusAdapter` uses a single `LISTEN`/`NOTIFY` channel (configurable through `channelName`, default `eridu_tech_event_bus`) instead of one channel per event name. The channel identifier is escaped before it is interpolated into the `LISTEN`/`UNLISTEN` statements, so names with spaces, quotes, dots or mixed case are valid.
+    - The adapter starts listening when the first listener is added and stops when the last one is removed. Removing one of several listeners keeps the channel subscribed for the remaining listeners.
+    - Every notification carries the event name next to the event payload. Payloads are serialized with the provided `serde` and published through the parameterized `pg_notify($1, $2)` call, so any UTF-8 event name — including empty or very long names — can be used without hashing or truncation.
+    - `PostgresEventBusAdapterSettings` takes a `pg` `Client`, a `serde`, an optional `channelName` and optional `transactionHooks` that defer dispatching until the active transaction commits.
+    - Requires the `pg` package to be installed alongside `eridu-tech`.
+
+- a4ee50f: Add the Kysely rate limiter adapter at `eridu-tech/rate-limiter/kysely-rate-limiter-adapter` for SQLite and Postgres.
+
+    - `KyselyRateLimiterAdapter` stores the fixed-window or sliding-window state in one `rateLimiter` table whose `data` column is JSON (`jsonb` on Postgres, `json` on SQLite). `KyselyRateLimiterAdapterSettings` takes a transaction-aware `database` plus the optional `backoffPolicy` and `rateLimiterPolicy`.
+    - `KyselyRateLimiterTables` and `KyselyRateLimiterEntryTable` are exported so the database can be typed with `new Kysely<KyselyRateLimiterTables>()`.
+    - The adapter implements `IAsyncInitizable`, `IAsyncDeinitizable` and `IAsyncPrunable`: call `init()` once to create the table and its expiration index, `deInit()` to drop them, and `removeAllExpired()` to delete expired entries.
+    - The adapter is transaction aware: it reads and writes through the ambient transaction of the given `database` and never starts a transaction of its own.
+
+- a4ee50f: Add `MemoryRateLimiterAdapter` at `eridu-tech/rate-limiter/memory-rate-limiter-adapter`.
+
+    - `MemoryRateLimiterAdapter` owns its storage and applies the configured `FIXED_WINDOW` or `SLIDING_WINDOW` policy. `MemoryRateLimiterAdapterSettings` only takes `backoffPolicy` and `rateLimiterPolicy`, so no storage wiring is needed.
+    - The adapter implements `IDeinitizable` (`deInit()`) and `IPrunable` (`removeAllExpired()`). Both are synchronous.
+    - State is process-local, so it is shared neither between processes nor across restarts.
+
+- a4ee50f: Add the MongoDB rate limiter adapter at `eridu-tech/rate-limiter/mongodb-rate-limiter-adapter`.
+
+    - `MongdobRateLimiter` stores the fixed-window or sliding-window state in a MongoDB collection (`MongodbRateLimiterSettings` takes a transaction-aware `database`, an optional `collectionName` and optional `collectionSettings`) and applies the configured `backoffPolicy` and `rateLimiterPolicy`.
+    - The adapter implements `IAsyncInitizable` and `IAsyncDeinitizable`: call `init()` once to create the `key` and `expiration` indexes, and `deInit()` to remove the collection.
+    - Every operation is a single MongoDB call and never starts a transaction of its own; it joins the ambient transaction of the given `database`.
+
+- a4ee50f: Consolidate the rate limiter policy API in `eridu-tech/rate-limiter/contracts` and remove the `eridu-tech/rate-limiter/policies` module.
+
+    - `LIMITER_POLICIES`, `FixedWindowLimiterSettings`, `SlidingWindowLimiterSettings`, `FixedWindowLimiterSettingsEnum`, `SlidingWindowLimiterSettingsEnum` and `RateLimiterPolicySettingsEnum` now live in `eridu-tech/rate-limiter/contracts`. Import them from there instead of `eridu-tech/rate-limiter/policies`.
+    - The public `FixedWindowLimiter` and `SlidingWindowLimiter` policy classes, their `resolve*Settings`/`serialize*Settings` helpers, the `Serialized*` settings types and the `IRateLimiterPolicy` contract are no longer exported; the adapters apply the policy internally.
+    - Per-policy metrics and state types are exported from `eridu-tech/rate-limiter/contracts` as `FixedWindowLimiterMetrics`, `SlidingWindowLimiterMetrics`, `AllowedState`, `BlockedState` and `AllRateLimiterState`. `FixedWindowLimiterState` and `SlidingWindowLimiterState` are renamed to `FixedWindowLimiterMetrics` and `SlidingWindowLimiterMetrics`.
+    - `FixedWindowLimiterStateEnum`, `SlidingWindowLimiterStateEnum` and `RateLimiterStateEnum` describe the stored policy state and are exported from `eridu-tech/rate-limiter/contracts`.
+
+- a4ee50f: Remove the standalone rate limiter storage adapters and the `IRateLimiterStorageAdapter` contract.
+
+    - `IRateLimiterStorageAdapter` and `IRateLimiterStorageAdapterTransaction` are gone from `eridu-tech/rate-limiter/contracts`, and `rateLimiterStorageAdapterTestSuite` is gone from `eridu-tech/rate-limiter/test-utilities`. No public contract exposes the storage layer anymore.
+    - `DatabaseRateLimiterAdapter` and `DatabaseRateLimiterAdapterSettings` are removed, together with the `eridu-tech/rate-limiter/database-rate-limiter-adapter` subpath. Use `MemoryRateLimiterAdapter`, `MongdobRateLimiter` or `KyselyRateLimiterAdapter` instead.
+    - `MongodbRateLimiterStorageAdapter`, `KyselyRateLimiterStorageAdapter` (including its Postgres and SQLite backends), `MemoryRateLimiterStorageAdapter` and `NoOpRateLimiterStorageAdapter` and their settings types are removed, together with their package subpaths. There is no storage-adapter plug-in point left; every adapter owns its own persistence.
+    - `IRateLimiterData` is no longer exported from `eridu-tech/rate-limiter/contracts`.
+
+- 675742a: Update `RedisCircuitBreakerAdapter` to work with Redis Cluster and fix its backoff delays.
+
+    ## Breaking changes
+    - The adapter implements `IInitizable`: call `init()` once before the first operation. Calling `init()` more than once is a no-op.
+    - Keys are wrapped in a Redis hash tag by default, so state written by older versions lives under the old key name. See **Redis Cluster support** below.
+
+    ## Redis Cluster support
+    - Accepts either a standalone ioredis `Redis` client or an ioredis `Cluster` client.
+    - Uses Redis Cluster shard keys (hash tags) by default: `user` is stored as `{user}`, so keys with the same name share one hash slot. Pass `useShardingKey: false` to keep the plain key; keys that already contain a hash tag are not wrapped twice.
+
+    ## Bug fixes and improvements
+    - The exponential, linear and polynomial backoff delays evaluated in Redis now match their in-process counterparts. The exponential delay was computed as `min(maxDelay, minDelay, multiplier^attempt)` instead of `min(maxDelay, minDelay * multiplier^attempt)`, which produced delays far below the configured minimum.
+
+- fa52374: Rename the Redis event bus adapter and fix listener removal.
+
+    ## Breaking changes
+    - `RedisPubSubEventBusAdapter` is now `RedisEventBusAdapter`, and `RedisPubSubEventBusAdapterSettings` is now `RedisEventBusAdapterSettings`.
+    - The package subpath `eridu-tech/event-bus/redis-pub-sub-event-bus-adapter` is now `eridu-tech/event-bus/redis-event-bus-adapter`.
+    - Channel names are wrapped in a Redis hash tag by default, so publishers outside this adapter must publish to the hashed channel name, e.g. `{event}`. See **Redis Cluster support** below.
+
+    ## Bug fixes
+    - **Removing one listener no longer disables the others.** `removeListener` used to call `unsubscribe(eventName)` on every removal, which unsubscribes the whole Redis channel. It now unsubscribes only when the last listener for that event is removed.
+    - **A single Redis message no longer invokes listeners multiple times.** The `"message"` handler used to be registered again on every `addListener` call, so each message ran through every registered copy of the handler. It is now registered once, and `addListener` subscribes only when the first listener for an event is added.
+
+    ## Tests
+    - The adapter test suite now covers two listeners on one event, removing one, and the remaining listener still receiving the event.
+
+    ## Redis Cluster support
+    - Accepts either a standalone ioredis `Redis` client or an ioredis `Cluster` client.
+    - Uses Redis Cluster shard keys (hash tags) by default: `event` becomes `{event}`, and the adapter publishes and subscribes with `SPUBLISH`/`SSUBSCRIBE`, so sharded pub/sub works on Redis Cluster. Pass `useShardingKey: false` to keep the plain channel name; channel names that already contain a hash tag are not wrapped twice.
+    - Tests cover the hashed channel names and event delivery through a cluster client.
+
+- 675742a: Update `RedisLockAdapter` to mirror `MemoryLockAdapter` and to work with Redis Cluster.
+
+    ## Breaking changes
+    - The adapter now takes `RedisLockAdapterSettings`, so the Redis client is passed as `database`:
+
+        ```ts
+        const adapter = new RedisLockAdapter({ database: redis });
+        adapter.init();
+        ```
+
+    - The adapter implements `IInitizable`: call `init()` once before the first operation. Calling `init()` more than once is a no-op.
+    - The lock key stores `{ owner, expiration }` as JSON instead of the bare owner id, so state written by older versions is not readable. Drain in-flight locks before upgrading.
+    - Keys are wrapped in a Redis hash tag by default, so state written by older versions lives under the old key name. See **Redis Cluster support** below.
+
+    ## Redis Cluster support
+    - Accepts either a standalone ioredis `Redis` client or an ioredis `Cluster` client.
+    - Uses Redis Cluster shard keys (hash tags) by default: `lock` is stored as `{lock}`, so keys with the same name share one hash slot. Pass `useShardingKey: false` to keep the plain key; keys that already contain a hash tag are not wrapped twice.
+
+    ## Bug fixes and improvements
+    - Expirations are unix timestamps in milliseconds and the key TTL is relative, so clock drift between the application and the Redis server no longer expires the lock early.
+    - Re-acquiring a lock you already own updates its stored expiration, and `getState` reads the expiration from the stored state instead of `PEXPIRETIME`.
+
+- 675742a: Update `RedisRateLimiterAdapter` to work with Redis Cluster and fix its expiry and backoff handling.
+
+    ## Breaking changes
+    - The adapter implements `IInitizable`: call `init()` once before the first operation. Calling `init()` more than once is a no-op.
+    - Keys are wrapped in a Redis hash tag by default, so state written by older versions lives under the old key name. See **Redis Cluster support** below.
+
+    ## Redis Cluster support
+    - Accepts either a standalone ioredis `Redis` client or an ioredis `Cluster` client.
+    - Uses Redis Cluster shard keys (hash tags) by default: `user` is stored as `{user}`, so keys with the same name share one hash slot. Pass `useShardingKey: false` to keep the plain key; keys that already contain a hash tag are not wrapped twice.
+
+    ## Bug fixes and improvements
+    - The adapter no longer drops stored attempts when the Redis server clock runs ahead of the application clock. Entries were written with an absolute expiry taken from the application clock, so with enough clock drift the key expired the moment it was written and the limiter silently reset on every call. Expiry is now relative.
+    - The exponential, linear and polynomial backoff delays evaluated in Redis now match their in-process counterparts. The exponential delay was computed as `min(maxDelay, minDelay, multiplier^attempt)` instead of `min(maxDelay, minDelay * multiplier^attempt)`, which produced delays far below the configured minimum.
+
+- 675742a: Update `RedisSemaphoreAdapter` to mirror `MemorySemaphoreAdapter` and to work with Redis Cluster.
+
+    ## Breaking changes
+    - The adapter now takes `RedisSemaphoreAdapterSettings`, so the Redis client is passed as `database`:
+
+        ```ts
+        const adapter = new RedisSemaphoreAdapter({ database: redis });
+        adapter.init();
+        ```
+
+    - The adapter implements `IInitizable`: call `init()` once before the first operation. Calling `init()` more than once is a no-op.
+    - Keys are wrapped in a Redis hash tag by default, so state written by older versions lives under the old key names. See **Redis Cluster support** below.
+
+    ## Redis Cluster support
+    - Accepts either a standalone ioredis `Redis` client or an ioredis `Cluster` client.
+    - Uses Redis Cluster shard keys (hash tags) by default: the semaphore stores its state under `{key}` and `{key}__limit`, so both keys share one hash slot. Pass `useShardingKey: false` to keep the plain keys; keys that already contain a hash tag are not wrapped twice.
+
+    ## Bug fixes and improvements
+    - Expirations are unix timestamps in milliseconds and the key TTLs are relative, so clock drift between the application and the Redis server no longer expires state early.
+    - The semaphore keys now actually receive a TTL: the previous max-expiration lookup read the score-0 range, so keys with only expirable slots never expired.
+    - The limit is reset by the next acquire once every slot has been released or has expired, matching `MemorySemaphoreAdapter`.
+
+- 675742a: Update `RedisSharedLockAdapter` to mirror `MemorySharedLockAdapter` and to work with Redis Cluster.
+
+    ## Breaking changes
+    - The adapter now takes `RedisSharedLockAdapterSettings`, so the Redis client is passed as `database`:
+
+        ```ts
+        const adapter = new RedisSharedLockAdapter({ database: redis });
+        adapter.init();
+        ```
+
+    - The adapter implements `IInitizable`: call `init()` once before the first operation. Calling `init()` more than once is a no-op.
+    - The writer lock stores `{ owner, expiration }` as JSON instead of the bare owner id, so state written by older versions is not readable. Drain in-flight locks before upgrading.
+    - Keys are wrapped in a Redis hash tag by default, so state written by older versions lives under the old key names. See **Redis Cluster support** below.
+
+    ## Redis Cluster support
+    - Accepts either a standalone ioredis `Redis` client or an ioredis `Cluster` client.
+    - Uses Redis Cluster shard keys (hash tags) by default: the shared lock stores its state under `{key}__writer`, `{key}__reader` and `{key}__reader__limit`, so all keys share one hash slot. Pass `useShardingKey: false` to keep the plain keys; keys that already contain a hash tag are not wrapped twice.
+
+    ## Bug fixes and improvements
+    - Expirations are unix timestamps in milliseconds and the key TTLs are relative, so clock drift between the application and the Redis server no longer expires state early. The reader semaphore keys now actually receive a TTL: the previous max-expiration lookup read the score-0 range, so keys with only expirable slots never expired.
+    - An expired writer lock no longer blocks readers, and expired-only reader slots no longer block writers, matching `MemorySharedLockAdapter`.
+
+- 1e4f561: Add `ToLockAdapter`, which exposes a shared lock adapter as a lock adapter.
+
+    - `ToLockAdapter` implements `ILockAdapter` using the writer side of an `ISharedLockAdapter`: `acquire`, `release` and `refresh` map to `acquireWriter`, `releaseWriter` and `refreshWriter`, while `forceRelease` releases the entire shared lock.
+    - `getState` reports the writer lock, so a shared lock held only by readers has no owner and is reported as `null`.
+    - Import it from `eridu-tech/lock/to-lock-adapter`.
+
+- 1e4f561: Add `ToSemaphoreAdapter`, which exposes a shared lock adapter as a semaphore adapter.
+
+    - `ToSemaphoreAdapter` implements `ISemaphoreAdapter` using the reader side of an `ISharedLockAdapter`: the semaphore `slotId` becomes the reader `lockId`, `limit` is forwarded to the shared lock, and `forceReleaseAll` releases the entire shared lock.
+    - `getState` reports the reader semaphore, so a shared lock held by a writer is reported as `null`.
+    - Import it from `eridu-tech/semaphore/to-semaphore-adapter`.
+
+- c42697b: Rework the transaction-context contracts around settings objects and add lifecycle hooks.
+
+    - `ITransactionRunner.run()` now takes `TransactionRunSettings` (`{ scope, propagation?, beforeStart?, afterStart? }`) instead of an invocable plus an optional propagation argument.
+    - `ITransactionRunner.runStream()` now takes `TransactionStreamSettings` (`{ iterable, propagation?, beforeStart?, afterStart? }`).
+    - `TransactionSettings` is the shared shape for both. `beforeStart` and `afterStart` accept one or more hooks (`TransactionHooksInput`), where a hook is either a plain invocable or an `ITransactionHookObject` (`{ hook, runIfNoTransaction? }`).
+    - `ITransactionHooks` exposes `beforeCommit()`, `afterCommit()`, `beforeAbort()`, and `afterAbort()`. `TransactionContext`, `MultiTransactionHooks`, `TransactionContextResolver`, and the DI proxies implement them.
+    - `AfterCommitSettings` is renamed to `TransactionHookSettings`; `TransactionHook`, `ITransactionHookObject`, and `TransactionHooksInput` are new exported types.
+    - Hooks registered for the same phase run in registration order. When no transaction is active, `runIfNoTransaction` (default `true`) decides whether the hook runs immediately or is discarded.
+    - `beforeStart` and `afterStart` only run when `REQUIRED` propagation starts a new transaction. When an active transaction is reused, or another propagation mode is used, they are skipped. For `runStream()`, they run when the stream is consumed and starts its own transaction.
+    - A `REQUIRED`-propagation stream now commits when the consumer stops reading early.
+    - New middlewares: `withBeforeCommitFactory`, `withBeforeAbortFactory`, and `withAfterAbortFactory`; `withAfterCommitFactory` now accepts `TransactionHookSettings`.
+
+    ## Hooks
+
+    ### `beforeStart`
+
+    Runs before the transaction starts.
+
+    ```ts
+    await transactionContext.run({
+        beforeStart: () => metrics.start(),
+        scope: async () => {
+            await repository.save(entity);
+        },
+    });
+    ```
+
+    ### `afterStart`
+
+    Runs after the transaction starts.
+
+    ```ts
+    await transactionContext.run({
+        afterStart: () => metrics.markStarted(),
+        scope: async () => {
+            await repository.save(entity);
+        },
+    });
+    ```
+
+    ### `beforeCommit`
+
+    Runs before the active transaction commits.
+
+    ```ts
+    await transactionContext.run({
+        scope: async () => {
+            await transactionContext.beforeCommit(() => metrics.beforeCommit());
+            await repository.save(entity);
+        },
+    });
+    ```
+
+    ### `afterCommit`
+
+    Runs after the active transaction commits.
+
+    ```ts
+    await transactionContext.run({
+        scope: async () => {
+            await transactionContext.afterCommit(() => metrics.afterCommit());
+            await repository.save(entity);
+        },
+    });
+    ```
+
+    ### `beforeAbort`
+
+    Runs before the active transaction aborts.
+
+    ```ts
+    await transactionContext.run({
+        scope: async () => {
+            await transactionContext.beforeAbort(() => metrics.beforeAbort());
+            throw new Error("abort transaction");
+        },
+    });
+    ```
+
+    ### `afterAbort`
+
+    Runs after the active transaction aborts.
+
+    ```ts
+    await transactionContext.run({
+        scope: async () => {
+            await transactionContext.afterAbort(() => metrics.afterAbort());
+            throw new Error("abort transaction");
+        },
+    });
+    ```
+
+    On the commit path the order is `beforeStart -> afterStart -> beforeCommit -> afterCommit`. On the abort path it is `beforeStart -> afterStart -> beforeAbort -> afterAbort`.
+
+    ## Before and after
+
+    ```ts
+    // Before
+    await transactionContext.run(TRANSACTION_PROPAGATION.REQUIRED, async () => {
+        await repository.save(entity);
+    });
+
+    // After
+    await transactionContext.run({
+        propagation: TRANSACTION_PROPAGATION.REQUIRED,
+        scope: async () => {
+            await repository.save(entity);
+        },
+    });
+    ```
+
+- a4ee50f: Rename the asynchronous pruning contract and add a synchronous variant in `eridu-tech/utilities/contracts`.
+
+    - The `IPrunable` contract whose `removeAllExpired()` returned a `Promise` is renamed to `IAsyncPrunable`.
+    - `IPrunable` now describes synchronous pruning with `removeAllExpired(): void`.
+    - `MongodbLockAdapter`, `MongodbSemaphoreAdapter`, `MongodbSharedLockAdapter`, `MongodbCircuitBreakerStorageAdapter`, `MemoryLockAdapter`, `MemorySemaphoreAdapter`, `MemorySharedLockAdapter`, `MemoryCacheAdapter`, `KyselyLockAdapter`, `KyselySemaphoreAdapter`, `KyselySharedLockAdapter` and `KyselyCacheAdapter` now implement `IAsyncPrunable`, so annotations using `IPrunable` for them must be updated.
+
+- 33b52d5: Add the `withTempFileStorage` WinterTC middleware for parsing `multipart/form-data` requests into temp storage.
+
+    - `withTempFileStorage({ adapter, multipartSettings?, createFileId? })` parses the request before the next handler, writes file parts through an `ITempFileStorageAdapter`, and passes a `ParsedMultipartRequest` whose `formData()` returns the already-parsed fields. Non-multipart requests are passed through unchanged.
+    - `multipartSettings` accepts `FileSize` values for `maxHeaderSize`, `maxFileSize` and `maxTotalSize` plus `maxParts`. Defaults match `parseMultipartRequest`: an 8 KB header, 2 MB per part, 1000 parts and `maxFileSize × 20 + 1 MB` in total.
+    - File parts are stored under generated ids and exposed as `LazyFile` values, so fields can be read without buffering the upload.
+    - An unparsable body throws `MultipartParsingError` with the parser error as `cause`; a stored file that has disappeared throws `TempFileNotFoundError`.
+    - `ITempFileStorageAdapter` is exported from `eridu-tech/http-router/contracts`, the middleware from `eridu-tech/http-router/middlewares`, and `eridu-tech/http-router/to-temp-file-storage-adapter` exports `ToTempFileStorageAdapter`, which reuses any `IFileStorageAdapter` as temp storage.
+
+### Patch Changes
+
+- fd35dbb: `FtpFileStorageAdapter.getStream` no longer produces unhandled rejections when a download is aborted, and a failed download now fails the read instead of quietly ending it.
+
+    - Stopping a download early is now a normal end of the read: it no longer leaves an unhandled rejection behind, so it can no longer crash the server.
+    - When a download fails for any other reason, the consumer's `for await` throws instead of handing back a truncated file.
+    - The pooled client is returned exactly once when the stream ends, and the return completes before the read is reported as finished.
+    - `getStream` still resolves as soon as the existence check completes; it does not wait for the download to finish.
+
+- 66dc8a5: Fix the schema setup and teardown of the Kysely adapters.
+
+    - `KyselyCacheAdapter`, `KyselyCircuitBreakerAdapter`, `KyselyLockAdapter`, `KyselyRateLimiterAdapter`, `KyselySemaphoreAdapter` and `KyselySharedLockAdapter` now create and drop their table and index with `IF NOT EXISTS` / `IF EXISTS` instead of wrapping the schema call in a `try/catch`. Repeated `init()` and `deInit()` calls are still no-ops, but real failures (insufficient permissions, unreachable database, invalid column types) are no longer silently ignored and now reject the returned promise.
+    - Fixed the invalid `drop index ... on "<table>"` statement that `deInit()` emitted on `sqlite` and `postgres`. The `ON` clause is MySQL-only syntax, so dropping an index always failed and the error was swallowed by the previous `try/catch`.
+    - Known limitation: MySQL supports neither `CREATE INDEX IF NOT EXISTS` nor `DROP INDEX IF EXISTS`, so `KyselyCacheAdapter.init()` and `deInit()` no longer work on MySQL.
+
+- f987888: Fix `enhance` and `withPlugin` so middleware also applies to methods inherited from parent classes.
+
+    - `enhance(instance, middlewares)` and `withPlugin(instance, plugins)` now wrap methods declared on parent class prototypes, not just the ones declared on the instance's own class.
+    - Enhancing a class (`enhance(Child, middlewares)` or `withPlugin(Child, plugins)`) now wraps the static methods declared on the parent class as well.
+    - `withPlugin` rebinds the instance's own methods and accessors, plus the ones declared on the class prototype, to the original instance, so JS private (`#`) members stay usable on the copy. Members inherited from parent classes stay on the prototype chain instead of being rebound.
+    - An inherited method that depends on a private (`#`) member of its declaring class therefore cannot run against the copy `withPlugin` returns; call `enhance` on the instance itself, where the receiver is the original, to wrap that method.
+    - The copy `withPlugin` returns no longer exposes non-writable `Function.prototype` members such as `Symbol.hasInstance` as own properties, so wrapping inherited static methods completes instead of throwing a `TypeError`.
+
+- 66dc8a5: Stop hiding MongoDB schema errors in the MongoDB adapters.
+
+    - `MongodbCacheAdapter`, `MongodbCircuitBreakerAdapter`, `MongodbEventBusAdapter`, `MongodbLockAdapter`, `MongodbRateLimiterAdapter`, `MongodbSemaphoreAdapter` and `MongodbSharedLockAdapter` no longer wrap `createIndex` in a `try/catch`. `createIndex` is already a no-op when the same index exists, so `init()` stays idempotent, while real failures (missing permissions, authentication errors, or an existing index with conflicting options such as a different `unique` or `expireAfterSeconds` setting) now reject the returned promise instead of being ignored.
+    - `deInit()` no longer wraps `dropIndexes()` and `drop()` in `try/catch`, and only drops the collection. Dropping a collection removes its indexes, and the MongoDB driver reports a missing collection as `false` instead of throwing, so `deInit()` still resolves when the collection was never created.
+
 ## 0.75.1
 
 ### Patch Changes
