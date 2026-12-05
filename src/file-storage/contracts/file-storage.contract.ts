@@ -2,6 +2,8 @@
  * @module FileStorage
  */
 import type { IFile } from "@/file-storage/contracts/file.contract.js";
+import type { IHttpFile } from "@/http-router/contracts/_module-exports.js";
+import type { OneOrMore } from "@/utilities/_module-exports.js";
 
 /**
  * IMPORT_PATH: `"eridu-tech/file-storage/contracts"`
@@ -28,4 +30,6 @@ export type IFileStorage = IFileFactory & {
      * @throws {UnableToRemoveManyFileError} If the file storage adapter fails with an unexpected error while removing the files
      */
     removeMany(files: Array<IFile>): Promise<void>;
+
+    saveHttpFiles(httpFiles: OneOrMore<IHttpFile>): Promise<void>;
 };

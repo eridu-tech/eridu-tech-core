@@ -13,6 +13,8 @@ import type {
     IFileStorage,
     IFileStorageResolver,
 } from "@/file-storage/contracts/_module-exports.js";
+import type { IHttpFile } from "@/http-router/contracts/http-file.contract.js";
+import type { OneOrMore } from "@/utilities/_module-exports.js";
 
 /**
  * @internal
@@ -56,5 +58,9 @@ export class ProxyFileStorage<
 
     async removeMany(files: Array<IFile>): Promise<void> {
         return this.#getFileStorage().removeMany(files);
+    }
+
+    async saveHttpFiles(httpFiles: OneOrMore<IHttpFile>): Promise<void> {
+        return this.#getFileStorage().saveHttpFiles(httpFiles);
     }
 }

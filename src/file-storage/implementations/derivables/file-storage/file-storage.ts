@@ -18,6 +18,7 @@ import type {
     IFileStorage,
     ISignedFileStorageAdapter,
 } from "@/file-storage/contracts/_module-exports.js";
+import type { IHttpFile } from "@/http-router/contracts/_module-exports.js";
 import type { ISerdeRegister } from "@/serde/contracts/_module-exports.js";
 import type { IInitizable, OneOrMore } from "@/utilities/_module-exports.js";
 
@@ -190,5 +191,18 @@ export class FileStorage implements IFileStorage, IInitizable {
             return file.key;
         });
         await this.#adapter.removeMany(keys);
+    }
+
+    async saveHttpFiles(httpFiles: OneOrMore<IHttpFile>): Promise<void> {
+        const resolvedHttpFiles = resolveOneOrMore(httpFiles);
+
+        const promises = resolvedHttpFiles.map(async (httpFile) => {
+            await this.create(httpFile.name).putStream({
+                data: httpFile,
+                contentType: httpFile.contentType,
+                fileSize: httpFile.fileSize,
+            });
+        });
+        await Promise.all(promises);
     }
 }
