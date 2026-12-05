@@ -216,10 +216,12 @@ describe(
             });
             test("Should not persist changes when the transaction fails", async () => {
                 try {
-                    await trxCtx.run(async () => {
-                        await trxAdapter.updateState("a", 1);
-                        await trxAdapter.updateState("b", 1);
-                        throw new Error("Transaction failure");
+                    await trxCtx.run({
+                        scope: async () => {
+                            await trxAdapter.updateState("a", 1);
+                            await trxAdapter.updateState("b", 1);
+                            throw new Error("Transaction failure");
+                        },
                     });
                 } catch {
                     /* EMPTY */
@@ -233,9 +235,11 @@ describe(
             test("Should persist changes when the transaction succeeds", async () => {
                 await trxAdapter.init();
 
-                await trxCtx.run(async () => {
-                    await trxAdapter.updateState("a", 1);
-                    await trxAdapter.updateState("b", 1);
+                await trxCtx.run({
+                    scope: async () => {
+                        await trxAdapter.updateState("a", 1);
+                        await trxAdapter.updateState("b", 1);
+                    },
                 });
 
                 const collection = trxCtx.client.collection(collectionName);

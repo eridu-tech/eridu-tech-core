@@ -100,15 +100,15 @@ describe(
                 const first = await pool.acquireOrFail();
                 const second = await pool.acquireOrFail();
 
-                let isThirdResolved = false;
+                const onThirdResolved = vi.fn();
                 const thirdPromise = pool
                     .acquireOrFail()
-                    .finally(() => (isThirdResolved = true));
+                    .finally(onThirdResolved);
 
                 await flushTasks();
 
                 expect(create).toHaveBeenCalledTimes(2);
-                expect(isThirdResolved).toBe(false);
+                expect(onThirdResolved).not.toHaveBeenCalled();
 
                 await pool.release(first);
 
@@ -153,11 +153,11 @@ describe(
 
                 const client = await pool.acquireOrFail();
 
-                let isThirdResolved = false;
+                const onThirdResolved = vi.fn();
                 const secondPromise = pool.acquireOrFail();
                 const thirdPromise = pool
                     .acquireOrFail()
-                    .finally(() => (isThirdResolved = true));
+                    .finally(onThirdResolved);
 
                 await flushTasks();
 
@@ -165,7 +165,7 @@ describe(
 
                 await expect(secondPromise).resolves.toBe(client);
                 await flushTasks();
-                expect(isThirdResolved).toBe(false);
+                expect(onThirdResolved).not.toHaveBeenCalled();
 
                 await pool.release(client);
 
@@ -515,13 +515,13 @@ describe(
 
                 pool.runStream(iterableToAsyncIterable([1, 2, 3]), client);
 
-                let isSecondResolved = false;
+                const onSecondResolved = vi.fn();
                 const secondPromise = pool
                     .acquireOrFail()
-                    .finally(() => (isSecondResolved = true));
+                    .finally(onSecondResolved);
 
                 await flushTasks();
-                expect(isSecondResolved).toBe(false);
+                expect(onSecondResolved).not.toHaveBeenCalled();
 
                 await pool.release(client);
 

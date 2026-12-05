@@ -4,7 +4,7 @@
 
 import type { MiddlewareFn } from "@/middleware/contracts/_module-exports.js";
 import type {
-    AfterCommitSettings,
+    TransactionHookSettings,
     ITransactionHooks,
 } from "@/transaction-context/contracts/_module-exports.js";
 
@@ -15,12 +15,12 @@ import type {
  * The returned middleware delegates to `transactionContext.afterCommit()`, so `next` is
  * registered as an after-commit invocable instead of running immediately. When no
  * transaction is active, `next` runs immediately, unless
- * {@link AfterCommitSettings.runIfNoTransaction | `runIfNoTransaction`} is `false`,
+ * {@link TransactionHookSettings.runIfNoTransaction | `runIfNoTransaction`} is `false`,
  * in which case it is discarded.
  *
  * @param transactionContext - The transaction hooks whose `afterCommit()` method runs the
  * wrapped function.
- * @returns A function that accepts {@link AfterCommitSettings} and returns a middleware
+ * @returns A function that accepts {@link TransactionHookSettings} and returns a middleware
  * that runs `next` after the active transaction commits.
  *
  * IMPORT_PATH: `"eridu-tech/transaction-context/middlewares"`
@@ -28,7 +28,7 @@ import type {
  */
 export function withAfterCommitFactory(transactionContext: ITransactionHooks) {
     return <TParameters extends Array<unknown>>(
-        settings: AfterCommitSettings = {},
+        settings: TransactionHookSettings = {},
     ): MiddlewareFn<TParameters, Promise<void>> => {
         return ({ next }) => {
             return transactionContext.afterCommit(next, settings);

@@ -4,9 +4,14 @@ import Sqlite from "better-sqlite3";
 import { Kysely, SqliteDialect } from "kysely";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 
+import { contextToken } from "@/execution-context/contracts/_module-exports.js";
+import { AlsExecutionContextAdapter } from "@/execution-context/implementations/adapters/als-execution-context-adapter/_module-exports.js";
+import { ExecutionContext } from "@/execution-context/implementations/derivables/_module-exports.js";
 import { KyselySharedLockAdapter } from "@/shared-lock/implementations/adapters/kysely-shared-lock-adapter/_module-exports.js";
 import { sharedLockAdapterTestSuite } from "@/shared-lock/implementations/test-utilities/_module-exports.js";
 import { WithKyselyTableName } from "@/test-utilities/functions/_module.js";
+import { KyselyTransactionAdapter } from "@/transaction-context/implementations/adapters/kysely-transaction-adapter/_module-exports.js";
+import { TransactionContext } from "@/transaction-context/implementations/derivables/_module-exports.js";
 
 import type { Database } from "better-sqlite3";
 import type { ColumnMetadata, TableMetadata } from "kysely";
@@ -16,6 +21,7 @@ import type {
     KyselySharedLockTables,
     KyselyWriterLockEntry,
 } from "@/shared-lock/implementations/adapters/kysely-shared-lock-adapter/_module-exports.js";
+import type { ITransactionData } from "@/transaction-context/implementations/derivables/_module-exports.js";
 
 describe(
     "sqlite class: KyselySharedLockAdapter",
@@ -275,6 +281,84 @@ describe(
 
                 const expiration = await getExpiration("a");
                 expect(expiration).toBeLessThan(Date.now());
+            });
+        });
+        describe("Transaction tests:", () => {
+            let trxCtx: TransactionContext<Kysely<KyselySharedLockTables>>;
+            let trxAdapter: KyselySharedLockAdapter;
+
+            beforeEach(async () => {
+                const executionContext = new ExecutionContext(
+                    new AlsExecutionContextAdapter(),
+                );
+                trxCtx = new TransactionContext<Kysely<KyselySharedLockTables>>(
+                    {
+                        token: contextToken<
+                            ITransactionData<Kysely<KyselySharedLockTables>>
+                        >("kysely"),
+                        adapter: new KyselyTransactionAdapter({ database }),
+                        executionContext,
+                    },
+                );
+                trxAdapter = new KyselySharedLockAdapter({
+                    database: trxCtx,
+                });
+                await trxAdapter.init();
+            });
+
+            test("Should not persist changes when the transaction fails", async () => {
+                await expect(
+                    trxCtx.run({
+                        scope: async () => {
+                            await trxAdapter.acquireReader({
+                                key: "a",
+                                lockId: "1",
+                                limit: 4,
+                                ttl: null,
+                            });
+                            await trxAdapter.acquireReader({
+                                key: "b",
+                                lockId: "1",
+                                limit: 4,
+                                ttl: null,
+                            });
+                            throw new Error("Transaction failure");
+                        },
+                    }),
+                ).rejects.toThrow("Transaction failure");
+
+                const rows = await trxCtx.client
+                    .selectFrom("sharedLock")
+                    .selectAll()
+                    .execute();
+
+                expect(rows.length).toBe(0);
+            });
+
+            test("Should persist changes when the transaction succeeds", async () => {
+                await trxCtx.run({
+                    scope: async () => {
+                        await trxAdapter.acquireReader({
+                            key: "a",
+                            lockId: "1",
+                            limit: 4,
+                            ttl: null,
+                        });
+                        await trxAdapter.acquireReader({
+                            key: "b",
+                            lockId: "1",
+                            limit: 4,
+                            ttl: null,
+                        });
+                    },
+                });
+
+                const rows = await trxCtx.client
+                    .selectFrom("sharedLock")
+                    .selectAll()
+                    .execute();
+
+                expect(rows.length).toBe(2);
             });
         });
         describe("method: init", () => {

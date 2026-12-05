@@ -2,7 +2,7 @@
  * @module LazyFile
  */
 
-import { describe, expect, test } from "vitest";
+import { describe, expect, test, vi } from "vitest";
 
 import { BlobContent } from "@/lazy-file/blob-content.js";
 import { LazyBlob } from "@/lazy-file/lazy-blob.js";
@@ -276,14 +276,14 @@ describe(
             });
 
             test("Should not read the source stream until the slice is consumed", async () => {
-                let isRead = false;
+                const onRead = vi.fn();
                 const source: LazyFileContent = {
                     byteLength: 11,
                     stream: {
                         async *[Symbol.asyncIterator](): AsyncIterator<
                             Uint8Array<ArrayBuffer>
                         > {
-                            isRead = true;
+                            onRead();
                             yield Promise.resolve(encode(text));
                         },
                     },
@@ -293,9 +293,9 @@ describe(
                 const sliced = content.slice(0, 5);
 
                 expect(sliced.size).toBe(5);
-                expect(isRead).toBe(false);
+                expect(onRead).not.toHaveBeenCalled();
                 await expect(sliced.text()).resolves.toBe("hello");
-                expect(isRead).toBe(true);
+                expect(onRead).toHaveBeenCalledOnce();
             });
         });
     },

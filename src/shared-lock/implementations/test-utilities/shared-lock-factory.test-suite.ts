@@ -12,7 +12,10 @@ import {
     LimitReachedReaderSemaphoreError,
     SHARED_LOCK_STATE,
 } from "@/shared-lock/contracts/_module-exports.js";
-import { createIsTimeSpanEqualityTester } from "@/test-utilities/functions/_module.js";
+import {
+    collectAsync,
+    createIsTimeSpanEqualityTester,
+} from "@/test-utilities/functions/_module.js";
 import { TimeSpan } from "@/time-span/implementations/_module-exports.js";
 import { delay } from "@/utilities/_module-exports.js";
 
@@ -508,22 +511,12 @@ export function sharedLockFactoryTestSuite(
                     };
                 }
 
-                async function collect(
-                    stream: AsyncIterable<string>,
-                ): Promise<Array<string>> {
-                    const result: Array<string> = [];
-                    for await (const value of stream) {
-                        result.push(value);
-                    }
-                    return result;
-                }
-
                 test("Should yield every value of the stream", async () => {
                     const key = "a";
                     const ttl = null;
                     const limit = 4;
 
-                    const result = await collect(
+                    const result = await collectAsync(
                         sharedLockFactory
                             .create(key, { ttl, limit })
                             .runWriterStream(createStream()),
@@ -578,7 +571,9 @@ export function sharedLockFactoryTestSuite(
                         "acquireWriterOrFail",
                     );
 
-                    await collect(sharedLock.runWriterStream(createStream()));
+                    await collectAsync(
+                        sharedLock.runWriterStream(createStream()),
+                    );
 
                     expect(acquireSpy).toHaveBeenCalledTimes(1);
                 });
@@ -593,7 +588,9 @@ export function sharedLockFactoryTestSuite(
 
                     const releaseSpy = vi.spyOn(sharedLock, "releaseWriter");
 
-                    await collect(sharedLock.runWriterStream(createStream()));
+                    await collectAsync(
+                        sharedLock.runWriterStream(createStream()),
+                    );
 
                     expect(releaseSpy).toHaveBeenCalledTimes(1);
                 });
@@ -612,7 +609,9 @@ export function sharedLockFactoryTestSuite(
                     );
                     const releaseSpy = vi.spyOn(sharedLock, "releaseWriter");
 
-                    await collect(sharedLock.runWriterStream(createStream()));
+                    await collectAsync(
+                        sharedLock.runWriterStream(createStream()),
+                    );
 
                     expect(acquireSpy).toHaveBeenCalledBefore(releaseSpy);
                 });
@@ -631,7 +630,9 @@ export function sharedLockFactoryTestSuite(
                         "acquireWriterOrFail",
                     );
 
-                    await collect(sharedLock.runWriterStream(createStream()));
+                    await collectAsync(
+                        sharedLock.runWriterStream(createStream()),
+                    );
 
                     expect(releaseSpy).toHaveBeenCalledAfter(acquireSpy);
                 });
@@ -728,7 +729,9 @@ export function sharedLockFactoryTestSuite(
                         "acquireWriterOrFail",
                     );
 
-                    await collect(sharedLock.runWriterStream(createStream()));
+                    await collectAsync(
+                        sharedLock.runWriterStream(createStream()),
+                    );
 
                     expect(acquireSpy).toHaveBeenCalledTimes(1);
                 });
@@ -2466,22 +2469,12 @@ export function sharedLockFactoryTestSuite(
                     };
                 }
 
-                async function collect(
-                    stream: AsyncIterable<string>,
-                ): Promise<Array<string>> {
-                    const result: Array<string> = [];
-                    for await (const value of stream) {
-                        result.push(value);
-                    }
-                    return result;
-                }
-
                 test("Should yield every value of the stream", async () => {
                     const key = "a";
                     const ttl = null;
                     const limit = 2;
 
-                    const result = await collect(
+                    const result = await collectAsync(
                         sharedLockFactory
                             .create(key, { ttl, limit })
                             .runReaderStream(createStream()),
@@ -2536,7 +2529,9 @@ export function sharedLockFactoryTestSuite(
                         "acquireReaderOrFail",
                     );
 
-                    await collect(sharedLock.runReaderStream(createStream()));
+                    await collectAsync(
+                        sharedLock.runReaderStream(createStream()),
+                    );
 
                     expect(acquireSpy).toHaveBeenCalledTimes(1);
                 });
@@ -2551,7 +2546,9 @@ export function sharedLockFactoryTestSuite(
 
                     const releaseSpy = vi.spyOn(sharedLock, "releaseReader");
 
-                    await collect(sharedLock.runReaderStream(createStream()));
+                    await collectAsync(
+                        sharedLock.runReaderStream(createStream()),
+                    );
 
                     expect(releaseSpy).toHaveBeenCalledTimes(1);
                 });
@@ -2570,7 +2567,9 @@ export function sharedLockFactoryTestSuite(
                     );
                     const releaseSpy = vi.spyOn(sharedLock, "releaseReader");
 
-                    await collect(sharedLock.runReaderStream(createStream()));
+                    await collectAsync(
+                        sharedLock.runReaderStream(createStream()),
+                    );
 
                     expect(acquireSpy).toHaveBeenCalledBefore(releaseSpy);
                 });
@@ -2589,7 +2588,9 @@ export function sharedLockFactoryTestSuite(
                         "acquireReaderOrFail",
                     );
 
-                    await collect(sharedLock.runReaderStream(createStream()));
+                    await collectAsync(
+                        sharedLock.runReaderStream(createStream()),
+                    );
 
                     expect(releaseSpy).toHaveBeenCalledAfter(acquireSpy);
                 });
@@ -2686,7 +2687,9 @@ export function sharedLockFactoryTestSuite(
                         "acquireReaderOrFail",
                     );
 
-                    await collect(sharedLock.runReaderStream(createStream()));
+                    await collectAsync(
+                        sharedLock.runReaderStream(createStream()),
+                    );
 
                     expect(acquireSpy).toHaveBeenCalledTimes(1);
                 });

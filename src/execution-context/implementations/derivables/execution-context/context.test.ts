@@ -1,4 +1,4 @@
-import { describe, expect, test, beforeEach } from "vitest";
+import { describe, expect, test, beforeEach, vi } from "vitest";
 
 import { contextToken } from "@/execution-context/contracts/_module-exports.js";
 import { NotFoundExecutionContextError } from "@/execution-context/contracts/execution-context.errors.js";
@@ -228,14 +228,11 @@ describe(
                 const token = contextToken<string>("key");
                 context.put(token, "value");
 
-                let called = false;
-                const result = context.getOr(token, () => {
-                    called = true;
-                    return "lazy";
-                });
+                const lazyDefault = vi.fn((): string => "lazy");
+                const result = context.getOr(token, lazyDefault);
 
                 expect(result).toBe("value");
-                expect(called).toBe(false);
+                expect(lazyDefault).not.toHaveBeenCalled();
             });
         });
 
@@ -880,25 +877,19 @@ describe(
 
         describe("method: when", () => {
             test("Should invoke functions when condition is true", () => {
-                let invoked = false;
+                const invocable = vi.fn(() => context);
 
-                context.when(true, () => {
-                    invoked = true;
-                    return context;
-                });
+                context.when(true, invocable);
 
-                expect(invoked).toBe(true);
+                expect(invocable).toHaveBeenCalledOnce();
             });
 
             test("Should not invoke functions when condition is false", () => {
-                let invoked = false;
+                const invocable = vi.fn(() => context);
 
-                context.when(false, () => {
-                    invoked = true;
-                    return context;
-                });
+                context.when(false, invocable);
 
-                expect(invoked).toBe(false);
+                expect(invocable).not.toHaveBeenCalled();
             });
 
             test("Should invoke multiple functions in order", () => {
@@ -924,19 +915,13 @@ describe(
             });
 
             test("Should support lazy conditions", () => {
-                let conditionEvaluated = false;
+                const condition = vi.fn((): boolean => true);
+                const invocable = vi.fn(() => context);
 
-                context.when(
-                    () => {
-                        conditionEvaluated = true;
-                        return true;
-                    },
-                    () => {
-                        return context;
-                    },
-                );
+                context.when(condition, invocable);
 
-                expect(conditionEvaluated).toBe(true);
+                expect(condition).toHaveBeenCalledOnce();
+                expect(invocable).toHaveBeenCalledOnce();
             });
 
             test("Should pass context to each invocable", () => {

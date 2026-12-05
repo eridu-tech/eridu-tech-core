@@ -1,9 +1,10 @@
-import { describe, test, expect, beforeEach } from "vitest";
+import { describe, test, expect, beforeEach, vi } from "vitest";
 
 import { contextToken } from "@/execution-context/contracts/_module-exports.js";
 import { NotFoundExecutionContextError } from "@/execution-context/contracts/execution-context.errors.js";
 import { AlsExecutionContextAdapter } from "@/execution-context/implementations/adapters/als-execution-context-adapter/als-execution-context-adapter.js";
 import { ExecutionContext } from "@/execution-context/implementations/derivables/execution-context/execution-context.js";
+import { collectAsync } from "@/test-utilities/functions/_module.js";
 
 import type { InvocableFn } from "@/utilities/_module-exports.js";
 
@@ -806,12 +807,12 @@ describe(
 
                 const result = context.run(() => {
                     context.put(token, "Oscar");
-                    expect(context.exists(token)).toBe(true);
+                    const existed = context.exists(token);
                     context.remove(token);
-                    return context.exists(token);
+                    return { existed, exists: context.exists(token) };
                 });
 
-                expect(result).toBe(false);
+                expect(result).toEqual({ existed: true, exists: false });
             });
 
             test("Should do nothing if key missing", () => {
@@ -862,23 +863,15 @@ describe(
 
             test("Should evaluate condition lazily", () => {
                 const token = contextToken<number>("counter");
+                const condition = vi.fn((): boolean => true);
 
                 const result = context.run(() => {
-                    let conditionEvaluated = false;
-                    context.when(
-                        () => {
-                            conditionEvaluated = true;
-                            return true;
-                        },
-                        (ctx) => ctx.put(token, 100),
-                    );
-                    return {
-                        evaluated: conditionEvaluated,
-                        value: context.get(token),
-                    };
+                    context.when(condition, (ctx) => ctx.put(token, 100));
+                    return context.get(token);
                 });
 
-                expect(result).toEqual({ evaluated: true, value: 100 });
+                expect(condition).toHaveBeenCalledOnce();
+                expect(result).toBe(100);
             });
 
             test("Should execute multiple invocables in sequence", () => {
@@ -920,12 +913,12 @@ describe(
                 // Second run starts fresh - modifications from first run aren't visible
                 const innerResult = context.run(() => {
                     // Token doesn't exist here (fresh run)
-                    expect(context.exists(token)).toBe(false);
+                    const existed = context.exists(token);
                     context.put(token, 20);
-                    return context.get(token);
+                    return { existed, value: context.get(token) };
                 });
 
-                expect(innerResult).toBe(20);
+                expect(innerResult).toEqual({ existed: false, value: 20 });
 
                 // Third run also starts fresh
                 const outerResult = context.run(() => {
@@ -942,9 +935,9 @@ describe(
                     context.put(token, 5);
 
                     const innerResult = context.run(() => {
-                        expect(context.get(token)).toBe(5);
+                        const seen = context.get(token);
                         context.update(token, 15);
-                        return context.get(token);
+                        return { seen, value: context.get(token) };
                     });
 
                     return {
@@ -953,7 +946,10 @@ describe(
                     };
                 });
 
-                expect(result).toEqual({ inner: 15, outer: 5 });
+                expect(result).toEqual({
+                    inner: { seen: 5, value: 15 },
+                    outer: 5,
+                });
             });
 
             test("Should maintain separate contexts for nested runs", () => {
@@ -1093,16 +1089,6 @@ describe(
         });
 
         describe("method: runStream", () => {
-            async function collectAsync<TValue>(
-                iterable: AsyncIterable<TValue>,
-            ): Promise<Array<TValue>> {
-                const values: Array<TValue> = [];
-                for await (const value of iterable) {
-                    values.push(value);
-                }
-                return values;
-            }
-
             describe("Iterable", () => {
                 test("Should capture the surrounding run context", () => {
                     const token = contextToken<number>("counter");
@@ -1234,6 +1220,7 @@ describe(
                 test("Should run cleanup in the captured context when iteration is closed early", () => {
                     const token = contextToken<number>("counter");
                     let cleanupValue: number | null = null;
+                    const yielded: Array<number> = [];
 
                     const outerValue = context.run(() => {
                         context.put(token, 1);
@@ -1248,13 +1235,14 @@ describe(
                                 }
                             })(),
                         )) {
-                            expect(value).toBe(1);
+                            yielded.push(value);
                             break;
                         }
 
                         return context.get(token);
                     });
 
+                    expect(yielded).toEqual([1]);
                     expect(cleanupValue).toBe(1);
                     expect(outerValue).toBe(1);
                 });
@@ -1291,6 +1279,7 @@ describe(
 
                 test("Should propagate iterable errors without leaking the captured context", () => {
                     const token = contextToken<number>("counter");
+                    const errors: Array<unknown> = [];
 
                     const outerValue = context.run(() => {
                         context.put(token, 1);
@@ -1302,11 +1291,19 @@ describe(
                             })(),
                         );
 
-                        expect(() => [...iterable]).toThrow("boom");
+                        const iterator = iterable[Symbol.iterator]();
+                        iterator.next();
+                        try {
+                            iterator.next();
+                        } catch (reason: unknown) {
+                            errors.push(reason);
+                        }
 
                         return context.get(token);
                     });
 
+                    expect(errors).toHaveLength(1);
+                    expect((errors[0] as Error).message).toBe("boom");
                     expect(outerValue).toBe(1);
                     expect(context.get(token)).toBeNull();
                 });
@@ -1606,6 +1603,7 @@ describe(
                 test("Should run cleanup in the captured context when iteration is closed early", async () => {
                     const token = contextToken<number>("counter");
                     let cleanupValue: number | null = null;
+                    const yielded: Array<number> = [];
 
                     const outerValue = await context.run(async () => {
                         context.put(token, 1);
@@ -1621,13 +1619,14 @@ describe(
                                 }
                             })(),
                         )) {
-                            expect(value).toBe(1);
+                            yielded.push(value);
                             break;
                         }
 
                         return context.get(token);
                     });
 
+                    expect(yielded).toEqual([1]);
                     expect(cleanupValue).toBe(1);
                     expect(outerValue).toBe(1);
                 });
@@ -1668,6 +1667,7 @@ describe(
 
                 test("Should propagate iterable errors without leaking the captured context", async () => {
                     const token = contextToken<number>("counter");
+                    const errors: Array<unknown> = [];
 
                     const outerValue = await context.run(async () => {
                         context.put(token, 1);
@@ -1680,12 +1680,17 @@ describe(
                             })(),
                         );
 
-                        await expect(collectAsync(iterable)).rejects.toThrow(
-                            "boom",
-                        );
+                        try {
+                            await collectAsync(iterable);
+                        } catch (reason: unknown) {
+                            errors.push(reason);
+                        }
 
                         return context.get(token);
                     });
+
+                    expect(errors).toHaveLength(1);
+                    expect((errors[0] as Error).message).toBe("boom");
 
                     expect(outerValue).toBe(1);
                     expect(context.get(token)).toBeNull();
@@ -1953,18 +1958,15 @@ describe(
 
             test("Should only call lazy default when needed", () => {
                 const token = contextToken<string>("key");
+                const lazyDefault = vi.fn((): string => "lazy");
 
-                let called = false;
                 const result = context.run(() => {
                     context.put(token, "value");
-                    return context.getOr(token, () => {
-                        called = true;
-                        return "lazy";
-                    });
+                    return context.getOr(token, lazyDefault);
                 });
 
                 expect(result).toBe("value");
-                expect(called).toBe(false);
+                expect(lazyDefault).not.toHaveBeenCalled();
             });
         });
 
@@ -2043,31 +2045,25 @@ describe(
                             return context;
                         },
                     );
-
-                    expect(invocations).toEqual([1, 2, 3]);
                 });
+
+                expect(invocations).toEqual([1, 2, 3]);
             });
 
             test("Should support lazy conditions", () => {
-                let conditionEvaluated = false;
+                const condition = vi.fn((): boolean => true);
 
                 context.run(() => {
-                    context.when(
-                        () => {
-                            conditionEvaluated = true;
-                            return true;
-                        },
-                        (ctx) => ctx,
-                    );
-
-                    expect(conditionEvaluated).toBe(true);
+                    context.when(condition, (ctx) => ctx);
                 });
+
+                expect(condition).toHaveBeenCalledOnce();
             });
 
             test("Should pass context to each invocable", () => {
                 const token = contextToken<number>("count");
 
-                context.run(() => {
+                const value = context.run(() => {
                     context.put(token, 0);
 
                     context.when(
@@ -2082,8 +2078,10 @@ describe(
                         },
                     );
 
-                    expect(context.get(token)).toBe(2);
+                    return context.get(token);
                 });
+
+                expect(value).toBe(2);
             });
 
             test("Should return context even when condition is false", () => {
@@ -3026,29 +3024,23 @@ describe(
             describe("method: when", () => {
                 test("With true condition is no-op when not in run context", () => {
                     const token = contextToken<number>("counter");
+                    const invocable = vi.fn(() => context);
 
-                    let invoked = false;
-                    context.when(true, () => {
-                        invoked = true;
-                        return context;
-                    });
+                    context.when(true, invocable);
 
                     // Invocable was not called because not in run context
-                    expect(invoked).toBe(false);
+                    expect(invocable).not.toHaveBeenCalled();
                     expect(context.get(token)).toBeNull();
                 });
 
                 test("With false condition is no-op when not in run context", () => {
                     const token = contextToken<number>("counter");
+                    const invocable = vi.fn(() => context);
 
-                    let invoked = false;
-                    context.when(false, () => {
-                        invoked = true;
-                        return context;
-                    });
+                    context.when(false, invocable);
 
                     // Invocable was not called (expected)
-                    expect(invoked).toBe(false);
+                    expect(invocable).not.toHaveBeenCalled();
                     expect(context.get(token)).toBeNull();
                 });
             });

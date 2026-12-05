@@ -13,9 +13,9 @@ import { callInvocable } from "@/utilities/_module-exports.js";
 
 import type {
     ITransactionContext,
-    TransactionPropagation,
+    TransactionRunSettings,
+    TransactionStreamSettings,
 } from "@/transaction-context/contracts/_module-exports.js";
-import type { AsyncLazy } from "@/utilities/_module-exports.js";
 
 describe(
     "function: isTransactionContext",
@@ -48,17 +48,20 @@ describe(
                 transaction: null,
                 current: {},
                 getTransactionOrFail: () => ({}),
-                run: (async <TValue = void>(
-                    _propagation: TransactionPropagation,
-                    asyncInvocable: AsyncLazy<TValue>,
+                run: async <TValue = void>(
+                    settings: TransactionRunSettings<TValue>,
                 ): Promise<TValue> => {
-                    return callInvocable(asyncInvocable);
-                    // eslint-disable-next-line @typescript-eslint/no-empty-object-type
-                }) as ITransactionContext<{}, {}>["run"],
-                runStream: () => {
-                    return new ReadableStream();
+                    return callInvocable(settings.scope);
                 },
+                runStream: <TValue>(
+                    _settings: TransactionStreamSettings<TValue>,
+                ): ReadableStream<TValue> => {
+                    return new ReadableStream<TValue>();
+                },
+                beforeCommit: async (_asyncInvocable, _settings) => {},
                 afterCommit: async (_asyncInvocable, _settings) => {},
+                beforeAbort: async (_asyncInvocable, _settings) => {},
+                afterAbort: async (_asyncInvocable, _settings) => {},
             };
 
             expect(isTransactionContext(transactionContext)).toBe(true);

@@ -36,14 +36,13 @@ describe(
                     await delay(TimeSpan.fromMilliseconds(200));
                     return "late";
                 }, [timeout({ waitTime })]);
-                await expect(fn()).rejects.toSatisfy((error: unknown) => {
-                    expect(error).toBeInstanceOf(TimeoutResilienceError);
-                    const timeoutError = error as TimeoutResilienceError;
-                    expect(timeoutError.waitTime.toMilliseconds()).toBe(
-                        waitTime.toMilliseconds(),
-                    );
-                    return true;
-                });
+                const error = await fn().catch((reason: unknown) => reason);
+
+                expect(error).toBeInstanceOf(TimeoutResilienceError);
+                const timeoutError = error as TimeoutResilienceError;
+                expect(timeoutError.waitTime.toMilliseconds()).toBe(
+                    waitTime.toMilliseconds(),
+                );
             });
 
             test("Should rethrow non-timeout errors from the function", async () => {

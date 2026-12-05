@@ -23,9 +23,11 @@ export function resolveTransactionAware<TClient, TTransactionClient = TClient>(
     if (isTransactionContext(transactionAware)) {
         return transactionAware;
     }
-    return new TransactionContext({
+    return new TransactionContext<TClient, TTransactionClient>({
         token: contextToken(""),
-        adapter: new NoOpTransactionAdapter(transactionAware),
+        adapter: new NoOpTransactionAdapter<TClient, TTransactionClient>(
+            transactionAware,
+        ),
         executionContext: new ExecutionContext(
             new NoOpExecutionContextAdapter(),
         ),

@@ -9,7 +9,7 @@
  */
 /* eslint-disable @typescript-eslint/unbound-method, @typescript-eslint/array-type */
 
-import { describe, expect, test } from "vitest";
+import { describe, expect, test, vi } from "vitest";
 import { z } from "zod";
 
 import { contextToken } from "@/execution-context/contracts/_module-exports.js";
@@ -186,13 +186,13 @@ describe(
                 ]);
             });
             test("Accept an invocable middleware object through the middlewares setting and run it before route matching", async () => {
-                let observed = false;
+                const onInvoke = vi.fn();
                 const objectMiddleware = {
                     invoke: async (
                         incoming: Request,
                         next: WinterTcRequestHandler,
                     ): Promise<Response> => {
-                        observed = true;
+                        onInvoke();
                         return await next(incoming);
                     },
                 };
@@ -209,7 +209,7 @@ describe(
                 const response = await withMiddleware.fetch(request("/object"));
 
                 expect(response.status).toBe(200);
-                expect(observed).toBe(true);
+                expect(onInvoke).toHaveBeenCalledOnce();
             });
             test("Run constructor level middleware for requests that match no endpoint so the middleware can observe the request before a 404 is produced", async () => {
                 const seenPaths: string[] = [];
@@ -228,7 +228,7 @@ describe(
                 expect(seenPaths).toEqual(["/missing"]);
             });
             test("Short-circuit route resolution when constructor level middleware returns a response without calling next", async () => {
-                let handlerRan = false;
+                const onHandler = vi.fn();
                 const withMiddleware = createRouter({
                     middlewares: () =>
                         Promise.resolve(
@@ -239,7 +239,7 @@ describe(
                     url: "/guarded",
                     method: ["GET"],
                     handler: ({ text }) => {
-                        handlerRan = true;
+                        onHandler();
                         return text("guarded");
                     },
                 });
@@ -250,7 +250,7 @@ describe(
 
                 expect(response.status).toBe(403);
                 expect(await response.text()).toBe("blocked");
-                expect(handlerRan).toBe(false);
+                expect(onHandler).not.toHaveBeenCalled();
             });
             test("Allow constructor level middleware to observe the response returned by next and modify it before it reaches the caller", async () => {
                 const withMiddleware = createRouter({
@@ -580,7 +580,7 @@ describe(
                 expect(await response.text()).toBe("modified");
             });
             test("Allow shared middleware to reject a request with an error response based on request headers without invoking the handler", async () => {
-                let handlerRan = false;
+                const onHandler = vi.fn();
                 const instance = createRouter();
                 instance.use(async ({ req, res, next }) => {
                     if (req.headers()["authorization"] === undefined) {
@@ -592,7 +592,7 @@ describe(
                     url: "/protected",
                     method: ["GET"],
                     handler: ({ text }) => {
-                        handlerRan = true;
+                        onHandler();
                         return text("protected");
                     },
                 });
@@ -600,7 +600,7 @@ describe(
                 const rejected = await instance.fetch(request("/protected"));
                 expect(rejected.status).toBe(401);
                 expect(await rejected.text()).toBe("Unauthorized");
-                expect(handlerRan).toBe(false);
+                expect(onHandler).not.toHaveBeenCalled();
 
                 const allowed = await instance.fetch(
                     request("/protected", {
@@ -782,13 +782,13 @@ describe(
                 expect(await response.text()).toBe("articles");
             });
             test("Do not invoke the GET handler and instead return a 404 response when the request uses an unsupported HTTP method", async () => {
-                let handlerRan = false;
+                const onHandler = vi.fn();
                 const instance = createRouter();
                 instance.endpoint({
                     url: "/get-only",
                     method: ["GET"],
                     handler: ({ text }) => {
-                        handlerRan = true;
+                        onHandler();
                         return text("get-only");
                     },
                 });
@@ -798,7 +798,7 @@ describe(
                 );
 
                 expect(response.status).toBe(404);
-                expect(handlerRan).toBe(false);
+                expect(onHandler).not.toHaveBeenCalled();
             });
             test("Register an endpoint for a single method name and invoke its handler only for that method", async () => {
                 const instance = createRouter();

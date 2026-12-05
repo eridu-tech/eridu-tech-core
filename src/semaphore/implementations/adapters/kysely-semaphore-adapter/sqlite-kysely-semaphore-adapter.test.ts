@@ -350,20 +350,22 @@ describe(
             });
             test("Should not persist changes when the transaction fails", async () => {
                 try {
-                    await trxCtx.run(async () => {
-                        await trxAdapter.acquire({
-                            key: "a",
-                            slotId: "1",
-                            limit: 4,
-                            ttl: null,
-                        });
-                        await trxAdapter.acquire({
-                            key: "b",
-                            slotId: "2",
-                            limit: 4,
-                            ttl: null,
-                        });
-                        throw new Error("Transaction failure");
+                    await trxCtx.run({
+                        scope: async () => {
+                            await trxAdapter.acquire({
+                                key: "a",
+                                slotId: "1",
+                                limit: 4,
+                                ttl: null,
+                            });
+                            await trxAdapter.acquire({
+                                key: "b",
+                                slotId: "2",
+                                limit: 4,
+                                ttl: null,
+                            });
+                            throw new Error("Transaction failure");
+                        },
                     });
                 } catch {
                     /* EMPTY */
@@ -377,19 +379,21 @@ describe(
                 expect(semaphoreRows.length).toBe(0);
             });
             test("Should persist changes when the transaction succeeds", async () => {
-                await trxCtx.run(async () => {
-                    await trxAdapter.acquire({
-                        key: "a",
-                        slotId: "1",
-                        limit: 4,
-                        ttl: null,
-                    });
-                    await trxAdapter.acquire({
-                        key: "b",
-                        slotId: "2",
-                        limit: 4,
-                        ttl: null,
-                    });
+                await trxCtx.run({
+                    scope: async () => {
+                        await trxAdapter.acquire({
+                            key: "a",
+                            slotId: "1",
+                            limit: 4,
+                            ttl: null,
+                        });
+                        await trxAdapter.acquire({
+                            key: "b",
+                            slotId: "2",
+                            limit: 4,
+                            ttl: null,
+                        });
+                    },
                 });
 
                 const semaphoreRows = await database

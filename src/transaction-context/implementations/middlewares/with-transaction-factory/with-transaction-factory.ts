@@ -112,9 +112,10 @@ export function withTransactionFactory<TAdapters extends string = string>(
         return (settings = {}) => {
             const { propagation = TRANSACTION_PROPAGATION.REQUIRED } = settings;
             return ({ next }) => {
-                return transactionResolver
-                    .use(adapterName)
-                    .run(propagation, next);
+                return transactionResolver.use(adapterName).run({
+                    propagation,
+                    scope: next,
+                });
             };
         };
     };

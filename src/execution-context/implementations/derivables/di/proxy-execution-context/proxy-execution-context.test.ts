@@ -154,13 +154,20 @@ describe(
                 });
             });
             test("Should delegate getOrFail:", () => {
+                const errors: Array<unknown> = [];
+
                 executionContext.run(() => {
-                    expect(() =>
+                    try {
                         executionContext.getOrFail(
                             contextToken<string>("missingToken"),
-                        ),
-                    ).toThrow(NotFoundExecutionContextError);
+                        );
+                    } catch (reason: unknown) {
+                        errors.push(reason);
+                    }
                 });
+
+                expect(errors).toHaveLength(1);
+                expect(errors[0]).toBeInstanceOf(NotFoundExecutionContextError);
             });
             test("Should delegate when:", () => {
                 const token = contextToken<number>("token");

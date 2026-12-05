@@ -385,7 +385,35 @@ describe(
             });
             test("Should not persist changes when the transaction fails", async () => {
                 try {
-                    await trxCtx.run(async () => {
+                    await trxCtx.run({
+                        scope: async () => {
+                            await trxAdapter.acquireReader({
+                                key: "a",
+                                lockId: "1",
+                                limit: 4,
+                                ttl: null,
+                            });
+                            await trxAdapter.acquireReader({
+                                key: "b",
+                                lockId: "1",
+                                limit: 4,
+                                ttl: null,
+                            });
+                            throw new Error("Transaction failure");
+                        },
+                    });
+                } catch {
+                    /* EMPTY */
+                }
+
+                const collection = trxCtx.client.collection(collectionName);
+
+                const docs = await collection.find().toArray();
+                expect(docs.length).toBe(0);
+            });
+            test("Should persist changes when the transaction succeeds", async () => {
+                await trxCtx.run({
+                    scope: async () => {
                         await trxAdapter.acquireReader({
                             key: "a",
                             lockId: "1",
@@ -398,31 +426,7 @@ describe(
                             limit: 4,
                             ttl: null,
                         });
-                        throw new Error("Transaction failure");
-                    });
-                } catch {
-                    /* EMPTY */
-                }
-
-                const collection = trxCtx.client.collection(collectionName);
-
-                const docs = await collection.find().toArray();
-                expect(docs.length).toBe(0);
-            });
-            test("Should persist changes when the transaction succeeds", async () => {
-                await trxCtx.run(async () => {
-                    await trxAdapter.acquireReader({
-                        key: "a",
-                        lockId: "1",
-                        limit: 4,
-                        ttl: null,
-                    });
-                    await trxAdapter.acquireReader({
-                        key: "b",
-                        lockId: "1",
-                        limit: 4,
-                        ttl: null,
-                    });
+                    },
                 });
 
                 const collection = trxCtx.client.collection(collectionName);

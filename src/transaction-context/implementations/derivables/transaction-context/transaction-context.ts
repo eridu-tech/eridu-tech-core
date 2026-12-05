@@ -5,42 +5,43 @@
 import { contextToken } from "@/execution-context/contracts/_module-exports.js";
 import { NoOpExecutionContextAdapter } from "@/execution-context/implementations/adapters/no-op-execution-context-adapter/_module-exports.js";
 import { ExecutionContext } from "@/execution-context/implementations/derivables/_module-exports.js";
+import { withPlugin } from "@/middleware/implementations/_module-exports.js";
 import {
-    withAfterHook,
-    withOnError,
-    withPlugin,
-} from "@/middleware/implementations/_module-exports.js";
-import {
-    AbortTransactionError,
     CommitTransactionError,
     MandatoryPropagationError,
     NeverPropagationError,
-    StartTransactionError,
     TRANSACTION_PROPAGATION,
 } from "@/transaction-context/contracts/_module-exports.js";
 import { NoOpTransactionAdapter } from "@/transaction-context/implementations/adapters/no-op-transaction-adapter/_module-exports.js";
 import { RunStreamWithMandatoryPropagation } from "@/transaction-context/implementations/derivables/transaction-context/run-stream-with-mandatory-propagation.js";
 import { RunStreamWithNeverPropagation } from "@/transaction-context/implementations/derivables/transaction-context/run-stream-with-never-propagation.js";
 import { RunStreamWithRequiredPropagation } from "@/transaction-context/implementations/derivables/transaction-context/run-stream-with-required-propagation.js";
+import { withCatchTransactionAdapterErrors } from "@/transaction-context/implementations/derivables/transaction-context/with-catch-transaction-adapter-errors.js";
+import { withTransactionHooksAdapter } from "@/transaction-context/implementations/derivables/transaction-context/with-transaction-hooks.js";
 import {
     callInvocable,
     getConstructorName,
-    UnexpectedError,
+    isInvocable,
+    resolveOneOrMore,
 } from "@/utilities/_module-exports.js";
 
 import type {
     ContextToken,
     IExecutionContext,
 } from "@/execution-context/contracts/_module-exports.js";
-import type { PluginFn } from "@/middleware/contracts/_module-exports.js";
 import type {
-    AfterCommitSettings,
-    ITransaction,
+    TransactionHookSettings,
     ITransactionAdapter,
     ITransactionContext,
     TransactionPropagation,
+    TransactionRunSettings,
+    TransactionStreamSettings,
+    ITransactionHookObject,
+    TransactionHooksInput,
+    TransactionSettings,
 } from "@/transaction-context/contracts/_module-exports.js";
-import type { AsyncLazy, InvocableFn } from "@/utilities/_module-exports.js";
+import type { TransactionHooks } from "@/transaction-context/implementations/derivables/transaction-context/with-transaction-hooks.js";
+import type { AsyncLazy } from "@/utilities/_module-exports.js";
 
 /**
  * Configuration for the `TransactionContext` derivable.
@@ -75,10 +76,10 @@ export type ITransactionContextSettings<
 /**
  * @internal
  */
-export type ITransactionData<TTransactionClient = unknown> = {
-    client: TTransactionClient;
-    afterCommit: Array<AsyncLazy<void>>;
-};
+export type ITransactionData<TTransactionClient = unknown> =
+    TransactionHooks & {
+        client: TTransactionClient;
+    };
 
 /**
  * A derivable {@link ITransactionContext} that runs invocables inside transaction scopes.
@@ -128,60 +129,31 @@ export class TransactionContext<
     static noOp<TClient_, TTransactionClient_ = TClient_>(
         client: TClient_,
     ): ITransactionContext<TClient_, TTransactionClient_> {
-        return new TransactionContext({
+        return new TransactionContext<TClient_, TTransactionClient_>({
             token: contextToken(""),
-            adapter: new NoOpTransactionAdapter(client),
+            adapter: new NoOpTransactionAdapter<TClient_, TTransactionClient_>(
+                client,
+            ),
             executionContext: new ExecutionContext(
                 new NoOpExecutionContextAdapter(),
             ),
         });
     }
 
-    static #enhanceTransaction<TClient_>(
-        getAfterCommitHooks: InvocableFn<[], Array<AsyncLazy<void>>>,
-    ): PluginFn<ITransaction<TClient_>> {
-        return ({ enhance }) => {
-            enhance("abort", [
-                withOnError((_, error) => {
-                    throw AbortTransactionError.create(error);
-                }),
-            ]);
-            enhance("commit", [
-                withOnError((_, error) => {
-                    throw CommitTransactionError.create(error);
-                }),
-                withAfterHook(async () => {
-                    for (const afterCommitHook of [...getAfterCommitHooks()]) {
-                        await callInvocable(afterCommitHook);
-                    }
-                }),
-            ]);
-        };
-    }
+    getHooks = (): TransactionHooks => {
+        const hooks = this.#executionContext.get(this.#token);
 
-    static #enhanceTransactionAdapter<TClient_, TTransactionClient_ = TClient_>(
-        getAfterCommitHooks: InvocableFn<[], Array<AsyncLazy<void>>>,
-    ): PluginFn<ITransactionAdapter<TClient_, TTransactionClient_>> {
-        return ({ enhance }) => {
-            enhance("start", [
-                withOnError((_, error) => {
-                    throw StartTransactionError.create(error);
-                }),
-                async ({ next }) => {
-                    const result = await next();
-                    if (result === null) {
-                        return null;
-                    }
-                    return withPlugin(
-                        result,
-                        TransactionContext.#enhanceTransaction(
-                            getAfterCommitHooks,
-                        ),
-                    );
-                },
-            ]);
-        };
-    }
+        return (
+            hooks ?? {
+                beforeStart: [],
+                afterStart: [],
+                beforeCommit: [],
+                afterCommit: [],
+                beforeAbort: [],
+                afterAbort: [],
+            }
+        );
+    };
 
     constructor(
         settings: ITransactionContextSettings<TClient, TTransactionClient>,
@@ -194,13 +166,11 @@ export class TransactionContext<
             executionContext,
         } = settings;
         this.#token = token;
-        this.#adapter = withPlugin(
-            adapter,
-            TransactionContext.#enhanceTransactionAdapter(() => {
-                const transactionData = this.#executionContext.get(this.#token);
-                return transactionData?.afterCommit ?? [];
-            }),
-        );
+
+        this.#adapter = withPlugin(adapter, [
+            withCatchTransactionAdapterErrors(),
+            withTransactionHooksAdapter(this.getHooks),
+        ]);
         this.#executionContext = executionContext;
     }
 
@@ -232,9 +202,10 @@ export class TransactionContext<
         return trx;
     }
 
-    async afterCommit(
+    async #registerHook(
+        hookName: keyof TransactionHooks,
         asyncInvocable: AsyncLazy<void>,
-        settings: AfterCommitSettings = {},
+        settings: TransactionHookSettings = {},
     ): Promise<void> {
         const { runIfNoTransaction = true } = settings;
         const transactionData = this.#executionContext.get(this.#token);
@@ -244,16 +215,64 @@ export class TransactionContext<
         if (transactionData === null) {
             return;
         }
-        transactionData.afterCommit.push(asyncInvocable);
+        transactionData[hookName].push(asyncInvocable);
+    }
+
+    beforeStart(
+        asyncInvocable: AsyncLazy<void>,
+        settings?: TransactionHookSettings,
+    ): Promise<void> {
+        return this.#registerHook("beforeStart", asyncInvocable, settings);
+    }
+
+    afterStart(
+        asyncInvocable: AsyncLazy<void>,
+        settings?: TransactionHookSettings,
+    ): Promise<void> {
+        return this.#registerHook("afterStart", asyncInvocable, settings);
+    }
+
+    beforeCommit(
+        asyncInvocable: AsyncLazy<void>,
+        settings?: TransactionHookSettings,
+    ): Promise<void> {
+        return this.#registerHook("beforeCommit", asyncInvocable, settings);
+    }
+
+    afterCommit(
+        asyncInvocable: AsyncLazy<void>,
+        settings?: TransactionHookSettings,
+    ): Promise<void> {
+        return this.#registerHook("afterCommit", asyncInvocable, settings);
+    }
+
+    beforeAbort(
+        asyncInvocable: AsyncLazy<void>,
+        settings?: TransactionHookSettings,
+    ): Promise<void> {
+        return this.#registerHook("beforeAbort", asyncInvocable, settings);
+    }
+
+    afterAbort(
+        asyncInvocable: AsyncLazy<void>,
+        settings?: TransactionHookSettings,
+    ): Promise<void> {
+        return this.#registerHook("afterAbort", asyncInvocable, settings);
     }
 
     #runWithRequiredPropagation<TValue = void>(
         asyncInvocable: AsyncLazy<TValue>,
+        settings: TransactionSettings = {},
     ): Promise<TValue> {
+        const { beforeStart, afterStart } = settings;
         return this.#executionContext.run(async () => {
             if (this.isInTransaction) {
                 return await callInvocable(asyncInvocable);
             }
+
+            await this.#registerHooks("beforeStart", beforeStart);
+            await this.#registerHooks("afterStart", afterStart);
+
             const trx = await this.#adapter.start();
             if (trx === null) {
                 return await callInvocable(asyncInvocable);
@@ -262,7 +281,12 @@ export class TransactionContext<
             try {
                 this.#executionContext.add(this.#token, {
                     client: trx.client,
+                    beforeStart: [],
+                    afterStart: [],
+                    beforeCommit: [],
                     afterCommit: [],
+                    beforeAbort: [],
+                    afterAbort: [],
                 });
                 const result = await callInvocable(asyncInvocable);
 
@@ -306,52 +330,72 @@ export class TransactionContext<
             return callInvocable(asyncInvocable);
         });
     }
+
     #internalRun<TValue = void>(
-        propagation: TransactionPropagation,
-        asyncInvocable: AsyncLazy<TValue>,
+        settings: TransactionRunSettings<TValue>,
     ): Promise<TValue> {
+        const {
+            scope,
+            propagation = TRANSACTION_PROPAGATION.REQUIRED,
+            ...rest
+        } = settings;
         if (propagation === TRANSACTION_PROPAGATION.MANDATORY) {
-            return this.#runWithMandatoryPropagation(asyncInvocable);
+            return this.#runWithMandatoryPropagation(scope);
         } else if (propagation === TRANSACTION_PROPAGATION.NEVER) {
-            return this.#runWithNeverPropagation(asyncInvocable);
+            return this.#runWithNeverPropagation(scope);
         } else if (propagation === TRANSACTION_PROPAGATION.REQUIRED) {
-            return this.#runWithRequiredPropagation(asyncInvocable);
+            return this.#runWithRequiredPropagation(scope, rest);
         }
-        return this.#runWithSupportsPropagation(asyncInvocable);
+        return this.#runWithSupportsPropagation(scope);
     }
 
-    run<TValue = void>(asyncInvocable: AsyncLazy<TValue>): Promise<TValue>;
-    run<TValue = void>(
-        propagation: TransactionPropagation,
-        asyncInvocable: AsyncLazy<TValue>,
-    ): Promise<TValue>;
-    run<TValue = void>(
-        propagation: TransactionPropagation | AsyncLazy<TValue>,
-        asyncInvocable?: AsyncLazy<TValue>,
-    ): Promise<TValue> {
-        if (typeof propagation === "string" && asyncInvocable !== undefined) {
-            return this.#internalRun(propagation, asyncInvocable);
-        } else if (typeof propagation !== "string") {
-            return this.#internalRun(
-                TRANSACTION_PROPAGATION.REQUIRED,
-                propagation,
-            );
+    static #resolveHooks(
+        hooks: TransactionHooksInput,
+    ): Array<ITransactionHookObject> {
+        return resolveOneOrMore(hooks).map<ITransactionHookObject>((item) => {
+            if (isInvocable(item)) {
+                return {
+                    hook: item,
+                    runIfNoTransaction: true,
+                };
+            }
+            return item;
+        });
+    }
+
+    async #registerHooks(
+        hookName: keyof TransactionHooks,
+        hooks: TransactionHooksInput = [],
+    ): Promise<void> {
+        for (const {
+            hook,
+            runIfNoTransaction,
+        } of TransactionContext.#resolveHooks(hooks)) {
+            await this.#registerHook(hookName, hook, {
+                runIfNoTransaction,
+            });
         }
-        throw UnexpectedError.create(
-            "run() was called with a propagation mode but no asyncInvocable",
-        );
+    }
+
+    async run<TValue = void>(
+        settings: TransactionRunSettings<TValue>,
+    ): Promise<TValue> {
+        return this.#internalRun(settings);
     }
 
     #runStreamWithRequiredPropagation<TValue>(
         iterable: AsyncIterable<TValue>,
+        hooks: Pick<TransactionSettings, "afterStart" | "beforeStart">,
     ): AsyncIterable<TValue> {
-        return new RunStreamWithRequiredPropagation(
+        return new RunStreamWithRequiredPropagation({
             iterable,
-            this,
-            this.#adapter,
-            this.#executionContext,
-            this.#token,
-        );
+            hooks,
+            transactionConnection: this,
+            adapter: this.#adapter,
+            executionContext: this.#executionContext,
+            token: this.#token,
+            registerHooks: this.#registerHooks,
+        });
     }
 
     #runStreamWithSupportsPropagation<TValue>(
@@ -373,42 +417,27 @@ export class TransactionContext<
     }
 
     #internalRunStream<TValue>(
-        propagation: TransactionPropagation,
+        propagation: TransactionPropagation = TRANSACTION_PROPAGATION.REQUIRED,
         iterable: AsyncIterable<TValue>,
+        hooks: Pick<TransactionSettings, "afterStart" | "beforeStart">,
     ): AsyncIterable<TValue> {
         if (propagation === TRANSACTION_PROPAGATION.MANDATORY) {
             return this.#runStreamWithMandatoryPropagation(iterable);
         } else if (propagation === TRANSACTION_PROPAGATION.NEVER) {
             return this.#runStreamWithNeverPropagation(iterable);
         } else if (propagation === TRANSACTION_PROPAGATION.REQUIRED) {
-            return this.#runStreamWithRequiredPropagation(iterable);
+            return this.#runStreamWithRequiredPropagation(iterable, hooks);
         }
         return this.#runStreamWithSupportsPropagation(iterable);
     }
 
-    runStream<TValue>(iterable: AsyncIterable<TValue>): ReadableStream<TValue>;
     runStream<TValue>(
-        propagation: TransactionPropagation,
-        iterable: AsyncIterable<TValue>,
-    ): ReadableStream<TValue>;
-    runStream<TValue>(
-        propagation: TransactionPropagation | AsyncIterable<TValue>,
-        iterable?: AsyncIterable<TValue>,
+        settings: TransactionStreamSettings<TValue>,
     ): ReadableStream<TValue> {
-        if (typeof propagation === "string" && iterable !== undefined) {
-            return ReadableStream.from(
-                this.#internalRunStream(propagation, iterable),
-            );
-        } else if (typeof propagation !== "string") {
-            return ReadableStream.from(
-                this.#internalRunStream(
-                    TRANSACTION_PROPAGATION.REQUIRED,
-                    propagation,
-                ),
-            );
-        }
-        throw UnexpectedError.create(
-            "run() was called with a propagation mode but no asyncInvocable",
+        const { iterable, propagation, ...hooks } = settings;
+
+        return ReadableStream.from(
+            this.#internalRunStream(propagation, iterable, hooks),
         );
     }
 }

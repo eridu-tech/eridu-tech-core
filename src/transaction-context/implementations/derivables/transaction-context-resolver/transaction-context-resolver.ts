@@ -3,8 +3,8 @@
  */
 
 import { genericToken } from "@/di/contracts/_module-exports.js";
-import { MultiTransactionHooks } from "@/transaction-context/implementations/derivables/multi-transaction-hooks/_module.js";
 import { TransactionContext } from "@/transaction-context/implementations/derivables/transaction-context/_module.js";
+import { MultiTransactionHooks } from "@/transaction-context/implementations/derivables/transaction-context-resolver/multi-transaction-hooks.js";
 import {
     DefaultAdapterNotDefinedError,
     UnregisteredAdapterError,
@@ -12,7 +12,7 @@ import {
 
 import type { IExecutionContext } from "@/execution-context/contracts/_module-exports.js";
 import type {
-    AfterCommitSettings,
+    TransactionHookSettings,
     ITransactionAdapter,
     ITransactionHooks,
     ITransactionContextResolver,
@@ -118,10 +118,31 @@ export class TransactionContextResolver<TAdapters extends string = string>
         return transactionContext;
     }
 
+    async beforeCommit(
+        asyncInvocable: AsyncLazy<void>,
+        settings?: TransactionHookSettings,
+    ): Promise<void> {
+        await this.#hooks?.beforeCommit(asyncInvocable, settings);
+    }
+
     async afterCommit(
         asyncInvocable: AsyncLazy<void>,
-        settings?: AfterCommitSettings,
+        settings?: TransactionHookSettings,
     ): Promise<void> {
         await this.#hooks?.afterCommit(asyncInvocable, settings);
+    }
+
+    async beforeAbort(
+        asyncInvocable: AsyncLazy<void>,
+        settings?: TransactionHookSettings,
+    ): Promise<void> {
+        await this.#hooks?.beforeAbort(asyncInvocable, settings);
+    }
+
+    async afterAbort(
+        asyncInvocable: AsyncLazy<void>,
+        settings?: TransactionHookSettings,
+    ): Promise<void> {
+        await this.#hooks?.afterAbort(asyncInvocable, settings);
     }
 }

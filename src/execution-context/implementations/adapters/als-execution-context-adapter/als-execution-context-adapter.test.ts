@@ -1,4 +1,4 @@
-import { describe, test, expect } from "vitest";
+import { describe, test, expect, vi } from "vitest";
 
 import { AlsExecutionContextAdapter } from "@/execution-context/implementations/adapters/als-execution-context-adapter/als-execution-context-adapter.js";
 
@@ -15,9 +15,9 @@ describe(
                 const adapter = new AlsExecutionContextAdapter<string>();
                 const contextValue = "test-context";
 
-                adapter.run(contextValue, () => {
-                    expect(adapter.get()).toBe(contextValue);
-                });
+                const observed = adapter.run(contextValue, () => adapter.get());
+
+                expect(observed).toBe(contextValue);
             });
             test("Should return null after run() completes", () => {
                 const adapter = new AlsExecutionContextAdapter<string>();
@@ -31,13 +31,11 @@ describe(
         describe("method: run", () => {
             test("Should execute the provided function", () => {
                 const adapter = new AlsExecutionContextAdapter<string>();
-                let functionExecuted = false;
+                const fn = vi.fn();
 
-                adapter.run("context", () => {
-                    functionExecuted = true;
-                });
+                adapter.run("context", fn);
 
-                expect(functionExecuted).toBe(true);
+                expect(fn).toHaveBeenCalledOnce();
             });
             test("Should return the function's return value", () => {
                 const adapter = new AlsExecutionContextAdapter<string>();
@@ -51,58 +49,75 @@ describe(
             });
             test("Should work with different value types", () => {
                 const numberAdapter = new AlsExecutionContextAdapter<number>();
-                numberAdapter.run(123, () => {
-                    expect(numberAdapter.get()).toBe(123);
-                });
+                const observedNumber = numberAdapter.run(123, () =>
+                    numberAdapter.get(),
+                );
 
                 const objectAdapter = new AlsExecutionContextAdapter<{
                     key: string;
                 }>();
                 const obj = { key: "value" };
-                objectAdapter.run(obj, () => {
-                    expect(objectAdapter.get()).toBe(obj);
-                });
+                const observedObject = objectAdapter.run(obj, () =>
+                    objectAdapter.get(),
+                );
+
+                expect(observedNumber).toBe(123);
+                expect(observedObject).toBe(obj);
             });
             test("Should work with nested calls maintain separate contexts", () => {
                 const adapter = new AlsExecutionContextAdapter<string>();
-                let innerContextValue: string | null = null;
+                const observations: Array<string | null> = [];
 
                 adapter.run("outer", () => {
-                    expect(adapter.get()).toBe("outer");
+                    observations.push(adapter.get());
 
                     adapter.run("inner", () => {
-                        innerContextValue = adapter.get();
-                        expect(adapter.get()).toBe("inner");
+                        observations.push(adapter.get());
                     });
 
                     // After inner context completes, outer context is restored
-                    expect(adapter.get()).toBe("outer");
+                    observations.push(adapter.get());
                 });
 
                 // After all contexts complete, should be null
-                expect(adapter.get()).toBeNull();
-                expect(innerContextValue).toBe("inner");
+                observations.push(adapter.get());
+
+                expect(observations).toEqual(["outer", "inner", "outer", null]);
             });
             test("Should maintain separate storage when independent adapter instances are used", () => {
                 const adapter1 = new AlsExecutionContextAdapter<string>();
                 const adapter2 = new AlsExecutionContextAdapter<string>();
+                const observations: Array<{
+                    adapter1: string | null;
+                    adapter2: string | null;
+                }> = [];
 
                 adapter1.run("adapter1-context", () => {
                     adapter2.run("adapter2-context", () => {
-                        expect(adapter1.get()).toBe("adapter1-context");
-                        expect(adapter2.get()).toBe("adapter2-context");
+                        observations.push({
+                            adapter1: adapter1.get(),
+                            adapter2: adapter2.get(),
+                        });
                     });
                 });
+
+                expect(observations).toEqual([
+                    {
+                        adapter1: "adapter1-context",
+                        adapter2: "adapter2-context",
+                    },
+                ]);
             });
             test("Should modify and use context", () => {
                 const adapter = new AlsExecutionContextAdapter<{
                     count: number;
                 }>();
                 const context = { count: 0 };
+                const resolved: Array<unknown> = [];
 
                 const result = adapter.run(context, () => {
                     const current = adapter.get();
-                    expect(current).not.toBeNull();
+                    resolved.push(current);
                     if (current) {
                         current.count += 1;
                         return current.count;
@@ -110,6 +125,7 @@ describe(
                     return 0;
                 });
 
+                expect(resolved).toEqual([context]);
                 expect(result).toBe(1);
                 expect(context.count).toBe(1);
             });

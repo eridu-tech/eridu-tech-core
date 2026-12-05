@@ -2,9 +2,10 @@
  * @module LazyFile
  */
 
-import { describe, expect, test } from "vitest";
+import { describe, expect, test, vi } from "vitest";
 
 import { ToSlicedStream } from "@/lazy-file/to-sliced-stream.js";
+import { collectAsync } from "@/test-utilities/functions/_module.js";
 
 const TOTAL_BYTE_LENGTH = 10;
 
@@ -33,11 +34,8 @@ function createContent(): AsyncIterable<Uint8Array<ArrayBuffer>> {
 async function collect(
     iterable: AsyncIterable<Uint8Array<ArrayBuffer>>,
 ): Promise<Array<number>> {
-    const bytes: Array<number> = [];
-    for await (const chunk of iterable) {
-        bytes.push(...chunk);
-    }
-    return bytes;
+    const chunks = await collectAsync(iterable);
+    return chunks.flatMap((chunk) => [...chunk]);
 }
 
 describe(
@@ -224,12 +222,12 @@ describe(
         });
 
         test("Should not read the source stream when the range is empty", async () => {
-            let isRead = false;
+            const onRead = vi.fn();
             const source = {
                 async *[Symbol.asyncIterator](): AsyncIterator<
                     Uint8Array<ArrayBuffer>
                 > {
-                    isRead = true;
+                    onRead();
                     yield Promise.resolve(new Uint8Array([0]));
                 },
             };
@@ -237,7 +235,7 @@ describe(
             const stream = new ToSlicedStream(source, TOTAL_BYTE_LENGTH, 5, 5);
 
             await expect(collect(stream)).resolves.toEqual([]);
-            expect(isRead).toBe(false);
+            expect(onRead).not.toHaveBeenCalled();
         });
     },
 );

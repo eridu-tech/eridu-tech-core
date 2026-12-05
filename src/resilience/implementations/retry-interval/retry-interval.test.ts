@@ -54,19 +54,20 @@ describe(
                 const interval = TimeSpan.fromMilliseconds(20);
                 const middleware = retryInterval({ time, interval });
 
-                await expect(
-                    middleware({ args: [], next: nextFn, name: "" }),
-                ).rejects.toSatisfy((error: unknown) => {
-                    expect(error).toBeInstanceOf(RetryIntervalResilienceError);
-                    const retryError = error as RetryIntervalResilienceError;
-                    expect(retryError.time.toMilliseconds()).toBe(
-                        time.toMilliseconds(),
-                    );
-                    expect(retryError.interval.toMilliseconds()).toBe(
-                        interval.toMilliseconds(),
-                    );
-                    return true;
-                });
+                const error = await middleware({
+                    args: [],
+                    next: nextFn,
+                    name: "",
+                }).catch((reason: unknown) => reason);
+
+                expect(error).toBeInstanceOf(RetryIntervalResilienceError);
+                const retryError = error as RetryIntervalResilienceError;
+                expect(retryError.time.toMilliseconds()).toBe(
+                    time.toMilliseconds(),
+                );
+                expect(retryError.interval.toMilliseconds()).toBe(
+                    interval.toMilliseconds(),
+                );
             });
 
             test("Should succeed on first attempt without waiting", async () => {
@@ -115,15 +116,16 @@ describe(
                     interval: TimeSpan.fromMilliseconds(15),
                 });
 
-                await expect(
-                    middleware({ args: [], next: nextFn, name: "" }),
-                ).rejects.toSatisfy((error: unknown) => {
-                    expect(error).toBeInstanceOf(RetryIntervalResilienceError);
-                    const retryError = error as RetryIntervalResilienceError;
-                    expect(retryError.errors.length).toBeGreaterThanOrEqual(1);
-                    expect(retryError.attempts).toBeGreaterThanOrEqual(1);
-                    return true;
-                });
+                const error = await middleware({
+                    args: [],
+                    next: nextFn,
+                    name: "",
+                }).catch((reason: unknown) => reason);
+
+                expect(error).toBeInstanceOf(RetryIntervalResilienceError);
+                const retryError = error as RetryIntervalResilienceError;
+                expect(retryError.errors.length).toBeGreaterThanOrEqual(1);
+                expect(retryError.attempts).toBeGreaterThanOrEqual(1);
             });
         });
 
@@ -184,17 +186,18 @@ describe(
                     throwLastError: false,
                 });
 
-                await expect(
-                    middleware({ args: [], next: nextFn, name: "" }),
-                ).rejects.toSatisfy((error: unknown) => {
-                    expect(error).toBeInstanceOf(RetryIntervalResilienceError);
-                    const retryError = error as RetryIntervalResilienceError;
-                    expect(retryError.errors.length).toBeGreaterThanOrEqual(1);
-                    for (const err of retryError.errors) {
-                        expect(err).toBeInstanceOf(Error);
-                    }
-                    return true;
-                });
+                const error = await middleware({
+                    args: [],
+                    next: nextFn,
+                    name: "",
+                }).catch((reason: unknown) => reason);
+
+                expect(error).toBeInstanceOf(RetryIntervalResilienceError);
+                const retryError = error as RetryIntervalResilienceError;
+                expect(retryError.errors.length).toBeGreaterThanOrEqual(1);
+                for (const err of retryError.errors) {
+                    expect(err).toBeInstanceOf(Error);
+                }
             });
         });
 
@@ -589,17 +592,16 @@ describe(
                     errorPolicy: { treatFalseAsError: true },
                 });
 
-                await expect(
-                    middleware({ args: [], next: nextFn, name: "" }),
-                ).rejects.toSatisfy((error: unknown) => {
-                    expect(error).toBeInstanceOf(RetryIntervalResilienceError);
-                    const retryError = error as RetryIntervalResilienceError;
-                    expect(retryError.errors.length).toBeGreaterThanOrEqual(2);
-                    expect(retryError.errors.every((e) => e === false)).toBe(
-                        true,
-                    );
-                    return true;
-                });
+                const error = await middleware({
+                    args: [],
+                    next: nextFn,
+                    name: "",
+                }).catch((reason: unknown) => reason);
+
+                expect(error).toBeInstanceOf(RetryIntervalResilienceError);
+                const retryError = error as RetryIntervalResilienceError;
+                expect(retryError.errors.length).toBeGreaterThanOrEqual(2);
+                expect(retryError.errors.every((e) => e === false)).toBe(true);
             });
         });
 
