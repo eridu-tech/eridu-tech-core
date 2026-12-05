@@ -146,14 +146,14 @@ export type IReadableFileStorage = {
      * Generates a signed download URL with optional constraints.
      * The URL will be valid only for the specified TTL and can include content-type/disposition overrides.
      *
-     * @param options - Download URL configuration options (TTL, content-type, content-disposition)
+     * @param settings - Download URL configuration settings (TTL, content-type, content-disposition)
      * @returns A signed URL
      * @throws Error if the file is not found
      * @throws {UnableToGetSignedDownloadUrlFileError} If the file storage adapter fails with an unexpected error while generating the signed download URL
      */
     getSignedDownloadUrl(
         key: string,
-        options?: FileDownloadUrlSettings,
+        settings?: FileDownloadUrlSettings,
     ): Promise<string>;
 };
 
@@ -199,7 +199,7 @@ export type IWritableFileStorage = {
      */
     getSignedUploadUrl(
         key: string,
-        options?: FileUploadUrlSettings,
+        settings?: FileUploadUrlSettings,
     ): Promise<string>;
 
     /**
