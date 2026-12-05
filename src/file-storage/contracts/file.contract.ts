@@ -7,12 +7,12 @@ import type { FileSize } from "@/file-size/implementations/_module-exports.js";
 import type { ITimeSpan } from "@/time-span/contracts/_module-exports.js";
 
 /**
- * Configuration options for generating signed download URLs.
+ * Configuration settings for generating signed download URLs.
  *
  * IMPORT_PATH: `"eridu-tech/file-storage/contracts"`
  * @group Contracts
  */
-export type FileDownloadUrlOptions = {
+export type FileDownloadUrlSettings = {
     /**
      * Time-to-live (TTL) duration for the signed URL.
      * The URL will only be valid for this duration before requiring re-signing.
@@ -41,12 +41,12 @@ export type FileDownloadUrlOptions = {
 };
 
 /**
- * Configuration options for generating signed upload URLs.
+ * Configuration settings for generating signed upload URLs.
  *
  * IMPORT_PATH: `"eridu-tech/file-storage/contracts"`
  * @group Contracts
  */
-export type FileUploadUrlOptions = {
+export type FileUploadUrlSettings = {
     /**
      * Time-to-live (TTL) duration for the signed URL.
      * The URL will only be valid for this duration before requiring re-signing.
@@ -98,7 +98,7 @@ export type FileMetadata = {
 
 /**
  * Read-only interface for accessing file content and metadata.
- * Provides multiple data format options (text, bytes, streams) and metadata retrieval.
+ * Provides multiple data format settings (text, bytes, streams) and metadata retrieval.
  * All methods follow a pattern of returning null for missing files or throwing errors on OrFail variants.
  *
  * IMPORT_PATH: `"eridu-tech/file-storage/contracts"`
@@ -227,12 +227,12 @@ export type IReadableFile = {
      * Generates a signed download URL with optional constraints.
      * The URL will be valid only for the specified TTL and can include content-type/disposition overrides.
      *
-     * @param options - Download URL configuration options (TTL, content-type, content-disposition)
+     * @param settings - Download URL configuration settings (TTL, content-type, content-disposition)
      * @returns A signed URL
      * @throws Error if the file is not found
      * @throws {UnableToGetSignedDownloadUrlFileError} If the file storage adapter fails with an unexpected error while generating the signed download URL
      */
-    getSignedDownloadUrl(options?: FileDownloadUrlOptions): Promise<string>;
+    getSignedDownloadUrl(settings?: FileDownloadUrlSettings): Promise<string>;
 };
 
 /**
@@ -298,7 +298,7 @@ export type WritableFileStream = WritableFileCommonSettings & {
  * IMPORT_PATH: `"eridu-tech/file-storage/contracts"`
  * @group Contracts
  */
-export type IFile = IReadableFile & {
+export type IWritableFile = {
     /**
      * @throws {UnableToPutFileError} If the file storage adapter fails with an unexpected error while writing the file
      */
@@ -339,5 +339,11 @@ export type IFile = IReadableFile & {
     /**
      * @throws {UnableToGetSignedUploadUrlFileError} If the file storage adapter fails with an unexpected error while generating the signed upload URL
      */
-    getSignedUploadUrl(options?: FileUploadUrlOptions): Promise<string>;
+    getSignedUploadUrl(settings?: FileUploadUrlSettings): Promise<string>;
 };
+
+/**
+ * IMPORT_PATH: `"eridu-tech/file-storage/contracts"`
+ * @group Contracts
+ */
+export type IFile = IWritableFile & IReadableFile;

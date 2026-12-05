@@ -10,6 +10,7 @@ Expand the middleware contracts in `eridu-tech/middleware/contracts` with overlo
 - `PluginEnhance` mirrors that overload, so a plugin can call `enhance(middlewares)` to wrap every method of the instance it received.
 - The `enhance` handed to plugins no longer requires the adapter as its first argument. `PluginArgs` exposes a pre-bound `enhance`, so plugins call `enhance(field, middlewares)` instead of `enhance(adapter, field, middlewares)`, and the copy being configured is implied.
 - Wrapping every method only affects methods: non-function members, accessors and JS private (`#`) members are skipped, while static methods and methods inherited from parent classes are included.
+- The copy that plugins enhance keeps the private (`#`) state of methods and accessors declared on the instance's own class, because they are rebound to the original instance. Inherited methods stay on the prototype chain, so an inherited method that relies on its declaring class's private state cannot run against that copy.
 - The contracts that used a single call signature are now object types with one documented block per overload, so each form is described where it is used and the type-level JSDoc is much shorter.
 
 ## Before and after

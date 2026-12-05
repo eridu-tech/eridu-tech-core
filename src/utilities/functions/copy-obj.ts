@@ -1,134 +1,175 @@
-/**
+﻿/**
  * @module Utilities
  */
 
+import { isClass } from "@/utilities/functions/is-class.js";
+
 /**
- * Defines `key` on `copy` as a member that forwards to the original instance.
- *
- * Native private (`#`) members are not part of the own property descriptors
- * that get copied, so inherited members and own methods must keep operating on
- * the original instance instead of the copy.
+ * Only a class prototype can declare native private (`#`) members, so only the
+ * members of a class prototype may need to keep operating on the original
+ * instance.
  */
-function bindMember(
+function isClassPrototype(proto: object | null): proto is object {
+    return proto !== null && isClass(proto.constructor);
+}
+
+/**
+ * Creates a function that invokes a member of `instance`.
+ *
+ * `method` is the member observed when the copy was made. An own member the
+ * instance declares later wins, so spies and overrides installed after copying
+ * still reach the copy, while the member captured at copy time keeps working
+ * once that own member is removed again. The receiver is always the original
+ * `instance`, so native private (`#`) members keep working and
+ * `Function.prototype.bind` on the copy cannot strip that receiver.
+ */
+function forwardMethod(
     instance: object,
-    copy: object,
     key: PropertyKey,
-    descriptor: PropertyDescriptor,
-    enumerable: boolean,
-): void {
-    if (descriptor.get !== undefined || descriptor.set !== undefined) {
-        Object.defineProperty(copy, key, {
-            get:
-                descriptor.get === undefined
-                    ? undefined
-                    : () => Reflect.get(instance, key) as unknown,
-            set:
-                descriptor.set === undefined
-                    ? undefined
-                    : (newValue: unknown) => {
-                          Reflect.set(instance, key, newValue);
-                      },
-            enumerable,
-            configurable: true,
-        });
-        return;
-    }
-
-    const value: unknown = descriptor.value;
-    // Non-function data properties are already copied as-is
-    if (typeof value !== "function") {
-        return;
-    }
-
-    const bound = value.bind(instance) as (...args: Array<unknown>) => unknown;
-    if (typeof key === "string") {
-        Object.defineProperty(bound, "name", {
-            value: key,
-            configurable: true,
-        });
-    }
-    Object.defineProperty(copy, key, {
-        ...descriptor,
-        value: bound,
-        enumerable,
+    method: (...args: Array<unknown>) => unknown,
+): (...args: Array<unknown>) => unknown {
+    const forwarded = (...args: Array<unknown>): unknown => {
+        const own: unknown = Object.getOwnPropertyDescriptor(
+            instance,
+            key,
+        )?.value;
+        if (typeof own === "function") {
+            return Reflect.apply(own, instance, args);
+        }
+        return Reflect.apply(method, instance, args);
+    };
+    Object.defineProperty(forwarded, "name", {
+        value: method.name,
         configurable: true,
     });
+    return forwarded;
 }
 
 /**
- * Rebinds the own members of `instance` on `copy`.
+ * Declares `key` on the copy as an accessor that reads from and writes to
+ * `instance` with `instance` as receiver.
  */
-function bindOwnMembers(instance: object, copy: object): void {
-    for (const key of Reflect.ownKeys(instance)) {
-        const descriptor = Object.getOwnPropertyDescriptor(instance, key);
-        if (descriptor === undefined) {
-            continue;
-        }
-        bindMember(
-            instance,
-            copy,
-            key,
-            descriptor,
-            descriptor.enumerable ?? false,
-        );
+function forwardAccessor(
+    instance: object,
+    key: PropertyKey,
+    descriptor: PropertyDescriptor,
+): PropertyDescriptor {
+    const forwarded: PropertyDescriptor = {
+        configurable: true,
+        enumerable: descriptor.enumerable ?? false,
+    };
+    if (descriptor.get !== undefined) {
+        forwarded.get = () => Reflect.get(instance, key, instance) as unknown;
     }
+    if (descriptor.set !== undefined) {
+        forwarded.set = (value: unknown) => {
+            Reflect.set(instance, key, value, instance);
+        };
+    }
+    return forwarded;
 }
 
 /**
- * Rebinds the members inherited from `proto` and its ancestors on `copy`.
- *
- * `Function.prototype` is excluded: its members are inherited by the copy through
- * the prototype chain already, and rebinding them would expose them as own members
- * of a copied class, including the non-writable `Symbol.hasInstance`.
+ * Builds the forwarding descriptor for a member of the class prototype, or
+ * `null` when the member is a non-function value that needs no forwarding.
  */
-function bindInheritedMembers(
+function createForwardedDescriptor(
+    instance: object,
+    key: PropertyKey,
+    descriptor: PropertyDescriptor,
+): PropertyDescriptor | null {
+    if (descriptor.get !== undefined || descriptor.set !== undefined) {
+        return forwardAccessor(instance, key, descriptor);
+    }
+    const value: unknown = descriptor.value;
+    if (typeof value !== "function") {
+        return null;
+    }
+    return {
+        configurable: true,
+        enumerable: descriptor.enumerable ?? false,
+        value: forwardMethod(
+            instance,
+            key,
+            value as (...args: Array<unknown>) => unknown,
+        ),
+        writable: true,
+    };
+}
+
+/**
+ * Forwards a direct member of the class prototype onto the copy, unless the
+ * copy already declares the member itself.
+ */
+function forwardMember(
     instance: object,
     copy: object,
     proto: object,
+    key: PropertyKey,
 ): void {
-    let current: object | null = proto;
-    while (
-        current !== null &&
-        current !== Object.prototype &&
-        current !== Function.prototype
-    ) {
-        for (const key of Reflect.ownKeys(current)) {
-            const descriptor = Object.getOwnPropertyDescriptor(current, key);
-            if (
-                descriptor === undefined ||
-                key === "constructor" ||
-                Object.hasOwn(copy, key)
-            ) {
-                continue;
-            }
-            bindMember(instance, copy, key, descriptor, false);
-        }
-        current = Object.getPrototypeOf(current) as object | null;
+    if (key === "constructor" || Object.hasOwn(copy, key)) {
+        return;
+    }
+    const descriptor = Object.getOwnPropertyDescriptor(proto, key);
+    if (descriptor === undefined) {
+        return;
+    }
+    const forwarded = createForwardedDescriptor(instance, key, descriptor);
+    if (forwarded !== null) {
+        Object.defineProperty(copy, key, forwarded);
     }
 }
 
 /**
- * Creates a shallow copy of `instance` that keeps its prototype.
+ * copies one own member of `instance` onto the copy. Methods and accessors are
+ * forwarded to the original instance when `shouldForward` is set, because own
+ * members such as spies or redefined methods may rely on native private (`#`)
+ * state that the copy never receives.
+ */
+function copyOwnMember(
+    instance: object,
+    copy: object,
+    key: PropertyKey,
+    shouldForward: boolean,
+): void {
+    const descriptor = Object.getOwnPropertyDescriptor(instance, key);
+    if (descriptor === undefined) {
+        return;
+    }
+    const forwarded = shouldForward
+        ? createForwardedDescriptor(instance, key, descriptor)
+        : null;
+    Object.defineProperty(copy, key, forwarded ?? descriptor);
+}
+
+/**
+ * Creates a shallow copy of `instance` that keeps its prototype, so `instanceof`
+ * still holds for class instances.
  *
- * Members inherited from the prototype, as well as own methods and accessors,
- * are forwarded to the original `instance`, so native private (`#`) members
- * stay accessible on the copy.
+ * Own properties are copied by value. For class instances, the own methods and
+ * accessors as well as the direct members of the class prototype are re-declared
+ * on the copy as forwarders that invoke the member captured at copy time with
+ * the original `instance` as receiver, which keeps native private (`#`) members
+ * working. Members inherited from base classes are not copied and stay reachable
+ * through the prototype chain, and JS private members are never visible to
+ * reflection, hence never copied.
  *
  * @internal
  */
-export function copyObj<TInstance>(instance: TInstance): TInstance {
-    const proto = Object.getPrototypeOf(instance) as object | null;
-    const copy = Object.create(
-        proto,
-        Object.getOwnPropertyDescriptors(instance),
-    ) as TInstance;
-    if (proto === null || proto === Object.prototype) {
+export function copyObj<TInstance extends object>(
+    instance: TInstance,
+): TInstance {
+    const proto = Reflect.getPrototypeOf(instance);
+    const forwardingProto = isClassPrototype(proto) ? proto : null;
+    const copy = Object.create(proto) as TInstance;
+    for (const key of Reflect.ownKeys(instance)) {
+        copyOwnMember(instance, copy, key, forwardingProto !== null);
+    }
+    if (forwardingProto === null) {
         return copy;
     }
-
-    const source = instance as unknown as object;
-    const target = copy as unknown as object;
-    bindOwnMembers(source, target);
-    bindInheritedMembers(source, target, proto);
+    for (const key of Reflect.ownKeys(forwardingProto)) {
+        forwardMember(instance, copy, forwardingProto, key);
+    }
     return copy;
 }

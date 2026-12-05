@@ -3,6 +3,7 @@
  */
 
 import { FileSerdeTransformer } from "@/file-storage/implementations/derivables/file-storage/file-serde-transformer.js";
+import { FileStorageBase } from "@/file-storage/implementations/derivables/file-storage/file-storage-base.js";
 import { File } from "@/file-storage/implementations/derivables/file-storage/file.js";
 import { handleUnexpectedFileStorageAdapterError } from "@/file-storage/implementations/derivables/file-storage/handle-unexpected-file-storage-adapter-error.js";
 import { withPlugin } from "@/middleware/implementations/_module-exports.js";
@@ -14,11 +15,16 @@ import {
 } from "@/utilities/_module-exports.js";
 
 import type {
+    FileDownloadUrlSettings,
+    FileMetadata,
+    FileUploadUrlSettings,
     IFile,
     IFileStorage,
+    IFileStorageBase,
     ISignedFileStorageAdapter,
+    WritableFileContent,
+    WritableFileStream,
 } from "@/file-storage/contracts/_module-exports.js";
-import type { IHttpFile } from "@/http-router/contracts/_module-exports.js";
 import type { ISerdeRegister } from "@/serde/contracts/_module-exports.js";
 import type { IInitizable, OneOrMore } from "@/utilities/_module-exports.js";
 
@@ -110,6 +116,7 @@ export class FileStorage implements IFileStorage, IInitizable {
     readonly #defaultContentEncoding: string | null;
     readonly #defaultCacheControl: string | null;
     readonly #defaultContentLanguage: string | null;
+    readonly #fileStorageBase: IFileStorageBase;
 
     constructor(settings: FileStorageSettings) {
         const {
@@ -127,27 +134,16 @@ export class FileStorage implements IFileStorage, IInitizable {
         this.#defaultCacheControl = defaultCacheControl;
         this.#defaultContentLanguage = defaultContentLanguage;
         this.#adapter = withPlugin(
-            {
-                getPublicUrl: (key) => adapter.getPublicUrl(key),
-                getSignedDownloadUrl: (key, downloadSettings) =>
-                    adapter.getSignedDownloadUrl(key, downloadSettings),
-                getSignedUploadUrl: (key, uploadSettings) =>
-                    adapter.getSignedUploadUrl(key, uploadSettings),
-                exists: (key) => adapter.exists(key),
-                getStream: (key) => adapter.getStream(key),
-                getBytes: (key) => adapter.getBytes(key),
-                getMetaData: (key) => adapter.getMetaData(key),
-                put: (key, content) => adapter.put(key, content),
-                putStream: (key, stream) => adapter.putStream(key, stream),
-                copy: (source, destination) =>
-                    adapter.copy(source, destination),
-                move: (source, destination) =>
-                    adapter.move(source, destination),
-                removeMany: (keys) => adapter.removeMany(keys),
-                removeByPrefix: (prefix) => adapter.removeByPrefix(prefix),
-            },
+            adapter,
             handleUnexpectedFileStorageAdapterError(),
         );
+        this.#fileStorageBase = new FileStorageBase({
+            adapter: this.#adapter,
+            defaultContentDisposition,
+            defaultContentEncoding,
+            defaultCacheControl,
+            defaultContentLanguage,
+        });
         this.#serde = serde;
         this.#serializationId = resolveSerializationId(
             serializationId,
@@ -161,12 +157,110 @@ export class FileStorage implements IFileStorage, IInitizable {
             defaultContentDisposition: this.#defaultContentDisposition,
             defaultContentEncoding: this.#defaultContentEncoding,
             defaultContentLanguage: this.#defaultContentLanguage,
-            adapter: this.#adapter,
+            fileStorageBase: this.#fileStorageBase,
             serializationId: this.#serializationId,
         });
         for (const serde of resolveOneOrMore(this.#serde)) {
             serde.registerCustom(transformer, CORE);
         }
+    }
+
+    getText(key: string): Promise<string | null> {
+        return this.#fileStorageBase.getText(key);
+    }
+
+    getTextOrFail(key: string): Promise<string> {
+        return this.#fileStorageBase.getTextOrFail(key);
+    }
+
+    getBytes(key: string): Promise<Uint8Array | null> {
+        return this.#fileStorageBase.getBytes(key);
+    }
+
+    getBytesOrFail(key: string): Promise<Uint8Array> {
+        return this.#fileStorageBase.getBytesOrFail(key);
+    }
+
+    getArrayBuffer(key: string): Promise<ArrayBuffer | null> {
+        return this.#fileStorageBase.getArrayBuffer(key);
+    }
+
+    getArrayBufferOrFail(key: string): Promise<ArrayBuffer> {
+        return this.#fileStorageBase.getArrayBufferOrFail(key);
+    }
+
+    getReadableStream(key: string): Promise<ReadableStream<Uint8Array> | null> {
+        return this.#fileStorageBase.getReadableStream(key);
+    }
+
+    getReadableStreamOrFail(key: string): Promise<ReadableStream<Uint8Array>> {
+        return this.#fileStorageBase.getReadableStreamOrFail(key);
+    }
+
+    getMetadata(key: string): Promise<FileMetadata | null> {
+        return this.#fileStorageBase.getMetadata(key);
+    }
+
+    getMetadataOrFail(key: string): Promise<FileMetadata> {
+        return this.#fileStorageBase.getMetadataOrFail(key);
+    }
+
+    exists(key: string): Promise<boolean> {
+        return this.#fileStorageBase.exists(key);
+    }
+
+    missing(key: string): Promise<boolean> {
+        return this.#fileStorageBase.missing(key);
+    }
+
+    getPublicUrl(key: string): Promise<string> {
+        return this.#fileStorageBase.getPublicUrl(key);
+    }
+
+    getSignedDownloadUrl(
+        key: string,
+        setting?: FileDownloadUrlSettings,
+    ): Promise<string> {
+        return this.#fileStorageBase.getSignedDownloadUrl(key, setting);
+    }
+
+    put(key: string, content: WritableFileContent): Promise<void> {
+        return this.#fileStorageBase.put(key, content);
+    }
+
+    putStream(key: string, stream: WritableFileStream): Promise<void> {
+        return this.#fileStorageBase.putStream(key, stream);
+    }
+
+    copy(source: string, destination: string): Promise<boolean> {
+        return this.#fileStorageBase.copy(source, destination);
+    }
+
+    copyOrFail(source: string, destination: string): Promise<void> {
+        return this.#fileStorageBase.copyOrFail(source, destination);
+    }
+
+    move(source: string, destination: string): Promise<boolean> {
+        return this.#fileStorageBase.move(source, destination);
+    }
+
+    moveOrFail(source: string, destination: string): Promise<void> {
+        return this.#fileStorageBase.moveOrFail(source, destination);
+    }
+
+    getSignedUploadUrl(
+        key: string,
+        setting?: FileUploadUrlSettings,
+    ): Promise<string> {
+        return this.#fileStorageBase.getSignedUploadUrl(key, setting);
+    }
+
+    clear(): Promise<void> {
+        return this.#fileStorageBase.clear();
+    }
+
+    removeMany(files: OneOrMore<string>): Promise<void> {
+        return this.#fileStorageBase.removeMany(files);
     }
 
     create(key: string): IFile {
@@ -175,34 +269,9 @@ export class FileStorage implements IFileStorage, IInitizable {
             defaultContentDisposition: this.#defaultContentDisposition,
             defaultContentEncoding: this.#defaultContentEncoding,
             defaultContentLanguage: this.#defaultContentLanguage,
-            adapter: this.#adapter,
+            fileStorage: this.#fileStorageBase,
             key,
-            originalKey: key,
             serializationId: this.#serializationId,
         });
-    }
-
-    async clear(): Promise<void> {
-        await this.#adapter.removeByPrefix("");
-    }
-
-    async removeMany(files: Array<IFile>): Promise<void> {
-        const keys = files.map((file) => {
-            return file.key;
-        });
-        await this.#adapter.removeMany(keys);
-    }
-
-    async saveHttpFiles(httpFiles: OneOrMore<IHttpFile>): Promise<void> {
-        const resolvedHttpFiles = resolveOneOrMore(httpFiles);
-
-        const promises = resolvedHttpFiles.map(async (httpFile) => {
-            await this.create(httpFile.name).putStream({
-                data: httpFile,
-                contentType: httpFile.contentType,
-                fileSize: httpFile.fileSize,
-            });
-        });
-        await Promise.all(promises);
     }
 }

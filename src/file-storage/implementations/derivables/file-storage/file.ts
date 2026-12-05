@@ -2,21 +2,14 @@
  * @module FileStorage
  */
 
-import { TO_BYTES } from "@/file-size/contracts/_module-exports.js";
-import { FileSize } from "@/file-size/implementations/_module-exports.js";
-import { KeyNotFoundFileError } from "@/file-storage/contracts/_module-exports.js";
-import { resolveFileContent } from "@/file-storage/implementations/derivables/file-storage/resolve-file-content.js";
-import { ResolveFileStream } from "@/file-storage/implementations/derivables/file-storage/resolve-file-stream.js";
-import { TimeSpan } from "@/time-span/implementations/_module-exports.js";
-
 import type {
     IFile,
-    ISignedFileStorageAdapter,
     FileMetadata,
     WritableFileStream,
-    FileDownloadUrlOptions,
+    FileDownloadUrlSettings,
     WritableFileContent,
-    FileUploadUrlOptions,
+    FileUploadUrlSettings,
+    IFileStorageBase,
 } from "@/file-storage/contracts/_module-exports.js";
 import type { InternalSerdeIdentifiable } from "@/utilities/_module-exports.js";
 
@@ -24,10 +17,9 @@ import type { InternalSerdeIdentifiable } from "@/utilities/_module-exports.js";
  * @internal
  */
 export type FileSettings = {
-    originalKey: string;
-    adapter: ISignedFileStorageAdapter;
     key: string;
     serializationId?: string;
+    fileStorage: IFileStorageBase;
     defaultContentDisposition: string | null;
     defaultContentEncoding: string | null;
     defaultCacheControl: string | null;
@@ -61,34 +53,16 @@ export class File implements IFile, InternalSerdeIdentifiable {
         };
     }
 
-    static readonly #DEFAULT_CONTENT_TYPE = "application/octet-stream";
-
-    readonly #adapter: ISignedFileStorageAdapter;
     readonly #internalKey: string;
     readonly #serializationId: string;
-    readonly #defaultContentDisposition: string | null;
-    readonly #defaultContentEncoding: string | null;
-    readonly #defaultCacheControl: string | null;
-    readonly #defaultContentLanguage: string | null;
+    readonly #fileStorage: IFileStorageBase;
 
     constructor(settings: FileSettings) {
-        const {
-            adapter,
-            key,
-            serializationId,
-            defaultContentDisposition,
-            defaultContentEncoding,
-            defaultCacheControl,
-            defaultContentLanguage,
-        } = settings;
+        const { key, fileStorage, serializationId } = settings;
 
-        this.#adapter = adapter;
         this.#internalKey = key;
         this.#serializationId = serializationId ?? "";
-        this.#defaultContentDisposition = defaultContentDisposition;
-        this.#defaultContentEncoding = defaultContentEncoding;
-        this.#defaultCacheControl = defaultCacheControl;
-        this.#defaultContentLanguage = defaultContentLanguage;
+        this.#fileStorage = fileStorage;
     }
 
     internalClassTag(): symbol {
@@ -100,181 +74,96 @@ export class File implements IFile, InternalSerdeIdentifiable {
     }
 
     async getText(): Promise<string | null> {
-        const bytes = await this.getBytes();
-        if (bytes === null) {
-            return null;
-        }
-        return new TextDecoder().decode(bytes);
+        return this.#fileStorage.getText(this.#internalKey);
     }
 
     async getTextOrFail(): Promise<string> {
-        const text = await this.getText();
-        if (text === null) {
-            throw KeyNotFoundFileError.create(this.#internalKey);
-        }
-        return text;
+        return this.#fileStorage.getTextOrFail(this.#internalKey);
     }
 
     async getBytes(): Promise<Uint8Array | null> {
-        return await this.#adapter.getBytes(this.#internalKey);
+        return this.#fileStorage.getBytes(this.#internalKey);
     }
 
     async getBytesOrFail(): Promise<Uint8Array> {
-        const bytes = await this.getBytes();
-        if (bytes === null) {
-            throw KeyNotFoundFileError.create(this.#internalKey);
-        }
-        return bytes;
+        return this.#fileStorage.getBytesOrFail(this.#internalKey);
     }
 
     async getArrayBuffer(): Promise<ArrayBuffer | null> {
-        const bytes = await this.getBytes();
-        if (bytes === null) {
-            return null;
-        }
-        return new Uint8Array(bytes).buffer;
+        return this.#fileStorage.getArrayBuffer(this.#internalKey);
     }
 
     async getArrayBufferOrFail(): Promise<ArrayBuffer> {
-        const arrayBuffer = await this.getArrayBuffer();
-        if (arrayBuffer === null) {
-            throw KeyNotFoundFileError.create(this.#internalKey);
-        }
-        return arrayBuffer;
+        return this.#fileStorage.getArrayBufferOrFail(this.#internalKey);
     }
 
     async getReadableStream(): Promise<ReadableStream<Uint8Array> | null> {
-        const stream = await this.#adapter.getStream(this.#internalKey);
-        if (stream === null) {
-            return null;
-        }
-        return ReadableStream.from(stream);
+        return this.#fileStorage.getReadableStream(this.#internalKey);
     }
 
     async getReadableStreamOrFail(): Promise<ReadableStream<Uint8Array>> {
-        const stream = await this.getReadableStream();
-        if (stream === null) {
-            throw KeyNotFoundFileError.create(this.#internalKey);
-        }
-        return stream;
+        return this.#fileStorage.getReadableStreamOrFail(this.#internalKey);
     }
 
     async getMetadata(): Promise<FileMetadata | null> {
-        const metadata = await this.#adapter.getMetaData(this.#internalKey);
-        if (metadata === null) {
-            return null;
-        }
-        return {
-            contentType: metadata.contentType ?? "application/octet-stream",
-            etag: metadata.etag,
-            updatedAt: metadata.updatedAt,
-            fileSize: FileSize.fromBytes(metadata.fileSizeInBytes),
-        };
+        return this.#fileStorage.getMetadata(this.#internalKey);
     }
 
     async getMetadataOrFail(): Promise<FileMetadata> {
-        const metadata = await this.getMetadata();
-        if (metadata === null) {
-            throw KeyNotFoundFileError.create(this.#internalKey);
-        }
-        return metadata;
+        return this.#fileStorage.getMetadataOrFail(this.#internalKey);
     }
 
     async exists(): Promise<boolean> {
-        return await this.#adapter.exists(this.#internalKey);
+        return this.#fileStorage.exists(this.#internalKey);
     }
 
     async missing(): Promise<boolean> {
-        return !(await this.exists());
+        return this.#fileStorage.missing(this.#internalKey);
     }
 
     async put(content: WritableFileContent): Promise<void> {
-        const { data, contentType = File.#DEFAULT_CONTENT_TYPE } = content;
-        const resolvedData = resolveFileContent(data);
-        await this.#adapter.put(this.#internalKey, {
-            data: resolvedData,
-            contentType,
-            contentDisposition: this.#defaultContentDisposition,
-            contentEncoding: this.#defaultContentEncoding,
-            cacheControl: this.#defaultCacheControl,
-            contentLanguage: this.#defaultContentLanguage,
-            fileSizeInBytes: resolvedData.length,
-        });
+        return this.#fileStorage.put(this.#internalKey, content);
     }
 
     async putStream(stream: WritableFileStream): Promise<void> {
-        const {
-            data,
-            fileSize = null,
-            contentType = File.#DEFAULT_CONTENT_TYPE,
-        } = stream;
-        await this.#adapter.putStream(this.#internalKey, {
-            data: new ResolveFileStream(data),
-            fileSizeInBytes: fileSize?.[TO_BYTES]() ?? null,
-            contentType,
-            contentDisposition: this.#defaultContentDisposition,
-            contentEncoding: this.#defaultContentEncoding,
-            cacheControl: this.#defaultCacheControl,
-            contentLanguage: this.#defaultContentLanguage,
-        });
+        return this.#fileStorage.putStream(this.#internalKey, stream);
     }
 
     async remove(): Promise<void> {
-        await this.#adapter.removeMany([this.#internalKey]);
+        return this.#fileStorage.removeMany(this.#internalKey);
     }
 
     async copy(destination: string): Promise<boolean> {
-        return await this.#adapter.copy(this.#internalKey, destination);
+        return this.#fileStorage.copy(this.#internalKey, destination);
     }
 
     async copyOrFail(destination: string): Promise<void> {
-        const hasCopied = await this.copy(destination);
-        if (!hasCopied) {
-            throw KeyNotFoundFileError.create(this.#internalKey);
-        }
+        return this.#fileStorage.copyOrFail(this.#internalKey, destination);
     }
 
     async move(destination: string): Promise<boolean> {
-        return await this.#adapter.move(this.#internalKey, destination);
+        return this.#fileStorage.move(this.#internalKey, destination);
     }
 
     async moveOrFail(destination: string): Promise<void> {
-        const hasCopied = await this.move(destination);
-        if (!hasCopied) {
-            throw KeyNotFoundFileError.create(this.#internalKey);
-        }
+        return this.#fileStorage.moveOrFail(this.#internalKey, destination);
     }
 
     async getPublicUrl(): Promise<string> {
-        return await this.#adapter.getPublicUrl(this.#internalKey);
+        return this.#fileStorage.getPublicUrl(this.#internalKey);
     }
 
-    async getSignedUploadUrl(
-        options: FileUploadUrlOptions = {},
-    ): Promise<string> {
-        const {
-            ttl = TimeSpan.fromMinutes(10),
-            contentType = File.#DEFAULT_CONTENT_TYPE,
-        } = options;
-        return await this.#adapter.getSignedUploadUrl(this.#internalKey, {
-            expirationInSeconds: TimeSpan.fromTimeSpan(ttl).toSeconds(),
-            contentType,
-        });
+    async getSignedUploadUrl(options?: FileUploadUrlSettings): Promise<string> {
+        return this.#fileStorage.getSignedUploadUrl(this.#internalKey, options);
     }
 
     async getSignedDownloadUrl(
-        options: FileDownloadUrlOptions = {},
+        options?: FileDownloadUrlSettings,
     ): Promise<string> {
-        const {
-            ttl: expiration = TimeSpan.fromMinutes(10),
-            contentType = File.#DEFAULT_CONTENT_TYPE,
-            contentDisposition = null,
-        } = options;
-        return await this.#adapter.getSignedDownloadUrl(this.#internalKey, {
-            expirationInSeconds: TimeSpan.fromTimeSpan(expiration).toSeconds(),
-            contentType,
-            contentDisposition,
-        });
+        return this.#fileStorage.getSignedDownloadUrl(
+            this.#internalKey,
+            options,
+        );
     }
 
     get key(): string {
