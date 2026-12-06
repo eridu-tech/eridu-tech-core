@@ -26,7 +26,6 @@ import type {
 } from "@/utilities/_module-exports.js";
 
 /**
- * IMPORT_PATH: `"eridu-tech/execution-context"`
  *
  * Manages execution context values and provides a way to execute functions within a context.
  *
@@ -41,6 +40,7 @@ import type {
  * - Bind functions to capture and preserve context across async boundaries
  *
  * @group Derivables
+ * IMPORT_PATH: `"eridu-tech/execution-context"`
  */
 export class ExecutionContext implements IExecutionContext {
     readonly #executionContextStorage: IExecutionContextAdapter<ICopyableContext>;
