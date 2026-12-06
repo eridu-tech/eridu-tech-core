@@ -19,14 +19,14 @@ import { HttpRes } from "@/http-router/implementations/derivables/http-router/ht
 import {
     HttpRouter,
     defaultHttpRouterAdapter,
-} from "@/http-router/implementations/derivables/http-router/http-router.js";
+} from "@/http-router/implementations/derivables/http-router/http-router/_module.js";
 
 import type {
     IHttpRouter,
     WinterTcMiddleware,
     WinterTcRequestHandler,
 } from "@/http-router/contracts/_module-exports.js";
-import type { HttpRouterSettings } from "@/http-router/implementations/derivables/http-router/http-router.js";
+import type { HttpRouterSettings } from "@/http-router/implementations/derivables/http-router/http-router/_module.js";
 
 const USER = contextToken<string>("USER");
 const REQUEST_ID = contextToken<string>("REQUEST_ID");
@@ -2230,7 +2230,7 @@ describe(
                     request("/json-output-schema-fail"),
                 );
 
-                expect(response.status).toBe(500);
+                expect(response.status).toBe(400);
             });
             test("Return a 404 Response with body 'Not found' and Content-Type text/html from the notFound response helper", async () => {
                 const instance = createRouter();

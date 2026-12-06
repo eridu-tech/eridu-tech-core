@@ -12,7 +12,7 @@ import { bindHttpMiddlewareFactory } from "@/http-router/implementations/derivab
 import {
     HttpRouter,
     defaultHttpRouterAdapter,
-} from "@/http-router/implementations/derivables/http-router/http-router.js";
+} from "@/http-router/implementations/derivables/http-router/http-router/_module.js";
 import { UnexpectedError } from "@/utilities/_module-exports.js";
 
 import type {

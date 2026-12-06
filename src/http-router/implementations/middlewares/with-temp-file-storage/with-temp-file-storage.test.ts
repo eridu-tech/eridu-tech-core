@@ -13,7 +13,7 @@ import { HttpRes } from "@/http-router/implementations/derivables/http-router/ht
 import {
     HttpRouter,
     defaultHttpRouterAdapter,
-} from "@/http-router/implementations/derivables/http-router/http-router.js";
+} from "@/http-router/implementations/derivables/http-router/http-router/_module.js";
 import { ParsedMultipartFormData } from "@/http-router/implementations/middlewares/with-temp-file-storage/parsed-multipart-form-data.js";
 import { ParsedMultipartRequest } from "@/http-router/implementations/middlewares/with-temp-file-storage/parsed-multipart-request.js";
 import { withTempFileStorage } from "@/http-router/implementations/middlewares/with-temp-file-storage/with-temp-file-storage.js";

@@ -8,7 +8,7 @@ import { bindHttpFactory } from "@/http-router/implementations/derivables/di/bin
 import {
     HttpRouter,
     defaultHttpRouterAdapter,
-} from "@/http-router/implementations/derivables/http-router/http-router.js";
+} from "@/http-router/implementations/derivables/http-router/http-router/_module.js";
 
 import type { HttpHandlerFn } from "@/http-router/contracts/_module-exports.js";
 
