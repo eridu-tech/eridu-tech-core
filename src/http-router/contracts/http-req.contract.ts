@@ -4,6 +4,7 @@
 
 import type { StandardSchemaV1 } from "@standard-schema/spec";
 
+import type { IContext } from "@/execution-context/contracts/_module-exports.js";
 import type {
     StringInputs,
     RawFormData,
@@ -77,6 +78,8 @@ export type IHttpReq = AsyncIterable<unknown> & {
      * The full request URL.
      */
     readonly url: string;
+
+    readonly context: IContext;
 
     /**
      * Returns the request cookies as a record of cookie name to value.
