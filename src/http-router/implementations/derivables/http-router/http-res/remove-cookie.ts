@@ -30,11 +30,14 @@ export function removeCookie(
     const cookies = headers.getSetCookie();
     headers.delete("Set-Cookie");
     for (const cookie of cookies) {
-        headers.append(
-            "Set-Cookie",
-            isCookieMatching(cookie, name)
-                ? serializeCookieRemoval(name, settings)
-                : cookie,
-        );
+        if (isCookieMatching(cookie, name)) {
+            headers.append(
+                "Set-Cookie",
+                serializeCookieRemoval(name, settings),
+            );
+            continue;
+        }
+
+        headers.append("Set-Cookie", cookie);
     }
 }

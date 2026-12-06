@@ -32,11 +32,13 @@ export function putCookie(
     const cookies = headers.getSetCookie();
     headers.delete("Set-Cookie");
     for (const cookie of cookies) {
-        headers.append(
-            "Set-Cookie",
-            isCookieMatching(cookie, name)
-                ? serializeCookiePut(name, value, settings)
-                : cookie,
-        );
+        if (isCookieMatching(cookie, name)) {
+            headers.append(
+                "Set-Cookie",
+                serializeCookiePut(name, value, settings),
+            );
+            continue;
+        }
+        headers.append("Set-Cookie", cookie);
     }
 }
