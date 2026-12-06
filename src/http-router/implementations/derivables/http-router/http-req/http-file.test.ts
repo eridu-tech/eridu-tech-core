@@ -5,7 +5,7 @@
 import { describe, expect, test, vi } from "vitest";
 
 import { FileSize } from "@/file-size/implementations/_module-exports.js";
-import { HttpFile } from "@/http-router/implementations/derivables/http-router/http-file.js";
+import { HttpFile } from "@/http-router/implementations/derivables/http-router/http-req/http-file.js";
 
 describe(
     "class: HttpFile",

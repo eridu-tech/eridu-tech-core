@@ -4,9 +4,9 @@
 
 import { describe, expect, test } from "vitest";
 
-import { HttpError } from "@/http-router/contracts/_module-exports.js";
-import { HttpFileCollection } from "@/http-router/implementations/derivables/http-router/http-file-collection.js";
-import { HttpFile } from "@/http-router/implementations/derivables/http-router/http-file.js";
+import { IndexOutOfBoundFileHttpError } from "@/http-router/contracts/_module-exports.js";
+import { HttpFileCollection } from "@/http-router/implementations/derivables/http-router/http-req/http-file-collection.js";
+import { HttpFile } from "@/http-router/implementations/derivables/http-router/http-req/http-file.js";
 
 import type { IHttpFile } from "@/http-router/contracts/_module-exports.js";
 
@@ -105,34 +105,36 @@ describe(
                 expect(collection.getOrFail(0)).toBe(file);
             });
 
-            test("Should throw HttpError when index is out of bounds", () => {
+            test("Should throw IndexOutOfBoundFileHttpError when index is out of bounds", () => {
                 const collection = new HttpFileCollection("myfield", [
                     new HttpFile(new File(["a.txt"], "a.txt")),
                 ]);
-                expect(() => collection.getOrFail(5)).toThrow(HttpError);
+                expect(() => collection.getOrFail(5)).toThrow(
+                    IndexOutOfBoundFileHttpError,
+                );
                 expect(() => collection.getOrFail(5)).toThrow(
                     expect.objectContaining({
-                        status: "400",
+                        fieldName: "myfield",
+                        index: 5,
                     }),
                 );
             });
 
             test("Should include the field name in the error message", () => {
                 const collection = new HttpFileCollection("myfield", []);
-                expect(() => collection.getOrFail(0)).toThrow(HttpError);
                 expect(() => collection.getOrFail(0)).toThrow(
                     expect.objectContaining({
-                        status: "400",
+                        message:
+                            'No file exists at index 0 for field "myfield".',
                     }),
                 );
             });
 
             test("Should include the index in the error message", () => {
                 const collection = new HttpFileCollection("field", []);
-                expect(() => collection.getOrFail(3)).toThrow(HttpError);
                 expect(() => collection.getOrFail(3)).toThrow(
                     expect.objectContaining({
-                        status: "400",
+                        message: 'No file exists at index 3 for field "field".',
                     }),
                 );
             });
@@ -172,22 +174,25 @@ describe(
                 expect(collection.firstOrFail()).toBe(file);
             });
 
-            test("Should throw HttpError when the collection is empty", () => {
+            test("Should throw IndexOutOfBoundFileHttpError when the collection is empty", () => {
                 const collection = new HttpFileCollection("myfield", []);
-                expect(() => collection.firstOrFail()).toThrow(HttpError);
+                expect(() => collection.firstOrFail()).toThrow(
+                    IndexOutOfBoundFileHttpError,
+                );
                 expect(() => collection.firstOrFail()).toThrow(
                     expect.objectContaining({
-                        status: "400",
+                        fieldName: "myfield",
+                        index: 0,
                     }),
                 );
             });
 
-            test("Should include the field name in the HttpError message", () => {
+            test("Should include the field name in the IndexOutOfBoundFileHttpError message", () => {
                 const collection = new HttpFileCollection("avatar", []);
-                expect(() => collection.firstOrFail()).toThrow(HttpError);
                 expect(() => collection.firstOrFail()).toThrow(
                     expect.objectContaining({
-                        status: "400",
+                        message:
+                            'No file exists at index 0 for field "avatar".',
                     }),
                 );
             });
