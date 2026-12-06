@@ -274,6 +274,38 @@ describe(
                 );
                 await expect(result).rejects.toThrow(ValidationError);
             });
+            test("Should reuse the parsed JSON when called multiple times", async () => {
+                const request = new Request("https://example.com/api", {
+                    method: "POST",
+                    body: JSON.stringify({ a: 1 }),
+                });
+                const jsonSpy = vi.spyOn(request, "json");
+                const httpReq = HttpReq.fromWebReq({ request });
+
+                const first = await httpReq.json();
+                const second = await httpReq.json();
+
+                expect(jsonSpy).toHaveBeenCalledTimes(1);
+                expect(first).toEqual({ a: 1 });
+                expect(second).toEqual({ a: 1 });
+            });
+            test("Should reuse the parsed JSON when validating multiple times", async () => {
+                const request = new Request("https://example.com/api", {
+                    method: "POST",
+                    body: JSON.stringify({ key: "value" }),
+                });
+                const jsonSpy = vi.spyOn(request, "json");
+                const httpReq = HttpReq.fromWebReq({ request });
+
+                const first = await httpReq.json(z.object({ key: z.string() }));
+                const second = await httpReq.json(
+                    z.object({ key: z.string() }),
+                );
+
+                expect(jsonSpy).toHaveBeenCalledTimes(1);
+                expect(first).toEqual({ key: "value" });
+                expect(second).toEqual({ key: "value" });
+            });
         });
         describe("method: formData", () => {
             test("Should return string fields from URL-encoded form data", async () => {
@@ -718,6 +750,21 @@ describe(
                 expect(textSpy).toHaveBeenCalledTimes(1);
                 expect(result).toBe("hello world");
             });
+            test("Should reuse the text when called multiple times", async () => {
+                const request = new Request("https://example.com/test", {
+                    method: "POST",
+                    body: "hello world",
+                });
+                const textSpy = vi.spyOn(request, "text");
+                const httpReq = HttpReq.fromWebReq({ request });
+
+                const first = await httpReq.text();
+                const second = await httpReq.text();
+
+                expect(textSpy).toHaveBeenCalledTimes(1);
+                expect(first).toBe("hello world");
+                expect(second).toBe("hello world");
+            });
         });
         describe("method: bytes", () => {
             test("Should delegate to request.bytes()", async () => {
@@ -732,6 +779,20 @@ describe(
 
                 expect(bytesSpy).toHaveBeenCalledTimes(1);
                 expect(bytes).toBeInstanceOf(Uint8Array);
+            });
+            test("Should reuse the bytes when called multiple times", async () => {
+                const request = new Request("https://example.com/test", {
+                    method: "POST",
+                    body: "data",
+                });
+                const bytesSpy = vi.spyOn(request, "bytes");
+                const httpReq = HttpReq.fromWebReq({ request });
+
+                const first = await httpReq.bytes();
+                const second = await httpReq.bytes();
+
+                expect(bytesSpy).toHaveBeenCalledTimes(1);
+                expect(second).toBe(first);
             });
         });
         describe("method: arrayBuffer", () => {
@@ -748,6 +809,20 @@ describe(
                 expect(abSpy).toHaveBeenCalledTimes(1);
                 expect(buffer).toBeInstanceOf(ArrayBuffer);
             });
+            test("Should reuse the array buffer when called multiple times", async () => {
+                const request = new Request("https://example.com/test", {
+                    method: "POST",
+                    body: "data",
+                });
+                const abSpy = vi.spyOn(request, "arrayBuffer");
+                const httpReq = HttpReq.fromWebReq({ request });
+
+                const first = await httpReq.arrayBuffer();
+                const second = await httpReq.arrayBuffer();
+
+                expect(abSpy).toHaveBeenCalledTimes(1);
+                expect(second).toBe(first);
+            });
         });
         describe("method: blob", () => {
             test("Should delegate to request.blob()", async () => {
@@ -762,6 +837,20 @@ describe(
 
                 expect(blobSpy).toHaveBeenCalledTimes(1);
                 expect(blob).toBeInstanceOf(Blob);
+            });
+            test("Should reuse the blob when called multiple times", async () => {
+                const request = new Request("https://example.com/test", {
+                    method: "POST",
+                    body: "blob data",
+                });
+                const blobSpy = vi.spyOn(request, "blob");
+                const httpReq = HttpReq.fromWebReq({ request });
+
+                const first = await httpReq.blob();
+                const second = await httpReq.blob();
+
+                expect(blobSpy).toHaveBeenCalledTimes(1);
+                expect(second).toBe(first);
             });
         });
         describe("Symbol.asyncIterator", () => {

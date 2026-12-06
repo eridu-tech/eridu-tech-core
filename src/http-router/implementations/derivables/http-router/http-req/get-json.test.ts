@@ -8,40 +8,29 @@ describe(
     "function: getJson",
     { tags: ["Memory", "Derivables", "Implementations", "HttpRouter"] },
     () => {
-        function createRequest(body: string): Request {
-            return new Request("https://example.com/users", {
-                method: "POST",
-                body,
-            });
-        }
-
-        test("Should parse the JSON body", async () => {
-            const request = createRequest('{"a":1}');
-            await expect(getJson(request)).resolves.toEqual({ a: 1 });
+        test("Should return the data as-is when no schema is given", async () => {
+            const data = { a: 1 };
+            await expect(getJson(data)).resolves.toBe(data);
         });
 
-        test("Should parse arrays", async () => {
-            const request = createRequest("[1,2,3]");
-            await expect(getJson(request)).resolves.toEqual([1, 2, 3]);
+        test("Should return arrays as-is", async () => {
+            await expect(getJson([1, 2, 3])).resolves.toEqual([1, 2, 3]);
         });
 
-        test("Should parse null", async () => {
-            const request = createRequest("null");
-            await expect(getJson(request)).resolves.toBeNull();
+        test("Should return null as-is", async () => {
+            await expect(getJson(null)).resolves.toBeNull();
         });
 
-        test("Should validate the parsed body with the schema", async () => {
-            const request = createRequest('{"name":"Ada"}');
+        test("Should validate the data with the schema", async () => {
             await expect(
-                getJson(request, z.object({ name: z.string() })),
+                getJson({ name: "Ada" }, z.object({ name: z.string() })),
             ).resolves.toEqual({ name: "Ada" });
         });
 
         test("Should return the transformed value of the schema", async () => {
-            const request = createRequest('{"age":"42"}');
             await expect(
                 getJson(
-                    request,
+                    { age: "42" },
                     z.object({
                         age: z.string().transform((value) => Number(value)),
                     }),
@@ -49,27 +38,33 @@ describe(
             ).resolves.toEqual({ age: 42 });
         });
 
-        test("Should throw ValidationError when validation fails", async () => {
-            const schema = z.object({ name: z.string().min(10) });
-
+        test("Should strip keys rejected by the schema", async () => {
             await expect(
-                getJson(createRequest('{"name":"Ada"}'), schema),
+                getJson(
+                    { name: "Ada", extra: "x" },
+                    z.object({ name: z.string() }),
+                ),
+            ).resolves.toEqual({ name: "Ada" });
+        });
+
+        test("Should throw ValidationError when validation fails", async () => {
+            await expect(
+                getJson(
+                    { name: "Ada" },
+                    z.object({ name: z.string().min(10) }),
+                ),
             ).rejects.toBeInstanceOf(ValidationError);
         });
 
         test("Should include the validation issues in the error", async () => {
-            const schema = z.object({ name: z.string().min(10) });
-
             await expect(
-                getJson(createRequest('{"name":"Ada"}'), schema),
+                getJson(
+                    { name: "Ada" },
+                    z.object({ name: z.string().min(10) }),
+                ),
             ).rejects.toMatchObject({
                 issues: [expect.objectContaining({ path: ["name"] })],
             });
-        });
-
-        test("Should propagate invalid JSON errors", async () => {
-            const request = createRequest("{not json");
-            await expect(getJson(request)).rejects.toThrow(SyntaxError);
         });
     },
 );

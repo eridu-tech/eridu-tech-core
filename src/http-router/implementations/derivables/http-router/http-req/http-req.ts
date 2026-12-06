@@ -308,8 +308,13 @@ export class HttpReq implements IHttpReq {
         }
     }
 
+    #text: Promise<string> | null = null;
+
     text(): Promise<string> {
-        return this.#request.text();
+        if (this.#text === null) {
+            this.#text = this.#request.text();
+        }
+        return this.#text;
     }
 
     get readableStream(): ReadableStream<unknown> | null {
@@ -342,10 +347,19 @@ export class HttpReq implements IHttpReq {
         return this.#request.url;
     }
 
+    #json: Promise<unknown> | null = null;
+
+    #ensureJson(): Promise<unknown> {
+        if (this.#json === null) {
+            this.#json = this.#request.json();
+        }
+        return this.#json;
+    }
+
     json(): Promise<unknown>;
     json<TJSon>(schema: StandardSchemaV1<unknown, TJSon>): Promise<TJSon>;
-    json(schema?: StandardSchemaV1): Promise<unknown> {
-        return getJson(this.#request, schema);
+    async json(schema?: StandardSchemaV1): Promise<unknown> {
+        return getJson(await this.#ensureJson(), schema);
     }
 
     #rawFormDataPromise: Promise<FormData> | null = null;
@@ -647,16 +661,31 @@ export class HttpReq implements IHttpReq {
         return getHeaders(this.#request, schema);
     }
 
+    #arrayBuffer: Promise<ArrayBuffer> | null = null;
+
     arrayBuffer(): Promise<ArrayBuffer> {
-        return this.#request.arrayBuffer();
+        if (this.#arrayBuffer === null) {
+            this.#arrayBuffer = this.#request.arrayBuffer();
+        }
+        return this.#arrayBuffer;
     }
+
+    #bytes: Promise<Uint8Array> | null = null;
 
     bytes(): Promise<Uint8Array> {
-        return this.#request.bytes();
+        if (this.#bytes === null) {
+            this.#bytes = this.#request.bytes();
+        }
+        return this.#bytes;
     }
 
+    #blob: Promise<Blob> | null = null;
+
     blob(): Promise<Blob> {
-        return this.#request.blob();
+        if (this.#blob === null) {
+            this.#blob = this.#request.blob();
+        }
+        return this.#blob;
     }
 
     get webReq(): Request {
