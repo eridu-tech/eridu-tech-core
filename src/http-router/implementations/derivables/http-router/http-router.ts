@@ -20,6 +20,7 @@ import {
     callInvocable,
     isInvocable,
     UnexpectedError,
+    ValidationError,
 } from "@/utilities/_module-exports.js";
 
 import type { ParamIndexMap, Params, ParamStash, Router } from "hono/router";
@@ -231,6 +232,14 @@ export class HttpRouter implements IHttpRouter {
     }
 
     static #errorToWebRes(error: unknown): Response {
+        if (error instanceof ValidationError) {
+            throw HttpError.create({
+                message: error.message,
+                status: "400",
+                details: error.issues,
+            });
+        }
+
         if (!(error instanceof HttpError)) {
             return httpResHelpers
                 .text("Unexpected error occurred")
