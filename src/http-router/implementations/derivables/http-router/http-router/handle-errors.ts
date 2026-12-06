@@ -15,8 +15,12 @@ import { ValidationError } from "@/utilities/_module-exports.js";
 import type { WinterTcMiddlewareFn } from "@/http-router/contracts/_module-exports.js";
 
 /**
- * Creates the WinterTC middleware that converts thrown errors into
- * responses.
+ * Creates the WinterTC middleware that converts thrown errors into responses.
+ *
+ * An {@link HttpError} is serialized as-is; `IndexOutOfBoundFileHttpError`,
+ * `NotFoundFileHttpError`, `ValidationFileHttpError`, and `ValidationError`
+ * become 400 responses (the validation results/issues are exposed as
+ * `details`); any other error becomes a generic 500 response.
  *
  * @internal
  */

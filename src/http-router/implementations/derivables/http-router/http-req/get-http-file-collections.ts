@@ -18,6 +18,9 @@ export type RawHttpFileCollections = Partial<
  * Groups the uploaded files of the given form data into a file collection per
  * field.
  *
+ * A collection is created for every form field; fields that hold no upload get
+ * an empty collection.
+ *
  * @internal
  */
 export function getHttpFileCollections(

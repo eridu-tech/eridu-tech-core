@@ -9,7 +9,8 @@ import { serializeCookieRemoval } from "@/http-router/implementations/derivables
 import type { CookieScope } from "@/http-router/contracts/_module-exports.js";
 
 /**
- * Removes the cookie with the given name from the headers.
+ * Removes the cookie with the given name from the headers by emitting an
+ * expired `Set-Cookie` header for it, replacing an existing one when present.
  *
  * @internal
  */

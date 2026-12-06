@@ -35,17 +35,10 @@ import type { OneOrMore } from "@/utilities/_module-exports.js";
  */
 export type HttpRouterSettings = {
     /**
-     * A Hono router instance.
-     * @default
-     * ```ts
-     * import { RegExpRouter } from "hono/router/reg-exp-router";
-     * import { SmartRouter } from "hono/router/smart-router";
-     * import { TrieRouter } from "hono/router/trie-router";
+     * The Hono router instance used to match requests to routes.
      *
-     * new SmartRouter({
-     *   routers: [new RegExpRouter(), new TrieRouter()],
-     * })
-     * ```
+     * Use {@link defaultHttpRouterAdapter} for a pre-configured `SmartRouter`
+     * over `RegExpRouter` and `TrieRouter`, or pass your own Hono router.
      */
     router: Router<RouterEntry>;
 
@@ -82,12 +75,9 @@ export type HttpRouterSettings = {
  * `SmartRouter` automatically selects the best matching router for each route,
  * providing optimized routing performance across different URL patterns.
  *
- * @default
- * ```ts
- * new SmartRouter({
- *   routers: [new RegExpRouter(), new TrieRouter()],
- * })
- * ```
+ * Equivalent to `new SmartRouter({ routers: [new RegExpRouter(), new TrieRouter()] })`.
+ *
+ * @returns The `SmartRouter` instance to pass as {@link HttpRouterSettings.router}.
  *
  * IMPORT_PATH: `"eridu-tech/http-router"`
  * @group Implementations

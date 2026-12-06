@@ -13,7 +13,12 @@ import type {
 /**
  * Converts a static file definition into a {@link DynamicFileDef} that
  * validates an uploaded file collection and returns the first failure message,
- * or `null` when every file passes.
+ * or `null` when the collection passes.
+ *
+ * It reports a missing required upload, file counts outside `min`/`max`, file
+ * names that do not match `name`, content types that do not match
+ * `contentType`, and files larger than `maxFileSize`. An optional field with
+ * no upload passes.
  *
  * @internal
  */

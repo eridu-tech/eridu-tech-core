@@ -28,6 +28,8 @@ import type {
 } from "@/http-router/contracts/_module-exports.js";
 
 /**
+ * Settings used to create an {@link HttpRes} instance directly.
+ *
  * IMPORT_PATH: `"eridu-tech/http-router"`
  * @group Implementations
  */
@@ -39,6 +41,14 @@ export type IHttpResSettings = {
 };
 
 /**
+ * The default implementation of {@link IHttpRes}.
+ *
+ * Use the static helpers ({@link HttpRes.create}, {@link HttpRes.json},
+ * {@link HttpRes.text}, {@link HttpRes.html}, {@link HttpRes.notFound},
+ * {@link HttpRes.redirect}, {@link HttpRes.permanentRedirect},
+ * {@link HttpRes.fromWebRes}) to create a response; the constructor is
+ * private.
+ *
  * IMPORT_PATH: `"eridu-tech/http-router"`
  * @group Implementations
  */

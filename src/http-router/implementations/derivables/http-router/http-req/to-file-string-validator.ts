@@ -10,6 +10,9 @@ import type { FileStringValidator } from "@/http-router/contracts/_module-export
  * Converts a file metadata validation — an exact string, a regular
  * expression, or a custom validator — into a {@link FileStringValidator}.
  *
+ * A `RegExp` that fails to match has its `lastIndex` reset so the same global
+ * expression keeps working on later values.
+ *
  * @internal
  */
 export function toFileStringValidator(

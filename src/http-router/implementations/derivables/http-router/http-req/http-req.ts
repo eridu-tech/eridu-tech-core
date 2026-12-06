@@ -39,9 +39,8 @@ import type { OneOrArray } from "@/utilities/_module-exports.js";
 /**
  * Configuration for creating an {@link HttpReq} from a standard Web API `Request`.
  *
- * Bundles the raw `Request` object with optional validation schemas and
- * pre-resolved path parameters so the resulting `HttpReq` can apply
- * type-safe validation on demand.
+ * Bundles the raw `Request` object with pre-resolved path parameters so the
+ * resulting `HttpReq` can serve them on demand.
  *
  * IMPORT_PATH: `"eridu-tech/http-router"`
  * @group Implementations
@@ -149,17 +148,9 @@ export type TestReqBody =
  *
  * Allows you to construct a fully synthetic HTTP request by providing
  * mock values for every request data source — path parameters, search
- * parameters, headers, cookies, and body — along with optional validation
- * schemas. This is the primary way to create an {@link IHttpReq} in unit
- * tests without needing a real Web API `Request` object.
- *
- * @typeParam TReqJson - The type of the parsed JSON body.
- * @typeParam TReqFields - The type of the parsed form fields.
- * @typeParam TReqParams - The type of the parsed path parameters.
- * @typeParam TReqSearchParams - The type of the parsed query parameters.
- * @typeParam TReqHeaders - The type of the parsed headers.
- * @typeParam TFiles - The expected file upload definitions.
- * @typeParam TCookieData - A record mapping cookie names to their value types.
+ * parameters, headers, cookies, and body. This is the primary way to create an
+ * {@link IHttpReq} in unit tests without needing a real Web API `Request`
+ * object.
  *
  * IMPORT_PATH: `"eridu-tech/http-router"`
  * @group Implementations
@@ -203,6 +194,9 @@ export type TestReqSettings = {
      */
     body?: TestReqBody;
 
+    /**
+     * The execution context exposed to the handler and middleware.
+     */
     context?: IContext;
 };
 
@@ -214,15 +208,6 @@ export type TestReqSettings = {
  *
  * Use {@link HttpReq.fromWebReq} to create an instance from a standard Web API `Request` object.
  *
- * @typeParam TReqMethod - The HTTP method type.
- * @typeParam TReqJson - The type of the parsed JSON body.
- * @typeParam TReqFields - The type of the parsed form fields.
- * @typeParam TReqParams - The type of the parsed path parameters.
- * @typeParam TReqSearchParams - The type of the parsed query parameters.
- * @typeParam TReqHeaders - The type of the parsed headers.
- * @typeParam TFiles - The expected file upload definitions.
- * @typeParam TCookieData - A record mapping cookie names to their value types.
- *
  * IMPORT_PATH: `"eridu-tech/http-router"`
  * @group Implementations
  */
@@ -230,7 +215,7 @@ export class HttpReq implements IHttpReq {
     /**
      * Creates an `HttpReq` instance from a standard Web API `Request` object.
      *
-     * @param req - The source `Request` object.
+     * @param settings - The request to wrap and its pre-resolved path parameters.
      * @returns A new `IHttpReq` instance wrapping the request.
      */
     static fromWebReq(settings: FromWebReqSettings): IHttpReq {
@@ -248,8 +233,8 @@ export class HttpReq implements IHttpReq {
      * identically to one created from a real request, including validation
      * support.
      *
-     * @param settings - Configuration for the test request, including mock
-     *   data and optional validation schemas.
+     * @param settings - Configuration for the test request, including the
+     *   mock data for each data source.
      * @returns A new `IHttpReq` instance suitable for testing.
      */
     static test(settings: TestReqSettings): IHttpReq {
