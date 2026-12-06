@@ -7,12 +7,12 @@ import { TrieRouter } from "hono/router/trie-router";
 
 import { Context } from "@/execution-context/implementations/derivables/execution-context/context.js";
 import { HttpError } from "@/http-router/contracts/_module-exports.js";
-import { HttpReq } from "@/http-router/implementations/derivables/http-router/http-req.js";
+import { HttpReq } from "@/http-router/implementations/derivables/http-router/http-req/_module.js";
+import { HttpRes } from "@/http-router/implementations/derivables/http-router/http-res/_module.js";
 import {
     createHttpResHelpers,
     httpResHelpers,
 } from "@/http-router/implementations/derivables/http-router/http-res-helpers.js";
-import { HttpRes } from "@/http-router/implementations/derivables/http-router/http-res.js";
 import { HttpRouterBase } from "@/http-router/implementations/derivables/http-router/http-router-base.js";
 import { withPrefix } from "@/http-router/implementations/derivables/http-router/with-prefix.js";
 import { use } from "@/http-router/implementations/middlewares/_module-exports.js";

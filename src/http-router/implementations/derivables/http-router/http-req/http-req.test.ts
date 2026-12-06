@@ -7,7 +7,8 @@ import { z } from "zod";
 
 import { FileSize } from "@/file-size/implementations/_module-exports.js";
 import { HttpError } from "@/http-router/contracts/_module-exports.js";
-import { HttpReq } from "@/http-router/implementations/derivables/http-router/http-req.js";
+import { HttpReq } from "@/http-router/implementations/derivables/http-router/http-req/_module.js";
+import { ValidationError } from "@/utilities/_module-exports.js";
 
 describe(
     "class: HttpReq",
@@ -262,7 +263,7 @@ describe(
                 const json = await httpReq.json(z.object({ key: z.string() }));
                 expect(json).toEqual({ key: "value" });
             });
-            test("Should throw when validation fails", async () => {
+            test("Should throw ValidationError when validation fails", async () => {
                 const request = new Request("https://example.com/api", {
                     method: "POST",
                     body: JSON.stringify({ key: "value" }),
@@ -271,12 +272,7 @@ describe(
                 const result = httpReq.json(
                     z.object({ key: z.string().min(10) }),
                 );
-                await expect(result).rejects.toThrow(HttpError);
-                await expect(result).rejects.toThrow(
-                    expect.objectContaining({
-                        status: "400",
-                    }),
-                );
+                await expect(result).rejects.toThrow(ValidationError);
             });
         });
         describe("method: formData", () => {
@@ -321,7 +317,7 @@ describe(
                 );
                 expect(fields).toEqual({ name: "John" });
             });
-            test("Should throw when validation fails", async () => {
+            test("Should throw ValidationError when validation fails", async () => {
                 const formData = new URLSearchParams({ name: "John" });
                 const request = new Request("https://example.com/form", {
                     method: "POST",
@@ -331,16 +327,10 @@ describe(
                     },
                 });
                 const httpReq = HttpReq.fromWebReq({ request });
-                await expect(
-                    httpReq.fields(z.object({ name: z.string().min(10) })),
-                ).rejects.toThrow(HttpError);
-                await expect(
-                    httpReq.fields(z.object({ name: z.string().min(10) })),
-                ).rejects.toThrow(
-                    expect.objectContaining({
-                        status: "400",
-                    }),
+                const result = httpReq.fields(
+                    z.object({ name: z.string().min(10) }),
                 );
+                await expect(result).rejects.toThrow(ValidationError);
             });
         });
         describe("method: files", () => {
@@ -592,7 +582,7 @@ describe(
                 const params = httpReq.params(z.object({ id: z.string() }));
                 expect(params).toEqual({ id: "42" });
             });
-            test("Should throw when validation fails", () => {
+            test("Should throw ValidationError when validation fails", () => {
                 const request = new Request("https://example.com/users/42");
                 const httpReq = HttpReq.fromWebReq({
                     request,
@@ -600,14 +590,7 @@ describe(
                 });
                 expect(() =>
                     httpReq.params(z.object({ id: z.string().min(5) })),
-                ).toThrow(HttpError);
-                expect(() =>
-                    httpReq.params(z.object({ id: z.string().min(5) })),
-                ).toThrow(
-                    expect.objectContaining({
-                        status: "400",
-                    }),
-                );
+                ).toThrow(ValidationError);
             });
         });
         describe("method: searchParams", () => {
@@ -644,21 +627,14 @@ describe(
                 );
                 expect(params).toEqual({ q: "hello" });
             });
-            test("Should throw when validation fails", () => {
+            test("Should throw ValidationError when validation fails", () => {
                 const request = new Request(
                     "https://example.com/search?q=hello",
                 );
                 const httpReq = HttpReq.fromWebReq({ request });
                 expect(() =>
                     httpReq.searchParams(z.object({ q: z.string().min(10) })),
-                ).toThrow(HttpError);
-                expect(() =>
-                    httpReq.searchParams(z.object({ q: z.string().min(10) })),
-                ).toThrow(
-                    expect.objectContaining({
-                        status: "400",
-                    }),
-                );
+                ).toThrow(ValidationError);
             });
         });
         describe("method: headers", () => {
@@ -680,7 +656,7 @@ describe(
                 );
                 expect(headers).toEqual({ "x-custom": "myvalue" });
             });
-            test("Should throw when validation fails", () => {
+            test("Should throw ValidationError when validation fails", () => {
                 const request = new Request("https://example.com/test", {
                     headers: { "x-custom": "myvalue" },
                 });
@@ -689,16 +665,7 @@ describe(
                     httpReq.headers(
                         z.object({ "x-custom": z.string().min(10) }),
                     ),
-                ).toThrow(HttpError);
-                expect(() =>
-                    httpReq.headers(
-                        z.object({ "x-custom": z.string().min(10) }),
-                    ),
-                ).toThrow(
-                    expect.objectContaining({
-                        status: "400",
-                    }),
-                );
+                ).toThrow(ValidationError);
             });
         });
         describe("method: cookies", () => {
@@ -727,21 +694,14 @@ describe(
                 );
                 expect(cookies).toEqual({ session: "abc123" });
             });
-            test("Should throw when validation fails", () => {
+            test("Should throw ValidationError when validation fails", () => {
                 const request = new Request("https://example.com/test", {
                     headers: { Cookie: "session=abc123" },
                 });
                 const httpReq = HttpReq.fromWebReq({ request });
                 expect(() =>
                     httpReq.cookies(z.object({ session: z.string().min(10) })),
-                ).toThrow(HttpError);
-                expect(() =>
-                    httpReq.cookies(z.object({ session: z.string().min(10) })),
-                ).toThrow(
-                    expect.objectContaining({
-                        status: "400",
-                    }),
-                );
+                ).toThrow(ValidationError);
             });
         });
         describe("method: text", () => {

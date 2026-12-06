@@ -6,13 +6,19 @@ import { TO_BYTES } from "@/file-size/contracts/_module-exports.js";
 import { HttpError } from "@/http-router/contracts/_module-exports.js";
 import { HttpFileCollection } from "@/http-router/implementations/derivables/http-router/http-file-collection.js";
 import { HttpFile } from "@/http-router/implementations/derivables/http-router/http-file.js";
+import { buildTestBody } from "@/http-router/implementations/derivables/http-router/http-req/build-test-body.js";
+import { buildTestHeaders } from "@/http-router/implementations/derivables/http-router/http-req/build-test-headers.js";
+import { buildTestUrl } from "@/http-router/implementations/derivables/http-router/http-req/build-test-url.js";
+import { getCookies } from "@/http-router/implementations/derivables/http-router/http-req/get-cookies.js";
+import { getHeaders } from "@/http-router/implementations/derivables/http-router/http-req/get-headers.js";
+import { getJson } from "@/http-router/implementations/derivables/http-router/http-req/get-json.js";
+import { getParams } from "@/http-router/implementations/derivables/http-router/http-req/get-params.js";
+import { getSearchParams } from "@/http-router/implementations/derivables/http-router/http-req/get-search-params.js";
 import {
     callInvocable,
     isInvocable,
     resolveOneOrMore,
     validate,
-    validateSync,
-    ValidationError,
 } from "@/utilities/_module-exports.js";
 
 import type { StandardSchemaV1 } from "@standard-schema/spec";
@@ -32,7 +38,7 @@ import type {
     StaticFileDef,
     DynamicFileDef,
 } from "@/http-router/contracts/_module-exports.js";
-import type { InvocableFn, OneOrArray } from "@/utilities/_module-exports.js";
+import type { OneOrArray } from "@/utilities/_module-exports.js";
 
 /**
  * Configuration for creating an {@link HttpReq} from a standard Web API `Request`.
@@ -234,175 +240,6 @@ export class HttpReq implements IHttpReq {
         return new HttpReq(request, _rawParams);
     }
 
-    static #deserializeCookies(headers: Headers): StringInputs {
-        const cookie = headers.get("Cookie");
-        if (cookie === null) {
-            return {};
-        }
-
-        const deserializedCookies = Object.fromEntries(
-            cookie
-                .split(";")
-                .filter((item) => item !== "")
-                .map((item) => item.trim())
-                .map<[name: string, value: string]>((item) => {
-                    const [name, ...rest] = item.split("=");
-                    const value = rest.join("=");
-                    if (name === undefined) {
-                        throw new TypeError(
-                            "Failed to parse Cookie header: missing cookie name.",
-                        );
-                    }
-                    if (rest.length === 0) {
-                        throw new TypeError(
-                            "Failed to parse Cookie header: missing '=' delimiter in cookie entry.",
-                        );
-                    }
-                    return [name.trim(), value.trim()];
-                }),
-        );
-
-        return deserializedCookies;
-    }
-
-    static #serializeCookies(cookies: StringInputs): string {
-        return [...Object.entries(cookies)]
-            .filter((part): part is [string, string] => {
-                const [_key, value] = part;
-                return value !== undefined;
-            })
-            .map(([key, value]) => {
-                return `${key}=${value}`;
-            })
-            .join("; ")
-            .trim();
-    }
-
-    static #buildTestUrl(
-        hostname: string,
-        url: string,
-        searchParams: MultiStringInputs,
-    ): string {
-        const urlSearchParams = new URLSearchParams();
-        for (const [key, value] of Object.entries(searchParams)) {
-            if (value === undefined) {
-                continue;
-            }
-            if (Array.isArray(value)) {
-                for (const item of value) {
-                    urlSearchParams.append(key, item);
-                }
-            } else {
-                urlSearchParams.append(key, value);
-            }
-        }
-        url = String(new URL(url, hostname));
-        if (urlSearchParams.size !== 0) {
-            url = `${url}?${String(urlSearchParams)}`;
-        }
-
-        return url;
-    }
-
-    static #buildTestHeaders(
-        headers: StringInputs,
-        cookies: StringInputs,
-    ): Headers {
-        const finalHeaders = new Headers(
-            [...Object.entries(headers)].filter(
-                (pair): pair is [string, string] => {
-                    const [_key, value] = pair;
-                    return value !== undefined;
-                },
-            ),
-        );
-
-        const cookiesFromHeaders = HttpReq.#deserializeCookies(finalHeaders);
-
-        const finalCookies = {
-            ...cookiesFromHeaders,
-            ...cookies,
-        };
-        finalHeaders.set("Cookie", HttpReq.#serializeCookies(finalCookies));
-
-        return finalHeaders;
-    }
-
-    static #buildJsonTestBody(
-        finalHeaders: Headers,
-        body: TestReqJsonBody,
-    ): string {
-        finalHeaders.set("Content-Type", "application/json");
-        return JSON.stringify(body.data);
-    }
-
-    static #buildUrlEncodedTestBody(
-        finalHeaders: Headers,
-        body: TestReqUrlEncodedBody,
-    ): string {
-        const searchParams = new URLSearchParams(
-            [...Object.entries(body.data)].filter(
-                (entry): entry is [string, string] => {
-                    const [_key, value] = entry;
-                    return value !== undefined;
-                },
-            ),
-        );
-        finalHeaders.set("Content-Type", "application/x-www-form-urlencoded");
-        return String(searchParams);
-    }
-
-    static #buildMultipartFormDataTestBody(
-        finalHeaders: Headers,
-        body: TestReqMultipartFormDataBody,
-    ): FormData {
-        const formData = new FormData();
-        for (const key in body.data) {
-            if (body.data.fields?.[key] === undefined) {
-                continue;
-            }
-            formData.set(key, body.data.fields[key]);
-        }
-        for (const key in body.data) {
-            const fileData = body.data.files?.[key];
-            if (fileData === undefined) {
-                continue;
-            }
-            if (Array.isArray(fileData)) {
-                for (const arrayBuffer of fileData) {
-                    formData.append(key, new File([arrayBuffer], key));
-                }
-            } else {
-                formData.set(key, new File([fileData], key));
-            }
-        }
-        finalHeaders.set("Content-Type", "multipart/form-data");
-
-        return formData;
-    }
-
-    static #buildTestBody(
-        finalHeaders: Headers,
-        body: TestReqBody | undefined,
-    ): any {
-        let finalBody: any;
-        if (body?.type === "application/json") {
-            return HttpReq.#buildJsonTestBody(finalHeaders, body);
-        }
-        if (body?.type === "application/x-www-form-urlencoded") {
-            return HttpReq.#buildUrlEncodedTestBody(finalHeaders, body);
-        }
-        if (body?.type === "multipart/form-data") {
-            return HttpReq.#buildMultipartFormDataTestBody(finalHeaders, body);
-        }
-        if (body?.type === "custom") {
-            // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
-            finalBody = body.data as any;
-        }
-
-        return finalBody;
-    }
-
     /**
      * Creates an `HttpReq` instance with synthetic data for testing.
      *
@@ -429,12 +266,12 @@ export class HttpReq implements IHttpReq {
             body,
         } = settings;
 
-        const finalUrl = HttpReq.#buildTestUrl(hostname, url, searchParams);
+        const finalUrl = buildTestUrl(hostname, url, searchParams);
 
-        const finalHeaders = HttpReq.#buildTestHeaders(headers, cookies);
+        const finalHeaders = buildTestHeaders(headers, cookies);
 
         // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
-        const finalBody = HttpReq.#buildTestBody(finalHeaders, body);
+        const finalBody = buildTestBody(finalHeaders, body);
 
         const request = new Request(finalUrl, {
             headers: finalHeaders,
@@ -479,13 +316,7 @@ export class HttpReq implements IHttpReq {
     cookies(
         schema?: StandardSchemaV1<StringInputs, CoercibleStringInputs>,
     ): CoercibleStringInputs {
-        const cookies = HttpReq.#deserializeCookies(this.#request.headers);
-        if (schema === undefined) {
-            return cookies;
-        }
-        return HttpReq.convertValidationErrorSync(() => {
-            return validateSync(schema, cookies);
-        });
+        return getCookies(this.#request, schema);
     }
 
     get method(): HttpMethod {
@@ -498,14 +329,8 @@ export class HttpReq implements IHttpReq {
 
     json(): Promise<unknown>;
     json<TJSon>(schema: StandardSchemaV1<unknown, TJSon>): Promise<TJSon>;
-    async json(schema?: StandardSchemaV1): Promise<unknown> {
-        const json = await this.#request.json();
-        if (schema === undefined) {
-            return json;
-        }
-        return HttpReq.convertValidationError(async () => {
-            return await validate(schema, json);
-        });
+    json(schema?: StandardSchemaV1): Promise<unknown> {
+        return getJson(this.#request, schema);
     }
 
     #rawFormDataPromise: Promise<FormData> | null = null;
@@ -567,23 +392,6 @@ export class HttpReq implements IHttpReq {
         );
     }
 
-    static async convertValidationError<TReturn>(
-        fn: InvocableFn<[], Promise<TReturn>>,
-    ): Promise<TReturn> {
-        try {
-            return await fn();
-        } catch (error: unknown) {
-            if (!(error instanceof ValidationError)) {
-                throw error;
-            }
-            throw HttpError.create({
-                message: error.message,
-                status: "400",
-                details: error.issues,
-            });
-        }
-    }
-
     fields(): Promise<MultiStringInputs>;
     fields<TFields extends CoercibleMultiStringInputs>(
         schema: StandardSchemaV1<MultiStringInputs, TFields>,
@@ -598,9 +406,7 @@ export class HttpReq implements IHttpReq {
         if (schema === undefined) {
             return fields;
         }
-        return HttpReq.convertValidationError(async () => {
-            return await validate(schema, fields);
-        });
+        return await validate(schema, fields);
     }
 
     async #rawFiles(): Promise<Array<[string, OneOrArray<IHttpFile>]>> {
@@ -793,23 +599,6 @@ export class HttpReq implements IHttpReq {
         }
     }
 
-    static convertValidationErrorSync<TReturn>(
-        fn: InvocableFn<[], TReturn>,
-    ): TReturn {
-        try {
-            return fn();
-        } catch (error: unknown) {
-            if (!(error instanceof ValidationError)) {
-                throw error;
-            }
-            throw HttpError.create({
-                message: error.message,
-                status: "400",
-                details: error.issues,
-            });
-        }
-    }
-
     params(): StringInputs;
     params<TParams extends CoercibleStringInputs>(
         schema: StandardSchemaV1<StringInputs, TParams>,
@@ -817,27 +606,7 @@ export class HttpReq implements IHttpReq {
     params(
         schema?: StandardSchemaV1<StringInputs, CoercibleStringInputs>,
     ): CoercibleStringInputs {
-        if (schema === undefined) {
-            return this.#rawParamsData;
-        }
-        return HttpReq.convertValidationErrorSync(() => {
-            return validateSync(schema, this.#rawParamsData);
-        });
-    }
-
-    #rawSearchParams(): MultiStringInputs {
-        const result: Record<string, OneOrArray<string>> = {};
-        const searchParams = new URL(this.url).searchParams;
-        for (const key of new Set(searchParams.keys())) {
-            const values = searchParams.getAll(key);
-            const firstValue = values[0];
-            if (values.length === 1 && firstValue !== undefined) {
-                result[key] = firstValue;
-            } else {
-                result[key] = values;
-            }
-        }
-        return result;
+        return getParams(this.#rawParamsData, schema);
     }
 
     searchParams(): MultiStringInputs;
@@ -850,13 +619,7 @@ export class HttpReq implements IHttpReq {
             CoercibleMultiStringInputs
         >,
     ): CoercibleStringInputs {
-        const searchParams = this.#rawSearchParams();
-        if (schema === undefined) {
-            return searchParams;
-        }
-        return HttpReq.convertValidationErrorSync(() => {
-            return validateSync(schema, searchParams);
-        });
+        return getSearchParams(this.#request, schema);
     }
 
     headers(): StringInputs;
@@ -866,13 +629,7 @@ export class HttpReq implements IHttpReq {
     headers(
         schema?: StandardSchemaV1<StringInputs, CoercibleStringInputs>,
     ): CoercibleStringInputs {
-        const headers = Object.fromEntries(this.#request.headers.entries());
-        if (schema === undefined) {
-            return headers;
-        }
-        return HttpReq.convertValidationErrorSync(() => {
-            return validateSync(schema, headers);
-        });
+        return getHeaders(this.#request, schema);
     }
 
     arrayBuffer(): Promise<ArrayBuffer> {
