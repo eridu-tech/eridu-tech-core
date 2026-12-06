@@ -336,7 +336,7 @@ export class HttpReq implements IHttpReq {
     cookies(
         schema?: StandardSchemaV1<StringInputs, CoercibleStringInputs>,
     ): CoercibleStringInputs {
-        return getCookies(this.#request, schema);
+        return getCookies(this.#request.headers.get("Cookie"), schema);
     }
 
     get method(): HttpMethod {
@@ -648,7 +648,7 @@ export class HttpReq implements IHttpReq {
             CoercibleMultiStringInputs
         >,
     ): CoercibleStringInputs {
-        return getSearchParams(this.#request, schema);
+        return getSearchParams(this.#request.url, schema);
     }
 
     headers(): StringInputs;
@@ -658,7 +658,7 @@ export class HttpReq implements IHttpReq {
     headers(
         schema?: StandardSchemaV1<StringInputs, CoercibleStringInputs>,
     ): CoercibleStringInputs {
-        return getHeaders(this.#request, schema);
+        return getHeaders(this.#request.headers, schema);
     }
 
     #arrayBuffer: Promise<ArrayBuffer> | null = null;

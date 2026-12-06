@@ -20,10 +20,10 @@ import type {
  * @internal
  */
 export function getSearchParams(
-    request: Request,
+    url: string,
     schema?: StandardSchemaV1<MultiStringInputs, CoercibleMultiStringInputs>,
 ): CoercibleStringInputs {
-    const searchParams = getRawSearchParams(request);
+    const searchParams = getRawSearchParams(url);
     if (schema === undefined) {
         return searchParams;
     }

@@ -19,10 +19,10 @@ import type {
  * @internal
  */
 export function getCookies(
-    request: Request,
+    cookieHeader: string | null,
     schema?: StandardSchemaV1<StringInputs, CoercibleStringInputs>,
 ): CoercibleStringInputs {
-    const cookies = deserializeCookies(request.headers.get("Cookie"));
+    const cookies = deserializeCookies(cookieHeader);
     if (schema === undefined) {
         return cookies;
     }

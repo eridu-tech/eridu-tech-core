@@ -8,31 +8,30 @@ describe(
     "function: getHeaders",
     { tags: ["Memory", "Derivables", "Implementations", "HttpRouter"] },
     () => {
-        function createRequest(headers: Record<string, string> = {}): Request {
-            return new Request("https://example.com/users", { headers });
+        function createHeaders(headers: Record<string, string> = {}): Headers {
+            return new Headers(headers);
         }
 
         test("Should return an empty record when there are no headers", () => {
-            expect(getHeaders(createRequest())).toEqual({});
+            expect(getHeaders(createHeaders())).toEqual({});
         });
 
         test("Should return the headers with lowercase names", () => {
-            expect(getHeaders(createRequest({ "X-Test": "1" }))).toEqual({
+            expect(getHeaders(createHeaders({ "X-Test": "1" }))).toEqual({
                 "x-test": "1",
             });
         });
 
         test("Should return multiple headers", () => {
             expect(
-                getHeaders(createRequest({ "X-A": "1", "X-B": "2" })),
+                getHeaders(createHeaders({ "X-A": "1", "X-B": "2" })),
             ).toEqual({ "x-a": "1", "x-b": "2" });
         });
 
         test("Should validate and coerce the headers with the schema", () => {
-            const request = createRequest({ "X-Count": "2" });
             expect(
                 getHeaders(
-                    request,
+                    createHeaders({ "X-Count": "2" }),
                     z.object({
                         "x-count": z
                             .string()
@@ -43,10 +42,9 @@ describe(
         });
 
         test("Should throw ValidationError when validation fails", () => {
-            const request = createRequest({ "X-Custom": "no" });
             expect(() =>
                 getHeaders(
-                    request,
+                    createHeaders({ "X-Custom": "no" }),
                     z.object({ "x-custom": z.string().min(10) }),
                 ),
             ).toThrow(ValidationError);

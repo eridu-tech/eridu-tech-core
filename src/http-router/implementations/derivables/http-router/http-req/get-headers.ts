@@ -18,10 +18,10 @@ import type {
  * @internal
  */
 export function getHeaders(
-    request: Request,
+    headers: Headers,
     schema?: StandardSchemaV1<StringInputs, CoercibleStringInputs>,
 ): CoercibleStringInputs {
-    const headersObj = Object.fromEntries(request.headers);
+    const headersObj = Object.fromEntries(headers);
     if (schema === undefined) {
         return headersObj;
     }

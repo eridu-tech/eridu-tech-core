@@ -10,9 +10,9 @@ import type { OneOrArray } from "@/utilities/_module-exports.js";
  *
  * @internal
  */
-export function getRawSearchParams(request: Request): MultiStringInputs {
+export function getRawSearchParams(url: string): MultiStringInputs {
     const result: Record<string, OneOrArray<string>> = {};
-    const searchParams = new URL(request.url).searchParams;
+    const searchParams = new URL(url).searchParams;
     for (const key of new Set(searchParams.keys())) {
         const values = searchParams.getAll(key);
         const firstValue = values[0];

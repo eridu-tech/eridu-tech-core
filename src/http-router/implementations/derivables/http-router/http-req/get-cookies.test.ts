@@ -8,25 +8,18 @@ describe(
     "function: getCookies",
     { tags: ["Memory", "Derivables", "Implementations", "HttpRouter"] },
     () => {
-        function createRequest(cookieHeader?: string): Request {
-            return new Request("https://example.com/users", {
-                headers:
-                    cookieHeader === undefined ? {} : { Cookie: cookieHeader },
-            });
-        }
-
         test("Should return an empty record when there is no Cookie header", () => {
-            expect(getCookies(createRequest())).toEqual({});
+            expect(getCookies(null)).toEqual({});
         });
 
         test("Should parse a single cookie", () => {
-            expect(getCookies(createRequest("session=abc"))).toEqual({
+            expect(getCookies("session=abc")).toEqual({
                 session: "abc",
             });
         });
 
         test("Should parse multiple cookies", () => {
-            expect(getCookies(createRequest("a=1; b=2"))).toEqual({
+            expect(getCookies("a=1; b=2")).toEqual({
                 a: "1",
                 b: "2",
             });
@@ -34,17 +27,14 @@ describe(
 
         test("Should validate the cookies with the schema", () => {
             expect(
-                getCookies(
-                    createRequest("session=abc"),
-                    z.object({ session: z.string() }),
-                ),
+                getCookies("session=abc", z.object({ session: z.string() })),
             ).toEqual({ session: "abc" });
         });
 
         test("Should coerce cookies with the schema", () => {
             expect(
                 getCookies(
-                    createRequest("count=2"),
+                    "count=2",
                     z.object({
                         count: z.string().transform((value) => Number(value)),
                     }),
@@ -55,7 +45,7 @@ describe(
         test("Should strip cookies rejected by the schema", () => {
             expect(
                 getCookies(
-                    createRequest("session=abc; extra=1"),
+                    "session=abc; extra=1",
                     z.object({ session: z.string() }),
                 ),
             ).toEqual({ session: "abc" });
@@ -64,7 +54,7 @@ describe(
         test("Should throw ValidationError when validation fails", () => {
             expect(() =>
                 getCookies(
-                    createRequest("session=abc"),
+                    "session=abc",
                     z.object({ session: z.string().min(10) }),
                 ),
             ).toThrow(ValidationError);
