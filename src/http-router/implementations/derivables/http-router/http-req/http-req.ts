@@ -2,6 +2,7 @@
  * @module HttpRouter
  */
 
+import { Context } from "@/execution-context/implementations/derivables/execution-context/context.js";
 import { TO_BYTES } from "@/file-size/contracts/_module-exports.js";
 import { HttpError } from "@/http-router/contracts/_module-exports.js";
 import { HttpFileCollection } from "@/http-router/implementations/derivables/http-router/http-file-collection.js";
@@ -23,6 +24,7 @@ import {
 
 import type { StandardSchemaV1 } from "@standard-schema/spec";
 
+import type { IContext } from "@/execution-context/contracts/_module-exports.js";
 import type {
     HttpMethod,
     IHttpFile,
@@ -206,6 +208,8 @@ export type TestReqSettings = {
      * custom payload.
      */
     body?: TestReqBody;
+
+    context?: IContext;
 };
 
 /**
@@ -236,8 +240,8 @@ export class HttpReq implements IHttpReq {
      * @returns A new `IHttpReq` instance wrapping the request.
      */
     static fromWebReq(settings: FromWebReqSettings): IHttpReq {
-        const { request, _rawParams } = settings;
-        return new HttpReq(request, _rawParams);
+        const { request, _rawParams = {} } = settings;
+        return new HttpReq(request, new Context(new Map()), _rawParams);
     }
 
     /**
@@ -264,6 +268,7 @@ export class HttpReq implements IHttpReq {
             headers = {},
             cookies = {},
             body,
+            context = new Context(new Map()),
         } = settings;
 
         const finalUrl = buildTestUrl(hostname, url, searchParams);
@@ -280,15 +285,21 @@ export class HttpReq implements IHttpReq {
             method,
         });
 
-        return new HttpReq(request, params);
+        return new HttpReq(request, context, params);
     }
 
     readonly #request: Request;
     readonly #rawParamsData: StringInputs;
+    readonly #context: IContext;
 
-    private constructor(request: Request, rawParamsData: StringInputs = {}) {
+    private constructor(
+        request: Request,
+        context: IContext,
+        rawParamsData: StringInputs,
+    ) {
         this.#request = request;
         this.#rawParamsData = rawParamsData;
+        this.#context = context;
     }
 
     async *[Symbol.asyncIterator](): AsyncIterator<unknown> {
@@ -307,6 +318,10 @@ export class HttpReq implements IHttpReq {
 
     get signal(): AbortSignal {
         return this.#request.signal;
+    }
+
+    get context(): IContext {
+        return this.#context;
     }
 
     cookies(): StringInputs;
