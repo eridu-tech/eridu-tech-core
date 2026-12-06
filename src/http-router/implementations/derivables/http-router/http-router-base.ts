@@ -56,12 +56,11 @@ export class HttpRouterBase implements IHttpRouterBase {
     }
 
     endpoint(endpoint: IHttpEndpoint): IHttpRouterBase {
-        const endpoint_ = endpoint;
         const {
             method: methods = DEFAULT_METHODS,
             url,
             middlewares = (builder) => builder,
-        } = endpoint_;
+        } = endpoint;
 
         const endpointMiddlewares: Array<HttpMiddleware> = [];
         callInvocable(middlewares, new MiddlewareBuilder(endpointMiddlewares));
@@ -87,7 +86,7 @@ export class HttpRouterBase implements IHttpRouterBase {
 
             this.#router.add(methodLowerCase, prefixedUrl, {
                 type: "endpoint",
-                endpoint: endpoint_,
+                endpoint,
             });
         }
 
