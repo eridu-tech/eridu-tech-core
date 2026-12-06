@@ -151,7 +151,9 @@ describe(
                 url: "/upload",
                 method: ["POST"],
                 handler: async ({ req }) => {
-                    const file = (await req.files())["upload"]?.firstOrFail();
+                    const file = (await req.files())
+                        .get("upload")
+                        ?.firstOrFail();
                     return HttpRes.json({
                         contentType: file?.contentType,
                         text: await file?.asText(),

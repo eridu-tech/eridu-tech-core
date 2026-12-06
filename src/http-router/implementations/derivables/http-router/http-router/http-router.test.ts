@@ -1503,8 +1503,8 @@ describe(
                     method: ["POST"],
                     handler: async ({ req }) => {
                         const files = await req.files();
-                        const collection = files["doc"];
-                        if (collection === undefined) {
+                        const collection = files.get("doc");
+                        if (collection === null) {
                             return HttpRes.json({ missing: true });
                         }
                         return HttpRes.json({
@@ -1540,19 +1540,32 @@ describe(
                         const files = await req.files({
                             doc: { contentType: "text/plain" },
                         });
-                        return HttpRes.json({ fields: Object.keys(files) });
+                        return HttpRes.json({
+                            fields: [...files].map(([field]) => field),
+                        });
                     },
                 });
 
-                const response = await instance.fetch(
+                const declaredResponse = await instance.fetch(
+                    uploadRequest("/declared-files", { doc: textFile() }),
+                );
+                const undeclaredResponse = await instance.fetch(
                     uploadRequest("/declared-files", {
                         doc: textFile(),
                         extra: textFile("extra.txt"),
                     }),
                 );
 
-                expect(await readJson<{ fields: string[] }>(response)).toEqual({
+                expect(
+                    await readJson<{ fields: string[] }>(declaredResponse),
+                ).toEqual({
                     fields: ["doc"],
+                });
+                expect(undeclaredResponse.status).toBe(400);
+                expect(
+                    await readJson<Record<string, unknown>>(undeclaredResponse),
+                ).toMatchObject({
+                    details: { extra: 'File field "extra" is not declared.' },
                 });
             });
             test("Return a 400 HttpError response when an uploaded file exceeds the maximum size declared in the file definition", async () => {
@@ -1562,9 +1575,11 @@ describe(
                     method: ["POST"],
                     handler: async ({ req }) => {
                         const files = await req.files({
-                            doc: { fileSize: FileSize.fromBytes(2) },
+                            doc: { maxFileSize: FileSize.fromBytes(2) },
                         });
-                        return HttpRes.json({ fields: Object.keys(files) });
+                        return HttpRes.json({
+                            fields: [...files].map(([field]) => field),
+                        });
                     },
                 });
 
@@ -1585,7 +1600,9 @@ describe(
                         const files = await req.files({
                             doc: { contentType: "application/pdf" },
                         });
-                        return HttpRes.json({ fields: Object.keys(files) });
+                        return HttpRes.json({
+                            fields: [...files].map(([field]) => field),
+                        });
                     },
                 });
 
@@ -1606,7 +1623,9 @@ describe(
                         const files = await req.files({
                             doc: { name: /^report-.*\.pdf$/u },
                         });
-                        return HttpRes.json({ fields: Object.keys(files) });
+                        return HttpRes.json({
+                            fields: [...files].map(([field]) => field),
+                        });
                     },
                 });
 
@@ -1625,7 +1644,9 @@ describe(
                     method: ["POST"],
                     handler: async ({ req }) => {
                         const files = await req.files({ doc: { max: 1 } });
-                        return HttpRes.json({ fields: Object.keys(files) });
+                        return HttpRes.json({
+                            fields: [...files].map(([field]) => field),
+                        });
                     },
                 });
 
@@ -1647,7 +1668,9 @@ describe(
                     method: ["POST"],
                     handler: async ({ req }) => {
                         const files = await req.files({ doc: { min: 2 } });
-                        return HttpRes.json({ fields: Object.keys(files) });
+                        return HttpRes.json({
+                            fields: [...files].map(([field]) => field),
+                        });
                     },
                 });
 
@@ -1666,7 +1689,9 @@ describe(
                     method: ["POST"],
                     handler: async ({ req }) => {
                         const files = await req.files({ doc: {} });
-                        return HttpRes.json({ fields: Object.keys(files) });
+                        return HttpRes.json({
+                            fields: [...files].map(([field]) => field),
+                        });
                     },
                 });
                 const optional = createRouter();
@@ -1677,7 +1702,9 @@ describe(
                         const files = await req.files({
                             doc: { optional: true },
                         });
-                        return HttpRes.json({ fields: Object.keys(files) });
+                        return HttpRes.json({
+                            fields: [...files].map(([field]) => field),
+                        });
                     },
                 });
 
@@ -1703,12 +1730,19 @@ describe(
                     method: ["POST"],
                     handler: async ({ req }) => {
                         const files = await req.files({
-                            doc: (collection) =>
-                                collection.size() > 1
-                                    ? "Only one file is allowed"
-                                    : null,
+                            doc: (collection) => {
+                                if (collection === null) {
+                                    return null;
+                                }
+                                if (collection.size() > 1) {
+                                    return "Only one file is allowed";
+                                }
+                                return null;
+                            },
                         });
-                        return HttpRes.json({ fields: Object.keys(files) });
+                        return HttpRes.json({
+                            fields: [...files].map(([field]) => field),
+                        });
                     },
                 });
 
@@ -1728,7 +1762,9 @@ describe(
                 expect(single.status).toBe(200);
                 expect(multiple.status).toBe(400);
                 const body = await readJson<Record<string, unknown>>(multiple);
-                expect(body["message"]).toBe("Only one file is allowed");
+                expect(body["details"]).toEqual({
+                    doc: "Only one file is allowed",
+                });
             });
             test("Read the request body as text, bytes, ArrayBuffer, and Blob through the corresponding req readers", async () => {
                 const asText = createRouter();
@@ -1896,8 +1932,8 @@ describe(
                     url: "/collection",
                     method: ["POST"],
                     handler: async ({ req }) => {
-                        const collection = (await req.files())["doc"];
-                        if (collection === undefined) {
+                        const collection = (await req.files()).get("doc");
+                        if (collection === null) {
                             return HttpRes.json({ missing: true });
                         }
                         return HttpRes.json({
@@ -1932,8 +1968,8 @@ describe(
                     url: "/get-or-fail",
                     method: ["POST"],
                     handler: async ({ req }) => {
-                        const collection = (await req.files())["doc"];
-                        if (collection === undefined) {
+                        const collection = (await req.files()).get("doc");
+                        if (collection === null) {
                             return HttpRes.json({ missing: true });
                         }
                         return HttpRes.json({
@@ -1947,8 +1983,8 @@ describe(
                     method: ["POST"],
                     handler: async ({ req }) => {
                         const files = await req.files();
-                        const collection = files["doc"];
-                        if (collection === undefined) {
+                        const collection = files.get("doc");
+                        if (collection === null) {
                             return HttpRes.json({ missing: true });
                         }
                         return HttpRes.json({
@@ -1982,7 +2018,7 @@ describe(
                     method: ["POST"],
                     handler: async ({ req }) => {
                         const files = await req.files();
-                        const file = files["doc"]?.first() ?? null;
+                        const file = files.get("doc")?.first() ?? null;
                         if (file === null) {
                             return HttpRes.json({});
                         }
