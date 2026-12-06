@@ -4,6 +4,10 @@ import { LIFETIME, genericToken } from "@/di/contracts/_module-exports.js";
 import { Container } from "@/di/implementations/eager/_module-exports.js";
 import { AlsExecutionContextAdapter } from "@/execution-context/implementations/adapters/als-execution-context-adapter/_module-exports.js";
 import { ExecutionContext } from "@/execution-context/implementations/derivables/_module-exports.js";
+import {
+    HttpReq,
+    HttpRes,
+} from "@/http-router/implementations/derivables/_module-exports.js";
 import { bindHttpMiddlewareFactory } from "@/http-router/implementations/derivables/di/bind-http-middleware-factory/bind-http-middleware-factory.js";
 import {
     HttpRouter,
@@ -31,7 +35,7 @@ function createRouter(middleware: HttpMiddleware): HttpRouter {
     router.endpoint({
         url: "/users",
         method: ["GET"],
-        handler: ({ text }) => text("ok"),
+        handler: () => HttpRes.text("ok"),
     });
     return router;
 }
@@ -47,8 +51,8 @@ describe(
         test("Should resolve the middleware from the container and run it around the handler", async () => {
             const token = genericToken<HttpMiddleware>("loggingMiddleware");
             const container = createContainer();
-            const middleware: HttpMiddlewareFn = async (args) => {
-                const response = await args.next();
+            const middleware: HttpMiddlewareFn = async ({ next }) => {
+                const response = await next();
                 return response.setHeader("X-Logged", "yes");
             };
             container.registerValue({ token, value: middleware });
@@ -66,7 +70,7 @@ describe(
         test("Should invoke an invocable object middleware", async () => {
             const token = genericToken<HttpMiddleware>("objectMiddleware");
             const container = createContainer();
-            const invoke = vi.fn((args: HttpMiddlewareArgs) => args.next());
+            const invoke = vi.fn(({ next }: HttpMiddlewareArgs) => next());
             container.registerValue({ token, value: { invoke } });
             await container.init();
 
@@ -83,7 +87,7 @@ describe(
             const token = genericToken<HttpMiddleware>("transientMiddleware");
             const container = createContainer();
             const resolveMiddleware = vi.fn<() => HttpMiddlewareFn>(() => {
-                return (args) => args.next();
+                return ({ next }: HttpMiddlewareArgs) => next();
             });
             container.registerFactory({
                 token,
@@ -114,7 +118,13 @@ describe(
             const bound = bindHttpMiddlewareFactory(container)(token);
 
             await expect(
-                bound({ next: vi.fn() } as unknown as HttpMiddlewareArgs),
+                bound({
+                    req: HttpReq.test({
+                        method: "get",
+                        url: "/test",
+                    }),
+                    next: vi.fn(),
+                }),
             ).rejects.toThrow(UnexpectedError);
         });
     },

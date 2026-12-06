@@ -3,6 +3,7 @@ import { describe, expect, test } from "vitest";
 import { Container } from "@/di/implementations/eager/_module-exports.js";
 import { AlsExecutionContextAdapter } from "@/execution-context/implementations/adapters/als-execution-context-adapter/_module-exports.js";
 import { ExecutionContext } from "@/execution-context/implementations/derivables/_module-exports.js";
+import { HttpRes } from "@/http-router/implementations/derivables/_module-exports.js";
 import { bindHttpFactory } from "@/http-router/implementations/derivables/di/bind-http-factory/bind-http-factory.js";
 import {
     HttpRouter,
@@ -24,8 +25,8 @@ describe(
             });
 
             class UsersController {
-                getUser: HttpHandlerFn = (args) => {
-                    return args.text("Hi from UsersController");
+                getUser: HttpHandlerFn = () => {
+                    return HttpRes.text("Hi from UsersController");
                 };
             }
             container.registerValue({
