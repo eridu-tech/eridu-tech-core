@@ -14,7 +14,11 @@ import type {
     CoercibleMultiStringInputs,
 } from "@/http-router/contracts/_shared.js";
 import type { IHttpFileCollection } from "@/http-router/contracts/http-file-collection.contract.js";
-import type { StrIntellisense } from "@/utilities/_module-exports.js";
+import type {
+    StrIntellisense,
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    ValidationError,
+} from "@/utilities/_module-exports.js";
 
 /**
  * Represents the HTTP request method: common verbs autocomplete, any string is
@@ -89,6 +93,8 @@ export type IHttpReq = AsyncIterable<unknown> & {
      * Returns the cookies validated by the given schema.
      *
      * @param schema - The schema used to validate the cookies.
+     *
+     * @throws {ValidationError}
      */
     cookies<TCookies extends CoercibleStringInputs>(
         schema: StandardSchemaV1<StringInputs, TCookies>,
@@ -102,6 +108,8 @@ export type IHttpReq = AsyncIterable<unknown> & {
      * Parses the request body and validates it with the given schema.
      *
      * @param schema - The schema used to validate the parsed body.
+     *
+     * @throws {ValidationError}
      */
     json<TJSon>(schema: StandardSchemaV1<unknown, TJSon>): Promise<TJSon>;
 
@@ -113,6 +121,8 @@ export type IHttpReq = AsyncIterable<unknown> & {
      * Returns the path parameters validated by the given schema.
      *
      * @param schema - The schema used to validate the path parameters.
+     *
+     * @throws {ValidationError}
      */
     params<TParams extends CoercibleStringInputs>(
         schema: StandardSchemaV1<StringInputs, TParams>,
@@ -126,6 +136,8 @@ export type IHttpReq = AsyncIterable<unknown> & {
      * Returns the query parameters validated by the given schema.
      *
      * @param schema - The schema used to validate the query parameters.
+     *
+     * @throws {ValidationError}
      */
     searchParams<TSearchParams extends CoercibleMultiStringInputs>(
         schema: StandardSchemaV1<MultiStringInputs, TSearchParams>,
@@ -139,6 +151,8 @@ export type IHttpReq = AsyncIterable<unknown> & {
      * Returns the request headers validated by the given schema.
      *
      * @param schema - The schema used to validate the headers.
+     *
+     * @throws {ValidationError}
      */
     headers<THeaders extends CoercibleStringInputs>(
         schema: StandardSchemaV1<StringInputs, THeaders>,
@@ -152,6 +166,8 @@ export type IHttpReq = AsyncIterable<unknown> & {
      * Returns the form fields validated by the given schema.
      *
      * @param schema - The schema used to validate the form fields.
+     *
+     * @throws {ValidationError}
      */
     fields<TFields extends CoercibleMultiStringInputs>(
         schema: StandardSchemaV1<MultiStringInputs, TFields>,
@@ -170,6 +186,8 @@ export type IHttpReq = AsyncIterable<unknown> & {
      * result.
      *
      * @param schema - The file definitions to validate the uploads with.
+     *
+     * @throws {ValidationError}
      */
     files<TFiles extends FileInputs>(
         schema: TFiles,

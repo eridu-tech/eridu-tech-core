@@ -3,7 +3,6 @@
  */
 
 import type { MultiStringInputs } from "@/http-router/contracts/_module-exports.js";
-import type { OneOrArray } from "@/utilities/_module-exports.js";
 
 /**
  * Reads the search parameters of a request, keeping repeated keys as arrays.
@@ -11,9 +10,10 @@ import type { OneOrArray } from "@/utilities/_module-exports.js";
  * @internal
  */
 export function getRawSearchParams(url: string): MultiStringInputs {
-    const result: Record<string, OneOrArray<string>> = {};
+    const result: MultiStringInputs = {};
     const searchParams = new URL(url).searchParams;
-    for (const key of new Set(searchParams.keys())) {
+    const keys = [...new Set(searchParams.keys())];
+    for (const key of keys) {
         const values = searchParams.getAll(key);
         const firstValue = values[0];
         if (values.length === 1 && firstValue !== undefined) {
