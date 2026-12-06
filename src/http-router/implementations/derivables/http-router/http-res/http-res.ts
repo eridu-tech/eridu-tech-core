@@ -8,6 +8,9 @@ import { hasCookies } from "@/http-router/implementations/derivables/http-router
 import { putCookie } from "@/http-router/implementations/derivables/http-router/http-res/put-cookie.js";
 import { removeCookie } from "@/http-router/implementations/derivables/http-router/http-res/remove-cookie.js";
 import { withoutCookies } from "@/http-router/implementations/derivables/http-router/http-res/without-cookies.js";
+import { validateSync } from "@/utilities/_module-exports.js";
+
+import type { StandardSchemaV1 } from "@standard-schema/spec";
 
 import type { IFileSize } from "@/file-size/contracts/_module-exports.js";
 import type {
@@ -40,12 +43,73 @@ export type IHttpResSettings = {
  * @group Implementations
  */
 export class HttpRes implements IHttpRes {
+    static create(): IHttpRes {
+        return new HttpRes();
+    }
+
+    static fromWebRes(webRes: Response): IHttpRes {
+        const res = HttpRes.create();
+        for (const [key, value] of webRes.headers) {
+            res.setHeader(key, value);
+        }
+
+        res.setStatus(webRes.status).setStatusText(webRes.statusText);
+
+        if (webRes.body !== null) {
+            res.setBody(webRes.body);
+        }
+
+        return res;
+    }
+
+    static text(content: string): IHttpRes {
+        return HttpRes.create().setBody(content).setContentType("text/plain");
+    }
+
+    static html(content: string): IHttpRes {
+        return HttpRes.create().setBody(content).setContentType("text/html");
+    }
+
+    static json<TData>(
+        content: TData,
+        schema?: StandardSchemaV1<unknown, TData>,
+    ): IHttpRes {
+        const res = HttpRes.create();
+        if (schema !== undefined) {
+            content = validateSync(schema, content);
+        }
+        return res
+            .setBody(JSON.stringify(content))
+            .setContentType("application/json");
+    }
+
+    static notFound(): IHttpRes {
+        return HttpRes.create()
+            .setBody("Not found")
+            .setContentType("text/html")
+            .setStatus(404);
+    }
+
+    static redirect(url: string): IHttpRes {
+        return HttpRes.create()
+            .setStatus(302)
+            .setLocation(url)
+            .setContentType("text/plain");
+    }
+
+    static permanentRedirect(url: string): IHttpRes {
+        return HttpRes.create()
+            .setStatus(301)
+            .setLocation(url)
+            .setContentType("text/plain");
+    }
+
     #headers: Headers;
     #status: number | null;
     #statusText: string | null;
     #body: string | ArrayBuffer | Uint8Array | AsyncIterable<unknown> | null;
 
-    constructor(settings: IHttpResSettings = {}) {
+    private constructor(settings: IHttpResSettings = {}) {
         const {
             headers = new Headers(),
             status = null,
