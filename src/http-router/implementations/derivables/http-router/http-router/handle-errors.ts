@@ -1,7 +1,12 @@
 /**
  * @module HttpRouter
  */
-import { HttpError } from "@/http-router/contracts/_module-exports.js";
+import {
+    HttpError,
+    IndexOutOfBoundFileHttpError,
+    NotFoundFileHttpError,
+    ValidationFileHttpError,
+} from "@/http-router/contracts/_module-exports.js";
 import { HttpRes } from "@/http-router/implementations/derivables/http-router/http-res/_module.js";
 import { httpErrorToRes } from "@/http-router/implementations/derivables/http-router/http-router/http-error-to-res.js";
 import { validationErrorToHttpError } from "@/http-router/implementations/derivables/http-router/http-router/validation-error-to-http-error.js";
@@ -22,6 +27,31 @@ export function handleErrors(): WinterTcMiddlewareFn {
         } catch (error: unknown) {
             if (error instanceof HttpError) {
                 return httpErrorToRes(error);
+            }
+            if (error instanceof IndexOutOfBoundFileHttpError) {
+                return httpErrorToRes(
+                    HttpError.create({
+                        status: "400",
+                        message: error.message,
+                    }),
+                );
+            }
+            if (error instanceof NotFoundFileHttpError) {
+                return httpErrorToRes(
+                    HttpError.create({
+                        status: "400",
+                        message: error.message,
+                    }),
+                );
+            }
+            if (error instanceof ValidationFileHttpError) {
+                return httpErrorToRes(
+                    HttpError.create({
+                        status: "400",
+                        message: error.message,
+                        details: error.results,
+                    }),
+                );
             }
             if (error instanceof ValidationError) {
                 return httpErrorToRes(validationErrorToHttpError(error));

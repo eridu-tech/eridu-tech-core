@@ -1,6 +1,11 @@
 import { describe, expect, test } from "vitest";
 
-import { HttpError } from "@/http-router/contracts/_module-exports.js";
+import {
+    HttpError,
+    IndexOutOfBoundFileHttpError,
+    NotFoundFileHttpError,
+    ValidationFileHttpError,
+} from "@/http-router/contracts/_module-exports.js";
 import { handleErrors } from "@/http-router/implementations/derivables/http-router/http-router/handle-errors.js";
 import { ValidationError } from "@/utilities/_module-exports.js";
 
@@ -45,6 +50,43 @@ describe(
             expect(result.status).toBe(400);
             await expect(result.json()).resolves.toMatchObject({
                 message: "A validation error occurred:",
+            });
+        });
+
+        test("Should convert a IndexOutOfBoundFileHttpError into a 400 response", async () => {
+            const result = await handleErrors()(createRequest(), () => {
+                throw IndexOutOfBoundFileHttpError.create("docs", 5);
+            });
+
+            expect(result.status).toBe(400);
+            await expect(result.json()).resolves.toMatchObject({
+                name: "HttpError",
+                message: 'No file exists at index 5 for field "docs".',
+            });
+        });
+
+        test("Should convert a NotFoundFileHttpError into a 400 response", async () => {
+            const result = await handleErrors()(createRequest(), () => {
+                throw NotFoundFileHttpError.create("docs");
+            });
+
+            expect(result.status).toBe(400);
+            await expect(result.json()).resolves.toMatchObject({
+                name: "HttpError",
+                message: 'File field "docs" is not found.',
+            });
+        });
+
+        test("Should convert a ValidationFileHttpError into a 400 response with details", async () => {
+            const result = await handleErrors()(createRequest(), () => {
+                throw ValidationFileHttpError.create({ docs: "Too large" });
+            });
+
+            expect(result.status).toBe(400);
+            await expect(result.json()).resolves.toMatchObject({
+                name: "HttpError",
+                message: "A file validation error occurred:",
+                details: { docs: "Too large" },
             });
         });
 
