@@ -25,9 +25,10 @@ import type {
  */
 export type IMiddlewareBuilder = {
     /**
-     * Registers one or more middleware handlers with fully typed request data inference.
+     * Registers a middleware handler that applies only to the endpoint being
+     * defined.
      *
-     * @param middleware - One or more middleware registrations.
+     * @param middleware - The middleware handler.
      * @returns The builder instance for chaining.
      */
     use(middleware: HttpMiddleware): IMiddlewareBuilder;
@@ -72,6 +73,7 @@ export type IHttpEndpoint = {
 
     /**
      * Middleware handlers that apply **only to this endpoint**.
+     * Receives an {@link IMiddlewareBuilder} used to register the handlers.
      * Prefer this over {@link IHttpRouterBase.use} when the middleware is
      * specific to a single route — it keeps middleware scoped and avoids
      * unintended side effects on other endpoints.
@@ -80,12 +82,14 @@ export type IHttpEndpoint = {
 };
 
 /**
- * A helper function that creates a typed {@link IHttpEndpoint} definition.
- * Use this function to get full type inference for request data, files,
- * and cookie data when defining inline endpoint objects.
+ * A helper function that types an {@link IHttpEndpoint} definition.
  *
- * @param endpoint - The endpoint configuration object.
- * @returns The same endpoint configuration object with inferred types.
+ * It returns the given endpoint unchanged; use it to type-check inline
+ * endpoint objects against {@link IHttpEndpoint} without annotating them
+ * manually.
+ *
+ * @param endpoint - The endpoint definition.
+ * @returns The same endpoint definition.
  *
  * IMPORT_PATH: `"eridu-tech/http-router/contracts"`
  * @group Contracts
@@ -110,7 +114,7 @@ export function defineHttpEndpoint(endpoint: IHttpEndpoint): IHttpEndpoint {
  */
 export type IHttpRouterBase = {
     /**
-     * Registers one or more type-safe middleware handlers that apply to
+     * Registers a type-safe middleware handler that applies to
      * **multiple routes**.
      *
      * Use this method for cross-cutting concerns like authentication,
@@ -121,13 +125,13 @@ export type IHttpRouterBase = {
      * endpoint definition instead — this scopes the middleware to that
      * route alone and prevents it from affecting other endpoints.
      *
-     * @param middleware - One or more middleware registrations.
+     * @param middleware - The middleware handler.
      * @returns The router instance for chaining.
      */
     use(middleware: HttpMiddleware): IHttpRouterBase;
 
     /**
-     * Registers a single endpoint with fully typed request data inference.
+     * Registers a single endpoint.
      *
      * @param endpoint - The endpoint definition.
      * @returns The router instance for chaining.
@@ -153,7 +157,7 @@ export type IHttpRouterBase = {
 };
 
 /**
- * A function that receives a sub-router and returns it after registering routes.
+ * A function that receives a sub-router and registers routes on it.
  * Used as a lightweight alternative to {@link IHttpRouteGroupObject}.
  *
  * IMPORT_PATH: `"eridu-tech/http-router/contracts"`
@@ -162,7 +166,7 @@ export type IHttpRouterBase = {
 export type HttpRouteGroupFn = InvocableFn<[router: IHttpRouterBase], void>;
 
 /**
- * An invocable object that receives a sub-router and returns it after registering routes.
+ * An invocable object that receives a sub-router and registers routes on it.
  * Used when state or configuration needs to be encapsulated alongside the route logic.
  *
  * IMPORT_PATH: `"eridu-tech/http-router/contracts"`
@@ -174,7 +178,7 @@ export type IHttpRouteGroupObject = IInvocableObject<
 >;
 
 /**
- * A callable that receives a sub-router and returns it after registering routes.
+ * A callable that receives a sub-router and registers routes on it.
  * Used with {@link IHttpRouter.group} to group endpoints under a shared prefix.
  *
  * IMPORT_PATH: `"eridu-tech/http-router/contracts"`

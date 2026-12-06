@@ -4,7 +4,7 @@
 
 import {
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    HttpError,
+    IndexOutOfBoundFileHttpError,
 } from "@/http-router/contracts/http.errors.js";
 
 import type { IHttpFile } from "@/http-router/contracts/http-file.contract.js";
@@ -35,7 +35,7 @@ export type IHttpFileCollection = Iterable<IHttpFile> & {
      * Returns the file at the given 0-based index.
      *
      * @param index - The 0-based index of the file to retrieve.
-     * @throws {HttpError} with status code 400 when the index is out of bounds.
+     * @throws {IndexOutOfBoundFileHttpError} when the index is out of bounds.
      */
     getOrFail(index: number): IHttpFile;
 
@@ -47,7 +47,7 @@ export type IHttpFileCollection = Iterable<IHttpFile> & {
     /**
      * Returns the first file in the collection.
      *
-     * @throws {HttpError} with status code 400 when the collection is empty.
+     * @throws {IndexOutOfBoundFileHttpError} when the collection is empty.
      */
     firstOrFail(): IHttpFile;
 

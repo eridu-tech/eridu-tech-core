@@ -40,7 +40,6 @@ export type IHttpHandlerObject = IInvocableObject<
  * A function that handles an HTTP request.
  * Receives handler args ({@link HttpHandlerArgs}) and returns a response.
  *
- *
  * IMPORT_PATH: `"eridu-tech/http-router/contracts"`
  * @group Contracts
  */

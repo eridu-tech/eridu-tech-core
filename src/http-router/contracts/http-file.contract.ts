@@ -38,7 +38,7 @@ export type IHttpFile = AsyncIterable<Uint8Array> & {
      * Reads the file content as a `ReadableStream<Uint8Array>` using the Web Streams API.
      * Suitable for streaming large files without loading the entire content into memory.
      *
-     * @returns A promise that resolves with a readable stream of the file content.
+     * @returns A readable stream of the file content.
      */
     asReadableStream(): ReadableStream<Uint8Array>;
 

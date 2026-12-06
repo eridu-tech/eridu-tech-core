@@ -2,6 +2,13 @@
  * @module HttpRouter
  */
 
+import {
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    NotFoundFileHttpError,
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    ValidationFileHttpError,
+} from "@/http-router/contracts/http.errors.js";
+
 import type { StandardSchemaV1 } from "@standard-schema/spec";
 
 import type { IContext } from "@/execution-context/contracts/_module-exports.js";
@@ -40,17 +47,41 @@ export type HttpMethod = StrIntellisense<
 >;
 
 /**
- * A record of validated file field names to their
- * {@link IHttpFileCollection} instances, produced by
- * {@link IHttpReq.files | files()}.
+ * The validated file collections of a request, keyed by file field name and
+ * produced by {@link IHttpReq.files | files()}.
  *
- * @typeParam TReqFiles - The file definitions used for validation.
+ * Iterating it yields `[field, fileCollection]` pairs.
+ *
+ * @typeParam TFields - The declared file field names.
  *
  * IMPORT_PATH: `"eridu-tech/http-router/contracts"`
  * @group Contracts
  */
-export type HttpReqFiles<TReqFiles extends FileInputs = FileInputs> = {
-    [K in keyof TReqFiles]: IHttpFileCollection;
+export type IHttpReqFiles<TFields extends string = string> = Iterable<
+    [field: TFields, fileCollection: IHttpFileCollection]
+> & {
+    /**
+     * Returns the file collection of the given field, or `null` when the field
+     * has no uploaded files.
+     *
+     * @param field - The name of the file field.
+     */
+    get(field: TFields): IHttpFileCollection | null;
+
+    /**
+     * Returns the file collection of the given field.
+     *
+     * @param field - The name of the file field.
+     * @throws {NotFoundFileHttpError} when the field has no uploaded files.
+     */
+    getOrFail(field: TFields): IHttpFileCollection;
+
+    /**
+     * Whether the given field has uploaded files.
+     *
+     * @param field - The name of the file field.
+     */
+    has(field: TFields): boolean;
 };
 
 /**
@@ -83,6 +114,10 @@ export type IHttpReq = AsyncIterable<unknown> & {
      */
     readonly url: string;
 
+    /**
+     * The execution context shared by the handler and middleware of the
+     * request.
+     */
     readonly context: IContext;
 
     /**
@@ -174,28 +209,31 @@ export type IHttpReq = AsyncIterable<unknown> & {
     ): Promise<TFields>;
 
     /**
-     * Returns the uploaded files as an {@link IHttpFileCollection} per field.
-     */
-    files(): Promise<HttpReqFiles>;
-    /**
      * Returns the uploaded files validated against the given definitions as a
-     * typed {@link HttpReqFiles} record.
+     * typed {@link IHttpReqFiles}.
      *
      * Every declared field is validated — required unless `optional` is `true`
-     * or `min` is `0` — and fields without an upload are omitted from the
-     * result.
+     * or `min` is `0` — and only the declared fields are returned; declared
+     * fields without an upload are omitted from the result.
+     *
+     * When the schema is omitted, every form field is returned as a
+     * collection without validation (fields that hold no upload have an empty
+     * collection). When it is given, uploads to fields that are not declared
+     * are rejected.
      *
      * @param schema - The file definitions to validate the uploads with.
      *
-     * @throws {ValidationError}
+     * @throws {ValidationFileHttpError} when an upload fails its definition or
+     * a field with uploaded files is not declared.
      */
     files<TFiles extends FileInputs>(
-        schema: TFiles,
-    ): Promise<HttpReqFiles<TFiles>>;
+        schema?: TFiles,
+    ): Promise<IHttpReqFiles<Extract<keyof TFiles, string>>>;
 
     /**
      * Returns the raw unparsed `FormData` as a plain object, or `{}` when the
-     * request has no form body. Each field is a `string` or an {@link IHttpFile}.
+     * request has no form body. Each field is a `string` or an
+     * {@link IHttpFile}, or an array of them when the field name repeats.
      */
     formData(): Promise<RawFormData>;
 

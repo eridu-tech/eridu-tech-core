@@ -109,10 +109,9 @@ export type CookieSetSettings = CookieScope & {
 };
 
 /**
- * Represents an outgoing HTTP response with a builder-style API: every method
- * returns the instance for chaining, and {@link IHttpRes.buildWebRes |
+ * Represents an outgoing HTTP response with a builder-style API: setter
+ * methods return the instance for chaining, and {@link IHttpRes.buildWebRes |
  * buildWebRes} produces the final Web API `Response`.
- *
  *
  * IMPORT_PATH: `"eridu-tech/http-router/contracts"`
  * @group Contracts
