@@ -8,7 +8,7 @@ import { TrieRouter } from "hono/router/trie-router";
 import { HttpRes } from "@/http-router/implementations/derivables/http-router/http-res/_module.js";
 import { createRequestHandler } from "@/http-router/implementations/derivables/http-router/http-router/create-request-handler.js";
 import { handleErrors } from "@/http-router/implementations/derivables/http-router/http-router/handle-errors.js";
-import { HttpRouterBase } from "@/http-router/implementations/derivables/http-router/http-router-base.js";
+import { HttpRouterBase } from "@/http-router/implementations/derivables/http-router/http-router/http-router-base.js";
 import { use } from "@/http-router/implementations/middlewares/_module-exports.js";
 import { isInvocable, resolveOneOrMore } from "@/utilities/_module-exports.js";
 
@@ -24,7 +24,7 @@ import type {
     WinterTcRequestHandler,
     HttpHandlerFn,
 } from "@/http-router/contracts/_module-exports.js";
-import type { RouterEntry } from "@/http-router/implementations/derivables/http-router/types.js";
+import type { RouterEntry } from "@/http-router/implementations/derivables/http-router/http-router/types.js";
 import type { OneOrMore } from "@/utilities/_module-exports.js";
 
 /**

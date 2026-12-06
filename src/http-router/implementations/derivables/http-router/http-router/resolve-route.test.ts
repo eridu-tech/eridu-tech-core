@@ -8,7 +8,7 @@ import type {
     EndpointEntry,
     MiddlewareEntry,
     RouterEntry,
-} from "@/http-router/implementations/derivables/http-router/types.js";
+} from "@/http-router/implementations/derivables/http-router/http-router/types.js";
 
 describe(
     "function: resolveRoute",

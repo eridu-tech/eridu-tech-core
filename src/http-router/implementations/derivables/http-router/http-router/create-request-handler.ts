@@ -9,7 +9,7 @@ import { resolveRoute } from "@/http-router/implementations/derivables/http-rout
 import type { Router } from "hono/router";
 
 import type { WinterTcRequestHandler } from "@/http-router/contracts/_module-exports.js";
-import type { RouterEntry } from "@/http-router/implementations/derivables/http-router/types.js";
+import type { RouterEntry } from "@/http-router/implementations/derivables/http-router/http-router/types.js";
 
 /**
  * Creates the WinterTC request handler that resolves the route, runs the

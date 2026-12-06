@@ -1,7 +1,7 @@
 /**
  * @module HttpRouter
  */
-import { withPrefix } from "@/http-router/implementations/derivables/http-router/with-prefix.js";
+import { withPrefix } from "@/http-router/implementations/derivables/http-router/http-router/with-prefix.js";
 import { UnexpectedError } from "@/utilities/_module-exports.js";
 
 import type { ParamIndexMap, Params, ParamStash, Router } from "hono/router";
@@ -10,7 +10,7 @@ import type {
     EndpointEntry,
     MiddlewareEntry,
     RouterEntry,
-} from "@/http-router/implementations/derivables/http-router/types.js";
+} from "@/http-router/implementations/derivables/http-router/http-router/types.js";
 
 /**
  * @internal

@@ -4,7 +4,7 @@
 
 import { describe, expect, test } from "vitest";
 
-import { withPrefix } from "@/http-router/implementations/derivables/http-router/with-prefix.js";
+import { withPrefix } from "@/http-router/implementations/derivables/http-router/http-router/with-prefix.js";
 
 describe(
     "function: withPrefix",

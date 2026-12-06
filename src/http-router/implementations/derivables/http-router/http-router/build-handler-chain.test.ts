@@ -6,7 +6,7 @@ import { buildHandlerChain } from "@/http-router/implementations/derivables/http
 import type {
     EndpointEntry,
     MiddlewareEntry,
-} from "@/http-router/implementations/derivables/http-router/types.js";
+} from "@/http-router/implementations/derivables/http-router/http-router/types.js";
 
 describe(
     "function: buildHandlerChain",
