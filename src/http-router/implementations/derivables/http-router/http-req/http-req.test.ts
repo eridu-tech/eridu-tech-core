@@ -6,7 +6,7 @@ import { describe, expect, test, vi } from "vitest";
 import { z } from "zod";
 
 import { FileSize } from "@/file-size/implementations/_module-exports.js";
-import { HttpError } from "@/http-router/contracts/_module-exports.js";
+import { ValidationFileHttpError } from "@/http-router/contracts/_module-exports.js";
 import { HttpReq } from "@/http-router/implementations/derivables/http-router/http-req/_module.js";
 import { ValidationError } from "@/utilities/_module-exports.js";
 
@@ -401,7 +401,7 @@ describe(
                 const files = await httpReq.files({
                     avatar: { contentType: "image/png" },
                 });
-                expect(files["avatar"].size()).toBe(1);
+                expect(files.getOrFail("avatar").size()).toBe(1);
             });
             test("Should throw when the file content type does not match", async () => {
                 const httpReq = HttpReq.fromWebReq({
@@ -411,14 +411,14 @@ describe(
                     httpReq.files({
                         avatar: { contentType: "application/pdf" },
                     }),
-                ).rejects.toThrow(HttpError);
+                ).rejects.toThrow(ValidationFileHttpError);
                 await expect(
                     httpReq.files({
                         avatar: { contentType: "application/pdf" },
                     }),
                 ).rejects.toThrow(
                     expect.objectContaining({
-                        status: "400",
+                        results: { avatar: expect.any(String) as string },
                     }),
                 );
             });
@@ -427,9 +427,9 @@ describe(
                     request: createRequest({ avatar: createFile() }),
                 });
                 const files = await httpReq.files({
-                    avatar: { fileSize: FileSize.fromBytes(100) },
+                    avatar: { maxFileSize: FileSize.fromBytes(100) },
                 });
-                expect(files["avatar"].size()).toBe(1);
+                expect(files.getOrFail("avatar").size()).toBe(1);
             });
             test("Should throw when the file size exceeds the limit", async () => {
                 const httpReq = HttpReq.fromWebReq({
@@ -437,16 +437,16 @@ describe(
                 });
                 await expect(
                     httpReq.files({
-                        avatar: { fileSize: FileSize.fromBytes(1) },
+                        avatar: { maxFileSize: FileSize.fromBytes(1) },
                     }),
-                ).rejects.toThrow(HttpError);
+                ).rejects.toThrow(ValidationFileHttpError);
                 await expect(
                     httpReq.files({
-                        avatar: { fileSize: FileSize.fromBytes(1) },
+                        avatar: { maxFileSize: FileSize.fromBytes(1) },
                     }),
                 ).rejects.toThrow(
                     expect.objectContaining({
-                        status: "400",
+                        results: { avatar: expect.any(String) as string },
                     }),
                 );
             });
@@ -457,7 +457,7 @@ describe(
                 const files = await httpReq.files({
                     avatar: { name: /\.png$/ },
                 });
-                expect(files["avatar"].size()).toBe(1);
+                expect(files.getOrFail("avatar").size()).toBe(1);
             });
             test("Should throw when the file name does not match the pattern", async () => {
                 const httpReq = HttpReq.fromWebReq({
@@ -465,12 +465,12 @@ describe(
                 });
                 await expect(
                     httpReq.files({ avatar: { name: /\.jpg$/ } }),
-                ).rejects.toThrow(HttpError);
+                ).rejects.toThrow(ValidationFileHttpError);
                 await expect(
                     httpReq.files({ avatar: { name: /\.jpg$/ } }),
                 ).rejects.toThrow(
                     expect.objectContaining({
-                        status: "400",
+                        results: { avatar: expect.any(String) as string },
                     }),
                 );
             });
@@ -480,8 +480,10 @@ describe(
                         avatar: [createFile("a.png"), createFile("b.png")],
                     }),
                 });
-                const files = await httpReq.files({ avatar: { min: 2 } });
-                expect(files["avatar"].size()).toBe(2);
+                const files = await httpReq.files({
+                    avatar: { min: 2, max: 2 },
+                });
+                expect(files.getOrFail("avatar").size()).toBe(2);
             });
             test("Should throw when fewer files than the minimum are uploaded", async () => {
                 const httpReq = HttpReq.fromWebReq({
@@ -489,12 +491,12 @@ describe(
                 });
                 await expect(
                     httpReq.files({ avatar: { min: 2 } }),
-                ).rejects.toThrow(HttpError);
+                ).rejects.toThrow(ValidationFileHttpError);
                 await expect(
                     httpReq.files({ avatar: { min: 2 } }),
                 ).rejects.toThrow(
                     expect.objectContaining({
-                        status: "400",
+                        results: { avatar: expect.any(String) as string },
                     }),
                 );
             });
@@ -503,7 +505,7 @@ describe(
                     request: createRequest({ avatar: createFile() }),
                 });
                 const files = await httpReq.files({ avatar: { max: 1 } });
-                expect(files["avatar"].size()).toBe(1);
+                expect(files.getOrFail("avatar").size()).toBe(1);
             });
             test("Should throw when more files than the maximum are uploaded", async () => {
                 const httpReq = HttpReq.fromWebReq({
@@ -513,12 +515,12 @@ describe(
                 });
                 await expect(
                     httpReq.files({ avatar: { max: 1 } }),
-                ).rejects.toThrow(HttpError);
+                ).rejects.toThrow(ValidationFileHttpError);
                 await expect(
                     httpReq.files({ avatar: { max: 1 } }),
                 ).rejects.toThrow(
                     expect.objectContaining({
-                        status: "400",
+                        results: { avatar: expect.any(String) as string },
                     }),
                 );
             });
@@ -533,7 +535,7 @@ describe(
                 const files = await httpReq.files({
                     avatar: { optional: true },
                 });
-                expect(files["avatar"]).toBeUndefined();
+                expect(files.get("avatar")).toBeNull();
             });
             test("Should pass when a required file is present", async () => {
                 const httpReq = HttpReq.fromWebReq({
@@ -542,7 +544,7 @@ describe(
                 const files = await httpReq.files({
                     avatar: { optional: false },
                 });
-                expect(files["avatar"].size()).toBe(1);
+                expect(files.getOrFail("avatar").size()).toBe(1);
             });
             test("Should pass when a dynamic definition returns null", async () => {
                 const httpReq = HttpReq.fromWebReq({
@@ -551,7 +553,7 @@ describe(
                 const files = await httpReq.files({
                     avatar: () => null,
                 });
-                expect(files["avatar"].size()).toBe(1);
+                expect(files.getOrFail("avatar").size()).toBe(1);
             });
             test("Should throw when a dynamic definition returns a message", async () => {
                 const httpReq = HttpReq.fromWebReq({
@@ -559,12 +561,12 @@ describe(
                 });
                 await expect(
                     httpReq.files({ avatar: () => "Invalid file" }),
-                ).rejects.toThrow(HttpError);
+                ).rejects.toThrow(ValidationFileHttpError);
                 await expect(
                     httpReq.files({ avatar: () => "Invalid file" }),
                 ).rejects.toThrow(
                     expect.objectContaining({
-                        status: "400",
+                        results: { avatar: expect.any(String) as string },
                     }),
                 );
             });
@@ -578,17 +580,17 @@ describe(
                 const files = await httpReq.files({
                     avatar: { name: /\.png$/ },
                     docs: (collection) =>
-                        collection.size() === 1 ? null : "Expected one file",
+                        collection?.size() === 1 ? null : "Expected one file",
                 });
-                expect(files["avatar"].size()).toBe(1);
-                expect(files["docs"].size()).toBe(1);
+                expect(files.getOrFail("avatar").size()).toBe(1);
+                expect(files.getOrFail("docs").size()).toBe(1);
             });
             test("Should pass through a field with an undefined definition", async () => {
                 const httpReq = HttpReq.fromWebReq({
                     request: createRequest({ avatar: createFile() }),
                 });
                 const files = await httpReq.files({ avatar: undefined });
-                expect(files["avatar"].size()).toBe(1);
+                expect(files.getOrFail("avatar").size()).toBe(1);
             });
         });
         describe("method: params", () => {

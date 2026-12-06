@@ -1,33 +1,30 @@
+/* eslint-disable @typescript-eslint/no-unsafe-assignment */
 /**
  * @module HttpRouter
  */
 
 import { Context } from "@/execution-context/implementations/derivables/execution-context/context.js";
-import { TO_BYTES } from "@/file-size/contracts/_module-exports.js";
-import { HttpError } from "@/http-router/contracts/_module-exports.js";
-import { HttpFileCollection } from "@/http-router/implementations/derivables/http-router/http-file-collection.js";
-import { HttpFile } from "@/http-router/implementations/derivables/http-router/http-file.js";
 import { buildTestBody } from "@/http-router/implementations/derivables/http-router/http-req/build-test-body.js";
 import { buildTestHeaders } from "@/http-router/implementations/derivables/http-router/http-req/build-test-headers.js";
 import { buildTestUrl } from "@/http-router/implementations/derivables/http-router/http-req/build-test-url.js";
 import { getCookies } from "@/http-router/implementations/derivables/http-router/http-req/get-cookies.js";
+import { getFields } from "@/http-router/implementations/derivables/http-router/http-req/get-fields.js";
 import { getHeaders } from "@/http-router/implementations/derivables/http-router/http-req/get-headers.js";
+import { getHttpFileCollections } from "@/http-router/implementations/derivables/http-router/http-req/get-http-file-collections.js";
 import { getJson } from "@/http-router/implementations/derivables/http-router/http-req/get-json.js";
 import { getParams } from "@/http-router/implementations/derivables/http-router/http-req/get-params.js";
+import { getRawFormData } from "@/http-router/implementations/derivables/http-router/http-req/get-raw-form-data.js";
 import { getSearchParams } from "@/http-router/implementations/derivables/http-router/http-req/get-search-params.js";
-import {
-    callInvocable,
-    isInvocable,
-    resolveOneOrMore,
-    validate,
-} from "@/utilities/_module-exports.js";
+import { HttpReqFiles } from "@/http-router/implementations/derivables/http-router/http-req/http-req-files.js";
+import { resolveFileInputs } from "@/http-router/implementations/derivables/http-router/http-req/resolve-file-inputs.js";
+import { validateFiles } from "@/http-router/implementations/derivables/http-router/http-req/validate-files.js";
+import { removeUndefinedProperties } from "@/utilities/_module-exports.js";
 
 import type { StandardSchemaV1 } from "@standard-schema/spec";
 
 import type { IContext } from "@/execution-context/contracts/_module-exports.js";
 import type {
     HttpMethod,
-    IHttpFile,
     IHttpReq,
     RawFormData,
     MultiStringInputs,
@@ -35,10 +32,7 @@ import type {
     CoercibleStringInputs,
     CoercibleMultiStringInputs,
     FileInputs,
-    HttpReqFiles,
-    IHttpFileCollection,
-    StaticFileDef,
-    DynamicFileDef,
+    IHttpReqFiles,
 } from "@/http-router/contracts/_module-exports.js";
 import type { OneOrArray } from "@/utilities/_module-exports.js";
 
@@ -362,63 +356,19 @@ export class HttpReq implements IHttpReq {
         return getJson(await this.#ensureJson(), schema);
     }
 
-    #rawFormDataPromise: Promise<FormData> | null = null;
+    #formData: Promise<FormData> | null = null;
 
-    async #getRawFormDataPromise(): Promise<FormData> {
-        if (this.#rawFormDataPromise === null) {
+    async #ensureFormData(): Promise<FormData> {
+        if (this.#formData === null) {
             // eslint-disable-next-line @typescript-eslint/no-deprecated
-            this.#rawFormDataPromise = this.#request.formData();
-            return this.#rawFormDataPromise;
+            this.#formData = this.#request.formData();
+            return this.#formData;
         }
-        return this.#rawFormDataPromise;
+        return this.#formData;
     }
 
     async formData(): Promise<RawFormData> {
-        // eslint-disable-next-line @typescript-eslint/no-deprecated
-        const formData = await this.#getRawFormDataPromise();
-        const result: Record<
-            string,
-            OneOrArray<string> | OneOrArray<IHttpFile>
-        > = {};
-        const seen = new Set<string>();
-        for (const [key, value] of formData.entries()) {
-            if (seen.has(key)) {
-                continue;
-            }
-            seen.add(key);
-            const values = formData.getAll(key);
-            if (typeof value !== "string") {
-                if (values.length === 1) {
-                    result[key] = new HttpFile(value) satisfies IHttpFile;
-                } else {
-                    result[key] = (values as Array<File>).map(
-                        (f) => new HttpFile(f),
-                    ) satisfies Array<IHttpFile>;
-                }
-                continue;
-            }
-            if (values.length === 1) {
-                result[key] = value;
-            } else {
-                result[key] = values as Array<string>;
-            }
-        }
-        return result;
-    }
-
-    async #rawFields(): Promise<MultiStringInputs> {
-        return Object.fromEntries(
-            Object.entries(await this.formData()).filter(
-                (item): item is [string, OneOrArray<string>] => {
-                    const [_key, value] = item;
-                    const isString = typeof value === "string";
-                    const arrayOfStrings =
-                        Array.isArray(value) &&
-                        value.every((subItem) => typeof subItem === "string");
-                    return isString || arrayOfStrings;
-                },
-            ),
-        );
+        return getRawFormData(await this.#ensureFormData());
     }
 
     fields(): Promise<MultiStringInputs>;
@@ -431,201 +381,19 @@ export class HttpReq implements IHttpReq {
             CoercibleMultiStringInputs
         >,
     ): Promise<CoercibleMultiStringInputs> {
-        const fields = await this.#rawFields();
-        if (schema === undefined) {
-            return fields;
-        }
-        return await validate(schema, fields);
+        return getFields(await this.#ensureFormData(), schema);
     }
 
-    async #rawFiles(): Promise<Array<[string, OneOrArray<IHttpFile>]>> {
-        return Object.entries(await this.formData()).filter(
-            (item): item is [string, OneOrArray<IHttpFile>] => {
-                const [_key, value] = item;
-                const isHttpFile = typeof value !== "string";
-                const arrayOfHttpFiles =
-                    Array.isArray(value) &&
-                    value.every((subItem) => typeof subItem !== "string");
-                return isHttpFile || arrayOfHttpFiles;
-            },
+    async files<TFiles extends FileInputs>(
+        schema?: TFiles,
+    ): Promise<IHttpReqFiles<Extract<keyof TFiles, string>>> {
+        const fileCollections = removeUndefinedProperties(
+            getHttpFileCollections(await this.#ensureFormData()),
         );
-    }
-
-    async #rawFileCollections(): Promise<HttpReqFiles> {
-        const rawFiles = await this.#rawFiles();
-        return Object.fromEntries(
-            rawFiles.map<[string, IHttpFileCollection]>(([key, files]) => {
-                return [
-                    key,
-                    new HttpFileCollection(key, resolveOneOrMore(files)),
-                ];
-            }),
-        );
-    }
-
-    static #validateFileSize(
-        staticFileDef: StaticFileDef,
-        collection: IHttpFileCollection,
-    ): string | null {
-        if (staticFileDef.fileSize !== undefined) {
-            for (const item of collection) {
-                if (item.fileSize.lte(staticFileDef.fileSize)) {
-                    continue;
-                }
-
-                return `File "${item.name}" is ${String(
-                    item.fileSize.toBytes(),
-                )} bytes which exceeds the maximum allowed size of ${String(
-                    staticFileDef.fileSize[TO_BYTES](),
-                )} bytes.`;
-            }
+        if (schema !== undefined) {
+            validateFiles(resolveFileInputs(schema), fileCollections);
         }
-
-        return null;
-    }
-
-    static #validateContentType(
-        staticFileDef: StaticFileDef,
-        collection: IHttpFileCollection,
-    ): string | null {
-        if (staticFileDef.contentType !== undefined) {
-            for (const item of collection) {
-                if (item.contentType === staticFileDef.contentType) {
-                    continue;
-                }
-
-                return `File "${item.name}" has content type "${item.contentType}", but expected "${staticFileDef.contentType}".`;
-            }
-        }
-
-        return null;
-    }
-
-    static #validateName(
-        staticFileDef: StaticFileDef,
-        collection: IHttpFileCollection,
-    ): string | null {
-        if (staticFileDef.name !== undefined) {
-            for (const item of collection) {
-                if (
-                    staticFileDef.name instanceof RegExp &&
-                    staticFileDef.name.test(item.name)
-                ) {
-                    continue;
-                }
-
-                return `File "${item.name}" does not match the required name pattern "${String(staticFileDef.name)}".`;
-            }
-        }
-
-        return null;
-    }
-
-    static #validateFileAmount(
-        staticFileDef: StaticFileDef,
-        collection: IHttpFileCollection,
-    ): string | null {
-        if (
-            staticFileDef.max !== undefined &&
-            collection.size() > staticFileDef.max
-        ) {
-            return `Expected at most ${String(
-                staticFileDef.max,
-            )} files, but received ${String(collection.size())}.`;
-        }
-
-        const min =
-            staticFileDef.min ?? (staticFileDef.optional === true ? 0 : 1);
-        if (collection.size() < min) {
-            const required = `${String(min)} file${min === 1 ? "" : "s"}`;
-            return `Expected at least ${required}, but received ${String(
-                collection.size(),
-            )}.`;
-        }
-
-        return null;
-    }
-
-    static #staticFileDefToDynamic(
-        staticFileDef: StaticFileDef,
-    ): DynamicFileDef {
-        return (collection) => {
-            const results = [
-                HttpReq.#validateFileAmount(staticFileDef, collection),
-                HttpReq.#validateFileSize(staticFileDef, collection),
-                HttpReq.#validateContentType(staticFileDef, collection),
-                HttpReq.#validateName(staticFileDef, collection),
-            ];
-
-            for (const result of results) {
-                if (typeof result === "string") {
-                    return result;
-                }
-            }
-
-            return null;
-        };
-    }
-    #resolveFileInputDefs(
-        schema: FileInputs,
-    ): Partial<Record<string, DynamicFileDef>> {
-        return Object.fromEntries(
-            Object.entries(schema).map<[string, DynamicFileDef | undefined]>(
-                (item) => {
-                    const [field, def] = item;
-                    if (isInvocable(def)) {
-                        return [field, def];
-                    }
-                    if (def === undefined) {
-                        return [field, def];
-                    }
-                    return [field, HttpReq.#staticFileDefToDynamic(def)];
-                },
-            ),
-        );
-    }
-
-    files(): Promise<HttpReqFiles>;
-    files<TFiles extends FileInputs>(
-        schema: TFiles,
-    ): Promise<HttpReqFiles<TFiles>>;
-    async files(schema?: FileInputs): Promise<HttpReqFiles> {
-        const fileCollections = await this.#rawFileCollections();
-        if (schema === undefined) {
-            return fileCollections;
-        }
-        const resolvedSchema = this.#resolveFileInputDefs(schema);
-        HttpReq.#validateFileCollections(resolvedSchema, fileCollections);
-        const fields = Object.keys(schema);
-        return Object.fromEntries(
-            Object.entries(fileCollections).filter(([field]) => {
-                return fields.includes(field);
-            }),
-        );
-    }
-
-    static #validateFileCollections(
-        resolvedSchema: Partial<Record<string, DynamicFileDef>>,
-        fileCollections: Record<string, IHttpFileCollection>,
-    ): void {
-        for (const [field, collectionSchema] of Object.entries(
-            resolvedSchema,
-        )) {
-            if (collectionSchema === undefined) {
-                continue;
-            }
-
-            const collection =
-                fileCollections[field] ?? new HttpFileCollection(field, []);
-
-            const errorMessage = callInvocable(collectionSchema, collection);
-            if (typeof errorMessage === "string") {
-                throw HttpError.create({
-                    status: "400",
-                    message: errorMessage,
-                });
-            }
-        }
+        return new HttpReqFiles(fileCollections);
     }
 
     params(): StringInputs;
