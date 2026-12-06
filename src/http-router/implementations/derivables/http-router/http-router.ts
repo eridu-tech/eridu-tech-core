@@ -5,14 +5,9 @@ import { RegExpRouter } from "hono/router/reg-exp-router";
 import { SmartRouter } from "hono/router/smart-router";
 import { TrieRouter } from "hono/router/trie-router";
 
-import { Context } from "@/execution-context/implementations/derivables/execution-context/context.js";
 import { HttpError } from "@/http-router/contracts/_module-exports.js";
 import { HttpReq } from "@/http-router/implementations/derivables/http-router/http-req/_module.js";
 import { HttpRes } from "@/http-router/implementations/derivables/http-router/http-res/_module.js";
-import {
-    createHttpResHelpers,
-    httpResHelpers,
-} from "@/http-router/implementations/derivables/http-router/http-res-helpers.js";
 import { HttpRouterBase } from "@/http-router/implementations/derivables/http-router/http-router-base.js";
 import { withPrefix } from "@/http-router/implementations/derivables/http-router/with-prefix.js";
 import { use } from "@/http-router/implementations/middlewares/_module-exports.js";
@@ -177,7 +172,7 @@ export class HttpRouter implements IHttpRouter {
         const handleRequest = use(async (req) => {
             const routeResult = HttpRouter.#resolveRoute(this.#router, req);
             if (routeResult === null) {
-                return httpResHelpers.notFound().buildWebRes();
+                return HttpRes.notFound().buildWebRes();
             }
 
             const { endpointMatch, middlewareMatches, paramsStash } =
@@ -225,9 +220,9 @@ export class HttpRouter implements IHttpRouter {
     static fromWinterTcHandler(
         winterTcHandler: WinterTcRequestHandler,
     ): HttpHandlerFn {
-        return async (args) => {
-            const response = await winterTcHandler(args.req.webReq);
-            return args.fromWebRes(response);
+        return async ({ req }) => {
+            const response = await winterTcHandler(req.webReq);
+            return HttpRes.fromWebRes(response);
         };
     }
 
@@ -241,20 +236,17 @@ export class HttpRouter implements IHttpRouter {
         }
 
         if (!(error instanceof HttpError)) {
-            return httpResHelpers
-                .text("Unexpected error occurred")
+            return HttpRes.text("Unexpected error occurred")
                 .setStatus(500)
                 .buildWebRes();
         }
 
-        const response = httpResHelpers
-            .json({
-                name: error.name,
-                status: error.status,
-                message: error.message,
-                details: error.details,
-            })
-            .setStatus(error.status);
+        const response = HttpRes.json({
+            name: error.name,
+            status: error.status,
+            message: error.message,
+            details: error.details,
+        }).setStatus(error.status);
 
         for (const [key, value] of Object.entries(error.headers)) {
             if (value !== undefined) {
@@ -335,15 +327,8 @@ export class HttpRouter implements IHttpRouter {
             request,
             _rawParams: rawParams,
         });
-        const httpRes = new HttpRes();
-        const context = new Context(new Map());
 
-        const handlerArgs: HttpHandlerArgs = {
-            req: httpReq,
-            res: httpRes,
-            context,
-            ...createHttpResHelpers(httpRes),
-        };
+        const handlerArgs: HttpHandlerArgs = { req: httpReq };
         let chain: InvocableFn<[], Promisable<IHttpRes>> = () => {
             return callInvocable(endpoint.handler, handlerArgs);
         };
@@ -354,7 +339,6 @@ export class HttpRouter implements IHttpRouter {
             chain = () => {
                 const middlewareArgs: HttpMiddlewareArgs = {
                     ...handlerArgs,
-                    req: httpReq,
                     next: () => nextHandler(),
                 };
                 return callInvocable(middleware, middlewareArgs);

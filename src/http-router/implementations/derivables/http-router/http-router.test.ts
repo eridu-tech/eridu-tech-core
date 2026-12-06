@@ -15,6 +15,7 @@ import { z } from "zod";
 import { contextToken } from "@/execution-context/contracts/_module-exports.js";
 import { FileSize } from "@/file-size/implementations/_module-exports.js";
 import { HttpError } from "@/http-router/contracts/_module-exports.js";
+import { HttpRes } from "@/http-router/implementations/derivables/http-router/http-res/_module.js";
 import {
     HttpRouter,
     defaultHttpRouterAdapter,
@@ -77,7 +78,7 @@ describe(
                 instance.endpoint({
                     url: "/hello",
                     method: ["GET"],
-                    handler: ({ text }) => text("hello"),
+                    handler: () => HttpRes.text("hello"),
                 });
 
                 const response = await instance.fetch(request("/hello"));
@@ -90,7 +91,7 @@ describe(
                 prefixed.endpoint({
                     url: "/users",
                     method: ["GET"],
-                    handler: ({ text }) => text("users"),
+                    handler: () => HttpRes.text("users"),
                 });
 
                 const matching = await prefixed.fetch(request("/api/users"));
@@ -106,7 +107,7 @@ describe(
                     v1.endpoint({
                         url: "/ping",
                         method: ["GET"],
-                        handler: ({ text }) => text("pong"),
+                        handler: () => HttpRes.text("pong"),
                     });
                 });
 
@@ -120,7 +121,7 @@ describe(
                 withSlashes.endpoint({
                     url: "/users",
                     method: ["GET"],
-                    handler: ({ text }) => text("users"),
+                    handler: () => HttpRes.text("users"),
                 });
 
                 const response = await withSlashes.fetch(request("/api/users"));
@@ -138,7 +139,7 @@ describe(
                 withMiddleware.endpoint({
                     url: "/watched",
                     method: ["GET"],
-                    handler: ({ text }) => text("watched"),
+                    handler: () => HttpRes.text("watched"),
                 });
 
                 const response = await withMiddleware.fetch(
@@ -169,9 +170,9 @@ describe(
                 withMiddleware.endpoint({
                     url: "/ordered",
                     method: ["GET"],
-                    handler: ({ text }) => {
+                    handler: () => {
                         order.push("handler");
-                        return text("ordered");
+                        return HttpRes.text("ordered");
                     },
                 });
 
@@ -203,7 +204,7 @@ describe(
                 withMiddleware.endpoint({
                     url: "/object",
                     method: ["GET"],
-                    handler: ({ text }) => text("object"),
+                    handler: () => HttpRes.text("object"),
                 });
 
                 const response = await withMiddleware.fetch(request("/object"));
@@ -238,9 +239,9 @@ describe(
                 withMiddleware.endpoint({
                     url: "/guarded",
                     method: ["GET"],
-                    handler: ({ text }) => {
+                    handler: () => {
                         onHandler();
-                        return text("guarded");
+                        return HttpRes.text("guarded");
                     },
                 });
 
@@ -263,7 +264,7 @@ describe(
                 withMiddleware.endpoint({
                     url: "/observed",
                     method: ["GET"],
-                    handler: ({ text }) => text("observed"),
+                    handler: () => HttpRes.text("observed"),
                 });
 
                 const response = await withMiddleware.fetch(
@@ -289,12 +290,12 @@ describe(
                 withMiddleware.endpoint({
                     url: "/rewritten",
                     method: ["GET"],
-                    handler: ({ text }) => text("rewritten"),
+                    handler: () => HttpRes.text("rewritten"),
                 });
                 withMiddleware.endpoint({
                     url: "/original",
                     method: ["GET"],
-                    handler: ({ text }) => text("original"),
+                    handler: () => HttpRes.text("original"),
                 });
 
                 const response = await withMiddleware.fetch(
@@ -313,7 +314,7 @@ describe(
                 withMiddleware.endpoint({
                     url: "/x",
                     method: ["GET"],
-                    handler: ({ text }) => text("x"),
+                    handler: () => HttpRes.text("x"),
                 });
 
                 const response = await withMiddleware.fetch(request("/x"));
@@ -333,7 +334,7 @@ describe(
                 withMiddleware.endpoint({
                     url: "/x",
                     method: ["GET"],
-                    handler: ({ text }) => text("x"),
+                    handler: () => HttpRes.text("x"),
                 });
 
                 const response = await withMiddleware.fetch(request("/x"));
@@ -365,12 +366,12 @@ describe(
                 withMiddleware.endpoint({
                     url: "/shared",
                     method: ["GET"],
-                    handler: ({ text }) => text("shared"),
+                    handler: () => HttpRes.text("shared"),
                 });
                 withoutMiddleware.endpoint({
                     url: "/shared",
                     method: ["GET"],
-                    handler: ({ text }) => text("shared"),
+                    handler: () => HttpRes.text("shared"),
                 });
 
                 await (await withMiddleware.fetch(request("/shared"))).text();
@@ -393,12 +394,12 @@ describe(
                 instance.endpoint({
                     url: "/a",
                     method: ["GET"],
-                    handler: ({ text }) => text("a"),
+                    handler: () => HttpRes.text("a"),
                 });
                 instance.endpoint({
                     url: "/b",
                     method: ["GET"],
-                    handler: ({ text }) => text("b"),
+                    handler: () => HttpRes.text("b"),
                 });
 
                 await (await instance.fetch(request("/a"))).text();
@@ -418,7 +419,7 @@ describe(
                         grouped.endpoint({
                             url: "/inside",
                             method: ["GET"],
-                            handler: ({ text }) => text("inside"),
+                            handler: () => HttpRes.text("inside"),
                         });
                     });
 
@@ -447,9 +448,9 @@ describe(
                 instance.endpoint({
                     url: "/ordered",
                     method: ["GET"],
-                    handler: ({ text }) => {
+                    handler: () => {
                         order.push("handler");
-                        return text("ordered");
+                        return HttpRes.text("ordered");
                     },
                 });
 
@@ -473,9 +474,9 @@ describe(
                 instance.endpoint({
                     url: "/x",
                     method: ["GET"],
-                    handler: ({ text }) => {
+                    handler: () => {
                         order.push("handler");
-                        return text("x");
+                        return HttpRes.text("x");
                     },
                 });
 
@@ -493,9 +494,9 @@ describe(
                 instance.endpoint({
                     url: "/x",
                     method: ["GET"],
-                    handler: ({ text }) => {
+                    handler: () => {
                         order.push("handler");
-                        return text("x");
+                        return HttpRes.text("x");
                     },
                     middlewares: (builder) =>
                         builder.use(async ({ next }) => {
@@ -512,18 +513,18 @@ describe(
                     "handler",
                 ]);
             });
-            test("Pass req, res, context, and next to shared middleware so it can inspect the request and continue the chain", async () => {
+            test("Pass req and next to shared middleware so it can inspect the request and continue the chain", async () => {
                 const instance = createRouter();
-                instance.use(async ({ req, res, context, next }) => {
-                    context.put(USER, "middleware-user");
-                    res.setHeader("X-Middleware", req.method);
-                    return await next();
+                instance.use(async ({ req, next }) => {
+                    req.context.put(USER, "middleware-user");
+                    const response = await next();
+                    return response.setHeader("X-Middleware", req.method);
                 });
                 instance.endpoint({
                     url: "/inspect",
                     method: ["GET"],
-                    handler: ({ context, json }) =>
-                        json({ user: context.get(USER) }),
+                    handler: ({ req }) =>
+                        HttpRes.json({ user: req.context.get(USER) }),
                 });
 
                 const response = await instance.fetch(request("/inspect"));
@@ -540,16 +541,16 @@ describe(
                     order.push("first");
                     return await next();
                 });
-                instance.use(({ res }) => {
+                instance.use(() => {
                     order.push("stopping");
-                    return res.setStatus(401).setBody("stop");
+                    return HttpRes.create().setStatus(401).setBody("stop");
                 });
                 instance.endpoint({
                     url: "/stopped",
                     method: ["GET"],
-                    handler: ({ text }) => {
+                    handler: () => {
                         order.push("handler");
-                        return text("stopped");
+                        return HttpRes.text("stopped");
                     },
                 });
 
@@ -570,7 +571,7 @@ describe(
                 instance.endpoint({
                     url: "/modified",
                     method: ["GET"],
-                    handler: ({ text }) => text("modified"),
+                    handler: () => HttpRes.text("modified"),
                 });
 
                 const response = await instance.fetch(request("/modified"));
@@ -582,18 +583,20 @@ describe(
             test("Allow shared middleware to reject a request with an error response based on request headers without invoking the handler", async () => {
                 const onHandler = vi.fn();
                 const instance = createRouter();
-                instance.use(async ({ req, res, next }) => {
+                instance.use(async ({ req, next }) => {
                     if (req.headers()["authorization"] === undefined) {
-                        return res.setStatus(401).setBody("Unauthorized");
+                        return HttpRes.create()
+                            .setStatus(401)
+                            .setBody("Unauthorized");
                     }
                     return await next();
                 });
                 instance.endpoint({
                     url: "/protected",
                     method: ["GET"],
-                    handler: ({ text }) => {
+                    handler: () => {
                         onHandler();
-                        return text("protected");
+                        return HttpRes.text("protected");
                     },
                 });
 
@@ -620,7 +623,7 @@ describe(
                 instance.endpoint({
                     url: "/methods",
                     method: ["GET", "POST"],
-                    handler: ({ text }) => text("methods"),
+                    handler: () => HttpRes.text("methods"),
                 });
 
                 await (await instance.fetch(request("/methods"))).text();
@@ -638,7 +641,7 @@ describe(
                 instance.endpoint({
                     url: "/before",
                     method: ["GET"],
-                    handler: ({ text }) => text("before"),
+                    handler: () => HttpRes.text("before"),
                 });
                 instance.use(async ({ next }) => {
                     seen.push("middleware");
@@ -647,7 +650,7 @@ describe(
                 instance.endpoint({
                     url: "/after",
                     method: ["GET"],
-                    handler: ({ text }) => text("after"),
+                    handler: () => HttpRes.text("after"),
                 });
 
                 await (await instance.fetch(request("/before"))).text();
@@ -667,9 +670,9 @@ describe(
                 instance.endpoint({
                     url: "/async",
                     method: ["GET"],
-                    handler: ({ text }) => {
+                    handler: () => {
                         order.push("handler");
-                        return text("async");
+                        return HttpRes.text("async");
                     },
                 });
 
@@ -689,7 +692,7 @@ describe(
                 instance.endpoint({
                     url: "/object",
                     method: ["GET"],
-                    handler: ({ text }) => text("object"),
+                    handler: () => HttpRes.text("object"),
                 });
 
                 const response = await instance.fetch(request("/object"));
@@ -708,7 +711,7 @@ describe(
                     api.endpoint({
                         url: "/users",
                         method: ["GET"],
-                        handler: ({ text }) => text("users"),
+                        handler: () => HttpRes.text("users"),
                     });
                 });
 
@@ -728,13 +731,13 @@ describe(
                     api.endpoint({
                         url: "/users",
                         method: ["GET"],
-                        handler: ({ text }) => text("users"),
+                        handler: () => HttpRes.text("users"),
                     });
                     api.group("/nested", (nested) => {
                         nested.endpoint({
                             url: "/deep",
                             method: ["GET"],
-                            handler: ({ text }) => text("deep"),
+                            handler: () => HttpRes.text("deep"),
                         });
                     });
                 });
@@ -757,7 +760,7 @@ describe(
                     .endpoint({
                         url: "/chained",
                         method: ["GET"],
-                        handler: ({ text }) => text("chained"),
+                        handler: () => HttpRes.text("chained"),
                     });
 
                 const response = await instance.fetch(request("/chained"));
@@ -773,7 +776,7 @@ describe(
                 instance.endpoint({
                     url: "/articles",
                     method: ["GET"],
-                    handler: ({ text }) => text("articles"),
+                    handler: () => HttpRes.text("articles"),
                 });
 
                 const response = await instance.fetch(request("/articles"));
@@ -787,9 +790,9 @@ describe(
                 instance.endpoint({
                     url: "/get-only",
                     method: ["GET"],
-                    handler: ({ text }) => {
+                    handler: () => {
                         onHandler();
-                        return text("get-only");
+                        return HttpRes.text("get-only");
                     },
                 });
 
@@ -805,7 +808,7 @@ describe(
                 instance.endpoint({
                     url: "/single",
                     method: "GET",
-                    handler: ({ text }) => text("single"),
+                    handler: () => HttpRes.text("single"),
                 });
 
                 const get = await instance.fetch(request("/single"));
@@ -821,7 +824,7 @@ describe(
                 instance.endpoint({
                     url: "/multi",
                     method: ["GET", "POST"],
-                    handler: ({ req, text }) => text(req.method),
+                    handler: ({ req }) => HttpRes.text(req.method),
                 });
 
                 const get = await instance.fetch(request("/multi"));
@@ -840,7 +843,7 @@ describe(
                 const instance = createRouter();
                 instance.endpoint({
                     url: "/any-method",
-                    handler: ({ text }) => text("any-method"),
+                    handler: () => HttpRes.text("any-method"),
                 });
 
                 const statuses: Record<string, number> = {};
@@ -873,7 +876,7 @@ describe(
                 instance.endpoint({
                     url: "/cache",
                     method: ["PURGE"],
-                    handler: ({ text }) => text("purged"),
+                    handler: () => HttpRes.text("purged"),
                 });
 
                 const purge = await instance.fetch(
@@ -891,7 +894,7 @@ describe(
                     url: "/object-handler",
                     method: ["GET"],
                     handler: {
-                        invoke: ({ text }) => text("object-handler"),
+                        invoke: () => HttpRes.text("object-handler"),
                     },
                 });
 
@@ -908,12 +911,12 @@ describe(
                     .endpoint({
                         url: "/first",
                         method: ["GET"],
-                        handler: ({ text }) => text("first"),
+                        handler: () => HttpRes.text("first"),
                     })
                     .endpoint({
                         url: "/second",
                         method: ["GET"],
-                        handler: ({ text }) => text("second"),
+                        handler: () => HttpRes.text("second"),
                     });
 
                 expect((await instance.fetch(request("/first"))).status).toBe(
@@ -928,12 +931,12 @@ describe(
                 instance.endpoint({
                     url: "/alpha",
                     method: ["GET"],
-                    handler: ({ text }) => text("alpha"),
+                    handler: () => HttpRes.text("alpha"),
                 });
                 instance.endpoint({
                     url: "/beta",
                     method: ["GET"],
-                    handler: ({ text }) => text("beta"),
+                    handler: () => HttpRes.text("beta"),
                 });
 
                 expect(
@@ -948,12 +951,12 @@ describe(
                 instance.endpoint({
                     url: "/resource",
                     method: ["GET"],
-                    handler: ({ text }) => text("read"),
+                    handler: () => HttpRes.text("read"),
                 });
                 instance.endpoint({
                     url: "/resource",
                     method: ["POST"],
-                    handler: ({ text }) => text("write"),
+                    handler: () => HttpRes.text("write"),
                 });
 
                 const read = await instance.fetch(request("/resource"));
@@ -971,17 +974,17 @@ describe(
                 instance.endpoint({
                     url: "/duplicate",
                     method: ["GET"],
-                    handler: ({ text }) => {
+                    handler: () => {
                         firstCount += 1;
-                        return text("first");
+                        return HttpRes.text("first");
                     },
                 });
                 instance.endpoint({
                     url: "/duplicate",
                     method: ["GET"],
-                    handler: ({ text }) => {
+                    handler: () => {
                         secondCount += 1;
-                        return text("second");
+                        return HttpRes.text("second");
                     },
                 });
 
@@ -995,14 +998,13 @@ describe(
                 instance.endpoint({
                     url: "/arguments",
                     method: ["GET"],
-                    handler: ({ req, res, context, json, text, html }) => {
-                        res.setHeader("X-Method", req.method);
-                        context.put(REQUEST_ID, "abc");
-                        return json({
-                            hasText: typeof text,
-                            hasHtml: typeof html,
-                            requestId: context.get(REQUEST_ID),
-                        });
+                    handler: ({ req }) => {
+                        req.context.put(REQUEST_ID, "abc");
+                        return HttpRes.json({
+                            hasText: typeof HttpRes.text,
+                            hasHtml: typeof HttpRes.html,
+                            requestId: req.context.get(REQUEST_ID),
+                        }).setHeader("X-Method", req.method);
                     },
                 });
 
@@ -1022,7 +1024,8 @@ describe(
                 instance.endpoint({
                     url: "/users/:id",
                     method: ["GET"],
-                    handler: ({ json, req }) => json({ params: req.params() }),
+                    handler: ({ req }) =>
+                        HttpRes.json({ params: req.params() }),
                 });
 
                 const response = await instance.fetch(request("/users/42"));
@@ -1036,7 +1039,8 @@ describe(
                 instance.endpoint({
                     url: "/users/:userId/posts/:postId",
                     method: ["GET"],
-                    handler: ({ json, req }) => json({ params: req.params() }),
+                    handler: ({ req }) =>
+                        HttpRes.json({ params: req.params() }),
                 });
 
                 const response = await instance.fetch(
@@ -1052,7 +1056,8 @@ describe(
                 instance.endpoint({
                     url: "/animals/:type?",
                     method: ["GET"],
-                    handler: ({ json, req }) => json({ params: req.params() }),
+                    handler: ({ req }) =>
+                        HttpRes.json({ params: req.params() }),
                 });
 
                 const withParam = await instance.fetch(request("/animals/dog"));
@@ -1076,7 +1081,8 @@ describe(
                 instance.endpoint({
                     url: "/wild/*/card",
                     method: ["GET"],
-                    handler: ({ json, req }) => json({ params: req.params() }),
+                    handler: ({ req }) =>
+                        HttpRes.json({ params: req.params() }),
                 });
 
                 const response = await instance.fetch(
@@ -1093,7 +1099,7 @@ describe(
                 instance.endpoint({
                     url: "/wild/*/card",
                     method: ["GET"],
-                    handler: ({ text }) => text("card"),
+                    handler: () => HttpRes.text("card"),
                 });
 
                 const single = await instance.fetch(
@@ -1111,7 +1117,8 @@ describe(
                 instance.endpoint({
                     url: "/files/:name",
                     method: ["GET"],
-                    handler: ({ json, req }) => json({ params: req.params() }),
+                    handler: ({ req }) =>
+                        HttpRes.json({ params: req.params() }),
                 });
 
                 const response = await instance.fetch(request("/files/a%20b"));
@@ -1125,7 +1132,8 @@ describe(
                 instance.endpoint({
                     url: "/post/:date{[0-9]+}",
                     method: ["GET"],
-                    handler: ({ json, req }) => json({ params: req.params() }),
+                    handler: ({ req }) =>
+                        HttpRes.json({ params: req.params() }),
                 });
 
                 const matching = await instance.fetch(request("/post/2024"));
@@ -1144,7 +1152,8 @@ describe(
                 instance.endpoint({
                     url: "/assets/:path{.+}",
                     method: ["GET"],
-                    handler: ({ json, req }) => json({ params: req.params() }),
+                    handler: ({ req }) =>
+                        HttpRes.json({ params: req.params() }),
                 });
 
                 const response = await instance.fetch(
@@ -1161,12 +1170,12 @@ describe(
                 instance.endpoint({
                     url: "/precedence/*",
                     method: ["GET"],
-                    handler: ({ text }) => text("wildcard"),
+                    handler: () => HttpRes.text("wildcard"),
                 });
                 instance.endpoint({
                     url: "/precedence/exact",
                     method: ["GET"],
-                    handler: ({ text }) => text("exact"),
+                    handler: () => HttpRes.text("exact"),
                 });
 
                 const response = await instance.fetch(
@@ -1181,8 +1190,8 @@ describe(
                     api.endpoint({
                         url: "/users/:id",
                         method: ["GET"],
-                        handler: ({ json, req }) =>
-                            json({ params: req.params() }),
+                        handler: ({ req }) =>
+                            HttpRes.json({ params: req.params() }),
                     });
                 });
 
@@ -1198,7 +1207,7 @@ describe(
                 instance.endpoint({
                     url: "/users/:id",
                     method: ["GET"],
-                    handler: ({ text }) => text("user"),
+                    handler: () => HttpRes.text("user"),
                 });
 
                 const response = await instance.fetch(request("/users"));
@@ -1210,7 +1219,7 @@ describe(
                 instance.endpoint({
                     url: "/canonical",
                     method: ["GET"],
-                    handler: ({ text }) => text("canonical"),
+                    handler: () => HttpRes.text("canonical"),
                 });
 
                 const canonical = await instance.fetch(request("/canonical"));
@@ -1226,8 +1235,8 @@ describe(
                 instance.endpoint({
                     url: "/inspect-request",
                     method: ["GET"],
-                    handler: ({ json, req }) =>
-                        json({ method: req.method, url: req.url }),
+                    handler: ({ req }) =>
+                        HttpRes.json({ method: req.method, url: req.url }),
                 });
 
                 const response = await instance.fetch(
@@ -1246,8 +1255,8 @@ describe(
                 instance.endpoint({
                     url: "/search",
                     method: ["GET"],
-                    handler: ({ json, req }) =>
-                        json({
+                    handler: ({ req }) =>
+                        HttpRes.json({
                             searchParams: req.searchParams(),
                         }),
                 });
@@ -1267,8 +1276,8 @@ describe(
                 instance.endpoint({
                     url: "/headers",
                     method: ["GET"],
-                    handler: ({ json, req }) =>
-                        json({ headers: req.headers() }),
+                    handler: ({ req }) =>
+                        HttpRes.json({ headers: req.headers() }),
                 });
 
                 const response = await instance.fetch(
@@ -1287,8 +1296,8 @@ describe(
                 instance.endpoint({
                     url: "/cookies",
                     method: ["GET"],
-                    handler: ({ json, req }) =>
-                        json({ cookies: req.cookies() }),
+                    handler: ({ req }) =>
+                        HttpRes.json({ cookies: req.cookies() }),
                 });
 
                 const response = await instance.fetch(
@@ -1306,8 +1315,8 @@ describe(
                 instance.endpoint({
                     url: "/json",
                     method: ["POST"],
-                    handler: async ({ json, req }) =>
-                        json({ body: await req.json() }),
+                    handler: async ({ req }) =>
+                        HttpRes.json({ body: await req.json() }),
                 });
 
                 const response = await instance.fetch(
@@ -1323,8 +1332,8 @@ describe(
                 instance.endpoint({
                     url: "/json-schema",
                     method: ["POST"],
-                    handler: async ({ json, req }) =>
-                        json({
+                    handler: async ({ req }) =>
+                        HttpRes.json({
                             body: await req.json(
                                 z.object({ age: z.coerce.number() }),
                             ),
@@ -1344,8 +1353,8 @@ describe(
                 instance.endpoint({
                     url: "/json-fail",
                     method: ["POST"],
-                    handler: async ({ json, req }) =>
-                        json({
+                    handler: async ({ req }) =>
+                        HttpRes.json({
                             body: await req.json(
                                 z.object({ name: z.string() }),
                             ),
@@ -1367,8 +1376,8 @@ describe(
                 instance.endpoint({
                     url: "/params-fail/:id",
                     method: ["GET"],
-                    handler: ({ json, req }) =>
-                        json({
+                    handler: ({ req }) =>
+                        HttpRes.json({
                             id: req.params(z.object({ id: z.string().min(2) })),
                         }),
                 });
@@ -1387,8 +1396,8 @@ describe(
                 instance.endpoint({
                     url: "/headers-fail",
                     method: ["GET"],
-                    handler: ({ json, req }) =>
-                        json({
+                    handler: ({ req }) =>
+                        HttpRes.json({
                             auth: req.headers(
                                 z.object({ authorization: z.string() }),
                             ),
@@ -1407,8 +1416,8 @@ describe(
                 instance.endpoint({
                     url: "/cookies-fail",
                     method: ["GET"],
-                    handler: ({ json, req }) =>
-                        json({
+                    handler: ({ req }) =>
+                        HttpRes.json({
                             session: req.cookies(
                                 z.object({ session: z.string() }),
                             ),
@@ -1427,8 +1436,8 @@ describe(
                 instance.endpoint({
                     url: "/search-fail",
                     method: ["GET"],
-                    handler: ({ json, req }) =>
-                        json({
+                    handler: ({ req }) =>
+                        HttpRes.json({
                             page: req.searchParams(
                                 z.object({ page: z.string() }),
                             ),
@@ -1447,8 +1456,8 @@ describe(
                 instance.endpoint({
                     url: "/fields",
                     method: ["POST"],
-                    handler: async ({ json, req }) =>
-                        json({ fields: await req.fields() }),
+                    handler: async ({ req }) =>
+                        HttpRes.json({ fields: await req.fields() }),
                 });
 
                 const formData = new FormData();
@@ -1468,8 +1477,8 @@ describe(
                 instance.endpoint({
                     url: "/fields-fail",
                     method: ["POST"],
-                    handler: async ({ json, req }) =>
-                        json({
+                    handler: async ({ req }) =>
+                        HttpRes.json({
                             fields: await req.fields(
                                 z.object({ title: z.string() }),
                             ),
@@ -1492,13 +1501,13 @@ describe(
                 instance.endpoint({
                     url: "/upload",
                     method: ["POST"],
-                    handler: async ({ json, req }) => {
+                    handler: async ({ req }) => {
                         const files = await req.files();
                         const collection = files["doc"];
                         if (collection === undefined) {
-                            return json({ missing: true });
+                            return HttpRes.json({ missing: true });
                         }
-                        return json({
+                        return HttpRes.json({
                             size: collection.size(),
                             name: collection.first()?.name ?? null,
                             text: await collection.first()?.asText(),
@@ -1527,11 +1536,11 @@ describe(
                 instance.endpoint({
                     url: "/declared-files",
                     method: ["POST"],
-                    handler: async ({ json, req }) => {
+                    handler: async ({ req }) => {
                         const files = await req.files({
                             doc: { contentType: "text/plain" },
                         });
-                        return json({ fields: Object.keys(files) });
+                        return HttpRes.json({ fields: Object.keys(files) });
                     },
                 });
 
@@ -1551,11 +1560,11 @@ describe(
                 instance.endpoint({
                     url: "/max-size",
                     method: ["POST"],
-                    handler: async ({ json, req }) => {
+                    handler: async ({ req }) => {
                         const files = await req.files({
                             doc: { fileSize: FileSize.fromBytes(2) },
                         });
-                        return json({ fields: Object.keys(files) });
+                        return HttpRes.json({ fields: Object.keys(files) });
                     },
                 });
 
@@ -1572,11 +1581,11 @@ describe(
                 instance.endpoint({
                     url: "/max-type",
                     method: ["POST"],
-                    handler: async ({ json, req }) => {
+                    handler: async ({ req }) => {
                         const files = await req.files({
                             doc: { contentType: "application/pdf" },
                         });
-                        return json({ fields: Object.keys(files) });
+                        return HttpRes.json({ fields: Object.keys(files) });
                     },
                 });
 
@@ -1593,11 +1602,11 @@ describe(
                 instance.endpoint({
                     url: "/name-pattern",
                     method: ["POST"],
-                    handler: async ({ json, req }) => {
+                    handler: async ({ req }) => {
                         const files = await req.files({
                             doc: { name: /^report-.*\.pdf$/u },
                         });
-                        return json({ fields: Object.keys(files) });
+                        return HttpRes.json({ fields: Object.keys(files) });
                     },
                 });
 
@@ -1614,9 +1623,9 @@ describe(
                 instance.endpoint({
                     url: "/max-files",
                     method: ["POST"],
-                    handler: async ({ json, req }) => {
+                    handler: async ({ req }) => {
                         const files = await req.files({ doc: { max: 1 } });
-                        return json({ fields: Object.keys(files) });
+                        return HttpRes.json({ fields: Object.keys(files) });
                     },
                 });
 
@@ -1636,9 +1645,9 @@ describe(
                 instance.endpoint({
                     url: "/min-files",
                     method: ["POST"],
-                    handler: async ({ json, req }) => {
+                    handler: async ({ req }) => {
                         const files = await req.files({ doc: { min: 2 } });
-                        return json({ fields: Object.keys(files) });
+                        return HttpRes.json({ fields: Object.keys(files) });
                     },
                 });
 
@@ -1655,20 +1664,20 @@ describe(
                 required.endpoint({
                     url: "/required-file",
                     method: ["POST"],
-                    handler: async ({ json, req }) => {
+                    handler: async ({ req }) => {
                         const files = await req.files({ doc: {} });
-                        return json({ fields: Object.keys(files) });
+                        return HttpRes.json({ fields: Object.keys(files) });
                     },
                 });
                 const optional = createRouter();
                 optional.endpoint({
                     url: "/optional-file",
                     method: ["POST"],
-                    handler: async ({ json, req }) => {
+                    handler: async ({ req }) => {
                         const files = await req.files({
                             doc: { optional: true },
                         });
-                        return json({ fields: Object.keys(files) });
+                        return HttpRes.json({ fields: Object.keys(files) });
                     },
                 });
 
@@ -1692,14 +1701,14 @@ describe(
                 instance.endpoint({
                     url: "/dynamic-file",
                     method: ["POST"],
-                    handler: async ({ json, req }) => {
+                    handler: async ({ req }) => {
                         const files = await req.files({
                             doc: (collection) =>
                                 collection.size() > 1
                                     ? "Only one file is allowed"
                                     : null,
                         });
-                        return json({ fields: Object.keys(files) });
+                        return HttpRes.json({ fields: Object.keys(files) });
                     },
                 });
 
@@ -1726,22 +1735,22 @@ describe(
                 asText.endpoint({
                     url: "/read-text",
                     method: ["POST"],
-                    handler: async ({ json, req }) =>
-                        json({ value: await req.text() }),
+                    handler: async ({ req }) =>
+                        HttpRes.json({ value: await req.text() }),
                 });
                 const asBytes = createRouter();
                 asBytes.endpoint({
                     url: "/read-bytes",
                     method: ["POST"],
-                    handler: async ({ json, req }) =>
-                        json({ value: [...(await req.bytes())] }),
+                    handler: async ({ req }) =>
+                        HttpRes.json({ value: [...(await req.bytes())] }),
                 });
                 const asArrayBuffer = createRouter();
                 asArrayBuffer.endpoint({
                     url: "/read-array-buffer",
                     method: ["POST"],
-                    handler: async ({ json, req }) =>
-                        json({
+                    handler: async ({ req }) =>
+                        HttpRes.json({
                             value: new TextDecoder().decode(
                                 await req.arrayBuffer(),
                             ),
@@ -1751,8 +1760,10 @@ describe(
                 asBlob.endpoint({
                     url: "/read-blob",
                     method: ["POST"],
-                    handler: async ({ json, req }) =>
-                        json({ value: await (await req.blob()).text() }),
+                    handler: async ({ req }) =>
+                        HttpRes.json({
+                            value: await (await req.blob()).text(),
+                        }),
                 });
 
                 const body = { method: "POST", body: "abc" };
@@ -1784,16 +1795,16 @@ describe(
                 instance.endpoint({
                     url: "/stream-request",
                     method: ["POST"],
-                    handler: async ({ json, req }) => {
+                    handler: async ({ req }) => {
                         const stream = req.readableStream;
                         if (stream === null) {
-                            return json({ total: 0 });
+                            return HttpRes.json({ total: 0 });
                         }
                         let total = 0;
                         for await (const chunk of stream) {
                             total += (chunk as Uint8Array).length;
                         }
-                        return json({ total });
+                        return HttpRes.json({ total });
                     },
                 });
 
@@ -1813,12 +1824,12 @@ describe(
                 instance.endpoint({
                     url: "/iterate-request",
                     method: ["POST"],
-                    handler: async ({ json, req }) => {
+                    handler: async ({ req }) => {
                         let total = 0;
                         for await (const chunk of req) {
                             total += (chunk as Uint8Array).length;
                         }
-                        return json({ total });
+                        return HttpRes.json({ total });
                     },
                 });
 
@@ -1838,8 +1849,8 @@ describe(
                 instance.endpoint({
                     url: "/web-request",
                     method: ["POST"],
-                    handler: ({ json, req }) =>
-                        json({
+                    handler: ({ req }) =>
+                        HttpRes.json({
                             isRequest: req.webReq instanceof Request,
                             method: req.webReq.method,
                             url: req.webReq.url,
@@ -1863,8 +1874,8 @@ describe(
                 instance.endpoint({
                     url: "/signal",
                     method: ["GET"],
-                    handler: ({ json, req }) =>
-                        json({
+                    handler: ({ req }) =>
+                        HttpRes.json({
                             isSignal: req.signal instanceof AbortSignal,
                             aborted: req.signal.aborted,
                         }),
@@ -1884,12 +1895,12 @@ describe(
                 instance.endpoint({
                     url: "/collection",
                     method: ["POST"],
-                    handler: async ({ json, req }) => {
+                    handler: async ({ req }) => {
                         const collection = (await req.files())["doc"];
                         if (collection === undefined) {
-                            return json({ missing: true });
+                            return HttpRes.json({ missing: true });
                         }
-                        return json({
+                        return HttpRes.json({
                             size: collection.size(),
                             isEmpty: collection.isEmpty(),
                             indexed: collection.get(0)?.name ?? null,
@@ -1920,25 +1931,29 @@ describe(
                 getOrFail.endpoint({
                     url: "/get-or-fail",
                     method: ["POST"],
-                    handler: async ({ json, req }) => {
+                    handler: async ({ req }) => {
                         const collection = (await req.files())["doc"];
                         if (collection === undefined) {
-                            return json({ missing: true });
+                            return HttpRes.json({ missing: true });
                         }
-                        return json({ name: collection.getOrFail(9).name });
+                        return HttpRes.json({
+                            name: collection.getOrFail(9).name,
+                        });
                     },
                 });
                 const firstOrFail = createRouter();
                 firstOrFail.endpoint({
                     url: "/first-or-fail",
                     method: ["POST"],
-                    handler: async ({ json, req }) => {
+                    handler: async ({ req }) => {
                         const files = await req.files();
                         const collection = files["doc"];
                         if (collection === undefined) {
-                            return json({ missing: true });
+                            return HttpRes.json({ missing: true });
                         }
-                        return json({ name: collection.firstOrFail().name });
+                        return HttpRes.json({
+                            name: collection.firstOrFail().name,
+                        });
                     },
                 });
 
@@ -1965,17 +1980,17 @@ describe(
                 instance.endpoint({
                     url: "/file-access",
                     method: ["POST"],
-                    handler: async ({ json, req }) => {
+                    handler: async ({ req }) => {
                         const files = await req.files();
                         const file = files["doc"]?.first() ?? null;
                         if (file === null) {
-                            return json({});
+                            return HttpRes.json({});
                         }
                         let streamed = 0;
                         for await (const chunk of file.asReadableStream()) {
                             streamed += chunk.length;
                         }
-                        return json({
+                        return HttpRes.json({
                             text: await file.asText(),
                             bytes: [...(await file.asBytes())],
                             arrayBuffer: new TextDecoder().decode(
@@ -2014,8 +2029,8 @@ describe(
                 instance.endpoint({
                     url: "/builder",
                     method: ["GET"],
-                    handler: ({ res }) =>
-                        res
+                    handler: () =>
+                        HttpRes.create()
                             .setStatus(201)
                             .setStatusText("Created")
                             .setHeader("X-Custom", "value")
@@ -2034,8 +2049,8 @@ describe(
                 instance.endpoint({
                     url: "/stream-response",
                     method: ["GET"],
-                    handler: ({ res }) =>
-                        res.setBody(
+                    handler: () =>
+                        HttpRes.create().setBody(
                             (async function* generate() {
                                 await Promise.resolve();
                                 yield new TextEncoder().encode("chunk-one");
@@ -2056,8 +2071,8 @@ describe(
                 instance.endpoint({
                     url: "/headers-builder",
                     method: ["GET"],
-                    handler: ({ res }) =>
-                        res
+                    handler: () =>
+                        HttpRes.create()
                             .setContentType("text/plain")
                             .setContentLength(4)
                             .setContentEncoding("gzip")
@@ -2093,8 +2108,8 @@ describe(
                 instance.endpoint({
                     url: "/append-header",
                     method: ["GET"],
-                    handler: ({ res }) =>
-                        res
+                    handler: () =>
+                        HttpRes.create()
                             .setHeader("X-Multi", "first")
                             .appendHeader("X-Multi", "second")
                             .setBody("body"),
@@ -2113,9 +2128,10 @@ describe(
                 instance.endpoint({
                     url: "/get-header",
                     method: ["GET"],
-                    handler: ({ json, res }) => {
+                    handler: () => {
+                        const res = HttpRes.create();
                         res.setHeader("X-Set", "value");
-                        return json({
+                        return HttpRes.json({
                             set: res.getHeader("X-Set"),
                             unset: res.getHeader("X-Unset"),
                         });
@@ -2136,7 +2152,7 @@ describe(
                 instance.endpoint({
                     url: "/text-helper",
                     method: ["GET"],
-                    handler: ({ text }) => text("plain text"),
+                    handler: () => HttpRes.text("plain text"),
                 });
 
                 const response = await instance.fetch(request("/text-helper"));
@@ -2150,7 +2166,7 @@ describe(
                 instance.endpoint({
                     url: "/html-helper",
                     method: ["GET"],
-                    handler: ({ html }) => html("<h1>Hello</h1>"),
+                    handler: () => HttpRes.html("<h1>Hello</h1>"),
                 });
 
                 const response = await instance.fetch(request("/html-helper"));
@@ -2164,7 +2180,7 @@ describe(
                 instance.endpoint({
                     url: "/json-helper",
                     method: ["GET"],
-                    handler: ({ json }) => json({ nested: { value: 1 } }),
+                    handler: () => HttpRes.json({ nested: { value: 1 } }),
                 });
 
                 const response = await instance.fetch(request("/json-helper"));
@@ -2182,8 +2198,8 @@ describe(
                 instance.endpoint({
                     url: "/json-output-schema",
                     method: ["GET"],
-                    handler: ({ json }) =>
-                        json(
+                    handler: () =>
+                        HttpRes.json(
                             { name: "  spaced  " },
                             z.object({ name: z.string().trim() }),
                         ),
@@ -2203,8 +2219,8 @@ describe(
                 instance.endpoint({
                     url: "/json-output-schema-fail",
                     method: ["GET"],
-                    handler: ({ json }) =>
-                        json(
+                    handler: () =>
+                        HttpRes.json(
                             { count: 1 },
                             z.object({ count: z.number().min(5) }),
                         ),
@@ -2221,7 +2237,7 @@ describe(
                 instance.endpoint({
                     url: "/not-found-helper",
                     method: ["GET"],
-                    handler: ({ notFound }) => notFound(),
+                    handler: () => HttpRes.notFound(),
                 });
 
                 const response = await instance.fetch(
@@ -2237,7 +2253,7 @@ describe(
                 instance.endpoint({
                     url: "/redirect-helper",
                     method: ["GET"],
-                    handler: ({ redirect }) => redirect("/target"),
+                    handler: () => HttpRes.redirect("/target"),
                 });
 
                 const response = await instance.fetch(
@@ -2252,8 +2268,7 @@ describe(
                 instance.endpoint({
                     url: "/permanent-redirect-helper",
                     method: ["GET"],
-                    handler: ({ permanentRedirect }) =>
-                        permanentRedirect("/target"),
+                    handler: () => HttpRes.permanentRedirect("/target"),
                 });
 
                 const response = await instance.fetch(
@@ -2268,8 +2283,8 @@ describe(
                 instance.endpoint({
                     url: "/from-web-res",
                     method: ["GET"],
-                    handler: ({ fromWebRes }) =>
-                        fromWebRes(
+                    handler: () =>
+                        HttpRes.fromWebRes(
                             new Response("wrapped", {
                                 status: 418,
                                 headers: { "X-Original": "yes" },
@@ -2288,7 +2303,8 @@ describe(
                 instance.endpoint({
                     url: "/set-cookie",
                     method: ["GET"],
-                    handler: ({ res }) => {
+                    handler: () => {
+                        const res = HttpRes.create();
                         res.putCookie("session", "abc", {
                             httpOnly: true,
                             secure: true,
@@ -2319,7 +2335,8 @@ describe(
                 instance.endpoint({
                     url: "/update-cookie",
                     method: ["GET"],
-                    handler: ({ res }) => {
+                    handler: () => {
+                        const res = HttpRes.create();
                         res.putCookie("session", "first");
                         res.putCookie("session", "second");
                         return res.setBody("done");
@@ -2339,7 +2356,8 @@ describe(
                 instance.endpoint({
                     url: "/remove-cookie",
                     method: ["GET"],
-                    handler: ({ res }) => {
+                    handler: () => {
+                        const res = HttpRes.create();
                         res.putCookie("session", "abc");
                         res.removeCookie("session");
                         return res.setBody("done");
@@ -2360,7 +2378,8 @@ describe(
                 named.endpoint({
                     url: "/strip-named",
                     method: ["GET"],
-                    handler: ({ res }) => {
+                    handler: () => {
+                        const res = HttpRes.create();
                         res.putCookie("keep", "1");
                         res.putCookie("drop", "2");
                         res.withoutCookies("drop");
@@ -2371,7 +2390,8 @@ describe(
                 all.endpoint({
                     url: "/strip-all",
                     method: ["GET"],
-                    handler: ({ res }) => {
+                    handler: () => {
+                        const res = HttpRes.create();
                         res.putCookie("keep", "1");
                         res.withoutCookies();
                         return res.setBody("done");
@@ -2393,10 +2413,11 @@ describe(
                 instance.endpoint({
                     url: "/has-cookies",
                     method: ["GET"],
-                    handler: ({ json, res }) => {
+                    handler: () => {
+                        const res = HttpRes.create();
                         const before = res.hasCookies();
                         res.putCookie("present", "1");
-                        return json({
+                        return HttpRes.json({
                             before,
                             any: res.hasCookies(),
                             present: res.hasCookies("present"),
@@ -2421,7 +2442,8 @@ describe(
                 instance.endpoint({
                     url: "/cookie-settings",
                     method: ["GET"],
-                    handler: ({ res }) => {
+                    handler: () => {
+                        const res = HttpRes.create();
                         res.putCookie("secure-cookie", "1", {
                             prefix: "secure",
                             secure: true,
@@ -2459,9 +2481,9 @@ describe(
                 instance.endpoint({
                     url: "/endpoint-middleware",
                     method: ["GET"],
-                    handler: ({ text }) => {
+                    handler: () => {
                         order.push("handler");
-                        return text("done");
+                        return HttpRes.text("done");
                     },
                     middlewares: (builder) =>
                         builder.use(async ({ next }) => {
@@ -2487,9 +2509,9 @@ describe(
                 instance.endpoint({
                     url: "/ordering",
                     method: ["GET"],
-                    handler: ({ text }) => {
+                    handler: () => {
                         order.push("handler");
-                        return text("done");
+                        return HttpRes.text("done");
                     },
                     middlewares: (builder) =>
                         builder.use(async ({ next }) => {
@@ -2512,9 +2534,9 @@ describe(
                 instance.endpoint({
                     url: "/middleware-order",
                     method: ["GET"],
-                    handler: ({ json }) => {
+                    handler: () => {
                         order.push("handler");
-                        return json({ order });
+                        return HttpRes.json({ order });
                     },
                     middlewares: (builder) =>
                         builder
@@ -2540,14 +2562,16 @@ describe(
                 instance.endpoint({
                     url: "/middleware-stop",
                     method: ["GET"],
-                    handler: ({ text }) => {
+                    handler: () => {
                         order.push("handler");
-                        return text("handler");
+                        return HttpRes.text("handler");
                     },
                     middlewares: (builder) =>
-                        builder.use(({ res }) => {
+                        builder.use(() => {
                             order.push("middleware");
-                            return res.setStatus(403).setBody("forbidden");
+                            return HttpRes.create()
+                                .setStatus(403)
+                                .setBody("forbidden");
                         }),
                 });
 
@@ -2564,7 +2588,7 @@ describe(
                 instance.endpoint({
                     url: "/middleware-modify",
                     method: ["GET"],
-                    handler: ({ text }) => text("modified"),
+                    handler: () => HttpRes.text("modified"),
                     middlewares: (builder) =>
                         builder.use(async ({ next }) => {
                             const response = await next();
@@ -2580,31 +2604,31 @@ describe(
                 expect(response.headers.get("x-modified")).toBe("yes");
                 expect(await response.text()).toBe("modified");
             });
-            test("Share the same context and response builder between endpoint middleware and the endpoint handler of one request", async () => {
+            test("Share the request context between endpoint middleware and the endpoint handler of one request", async () => {
                 const instance = createRouter();
                 instance.endpoint({
                     url: "/shared-state",
                     method: ["GET"],
-                    handler: ({ context, json, res }) =>
-                        json({
-                            user: context.get(USER),
-                            header: res.getHeader("X-From-Middleware"),
-                        }),
+                    handler: ({ req }) =>
+                        HttpRes.json({ user: req.context.get(USER) }),
                     middlewares: (builder) =>
-                        builder.use(async ({ context, next, res }) => {
-                            context.put(USER, "endpoint-user");
-                            res.setHeader("X-From-Middleware", "yes");
-                            return await next();
+                        builder.use(async ({ req, next }) => {
+                            req.context.put(USER, "endpoint-user");
+                            const response = await next();
+                            return response.setHeader(
+                                "X-From-Middleware",
+                                "yes",
+                            );
                         }),
                 });
 
                 const response = await instance.fetch(request("/shared-state"));
 
+                expect(response.headers.get("x-from-middleware")).toBe("yes");
                 expect(
                     await readJson<Record<string, unknown>>(response),
                 ).toEqual({
                     user: "endpoint-user",
-                    header: "yes",
                 });
             });
             test("Accept an invocable middleware object through the endpoint middlewares builder", async () => {
@@ -2613,9 +2637,9 @@ describe(
                 instance.endpoint({
                     url: "/object-middleware",
                     method: ["GET"],
-                    handler: ({ text }) => {
+                    handler: () => {
                         order.push("handler");
-                        return text("done");
+                        return HttpRes.text("done");
                     },
                     middlewares: (builder) =>
                         builder.use({
@@ -2639,9 +2663,9 @@ describe(
                 instance.endpoint({
                     url: "/async-middleware",
                     method: ["GET"],
-                    handler: ({ text }) => {
+                    handler: () => {
                         order.push("handler");
-                        return text("done");
+                        return HttpRes.text("done");
                     },
                     middlewares: (builder) =>
                         builder.use(async ({ next }) => {
@@ -2661,15 +2685,17 @@ describe(
             });
             test("Expose a request-scoped context to middleware and handlers that persists values along the middleware chain and into the handler", async () => {
                 const instance = createRouter();
-                instance.use(async ({ context, next }) => {
-                    context.put(REQUEST_ID, "req-1");
+                instance.use(async ({ req, next }) => {
+                    req.context.put(REQUEST_ID, "req-1");
                     return await next();
                 });
                 instance.endpoint({
                     url: "/context",
                     method: ["GET"],
-                    handler: ({ context, json }) =>
-                        json({ requestId: context.get(REQUEST_ID) }),
+                    handler: ({ req }) =>
+                        HttpRes.json({
+                            requestId: req.context.get(REQUEST_ID),
+                        }),
                 });
 
                 const response = await instance.fetch(request("/context"));
@@ -2685,10 +2711,10 @@ describe(
                 instance.endpoint({
                     url: "/isolated-context",
                     method: ["GET"],
-                    handler: ({ context, json }) => {
-                        const before = context.get(REQUEST_ID);
-                        context.put(REQUEST_ID, "stored");
-                        return json({ before });
+                    handler: ({ req }) => {
+                        const before = req.context.get(REQUEST_ID);
+                        req.context.put(REQUEST_ID, "stored");
+                        return HttpRes.json({ before });
                     },
                 });
 
@@ -2714,7 +2740,7 @@ describe(
                     api.endpoint({
                         url: "/users",
                         method: ["GET"],
-                        handler: ({ text }) => text("users"),
+                        handler: () => HttpRes.text("users"),
                     });
                 });
 
@@ -2730,7 +2756,7 @@ describe(
                     sub.endpoint({
                         url: "/nested",
                         method: ["GET"],
-                        handler: ({ text }) => text("nested"),
+                        handler: () => HttpRes.text("nested"),
                     });
                 });
 
@@ -2746,8 +2772,8 @@ describe(
                         users.endpoint({
                             url: "/:id",
                             method: ["GET"],
-                            handler: ({ json, req }) =>
-                                json({ params: req.params() }),
+                            handler: ({ req }) =>
+                                HttpRes.json({ params: req.params() }),
                         });
                     });
                 });
@@ -2766,7 +2792,7 @@ describe(
                         nested.endpoint({
                             url: "/inherited",
                             method: ["GET"],
-                            handler: ({ text }) => text("inherited"),
+                            handler: () => HttpRes.text("inherited"),
                         });
                     });
                 });
@@ -2784,7 +2810,7 @@ describe(
                     v1.endpoint({
                         url: "/ping",
                         method: ["GET"],
-                        handler: ({ text }) => text("pong"),
+                        handler: () => HttpRes.text("pong"),
                     });
                 });
 
@@ -2801,19 +2827,19 @@ describe(
                         one.endpoint({
                             url: "/a",
                             method: ["GET"],
-                            handler: ({ text }) => text("a"),
+                            handler: () => HttpRes.text("a"),
                         });
                     })
                     .endpoint({
                         url: "/two",
                         method: ["GET"],
-                        handler: ({ text }) => text("two"),
+                        handler: () => HttpRes.text("two"),
                     })
                     .group("/three", (three) => {
                         three.endpoint({
                             url: "/b",
                             method: ["GET"],
-                            handler: ({ text }) => text("b"),
+                            handler: () => HttpRes.text("b"),
                         });
                     });
 
@@ -2833,14 +2859,14 @@ describe(
                     first.endpoint({
                         url: "/shared",
                         method: ["GET"],
-                        handler: ({ text }) => text("first"),
+                        handler: () => HttpRes.text("first"),
                     });
                 });
                 instance.group("/second", (second) => {
                     second.endpoint({
                         url: "/shared",
                         method: ["GET"],
-                        handler: ({ text }) => text("second"),
+                        handler: () => HttpRes.text("second"),
                     });
                 });
 
@@ -2862,7 +2888,7 @@ describe(
                         sub.endpoint({
                             url: "/object-group",
                             method: ["GET"],
-                            handler: ({ text }) => text("object-group"),
+                            handler: () => HttpRes.text("object-group"),
                         });
                     },
                 });
@@ -2878,8 +2904,8 @@ describe(
                     api.endpoint({
                         url: "/users/:userId/posts/:postId",
                         method: ["GET"],
-                        handler: ({ json, req }) =>
-                            json({ params: req.params() }),
+                        handler: ({ req }) =>
+                            HttpRes.json({ params: req.params() }),
                     });
                 });
 
@@ -2897,7 +2923,7 @@ describe(
                     api.endpoint({
                         url: "/resource",
                         method: ["GET"],
-                        handler: ({ text }) => text("resource"),
+                        handler: () => HttpRes.text("resource"),
                     });
                 });
 
@@ -2917,7 +2943,7 @@ describe(
                     api.endpoint({
                         url: "/users",
                         method: ["GET"],
-                        handler: ({ text }) => text("users"),
+                        handler: () => HttpRes.text("users"),
                     });
                 });
 
@@ -2936,13 +2962,13 @@ describe(
                     api.endpoint({
                         url: "/first",
                         method: ["GET"],
-                        handler: ({ text }) => text("first"),
+                        handler: () => HttpRes.text("first"),
                     });
                     api.group("/nested", (nested) => {
                         nested.endpoint({
                             url: "/second",
                             method: ["GET"],
-                            handler: ({ text }) => text("second"),
+                            handler: () => HttpRes.text("second"),
                         });
                     });
                 });
@@ -2994,8 +3020,8 @@ describe(
                     instance.endpoint({
                         url: "/dispatch/:name",
                         method: ["GET"],
-                        handler: ({ json, req }) =>
-                            json({
+                        handler: ({ req }) =>
+                            HttpRes.json({
                                 name: req.params()["name"],
                                 method: req.method,
                             }),
@@ -3018,7 +3044,7 @@ describe(
                     instance.endpoint({
                         url: "/known",
                         method: ["GET"],
-                        handler: ({ text }) => text("known"),
+                        handler: () => HttpRes.text("known"),
                     });
 
                     const response = await instance.fetch(request("/unknown"));
@@ -3034,7 +3060,7 @@ describe(
                     instance.endpoint({
                         url: "/known-method",
                         method: ["GET"],
-                        handler: ({ text }) => text("known-method"),
+                        handler: () => HttpRes.text("known-method"),
                     });
 
                     const response = await instance.fetch(
@@ -3048,7 +3074,7 @@ describe(
                     instance.endpoint({
                         url: "/query",
                         method: ["GET"],
-                        handler: ({ text }) => text("query"),
+                        handler: () => HttpRes.text("query"),
                     });
 
                     const response = await instance.fetch(
@@ -3063,7 +3089,7 @@ describe(
                     instance.endpoint({
                         url: "/authority",
                         method: ["GET"],
-                        handler: ({ text }) => text("authority"),
+                        handler: () => HttpRes.text("authority"),
                     });
 
                     const response = await instance.fetch(
@@ -3083,7 +3109,7 @@ describe(
                     instance.endpoint({
                         url: "/case-insensitive",
                         method: ["get"],
-                        handler: ({ text }) => text("case-insensitive"),
+                        handler: () => HttpRes.text("case-insensitive"),
                     });
 
                     const response = await instance.fetch(
@@ -3100,7 +3126,7 @@ describe(
                     instance.endpoint({
                         url: "/default-status",
                         method: ["GET"],
-                        handler: ({ res }) => res.setBody("body"),
+                        handler: () => HttpRes.create().setBody("body"),
                     });
 
                     const response = await instance.fetch(
@@ -3115,8 +3141,8 @@ describe(
                     instance.endpoint({
                         url: "/full-response",
                         method: ["GET"],
-                        handler: ({ res }) =>
-                            res
+                        handler: () =>
+                            HttpRes.create()
                                 .setStatus(203)
                                 .setStatusText("Non-Authoritative")
                                 .setHeader("X-Header", "value")
@@ -3137,11 +3163,11 @@ describe(
                     instance.endpoint({
                         url: "/async-handler",
                         method: ["GET"],
-                        handler: async ({ text }) => {
+                        handler: async () => {
                             await new Promise((resolve) =>
                                 setTimeout(resolve, 5),
                             );
-                            return text("async-handler");
+                            return HttpRes.text("async-handler");
                         },
                     });
 
@@ -3272,7 +3298,7 @@ describe(
                     instance.endpoint({
                         url: "/middleware-throws",
                         method: ["GET"],
-                        handler: ({ text }) => text("never"),
+                        handler: () => HttpRes.text("never"),
                     });
 
                     const response = await instance.fetch(
@@ -3295,7 +3321,7 @@ describe(
                     instance.endpoint({
                         url: "/middleware-http-error",
                         method: ["GET"],
-                        handler: ({ text }) => text("never"),
+                        handler: () => HttpRes.text("never"),
                     });
 
                     const response = await instance.fetch(
@@ -3318,10 +3344,11 @@ describe(
                     instance.endpoint({
                         url: "/own-builder",
                         method: ["GET"],
-                        handler: ({ json, res }) => {
+                        handler: () => {
+                            const res = HttpRes.create();
                             const before = res.getHeader("X-Request-Header");
                             res.setHeader("X-Request-Header", "set");
-                            return json({ before });
+                            return HttpRes.json({ before });
                         },
                     });
 
@@ -3344,10 +3371,10 @@ describe(
                     instance.endpoint({
                         url: "/own-context",
                         method: ["GET"],
-                        handler: ({ context, json }) => {
-                            const before = context.get(USER);
-                            context.put(USER, "stored");
-                            return json({ before });
+                        handler: ({ req }) => {
+                            const before = req.context.get(USER);
+                            req.context.put(USER, "stored");
+                            return HttpRes.json({ before });
                         },
                     });
 
@@ -3370,12 +3397,13 @@ describe(
                     instance.endpoint({
                         url: "/slow",
                         method: ["GET"],
-                        handler: async ({ json, res }) => {
+                        handler: async () => {
+                            const res = HttpRes.create();
                             res.setHeader("X-Request", "slow");
                             await new Promise((resolve) =>
                                 setTimeout(resolve, 10),
                             );
-                            return json({
+                            return HttpRes.json({
                                 request: res.getHeader("X-Request"),
                             });
                         },
@@ -3383,9 +3411,10 @@ describe(
                     instance.endpoint({
                         url: "/fast",
                         method: ["GET"],
-                        handler: ({ json, res }) => {
+                        handler: () => {
+                            const res = HttpRes.create();
                             res.setHeader("X-Request", "fast");
-                            return json({
+                            return HttpRes.json({
                                 request: res.getHeader("X-Request"),
                             });
                         },
@@ -3410,7 +3439,7 @@ describe(
                     instance.endpoint({
                         url: "/detached",
                         method: ["GET"],
-                        handler: ({ text }) => text("detached"),
+                        handler: () => HttpRes.text("detached"),
                     });
                     const { fetch } = instance;
 
@@ -3494,7 +3523,7 @@ describe(
                 instance.endpoint({
                     url: "/default-adapter",
                     method: ["GET"],
-                    handler: ({ text }) => text("default-adapter"),
+                    handler: () => HttpRes.text("default-adapter"),
                 });
 
                 const response = await instance.fetch(
@@ -3513,7 +3542,7 @@ describe(
                 instance.endpoint({
                     url: "/custom-router",
                     method: ["GET"],
-                    handler: ({ text }) => text("custom-router"),
+                    handler: () => HttpRes.text("custom-router"),
                 });
 
                 const response = await instance.fetch(
