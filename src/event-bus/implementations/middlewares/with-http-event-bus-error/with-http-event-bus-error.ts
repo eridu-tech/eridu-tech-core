@@ -32,9 +32,9 @@ function toHttpError(eventBusError: AllEventBusErrors): HttpError {
  * @group Middlewares
  */
 export function withHttpEventBusError(): HttpMiddlewareFn {
-    return async (args) => {
+    return async ({ next }) => {
         try {
-            return await args.next();
+            return await next();
         } catch (error: unknown) {
             if (isEventBusError(error)) {
                 throw toHttpError(error);

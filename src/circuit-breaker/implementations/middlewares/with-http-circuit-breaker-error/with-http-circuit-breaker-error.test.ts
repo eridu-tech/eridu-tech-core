@@ -13,6 +13,7 @@ import {
 import { withHttpCircuitBreakerError } from "@/circuit-breaker/implementations/middlewares/with-http-circuit-breaker-error/with-http-circuit-breaker-error.js";
 import {
     defaultHttpRouterAdapter,
+    HttpRes,
     HttpRouter,
 } from "@/http-router/implementations/derivables/_module-exports.js";
 
@@ -127,7 +128,7 @@ describe(
                 router.endpoint({
                     url: "/ok",
                     method: ["GET"],
-                    handler: (args) => args.json({ ok: true }),
+                    handler: () => HttpRes.json({ ok: true }),
                 });
 
                 const response = await router.fetch(

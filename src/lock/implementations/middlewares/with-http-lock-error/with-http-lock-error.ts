@@ -64,9 +64,9 @@ function toHttpError(lockError: AllLockErrors): HttpError {
  * @group Middlewares
  */
 export function withHttpLockError(): HttpMiddlewareFn {
-    return async (args) => {
+    return async ({ next }) => {
         try {
-            return await args.next();
+            return await next();
         } catch (error: unknown) {
             if (isLockError(error)) {
                 throw toHttpError(error);

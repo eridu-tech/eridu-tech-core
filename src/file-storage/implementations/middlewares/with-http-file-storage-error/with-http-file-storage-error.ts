@@ -56,9 +56,9 @@ function toHttpError(fileError: AllFileErrors): HttpError {
  * @group Middlewares
  */
 export function withHttpFileStorageError(): HttpMiddlewareFn {
-    return async (args) => {
+    return async ({ next }) => {
         try {
-            return await args.next();
+            return await next();
         } catch (error: unknown) {
             if (isFileError(error)) {
                 throw toHttpError(error);

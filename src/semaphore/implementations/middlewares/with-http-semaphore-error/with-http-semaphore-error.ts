@@ -67,9 +67,9 @@ function toHttpError(semaphoreError: AllSemaphoreErrors): HttpError {
  * @group Middlewares
  */
 export function withHttpSemaphoreError(): HttpMiddlewareFn {
-    return async (args) => {
+    return async ({ next }) => {
         try {
-            return await args.next();
+            return await next();
         } catch (error: unknown) {
             if (isSemaphoreError(error)) {
                 throw toHttpError(error);

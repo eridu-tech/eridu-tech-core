@@ -2,6 +2,7 @@ import { describe, expect, test } from "vitest";
 
 import {
     defaultHttpRouterAdapter,
+    HttpRes,
     HttpRouter,
 } from "@/http-router/implementations/derivables/_module-exports.js";
 import {
@@ -147,7 +148,7 @@ describe(
                 router.endpoint({
                     url: "/ok",
                     method: ["GET"],
-                    handler: (args) => args.json({ ok: true }),
+                    handler: () => HttpRes.json({ ok: true }),
                 });
 
                 const response = await router.fetch(

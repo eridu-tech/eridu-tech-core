@@ -58,9 +58,9 @@ function toHttpError(circuitBreakerError: AllCircuitBreakerErrors): HttpError {
  * @group Middlewares
  */
 export function withHttpCircuitBreakerError(): HttpMiddlewareFn {
-    return async (args) => {
+    return async ({ next }) => {
         try {
-            return await args.next();
+            return await next();
         } catch (error: unknown) {
             if (isCircuitBreakerError(error)) {
                 throw toHttpError(error);
