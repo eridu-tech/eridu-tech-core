@@ -9,6 +9,7 @@ import { FileSize } from "@/file-size/implementations/_module-exports.js";
 import { MemoryFileStorageAdapter } from "@/file-storage/implementations/adapters/memory-file-storage-adapter/_module-exports.js";
 import { MultipartParsingError } from "@/http-router/contracts/temp-file-storage-adapter.errors.js";
 import { ToTempFileStorageAdapter } from "@/http-router/implementations/adapters/to-temp-file-storage-adapter/_module-exports.js";
+import { HttpRes } from "@/http-router/implementations/derivables/http-router/http-res/_module.js";
 import {
     HttpRouter,
     defaultHttpRouterAdapter,
@@ -70,7 +71,7 @@ describe(
             router.endpoint({
                 url: "/upload",
                 method: ["POST"],
-                handler: async ({ json, req }) => json(await req.fields()),
+                handler: async ({ req }) => HttpRes.json(await req.fields()),
             });
 
             const response = await router.fetch(
@@ -92,7 +93,7 @@ describe(
             router.endpoint({
                 url: "/upload",
                 method: ["POST"],
-                handler: async ({ json, req }) => json(await req.fields()),
+                handler: async ({ req }) => HttpRes.json(await req.fields()),
             });
 
             const response = await router.fetch(
@@ -110,10 +111,10 @@ describe(
             router.endpoint({
                 url: "/upload",
                 method: ["POST"],
-                handler: async ({ json, req }) => {
+                handler: async ({ req }) => {
                     // eslint-disable-next-line @typescript-eslint/no-deprecated -- the middleware replaces the multipart body parser
                     const formData = await req.webReq.formData();
-                    return json({
+                    return HttpRes.json({
                         isParsedRequest:
                             req.webReq instanceof ParsedMultipartRequest,
                         isRequest: req.webReq instanceof Request,
@@ -149,9 +150,9 @@ describe(
             router.endpoint({
                 url: "/upload",
                 method: ["POST"],
-                handler: async ({ json, req }) => {
+                handler: async ({ req }) => {
                     const file = (await req.files())["upload"]?.firstOrFail();
-                    return json({
+                    return HttpRes.json({
                         contentType: file?.contentType,
                         text: await file?.asText(),
                     });
@@ -184,10 +185,10 @@ describe(
             router.endpoint({
                 url: "/upload",
                 method: ["POST"],
-                handler: async ({ json, req }) => {
+                handler: async ({ req }) => {
                     const formData = await req.formData();
                     const docs = formData["docs"] as Array<IHttpFile>;
-                    return json(
+                    return HttpRes.json(
                         await Promise.all(docs.map((doc) => doc.asText())),
                     );
                 },
@@ -227,7 +228,7 @@ describe(
             limitedRouter.endpoint({
                 url: "/upload",
                 method: ["POST"],
-                handler: ({ text }) => text("stored"),
+                handler: () => HttpRes.text("stored"),
             });
 
             const response = await limitedRouter.fetch(
@@ -258,7 +259,7 @@ describe(
             limitedRouter.endpoint({
                 url: "/upload",
                 method: ["POST"],
-                handler: ({ text }) => text("parsed"),
+                handler: () => HttpRes.text("parsed"),
             });
 
             const response = await limitedRouter.fetch(
@@ -275,7 +276,7 @@ describe(
             router.endpoint({
                 url: "/upload",
                 method: ["POST"],
-                handler: ({ text }) => text("stored"),
+                handler: () => HttpRes.text("stored"),
             });
 
             const response = await router.fetch(
@@ -296,9 +297,9 @@ describe(
             router.endpoint({
                 url: "/json",
                 method: ["POST"],
-                handler: async ({ json, req }) => {
+                handler: async ({ req }) => {
                     received = req.webReq;
-                    return json(await req.json());
+                    return HttpRes.json(await req.json());
                 },
             });
             const request = new Request("https://example.com/json", {
@@ -319,7 +320,7 @@ describe(
             router.endpoint({
                 url: "/upload",
                 method: ["POST"],
-                handler: ({ text }) => text("unreachable"),
+                handler: () => HttpRes.text("unreachable"),
             });
 
             const response = await router.fetch(
@@ -353,7 +354,7 @@ describe(
             capturingRouter.endpoint({
                 url: "/upload",
                 method: ["POST"],
-                handler: ({ text }) => text("unreachable"),
+                handler: () => HttpRes.text("unreachable"),
             });
 
             await capturingRouter.fetch(
