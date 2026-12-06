@@ -3,6 +3,7 @@ import { describe, expect, test, vi } from "vitest";
 import { contextToken } from "@/execution-context/contracts/_module-exports.js";
 import {
     defaultHttpRouterAdapter,
+    HttpRes,
     HttpRouter,
 } from "@/http-router/implementations/derivables/_module-exports.js";
 import { toHttpMiddleware } from "@/http-router/implementations/middlewares/to-http-middleware/to-http-middleware.js";
@@ -13,16 +14,13 @@ import {
 } from "@/middleware/implementations/_module-exports.js";
 
 import type {
-    HttpHandlerIncomingArgs,
+    HttpHandlerArgs,
     HttpMiddlewareFn,
     IHttpRes,
 } from "@/http-router/contracts/_module-exports.js";
 import type { MiddlewareFn } from "@/middleware/contracts/_module-exports.js";
 
-type ConvertibleMiddleware = MiddlewareFn<
-    [HttpHandlerIncomingArgs],
-    Promise<IHttpRes>
->;
+type ConvertibleMiddleware = MiddlewareFn<[HttpHandlerArgs], Promise<IHttpRes>>;
 
 const USER = contextToken<string>("USER");
 
@@ -31,7 +29,7 @@ function createRouter(): HttpRouter {
     router.endpoint({
         url: "/other",
         method: ["GET"],
-        handler: ({ text }) => text("other"),
+        handler: () => HttpRes.text("other"),
     });
     return router;
 }
@@ -58,9 +56,9 @@ describe(
                 router.endpoint({
                     url: "/wrapped",
                     method: ["GET"],
-                    handler: ({ text }) => {
+                    handler: () => {
                         order.push("handler");
-                        return text("ok");
+                        return HttpRes.text("ok");
                     },
                 });
 
@@ -79,7 +77,7 @@ describe(
                 router.endpoint({
                     url: "/modified",
                     method: ["GET"],
-                    handler: ({ text }) => text("body"),
+                    handler: () => HttpRes.text("body"),
                 });
 
                 const response = await fetchPath(router, "/modified");
@@ -94,7 +92,7 @@ describe(
                     next,
                 }) => {
                     seen.push(`${incoming.req.method} ${incoming.req.url}`);
-                    incoming.context.put(USER, "converted");
+                    incoming.req.context.put(USER, "converted");
                     return next();
                 };
                 const router = createRouter();
@@ -102,8 +100,8 @@ describe(
                 router.endpoint({
                     url: "/context",
                     method: ["GET"],
-                    handler: ({ context, text }) =>
-                        text(context.get(USER) ?? ""),
+                    handler: ({ req }) =>
+                        HttpRes.text(req.context.get(USER) ?? ""),
                 });
 
                 const response = await fetchPath(router, "/context");
@@ -120,7 +118,7 @@ describe(
                 router.endpoint({
                     url: "/failing-middleware",
                     method: ["GET"],
-                    handler: ({ text }) => text("handler ran"),
+                    handler: () => HttpRes.text("handler ran"),
                 });
 
                 const response = await fetchPath(router, "/failing-middleware");
@@ -140,7 +138,7 @@ describe(
                 router.endpoint({
                     url: "/scoped",
                     method: ["GET"],
-                    handler: ({ text }) => text("scoped"),
+                    handler: () => HttpRes.text("scoped"),
                     middlewares: (builder) => builder.use(converted),
                 });
 
@@ -171,9 +169,9 @@ describe(
                 router.endpoint({
                     url: "/onion",
                     method: ["GET"],
-                    handler: ({ text }) => {
+                    handler: () => {
                         order.push("handler");
-                        return text("ok");
+                        return HttpRes.text("ok");
                     },
                 });
 
@@ -193,7 +191,7 @@ describe(
             test("Should call its `invoke` method", async () => {
                 const invoke = vi.fn(
                     (middlewareArgs: {
-                        args: [HttpHandlerIncomingArgs];
+                        args: [HttpHandlerArgs];
                         next: () => Promise<IHttpRes>;
                     }) => middlewareArgs.next(),
                 );
@@ -202,7 +200,7 @@ describe(
                 router.endpoint({
                     url: "/object",
                     method: ["GET"],
-                    handler: ({ text }) => text("object"),
+                    handler: () => HttpRes.text("object"),
                 });
 
                 const response = await fetchPath(router, "/object");
@@ -218,15 +216,13 @@ describe(
                 const router = createRouter();
                 router.use(
                     toHttpMiddleware(
-                        withBeforeHook<[HttpHandlerIncomingArgs], IHttpRes>(
-                            before,
-                        ),
+                        withBeforeHook<[HttpHandlerArgs], IHttpRes>(before),
                     ),
                 );
                 router.endpoint({
                     url: "/before-hook",
                     method: ["GET"],
-                    handler: ({ text }) => text("ok"),
+                    handler: () => HttpRes.text("ok"),
                 });
 
                 await fetchPath(router, "/before-hook");
@@ -238,7 +234,7 @@ describe(
                 const router = createRouter();
                 router.use(
                     toHttpMiddleware(
-                        withAfterHook<[HttpHandlerIncomingArgs], IHttpRes>(
+                        withAfterHook<[HttpHandlerArgs], IHttpRes>(
                             (_args, response) => {
                                 return response.setHeader(
                                     "X-After-Hook",
@@ -251,7 +247,7 @@ describe(
                 router.endpoint({
                     url: "/after-hook",
                     method: ["GET"],
-                    handler: ({ text }) => text("ok"),
+                    handler: () => HttpRes.text("ok"),
                 });
 
                 const response = await fetchPath(router, "/after-hook");
@@ -263,9 +259,7 @@ describe(
                 const router = createRouter();
                 router.use(
                     toHttpMiddleware(
-                        withOnError<[HttpHandlerIncomingArgs], IHttpRes>(
-                            onError,
-                        ),
+                        withOnError<[HttpHandlerArgs], IHttpRes>(onError),
                     ),
                 );
                 router.endpoint({
@@ -297,7 +291,7 @@ describe(
                 router.endpoint({
                     url: "/named",
                     method: ["GET"],
-                    handler: ({ text }) => text("ok"),
+                    handler: () => HttpRes.text("ok"),
                 });
 
                 await fetchPath(router, "/named");
@@ -306,13 +300,13 @@ describe(
             });
             test("Should ignore arguments passed to the converted `next`", async () => {
                 const middleware: ConvertibleMiddleware = (args) =>
-                    args.next([{} as HttpHandlerIncomingArgs]);
+                    args.next([{} as HttpHandlerArgs]);
                 const router = createRouter();
                 router.use(toHttpMiddleware(middleware));
                 router.endpoint({
                     url: "/ignored-args",
                     method: ["GET"],
-                    handler: ({ req, text }) => text(req.url),
+                    handler: ({ req }) => HttpRes.text(req.url),
                 });
 
                 const response = await fetchPath(router, "/ignored-args");
@@ -328,7 +322,7 @@ describe(
                 router.endpoint({
                     url: "/passthrough",
                     method: ["GET"],
-                    handler: ({ json }) => json({ ok: true }),
+                    handler: () => HttpRes.json({ ok: true }),
                 });
 
                 const response = await fetchPath(router, "/passthrough");
