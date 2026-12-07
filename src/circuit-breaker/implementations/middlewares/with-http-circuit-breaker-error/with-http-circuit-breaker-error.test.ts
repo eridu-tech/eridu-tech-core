@@ -11,6 +11,8 @@ import {
     UnableToUpdateStateCircuitBreakerError,
 } from "@/circuit-breaker/contracts/_module-exports.js";
 import { withHttpCircuitBreakerError } from "@/circuit-breaker/implementations/middlewares/with-http-circuit-breaker-error/with-http-circuit-breaker-error.js";
+import { AlsExecutionContextAdapter } from "@/execution-context/implementations/adapters/als-execution-context-adapter/_module-exports.js";
+import { ExecutionContext } from "@/execution-context/implementations/derivables/_module-exports.js";
 import {
     defaultHttpRouterAdapter,
     HttpRes,
@@ -28,7 +30,12 @@ type TestData = {
 };
 
 function createRouter(): IHttpRouter {
-    const router = new HttpRouter({ router: defaultHttpRouterAdapter() });
+    const router = new HttpRouter({
+        router: defaultHttpRouterAdapter(),
+        executionContext: new ExecutionContext(
+            new AlsExecutionContextAdapter(),
+        ),
+    });
     router.use(withHttpCircuitBreakerError());
     return router;
 }

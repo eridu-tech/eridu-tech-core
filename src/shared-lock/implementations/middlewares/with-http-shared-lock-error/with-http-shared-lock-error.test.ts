@@ -1,5 +1,7 @@
 import { describe, expect, test } from "vitest";
 
+import { AlsExecutionContextAdapter } from "@/execution-context/implementations/adapters/als-execution-context-adapter/_module-exports.js";
+import { ExecutionContext } from "@/execution-context/implementations/derivables/_module-exports.js";
 import {
     defaultHttpRouterAdapter,
     HttpRes,
@@ -34,7 +36,12 @@ type TestData = {
 };
 
 function createRouter(): IHttpRouter {
-    const router = new HttpRouter({ router: defaultHttpRouterAdapter() });
+    const router = new HttpRouter({
+        router: defaultHttpRouterAdapter(),
+        executionContext: new ExecutionContext(
+            new AlsExecutionContextAdapter(),
+        ),
+    });
     router.use(withHttpSharedLockError());
     return router;
 }
