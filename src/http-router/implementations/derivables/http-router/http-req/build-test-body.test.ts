@@ -46,7 +46,7 @@ describe(
 
             const result: unknown = buildTestBody(headers, {
                 type: "multipart/form-data",
-                data: { fields: { name: "Ada" } },
+                data: { name: "Ada" },
             });
 
             expect(result).toBeInstanceOf(FormData);

@@ -2,7 +2,7 @@
  * @module HttpRouter
  */
 
-import type { TestReqUrlEncodedBody } from "@/http-router/implementations/derivables/http-router/http-req/http-req.js";
+import type { TestReqUrlEncodedBody } from "@/http-router/implementations/derivables/http-router/http-req/build-test-body.js";
 
 /**
  * Builds a URL-encoded test request body and sets the matching content type

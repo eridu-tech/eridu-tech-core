@@ -238,17 +238,19 @@ export type IReadableContext = {
 
 /**
  *
- * Read-write contract for managing execution context values.
+ * Write-only contract for changing execution context values.
  *
- * This contract extends IReadableContext and adds methods for storing, updating, and removing
- * values from the execution context. All methods return IContext to enable method chaining.
- * It supports various operations: basic put/update/remove, numeric increment/decrement,
- * array push, and conditional operations.
+ * Holds the mutating operations: `add`, `put`, `update`, and `remove`, plus
+ * helpers for numeric increments/decrements, array pushes, and conditional
+ * changes via `when()`. It offers no read access — combine it with
+ * {@link IReadableContext} through {@link IContext} to read and write.
+ *
+ * Every method returns {@link IContext}, so calls can be chained.
  *
  * IMPORT_PATH: `"eridu-tech/execution-context/contracts"`
  * @group Contracts
  */
-export type IContext = IReadableContext & {
+export type IWritableContext = {
     /**
      * Adds a value to the context only if it doesn't already exist.
      *
@@ -414,6 +416,20 @@ export type IContext = IReadableContext & {
         ...invocables: Array<Invocable<[context: IContext], IContext>>
     ): IContext;
 };
+
+/**
+ *
+ * Read-write contract for managing execution context values.
+ *
+ * This contract extends IReadableContext and adds methods for storing, updating, and removing
+ * values from the execution context. All methods return IContext to enable method chaining.
+ * It supports various operations: basic put/update/remove, numeric increment/decrement,
+ * array push, and conditional operations.
+ *
+ * IMPORT_PATH: `"eridu-tech/execution-context/contracts"`
+ * @group Contracts
+ */
+export type IContext = IReadableContext & IWritableContext;
 
 /**
  *

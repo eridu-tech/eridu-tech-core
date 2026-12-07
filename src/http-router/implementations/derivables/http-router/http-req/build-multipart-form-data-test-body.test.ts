@@ -13,13 +13,12 @@ describe(
             return buffer;
         }
 
-        function createBody(data: {
-            fields?: Record<string, string | undefined>;
-            files?: Record<
+        function createBody(
+            data: Record<
                 string,
-                ArrayBuffer | Array<ArrayBuffer> | undefined
-            >;
-        }): Parameters<typeof buildMultipartFormDataTestBody>[1] {
+                string | ArrayBuffer | Array<string | ArrayBuffer> | undefined
+            >,
+        ): Parameters<typeof buildMultipartFormDataTestBody>[1] {
             return { type: "multipart/form-data", data };
         }
 
@@ -34,16 +33,25 @@ describe(
         test("Should add text fields", () => {
             const formData = buildMultipartFormDataTestBody(
                 new Headers(),
-                createBody({ fields: { name: "Ada" } }),
+                createBody({ name: "Ada" }),
             );
 
             expect(formData.get("name")).toBe("Ada");
         });
 
+        test("Should not convert string values to files", () => {
+            const formData = buildMultipartFormDataTestBody(
+                new Headers(),
+                createBody({ name: "Ada" }),
+            );
+
+            expect(formData.get("name")).not.toBeInstanceOf(File);
+        });
+
         test("Should skip undefined text fields", () => {
             const formData = buildMultipartFormDataTestBody(
                 new Headers(),
-                createBody({ fields: { name: undefined, title: "Dr" } }),
+                createBody({ name: undefined, title: "Dr" }),
             );
 
             expect(formData.has("name")).toBe(false);
@@ -53,7 +61,7 @@ describe(
         test("Should add a single file under the field name", async () => {
             const formData = buildMultipartFormDataTestBody(
                 new Headers(),
-                createBody({ files: { avatar: createArrayBuffer("content") } }),
+                createBody({ avatar: createArrayBuffer("content") }),
             );
 
             const file = formData.get("avatar");
@@ -66,12 +74,10 @@ describe(
             const formData = buildMultipartFormDataTestBody(
                 new Headers(),
                 createBody({
-                    files: {
-                        docs: [
-                            createArrayBuffer("first"),
-                            createArrayBuffer("second"),
-                        ],
-                    },
+                    docs: [
+                        createArrayBuffer("first"),
+                        createArrayBuffer("second"),
+                    ],
                 }),
             );
 
@@ -81,14 +87,34 @@ describe(
             expect(await (files[1] as File).text()).toBe("second");
         });
 
+        test("Should append multiple text values under the field name", () => {
+            const formData = buildMultipartFormDataTestBody(
+                new Headers(),
+                createBody({ tags: ["a", "b"] }),
+            );
+
+            expect(formData.getAll("tags")).toEqual(["a", "b"]);
+        });
+
+        test("Should keep strings and array buffers apart in the same array", async () => {
+            const formData = buildMultipartFormDataTestBody(
+                new Headers(),
+                createBody({ mixed: ["label", createArrayBuffer("content")] }),
+            );
+
+            const values = formData.getAll("mixed");
+            expect(values).toHaveLength(2);
+            expect(values[0]).toBe("label");
+            expect(values[1]).toBeInstanceOf(File);
+            expect(await (values[1] as File).text()).toBe("content");
+        });
+
         test("Should skip undefined file fields", () => {
             const formData = buildMultipartFormDataTestBody(
                 new Headers(),
                 createBody({
-                    files: {
-                        avatar: undefined,
-                        cover: createArrayBuffer("content"),
-                    },
+                    avatar: undefined,
+                    cover: createArrayBuffer("content"),
                 }),
             );
 
@@ -100,8 +126,8 @@ describe(
             const formData = buildMultipartFormDataTestBody(
                 new Headers(),
                 createBody({
-                    fields: { description: "my file" },
-                    files: { avatar: createArrayBuffer("content") },
+                    description: "my file",
+                    avatar: createArrayBuffer("content"),
                 }),
             );
 

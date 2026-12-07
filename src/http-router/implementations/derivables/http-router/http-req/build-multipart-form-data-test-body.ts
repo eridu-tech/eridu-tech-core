@@ -2,11 +2,14 @@
  * @module HttpRouter
  */
 
-import type { TestReqMultipartFormDataBody } from "@/http-router/implementations/derivables/http-router/http-req/http-req.js";
+import type { TestReqMultipartFormDataBody } from "@/http-router/implementations/derivables/http-router/http-req/build-test-body.js";
 
 /**
  * Builds a multipart form data test request body and sets the matching
  * content type header.
+ *
+ * String values are added as plain form fields, while `ArrayBuffer` values
+ * are added as files named after their field.
  *
  * @internal
  */
@@ -15,25 +18,29 @@ export function buildMultipartFormDataTestBody(
     body: TestReqMultipartFormDataBody,
 ): FormData {
     const formData = new FormData();
-    for (const [key, value] of Object.entries(body.data.fields ?? {})) {
+    for (const [key, value] of Object.entries(body.data)) {
         if (value === undefined) {
             continue;
         }
-        formData.set(key, value);
-    }
-    for (const [key, fileData] of Object.entries(body.data.files ?? {})) {
-        if (fileData === undefined) {
-            continue;
-        }
-        if (Array.isArray(fileData)) {
-            for (const arrayBuffer of fileData) {
-                formData.append(key, new File([arrayBuffer], key));
+        if (Array.isArray(value)) {
+            for (const item of value) {
+                formData.append(key, toFormDataValue(key, item));
             }
         } else {
-            formData.set(key, new File([fileData], key));
+            formData.set(key, toFormDataValue(key, value));
         }
     }
     finalHeaders.set("Content-Type", "multipart/form-data");
 
     return formData;
+}
+
+function toFormDataValue(
+    fieldName: string,
+    value: string | ArrayBuffer,
+): string | File {
+    if (typeof value === "string") {
+        return value;
+    }
+    return new File([value], fieldName);
 }

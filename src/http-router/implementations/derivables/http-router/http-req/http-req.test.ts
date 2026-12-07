@@ -39,155 +39,103 @@ describe(
         });
         describe("static method: test", () => {
             test("Should create an HttpReq with the provided URL", () => {
-                const httpReq = HttpReq.test({
-                    method: "GET",
-                    url: "/api/users",
-                });
+                const httpReq = HttpReq.test("/api/users").build();
                 expect(httpReq.url).toContain("/api/users");
             });
             test("Should use the default hostname when not provided", () => {
-                const httpReq = HttpReq.test({
-                    method: "GET",
-                    url: "/api/users",
-                });
+                const httpReq = HttpReq.test("/api/users").build();
                 expect(httpReq.url).toContain("https://test.local/api/users");
             });
             test("Should use the provided hostname", () => {
-                const httpReq = HttpReq.test({
-                    method: "GET",
-                    hostname: "https://custom.test",
-                    url: "/api/data",
-                });
+                const httpReq = HttpReq.test("/api/data")
+                    .setHostname("https://custom.test")
+                    .build();
                 expect(httpReq.url).toContain("https://custom.test/api/data");
             });
             test("Should include path params", () => {
-                const httpReq = HttpReq.test({
-                    method: "GET",
-                    url: "/users/:id",
-                    params: { id: "42" },
-                });
+                const httpReq = HttpReq.test("/users/:id")
+                    .setParams({ id: "42" })
+                    .build();
                 expect(httpReq.params()).toEqual({ id: "42" });
             });
             test("Should include search params as single values", () => {
-                const httpReq = HttpReq.test({
-                    method: "GET",
-                    url: "/search",
-                    searchParams: { q: "hello" },
-                });
+                const httpReq = HttpReq.test("/search")
+                    .setSearchParams({ q: "hello" })
+                    .build();
                 expect(httpReq.searchParams()).toEqual({ q: "hello" });
             });
             test("Should include search params as array values", () => {
-                const httpReq = HttpReq.test({
-                    method: "GET",
-                    url: "/search",
-                    searchParams: { tags: ["a", "b"] },
-                });
+                const httpReq = HttpReq.test("/search")
+                    .setSearchParams({ tags: ["a", "b"] })
+                    .build();
                 const sp = httpReq.searchParams();
                 expect(sp["tags"]).toEqual(["a", "b"]);
             });
             test("Should include headers", () => {
-                const httpReq = HttpReq.test({
-                    method: "GET",
-                    url: "/test",
-                    headers: { "x-custom": "myvalue" },
-                });
+                const httpReq = HttpReq.test("/test")
+                    .setHeaders({ "x-custom": "myvalue" })
+                    .build();
                 expect(httpReq.headers()["x-custom"]).toBe("myvalue");
             });
             test("Should include cookies", () => {
-                const httpReq = HttpReq.test({
-                    method: "GET",
-                    url: "/test",
-                    cookies: { session: "abc123" },
-                });
+                const httpReq = HttpReq.test("/test")
+                    .setCookies({ session: "abc123" })
+                    .build();
                 expect(httpReq.cookies()).toEqual({ session: "abc123" });
             });
             test("Should handle JSON body", async () => {
-                const httpReq = HttpReq.test({
-                    method: "POST",
-                    url: "/api/data",
-                    body: {
-                        type: "application/json",
-                        data: { key: "value" },
-                    },
-                });
+                const httpReq = HttpReq.test("/api/data")
+                    .setMethod("POST")
+                    .setJson({ key: "value" })
+                    .build();
                 const json = await httpReq.json();
                 expect(json).toEqual({ key: "value" });
             });
             test("Should handle URL-encoded body", async () => {
-                const httpReq = HttpReq.test({
-                    method: "POST",
-                    url: "/form",
-                    body: {
-                        type: "application/x-www-form-urlencoded",
-                        data: { field1: "val1", field2: "val2" },
-                    },
-                });
+                const httpReq = HttpReq.test("/form")
+                    .setMethod("POST")
+                    .setFormUrlEncoded({ field1: "val1", field2: "val2" })
+                    .build();
                 const formData = await httpReq.formData();
                 expect(formData["field1"]).toBe("val1");
                 expect(formData["field2"]).toBe("val2");
             });
             test("Should handle multipart form data body with fields", () => {
-                const httpReq = HttpReq.test({
-                    method: "POST",
-                    url: "/upload",
-                    body: {
-                        type: "multipart/form-data",
-                        data: {
-                            fields: { description: "my file" },
-                        },
-                    },
-                });
+                const httpReq = HttpReq.test("/upload")
+                    .setMethod("POST")
+                    .setFormData({ description: "my file" })
+                    .build();
                 expect(httpReq.webReq).toBeInstanceOf(Request);
             });
             test("Should handle multipart form data body with files", () => {
                 const buffer = new TextEncoder().encode("file content").buffer;
-                const httpReq = HttpReq.test({
-                    method: "POST",
-                    url: "/upload",
-                    body: {
-                        type: "multipart/form-data",
-                        data: {
-                            files: { avatar: buffer },
-                        },
-                    },
-                });
+                const httpReq = HttpReq.test("/upload")
+                    .setMethod("POST")
+                    .setFormData({ avatar: buffer })
+                    .build();
                 expect(httpReq.webReq).toBeInstanceOf(Request);
             });
             test("Should handle multipart form data body with multiple files", () => {
                 const buf1 = new TextEncoder().encode("file1").buffer;
                 const buf2 = new TextEncoder().encode("file2").buffer;
-                const httpReq = HttpReq.test({
-                    method: "POST",
-                    url: "/upload",
-                    body: {
-                        type: "multipart/form-data",
-                        data: {
-                            files: { docs: [buf1, buf2] },
-                        },
-                    },
-                });
+                const httpReq = HttpReq.test("/upload")
+                    .setMethod("POST")
+                    .setFormData({ docs: [buf1, buf2] })
+                    .build();
                 expect(httpReq.webReq).toBeInstanceOf(Request);
             });
             test("Should handle custom body", () => {
-                const httpReq = HttpReq.test({
-                    method: "POST",
-                    url: "/custom",
-                    body: {
-                        type: "custom",
-                        data: "raw data",
-                    },
-                });
+                const httpReq = HttpReq.test("/custom")
+                    .setMethod("POST")
+                    .setBody("raw data")
+                    .build();
                 expect(httpReq.webReq).toBeInstanceOf(Request);
             });
             test("Should use POST method when a body is provided", () => {
-                const httpReq = HttpReq.test({
-                    method: "POST",
-                    url: "/test",
-                    body: {
-                        type: "application/json",
-                        data: {},
-                    },
-                });
+                const httpReq = HttpReq.test("/test")
+                    .setMethod("POST")
+                    .setJson({})
+                    .build();
                 expect(httpReq.method).toBe("POST");
             });
         });

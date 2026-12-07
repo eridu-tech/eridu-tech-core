@@ -4,9 +4,6 @@
  */
 
 import { Context } from "@/execution-context/implementations/derivables/execution-context/context.js";
-import { buildTestBody } from "@/http-router/implementations/derivables/http-router/http-req/build-test-body.js";
-import { buildTestHeaders } from "@/http-router/implementations/derivables/http-router/http-req/build-test-headers.js";
-import { buildTestUrl } from "@/http-router/implementations/derivables/http-router/http-req/build-test-url.js";
 import { getCookies } from "@/http-router/implementations/derivables/http-router/http-req/get-cookies.js";
 import { getFields } from "@/http-router/implementations/derivables/http-router/http-req/get-fields.js";
 import { getHeaders } from "@/http-router/implementations/derivables/http-router/http-req/get-headers.js";
@@ -17,6 +14,7 @@ import { getRawFormData } from "@/http-router/implementations/derivables/http-ro
 import { getSearchParams } from "@/http-router/implementations/derivables/http-router/http-req/get-search-params.js";
 import { HttpReqFiles } from "@/http-router/implementations/derivables/http-router/http-req/http-req-files.js";
 import { resolveFileInputs } from "@/http-router/implementations/derivables/http-router/http-req/resolve-file-inputs.js";
+import { TestHttpReqBuilder } from "@/http-router/implementations/derivables/http-router/http-req/test-http-req-builder.js";
 import { validateFiles } from "@/http-router/implementations/derivables/http-router/http-req/validate-files.js";
 import { removeUndefinedProperties } from "@/utilities/_module-exports.js";
 
@@ -34,170 +32,16 @@ import type {
     FileInputs,
     IHttpReqFiles,
 } from "@/http-router/contracts/_module-exports.js";
-import type { OneOrArray } from "@/utilities/_module-exports.js";
 
 /**
- * Configuration for creating an {@link HttpReq} from a standard Web API `Request`.
- *
- * Bundles the raw `Request` object with pre-resolved path parameters so the
- * resulting `HttpReq` can serve them on demand.
+ * Settings for creating an {@link HttpReq} from a standard Web API `Request`.
  *
  * IMPORT_PATH: `"eridu-tech/http-router"`
  * @group Implementations
  */
 export type FromWebReqSettings = {
-    /**
-     * The raw Web API `Request` object to wrap.
-     */
     request: Request;
-
-    /**
-     * @internal
-     */
     _rawParams?: StringInputs;
-};
-
-/**
- * A variant of {@link TestReqBody} representing a JSON request body.
- *
- * Use this when you want to simulate an `application/json` payload
- * in tests. The `data` field accepts any value; it will be serialized
- * via `JSON.stringify` when the test {@link HttpReq} is constructed.
- *
- * IMPORT_PATH: `"eridu-tech/http-router"`
- * @group Implementations
- */
-export type TestReqJsonBody = {
-    type: "application/json";
-    data: unknown;
-};
-
-/**
- * A variant of {@link TestReqBody} representing a URL-encoded form body.
- *
- * Use this when you want to simulate an
- * `application/x-www-form-urlencoded` payload in tests. The `data`
- * field is a {@link StringInputs} record of form field name/value pairs.
- *
- * IMPORT_PATH: `"eridu-tech/http-router"`
- * @group Implementations
- */
-export type TestReqUrlEncodedBody = {
-    type: "application/x-www-form-urlencoded";
-    data: StringInputs;
-};
-
-/**
- * A variant of {@link TestReqBody} representing a multipart form data body.
- *
- * Use this when you want to simulate a `multipart/form-data` payload
- * in tests. The `data` object may contain:
- * - `fields` — a {@link StringInputs} record of form field name/value pairs.
- * - `files` — a record mapping file field names to {@link https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/ArrayBuffer | ArrayBuffer}
- *   instances representing raw file content.
- *
- * IMPORT_PATH: `"eridu-tech/http-router"`
- * @group Implementations
- */
-export type TestReqMultipartFormDataBody = {
-    type: "multipart/form-data";
-    data: {
-        fields?: StringInputs;
-        /**
-         * A record mapping file field names to their raw content.
-         * Accepts a single `ArrayBuffer` for single-file fields or
-         * `ArrayBuffer[]` for multi-file fields.
-         */
-        files?: Partial<Record<string, OneOrArray<ArrayBuffer>>>;
-    };
-};
-
-/**
- * A variant of {@link TestReqBody} representing a custom/opaque request body.
- *
- * Use this when you want to simulate an arbitrary payload that does not
- * fit into the JSON, URL-encoded, or multipart categories. The `data`
- * field is passed through as-is when the test {@link HttpReq} is constructed.
- *
- * IMPORT_PATH: `"eridu-tech/http-router"`
- * @group Implementations
- */
-export type TestReqCustom = {
-    type: "custom";
-    data: unknown;
-};
-
-/**
- * A discriminated union representing the body of an HTTP request for
- * testing purposes.
- *
- * Each variant maps to a content type, allowing the body data to be
- * typed according to the selected format.
- *
- * IMPORT_PATH: `"eridu-tech/http-router"`
- * @group Implementations
- */
-export type TestReqBody =
-    | TestReqJsonBody
-    | TestReqUrlEncodedBody
-    | TestReqMultipartFormDataBody
-    | TestReqCustom;
-
-/**
- * Configuration for creating an {@link HttpReq} instance for testing purposes.
- *
- * Allows you to construct a fully synthetic HTTP request by providing
- * mock values for every request data source — path parameters, search
- * parameters, headers, cookies, and body. This is the primary way to create an
- * {@link IHttpReq} in unit tests without needing a real Web API `Request`
- * object.
- *
- * IMPORT_PATH: `"eridu-tech/http-router"`
- * @group Implementations
- */
-export type TestReqSettings = {
-    method: HttpMethod;
-
-    /**
-     * @default "https://test.local"
-     */
-    hostname?: string;
-
-    url: string;
-
-    /**
-     * Mock path parameters (e.g. `{ id: "42" }` for a route like `/users/:id`).
-     */
-    params?: StringInputs;
-
-    /**
-     * Mock query/search parameters (e.g. `{ page: "1", tags: ["a", "b"] }`).
-     */
-    searchParams?: MultiStringInputs;
-
-    /**
-     * Mock HTTP request headers.
-     */
-    headers?: StringInputs;
-
-    /**
-     * Mock cookie values.
-     */
-    cookies?: StringInputs;
-
-    /**
-     * Mock request body, structured by content type.
-     *
-     * Use the discriminated union variants to specify JSON, URL-encoded
-     * form data, multipart form data (with optional file uploads), or a
-     * custom payload.
-     */
-    body?: TestReqBody;
-
-    /**
-     * The execution context exposed to the handler and middleware.
-     */
-    context?: IContext;
 };
 
 /**
@@ -224,54 +68,29 @@ export class HttpReq implements IHttpReq {
     }
 
     /**
-     * Creates an `HttpReq` instance with synthetic data for testing.
+     * Starts building a request with synthetic data for testing.
      *
-     * Unlike {@link HttpReq.fromWebReq}, this method does not require a
-     * real Web API `Request` object. Instead, you provide mock values for
-     * path parameters, search parameters, headers, cookies, and body
-     * through {@link TestReqSettings}. The resulting `HttpReq` behaves
-     * identically to one created from a real request, including validation
-     * support.
+     * Unlike {@link HttpReq.fromWebReq}, this does not need a real Web API
+     * `Request`. It returns a {@link TestHttpReqBuilder} for the given URL,
+     * pre-set to `GET`; use its chainable methods to add the hostname, path
+     * parameters, search parameters, headers, cookies, and body, then call
+     * `build()` to get the `IHttpReq`.
      *
-     * @param settings - Configuration for the test request, including the
-     *   mock data for each data source.
-     * @returns A new `IHttpReq` instance suitable for testing.
+     * @param url - The request path (e.g. `"/users/:id"`).
+     * @returns A builder for the test request.
      */
-    static test(settings: TestReqSettings): IHttpReq {
-        const {
-            method,
-            hostname = "https://test.local",
-            url,
-            params = {},
-            searchParams = {},
-            headers = {},
-            cookies = {},
-            body,
-            context = new Context(new Map()),
-        } = settings;
-
-        const finalUrl = buildTestUrl(hostname, url, searchParams);
-
-        const finalHeaders = buildTestHeaders(headers, cookies);
-
-        // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
-        const finalBody = buildTestBody(finalHeaders, body);
-
-        const request = new Request(finalUrl, {
-            headers: finalHeaders,
-            // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
-            body: finalBody,
-            method,
-        });
-
-        return new HttpReq(request, context, params);
+    static test(url: string): TestHttpReqBuilder {
+        return TestHttpReqBuilder.create(url);
     }
 
     readonly #request: Request;
     readonly #rawParamsData: StringInputs;
     readonly #context: IContext;
 
-    private constructor(
+    /**
+     * @internal
+     */
+    constructor(
         request: Request,
         context: IContext,
         rawParamsData: StringInputs,

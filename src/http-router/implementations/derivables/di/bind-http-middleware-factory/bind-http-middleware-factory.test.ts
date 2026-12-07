@@ -119,10 +119,7 @@ describe(
 
             await expect(
                 bound({
-                    req: HttpReq.test({
-                        method: "get",
-                        url: "/test",
-                    }),
+                    req: HttpReq.test("/test").setMethod("get").build(),
                     next: vi.fn(),
                 }),
             ).rejects.toThrow(UnexpectedError);
