@@ -6,12 +6,21 @@ import { sql } from "kysely";
 
 import type { RawBuilder } from "kysely";
 
+/**
+ * @internal
+ */
 type JsonPath = ReadonlyArray<string>;
 
+/**
+ * @internal
+ */
 function toPostgresPath(path: JsonPath): string {
     return `{${path.join(",")}}`;
 }
 
+/**
+ * @internal
+ */
 function toSqlitePath(path: JsonPath): string {
     return `$.${path.map((segment) => `"${segment}"`).join(".")}`;
 }

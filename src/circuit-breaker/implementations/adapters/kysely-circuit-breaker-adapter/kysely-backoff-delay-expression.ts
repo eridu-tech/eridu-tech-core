@@ -33,6 +33,9 @@ export function resolveBackoffDelayExpression(
     return sql<number>`(1 - ${jitter} * ${randomValue}) * ${delay}`;
 }
 
+/**
+ * @internal
+ */
 function resolveBaseDelayExpression(
     settings: Required<SerializedBackoffSettingsEnum>,
     attempt: RawBuilder<number>,
@@ -70,6 +73,9 @@ function resolveBaseDelayExpression(
     );
 }
 
+/**
+ * @internal
+ */
 function resolveLeastExpression(
     maxDelay: number,
     delay: RawBuilder<number>,
@@ -81,6 +87,9 @@ function resolveLeastExpression(
     return sql<number>`min(${maxDelay}, ${delay})`;
 }
 
+/**
+ * @internal
+ */
 function resolvePowerExpression(
     base: number | RawBuilder<number>,
     exponent: number | RawBuilder<number>,
