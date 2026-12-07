@@ -9,6 +9,7 @@ import type {
     IServiceResolver,
 } from "@/di/contracts/_module-exports.js";
 import type {
+    ContextEntry,
     ContextToken,
     DecrementSettings,
     IContext,
@@ -64,6 +65,10 @@ export class ProxyExecutionContext implements IExecutionContext {
     constructor(settings: ProxyExecutionContextSettings) {
         this.#container = settings.container;
         this.#executionContextToken = settings.executionContextToken;
+    }
+
+    *[Symbol.iterator](): Iterator<ContextEntry> {
+        yield* this.#container.resolveOrFail(this.#executionContextToken);
     }
 
     run<TValue>(invocable: Invocable<[], TValue>): TValue {

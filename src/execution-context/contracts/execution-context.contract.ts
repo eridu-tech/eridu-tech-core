@@ -154,6 +154,14 @@ export type PutDecrementSettings = DecrementSettings & {
 };
 
 /**
+ * A token and the value stored under it, as yielded when iterating a context.
+ *
+ * IMPORT_PATH: `"eridu-tech/execution-context/contracts"`
+ * @group Contracts
+ */
+export type ContextEntry = [token: ContextToken, value: unknown];
+
+/**
  *
  * Read-only contract for accessing execution context values.
  *
@@ -164,7 +172,7 @@ export type PutDecrementSettings = DecrementSettings & {
  * IMPORT_PATH: `"eridu-tech/execution-context/contracts"`
  * @group Contracts
  */
-export type IReadableContext = {
+export type IReadableContext = Iterable<ContextEntry> & {
     /**
      * Checks if an array context value contains a specific item or matches a predicate.
      *
@@ -486,24 +494,3 @@ export type IExecutionContextBase = {
  * @group Contracts
  */
 export type IExecutionContext = IExecutionContextBase & IContext;
-
-/**
- * @internal
- *
- * Internal contract for copyable execution contexts.
- *
- * Extends IContext with the ability to create shallow copies of the context.
- * Used internally by execution context implementations. Not intended for public use.
- */
-export type ICopyableContext = IContext & {
-    /**
-     * Creates a shallow copy of this context.
-     *
-     * The copy contains the same key-value mappings but is a separate object.
-     * Modifications to the copy don't affect the original context.
-     *
-     * @returns A new context containing the same values as this context
-     * @internal
-     */
-    copy(): ICopyableContext;
-};

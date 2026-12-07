@@ -9,10 +9,10 @@ import { NoOpContext } from "@/execution-context/implementations/derivables/exec
 import { callInvocable, isAsyncIterable } from "@/utilities/_module-exports.js";
 
 import type {
+    ContextEntry,
     ContextToken,
     DecrementSettings,
     IContext,
-    ICopyableContext,
     IExecutionContext,
     IExecutionContextAdapter,
     IncrementSettings,
@@ -26,7 +26,6 @@ import type {
 } from "@/utilities/_module-exports.js";
 
 /**
- *
  * Manages execution context values and provides a way to execute functions within a context.
  *
  * The ExecutionContext class serves as the main entry point for context management.
@@ -43,20 +42,22 @@ import type {
  * IMPORT_PATH: `"eridu-tech/execution-context"`
  */
 export class ExecutionContext implements IExecutionContext {
-    readonly #executionContextStorage: IExecutionContextAdapter<ICopyableContext>;
+    readonly #executionContextStorage: IExecutionContextAdapter<IContext>;
 
     /**
      * Creates a new ExecutionContext instance.
      *
      * @param executionContextStorage - The adapter responsible for storing and managing context values
      */
-    constructor(
-        executionContextStorage: IExecutionContextAdapter<ICopyableContext>,
-    ) {
+    constructor(executionContextStorage: IExecutionContextAdapter<IContext>) {
         this.#executionContextStorage = executionContextStorage;
     }
 
-    get #current(): ICopyableContext {
+    *[Symbol.iterator](): Iterator<ContextEntry> {
+        yield* this.#current;
+    }
+
+    get #current(): IContext {
         const context = this.#executionContextStorage.get();
         if (context === null) {
             return new NoOpContext();
@@ -163,12 +164,12 @@ export class ExecutionContext implements IExecutionContext {
         return this.#current.when(condition, ...invocables);
     }
 
-    #snapshot(): ICopyableContext {
+    #snapshot(): IContext {
         const currentContext = this.#executionContextStorage.get();
         if (currentContext === null) {
             return new Context(new Map());
         }
-        return currentContext.copy();
+        return Context.copy(currentContext);
     }
 
     run<TValue>(invocable: Invocable<[], TValue>): TValue {

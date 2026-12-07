@@ -7,10 +7,10 @@ import { tokenToString } from "@/execution-context/implementations/derivables/ex
 import { resolveLazyable } from "@/utilities/_module-exports.js";
 
 import type {
+    ContextEntry,
     ContextToken,
     DecrementSettings,
     IContext,
-    ICopyableContext,
     IncrementSettings,
     PutDecrementSettings,
     PutIncrementSettings,
@@ -20,10 +20,8 @@ import type { Invocable, Lazyable } from "@/utilities/_module-exports.js";
 /**
  * @internal
  */
-export class NoOpContext implements ICopyableContext {
-    copy(): ICopyableContext {
-        return new NoOpContext();
-    }
+export class NoOpContext implements IContext {
+    *[Symbol.iterator](): Iterator<ContextEntry> {}
 
     contains<TValue>(
         _token: ContextToken<Array<TValue>>,

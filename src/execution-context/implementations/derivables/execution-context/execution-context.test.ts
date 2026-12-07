@@ -18,6 +18,39 @@ describe(
         beforeEach(() => {
             context = new ExecutionContext(new AlsExecutionContextAdapter());
         });
+
+        describe("method: [Symbol.iterator]", () => {
+            test("Should yield nothing outside of a run scope", () => {
+                const token = contextToken<string>("name");
+                context.run(() => {
+                    context.add(token, "Ada");
+                });
+
+                expect([...context]).toEqual([]);
+            });
+
+            test("Should yield nothing when the context is empty", () => {
+                const entries = context.run(() => [...context]);
+
+                expect(entries).toEqual([]);
+            });
+
+            test("Should yield a token and its value for each entry", () => {
+                const nameToken = contextToken<string>("name");
+                const ageToken = contextToken<number>("age");
+
+                const entries = context.run(() => {
+                    context.add(nameToken, "Ada").add(ageToken, 30);
+                    return [...context];
+                });
+
+                expect(entries).toEqual([
+                    [nameToken, "Ada"],
+                    [ageToken, 30],
+                ]);
+            });
+        });
+
         describe("method: contains", () => {
             test("Should return false when array token does not exist", () => {
                 const token = contextToken<Array<number>>("items");

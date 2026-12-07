@@ -3,7 +3,7 @@
  */
 
 import type {
-    ICopyableContext,
+    IContext,
     IExecutionContextAdapter,
 } from "@/execution-context/contracts/_module-exports.js";
 
@@ -12,8 +12,8 @@ import type {
  */
 function iteratorWithContext<TValue>(
     iterator: Iterator<TValue>,
-    context: ICopyableContext,
-    executionContextStorage: IExecutionContextAdapter<ICopyableContext>,
+    context: IContext,
+    executionContextStorage: IExecutionContextAdapter<IContext>,
 ): Iterator<TValue> {
     const iteratorNext = iterator.next.bind(iterator);
     const iteratorReturn = iterator.return?.bind(iterator);
@@ -46,13 +46,13 @@ function iteratorWithContext<TValue>(
  */
 export class IterableWithContext<TValue> implements Iterable<TValue> {
     readonly #iterable: Iterable<TValue>;
-    readonly #context: ICopyableContext;
-    readonly #executionContextStorage: IExecutionContextAdapter<ICopyableContext>;
+    readonly #context: IContext;
+    readonly #executionContextStorage: IExecutionContextAdapter<IContext>;
 
     constructor(
         iterable: Iterable<TValue>,
-        context: ICopyableContext,
-        executionContextStorage: IExecutionContextAdapter<ICopyableContext>,
+        context: IContext,
+        executionContextStorage: IExecutionContextAdapter<IContext>,
     ) {
         this.#iterable = iterable;
         this.#context = context;

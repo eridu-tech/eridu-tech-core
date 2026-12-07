@@ -15,10 +15,10 @@ import {
 
 import type { DiToken } from "@/di/contracts/_module-exports.js";
 import type {
+    ContextEntry,
     ContextToken,
     DecrementSettings,
     IContext,
-    ICopyableContext,
     IncrementSettings,
     PutDecrementSettings,
     PutIncrementSettings,
@@ -32,24 +32,19 @@ import type {
 /**
  * @internal
  */
-export class Context implements ICopyableContext {
+export class Context implements IContext {
+    static copy(iterable: Iterable<ContextEntry>): IContext {
+        return new Context(new Map(iterable));
+    }
+
     readonly #map: Map<DiToken, unknown>;
 
     constructor(map: Map<DiToken, unknown>) {
         this.#map = map;
     }
 
-    copy(): ICopyableContext {
-        return new Context(
-            new Map(
-                [...this.#map].map<[DiToken, unknown]>(([key, value]) => {
-                    if (Array.isArray(value)) {
-                        return [key, [...(value as Array<unknown>)]];
-                    }
-                    return [key, value];
-                }),
-            ),
-        );
+    *[Symbol.iterator](): Iterator<ContextEntry> {
+        yield* this.#map;
     }
 
     contains<TValue>(
