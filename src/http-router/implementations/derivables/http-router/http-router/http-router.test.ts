@@ -13,6 +13,8 @@ import { describe, expect, test, vi } from "vitest";
 import { z } from "zod";
 
 import { contextToken } from "@/execution-context/contracts/_module-exports.js";
+import { AlsExecutionContextAdapter } from "@/execution-context/implementations/adapters/als-execution-context-adapter/_module-exports.js";
+import { ExecutionContext } from "@/execution-context/implementations/derivables/_module-exports.js";
 import { FileSize } from "@/file-size/implementations/_module-exports.js";
 import { HttpError } from "@/http-router/contracts/_module-exports.js";
 import { HttpRes } from "@/http-router/implementations/derivables/http-router/http-res/_module.js";
@@ -36,6 +38,9 @@ function createRouter(settings: Partial<HttpRouterSettings> = {}): IHttpRouter {
     return new HttpRouter({
         ...settings,
         router: settings.router ?? defaultHttpRouterAdapter(),
+        executionContext: new ExecutionContext(
+            new AlsExecutionContextAdapter(),
+        ),
     });
 }
 
@@ -75,6 +80,9 @@ describe(
             test("Create a router with only the required router setting and dispatch requests using the default baseUrl of '/'", async () => {
                 const instance = new HttpRouter({
                     router: defaultHttpRouterAdapter(),
+                    executionContext: new ExecutionContext(
+                        new AlsExecutionContextAdapter(),
+                    ),
                 });
                 instance.endpoint({
                     url: "/hello",
@@ -104,8 +112,8 @@ describe(
             });
             test("Prefix endpoints registered inside a group with both the configured baseUrl and the group prefix", async () => {
                 const prefixed = createRouter({ baseUrl: "/api" });
-                prefixed.group("/v1", (v1) => {
-                    v1.endpoint({
+                prefixed.group("/v1", () => {
+                    prefixed.endpoint({
                         url: "/ping",
                         method: ["GET"],
                         handler: () => HttpRes.text("pong"),
@@ -416,8 +424,8 @@ describe(
                         seen.push("middleware");
                         return await next();
                     })
-                    .group("/grouped", (grouped) => {
-                        grouped.endpoint({
+                    .group("/grouped", () => {
+                        instance.endpoint({
                             url: "/inside",
                             method: ["GET"],
                             handler: () => HttpRes.text("inside"),
@@ -708,8 +716,8 @@ describe(
                     seen.push("root-middleware");
                     return await next();
                 });
-                instance.group("/api", (api) => {
-                    api.endpoint({
+                instance.group("/api", () => {
+                    instance.endpoint({
                         url: "/users",
                         method: ["GET"],
                         handler: () => HttpRes.text("users"),
@@ -724,18 +732,18 @@ describe(
             test("Run middleware registered with use inside a group for endpoints registered inside that group and its nested groups", async () => {
                 const seen: string[] = [];
                 const instance = createRouter();
-                instance.group("/api", (api) => {
-                    api.use(async ({ next }) => {
+                instance.group("/api", () => {
+                    instance.use(async ({ next }) => {
                         seen.push("group-middleware");
                         return await next();
                     });
-                    api.endpoint({
+                    instance.endpoint({
                         url: "/users",
                         method: ["GET"],
                         handler: () => HttpRes.text("users"),
                     });
-                    api.group("/nested", (nested) => {
-                        nested.endpoint({
+                    instance.group("/nested", () => {
+                        instance.endpoint({
                             url: "/deep",
                             method: ["GET"],
                             handler: () => HttpRes.text("deep"),
@@ -1187,8 +1195,8 @@ describe(
             });
             test("Extract path parameters for an endpoint registered inside a group using the full prefixed path", async () => {
                 const instance = createRouter();
-                instance.group("/api", (api) => {
-                    api.endpoint({
+                instance.group("/api", () => {
+                    instance.endpoint({
                         url: "/users/:id",
                         method: ["GET"],
                         handler: ({ req }) =>
@@ -2773,8 +2781,8 @@ describe(
         describe("method: group", () => {
             test("Prefix endpoints registered inside group(prefix, fn) with the given prefix so requests must include it to match", async () => {
                 const instance = createRouter();
-                instance.group("/api", (api) => {
-                    api.endpoint({
+                instance.group("/api", () => {
+                    instance.endpoint({
                         url: "/users",
                         method: ["GET"],
                         handler: () => HttpRes.text("users"),
@@ -2789,8 +2797,8 @@ describe(
             });
             test("Register endpoints inside group(fn) without an additional prefix so they keep the router current prefix", async () => {
                 const instance = createRouter();
-                instance.group((sub) => {
-                    sub.endpoint({
+                instance.group(() => {
+                    instance.endpoint({
                         url: "/nested",
                         method: ["GET"],
                         handler: () => HttpRes.text("nested"),
@@ -2804,9 +2812,9 @@ describe(
             });
             test("Combine the prefixes of nested groups so an endpoint registered in a nested group matches the full concatenated path", async () => {
                 const instance = createRouter();
-                instance.group("/v1", (v1) => {
-                    v1.group("/users", (users) => {
-                        users.endpoint({
+                instance.group("/v1", () => {
+                    instance.group("/users", () => {
+                        instance.endpoint({
                             url: "/:id",
                             method: ["GET"],
                             handler: ({ req }) =>
@@ -2824,9 +2832,9 @@ describe(
             });
             test("Inherit the outer prefix when a nested group is registered without its own prefix", async () => {
                 const instance = createRouter();
-                instance.group("/api", (api) => {
-                    api.group((nested) => {
-                        nested.endpoint({
+                instance.group("/api", () => {
+                    instance.group(() => {
+                        instance.endpoint({
                             url: "/inherited",
                             method: ["GET"],
                             handler: () => HttpRes.text("inherited"),
@@ -2843,8 +2851,8 @@ describe(
             });
             test("Combine the configured baseUrl with the group prefix for endpoints registered inside a group", async () => {
                 const instance = createRouter({ baseUrl: "/api" });
-                instance.group("/v1", (v1) => {
-                    v1.endpoint({
+                instance.group("/v1", () => {
+                    instance.endpoint({
                         url: "/ping",
                         method: ["GET"],
                         handler: () => HttpRes.text("pong"),
@@ -2860,8 +2868,8 @@ describe(
             test("Return a router base from group so that endpoint, use, and group registrations can be chained", async () => {
                 const instance = createRouter();
                 instance
-                    .group("/one", (one) => {
-                        one.endpoint({
+                    .group("/one", () => {
+                        instance.endpoint({
                             url: "/a",
                             method: ["GET"],
                             handler: () => HttpRes.text("a"),
@@ -2872,8 +2880,8 @@ describe(
                         method: ["GET"],
                         handler: () => HttpRes.text("two"),
                     })
-                    .group("/three", (three) => {
-                        three.endpoint({
+                    .group("/three", () => {
+                        instance.endpoint({
                             url: "/b",
                             method: ["GET"],
                             handler: () => HttpRes.text("b"),
@@ -2892,15 +2900,15 @@ describe(
             });
             test("Register the same URL in two groups with different prefixes and route each request to the correct handler", async () => {
                 const instance = createRouter();
-                instance.group("/first", (first) => {
-                    first.endpoint({
+                instance.group("/first", () => {
+                    instance.endpoint({
                         url: "/shared",
                         method: ["GET"],
                         handler: () => HttpRes.text("first"),
                     });
                 });
-                instance.group("/second", (second) => {
-                    second.endpoint({
+                instance.group("/second", () => {
+                    instance.endpoint({
                         url: "/shared",
                         method: ["GET"],
                         handler: () => HttpRes.text("second"),
@@ -2921,8 +2929,8 @@ describe(
             test("Accept a group defined as an invocable object with an invoke method", async () => {
                 const instance = createRouter();
                 instance.group({
-                    invoke: (sub) => {
-                        sub.endpoint({
+                    invoke: () => {
+                        instance.endpoint({
                             url: "/object-group",
                             method: ["GET"],
                             handler: () => HttpRes.text("object-group"),
@@ -2937,8 +2945,8 @@ describe(
             });
             test("Extract path parameters for endpoints registered inside a group from the request to the full prefixed path", async () => {
                 const instance = createRouter();
-                instance.group("/api", (api) => {
-                    api.endpoint({
+                instance.group("/api", () => {
+                    instance.endpoint({
                         url: "/users/:userId/posts/:postId",
                         method: ["GET"],
                         handler: ({ req }) =>
@@ -2956,8 +2964,8 @@ describe(
             });
             test("Normalize a group prefix that contains leading or trailing slashes", async () => {
                 const instance = createRouter();
-                instance.group("/api/", (api) => {
-                    api.endpoint({
+                instance.group("/api/", () => {
+                    instance.endpoint({
                         url: "/resource",
                         method: ["GET"],
                         handler: () => HttpRes.text("resource"),
@@ -2976,8 +2984,8 @@ describe(
                     seen.push("root-middleware");
                     return await next();
                 });
-                instance.group("/api", (api) => {
-                    api.endpoint({
+                instance.group("/api", () => {
+                    instance.endpoint({
                         url: "/users",
                         method: ["GET"],
                         handler: () => HttpRes.text("users"),
@@ -2991,18 +2999,18 @@ describe(
             test("Apply shared middleware registered with use inside a group to endpoints registered afterwards in that group and its nested groups", async () => {
                 const seen: string[] = [];
                 const instance = createRouter();
-                instance.group("/api", (api) => {
-                    api.use(async ({ next }) => {
+                instance.group("/api", () => {
+                    instance.use(async ({ next }) => {
                         seen.push("group-middleware");
                         return await next();
                     });
-                    api.endpoint({
+                    instance.endpoint({
                         url: "/first",
                         method: ["GET"],
                         handler: () => HttpRes.text("first"),
                     });
-                    api.group("/nested", (nested) => {
-                        nested.endpoint({
+                    instance.group("/nested", () => {
+                        instance.endpoint({
                             url: "/second",
                             method: ["GET"],
                             handler: () => HttpRes.text("second"),
@@ -3024,9 +3032,9 @@ describe(
                     },
                 );
                 const instance = createRouter();
-                instance.group("/admin", (admin) => {
-                    admin.use(groupMiddleware);
-                    admin.endpoint({
+                instance.group("/admin", () => {
+                    instance.use(groupMiddleware);
+                    instance.endpoint({
                         url: "/panel",
                         method: ["GET"],
                         handler: () => HttpRes.text("panel"),
@@ -3052,16 +3060,16 @@ describe(
                     },
                 );
                 const instance = createRouter();
-                instance.group("/admin", (admin) => {
-                    admin.use(groupMiddleware);
-                    admin.endpoint({
+                instance.group("/admin", () => {
+                    instance.use(groupMiddleware);
+                    instance.endpoint({
                         url: "/panel",
                         method: ["GET"],
                         handler: () => HttpRes.text("panel"),
                     });
                 });
-                instance.group("/shop", (shop) => {
-                    shop.endpoint({
+                instance.group("/shop", () => {
+                    instance.endpoint({
                         url: "/cart",
                         method: ["GET"],
                         handler: () => HttpRes.text("cart"),
@@ -3074,6 +3082,28 @@ describe(
                 await (await instance.fetch(request("/shop/cart"))).text();
 
                 expect(groupMiddleware).toHaveBeenCalledTimes(1);
+            });
+            test("Should reset the group scope once the callback returns", async () => {
+                const instance = createRouter();
+                instance.group("/admin", () => {
+                    instance.endpoint({
+                        url: "/panel",
+                        method: ["GET"],
+                        handler: () => HttpRes.text("panel"),
+                    });
+                });
+                instance.endpoint({
+                    url: "/public",
+                    method: ["GET"],
+                    handler: () => HttpRes.text("public"),
+                });
+
+                const root = await instance.fetch(request("/public"));
+                const prefixed = await instance.fetch(request("/admin/public"));
+
+                expect(root.status).toBe(200);
+                expect(await root.text()).toBe("public");
+                expect(prefixed.status).toBe(404);
             });
             test("Throw a TypeError when group is called without any arguments", () => {
                 const instance = createRouter();
@@ -3633,6 +3663,9 @@ describe(
                     await import("hono/router/trie-router");
                 const instance = new HttpRouter({
                     router: new trieRouterModule.TrieRouter(),
+                    executionContext: new ExecutionContext(
+                        new AlsExecutionContextAdapter(),
+                    ),
                 });
                 instance.endpoint({
                     url: "/custom-router",
@@ -3646,6 +3679,31 @@ describe(
 
                 expect(response.status).toBe(200);
                 expect(await response.text()).toBe("custom-router");
+            });
+            test("Carry the group prefix and inherited middlewares through the execution context supplied in the settings", async () => {
+                const middleware = vi.fn<HttpMiddlewareFn>(async ({ next }) => {
+                    return await next();
+                });
+                const instance = new HttpRouter({
+                    router: defaultHttpRouterAdapter(),
+                    executionContext: new ExecutionContext(
+                        new AlsExecutionContextAdapter(),
+                    ),
+                });
+                instance.group("/admin", () => {
+                    instance.use(middleware);
+                    instance.endpoint({
+                        url: "/panel",
+                        method: ["GET"],
+                        handler: () => HttpRes.text("panel"),
+                    });
+                });
+
+                const response = await instance.fetch(request("/admin/panel"));
+
+                expect(response.status).toBe(200);
+                expect(await response.text()).toBe("panel");
+                expect(middleware).toHaveBeenCalledTimes(1);
             });
         });
     },

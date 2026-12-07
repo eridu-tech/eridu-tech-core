@@ -6,6 +6,8 @@ import { describe, expect, test, vi } from "vitest";
 import { z } from "zod";
 
 import { contextToken } from "@/execution-context/contracts/_module-exports.js";
+import { AlsExecutionContextAdapter } from "@/execution-context/implementations/adapters/als-execution-context-adapter/_module-exports.js";
+import { ExecutionContext } from "@/execution-context/implementations/derivables/_module-exports.js";
 import { FileSize } from "@/file-size/implementations/_module-exports.js";
 import { ValidationFileHttpError } from "@/http-router/contracts/_module-exports.js";
 import { HttpReq } from "@/http-router/implementations/derivables/http-router/http-req/_module.js";
@@ -169,6 +171,9 @@ describe(
                 const handler = vi.fn<HttpHandlerFn>(() => HttpRes.text("ok"));
                 const router = new HttpRouter({
                     router: defaultHttpRouterAdapter(),
+                    executionContext: new ExecutionContext(
+                        new AlsExecutionContextAdapter(),
+                    ),
                 });
                 router.endpoint({
                     url: "/users/:id",
@@ -194,6 +199,9 @@ describe(
                 });
                 const router = new HttpRouter({
                     router: defaultHttpRouterAdapter(),
+                    executionContext: new ExecutionContext(
+                        new AlsExecutionContextAdapter(),
+                    ),
                 });
                 router.use(middleware);
                 router.endpoint({
@@ -226,6 +234,9 @@ describe(
                 });
                 const router = new HttpRouter({
                     router: defaultHttpRouterAdapter(),
+                    executionContext: new ExecutionContext(
+                        new AlsExecutionContextAdapter(),
+                    ),
                     middlewares: wrapRequest,
                 });
                 router.use(middleware);
@@ -256,6 +267,9 @@ describe(
                 const handler = vi.fn<HttpHandlerFn>(() => HttpRes.text("ok"));
                 const router = new HttpRouter({
                     router: defaultHttpRouterAdapter(),
+                    executionContext: new ExecutionContext(
+                        new AlsExecutionContextAdapter(),
+                    ),
                     middlewares: wrapRequest,
                 });
                 router.endpoint({
@@ -292,6 +306,9 @@ describe(
                 });
                 const router = new HttpRouter({
                     router: defaultHttpRouterAdapter(),
+                    executionContext: new ExecutionContext(
+                        new AlsExecutionContextAdapter(),
+                    ),
                     middlewares: wrapRequest,
                 });
                 router.use(middleware);
@@ -327,6 +344,9 @@ describe(
                 const handler = vi.fn<HttpHandlerFn>(() => HttpRes.text("ok"));
                 const router = new HttpRouter({
                     router: defaultHttpRouterAdapter(),
+                    executionContext: new ExecutionContext(
+                        new AlsExecutionContextAdapter(),
+                    ),
                     middlewares: wrapRequest,
                 });
                 router.endpoint({

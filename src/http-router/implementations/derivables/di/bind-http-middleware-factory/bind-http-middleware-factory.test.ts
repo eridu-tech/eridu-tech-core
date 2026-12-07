@@ -30,7 +30,12 @@ function createContainer(): Container {
 }
 
 function createRouter(middleware: HttpMiddleware): HttpRouter {
-    const router = new HttpRouter({ router: defaultHttpRouterAdapter() });
+    const router = new HttpRouter({
+        router: defaultHttpRouterAdapter(),
+        executionContext: new ExecutionContext(
+            new AlsExecutionContextAdapter(),
+        ),
+    });
     router.use(middleware);
     router.endpoint({
         url: "/users",

@@ -1,6 +1,8 @@
 import { describe, expect, test, vi } from "vitest";
 
 import { contextToken } from "@/execution-context/contracts/_module-exports.js";
+import { AlsExecutionContextAdapter } from "@/execution-context/implementations/adapters/als-execution-context-adapter/_module-exports.js";
+import { ExecutionContext } from "@/execution-context/implementations/derivables/_module-exports.js";
 import {
     defaultHttpRouterAdapter,
     HttpRes,
@@ -25,7 +27,12 @@ type ConvertibleMiddleware = MiddlewareFn<[HttpHandlerArgs], Promise<IHttpRes>>;
 const USER = contextToken<string>("USER");
 
 function createRouter(): HttpRouter {
-    const router = new HttpRouter({ router: defaultHttpRouterAdapter() });
+    const router = new HttpRouter({
+        router: defaultHttpRouterAdapter(),
+        executionContext: new ExecutionContext(
+            new AlsExecutionContextAdapter(),
+        ),
+    });
     router.endpoint({
         url: "/other",
         method: ["GET"],

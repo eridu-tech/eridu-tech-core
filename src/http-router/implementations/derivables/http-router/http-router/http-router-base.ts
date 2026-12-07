@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/prefer-return-this-type */
 /**
  * @module HttpRouter
  */
@@ -14,12 +15,15 @@ import type { Router } from "hono/router";
 import type {
     HttpMethod,
     HttpMiddleware,
-    HttpRouteGroup,
     IHttpEndpoint,
     IHttpRouterBase,
 } from "@/http-router/contracts/_module-exports.js";
 import type { RouterEntry } from "@/http-router/implementations/derivables/http-router/http-router/types.js";
+import type { Invocable } from "@/utilities/_module-exports.js";
 
+/**
+ * @internal
+ */
 const DEFAULT_METHODS: Array<HttpMethod> = [
     "CONNECT",
     "DELETE",
@@ -35,10 +39,10 @@ const DEFAULT_METHODS: Array<HttpMethod> = [
 /**
  * @internal
  */
-export class HttpRouterBase implements IHttpRouterBase {
+export class HttpRouterBase {
     readonly #prefix: string;
-    #middlewares: Array<HttpMiddleware>;
     readonly #router: Router<RouterEntry>;
+    #middlewares: Array<HttpMiddleware>;
 
     constructor(
         prefix: string,
@@ -93,11 +97,14 @@ export class HttpRouterBase implements IHttpRouterBase {
         return this;
     }
 
-    group(group: HttpRouteGroup): IHttpRouterBase;
-    group(prefix: string, group: HttpRouteGroup): IHttpRouterBase;
+    group(group: Invocable<[router: HttpRouterBase], void>): IHttpRouterBase;
     group(
-        prefixOrGroup: HttpRouteGroup | string,
-        group?: HttpRouteGroup,
+        prefix: string,
+        group: Invocable<[router: HttpRouterBase], void>,
+    ): IHttpRouterBase;
+    group(
+        prefixOrGroup: Invocable<[router: HttpRouterBase], void> | string,
+        group?: Invocable<[router: HttpRouterBase], void>,
     ): IHttpRouterBase {
         if (isInvocable(prefixOrGroup)) {
             callInvocable(

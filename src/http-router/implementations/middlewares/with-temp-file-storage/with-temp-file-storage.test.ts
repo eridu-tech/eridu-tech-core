@@ -5,6 +5,8 @@
 import { MultipartParseError } from "@remix-run/multipart-parser/future";
 import { beforeEach, describe, expect, test } from "vitest";
 
+import { AlsExecutionContextAdapter } from "@/execution-context/implementations/adapters/als-execution-context-adapter/_module-exports.js";
+import { ExecutionContext } from "@/execution-context/implementations/derivables/_module-exports.js";
 import { FileSize } from "@/file-size/implementations/_module-exports.js";
 import { MemoryFileStorageAdapter } from "@/file-storage/implementations/adapters/memory-file-storage-adapter/_module-exports.js";
 import { MultipartParsingError } from "@/http-router/contracts/temp-file-storage-adapter.errors.js";
@@ -55,6 +57,9 @@ describe(
             let nextId = 0;
             router = new HttpRouter({
                 router: defaultHttpRouterAdapter(),
+                executionContext: new ExecutionContext(
+                    new AlsExecutionContextAdapter(),
+                ),
                 middlewares: withTempFileStorage({
                     adapter: new ToTempFileStorageAdapter(
                         new MemoryFileStorageAdapter(map),
@@ -220,6 +225,9 @@ describe(
         test("Should convert multipartSettings FileSize values into parser byte limits", async () => {
             const limitedRouter = new HttpRouter({
                 router: defaultHttpRouterAdapter(),
+                executionContext: new ExecutionContext(
+                    new AlsExecutionContextAdapter(),
+                ),
                 middlewares: withTempFileStorage({
                     adapter: new ToTempFileStorageAdapter(
                         new MemoryFileStorageAdapter(map),
@@ -251,6 +259,9 @@ describe(
         test("Should pass maxParts to the parser", async () => {
             const limitedRouter = new HttpRouter({
                 router: defaultHttpRouterAdapter(),
+                executionContext: new ExecutionContext(
+                    new AlsExecutionContextAdapter(),
+                ),
                 middlewares: withTempFileStorage({
                     adapter: new ToTempFileStorageAdapter(
                         new MemoryFileStorageAdapter(map),
@@ -337,6 +348,9 @@ describe(
             const errors: Array<unknown> = [];
             const capturingRouter = new HttpRouter({
                 router: defaultHttpRouterAdapter(),
+                executionContext: new ExecutionContext(
+                    new AlsExecutionContextAdapter(),
+                ),
                 middlewares: [
                     async (request, next) => {
                         try {

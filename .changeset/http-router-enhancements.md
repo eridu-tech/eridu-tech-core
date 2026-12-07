@@ -12,6 +12,12 @@ Rework the `http-router` contracts: handler arguments, response helpers, and fil
 - `HttpReq` body readers (`text()`, `json()`, `arrayBuffer()`, `bytes()`, `blob()`, `files()`, `fields`) memoize their result locally, so calling any of them more than once no longer throws a body-already-used error. Repeated calls resolve with the same value (and the same `Blob`/`ArrayBuffer`/`Uint8Array` instance where applicable).
 - `IWinterTcMiddlewareObject` is now an invocable object (`IInvocableObject`) instead of a function type alias, matching what `use()` already supports at runtime through `callInvocable`.
 
+**Route groups**
+
+- `IHttpRouterBase.group` no longer hands the callback a sub-router: both overloads now take an `Invocable<[], void>` — register routes through the same router instance — and the `HttpRouteGroup`, `HttpRouteGroupFn`, and `IHttpRouteGroupObject` types are removed.
+- The group prefix and the inherited middlewares are carried in the execution context while the callback runs, so nesting accumulates prefixes, middleware added inside a group stays inside it, and the scope is restored once the callback returns.
+- `HttpRouterSettings.executionContext` is now required: it is the context that carries that group state, so the router can no longer fall back to an implicit one.
+
 **Responses**
 
 - Response building moves from the injected helpers and the standalone `httpResHelpers` object to static methods on `HttpRes`: `HttpRes.create()`, `HttpRes.fromWebRes(response)`, `HttpRes.text(content)`, `HttpRes.html(content)`, `HttpRes.json(content, schema?)`, `HttpRes.notFound()`, `HttpRes.redirect(url)`, and `HttpRes.permanentRedirect(url)`. The constructor is now private, so use `HttpRes.create()` (or one of the helpers) instead of `new HttpRes()`.
