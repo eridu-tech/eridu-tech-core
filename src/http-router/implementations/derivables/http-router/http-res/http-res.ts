@@ -60,6 +60,10 @@ export class HttpRes implements IHttpRes {
     static fromWebRes(webRes: Response): IHttpRes {
         const res = HttpRes.create();
         for (const [key, value] of webRes.headers) {
+            if (key.toLowerCase() === "set-cookie") {
+                res.appendHeader(key, value);
+                continue;
+            }
             res.setHeader(key, value);
         }
 

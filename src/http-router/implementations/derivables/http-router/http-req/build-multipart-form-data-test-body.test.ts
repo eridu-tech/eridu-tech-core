@@ -2,6 +2,8 @@ import { describe, expect, test } from "vitest";
 
 import { buildMultipartFormDataTestBody } from "@/http-router/implementations/derivables/http-router/http-req/build-multipart-form-data-test-body.js";
 
+import type { TestReqMultipartFormDataBody } from "@/http-router/implementations/derivables/http-router/http-req/build-test-body.js";
+
 describe(
     "function: buildMultipartFormDataTestBody",
     { tags: ["Memory", "Derivables", "Implementations", "HttpRouter"] },
@@ -18,16 +20,18 @@ describe(
                 string,
                 string | ArrayBuffer | Array<string | ArrayBuffer> | undefined
             >,
-        ): Parameters<typeof buildMultipartFormDataTestBody>[1] {
+        ): TestReqMultipartFormDataBody {
             return { type: "multipart/form-data", data };
         }
 
-        test("Should set the multipart content type", () => {
+        test("Should set the content type to null", () => {
             const headers = new Headers();
+
+            headers.set("Content-Type", "application/json");
 
             buildMultipartFormDataTestBody(headers, createBody({}));
 
-            expect(headers.get("content-type")).toBe("multipart/form-data");
+            expect(headers.get("content-type")).toBeNull();
         });
 
         test("Should add text fields", () => {

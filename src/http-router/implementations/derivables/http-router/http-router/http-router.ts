@@ -9,7 +9,7 @@ import { HttpRes } from "@/http-router/implementations/derivables/http-router/ht
 import { createWinterTcRequestHandler } from "@/http-router/implementations/derivables/http-router/http-router/create-request-handler.js";
 import { handleErrors } from "@/http-router/implementations/derivables/http-router/http-router/handle-errors.js";
 import { HttpRouterBase } from "@/http-router/implementations/derivables/http-router/http-router/http-router-base.js";
-import { use } from "@/http-router/implementations/middlewares/_module-exports.js";
+import { use } from "@/http-router/implementations/derivables/http-router/use/_module.js";
 import { isInvocable, resolveOneOrMore } from "@/utilities/_module-exports.js";
 
 import type { Router } from "hono/router";

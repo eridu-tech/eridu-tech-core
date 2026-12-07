@@ -310,8 +310,8 @@ describe(
                     .setFormData({ description: "my file" })
                     .build();
 
-                expect(httpReq.webReq.headers.get("content-type")).toBe(
-                    "multipart/form-data",
+                expect(httpReq.webReq.headers.get("content-type")).toMatch(
+                    /^multipart\/form-data; boundary=/,
                 );
             });
         });

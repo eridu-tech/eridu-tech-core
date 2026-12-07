@@ -1,6 +1,6 @@
 import { describe, expect, test, vi } from "vitest";
 
-import { use } from "@/http-router/implementations/middlewares/use/use.js";
+import { use } from "@/http-router/implementations/derivables/http-router/use/use.js";
 
 import type { WinterTcRequestHandler } from "@/http-router/contracts/_module-exports.js";
 

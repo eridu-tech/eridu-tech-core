@@ -19,6 +19,7 @@ import { ValidationError } from "@/utilities/_module-exports.js";
 import type {
     HttpHandlerFn,
     HttpMiddlewareFn,
+    WinterTcMiddlewareFn,
 } from "@/http-router/contracts/_module-exports.js";
 
 describe(
@@ -134,6 +135,17 @@ describe(
                     .build();
                 expect(httpReq.webReq).toBeInstanceOf(Request);
             });
+            test("Should build a multipart form data body that can be read back", async () => {
+                const httpReq = HttpReq.test("/upload")
+                    .setMethod("POST")
+                    .setFormData({ name: "Ada" })
+                    .build();
+
+                expect(httpReq.webReq.headers.get("content-type")).toMatch(
+                    /^multipart\/form-data; boundary=/,
+                );
+                expect(await httpReq.fields()).toEqual({ name: "Ada" });
+            });
             test("Should handle custom body", () => {
                 const httpReq = HttpReq.test("/custom")
                     .setMethod("POST")
@@ -196,6 +208,138 @@ describe(
                 const { req } = middleware.mock.calls[0]?.[0] ?? {};
                 expect(req?.context.get(token)).toBe("Ada");
                 expect(req?.context).not.toBe(httpReq.context);
+            });
+            test("Should forward the context to a middleware when a Winter TC middleware wraps the request", async () => {
+                const token = contextToken<string>("USER");
+                const httpReq = HttpReq.test("/users/1")
+                    .updateContext((context) => context.add(token, "Ada"))
+                    .build();
+
+                const wrapRequest: WinterTcMiddlewareFn = async (
+                    incoming,
+                    next,
+                ) => {
+                    return await next(new Request(incoming));
+                };
+                const middleware = vi.fn<HttpMiddlewareFn>(async ({ next }) => {
+                    return await next();
+                });
+                const router = new HttpRouter({
+                    router: defaultHttpRouterAdapter(),
+                    middlewares: wrapRequest,
+                });
+                router.use(middleware);
+                router.endpoint({
+                    url: "/users/:id",
+                    method: ["GET"],
+                    handler: () => HttpRes.text("ok"),
+                });
+
+                await router.fetch(httpReq.webReq);
+
+                expect(middleware).toHaveBeenCalledTimes(1);
+                const { req } = middleware.mock.calls[0]?.[0] ?? {};
+                expect(req?.context.get(token)).toBe("Ada");
+            });
+            test("Should forward the context to the handler when a Winter TC middleware wraps the request", async () => {
+                const token = contextToken<string>("USER");
+                const httpReq = HttpReq.test("/users/1")
+                    .updateContext((context) => context.add(token, "Ada"))
+                    .build();
+
+                const wrapRequest: WinterTcMiddlewareFn = async (
+                    incoming,
+                    next,
+                ) => {
+                    return await next(new Request(incoming));
+                };
+                const handler = vi.fn<HttpHandlerFn>(() => HttpRes.text("ok"));
+                const router = new HttpRouter({
+                    router: defaultHttpRouterAdapter(),
+                    middlewares: wrapRequest,
+                });
+                router.endpoint({
+                    url: "/users/:id",
+                    method: ["GET"],
+                    handler,
+                });
+
+                await router.fetch(httpReq.webReq);
+
+                expect(handler).toHaveBeenCalledTimes(1);
+                const { req } = handler.mock.calls[0]?.[0] ?? {};
+                expect(req?.context.get(token)).toBe("Ada");
+            });
+            test("Should preserve the context for a middleware when a Winter TC middleware wraps the request", async () => {
+                const token = contextToken<string>("USER");
+                const httpReq = HttpReq.test("/users/1")
+                    .updateContext((context) => context.add(token, "Ada"))
+                    .build();
+
+                const wrapRequest: WinterTcMiddlewareFn = async (
+                    incoming,
+                    next,
+                ) => {
+                    return await next(
+                        new Request(incoming.url, {
+                            method: incoming.method,
+                            body: incoming.body,
+                        }),
+                    );
+                };
+                const middleware = vi.fn<HttpMiddlewareFn>(async ({ next }) => {
+                    return await next();
+                });
+                const router = new HttpRouter({
+                    router: defaultHttpRouterAdapter(),
+                    middlewares: wrapRequest,
+                });
+                router.use(middleware);
+                router.endpoint({
+                    url: "/users/:id",
+                    method: ["GET"],
+                    handler: () => HttpRes.text("ok"),
+                });
+
+                await router.fetch(httpReq.webReq);
+
+                expect(middleware).toHaveBeenCalledTimes(1);
+                const { req } = middleware.mock.calls[0]?.[0] ?? {};
+                expect(req?.context.get(token)).toBe("Ada");
+            });
+            test("Should preserve the context for the handler when a Winter TC middleware wraps the request", async () => {
+                const token = contextToken<string>("USER");
+                const httpReq = HttpReq.test("/users/1")
+                    .updateContext((context) => context.add(token, "Ada"))
+                    .build();
+
+                const wrapRequest: WinterTcMiddlewareFn = async (
+                    incoming,
+                    next,
+                ) => {
+                    return await next(
+                        new Request(incoming.url, {
+                            method: incoming.method,
+                            body: incoming.body,
+                        }),
+                    );
+                };
+                const handler = vi.fn<HttpHandlerFn>(() => HttpRes.text("ok"));
+                const router = new HttpRouter({
+                    router: defaultHttpRouterAdapter(),
+                    middlewares: wrapRequest,
+                });
+                router.endpoint({
+                    url: "/users/:id",
+                    method: ["GET"],
+                    handler,
+                });
+
+                await router.fetch(httpReq.webReq);
+
+                expect(handler).toHaveBeenCalledTimes(1);
+                const { req } = handler.mock.calls[0]?.[0] ?? {};
+                expect(req?.context.get(token)).toBe("Ada");
             });
         });
         describe("property: method", () => {

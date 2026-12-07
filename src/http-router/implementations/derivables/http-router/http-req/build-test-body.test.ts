@@ -51,7 +51,7 @@ describe(
 
             expect(result).toBeInstanceOf(FormData);
             expect((result as FormData).get("name")).toBe("Ada");
-            expect(headers.get("content-type")).toBe("multipart/form-data");
+            expect(headers.get("content-type")).toBeNull();
         });
 
         test("Should return custom body data as-is", () => {

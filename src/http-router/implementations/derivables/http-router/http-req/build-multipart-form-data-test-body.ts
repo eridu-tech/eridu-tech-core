@@ -30,11 +30,14 @@ export function buildMultipartFormDataTestBody(
             formData.set(key, toFormDataValue(key, value));
         }
     }
-    finalHeaders.set("Content-Type", "multipart/form-data");
+    finalHeaders.delete("Content-Type");
 
     return formData;
 }
 
+/**
+ * @internal
+ */
 function toFormDataValue(
     fieldName: string,
     value: string | ArrayBuffer,

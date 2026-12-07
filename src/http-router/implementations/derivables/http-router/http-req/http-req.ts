@@ -56,7 +56,7 @@ const CONTEXT_SYMBOL = Symbol("REQUEST_CONTEXT");
 /**
  * @internal
  */
-function attachContext(request: Request, context: IContext): Request {
+export function attachContext(request: Request, context: IContext): Request {
     // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
     (request as any)[CONTEXT_SYMBOL] = context;
     return request;

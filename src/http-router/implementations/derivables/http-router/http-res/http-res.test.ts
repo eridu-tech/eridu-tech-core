@@ -691,6 +691,22 @@ describe(
 
                 expect(webRes.status).toBe(201);
             });
+
+            test("Should set multiple cookies", () => {
+                const webRes = new Response("body");
+
+                const res = HttpRes.fromWebRes(webRes);
+                res.putCookie("session", "abc123");
+                res.putCookie("theme", "dark");
+
+                const testRes = res.buildWebRes();
+                const cookies = testRes.headers.getSetCookie();
+                console.log(testRes.headers.get("Set-Cookie"));
+
+                expect(cookies).toHaveLength(2);
+                expect(cookies[0]).toContain("session=abc123");
+                expect(cookies[1]).toContain("theme=dark");
+            });
         });
     },
 );
