@@ -26,3 +26,10 @@ Rework the `http-router` contracts: handler arguments, response helpers, and fil
 - `StaticFileDef`: `fileSize` is replaced by `maxFileSize` (`IFileSize | null`, where `null` means no limit); `contentType` accepts `string | RegExp | FileStringValidator`; `name` accepts `RegExp | FileStringValidator`; `optional` defaults to `false`, `min` to `1` (`0` when optional), and `max` to `1`.
 - New `FileStringValidator` and `FileValidationResult` types for custom content-type and file-name validators, and `DynamicFileDef` now receives an `IHttpFileCollection | null` (`null` when the field has no uploads).
 - `RawFormData` maps each field to `OneOrArray<string | IHttpFile>`, so a field can mix text values and file uploads.
+
+**Testing requests**
+
+- `HttpReq.test(url)` now returns a `TestHttpReqBuilder` instead of a ready `IHttpReq`. The builder starts as a `GET` request to the given path and offers chainable `set*`, `add*`, and `remove*` methods for the http method, hostname, path params, search params, headers, cookies, and context, plus `setJson`, `setFormUrlEncoded`, `setFormData`, and `setBody` for the body variants. Call `build()` to get the `IHttpReq`.
+- Every builder method returns a new builder and never mutates the one it was called on, so partial setups can safely be shared and extended between tests.
+- `updateContext(fn)` sets and manipulates the `IHttpReq.context`, so tests can seed request values such as the current active user without a real auth flow.
+- `HttpReq.test` no longer accepts a settings object, and the builder removes the boilerplate of hand-crafting a web `Request` — encoding the body, setting the matching `Content-Type`, building the URL from a hostname and search params, and serializing cookies — for every test that needs a request.

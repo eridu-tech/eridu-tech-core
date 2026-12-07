@@ -85,7 +85,6 @@ export class HttpReq implements IHttpReq {
     /**
      * Creates an `HttpReq` instance from a standard Web API `Request` object.
      *
-     * @param settings - The request to wrap and its pre-resolved path parameters.
      * @returns A new `IHttpReq` instance wrapping the request.
      */
     static fromWebReq(
