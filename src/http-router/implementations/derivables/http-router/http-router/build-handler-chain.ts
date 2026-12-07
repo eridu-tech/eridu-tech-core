@@ -29,9 +29,8 @@ export async function buildHandlerChain(
     middlewareMatches: Array<MiddlewareMatch>,
 ): Promise<IHttpRes> {
     const endpoint = endpointMatch[0].endpoint;
-    const httpReq = HttpReq.fromWebReq({
-        request,
-        _rawParams: rawParams,
+    const httpReq = HttpReq.fromWebReq(request, {
+        internalRawParams: rawParams,
     });
 
     const handlerArgs: HttpHandlerArgs = { req: httpReq };

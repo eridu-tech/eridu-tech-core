@@ -34,14 +34,18 @@ import type {
 } from "@/http-router/contracts/_module-exports.js";
 
 /**
- * Settings for creating an {@link HttpReq} from a standard Web API `Request`.
- *
- * IMPORT_PATH: `"eridu-tech/http-router"`
- * @group Implementations
+ * @internal
  */
 export type FromWebReqSettings = {
-    request: Request;
-    _rawParams?: StringInputs;
+    /**
+     * @internal
+     */
+    internalRawParams?: StringInputs;
+
+    /**
+     * @internal
+     */
+    internalContext?: IContext;
 };
 
 /**
@@ -62,9 +66,18 @@ export class HttpReq implements IHttpReq {
      * @param settings - The request to wrap and its pre-resolved path parameters.
      * @returns A new `IHttpReq` instance wrapping the request.
      */
-    static fromWebReq(settings: FromWebReqSettings): IHttpReq {
-        const { request, _rawParams = {} } = settings;
-        return new HttpReq(request, new Context(new Map()), _rawParams);
+    static fromWebReq(
+        request: Request,
+        /**
+         * @internal
+         */
+        settings: FromWebReqSettings = {},
+    ): IHttpReq {
+        const {
+            internalRawParams = {},
+            internalContext = new Context(new Map()),
+        } = settings;
+        return new HttpReq(request, internalContext, internalRawParams);
     }
 
     /**

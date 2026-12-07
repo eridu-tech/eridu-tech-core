@@ -19,21 +19,20 @@ describe(
                 const request = new Request("https://example.com/api/test", {
                     method: "POST",
                 });
-                const httpReq = HttpReq.fromWebReq({ request });
+                const httpReq = HttpReq.fromWebReq(request);
                 expect(httpReq.method).toBe("POST");
                 expect(httpReq.url).toBe("https://example.com/api/test");
             });
             test("Should include raw params when provided", () => {
                 const request = new Request("https://example.com/users/42");
-                const httpReq = HttpReq.fromWebReq({
-                    request,
-                    _rawParams: { id: "42" },
+                const httpReq = HttpReq.fromWebReq(request, {
+                    internalRawParams: { id: "42" },
                 });
                 expect(httpReq.params()).toEqual({ id: "42" });
             });
             test("Should return empty params when _rawParams is not provided", () => {
                 const request = new Request("https://example.com/test");
-                const httpReq = HttpReq.fromWebReq({ request });
+                const httpReq = HttpReq.fromWebReq(request);
                 expect(httpReq.params()).toEqual({});
             });
         });
@@ -144,14 +143,14 @@ describe(
                 const request = new Request("https://example.com/test", {
                     method: "DELETE",
                 });
-                const httpReq = HttpReq.fromWebReq({ request });
+                const httpReq = HttpReq.fromWebReq(request);
                 expect(httpReq.method).toBe("DELETE");
             });
         });
         describe("property: url", () => {
             test("Should return the full request URL", () => {
                 const request = new Request("https://example.com/path?query=1");
-                const httpReq = HttpReq.fromWebReq({ request });
+                const httpReq = HttpReq.fromWebReq(request);
                 expect(httpReq.url).toBe("https://example.com/path?query=1");
             });
         });
@@ -161,7 +160,7 @@ describe(
                 const request = new Request("https://example.com/test", {
                     signal: controller.signal,
                 });
-                const httpReq = HttpReq.fromWebReq({ request });
+                const httpReq = HttpReq.fromWebReq(request);
                 expect(httpReq.signal).toBeInstanceOf(AbortSignal);
                 expect(httpReq.signal.aborted).toBe(false);
             });
@@ -169,14 +168,14 @@ describe(
         describe("property: webReq", () => {
             test("Should return the underlying Request object", () => {
                 const request = new Request("https://example.com/test");
-                const httpReq = HttpReq.fromWebReq({ request });
+                const httpReq = HttpReq.fromWebReq(request);
                 expect(httpReq.webReq).toBe(request);
             });
         });
         describe("property: readableStream", () => {
             test("Should return null for GET requests with no body", () => {
                 const request = new Request("https://example.com/test");
-                const httpReq = HttpReq.fromWebReq({ request });
+                const httpReq = HttpReq.fromWebReq(request);
                 expect(httpReq.readableStream).toBeNull();
             });
             test("Should return a ReadableStream for requests with a body", () => {
@@ -184,7 +183,7 @@ describe(
                     method: "POST",
                     body: "data",
                 });
-                const httpReq = HttpReq.fromWebReq({ request });
+                const httpReq = HttpReq.fromWebReq(request);
                 expect(httpReq.readableStream).toBeInstanceOf(ReadableStream);
             });
         });
@@ -195,7 +194,7 @@ describe(
                     body: JSON.stringify({ a: 1 }),
                 });
                 const jsonSpy = vi.spyOn(request, "json");
-                const httpReq = HttpReq.fromWebReq({ request });
+                const httpReq = HttpReq.fromWebReq(request);
 
                 const json = await httpReq.json();
 
@@ -207,7 +206,7 @@ describe(
                     method: "POST",
                     body: JSON.stringify({ key: "value" }),
                 });
-                const httpReq = HttpReq.fromWebReq({ request });
+                const httpReq = HttpReq.fromWebReq(request);
                 const json = await httpReq.json(z.object({ key: z.string() }));
                 expect(json).toEqual({ key: "value" });
             });
@@ -216,7 +215,7 @@ describe(
                     method: "POST",
                     body: JSON.stringify({ key: "value" }),
                 });
-                const httpReq = HttpReq.fromWebReq({ request });
+                const httpReq = HttpReq.fromWebReq(request);
                 const result = httpReq.json(
                     z.object({ key: z.string().min(10) }),
                 );
@@ -228,7 +227,7 @@ describe(
                     body: JSON.stringify({ a: 1 }),
                 });
                 const jsonSpy = vi.spyOn(request, "json");
-                const httpReq = HttpReq.fromWebReq({ request });
+                const httpReq = HttpReq.fromWebReq(request);
 
                 const first = await httpReq.json();
                 const second = await httpReq.json();
@@ -243,7 +242,7 @@ describe(
                     body: JSON.stringify({ key: "value" }),
                 });
                 const jsonSpy = vi.spyOn(request, "json");
-                const httpReq = HttpReq.fromWebReq({ request });
+                const httpReq = HttpReq.fromWebReq(request);
 
                 const first = await httpReq.json(z.object({ key: z.string() }));
                 const second = await httpReq.json(
@@ -265,7 +264,7 @@ describe(
                         "Content-Type": "application/x-www-form-urlencoded",
                     },
                 });
-                const httpReq = HttpReq.fromWebReq({ request });
+                const httpReq = HttpReq.fromWebReq(request);
                 const data = await httpReq.formData();
                 expect(data["name"]).toBe("John");
             });
@@ -276,7 +275,7 @@ describe(
                         "Content-Type": "application/x-www-form-urlencoded",
                     },
                 });
-                const httpReq = HttpReq.fromWebReq({ request });
+                const httpReq = HttpReq.fromWebReq(request);
                 const data = await httpReq.formData();
                 expect(Object.keys(data)).toHaveLength(0);
             });
@@ -291,7 +290,7 @@ describe(
                         "Content-Type": "application/x-www-form-urlencoded",
                     },
                 });
-                const httpReq = HttpReq.fromWebReq({ request });
+                const httpReq = HttpReq.fromWebReq(request);
                 const fields = await httpReq.fields(
                     z.object({ name: z.string() }),
                 );
@@ -306,7 +305,7 @@ describe(
                         "Content-Type": "application/x-www-form-urlencoded",
                     },
                 });
-                const httpReq = HttpReq.fromWebReq({ request });
+                const httpReq = HttpReq.fromWebReq(request);
                 const result = httpReq.fields(
                     z.object({ name: z.string().min(10) }),
                 );
@@ -343,18 +342,18 @@ describe(
                 });
             }
             test("Should pass when the file content type matches", async () => {
-                const httpReq = HttpReq.fromWebReq({
-                    request: createRequest({ avatar: createFile() }),
-                });
+                const httpReq = HttpReq.fromWebReq(
+                    createRequest({ avatar: createFile() }),
+                );
                 const files = await httpReq.files({
                     avatar: { contentType: "image/png" },
                 });
                 expect(files.getOrFail("avatar").size()).toBe(1);
             });
             test("Should throw when the file content type does not match", async () => {
-                const httpReq = HttpReq.fromWebReq({
-                    request: createRequest({ avatar: createFile() }),
-                });
+                const httpReq = HttpReq.fromWebReq(
+                    createRequest({ avatar: createFile() }),
+                );
                 await expect(
                     httpReq.files({
                         avatar: { contentType: "application/pdf" },
@@ -371,18 +370,18 @@ describe(
                 );
             });
             test("Should pass when the file size is within the limit", async () => {
-                const httpReq = HttpReq.fromWebReq({
-                    request: createRequest({ avatar: createFile() }),
-                });
+                const httpReq = HttpReq.fromWebReq(
+                    createRequest({ avatar: createFile() }),
+                );
                 const files = await httpReq.files({
                     avatar: { maxFileSize: FileSize.fromBytes(100) },
                 });
                 expect(files.getOrFail("avatar").size()).toBe(1);
             });
             test("Should throw when the file size exceeds the limit", async () => {
-                const httpReq = HttpReq.fromWebReq({
-                    request: createRequest({ avatar: createFile() }),
-                });
+                const httpReq = HttpReq.fromWebReq(
+                    createRequest({ avatar: createFile() }),
+                );
                 await expect(
                     httpReq.files({
                         avatar: { maxFileSize: FileSize.fromBytes(1) },
@@ -399,18 +398,18 @@ describe(
                 );
             });
             test("Should pass when the file name matches the pattern", async () => {
-                const httpReq = HttpReq.fromWebReq({
-                    request: createRequest({ avatar: createFile("photo.png") }),
-                });
+                const httpReq = HttpReq.fromWebReq(
+                    createRequest({ avatar: createFile("photo.png") }),
+                );
                 const files = await httpReq.files({
                     avatar: { name: /\.png$/ },
                 });
                 expect(files.getOrFail("avatar").size()).toBe(1);
             });
             test("Should throw when the file name does not match the pattern", async () => {
-                const httpReq = HttpReq.fromWebReq({
-                    request: createRequest({ avatar: createFile("photo.png") }),
-                });
+                const httpReq = HttpReq.fromWebReq(
+                    createRequest({ avatar: createFile("photo.png") }),
+                );
                 await expect(
                     httpReq.files({ avatar: { name: /\.jpg$/ } }),
                 ).rejects.toThrow(ValidationFileHttpError);
@@ -423,20 +422,20 @@ describe(
                 );
             });
             test("Should pass when the minimum number of files is met", async () => {
-                const httpReq = HttpReq.fromWebReq({
-                    request: createRequest({
+                const httpReq = HttpReq.fromWebReq(
+                    createRequest({
                         avatar: [createFile("a.png"), createFile("b.png")],
                     }),
-                });
+                );
                 const files = await httpReq.files({
                     avatar: { min: 2, max: 2 },
                 });
                 expect(files.getOrFail("avatar").size()).toBe(2);
             });
             test("Should throw when fewer files than the minimum are uploaded", async () => {
-                const httpReq = HttpReq.fromWebReq({
-                    request: createRequest({ avatar: createFile() }),
-                });
+                const httpReq = HttpReq.fromWebReq(
+                    createRequest({ avatar: createFile() }),
+                );
                 await expect(
                     httpReq.files({ avatar: { min: 2 } }),
                 ).rejects.toThrow(ValidationFileHttpError);
@@ -449,18 +448,18 @@ describe(
                 );
             });
             test("Should pass when the maximum number of files is not exceeded", async () => {
-                const httpReq = HttpReq.fromWebReq({
-                    request: createRequest({ avatar: createFile() }),
-                });
+                const httpReq = HttpReq.fromWebReq(
+                    createRequest({ avatar: createFile() }),
+                );
                 const files = await httpReq.files({ avatar: { max: 1 } });
                 expect(files.getOrFail("avatar").size()).toBe(1);
             });
             test("Should throw when more files than the maximum are uploaded", async () => {
-                const httpReq = HttpReq.fromWebReq({
-                    request: createRequest({
+                const httpReq = HttpReq.fromWebReq(
+                    createRequest({
                         avatar: [createFile("a.png"), createFile("b.png")],
                     }),
-                });
+                );
                 await expect(
                     httpReq.files({ avatar: { max: 1 } }),
                 ).rejects.toThrow(ValidationFileHttpError);
@@ -479,34 +478,34 @@ describe(
                     method: "POST",
                     body: formData,
                 });
-                const httpReq = HttpReq.fromWebReq({ request });
+                const httpReq = HttpReq.fromWebReq(request);
                 const files = await httpReq.files({
                     avatar: { optional: true },
                 });
                 expect(files.get("avatar")).toBeNull();
             });
             test("Should pass when a required file is present", async () => {
-                const httpReq = HttpReq.fromWebReq({
-                    request: createRequest({ avatar: createFile() }),
-                });
+                const httpReq = HttpReq.fromWebReq(
+                    createRequest({ avatar: createFile() }),
+                );
                 const files = await httpReq.files({
                     avatar: { optional: false },
                 });
                 expect(files.getOrFail("avatar").size()).toBe(1);
             });
             test("Should pass when a dynamic definition returns null", async () => {
-                const httpReq = HttpReq.fromWebReq({
-                    request: createRequest({ avatar: createFile() }),
-                });
+                const httpReq = HttpReq.fromWebReq(
+                    createRequest({ avatar: createFile() }),
+                );
                 const files = await httpReq.files({
                     avatar: () => null,
                 });
                 expect(files.getOrFail("avatar").size()).toBe(1);
             });
             test("Should throw when a dynamic definition returns a message", async () => {
-                const httpReq = HttpReq.fromWebReq({
-                    request: createRequest({ avatar: createFile() }),
-                });
+                const httpReq = HttpReq.fromWebReq(
+                    createRequest({ avatar: createFile() }),
+                );
                 await expect(
                     httpReq.files({ avatar: () => "Invalid file" }),
                 ).rejects.toThrow(ValidationFileHttpError);
@@ -519,12 +518,12 @@ describe(
                 );
             });
             test("Should validate multiple fields with static and dynamic definitions", async () => {
-                const httpReq = HttpReq.fromWebReq({
-                    request: createRequest({
+                const httpReq = HttpReq.fromWebReq(
+                    createRequest({
                         avatar: createFile("avatar.png"),
                         docs: createFile("doc.pdf", "application/pdf"),
                     }),
-                });
+                );
                 const files = await httpReq.files({
                     avatar: { name: /\.png$/ },
                     docs: (collection) =>
@@ -534,9 +533,9 @@ describe(
                 expect(files.getOrFail("docs").size()).toBe(1);
             });
             test("Should pass through a field with an undefined definition", async () => {
-                const httpReq = HttpReq.fromWebReq({
-                    request: createRequest({ avatar: createFile() }),
-                });
+                const httpReq = HttpReq.fromWebReq(
+                    createRequest({ avatar: createFile() }),
+                );
                 const files = await httpReq.files({ avatar: undefined });
                 expect(files.getOrFail("avatar").size()).toBe(1);
             });
@@ -544,31 +543,28 @@ describe(
         describe("method: params", () => {
             test("Should return the raw path parameters", () => {
                 const request = new Request("https://example.com/users/42");
-                const httpReq = HttpReq.fromWebReq({
-                    request,
-                    _rawParams: { id: "42" },
+                const httpReq = HttpReq.fromWebReq(request, {
+                    internalRawParams: { id: "42" },
                 });
                 expect(httpReq.params()).toEqual({ id: "42" });
             });
             test("Should return an empty object when no params were provided", () => {
                 const request = new Request("https://example.com/test");
-                const httpReq = HttpReq.fromWebReq({ request });
+                const httpReq = HttpReq.fromWebReq(request);
                 expect(httpReq.params()).toEqual({});
             });
             test("Should validate params against a schema", () => {
                 const request = new Request("https://example.com/users/42");
-                const httpReq = HttpReq.fromWebReq({
-                    request,
-                    _rawParams: { id: "42" },
+                const httpReq = HttpReq.fromWebReq(request, {
+                    internalRawParams: { id: "42" },
                 });
                 const params = httpReq.params(z.object({ id: z.string() }));
                 expect(params).toEqual({ id: "42" });
             });
             test("Should throw ValidationError when validation fails", () => {
                 const request = new Request("https://example.com/users/42");
-                const httpReq = HttpReq.fromWebReq({
-                    request,
-                    _rawParams: { id: "42" },
+                const httpReq = HttpReq.fromWebReq(request, {
+                    internalRawParams: { id: "42" },
                 });
                 expect(() =>
                     httpReq.params(z.object({ id: z.string().min(5) })),
@@ -580,7 +576,7 @@ describe(
                 const request = new Request(
                     "https://example.com/search?q=hello&page=1",
                 );
-                const httpReq = HttpReq.fromWebReq({ request });
+                const httpReq = HttpReq.fromWebReq(request);
                 const sp = httpReq.searchParams();
                 expect(sp["q"]).toBe("hello");
                 expect(sp["page"]).toBe("1");
@@ -589,21 +585,21 @@ describe(
                 const request = new Request(
                     "https://example.com/search?tag=a&tag=b",
                 );
-                const httpReq = HttpReq.fromWebReq({ request });
+                const httpReq = HttpReq.fromWebReq(request);
                 const sp = httpReq.searchParams();
                 expect(Array.isArray(sp["tag"])).toBe(true);
                 expect(sp["tag"]).toEqual(["a", "b"]);
             });
             test("Should return an empty object when there are no query parameters", () => {
                 const request = new Request("https://example.com/test");
-                const httpReq = HttpReq.fromWebReq({ request });
+                const httpReq = HttpReq.fromWebReq(request);
                 expect(httpReq.searchParams()).toEqual({});
             });
             test("Should validate query parameters against a schema", () => {
                 const request = new Request(
                     "https://example.com/search?q=hello",
                 );
-                const httpReq = HttpReq.fromWebReq({ request });
+                const httpReq = HttpReq.fromWebReq(request);
                 const params = httpReq.searchParams(
                     z.object({ q: z.string() }),
                 );
@@ -613,7 +609,7 @@ describe(
                 const request = new Request(
                     "https://example.com/search?q=hello",
                 );
-                const httpReq = HttpReq.fromWebReq({ request });
+                const httpReq = HttpReq.fromWebReq(request);
                 expect(() =>
                     httpReq.searchParams(z.object({ q: z.string().min(10) })),
                 ).toThrow(ValidationError);
@@ -624,7 +620,7 @@ describe(
                 const request = new Request("https://example.com/test", {
                     headers: { "x-custom": "myvalue" },
                 });
-                const httpReq = HttpReq.fromWebReq({ request });
+                const httpReq = HttpReq.fromWebReq(request);
                 const headers = httpReq.headers();
                 expect(headers["x-custom"]).toBe("myvalue");
             });
@@ -632,7 +628,7 @@ describe(
                 const request = new Request("https://example.com/test", {
                     headers: { "x-custom": "myvalue" },
                 });
-                const httpReq = HttpReq.fromWebReq({ request });
+                const httpReq = HttpReq.fromWebReq(request);
                 const headers = httpReq.headers(
                     z.object({ "x-custom": z.string() }),
                 );
@@ -642,7 +638,7 @@ describe(
                 const request = new Request("https://example.com/test", {
                     headers: { "x-custom": "myvalue" },
                 });
-                const httpReq = HttpReq.fromWebReq({ request });
+                const httpReq = HttpReq.fromWebReq(request);
                 expect(() =>
                     httpReq.headers(
                         z.object({ "x-custom": z.string().min(10) }),
@@ -655,7 +651,7 @@ describe(
                 const request = new Request("https://example.com/test", {
                     headers: { Cookie: "session=abc123; theme=dark" },
                 });
-                const httpReq = HttpReq.fromWebReq({ request });
+                const httpReq = HttpReq.fromWebReq(request);
                 expect(httpReq.cookies()).toEqual({
                     session: "abc123",
                     theme: "dark",
@@ -663,14 +659,14 @@ describe(
             });
             test("Should return an empty object when there is no Cookie header", () => {
                 const request = new Request("https://example.com/test");
-                const httpReq = HttpReq.fromWebReq({ request });
+                const httpReq = HttpReq.fromWebReq(request);
                 expect(httpReq.cookies()).toEqual({});
             });
             test("Should validate cookies against a schema", () => {
                 const request = new Request("https://example.com/test", {
                     headers: { Cookie: "session=abc123" },
                 });
-                const httpReq = HttpReq.fromWebReq({ request });
+                const httpReq = HttpReq.fromWebReq(request);
                 const cookies = httpReq.cookies(
                     z.object({ session: z.string() }),
                 );
@@ -680,7 +676,7 @@ describe(
                 const request = new Request("https://example.com/test", {
                     headers: { Cookie: "session=abc123" },
                 });
-                const httpReq = HttpReq.fromWebReq({ request });
+                const httpReq = HttpReq.fromWebReq(request);
                 expect(() =>
                     httpReq.cookies(z.object({ session: z.string().min(10) })),
                 ).toThrow(ValidationError);
@@ -693,7 +689,7 @@ describe(
                     body: "hello world",
                 });
                 const textSpy = vi.spyOn(request, "text");
-                const httpReq = HttpReq.fromWebReq({ request });
+                const httpReq = HttpReq.fromWebReq(request);
 
                 const result = await httpReq.text();
 
@@ -706,7 +702,7 @@ describe(
                     body: "hello world",
                 });
                 const textSpy = vi.spyOn(request, "text");
-                const httpReq = HttpReq.fromWebReq({ request });
+                const httpReq = HttpReq.fromWebReq(request);
 
                 const first = await httpReq.text();
                 const second = await httpReq.text();
@@ -723,7 +719,7 @@ describe(
                     body: "data",
                 });
                 const bytesSpy = vi.spyOn(request, "bytes");
-                const httpReq = HttpReq.fromWebReq({ request });
+                const httpReq = HttpReq.fromWebReq(request);
 
                 const bytes = await httpReq.bytes();
 
@@ -736,7 +732,7 @@ describe(
                     body: "data",
                 });
                 const bytesSpy = vi.spyOn(request, "bytes");
-                const httpReq = HttpReq.fromWebReq({ request });
+                const httpReq = HttpReq.fromWebReq(request);
 
                 const first = await httpReq.bytes();
                 const second = await httpReq.bytes();
@@ -752,7 +748,7 @@ describe(
                     body: "data",
                 });
                 const abSpy = vi.spyOn(request, "arrayBuffer");
-                const httpReq = HttpReq.fromWebReq({ request });
+                const httpReq = HttpReq.fromWebReq(request);
 
                 const buffer = await httpReq.arrayBuffer();
 
@@ -765,7 +761,7 @@ describe(
                     body: "data",
                 });
                 const abSpy = vi.spyOn(request, "arrayBuffer");
-                const httpReq = HttpReq.fromWebReq({ request });
+                const httpReq = HttpReq.fromWebReq(request);
 
                 const first = await httpReq.arrayBuffer();
                 const second = await httpReq.arrayBuffer();
@@ -781,7 +777,7 @@ describe(
                     body: "blob data",
                 });
                 const blobSpy = vi.spyOn(request, "blob");
-                const httpReq = HttpReq.fromWebReq({ request });
+                const httpReq = HttpReq.fromWebReq(request);
 
                 const blob = await httpReq.blob();
 
@@ -794,7 +790,7 @@ describe(
                     body: "blob data",
                 });
                 const blobSpy = vi.spyOn(request, "blob");
-                const httpReq = HttpReq.fromWebReq({ request });
+                const httpReq = HttpReq.fromWebReq(request);
 
                 const first = await httpReq.blob();
                 const second = await httpReq.blob();
@@ -809,7 +805,7 @@ describe(
                     method: "POST",
                     body: "stream content",
                 });
-                const httpReq = HttpReq.fromWebReq({ request });
+                const httpReq = HttpReq.fromWebReq(request);
 
                 let collected = "";
                 for await (const chunk of httpReq) {
