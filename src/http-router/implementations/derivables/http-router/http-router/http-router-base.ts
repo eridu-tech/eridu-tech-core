@@ -37,7 +37,7 @@ const DEFAULT_METHODS: Array<HttpMethod> = [
  */
 export class HttpRouterBase implements IHttpRouterBase {
     readonly #prefix: string;
-    readonly #middlewares: Array<HttpMiddleware>;
+    #middlewares: Array<HttpMiddleware>;
     readonly #router: Router<RouterEntry>;
 
     constructor(
@@ -51,7 +51,7 @@ export class HttpRouterBase implements IHttpRouterBase {
     }
 
     use(middleware: HttpMiddleware): IHttpRouterBase {
-        this.#middlewares.push(middleware);
+        this.#middlewares = [...this.#middlewares, middleware];
         return this;
     }
 

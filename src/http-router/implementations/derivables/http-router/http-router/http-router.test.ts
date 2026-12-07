@@ -22,6 +22,7 @@ import {
 } from "@/http-router/implementations/derivables/http-router/http-router/_module.js";
 
 import type {
+    HttpMiddlewareFn,
     IHttpRouter,
     WinterTcMiddleware,
     WinterTcRequestHandler,
@@ -3015,6 +3016,64 @@ describe(
                 ).text();
 
                 expect(seen).toEqual(["group-middleware", "group-middleware"]);
+            });
+            test("Should not leak middleware registered inside a group into root routes registered afterwards", async () => {
+                const groupMiddleware = vi.fn<HttpMiddlewareFn>(
+                    async ({ next }) => {
+                        return await next();
+                    },
+                );
+                const instance = createRouter();
+                instance.group("/admin", (admin) => {
+                    admin.use(groupMiddleware);
+                    admin.endpoint({
+                        url: "/panel",
+                        method: ["GET"],
+                        handler: () => HttpRes.text("panel"),
+                    });
+                });
+                instance.endpoint({
+                    url: "/public",
+                    method: ["GET"],
+                    handler: () => HttpRes.text("public"),
+                });
+
+                await (await instance.fetch(request("/admin/panel"))).text();
+                expect(groupMiddleware).toHaveBeenCalledTimes(1);
+
+                await (await instance.fetch(request("/public"))).text();
+
+                expect(groupMiddleware).toHaveBeenCalledTimes(1);
+            });
+            test("Should not leak middleware registered inside a group into sibling groups registered afterwards", async () => {
+                const groupMiddleware = vi.fn<HttpMiddlewareFn>(
+                    async ({ next }) => {
+                        return await next();
+                    },
+                );
+                const instance = createRouter();
+                instance.group("/admin", (admin) => {
+                    admin.use(groupMiddleware);
+                    admin.endpoint({
+                        url: "/panel",
+                        method: ["GET"],
+                        handler: () => HttpRes.text("panel"),
+                    });
+                });
+                instance.group("/shop", (shop) => {
+                    shop.endpoint({
+                        url: "/cart",
+                        method: ["GET"],
+                        handler: () => HttpRes.text("cart"),
+                    });
+                });
+
+                await (await instance.fetch(request("/admin/panel"))).text();
+                expect(groupMiddleware).toHaveBeenCalledTimes(1);
+
+                await (await instance.fetch(request("/shop/cart"))).text();
+
+                expect(groupMiddleware).toHaveBeenCalledTimes(1);
             });
             test("Throw a TypeError when group is called without any arguments", () => {
                 const instance = createRouter();
