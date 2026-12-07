@@ -2,7 +2,7 @@ import { TrieRouter } from "hono/router/trie-router";
 import { describe, expect, test } from "vitest";
 
 import { HttpRes } from "@/http-router/implementations/derivables/http-router/http-res/_module.js";
-import { createRequestHandler } from "@/http-router/implementations/derivables/http-router/http-router/create-request-handler.js";
+import { createWinterTcRequestHandler } from "@/http-router/implementations/derivables/http-router/http-router/create-request-handler.js";
 
 import type {
     EndpointEntry,
@@ -39,7 +39,9 @@ describe(
         }
 
         test("Should respond with 404 when no route matches", async () => {
-            const handler = createRequestHandler(new TrieRouter<RouterEntry>());
+            const handler = createWinterTcRequestHandler(
+                new TrieRouter<RouterEntry>(),
+            );
 
             const response = await handler(createRequest("/missing"));
 
@@ -49,7 +51,7 @@ describe(
         test("Should respond with the endpoint response", async () => {
             const router = new TrieRouter<RouterEntry>();
             router.add("get", "/users/:id", createEndpoint());
-            const handler = createRequestHandler(router);
+            const handler = createWinterTcRequestHandler(router);
 
             const response = await handler(createRequest());
 
@@ -61,7 +63,7 @@ describe(
             const router = new TrieRouter<RouterEntry>();
             router.add("get", "/users/:id", createMiddleware());
             router.add("get", "/users/:id", createEndpoint());
-            const handler = createRequestHandler(router);
+            const handler = createWinterTcRequestHandler(router);
 
             const response = await handler(createRequest());
 

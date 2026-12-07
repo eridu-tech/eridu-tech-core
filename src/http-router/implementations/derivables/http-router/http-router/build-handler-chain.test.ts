@@ -1,8 +1,13 @@
 import { describe, expect, test } from "vitest";
 
+import { HttpReq } from "@/http-router/implementations/derivables/http-router/http-req/_module.js";
 import { HttpRes } from "@/http-router/implementations/derivables/http-router/http-res/_module.js";
 import { buildHandlerChain } from "@/http-router/implementations/derivables/http-router/http-router/build-handler-chain.js";
 
+import type {
+    IHttpReq,
+    StringInputs,
+} from "@/http-router/contracts/_module-exports.js";
 import type {
     EndpointEntry,
     MiddlewareEntry,
@@ -12,8 +17,14 @@ describe(
     "function: buildHandlerChain",
     { tags: ["Memory", "Derivables", "Implementations", "HttpRouter"] },
     () => {
-        function createRequest(path = "/users/3"): Request {
-            return new Request(`https://example.com${path}`);
+        function createHttpReq(
+            path = "/users/3",
+            rawParams: StringInputs = {},
+        ): IHttpReq {
+            return HttpReq.fromWebReq(
+                new Request(`https://example.com${path}`),
+                { internalRawParams: rawParams },
+            );
         }
 
         function createEndpoint(
@@ -36,12 +47,11 @@ describe(
                 HttpRes.json(req.params()),
             );
 
-            const httpRes = await buildHandlerChain(
-                createRequest(),
-                { id: "3" },
-                [endpoint, {}],
-                [],
-            );
+            const httpRes = await buildHandlerChain({
+                request: createHttpReq("/users/3", { id: "3" }),
+                endpointMatch: [endpoint, {}],
+                middlewareMatches: [],
+            });
 
             await expect(httpRes.buildWebRes().json()).resolves.toEqual({
                 id: "3",
@@ -64,15 +74,14 @@ describe(
                     return response;
                 });
 
-            await buildHandlerChain(
-                createRequest(),
-                {},
-                [endpoint, {}],
-                [
+            await buildHandlerChain({
+                request: createHttpReq(),
+                endpointMatch: [endpoint, {}],
+                middlewareMatches: [
                     [createRecordingMiddleware("first"), {}],
                     [createRecordingMiddleware("second"), {}],
                 ],
-            );
+            });
 
             expect(order).toEqual([
                 "first:before",
@@ -90,12 +99,11 @@ describe(
                 return response.setHeader("X-Middleware", "yes");
             });
 
-            const httpRes = await buildHandlerChain(
-                createRequest(),
-                {},
-                [endpoint, {}],
-                [[middleware, {}]],
-            );
+            const httpRes = await buildHandlerChain({
+                request: createHttpReq(),
+                endpointMatch: [endpoint, {}],
+                middlewareMatches: [[middleware, {}]],
+            });
 
             expect(httpRes.getHeader("X-Middleware")).toBe("yes");
         });

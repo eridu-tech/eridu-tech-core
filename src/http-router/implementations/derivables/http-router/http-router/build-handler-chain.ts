@@ -1,14 +1,13 @@
 /**
  * @module HttpRouter
  */
-import { HttpReq } from "@/http-router/implementations/derivables/http-router/http-req/_module.js";
 import { callInvocable } from "@/utilities/_module-exports.js";
 
 import type {
     HttpHandlerArgs,
     HttpMiddlewareArgs,
+    IHttpReq,
     IHttpRes,
-    StringInputs,
 } from "@/http-router/contracts/_module-exports.js";
 import type {
     EndpointMatch,
@@ -17,23 +16,28 @@ import type {
 import type { InvocableFn, Promisable } from "@/utilities/_module-exports.js";
 
 /**
+ * @internal
+ */
+export type BuildHandlerChainSettings = {
+    request: IHttpReq;
+    // rawParams: StringInputs;
+    endpointMatch: EndpointMatch;
+    middlewareMatches: Array<MiddlewareMatch>;
+};
+
+/**
  * Builds the handler chain (endpoint handler wrapped by the matched
  * middleware) and runs the request through it.
  *
  * @internal
  */
 export async function buildHandlerChain(
-    request: Request,
-    rawParams: StringInputs,
-    endpointMatch: EndpointMatch,
-    middlewareMatches: Array<MiddlewareMatch>,
+    settings: BuildHandlerChainSettings,
 ): Promise<IHttpRes> {
-    const endpoint = endpointMatch[0].endpoint;
-    const httpReq = HttpReq.fromWebReq(request, {
-        internalRawParams: rawParams,
-    });
+    const { request, endpointMatch, middlewareMatches } = settings;
 
-    const handlerArgs: HttpHandlerArgs = { req: httpReq };
+    const endpoint = endpointMatch[0].endpoint;
+    const handlerArgs: HttpHandlerArgs = { req: request };
     let chain: InvocableFn<[], Promisable<IHttpRes>> = () => {
         return callInvocable(endpoint.handler, handlerArgs);
     };

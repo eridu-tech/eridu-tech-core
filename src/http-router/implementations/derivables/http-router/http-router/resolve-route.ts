@@ -32,20 +32,29 @@ export type ResolveRouteReturn = {
 };
 
 /**
+ * @internal
+ */
+export type ResolveRouteSettings = {
+    router: Router<RouterEntry>;
+    method: string;
+    url: string;
+};
+
+/**
  * Matches the request against the router and splits the matches into the
  * endpoint and the middleware that should run before it.
  *
  * @internal
  */
 export function resolveRoute(
-    router: Router<RouterEntry>,
-    request: Request,
+    settings: ResolveRouteSettings,
 ): ResolveRouteReturn | null {
-    const url = new URL(request.url);
+    const { router, method, url } = settings;
+    const urlObj = new URL(url);
     // Joining the path name with an empty sub-path canonicalizes it, so a
     // request to "/users/" resolves to the same route as "/users".
-    const routePath = withPrefix(url.pathname, "");
-    const result = router.match(request.method.toLowerCase(), routePath);
+    const routePath = withPrefix(urlObj.pathname, "");
+    const result = router.match(method.toLowerCase(), routePath);
     const [matches, paramsStash] = result;
 
     const index = matches.findIndex(

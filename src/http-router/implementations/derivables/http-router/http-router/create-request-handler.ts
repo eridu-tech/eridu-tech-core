@@ -1,6 +1,7 @@
 /**
  * @module HttpRouter
  */
+import { HttpReq } from "@/http-router/implementations/derivables/http-router/_module.js";
 import { HttpRes } from "@/http-router/implementations/derivables/http-router/http-res/_module.js";
 import { buildHandlerChain } from "@/http-router/implementations/derivables/http-router/http-router/build-handler-chain.js";
 import { resolveParams } from "@/http-router/implementations/derivables/http-router/http-router/resolve-params.js";
@@ -17,11 +18,15 @@ import type { RouterEntry } from "@/http-router/implementations/derivables/http-
  *
  * @internal
  */
-export function createRequestHandler(
+export function createWinterTcRequestHandler(
     router: Router<RouterEntry>,
 ): WinterTcRequestHandler {
-    return async (req) => {
-        const routeResult = resolveRoute(router, req);
+    return async (request) => {
+        const routeResult = resolveRoute({
+            router,
+            url: request.url,
+            method: request.method,
+        });
         if (routeResult === null) {
             return HttpRes.notFound().buildWebRes();
         }
@@ -29,13 +34,14 @@ export function createRequestHandler(
         const { endpointMatch, middlewareMatches, paramsStash } = routeResult;
 
         const rawParams = resolveParams(endpointMatch[1], paramsStash);
-
-        const httpRes = await buildHandlerChain(
-            req,
-            rawParams,
+        const httpReq = HttpReq.fromWebReq(request, {
+            internalRawParams: rawParams,
+        });
+        const httpRes = await buildHandlerChain({
+            request: httpReq,
             endpointMatch,
             middlewareMatches,
-        );
+        });
 
         return httpRes.buildWebRes();
     };

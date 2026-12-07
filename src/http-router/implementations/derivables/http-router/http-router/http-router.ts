@@ -6,7 +6,7 @@ import { SmartRouter } from "hono/router/smart-router";
 import { TrieRouter } from "hono/router/trie-router";
 
 import { HttpRes } from "@/http-router/implementations/derivables/http-router/http-res/_module.js";
-import { createRequestHandler } from "@/http-router/implementations/derivables/http-router/http-router/create-request-handler.js";
+import { createWinterTcRequestHandler } from "@/http-router/implementations/derivables/http-router/http-router/create-request-handler.js";
 import { handleErrors } from "@/http-router/implementations/derivables/http-router/http-router/handle-errors.js";
 import { HttpRouterBase } from "@/http-router/implementations/derivables/http-router/http-router/http-router-base.js";
 import { use } from "@/http-router/implementations/middlewares/_module-exports.js";
@@ -118,7 +118,7 @@ export class HttpRouter implements IHttpRouter {
         this.#router = router;
         this.#middlewares = middlewares;
         this.#httpRouterBase = new HttpRouterBase(baseUrl, [], this.#router);
-        const handleRequest = use(createRequestHandler(this.#router), [
+        const handleRequest = use(createWinterTcRequestHandler(this.#router), [
             handleErrors(),
             ...resolveOneOrMore(this.#middlewares),
         ]);
