@@ -49,6 +49,28 @@ export type FromWebReqSettings = {
 };
 
 /**
+ * @internal
+ */
+const CONTEXT_SYMBOL = Symbol("REQUEST_CONTEXT");
+
+/**
+ * @internal
+ */
+function attachContext(request: Request, context: IContext): Request {
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
+    (request as any)[CONTEXT_SYMBOL] = context;
+    return request;
+}
+
+/**
+ * @internal
+ */
+export function readContext(request: Request): IContext | undefined {
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access, @typescript-eslint/no-unsafe-return, @typescript-eslint/no-unsafe-argument
+    return Context.copy((request as any)[CONTEXT_SYMBOL]);
+}
+
+/**
  * The default implementation of {@link IHttpReq}.
  *
  * Provides typed access to all request data sources — JSON body, form fields,
@@ -274,6 +296,6 @@ export class HttpReq implements IHttpReq {
     }
 
     get webReq(): Request {
-        return this.#request;
+        return attachContext(this.#request, this.context);
     }
 }

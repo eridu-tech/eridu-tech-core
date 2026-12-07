@@ -1,7 +1,10 @@
 /**
  * @module HttpRouter
  */
-import { HttpReq } from "@/http-router/implementations/derivables/http-router/_module.js";
+import {
+    HttpReq,
+    readContext,
+} from "@/http-router/implementations/derivables/http-router/_module.js";
 import { HttpRes } from "@/http-router/implementations/derivables/http-router/http-res/_module.js";
 import { buildHandlerChain } from "@/http-router/implementations/derivables/http-router/http-router/build-handler-chain.js";
 import { resolveParams } from "@/http-router/implementations/derivables/http-router/http-router/resolve-params.js";
@@ -36,6 +39,7 @@ export function createWinterTcRequestHandler(
         const rawParams = resolveParams(endpointMatch[1], paramsStash);
         const httpReq = HttpReq.fromWebReq(request, {
             internalRawParams: rawParams,
+            internalContext: readContext(request),
         });
         const httpRes = await buildHandlerChain({
             request: httpReq,

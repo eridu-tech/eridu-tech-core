@@ -19,7 +19,7 @@ import type {
     TestReqBody,
     TestReqMultipartFormDataBody,
 } from "@/http-router/implementations/derivables/http-router/http-req/build-test-body.js";
-import type { OneOrArray } from "@/utilities/_module-exports.js";
+import type { InvocableFn, OneOrArray } from "@/utilities/_module-exports.js";
 
 /** @internal */
 type TestReqSettings = {
@@ -43,6 +43,15 @@ type TestReqSettings = {
 };
 
 /**
+ * Builds an {@link IHttpReq} from synthetic data, so tests don't need a real
+ * Web API `Request`.
+ *
+ * Start with {@link TestHttpReqBuilder.create} for the URL, then chain
+ * `set*`, `add*`, and `remove*` calls for the method, hostname, params,
+ * search params, headers, cookies, body, and context. Every chained call
+ * returns a new builder and leaves the original untouched; call
+ * {@link TestHttpReqBuilder.build} to get the request.
+ *
  * IMPORT_PATH: `"eridu-tech/http-router"`
  * @group Implementations
  */
@@ -328,6 +337,20 @@ export class TestHttpReqBuilder {
                 type: "custom",
                 data,
             },
+        });
+    }
+
+    /**
+     * Applies `updateFn` to a copy of the current context and stores the
+     * returned context. The original context is never mutated.
+     */
+    updateContext(
+        updateFn: InvocableFn<[context: IContext], IContext>,
+    ): TestHttpReqBuilder {
+        const context = this.#settings.context ?? new Context(new Map());
+        return new TestHttpReqBuilder({
+            ...this.#settings,
+            context: updateFn(Context.copy(context)),
         });
     }
 

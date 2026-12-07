@@ -4,6 +4,7 @@
 
 import { describe, expect, test } from "vitest";
 
+import { contextToken } from "@/execution-context/contracts/_module-exports.js";
 import { TestHttpReqBuilder } from "@/http-router/implementations/derivables/http-router/http-req/test-http-req-builder.js";
 
 describe(
@@ -323,6 +324,60 @@ describe(
                     .build();
 
                 expect(await httpReq.text()).toBe("raw data");
+            });
+        });
+
+        describe("method: updateContext", () => {
+            test("Should put values into the request context", () => {
+                const token = contextToken<string>("name");
+
+                const httpReq = TestHttpReqBuilder.create("/test")
+                    .updateContext((context) => context.put(token, "Ada"))
+                    .build();
+
+                expect(httpReq.context.get(token)).toBe("Ada");
+            });
+            test("Should keep the changes of earlier updateContext calls", () => {
+                const nameToken = contextToken<string>("name");
+                const ageToken = contextToken<number>("age");
+
+                const httpReq = TestHttpReqBuilder.create("/test")
+                    .updateContext((context) => context.put(nameToken, "Ada"))
+                    .updateContext((context) => context.put(ageToken, 30))
+                    .build();
+
+                expect(httpReq.context.get(nameToken)).toBe("Ada");
+                expect(httpReq.context.get(ageToken)).toBe(30);
+            });
+            test("Should not mutate the context of the builder it was called on", () => {
+                const token = contextToken<string>("name");
+
+                const base = TestHttpReqBuilder.create("/test").updateContext(
+                    (context) => context.put(token, "Ada"),
+                );
+                const extended = base.updateContext((context) =>
+                    context.put(token, "Grace"),
+                );
+
+                expect(base.build().context.get(token)).toBe("Ada");
+                expect(extended.build().context.get(token)).toBe("Grace");
+            });
+            test("Should not mutate the context passed to the update function", () => {
+                const token = contextToken<string>("name");
+                const contexts: Array<unknown> = [];
+
+                TestHttpReqBuilder.create("/test")
+                    .updateContext((context) => {
+                        contexts.push(context);
+                        return context.put(token, "Ada");
+                    })
+                    .updateContext((context) => {
+                        contexts.push(context);
+                        return context;
+                    });
+
+                expect(contexts).toHaveLength(2);
+                expect(contexts[0]).not.toBe(contexts[1]);
             });
         });
 

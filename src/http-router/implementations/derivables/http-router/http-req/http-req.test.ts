@@ -5,10 +5,21 @@
 import { describe, expect, test, vi } from "vitest";
 import { z } from "zod";
 
+import { contextToken } from "@/execution-context/contracts/_module-exports.js";
 import { FileSize } from "@/file-size/implementations/_module-exports.js";
 import { ValidationFileHttpError } from "@/http-router/contracts/_module-exports.js";
 import { HttpReq } from "@/http-router/implementations/derivables/http-router/http-req/_module.js";
+import { HttpRes } from "@/http-router/implementations/derivables/http-router/http-res/_module.js";
+import {
+    HttpRouter,
+    defaultHttpRouterAdapter,
+} from "@/http-router/implementations/derivables/http-router/http-router/_module.js";
 import { ValidationError } from "@/utilities/_module-exports.js";
+
+import type {
+    HttpHandlerFn,
+    HttpMiddlewareFn,
+} from "@/http-router/contracts/_module-exports.js";
 
 describe(
     "class: HttpReq",
@@ -136,6 +147,55 @@ describe(
                     .setJson({})
                     .build();
                 expect(httpReq.method).toBe("POST");
+            });
+            test("Should preserve the context when the web request is dispatched through a router", async () => {
+                const token = contextToken<string>("USER");
+                const httpReq = HttpReq.test("/users/1")
+                    .updateContext((context) => context.add(token, "Ada"))
+                    .build();
+
+                const handler = vi.fn<HttpHandlerFn>(() => HttpRes.text("ok"));
+                const router = new HttpRouter({
+                    router: defaultHttpRouterAdapter(),
+                });
+                router.endpoint({
+                    url: "/users/:id",
+                    method: ["GET"],
+                    handler,
+                });
+
+                await router.fetch(httpReq.webReq);
+
+                expect(handler).toHaveBeenCalledTimes(1);
+                const { req } = handler.mock.calls[0]?.[0] ?? {};
+                expect(req?.context.get(token)).toBe("Ada");
+                expect(req?.context).not.toBe(httpReq.context);
+            });
+            test("Should preserve the context for a middleware that runs before the endpoint", async () => {
+                const token = contextToken<string>("USER");
+                const httpReq = HttpReq.test("/users/1")
+                    .updateContext((context) => context.add(token, "Ada"))
+                    .build();
+
+                const middleware = vi.fn<HttpMiddlewareFn>(async ({ next }) => {
+                    return await next();
+                });
+                const router = new HttpRouter({
+                    router: defaultHttpRouterAdapter(),
+                });
+                router.use(middleware);
+                router.endpoint({
+                    url: "/users/:id",
+                    method: ["GET"],
+                    handler: () => HttpRes.text("ok"),
+                });
+
+                await router.fetch(httpReq.webReq);
+
+                expect(middleware).toHaveBeenCalledTimes(1);
+                const { req } = middleware.mock.calls[0]?.[0] ?? {};
+                expect(req?.context.get(token)).toBe("Ada");
+                expect(req?.context).not.toBe(httpReq.context);
             });
         });
         describe("property: method", () => {
