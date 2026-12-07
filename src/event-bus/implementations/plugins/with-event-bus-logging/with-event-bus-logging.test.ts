@@ -96,6 +96,9 @@ describe(
                 const adapter = new NoOpEventBusAdapter();
                 const log = new Log({
                     transport: new NoOpLogTransport(),
+                    executionContext: new ExecutionContext(
+                        new AlsExecutionContextAdapter(),
+                    ),
                 });
                 const debugSpy = vi.spyOn(log, "debug");
                 const listener: EventListenerFn<Record<string, unknown>> =
@@ -120,6 +123,9 @@ describe(
                 const adapter = new NoOpEventBusAdapter();
                 const log = new Log({
                     transport: new NoOpLogTransport(),
+                    executionContext: new ExecutionContext(
+                        new AlsExecutionContextAdapter(),
+                    ),
                 });
                 const debugSpy = vi.spyOn(log, "debug");
                 const errorSpy = vi.spyOn(log, "error");
@@ -146,6 +152,9 @@ describe(
                 const adapter = new NoOpEventBusAdapter();
                 const log = new Log({
                     transport: new NoOpLogTransport(),
+                    executionContext: new ExecutionContext(
+                        new AlsExecutionContextAdapter(),
+                    ),
                 });
                 const debugSpy = vi.spyOn(log, "debug");
                 const enhanced = withPlugin(adapter, withEventBusLogging(log));
@@ -169,6 +178,9 @@ describe(
                 const adapter = new NoOpEventBusAdapter();
                 const log = new Log({
                     transport: new NoOpLogTransport(),
+                    executionContext: new ExecutionContext(
+                        new AlsExecutionContextAdapter(),
+                    ),
                 });
                 const debugSpy = vi.spyOn(log, "debug");
                 const errorSpy = vi.spyOn(log, "error");
@@ -193,6 +205,9 @@ describe(
                 const adapter = new NoOpEventBusAdapter();
                 const log = new Log({
                     transport: new NoOpLogTransport(),
+                    executionContext: new ExecutionContext(
+                        new AlsExecutionContextAdapter(),
+                    ),
                 });
                 const debugSpy = vi.spyOn(log, "debug");
                 const listener: EventListenerFn<Record<string, unknown>> =
@@ -217,6 +232,9 @@ describe(
                 const adapter = new NoOpEventBusAdapter();
                 const log = new Log({
                     transport: new NoOpLogTransport(),
+                    executionContext: new ExecutionContext(
+                        new AlsExecutionContextAdapter(),
+                    ),
                 });
                 const debugSpy = vi.spyOn(log, "debug");
                 const errorSpy = vi.spyOn(log, "error");

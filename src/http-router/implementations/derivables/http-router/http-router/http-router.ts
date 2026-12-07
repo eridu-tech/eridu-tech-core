@@ -5,8 +5,11 @@ import { RegExpRouter } from "hono/router/reg-exp-router";
 import { SmartRouter } from "hono/router/smart-router";
 import { TrieRouter } from "hono/router/trie-router";
 
+import { AlsExecutionContextAdapter } from "@/execution-context/implementations/adapters/als-execution-context-adapter/_module-exports.js";
+import { ExecutionContext } from "@/execution-context/implementations/derivables/_module-exports.js";
 import { HttpRes } from "@/http-router/implementations/derivables/http-router/http-res/_module.js";
 import { createWinterTcRequestHandler } from "@/http-router/implementations/derivables/http-router/http-router/create-request-handler.js";
+import { CtxAwareHttpRouterBase } from "@/http-router/implementations/derivables/http-router/http-router/ctx-aware-http-router-base.js";
 import { handleErrors } from "@/http-router/implementations/derivables/http-router/http-router/handle-errors.js";
 import { HttpRouterBase } from "@/http-router/implementations/derivables/http-router/http-router/http-router-base.js";
 import { use } from "@/http-router/implementations/derivables/http-router/use/_module.js";
@@ -14,9 +17,9 @@ import { isInvocable, resolveOneOrMore } from "@/utilities/_module-exports.js";
 
 import type { Router } from "hono/router";
 
+import type { IExecutionContext } from "@/execution-context/contracts/_module-exports.js";
 import type {
     HttpMiddleware,
-    HttpRouteGroup,
     IHttpEndpoint,
     IHttpRouter,
     IHttpRouterBase,
@@ -25,7 +28,7 @@ import type {
     HttpHandlerFn,
 } from "@/http-router/contracts/_module-exports.js";
 import type { RouterEntry } from "@/http-router/implementations/derivables/http-router/http-router/types.js";
-import type { OneOrMore } from "@/utilities/_module-exports.js";
+import type { Invocable, OneOrMore } from "@/utilities/_module-exports.js";
 
 /**
  * Configuration options for {@link HttpRouter}.
@@ -66,6 +69,13 @@ export type HttpRouterSettings = {
      * ```
      */
     baseUrl?: string;
+
+    /**
+     * The execution context used to carry the group prefix and inherited
+     * middlewares while a {@link IHttpRouterBase.group} callback runs, so
+     * routes registered inside the callback pick them up.
+     */
+    executionContext: IExecutionContext;
 };
 
 /**
@@ -102,7 +112,7 @@ export function defaultHttpRouterAdapter(): Router<RouterEntry> {
  */
 export class HttpRouter implements IHttpRouter {
     readonly #router: Router<RouterEntry>;
-    readonly #httpRouterBase: HttpRouterBase;
+    readonly #httpRouterBase: CtxAwareHttpRouterBase;
     readonly #middlewares: OneOrMore<WinterTcMiddleware>;
 
     readonly fetch: WinterTcRequestHandler;
@@ -113,11 +123,19 @@ export class HttpRouter implements IHttpRouter {
      * @param settings - Configuration options for the router.
      */
     constructor(settings: HttpRouterSettings) {
-        const { router, middlewares = [], baseUrl = "/" } = settings;
+        const {
+            router,
+            middlewares = [],
+            baseUrl = "/",
+            executionContext,
+        } = settings;
 
         this.#router = router;
         this.#middlewares = middlewares;
-        this.#httpRouterBase = new HttpRouterBase(baseUrl, [], this.#router);
+        this.#httpRouterBase = new CtxAwareHttpRouterBase(
+            executionContext,
+            new HttpRouterBase(baseUrl, [], this.#router),
+        );
         const handleRequest = use(createWinterTcRequestHandler(this.#router), [
             handleErrors(),
             ...resolveOneOrMore(this.#middlewares),
@@ -158,11 +176,11 @@ export class HttpRouter implements IHttpRouter {
         return this.#httpRouterBase.endpoint(endpoint);
     }
 
-    group(group: HttpRouteGroup): IHttpRouterBase;
-    group(prefix: string, group: HttpRouteGroup): IHttpRouterBase;
+    group(group: Invocable<[], void>): IHttpRouterBase;
+    group(prefix: string, group: Invocable<[], void>): IHttpRouterBase;
     group(
-        prefixOrGroup: string | HttpRouteGroup,
-        group?: HttpRouteGroup,
+        prefixOrGroup: Invocable<[], void> | string,
+        group?: Invocable<[], void>,
     ): IHttpRouterBase {
         if (isInvocable(prefixOrGroup)) {
             return this.#httpRouterBase.group(prefixOrGroup);

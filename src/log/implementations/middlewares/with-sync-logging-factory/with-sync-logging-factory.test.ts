@@ -1,5 +1,7 @@
 import { beforeEach, describe, expect, test, vi } from "vitest";
 
+import { AlsExecutionContextAdapter } from "@/execution-context/implementations/adapters/als-execution-context-adapter/_module-exports.js";
+import { ExecutionContext } from "@/execution-context/implementations/derivables/_module-exports.js";
 import { LOG_LEVEL } from "@/log/contracts/_module-exports.js";
 import { Log } from "@/log/implementations/derivables/_module-exports.js";
 import { withSyncLoggingFactory } from "@/log/implementations/middlewares/with-sync-logging-factory/with-sync-logging-factory.js";
@@ -13,7 +15,12 @@ describe(
     { tags: ["Memory", "Middlewares", "Implementations", "Log"] },
     () => {
         const transport = new NoOpLogTransport();
-        const log = new Log({ transport });
+        const log = new Log({
+            transport,
+            executionContext: new ExecutionContext(
+                new AlsExecutionContextAdapter(),
+            ),
+        });
         let logSpy: Mock<NoOpLogTransport["log"]>;
 
         beforeEach(() => {

@@ -25,7 +25,12 @@ describe(
             test("Should forward every level to the transport instance", () => {
                 const transport = new NoOpLogTransport();
                 const logSpy = vi.spyOn(transport, "log");
-                const log = new Log({ transport });
+                const log = new Log({
+                    transport,
+                    executionContext: new ExecutionContext(
+                        new AlsExecutionContextAdapter(),
+                    ),
+                });
 
                 log.debug(["a"]);
                 log.verbose(["b"]);
@@ -50,7 +55,12 @@ describe(
             test("Should forward the same entry object to the transport", () => {
                 const transport = new NoOpLogTransport();
                 const logSpy = vi.spyOn(transport, "log");
-                const log = new Log({ transport });
+                const log = new Log({
+                    transport,
+                    executionContext: new ExecutionContext(
+                        new AlsExecutionContextAdapter(),
+                    ),
+                });
 
                 log.info(["entry"]);
 
@@ -399,7 +409,12 @@ describe(
 
             test("Should return the value of the invocable", () => {
                 const transport = new NoOpLogTransport();
-                const log = new Log({ transport });
+                const log = new Log({
+                    transport,
+                    executionContext: new ExecutionContext(
+                        new AlsExecutionContextAdapter(),
+                    ),
+                });
 
                 const result = log.run(
                     () => {
@@ -413,7 +428,12 @@ describe(
 
             test("Should return the value of an async invocable", async () => {
                 const transport = new NoOpLogTransport();
-                const log = new Log({ transport });
+                const log = new Log({
+                    transport,
+                    executionContext: new ExecutionContext(
+                        new AlsExecutionContextAdapter(),
+                    ),
+                });
 
                 const result = await log.run(() => {
                     return Promise.resolve("value");
@@ -424,7 +444,12 @@ describe(
 
             test("Should propagate a synchronous error", () => {
                 const transport = new NoOpLogTransport();
-                const log = new Log({ transport });
+                const log = new Log({
+                    transport,
+                    executionContext: new ExecutionContext(
+                        new AlsExecutionContextAdapter(),
+                    ),
+                });
                 const error = new Error("failed");
 
                 expect(() => {
@@ -436,7 +461,12 @@ describe(
 
             test("Should propagate a rejection", async () => {
                 const transport = new NoOpLogTransport();
-                const log = new Log({ transport });
+                const log = new Log({
+                    transport,
+                    executionContext: new ExecutionContext(
+                        new AlsExecutionContextAdapter(),
+                    ),
+                });
                 const error = new Error("failed");
 
                 await expect(
@@ -546,7 +576,12 @@ describe(
             test("Should attach the group and the metadata to the entry", () => {
                 const transport = new NoOpLogTransport();
                 const logSpy = vi.spyOn(transport, "log");
-                const log = new Log({ transport });
+                const log = new Log({
+                    transport,
+                    executionContext: new ExecutionContext(
+                        new AlsExecutionContextAdapter(),
+                    ),
+                });
 
                 log.info(["signed in"], {
                     group: "auth",
@@ -606,7 +641,12 @@ describe(
             test("Should attach the error details on a failure level", () => {
                 const transport = new NoOpLogTransport();
                 const logSpy = vi.spyOn(transport, "log");
-                const log = new Log({ transport });
+                const log = new Log({
+                    transport,
+                    executionContext: new ExecutionContext(
+                        new AlsExecutionContextAdapter(),
+                    ),
+                });
                 const error = new Error("card_declined");
 
                 log.error(["payment failed"], {
@@ -621,11 +661,16 @@ describe(
             });
         });
 
-        describe("without an execution context", () => {
+        describe("execution context", () => {
             test("Should attach no metadata and no spans to a plain entry", () => {
                 const transport = new NoOpLogTransport();
                 const logSpy = vi.spyOn(transport, "log");
-                const log = new Log({ transport });
+                const log = new Log({
+                    transport,
+                    executionContext: new ExecutionContext(
+                        new AlsExecutionContextAdapter(),
+                    ),
+                });
 
                 log.info(["plain"]);
 
@@ -637,10 +682,15 @@ describe(
                 expect(entry?.error).toBeUndefined();
             });
 
-            test("Should not attach a span because the context keeps no state", () => {
+            test("Should attach the spans, metadata, and group of the run scope", () => {
                 const transport = new NoOpLogTransport();
                 const logSpy = vi.spyOn(transport, "log");
-                const log = new Log({ transport });
+                const log = new Log({
+                    transport,
+                    executionContext: new ExecutionContext(
+                        new AlsExecutionContextAdapter(),
+                    ),
+                });
 
                 log.run(
                     () => {
@@ -650,9 +700,9 @@ describe(
                 );
 
                 const entry = logSpy.mock.calls[0]?.[0];
-                expect(entry?.spans).toBeUndefined();
-                expect(entry?.metadata).toBeUndefined();
-                expect(entry?.group).toBeUndefined();
+                expect(entry?.spans?.["db"]).toBeInstanceOf(TimeSpan);
+                expect(entry?.metadata).toStrictEqual({ a: 1 });
+                expect(entry?.group).toBe("auth");
             });
         });
 

@@ -1,5 +1,7 @@
 import { describe, expect, test, vi } from "vitest";
 
+import { AlsExecutionContextAdapter } from "@/execution-context/implementations/adapters/als-execution-context-adapter/_module-exports.js";
+import { ExecutionContext } from "@/execution-context/implementations/derivables/_module-exports.js";
 import { UnableToLogError } from "@/log/contracts/_module-exports.js";
 import { Log } from "@/log/implementations/derivables/log/_module.js";
 import { ComposedLog } from "@/log/implementations/derivables/log-resolver/composed-log.js";
@@ -13,8 +15,18 @@ describe(
     { tags: ["Derivables", "Implementations", "Log"] },
     () => {
         test.each(LEVELS)("Should forward %s to each log", (method) => {
-            const first = new Log({ transport: new NoOpLogTransport() });
-            const second = new Log({ transport: new NoOpLogTransport() });
+            const first = new Log({
+                transport: new NoOpLogTransport(),
+                executionContext: new ExecutionContext(
+                    new AlsExecutionContextAdapter(),
+                ),
+            });
+            const second = new Log({
+                transport: new NoOpLogTransport(),
+                executionContext: new ExecutionContext(
+                    new AlsExecutionContextAdapter(),
+                ),
+            });
             const firstSpy = vi.spyOn(first, method);
             const secondSpy = vi.spyOn(second, method);
             const composed = new ComposedLog([first, second], true);
@@ -35,8 +47,18 @@ describe(
         test.each(FAILURE_LEVELS)(
             "Should forward the failure details of %s to each log",
             (method) => {
-                const first = new Log({ transport: new NoOpLogTransport() });
-                const second = new Log({ transport: new NoOpLogTransport() });
+                const first = new Log({
+                    transport: new NoOpLogTransport(),
+                    executionContext: new ExecutionContext(
+                        new AlsExecutionContextAdapter(),
+                    ),
+                });
+                const second = new Log({
+                    transport: new NoOpLogTransport(),
+                    executionContext: new ExecutionContext(
+                        new AlsExecutionContextAdapter(),
+                    ),
+                });
                 const firstSpy = vi.spyOn(first, method);
                 const secondSpy = vi.spyOn(second, method);
                 const composed = new ComposedLog([first, second], true);
@@ -56,8 +78,18 @@ describe(
         );
 
         test("Should forward putMetadata values to each log", () => {
-            const first = new Log({ transport: new NoOpLogTransport() });
-            const second = new Log({ transport: new NoOpLogTransport() });
+            const first = new Log({
+                transport: new NoOpLogTransport(),
+                executionContext: new ExecutionContext(
+                    new AlsExecutionContextAdapter(),
+                ),
+            });
+            const second = new Log({
+                transport: new NoOpLogTransport(),
+                executionContext: new ExecutionContext(
+                    new AlsExecutionContextAdapter(),
+                ),
+            });
             const firstSpy = vi.spyOn(first, "putMetadata");
             const secondSpy = vi.spyOn(second, "putMetadata");
             const composed = new ComposedLog([first, second], true);
@@ -70,8 +102,18 @@ describe(
         });
 
         test("Should forward a putMetadata pair to each log", () => {
-            const first = new Log({ transport: new NoOpLogTransport() });
-            const second = new Log({ transport: new NoOpLogTransport() });
+            const first = new Log({
+                transport: new NoOpLogTransport(),
+                executionContext: new ExecutionContext(
+                    new AlsExecutionContextAdapter(),
+                ),
+            });
+            const second = new Log({
+                transport: new NoOpLogTransport(),
+                executionContext: new ExecutionContext(
+                    new AlsExecutionContextAdapter(),
+                ),
+            });
             const firstSpy = vi.spyOn(first, "putMetadata");
             const secondSpy = vi.spyOn(second, "putMetadata");
             const composed = new ComposedLog([first, second], true);
@@ -83,15 +125,30 @@ describe(
         });
 
         test("Should return the result of the invocation", () => {
-            const log = new Log({ transport: new NoOpLogTransport() });
+            const log = new Log({
+                transport: new NoOpLogTransport(),
+                executionContext: new ExecutionContext(
+                    new AlsExecutionContextAdapter(),
+                ),
+            });
             const composed = new ComposedLog([log], true);
 
             expect(composed.run(() => "value")).toBe("value");
         });
 
         test("Should invoke the invocation once for all logs", () => {
-            const first = new Log({ transport: new NoOpLogTransport() });
-            const second = new Log({ transport: new NoOpLogTransport() });
+            const first = new Log({
+                transport: new NoOpLogTransport(),
+                executionContext: new ExecutionContext(
+                    new AlsExecutionContextAdapter(),
+                ),
+            });
+            const second = new Log({
+                transport: new NoOpLogTransport(),
+                executionContext: new ExecutionContext(
+                    new AlsExecutionContextAdapter(),
+                ),
+            });
             const composed = new ComposedLog([first, second], true);
             const invocable = vi.fn(() => "value");
 
@@ -100,8 +157,18 @@ describe(
         });
 
         test("Should apply the run settings to each log", () => {
-            const first = new Log({ transport: new NoOpLogTransport() });
-            const second = new Log({ transport: new NoOpLogTransport() });
+            const first = new Log({
+                transport: new NoOpLogTransport(),
+                executionContext: new ExecutionContext(
+                    new AlsExecutionContextAdapter(),
+                ),
+            });
+            const second = new Log({
+                transport: new NoOpLogTransport(),
+                executionContext: new ExecutionContext(
+                    new AlsExecutionContextAdapter(),
+                ),
+            });
             const firstSpy = vi.spyOn(first, "run");
             const secondSpy = vi.spyOn(second, "run");
             const composed = new ComposedLog([first, second], true);
@@ -127,8 +194,18 @@ describe(
         ])(
             "Should throw=$shouldThrow when $failingLogs of 2 logs fail and throwWhenAllFail=$throwWhenAllFail",
             ({ throwWhenAllFail, failingLogs, shouldThrow }) => {
-                const first = new Log({ transport: new NoOpLogTransport() });
-                const second = new Log({ transport: new NoOpLogTransport() });
+                const first = new Log({
+                    transport: new NoOpLogTransport(),
+                    executionContext: new ExecutionContext(
+                        new AlsExecutionContextAdapter(),
+                    ),
+                });
+                const second = new Log({
+                    transport: new NoOpLogTransport(),
+                    executionContext: new ExecutionContext(
+                        new AlsExecutionContextAdapter(),
+                    ),
+                });
                 const firstSpy = vi.spyOn(first, "info");
                 const secondSpy = vi.spyOn(second, "info");
                 const firstError = new Error("first");
@@ -162,8 +239,18 @@ describe(
         test.each([true, false] as const)(
             "Should aggregate the failures of every log when throwWhenAllFail is %s",
             (throwWhenAllFail) => {
-                const first = new Log({ transport: new NoOpLogTransport() });
-                const second = new Log({ transport: new NoOpLogTransport() });
+                const first = new Log({
+                    transport: new NoOpLogTransport(),
+                    executionContext: new ExecutionContext(
+                        new AlsExecutionContextAdapter(),
+                    ),
+                });
+                const second = new Log({
+                    transport: new NoOpLogTransport(),
+                    executionContext: new ExecutionContext(
+                        new AlsExecutionContextAdapter(),
+                    ),
+                });
                 const firstError = new Error("first");
                 const secondError = new Error("second");
                 vi.spyOn(first, "info").mockImplementationOnce(() => {
@@ -197,8 +284,18 @@ describe(
         test.each([true, false] as const)(
             "Should unwrap the causes of log failures when throwWhenAllFail is %s",
             (throwWhenAllFail) => {
-                const first = new Log({ transport: new NoOpLogTransport() });
-                const second = new Log({ transport: new NoOpLogTransport() });
+                const first = new Log({
+                    transport: new NoOpLogTransport(),
+                    executionContext: new ExecutionContext(
+                        new AlsExecutionContextAdapter(),
+                    ),
+                });
+                const second = new Log({
+                    transport: new NoOpLogTransport(),
+                    executionContext: new ExecutionContext(
+                        new AlsExecutionContextAdapter(),
+                    ),
+                });
                 const firstCause = new Error("first");
                 const secondCause = new Error("second");
                 vi.spyOn(first, "info").mockImplementationOnce(() => {
