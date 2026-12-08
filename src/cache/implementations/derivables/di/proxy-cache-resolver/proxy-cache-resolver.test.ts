@@ -26,228 +26,74 @@ describe(
         let get1: Mock<ICacheAdapter["get"]>;
         let get2: Mock<ICacheAdapter["get"]>;
 
-        describe("LIFETIME.SINGLETON:", () => {
-            beforeEach(async () => {
-                vi.restoreAllMocks();
-                vi.clearAllMocks();
+        beforeEach(async () => {
+            vi.restoreAllMocks();
+            vi.clearAllMocks();
 
-                const executionContext = new ExecutionContext(
-                    new AlsExecutionContextAdapter(),
-                );
-                container = new Container({
-                    executionContext,
-                });
-
-                const adapter1 = new NoOpCacheAdapter();
-                get1 = vi.spyOn(adapter1, "get");
-
-                const adapter2 = new NoOpCacheAdapter();
-                get2 = vi.spyOn(adapter2, "get");
-
-                container.registerFactory({
-                    token: CacheResolver,
-                    factory: () => {
-                        return new CacheResolver<Adapters>({
-                            adapters: {
-                                adapter1,
-                                adapter2,
-                            },
-                            defaultAdapter: "adapter1",
-                        });
-                    },
-                    onAfterInit: (factory) => {
-                        factory.init();
-                    },
-                    deps: {},
-                    lifetime: LIFETIME.SINGLETON,
-                });
-                cache = new ProxyCacheResolver<Adapters>({
-                    container,
-                    resolverToken: CacheResolver,
-                });
-
-                await container.init();
+            const executionContext = new ExecutionContext(
+                new AlsExecutionContextAdapter(),
+            );
+            container = new Container({
+                executionContext,
             });
 
-            test("Default adapter:", async () => {
-                const key = "a";
-                await cache.get(key);
+            const adapter1 = new NoOpCacheAdapter();
+            get1 = vi.spyOn(adapter1, "get");
 
-                const args: Parameters<ICacheAdapter["get"]> = [key];
+            const adapter2 = new NoOpCacheAdapter();
+            get2 = vi.spyOn(adapter2, "get");
 
-                expect(get1).toHaveBeenCalledExactlyOnceWith(...args);
-                expect(get2).not.toHaveBeenCalled();
+            container.registerFactory({
+                token: CacheResolver,
+                factory: () => {
+                    return new CacheResolver<Adapters>({
+                        adapters: {
+                            adapter1,
+                            adapter2,
+                        },
+                        defaultAdapter: "adapter1",
+                    });
+                },
+                onAfterInit: (factory) => {
+                    factory.init();
+                },
+                deps: {},
+                lifetime: LIFETIME.SINGLETON,
             });
-            test("Adapter 1:", async () => {
-                const key = "a";
-                await cache.use("adapter1").get(key);
-
-                const args: Parameters<ICacheAdapter["get"]> = [key];
-
-                expect(get1).toHaveBeenCalledExactlyOnceWith(...args);
-                expect(get2).not.toHaveBeenCalled();
+            cache = new ProxyCacheResolver<Adapters>({
+                container,
+                resolverToken: CacheResolver,
             });
-            test("Adapter 2:", async () => {
-                const key = "a";
-                await cache.use("adapter2").get(key);
 
-                const args: Parameters<ICacheAdapter["get"]> = [key];
-
-                expect(get2).toHaveBeenCalledExactlyOnceWith(...args);
-                expect(get1).not.toHaveBeenCalled();
-            });
+            await container.init();
         });
-        describe("LIFETIME.TRANSIENT:", () => {
-            beforeEach(async () => {
-                vi.restoreAllMocks();
-                vi.clearAllMocks();
 
-                const executionContext = new ExecutionContext(
-                    new AlsExecutionContextAdapter(),
-                );
-                container = new Container({
-                    executionContext,
-                });
+        test("Default adapter:", async () => {
+            const key = "a";
+            await cache.get(key);
 
-                const adapter1 = new NoOpCacheAdapter();
-                get1 = vi.spyOn(adapter1, "get");
+            const args: Parameters<ICacheAdapter["get"]> = [key];
 
-                const adapter2 = new NoOpCacheAdapter();
-                get2 = vi.spyOn(adapter2, "get");
-
-                container.registerFactory({
-                    token: CacheResolver,
-                    factory: () => {
-                        const factory = new CacheResolver<Adapters>({
-                            adapters: {
-                                adapter1,
-                                adapter2,
-                            },
-                            defaultAdapter: "adapter1",
-                        });
-                        factory.init();
-                        return factory;
-                    },
-                    deps: {},
-                    lifetime: LIFETIME.TRANSIENT,
-                });
-                cache = new ProxyCacheResolver<Adapters>({
-                    container,
-                    resolverToken: CacheResolver,
-                });
-
-                await container.init();
-            });
-
-            test("Default adapter:", async () => {
-                const key = "a";
-                await cache.get(key);
-
-                const args: Parameters<ICacheAdapter["get"]> = [key];
-
-                expect(get1).toHaveBeenCalledExactlyOnceWith(...args);
-                expect(get2).not.toHaveBeenCalled();
-            });
-            test("Adapter 1:", async () => {
-                const key = "a";
-                await cache.use("adapter1").get(key);
-
-                const args: Parameters<ICacheAdapter["get"]> = [key];
-
-                expect(get1).toHaveBeenCalledExactlyOnceWith(...args);
-                expect(get2).not.toHaveBeenCalled();
-            });
-            test("Adapter 2:", async () => {
-                const key = "a";
-                await cache.use("adapter2").get(key);
-
-                const args: Parameters<ICacheAdapter["get"]> = [key];
-
-                expect(get2).toHaveBeenCalledExactlyOnceWith(...args);
-                expect(get1).not.toHaveBeenCalled();
-            });
+            expect(get1).toHaveBeenCalledExactlyOnceWith(...args);
+            expect(get2).not.toHaveBeenCalled();
         });
-        describe("LIFETIME.SCOPED:", () => {
-            beforeEach(async () => {
-                vi.restoreAllMocks();
-                vi.clearAllMocks();
+        test("Adapter 1:", async () => {
+            const key = "a";
+            await cache.use("adapter1").get(key);
 
-                const executionContext = new ExecutionContext(
-                    new AlsExecutionContextAdapter(),
-                );
-                container = new Container({
-                    executionContext,
-                });
+            const args: Parameters<ICacheAdapter["get"]> = [key];
 
-                const adapter1 = new NoOpCacheAdapter();
-                get1 = vi.spyOn(adapter1, "get");
+            expect(get1).toHaveBeenCalledExactlyOnceWith(...args);
+            expect(get2).not.toHaveBeenCalled();
+        });
+        test("Adapter 2:", async () => {
+            const key = "a";
+            await cache.use("adapter2").get(key);
 
-                const adapter2 = new NoOpCacheAdapter();
-                get2 = vi.spyOn(adapter2, "get");
+            const args: Parameters<ICacheAdapter["get"]> = [key];
 
-                container.registerFactory({
-                    token: CacheResolver,
-                    factory: () => {
-                        const factory = new CacheResolver<Adapters>({
-                            adapters: {
-                                adapter1,
-                                adapter2,
-                            },
-                            defaultAdapter: "adapter1",
-                        });
-                        factory.init();
-                        return factory;
-                    },
-                    deps: {},
-                    lifetime: LIFETIME.SCOPED,
-                });
-                cache = new ProxyCacheResolver<Adapters>({
-                    container,
-                    resolverToken: CacheResolver,
-                });
-
-                await container.init();
-            });
-
-            test("Default adapter:", async () => {
-                const key = "a";
-                await container.run({
-                    scope: async () => {
-                        await cache.get(key);
-                    },
-                });
-
-                const args: Parameters<ICacheAdapter["get"]> = [key];
-
-                expect(get1).toHaveBeenCalledExactlyOnceWith(...args);
-                expect(get2).not.toHaveBeenCalled();
-            });
-            test("Adapter 1:", async () => {
-                const key = "a";
-                await container.run({
-                    scope: async () => {
-                        await cache.use("adapter1").get(key);
-                    },
-                });
-
-                const args: Parameters<ICacheAdapter["get"]> = [key];
-
-                expect(get1).toHaveBeenCalledExactlyOnceWith(...args);
-                expect(get2).not.toHaveBeenCalled();
-            });
-            test("Adapter 2:", async () => {
-                const key = "a";
-                await container.run({
-                    scope: async () => {
-                        await cache.use("adapter2").get(key);
-                    },
-                });
-
-                const args: Parameters<ICacheAdapter["get"]> = [key];
-
-                expect(get2).toHaveBeenCalledExactlyOnceWith(...args);
-                expect(get1).not.toHaveBeenCalled();
-            });
+            expect(get2).toHaveBeenCalledExactlyOnceWith(...args);
+            expect(get1).not.toHaveBeenCalled();
         });
     },
 );

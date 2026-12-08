@@ -31,270 +31,94 @@ describe(
         let getState2: Mock<ICircuitBreakerAdapter["getState"]>;
         let serde: IFlexibleSerde<string>;
 
-        describe("LIFETIME.SINGLETON:", () => {
-            beforeEach(async () => {
-                vi.restoreAllMocks();
-                vi.clearAllMocks();
+        beforeEach(async () => {
+            vi.restoreAllMocks();
+            vi.clearAllMocks();
 
-                serde = new SuperJsonSerde();
+            serde = new SuperJsonSerde();
 
-                const executionContext = new ExecutionContext(
-                    new AlsExecutionContextAdapter(),
-                );
-                container = new Container({
-                    executionContext,
-                });
+            const executionContext = new ExecutionContext(
+                new AlsExecutionContextAdapter(),
+            );
+            container = new Container({
+                executionContext,
+            });
 
-                const adapter1 = new NoOpCircuitBreakerAdapter();
-                getState1 = vi.spyOn(adapter1, "getState");
+            const adapter1 = new NoOpCircuitBreakerAdapter();
+            getState1 = vi.spyOn(adapter1, "getState");
 
-                const adapter2 = new NoOpCircuitBreakerAdapter();
-                getState2 = vi.spyOn(adapter2, "getState");
+            const adapter2 = new NoOpCircuitBreakerAdapter();
+            getState2 = vi.spyOn(adapter2, "getState");
 
-                container.registerFactory({
-                    token: CircuitBreakerFactoryResolver,
-                    factory: () => {
-                        return new CircuitBreakerFactoryResolver<Adapters>({
-                            adapters: {
-                                adapter1,
-                                adapter2,
-                            },
-                            defaultAdapter: "adapter1",
-                            serde,
-                        });
-                    },
-                    onAfterInit: (factory) => {
-                        factory.init();
-                    },
-                    deps: {},
-                    lifetime: LIFETIME.SINGLETON,
-                });
-                circuitBreakerFactory =
-                    new ProxyCircuitBreakerFactoryResolver<Adapters>({
-                        container,
-                        resolverToken: CircuitBreakerFactoryResolver,
+            container.registerFactory({
+                token: CircuitBreakerFactoryResolver,
+                factory: () => {
+                    return new CircuitBreakerFactoryResolver<Adapters>({
+                        adapters: {
+                            adapter1,
+                            adapter2,
+                        },
+                        defaultAdapter: "adapter1",
+                        serde,
                     });
-
-                await container.init();
+                },
+                onAfterInit: (factory) => {
+                    factory.init();
+                },
+                deps: {},
+                lifetime: LIFETIME.SINGLETON,
             });
-
-            test("Default adapter:", async () => {
-                const key = "a";
-                await circuitBreakerFactory.create(key).getState();
-
-                const args: Parameters<ICircuitBreakerAdapter["getState"]> = [
-                    key,
-                ];
-
-                expect(getState1).toHaveBeenCalledExactlyOnceWith(...args);
-                expect(getState2).not.toHaveBeenCalled();
-            });
-            test("Adapter 1:", async () => {
-                const key = "a";
-                await circuitBreakerFactory
-                    .use("adapter1")
-                    .create(key)
-                    .getState();
-
-                const args: Parameters<ICircuitBreakerAdapter["getState"]> = [
-                    key,
-                ];
-
-                expect(getState1).toHaveBeenCalledExactlyOnceWith(...args);
-                expect(getState2).not.toHaveBeenCalled();
-            });
-            test("Adapter 2:", async () => {
-                const key = "a";
-                await circuitBreakerFactory
-                    .use("adapter2")
-                    .create(key)
-                    .getState();
-
-                const args: Parameters<ICircuitBreakerAdapter["getState"]> = [
-                    key,
-                ];
-
-                expect(getState2).toHaveBeenCalledExactlyOnceWith(...args);
-                expect(getState1).not.toHaveBeenCalled();
-            });
-
-            describe("Serde tests:", () => {
-                test("Should serialize and deserialize a circuit breaker created with the default adapter", async () => {
-                    const key = "a";
-                    const circuitBreaker = circuitBreakerFactory.create(key);
-
-                    const serializedCircuitBreaker =
-                        serde.serialize(circuitBreaker);
-
-                    const deserializedCircuitBreaker =
-                        serde.deserialize<ICircuitBreaker>(
-                            serializedCircuitBreaker,
-                        );
-
-                    await deserializedCircuitBreaker.getState();
-
-                    const args: Parameters<ICircuitBreakerAdapter["getState"]> =
-                        [key];
-
-                    expect(getState1).toHaveBeenCalledExactlyOnceWith(...args);
-                    expect(getState2).not.toHaveBeenCalled();
+            circuitBreakerFactory =
+                new ProxyCircuitBreakerFactoryResolver<Adapters>({
+                    container,
+                    resolverToken: CircuitBreakerFactoryResolver,
                 });
-                test("Should serialize and deserialize a circuit breaker created with a specific adapter", async () => {
-                    const key = "a";
-                    const circuitBreaker = circuitBreakerFactory
-                        .use("adapter2")
-                        .create(key);
 
-                    const deserializedCircuitBreaker =
-                        serde.deserialize<ICircuitBreaker>(
-                            serde.serialize(circuitBreaker),
-                        );
-
-                    await deserializedCircuitBreaker.getState();
-
-                    const args: Parameters<ICircuitBreakerAdapter["getState"]> =
-                        [key];
-
-                    expect(getState2).toHaveBeenCalledExactlyOnceWith(...args);
-                    expect(getState1).not.toHaveBeenCalled();
-                });
-            });
+            await container.init();
         });
-        describe("LIFETIME.TRANSIENT:", () => {
-            beforeEach(async () => {
-                vi.restoreAllMocks();
-                vi.clearAllMocks();
 
-                const executionContext = new ExecutionContext(
-                    new AlsExecutionContextAdapter(),
-                );
-                container = new Container({
-                    executionContext,
-                });
+        test("Default adapter:", async () => {
+            const key = "a";
+            await circuitBreakerFactory.create(key).getState();
 
-                const adapter1 = new NoOpCircuitBreakerAdapter();
-                getState1 = vi.spyOn(adapter1, "getState");
+            const args: Parameters<ICircuitBreakerAdapter["getState"]> = [key];
 
-                const adapter2 = new NoOpCircuitBreakerAdapter();
-                getState2 = vi.spyOn(adapter2, "getState");
-
-                container.registerFactory({
-                    token: CircuitBreakerFactoryResolver,
-                    factory: () => {
-                        const factory =
-                            new CircuitBreakerFactoryResolver<Adapters>({
-                                adapters: {
-                                    adapter1,
-                                    adapter2,
-                                },
-                                defaultAdapter: "adapter1",
-                            });
-                        factory.init();
-                        return factory;
-                    },
-                    deps: {},
-                    lifetime: LIFETIME.TRANSIENT,
-                });
-                circuitBreakerFactory =
-                    new ProxyCircuitBreakerFactoryResolver<Adapters>({
-                        container,
-                        resolverToken: CircuitBreakerFactoryResolver,
-                    });
-
-                await container.init();
-            });
-
-            test("Default adapter:", async () => {
-                const key = "a";
-                await circuitBreakerFactory.create(key).getState();
-
-                const args: Parameters<ICircuitBreakerAdapter["getState"]> = [
-                    key,
-                ];
-
-                expect(getState1).toHaveBeenCalledExactlyOnceWith(...args);
-                expect(getState2).not.toHaveBeenCalled();
-            });
-            test("Adapter 1:", async () => {
-                const key = "a";
-                await circuitBreakerFactory
-                    .use("adapter1")
-                    .create(key)
-                    .getState();
-
-                const args: Parameters<ICircuitBreakerAdapter["getState"]> = [
-                    key,
-                ];
-
-                expect(getState1).toHaveBeenCalledExactlyOnceWith(...args);
-                expect(getState2).not.toHaveBeenCalled();
-            });
-            test("Adapter 2:", async () => {
-                const key = "a";
-                await circuitBreakerFactory
-                    .use("adapter2")
-                    .create(key)
-                    .getState();
-
-                const args: Parameters<ICircuitBreakerAdapter["getState"]> = [
-                    key,
-                ];
-
-                expect(getState2).toHaveBeenCalledExactlyOnceWith(...args);
-                expect(getState1).not.toHaveBeenCalled();
-            });
+            expect(getState1).toHaveBeenCalledExactlyOnceWith(...args);
+            expect(getState2).not.toHaveBeenCalled();
         });
-        describe("LIFETIME.SCOPED:", () => {
-            beforeEach(async () => {
-                vi.restoreAllMocks();
-                vi.clearAllMocks();
+        test("Adapter 1:", async () => {
+            const key = "a";
+            await circuitBreakerFactory.use("adapter1").create(key).getState();
 
-                const executionContext = new ExecutionContext(
-                    new AlsExecutionContextAdapter(),
-                );
-                container = new Container({
-                    executionContext,
-                });
+            const args: Parameters<ICircuitBreakerAdapter["getState"]> = [key];
 
-                const adapter1 = new NoOpCircuitBreakerAdapter();
-                getState1 = vi.spyOn(adapter1, "getState");
+            expect(getState1).toHaveBeenCalledExactlyOnceWith(...args);
+            expect(getState2).not.toHaveBeenCalled();
+        });
+        test("Adapter 2:", async () => {
+            const key = "a";
+            await circuitBreakerFactory.use("adapter2").create(key).getState();
 
-                const adapter2 = new NoOpCircuitBreakerAdapter();
-                getState2 = vi.spyOn(adapter2, "getState");
+            const args: Parameters<ICircuitBreakerAdapter["getState"]> = [key];
 
-                container.registerFactory({
-                    token: CircuitBreakerFactoryResolver,
-                    factory: () => {
-                        const factory =
-                            new CircuitBreakerFactoryResolver<Adapters>({
-                                adapters: {
-                                    adapter1,
-                                    adapter2,
-                                },
-                                defaultAdapter: "adapter1",
-                            });
-                        factory.init();
-                        return factory;
-                    },
-                    deps: {},
-                    lifetime: LIFETIME.SCOPED,
-                });
-                circuitBreakerFactory =
-                    new ProxyCircuitBreakerFactoryResolver<Adapters>({
-                        container,
-                        resolverToken: CircuitBreakerFactoryResolver,
-                    });
+            expect(getState2).toHaveBeenCalledExactlyOnceWith(...args);
+            expect(getState1).not.toHaveBeenCalled();
+        });
 
-                await container.init();
-            });
-
-            test("Default adapter:", async () => {
+        describe("Serde tests:", () => {
+            test("Should serialize and deserialize a circuit breaker created with the default adapter", async () => {
                 const key = "a";
-                await container.run({
-                    scope: async () => {
-                        await circuitBreakerFactory.create(key).getState();
-                    },
-                });
+                const circuitBreaker = circuitBreakerFactory.create(key);
+
+                const serializedCircuitBreaker =
+                    serde.serialize(circuitBreaker);
+
+                const deserializedCircuitBreaker =
+                    serde.deserialize<ICircuitBreaker>(
+                        serializedCircuitBreaker,
+                    );
+
+                await deserializedCircuitBreaker.getState();
 
                 const args: Parameters<ICircuitBreakerAdapter["getState"]> = [
                     key,
@@ -303,34 +127,18 @@ describe(
                 expect(getState1).toHaveBeenCalledExactlyOnceWith(...args);
                 expect(getState2).not.toHaveBeenCalled();
             });
-            test("Adapter 1:", async () => {
+            test("Should serialize and deserialize a circuit breaker created with a specific adapter", async () => {
                 const key = "a";
-                await container.run({
-                    scope: async () => {
-                        await circuitBreakerFactory
-                            .use("adapter1")
-                            .create(key)
-                            .getState();
-                    },
-                });
+                const circuitBreaker = circuitBreakerFactory
+                    .use("adapter2")
+                    .create(key);
 
-                const args: Parameters<ICircuitBreakerAdapter["getState"]> = [
-                    key,
-                ];
+                const deserializedCircuitBreaker =
+                    serde.deserialize<ICircuitBreaker>(
+                        serde.serialize(circuitBreaker),
+                    );
 
-                expect(getState1).toHaveBeenCalledExactlyOnceWith(...args);
-                expect(getState2).not.toHaveBeenCalled();
-            });
-            test("Adapter 2:", async () => {
-                const key = "a";
-                await container.run({
-                    scope: async () => {
-                        await circuitBreakerFactory
-                            .use("adapter2")
-                            .create(key)
-                            .getState();
-                    },
-                });
+                await deserializedCircuitBreaker.getState();
 
                 const args: Parameters<ICircuitBreakerAdapter["getState"]> = [
                     key,

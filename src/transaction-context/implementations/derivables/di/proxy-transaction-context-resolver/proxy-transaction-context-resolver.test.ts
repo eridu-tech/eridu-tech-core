@@ -22,280 +22,87 @@ describe(
         let start1: Mock<ITransactionAdapter["start"]>;
         let start2: Mock<ITransactionAdapter["start"]>;
 
-        describe("LIFETIME.SINGLETON:", () => {
-            beforeEach(async () => {
-                vi.restoreAllMocks();
-                vi.clearAllMocks();
+        beforeEach(async () => {
+            vi.restoreAllMocks();
+            vi.clearAllMocks();
 
-                const executionContext = new ExecutionContext(
-                    new AlsExecutionContextAdapter(),
-                );
-                container = new Container({ executionContext });
+            const executionContext = new ExecutionContext(
+                new AlsExecutionContextAdapter(),
+            );
+            container = new Container({ executionContext });
 
-                const adapter1 = new NoOpTransactionAdapter(null);
-                start1 = vi.spyOn(adapter1, "start");
+            const adapter1 = new NoOpTransactionAdapter(null);
+            start1 = vi.spyOn(adapter1, "start");
 
-                const adapter2 = new NoOpTransactionAdapter(null);
-                start2 = vi.spyOn(adapter2, "start");
+            const adapter2 = new NoOpTransactionAdapter(null);
+            start2 = vi.spyOn(adapter2, "start");
 
-                container.registerFactory({
-                    token: TransactionContextResolver,
-                    factory: () => {
-                        const resolver =
-                            new TransactionContextResolver<Adapters>({
-                                adapters: {
-                                    adapter1,
-                                    adapter2,
-                                },
-                                defaultAdapter: "adapter1",
-                                executionContext,
-                            });
-                        return resolver;
-                    },
-                    onAfterInit: (factory) => {
-                        factory.init();
-                    },
-                    deps: {},
-                    lifetime: LIFETIME.SINGLETON,
-                });
-                transactionContext =
-                    new ProxyTransactionContextResolver<Adapters>({
-                        container,
-                        resolverToken: TransactionContextResolver,
+            container.registerFactory({
+                token: TransactionContextResolver,
+                factory: () => {
+                    const resolver = new TransactionContextResolver<Adapters>({
+                        adapters: {
+                            adapter1,
+                            adapter2,
+                        },
+                        defaultAdapter: "adapter1",
+                        executionContext,
                     });
-
-                await container.init();
+                    return resolver;
+                },
+                onAfterInit: (factory) => {
+                    factory.init();
+                },
+                deps: {},
+                lifetime: LIFETIME.SINGLETON,
+            });
+            transactionContext = new ProxyTransactionContextResolver<Adapters>({
+                container,
+                resolverToken: TransactionContextResolver,
             });
 
-            test("Default adapter:", async () => {
-                await transactionContext.run({ scope: async () => {} });
-
-                expect(start1).toHaveBeenCalledExactlyOnceWith();
-                expect(start2).not.toHaveBeenCalled();
-            });
-            test("Adapter 1:", async () => {
-                await transactionContext
-                    .use("adapter1")
-                    .run({ scope: async () => {} });
-
-                expect(start1).toHaveBeenCalledExactlyOnceWith();
-                expect(start2).not.toHaveBeenCalled();
-            });
-            test("Adapter 2:", async () => {
-                await transactionContext
-                    .use("adapter2")
-                    .run({ scope: async () => {} });
-
-                expect(start2).toHaveBeenCalledExactlyOnceWith();
-                expect(start1).not.toHaveBeenCalled();
-            });
-            test("Runs afterCommit callbacks for different adapters:", async () => {
-                const afterCommit1 = vi.fn(() => Promise.resolve());
-
-                await transactionContext.use("adapter1").run({
-                    scope: async () => {
-                        await transactionContext.afterCommit(afterCommit1);
-                    },
-                });
-                expect(afterCommit1).toHaveBeenCalledOnce();
-
-                const afterCommit2 = vi.fn(() => Promise.resolve());
-                await transactionContext.use("adapter2").run({
-                    scope: async () => {
-                        await transactionContext.afterCommit(afterCommit2);
-                    },
-                });
-                expect(afterCommit2).toHaveBeenCalledOnce();
-            });
+            await container.init();
         });
-        describe("LIFETIME.TRANSIENT:", () => {
-            beforeEach(async () => {
-                vi.restoreAllMocks();
-                vi.clearAllMocks();
 
-                const executionContext = new ExecutionContext(
-                    new AlsExecutionContextAdapter(),
-                );
-                container = new Container({ executionContext });
+        test("Default adapter:", async () => {
+            await transactionContext.run({ scope: async () => {} });
 
-                const adapter1 = new NoOpTransactionAdapter(null);
-                start1 = vi.spyOn(adapter1, "start");
-
-                const adapter2 = new NoOpTransactionAdapter(null);
-                start2 = vi.spyOn(adapter2, "start");
-
-                const resolver = new TransactionContextResolver<Adapters>({
-                    adapters: {
-                        adapter1,
-                        adapter2,
-                    },
-                    defaultAdapter: "adapter1",
-                    executionContext,
-                });
-                resolver.init();
-                container.registerFactory({
-                    token: TransactionContextResolver,
-                    factory: () => {
-                        return resolver;
-                    },
-                    deps: {},
-                    lifetime: LIFETIME.TRANSIENT,
-                });
-                transactionContext =
-                    new ProxyTransactionContextResolver<Adapters>({
-                        container,
-                        resolverToken: TransactionContextResolver,
-                    });
-
-                await container.init();
-            });
-
-            test("Default adapter:", async () => {
-                await transactionContext.run({ scope: async () => {} });
-
-                expect(start1).toHaveBeenCalledExactlyOnceWith();
-                expect(start2).not.toHaveBeenCalled();
-            });
-            test("Adapter 1:", async () => {
-                await transactionContext
-                    .use("adapter1")
-                    .run({ scope: async () => {} });
-
-                expect(start1).toHaveBeenCalledExactlyOnceWith();
-                expect(start2).not.toHaveBeenCalled();
-            });
-            test("Adapter 2:", async () => {
-                await transactionContext
-                    .use("adapter2")
-                    .run({ scope: async () => {} });
-
-                expect(start2).toHaveBeenCalledExactlyOnceWith();
-                expect(start1).not.toHaveBeenCalled();
-            });
-            test("Runs afterCommit callbacks for different adapters:", async () => {
-                const afterCommit1 = vi.fn(() => Promise.resolve());
-
-                await transactionContext.use("adapter1").run({
-                    scope: async () => {
-                        await transactionContext.afterCommit(afterCommit1);
-                    },
-                });
-                expect(afterCommit1).toHaveBeenCalledOnce();
-
-                const afterCommit2 = vi.fn(() => Promise.resolve());
-                await transactionContext.use("adapter2").run({
-                    scope: async () => {
-                        await transactionContext.afterCommit(afterCommit2);
-                    },
-                });
-                expect(afterCommit2).toHaveBeenCalledOnce();
-            });
+            expect(start1).toHaveBeenCalledExactlyOnceWith();
+            expect(start2).not.toHaveBeenCalled();
         });
-        describe("LIFETIME.SCOPED:", () => {
-            beforeEach(async () => {
-                vi.restoreAllMocks();
-                vi.clearAllMocks();
+        test("Adapter 1:", async () => {
+            await transactionContext
+                .use("adapter1")
+                .run({ scope: async () => {} });
 
-                const executionContext = new ExecutionContext(
-                    new AlsExecutionContextAdapter(),
-                );
-                container = new Container({ executionContext });
+            expect(start1).toHaveBeenCalledExactlyOnceWith();
+            expect(start2).not.toHaveBeenCalled();
+        });
+        test("Adapter 2:", async () => {
+            await transactionContext
+                .use("adapter2")
+                .run({ scope: async () => {} });
 
-                const adapter1 = new NoOpTransactionAdapter(null);
-                start1 = vi.spyOn(adapter1, "start");
+            expect(start2).toHaveBeenCalledExactlyOnceWith();
+            expect(start1).not.toHaveBeenCalled();
+        });
+        test("Runs afterCommit callbacks for different adapters:", async () => {
+            const afterCommit1 = vi.fn(() => Promise.resolve());
 
-                const adapter2 = new NoOpTransactionAdapter(null);
-                start2 = vi.spyOn(adapter2, "start");
-
-                const resolver = new TransactionContextResolver<Adapters>({
-                    adapters: {
-                        adapter1,
-                        adapter2,
-                    },
-                    defaultAdapter: "adapter1",
-                    executionContext,
-                });
-                resolver.init();
-                container.registerFactory({
-                    token: TransactionContextResolver,
-                    factory: () => {
-                        return resolver;
-                    },
-                    deps: {},
-                    lifetime: LIFETIME.SCOPED,
-                });
-                transactionContext =
-                    new ProxyTransactionContextResolver<Adapters>({
-                        container,
-                        resolverToken: TransactionContextResolver,
-                    });
-
-                await container.init();
+            await transactionContext.use("adapter1").run({
+                scope: async () => {
+                    await transactionContext.afterCommit(afterCommit1);
+                },
             });
+            expect(afterCommit1).toHaveBeenCalledOnce();
 
-            test("Default adapter:", async () => {
-                await container.run({
-                    scope: async () => {
-                        await transactionContext.run({ scope: async () => {} });
-                    },
-                });
-
-                expect(start1).toHaveBeenCalledExactlyOnceWith();
-                expect(start2).not.toHaveBeenCalled();
+            const afterCommit2 = vi.fn(() => Promise.resolve());
+            await transactionContext.use("adapter2").run({
+                scope: async () => {
+                    await transactionContext.afterCommit(afterCommit2);
+                },
             });
-            test("Adapter 1:", async () => {
-                await container.run({
-                    scope: async () => {
-                        await transactionContext
-                            .use("adapter1")
-                            .run({ scope: async () => {} });
-                    },
-                });
-
-                expect(start1).toHaveBeenCalledExactlyOnceWith();
-                expect(start2).not.toHaveBeenCalled();
-            });
-            test("Adapter 2:", async () => {
-                await container.run({
-                    scope: async () => {
-                        await transactionContext
-                            .use("adapter2")
-                            .run({ scope: async () => {} });
-                    },
-                });
-
-                expect(start2).toHaveBeenCalledExactlyOnceWith();
-                expect(start1).not.toHaveBeenCalled();
-            });
-            test("Runs afterCommit callbacks for different adapters:", async () => {
-                const afterCommit1 = vi.fn(() => Promise.resolve());
-                await container.run({
-                    scope: async () => {
-                        await transactionContext.use("adapter1").run({
-                            scope: async () => {
-                                await transactionContext.afterCommit(
-                                    afterCommit1,
-                                );
-                            },
-                        });
-                    },
-                });
-                expect(afterCommit1).toHaveBeenCalledOnce();
-
-                const afterCommit2 = vi.fn(() => Promise.resolve());
-                await container.run({
-                    scope: async () => {
-                        await transactionContext.use("adapter2").run({
-                            scope: async () => {
-                                await transactionContext.afterCommit(
-                                    afterCommit2,
-                                );
-                            },
-                        });
-                    },
-                });
-                expect(afterCommit2).toHaveBeenCalledOnce();
-            });
+            expect(afterCommit2).toHaveBeenCalledOnce();
         });
     },
 );

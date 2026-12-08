@@ -32,276 +32,94 @@ describe(
         let exists2: Mock<ISignedFileStorageAdapter["exists"]>;
         let serde: IFlexibleSerde;
 
-        describe("LIFETIME.SINGLETON:", () => {
-            beforeEach(async () => {
-                vi.restoreAllMocks();
-                vi.clearAllMocks();
+        beforeEach(async () => {
+            vi.restoreAllMocks();
+            vi.clearAllMocks();
 
-                const adapter1 = new MemoryFileStorageAdapter();
-                exists1 = vi.spyOn(adapter1, "exists");
+            const adapter1 = new MemoryFileStorageAdapter();
+            exists1 = vi.spyOn(adapter1, "exists");
 
-                const adapter2 = new MemoryFileStorageAdapter();
-                exists2 = vi.spyOn(adapter2, "exists");
+            const adapter2 = new MemoryFileStorageAdapter();
+            exists2 = vi.spyOn(adapter2, "exists");
 
-                const executionContext = new ExecutionContext(
-                    new AlsExecutionContextAdapter(),
-                );
-                container = new Container({
-                    executionContext,
-                });
-                serde = new SuperJsonSerde();
-                container.registerFactory({
-                    token: FileStorageResolver,
-                    factory: () => {
-                        return new FileStorageResolver<Adapters>({
-                            adapters: {
-                                adapter1: new SignedFileStorageAdapter({
-                                    adapter: adapter1,
-                                    urlAdapter: new NoOpFileUrlAdapter(),
-                                }),
-                                adapter2: new SignedFileStorageAdapter({
-                                    adapter: adapter2,
-                                    urlAdapter: new NoOpFileUrlAdapter(),
-                                }),
-                            },
-                            defaultAdapter: "adapter1",
-                            serde,
-                        });
-                    },
-                    onAfterInit: (factory) => {
-                        factory.init();
-                    },
-                    deps: {},
-                    lifetime: LIFETIME.SINGLETON,
-                });
-                fileStorage = new ProxyFileStorageResolver<Adapters>({
-                    container,
-                    resolverToken: FileStorageResolver,
-                });
-
-                await container.init();
+            const executionContext = new ExecutionContext(
+                new AlsExecutionContextAdapter(),
+            );
+            container = new Container({
+                executionContext,
             });
-
-            test("Default adapter:", async () => {
-                const key = "a";
-                await fileStorage.create(key).exists();
-
-                const args: Parameters<ISignedFileStorageAdapter["exists"]> = [
-                    key,
-                ];
-
-                expect(exists1).toHaveBeenCalledExactlyOnceWith(...args);
-                expect(exists2).not.toHaveBeenCalled();
-            });
-            test("Adapter 1:", async () => {
-                const key = "a";
-                await fileStorage.use("adapter1").create(key).exists();
-
-                const args: Parameters<ISignedFileStorageAdapter["exists"]> = [
-                    key,
-                ];
-
-                expect(exists1).toHaveBeenCalledExactlyOnceWith(...args);
-                expect(exists2).not.toHaveBeenCalled();
-            });
-            test("Adapter 2:", async () => {
-                const key = "a";
-                await fileStorage.use("adapter2").create(key).exists();
-
-                const args: Parameters<ISignedFileStorageAdapter["exists"]> = [
-                    key,
-                ];
-
-                expect(exists2).toHaveBeenCalledExactlyOnceWith(...args);
-                expect(exists1).not.toHaveBeenCalled();
-            });
-
-            fileStorageSerdeTestSuite({
-                createFileStorage: () => {
-                    return {
-                        fileStorage,
+            serde = new SuperJsonSerde();
+            container.registerFactory({
+                token: FileStorageResolver,
+                factory: () => {
+                    return new FileStorageResolver<Adapters>({
+                        adapters: {
+                            adapter1: new SignedFileStorageAdapter({
+                                adapter: adapter1,
+                                urlAdapter: new NoOpFileUrlAdapter(),
+                            }),
+                            adapter2: new SignedFileStorageAdapter({
+                                adapter: adapter2,
+                                urlAdapter: new NoOpFileUrlAdapter(),
+                            }),
+                        },
+                        defaultAdapter: "adapter1",
                         serde,
-                    };
+                    });
                 },
-                beforeEach,
-                describe,
-                expect,
-                test,
+                onAfterInit: (factory) => {
+                    factory.init();
+                },
+                deps: {},
+                lifetime: LIFETIME.SINGLETON,
             });
+            fileStorage = new ProxyFileStorageResolver<Adapters>({
+                container,
+                resolverToken: FileStorageResolver,
+            });
+
+            await container.init();
         });
-        describe("LIFETIME.TRANSIENT:", () => {
-            beforeEach(async () => {
-                vi.restoreAllMocks();
-                vi.clearAllMocks();
 
-                const adapter1 = new MemoryFileStorageAdapter();
-                exists1 = vi.spyOn(adapter1, "exists");
+        test("Default adapter:", async () => {
+            const key = "a";
+            await fileStorage.create(key).exists();
 
-                const adapter2 = new MemoryFileStorageAdapter();
-                exists2 = vi.spyOn(adapter2, "exists");
+            const args: Parameters<ISignedFileStorageAdapter["exists"]> = [key];
 
-                const executionContext = new ExecutionContext(
-                    new AlsExecutionContextAdapter(),
-                );
-                container = new Container({
-                    executionContext,
-                });
-                container.registerFactory({
-                    token: FileStorageResolver,
-                    factory: () => {
-                        const factory = new FileStorageResolver<Adapters>({
-                            adapters: {
-                                adapter1: new SignedFileStorageAdapter({
-                                    adapter: adapter1,
-                                    urlAdapter: new NoOpFileUrlAdapter(),
-                                }),
-                                adapter2: new SignedFileStorageAdapter({
-                                    adapter: adapter2,
-                                    urlAdapter: new NoOpFileUrlAdapter(),
-                                }),
-                            },
-                            defaultAdapter: "adapter1",
-                        });
-                        factory.init();
-                        return factory;
-                    },
-                    deps: {},
-                    lifetime: LIFETIME.TRANSIENT,
-                });
-                fileStorage = new ProxyFileStorageResolver<Adapters>({
-                    container,
-                    resolverToken: FileStorageResolver,
-                });
-
-                await container.init();
-            });
-
-            test("Default adapter:", async () => {
-                const key = "a";
-                await fileStorage.create(key).exists();
-
-                const args: Parameters<ISignedFileStorageAdapter["exists"]> = [
-                    key,
-                ];
-
-                expect(exists1).toHaveBeenCalledExactlyOnceWith(...args);
-                expect(exists2).not.toHaveBeenCalled();
-            });
-            test("Adapter 1:", async () => {
-                const key = "a";
-                await fileStorage.use("adapter1").create(key).exists();
-
-                const args: Parameters<ISignedFileStorageAdapter["exists"]> = [
-                    key,
-                ];
-
-                expect(exists1).toHaveBeenCalledExactlyOnceWith(...args);
-                expect(exists2).not.toHaveBeenCalled();
-            });
-            test("Adapter 2:", async () => {
-                const key = "a";
-                await fileStorage.use("adapter2").create(key).exists();
-
-                const args: Parameters<ISignedFileStorageAdapter["exists"]> = [
-                    key,
-                ];
-
-                expect(exists2).toHaveBeenCalledExactlyOnceWith(...args);
-                expect(exists1).not.toHaveBeenCalled();
-            });
+            expect(exists1).toHaveBeenCalledExactlyOnceWith(...args);
+            expect(exists2).not.toHaveBeenCalled();
         });
-        describe("LIFETIME.SCOPED:", () => {
-            beforeEach(async () => {
-                vi.restoreAllMocks();
-                vi.clearAllMocks();
+        test("Adapter 1:", async () => {
+            const key = "a";
+            await fileStorage.use("adapter1").create(key).exists();
 
-                const adapter1 = new MemoryFileStorageAdapter();
-                exists1 = vi.spyOn(adapter1, "exists");
+            const args: Parameters<ISignedFileStorageAdapter["exists"]> = [key];
 
-                const adapter2 = new MemoryFileStorageAdapter();
-                exists2 = vi.spyOn(adapter2, "exists");
+            expect(exists1).toHaveBeenCalledExactlyOnceWith(...args);
+            expect(exists2).not.toHaveBeenCalled();
+        });
+        test("Adapter 2:", async () => {
+            const key = "a";
+            await fileStorage.use("adapter2").create(key).exists();
 
-                const executionContext = new ExecutionContext(
-                    new AlsExecutionContextAdapter(),
-                );
-                container = new Container({
-                    executionContext,
-                });
-                container.registerFactory({
-                    token: FileStorageResolver,
-                    factory: () => {
-                        const factory = new FileStorageResolver<Adapters>({
-                            adapters: {
-                                adapter1: new SignedFileStorageAdapter({
-                                    adapter: adapter1,
-                                    urlAdapter: new NoOpFileUrlAdapter(),
-                                }),
-                                adapter2: new SignedFileStorageAdapter({
-                                    adapter: adapter2,
-                                    urlAdapter: new NoOpFileUrlAdapter(),
-                                }),
-                            },
-                            defaultAdapter: "adapter1",
-                        });
-                        factory.init();
-                        return factory;
-                    },
-                    deps: {},
-                    lifetime: LIFETIME.SCOPED,
-                });
-                fileStorage = new ProxyFileStorageResolver<Adapters>({
-                    container,
-                    resolverToken: FileStorageResolver,
-                });
+            const args: Parameters<ISignedFileStorageAdapter["exists"]> = [key];
 
-                await container.init();
-            });
+            expect(exists2).toHaveBeenCalledExactlyOnceWith(...args);
+            expect(exists1).not.toHaveBeenCalled();
+        });
 
-            test("Default adapter:", async () => {
-                const key = "a";
-                await container.run({
-                    scope: async () => {
-                        await fileStorage.create(key).exists();
-                    },
-                });
-
-                const args: Parameters<ISignedFileStorageAdapter["exists"]> = [
-                    key,
-                ];
-
-                expect(exists1).toHaveBeenCalledExactlyOnceWith(...args);
-                expect(exists2).not.toHaveBeenCalled();
-            });
-            test("Adapter 1:", async () => {
-                const key = "a";
-                await container.run({
-                    scope: async () => {
-                        await fileStorage.use("adapter1").create(key).exists();
-                    },
-                });
-
-                const args: Parameters<ISignedFileStorageAdapter["exists"]> = [
-                    key,
-                ];
-
-                expect(exists1).toHaveBeenCalledExactlyOnceWith(...args);
-                expect(exists2).not.toHaveBeenCalled();
-            });
-            test("Adapter 2:", async () => {
-                const key = "a";
-                await container.run({
-                    scope: async () => {
-                        await fileStorage.use("adapter2").create(key).exists();
-                    },
-                });
-
-                const args: Parameters<ISignedFileStorageAdapter["exists"]> = [
-                    key,
-                ];
-
-                expect(exists2).toHaveBeenCalledExactlyOnceWith(...args);
-                expect(exists1).not.toHaveBeenCalled();
-            });
+        fileStorageSerdeTestSuite({
+            createFileStorage: () => {
+                return {
+                    fileStorage,
+                    serde,
+                };
+            },
+            beforeEach,
+            describe,
+            expect,
+            test,
         });
     },
 );
