@@ -9,3 +9,17 @@ Add `runStream` to the lock so a stream can run while the lock is held for its w
 - A failed acquire throws before any value is yielded (`FailedAcquireLockError`, `UnableToAcquireLockError`), and no release is attempted because nothing was acquired.
 - The release is awaited, so the lock is never given back midway through teardown.
 - `Lock` and `ProxyLock` implement `runStream`, which is part of `ILock` exported from `eridu-tech/lock/contracts`.
+
+```ts
+async function* rows(): AsyncIterable<string> {
+    yield "first";
+    yield "second";
+}
+
+// The lock is held until the stream is drained, cancelled, or throws.
+const stream = lock.runStream(rows());
+
+for await (const row of stream) {
+    console.log(row);
+}
+```
