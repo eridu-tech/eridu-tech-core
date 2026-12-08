@@ -6,52 +6,13 @@ import { describe, expect, test, vi } from "vitest";
 
 import { BlobContent } from "@/lazy-file/blob-content.js";
 import { LazyBlob } from "@/lazy-file/lazy-blob.js";
+import {
+    createLazyFileContent,
+    encode,
+    resolveStream,
+} from "@/test-utilities/functions/_module.js";
 
 import type { LazyFileContent } from "@/lazy-file/types.js";
-
-function encode(value: string): Uint8Array<ArrayBuffer> {
-    return new TextEncoder().encode(value);
-}
-
-function createStream(
-    chunks: Array<Uint8Array<ArrayBuffer>>,
-): AsyncIterable<Uint8Array<ArrayBuffer>> {
-    return {
-        async *[Symbol.asyncIterator](): AsyncIterator<
-            Uint8Array<ArrayBuffer>
-        > {
-            for (const chunk of chunks) {
-                yield Promise.resolve(chunk);
-            }
-        },
-    };
-}
-
-function createContent(
-    chunks: Array<Uint8Array<ArrayBuffer>>,
-): LazyFileContent {
-    return {
-        byteLength: chunks.reduce(
-            (total, chunk) => total + chunk.byteLength,
-            0,
-        ),
-        stream: createStream(chunks),
-    };
-}
-
-function createBlobContent(content: LazyFileContent): BlobContent {
-    return new BlobContent(content, (...args) => new LazyBlob(...args));
-}
-
-async function readAll(
-    stream: ReadableStream<Uint8Array<ArrayBuffer>>,
-): Promise<Array<number>> {
-    const bytes: Array<number> = [];
-    for await (const chunk of stream) {
-        bytes.push(...chunk);
-    }
-    return bytes;
-}
 
 describe(
     "class: BlobContent",
@@ -59,15 +20,19 @@ describe(
     () => {
         describe("property: size", () => {
             test("Should return the content byte length", () => {
-                const content = createBlobContent(
-                    createContent([encode("héllo")]),
+                const content = new BlobContent(
+                    createLazyFileContent([encode("héllo")]),
+                    (...args) => new LazyBlob(...args),
                 );
 
                 expect(content.size).toBe(6);
             });
 
             test("Should return 0 for empty content", () => {
-                const content = createBlobContent(createContent([]));
+                const content = new BlobContent(
+                    createLazyFileContent([]),
+                    (...args) => new LazyBlob(...args),
+                );
 
                 expect(content.size).toBe(0);
             });
@@ -75,8 +40,9 @@ describe(
 
         describe("method: bytes", () => {
             test("Should return the content as a Uint8Array", async () => {
-                const content = createBlobContent(
-                    createContent([encode("hello")]),
+                const content = new BlobContent(
+                    createLazyFileContent([encode("hello")]),
+                    (...args) => new LazyBlob(...args),
                 );
 
                 const bytes = await content.bytes();
@@ -87,8 +53,9 @@ describe(
             });
 
             test("Should concatenate all chunks", async () => {
-                const content = createBlobContent(
-                    createContent([encode("ab"), encode("cd")]),
+                const content = new BlobContent(
+                    createLazyFileContent([encode("ab"), encode("cd")]),
+                    (...args) => new LazyBlob(...args),
                 );
 
                 const bytes = await content.bytes();
@@ -97,8 +64,9 @@ describe(
             });
 
             test("Should return an ArrayBuffer-backed view", async () => {
-                const content = createBlobContent(
-                    createContent([encode("hello")]),
+                const content = new BlobContent(
+                    createLazyFileContent([encode("hello")]),
+                    (...args) => new LazyBlob(...args),
                 );
 
                 const bytes = await content.bytes();
@@ -109,8 +77,9 @@ describe(
 
         describe("method: arrayBuffer", () => {
             test("Should return the content as an ArrayBuffer", async () => {
-                const content = createBlobContent(
-                    createContent([encode("hello")]),
+                const content = new BlobContent(
+                    createLazyFileContent([encode("hello")]),
+                    (...args) => new LazyBlob(...args),
                 );
 
                 const buffer = await content.arrayBuffer();
@@ -125,26 +94,31 @@ describe(
 
         describe("method: text", () => {
             test("Should decode the content as UTF-8", async () => {
-                const content = createBlobContent(
-                    createContent([encode("héllo")]),
+                const content = new BlobContent(
+                    createLazyFileContent([encode("héllo")]),
+                    (...args) => new LazyBlob(...args),
                 );
 
                 await expect(content.text()).resolves.toBe("héllo");
             });
 
             test("Should decode a UTF-8 sequence split across chunks", async () => {
-                const content = createBlobContent(
-                    createContent([
+                const content = new BlobContent(
+                    createLazyFileContent([
                         new Uint8Array([0xc3]),
                         new Uint8Array([0xa9]),
                     ]),
+                    (...args) => new LazyBlob(...args),
                 );
 
                 await expect(content.text()).resolves.toBe("é");
             });
 
             test("Should return an empty string for empty content", async () => {
-                const content = createBlobContent(createContent([]));
+                const content = new BlobContent(
+                    createLazyFileContent([]),
+                    (...args) => new LazyBlob(...args),
+                );
 
                 await expect(content.text()).resolves.toBe("");
             });
@@ -152,21 +126,23 @@ describe(
 
         describe("method: stream", () => {
             test("Should return a ReadableStream", () => {
-                const content = createBlobContent(
-                    createContent([encode("hello")]),
+                const content = new BlobContent(
+                    createLazyFileContent([encode("hello")]),
+                    (...args) => new LazyBlob(...args),
                 );
 
                 expect(content.stream()).toBeInstanceOf(ReadableStream);
             });
 
             test("Should yield the content bytes", async () => {
-                const content = createBlobContent(
-                    createContent([encode("he"), encode("llo")]),
+                const content = new BlobContent(
+                    createLazyFileContent([encode("he"), encode("llo")]),
+                    (...args) => new LazyBlob(...args),
                 );
 
-                await expect(readAll(content.stream())).resolves.toEqual([
-                    104, 101, 108, 108, 111,
-                ]);
+                await expect(resolveStream(content.stream())).resolves.toEqual(
+                    new Uint8Array([104, 101, 108, 108, 111]),
+                );
             });
         });
 
@@ -174,24 +150,27 @@ describe(
             const text = "hello world";
 
             test("Should return a LazyBlob", () => {
-                const content = createBlobContent(
-                    createContent([encode(text)]),
+                const content = new BlobContent(
+                    createLazyFileContent([encode(text)]),
+                    (...args) => new LazyBlob(...args),
                 );
 
                 expect(content.slice(0, 5)).toBeInstanceOf(LazyBlob);
             });
 
             test("Should default to the whole content", () => {
-                const content = createBlobContent(
-                    createContent([encode(text)]),
+                const content = new BlobContent(
+                    createLazyFileContent([encode(text)]),
+                    (...args) => new LazyBlob(...args),
                 );
 
                 expect(content.slice().size).toBe(11);
             });
 
             test("Should return a blob with the sliced contents", async () => {
-                const content = createBlobContent(
-                    createContent([encode(text)]),
+                const content = new BlobContent(
+                    createLazyFileContent([encode(text)]),
+                    (...args) => new LazyBlob(...args),
                 );
 
                 const sliced = content.slice(2, 5);
@@ -201,8 +180,9 @@ describe(
             });
 
             test("Should exclude the byte at end", async () => {
-                const content = createBlobContent(
-                    createContent([encode(text)]),
+                const content = new BlobContent(
+                    createLazyFileContent([encode(text)]),
+                    (...args) => new LazyBlob(...args),
                 );
 
                 const sliced = content.slice(0, 5);
@@ -211,8 +191,9 @@ describe(
             });
 
             test("Should support a negative start", async () => {
-                const content = createBlobContent(
-                    createContent([encode(text)]),
+                const content = new BlobContent(
+                    createLazyFileContent([encode(text)]),
+                    (...args) => new LazyBlob(...args),
                 );
 
                 const sliced = content.slice(-5);
@@ -222,8 +203,9 @@ describe(
             });
 
             test("Should support a negative end", async () => {
-                const content = createBlobContent(
-                    createContent([encode(text)]),
+                const content = new BlobContent(
+                    createLazyFileContent([encode(text)]),
+                    (...args) => new LazyBlob(...args),
                 );
 
                 const sliced = content.slice(0, -3);
@@ -232,8 +214,9 @@ describe(
             });
 
             test("Should return size 0 when start is greater than size", async () => {
-                const content = createBlobContent(
-                    createContent([encode(text)]),
+                const content = new BlobContent(
+                    createLazyFileContent([encode(text)]),
+                    (...args) => new LazyBlob(...args),
                 );
 
                 const sliced = content.slice(100);
@@ -243,8 +226,9 @@ describe(
             });
 
             test("Should return size 0 when start is greater than end", async () => {
-                const content = createBlobContent(
-                    createContent([encode(text)]),
+                const content = new BlobContent(
+                    createLazyFileContent([encode(text)]),
+                    (...args) => new LazyBlob(...args),
                 );
 
                 const sliced = content.slice(5, 0);
@@ -255,8 +239,9 @@ describe(
 
             test("Should slice across multiple chunks", async () => {
                 const parts = ["  hello ", "world", "!", "  ", "extra stuff"];
-                const content = createBlobContent(
-                    createContent(parts.map((part) => encode(part))),
+                const content = new BlobContent(
+                    createLazyFileContent(parts.map((part) => encode(part))),
+                    (...args) => new LazyBlob(...args),
                 );
 
                 const sliced = content.slice(2, -13);
@@ -266,8 +251,9 @@ describe(
             });
 
             test("Should set the content type", () => {
-                const content = createBlobContent(
-                    createContent([encode(text)]),
+                const content = new BlobContent(
+                    createLazyFileContent([encode(text)]),
+                    (...args) => new LazyBlob(...args),
                 );
 
                 expect(content.slice(0, 5, "text/plain").type).toBe(
@@ -288,7 +274,10 @@ describe(
                         },
                     },
                 };
-                const content = createBlobContent(source);
+                const content = new BlobContent(
+                    source,
+                    (...args) => new LazyBlob(...args),
+                );
 
                 const sliced = content.slice(0, 5);
 

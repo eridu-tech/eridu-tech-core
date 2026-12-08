@@ -6,41 +6,13 @@ import { describe, expect, test, vi } from "vitest";
 
 import { LazyBlob } from "@/lazy-file/lazy-blob.js";
 import { LazyFile } from "@/lazy-file/lazy-file.js";
+import {
+    collectAsync,
+    createLazyFileContent,
+    encode,
+} from "@/test-utilities/functions/_module.js";
 
 import type { LazyFileContent } from "@/lazy-file/types.js";
-
-function encode(value: string): Uint8Array<ArrayBuffer> {
-    return new TextEncoder().encode(value);
-}
-
-function createContent(chunks: Array<string>): LazyFileContent {
-    const encodedChunks = chunks.map((chunk) => encode(chunk));
-    return {
-        byteLength: encodedChunks.reduce(
-            (total, chunk) => total + chunk.byteLength,
-            0,
-        ),
-        stream: {
-            async *[Symbol.asyncIterator](): AsyncIterator<
-                Uint8Array<ArrayBuffer>
-            > {
-                for (const chunk of encodedChunks) {
-                    yield Promise.resolve(chunk);
-                }
-            },
-        },
-    };
-}
-
-async function readAll(
-    stream: ReadableStream<Uint8Array<ArrayBuffer>>,
-): Promise<Array<number>> {
-    const bytes: Array<number> = [];
-    for await (const chunk of stream) {
-        bytes.push(...chunk);
-    }
-    return bytes;
-}
 
 describe(
     "class: LazyFile",
@@ -132,7 +104,7 @@ describe(
 
             test("Should read lazily provided content", async () => {
                 const file = new LazyFile(
-                    createContent(["hello ", "world"]),
+                    createLazyFileContent(["hello ", "world"]),
                     "hello.txt",
                 );
 
@@ -171,8 +143,9 @@ describe(
             test("Should yield the content bytes", async () => {
                 const file = new LazyFile(["he", "llo"], "hello.txt");
 
-                await expect(readAll(file.stream())).resolves.toEqual([
-                    104, 101, 108, 108, 111,
+                await expect(collectAsync(file.stream())).resolves.toEqual([
+                    new Uint8Array([104, 101]),
+                    new Uint8Array([108, 108, 111]),
                 ]);
             });
         });
