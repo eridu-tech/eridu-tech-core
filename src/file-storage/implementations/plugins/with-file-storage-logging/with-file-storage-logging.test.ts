@@ -7,11 +7,10 @@ import { withFileStorageLogging } from "@/file-storage/implementations/plugins/w
 import { Log } from "@/log/implementations/derivables/_module-exports.js";
 import { NoOpLogTransport } from "@/log/implementations/transports/no-op-log-transport/_module-exports.js";
 import { withPlugin } from "@/middleware/implementations/with-plugin-factory/_module.js";
-
-import type {
-    WritableFileAdapterContent,
-    WritableFileAdapterStream,
-} from "@/file-storage/contracts/_module-exports.js";
+import {
+    createFileAdapterContent,
+    createFileStreamAdapter,
+} from "@/test-utilities/functions/_module.js";
 
 describe(
     "function: withFileStorageLogging",
@@ -24,25 +23,6 @@ describe(
             contentDisposition: null,
             cacheControl: null,
         };
-
-        function createContent(): WritableFileAdapterContent {
-            return {
-                data: new Uint8Array([1, 2, 3]),
-                fileSizeInBytes: 3,
-                ...commonSettings,
-            };
-        }
-
-        function createStream(): WritableFileAdapterStream {
-            return {
-                data: (async function* generate(): AsyncGenerator<Uint8Array> {
-                    await Promise.resolve();
-                    yield new Uint8Array([1, 2, 3]);
-                })(),
-                fileSizeInBytes: 3,
-                ...commonSettings,
-            };
-        }
 
         beforeEach(() => {
             vi.restoreAllMocks();
@@ -88,7 +68,10 @@ describe(
                     withFileStorageLogging(log),
                 );
 
-                await enhanced.put("myKey", createContent());
+                await enhanced.put(
+                    "myKey",
+                    createFileAdapterContent(new Uint8Array([1, 2, 3])),
+                );
 
                 const entry = logSpy.mock.calls[0]?.[0];
                 expect(entry?.messages).toEqual(["put succeeded"]);
@@ -498,7 +481,10 @@ describe(
                     withFileStorageLogging(log),
                 );
 
-                await enhanced.put("myKey", createContent());
+                await enhanced.put(
+                    "myKey",
+                    createFileAdapterContent(new Uint8Array([1, 2, 3])),
+                );
 
                 expect(debugSpy).toHaveBeenCalledExactlyOnceWith(
                     ["put succeeded"],
@@ -534,7 +520,10 @@ describe(
                 );
 
                 await expect(
-                    enhanced.put("myKey", createContent()),
+                    enhanced.put(
+                        "myKey",
+                        createFileAdapterContent(new Uint8Array([1, 2, 3])),
+                    ),
                 ).rejects.toThrow(error);
 
                 expect(debugSpy).not.toHaveBeenCalled();
@@ -562,7 +551,10 @@ describe(
                     withFileStorageLogging(log),
                 );
 
-                await enhanced.putStream("myKey", createStream());
+                await enhanced.putStream(
+                    "myKey",
+                    createFileStreamAdapter(new Uint8Array([1, 2, 3])),
+                );
 
                 expect(debugSpy).toHaveBeenCalledExactlyOnceWith(
                     ["putStream succeeded"],
@@ -598,7 +590,10 @@ describe(
                 );
 
                 await expect(
-                    enhanced.putStream("myKey", createStream()),
+                    enhanced.putStream(
+                        "myKey",
+                        createFileStreamAdapter(new Uint8Array([1, 2, 3])),
+                    ),
                 ).rejects.toThrow(error);
 
                 expect(debugSpy).not.toHaveBeenCalled();

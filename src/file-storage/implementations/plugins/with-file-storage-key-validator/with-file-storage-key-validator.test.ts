@@ -6,6 +6,10 @@ import { withFileStorageKeyValidator } from "@/file-storage/implementations/plug
 import { enhanceFactory } from "@/middleware/implementations/enhance-factory/enhance-factory.js";
 import { useFactory } from "@/middleware/implementations/use-factory/_module.js";
 import { withPluginFactory } from "@/middleware/implementations/with-plugin-factory/_module.js";
+import {
+    createFileAdapterContent,
+    createStream,
+} from "@/test-utilities/functions/_module.js";
 
 import type {
     ISignedFileStorageAdapter,
@@ -260,15 +264,10 @@ describe(
             test("Should accept a valid key", async () => {
                 const spy = vi.spyOn(adapter, "put");
 
-                const content: WritableFileAdapterContent = {
-                    data: new Uint8Array(),
-                    fileSizeInBytes: 0,
-                    contentType: "text/plain",
-                    contentLanguage: null,
-                    contentEncoding: null,
-                    contentDisposition: null,
-                    cacheControl: null,
-                };
+                const content: WritableFileAdapterContent =
+                    createFileAdapterContent(new Uint8Array(), {
+                        contentType: "text/plain",
+                    });
                 const enhanced = withPlugin(
                     adapter,
                     withFileStorageKeyValidator(succeedingKeyValidator),
@@ -283,15 +282,10 @@ describe(
             test("Should throw on an invalid key", () => {
                 const spy = vi.spyOn(adapter, "put");
 
-                const content: WritableFileAdapterContent = {
-                    data: new Uint8Array(),
-                    fileSizeInBytes: 0,
-                    contentType: "text/plain",
-                    contentLanguage: null,
-                    contentEncoding: null,
-                    contentDisposition: null,
-                    cacheControl: null,
-                };
+                const content: WritableFileAdapterContent =
+                    createFileAdapterContent(new Uint8Array(), {
+                        contentType: "text/plain",
+                    });
                 const enhanced = withPlugin(
                     adapter,
                     withFileStorageKeyValidator(failingKeyValidator),
@@ -312,15 +306,7 @@ describe(
                     withFileStorageKeyValidator(succeedingKeyValidator),
                 );
 
-                const stream3: AsyncIterable<Uint8Array> = {
-                    [Symbol.asyncIterator]: () => ({
-                        next: () =>
-                            Promise.resolve({
-                                done: true,
-                                value: undefined as unknown as Uint8Array,
-                            }),
-                    }),
-                };
+                const stream3 = createStream();
                 await enhanced.putStream("folder/file.txt", {
                     data: stream3,
                     fileSizeInBytes: null,
@@ -351,15 +337,7 @@ describe(
                     withFileStorageKeyValidator(failingKeyValidator),
                 );
 
-                const stream3: AsyncIterable<Uint8Array> = {
-                    [Symbol.asyncIterator]: () => ({
-                        next: () =>
-                            Promise.resolve({
-                                done: true,
-                                value: undefined as unknown as Uint8Array,
-                            }),
-                    }),
-                };
+                const stream3 = createStream();
                 expect(() =>
                     enhanced.putStream("../secret.txt", {
                         data: stream3,

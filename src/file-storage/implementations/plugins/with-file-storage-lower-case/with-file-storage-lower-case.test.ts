@@ -5,6 +5,10 @@ import { withFileStorageLowerCase } from "@/file-storage/implementations/plugins
 import { enhanceFactory } from "@/middleware/implementations/enhance-factory/enhance-factory.js";
 import { useFactory } from "@/middleware/implementations/use-factory/_module.js";
 import { withPluginFactory } from "@/middleware/implementations/with-plugin-factory/_module.js";
+import {
+    createFileAdapterContent,
+    createStream,
+} from "@/test-utilities/functions/_module.js";
 
 import type {
     ISignedFileStorageAdapter,
@@ -154,15 +158,10 @@ describe(
             test("Should lowercase the key", async () => {
                 const spy = vi.spyOn(adapter, "put");
 
-                const content: WritableFileAdapterContent = {
-                    data: new Uint8Array(),
-                    fileSizeInBytes: 0,
-                    contentType: "text/plain",
-                    contentLanguage: null,
-                    contentEncoding: null,
-                    contentDisposition: null,
-                    cacheControl: null,
-                };
+                const content: WritableFileAdapterContent =
+                    createFileAdapterContent(new Uint8Array(), {
+                        contentType: "text/plain",
+                    });
                 const enhanced = withPlugin(
                     adapter,
                     withFileStorageLowerCase(),
@@ -184,15 +183,7 @@ describe(
                     withFileStorageLowerCase(),
                 );
 
-                const stream3: AsyncIterable<Uint8Array> = {
-                    [Symbol.asyncIterator]: () => ({
-                        next: () =>
-                            Promise.resolve({
-                                done: true,
-                                value: undefined as unknown as Uint8Array,
-                            }),
-                    }),
-                };
+                const stream3 = createStream();
                 await enhanced.putStream("myKey", {
                     data: stream3,
                     fileSizeInBytes: null,

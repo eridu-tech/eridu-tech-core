@@ -3,7 +3,8 @@
  */
 
 import {
-    createStream,
+    createFileAdapterContent,
+    createFileStreamAdapter,
     encode,
     isUint8ByteArrayEqualityTester,
     resolveStream,
@@ -71,15 +72,12 @@ export function fileStorageAdapterTestSuite(
 
                 const data = encode("CONTENT");
                 const contentType = "application/octet-stream";
-                await adapter.put(key, {
-                    data,
-                    cacheControl: null,
-                    contentDisposition: null,
-                    contentEncoding: null,
-                    contentLanguage: null,
-                    contentType,
-                    fileSizeInBytes: data.length,
-                });
+                await adapter.put(
+                    key,
+                    createFileAdapterContent(data, {
+                        contentType,
+                    }),
+                );
                 const result = await adapter.exists(key);
 
                 expect(result).toBe(true);
@@ -91,24 +89,18 @@ export function fileStorageAdapterTestSuite(
                 const parentData = encode("PARENT_CONTENT");
                 const nestedData = encode("NESTED_CONTENT");
                 const contentType = "application/octet-stream";
-                await adapter.put(parentKey, {
-                    data: parentData,
-                    cacheControl: null,
-                    contentDisposition: null,
-                    contentEncoding: null,
-                    contentLanguage: null,
-                    contentType,
-                    fileSizeInBytes: parentData.length,
-                });
-                await adapter.put(nestedKey, {
-                    data: nestedData,
-                    cacheControl: null,
-                    contentDisposition: null,
-                    contentEncoding: null,
-                    contentLanguage: null,
-                    contentType,
-                    fileSizeInBytes: nestedData.length,
-                });
+                await adapter.put(
+                    parentKey,
+                    createFileAdapterContent(parentData, {
+                        contentType,
+                    }),
+                );
+                await adapter.put(
+                    nestedKey,
+                    createFileAdapterContent(nestedData, {
+                        contentType,
+                    }),
+                );
 
                 const result = [
                     await adapter.exists(parentKey),
@@ -130,15 +122,12 @@ export function fileStorageAdapterTestSuite(
 
                 const data = encode("CONTENT");
                 const contentType = "application/octet-stream";
-                await adapter.put(key, {
-                    data,
-                    cacheControl: null,
-                    contentDisposition: null,
-                    contentEncoding: null,
-                    contentLanguage: null,
-                    contentType,
-                    fileSizeInBytes: data.length,
-                });
+                await adapter.put(
+                    key,
+                    createFileAdapterContent(data, {
+                        contentType,
+                    }),
+                );
                 const result = await resolveStream(
                     await adapter.getStream(key),
                 );
@@ -152,24 +141,18 @@ export function fileStorageAdapterTestSuite(
                 const parentData = encode("PARENT_CONTENT");
                 const nestedData = encode("NESTED_CONTENT");
                 const contentType = "application/octet-stream";
-                await adapter.put(parentKey, {
-                    data: parentData,
-                    cacheControl: null,
-                    contentDisposition: null,
-                    contentEncoding: null,
-                    contentLanguage: null,
-                    contentType,
-                    fileSizeInBytes: parentData.length,
-                });
-                await adapter.put(nestedKey, {
-                    data: nestedData,
-                    cacheControl: null,
-                    contentDisposition: null,
-                    contentEncoding: null,
-                    contentLanguage: null,
-                    contentType,
-                    fileSizeInBytes: nestedData.length,
-                });
+                await adapter.put(
+                    parentKey,
+                    createFileAdapterContent(parentData, {
+                        contentType,
+                    }),
+                );
+                await adapter.put(
+                    nestedKey,
+                    createFileAdapterContent(nestedData, {
+                        contentType,
+                    }),
+                );
 
                 const result = [
                     await resolveStream(await adapter.getStream(parentKey)),
@@ -191,15 +174,12 @@ export function fileStorageAdapterTestSuite(
 
                 const data = encode("CONTENT");
                 const contentType = "application/octet-stream";
-                await adapter.put(key, {
-                    data,
-                    cacheControl: null,
-                    contentDisposition: null,
-                    contentEncoding: null,
-                    contentLanguage: null,
-                    contentType,
-                    fileSizeInBytes: data.length,
-                });
+                await adapter.put(
+                    key,
+                    createFileAdapterContent(data, {
+                        contentType,
+                    }),
+                );
                 const result = await adapter.getBytes(key);
 
                 expect(result).toEqual(data);
@@ -211,24 +191,18 @@ export function fileStorageAdapterTestSuite(
                 const parentData = encode("PARENT_CONTENT");
                 const nestedData = encode("NESTED_CONTENT");
                 const contentType = "application/octet-stream";
-                await adapter.put(parentKey, {
-                    data: parentData,
-                    cacheControl: null,
-                    contentDisposition: null,
-                    contentEncoding: null,
-                    contentLanguage: null,
-                    contentType,
-                    fileSizeInBytes: parentData.length,
-                });
-                await adapter.put(nestedKey, {
-                    data: nestedData,
-                    cacheControl: null,
-                    contentDisposition: null,
-                    contentEncoding: null,
-                    contentLanguage: null,
-                    contentType,
-                    fileSizeInBytes: nestedData.length,
-                });
+                await adapter.put(
+                    parentKey,
+                    createFileAdapterContent(parentData, {
+                        contentType,
+                    }),
+                );
+                await adapter.put(
+                    nestedKey,
+                    createFileAdapterContent(nestedData, {
+                        contentType,
+                    }),
+                );
 
                 const result = [
                     await adapter.getBytes(parentKey),
@@ -250,15 +224,12 @@ export function fileStorageAdapterTestSuite(
 
                 const data = encode("CONTENT");
                 const contentType = "text/plain";
-                await adapter.put(key, {
-                    data,
-                    cacheControl: null,
-                    contentDisposition: null,
-                    contentEncoding: null,
-                    contentLanguage: null,
-                    contentType,
-                    fileSizeInBytes: data.length,
-                });
+                await adapter.put(
+                    key,
+                    createFileAdapterContent(data, {
+                        contentType,
+                    }),
+                );
                 const result = await adapter.getMetaData(key);
 
                 expect(result).toEqual({
@@ -273,15 +244,12 @@ export function fileStorageAdapterTestSuite(
 
                 const data = encode("CONTENT");
                 const contentType = "text/plain";
-                await adapter.put(key, {
-                    data,
-                    cacheControl: null,
-                    contentDisposition: null,
-                    contentEncoding: null,
-                    contentLanguage: null,
-                    contentType,
-                    fileSizeInBytes: data.length,
-                });
+                await adapter.put(
+                    key,
+                    createFileAdapterContent(data, {
+                        contentType,
+                    }),
+                );
                 const result = await adapter.getMetaData(key);
 
                 expect(result).toEqual({
@@ -296,27 +264,21 @@ export function fileStorageAdapterTestSuite(
 
                 const data = encode("CONTENT");
                 const contentType = "text/plain";
-                await adapter.put(key, {
-                    data,
-                    cacheControl: null,
-                    contentDisposition: null,
-                    contentEncoding: null,
-                    contentLanguage: null,
-                    contentType,
-                    fileSizeInBytes: data.length,
-                });
+                await adapter.put(
+                    key,
+                    createFileAdapterContent(data, {
+                        contentType,
+                    }),
+                );
 
                 const newContentType = "application/octet-stream";
                 const newData = encode("CONTENT");
-                await adapter.put(key, {
-                    data: newData,
-                    cacheControl: null,
-                    contentDisposition: null,
-                    contentEncoding: null,
-                    contentLanguage: null,
-                    contentType: newContentType,
-                    fileSizeInBytes: newData.length,
-                });
+                await adapter.put(
+                    key,
+                    createFileAdapterContent(newData, {
+                        contentType: newContentType,
+                    }),
+                );
                 const result = await adapter.getMetaData(key);
 
                 expect(result).toEqual({
@@ -331,27 +293,21 @@ export function fileStorageAdapterTestSuite(
 
                 const data = encode("CONTENT");
                 const contentType = "text/plain";
-                await adapter.put(key, {
-                    data,
-                    cacheControl: null,
-                    contentDisposition: null,
-                    contentEncoding: null,
-                    contentLanguage: null,
-                    contentType,
-                    fileSizeInBytes: data.length,
-                });
+                await adapter.put(
+                    key,
+                    createFileAdapterContent(data, {
+                        contentType,
+                    }),
+                );
 
                 const newContentType = "application/octet-stream";
                 const newData = encode("CONTENT");
-                await adapter.put(key, {
-                    data: newData,
-                    cacheControl: null,
-                    contentDisposition: null,
-                    contentEncoding: null,
-                    contentLanguage: null,
-                    contentType: newContentType,
-                    fileSizeInBytes: newData.length,
-                });
+                await adapter.put(
+                    key,
+                    createFileAdapterContent(newData, {
+                        contentType: newContentType,
+                    }),
+                );
                 const result = await adapter.getMetaData(key);
 
                 expect(result).toEqual({
@@ -366,27 +322,21 @@ export function fileStorageAdapterTestSuite(
 
                 const data = encode("CONTENT");
                 const contentType = "text/plain";
-                await adapter.put(key, {
-                    data,
-                    cacheControl: null,
-                    contentDisposition: null,
-                    contentEncoding: null,
-                    contentLanguage: null,
-                    contentType,
-                    fileSizeInBytes: data.length,
-                });
+                await adapter.put(
+                    key,
+                    createFileAdapterContent(data, {
+                        contentType,
+                    }),
+                );
 
                 const newContentType = "application/octet-stream";
                 const newData = encode("CONTENT");
-                await adapter.put(key, {
-                    data: newData,
-                    cacheControl: null,
-                    contentDisposition: null,
-                    contentEncoding: null,
-                    contentLanguage: null,
-                    contentType: newContentType,
-                    fileSizeInBytes: newData.length,
-                });
+                await adapter.put(
+                    key,
+                    createFileAdapterContent(newData, {
+                        contentType: newContentType,
+                    }),
+                );
                 const result = await adapter.getMetaData(key);
 
                 expect(result).toEqual({
@@ -401,15 +351,10 @@ export function fileStorageAdapterTestSuite(
 
                 const data = encode("CONTENT");
                 const contentType = "text/plain";
-                await adapter.putStream(key, {
-                    data: createStream(data),
-                    cacheControl: null,
-                    contentDisposition: null,
-                    contentEncoding: null,
-                    contentLanguage: null,
-                    contentType,
-                    fileSizeInBytes: data.length,
-                });
+                await adapter.putStream(
+                    key,
+                    createFileStreamAdapter(data, { contentType }),
+                );
                 const result = await adapter.getMetaData(key);
 
                 expect(result).toEqual({
@@ -424,15 +369,10 @@ export function fileStorageAdapterTestSuite(
 
                 const data = encode("CONTENT");
                 const contentType = "text/plain";
-                await adapter.putStream(key, {
-                    data: createStream(data),
-                    cacheControl: null,
-                    contentDisposition: null,
-                    contentEncoding: null,
-                    contentLanguage: null,
-                    contentType,
-                    fileSizeInBytes: data.length,
-                });
+                await adapter.putStream(
+                    key,
+                    createFileStreamAdapter(data, { contentType }),
+                );
                 const result = await adapter.getMetaData(key);
 
                 expect(result).toEqual({
@@ -447,27 +387,19 @@ export function fileStorageAdapterTestSuite(
 
                 const data = encode("CONTENT");
                 const contentType = "text/plain";
-                await adapter.putStream(key, {
-                    data: createStream(data),
-                    cacheControl: null,
-                    contentDisposition: null,
-                    contentEncoding: null,
-                    contentLanguage: null,
-                    contentType,
-                    fileSizeInBytes: data.length,
-                });
+                await adapter.putStream(
+                    key,
+                    createFileStreamAdapter(data, { contentType }),
+                );
 
                 const newContentType = "application/octet-stream";
                 const newData = encode("CONTENT");
-                await adapter.putStream(key, {
-                    data: createStream(newData),
-                    cacheControl: null,
-                    contentDisposition: null,
-                    contentEncoding: null,
-                    contentLanguage: null,
-                    contentType: newContentType,
-                    fileSizeInBytes: newData.length,
-                });
+                await adapter.putStream(
+                    key,
+                    createFileStreamAdapter(newData, {
+                        contentType: newContentType,
+                    }),
+                );
                 const result = await adapter.getMetaData(key);
 
                 expect(result).toEqual({
@@ -482,27 +414,19 @@ export function fileStorageAdapterTestSuite(
 
                 const data = encode("CONTENT");
                 const contentType = "text/plain";
-                await adapter.putStream(key, {
-                    data: createStream(data),
-                    cacheControl: null,
-                    contentDisposition: null,
-                    contentEncoding: null,
-                    contentLanguage: null,
-                    contentType,
-                    fileSizeInBytes: data.length,
-                });
+                await adapter.putStream(
+                    key,
+                    createFileStreamAdapter(data, { contentType }),
+                );
 
                 const newContentType = "application/octet-stream";
                 const newData = encode("CONTENT");
-                await adapter.putStream(key, {
-                    data: createStream(newData),
-                    cacheControl: null,
-                    contentDisposition: null,
-                    contentEncoding: null,
-                    contentLanguage: null,
-                    contentType: newContentType,
-                    fileSizeInBytes: newData.length,
-                });
+                await adapter.putStream(
+                    key,
+                    createFileStreamAdapter(newData, {
+                        contentType: newContentType,
+                    }),
+                );
                 const result = await adapter.getMetaData(key);
 
                 expect(result).toEqual({
@@ -517,27 +441,19 @@ export function fileStorageAdapterTestSuite(
 
                 const data = encode("CONTENT");
                 const contentType = "text/plain";
-                await adapter.putStream(key, {
-                    data: createStream(data),
-                    cacheControl: null,
-                    contentDisposition: null,
-                    contentEncoding: null,
-                    contentLanguage: null,
-                    contentType,
-                    fileSizeInBytes: data.length,
-                });
+                await adapter.putStream(
+                    key,
+                    createFileStreamAdapter(data, { contentType }),
+                );
 
                 const newContentType = "application/octet-stream";
                 const newData = encode("CONTENT");
-                await adapter.putStream(key, {
-                    data: createStream(newData),
-                    cacheControl: null,
-                    contentDisposition: null,
-                    contentEncoding: null,
-                    contentLanguage: null,
-                    contentType: newContentType,
-                    fileSizeInBytes: newData.length,
-                });
+                await adapter.putStream(
+                    key,
+                    createFileStreamAdapter(newData, {
+                        contentType: newContentType,
+                    }),
+                );
                 const result = await adapter.getMetaData(key);
 
                 expect(result).toEqual({
@@ -554,24 +470,18 @@ export function fileStorageAdapterTestSuite(
                 const parentData = encode("PARENT_CONTENT");
                 const nestedData = encode("NESTED_CONTENT");
                 const contentType = "text/plain";
-                await adapter.put(parentKey, {
-                    data: parentData,
-                    cacheControl: null,
-                    contentDisposition: null,
-                    contentEncoding: null,
-                    contentLanguage: null,
-                    contentType,
-                    fileSizeInBytes: parentData.length,
-                });
-                await adapter.put(nestedKey, {
-                    data: nestedData,
-                    cacheControl: null,
-                    contentDisposition: null,
-                    contentEncoding: null,
-                    contentLanguage: null,
-                    contentType,
-                    fileSizeInBytes: nestedData.length,
-                });
+                await adapter.put(
+                    parentKey,
+                    createFileAdapterContent(parentData, {
+                        contentType,
+                    }),
+                );
+                await adapter.put(
+                    nestedKey,
+                    createFileAdapterContent(nestedData, {
+                        contentType,
+                    }),
+                );
 
                 const result = [
                     await adapter.getMetaData(parentKey),
@@ -587,15 +497,12 @@ export function fileStorageAdapterTestSuite(
 
                 const data = encode("CONTENT");
                 const contentType = "application/octet-stream";
-                await adapter.put(key, {
-                    data,
-                    cacheControl: null,
-                    contentDisposition: null,
-                    contentEncoding: null,
-                    contentLanguage: null,
-                    contentType,
-                    fileSizeInBytes: data.length,
-                });
+                await adapter.put(
+                    key,
+                    createFileAdapterContent(data, {
+                        contentType,
+                    }),
+                );
 
                 const result = await adapter.getBytes(key);
                 expect(result).toEqual(data);
@@ -605,15 +512,12 @@ export function fileStorageAdapterTestSuite(
 
                 const data = encode("CONTENT");
                 const contentType = "application/octet-stream";
-                await adapter.put(key, {
-                    data,
-                    cacheControl: null,
-                    contentDisposition: null,
-                    contentEncoding: null,
-                    contentLanguage: null,
-                    contentType,
-                    fileSizeInBytes: data.length,
-                });
+                await adapter.put(
+                    key,
+                    createFileAdapterContent(data, {
+                        contentType,
+                    }),
+                );
 
                 const newData = encode("CONTENT");
                 await adapter.put(key, {
@@ -636,24 +540,18 @@ export function fileStorageAdapterTestSuite(
                 const parentData = encode("PARENT_CONTENT");
                 const nestedData = encode("NESTED_CONTENT");
                 const contentType = "application/octet-stream";
-                await adapter.put(parentKey, {
-                    data: parentData,
-                    cacheControl: null,
-                    contentDisposition: null,
-                    contentEncoding: null,
-                    contentLanguage: null,
-                    contentType,
-                    fileSizeInBytes: parentData.length,
-                });
-                await adapter.put(nestedKey, {
-                    data: nestedData,
-                    cacheControl: null,
-                    contentDisposition: null,
-                    contentEncoding: null,
-                    contentLanguage: null,
-                    contentType,
-                    fileSizeInBytes: nestedData.length,
-                });
+                await adapter.put(
+                    parentKey,
+                    createFileAdapterContent(parentData, {
+                        contentType,
+                    }),
+                );
+                await adapter.put(
+                    nestedKey,
+                    createFileAdapterContent(nestedData, {
+                        contentType,
+                    }),
+                );
 
                 const result = [
                     await adapter.getBytes(parentKey),
@@ -668,15 +566,10 @@ export function fileStorageAdapterTestSuite(
 
                 const data = encode("CONTENT");
                 const contentType = "application/octet-stream";
-                await adapter.putStream(key, {
-                    data: createStream(data),
-                    cacheControl: null,
-                    contentDisposition: null,
-                    contentEncoding: null,
-                    contentLanguage: null,
-                    contentType,
-                    fileSizeInBytes: data.length,
-                });
+                await adapter.putStream(
+                    key,
+                    createFileStreamAdapter(data, { contentType }),
+                );
 
                 const result = await adapter.getBytes(key);
                 expect(result).toEqual(data);
@@ -686,26 +579,21 @@ export function fileStorageAdapterTestSuite(
 
                 const data = encode("CONTENT");
                 const contentType = "application/octet-stream";
-                await adapter.put(key, {
-                    data,
-                    cacheControl: null,
-                    contentDisposition: null,
-                    contentEncoding: null,
-                    contentLanguage: null,
-                    contentType,
-                    fileSizeInBytes: data.length,
-                });
+                await adapter.put(
+                    key,
+                    createFileAdapterContent(data, {
+                        contentType,
+                    }),
+                );
 
                 const newData = encode("CONTENT");
-                await adapter.putStream(key, {
-                    data: createStream(newData),
-                    cacheControl: null,
-                    contentDisposition: null,
-                    contentEncoding: null,
-                    contentLanguage: null,
-                    contentType,
-                    fileSizeInBytes: data.length,
-                });
+                await adapter.putStream(
+                    key,
+                    createFileStreamAdapter(newData, {
+                        contentType,
+                        fileSizeInBytes: data.length,
+                    }),
+                );
 
                 const result = await adapter.getBytes(key);
                 expect(result).toEqual(newData);
@@ -717,24 +605,18 @@ export function fileStorageAdapterTestSuite(
                 const parentData = encode("PARENT_CONTENT");
                 const nestedData = encode("NESTED_CONTENT");
                 const contentType = "application/octet-stream";
-                await adapter.putStream(parentKey, {
-                    data: createStream(parentData),
-                    cacheControl: null,
-                    contentDisposition: null,
-                    contentEncoding: null,
-                    contentLanguage: null,
-                    contentType,
-                    fileSizeInBytes: parentData.length,
-                });
-                await adapter.putStream(nestedKey, {
-                    data: createStream(nestedData),
-                    cacheControl: null,
-                    contentDisposition: null,
-                    contentEncoding: null,
-                    contentLanguage: null,
-                    contentType,
-                    fileSizeInBytes: nestedData.length,
-                });
+                await adapter.putStream(
+                    parentKey,
+                    createFileStreamAdapter(parentData, {
+                        contentType,
+                    }),
+                );
+                await adapter.putStream(
+                    nestedKey,
+                    createFileStreamAdapter(nestedData, {
+                        contentType,
+                    }),
+                );
 
                 const result = [
                     await adapter.getBytes(parentKey),
@@ -761,15 +643,12 @@ export function fileStorageAdapterTestSuite(
                 const destination = "c";
                 const data = encode("CONTENT");
                 const contentType = "application/octet-stream";
-                await adapter.put(destination, {
-                    data,
-                    cacheControl: null,
-                    contentDisposition: null,
-                    contentEncoding: null,
-                    contentLanguage: null,
-                    contentType,
-                    fileSizeInBytes: data.length,
-                });
+                await adapter.put(
+                    destination,
+                    createFileAdapterContent(data, {
+                        contentType,
+                    }),
+                );
 
                 const result = await adapter.copy(
                     noneExistingSource,
@@ -782,27 +661,21 @@ export function fileStorageAdapterTestSuite(
                 const source = "a";
                 const sourceData = encode("CONTENT");
                 const contentType = "application/octet-stream";
-                await adapter.put(source, {
-                    data: sourceData,
-                    cacheControl: null,
-                    contentDisposition: null,
-                    contentEncoding: null,
-                    contentLanguage: null,
-                    contentType,
-                    fileSizeInBytes: sourceData.length,
-                });
+                await adapter.put(
+                    source,
+                    createFileAdapterContent(sourceData, {
+                        contentType,
+                    }),
+                );
 
                 const destination = "c";
                 const destinationData = encode("CONTENT");
-                await adapter.put(destination, {
-                    data: destinationData,
-                    cacheControl: null,
-                    contentDisposition: null,
-                    contentEncoding: null,
-                    contentLanguage: null,
-                    contentType,
-                    fileSizeInBytes: destinationData.length,
-                });
+                await adapter.put(
+                    destination,
+                    createFileAdapterContent(destinationData, {
+                        contentType,
+                    }),
+                );
 
                 const result = await adapter.copy(source, destination);
 
@@ -812,27 +685,21 @@ export function fileStorageAdapterTestSuite(
                 const source = "a";
                 const sourceData = encode("CONTENT");
                 const contentType = "application/octet-stream";
-                await adapter.put(source, {
-                    data: sourceData,
-                    cacheControl: null,
-                    contentDisposition: null,
-                    contentEncoding: null,
-                    contentLanguage: null,
-                    contentType,
-                    fileSizeInBytes: sourceData.length,
-                });
+                await adapter.put(
+                    source,
+                    createFileAdapterContent(sourceData, {
+                        contentType,
+                    }),
+                );
 
                 const destination = "c";
                 const destinationData = encode("CONTENT");
-                await adapter.put(destination, {
-                    data: destinationData,
-                    cacheControl: null,
-                    contentDisposition: null,
-                    contentEncoding: null,
-                    contentLanguage: null,
-                    contentType,
-                    fileSizeInBytes: destinationData.length,
-                });
+                await adapter.put(
+                    destination,
+                    createFileAdapterContent(destinationData, {
+                        contentType,
+                    }),
+                );
 
                 await adapter.copy(source, destination);
 
@@ -843,15 +710,12 @@ export function fileStorageAdapterTestSuite(
                 const source = "a";
                 const sourceData = encode("CONTENT");
                 const contentType = "application/octet-stream";
-                await adapter.put(source, {
-                    data: sourceData,
-                    cacheControl: null,
-                    contentDisposition: null,
-                    contentEncoding: null,
-                    contentLanguage: null,
-                    contentType,
-                    fileSizeInBytes: sourceData.length,
-                });
+                await adapter.put(
+                    source,
+                    createFileAdapterContent(sourceData, {
+                        contentType,
+                    }),
+                );
 
                 const destination = "c";
                 const result = await adapter.copy(source, destination);
@@ -862,15 +726,12 @@ export function fileStorageAdapterTestSuite(
                 const source = "a";
                 const sourceData = encode("CONTENT");
                 const contentType = "application/octet-stream";
-                await adapter.put(source, {
-                    data: sourceData,
-                    cacheControl: null,
-                    contentDisposition: null,
-                    contentEncoding: null,
-                    contentLanguage: null,
-                    contentType,
-                    fileSizeInBytes: sourceData.length,
-                });
+                await adapter.put(
+                    source,
+                    createFileAdapterContent(sourceData, {
+                        contentType,
+                    }),
+                );
 
                 const destination = "c";
                 await adapter.copy(source, destination);
@@ -884,15 +745,12 @@ export function fileStorageAdapterTestSuite(
 
                 const data = encode("CONTENT");
                 const contentType = "application/octet-stream";
-                await adapter.put(parentKey, {
-                    data,
-                    cacheControl: null,
-                    contentDisposition: null,
-                    contentEncoding: null,
-                    contentLanguage: null,
-                    contentType,
-                    fileSizeInBytes: data.length,
-                });
+                await adapter.put(
+                    parentKey,
+                    createFileAdapterContent(data, {
+                        contentType,
+                    }),
+                );
 
                 const result = await adapter.copy(parentKey, nestedKey);
 
@@ -922,15 +780,12 @@ export function fileStorageAdapterTestSuite(
                 const destination = "c";
                 const data = encode("CONTENT");
                 const contentType = "application/octet-stream";
-                await adapter.put(destination, {
-                    data,
-                    cacheControl: null,
-                    contentDisposition: null,
-                    contentEncoding: null,
-                    contentLanguage: null,
-                    contentType,
-                    fileSizeInBytes: data.length,
-                });
+                await adapter.put(
+                    destination,
+                    createFileAdapterContent(data, {
+                        contentType,
+                    }),
+                );
 
                 const result = await adapter.move(
                     noneExistingSource,
@@ -943,27 +798,21 @@ export function fileStorageAdapterTestSuite(
                 const source = "a";
                 const sourceData = encode("CONTENT");
                 const contentType = "application/octet-stream";
-                await adapter.put(source, {
-                    data: sourceData,
-                    cacheControl: null,
-                    contentDisposition: null,
-                    contentEncoding: null,
-                    contentLanguage: null,
-                    contentType,
-                    fileSizeInBytes: sourceData.length,
-                });
+                await adapter.put(
+                    source,
+                    createFileAdapterContent(sourceData, {
+                        contentType,
+                    }),
+                );
 
                 const destination = "c";
                 const destinationData = encode("CONTENT");
-                await adapter.put(destination, {
-                    data: destinationData,
-                    cacheControl: null,
-                    contentDisposition: null,
-                    contentEncoding: null,
-                    contentLanguage: null,
-                    contentType,
-                    fileSizeInBytes: destinationData.length,
-                });
+                await adapter.put(
+                    destination,
+                    createFileAdapterContent(destinationData, {
+                        contentType,
+                    }),
+                );
 
                 const result = await adapter.move(source, destination);
 
@@ -973,27 +822,21 @@ export function fileStorageAdapterTestSuite(
                 const source = "a";
                 const sourceData = encode("CONTENT");
                 const contentType = "application/octet-stream";
-                await adapter.put(source, {
-                    data: sourceData,
-                    cacheControl: null,
-                    contentDisposition: null,
-                    contentEncoding: null,
-                    contentLanguage: null,
-                    contentType,
-                    fileSizeInBytes: sourceData.length,
-                });
+                await adapter.put(
+                    source,
+                    createFileAdapterContent(sourceData, {
+                        contentType,
+                    }),
+                );
 
                 const destination = "c";
                 const destinationData = encode("CONTENT");
-                await adapter.put(destination, {
-                    data: destinationData,
-                    cacheControl: null,
-                    contentDisposition: null,
-                    contentEncoding: null,
-                    contentLanguage: null,
-                    contentType,
-                    fileSizeInBytes: destinationData.length,
-                });
+                await adapter.put(
+                    destination,
+                    createFileAdapterContent(destinationData, {
+                        contentType,
+                    }),
+                );
 
                 await adapter.move(source, destination);
 
@@ -1004,27 +847,21 @@ export function fileStorageAdapterTestSuite(
                 const source = "a";
                 const sourceData = encode("CONTENT");
                 const contentType = "application/octet-stream";
-                await adapter.put(source, {
-                    data: sourceData,
-                    cacheControl: null,
-                    contentDisposition: null,
-                    contentEncoding: null,
-                    contentLanguage: null,
-                    contentType,
-                    fileSizeInBytes: sourceData.length,
-                });
+                await adapter.put(
+                    source,
+                    createFileAdapterContent(sourceData, {
+                        contentType,
+                    }),
+                );
 
                 const destination = "c";
                 const destinationData = encode("CONTENT");
-                await adapter.put(destination, {
-                    data: destinationData,
-                    cacheControl: null,
-                    contentDisposition: null,
-                    contentEncoding: null,
-                    contentLanguage: null,
-                    contentType,
-                    fileSizeInBytes: destinationData.length,
-                });
+                await adapter.put(
+                    destination,
+                    createFileAdapterContent(destinationData, {
+                        contentType,
+                    }),
+                );
 
                 await adapter.move(source, destination);
 
@@ -1035,15 +872,12 @@ export function fileStorageAdapterTestSuite(
                 const source = "a";
                 const sourceData = encode("CONTENT");
                 const contentType = "application/octet-stream";
-                await adapter.put(source, {
-                    data: sourceData,
-                    cacheControl: null,
-                    contentDisposition: null,
-                    contentEncoding: null,
-                    contentLanguage: null,
-                    contentType,
-                    fileSizeInBytes: sourceData.length,
-                });
+                await adapter.put(
+                    source,
+                    createFileAdapterContent(sourceData, {
+                        contentType,
+                    }),
+                );
 
                 const destination = "c";
                 const result = await adapter.move(source, destination);
@@ -1054,15 +888,12 @@ export function fileStorageAdapterTestSuite(
                 const source = "a";
                 const sourceData = encode("CONTENT");
                 const contentType = "application/octet-stream";
-                await adapter.put(source, {
-                    data: sourceData,
-                    cacheControl: null,
-                    contentDisposition: null,
-                    contentEncoding: null,
-                    contentLanguage: null,
-                    contentType,
-                    fileSizeInBytes: sourceData.length,
-                });
+                await adapter.put(
+                    source,
+                    createFileAdapterContent(sourceData, {
+                        contentType,
+                    }),
+                );
 
                 const destination = "c";
                 await adapter.move(source, destination);
@@ -1074,15 +905,12 @@ export function fileStorageAdapterTestSuite(
                 const source = "a";
                 const sourceData = encode("CONTENT");
                 const contentType = "application/octet-stream";
-                await adapter.put(source, {
-                    data: sourceData,
-                    cacheControl: null,
-                    contentDisposition: null,
-                    contentEncoding: null,
-                    contentLanguage: null,
-                    contentType,
-                    fileSizeInBytes: sourceData.length,
-                });
+                await adapter.put(
+                    source,
+                    createFileAdapterContent(sourceData, {
+                        contentType,
+                    }),
+                );
 
                 const destination = "c";
                 await adapter.move(source, destination);
@@ -1096,15 +924,12 @@ export function fileStorageAdapterTestSuite(
 
                 const data = encode("CONTENT");
                 const contentType = "application/octet-stream";
-                await adapter.put(parentKey, {
-                    data,
-                    cacheControl: null,
-                    contentDisposition: null,
-                    contentEncoding: null,
-                    contentLanguage: null,
-                    contentType,
-                    fileSizeInBytes: data.length,
-                });
+                await adapter.put(
+                    parentKey,
+                    createFileAdapterContent(data, {
+                        contentType,
+                    }),
+                );
 
                 const result = await adapter.move(parentKey, nestedKey);
 
@@ -1120,37 +945,28 @@ export function fileStorageAdapterTestSuite(
             test("Should persist removal of the keys that exists", async () => {
                 const data1 = encode("CONTENT_A");
                 const contentType = "application/octet-stream";
-                await adapter.put("a", {
-                    data: data1,
-                    cacheControl: null,
-                    contentDisposition: null,
-                    contentEncoding: null,
-                    contentLanguage: null,
-                    contentType,
-                    fileSizeInBytes: data1.length,
-                });
+                await adapter.put(
+                    "a",
+                    createFileAdapterContent(data1, {
+                        contentType,
+                    }),
+                );
 
                 const data2 = encode("CONTENT_B");
-                await adapter.put("b", {
-                    data: data2,
-                    cacheControl: null,
-                    contentDisposition: null,
-                    contentEncoding: null,
-                    contentLanguage: null,
-                    contentType,
-                    fileSizeInBytes: data2.length,
-                });
+                await adapter.put(
+                    "b",
+                    createFileAdapterContent(data2, {
+                        contentType,
+                    }),
+                );
 
                 const data3 = encode("CONTENT_C");
-                await adapter.put("c", {
-                    data: data3,
-                    cacheControl: null,
-                    contentDisposition: null,
-                    contentEncoding: null,
-                    contentLanguage: null,
-                    contentType,
-                    fileSizeInBytes: data3.length,
-                });
+                await adapter.put(
+                    "c",
+                    createFileAdapterContent(data3, {
+                        contentType,
+                    }),
+                );
 
                 await adapter.removeMany(["a", "b"]);
 
@@ -1168,24 +984,18 @@ export function fileStorageAdapterTestSuite(
                 const parentData = encode("PARENT_CONTENT");
                 const nestedData = encode("NESTED_CONTENT");
                 const contentType = "application/octet-stream";
-                await adapter.put(parentKey, {
-                    data: parentData,
-                    cacheControl: null,
-                    contentDisposition: null,
-                    contentEncoding: null,
-                    contentLanguage: null,
-                    contentType,
-                    fileSizeInBytes: parentData.length,
-                });
-                await adapter.put(nestedKey, {
-                    data: nestedData,
-                    cacheControl: null,
-                    contentDisposition: null,
-                    contentEncoding: null,
-                    contentLanguage: null,
-                    contentType,
-                    fileSizeInBytes: nestedData.length,
-                });
+                await adapter.put(
+                    parentKey,
+                    createFileAdapterContent(parentData, {
+                        contentType,
+                    }),
+                );
+                await adapter.put(
+                    nestedKey,
+                    createFileAdapterContent(nestedData, {
+                        contentType,
+                    }),
+                );
 
                 await adapter.removeMany([parentKey, nestedKey]);
 
@@ -1200,37 +1010,28 @@ export function fileStorageAdapterTestSuite(
             test(`Should remove all keys when prefix is ""`, async () => {
                 const dataA = encode("CONTENT_A");
                 const contentType = "application/octet-stream";
-                await adapter.put("file-storage/a", {
-                    data: dataA,
-                    cacheControl: null,
-                    contentDisposition: null,
-                    contentEncoding: null,
-                    contentLanguage: null,
-                    contentType,
-                    fileSizeInBytes: dataA.length,
-                });
+                await adapter.put(
+                    "file-storage/a",
+                    createFileAdapterContent(dataA, {
+                        contentType,
+                    }),
+                );
 
                 const dataB = encode("CONTENT_B");
-                await adapter.put("file-storage/b", {
-                    data: dataB,
-                    cacheControl: null,
-                    contentDisposition: null,
-                    contentEncoding: null,
-                    contentLanguage: null,
-                    contentType,
-                    fileSizeInBytes: dataB.length,
-                });
+                await adapter.put(
+                    "file-storage/b",
+                    createFileAdapterContent(dataB, {
+                        contentType,
+                    }),
+                );
 
                 const dataC = encode("CONTENT_C");
-                await adapter.put("c", {
-                    data: dataC,
-                    cacheControl: null,
-                    contentDisposition: null,
-                    contentEncoding: null,
-                    contentLanguage: null,
-                    contentType,
-                    fileSizeInBytes: dataC.length,
-                });
+                await adapter.put(
+                    "c",
+                    createFileAdapterContent(dataC, {
+                        contentType,
+                    }),
+                );
 
                 await adapter.removeByPrefix("");
 
@@ -1244,37 +1045,28 @@ export function fileStorageAdapterTestSuite(
             test(`Should remove all keys that start with prefix "file-storage"`, async () => {
                 const dataA = encode("CONTENT_A");
                 const contentType = "application/octet-stream";
-                await adapter.put("file-storage/a", {
-                    data: dataA,
-                    cacheControl: null,
-                    contentDisposition: null,
-                    contentEncoding: null,
-                    contentLanguage: null,
-                    contentType,
-                    fileSizeInBytes: dataA.length,
-                });
+                await adapter.put(
+                    "file-storage/a",
+                    createFileAdapterContent(dataA, {
+                        contentType,
+                    }),
+                );
 
                 const dataB = encode("CONTENT_B");
-                await adapter.put("file-storage/b", {
-                    data: dataB,
-                    cacheControl: null,
-                    contentDisposition: null,
-                    contentEncoding: null,
-                    contentLanguage: null,
-                    contentType,
-                    fileSizeInBytes: dataB.length,
-                });
+                await adapter.put(
+                    "file-storage/b",
+                    createFileAdapterContent(dataB, {
+                        contentType,
+                    }),
+                );
 
                 const dataC = encode("CONTENT_C");
-                await adapter.put("c", {
-                    data: dataC,
-                    cacheControl: null,
-                    contentDisposition: null,
-                    contentEncoding: null,
-                    contentLanguage: null,
-                    contentType,
-                    fileSizeInBytes: dataC.length,
-                });
+                await adapter.put(
+                    "c",
+                    createFileAdapterContent(dataC, {
+                        contentType,
+                    }),
+                );
 
                 await adapter.removeByPrefix("file-storage");
 
@@ -1292,24 +1084,18 @@ export function fileStorageAdapterTestSuite(
                 const parentData = encode("PARENT_CONTENT");
                 const nestedData = encode("NESTED_CONTENT");
                 const contentType = "application/octet-stream";
-                await adapter.put(parentKey, {
-                    data: parentData,
-                    cacheControl: null,
-                    contentDisposition: null,
-                    contentEncoding: null,
-                    contentLanguage: null,
-                    contentType,
-                    fileSizeInBytes: parentData.length,
-                });
-                await adapter.put(nestedKey, {
-                    data: nestedData,
-                    cacheControl: null,
-                    contentDisposition: null,
-                    contentEncoding: null,
-                    contentLanguage: null,
-                    contentType,
-                    fileSizeInBytes: nestedData.length,
-                });
+                await adapter.put(
+                    parentKey,
+                    createFileAdapterContent(parentData, {
+                        contentType,
+                    }),
+                );
+                await adapter.put(
+                    nestedKey,
+                    createFileAdapterContent(nestedData, {
+                        contentType,
+                    }),
+                );
 
                 await adapter.removeByPrefix(parentKey);
 
@@ -1323,48 +1109,36 @@ export function fileStorageAdapterTestSuite(
                 const contentType = "application/octet-stream";
 
                 const dataRoot = encode("CONTENT_ROOT");
-                await adapter.put("root", {
-                    data: dataRoot,
-                    cacheControl: null,
-                    contentDisposition: null,
-                    contentEncoding: null,
-                    contentLanguage: null,
-                    contentType,
-                    fileSizeInBytes: dataRoot.length,
-                });
+                await adapter.put(
+                    "root",
+                    createFileAdapterContent(dataRoot, {
+                        contentType,
+                    }),
+                );
 
                 const dataRootDash = encode("CONTENT_ROOT_A");
-                await adapter.put("root-a/b", {
-                    data: dataRootDash,
-                    cacheControl: null,
-                    contentDisposition: null,
-                    contentEncoding: null,
-                    contentLanguage: null,
-                    contentType,
-                    fileSizeInBytes: dataRootDash.length,
-                });
+                await adapter.put(
+                    "root-a/b",
+                    createFileAdapterContent(dataRootDash, {
+                        contentType,
+                    }),
+                );
 
                 const dataRootSlash = encode("CONTENT_ROOT_B");
-                await adapter.put("root/b", {
-                    data: dataRootSlash,
-                    cacheControl: null,
-                    contentDisposition: null,
-                    contentEncoding: null,
-                    contentLanguage: null,
-                    contentType,
-                    fileSizeInBytes: dataRootSlash.length,
-                });
+                await adapter.put(
+                    "root/b",
+                    createFileAdapterContent(dataRootSlash, {
+                        contentType,
+                    }),
+                );
 
                 const dataB = encode("CONTENT_B");
-                await adapter.put("b", {
-                    data: dataB,
-                    cacheControl: null,
-                    contentDisposition: null,
-                    contentEncoding: null,
-                    contentLanguage: null,
-                    contentType,
-                    fileSizeInBytes: dataB.length,
-                });
+                await adapter.put(
+                    "b",
+                    createFileAdapterContent(dataB, {
+                        contentType,
+                    }),
+                );
 
                 await adapter.removeByPrefix("root");
 

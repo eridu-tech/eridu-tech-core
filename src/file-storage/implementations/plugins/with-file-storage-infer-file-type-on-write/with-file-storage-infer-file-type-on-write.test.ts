@@ -5,31 +5,16 @@ import { withFileStorageInferFileTypeOnWrite } from "@/file-storage/implementati
 import { enhanceFactory } from "@/middleware/implementations/enhance-factory/enhance-factory.js";
 import { useFactory } from "@/middleware/implementations/use-factory/_module.js";
 import { withPluginFactory } from "@/middleware/implementations/with-plugin-factory/_module.js";
+import {
+    createFileAdapterContent,
+    createFileStreamAdapter,
+    resolveStream,
+} from "@/test-utilities/functions/_module.js";
 
 import type {
     ISignedFileStorageAdapter,
     WritableFileAdapterContent,
 } from "@/file-storage/contracts/_module-exports.js";
-
-function iterableOf(chunk: Uint8Array): AsyncIterable<Uint8Array> {
-    return {
-        [Symbol.asyncIterator]: () => {
-            let yielded = false;
-            return {
-                next: () => {
-                    if (yielded) {
-                        return Promise.resolve({
-                            done: true,
-                            value: undefined as unknown as Uint8Array,
-                        });
-                    }
-                    yielded = true;
-                    return Promise.resolve({ done: false, value: chunk });
-                },
-            };
-        },
-    };
-}
 
 describe(
     "function: withFileStorageInferFileTypeOnWrite",
@@ -50,15 +35,10 @@ describe(
             test("Should infer the content type from the file content", async () => {
                 const spy = vi.spyOn(adapter, "put");
 
-                const content: WritableFileAdapterContent = {
-                    data: zipBytes,
-                    fileSizeInBytes: zipBytes.length,
-                    contentType: "application/octet-stream",
-                    contentLanguage: null,
-                    contentEncoding: null,
-                    contentDisposition: null,
-                    cacheControl: null,
-                };
+                const content: WritableFileAdapterContent =
+                    createFileAdapterContent(zipBytes, {
+                        contentType: "application/octet-stream",
+                    });
                 const enhanced = withPlugin(
                     adapter,
                     withFileStorageInferFileTypeOnWrite(),
@@ -73,15 +53,10 @@ describe(
             test("Should keep the provided content type when the file type is unknown", async () => {
                 const spy = vi.spyOn(adapter, "put");
 
-                const content: WritableFileAdapterContent = {
-                    data: unknownBytes,
-                    fileSizeInBytes: unknownBytes.length,
-                    contentType: "application/octet-stream",
-                    contentLanguage: null,
-                    contentEncoding: null,
-                    contentDisposition: null,
-                    cacheControl: null,
-                };
+                const content: WritableFileAdapterContent =
+                    createFileAdapterContent(unknownBytes, {
+                        contentType: "application/octet-stream",
+                    });
                 const enhanced = withPlugin(
                     adapter,
                     withFileStorageInferFileTypeOnWrite(),
@@ -103,16 +78,10 @@ describe(
                     withFileStorageInferFileTypeOnWrite(),
                 );
 
-                const stream: AsyncIterable<Uint8Array> = iterableOf(zipBytes);
-                const content = {
-                    data: stream,
-                    fileSizeInBytes: null,
+                const content = createFileStreamAdapter(zipBytes, {
                     contentType: "application/octet-stream",
-                    contentLanguage: null,
-                    contentEncoding: null,
-                    contentDisposition: null,
-                    cacheControl: null,
-                };
+                    fileSizeInBytes: null,
+                });
                 await enhanced.putStream("myKey", content);
 
                 expect(spy).toHaveBeenCalledOnce();
@@ -128,17 +97,10 @@ describe(
                     withFileStorageInferFileTypeOnWrite(),
                 );
 
-                const stream: AsyncIterable<Uint8Array> =
-                    iterableOf(unknownBytes);
-                const content = {
-                    data: stream,
-                    fileSizeInBytes: null,
+                const content = createFileStreamAdapter(unknownBytes, {
                     contentType: "application/octet-stream",
-                    contentLanguage: null,
-                    contentEncoding: null,
-                    contentDisposition: null,
-                    cacheControl: null,
-                };
+                    fileSizeInBytes: null,
+                });
                 await enhanced.putStream("myKey", content);
 
                 expect(spy).toHaveBeenCalledOnce();
@@ -146,15 +108,12 @@ describe(
                     contentType: "application/octet-stream",
                 });
                 const forwardedData = spy.mock.calls[0]?.[1]?.data;
-                const chunks: Array<Uint8Array> = [];
-                if (forwardedData !== undefined) {
-                    for await (const chunk of forwardedData) {
-                        chunks.push(chunk);
-                    }
-                }
-                expect(
-                    new Uint8Array(chunks.flatMap((chunk) => [...chunk])),
-                ).toEqual(unknownBytes);
+                const forwardedBytes =
+                    forwardedData === undefined
+                        ? null
+                        : await resolveStream(forwardedData);
+
+                expect(forwardedBytes).toEqual(unknownBytes);
             });
         });
     },
