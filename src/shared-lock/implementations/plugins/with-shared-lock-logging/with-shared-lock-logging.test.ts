@@ -16,15 +16,6 @@ describe(
     () => {
         const currentDate = new Date();
 
-        function createAcquireSettings(): SharedLockAcquireSettings {
-            return {
-                key: "myKey",
-                lockId: "lockId",
-                limit: 3,
-                ttl: currentDate,
-            };
-        }
-
         beforeEach(() => {
             vi.restoreAllMocks();
         });
@@ -95,7 +86,12 @@ describe(
                     ),
                 });
                 const debugSpy = vi.spyOn(log, "debug");
-                const settings = createAcquireSettings();
+                const settings: SharedLockAcquireSettings = {
+                    key: "myKey",
+                    lockId: "lockId",
+                    limit: 3,
+                    ttl: currentDate,
+                };
                 const enhanced = withPlugin(
                     adapter,
                     withSharedLockLogging(log),
@@ -126,7 +122,12 @@ describe(
                 });
                 const debugSpy = vi.spyOn(log, "debug");
                 const errorSpy = vi.spyOn(log, "error");
-                const settings = createAcquireSettings();
+                const settings: SharedLockAcquireSettings = {
+                    key: "myKey",
+                    lockId: "lockId",
+                    limit: 3,
+                    ttl: currentDate,
+                };
                 const error = new Error("acquireReader failed");
                 vi.spyOn(adapter, "acquireReader").mockRejectedValueOnce(error);
                 const enhanced = withPlugin(

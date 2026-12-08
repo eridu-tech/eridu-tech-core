@@ -8,22 +8,11 @@ import { withPlugin } from "@/middleware/implementations/with-plugin-factory/_mo
 import { NoOpSemaphoreAdapter } from "@/semaphore/implementations/adapters/no-op-semaphore-adapter/_module-exports.js";
 import { withSemaphoreLogging } from "@/semaphore/implementations/plugins/with-semaphore-logging/with-semaphore-logging.js";
 
-import type { SemaphoreAcquireSettings } from "@/semaphore/contracts/_module-exports.js";
-
 describe(
     "function: withSemaphoreLogging",
     { tags: ["Memory", "Plugins", "Implementations", "Semaphore"] },
     () => {
         const currentDate = new Date();
-
-        function createAcquireSettings(): SemaphoreAcquireSettings {
-            return {
-                key: "myKey",
-                slotId: "slotId",
-                limit: 3,
-                ttl: currentDate,
-            };
-        }
 
         beforeEach(() => {
             vi.restoreAllMocks();
@@ -89,7 +78,12 @@ describe(
                     ),
                 });
                 const debugSpy = vi.spyOn(log, "debug");
-                const settings = createAcquireSettings();
+                const settings = {
+                    key: "myKey",
+                    slotId: "slotId",
+                    limit: 3,
+                    ttl: currentDate,
+                };
                 const enhanced = withPlugin(adapter, withSemaphoreLogging(log));
 
                 await enhanced.acquire(settings);
@@ -117,7 +111,12 @@ describe(
                 });
                 const debugSpy = vi.spyOn(log, "debug");
                 const errorSpy = vi.spyOn(log, "error");
-                const settings = createAcquireSettings();
+                const settings = {
+                    key: "myKey",
+                    slotId: "slotId",
+                    limit: 3,
+                    ttl: currentDate,
+                };
                 const error = new Error("acquire failed");
                 vi.spyOn(adapter, "acquire").mockRejectedValueOnce(error);
                 const enhanced = withPlugin(adapter, withSemaphoreLogging(log));

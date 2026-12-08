@@ -12,18 +12,9 @@ import { TimeSpan } from "@/time-span/implementations/_module-exports.js";
 
 import type { Logger } from "@opentelemetry/api";
 
-import type { LogData, LogSpans } from "@/log/contracts/_module-exports.js";
+import type { LogSpans } from "@/log/contracts/_module-exports.js";
 
 const LOGGED_AT = 1_700_000_000_000;
-
-function makeLogData(overrides: Partial<LogData> = {}): LogData {
-    return {
-        level: LOG_LEVEL.INFO,
-        loggedAt: LOGGED_AT,
-        messages: ["hello"],
-        ...overrides,
-    };
-}
 
 describe(
     "class: OtelLogTransport",
@@ -54,10 +45,6 @@ describe(
         afterEach(() => {
             vi.useRealTimers();
         });
-
-        function getRecords() {
-            return exporter.getFinishedLogRecords();
-        }
 
         test.each([
             {
@@ -93,9 +80,13 @@ describe(
         ] as const)(
             "Should write $level entries with severity $severityText",
             ({ level, severityNumber, severityText }) => {
-                transport.log(makeLogData({ level }));
+                transport.log({
+                    level,
+                    loggedAt: LOGGED_AT,
+                    messages: ["hello"],
+                });
 
-                const records = getRecords();
+                const records = exporter.getFinishedLogRecords();
                 expect(records).toHaveLength(1);
                 expect(records[0]?.severityNumber).toBe(severityNumber);
                 expect(records[0]?.severityText).toBe(severityText);
@@ -111,44 +102,64 @@ describe(
                 undefined,
                 { first: "x" },
             ];
-            transport.log(makeLogData({ messages }));
+            transport.log({
+                level: LOG_LEVEL.INFO,
+                loggedAt: LOGGED_AT,
+                messages,
+            });
 
-            expect(getRecords()[0]?.body).toEqual(messages);
+            expect(exporter.getFinishedLogRecords()[0]?.body).toEqual(messages);
         });
 
         test("Should forward the entry only once", () => {
-            transport.log(makeLogData());
+            transport.log({
+                level: LOG_LEVEL.INFO,
+                loggedAt: LOGGED_AT,
+                messages: ["hello"],
+            });
 
-            expect(getRecords()).toHaveLength(1);
+            expect(exporter.getFinishedLogRecords()).toHaveLength(1);
         });
 
         test("Should attach metadata and spans as attributes", () => {
-            transport.log(
-                makeLogData({
-                    metadata: { requestId: "abc" },
-                    spans: {
-                        db: TimeSpan.fromMilliseconds(12),
-                        http: TimeSpan.fromMilliseconds(250),
-                    },
-                }),
-            );
+            transport.log({
+                level: LOG_LEVEL.INFO,
+                loggedAt: LOGGED_AT,
+                messages: ["hello"],
+                metadata: { requestId: "abc" },
+                spans: {
+                    db: TimeSpan.fromMilliseconds(12),
+                    http: TimeSpan.fromMilliseconds(250),
+                },
+            });
 
-            expect(getRecords()[0]?.attributes).toEqual({
+            expect(exporter.getFinishedLogRecords()[0]?.attributes).toEqual({
                 metadata: { requestId: "abc" },
                 spans: { db: 12, http: 250 },
             });
         });
 
         test("Should attach the group as an attribute", () => {
-            transport.log(makeLogData({ group: "auth" }));
+            transport.log({
+                level: LOG_LEVEL.INFO,
+                loggedAt: LOGGED_AT,
+                messages: ["hello"],
+                group: "auth",
+            });
 
-            expect(getRecords()[0]?.attributes).toEqual({ group: "auth" });
+            expect(exporter.getFinishedLogRecords()[0]?.attributes).toEqual({
+                group: "auth",
+            });
         });
 
         test("Should stamp the record with the mocked time", () => {
-            transport.log(makeLogData());
+            transport.log({
+                level: LOG_LEVEL.INFO,
+                loggedAt: LOGGED_AT,
+                messages: ["hello"],
+            });
 
-            expect(getRecords()[0]?.hrTime).toStrictEqual([
+            expect(exporter.getFinishedLogRecords()[0]?.hrTime).toStrictEqual([
                 LOGGED_AT / 1_000,
                 0,
             ]);
@@ -156,21 +167,39 @@ describe(
 
         test("Should attach the error as an attribute", () => {
             const error = { reason: "card_declined" };
-            transport.log(makeLogData({ error, level: LOG_LEVEL.ERROR }));
+            transport.log({
+                level: LOG_LEVEL.ERROR,
+                loggedAt: LOGGED_AT,
+                messages: ["hello"],
+                error,
+            });
 
-            expect(getRecords()[0]?.attributes).toEqual({ error });
+            expect(exporter.getFinishedLogRecords()[0]?.attributes).toEqual({
+                error,
+            });
         });
 
         test("Should output an empty spans object when there are no spans", () => {
-            transport.log(makeLogData({ spans: {} }));
+            transport.log({
+                level: LOG_LEVEL.INFO,
+                loggedAt: LOGGED_AT,
+                messages: ["hello"],
+                spans: {},
+            });
 
-            expect(getRecords()[0]?.attributes).toEqual({ spans: {} });
+            expect(exporter.getFinishedLogRecords()[0]?.attributes).toEqual({
+                spans: {},
+            });
         });
 
         test("Should omit the spans attribute when the entry has none", () => {
-            transport.log(makeLogData());
+            transport.log({
+                level: LOG_LEVEL.INFO,
+                loggedAt: LOGGED_AT,
+                messages: ["hello"],
+            });
 
-            expect(getRecords()[0]?.attributes).toEqual({});
+            expect(exporter.getFinishedLogRecords()[0]?.attributes).toEqual({});
         });
 
         test("Should drop spans without a value", () => {
@@ -178,9 +207,16 @@ describe(
                 db: undefined,
                 http: TimeSpan.fromMilliseconds(5),
             };
-            transport.log(makeLogData({ spans }));
+            transport.log({
+                level: LOG_LEVEL.INFO,
+                loggedAt: LOGGED_AT,
+                messages: ["hello"],
+                spans,
+            });
 
-            expect(getRecords()[0]?.attributes).toEqual({ spans: { http: 5 } });
+            expect(exporter.getFinishedLogRecords()[0]?.attributes).toEqual({
+                spans: { http: 5 },
+            });
         });
     },
 );
