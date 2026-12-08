@@ -17,6 +17,9 @@ import type { OneOrArray } from "@/utilities/_module-exports.js";
 /**
  * Settings used to construct a {@link ProxyEventBusResolver}.
  *
+ * `container` resolves `resolverToken` on every operation, so register
+ * the service as a `SINGLETON` when possible.
+ *
  * IMPORT_PATH: `"eridu-tech/event-bus/di"`
  * @group Derivables
  */
@@ -32,16 +35,16 @@ export type EventBusResolverSettings<
 };
 
 /**
- * An {@link IEventBusResolver} that resolves the underlying resolver from a
- * dependency-injection container.
+ * An {@link IEventBusResolver} that delegates to an event bus resolver
+ * registered in a DI container.
  *
- * Construct the proxy with {@link EventBusResolverSettings}. `use()` returns a
- * lightweight dispatcher that resolves the resolver through the container on
- * each operation, supporting the container's configured lifetimes. Use scoped
- * registrations inside `IContainer.run()`.
+ * The container resolves the resolver token on every operation. Register the
+ * service as a `SINGLETON` when possible: `SCOPED` registrations must be
+ * used inside `IContainer.run()`, and `TRANSIENT` registrations create a
+ * new resolver per operation, so listeners are not shared.
  *
- * `addListener()` registers listeners with the resolver during container
- * initialization, so call it before the application starts.
+ * Register listeners with `addListener()` during container initialization,
+ * before the application starts.
  *
  * @template TAdapters - Union type of the registered adapter names.
  * @template TEventMap - Event map used by the event bus.

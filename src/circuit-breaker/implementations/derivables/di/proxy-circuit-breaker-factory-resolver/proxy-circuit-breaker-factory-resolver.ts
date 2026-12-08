@@ -18,6 +18,9 @@ import type {
 /**
  * Settings used to construct a {@link ProxyCircuitBreakerFactoryResolver}.
  *
+ * `container` resolves `resolverToken` on every operation, so register
+ * the service as a `SINGLETON` when possible.
+ *
  * IMPORT_PATH: `"eridu-tech/circuit-breaker/di"`
  * @group Derivables
  */
@@ -29,24 +32,17 @@ export type ProxyCircuitBreakerFactoryResolverSettings<
 };
 
 /**
- * An {@link ICircuitBreakerFactoryResolver} and {@link ICircuitBreakerFactory} that
- * resolve the underlying resolver from a dependency-injection container.
+ * An {@link ICircuitBreakerFactoryResolver} and {@link ICircuitBreakerFactory}
+ * that delegate to a circuit breaker factory resolver registered in a DI
+ * container.
  *
- * Construct the proxy with a
- * {@link ProxyCircuitBreakerFactoryResolverSettings}.
- *
- * The `resolverToken` is resolved through the container on every operation via
- * {@link IServiceResolver.resolveOrFail}, and the operation is then delegated to the
- * resolved {@link ICircuitBreakerFactoryResolver}. Because resolution happens lazily,
- * every `LIFETIME` is supported:
- *
- * - `SINGLETON` and `TRANSIENT` registrations can be used once
- *   `IContainer.init()` has been awaited.
- * - `SCOPED` registrations are resolved per operation, so the proxy must be used
- *   inside `IContainer.run()`; resolving it outside of a scope throws.
+ * The container resolves `resolverToken` on every operation. Register the
+ * service as a `SINGLETON` when possible: `SCOPED` registrations must be
+ * used inside `IContainer.run()`, and `TRANSIENT` registrations create a
+ * new resolver per operation, so circuit breaker state is not shared.
  *
  * `use()` returns a lightweight {@link ICircuitBreakerFactory} whose circuit
- * breakers resolve the resolver when one of their operations is invoked.
+ * breakers resolve the container when one of their operations is invoked.
  *
  * @template TAdapters - Union type of the registered adapter names.
  *

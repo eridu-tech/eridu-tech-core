@@ -20,6 +20,9 @@ import type { AsyncLazy } from "@/utilities/_module-exports.js";
 /**
  * Settings used to construct a {@link ProxyTransactionContextResolver}.
  *
+ * `container` resolves `resolverToken` on every operation, so register
+ * the service as a `SINGLETON` when possible.
+ *
  * IMPORT_PATH: `"eridu-tech/transaction-context/di"`
  * @group Derivables
  */
@@ -31,23 +34,16 @@ export type ProxyTransactionContextResolverSettings<
 };
 
 /**
- * An {@link ITransactionContextResolver} and {@link ITransactionRunner} that resolve the
- * underlying resolver from a dependency-injection container.
+ * An {@link ITransactionContextResolver} and {@link ITransactionRunner} that
+ * delegate to a transaction context resolver registered in a DI container.
  *
- * Construct the proxy with a {@link ProxyTransactionContextResolverSettings}.
+ * The container resolves `resolverToken` on every operation. Register the
+ * service as a `SINGLETON` when possible: `SCOPED` registrations must be
+ * used inside `IContainer.run()`, and `TRANSIENT` registrations create a
+ * new resolver per operation.
  *
- * The `resolverToken` is resolved through the container on every operation via
- * {@link IServiceResolver.resolveOrFail}, and the operation is then delegated to the
- * resolved {@link ITransactionContextResolver}. Because resolution happens lazily, every
- * `LIFETIME` is supported:
- *
- * - `SINGLETON` and `TRANSIENT` registrations can be used once
- *   `IContainer.init()` has been awaited.
- * - `SCOPED` registrations are resolved per operation, so the proxy must be used
- *   inside `IContainer.run()`; resolving it outside of a scope throws.
- *
- * `use()` returns a lightweight {@link ITransactionRunner} that performs the same
- * per-operation resolution.
+ * `use()` returns a lightweight {@link ITransactionRunner} that resolves the
+ * container on each call.
  *
  * @template TAdapters - Union type of the registered adapter names.
  *

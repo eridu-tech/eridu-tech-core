@@ -20,6 +20,9 @@ import type { Lazy } from "@/utilities/_module-exports.js";
 /**
  * Settings used to construct a {@link ProxyLogResolver}.
  *
+ * `container` resolves `resolverToken` on every operation, so register
+ * the service as a `SINGLETON` when possible.
+ *
  * IMPORT_PATH: `"eridu-tech/log/di"`
  * @group Derivables
  */
@@ -36,26 +39,17 @@ export type ProxyLogResolverSettings<TTransports extends string = string> = {
 };
 
 /**
- * An {@link ILogResolver} and {@link ILog} that resolve the underlying
- * resolver from a dependency-injection container.
+ * An {@link ILogResolver} and {@link ILog} that delegate to a log resolver
+ * registered in a DI container.
  *
- * Construct the proxy with a {@link ProxyLogResolverSettings}.
+ * The container resolves `resolverToken` on every operation. Register the
+ * service as a `SINGLETON` when possible: `SCOPED` registrations must be
+ * used inside `IContainer.run()`, and `TRANSIENT` registrations create a
+ * new resolver per operation, so spans and metadata are not shared between
+ * calls.
  *
- * The `resolverToken` is resolved through the container on every operation via
- * {@link IServiceResolver.resolveOrFail}, and the operation is then delegated
- * to the resolved {@link ILogResolver}. Because resolution happens lazily,
- * every `LIFETIME` is supported:
- *
- * - `SINGLETON` and `SCOPED` registrations share one resolver instance, so
- *   `run` scopes created by different callers line up.
- * - `TRANSIENT` registrations create a new resolver per operation. Each resolver
- *   owns its own logs and context tokens, so spans and metadata written
- *   through one operation are invisible to the next. Prefer `SINGLETON` or
- *   `SCOPED`.
- *
- * `use()` returns a lightweight {@link ILog} that performs the same
- * per-operation resolution and forwards each log method to the log of
- * the selected transport alias.
+ * `use()` returns a lightweight {@link ILog} that resolves the container on
+ * each call and forwards to the log of the selected transport alias.
  *
  * @template TTransports - Union type of the registered transport names.
  *
