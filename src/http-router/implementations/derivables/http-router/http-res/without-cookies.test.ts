@@ -6,16 +6,10 @@ describe(
     "function: withoutCookies",
     { tags: ["Memory", "Derivables", "Implementations", "HttpRouter"] },
     () => {
-        function createHeaders(cookies: Array<string> = []): Headers {
-            const headers = new Headers({ "X-Custom": "value" });
-            for (const cookie of cookies) {
-                headers.append("Set-Cookie", cookie);
-            }
-            return headers;
-        }
-
         test("Should remove all cookies when no name is given", () => {
-            const headers = createHeaders(["session=abc123", "theme=dark"]);
+            const headers = new Headers({ "X-Custom": "value" });
+            headers.append("Set-Cookie", "session=abc123");
+            headers.append("Set-Cookie", "theme=dark");
 
             withoutCookies(headers);
 
@@ -23,7 +17,8 @@ describe(
         });
 
         test("Should keep other headers", () => {
-            const headers = createHeaders(["session=abc123"]);
+            const headers = new Headers({ "X-Custom": "value" });
+            headers.append("Set-Cookie", "session=abc123");
 
             withoutCookies(headers);
 
@@ -31,7 +26,7 @@ describe(
         });
 
         test("Should do nothing when there are no cookies", () => {
-            const headers = createHeaders();
+            const headers = new Headers({ "X-Custom": "value" });
 
             withoutCookies(headers);
 
@@ -39,7 +34,9 @@ describe(
         });
 
         test("Should remove only the cookies with the given name", () => {
-            const headers = createHeaders(["session=abc123", "theme=dark"]);
+            const headers = new Headers({ "X-Custom": "value" });
+            headers.append("Set-Cookie", "session=abc123");
+            headers.append("Set-Cookie", "theme=dark");
 
             withoutCookies(headers, "session");
 
@@ -47,7 +44,9 @@ describe(
         });
 
         test("Should keep every cookie when the name does not match", () => {
-            const headers = createHeaders(["session=abc123", "theme=dark"]);
+            const headers = new Headers({ "X-Custom": "value" });
+            headers.append("Set-Cookie", "session=abc123");
+            headers.append("Set-Cookie", "theme=dark");
 
             withoutCookies(headers, "token");
 
@@ -58,7 +57,8 @@ describe(
         });
 
         test("Should throw TypeError when the name is not a string", () => {
-            const headers = createHeaders(["session=abc123"]);
+            const headers = new Headers({ "X-Custom": "value" });
+            headers.append("Set-Cookie", "session=abc123");
 
             expect(() => {
                 withoutCookies(headers, null as unknown as string);

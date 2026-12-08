@@ -1,72 +1,58 @@
 import { describe, expect, test } from "vitest";
 
 import { buildMultipartFormDataTestBody } from "@/http-router/implementations/derivables/http-router/http-req/build-multipart-form-data-test-body.js";
-
-import type { TestReqMultipartFormDataBody } from "@/http-router/implementations/derivables/http-router/http-req/build-test-body.js";
+import { encode } from "@/test-utilities/functions/_module.js";
 
 describe(
     "function: buildMultipartFormDataTestBody",
     { tags: ["Memory", "Derivables", "Implementations", "HttpRouter"] },
     () => {
-        function createArrayBuffer(content: string): ArrayBuffer {
-            const bytes = new TextEncoder().encode(content);
-            const buffer = new ArrayBuffer(bytes.length);
-            new Uint8Array(buffer).set(bytes);
-            return buffer;
-        }
-
-        function createBody(
-            data: Record<
-                string,
-                string | ArrayBuffer | Array<string | ArrayBuffer> | undefined
-            >,
-        ): TestReqMultipartFormDataBody {
-            return { type: "multipart/form-data", data };
-        }
-
         test("Should set the content type to null", () => {
             const headers = new Headers();
 
             headers.set("Content-Type", "application/json");
 
-            buildMultipartFormDataTestBody(headers, createBody({}));
+            buildMultipartFormDataTestBody(headers, {
+                type: "multipart/form-data",
+                data: {},
+            });
 
             expect(headers.get("content-type")).toBeNull();
         });
 
         test("Should add text fields", () => {
-            const formData = buildMultipartFormDataTestBody(
-                new Headers(),
-                createBody({ name: "Ada" }),
-            );
+            const formData = buildMultipartFormDataTestBody(new Headers(), {
+                type: "multipart/form-data",
+                data: { name: "Ada" },
+            });
 
             expect(formData.get("name")).toBe("Ada");
         });
 
         test("Should not convert string values to files", () => {
-            const formData = buildMultipartFormDataTestBody(
-                new Headers(),
-                createBody({ name: "Ada" }),
-            );
+            const formData = buildMultipartFormDataTestBody(new Headers(), {
+                type: "multipart/form-data",
+                data: { name: "Ada" },
+            });
 
             expect(formData.get("name")).not.toBeInstanceOf(File);
         });
 
         test("Should skip undefined text fields", () => {
-            const formData = buildMultipartFormDataTestBody(
-                new Headers(),
-                createBody({ name: undefined, title: "Dr" }),
-            );
+            const formData = buildMultipartFormDataTestBody(new Headers(), {
+                type: "multipart/form-data",
+                data: { name: undefined, title: "Dr" },
+            });
 
             expect(formData.has("name")).toBe(false);
             expect(formData.get("title")).toBe("Dr");
         });
 
         test("Should add a single file under the field name", async () => {
-            const formData = buildMultipartFormDataTestBody(
-                new Headers(),
-                createBody({ avatar: createArrayBuffer("content") }),
-            );
+            const formData = buildMultipartFormDataTestBody(new Headers(), {
+                type: "multipart/form-data",
+                data: { avatar: encode("content").buffer },
+            });
 
             const file = formData.get("avatar");
             expect(file).toBeInstanceOf(File);
@@ -75,15 +61,12 @@ describe(
         });
 
         test("Should append multiple files under the field name", async () => {
-            const formData = buildMultipartFormDataTestBody(
-                new Headers(),
-                createBody({
-                    docs: [
-                        createArrayBuffer("first"),
-                        createArrayBuffer("second"),
-                    ],
-                }),
-            );
+            const formData = buildMultipartFormDataTestBody(new Headers(), {
+                type: "multipart/form-data",
+                data: {
+                    docs: [encode("first").buffer, encode("second").buffer],
+                },
+            });
 
             const files = formData.getAll("docs");
             expect(files).toHaveLength(2);
@@ -92,19 +75,21 @@ describe(
         });
 
         test("Should append multiple text values under the field name", () => {
-            const formData = buildMultipartFormDataTestBody(
-                new Headers(),
-                createBody({ tags: ["a", "b"] }),
-            );
+            const formData = buildMultipartFormDataTestBody(new Headers(), {
+                type: "multipart/form-data",
+                data: { tags: ["a", "b"] },
+            });
 
             expect(formData.getAll("tags")).toEqual(["a", "b"]);
         });
 
         test("Should keep strings and array buffers apart in the same array", async () => {
-            const formData = buildMultipartFormDataTestBody(
-                new Headers(),
-                createBody({ mixed: ["label", createArrayBuffer("content")] }),
-            );
+            const formData = buildMultipartFormDataTestBody(new Headers(), {
+                type: "multipart/form-data",
+                data: {
+                    mixed: ["label", encode("content").buffer],
+                },
+            });
 
             const values = formData.getAll("mixed");
             expect(values).toHaveLength(2);
@@ -114,26 +99,26 @@ describe(
         });
 
         test("Should skip undefined file fields", () => {
-            const formData = buildMultipartFormDataTestBody(
-                new Headers(),
-                createBody({
+            const formData = buildMultipartFormDataTestBody(new Headers(), {
+                type: "multipart/form-data",
+                data: {
                     avatar: undefined,
-                    cover: createArrayBuffer("content"),
-                }),
-            );
+                    cover: encode("content").buffer,
+                },
+            });
 
             expect(formData.has("avatar")).toBe(false);
             expect(formData.has("cover")).toBe(true);
         });
 
         test("Should add fields and files together", () => {
-            const formData = buildMultipartFormDataTestBody(
-                new Headers(),
-                createBody({
+            const formData = buildMultipartFormDataTestBody(new Headers(), {
+                type: "multipart/form-data",
+                data: {
                     description: "my file",
-                    avatar: createArrayBuffer("content"),
-                }),
-            );
+                    avatar: encode("content").buffer,
+                },
+            });
 
             expect(formData.get("description")).toBe("my file");
             expect(formData.get("avatar")).toBeInstanceOf(File);

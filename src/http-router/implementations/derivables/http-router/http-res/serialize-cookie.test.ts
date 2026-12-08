@@ -9,47 +9,80 @@ describe(
     "function: serializeCookie",
     { tags: ["Memory", "Derivables", "Implementations", "HttpRouter"] },
     () => {
-        function createEntry(
-            overrides: Partial<CookieEntry> = {},
-        ): CookieEntry {
-            return {
-                name: "session",
-                value: "abc123",
-                expires: null,
-                httpOnly: false,
-                maxAge: null,
-                sameSite: "Lax",
-                priority: null,
-                prefix: null,
-                partitioned: false,
-                path: null,
-                secure: false,
-                domain: null,
-                ...overrides,
-            };
-        }
-
         test("Should serialize the name, value, and sameSite", () => {
-            expect(serializeCookie(createEntry())).toBe(
-                "session=abc123; SameSite=Lax",
-            );
+            expect(
+                serializeCookie({
+                    name: "session",
+                    value: "abc123",
+                    expires: null,
+                    httpOnly: false,
+                    maxAge: null,
+                    sameSite: "Lax",
+                    priority: null,
+                    prefix: null,
+                    partitioned: false,
+                    path: null,
+                    secure: false,
+                    domain: null,
+                }),
+            ).toBe("session=abc123; SameSite=Lax");
         });
 
         test("Should apply the secure prefix", () => {
-            expect(serializeCookie(createEntry({ prefix: "secure" }))).toBe(
-                "__Secure-session=abc123; SameSite=Lax",
-            );
+            expect(
+                serializeCookie({
+                    name: "session",
+                    value: "abc123",
+                    expires: null,
+                    httpOnly: false,
+                    maxAge: null,
+                    sameSite: "Lax",
+                    priority: null,
+                    prefix: "secure",
+                    partitioned: false,
+                    path: null,
+                    secure: false,
+                    domain: null,
+                }),
+            ).toBe("__Secure-session=abc123; SameSite=Lax");
         });
 
         test("Should apply the host prefix", () => {
-            expect(serializeCookie(createEntry({ prefix: "host" }))).toBe(
-                "__Host-session=abc123; SameSite=Lax",
-            );
+            expect(
+                serializeCookie({
+                    name: "session",
+                    value: "abc123",
+                    expires: null,
+                    httpOnly: false,
+                    maxAge: null,
+                    sameSite: "Lax",
+                    priority: null,
+                    prefix: "host",
+                    partitioned: false,
+                    path: null,
+                    secure: false,
+                    domain: null,
+                }),
+            ).toBe("__Host-session=abc123; SameSite=Lax");
         });
 
         test("Should serialize a Date expiry", () => {
-            const expires = new Date("2024-01-01T00:00:00.000Z");
-            expect(serializeCookie(createEntry({ expires }))).toBe(
+            expect(
+                serializeCookie({
+                    name: "session",
+                    value: "abc123",
+                    expires: new Date("2024-01-01T00:00:00.000Z"),
+                    httpOnly: false,
+                    maxAge: null,
+                    sameSite: "Lax",
+                    priority: null,
+                    prefix: null,
+                    partitioned: false,
+                    path: null,
+                    secure: false,
+                    domain: null,
+                }),
+            ).toBe(
                 "session=abc123; Expires=Mon, 01 Jan 2024 00:00:00 GMT; SameSite=Lax",
             );
         });
@@ -59,9 +92,20 @@ describe(
             try {
                 vi.setSystemTime(new Date("2024-01-01T00:00:00.000Z"));
                 expect(
-                    serializeCookie(
-                        createEntry({ expires: TimeSpan.fromHours(1) }),
-                    ),
+                    serializeCookie({
+                        name: "session",
+                        value: "abc123",
+                        expires: TimeSpan.fromHours(1),
+                        httpOnly: false,
+                        maxAge: null,
+                        sameSite: "Lax",
+                        priority: null,
+                        prefix: null,
+                        partitioned: false,
+                        path: null,
+                        secure: false,
+                        domain: null,
+                    }),
                 ).toBe(
                     "session=abc123; Expires=Mon, 01 Jan 2024 01:00:00 GMT; SameSite=Lax",
                 );
@@ -71,76 +115,207 @@ describe(
         });
 
         test("Should serialize a numeric max age", () => {
-            expect(serializeCookie(createEntry({ maxAge: 3600 }))).toBe(
-                "session=abc123; Max-Age=3600; SameSite=Lax",
-            );
+            expect(
+                serializeCookie({
+                    name: "session",
+                    value: "abc123",
+                    expires: null,
+                    httpOnly: false,
+                    maxAge: 3600,
+                    sameSite: "Lax",
+                    priority: null,
+                    prefix: null,
+                    partitioned: false,
+                    path: null,
+                    secure: false,
+                    domain: null,
+                }),
+            ).toBe("session=abc123; Max-Age=3600; SameSite=Lax");
         });
 
         test("Should serialize a time span max age in seconds", () => {
             expect(
-                serializeCookie(
-                    createEntry({ maxAge: TimeSpan.fromMinutes(2) }),
-                ),
+                serializeCookie({
+                    name: "session",
+                    value: "abc123",
+                    expires: null,
+                    httpOnly: false,
+                    maxAge: TimeSpan.fromMinutes(2),
+                    sameSite: "Lax",
+                    priority: null,
+                    prefix: null,
+                    partitioned: false,
+                    path: null,
+                    secure: false,
+                    domain: null,
+                }),
             ).toBe("session=abc123; Max-Age=120; SameSite=Lax");
         });
 
         test("Should serialize the domain", () => {
             expect(
-                serializeCookie(createEntry({ domain: "example.com" })),
+                serializeCookie({
+                    name: "session",
+                    value: "abc123",
+                    expires: null,
+                    httpOnly: false,
+                    maxAge: null,
+                    sameSite: "Lax",
+                    priority: null,
+                    prefix: null,
+                    partitioned: false,
+                    path: null,
+                    secure: false,
+                    domain: "example.com",
+                }),
             ).toBe("session=abc123; Domain=example.com; SameSite=Lax");
         });
 
         test("Should serialize the path", () => {
-            expect(serializeCookie(createEntry({ path: "/api" }))).toBe(
-                "session=abc123; Path=/api; SameSite=Lax",
-            );
+            expect(
+                serializeCookie({
+                    name: "session",
+                    value: "abc123",
+                    expires: null,
+                    httpOnly: false,
+                    maxAge: null,
+                    sameSite: "Lax",
+                    priority: null,
+                    prefix: null,
+                    partitioned: false,
+                    path: "/api",
+                    secure: false,
+                    domain: null,
+                }),
+            ).toBe("session=abc123; Path=/api; SameSite=Lax");
         });
 
         test("Should serialize the secure flag", () => {
-            expect(serializeCookie(createEntry({ secure: true }))).toBe(
-                "session=abc123; Secure; SameSite=Lax",
-            );
+            expect(
+                serializeCookie({
+                    name: "session",
+                    value: "abc123",
+                    expires: null,
+                    httpOnly: false,
+                    maxAge: null,
+                    sameSite: "Lax",
+                    priority: null,
+                    prefix: null,
+                    partitioned: false,
+                    path: null,
+                    secure: true,
+                    domain: null,
+                }),
+            ).toBe("session=abc123; Secure; SameSite=Lax");
         });
 
         test("Should serialize the httpOnly flag", () => {
-            expect(serializeCookie(createEntry({ httpOnly: true }))).toBe(
-                "session=abc123; HttpOnly; SameSite=Lax",
-            );
+            expect(
+                serializeCookie({
+                    name: "session",
+                    value: "abc123",
+                    expires: null,
+                    httpOnly: true,
+                    maxAge: null,
+                    sameSite: "Lax",
+                    priority: null,
+                    prefix: null,
+                    partitioned: false,
+                    path: null,
+                    secure: false,
+                    domain: null,
+                }),
+            ).toBe("session=abc123; HttpOnly; SameSite=Lax");
         });
 
         test("Should serialize the sameSite attribute", () => {
-            expect(serializeCookie(createEntry({ sameSite: "Strict" }))).toBe(
-                "session=abc123; SameSite=Strict",
-            );
-            expect(serializeCookie(createEntry({ sameSite: "None" }))).toBe(
-                "session=abc123; SameSite=None",
-            );
+            expect(
+                serializeCookie({
+                    name: "session",
+                    value: "abc123",
+                    expires: null,
+                    httpOnly: false,
+                    maxAge: null,
+                    sameSite: "Strict",
+                    priority: null,
+                    prefix: null,
+                    partitioned: false,
+                    path: null,
+                    secure: false,
+                    domain: null,
+                }),
+            ).toBe("session=abc123; SameSite=Strict");
+            expect(
+                serializeCookie({
+                    name: "session",
+                    value: "abc123",
+                    expires: null,
+                    httpOnly: false,
+                    maxAge: null,
+                    sameSite: "None",
+                    priority: null,
+                    prefix: null,
+                    partitioned: false,
+                    path: null,
+                    secure: false,
+                    domain: null,
+                }),
+            ).toBe("session=abc123; SameSite=None");
         });
 
         test("Should serialize the priority", () => {
-            expect(serializeCookie(createEntry({ priority: "High" }))).toBe(
-                "session=abc123; SameSite=Lax; Priority=High",
-            );
+            expect(
+                serializeCookie({
+                    name: "session",
+                    value: "abc123",
+                    expires: null,
+                    httpOnly: false,
+                    maxAge: null,
+                    sameSite: "Lax",
+                    priority: "High",
+                    prefix: null,
+                    partitioned: false,
+                    path: null,
+                    secure: false,
+                    domain: null,
+                }),
+            ).toBe("session=abc123; SameSite=Lax; Priority=High");
         });
 
         test("Should serialize the partitioned flag", () => {
-            expect(serializeCookie(createEntry({ partitioned: true }))).toBe(
-                "session=abc123; SameSite=Lax; Partitioned",
-            );
+            expect(
+                serializeCookie({
+                    name: "session",
+                    value: "abc123",
+                    expires: null,
+                    httpOnly: false,
+                    maxAge: null,
+                    sameSite: "Lax",
+                    priority: null,
+                    prefix: null,
+                    partitioned: true,
+                    path: null,
+                    secure: false,
+                    domain: null,
+                }),
+            ).toBe("session=abc123; SameSite=Lax; Partitioned");
         });
 
         test("Should serialize every attribute in order", () => {
-            const entry = createEntry({
+            const entry: CookieEntry = {
+                name: "session",
+                value: "abc123",
                 expires: new Date("2024-01-01T00:00:00.000Z"),
-                maxAge: 60,
-                domain: "example.com",
-                path: "/",
-                secure: true,
                 httpOnly: true,
+                maxAge: 60,
                 sameSite: "None",
                 priority: "High",
+                prefix: null,
                 partitioned: true,
-            });
+                path: "/",
+                secure: true,
+                domain: "example.com",
+            };
 
             expect(serializeCookie(entry)).toBe(
                 "session=abc123; Expires=Mon, 01 Jan 2024 00:00:00 GMT; Max-Age=60; Domain=example.com; Path=/; Secure; HttpOnly; SameSite=None; Priority=High; Partitioned",

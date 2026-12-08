@@ -35,16 +35,6 @@ function createMultipartBody(parts: Array<MultipartPart>): string {
     return lines.join("\r\n");
 }
 
-function createRequest(parts: Array<MultipartPart>): Request {
-    return new Request("https://example.com/upload", {
-        method: "POST",
-        headers: {
-            "content-type": `multipart/form-data; boundary=${BOUNDARY}`,
-        },
-        body: createMultipartBody(parts),
-    });
-}
-
 function createFileIdGenerator(): InvocableFn<[], string> {
     let nextId = 0;
     return () => {
@@ -100,7 +90,13 @@ describe(
 
         test("Should return an empty array when the request has no parts", async () => {
             const result = await collectMultipartFields({
-                request: createRequest([]),
+                request: new Request("https://example.com/upload", {
+                    method: "POST",
+                    headers: {
+                        "content-type": `multipart/form-data; boundary=${BOUNDARY}`,
+                    },
+                    body: createMultipartBody([]),
+                }),
                 adapter,
                 createFileId: createFileIdGenerator(),
             });
@@ -111,10 +107,16 @@ describe(
 
         test("Should collect text fields in order", async () => {
             const result = await collectMultipartFields({
-                request: createRequest([
-                    createTextPart("first", "1"),
-                    createTextPart("second", "2"),
-                ]),
+                request: new Request("https://example.com/upload", {
+                    method: "POST",
+                    headers: {
+                        "content-type": `multipart/form-data; boundary=${BOUNDARY}`,
+                    },
+                    body: createMultipartBody([
+                        createTextPart("first", "1"),
+                        createTextPart("second", "2"),
+                    ]),
+                }),
                 adapter,
                 createFileId: createFileIdGenerator(),
             });
@@ -127,7 +129,13 @@ describe(
 
         test("Should not write text fields to the adapter", async () => {
             await collectMultipartFields({
-                request: createRequest([createTextPart("first", "1")]),
+                request: new Request("https://example.com/upload", {
+                    method: "POST",
+                    headers: {
+                        "content-type": `multipart/form-data; boundary=${BOUNDARY}`,
+                    },
+                    body: createMultipartBody([createTextPart("first", "1")]),
+                }),
                 adapter,
                 createFileId: createFileIdGenerator(),
             });
@@ -137,9 +145,15 @@ describe(
 
         test("Should create a LazyFile for a file part", async () => {
             const result = await collectMultipartFields({
-                request: createRequest([
-                    createFilePart("upload", "hello.txt", "hello"),
-                ]),
+                request: new Request("https://example.com/upload", {
+                    method: "POST",
+                    headers: {
+                        "content-type": `multipart/form-data; boundary=${BOUNDARY}`,
+                    },
+                    body: createMultipartBody([
+                        createFilePart("upload", "hello.txt", "hello"),
+                    ]),
+                }),
                 adapter,
                 createFileId: createFileIdGenerator(),
             });
@@ -156,9 +170,15 @@ describe(
 
         test("Should write the file part body to the adapter under the generated id", async () => {
             await collectMultipartFields({
-                request: createRequest([
-                    createFilePart("upload", "hello.txt", "hello"),
-                ]),
+                request: new Request("https://example.com/upload", {
+                    method: "POST",
+                    headers: {
+                        "content-type": `multipart/form-data; boundary=${BOUNDARY}`,
+                    },
+                    body: createMultipartBody([
+                        createFilePart("upload", "hello.txt", "hello"),
+                    ]),
+                }),
                 adapter,
                 createFileId: createFileIdGenerator(),
             });
@@ -172,7 +192,13 @@ describe(
 
         test("Should default a missing field name to a generated id", async () => {
             const result = await collectMultipartFields({
-                request: createRequest([createNoNameTextPart("value")]),
+                request: new Request("https://example.com/upload", {
+                    method: "POST",
+                    headers: {
+                        "content-type": `multipart/form-data; boundary=${BOUNDARY}`,
+                    },
+                    body: createMultipartBody([createNoNameTextPart("value")]),
+                }),
                 adapter,
                 createFileId: createFileIdGenerator(),
             });
@@ -182,9 +208,15 @@ describe(
 
         test("Should use the part filename as the LazyFile name when the part has no name", async () => {
             const result = await collectMultipartFields({
-                request: createRequest([
-                    createFilePart(undefined, "hello.txt", "hello"),
-                ]),
+                request: new Request("https://example.com/upload", {
+                    method: "POST",
+                    headers: {
+                        "content-type": `multipart/form-data; boundary=${BOUNDARY}`,
+                    },
+                    body: createMultipartBody([
+                        createFilePart(undefined, "hello.txt", "hello"),
+                    ]),
+                }),
                 adapter,
                 createFileId: createFileIdGenerator(),
             });
@@ -197,15 +229,21 @@ describe(
 
         test("Should use the actual content length as the file byte length when Content-Length is missing", async () => {
             const result = await collectMultipartFields({
-                request: createRequest([
-                    createFilePart(
-                        "upload",
-                        "hello.txt",
-                        "hello",
-                        "text/plain",
-                        null,
-                    ),
-                ]),
+                request: new Request("https://example.com/upload", {
+                    method: "POST",
+                    headers: {
+                        "content-type": `multipart/form-data; boundary=${BOUNDARY}`,
+                    },
+                    body: createMultipartBody([
+                        createFilePart(
+                            "upload",
+                            "hello.txt",
+                            "hello",
+                            "text/plain",
+                            null,
+                        ),
+                    ]),
+                }),
                 adapter,
                 createFileId: createFileIdGenerator(),
             });
@@ -217,15 +255,21 @@ describe(
 
         test("Should use the part media type as the file type", async () => {
             const result = await collectMultipartFields({
-                request: createRequest([
-                    createFilePart(
-                        "upload",
-                        "data.bin",
-                        "\u0000",
-                        "application/octet-stream",
-                        1,
-                    ),
-                ]),
+                request: new Request("https://example.com/upload", {
+                    method: "POST",
+                    headers: {
+                        "content-type": `multipart/form-data; boundary=${BOUNDARY}`,
+                    },
+                    body: createMultipartBody([
+                        createFilePart(
+                            "upload",
+                            "data.bin",
+                            "\u0000",
+                            "application/octet-stream",
+                            1,
+                        ),
+                    ]),
+                }),
                 adapter,
                 createFileId: createFileIdGenerator(),
             });
@@ -236,10 +280,16 @@ describe(
 
         test("Should create unique file ids for multiple files", async () => {
             await collectMultipartFields({
-                request: createRequest([
-                    createFilePart("first", "a.txt", "a"),
-                    createFilePart("second", "b.txt", "b"),
-                ]),
+                request: new Request("https://example.com/upload", {
+                    method: "POST",
+                    headers: {
+                        "content-type": `multipart/form-data; boundary=${BOUNDARY}`,
+                    },
+                    body: createMultipartBody([
+                        createFilePart("first", "a.txt", "a"),
+                        createFilePart("second", "b.txt", "b"),
+                    ]),
+                }),
                 adapter,
                 createFileId: createFileIdGenerator(),
             });
@@ -258,7 +308,15 @@ describe(
             };
 
             const promise = collectMultipartFields({
-                request: createRequest([createFilePart("first", "a.txt", "a")]),
+                request: new Request("https://example.com/upload", {
+                    method: "POST",
+                    headers: {
+                        "content-type": `multipart/form-data; boundary=${BOUNDARY}`,
+                    },
+                    body: createMultipartBody([
+                        createFilePart("first", "a.txt", "a"),
+                    ]),
+                }),
                 adapter: missingAdapter,
                 createFileId: createFileIdGenerator(),
             });
@@ -274,7 +332,15 @@ describe(
             };
 
             const promise = collectMultipartFields({
-                request: createRequest([createFilePart("first", "a.txt", "a")]),
+                request: new Request("https://example.com/upload", {
+                    method: "POST",
+                    headers: {
+                        "content-type": `multipart/form-data; boundary=${BOUNDARY}`,
+                    },
+                    body: createMultipartBody([
+                        createFilePart("first", "a.txt", "a"),
+                    ]),
+                }),
                 adapter: missingAdapter,
                 createFileId: createFileIdGenerator(),
             });
@@ -286,10 +352,16 @@ describe(
 
         test("Should pass multipartSettings to the parser", async () => {
             const promise = collectMultipartFields({
-                request: createRequest([
-                    createTextPart("first", "1"),
-                    createTextPart("second", "2"),
-                ]),
+                request: new Request("https://example.com/upload", {
+                    method: "POST",
+                    headers: {
+                        "content-type": `multipart/form-data; boundary=${BOUNDARY}`,
+                    },
+                    body: createMultipartBody([
+                        createTextPart("first", "1"),
+                        createTextPart("second", "2"),
+                    ]),
+                }),
                 adapter,
                 createFileId: createFileIdGenerator(),
                 multipartSettings: { maxParts: 1 },

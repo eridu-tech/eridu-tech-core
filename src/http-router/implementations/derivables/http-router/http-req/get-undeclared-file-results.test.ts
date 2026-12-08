@@ -8,21 +8,15 @@ describe(
     "function: getUndeclaredFileResults",
     { tags: ["Memory", "Derivables", "Implementations", "HttpRouter"] },
     () => {
-        function createCollection(field = "docs"): HttpFileCollection {
-            return new HttpFileCollection(field, [
-                new HttpFile(new File(["hello"], "hello.txt")),
-            ]);
-        }
-
-        function createEmptyCollection(field = "extra"): HttpFileCollection {
-            return new HttpFileCollection(field, []);
-        }
-
         test("Should return an empty record when every uploaded field is declared", () => {
             expect(
                 getUndeclaredFileResults(
                     { docs: () => null },
-                    { docs: createCollection() },
+                    {
+                        docs: new HttpFileCollection("docs", [
+                            new HttpFile(new File(["hello"], "hello.txt")),
+                        ]),
+                    },
                 ),
             ).toEqual({});
         });
@@ -31,7 +25,14 @@ describe(
             expect(
                 getUndeclaredFileResults(
                     { docs: () => null },
-                    { docs: createCollection(), extra: createCollection() },
+                    {
+                        docs: new HttpFileCollection("docs", [
+                            new HttpFile(new File(["hello"], "hello.txt")),
+                        ]),
+                        extra: new HttpFileCollection("docs", [
+                            new HttpFile(new File(["hello"], "hello.txt")),
+                        ]),
+                    },
                 ),
             ).toEqual({
                 extra: 'File field "extra" is not declared.',
@@ -43,8 +44,10 @@ describe(
                 getUndeclaredFileResults(
                     { docs: () => null },
                     {
-                        docs: createCollection(),
-                        extra: createEmptyCollection(),
+                        docs: new HttpFileCollection("docs", [
+                            new HttpFile(new File(["hello"], "hello.txt")),
+                        ]),
+                        extra: new HttpFileCollection("extra", []),
                     },
                 ),
             ).toEqual({});
@@ -54,7 +57,12 @@ describe(
             expect(
                 getUndeclaredFileResults(
                     { docs: () => null },
-                    { docs: createCollection(), extra: undefined },
+                    {
+                        docs: new HttpFileCollection("docs", [
+                            new HttpFile(new File(["hello"], "hello.txt")),
+                        ]),
+                        extra: undefined,
+                    },
                 ),
             ).toEqual({});
         });
@@ -63,7 +71,11 @@ describe(
             expect(
                 getUndeclaredFileResults(
                     { docs: undefined },
-                    { docs: createCollection() },
+                    {
+                        docs: new HttpFileCollection("docs", [
+                            new HttpFile(new File(["hello"], "hello.txt")),
+                        ]),
+                    },
                 ),
             ).toEqual({});
         });
@@ -72,7 +84,14 @@ describe(
             expect(
                 getUndeclaredFileResults(
                     {},
-                    { docs: createCollection(), extra: createCollection() },
+                    {
+                        docs: new HttpFileCollection("docs", [
+                            new HttpFile(new File(["hello"], "hello.txt")),
+                        ]),
+                        extra: new HttpFileCollection("docs", [
+                            new HttpFile(new File(["hello"], "hello.txt")),
+                        ]),
+                    },
                 ),
             ).toEqual({
                 docs: 'File field "docs" is not declared.',

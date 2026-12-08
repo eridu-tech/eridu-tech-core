@@ -8,19 +8,24 @@ describe(
     "function: getHttpFileCollections",
     { tags: ["Memory", "Derivables", "Implementations", "HttpRouter"] },
     () => {
-        function createFile(name: string, type = "text/plain"): File {
-            return new File(["content"], name, { type });
-        }
-
         test("Should return an empty record when there are no fields", () => {
             expect(getHttpFileCollections(new FormData())).toEqual({});
         });
 
         test("Should create a collection per field", () => {
             const formData = new FormData();
-            formData.set("avatar", createFile("avatar.png", "image/png"));
-            formData.set("docs", createFile("a.txt"));
-            formData.append("docs", createFile("b.txt"));
+            formData.set(
+                "avatar",
+                new File(["content"], "avatar.png", { type: "image/png" }),
+            );
+            formData.set(
+                "docs",
+                new File(["content"], "a.txt", { type: "text/plain" }),
+            );
+            formData.append(
+                "docs",
+                new File(["content"], "b.txt", { type: "text/plain" }),
+            );
 
             const collections = getHttpFileCollections(formData);
 
@@ -30,7 +35,10 @@ describe(
 
         test("Should wrap uploaded files in HttpFile instances", () => {
             const formData = new FormData();
-            formData.set("doc", createFile("hello.txt"));
+            formData.set(
+                "doc",
+                new File(["content"], "hello.txt", { type: "text/plain" }),
+            );
 
             const file = getHttpFileCollections(formData)["doc"]?.first();
 
@@ -41,8 +49,14 @@ describe(
 
         test("Should preserve the upload order of files", () => {
             const formData = new FormData();
-            formData.append("docs", createFile("a.txt"));
-            formData.append("docs", createFile("b.txt"));
+            formData.append(
+                "docs",
+                new File(["content"], "a.txt", { type: "text/plain" }),
+            );
+            formData.append(
+                "docs",
+                new File(["content"], "b.txt", { type: "text/plain" }),
+            );
 
             const collection = getHttpFileCollections(formData)["docs"];
 

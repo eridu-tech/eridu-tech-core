@@ -9,21 +9,15 @@ describe(
     "function: validateFiles",
     { tags: ["Memory", "Derivables", "Implementations", "HttpRouter"] },
     () => {
-        function createCollection(): HttpFileCollection {
-            return new HttpFileCollection("docs", [
-                new HttpFile(new File(["hello"], "hello.txt")),
-            ]);
-        }
-
-        function createEmptyCollection(): HttpFileCollection {
-            return new HttpFileCollection("extra", []);
-        }
-
         test("Should not throw when every field passes", () => {
             const validate = (): void => {
                 validateFiles(
                     { docs: () => null },
-                    { docs: createCollection() },
+                    {
+                        docs: new HttpFileCollection("docs", [
+                            new HttpFile(new File(["hello"], "hello.txt")),
+                        ]),
+                    },
                 );
             };
 
@@ -34,7 +28,14 @@ describe(
             const validate = (): void => {
                 validateFiles(
                     { docs: () => null },
-                    { docs: createCollection(), extra: createCollection() },
+                    {
+                        docs: new HttpFileCollection("docs", [
+                            new HttpFile(new File(["hello"], "hello.txt")),
+                        ]),
+                        extra: new HttpFileCollection("docs", [
+                            new HttpFile(new File(["hello"], "hello.txt")),
+                        ]),
+                    },
                 );
             };
 
@@ -51,8 +52,10 @@ describe(
                 validateFiles(
                     { docs: () => null },
                     {
-                        docs: createCollection(),
-                        extra: createEmptyCollection(),
+                        docs: new HttpFileCollection("docs", [
+                            new HttpFile(new File(["hello"], "hello.txt")),
+                        ]),
+                        extra: new HttpFileCollection("extra", []),
                     },
                 );
             };
@@ -64,7 +67,14 @@ describe(
             const validate = (): void => {
                 validateFiles(
                     { docs: () => "Invalid docs" },
-                    { docs: createCollection(), extra: createCollection() },
+                    {
+                        docs: new HttpFileCollection("docs", [
+                            new HttpFile(new File(["hello"], "hello.txt")),
+                        ]),
+                        extra: new HttpFileCollection("docs", [
+                            new HttpFile(new File(["hello"], "hello.txt")),
+                        ]),
+                    },
                 );
             };
 

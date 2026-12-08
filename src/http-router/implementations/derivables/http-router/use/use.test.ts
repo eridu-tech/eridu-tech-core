@@ -4,16 +4,12 @@ import { use } from "@/http-router/implementations/derivables/http-router/use/us
 
 import type { WinterTcRequestHandler } from "@/http-router/contracts/_module-exports.js";
 
-function createRequest(): Request {
-    return new Request("https://example.com/test");
-}
-
 describe(
     "function: use",
     { tags: ["Memory", "Middlewares", "Implementations", "HttpRouter"] },
     () => {
         test("Should invoke the core handler when no middleware is provided", async () => {
-            const request = createRequest();
+            const request = new Request("https://example.com/test");
             const core = vi.fn((): Promise<Response> => {
                 return Promise.resolve(new Response("ok"));
             });
@@ -45,7 +41,7 @@ describe(
 
             const handler = use(core, middleware);
 
-            await handler(createRequest());
+            await handler(new Request("https://example.com/test"));
 
             expect(order).toEqual(["before", "core", "after"]);
         });
@@ -74,7 +70,7 @@ describe(
                 createMiddleware("second"),
             ]);
 
-            await handler(createRequest());
+            await handler(new Request("https://example.com/test"));
 
             expect(order).toEqual([
                 "first-before",
@@ -86,7 +82,7 @@ describe(
         });
 
         test("Should pass the request to the middleware and core handler", async () => {
-            const request = createRequest();
+            const request = new Request("https://example.com/test");
             const middleware = vi.fn(
                 (
                     req: Request,
@@ -121,7 +117,9 @@ describe(
 
             const handler = use(core, middleware);
 
-            const response = await handler(createRequest());
+            const response = await handler(
+                new Request("https://example.com/test"),
+            );
 
             expect(await response.text()).toBe("short-circuit");
             expect(core).not.toHaveBeenCalled();
@@ -148,7 +146,9 @@ describe(
                 middleware,
             );
 
-            const response = await handler(createRequest());
+            const response = await handler(
+                new Request("https://example.com/test"),
+            );
 
             expect(response.headers.get("X-Test")).toBe("yes");
             expect(await response.text()).toBe("body");

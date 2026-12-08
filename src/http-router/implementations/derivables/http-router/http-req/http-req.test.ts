@@ -16,6 +16,7 @@ import {
     HttpRouter,
     defaultHttpRouterAdapter,
 } from "@/http-router/implementations/derivables/http-router/http-router/_module.js";
+import { encode, resolveStream } from "@/test-utilities/functions/_module.js";
 import { ValidationError } from "@/utilities/_module-exports.js";
 
 import type {
@@ -121,7 +122,7 @@ describe(
                 expect(httpReq.webReq).toBeInstanceOf(Request);
             });
             test("Should handle multipart form data body with files", () => {
-                const buffer = new TextEncoder().encode("file content").buffer;
+                const buffer = encode("file content").buffer;
                 const httpReq = HttpReq.test("/upload")
                     .setMethod("POST")
                     .setFormData({ avatar: buffer })
@@ -129,8 +130,8 @@ describe(
                 expect(httpReq.webReq).toBeInstanceOf(Request);
             });
             test("Should handle multipart form data body with multiple files", () => {
-                const buf1 = new TextEncoder().encode("file1").buffer;
-                const buf2 = new TextEncoder().encode("file2").buffer;
+                const buf1 = encode("file1").buffer;
+                const buf2 = encode("file2").buffer;
                 const httpReq = HttpReq.test("/upload")
                     .setMethod("POST")
                     .setFormData({ docs: [buf1, buf2] })
@@ -537,37 +538,20 @@ describe(
             });
         });
         describe("method: files", () => {
-            function createFile(
-                name = "avatar.png",
-                type = "image/png",
-                content = "file content",
-            ): File {
-                return new File([new TextEncoder().encode(content)], name, {
-                    type,
-                });
-            }
-
-            function createRequest(
-                files: Record<string, File | Array<File>> = {},
-            ): Request {
-                const formData = new FormData();
-                for (const [field, file] of Object.entries(files)) {
-                    if (Array.isArray(file)) {
-                        for (const item of file) {
-                            formData.append(field, item);
-                        }
-                    } else {
-                        formData.set(field, file);
-                    }
-                }
-                return new Request("https://example.com/upload", {
-                    method: "POST",
-                    body: formData,
-                });
-            }
             test("Should pass when the file content type matches", async () => {
+                const formData = new FormData();
+                formData.set(
+                    "avatar",
+                    new File([encode("file content")], "avatar.png", {
+                        type: "image/png",
+                    }),
+                );
+
                 const httpReq = HttpReq.fromWebReq(
-                    createRequest({ avatar: createFile() }),
+                    new Request("https://example.com/upload", {
+                        method: "POST",
+                        body: formData,
+                    }),
                 );
                 const files = await httpReq.files({
                     avatar: { contentType: "image/png" },
@@ -575,8 +559,19 @@ describe(
                 expect(files.getOrFail("avatar").size()).toBe(1);
             });
             test("Should throw when the file content type does not match", async () => {
+                const formData = new FormData();
+                formData.set(
+                    "avatar",
+                    new File([encode("file content")], "avatar.png", {
+                        type: "image/png",
+                    }),
+                );
+
                 const httpReq = HttpReq.fromWebReq(
-                    createRequest({ avatar: createFile() }),
+                    new Request("https://example.com/upload", {
+                        method: "POST",
+                        body: formData,
+                    }),
                 );
                 await expect(
                     httpReq.files({
@@ -594,8 +589,19 @@ describe(
                 );
             });
             test("Should pass when the file size is within the limit", async () => {
+                const formData = new FormData();
+                formData.set(
+                    "avatar",
+                    new File([encode("file content")], "avatar.png", {
+                        type: "image/png",
+                    }),
+                );
+
                 const httpReq = HttpReq.fromWebReq(
-                    createRequest({ avatar: createFile() }),
+                    new Request("https://example.com/upload", {
+                        method: "POST",
+                        body: formData,
+                    }),
                 );
                 const files = await httpReq.files({
                     avatar: { maxFileSize: FileSize.fromBytes(100) },
@@ -603,8 +609,19 @@ describe(
                 expect(files.getOrFail("avatar").size()).toBe(1);
             });
             test("Should throw when the file size exceeds the limit", async () => {
+                const formData = new FormData();
+                formData.set(
+                    "avatar",
+                    new File([encode("file content")], "avatar.png", {
+                        type: "image/png",
+                    }),
+                );
+
                 const httpReq = HttpReq.fromWebReq(
-                    createRequest({ avatar: createFile() }),
+                    new Request("https://example.com/upload", {
+                        method: "POST",
+                        body: formData,
+                    }),
                 );
                 await expect(
                     httpReq.files({
@@ -622,8 +639,19 @@ describe(
                 );
             });
             test("Should pass when the file name matches the pattern", async () => {
+                const formData = new FormData();
+                formData.set(
+                    "avatar",
+                    new File([encode("file content")], "photo.png", {
+                        type: "image/png",
+                    }),
+                );
+
                 const httpReq = HttpReq.fromWebReq(
-                    createRequest({ avatar: createFile("photo.png") }),
+                    new Request("https://example.com/upload", {
+                        method: "POST",
+                        body: formData,
+                    }),
                 );
                 const files = await httpReq.files({
                     avatar: { name: /\.png$/ },
@@ -631,8 +659,19 @@ describe(
                 expect(files.getOrFail("avatar").size()).toBe(1);
             });
             test("Should throw when the file name does not match the pattern", async () => {
+                const formData = new FormData();
+                formData.set(
+                    "avatar",
+                    new File([encode("file content")], "photo.png", {
+                        type: "image/png",
+                    }),
+                );
+
                 const httpReq = HttpReq.fromWebReq(
-                    createRequest({ avatar: createFile("photo.png") }),
+                    new Request("https://example.com/upload", {
+                        method: "POST",
+                        body: formData,
+                    }),
                 );
                 await expect(
                     httpReq.files({ avatar: { name: /\.jpg$/ } }),
@@ -646,9 +685,24 @@ describe(
                 );
             });
             test("Should pass when the minimum number of files is met", async () => {
+                const formData = new FormData();
+                formData.append(
+                    "avatar",
+                    new File([encode("file content")], "a.png", {
+                        type: "image/png",
+                    }),
+                );
+                formData.append(
+                    "avatar",
+                    new File([encode("file content")], "b.png", {
+                        type: "image/png",
+                    }),
+                );
+
                 const httpReq = HttpReq.fromWebReq(
-                    createRequest({
-                        avatar: [createFile("a.png"), createFile("b.png")],
+                    new Request("https://example.com/upload", {
+                        method: "POST",
+                        body: formData,
                     }),
                 );
                 const files = await httpReq.files({
@@ -657,8 +711,19 @@ describe(
                 expect(files.getOrFail("avatar").size()).toBe(2);
             });
             test("Should throw when fewer files than the minimum are uploaded", async () => {
+                const formData = new FormData();
+                formData.set(
+                    "avatar",
+                    new File([encode("file content")], "avatar.png", {
+                        type: "image/png",
+                    }),
+                );
+
                 const httpReq = HttpReq.fromWebReq(
-                    createRequest({ avatar: createFile() }),
+                    new Request("https://example.com/upload", {
+                        method: "POST",
+                        body: formData,
+                    }),
                 );
                 await expect(
                     httpReq.files({ avatar: { min: 2 } }),
@@ -672,16 +737,42 @@ describe(
                 );
             });
             test("Should pass when the maximum number of files is not exceeded", async () => {
+                const formData = new FormData();
+                formData.set(
+                    "avatar",
+                    new File([encode("file content")], "avatar.png", {
+                        type: "image/png",
+                    }),
+                );
+
                 const httpReq = HttpReq.fromWebReq(
-                    createRequest({ avatar: createFile() }),
+                    new Request("https://example.com/upload", {
+                        method: "POST",
+                        body: formData,
+                    }),
                 );
                 const files = await httpReq.files({ avatar: { max: 1 } });
                 expect(files.getOrFail("avatar").size()).toBe(1);
             });
             test("Should throw when more files than the maximum are uploaded", async () => {
+                const formData = new FormData();
+                formData.append(
+                    "avatar",
+                    new File([encode("file content")], "a.png", {
+                        type: "image/png",
+                    }),
+                );
+                formData.append(
+                    "avatar",
+                    new File([encode("file content")], "b.png", {
+                        type: "image/png",
+                    }),
+                );
+
                 const httpReq = HttpReq.fromWebReq(
-                    createRequest({
-                        avatar: [createFile("a.png"), createFile("b.png")],
+                    new Request("https://example.com/upload", {
+                        method: "POST",
+                        body: formData,
                     }),
                 );
                 await expect(
@@ -709,8 +800,19 @@ describe(
                 expect(files.get("avatar")).toBeNull();
             });
             test("Should pass when a required file is present", async () => {
+                const formData = new FormData();
+                formData.set(
+                    "avatar",
+                    new File([encode("file content")], "avatar.png", {
+                        type: "image/png",
+                    }),
+                );
+
                 const httpReq = HttpReq.fromWebReq(
-                    createRequest({ avatar: createFile() }),
+                    new Request("https://example.com/upload", {
+                        method: "POST",
+                        body: formData,
+                    }),
                 );
                 const files = await httpReq.files({
                     avatar: { optional: false },
@@ -718,8 +820,19 @@ describe(
                 expect(files.getOrFail("avatar").size()).toBe(1);
             });
             test("Should pass when a dynamic definition returns null", async () => {
+                const formData = new FormData();
+                formData.set(
+                    "avatar",
+                    new File([encode("file content")], "avatar.png", {
+                        type: "image/png",
+                    }),
+                );
+
                 const httpReq = HttpReq.fromWebReq(
-                    createRequest({ avatar: createFile() }),
+                    new Request("https://example.com/upload", {
+                        method: "POST",
+                        body: formData,
+                    }),
                 );
                 const files = await httpReq.files({
                     avatar: () => null,
@@ -727,8 +840,19 @@ describe(
                 expect(files.getOrFail("avatar").size()).toBe(1);
             });
             test("Should throw when a dynamic definition returns a message", async () => {
+                const formData = new FormData();
+                formData.set(
+                    "avatar",
+                    new File([encode("file content")], "avatar.png", {
+                        type: "image/png",
+                    }),
+                );
+
                 const httpReq = HttpReq.fromWebReq(
-                    createRequest({ avatar: createFile() }),
+                    new Request("https://example.com/upload", {
+                        method: "POST",
+                        body: formData,
+                    }),
                 );
                 await expect(
                     httpReq.files({ avatar: () => "Invalid file" }),
@@ -742,10 +866,24 @@ describe(
                 );
             });
             test("Should validate multiple fields with static and dynamic definitions", async () => {
+                const formData = new FormData();
+                formData.set(
+                    "avatar",
+                    new File([encode("file content")], "avatar.png", {
+                        type: "image/png",
+                    }),
+                );
+                formData.set(
+                    "docs",
+                    new File([encode("file content")], "doc.pdf", {
+                        type: "application/pdf",
+                    }),
+                );
+
                 const httpReq = HttpReq.fromWebReq(
-                    createRequest({
-                        avatar: createFile("avatar.png"),
-                        docs: createFile("doc.pdf", "application/pdf"),
+                    new Request("https://example.com/upload", {
+                        method: "POST",
+                        body: formData,
                     }),
                 );
                 const files = await httpReq.files({
@@ -757,8 +895,19 @@ describe(
                 expect(files.getOrFail("docs").size()).toBe(1);
             });
             test("Should pass through a field with an undefined definition", async () => {
+                const formData = new FormData();
+                formData.set(
+                    "avatar",
+                    new File([encode("file content")], "avatar.png", {
+                        type: "image/png",
+                    }),
+                );
+
                 const httpReq = HttpReq.fromWebReq(
-                    createRequest({ avatar: createFile() }),
+                    new Request("https://example.com/upload", {
+                        method: "POST",
+                        body: formData,
+                    }),
                 );
                 const files = await httpReq.files({ avatar: undefined });
                 expect(files.getOrFail("avatar").size()).toBe(1);
@@ -1031,10 +1180,11 @@ describe(
                 });
                 const httpReq = HttpReq.fromWebReq(request);
 
-                let collected = "";
-                for await (const chunk of httpReq) {
-                    collected += new TextDecoder().decode(chunk as Uint8Array);
-                }
+                const collected = new TextDecoder().decode(
+                    (await resolveStream(
+                        httpReq as AsyncIterable<Uint8Array>,
+                    )) ?? new Uint8Array(0),
+                );
                 expect(collected).toBe("stream content");
             });
         });

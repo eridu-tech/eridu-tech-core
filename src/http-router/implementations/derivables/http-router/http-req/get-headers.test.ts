@@ -8,30 +8,26 @@ describe(
     "function: getHeaders",
     { tags: ["Memory", "Derivables", "Implementations", "HttpRouter"] },
     () => {
-        function createHeaders(headers: Record<string, string> = {}): Headers {
-            return new Headers(headers);
-        }
-
         test("Should return an empty record when there are no headers", () => {
-            expect(getHeaders(createHeaders())).toEqual({});
+            expect(getHeaders(new Headers())).toEqual({});
         });
 
         test("Should return the headers with lowercase names", () => {
-            expect(getHeaders(createHeaders({ "X-Test": "1" }))).toEqual({
+            expect(getHeaders(new Headers({ "X-Test": "1" }))).toEqual({
                 "x-test": "1",
             });
         });
 
         test("Should return multiple headers", () => {
-            expect(
-                getHeaders(createHeaders({ "X-A": "1", "X-B": "2" })),
-            ).toEqual({ "x-a": "1", "x-b": "2" });
+            expect(getHeaders(new Headers({ "X-A": "1", "X-B": "2" }))).toEqual(
+                { "x-a": "1", "x-b": "2" },
+            );
         });
 
         test("Should validate and coerce the headers with the schema", () => {
             expect(
                 getHeaders(
-                    createHeaders({ "X-Count": "2" }),
+                    new Headers({ "X-Count": "2" }),
                     z.object({
                         "x-count": z
                             .string()
@@ -44,7 +40,7 @@ describe(
         test("Should throw ValidationError when validation fails", () => {
             expect(() =>
                 getHeaders(
-                    createHeaders({ "X-Custom": "no" }),
+                    new Headers({ "X-Custom": "no" }),
                     z.object({ "x-custom": z.string().min(10) }),
                 ),
             ).toThrow(ValidationError);

@@ -9,15 +9,11 @@ describe(
     "class: HttpReqFiles",
     { tags: ["Memory", "Derivables", "Implementations", "HttpRouter"] },
     () => {
-        function createFileCollection(field = "docs"): HttpFileCollection {
-            return new HttpFileCollection(field, [
-                new HttpFile(new File(["hello"], "hello.txt")),
-            ]);
-        }
-
         describe("method: get", () => {
             test("Should return the file collection of the field", () => {
-                const collection = createFileCollection();
+                const collection = new HttpFileCollection("docs", [
+                    new HttpFile(new File(["hello"], "hello.txt")),
+                ]);
                 const files = new HttpReqFiles({ docs: collection });
 
                 expect(files.get("docs")).toBe(collection);
@@ -32,7 +28,9 @@ describe(
 
         describe("method: getOrFail", () => {
             test("Should return the file collection of the field", () => {
-                const collection = createFileCollection();
+                const collection = new HttpFileCollection("docs", [
+                    new HttpFile(new File(["hello"], "hello.txt")),
+                ]);
                 const files = new HttpReqFiles({ docs: collection });
 
                 expect(files.getOrFail("docs")).toBe(collection);
@@ -61,7 +59,9 @@ describe(
         describe("method: has", () => {
             test("Should return true when the field exists", () => {
                 const files = new HttpReqFiles({
-                    docs: createFileCollection(),
+                    docs: new HttpFileCollection("docs", [
+                        new HttpFile(new File(["hello"], "hello.txt")),
+                    ]),
                 });
 
                 expect(files.has("docs")).toBe(true);
@@ -76,8 +76,12 @@ describe(
 
         describe("Symbol.iterator", () => {
             test("Should yield every field and its collection", () => {
-                const docs = createFileCollection("docs");
-                const avatar = createFileCollection("avatar");
+                const docs = new HttpFileCollection("docs", [
+                    new HttpFile(new File(["hello"], "hello.txt")),
+                ]);
+                const avatar = new HttpFileCollection("avatar", [
+                    new HttpFile(new File(["hello"], "hello.txt")),
+                ]);
                 const files = new HttpReqFiles({ docs, avatar });
 
                 expect([...files]).toEqual([

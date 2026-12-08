@@ -6,16 +6,8 @@ describe(
     "function: removeCookie",
     { tags: ["Memory", "Derivables", "Implementations", "HttpRouter"] },
     () => {
-        function createHeaders(cookies: Array<string> = []): Headers {
-            const headers = new Headers({ "X-Custom": "value" });
-            for (const cookie of cookies) {
-                headers.append("Set-Cookie", cookie);
-            }
-            return headers;
-        }
-
         test("Should append a removal cookie when the cookie is absent", () => {
-            const headers = createHeaders();
+            const headers = new Headers({ "X-Custom": "value" });
 
             removeCookie(headers, "session");
 
@@ -26,7 +18,8 @@ describe(
         });
 
         test("Should replace the matching cookie", () => {
-            const headers = createHeaders(["session=old"]);
+            const headers = new Headers({ "X-Custom": "value" });
+            headers.append("Set-Cookie", "session=old");
 
             removeCookie(headers, "session");
 
@@ -38,7 +31,9 @@ describe(
         });
 
         test("Should keep the other cookies", () => {
-            const headers = createHeaders(["session=old", "theme=dark"]);
+            const headers = new Headers({ "X-Custom": "value" });
+            headers.append("Set-Cookie", "session=old");
+            headers.append("Set-Cookie", "theme=dark");
 
             removeCookie(headers, "session");
 
@@ -48,7 +43,8 @@ describe(
         });
 
         test("Should keep other headers", () => {
-            const headers = createHeaders(["session=old"]);
+            const headers = new Headers({ "X-Custom": "value" });
+            headers.append("Set-Cookie", "session=old");
 
             removeCookie(headers, "session");
 
@@ -56,7 +52,7 @@ describe(
         });
 
         test("Should serialize the provided scope", () => {
-            const headers = createHeaders();
+            const headers = new Headers({ "X-Custom": "value" });
 
             removeCookie(headers, "session", {
                 path: "/api",
@@ -71,7 +67,7 @@ describe(
         });
 
         test("Should throw TypeError when the name is not a string", () => {
-            const headers = createHeaders();
+            const headers = new Headers({ "X-Custom": "value" });
 
             expect(() => {
                 removeCookie(headers, null as unknown as string);

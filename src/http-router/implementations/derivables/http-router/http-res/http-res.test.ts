@@ -6,6 +6,7 @@ import { describe, expect, test, vi } from "vitest";
 
 import { FileSize } from "@/file-size/implementations/_module-exports.js";
 import { HttpRes } from "@/http-router/implementations/derivables/http-router/http-res/_module.js";
+import { encode } from "@/test-utilities/functions/_module.js";
 import { TimeSpan } from "@/time-span/implementations/_module-exports.js";
 
 describe(
@@ -27,7 +28,7 @@ describe(
             test("Should support a ReadableStream body", () => {
                 const stream = new ReadableStream({
                     start(controller) {
-                        controller.enqueue(new TextEncoder().encode("hello"));
+                        controller.enqueue(encode("hello"));
                         controller.close();
                     },
                 });
@@ -131,7 +132,7 @@ describe(
 
             test("Should set an ArrayBuffer body", async () => {
                 const res = HttpRes.create();
-                const buffer = new TextEncoder().encode("binary").buffer;
+                const buffer = encode("binary").buffer;
                 res.setBody(buffer);
                 const webRes = res.buildWebRes();
                 expect(await webRes.text()).toBe("binary");
@@ -139,7 +140,7 @@ describe(
 
             test("Should set a Uint8Array body", async () => {
                 const res = HttpRes.create();
-                const bytes = new TextEncoder().encode("uint8");
+                const bytes = encode("uint8");
                 res.setBody(bytes);
                 const webRes = res.buildWebRes();
                 expect(await webRes.text()).toBe("uint8");

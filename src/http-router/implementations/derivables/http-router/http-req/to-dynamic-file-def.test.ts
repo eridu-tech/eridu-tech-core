@@ -10,16 +10,6 @@ describe(
     "function: toDynamicFileDef",
     { tags: ["Memory", "Derivables", "Implementations", "HttpRouter"] },
     () => {
-        function createFile(name: string, type = "text/plain"): HttpFile {
-            return new HttpFile(new File(["hello"], name, { type }));
-        }
-
-        function createCollection(
-            ...files: Array<HttpFile>
-        ): HttpFileCollection {
-            return new HttpFileCollection("docs", files);
-        }
-
         test("Should return null when an optional field has no uploaded files", () => {
             const def = toDynamicFileDef({ optional: true });
 
@@ -37,15 +27,24 @@ describe(
         test("Should return an error message when fewer files than the minimum are uploaded", () => {
             const def = toDynamicFileDef({ min: 2 });
 
-            expect(callInvocable(def, createCollection(createFile("a")))).toBe(
-                "Expected at least 2 file(s), but received 1.",
-            );
+            expect(
+                callInvocable(
+                    def,
+                    new HttpFileCollection("docs", [
+                        new HttpFile(
+                            new File(["hello"], "a", { type: "text/plain" }),
+                        ),
+                    ]),
+                ),
+            ).toBe("Expected at least 2 file(s), but received 1.");
         });
 
         test("Should use a minimum of zero when the field is optional", () => {
             const def = toDynamicFileDef({ optional: true });
 
-            expect(callInvocable(def, createCollection())).toBeNull();
+            expect(
+                callInvocable(def, new HttpFileCollection("docs", [])),
+            ).toBeNull();
         });
 
         test("Should return an error message when more files than the maximum are uploaded", () => {
@@ -54,7 +53,14 @@ describe(
             expect(
                 callInvocable(
                     def,
-                    createCollection(createFile("a"), createFile("b")),
+                    new HttpFileCollection("docs", [
+                        new HttpFile(
+                            new File(["hello"], "a", { type: "text/plain" }),
+                        ),
+                        new HttpFile(
+                            new File(["hello"], "b", { type: "text/plain" }),
+                        ),
+                    ]),
                 ),
             ).toBe("Expected at most 1 file(s), but received 2.");
         });
@@ -66,7 +72,14 @@ describe(
             });
 
             expect(
-                callInvocable(def, createCollection(createFile("docs"))),
+                callInvocable(
+                    def,
+                    new HttpFileCollection("docs", [
+                        new HttpFile(
+                            new File(["hello"], "docs", { type: "text/plain" }),
+                        ),
+                    ]),
+                ),
             ).toBeNull();
         });
 
@@ -76,7 +89,13 @@ describe(
             expect(
                 callInvocable(
                     def,
-                    createCollection(createFile("bad name.txt")),
+                    new HttpFileCollection("docs", [
+                        new HttpFile(
+                            new File(["hello"], "bad name.txt", {
+                                type: "text/plain",
+                            }),
+                        ),
+                    ]),
                 ),
             ).toBeNull();
         });
@@ -85,7 +104,16 @@ describe(
             const def = toDynamicFileDef({ name: /\.png$/ });
 
             expect(
-                callInvocable(def, createCollection(createFile("photo.jpg"))),
+                callInvocable(
+                    def,
+                    new HttpFileCollection("docs", [
+                        new HttpFile(
+                            new File(["hello"], "photo.jpg", {
+                                type: "text/plain",
+                            }),
+                        ),
+                    ]),
+                ),
             ).toBe('Value "photo.jpg" does not match the pattern /\\.png$/.');
         });
 
@@ -95,7 +123,13 @@ describe(
             expect(
                 callInvocable(
                     def,
-                    createCollection(createFile("photo", "image/jpeg")),
+                    new HttpFileCollection("docs", [
+                        new HttpFile(
+                            new File(["hello"], "photo", {
+                                type: "image/jpeg",
+                            }),
+                        ),
+                    ]),
                 ),
             ).toBe('Expected "image/png" but received "image/jpeg".');
         });
@@ -106,7 +140,14 @@ describe(
             });
 
             expect(
-                callInvocable(def, createCollection(createFile("docs"))),
+                callInvocable(
+                    def,
+                    new HttpFileCollection("docs", [
+                        new HttpFile(
+                            new File(["hello"], "docs", { type: "text/plain" }),
+                        ),
+                    ]),
+                ),
             ).toBe('File "docs" exceeds the maximum allowed size.');
         });
 
@@ -116,7 +157,18 @@ describe(
             expect(
                 callInvocable(
                     def,
-                    createCollection(createFile("a.png"), createFile("b.jpg")),
+                    new HttpFileCollection("docs", [
+                        new HttpFile(
+                            new File(["hello"], "a.png", {
+                                type: "text/plain",
+                            }),
+                        ),
+                        new HttpFile(
+                            new File(["hello"], "b.jpg", {
+                                type: "text/plain",
+                            }),
+                        ),
+                    ]),
                 ),
             ).toBe('Value "b.jpg" does not match the pattern /\\.png$/.');
         });

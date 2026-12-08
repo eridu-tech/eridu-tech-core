@@ -1,4 +1,4 @@
-import { describe, expect, test, vi } from "vitest";
+import { beforeEach, describe, expect, test, vi } from "vitest";
 
 import { contextToken } from "@/execution-context/contracts/_module-exports.js";
 import { AlsExecutionContextAdapter } from "@/execution-context/implementations/adapters/als-execution-context-adapter/_module-exports.js";
@@ -26,29 +26,26 @@ type ConvertibleMiddleware = MiddlewareFn<[HttpHandlerArgs], Promise<IHttpRes>>;
 
 const USER = contextToken<string>("USER");
 
-function createRouter(): HttpRouter {
-    const router = new HttpRouter({
-        router: defaultHttpRouterAdapter(),
-        executionContext: new ExecutionContext(
-            new AlsExecutionContextAdapter(),
-        ),
-    });
-    router.endpoint({
-        url: "/other",
-        method: ["GET"],
-        handler: () => HttpRes.text("other"),
-    });
-    return router;
-}
-
-function fetchPath(router: HttpRouter, path: string): Promise<Response> {
-    return router.fetch(new Request(`https://example.com${path}`));
-}
-
 describe(
     "function: toHttpMiddleware",
     { tags: ["Memory", "Middlewares", "Implementations", "HttpRouter"] },
     () => {
+        let router: HttpRouter;
+
+        beforeEach(() => {
+            router = new HttpRouter({
+                router: defaultHttpRouterAdapter(),
+                executionContext: new ExecutionContext(
+                    new AlsExecutionContextAdapter(),
+                ),
+            });
+            router.endpoint({
+                url: "/other",
+                method: ["GET"],
+                handler: () => HttpRes.text("other"),
+            });
+        });
+
         describe("When registered as router middleware", () => {
             test("Should run before and after the endpoint handler", async () => {
                 const order: Array<string> = [];
@@ -58,7 +55,6 @@ describe(
                     order.push("after");
                     return response;
                 };
-                const router = createRouter();
                 router.use(toHttpMiddleware(middleware));
                 router.endpoint({
                     url: "/wrapped",
@@ -69,7 +65,9 @@ describe(
                     },
                 });
 
-                const response = await fetchPath(router, "/wrapped");
+                const response = await router.fetch(
+                    new Request("https://example.com/wrapped"),
+                );
 
                 expect(order).toEqual(["before", "handler", "after"]);
                 expect(await response.text()).toBe("ok");
@@ -79,7 +77,6 @@ describe(
                     const response = await args.next();
                     return response.setHeader("X-Converted", "yes");
                 };
-                const router = createRouter();
                 router.use(toHttpMiddleware(middleware));
                 router.endpoint({
                     url: "/modified",
@@ -87,7 +84,9 @@ describe(
                     handler: () => HttpRes.text("body"),
                 });
 
-                const response = await fetchPath(router, "/modified");
+                const response = await router.fetch(
+                    new Request("https://example.com/modified"),
+                );
 
                 expect(response.headers.get("x-converted")).toBe("yes");
                 expect(await response.text()).toBe("body");
@@ -102,7 +101,6 @@ describe(
                     incoming.req.context.put(USER, "converted");
                     return next();
                 };
-                const router = createRouter();
                 router.use(toHttpMiddleware(middleware));
                 router.endpoint({
                     url: "/context",
@@ -111,7 +109,9 @@ describe(
                         HttpRes.text(req.context.get(USER) ?? ""),
                 });
 
-                const response = await fetchPath(router, "/context");
+                const response = await router.fetch(
+                    new Request("https://example.com/context"),
+                );
 
                 expect(seen).toEqual(["GET https://example.com/context"]);
                 expect(await response.text()).toBe("converted");
@@ -120,7 +120,6 @@ describe(
                 const middleware: ConvertibleMiddleware = () => {
                     throw new Error("middleware failure");
                 };
-                const router = createRouter();
                 router.use(toHttpMiddleware(middleware));
                 router.endpoint({
                     url: "/failing-middleware",
@@ -128,7 +127,9 @@ describe(
                     handler: () => HttpRes.text("handler ran"),
                 });
 
-                const response = await fetchPath(router, "/failing-middleware");
+                const response = await router.fetch(
+                    new Request("https://example.com/failing-middleware"),
+                );
 
                 expect(response.status).toBe(500);
             });
@@ -141,7 +142,6 @@ describe(
                     return response.setHeader("X-Endpoint", "yes");
                 };
                 const converted = vi.fn(toHttpMiddleware(middleware));
-                const router = createRouter();
                 router.endpoint({
                     url: "/scoped",
                     method: ["GET"],
@@ -149,8 +149,12 @@ describe(
                     middlewares: (builder) => builder.use(converted),
                 });
 
-                const scoped = await fetchPath(router, "/scoped");
-                const other = await fetchPath(router, "/other");
+                const scoped = await router.fetch(
+                    new Request("https://example.com/scoped"),
+                );
+                const other = await router.fetch(
+                    new Request("https://example.com/other"),
+                );
 
                 expect(converted).toHaveBeenCalledTimes(1);
                 expect(scoped.headers.get("x-endpoint")).toBe("yes");
@@ -161,7 +165,6 @@ describe(
         describe("When several converted middlewares are registered", () => {
             test("Should run them in registration order around the handler", async () => {
                 const order: Array<string> = [];
-                const router = createRouter();
                 const record = (label: string): HttpMiddlewareFn => {
                     const middleware: ConvertibleMiddleware = async (args) => {
                         order.push(`${label}:before`);
@@ -182,7 +185,7 @@ describe(
                     },
                 });
 
-                await fetchPath(router, "/onion");
+                await router.fetch(new Request("https://example.com/onion"));
 
                 expect(order).toEqual([
                     "first:before",
@@ -202,7 +205,6 @@ describe(
                         next: () => Promise<IHttpRes>;
                     }) => middlewareArgs.next(),
                 );
-                const router = createRouter();
                 router.use(toHttpMiddleware({ invoke }));
                 router.endpoint({
                     url: "/object",
@@ -210,7 +212,9 @@ describe(
                     handler: () => HttpRes.text("object"),
                 });
 
-                const response = await fetchPath(router, "/object");
+                const response = await router.fetch(
+                    new Request("https://example.com/object"),
+                );
 
                 expect(invoke).toHaveBeenCalledTimes(1);
                 expect(await response.text()).toBe("object");
@@ -220,7 +224,6 @@ describe(
         describe("When the middleware comes from the middleware module", () => {
             test("Should run a `withBeforeHook` middleware before the handler", async () => {
                 const before = vi.fn();
-                const router = createRouter();
                 router.use(
                     toHttpMiddleware(
                         withBeforeHook<[HttpHandlerArgs], IHttpRes>(before),
@@ -232,13 +235,14 @@ describe(
                     handler: () => HttpRes.text("ok"),
                 });
 
-                await fetchPath(router, "/before-hook");
+                await router.fetch(
+                    new Request("https://example.com/before-hook"),
+                );
 
                 expect(before).toHaveBeenCalledTimes(1);
                 expect(before.mock.calls[0]?.[0]).toHaveLength(1);
             });
             test("Should let a `withAfterHook` middleware replace the response", async () => {
-                const router = createRouter();
                 router.use(
                     toHttpMiddleware(
                         withAfterHook<[HttpHandlerArgs], IHttpRes>(
@@ -257,13 +261,14 @@ describe(
                     handler: () => HttpRes.text("ok"),
                 });
 
-                const response = await fetchPath(router, "/after-hook");
+                const response = await router.fetch(
+                    new Request("https://example.com/after-hook"),
+                );
 
                 expect(response.headers.get("x-after-hook")).toBe("yes");
             });
             test("Should run a `withOnError` middleware when the handler throws", async () => {
                 const onError = vi.fn();
-                const router = createRouter();
                 router.use(
                     toHttpMiddleware(
                         withOnError<[HttpHandlerArgs], IHttpRes>(onError),
@@ -277,7 +282,9 @@ describe(
                     },
                 });
 
-                const response = await fetchPath(router, "/on-error");
+                const response = await router.fetch(
+                    new Request("https://example.com/on-error"),
+                );
 
                 expect(onError).toHaveBeenCalledTimes(1);
                 expect(onError.mock.calls[0]?.[1]).toBeInstanceOf(Error);
@@ -293,7 +300,6 @@ describe(
                         names.push(name);
                         return next();
                     };
-                const router = createRouter();
                 router.use(toHttpMiddleware(middleware));
                 router.endpoint({
                     url: "/named",
@@ -301,14 +307,13 @@ describe(
                     handler: () => HttpRes.text("ok"),
                 });
 
-                await fetchPath(router, "/named");
+                await router.fetch(new Request("https://example.com/named"));
 
                 expect(names).toEqual(["namedMiddleware"]);
             });
             test("Should ignore arguments passed to the converted `next`", async () => {
                 const middleware: ConvertibleMiddleware = (args) =>
                     args.next([{} as HttpHandlerArgs]);
-                const router = createRouter();
                 router.use(toHttpMiddleware(middleware));
                 router.endpoint({
                     url: "/ignored-args",
@@ -316,7 +321,9 @@ describe(
                     handler: ({ req }) => HttpRes.text(req.url),
                 });
 
-                const response = await fetchPath(router, "/ignored-args");
+                const response = await router.fetch(
+                    new Request("https://example.com/ignored-args"),
+                );
 
                 expect(await response.text()).toBe(
                     "https://example.com/ignored-args",
@@ -324,7 +331,6 @@ describe(
             });
             test("Should resolve with the response built by the endpoint handler", async () => {
                 const middleware: ConvertibleMiddleware = (args) => args.next();
-                const router = createRouter();
                 router.use(toHttpMiddleware(middleware));
                 router.endpoint({
                     url: "/passthrough",
@@ -332,7 +338,9 @@ describe(
                     handler: () => HttpRes.json({ ok: true }),
                 });
 
-                const response = await fetchPath(router, "/passthrough");
+                const response = await router.fetch(
+                    new Request("https://example.com/passthrough"),
+                );
 
                 expect(response.status).toBe(200);
                 expect(await response.json()).toEqual({ ok: true });

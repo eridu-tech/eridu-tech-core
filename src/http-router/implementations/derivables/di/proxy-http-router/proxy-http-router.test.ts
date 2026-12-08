@@ -21,19 +21,6 @@ import type {
 
 const HTTP_ROUTER = genericToken<IHttpRouter>("HttpRouter");
 
-function createRouter(): HttpRouter {
-    return new HttpRouter({
-        router: defaultHttpRouterAdapter(),
-        executionContext: new ExecutionContext(
-            new AlsExecutionContextAdapter(),
-        ),
-    });
-}
-
-function createRequest(path = "/hello"): Request {
-    return new Request(`https://example.com${path}`);
-}
-
 const MIDDLEWARE: HttpMiddleware = async ({ next }) => {
     return await next();
 };
@@ -72,7 +59,13 @@ describe(
                 });
                 container.registerFactory({
                     token: HTTP_ROUTER,
-                    factory: () => createRouter(),
+                    factory: () =>
+                        new HttpRouter({
+                            router: defaultHttpRouterAdapter(),
+                            executionContext: new ExecutionContext(
+                                new AlsExecutionContextAdapter(),
+                            ),
+                        }),
                     deps: {},
                     lifetime: LIFETIME.SINGLETON,
                 });
@@ -105,7 +98,9 @@ describe(
             test("Should forward fetch to the resolved router", async () => {
                 proxy.endpoint(ENDPOINT);
 
-                const response = await proxy.fetch(createRequest());
+                const response = await proxy.fetch(
+                    new Request("https://example.com/hello"),
+                );
 
                 expect(response.status).toBe(200);
                 expect(await response.text()).toBe("hello");
@@ -124,7 +119,13 @@ describe(
                 });
                 container.registerFactory({
                     token: HTTP_ROUTER,
-                    factory: () => createRouter(),
+                    factory: () =>
+                        new HttpRouter({
+                            router: defaultHttpRouterAdapter(),
+                            executionContext: new ExecutionContext(
+                                new AlsExecutionContextAdapter(),
+                            ),
+                        }),
                     deps: {},
                     lifetime: LIFETIME.TRANSIENT,
                 });
@@ -157,7 +158,9 @@ describe(
             test("Should not share routes between operations because every resolution creates a new router", async () => {
                 proxy.endpoint(ENDPOINT);
 
-                const response = await proxy.fetch(createRequest());
+                const response = await proxy.fetch(
+                    new Request("https://example.com/hello"),
+                );
 
                 expect(response.status).toBe(404);
             });
@@ -175,7 +178,13 @@ describe(
                 });
                 container.registerFactory({
                     token: HTTP_ROUTER,
-                    factory: () => createRouter(),
+                    factory: () =>
+                        new HttpRouter({
+                            router: defaultHttpRouterAdapter(),
+                            executionContext: new ExecutionContext(
+                                new AlsExecutionContextAdapter(),
+                            ),
+                        }),
                     deps: {},
                     lifetime: LIFETIME.SCOPED,
                 });
@@ -221,7 +230,9 @@ describe(
                 const response = await container.run({
                     scope: async () => {
                         proxy.endpoint(ENDPOINT);
-                        return await proxy.fetch(createRequest());
+                        return await proxy.fetch(
+                            new Request("https://example.com/hello"),
+                        );
                     },
                 });
 
