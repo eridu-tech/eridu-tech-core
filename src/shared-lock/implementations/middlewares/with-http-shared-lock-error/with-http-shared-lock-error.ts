@@ -91,9 +91,9 @@ function toHttpError(sharedLockError: AllSharedLockErrors): HttpError {
  * @group Middlewares
  */
 export function withHttpSharedLockError(): HttpMiddlewareFn {
-    return async (args) => {
+    return async ({ next }) => {
         try {
-            return await args.next();
+            return await next();
         } catch (error: unknown) {
             if (isSharedLockError(error)) {
                 throw toHttpError(error);

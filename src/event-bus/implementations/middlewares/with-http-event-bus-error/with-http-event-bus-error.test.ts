@@ -1,4 +1,4 @@
-import { describe, expect, test } from "vitest";
+import { beforeEach, describe, expect, test } from "vitest";
 
 import {
     UnableToAddListenerEventBusError,
@@ -6,8 +6,11 @@ import {
     UnableToRemoveListenerEventBusError,
 } from "@/event-bus/contracts/_module-exports.js";
 import { withHttpEventBusError } from "@/event-bus/implementations/middlewares/with-http-event-bus-error/with-http-event-bus-error.js";
+import { AlsExecutionContextAdapter } from "@/execution-context/implementations/adapters/als-execution-context-adapter/_module-exports.js";
+import { ExecutionContext } from "@/execution-context/implementations/derivables/_module-exports.js";
 import {
     defaultHttpRouterAdapter,
+    HttpRes,
     HttpRouter,
 } from "@/http-router/implementations/derivables/_module-exports.js";
 
@@ -21,30 +24,22 @@ type TestData = {
     error: AllEventBusErrors;
 };
 
-function createRouter(): IHttpRouter {
-    const router = new HttpRouter({ router: defaultHttpRouterAdapter() });
-    router.use(withHttpEventBusError());
-    return router;
-}
-
-async function fetchWithError(error: unknown): Promise<Response> {
-    const router = createRouter();
-    router.endpoint({
-        url: "/error",
-        method: ["GET"],
-        handler: () => {
-            throw error;
-        },
-    });
-
-    return router.fetch(new Request("https://example.com/error"));
-}
-
 describe(
     "file: with-http-event-bus-error.ts",
     { tags: ["Memory", "Middlewares", "Implementations", "EventBus"] },
     () => {
         describe("function: withHttpEventBusError", () => {
+            let router: IHttpRouter;
+
+            beforeEach(() => {
+                router = new HttpRouter({
+                    router: defaultHttpRouterAdapter(),
+                    executionContext: new ExecutionContext(
+                        new AlsExecutionContextAdapter(),
+                    ),
+                });
+                router.use(withHttpEventBusError());
+            });
             const testCases: Array<TestData> = [
                 {
                     name: "UnableToDispatchEventBusError",
@@ -71,7 +66,17 @@ describe(
             test.each(testCases)(
                 "Should convert $name to an HttpError response with status $status",
                 async (testCase) => {
-                    const response = await fetchWithError(testCase.error);
+                    router.endpoint({
+                        url: "/error",
+                        method: ["GET"],
+                        handler: () => {
+                            throw testCase.error;
+                        },
+                    });
+
+                    const response = await router.fetch(
+                        new Request("https://example.com/error"),
+                    );
 
                     expect(response.status).toBe(testCase.status);
                     await expect(response.json()).resolves.toEqual({
@@ -82,7 +87,17 @@ describe(
                 },
             );
             test("Should return a generic 500 response when the error is not an event bus error", async () => {
-                const response = await fetchWithError(new Error("generic"));
+                router.endpoint({
+                    url: "/error",
+                    method: ["GET"],
+                    handler: () => {
+                        throw new Error("generic");
+                    },
+                });
+
+                const response = await router.fetch(
+                    new Request("https://example.com/error"),
+                );
 
                 expect(response.status).toBe(500);
                 await expect(response.text()).resolves.toBe(
@@ -90,11 +105,10 @@ describe(
                 );
             });
             test("Should return the endpoint response when nothing is thrown", async () => {
-                const router = createRouter();
                 router.endpoint({
                     url: "/ok",
                     method: ["GET"],
-                    handler: (args) => args.json({ ok: true }),
+                    handler: () => HttpRes.json({ ok: true }),
                 });
 
                 const response = await router.fetch(

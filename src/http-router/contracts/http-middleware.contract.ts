@@ -35,8 +35,8 @@ export type HttpMiddlewareArgs = HttpHandlerArgs & {
 
 /**
  * An invocable object that acts as HTTP middleware.
- * Receives {@link HttpMiddlewareArgs} (request, response builder, context, next)
- * and returns a response.
+ * Receives {@link HttpMiddlewareArgs} (request and next) and returns a
+ * response.
  *
  * IMPORT_PATH: `"eridu-tech/http-router/contracts"`
  * @group Contracts
@@ -48,8 +48,8 @@ export type IHttpMiddlewareObject = IInvocableObject<
 
 /**
  * A function that acts as HTTP middleware.
- * Receives {@link HttpMiddlewareArgs} (request, response builder, context, next)
- * and returns a response.
+ * Receives {@link HttpMiddlewareArgs} (request and next) and returns a
+ * response.
  *
  * IMPORT_PATH: `"eridu-tech/http-router/contracts"`
  * @group Contracts
@@ -68,12 +68,14 @@ export type HttpMiddlewareFn = InvocableFn<
 export type HttpMiddleware = HttpMiddlewareFn | IHttpMiddlewareObject;
 
 /**
- * A helper function that creates a typed {@link HttpMiddleware} definition.
- * Use this function to get full type inference for request data, files,
- * and cookie data when defining inline middleware registrations.
+ * A helper function that types a {@link HttpMiddleware} definition.
  *
- * @param middleware - The middleware registration configuration object.
- * @returns The same middleware registration configuration object with inferred types.
+ * It returns the given middleware unchanged; use it to type-check inline
+ * handler forms against {@link HttpMiddleware} without annotating them
+ * manually.
+ *
+ * @param middleware - The middleware implementation.
+ * @returns The same middleware implementation.
  *
  * IMPORT_PATH: `"eridu-tech/http-router/contracts"`
  * @group Contracts

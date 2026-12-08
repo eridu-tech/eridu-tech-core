@@ -12,6 +12,7 @@ import {
 import {
     collectAsync,
     createIsTimeSpanEqualityTester,
+    createStream,
 } from "@/test-utilities/functions/_module.js";
 import { TO_MILLISECONDS } from "@/time-span/contracts/_module-exports.js";
 import { TimeSpan } from "@/time-span/implementations/_module-exports.js";
@@ -386,16 +387,6 @@ export function lockFactoryTestSuite(
 
                 class StreamError extends Error {}
 
-                function createStream(): AsyncIterable<string> {
-                    return {
-                        async *[Symbol.asyncIterator](): AsyncIterator<string> {
-                            for (const value of VALUES) {
-                                yield await Promise.resolve(value);
-                            }
-                        },
-                    };
-                }
-
                 test("Should yield every value of the stream", async () => {
                     const key = "a";
                     const ttl = null;
@@ -403,7 +394,7 @@ export function lockFactoryTestSuite(
                     const result = await collectAsync(
                         lockFactory
                             .create(key, { ttl })
-                            .runStream(createStream()),
+                            .runStream(createStream(...VALUES)),
                     );
 
                     expect(result).toEqual(VALUES);
@@ -415,7 +406,7 @@ export function lockFactoryTestSuite(
 
                     const acquireSpy = vi.spyOn(lock, "acquireOrFail");
 
-                    lock.runStream(createStream());
+                    lock.runStream(createStream(...VALUES));
 
                     expect(acquireSpy).not.toHaveBeenCalled();
                 });
@@ -426,7 +417,7 @@ export function lockFactoryTestSuite(
 
                     const releaseSpy = vi.spyOn(lock, "release");
 
-                    lock.runStream(createStream());
+                    lock.runStream(createStream(...VALUES));
 
                     expect(releaseSpy).not.toHaveBeenCalled();
                 });
@@ -437,7 +428,7 @@ export function lockFactoryTestSuite(
 
                     const acquireSpy = vi.spyOn(lock, "acquireOrFail");
 
-                    await collectAsync(lock.runStream(createStream()));
+                    await collectAsync(lock.runStream(createStream(...VALUES)));
 
                     expect(acquireSpy).toHaveBeenCalledTimes(1);
                 });
@@ -448,7 +439,7 @@ export function lockFactoryTestSuite(
 
                     const releaseSpy = vi.spyOn(lock, "release");
 
-                    await collectAsync(lock.runStream(createStream()));
+                    await collectAsync(lock.runStream(createStream(...VALUES)));
 
                     expect(releaseSpy).toHaveBeenCalledTimes(1);
                 });
@@ -460,7 +451,7 @@ export function lockFactoryTestSuite(
                     const acquireSpy = vi.spyOn(lock, "acquireOrFail");
                     const releaseSpy = vi.spyOn(lock, "release");
 
-                    await collectAsync(lock.runStream(createStream()));
+                    await collectAsync(lock.runStream(createStream(...VALUES)));
 
                     expect(acquireSpy).toHaveBeenCalledBefore(releaseSpy);
                 });
@@ -472,7 +463,7 @@ export function lockFactoryTestSuite(
                     const releaseSpy = vi.spyOn(lock, "release");
                     const acquireSpy = vi.spyOn(lock, "acquireOrFail");
 
-                    await collectAsync(lock.runStream(createStream()));
+                    await collectAsync(lock.runStream(createStream(...VALUES)));
 
                     expect(releaseSpy).toHaveBeenCalledAfter(acquireSpy);
                 });
@@ -483,7 +474,9 @@ export function lockFactoryTestSuite(
 
                     const releaseSpy = vi.spyOn(lock, "release");
 
-                    for await (const _value of lock.runStream(createStream())) {
+                    for await (const _value of lock.runStream(
+                        createStream(...VALUES),
+                    )) {
                         break;
                     }
 
@@ -542,7 +535,7 @@ export function lockFactoryTestSuite(
                     const lock = lockFactory.create(key, { ttl });
                     const acquireSpy = vi.spyOn(lock, "acquireOrFail");
 
-                    await collectAsync(lock.runStream(createStream()));
+                    await collectAsync(lock.runStream(createStream(...VALUES)));
 
                     expect(acquireSpy).toHaveBeenCalledTimes(1);
                 });
@@ -555,7 +548,7 @@ export function lockFactoryTestSuite(
                     const consume = async () => {
                         for await (const _value of lockFactory
                             .create(key, { ttl })
-                            .runStream(createStream())) {
+                            .runStream(createStream(...VALUES))) {
                             // the lock cannot be acquired
                         }
                     };
@@ -573,7 +566,7 @@ export function lockFactoryTestSuite(
                     const consume = async () => {
                         for await (const _value of lockFactory
                             .create(key, { ttl })
-                            .runStream(createStream())) {
+                            .runStream(createStream(...VALUES))) {
                             // the lock cannot be acquired
                         }
                     };
@@ -591,7 +584,7 @@ export function lockFactoryTestSuite(
                     try {
                         for await (const value of lockFactory
                             .create(key, { ttl })
-                            .runStream(createStream())) {
+                            .runStream(createStream(...VALUES))) {
                             result.push(value);
                         }
                     } catch (error: unknown) {

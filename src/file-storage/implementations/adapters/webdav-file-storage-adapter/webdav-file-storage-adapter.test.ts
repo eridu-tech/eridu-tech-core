@@ -15,6 +15,10 @@ import { withFileStoragePrefix } from "@/file-storage/implementations/plugins/_m
 import { fileStorageAdapterTestSuite } from "@/file-storage/implementations/test-utilities/_module-exports.js";
 import { withPlugin } from "@/middleware/implementations/_module-exports.js";
 import { WebdavServer } from "@/test-utilities/_module.js";
+import {
+    createFileAdapterContent,
+    encode,
+} from "@/test-utilities/functions/_module.js";
 import { TimeSpan } from "@/time-span/implementations/_module-exports.js";
 
 import type { WebDAVClient } from "webdav";
@@ -66,17 +70,14 @@ describe(
             test("Should return content-type null when file name contains json extension", async () => {
                 const key = "a.json";
 
-                const data = new Uint8Array(Buffer.from("CONTENT", "utf8"));
+                const data = encode("CONTENT");
                 const contentType = "application/json";
-                await adapter_.put(key, {
-                    data,
-                    cacheControl: null,
-                    contentDisposition: null,
-                    contentEncoding: null,
-                    contentLanguage: null,
-                    contentType,
-                    fileSizeInBytes: data.length,
-                });
+                await adapter_.put(
+                    key,
+                    createFileAdapterContent(data, {
+                        contentType,
+                    }),
+                );
                 const result = await adapter_.getMetaData(key);
 
                 expect(result).toEqual({
@@ -89,17 +90,14 @@ describe(
             test("Should return content-type null when file name contains txt extension", async () => {
                 const key = "a.txt";
 
-                const data = new Uint8Array(Buffer.from("CONTENT", "utf8"));
+                const data = encode("CONTENT");
                 const contentType = "application/json";
-                await adapter_.put(key, {
-                    data,
-                    cacheControl: null,
-                    contentDisposition: null,
-                    contentEncoding: null,
-                    contentLanguage: null,
-                    contentType,
-                    fileSizeInBytes: data.length,
-                });
+                await adapter_.put(
+                    key,
+                    createFileAdapterContent(data, {
+                        contentType,
+                    }),
+                );
                 const result = await adapter_.getMetaData(key);
 
                 expect(result).toEqual({
@@ -112,17 +110,14 @@ describe(
             test("Should return content-type null when file name contains unknown extension", async () => {
                 const key = "a.unknown";
 
-                const data = new Uint8Array(Buffer.from("CONTENT", "utf8"));
+                const data = encode("CONTENT");
                 const contentType = "application/json";
-                await adapter_.put(key, {
-                    data,
-                    cacheControl: null,
-                    contentDisposition: null,
-                    contentEncoding: null,
-                    contentLanguage: null,
-                    contentType,
-                    fileSizeInBytes: data.length,
-                });
+                await adapter_.put(
+                    key,
+                    createFileAdapterContent(data, {
+                        contentType,
+                    }),
+                );
                 const result = await adapter_.getMetaData(key);
 
                 expect(result).toEqual({

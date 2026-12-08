@@ -759,25 +759,29 @@ describe(
             });
         });
         describe("Unexpected adapter error handling:", () => {
-            function createFailingAdapter(
-                unexpectedError: Error,
-            ): ICircuitBreakerAdapter {
-                return {
-                    getState: vi.fn().mockRejectedValue(unexpectedError),
-                    updateState: vi.fn().mockRejectedValue(unexpectedError),
-                    isolate: vi.fn().mockRejectedValue(unexpectedError),
-                    trackFailure: vi.fn().mockRejectedValue(unexpectedError),
-                    trackSuccess: vi.fn().mockRejectedValue(unexpectedError),
-                    reset: vi.fn().mockRejectedValue(unexpectedError),
-                };
-            }
-            test("Should reject with UnableToGetStateCircuitBreakerError when adapter getState fails", async () => {
-                const unexpectedError = new Error("Unexpected adapter error");
-                const failingCircuitBreakerFactory = new CircuitBreakerFactory({
-                    adapter: createFailingAdapter(unexpectedError),
+            let unexpectedError: Error;
+            let failingCircuitBreakerFactory: CircuitBreakerFactory;
+
+            beforeEach(() => {
+                unexpectedError = new Error("Unexpected adapter error");
+                failingCircuitBreakerFactory = new CircuitBreakerFactory({
+                    adapter: {
+                        getState: vi.fn().mockRejectedValue(unexpectedError),
+                        updateState: vi.fn().mockRejectedValue(unexpectedError),
+                        isolate: vi.fn().mockRejectedValue(unexpectedError),
+                        trackFailure: vi
+                            .fn()
+                            .mockRejectedValue(unexpectedError),
+                        trackSuccess: vi
+                            .fn()
+                            .mockRejectedValue(unexpectedError),
+                        reset: vi.fn().mockRejectedValue(unexpectedError),
+                    },
                 });
                 failingCircuitBreakerFactory.init();
+            });
 
+            test("Should reject with UnableToGetStateCircuitBreakerError when adapter getState fails", async () => {
                 const promise = failingCircuitBreakerFactory
                     .create("a")
                     .getState();
@@ -791,12 +795,6 @@ describe(
                 );
             });
             test("Should reject with UnableToUpdateStateCircuitBreakerError when adapter updateState fails", async () => {
-                const unexpectedError = new Error("Unexpected adapter error");
-                const failingCircuitBreakerFactory = new CircuitBreakerFactory({
-                    adapter: createFailingAdapter(unexpectedError),
-                });
-                failingCircuitBreakerFactory.init();
-
                 const promise = failingCircuitBreakerFactory
                     .create("a")
                     .runOrFail(() => Promise.resolve());
@@ -810,12 +808,6 @@ describe(
                 );
             });
             test("Should reject with UnableToIsolateCircuitBreakerError when adapter isolate fails", async () => {
-                const unexpectedError = new Error("Unexpected adapter error");
-                const failingCircuitBreakerFactory = new CircuitBreakerFactory({
-                    adapter: createFailingAdapter(unexpectedError),
-                });
-                failingCircuitBreakerFactory.init();
-
                 const promise = failingCircuitBreakerFactory
                     .create("a")
                     .isolate();
@@ -829,12 +821,6 @@ describe(
                 );
             });
             test("Should reject with UnableToResetCircuitBreakerError when adapter reset fails", async () => {
-                const unexpectedError = new Error("Unexpected adapter error");
-                const failingCircuitBreakerFactory = new CircuitBreakerFactory({
-                    adapter: createFailingAdapter(unexpectedError),
-                });
-                failingCircuitBreakerFactory.init();
-
                 const promise = failingCircuitBreakerFactory
                     .create("a")
                     .reset();

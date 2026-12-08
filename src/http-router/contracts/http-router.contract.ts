@@ -7,8 +7,6 @@ import type { HttpMiddleware } from "@/http-router/contracts/http-middleware.con
 import type { HttpMethod } from "@/http-router/contracts/http-req.contract.js";
 import type { IWinterTcFetch } from "@/http-router/contracts/winter-tc-fetch.contract.js";
 import type {
-    InvocableFn,
-    IInvocableObject,
     OneOrAtLeastOne,
     Invocable,
 } from "@/utilities/_module-exports.js";
@@ -25,9 +23,10 @@ import type {
  */
 export type IMiddlewareBuilder = {
     /**
-     * Registers one or more middleware handlers with fully typed request data inference.
+     * Registers a middleware handler that applies only to the endpoint being
+     * defined.
      *
-     * @param middleware - One or more middleware registrations.
+     * @param middleware - The middleware handler.
      * @returns The builder instance for chaining.
      */
     use(middleware: HttpMiddleware): IMiddlewareBuilder;
@@ -72,6 +71,7 @@ export type IHttpEndpoint = {
 
     /**
      * Middleware handlers that apply **only to this endpoint**.
+     * Receives an {@link IMiddlewareBuilder} used to register the handlers.
      * Prefer this over {@link IHttpRouterBase.use} when the middleware is
      * specific to a single route — it keeps middleware scoped and avoids
      * unintended side effects on other endpoints.
@@ -80,12 +80,14 @@ export type IHttpEndpoint = {
 };
 
 /**
- * A helper function that creates a typed {@link IHttpEndpoint} definition.
- * Use this function to get full type inference for request data, files,
- * and cookie data when defining inline endpoint objects.
+ * A helper function that types an {@link IHttpEndpoint} definition.
  *
- * @param endpoint - The endpoint configuration object.
- * @returns The same endpoint configuration object with inferred types.
+ * It returns the given endpoint unchanged; use it to type-check inline
+ * endpoint objects against {@link IHttpEndpoint} without annotating them
+ * manually.
+ *
+ * @param endpoint - The endpoint definition.
+ * @returns The same endpoint definition.
  *
  * IMPORT_PATH: `"eridu-tech/http-router/contracts"`
  * @group Contracts
@@ -100,17 +102,16 @@ export function defineHttpEndpoint(endpoint: IHttpEndpoint): IHttpEndpoint {
  * {@link IHttpRouterBase.group}) without the WinterTC {@link IWinterTcFetch.fetch}
  * boundary.
  *
- * Separated from {@link IHttpRouter} so that sub-routers created via
- * {@link IHttpRouterBase.group} can re-use the registration API without
- * exposing a second `fetch` entry point. The full router is
- * `IHttpRouter = IHttpRouterBase & IWinterTcFetch`.
+ * Separated from {@link IHttpRouter} so a group callback can keep using the
+ * same registration API without exposing a second `fetch` entry point. The
+ * full router is `IHttpRouter = IHttpRouterBase & IWinterTcFetch`.
  *
  * IMPORT_PATH: `"eridu-tech/http-router/contracts"`
  * @group Contracts
  */
 export type IHttpRouterBase = {
     /**
-     * Registers one or more type-safe middleware handlers that apply to
+     * Registers a type-safe middleware handler that applies to
      * **multiple routes**.
      *
      * Use this method for cross-cutting concerns like authentication,
@@ -121,13 +122,13 @@ export type IHttpRouterBase = {
      * endpoint definition instead — this scopes the middleware to that
      * route alone and prevents it from affecting other endpoints.
      *
-     * @param middleware - One or more middleware registrations.
+     * @param middleware - The middleware handler.
      * @returns The router instance for chaining.
      */
     use(middleware: HttpMiddleware): IHttpRouterBase;
 
     /**
-     * Registers a single endpoint with fully typed request data inference.
+     * Registers a single endpoint.
      *
      * @param endpoint - The endpoint definition.
      * @returns The router instance for chaining.
@@ -137,50 +138,30 @@ export type IHttpRouterBase = {
     /**
      * Groups a set of routes together.
      *
-     * @param group - A callback that receives a sub-router to register routes on.
+     * The callback receives no arguments — register routes through the same
+     * router instance. The group state (prefix and inherited middlewares) is
+     * carried in the execution context while the callback runs, so
+     * {@link IHttpRouterBase.endpoint} and {@link IHttpRouterBase.use} calls
+     * made inside it pick it up.
+     *
+     * @param group - A callback that registers routes on the same router.
      * @returns The router instance for chaining.
      */
-    group(group: HttpRouteGroup): IHttpRouterBase;
+    group(group: Invocable<[], void>): IHttpRouterBase;
 
     /**
      * Groups a set of routes under a path prefix.
      *
+     * The callback receives no arguments — register routes through the same
+     * router instance. The prefix is combined with the enclosing group's
+     * prefix and stored in the execution context while the callback runs.
+     *
      * @param prefix - The URL prefix for this route group (e.g. "/api/v1").
-     * @param group - A callback that receives a sub-router to register routes on.
+     * @param group - A callback that registers routes on the same router.
      * @returns The router instance for chaining.
      */
-    group(prefix: string, group: HttpRouteGroup): IHttpRouterBase;
+    group(prefix: string, group: Invocable<[], void>): IHttpRouterBase;
 };
-
-/**
- * A function that receives a sub-router and returns it after registering routes.
- * Used as a lightweight alternative to {@link IHttpRouteGroupObject}.
- *
- * IMPORT_PATH: `"eridu-tech/http-router/contracts"`
- * @group Contracts
- */
-export type HttpRouteGroupFn = InvocableFn<[router: IHttpRouterBase], void>;
-
-/**
- * An invocable object that receives a sub-router and returns it after registering routes.
- * Used when state or configuration needs to be encapsulated alongside the route logic.
- *
- * IMPORT_PATH: `"eridu-tech/http-router/contracts"`
- * @group Contracts
- */
-export type IHttpRouteGroupObject = IInvocableObject<
-    [router: IHttpRouterBase],
-    void
->;
-
-/**
- * A callable that receives a sub-router and returns it after registering routes.
- * Used with {@link IHttpRouter.group} to group endpoints under a shared prefix.
- *
- * IMPORT_PATH: `"eridu-tech/http-router/contracts"`
- * @group Contracts
- */
-export type HttpRouteGroup = HttpRouteGroupFn | IHttpRouteGroupObject;
 
 /**
  * The full HTTP router interface combining the route registration API

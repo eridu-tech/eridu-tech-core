@@ -2,8 +2,6 @@
  * @module HttpRouter
  */
 
-import type { StandardSchemaV1 } from "@standard-schema/spec";
-
 import type { IFileSize } from "@/file-size/contracts/_module-exports.js";
 import type {
     HttpResCacheControl,
@@ -111,10 +109,9 @@ export type CookieSetSettings = CookieScope & {
 };
 
 /**
- * Represents an outgoing HTTP response with a builder-style API: every method
- * returns the instance for chaining, and {@link IHttpRes.buildWebRes |
+ * Represents an outgoing HTTP response with a builder-style API: setter
+ * methods return the instance for chaining, and {@link IHttpRes.buildWebRes |
  * buildWebRes} produces the final Web API `Response`.
- *
  *
  * IMPORT_PATH: `"eridu-tech/http-router/contracts"`
  * @group Contracts
@@ -259,86 +256,4 @@ export type IHttpRes = {
      * isolation, such as in tests.
      */
     buildWebRes(): Response;
-};
-
-/**
- * Helpers for the response of the current request.
- *
- * Each helper replaces the content of the request's {@link IHttpRes} builder
- * and returns it, so headers, status, and cookies already set through `res` are
- * kept.
- *
- * Available on handler and middleware args via {@link HttpHandlerArgs}, for
- * example `json({ ok: true })` or `redirect("/login")`.
- *
- *
- * IMPORT_PATH: `"eridu-tech/http-router/contracts"`
- * @group Contracts
- */
-export type IHttpResHelpers = {
-    /**
-     * Adopts a Web API `Response` into the response builder: copies its status,
-     * headers, and body so it can be modified before sending. The original
-     * `Response` is not mutated.
-     *
-     * Useful for integrating with `fetch` responses or libraries that rely on
-     * the WinterTC standard (e.g. Better Auth).
-     *
-     * @param res - The source `Response` object to copy from.
-     * @returns The response builder holding the copied response.
-     */
-    fromWebRes: (res: Response) => IHttpRes;
-
-    /**
-     * Replaces the response with a plain-text body and
-     * `Content-Type: text/plain`.
-     *
-     * @param content - The text content.
-     */
-    text: (content: string) => IHttpRes;
-
-    /**
-     * Replaces the response with an HTML body and
-     * `Content-Type: text/html`.
-     *
-     * @param content - The HTML content.
-     */
-    html: (content: string) => IHttpRes;
-
-    /**
-     * Replaces the response with a JSON body and
-     * `Content-Type: application/json`.
-     *
-     * @param content - The data to serialize as JSON.
-     * @param schema - An optional {@link https://standardschema.dev | Standard Schema}
-     *   to validate the data before serialization. When provided, the data is
-     *   validated against the schema and only valid data is serialized.
-     *   Omit to skip validation.
-     */
-    json: <TData>(
-        content: TData,
-        schema?: StandardSchemaV1<unknown, TData>,
-    ) => IHttpRes;
-
-    /**
-     * Replaces the response with a 404 Not Found HTML body and
-     * `Content-Type: text/html`.
-     */
-    notFound: () => IHttpRes;
-
-    /**
-     * Replaces the response with a temporary redirect (HTTP 302)
-     * to the given URL.
-     *
-     * @param url - The redirect destination.
-     */
-    redirect: (url: string) => IHttpRes;
-
-    /**
-     * Replaces the response with a permanent redirect (HTTP 301)
-     * to the given URL.
-     *
-     * @param url - The redirect destination.
-     */
-    permanentRedirect: (url: string) => IHttpRes;
 };

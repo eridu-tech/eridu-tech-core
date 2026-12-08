@@ -74,6 +74,9 @@ describe(
                 const adapter = new NoOpLockAdapter();
                 const log = new Log({
                     transport: new NoOpLogTransport(),
+                    executionContext: new ExecutionContext(
+                        new AlsExecutionContextAdapter(),
+                    ),
                 });
                 const debugSpy = vi.spyOn(log, "debug");
                 const enhanced = withPlugin(adapter, withLockLogging(log));
@@ -99,6 +102,9 @@ describe(
                 const adapter = new NoOpLockAdapter();
                 const log = new Log({
                     transport: new NoOpLogTransport(),
+                    executionContext: new ExecutionContext(
+                        new AlsExecutionContextAdapter(),
+                    ),
                 });
                 const debugSpy = vi.spyOn(log, "debug");
                 const errorSpy = vi.spyOn(log, "error");
@@ -123,6 +129,9 @@ describe(
                 const adapter = new NoOpLockAdapter();
                 const log = new Log({
                     transport: new NoOpLogTransport(),
+                    executionContext: new ExecutionContext(
+                        new AlsExecutionContextAdapter(),
+                    ),
                 });
                 const debugSpy = vi.spyOn(log, "debug");
                 const enhanced = withPlugin(adapter, withLockLogging(log));
@@ -146,6 +155,9 @@ describe(
                 const adapter = new NoOpLockAdapter();
                 const log = new Log({
                     transport: new NoOpLogTransport(),
+                    executionContext: new ExecutionContext(
+                        new AlsExecutionContextAdapter(),
+                    ),
                 });
                 const debugSpy = vi.spyOn(log, "debug");
                 const errorSpy = vi.spyOn(log, "error");
@@ -170,6 +182,9 @@ describe(
                 const adapter = new NoOpLockAdapter();
                 const log = new Log({
                     transport: new NoOpLogTransport(),
+                    executionContext: new ExecutionContext(
+                        new AlsExecutionContextAdapter(),
+                    ),
                 });
                 const debugSpy = vi.spyOn(log, "debug");
                 const enhanced = withPlugin(adapter, withLockLogging(log));
@@ -193,6 +208,9 @@ describe(
                 const adapter = new NoOpLockAdapter();
                 const log = new Log({
                     transport: new NoOpLogTransport(),
+                    executionContext: new ExecutionContext(
+                        new AlsExecutionContextAdapter(),
+                    ),
                 });
                 const debugSpy = vi.spyOn(log, "debug");
                 const errorSpy = vi.spyOn(log, "error");
@@ -215,6 +233,9 @@ describe(
                 const adapter = new NoOpLockAdapter();
                 const log = new Log({
                     transport: new NoOpLogTransport(),
+                    executionContext: new ExecutionContext(
+                        new AlsExecutionContextAdapter(),
+                    ),
                 });
                 const debugSpy = vi.spyOn(log, "debug");
                 const enhanced = withPlugin(adapter, withLockLogging(log));
@@ -240,6 +261,9 @@ describe(
                 const adapter = new NoOpLockAdapter();
                 const log = new Log({
                     transport: new NoOpLogTransport(),
+                    executionContext: new ExecutionContext(
+                        new AlsExecutionContextAdapter(),
+                    ),
                 });
                 const debugSpy = vi.spyOn(log, "debug");
                 const errorSpy = vi.spyOn(log, "error");
@@ -264,6 +288,9 @@ describe(
                 const adapter = new NoOpLockAdapter();
                 const log = new Log({
                     transport: new NoOpLogTransport(),
+                    executionContext: new ExecutionContext(
+                        new AlsExecutionContextAdapter(),
+                    ),
                 });
                 const debugSpy = vi.spyOn(log, "debug");
                 const enhanced = withPlugin(adapter, withLockLogging(log));
@@ -288,6 +315,9 @@ describe(
                 const adapter = new NoOpLockAdapter();
                 const log = new Log({
                     transport: new NoOpLogTransport(),
+                    executionContext: new ExecutionContext(
+                        new AlsExecutionContextAdapter(),
+                    ),
                 });
                 const debugSpy = vi.spyOn(log, "debug");
                 const errorSpy = vi.spyOn(log, "error");

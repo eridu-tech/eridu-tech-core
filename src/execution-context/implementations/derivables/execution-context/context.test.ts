@@ -16,49 +16,29 @@ describe(
             context = new Context(new Map());
         });
 
-        describe("method: copy", () => {
-            test("Should create a deep copy of the context", () => {
-                const token = contextToken<string>("key");
-                context.put(token, "value");
-
-                const copied = context.copy();
-
-                expect(copied.get(token)).toBe("value");
+        describe("method: [Symbol.iterator]", () => {
+            test("Should yield nothing when the context is empty", () => {
+                expect([...context]).toEqual([]);
             });
 
-            test("Should not share the same map with the original context", () => {
-                const token = contextToken<string>("key");
-                context.put(token, "value");
+            test("Should yield a token and its value for each entry", () => {
+                const nameToken = contextToken<string>("name");
+                const ageToken = contextToken<number>("age");
+                context.put(nameToken, "Ada").put(ageToken, 30);
 
-                const copied = context.copy();
-                copied.put(token, "modified");
-
-                expect(context.get(token)).toBe("value");
-                expect(copied.get(token)).toBe("modified");
+                expect([...context]).toEqual([
+                    [nameToken, "Ada"],
+                    [ageToken, 30],
+                ]);
             });
 
-            test("Should create independent copies when modifying arrays", () => {
-                const token = contextToken<Array<number>>("numbers");
-                context.put(token, [1, 2, 3]);
+            test("Should skip removed entries", () => {
+                const nameToken = contextToken<string>("name");
+                const ageToken = contextToken<number>("age");
+                context.put(nameToken, "Ada").put(ageToken, 30);
+                context.remove(ageToken);
 
-                const copied = context.copy();
-                copied.putPush(token, 4);
-
-                expect(context.get(token)).toEqual([1, 2, 3]);
-                expect(copied.get(token)).toEqual([1, 2, 3, 4]);
-            });
-
-            test("Should isolate copied context from direct array mutations", () => {
-                const token = contextToken<Array<number>>("numbers");
-                context.put(token, [1, 2, 3]);
-
-                const copied = context.copy();
-                // Direct mutation of the array in the copy
-                copied.get(token)?.push(4);
-
-                // Original should be unaffected due to deep cloning
-                expect(context.get(token)).toEqual([1, 2, 3]);
-                expect(copied.get(token)).toEqual([1, 2, 3, 4]);
+                expect([...context]).toEqual([[nameToken, "Ada"]]);
             });
         });
 

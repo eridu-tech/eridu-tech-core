@@ -26,7 +26,6 @@ describe(
     { tags: ["Memory", "Derivables", "Implementations", "TransactionContext"] },
     () => {
         type Adapters = "adapter1" | "adapter2" | "adapter3";
-        type RegisteredAdapters = Exclude<Adapters, "adapter3">;
 
         let database1: SqliteDatabase;
         let database2: SqliteDatabase;
@@ -76,14 +75,6 @@ describe(
             database1.close();
             database2.close();
         });
-
-        function useContext(
-            adapterName: RegisteredAdapters,
-        ): TransactionContext<Kysely<Database>> {
-            return resolver.use(adapterName) as TransactionContext<
-                Kysely<Database>
-            >;
-        }
 
         describe("Method: use", () => {
             test("Should throw DefaultAdapterNotDefinedError when called without arguments and no default adapter is configured", () => {
@@ -144,7 +135,9 @@ describe(
             });
 
             test("Should use the explicitly selected adapter when called with its name", async () => {
-                const context = useContext("adapter2");
+                const context = resolver.use("adapter2") as TransactionContext<
+                    Kysely<Database>
+                >;
                 await context.run({
                     scope: async () => {
                         await context.current
@@ -189,7 +182,11 @@ describe(
                     Promise.resolve(),
                 );
 
-                await useContext("adapter1").run({
+                await (
+                    resolver.use("adapter1") as TransactionContext<
+                        Kysely<Database>
+                    >
+                ).run({
                     scope: async () => {
                         await resolver.beforeCommit(beforeCommit);
                     },
@@ -221,7 +218,9 @@ describe(
                 expect(afterCommit).not.toHaveBeenCalled();
             });
             test("Should call the hook once after the active transaction commits", async () => {
-                const context1 = useContext("adapter1");
+                const context1 = resolver.use("adapter1") as TransactionContext<
+                    Kysely<Database>
+                >;
                 const afterCommit = vi.fn((): Promise<void> =>
                     Promise.resolve(),
                 );
@@ -242,8 +241,12 @@ describe(
                 ).resolves.toEqual([{ id: 1, name: "eridu" }]);
             });
             test("Should call the hook once per active transaction", async () => {
-                const context1 = useContext("adapter1");
-                const context2 = useContext("adapter2");
+                const context1 = resolver.use("adapter1") as TransactionContext<
+                    Kysely<Database>
+                >;
+                const context2 = resolver.use("adapter2") as TransactionContext<
+                    Kysely<Database>
+                >;
                 const afterCommit = vi.fn((): Promise<void> =>
                     Promise.resolve(),
                 );
@@ -284,7 +287,9 @@ describe(
                 expect(beforeAbort).not.toHaveBeenCalled();
             });
             test("Should call the hook once when the active transaction aborts", async () => {
-                const context1 = useContext("adapter1");
+                const context1 = resolver.use("adapter1") as TransactionContext<
+                    Kysely<Database>
+                >;
                 const beforeAbort = vi.fn((): Promise<void> =>
                     Promise.resolve(),
                 );
@@ -331,7 +336,9 @@ describe(
                 expect(afterAbort).not.toHaveBeenCalled();
             });
             test("Should call the hook once when the active transaction aborts", async () => {
-                const context1 = useContext("adapter1");
+                const context1 = resolver.use("adapter1") as TransactionContext<
+                    Kysely<Database>
+                >;
                 const afterAbort = vi.fn((): Promise<void> =>
                     Promise.resolve(),
                 );

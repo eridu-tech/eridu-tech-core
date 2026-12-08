@@ -1,6 +1,9 @@
 export type * from "@/test-utilities/functions/binary-data.type.js";
 export * from "@/test-utilities/functions/collect-async.js";
+export * from "@/test-utilities/functions/create-file-adapter-content.js";
+export * from "@/test-utilities/functions/create-file-stream-adapter.js";
 export * from "@/test-utilities/functions/create-is-time-span-equality-tester.js";
+export * from "@/test-utilities/functions/create-lazy-file-content.js";
 export * from "@/test-utilities/functions/create-stream.js";
 export * from "@/test-utilities/functions/encode.js";
 export * from "@/test-utilities/functions/is-binary-data.js";

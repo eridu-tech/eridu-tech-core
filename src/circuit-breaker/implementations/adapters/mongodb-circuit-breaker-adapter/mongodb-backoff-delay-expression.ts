@@ -31,6 +31,9 @@ export function resolveBackoffDelayExpression(
     };
 }
 
+/**
+ * @internal
+ */
 function resolveBaseDelayExpression(
     settings: Required<SerializedBackoffSettingsEnum>,
     attemptExpression: string,

@@ -1,15 +1,13 @@
-import type { FileAdapterStream } from "@/file-storage/contracts/file-storage-adapter.contract.js";
-
 /**
  * @internal
  */
-export function createStream(
-    ...chunks: Array<Uint8Array<ArrayBuffer>>
-): FileAdapterStream {
+export function createStream<TValue = Uint8Array>(
+    ...values: Array<TValue>
+): AsyncIterable<TValue> {
     return {
-        async *[Symbol.asyncIterator](): AsyncIterator<Uint8Array> {
-            for (const chunk of chunks) {
-                yield Promise.resolve(chunk);
+        async *[Symbol.asyncIterator](): AsyncIterator<TValue> {
+            for (const value of values) {
+                yield Promise.resolve(value);
             }
         },
     };

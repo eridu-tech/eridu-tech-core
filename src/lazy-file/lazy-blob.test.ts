@@ -5,41 +5,13 @@
 import { describe, expect, test, vi } from "vitest";
 
 import { LazyBlob } from "@/lazy-file/lazy-blob.js";
+import {
+    collectAsync,
+    createLazyFileContent,
+    encode,
+} from "@/test-utilities/functions/_module.js";
 
 import type { LazyFileContent } from "@/lazy-file/types.js";
-
-function encode(value: string): Uint8Array<ArrayBuffer> {
-    return new TextEncoder().encode(value);
-}
-
-function createContent(chunks: Array<string>): LazyFileContent {
-    const encodedChunks = chunks.map((chunk) => encode(chunk));
-    return {
-        byteLength: encodedChunks.reduce(
-            (total, chunk) => total + chunk.byteLength,
-            0,
-        ),
-        stream: {
-            async *[Symbol.asyncIterator](): AsyncIterator<
-                Uint8Array<ArrayBuffer>
-            > {
-                for (const chunk of encodedChunks) {
-                    yield Promise.resolve(chunk);
-                }
-            },
-        },
-    };
-}
-
-async function readAll(
-    stream: ReadableStream<Uint8Array<ArrayBuffer>>,
-): Promise<Array<number>> {
-    const bytes: Array<number> = [];
-    for await (const chunk of stream) {
-        bytes.push(...chunk);
-    }
-    return bytes;
-}
 
 describe(
     "class: LazyBlob",
@@ -107,7 +79,9 @@ describe(
             });
 
             test("Should read lazily provided content", async () => {
-                const blob = new LazyBlob(createContent(["hello ", "world"]));
+                const blob = new LazyBlob(
+                    createLazyFileContent(["hello ", "world"]),
+                );
 
                 expect(blob.size).toBe(11);
                 await expect(blob.text()).resolves.toBe("hello world");
@@ -148,8 +122,9 @@ describe(
             test("Should yield the content bytes", async () => {
                 const blob = new LazyBlob(["he", "llo"]);
 
-                await expect(readAll(blob.stream())).resolves.toEqual([
-                    104, 101, 108, 108, 111,
+                await expect(collectAsync(blob.stream())).resolves.toEqual([
+                    new Uint8Array([104, 101]),
+                    new Uint8Array([108, 108, 111]),
                 ]);
             });
         });

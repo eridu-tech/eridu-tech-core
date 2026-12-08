@@ -1,7 +1,10 @@
-import { describe, expect, test } from "vitest";
+import { beforeEach, describe, expect, test } from "vitest";
 
+import { AlsExecutionContextAdapter } from "@/execution-context/implementations/adapters/als-execution-context-adapter/_module-exports.js";
+import { ExecutionContext } from "@/execution-context/implementations/derivables/_module-exports.js";
 import {
     defaultHttpRouterAdapter,
+    HttpRes,
     HttpRouter,
 } from "@/http-router/implementations/derivables/_module-exports.js";
 import {
@@ -26,30 +29,22 @@ type TestData = {
     error: AllLockErrors;
 };
 
-function createRouter(): IHttpRouter {
-    const router = new HttpRouter({ router: defaultHttpRouterAdapter() });
-    router.use(withHttpLockError());
-    return router;
-}
-
-async function fetchWithError(error: unknown): Promise<Response> {
-    const router = createRouter();
-    router.endpoint({
-        url: "/error",
-        method: ["GET"],
-        handler: () => {
-            throw error;
-        },
-    });
-
-    return router.fetch(new Request("https://example.com/error"));
-}
-
 describe(
     "file: with-http-lock-error.ts",
     { tags: ["Memory", "Middlewares", "Implementations", "Lock"] },
     () => {
         describe("function: withHttpLockError", () => {
+            let router: IHttpRouter;
+
+            beforeEach(() => {
+                router = new HttpRouter({
+                    router: defaultHttpRouterAdapter(),
+                    executionContext: new ExecutionContext(
+                        new AlsExecutionContextAdapter(),
+                    ),
+                });
+                router.use(withHttpLockError());
+            });
             const testCases: Array<TestData> = [
                 {
                     name: "FailedAcquireLockError",
@@ -104,7 +99,17 @@ describe(
             test.each(testCases)(
                 "Should convert $name to an HttpError response with status $status",
                 async (testCase) => {
-                    const response = await fetchWithError(testCase.error);
+                    router.endpoint({
+                        url: "/error",
+                        method: ["GET"],
+                        handler: () => {
+                            throw testCase.error;
+                        },
+                    });
+
+                    const response = await router.fetch(
+                        new Request("https://example.com/error"),
+                    );
 
                     expect(response.status).toBe(testCase.status);
                     await expect(response.json()).resolves.toEqual({
@@ -115,7 +120,17 @@ describe(
                 },
             );
             test("Should return a generic 500 response when the error is not a lock error", async () => {
-                const response = await fetchWithError(new Error("generic"));
+                router.endpoint({
+                    url: "/error",
+                    method: ["GET"],
+                    handler: () => {
+                        throw new Error("generic");
+                    },
+                });
+
+                const response = await router.fetch(
+                    new Request("https://example.com/error"),
+                );
 
                 expect(response.status).toBe(500);
                 await expect(response.text()).resolves.toBe(
@@ -123,11 +138,10 @@ describe(
                 );
             });
             test("Should return the endpoint response when nothing is thrown", async () => {
-                const router = createRouter();
                 router.endpoint({
                     url: "/ok",
                     method: ["GET"],
-                    handler: (args) => args.json({ ok: true }),
+                    handler: () => HttpRes.json({ ok: true }),
                 });
 
                 const response = await router.fetch(

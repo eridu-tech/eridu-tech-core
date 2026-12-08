@@ -27,24 +27,22 @@ describe(
     "class: FileStorage",
     { tags: ["Memory", "Derivables", "Implementations", "FileStorage"] },
     () => {
-        function createFileStorage() {
-            const serde = new SuperJsonSerde();
-            const fileStorage = new FileStorage({
-                serde,
-                adapter: new SignedFileStorageAdapter({
-                    adapter: new MemoryFileStorageAdapter(),
-                    urlAdapter: {},
-                }),
-            });
-            fileStorage.init();
-            return {
-                fileStorage,
-                serde,
-            };
-        }
-
         fileStorageTestSuite({
-            createFileStorage,
+            createFileStorage: () => {
+                const serde = new SuperJsonSerde();
+                const fileStorage = new FileStorage({
+                    serde,
+                    adapter: new SignedFileStorageAdapter({
+                        adapter: new MemoryFileStorageAdapter(),
+                        urlAdapter: {},
+                    }),
+                });
+                fileStorage.init();
+                return {
+                    fileStorage,
+                    serde,
+                };
+            },
             beforeEach,
             describe,
             expect,
@@ -52,7 +50,21 @@ describe(
         });
 
         fileStorageSerdeTestSuite({
-            createFileStorage,
+            createFileStorage: () => {
+                const serde = new SuperJsonSerde();
+                const fileStorage = new FileStorage({
+                    serde,
+                    adapter: new SignedFileStorageAdapter({
+                        adapter: new MemoryFileStorageAdapter(),
+                        urlAdapter: {},
+                    }),
+                });
+                fileStorage.init();
+                return {
+                    fileStorage,
+                    serde,
+                };
+            },
             beforeEach,
             describe,
             expect,

@@ -14,6 +14,7 @@ import {
 import {
     collectAsync,
     createIsTimeSpanEqualityTester,
+    createStream,
 } from "@/test-utilities/functions/_module.js";
 import { TO_MILLISECONDS } from "@/time-span/contracts/_module-exports.js";
 import { TimeSpan } from "@/time-span/implementations/_module-exports.js";
@@ -510,16 +511,6 @@ export function semaphoreFactoryTestSuite(
 
                 class StreamError extends Error {}
 
-                function createStream(): AsyncIterable<string> {
-                    return {
-                        async *[Symbol.asyncIterator](): AsyncIterator<string> {
-                            for (const value of VALUES) {
-                                yield await Promise.resolve(value);
-                            }
-                        },
-                    };
-                }
-
                 test("Should yield every value of the stream", async () => {
                     const key = "a";
                     const ttl = null;
@@ -528,7 +519,7 @@ export function semaphoreFactoryTestSuite(
                     const result = await collectAsync(
                         semaphoreFactory
                             .create(key, { ttl, limit })
-                            .runStream(createStream()),
+                            .runStream(createStream(...VALUES)),
                     );
 
                     expect(result).toEqual(VALUES);
@@ -547,7 +538,7 @@ export function semaphoreFactoryTestSuite(
                         "acquireOrFail",
                     );
 
-                    semaphore.runStream(createStream());
+                    semaphore.runStream(createStream(...VALUES));
 
                     expect(acquireOrFailSpy).not.toHaveBeenCalled();
                 });
@@ -562,7 +553,7 @@ export function semaphoreFactoryTestSuite(
 
                     const releaseSpy = vi.spyOn(semaphore, "release");
 
-                    semaphore.runStream(createStream());
+                    semaphore.runStream(createStream(...VALUES));
 
                     expect(releaseSpy).not.toHaveBeenCalled();
                 });
@@ -580,7 +571,9 @@ export function semaphoreFactoryTestSuite(
                         "acquireOrFail",
                     );
 
-                    await collectAsync(semaphore.runStream(createStream()));
+                    await collectAsync(
+                        semaphore.runStream(createStream(...VALUES)),
+                    );
 
                     expect(acquireOrFailSpy).toHaveBeenCalledTimes(1);
                 });
@@ -595,7 +588,9 @@ export function semaphoreFactoryTestSuite(
 
                     const releaseSpy = vi.spyOn(semaphore, "release");
 
-                    await collectAsync(semaphore.runStream(createStream()));
+                    await collectAsync(
+                        semaphore.runStream(createStream(...VALUES)),
+                    );
 
                     expect(releaseSpy).toHaveBeenCalledTimes(1);
                 });
@@ -614,7 +609,9 @@ export function semaphoreFactoryTestSuite(
                     );
                     const releaseSpy = vi.spyOn(semaphore, "release");
 
-                    await collectAsync(semaphore.runStream(createStream()));
+                    await collectAsync(
+                        semaphore.runStream(createStream(...VALUES)),
+                    );
 
                     expect(acquireOrFailSpy).toHaveBeenCalledBefore(releaseSpy);
                 });
@@ -633,7 +630,9 @@ export function semaphoreFactoryTestSuite(
                         "acquireOrFail",
                     );
 
-                    await collectAsync(semaphore.runStream(createStream()));
+                    await collectAsync(
+                        semaphore.runStream(createStream(...VALUES)),
+                    );
 
                     expect(releaseSpy).toHaveBeenCalledAfter(acquireOrFailSpy);
                 });
@@ -649,7 +648,7 @@ export function semaphoreFactoryTestSuite(
                     const releaseSpy = vi.spyOn(semaphore, "release");
 
                     for await (const _value of semaphore.runStream(
-                        createStream(),
+                        createStream(...VALUES),
                     )) {
                         break;
                     }
@@ -730,7 +729,9 @@ export function semaphoreFactoryTestSuite(
                         "acquireOrFail",
                     );
 
-                    await collectAsync(semaphore.runStream(createStream()));
+                    await collectAsync(
+                        semaphore.runStream(createStream(...VALUES)),
+                    );
 
                     expect(acquireOrFailSpy).toHaveBeenCalledTimes(1);
                 });
@@ -747,7 +748,7 @@ export function semaphoreFactoryTestSuite(
 
                     const consume = async () => {
                         for await (const _value of semaphore.runStream(
-                            createStream(),
+                            createStream(...VALUES),
                         )) {
                             // no slot is available
                         }
@@ -770,7 +771,7 @@ export function semaphoreFactoryTestSuite(
 
                     const consume = async () => {
                         for await (const _value of semaphore.runStream(
-                            createStream(),
+                            createStream(...VALUES),
                         )) {
                             // no slot is available
                         }
@@ -792,7 +793,7 @@ export function semaphoreFactoryTestSuite(
                     try {
                         for await (const value of semaphoreFactory
                             .create(key, { ttl, limit })
-                            .runStream(createStream())) {
+                            .runStream(createStream(...VALUES))) {
                             result.push(value);
                         }
                     } catch (error: unknown) {

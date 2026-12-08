@@ -7,18 +7,9 @@ import { TimeSpan } from "@/time-span/implementations/_module-exports.js";
 
 import type { LogLayerTransportParams } from "loglayer";
 
-import type { LogData, LogSpans } from "@/log/contracts/_module-exports.js";
+import type { LogSpans } from "@/log/contracts/_module-exports.js";
 
 const LOGGED_AT = 1_700_000_000_000;
-
-function makeLogData(overrides: Partial<LogData> = {}): LogData {
-    return {
-        level: LOG_LEVEL.INFO,
-        loggedAt: LOGGED_AT,
-        messages: ["hello"],
-        ...overrides,
-    };
-}
 
 describe(
     "class: LogLayerLogTransport",
@@ -60,7 +51,11 @@ describe(
         ] as const)(
             "Should write $level entries at the $logLayerLevel LogLayer level",
             ({ level, logLayerLevel }) => {
-                transport.log(makeLogData({ level }));
+                transport.log({
+                    level,
+                    loggedAt: LOGGED_AT,
+                    messages: ["hello"],
+                });
 
                 expect(captured).toHaveLength(1);
                 expect(captured[0]?.logLevel).toBe(logLayerLevel);
@@ -76,27 +71,36 @@ describe(
                 undefined,
                 { first: "x" },
             ];
-            transport.log(makeLogData({ messages }));
+            transport.log({
+                level: LOG_LEVEL.INFO,
+                loggedAt: LOGGED_AT,
+                messages,
+            });
 
             expect(captured[0]?.messages).toEqual(messages);
         });
 
         test("Should forward the entry only once", () => {
-            transport.log(makeLogData());
+            transport.log({
+                level: LOG_LEVEL.INFO,
+                loggedAt: LOGGED_AT,
+                messages: ["hello"],
+            });
 
             expect(captured).toHaveLength(1);
         });
 
         test("Should nest metadata under attributes and attach loggedAt and spans", () => {
-            transport.log(
-                makeLogData({
-                    metadata: { requestId: "abc" },
-                    spans: {
-                        db: TimeSpan.fromMilliseconds(12),
-                        http: TimeSpan.fromMilliseconds(250),
-                    },
-                }),
-            );
+            transport.log({
+                level: LOG_LEVEL.INFO,
+                loggedAt: LOGGED_AT,
+                messages: ["hello"],
+                metadata: { requestId: "abc" },
+                spans: {
+                    db: TimeSpan.fromMilliseconds(12),
+                    http: TimeSpan.fromMilliseconds(250),
+                },
+            });
 
             expect(captured[0]?.metadata).toEqual({
                 attributes: { requestId: "abc" },
@@ -106,7 +110,12 @@ describe(
         });
 
         test("Should output an empty spans object when there are no spans", () => {
-            transport.log(makeLogData({ spans: {} }));
+            transport.log({
+                level: LOG_LEVEL.INFO,
+                loggedAt: LOGGED_AT,
+                messages: ["hello"],
+                spans: {},
+            });
 
             expect(captured[0]?.metadata).toEqual({
                 attributes: undefined,
@@ -116,13 +125,21 @@ describe(
         });
 
         test("Should leave the spans undefined when the entry has none", () => {
-            transport.log(makeLogData());
+            transport.log({
+                level: LOG_LEVEL.INFO,
+                loggedAt: LOGGED_AT,
+                messages: ["hello"],
+            });
 
             expect(captured[0]?.metadata?.["spans"]).toBeUndefined();
         });
 
         test("Should leave attributes undefined when the entry has no metadata", () => {
-            transport.log(makeLogData());
+            transport.log({
+                level: LOG_LEVEL.INFO,
+                loggedAt: LOGGED_AT,
+                messages: ["hello"],
+            });
 
             expect(captured[0]?.metadata?.["attributes"]).toBeUndefined();
         });
@@ -132,7 +149,12 @@ describe(
                 db: undefined,
                 http: TimeSpan.fromMilliseconds(5),
             };
-            transport.log(makeLogData({ spans }));
+            transport.log({
+                level: LOG_LEVEL.INFO,
+                loggedAt: LOGGED_AT,
+                messages: ["hello"],
+                spans,
+            });
 
             expect(captured[0]?.metadata).toEqual({
                 attributes: undefined,
@@ -147,7 +169,12 @@ describe(
                 includeLoggedAt: false,
             });
 
-            transport.log(makeLogData({ spans: {} }));
+            transport.log({
+                level: LOG_LEVEL.INFO,
+                loggedAt: LOGGED_AT,
+                messages: ["hello"],
+                spans: {},
+            });
 
             expect(captured[0]?.metadata).toEqual({
                 attributes: undefined,
@@ -156,14 +183,23 @@ describe(
         });
 
         test("Should prefix the messages with the group", () => {
-            transport.log(makeLogData({ group: "auth" }));
+            transport.log({
+                level: LOG_LEVEL.INFO,
+                loggedAt: LOGGED_AT,
+                messages: ["hello"],
+                group: "auth",
+            });
 
             expect(captured).toHaveLength(1);
             expect(captured[0]?.messages).toEqual(["[auth] hello"]);
         });
 
         test("Should not prefix the messages without a group", () => {
-            transport.log(makeLogData());
+            transport.log({
+                level: LOG_LEVEL.INFO,
+                loggedAt: LOGGED_AT,
+                messages: ["hello"],
+            });
 
             expect(captured[0]?.messages).toEqual(["hello"]);
         });
@@ -171,13 +207,22 @@ describe(
         test("Should forward the error of the entry", () => {
             const error = new Error("boom");
 
-            transport.log(makeLogData({ error, level: LOG_LEVEL.ERROR }));
+            transport.log({
+                level: LOG_LEVEL.ERROR,
+                loggedAt: LOGGED_AT,
+                messages: ["hello"],
+                error,
+            });
 
             expect(captured[0]?.error).toBe(error);
         });
 
         test("Should leave the error undefined when the entry has none", () => {
-            transport.log(makeLogData());
+            transport.log({
+                level: LOG_LEVEL.INFO,
+                loggedAt: LOGGED_AT,
+                messages: ["hello"],
+            });
 
             expect(captured[0]?.error).toBeUndefined();
         });

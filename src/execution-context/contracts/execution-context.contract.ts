@@ -21,8 +21,6 @@ import type {
 export type ClassToken<TInstance = unknown> = Class<Array<any>, TInstance>;
 
 /**
- * IMPORT_PATH: `"eridu-tech/execution-context/contracts"`
- *
  * Type-safe token for storing and retrieving execution context values.
  *
  * A context token is a unique identifier that acts as a key for storing and accessing
@@ -30,6 +28,9 @@ export type ClassToken<TInstance = unknown> = Class<Array<any>, TInstance>;
  * when storing and retrieving values associated with this token.
  *
  * @template TValue - The type of value this token represents in the context
+ *
+ * IMPORT_PATH: `"eridu-tech/execution-context/contracts"`
+ * @group Contracts
  */
 export type GenericToken<TValue> = {
     /**
@@ -58,8 +59,6 @@ export type ContextToken<TValue = unknown> =
     GenericToken<TValue> | ClassToken<TValue>;
 
 /**
- * IMPORT_PATH: `"eridu-tech/execution-context/contracts"`
- *
  * Factory function that creates a type-safe context token.
  *
  * This function creates a new token that can be used to store and retrieve values
@@ -70,6 +69,9 @@ export type ContextToken<TValue = unknown> =
  * @param id - Unique identifier string for the token (recommend using a descriptive name or UUID)
  * @returns A new contextToken with the specified value type. Note: each call creates a
  * distinct token, so the token must be created once and exported for reuse.
+ *
+ * IMPORT_PATH: `"eridu-tech/execution-context/contracts"`
+ * @group Contracts
  */
 export function contextToken<TValue>(id: string): ContextToken<TValue> {
     return {
@@ -78,10 +80,11 @@ export function contextToken<TValue>(id: string): ContextToken<TValue> {
 }
 
 /**
- * IMPORT_PATH: `"eridu-tech/execution-context/contracts"`
- *
  * Configuration for incrementing a numeric context value.
  * Used when updating an existing context value.
+ *
+ * IMPORT_PATH: `"eridu-tech/execution-context/contracts"`
+ * @group Contracts
  */
 export type IncrementSettings = {
     /**
@@ -98,10 +101,11 @@ export type IncrementSettings = {
 };
 
 /**
- * IMPORT_PATH: `"eridu-tech/execution-context/contracts"`
- *
  * Configuration for putting (creating or overwriting) and incrementing a numeric context value.
  * Extends IncrementSettings to allow specifying an initial value if the key doesn't exist.
+ *
+ * IMPORT_PATH: `"eridu-tech/execution-context/contracts"`
+ * @group Contracts
  */
 export type PutIncrementSettings = IncrementSettings & {
     /**
@@ -112,10 +116,12 @@ export type PutIncrementSettings = IncrementSettings & {
 };
 
 /**
- * IMPORT_PATH: `"eridu-tech/execution-context/contracts"`
  *
  * Configuration for decrementing a numeric context value.
  * Used when updating an existing context value.
+ *
+ * IMPORT_PATH: `"eridu-tech/execution-context/contracts"`
+ * @group Contracts
  */
 export type DecrementSettings = {
     /**
@@ -132,10 +138,12 @@ export type DecrementSettings = {
 };
 
 /**
- * IMPORT_PATH: `"eridu-tech/execution-context/contracts"`
  *
  * Configuration for putting (creating or overwriting) and decrementing a numeric context value.
  * Extends DecrementSettings to allow specifying an initial value if the key doesn't exist.
+ *
+ * IMPORT_PATH: `"eridu-tech/execution-context/contracts"`
+ * @group Contracts
  */
 export type PutDecrementSettings = DecrementSettings & {
     /**
@@ -146,6 +154,14 @@ export type PutDecrementSettings = DecrementSettings & {
 };
 
 /**
+ * A token and the value stored under it, as yielded when iterating a context.
+ *
+ * IMPORT_PATH: `"eridu-tech/execution-context/contracts"`
+ * @group Contracts
+ */
+export type ContextEntry = [token: ContextToken, value: unknown];
+
+/**
  *
  * Read-only contract for accessing execution context values.
  *
@@ -154,8 +170,9 @@ export type PutDecrementSettings = DecrementSettings & {
  * of the context to functions that should only inspect values, not modify them.
  *
  * IMPORT_PATH: `"eridu-tech/execution-context/contracts"`
+ * @group Contracts
  */
-export type IReadableContext = {
+export type IReadableContext = Iterable<ContextEntry> & {
     /**
      * Checks if an array context value contains a specific item or matches a predicate.
      *
@@ -229,16 +246,19 @@ export type IReadableContext = {
 
 /**
  *
- * Read-write contract for managing execution context values.
+ * Write-only contract for changing execution context values.
  *
- * This contract extends IReadableContext and adds methods for storing, updating, and removing
- * values from the execution context. All methods return IContext to enable method chaining.
- * It supports various operations: basic put/update/remove, numeric increment/decrement,
- * array push, and conditional operations.
+ * Holds the mutating operations: `add`, `put`, `update`, and `remove`, plus
+ * helpers for numeric increments/decrements, array pushes, and conditional
+ * changes via `when()`. It offers no read access — combine it with
+ * {@link IReadableContext} through {@link IContext} to read and write.
+ *
+ * Every method returns {@link IContext}, so calls can be chained.
  *
  * IMPORT_PATH: `"eridu-tech/execution-context/contracts"`
+ * @group Contracts
  */
-export type IContext = IReadableContext & {
+export type IWritableContext = {
     /**
      * Adds a value to the context only if it doesn't already exist.
      *
@@ -407,12 +427,27 @@ export type IContext = IReadableContext & {
 
 /**
  *
+ * Read-write contract for managing execution context values.
+ *
+ * This contract extends IReadableContext and adds methods for storing, updating, and removing
+ * values from the execution context. All methods return IContext to enable method chaining.
+ * It supports various operations: basic put/update/remove, numeric increment/decrement,
+ * array push, and conditional operations.
+ *
+ * IMPORT_PATH: `"eridu-tech/execution-context/contracts"`
+ * @group Contracts
+ */
+export type IContext = IReadableContext & IWritableContext;
+
+/**
+ *
  * Base contract for execution context operations.
  *
  * Provides methods for executing code within an execution context,
  * ensuring context values are accessible during execution.
  *
  * IMPORT_PATH: `"eridu-tech/execution-context/contracts"`
+ * @group Contracts
  */
 export type IExecutionContextBase = {
     /**
@@ -456,26 +491,6 @@ export type IExecutionContextBase = {
  * It allows you to manage context values and execute code within that context.
  *
  * IMPORT_PATH: `"eridu-tech/execution-context/contracts"`
+ * @group Contracts
  */
 export type IExecutionContext = IExecutionContextBase & IContext;
-
-/**
- * @internal
- *
- * Internal contract for copyable execution contexts.
- *
- * Extends IContext with the ability to create shallow copies of the context.
- * Used internally by execution context implementations. Not intended for public use.
- */
-export type ICopyableContext = IContext & {
-    /**
-     * Creates a shallow copy of this context.
-     *
-     * The copy contains the same key-value mappings but is a separate object.
-     * Modifications to the copy don't affect the original context.
-     *
-     * @returns A new context containing the same values as this context
-     * @internal
-     */
-    copy(): ICopyableContext;
-};

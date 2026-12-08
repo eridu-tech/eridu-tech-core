@@ -20,6 +20,10 @@ import { withFileStoragePrefix } from "@/file-storage/implementations/plugins/_m
 import { fileStorageAdapterTestSuite } from "@/file-storage/implementations/test-utilities/_module-exports.js";
 import { withPlugin } from "@/middleware/implementations/_module-exports.js";
 import { S3Server } from "@/test-utilities/_module.js";
+import {
+    createFileAdapterContent,
+    encode,
+} from "@/test-utilities/functions/_module.js";
 import { TimeSpan } from "@/time-span/implementations/_module-exports.js";
 
 const timeout = TimeSpan.fromMinutes(2);
@@ -97,16 +101,13 @@ describe(
                 );
 
                 const key = "a";
-                const data = new Uint8Array(Buffer.from("CONTENT"));
-                await adapter.put(key, {
-                    cacheControl: null,
-                    contentDisposition: null,
-                    contentEncoding: null,
-                    contentLanguage: null,
-                    contentType: "text/plain",
-                    fileSizeInBytes: data.byteLength,
-                    data,
-                });
+                const data = encode("CONTENT");
+                await adapter.put(
+                    key,
+                    createFileAdapterContent(data, {
+                        contentType: "text/plain",
+                    }),
+                );
                 const url = await adapter.getPublicUrl(key);
 
                 const response = await fetch(url);
@@ -145,17 +146,14 @@ describe(
                 await adapter.init();
 
                 const key = "a";
-                const data = new Uint8Array(Buffer.from("CONTENT"));
+                const data = encode("CONTENT");
                 const contentType = "text/plain";
-                await adapter.put(key, {
-                    cacheControl: null,
-                    contentDisposition: null,
-                    contentEncoding: null,
-                    contentLanguage: null,
-                    contentType,
-                    fileSizeInBytes: data.byteLength,
-                    data,
-                });
+                await adapter.put(
+                    key,
+                    createFileAdapterContent(data, {
+                        contentType,
+                    }),
+                );
                 const contentDisposition = "inline";
                 const url = await adapter.getSignedDownloadUrl(key, {
                     expirationInSeconds: 5000,
@@ -190,7 +188,7 @@ describe(
                     contentType,
                 });
 
-                const data = new Uint8Array(Buffer.from("CONTENT"));
+                const data = encode("CONTENT");
                 await fetch(url, {
                     method: "PUT",
                     body: data,
@@ -208,23 +206,20 @@ describe(
                 await adapter.init();
 
                 const key = "a";
-                const data = new Uint8Array(Buffer.from("CONTENT"));
+                const data = encode("CONTENT");
                 const contentType = "text/plain";
-                await adapter.put(key, {
-                    data,
-                    fileSizeInBytes: data.byteLength,
-                    contentType,
-                    contentLanguage: null,
-                    contentEncoding: null,
-                    contentDisposition: null,
-                    cacheControl: null,
-                });
+                await adapter.put(
+                    key,
+                    createFileAdapterContent(data, {
+                        contentType,
+                    }),
+                );
 
                 const url = await adapter.getSignedUploadUrl(key, {
                     expirationInSeconds: 5000,
                     contentType,
                 });
-                const newData = new Uint8Array(Buffer.from("NEW_CONTENT"));
+                const newData = encode("NEW_CONTENT");
                 await fetch(url, {
                     method: "PUT",
                     body: newData,

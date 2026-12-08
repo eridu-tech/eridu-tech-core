@@ -1,22 +1,13 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 
+import { AlsExecutionContextAdapter } from "@/execution-context/implementations/adapters/als-execution-context-adapter/_module-exports.js";
+import { ExecutionContext } from "@/execution-context/implementations/derivables/_module-exports.js";
 import { LOG_LEVEL } from "@/log/contracts/_module-exports.js";
 import { Log } from "@/log/implementations/derivables/_module-exports.js";
 import { MemoryLogTransport } from "@/log/implementations/transports/memory-log-transport/_module-exports.js";
 import { TimeSpan } from "@/time-span/implementations/_module-exports.js";
 
-import type { LogData } from "@/log/contracts/_module-exports.js";
-
 const LOGGED_AT = 1_700_000_000_000;
-
-function makeLogData(overrides: Partial<LogData> = {}): LogData {
-    return {
-        level: LOG_LEVEL.INFO,
-        loggedAt: LOGGED_AT,
-        messages: ["hello"],
-        ...overrides,
-    };
-}
 
 describe(
     "class: MemoryLogTransport",
@@ -41,7 +32,11 @@ describe(
 
         test("Should store the entry", () => {
             const transport = new MemoryLogTransport();
-            const data = makeLogData();
+            const data = {
+                level: LOG_LEVEL.INFO,
+                loggedAt: LOGGED_AT,
+                messages: ["hello"],
+            };
 
             transport.log(data);
 
@@ -50,8 +45,16 @@ describe(
 
         test("Should store entries in the order they were logged", () => {
             const transport = new MemoryLogTransport();
-            const first = makeLogData({ messages: ["first"] });
-            const second = makeLogData({ messages: ["second"] });
+            const first = {
+                level: LOG_LEVEL.INFO,
+                loggedAt: LOGGED_AT,
+                messages: ["first"],
+            };
+            const second = {
+                level: LOG_LEVEL.INFO,
+                loggedAt: LOGGED_AT,
+                messages: ["second"],
+            };
 
             transport.log(first);
             transport.log(second);
@@ -62,12 +65,15 @@ describe(
         test("Should keep every field of the entry", () => {
             const transport = new MemoryLogTransport();
             const error = new Error("boom");
-            const data = makeLogData({
+            const data = {
+                level: LOG_LEVEL.INFO,
+                loggedAt: LOGGED_AT,
+                messages: ["hello"],
                 group: "auth",
                 metadata: { requestId: "r1" },
                 error,
                 spans: { db: TimeSpan.fromMilliseconds(12) },
-            });
+            };
 
             transport.log(data);
 
@@ -76,7 +82,12 @@ describe(
 
         test("Should store entries logged through a Log", () => {
             const transport = new MemoryLogTransport();
-            const log = new Log({ transport });
+            const log = new Log({
+                transport,
+                executionContext: new ExecutionContext(
+                    new AlsExecutionContextAdapter(),
+                ),
+            });
 
             log.info(["hello"]);
 
@@ -88,7 +99,11 @@ describe(
 
         test("Should clear every stored entry", () => {
             const transport = new MemoryLogTransport();
-            transport.log(makeLogData());
+            transport.log({
+                level: LOG_LEVEL.INFO,
+                loggedAt: LOGGED_AT,
+                messages: ["hello"],
+            });
 
             transport.clear();
 

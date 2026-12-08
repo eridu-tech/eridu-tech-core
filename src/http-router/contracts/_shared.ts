@@ -68,12 +68,36 @@ export type CoercibleMultiStringInputs = Partial<Record<string, unknown>>;
 export type FormInputs = Partial<Record<string, string>>;
 
 /**
+ * The result of a file validation: an error message when the value is
+ * invalid, or `null` when it is valid.
+ *
+ * IMPORT_PATH: `"eridu-tech/http-router/contracts"`
+ * @group Contracts
+ */
+export type FileValidationResult = string | null;
+
+/**
+ * A function or callable object that validates a file metadata string such as
+ * a content type or a file name.
+ *
+ * It receives the string value and returns an error message describing why the
+ * value is invalid, or `null` when the value is valid.
+ *
+ * IMPORT_PATH: `"eridu-tech/http-router/contracts"`
+ * @group Contracts
+ */
+export type FileStringValidator = Invocable<
+    [value: string],
+    FileValidationResult
+>;
+
+/**
  * Static definition for validating an uploaded file's metadata.
  *
  * Use this when the validation rules for a file field are known ahead of time
  * and do not depend on the actual uploaded file. You can constrain the MIME
- * type, file size, filename pattern, and whether the file is required or
- * optional.
+ * type, file size, filename pattern, whether the file is required or optional,
+ * and how many files may be uploaded.
  *
  * IMPORT_PATH: `"eridu-tech/http-router/contracts"`
  * @group Contracts
@@ -82,18 +106,30 @@ export type StaticFileDef = {
     /**
      * Expected MIME type of the uploaded file (e.g. `"image/png"`).
      * When set, validation fails if the uploaded file's content type does not match.
+     *
+     * @default
+     * ```ts
+     * () => null
+     * ```
      */
-    contentType?: string;
+    contentType?: string | RegExp | FileStringValidator;
 
     /**
      * Maximum allowed file size. Validation fails if the uploaded file exceeds this limit.
+     *
+     * @default null
      */
-    fileSize?: IFileSize;
+    maxFileSize?: IFileSize | null;
 
     /**
      * A regular expression that the uploaded file's name must match.
+     *
+     * @default
+     * ```ts
+     * () => null
+     * ```
      */
-    name?: RegExp;
+    name?: RegExp | FileStringValidator;
 
     /**
      * When `true`, the file is optional and validation passes even if no file is uploaded.
@@ -123,16 +159,17 @@ export type StaticFileDef = {
  * Dynamic file definition that inspects the uploaded file collection at runtime.
  *
  * Unlike {@link StaticFileDef}, this is an invocable function that receives the
- * uploaded {@link IHttpFileCollection} and returns an error message string when
- * validation fails, or `null` when the files pass. Use this when validation
- * rules must be computed dynamically based on the actual files.
+ * uploaded {@link IHttpFileCollection} — or `null` when the field has no
+ * upload — and returns an error message string when validation fails, or
+ * `null` when the files pass. Use this when validation rules must be computed
+ * dynamically based on the actual files.
  *
  * IMPORT_PATH: `"eridu-tech/http-router/contracts"`
  * @group Contracts
  */
 export type DynamicFileDef = Invocable<
-    [file: IHttpFileCollection],
-    string | null
+    [file: IHttpFileCollection | null],
+    FileValidationResult
 >;
 
 /**
@@ -161,11 +198,12 @@ export type FileInputs = Partial<Record<string, FileDef>>;
  *
  * Each text form field maps to either a single `string` or an `Array<string>`
  * when the field name appears multiple times. File upload fields map to an
- * {@link IHttpFile} instance.
+ * {@link IHttpFile} instance, or an `Array<IHttpFile>` when the field name
+ * appears multiple times.
  *
  * IMPORT_PATH: `"eridu-tech/http-router/contracts"`
  * @group Contracts
  */
 export type RawFormData = Partial<
-    Record<string, OneOrArray<string> | OneOrArray<IHttpFile>>
+    Record<string, OneOrArray<string | IHttpFile>>
 >;

@@ -35,22 +35,6 @@ describe(
         const key = "myKey";
         const destination = "myDestination";
 
-        function callMethod(
-            method: FileStorageAdapterMethod,
-            args: Array<unknown>,
-        ): Promise<unknown> {
-            const enhanced = withPlugin(
-                adapter,
-                handleUnexpectedFileStorageAdapterError(),
-            );
-            const fn = (
-                enhanced[method] as unknown as (
-                    ...callArgs: Array<unknown>
-                ) => Promise<unknown>
-            ).bind(enhanced);
-            return fn(...args);
-        }
-
         const cases: Array<{
             method: FileStorageAdapterMethod;
             args: Array<unknown>;
@@ -145,16 +129,33 @@ describe(
         for (const { method, args, expected, errorName } of cases) {
             describe(`method: ${method}`, () => {
                 test("Should return adapter result when adapter succeeds", async () => {
-                    await expect(callMethod(method, args)).resolves.toBe(
-                        expected,
+                    const enhanced = withPlugin(
+                        adapter,
+                        handleUnexpectedFileStorageAdapterError(),
                     );
+                    const fn = (
+                        enhanced[method] as unknown as (
+                            ...callArgs: Array<unknown>
+                        ) => Promise<unknown>
+                    ).bind(enhanced);
+
+                    await expect(fn(...args)).resolves.toBe(expected);
                 });
                 test("Should throw the matching error when adapter rejects", async () => {
                     vi.spyOn(adapter, method).mockRejectedValue(
                         unexpectedError,
                     );
+                    const enhanced = withPlugin(
+                        adapter,
+                        handleUnexpectedFileStorageAdapterError(),
+                    );
+                    const fn = (
+                        enhanced[method] as unknown as (
+                            ...callArgs: Array<unknown>
+                        ) => Promise<unknown>
+                    ).bind(enhanced);
 
-                    const error = await callMethod(method, args).catch(
+                    const error = await fn(...args).catch(
                         (error_: unknown) => error_,
                     );
 
@@ -168,10 +169,17 @@ describe(
             vi.spyOn(adapter, "getBytes").mockImplementation(() => {
                 throw unexpectedError;
             });
-
-            const error = await callMethod("getBytes", [key]).catch(
-                (error_: unknown) => error_,
+            const enhanced = withPlugin(
+                adapter,
+                handleUnexpectedFileStorageAdapterError(),
             );
+            const fn = (
+                enhanced["getBytes"] as unknown as (
+                    ...callArgs: Array<unknown>
+                ) => Promise<unknown>
+            ).bind(enhanced);
+
+            const error = await fn(key).catch((error_: unknown) => error_);
 
             expect((error as Error).name).toBe(UnableToGetBytesFileError.name);
             expect((error as Error).cause).toBe(unexpectedError);

@@ -10,12 +10,6 @@ import { LazyFile } from "@/lazy-file/lazy-file.js";
 
 import type { MultipartKeyValue } from "@/http-router/implementations/middlewares/with-temp-file-storage/collect-multipart-fields.js";
 
-function createFields(
-    ...entries: Array<MultipartKeyValue>
-): Array<MultipartKeyValue> {
-    return entries;
-}
-
 describe(
     "class: ParsedMultipartFormData",
     { tags: ["Memory", "Middlewares", "Implementations", "HttpRouter"] },
@@ -47,9 +41,9 @@ describe(
             });
 
             test("Should be usable through a FormData typed reference", () => {
-                const formData: FormData = new ParsedMultipartFormData(
-                    createFields(["a", "1"]),
-                );
+                const formData: FormData = new ParsedMultipartFormData([
+                    ["a", "1"],
+                ]);
 
                 expect([...formData.entries()]).toEqual([["a", "1"]]);
             });
@@ -57,9 +51,10 @@ describe(
 
         describe("constructor", () => {
             test("Should expose the parsed fields in order", () => {
-                const formData = new ParsedMultipartFormData(
-                    createFields(["first", "1"], ["second", "2"]),
-                );
+                const formData = new ParsedMultipartFormData([
+                    ["first", "1"],
+                    ["second", "2"],
+                ]);
 
                 expect([...formData.entries()]).toEqual([
                     ["first", "1"],
@@ -71,15 +66,13 @@ describe(
                 const file = new LazyFile(["content"], "file.txt", {
                     type: "text/plain",
                 });
-                const formData = new ParsedMultipartFormData(
-                    createFields(["file", file]),
-                );
+                const formData = new ParsedMultipartFormData([["file", file]]);
 
                 expect(formData.get("file")).toBe(file);
             });
 
             test("Should mutate the provided fields array", () => {
-                const fields = createFields(["a", "1"]);
+                const fields: Array<MultipartKeyValue> = [["a", "1"]];
                 const formData = new ParsedMultipartFormData(fields);
 
                 formData.append("b", "2");
@@ -160,9 +153,7 @@ describe(
 
         describe("method: set", () => {
             test("Should append when the name does not exist", () => {
-                const formData = new ParsedMultipartFormData(
-                    createFields(["a", "1"]),
-                );
+                const formData = new ParsedMultipartFormData([["a", "1"]]);
 
                 formData.set("b", "2");
 
@@ -173,9 +164,11 @@ describe(
             });
 
             test("Should replace the first entry in place and remove duplicates", () => {
-                const formData = new ParsedMultipartFormData(
-                    createFields(["a", "1"], ["b", "2"], ["a", "3"]),
-                );
+                const formData = new ParsedMultipartFormData([
+                    ["a", "1"],
+                    ["b", "2"],
+                    ["a", "3"],
+                ]);
 
                 formData.set("a", "X");
 
@@ -203,9 +196,10 @@ describe(
 
         describe("method: get", () => {
             test("Should return the first value for a name", () => {
-                const formData = new ParsedMultipartFormData(
-                    createFields(["a", "1"], ["a", "2"]),
-                );
+                const formData = new ParsedMultipartFormData([
+                    ["a", "1"],
+                    ["a", "2"],
+                ]);
 
                 expect(formData.get("a")).toBe("1");
             });
@@ -219,9 +213,11 @@ describe(
 
         describe("method: getAll", () => {
             test("Should return all values for a name in order", () => {
-                const formData = new ParsedMultipartFormData(
-                    createFields(["a", "1"], ["b", "2"], ["a", "3"]),
-                );
+                const formData = new ParsedMultipartFormData([
+                    ["a", "1"],
+                    ["b", "2"],
+                    ["a", "3"],
+                ]);
 
                 expect(formData.getAll("a")).toEqual(["1", "3"]);
             });
@@ -235,17 +231,13 @@ describe(
 
         describe("method: has", () => {
             test("Should return true when the name exists", () => {
-                const formData = new ParsedMultipartFormData(
-                    createFields(["a", "1"]),
-                );
+                const formData = new ParsedMultipartFormData([["a", "1"]]);
 
                 expect(formData.has("a")).toBe(true);
             });
 
             test("Should return false when the name does not exist", () => {
-                const formData = new ParsedMultipartFormData(
-                    createFields(["a", "1"]),
-                );
+                const formData = new ParsedMultipartFormData([["a", "1"]]);
 
                 expect(formData.has("missing")).toBe(false);
             });
@@ -253,9 +245,11 @@ describe(
 
         describe("method: delete", () => {
             test("Should remove all entries with the name", () => {
-                const formData = new ParsedMultipartFormData(
-                    createFields(["a", "1"], ["b", "2"], ["a", "3"]),
-                );
+                const formData = new ParsedMultipartFormData([
+                    ["a", "1"],
+                    ["b", "2"],
+                    ["a", "3"],
+                ]);
 
                 formData.delete("a");
 
@@ -263,9 +257,7 @@ describe(
             });
 
             test("Should keep the entries when the name does not exist", () => {
-                const formData = new ParsedMultipartFormData(
-                    createFields(["a", "1"]),
-                );
+                const formData = new ParsedMultipartFormData([["a", "1"]]);
 
                 formData.delete("missing");
 
@@ -275,25 +267,28 @@ describe(
 
         describe("iterators", () => {
             test("Should iterate keys in insertion order", () => {
-                const formData = new ParsedMultipartFormData(
-                    createFields(["a", "1"], ["b", "2"]),
-                );
+                const formData = new ParsedMultipartFormData([
+                    ["a", "1"],
+                    ["b", "2"],
+                ]);
 
                 expect([...formData.keys()]).toEqual(["a", "b"]);
             });
 
             test("Should iterate values in insertion order", () => {
-                const formData = new ParsedMultipartFormData(
-                    createFields(["a", "1"], ["b", "2"]),
-                );
+                const formData = new ParsedMultipartFormData([
+                    ["a", "1"],
+                    ["b", "2"],
+                ]);
 
                 expect([...formData.values()]).toEqual(["1", "2"]);
             });
 
             test("Should iterate entries in insertion order", () => {
-                const formData = new ParsedMultipartFormData(
-                    createFields(["a", "1"], ["b", "2"]),
-                );
+                const formData = new ParsedMultipartFormData([
+                    ["a", "1"],
+                    ["b", "2"],
+                ]);
 
                 expect([...formData.entries()]).toEqual([
                     ["a", "1"],
@@ -305,9 +300,7 @@ describe(
                 const file = new LazyFile(["content"], "file.txt", {
                     type: "text/plain",
                 });
-                const formData = new ParsedMultipartFormData(
-                    createFields(["file", file]),
-                );
+                const formData = new ParsedMultipartFormData([["file", file]]);
 
                 const entries = [...formData.entries()];
                 const values = [...formData.values()];
@@ -317,9 +310,10 @@ describe(
             });
 
             test("Should alias Symbol.iterator to entries", () => {
-                const formData = new ParsedMultipartFormData(
-                    createFields(["a", "1"], ["b", "2"]),
-                );
+                const formData = new ParsedMultipartFormData([
+                    ["a", "1"],
+                    ["b", "2"],
+                ]);
 
                 expect([...formData]).toEqual([
                     ["a", "1"],
@@ -330,9 +324,10 @@ describe(
 
         describe("method: forEach", () => {
             test("Should invoke the callback with value, name and the form data", () => {
-                const formData = new ParsedMultipartFormData(
-                    createFields(["a", "1"], ["b", "2"]),
-                );
+                const formData = new ParsedMultipartFormData([
+                    ["a", "1"],
+                    ["b", "2"],
+                ]);
                 const callback = vi.fn();
 
                 formData.forEach(callback);
@@ -342,9 +337,7 @@ describe(
             });
 
             test("Should use the provided thisArg", () => {
-                const formData = new ParsedMultipartFormData(
-                    createFields(["a", "1"]),
-                );
+                const formData = new ParsedMultipartFormData([["a", "1"]]);
                 const context = { marker: true };
                 const contexts: Array<unknown> = [];
 
@@ -364,9 +357,10 @@ describe(
     () => {
         describe("constructor", () => {
             test("Should expose the parsed fields in order", () => {
-                const formData = new ParsedMultipartFormData(
-                    createFields(["first", "1"], ["second", "2"]),
-                );
+                const formData = new ParsedMultipartFormData([
+                    ["first", "1"],
+                    ["second", "2"],
+                ]);
 
                 expect([...formData.entries()]).toEqual([
                     ["first", "1"],
@@ -378,15 +372,13 @@ describe(
                 const file = new LazyFile(["content"], "file.txt", {
                     type: "text/plain",
                 });
-                const formData = new ParsedMultipartFormData(
-                    createFields(["file", file]),
-                );
+                const formData = new ParsedMultipartFormData([["file", file]]);
 
                 expect(formData.get("file")).toBe(file);
             });
 
             test("Should mutate the provided fields array", () => {
-                const fields = createFields(["a", "1"]);
+                const fields: Array<MultipartKeyValue> = [["a", "1"]];
                 const formData = new ParsedMultipartFormData(fields);
 
                 formData.append("b", "2");
@@ -467,9 +459,7 @@ describe(
 
         describe("method: set", () => {
             test("Should append when the name does not exist", () => {
-                const formData = new ParsedMultipartFormData(
-                    createFields(["a", "1"]),
-                );
+                const formData = new ParsedMultipartFormData([["a", "1"]]);
 
                 formData.set("b", "2");
 
@@ -480,9 +470,11 @@ describe(
             });
 
             test("Should replace the first entry in place and remove duplicates", () => {
-                const formData = new ParsedMultipartFormData(
-                    createFields(["a", "1"], ["b", "2"], ["a", "3"]),
-                );
+                const formData = new ParsedMultipartFormData([
+                    ["a", "1"],
+                    ["b", "2"],
+                    ["a", "3"],
+                ]);
 
                 formData.set("a", "X");
 
@@ -510,9 +502,10 @@ describe(
 
         describe("method: get", () => {
             test("Should return the first value for a name", () => {
-                const formData = new ParsedMultipartFormData(
-                    createFields(["a", "1"], ["a", "2"]),
-                );
+                const formData = new ParsedMultipartFormData([
+                    ["a", "1"],
+                    ["a", "2"],
+                ]);
 
                 expect(formData.get("a")).toBe("1");
             });
@@ -526,9 +519,11 @@ describe(
 
         describe("method: getAll", () => {
             test("Should return all values for a name in order", () => {
-                const formData = new ParsedMultipartFormData(
-                    createFields(["a", "1"], ["b", "2"], ["a", "3"]),
-                );
+                const formData = new ParsedMultipartFormData([
+                    ["a", "1"],
+                    ["b", "2"],
+                    ["a", "3"],
+                ]);
 
                 expect(formData.getAll("a")).toEqual(["1", "3"]);
             });
@@ -542,17 +537,13 @@ describe(
 
         describe("method: has", () => {
             test("Should return true when the name exists", () => {
-                const formData = new ParsedMultipartFormData(
-                    createFields(["a", "1"]),
-                );
+                const formData = new ParsedMultipartFormData([["a", "1"]]);
 
                 expect(formData.has("a")).toBe(true);
             });
 
             test("Should return false when the name does not exist", () => {
-                const formData = new ParsedMultipartFormData(
-                    createFields(["a", "1"]),
-                );
+                const formData = new ParsedMultipartFormData([["a", "1"]]);
 
                 expect(formData.has("missing")).toBe(false);
             });
@@ -560,9 +551,11 @@ describe(
 
         describe("method: delete", () => {
             test("Should remove all entries with the name", () => {
-                const formData = new ParsedMultipartFormData(
-                    createFields(["a", "1"], ["b", "2"], ["a", "3"]),
-                );
+                const formData = new ParsedMultipartFormData([
+                    ["a", "1"],
+                    ["b", "2"],
+                    ["a", "3"],
+                ]);
 
                 formData.delete("a");
 
@@ -570,9 +563,7 @@ describe(
             });
 
             test("Should keep the entries when the name does not exist", () => {
-                const formData = new ParsedMultipartFormData(
-                    createFields(["a", "1"]),
-                );
+                const formData = new ParsedMultipartFormData([["a", "1"]]);
 
                 formData.delete("missing");
 
@@ -582,25 +573,28 @@ describe(
 
         describe("iterators", () => {
             test("Should iterate keys in insertion order", () => {
-                const formData = new ParsedMultipartFormData(
-                    createFields(["a", "1"], ["b", "2"]),
-                );
+                const formData = new ParsedMultipartFormData([
+                    ["a", "1"],
+                    ["b", "2"],
+                ]);
 
                 expect([...formData.keys()]).toEqual(["a", "b"]);
             });
 
             test("Should iterate values in insertion order", () => {
-                const formData = new ParsedMultipartFormData(
-                    createFields(["a", "1"], ["b", "2"]),
-                );
+                const formData = new ParsedMultipartFormData([
+                    ["a", "1"],
+                    ["b", "2"],
+                ]);
 
                 expect([...formData.values()]).toEqual(["1", "2"]);
             });
 
             test("Should iterate entries in insertion order", () => {
-                const formData = new ParsedMultipartFormData(
-                    createFields(["a", "1"], ["b", "2"]),
-                );
+                const formData = new ParsedMultipartFormData([
+                    ["a", "1"],
+                    ["b", "2"],
+                ]);
 
                 expect([...formData.entries()]).toEqual([
                     ["a", "1"],
@@ -612,9 +606,7 @@ describe(
                 const file = new LazyFile(["content"], "file.txt", {
                     type: "text/plain",
                 });
-                const formData = new ParsedMultipartFormData(
-                    createFields(["file", file]),
-                );
+                const formData = new ParsedMultipartFormData([["file", file]]);
 
                 const entries = [...formData.entries()];
                 const values = [...formData.values()];
@@ -624,9 +616,10 @@ describe(
             });
 
             test("Should alias Symbol.iterator to entries", () => {
-                const formData = new ParsedMultipartFormData(
-                    createFields(["a", "1"], ["b", "2"]),
-                );
+                const formData = new ParsedMultipartFormData([
+                    ["a", "1"],
+                    ["b", "2"],
+                ]);
 
                 expect([...formData]).toEqual([
                     ["a", "1"],
@@ -637,9 +630,10 @@ describe(
 
         describe("method: forEach", () => {
             test("Should invoke the callback with value, name and the form data", () => {
-                const formData = new ParsedMultipartFormData(
-                    createFields(["a", "1"], ["b", "2"]),
-                );
+                const formData = new ParsedMultipartFormData([
+                    ["a", "1"],
+                    ["b", "2"],
+                ]);
                 const callback = vi.fn();
 
                 formData.forEach(callback);
@@ -649,9 +643,7 @@ describe(
             });
 
             test("Should use the provided thisArg", () => {
-                const formData = new ParsedMultipartFormData(
-                    createFields(["a", "1"]),
-                );
+                const formData = new ParsedMultipartFormData([["a", "1"]]);
                 const context = { marker: true };
                 const contexts: Array<unknown> = [];
 

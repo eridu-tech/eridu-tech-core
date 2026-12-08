@@ -22,17 +22,11 @@ describe(
     { tags: ["Memory", "Adapters", "Implementations", "Cache"] },
     () => {
         let database: Database;
+        let trxCtx: ITransactionContext<Kysely<KyselyCacheTables>>;
 
         beforeEach(() => {
             database = new Sqlite(":memory:");
-        });
-        afterEach(() => {
-            database.close();
-        });
-        function createTrxCtx(
-            database_: Database,
-        ): ITransactionContext<Kysely<KyselyCacheTables>> {
-            return new TransactionContext({
+            trxCtx = new TransactionContext({
                 token: contextToken("kysely"),
                 executionContext: new ExecutionContext(
                     new AlsExecutionContextAdapter(),
@@ -40,17 +34,19 @@ describe(
                 adapter: new KyselyTransactionAdapter({
                     database: new Kysely({
                         dialect: new SqliteDialect({
-                            database: database_,
+                            database,
                         }),
                     }),
                 }),
             });
-        }
-
+        });
+        afterEach(() => {
+            database.close();
+        });
         cacheAdapterTestSuite({
             createAdapter: async () => {
                 const adapter = new KyselyCacheAdapter({
-                    transactionContext: createTrxCtx(database),
+                    transactionContext: trxCtx,
                     serde: new SuperJsonSerde(),
                 });
                 await adapter.init();
@@ -63,7 +59,6 @@ describe(
         });
         describe("method: removeAllExpired", () => {
             test("Should remove all expired keys", async () => {
-                const trxCtx = createTrxCtx(database);
                 const adapter = new KyselyCacheAdapter({
                     transactionContext: trxCtx,
                     serde: new SuperJsonSerde(),
@@ -122,7 +117,6 @@ describe(
         });
         describe("method: init", () => {
             test("Should create cache table", async () => {
-                const trxCtx = createTrxCtx(database);
                 const adapter = new KyselyCacheAdapter({
                     transactionContext: trxCtx,
                     serde: new SuperJsonSerde(),
@@ -163,7 +157,7 @@ describe(
             });
             test("Should not throw error when called multiple times", async () => {
                 const adapter = new KyselyCacheAdapter({
-                    transactionContext: createTrxCtx(database),
+                    transactionContext: trxCtx,
                     serde: new SuperJsonSerde(),
                 });
                 await adapter.init();
@@ -175,7 +169,6 @@ describe(
         });
         describe("method: deInit", () => {
             test("Should remove cache table", async () => {
-                const trxCtx = createTrxCtx(database);
                 const adapter = new KyselyCacheAdapter({
                     transactionContext: trxCtx,
                     serde: new SuperJsonSerde(),
@@ -193,7 +186,7 @@ describe(
             });
             test("Should not throw error when called multiple times", async () => {
                 const adapter = new KyselyCacheAdapter({
-                    transactionContext: createTrxCtx(database),
+                    transactionContext: trxCtx,
                     serde: new SuperJsonSerde(),
                 });
                 await adapter.init();
@@ -205,7 +198,7 @@ describe(
             });
             test("Should not throw error when called before init", async () => {
                 const adapter = new KyselyCacheAdapter({
-                    transactionContext: createTrxCtx(database),
+                    transactionContext: trxCtx,
                     serde: new SuperJsonSerde(),
                 });
 
@@ -216,7 +209,6 @@ describe(
         });
         describe("Transaction tests:", () => {
             test("Should not persist changes when the transaction fails", async () => {
-                const trxCtx = createTrxCtx(database);
                 const adapter = new KyselyCacheAdapter({
                     transactionContext: trxCtx,
                     serde: new SuperJsonSerde(),
@@ -243,7 +235,6 @@ describe(
                 expect(rows.length).toBe(0);
             });
             test("Should persist changes when the transaction succeeds", async () => {
-                const trxCtx = createTrxCtx(database);
                 const adapter = new KyselyCacheAdapter({
                     transactionContext: trxCtx,
                     serde: new SuperJsonSerde(),

@@ -16,6 +16,9 @@ import type { AsyncLazyable, NoneFunc } from "@/utilities/_module-exports.js";
 /**
  * Settings used to construct a {@link ProxyCacheResolver}.
  *
+ * `container` resolves `resolverToken` on every operation, so register
+ * the service as a `SINGLETON` when possible.
+ *
  * IMPORT_PATH: `"eridu-tech/cache/di"`
  * @group Derivables
  */
@@ -28,23 +31,16 @@ export type ProxyCacheResolverSettings<
 };
 
 /**
- * An {@link ICacheResolver} and {@link ICache} that resolve the underlying resolver
- * from a dependency-injection container.
+ * An {@link ICacheResolver} and {@link ICache} that delegate to a cache
+ * resolver registered in a DI container.
  *
- * Construct the proxy with a {@link ProxyCacheResolverSettings}.
+ * The container resolves `resolverToken` on every operation. Register the
+ * service as a `SINGLETON` when possible: `SCOPED` registrations must be
+ * used inside `IContainer.run()`, and `TRANSIENT` registrations create a
+ * new resolver per operation, so cached values are not shared between calls.
  *
- * The `resolverToken` is resolved through the container on every operation via
- * {@link IServiceResolver.resolveOrFail}, and the operation is then delegated to the
- * resolved {@link ICacheResolver}. Because resolution happens lazily, every
- * `LIFETIME` is supported:
- *
- * - `SINGLETON` and `TRANSIENT` registrations can be used once
- *   `IContainer.init()` has been awaited.
- * - `SCOPED` registrations are resolved per operation, so the proxy must be used
- *   inside `IContainer.run()`; resolving it outside of a scope throws.
- *
- * `use()` returns a lightweight {@link ICache} that performs the same per-operation
- * resolution and forwards each cache method to the selected adapter.
+ * `use()` returns a lightweight {@link ICache} that resolves the container on
+ * each call.
  *
  * @template TAdapters - Union type of the registered adapter names.
  * @template TType - The type of values cached.

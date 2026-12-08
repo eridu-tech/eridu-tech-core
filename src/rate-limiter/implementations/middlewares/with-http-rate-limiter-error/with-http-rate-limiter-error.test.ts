@@ -1,7 +1,10 @@
-import { describe, expect, test } from "vitest";
+import { beforeEach, describe, expect, test } from "vitest";
 
+import { AlsExecutionContextAdapter } from "@/execution-context/implementations/adapters/als-execution-context-adapter/_module-exports.js";
+import { ExecutionContext } from "@/execution-context/implementations/derivables/_module-exports.js";
 import {
     defaultHttpRouterAdapter,
+    HttpRes,
     HttpRouter,
 } from "@/http-router/implementations/derivables/_module-exports.js";
 import {
@@ -23,30 +26,23 @@ type TestData = {
     error: AllRateLimiterErrors;
 };
 
-function createRouter(): IHttpRouter {
-    const router = new HttpRouter({ router: defaultHttpRouterAdapter() });
-    router.use(withHttpRateLimiterError());
-    return router;
-}
-
-async function fetchWithError(error: unknown): Promise<Response> {
-    const router = createRouter();
-    router.endpoint({
-        url: "/error",
-        method: ["GET"],
-        handler: () => {
-            throw error;
-        },
-    });
-
-    return router.fetch(new Request("https://example.com/error"));
-}
-
 describe(
     "file: with-http-rate-limiter-error.ts",
     { tags: ["Memory", "Middlewares", "Implementations", "RateLimiter"] },
     () => {
         describe("function: withHttpRateLimiterError", () => {
+            let router: IHttpRouter;
+
+            beforeEach(() => {
+                router = new HttpRouter({
+                    router: defaultHttpRouterAdapter(),
+                    executionContext: new ExecutionContext(
+                        new AlsExecutionContextAdapter(),
+                    ),
+                });
+                router.use(withHttpRateLimiterError());
+            });
+
             const testCases: Array<TestData> = [
                 {
                     name: "BlockedRateLimiterError",
@@ -85,7 +81,17 @@ describe(
             test.each(testCases)(
                 "Should convert $name to an HttpError response with status $status",
                 async (testCase) => {
-                    const response = await fetchWithError(testCase.error);
+                    router.endpoint({
+                        url: "/error",
+                        method: ["GET"],
+                        handler: () => {
+                            throw testCase.error;
+                        },
+                    });
+
+                    const response = await router.fetch(
+                        new Request("https://example.com/error"),
+                    );
 
                     expect(response.status).toBe(testCase.status);
                     await expect(response.json()).resolves.toEqual({
@@ -105,8 +111,17 @@ describe(
                     },
                     "a",
                 );
+                router.endpoint({
+                    url: "/error",
+                    method: ["GET"],
+                    handler: () => {
+                        throw error;
+                    },
+                });
 
-                const response = await fetchWithError(error);
+                const response = await router.fetch(
+                    new Request("https://example.com/error"),
+                );
 
                 expect(response.headers.get("RateLimit")).toBe("5");
                 expect(response.headers.get("Retry-After")).toBe("2");
@@ -121,21 +136,50 @@ describe(
                     },
                     "a",
                 );
+                router.endpoint({
+                    url: "/error",
+                    method: ["GET"],
+                    handler: () => {
+                        throw error;
+                    },
+                });
 
-                const response = await fetchWithError(error);
+                const response = await router.fetch(
+                    new Request("https://example.com/error"),
+                );
 
                 expect(response.headers.get("Retry-After")).toBe("2");
             });
             test("Should not set rate limiter headers when the adapter fails", async () => {
-                const response = await fetchWithError(
-                    UnableToGetStateRateLimiterError.create("a"),
+                const error = UnableToGetStateRateLimiterError.create("a");
+                router.endpoint({
+                    url: "/error",
+                    method: ["GET"],
+                    handler: () => {
+                        throw error;
+                    },
+                });
+
+                const response = await router.fetch(
+                    new Request("https://example.com/error"),
                 );
 
                 expect(response.headers.get("RateLimit")).toBeNull();
                 expect(response.headers.get("Retry-After")).toBeNull();
             });
             test("Should return a generic 500 response when the error is not a rate limiter error", async () => {
-                const response = await fetchWithError(new Error("generic"));
+                const error = new Error("generic");
+                router.endpoint({
+                    url: "/error",
+                    method: ["GET"],
+                    handler: () => {
+                        throw error;
+                    },
+                });
+
+                const response = await router.fetch(
+                    new Request("https://example.com/error"),
+                );
 
                 expect(response.status).toBe(500);
                 await expect(response.text()).resolves.toBe(
@@ -143,11 +187,10 @@ describe(
                 );
             });
             test("Should return the endpoint response when nothing is thrown", async () => {
-                const router = createRouter();
                 router.endpoint({
                     url: "/ok",
                     method: ["GET"],
-                    handler: (args) => args.json({ ok: true }),
+                    handler: () => HttpRes.json({ ok: true }),
                 });
 
                 const response = await router.fetch(

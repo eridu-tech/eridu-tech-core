@@ -5,42 +5,23 @@
 import { MultipartParseError } from "@remix-run/multipart-parser/future";
 import { beforeEach, describe, expect, test } from "vitest";
 
+import { AlsExecutionContextAdapter } from "@/execution-context/implementations/adapters/als-execution-context-adapter/_module-exports.js";
+import { ExecutionContext } from "@/execution-context/implementations/derivables/_module-exports.js";
 import { FileSize } from "@/file-size/implementations/_module-exports.js";
 import { MemoryFileStorageAdapter } from "@/file-storage/implementations/adapters/memory-file-storage-adapter/_module-exports.js";
 import { MultipartParsingError } from "@/http-router/contracts/temp-file-storage-adapter.errors.js";
 import { ToTempFileStorageAdapter } from "@/http-router/implementations/adapters/to-temp-file-storage-adapter/_module-exports.js";
+import { HttpRes } from "@/http-router/implementations/derivables/http-router/http-res/_module.js";
 import {
     HttpRouter,
     defaultHttpRouterAdapter,
-} from "@/http-router/implementations/derivables/http-router/http-router.js";
+} from "@/http-router/implementations/derivables/http-router/http-router/_module.js";
 import { ParsedMultipartFormData } from "@/http-router/implementations/middlewares/with-temp-file-storage/parsed-multipart-form-data.js";
 import { ParsedMultipartRequest } from "@/http-router/implementations/middlewares/with-temp-file-storage/parsed-multipart-request.js";
 import { withTempFileStorage } from "@/http-router/implementations/middlewares/with-temp-file-storage/with-temp-file-storage.js";
 
 import type { MemoryFile } from "@/file-storage/implementations/adapters/memory-file-storage-adapter/_module-exports.js";
 import type { IHttpFile } from "@/http-router/contracts/_module-exports.js";
-
-function createMultipartRequest(body: string): Request {
-    return new Request("https://example.com/upload", {
-        method: "POST",
-        headers: {
-            "content-type": "multipart/form-data; boundary=test-boundary",
-        },
-        body,
-    });
-}
-
-function createUploadRequest(
-    path: string,
-    configure: (formData: FormData) => void,
-): Request {
-    const formData = new FormData();
-    configure(formData);
-    return new Request(`https://example.com${path}`, {
-        method: "POST",
-        body: formData,
-    });
-}
 
 describe(
     "function: withTempFileStorage",
@@ -54,6 +35,9 @@ describe(
             let nextId = 0;
             router = new HttpRouter({
                 router: defaultHttpRouterAdapter(),
+                executionContext: new ExecutionContext(
+                    new AlsExecutionContextAdapter(),
+                ),
                 middlewares: withTempFileStorage({
                     adapter: new ToTempFileStorageAdapter(
                         new MemoryFileStorageAdapter(map),
@@ -70,15 +54,18 @@ describe(
             router.endpoint({
                 url: "/upload",
                 method: ["POST"],
-                handler: async ({ json, req }) => json(await req.fields()),
+                handler: async ({ req }) => HttpRes.json(await req.fields()),
             });
 
-            const response = await router.fetch(
-                createUploadRequest("/upload", (formData) => {
-                    formData.append("first", "1");
-                    formData.append("second", "2");
-                }),
-            );
+            const formData = new FormData();
+            formData.append("first", "1");
+            formData.append("second", "2");
+            const request = new Request("https://example.com/upload", {
+                method: "POST",
+                body: formData,
+            });
+
+            const response = await router.fetch(request);
 
             expect(response.status).toBe(200);
             await expect(response.json()).resolves.toEqual({
@@ -92,15 +79,18 @@ describe(
             router.endpoint({
                 url: "/upload",
                 method: ["POST"],
-                handler: async ({ json, req }) => json(await req.fields()),
+                handler: async ({ req }) => HttpRes.json(await req.fields()),
             });
 
-            const response = await router.fetch(
-                createUploadRequest("/upload", (formData) => {
-                    formData.append("tag", "a");
-                    formData.append("tag", "b");
-                }),
-            );
+            const formData = new FormData();
+            formData.append("tag", "a");
+            formData.append("tag", "b");
+            const request = new Request("https://example.com/upload", {
+                method: "POST",
+                body: formData,
+            });
+
+            const response = await router.fetch(request);
 
             expect(response.status).toBe(200);
             await expect(response.json()).resolves.toEqual({ tag: ["a", "b"] });
@@ -110,10 +100,10 @@ describe(
             router.endpoint({
                 url: "/upload",
                 method: ["POST"],
-                handler: async ({ json, req }) => {
+                handler: async ({ req }) => {
                     // eslint-disable-next-line @typescript-eslint/no-deprecated -- the middleware replaces the multipart body parser
                     const formData = await req.webReq.formData();
-                    return json({
+                    return HttpRes.json({
                         isParsedRequest:
                             req.webReq instanceof ParsedMultipartRequest,
                         isRequest: req.webReq instanceof Request,
@@ -125,12 +115,15 @@ describe(
                 },
             });
 
-            const response = await router.fetch(
-                createUploadRequest("/upload", (formData) => {
-                    formData.append("first", "1");
-                    formData.append("second", "2");
-                }),
-            );
+            const formData = new FormData();
+            formData.append("first", "1");
+            formData.append("second", "2");
+            const request = new Request("https://example.com/upload", {
+                method: "POST",
+                body: formData,
+            });
+
+            const response = await router.fetch(request);
 
             expect(response.status).toBe(200);
             await expect(response.json()).resolves.toEqual({
@@ -149,25 +142,30 @@ describe(
             router.endpoint({
                 url: "/upload",
                 method: ["POST"],
-                handler: async ({ json, req }) => {
-                    const file = (await req.files())["upload"]?.firstOrFail();
-                    return json({
+                handler: async ({ req }) => {
+                    const file = (await req.files())
+                        .get("upload")
+                        ?.firstOrFail();
+                    return HttpRes.json({
                         contentType: file?.contentType,
                         text: await file?.asText(),
                     });
                 },
             });
 
-            const response = await router.fetch(
-                createUploadRequest("/upload", (formData) => {
-                    formData.append(
-                        "upload",
-                        new File(["hello"], "hello.txt", {
-                            type: "text/plain",
-                        }),
-                    );
+            const formData = new FormData();
+            formData.append(
+                "upload",
+                new File(["hello"], "hello.txt", {
+                    type: "text/plain",
                 }),
             );
+            const request = new Request("https://example.com/upload", {
+                method: "POST",
+                body: formData,
+            });
+
+            const response = await router.fetch(request);
 
             expect(response.status).toBe(200);
             await expect(response.json()).resolves.toEqual({
@@ -184,27 +182,30 @@ describe(
             router.endpoint({
                 url: "/upload",
                 method: ["POST"],
-                handler: async ({ json, req }) => {
+                handler: async ({ req }) => {
                     const formData = await req.formData();
                     const docs = formData["docs"] as Array<IHttpFile>;
-                    return json(
+                    return HttpRes.json(
                         await Promise.all(docs.map((doc) => doc.asText())),
                     );
                 },
             });
 
-            const response = await router.fetch(
-                createUploadRequest("/upload", (formData) => {
-                    formData.append(
-                        "docs",
-                        new File(["a"], "a.txt", { type: "text/plain" }),
-                    );
-                    formData.append(
-                        "docs",
-                        new File(["b"], "b.txt", { type: "text/plain" }),
-                    );
-                }),
+            const formData = new FormData();
+            formData.append(
+                "docs",
+                new File(["a"], "a.txt", { type: "text/plain" }),
             );
+            formData.append(
+                "docs",
+                new File(["b"], "b.txt", { type: "text/plain" }),
+            );
+            const request = new Request("https://example.com/upload", {
+                method: "POST",
+                body: formData,
+            });
+
+            const response = await router.fetch(request);
 
             expect(response.status).toBe(200);
             await expect(response.json()).resolves.toEqual(["a", "b"]);
@@ -217,6 +218,9 @@ describe(
         test("Should convert multipartSettings FileSize values into parser byte limits", async () => {
             const limitedRouter = new HttpRouter({
                 router: defaultHttpRouterAdapter(),
+                executionContext: new ExecutionContext(
+                    new AlsExecutionContextAdapter(),
+                ),
                 middlewares: withTempFileStorage({
                     adapter: new ToTempFileStorageAdapter(
                         new MemoryFileStorageAdapter(map),
@@ -227,19 +231,22 @@ describe(
             limitedRouter.endpoint({
                 url: "/upload",
                 method: ["POST"],
-                handler: ({ text }) => text("stored"),
+                handler: () => HttpRes.text("stored"),
             });
 
-            const response = await limitedRouter.fetch(
-                createUploadRequest("/upload", (formData) => {
-                    formData.append(
-                        "upload",
-                        new File(["hello"], "hello.txt", {
-                            type: "text/plain",
-                        }),
-                    );
+            const formData = new FormData();
+            formData.append(
+                "upload",
+                new File(["hello"], "hello.txt", {
+                    type: "text/plain",
                 }),
             );
+            const request = new Request("https://example.com/upload", {
+                method: "POST",
+                body: formData,
+            });
+
+            const response = await limitedRouter.fetch(request);
 
             expect(response.status).toBe(500);
             expect(map.size).toBe(0);
@@ -248,6 +255,9 @@ describe(
         test("Should pass maxParts to the parser", async () => {
             const limitedRouter = new HttpRouter({
                 router: defaultHttpRouterAdapter(),
+                executionContext: new ExecutionContext(
+                    new AlsExecutionContextAdapter(),
+                ),
                 middlewares: withTempFileStorage({
                     adapter: new ToTempFileStorageAdapter(
                         new MemoryFileStorageAdapter(map),
@@ -258,15 +268,18 @@ describe(
             limitedRouter.endpoint({
                 url: "/upload",
                 method: ["POST"],
-                handler: ({ text }) => text("parsed"),
+                handler: () => HttpRes.text("parsed"),
             });
 
-            const response = await limitedRouter.fetch(
-                createUploadRequest("/upload", (formData) => {
-                    formData.append("first", "1");
-                    formData.append("second", "2");
-                }),
-            );
+            const formData = new FormData();
+            formData.append("first", "1");
+            formData.append("second", "2");
+            const request = new Request("https://example.com/upload", {
+                method: "POST",
+                body: formData,
+            });
+
+            const response = await limitedRouter.fetch(request);
 
             expect(response.status).toBe(500);
         });
@@ -275,17 +288,20 @@ describe(
             router.endpoint({
                 url: "/upload",
                 method: ["POST"],
-                handler: ({ text }) => text("stored"),
+                handler: () => HttpRes.text("stored"),
             });
 
-            const response = await router.fetch(
-                createUploadRequest("/upload", (formData) => {
-                    formData.append(
-                        "upload",
-                        new File([new Uint8Array(2_000_001)], "big.bin"),
-                    );
-                }),
+            const formData = new FormData();
+            formData.append(
+                "upload",
+                new File([new Uint8Array(2_000_001)], "big.bin"),
             );
+            const request = new Request("https://example.com/upload", {
+                method: "POST",
+                body: formData,
+            });
+
+            const response = await router.fetch(request);
 
             expect(response.status).toBe(500);
             expect(map.size).toBe(0);
@@ -296,9 +312,9 @@ describe(
             router.endpoint({
                 url: "/json",
                 method: ["POST"],
-                handler: async ({ json, req }) => {
+                handler: async ({ req }) => {
                     received = req.webReq;
-                    return json(await req.json());
+                    return HttpRes.json(await req.json());
                 },
             });
             const request = new Request("https://example.com/json", {
@@ -319,11 +335,18 @@ describe(
             router.endpoint({
                 url: "/upload",
                 method: ["POST"],
-                handler: ({ text }) => text("unreachable"),
+                handler: () => HttpRes.text("unreachable"),
             });
 
             const response = await router.fetch(
-                createMultipartRequest("not a multipart body"),
+                new Request("https://example.com/upload", {
+                    method: "POST",
+                    headers: {
+                        "content-type":
+                            "multipart/form-data; boundary=test-boundary",
+                    },
+                    body: "not a multipart body",
+                }),
             );
 
             expect(response.status).toBe(500);
@@ -334,6 +357,9 @@ describe(
             const errors: Array<unknown> = [];
             const capturingRouter = new HttpRouter({
                 router: defaultHttpRouterAdapter(),
+                executionContext: new ExecutionContext(
+                    new AlsExecutionContextAdapter(),
+                ),
                 middlewares: [
                     async (request, next) => {
                         try {
@@ -353,11 +379,18 @@ describe(
             capturingRouter.endpoint({
                 url: "/upload",
                 method: ["POST"],
-                handler: ({ text }) => text("unreachable"),
+                handler: () => HttpRes.text("unreachable"),
             });
 
             await capturingRouter.fetch(
-                createMultipartRequest("not a multipart body"),
+                new Request("https://example.com/upload", {
+                    method: "POST",
+                    headers: {
+                        "content-type":
+                            "multipart/form-data; boundary=test-boundary",
+                    },
+                    body: "not a multipart body",
+                }),
             );
 
             expect(errors).toHaveLength(1);

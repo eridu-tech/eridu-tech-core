@@ -11,53 +11,67 @@ import { ParsedMultipartRequest } from "@/http-router/implementations/middleware
 import { LazyBlob } from "@/lazy-file/lazy-blob.js";
 import { LazyFile } from "@/lazy-file/lazy-file.js";
 
-import type { MultipartKeyValue } from "@/http-router/implementations/middlewares/with-temp-file-storage/collect-multipart-fields.js";
-
-function createFields(
-    ...entries: Array<MultipartKeyValue>
-): Array<MultipartKeyValue> {
-    return entries;
-}
-
-function createRequest(
-    multipartFields: Array<MultipartKeyValue>,
-): ParsedMultipartRequest {
-    return new ParsedMultipartRequest(
-        new Request("https://example.com/upload", {
-            method: "POST",
-            headers: {
-                "content-type": "multipart/form-data; boundary=test",
-            },
-        }),
-        multipartFields,
-    );
-}
-
 describe(
     "class: ParsedMultipartRequest",
     { tags: ["Memory", "Middlewares", "Implementations", "HttpRouter"] },
     () => {
         describe("instance", () => {
             test("Should be an instance of ParsedMultipartRequest", () => {
-                const request = createRequest([]);
+                const request = new ParsedMultipartRequest(
+                    new Request("https://example.com/upload", {
+                        method: "POST",
+                        headers: {
+                            "content-type":
+                                "multipart/form-data; boundary=test",
+                        },
+                    }),
+                    [],
+                );
 
                 expect(request).toBeInstanceOf(ParsedMultipartRequest);
             });
 
             test("Should be an instance of Request", () => {
-                const request = createRequest([]);
+                const request = new ParsedMultipartRequest(
+                    new Request("https://example.com/upload", {
+                        method: "POST",
+                        headers: {
+                            "content-type":
+                                "multipart/form-data; boundary=test",
+                        },
+                    }),
+                    [],
+                );
 
                 expect(request).toBeInstanceOf(Request);
             });
 
             test("Should not be an instance of FormData", () => {
-                const request = createRequest([]);
+                const request = new ParsedMultipartRequest(
+                    new Request("https://example.com/upload", {
+                        method: "POST",
+                        headers: {
+                            "content-type":
+                                "multipart/form-data; boundary=test",
+                        },
+                    }),
+                    [],
+                );
 
                 expect(request).not.toBeInstanceOf(FormData);
             });
 
             test("Should keep the url, method and headers of the original request", () => {
-                const request = createRequest([]);
+                const request = new ParsedMultipartRequest(
+                    new Request("https://example.com/upload", {
+                        method: "POST",
+                        headers: {
+                            "content-type":
+                                "multipart/form-data; boundary=test",
+                        },
+                    }),
+                    [],
+                );
 
                 expect(request.url).toBe("https://example.com/upload");
                 expect(request.method).toBe("POST");
@@ -73,10 +87,9 @@ describe(
                 });
                 await source.text();
 
-                const request = new ParsedMultipartRequest(
-                    source,
-                    createFields(["a", "1"]),
-                );
+                const request = new ParsedMultipartRequest(source, [
+                    ["a", "1"],
+                ]);
                 const formData = await request.formData();
 
                 expect([...formData.entries()]).toEqual([["a", "1"]]);
@@ -85,7 +98,16 @@ describe(
 
         describe("method: formData", () => {
             test("Should resolve to a ParsedMultipartFormData", async () => {
-                const request = createRequest([]);
+                const request = new ParsedMultipartRequest(
+                    new Request("https://example.com/upload", {
+                        method: "POST",
+                        headers: {
+                            "content-type":
+                                "multipart/form-data; boundary=test",
+                        },
+                    }),
+                    [],
+                );
 
                 const formData = await request.formData();
 
@@ -94,15 +116,34 @@ describe(
             });
 
             test("Should be usable through a FormData typed reference", async () => {
-                const request = createRequest(createFields(["a", "1"]));
+                const request = new ParsedMultipartRequest(
+                    new Request("https://example.com/upload", {
+                        method: "POST",
+                        headers: {
+                            "content-type":
+                                "multipart/form-data; boundary=test",
+                        },
+                    }),
+                    [["a", "1"]],
+                );
                 const formData: FormData = await request.formData();
 
                 expect([...formData.entries()]).toEqual([["a", "1"]]);
             });
 
             test("Should expose the parsed fields in order", async () => {
-                const request = createRequest(
-                    createFields(["first", "1"], ["second", "2"]),
+                const request = new ParsedMultipartRequest(
+                    new Request("https://example.com/upload", {
+                        method: "POST",
+                        headers: {
+                            "content-type":
+                                "multipart/form-data; boundary=test",
+                        },
+                    }),
+                    [
+                        ["first", "1"],
+                        ["second", "2"],
+                    ],
                 );
 
                 const formData = await request.formData();
@@ -117,7 +158,16 @@ describe(
                 const file = new LazyFile(["content"], "file.txt", {
                     type: "text/plain",
                 });
-                const request = createRequest(createFields(["file", file]));
+                const request = new ParsedMultipartRequest(
+                    new Request("https://example.com/upload", {
+                        method: "POST",
+                        headers: {
+                            "content-type":
+                                "multipart/form-data; boundary=test",
+                        },
+                    }),
+                    [["file", file]],
+                );
 
                 const formData = await request.formData();
 
@@ -130,7 +180,7 @@ describe(
                         method: "POST",
                         body: "not multipart",
                     }),
-                    createFields(["a", "1"]),
+                    [["a", "1"]],
                 );
 
                 const formData = await request.formData();
@@ -139,7 +189,16 @@ describe(
             });
 
             test("Should return a new FormData instance on each call", async () => {
-                const request = createRequest(createFields(["a", "1"]));
+                const request = new ParsedMultipartRequest(
+                    new Request("https://example.com/upload", {
+                        method: "POST",
+                        headers: {
+                            "content-type":
+                                "multipart/form-data; boundary=test",
+                        },
+                    }),
+                    [["a", "1"]],
+                );
 
                 const first = await request.formData();
                 const second = await request.formData();
@@ -148,7 +207,16 @@ describe(
             });
 
             test("Should share the parsed fields across calls", async () => {
-                const request = createRequest(createFields(["a", "1"]));
+                const request = new ParsedMultipartRequest(
+                    new Request("https://example.com/upload", {
+                        method: "POST",
+                        headers: {
+                            "content-type":
+                                "multipart/form-data; boundary=test",
+                        },
+                    }),
+                    [["a", "1"]],
+                );
 
                 const first = await request.formData();
                 first.append("b", "2");
@@ -161,7 +229,16 @@ describe(
             });
 
             test("Should append entries in order without replacing duplicates", async () => {
-                const request = createRequest([]);
+                const request = new ParsedMultipartRequest(
+                    new Request("https://example.com/upload", {
+                        method: "POST",
+                        headers: {
+                            "content-type":
+                                "multipart/form-data; boundary=test",
+                        },
+                    }),
+                    [],
+                );
                 const formData = await request.formData();
 
                 formData.append("a", "1");
@@ -176,7 +253,16 @@ describe(
             });
 
             test("Should convert a Blob to a LazyFile with the default name", async () => {
-                const request = createRequest([]);
+                const request = new ParsedMultipartRequest(
+                    new Request("https://example.com/upload", {
+                        method: "POST",
+                        headers: {
+                            "content-type":
+                                "multipart/form-data; boundary=test",
+                        },
+                    }),
+                    [],
+                );
                 const formData = await request.formData();
 
                 formData.append(
@@ -194,7 +280,16 @@ describe(
             });
 
             test("Should convert a LazyBlob to a LazyFile with the default name", async () => {
-                const request = createRequest([]);
+                const request = new ParsedMultipartRequest(
+                    new Request("https://example.com/upload", {
+                        method: "POST",
+                        headers: {
+                            "content-type":
+                                "multipart/form-data; boundary=test",
+                        },
+                    }),
+                    [],
+                );
                 const formData = await request.formData();
 
                 formData.append(
@@ -211,7 +306,16 @@ describe(
             });
 
             test("Should use the provided filename for a Blob", async () => {
-                const request = createRequest([]);
+                const request = new ParsedMultipartRequest(
+                    new Request("https://example.com/upload", {
+                        method: "POST",
+                        headers: {
+                            "content-type":
+                                "multipart/form-data; boundary=test",
+                        },
+                    }),
+                    [],
+                );
                 const formData = await request.formData();
 
                 formData.append(
@@ -228,7 +332,16 @@ describe(
                     type: "text/plain",
                     lastModified: 1000,
                 });
-                const request = createRequest([]);
+                const request = new ParsedMultipartRequest(
+                    new Request("https://example.com/upload", {
+                        method: "POST",
+                        headers: {
+                            "content-type":
+                                "multipart/form-data; boundary=test",
+                        },
+                    }),
+                    [],
+                );
                 const formData = await request.formData();
 
                 formData.append("file", file);
@@ -240,7 +353,16 @@ describe(
                 const file = new LazyFile(["x"], "original.txt", {
                     type: "text/plain",
                 });
-                const request = createRequest([]);
+                const request = new ParsedMultipartRequest(
+                    new Request("https://example.com/upload", {
+                        method: "POST",
+                        headers: {
+                            "content-type":
+                                "multipart/form-data; boundary=test",
+                        },
+                    }),
+                    [],
+                );
                 const formData = await request.formData();
 
                 formData.append("file", file);
@@ -249,7 +371,16 @@ describe(
             });
 
             test("Should convert non-Blob values to strings", async () => {
-                const request = createRequest([]);
+                const request = new ParsedMultipartRequest(
+                    new Request("https://example.com/upload", {
+                        method: "POST",
+                        headers: {
+                            "content-type":
+                                "multipart/form-data; boundary=test",
+                        },
+                    }),
+                    [],
+                );
                 const formData = await request.formData();
 
                 formData.append("number", 42);
@@ -260,8 +391,19 @@ describe(
             });
 
             test("Should replace the first entry in place and remove duplicates with set", async () => {
-                const request = createRequest(
-                    createFields(["a", "1"], ["b", "2"], ["a", "3"]),
+                const request = new ParsedMultipartRequest(
+                    new Request("https://example.com/upload", {
+                        method: "POST",
+                        headers: {
+                            "content-type":
+                                "multipart/form-data; boundary=test",
+                        },
+                    }),
+                    [
+                        ["a", "1"],
+                        ["b", "2"],
+                        ["a", "3"],
+                    ],
                 );
                 const formData = await request.formData();
 
@@ -274,8 +416,18 @@ describe(
             });
 
             test("Should return the first value and null for a missing name with get", async () => {
-                const request = createRequest(
-                    createFields(["a", "1"], ["a", "2"]),
+                const request = new ParsedMultipartRequest(
+                    new Request("https://example.com/upload", {
+                        method: "POST",
+                        headers: {
+                            "content-type":
+                                "multipart/form-data; boundary=test",
+                        },
+                    }),
+                    [
+                        ["a", "1"],
+                        ["a", "2"],
+                    ],
                 );
                 const formData = await request.formData();
 
@@ -284,8 +436,19 @@ describe(
             });
 
             test("Should return all values and an empty array with getAll", async () => {
-                const request = createRequest(
-                    createFields(["a", "1"], ["b", "2"], ["a", "3"]),
+                const request = new ParsedMultipartRequest(
+                    new Request("https://example.com/upload", {
+                        method: "POST",
+                        headers: {
+                            "content-type":
+                                "multipart/form-data; boundary=test",
+                        },
+                    }),
+                    [
+                        ["a", "1"],
+                        ["b", "2"],
+                        ["a", "3"],
+                    ],
                 );
                 const formData = await request.formData();
 
@@ -294,7 +457,16 @@ describe(
             });
 
             test("Should report presence with has", async () => {
-                const request = createRequest(createFields(["a", "1"]));
+                const request = new ParsedMultipartRequest(
+                    new Request("https://example.com/upload", {
+                        method: "POST",
+                        headers: {
+                            "content-type":
+                                "multipart/form-data; boundary=test",
+                        },
+                    }),
+                    [["a", "1"]],
+                );
                 const formData = await request.formData();
 
                 expect(formData.has("a")).toBe(true);
@@ -302,8 +474,19 @@ describe(
             });
 
             test("Should remove all entries with delete", async () => {
-                const request = createRequest(
-                    createFields(["a", "1"], ["b", "2"], ["a", "3"]),
+                const request = new ParsedMultipartRequest(
+                    new Request("https://example.com/upload", {
+                        method: "POST",
+                        headers: {
+                            "content-type":
+                                "multipart/form-data; boundary=test",
+                        },
+                    }),
+                    [
+                        ["a", "1"],
+                        ["b", "2"],
+                        ["a", "3"],
+                    ],
                 );
                 const formData = await request.formData();
 
@@ -313,8 +496,18 @@ describe(
             });
 
             test("Should iterate keys, values and entries in insertion order", async () => {
-                const request = createRequest(
-                    createFields(["a", "1"], ["b", "2"]),
+                const request = new ParsedMultipartRequest(
+                    new Request("https://example.com/upload", {
+                        method: "POST",
+                        headers: {
+                            "content-type":
+                                "multipart/form-data; boundary=test",
+                        },
+                    }),
+                    [
+                        ["a", "1"],
+                        ["b", "2"],
+                    ],
                 );
                 const formData = await request.formData();
 
@@ -331,8 +524,18 @@ describe(
             });
 
             test("Should invoke the forEach callback with value, name and the form data", async () => {
-                const request = createRequest(
-                    createFields(["a", "1"], ["b", "2"]),
+                const request = new ParsedMultipartRequest(
+                    new Request("https://example.com/upload", {
+                        method: "POST",
+                        headers: {
+                            "content-type":
+                                "multipart/form-data; boundary=test",
+                        },
+                    }),
+                    [
+                        ["a", "1"],
+                        ["b", "2"],
+                    ],
                 );
                 const formData = await request.formData();
                 const callback = vi.fn();
@@ -344,7 +547,16 @@ describe(
             });
 
             test("Should use the provided thisArg in forEach", async () => {
-                const request = createRequest(createFields(["a", "1"]));
+                const request = new ParsedMultipartRequest(
+                    new Request("https://example.com/upload", {
+                        method: "POST",
+                        headers: {
+                            "content-type":
+                                "multipart/form-data; boundary=test",
+                        },
+                    }),
+                    [["a", "1"]],
+                );
                 const formData = await request.formData();
                 const context = { marker: true };
                 const contexts: Array<unknown> = [];

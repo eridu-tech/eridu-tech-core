@@ -8,10 +8,16 @@ import type { RawBuilder } from "kysely";
 
 type JsonPath = ReadonlyArray<string>;
 
+/**
+ * @internal
+ */
 function toPostgresPath(path: JsonPath): string {
     return `{${path.join(",")}}`;
 }
 
+/**
+ * @internal
+ */
 function toSqlitePath(path: JsonPath): string {
     return `$.${path.map((segment) => `"${segment}"`).join(".")}`;
 }

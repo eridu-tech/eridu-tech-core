@@ -5,7 +5,11 @@
 import { describe, expect, test } from "vitest";
 
 import { CountedStream } from "@/http-router/implementations/middlewares/with-temp-file-storage/counted-stream.js";
-import { createStream, encode } from "@/test-utilities/functions/_module.js";
+import {
+    collectAsync,
+    createStream,
+    encode,
+} from "@/test-utilities/functions/_module.js";
 
 describe(
     "class: CountedStream",
@@ -30,10 +34,7 @@ describe(
             const second = encode("world");
             const counted = new CountedStream(createStream(first, second));
 
-            const chunks: Array<Uint8Array> = [];
-            for await (const chunk of counted) {
-                chunks.push(chunk);
-            }
+            const chunks = await collectAsync(counted);
 
             expect(chunks).toEqual([first, second]);
         });
@@ -43,9 +44,7 @@ describe(
                 createStream(encode("hello"), encode(" "), encode("world")),
             );
 
-            for await (const _chunk of counted) {
-                // consume the whole stream
-            }
+            await collectAsync(counted);
 
             expect(counted.byteLength).toBe(11);
         });
@@ -65,9 +64,7 @@ describe(
         test("Should report a byte length of zero for an empty stream", async () => {
             const counted = new CountedStream(createStream());
 
-            for await (const _chunk of counted) {
-                // consume the whole stream
-            }
+            await collectAsync(counted);
 
             expect(counted.byteLength).toBe(0);
         });

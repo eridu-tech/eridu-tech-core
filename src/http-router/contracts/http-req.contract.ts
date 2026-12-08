@@ -2,8 +2,16 @@
  * @module HttpRouter
  */
 
+import {
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    NotFoundFileHttpError,
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    ValidationFileHttpError,
+} from "@/http-router/contracts/http.errors.js";
+
 import type { StandardSchemaV1 } from "@standard-schema/spec";
 
+import type { IContext } from "@/execution-context/contracts/_module-exports.js";
 import type {
     StringInputs,
     RawFormData,
@@ -13,7 +21,11 @@ import type {
     CoercibleMultiStringInputs,
 } from "@/http-router/contracts/_shared.js";
 import type { IHttpFileCollection } from "@/http-router/contracts/http-file-collection.contract.js";
-import type { StrIntellisense } from "@/utilities/_module-exports.js";
+import type {
+    StrIntellisense,
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    ValidationError,
+} from "@/utilities/_module-exports.js";
 
 /**
  * Represents the HTTP request method: common verbs autocomplete, any string is
@@ -35,17 +47,41 @@ export type HttpMethod = StrIntellisense<
 >;
 
 /**
- * A record of validated file field names to their
- * {@link IHttpFileCollection} instances, produced by
- * {@link IHttpReq.files | files()}.
+ * The validated file collections of a request, keyed by file field name and
+ * produced by {@link IHttpReq.files | files()}.
  *
- * @typeParam TReqFiles - The file definitions used for validation.
+ * Iterating it yields `[field, fileCollection]` pairs.
+ *
+ * @typeParam TFields - The declared file field names.
  *
  * IMPORT_PATH: `"eridu-tech/http-router/contracts"`
  * @group Contracts
  */
-export type HttpReqFiles<TReqFiles extends FileInputs = FileInputs> = {
-    [K in keyof TReqFiles]: IHttpFileCollection;
+export type IHttpReqFiles<TFields extends string = string> = Iterable<
+    [field: TFields, fileCollection: IHttpFileCollection]
+> & {
+    /**
+     * Returns the file collection of the given field, or `null` when the field
+     * has no uploaded files.
+     *
+     * @param field - The name of the file field.
+     */
+    get(field: TFields): IHttpFileCollection | null;
+
+    /**
+     * Returns the file collection of the given field.
+     *
+     * @param field - The name of the file field.
+     * @throws {NotFoundFileHttpError} when the field has no uploaded files.
+     */
+    getOrFail(field: TFields): IHttpFileCollection;
+
+    /**
+     * Whether the given field has uploaded files.
+     *
+     * @param field - The name of the file field.
+     */
+    has(field: TFields): boolean;
 };
 
 /**
@@ -79,6 +115,12 @@ export type IHttpReq = AsyncIterable<unknown> & {
     readonly url: string;
 
     /**
+     * The execution context shared by the handler and middleware of the
+     * request.
+     */
+    readonly context: IContext;
+
+    /**
      * Returns the request cookies as a record of cookie name to value.
      */
     cookies(): StringInputs;
@@ -86,6 +128,8 @@ export type IHttpReq = AsyncIterable<unknown> & {
      * Returns the cookies validated by the given schema.
      *
      * @param schema - The schema used to validate the cookies.
+     *
+     * @throws {ValidationError}
      */
     cookies<TCookies extends CoercibleStringInputs>(
         schema: StandardSchemaV1<StringInputs, TCookies>,
@@ -99,6 +143,8 @@ export type IHttpReq = AsyncIterable<unknown> & {
      * Parses the request body and validates it with the given schema.
      *
      * @param schema - The schema used to validate the parsed body.
+     *
+     * @throws {ValidationError}
      */
     json<TJSon>(schema: StandardSchemaV1<unknown, TJSon>): Promise<TJSon>;
 
@@ -110,6 +156,8 @@ export type IHttpReq = AsyncIterable<unknown> & {
      * Returns the path parameters validated by the given schema.
      *
      * @param schema - The schema used to validate the path parameters.
+     *
+     * @throws {ValidationError}
      */
     params<TParams extends CoercibleStringInputs>(
         schema: StandardSchemaV1<StringInputs, TParams>,
@@ -123,6 +171,8 @@ export type IHttpReq = AsyncIterable<unknown> & {
      * Returns the query parameters validated by the given schema.
      *
      * @param schema - The schema used to validate the query parameters.
+     *
+     * @throws {ValidationError}
      */
     searchParams<TSearchParams extends CoercibleMultiStringInputs>(
         schema: StandardSchemaV1<MultiStringInputs, TSearchParams>,
@@ -136,6 +186,8 @@ export type IHttpReq = AsyncIterable<unknown> & {
      * Returns the request headers validated by the given schema.
      *
      * @param schema - The schema used to validate the headers.
+     *
+     * @throws {ValidationError}
      */
     headers<THeaders extends CoercibleStringInputs>(
         schema: StandardSchemaV1<StringInputs, THeaders>,
@@ -149,32 +201,39 @@ export type IHttpReq = AsyncIterable<unknown> & {
      * Returns the form fields validated by the given schema.
      *
      * @param schema - The schema used to validate the form fields.
+     *
+     * @throws {ValidationError}
      */
     fields<TFields extends CoercibleMultiStringInputs>(
         schema: StandardSchemaV1<MultiStringInputs, TFields>,
     ): Promise<TFields>;
 
     /**
-     * Returns the uploaded files as an {@link IHttpFileCollection} per field.
-     */
-    files(): Promise<HttpReqFiles>;
-    /**
      * Returns the uploaded files validated against the given definitions as a
-     * typed {@link HttpReqFiles} record.
+     * typed {@link IHttpReqFiles}.
      *
      * Every declared field is validated — required unless `optional` is `true`
-     * or `min` is `0` — and fields without an upload are omitted from the
-     * result.
+     * or `min` is `0` — and only the declared fields are returned; declared
+     * fields without an upload are omitted from the result.
+     *
+     * When the schema is omitted, every form field is returned as a
+     * collection without validation (fields that hold no upload have an empty
+     * collection). When it is given, uploads to fields that are not declared
+     * are rejected.
      *
      * @param schema - The file definitions to validate the uploads with.
+     *
+     * @throws {ValidationFileHttpError} when an upload fails its definition or
+     * a field with uploaded files is not declared.
      */
     files<TFiles extends FileInputs>(
-        schema: TFiles,
-    ): Promise<HttpReqFiles<TFiles>>;
+        schema?: TFiles,
+    ): Promise<IHttpReqFiles<Extract<keyof TFiles, string>>>;
 
     /**
      * Returns the raw unparsed `FormData` as a plain object, or `{}` when the
-     * request has no form body. Each field is a `string` or an {@link IHttpFile}.
+     * request has no form body. Each field is a `string` or an
+     * {@link IHttpFile}, or an array of them when the field name repeats.
      */
     formData(): Promise<RawFormData>;
 

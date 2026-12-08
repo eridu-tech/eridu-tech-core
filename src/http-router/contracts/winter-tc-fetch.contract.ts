@@ -1,13 +1,16 @@
 /**
  * @module HttpRouter
  */
-import type { InvocableFn } from "@/utilities/_module-exports.js";
+import type {
+    IInvocableObject,
+    InvocableFn,
+} from "@/utilities/_module-exports.js";
 
 /**
  * A function that handles an HTTP request using the WinterTC fetch signature.
  *
- * Receives a standard Web API `Request` and returns a `Response`, either
- * synchronously or as a promise. This is the universal handler signature
+ * Receives a standard Web API `Request` and returns a promise that resolves
+ * with a `Response`. This is the universal handler signature
  * used by WinterTC-compatible runtimes (Node.js, Bun, Deno, Cloudflare
  * Workers, etc.).
  *
@@ -23,8 +26,8 @@ export type WinterTcRequestHandler = InvocableFn<
  * A function-based WinterTC middleware.
  *
  * Receives the incoming `Request` and a `next` handler to delegate to
- * the downstream handler or middleware in the chain. Returns a `Response`,
- * either synchronously or as a promise.
+ * the downstream handler or middleware in the chain. Returns a promise that
+ * resolves with a `Response`.
  *
  * This is the lightweight, functional alternative to
  * {@link IWinterTcMiddlewareObject}.
@@ -42,14 +45,14 @@ export type WinterTcMiddlewareFn = InvocableFn<
  *
  * Implements the WinterTC middleware contract as an invocable object rather
  * than a plain function. Receives the incoming `Request` and a `next` handler,
- * and returns a `Response`, either synchronously or as a promise.
+ * and returns a promise that resolves with a `Response`.
  *
  * This is the object-oriented alternative to {@link WinterTcMiddlewareFn}.
  *
  * IMPORT_PATH: `"eridu-tech/http-router/contracts"`
  * @group Contracts
  */
-export type IWinterTcMiddlewareObject = InvocableFn<
+export type IWinterTcMiddlewareObject = IInvocableObject<
     [request: Request, next: WinterTcRequestHandler],
     Promise<Response>
 >;
@@ -68,18 +71,14 @@ export type WinterTcMiddleware =
     WinterTcMiddlewareFn | IWinterTcMiddlewareObject;
 
 /**
- * Defines a WinterTC middleware function with type inference.
+ * Defines a WinterTC middleware function.
  *
- * A convenience helper that ensures the provided handler conforms to the
- * {@link WinterTcMiddlewareFn} signature while preserving exact parameter
- * and return types. This allows TypeScript to infer narrower types in the
- * handler body without needing explicit annotations.
- *
- * Use this when defining middleware functions to get accurate type checking
- * and IntelliSense without sacrificing type safety.
+ * A convenience helper that type-checks the provided handler against the
+ * {@link WinterTcMiddlewareFn} signature. The parameters of the handler are
+ * contextually typed, so the body can be written without explicit annotations.
  *
  * @param handler - A function conforming to {@link WinterTcMiddlewareFn}.
- * @returns The same handler, typed as {@link WinterTcMiddlewareFn}.
+ * @returns The same handler.
  *
  * IMPORT_PATH: `"eridu-tech/http-router/contracts"`
  * @group Contracts
@@ -108,7 +107,7 @@ export type IWinterTcFetch = {
      * Handles an incoming HTTP request and returns a response.
      *
      * @param request - The standard `Request` object representing the incoming HTTP request.
-     * @returns The response to send back, either synchronously or as a promise.
+     * @returns A promise that resolves with the response to send back.
      */
     fetch: WinterTcRequestHandler;
 };

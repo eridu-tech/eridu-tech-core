@@ -5,31 +5,12 @@ import { withFileStorageInferFileTypeOnRead } from "@/file-storage/implementatio
 import { enhanceFactory } from "@/middleware/implementations/enhance-factory/enhance-factory.js";
 import { useFactory } from "@/middleware/implementations/use-factory/_module.js";
 import { withPluginFactory } from "@/middleware/implementations/with-plugin-factory/_module.js";
+import { createStream } from "@/test-utilities/functions/_module.js";
 
 import type {
     FileAdapterMetadata,
     ISignedFileStorageAdapter,
 } from "@/file-storage/contracts/_module-exports.js";
-
-function iterableOf(chunk: Uint8Array): AsyncIterable<Uint8Array> {
-    return {
-        [Symbol.asyncIterator]: () => {
-            let yielded = false;
-            return {
-                next: () => {
-                    if (yielded) {
-                        return Promise.resolve({
-                            done: true,
-                            value: undefined as unknown as Uint8Array,
-                        });
-                    }
-                    yielded = true;
-                    return Promise.resolve({ done: false, value: chunk });
-                },
-            };
-        },
-    };
-}
 
 describe(
     "function: withFileStorageInferFileTypeOnRead",
@@ -59,7 +40,7 @@ describe(
                     .mockResolvedValue({ ...metadata, contentType: null });
                 const streamSpy = vi
                     .spyOn(adapter, "getStream")
-                    .mockResolvedValue(iterableOf(zipBytes));
+                    .mockResolvedValue(createStream(zipBytes));
 
                 const enhanced = withPlugin(
                     adapter,
@@ -83,7 +64,7 @@ describe(
                     .mockResolvedValue({ ...metadata, contentType: null });
                 const streamSpy = vi
                     .spyOn(adapter, "getStream")
-                    .mockResolvedValue(iterableOf(unknownBytes));
+                    .mockResolvedValue(createStream(unknownBytes));
 
                 const enhanced = withPlugin(
                     adapter,

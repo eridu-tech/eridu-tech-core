@@ -1,5 +1,7 @@
 import { beforeEach, describe, expect, test, vi } from "vitest";
 
+import { AlsExecutionContextAdapter } from "@/execution-context/implementations/adapters/als-execution-context-adapter/_module-exports.js";
+import { ExecutionContext } from "@/execution-context/implementations/derivables/_module-exports.js";
 import { UnableToLogError } from "@/log/contracts/_module-exports.js";
 import { LogResolver } from "@/log/implementations/derivables/_module-exports.js";
 import { NoOpLogTransport } from "@/log/implementations/transports/no-op-log-transport/_module-exports.js";
@@ -16,6 +18,9 @@ describe(
         const transport1 = new NoOpLogTransport();
         const transport2 = new NoOpLogTransport();
         const resolver = new LogResolver<Transports>({
+            executionContext: new ExecutionContext(
+                new AlsExecutionContextAdapter(),
+            ),
             transports: {
                 transport1,
                 transport2,
@@ -25,6 +30,9 @@ describe(
         resolver.init();
 
         const multiTransportResolver = new LogResolver<Transports>({
+            executionContext: new ExecutionContext(
+                new AlsExecutionContextAdapter(),
+            ),
             transports: {
                 transport1,
                 transport2,
@@ -34,6 +42,9 @@ describe(
         multiTransportResolver.init();
 
         const throwWhenAnyFailsResolver = new LogResolver<Transports>({
+            executionContext: new ExecutionContext(
+                new AlsExecutionContextAdapter(),
+            ),
             transports: {
                 transport1,
                 transport2,
@@ -52,6 +63,9 @@ describe(
             test("Should throw DefaultAdapterNotDefinedError when called without arguments and no default transport is configured", () => {
                 const resolverWithoutDefaultTransport =
                     new LogResolver<Transports>({
+                        executionContext: new ExecutionContext(
+                            new AlsExecutionContextAdapter(),
+                        ),
                         transports: {
                             transport1,
                             transport2,

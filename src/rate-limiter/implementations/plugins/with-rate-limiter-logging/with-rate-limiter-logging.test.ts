@@ -84,6 +84,9 @@ describe(
                 const adapter = new NoOpRateLimiterAdapter();
                 const log = new Log({
                     transport: new NoOpLogTransport(),
+                    executionContext: new ExecutionContext(
+                        new AlsExecutionContextAdapter(),
+                    ),
                 });
                 const debugSpy = vi.spyOn(log, "debug");
                 const resetTime = new Date(0);
@@ -120,6 +123,9 @@ describe(
                 const adapter = new NoOpRateLimiterAdapter();
                 const log = new Log({
                     transport: new NoOpLogTransport(),
+                    executionContext: new ExecutionContext(
+                        new AlsExecutionContextAdapter(),
+                    ),
                 });
                 const debugSpy = vi.spyOn(log, "debug");
                 const errorSpy = vi.spyOn(log, "error");
@@ -145,6 +151,9 @@ describe(
                 const adapter = new NoOpRateLimiterAdapter();
                 const log = new Log({
                     transport: new NoOpLogTransport(),
+                    executionContext: new ExecutionContext(
+                        new AlsExecutionContextAdapter(),
+                    ),
                 });
                 const debugSpy = vi.spyOn(log, "debug");
                 const enhanced = withPlugin(
@@ -170,6 +179,9 @@ describe(
                 const adapter = new NoOpRateLimiterAdapter();
                 const log = new Log({
                     transport: new NoOpLogTransport(),
+                    executionContext: new ExecutionContext(
+                        new AlsExecutionContextAdapter(),
+                    ),
                 });
                 const debugSpy = vi.spyOn(log, "debug");
                 const errorSpy = vi.spyOn(log, "error");
@@ -197,6 +209,9 @@ describe(
                 const adapter = new NoOpRateLimiterAdapter();
                 const log = new Log({
                     transport: new NoOpLogTransport(),
+                    executionContext: new ExecutionContext(
+                        new AlsExecutionContextAdapter(),
+                    ),
                 });
                 const debugSpy = vi.spyOn(log, "debug");
                 const resetTime = new Date(0);
@@ -234,6 +249,9 @@ describe(
                 const adapter = new NoOpRateLimiterAdapter();
                 const log = new Log({
                     transport: new NoOpLogTransport(),
+                    executionContext: new ExecutionContext(
+                        new AlsExecutionContextAdapter(),
+                    ),
                 });
                 const debugSpy = vi.spyOn(log, "debug");
                 const errorSpy = vi.spyOn(log, "error");

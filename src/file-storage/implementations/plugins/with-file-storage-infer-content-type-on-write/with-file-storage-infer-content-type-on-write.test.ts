@@ -5,6 +5,10 @@ import { withFileStorageInferContentTypeOnWrite } from "@/file-storage/implement
 import { enhanceFactory } from "@/middleware/implementations/enhance-factory/enhance-factory.js";
 import { useFactory } from "@/middleware/implementations/use-factory/_module.js";
 import { withPluginFactory } from "@/middleware/implementations/with-plugin-factory/_module.js";
+import {
+    createFileAdapterContent,
+    createStream,
+} from "@/test-utilities/functions/_module.js";
 
 import type {
     ISignedFileStorageAdapter,
@@ -216,15 +220,10 @@ describe(
             test("Should infer the content type from the file key extension", async () => {
                 const spy = vi.spyOn(adapter, "put");
 
-                const content: WritableFileAdapterContent = {
-                    data: new Uint8Array(),
-                    fileSizeInBytes: 0,
-                    contentType: "application/octet-stream",
-                    contentLanguage: null,
-                    contentEncoding: null,
-                    contentDisposition: null,
-                    cacheControl: null,
-                };
+                const content: WritableFileAdapterContent =
+                    createFileAdapterContent(new Uint8Array(), {
+                        contentType: "application/octet-stream",
+                    });
                 const enhanced = withPlugin(
                     adapter,
                     withFileStorageInferContentTypeOnWrite(),
@@ -242,15 +241,10 @@ describe(
             test("Should keep the provided content type when the extension is unknown", async () => {
                 const spy = vi.spyOn(adapter, "put");
 
-                const content: WritableFileAdapterContent = {
-                    data: new Uint8Array(),
-                    fileSizeInBytes: 0,
-                    contentType: "application/octet-stream",
-                    contentLanguage: null,
-                    contentEncoding: null,
-                    contentDisposition: null,
-                    cacheControl: null,
-                };
+                const content: WritableFileAdapterContent =
+                    createFileAdapterContent(new Uint8Array(), {
+                        contentType: "application/octet-stream",
+                    });
                 const enhanced = withPlugin(
                     adapter,
                     withFileStorageInferContentTypeOnWrite(),
@@ -272,15 +266,7 @@ describe(
                     withFileStorageInferContentTypeOnWrite(),
                 );
 
-                const stream: AsyncIterable<Uint8Array> = {
-                    [Symbol.asyncIterator]: () => ({
-                        next: () =>
-                            Promise.resolve({
-                                done: true,
-                                value: undefined as unknown as Uint8Array,
-                            }),
-                    }),
-                };
+                const stream = createStream();
                 const content = {
                     data: stream,
                     fileSizeInBytes: null,
@@ -307,15 +293,7 @@ describe(
                     withFileStorageInferContentTypeOnWrite(),
                 );
 
-                const stream: AsyncIterable<Uint8Array> = {
-                    [Symbol.asyncIterator]: () => ({
-                        next: () =>
-                            Promise.resolve({
-                                done: true,
-                                value: undefined as unknown as Uint8Array,
-                            }),
-                    }),
-                };
+                const stream = createStream();
                 const content = {
                     data: stream,
                     fileSizeInBytes: null,

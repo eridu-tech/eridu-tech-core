@@ -2,8 +2,6 @@
  * @module Log
  */
 import { contextToken } from "@/execution-context/contracts/_module-exports.js";
-import { NoOpExecutionContextAdapter } from "@/execution-context/implementations/adapters/no-op-execution-context-adapter/_module-exports.js";
-import { ExecutionContext } from "@/execution-context/implementations/derivables/_module-exports.js";
 import {
     LOG_LEVEL,
     UnableToLogError,
@@ -39,12 +37,10 @@ import type { Lazy } from "@/utilities/_module-exports.js";
  */
 export type LogSettingsBase = {
     /**
-     * Context that scopes `span` and `scopedMetadata`. Both are inert when the
-     * execution context keeps no state (such as
-     * `NoOpExecutionContextAdapter`), so use `AlsExecutionContextAdapter` in
-     * Node.js.
+     * Holds the spans, scoped metadata, and group name of the active scope, so
+     * entries logged inside a scope carry them and entries logged outside do not.
      */
-    executionContext?: IExecutionContext;
+    executionContext: IExecutionContext;
 };
 
 /**
@@ -101,6 +97,7 @@ export class Log implements ILog {
     constructor(settings: LogSettings) {
         const {
             transport,
+            executionContext,
             spansToken = contextToken(
                 `Log.${getConstructorName(transport)}.spans`,
             ),
@@ -109,9 +106,6 @@ export class Log implements ILog {
             ),
             groupNameToken = contextToken(
                 `Log.${getConstructorName(transport)}.groupName`,
-            ),
-            executionContext = new ExecutionContext(
-                new NoOpExecutionContextAdapter(),
             ),
         } = settings;
 

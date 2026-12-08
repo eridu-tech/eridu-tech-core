@@ -22,6 +22,9 @@ import type { LockFactorySettingsBase } from "@/lock/implementations/derivables/
 /**
  * Settings used to construct a {@link ProxyLockFactoryResolver}.
  *
+ * `container` resolves `resolverToken` on every operation, so register
+ * the service as a `SINGLETON` when possible.
+ *
  * The optional `defaultTtl` and `createLockId` settings mirror
  * {@link LockFactorySettingsBase} and fall back to the same defaults as
  * {@link LockFactory} when omitted.
@@ -37,23 +40,16 @@ export type ProxyLockFactoryResolverSettings<
 };
 
 /**
- * An {@link ILockFactoryResolver} and {@link ILockFactory} that resolve the underlying
- * resolver from a dependency-injection container.
+ * An {@link ILockFactoryResolver} and {@link ILockFactory} that delegate to a
+ * lock factory resolver registered in a DI container.
  *
- * Construct the proxy with a {@link ProxyLockFactoryResolverSettings}.
+ * The container resolves `resolverToken` on every operation. Register the
+ * service as a `SINGLETON` when possible: `SCOPED` registrations must be
+ * used inside `IContainer.run()`, and `TRANSIENT` registrations create a
+ * new resolver per operation.
  *
- * The `resolverToken` is resolved through the container on every operation via
- * {@link IServiceResolver.resolveOrFail}, and the operation is then delegated to the
- * resolved {@link ILockFactoryResolver}. Because resolution happens lazily, every
- * `LIFETIME` is supported:
- *
- * - `SINGLETON` and `TRANSIENT` registrations can be used once
- *   `IContainer.init()` has been awaited.
- * - `SCOPED` registrations are resolved per operation, so the proxy must be used
- *   inside `IContainer.run()`; resolving it outside of a scope throws.
- *
- * `use()` returns a lightweight {@link ILockFactory} whose locks resolve the resolver
- * when one of their operations is invoked.
+ * `use()` returns a lightweight {@link ILockFactory} whose locks resolve the
+ * container when one of their operations is invoked.
  *
  * @template TAdapters - Union type of the registered adapter names.
  *
