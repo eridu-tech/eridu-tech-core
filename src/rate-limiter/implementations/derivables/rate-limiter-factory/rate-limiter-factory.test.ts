@@ -515,22 +515,22 @@ describe(
             });
         });
         describe("Unexpected adapter error handling:", () => {
-            function createFailingAdapter(
-                unexpectedError: Error,
-            ): IRateLimiterAdapter {
-                return {
-                    getState: vi.fn().mockRejectedValue(unexpectedError),
-                    updateState: vi.fn().mockRejectedValue(unexpectedError),
-                    reset: vi.fn().mockRejectedValue(unexpectedError),
-                };
-            }
-            test("Should reject with UnableToGetStateRateLimiterError when adapter getState fails", async () => {
-                const unexpectedError = new Error("Unexpected adapter error");
-                const failingRateLimiterFactory = new RateLimiterFactory({
-                    adapter: createFailingAdapter(unexpectedError),
+            let unexpectedError: Error;
+            let failingRateLimiterFactory: RateLimiterFactory;
+
+            beforeEach(() => {
+                unexpectedError = new Error("Unexpected adapter error");
+                failingRateLimiterFactory = new RateLimiterFactory({
+                    adapter: {
+                        getState: vi.fn().mockRejectedValue(unexpectedError),
+                        updateState: vi.fn().mockRejectedValue(unexpectedError),
+                        reset: vi.fn().mockRejectedValue(unexpectedError),
+                    },
                 });
                 failingRateLimiterFactory.init();
+            });
 
+            test("Should reject with UnableToGetStateRateLimiterError when adapter getState fails", async () => {
                 const promise = failingRateLimiterFactory
                     .create("a", { limit: 1 })
                     .getState();
@@ -544,12 +544,6 @@ describe(
                 );
             });
             test("Should reject with UnableToUpdateStateRateLimiterError when adapter updateState fails", async () => {
-                const unexpectedError = new Error("Unexpected adapter error");
-                const failingRateLimiterFactory = new RateLimiterFactory({
-                    adapter: createFailingAdapter(unexpectedError),
-                });
-                failingRateLimiterFactory.init();
-
                 const promise = failingRateLimiterFactory
                     .create("a", { limit: 1 })
                     .runOrFail(() => Promise.resolve());
@@ -563,12 +557,6 @@ describe(
                 );
             });
             test("Should reject with UnableToResetRateLimiterError when adapter reset fails", async () => {
-                const unexpectedError = new Error("Unexpected adapter error");
-                const failingRateLimiterFactory = new RateLimiterFactory({
-                    adapter: createFailingAdapter(unexpectedError),
-                });
-                failingRateLimiterFactory.init();
-
                 const promise = failingRateLimiterFactory
                     .create("a", { limit: 1 })
                     .reset();
