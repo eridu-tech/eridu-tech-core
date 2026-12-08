@@ -27,53 +27,48 @@ import type {
 /**
  * Settings used to construct a {@link ProxyExecutionContext}.
  *
+ * `container` resolves `resolverToken` on every operation, so register
+ * the service as a `SINGLETON` when possible.
+ *
  * IMPORT_PATH: `"eridu-tech/execution-context/di"`
  * @group Derivables
  */
 export type ProxyExecutionContextSettings = {
     container: Pick<IServiceResolver, "resolveOrFail">;
-    executionContextToken: DiToken<IExecutionContext>;
+    resolverToken: DiToken<IExecutionContext>;
 };
 
 /**
- * An {@link IExecutionContext} that resolves the underlying execution context
- * from a dependency-injection container.
+ * An {@link IExecutionContext} that delegates to an execution context
+ * registered in a DI container.
  *
- * Construct the proxy with a {@link ProxyExecutionContextSettings}.
+ * The container resolves `resolverToken` on every operation. Register
+ * the service as a `SINGLETON` when possible: `SCOPED` registrations must be
+ * used inside `IContainer.run()`, and `TRANSIENT` registrations create a
+ * new execution context per operation, so context values are not shared.
  *
- * The `executionContextToken` is resolved through the container on every operation via
- * {@link IServiceResolver.resolveOrFail}, and the operation is then delegated to the
- * resolved {@link IExecutionContext}. Because resolution happens lazily, every
- * `LIFETIME` is supported:
- *
- * - `SINGLETON` registrations can be used once `IContainer.init()` has been awaited.
- * - `SCOPED` registrations are resolved per operation, so the proxy must be used
- *   inside `IContainer.run()`; resolving it outside of a scope throws.
- * - `TRANSIENT` registrations create a new execution context per operation, so context
- *   values are not shared between separate operations. Prefer `SINGLETON` or `SCOPED`.
- *
- * Mutating methods return an {@link IContextChain} that reuses the resolution of
- * the chain, so chained mutations are applied to the same execution context.
+ * Mutation methods return an {@link IContext} that reuses the same
+ * resolution, so chained mutations apply to one execution context.
  *
  * IMPORT_PATH: `"eridu-tech/execution-context/di"`
  * @group Derivables
  */
 export class ProxyExecutionContext implements IExecutionContext {
     readonly #container: Pick<IServiceResolver, "resolveOrFail">;
-    readonly #executionContextToken: DiToken<IExecutionContext>;
+    readonly #resolverToken: DiToken<IExecutionContext>;
 
     constructor(settings: ProxyExecutionContextSettings) {
         this.#container = settings.container;
-        this.#executionContextToken = settings.executionContextToken;
+        this.#resolverToken = settings.resolverToken;
     }
 
     *[Symbol.iterator](): Iterator<ContextEntry> {
-        yield* this.#container.resolveOrFail(this.#executionContextToken);
+        yield* this.#container.resolveOrFail(this.#resolverToken);
     }
 
     run<TValue>(invocable: Invocable<[], TValue>): TValue {
         return this.#container
-            .resolveOrFail(this.#executionContextToken)
+            .resolveOrFail(this.#resolverToken)
             .run(invocable);
     }
 
@@ -83,7 +78,7 @@ export class ProxyExecutionContext implements IExecutionContext {
         iterable: Iterable<TValue> | AsyncIterable<TValue>,
     ): Iterable<TValue> | AsyncIterable<TValue> {
         const executionContext = this.#container.resolveOrFail(
-            this.#executionContextToken,
+            this.#resolverToken,
         );
         if (isAsyncIterable(iterable)) {
             return executionContext.runStream(iterable);
@@ -94,9 +89,7 @@ export class ProxyExecutionContext implements IExecutionContext {
     bind<TArgs extends Array<unknown>, TReturn>(
         fn: Invocable<[...args: TArgs], TReturn>,
     ): InvocableFn<[...args: TArgs], TReturn> {
-        return this.#container
-            .resolveOrFail(this.#executionContextToken)
-            .bind(fn);
+        return this.#container.resolveOrFail(this.#resolverToken).bind(fn);
     }
 
     contains<TValue>(
@@ -105,26 +98,22 @@ export class ProxyExecutionContext implements IExecutionContext {
             NoInfer<TValue> | Invocable<[value: NoInfer<TValue>], boolean>,
     ): boolean {
         return this.#container
-            .resolveOrFail(this.#executionContextToken)
+            .resolveOrFail(this.#resolverToken)
             .contains(token, matchValue);
     }
 
     exists<TValue>(token: ContextToken<TValue>): boolean {
-        return this.#container
-            .resolveOrFail(this.#executionContextToken)
-            .exists(token);
+        return this.#container.resolveOrFail(this.#resolverToken).exists(token);
     }
 
     missing<TValue>(token: ContextToken<TValue>): boolean {
         return this.#container
-            .resolveOrFail(this.#executionContextToken)
+            .resolveOrFail(this.#resolverToken)
             .missing(token);
     }
 
     get<TValue>(token: ContextToken<TValue>): TValue | null {
-        return this.#container
-            .resolveOrFail(this.#executionContextToken)
-            .get(token);
+        return this.#container.resolveOrFail(this.#resolverToken).get(token);
     }
 
     getOr<TValue>(
@@ -132,25 +121,25 @@ export class ProxyExecutionContext implements IExecutionContext {
         defaultValue: Lazyable<TValue>,
     ): TValue {
         return this.#container
-            .resolveOrFail(this.#executionContextToken)
+            .resolveOrFail(this.#resolverToken)
             .getOr(token, defaultValue);
     }
 
     getOrFail<TValue>(token: ContextToken<TValue>): TValue {
         return this.#container
-            .resolveOrFail(this.#executionContextToken)
+            .resolveOrFail(this.#resolverToken)
             .getOrFail(token);
     }
 
     add<TValue>(token: ContextToken<TValue>, value: NoInfer<TValue>): IContext {
         return this.#container
-            .resolveOrFail(this.#executionContextToken)
+            .resolveOrFail(this.#resolverToken)
             .add(token, value);
     }
 
     put<TValue>(token: ContextToken<TValue>, value: NoInfer<TValue>): IContext {
         return this.#container
-            .resolveOrFail(this.#executionContextToken)
+            .resolveOrFail(this.#resolverToken)
             .put(token, value);
     }
 
@@ -159,7 +148,7 @@ export class ProxyExecutionContext implements IExecutionContext {
         settings?: PutIncrementSettings,
     ): IContext {
         return this.#container
-            .resolveOrFail(this.#executionContextToken)
+            .resolveOrFail(this.#resolverToken)
             .putIncrement(token, settings);
     }
 
@@ -168,7 +157,7 @@ export class ProxyExecutionContext implements IExecutionContext {
         settings?: PutDecrementSettings,
     ): IContext {
         return this.#container
-            .resolveOrFail(this.#executionContextToken)
+            .resolveOrFail(this.#resolverToken)
             .putDecrement(token, settings);
     }
 
@@ -177,7 +166,7 @@ export class ProxyExecutionContext implements IExecutionContext {
         ...values: Array<NoInfer<TValue>>
     ): IContext {
         return this.#container
-            .resolveOrFail(this.#executionContextToken)
+            .resolveOrFail(this.#resolverToken)
             .putPush(token, ...values);
     }
 
@@ -186,7 +175,7 @@ export class ProxyExecutionContext implements IExecutionContext {
         value: NoInfer<TValue>,
     ): IContext {
         return this.#container
-            .resolveOrFail(this.#executionContextToken)
+            .resolveOrFail(this.#resolverToken)
             .update(token, value);
     }
 
@@ -195,7 +184,7 @@ export class ProxyExecutionContext implements IExecutionContext {
         settings?: IncrementSettings,
     ): IContext {
         return this.#container
-            .resolveOrFail(this.#executionContextToken)
+            .resolveOrFail(this.#resolverToken)
             .updateIncrement(token, settings);
     }
 
@@ -204,7 +193,7 @@ export class ProxyExecutionContext implements IExecutionContext {
         settings?: DecrementSettings,
     ): IContext {
         return this.#container
-            .resolveOrFail(this.#executionContextToken)
+            .resolveOrFail(this.#resolverToken)
             .updateDecrement(token, settings);
     }
 
@@ -213,14 +202,12 @@ export class ProxyExecutionContext implements IExecutionContext {
         ...values: Array<NoInfer<TValue>>
     ): IContext {
         return this.#container
-            .resolveOrFail(this.#executionContextToken)
+            .resolveOrFail(this.#resolverToken)
             .updatePush(token, ...values);
     }
 
     remove<TValue>(token: ContextToken<TValue>): IContext {
-        return this.#container
-            .resolveOrFail(this.#executionContextToken)
-            .remove(token);
+        return this.#container.resolveOrFail(this.#resolverToken).remove(token);
     }
 
     when(
@@ -228,7 +215,7 @@ export class ProxyExecutionContext implements IExecutionContext {
         ...invocables: Array<Invocable<[context: IContext], IContext>>
     ): IContext {
         return this.#container
-            .resolveOrFail(this.#executionContextToken)
+            .resolveOrFail(this.#resolverToken)
             .when(condition, ...invocables);
     }
 }
