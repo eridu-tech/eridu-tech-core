@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, test, vi } from "vitest";
 
 import {
     genericToken,
-    InvalidMethodCallDiError,
+    LateRegistrationDiError,
     LIFETIME,
 } from "@/di/contracts/_module-exports.js";
 import { Container } from "@/di/implementations/eager/_module-exports.js";
@@ -143,7 +143,7 @@ describe(
 
             await expect(
                 eventBus.addListener("userCreated", () => {}),
-            ).rejects.toThrow(InvalidMethodCallDiError);
+            ).rejects.toThrow(LateRegistrationDiError);
         });
     },
 );

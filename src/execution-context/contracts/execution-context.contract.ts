@@ -22,8 +22,7 @@ import type {
  */
 export type ContextToken<TValue = unknown> = {
     /**
-     * A human-readable label, used in error messages such as the one thrown
-     * by `getOrFail()`.
+     * A human-readable label, used in error messages.
      */
     readonly label: string;
 

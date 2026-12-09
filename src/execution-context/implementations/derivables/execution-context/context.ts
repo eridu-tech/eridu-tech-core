@@ -3,7 +3,6 @@
  */
 
 import { NotFoundExecutionContextError } from "@/execution-context/contracts/execution-context.errors.js";
-import { tokenToString } from "@/execution-context/implementations/derivables/execution-context/_shared.js";
 import {
     callInvocable,
     isInvocable,
@@ -13,7 +12,6 @@ import {
     resolveLazyable,
 } from "@/utilities/_module-exports.js";
 
-import type { DiToken } from "@/di/contracts/_module-exports.js";
 import type {
     ContextEntry,
     ContextToken,
@@ -37,9 +35,9 @@ export class Context implements IContext {
         return new Context(new Map(iterable));
     }
 
-    readonly #map: Map<DiToken, unknown>;
+    readonly #map: Map<ContextToken, unknown>;
 
-    constructor(map: Map<DiToken, unknown>) {
+    constructor(map: Map<ContextToken, unknown>) {
         this.#map = map;
     }
 
@@ -108,7 +106,7 @@ export class Context implements IContext {
     getOrFail<TValue>(token: ContextToken<TValue>): TValue {
         const value = this.get(token);
         if (value === null) {
-            throw NotFoundExecutionContextError.create(tokenToString(token));
+            throw NotFoundExecutionContextError.create(token.label);
         }
         return value;
     }
