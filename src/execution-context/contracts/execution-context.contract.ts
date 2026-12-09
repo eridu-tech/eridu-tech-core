@@ -25,7 +25,7 @@ export type ContextToken<TValue = unknown> = {
      * A human-readable label, used in error messages such as the one thrown
      * by `getOrFail()`.
      */
-    readonly description: string;
+    readonly label: string;
 
     /**
      * Phantom type used only for inference; never set at runtime.
@@ -46,7 +46,7 @@ export type ContextToken<TValue = unknown> = {
  */
 export function contextToken<TValue>(id: string): ContextToken<TValue> {
     return {
-        description: id,
+        label: id,
     } as ContextToken<TValue>;
 }
 
