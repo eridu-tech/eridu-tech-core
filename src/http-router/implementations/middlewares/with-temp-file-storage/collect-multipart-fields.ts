@@ -4,7 +4,7 @@
 
 import { parseMultipartRequest } from "@remix-run/multipart-parser/future";
 
-import { TempFileNotFoundError } from "@/http-router/contracts/temp-file-storage-adapter.errors.js";
+import { TempFileNotFoundHttpError } from "@/http-router/contracts/_module-exports.js";
 import { CountedStream } from "@/http-router/implementations/middlewares/with-temp-file-storage/counted-stream.js";
 import { LazyFile } from "@/lazy-file/_module-export.js";
 
@@ -75,7 +75,7 @@ async function createLazyFile(
     });
     const stream = await adapter.getStream(fileId);
     if (stream === null) {
-        throw TempFileNotFoundError.create(fileId);
+        throw TempFileNotFoundHttpError.create(fileId);
     }
 
     return new LazyFile(

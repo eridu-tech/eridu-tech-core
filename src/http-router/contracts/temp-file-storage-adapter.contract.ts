@@ -67,7 +67,7 @@ export type ITempFileStorageAdapter = {
      * your choice or a `setInterval` timer.
      *
      * Files removed by `clear()` can no longer be read: readers throw
-     * `TempFileNotFoundError`.
+     * `TempFileNotFoundHttpError`.
      *
      * @returns A promise that resolves when all files have been removed.
      */
