@@ -3,13 +3,13 @@ import { beforeEach, describe, expect, test, vi } from "vitest";
 import { LIFETIME, genericToken } from "@/di/contracts/_module-exports.js";
 import { Container } from "@/di/implementations/eager/_module-exports.js";
 import { AlsExecutionContextAdapter } from "@/execution-context/implementations/adapters/als-execution-context-adapter/_module-exports.js";
-import { ExecutionContext } from "@/execution-context/implementations/derivables/_module-exports.js";
-import { ProxyHttpRouter } from "@/http-router/implementations/derivables/di/proxy-http-router/proxy-http-router.js";
+import { ExecutionContext } from "@/execution-context/implementations/derivables/execution-context/execution-context.js";
 import { HttpRes } from "@/http-router/implementations/derivables/http-router/http-res/_module.js";
 import {
     HttpRouter,
     defaultHttpRouterAdapter,
 } from "@/http-router/implementations/derivables/http-router/http-router/_module.js";
+import { ProxyHttpRouter } from "@/http-router/implementations/derivables/proxy-http-router/proxy-http-router.js";
 
 import type {
     HttpMiddleware,
@@ -58,8 +58,9 @@ describe(
                 lifetime: LIFETIME.SINGLETON,
             });
             const proxy = new ProxyHttpRouter({
-                container,
-                resolverToken: HTTP_ROUTER,
+                get: () => {
+                    return container.resolveOrFail(HTTP_ROUTER);
+                },
             });
             await container.init();
 
@@ -87,8 +88,9 @@ describe(
                 lifetime: LIFETIME.SINGLETON,
             });
             const proxy = new ProxyHttpRouter({
-                container,
-                resolverToken: HTTP_ROUTER,
+                get: () => {
+                    return container.resolveOrFail(HTTP_ROUTER);
+                },
             });
             await container.init();
 
@@ -116,8 +118,9 @@ describe(
                 lifetime: LIFETIME.SINGLETON,
             });
             const proxy = new ProxyHttpRouter({
-                container,
-                resolverToken: HTTP_ROUTER,
+                get: () => {
+                    return container.resolveOrFail(HTTP_ROUTER);
+                },
             });
             await container.init();
             const group = (): void => {};
@@ -145,8 +148,9 @@ describe(
                 lifetime: LIFETIME.SINGLETON,
             });
             const proxy = new ProxyHttpRouter({
-                container,
-                resolverToken: HTTP_ROUTER,
+                get: () => {
+                    return container.resolveOrFail(HTTP_ROUTER);
+                },
             });
             await container.init();
 
@@ -171,8 +175,9 @@ describe(
                 lifetime: LIFETIME.SINGLETON,
             });
             const proxy = new ProxyHttpRouter({
-                container,
-                resolverToken: HTTP_ROUTER,
+                get: () => {
+                    return container.resolveOrFail(HTTP_ROUTER);
+                },
             });
             await container.init();
 
@@ -197,8 +202,9 @@ describe(
                 lifetime: LIFETIME.SINGLETON,
             });
             const proxy = new ProxyHttpRouter({
-                container,
-                resolverToken: HTTP_ROUTER,
+                get: () => {
+                    return container.resolveOrFail(HTTP_ROUTER);
+                },
             });
             await container.init();
 
@@ -223,8 +229,9 @@ describe(
                 lifetime: LIFETIME.SINGLETON,
             });
             const proxy = new ProxyHttpRouter({
-                container,
-                resolverToken: HTTP_ROUTER,
+                get: () => {
+                    return container.resolveOrFail(HTTP_ROUTER);
+                },
             });
             await container.init();
 

@@ -5,55 +5,46 @@
 import { isInvocable } from "@/utilities/_module-exports.js";
 
 import type {
-    DiToken,
-    IServiceResolver,
-} from "@/di/contracts/_module-exports.js";
-import type {
     HttpMiddleware,
     IHttpEndpoint,
     IHttpRouter,
     IHttpRouterBase,
     WinterTcRequestHandler,
 } from "@/http-router/contracts/_module-exports.js";
-import type { Invocable } from "@/utilities/_module-exports.js";
+import type {
+    Invocable,
+    ProxyResolverSettings,
+} from "@/utilities/_module-exports.js";
 
 /**
  * Settings used to construct a {@link ProxyHttpRouter}.
  *
- * `container` resolves `resolverToken` on every operation, so register
- * the service as a `SINGLETON` when possible.
+ * `get` is invoked to obtain the underlying router on every operation.
  *
- * IMPORT_PATH: `"eridu-tech/http-router/di"`
+ * IMPORT_PATH: `"eridu-tech/http-router"`
  * @group Derivables
  */
-export type ProxyHttpRouterSettings = {
-    container: Pick<IServiceResolver, "resolveOrFail">;
-    resolverToken: DiToken<IHttpRouter>;
-};
+export type ProxyHttpRouterSettings = ProxyResolverSettings<IHttpRouter>;
 
 /**
- * An {@link IHttpRouter} that delegates to a router registered in a DI
- * container.
+ * An {@link IHttpRouter} that delegates to a router resolved through the `get`
+ * callback.
  *
- * The container resolves `resolverToken` on every operation. Register the
- * service as a `SINGLETON` when possible: `SCOPED` registrations must be
- * used inside `IContainer.run()`, and `TRANSIENT` registrations create a
- * new router per operation, so routes are not shared.
+ * This class can be used as a container proxy.
  *
  * Registration methods apply the call to the router resolved at that moment and
  * return this proxy as an {@link IHttpRouterBase}, so a `use`, `endpoint`, or
- * `group` chain keeps resolving through the container. `fetch` delegates to the
+ * `group` chain keeps resolving through the callback. `fetch` delegates to the
  * router resolved at request time.
  *
- * IMPORT_PATH: `"eridu-tech/http-router/di"`
+ * IMPORT_PATH: `"eridu-tech/http-router"`
  * @group Derivables
  */
 export class ProxyHttpRouter implements IHttpRouter {
-    readonly #container: Pick<IServiceResolver, "resolveOrFail">;
-    readonly #resolverToken: DiToken<IHttpRouter>;
+    readonly #settings: ProxyHttpRouterSettings;
 
     #resolve(): IHttpRouter {
-        return this.#container.resolveOrFail(this.#resolverToken);
+        return this.#settings.get();
     }
 
     readonly fetch: WinterTcRequestHandler = (request) => {
@@ -61,8 +52,7 @@ export class ProxyHttpRouter implements IHttpRouter {
     };
 
     constructor(settings: ProxyHttpRouterSettings) {
-        this.#container = settings.container;
-        this.#resolverToken = settings.resolverToken;
+        this.#settings = settings;
     }
 
     use(middleware: HttpMiddleware): IHttpRouterBase {
