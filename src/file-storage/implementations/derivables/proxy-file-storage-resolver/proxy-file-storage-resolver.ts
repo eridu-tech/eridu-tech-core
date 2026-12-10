@@ -2,12 +2,8 @@
  * @module FileStorage
  */
 
-import { ProxyFileStorage } from "@/file-storage/implementations/derivables/di/proxy-file-storage-resolver/proxy-file-storage.js";
+import { ProxyFileStorage } from "@/file-storage/implementations/derivables/proxy-file-storage-resolver/proxy-file-storage.js";
 
-import type {
-    DiToken,
-    IServiceResolver,
-} from "@/di/contracts/_module-exports.js";
 import type {
     FileDownloadUrlSettings,
     FileMetadata,
@@ -18,50 +14,44 @@ import type {
     WritableFileContent,
     WritableFileStream,
 } from "@/file-storage/contracts/_module-exports.js";
-import type { OneOrMore } from "@/utilities/_module-exports.js";
+import type {
+    OneOrMore,
+    ProxyResolverSettings,
+} from "@/utilities/_module-exports.js";
 
 /**
  * Settings used to construct a {@link ProxyFileStorageResolver}.
  *
- * `container` resolves `resolverToken` on every operation, so register
- * the service as a `SINGLETON` when possible.
+ * `get` is invoked to obtain the underlying resolver on every operation.
  *
- * IMPORT_PATH: `"eridu-tech/file-storage/di"`
+ * IMPORT_PATH: `"eridu-tech/file-storage"`
  * @group Derivables
  */
 export type ProxyFileStorageResolverSettings<
     TAdapters extends string = string,
-> = {
-    container: Pick<IServiceResolver, "resolveOrFail">;
-    resolverToken: DiToken<IFileStorageResolver<TAdapters>>;
-};
+> = ProxyResolverSettings<IFileStorageResolver<TAdapters>>;
 
 /**
  * An {@link IFileStorageResolver} and {@link IFileStorage} that delegate to a
- * file storage resolver registered in a DI container.
+ * file storage resolver resolved through the `get` callback.
  *
- * The container resolves `resolverToken` on every operation. Register the
- * service as a `SINGLETON` when possible: `SCOPED` registrations must be
- * used inside `IContainer.run()`, and `TRANSIENT` registrations create a
- * new resolver per operation.
+ * This class can be used as a container proxy.
  *
  * `use()` returns a lightweight {@link IFileStorage} whose files resolve the
- * container when one of their operations is invoked.
+ * resolver when one of their operations is invoked.
  *
  * @template TAdapters - Union type of the registered adapter names.
  *
- * IMPORT_PATH: `"eridu-tech/file-storage/di"`
+ * IMPORT_PATH: `"eridu-tech/file-storage"`
  * @group Derivables
  */
 export class ProxyFileStorageResolver<TAdapters extends string = string>
     implements IFileStorageResolver<TAdapters>, IFileStorage
 {
-    readonly #container: Pick<IServiceResolver, "resolveOrFail">;
-    readonly #resolverToken: DiToken<IFileStorageResolver<TAdapters>>;
+    readonly #settings: ProxyFileStorageResolverSettings<TAdapters>;
 
     constructor(settings: ProxyFileStorageResolverSettings<TAdapters>) {
-        this.#container = settings.container;
-        this.#resolverToken = settings.resolverToken;
+        this.#settings = settings;
     }
     getText(key: string): Promise<string | null> {
         return this.use().getText(key);
@@ -134,11 +124,7 @@ export class ProxyFileStorageResolver<TAdapters extends string = string>
     }
 
     use(adapterName?: TAdapters): IFileStorage {
-        return new ProxyFileStorage(
-            this.#container,
-            this.#resolverToken,
-            adapterName,
-        );
+        return new ProxyFileStorage(adapterName, this.#settings);
     }
 
     create(key: string): IFile {

@@ -9,18 +9,14 @@ import {
 } from "@/utilities/_module-exports.js";
 
 import type {
-    DiToken,
-    IServiceResolver,
-} from "@/di/contracts/_module-exports.js";
-import type {
     FileDownloadUrlSettings,
     FileMetadata,
     FileUploadUrlSettings,
     IFile,
-    IFileStorageResolver,
     WritableFileContent,
     WritableFileStream,
 } from "@/file-storage/contracts/_module-exports.js";
+import type { ProxyFileStorageResolverSettings } from "@/file-storage/implementations/derivables/proxy-file-storage-resolver/proxy-file-storage-resolver.js";
 
 /**
  * @internal
@@ -28,27 +24,28 @@ import type {
 export class ProxyFile<TAdapters extends string = string> implements IFile {
     #file: IFile | null = null;
 
-    readonly #container: Pick<IServiceResolver, "resolveOrFail">;
-    readonly #resolverToken: DiToken<IFileStorageResolver<TAdapters>>;
+    readonly #settings: Pick<
+        Required<ProxyFileStorageResolverSettings<TAdapters>>,
+        "get"
+    >;
     readonly #adapterName: TAdapters | undefined;
     readonly #resourceKey: string;
 
     constructor(
-        container: Pick<IServiceResolver, "resolveOrFail">,
-        resolverToken: DiToken<IFileStorageResolver<TAdapters>>,
+        settings: Pick<
+            Required<ProxyFileStorageResolverSettings<TAdapters>>,
+            "get"
+        >,
         adapterName: TAdapters | undefined,
         resourceKey: string,
     ) {
-        this.#container = container;
-        this.#resolverToken = resolverToken;
+        this.#settings = settings;
         this.#adapterName = adapterName;
         this.#resourceKey = resourceKey;
     }
 
     #getFile(): IFile {
-        const fileStorageResolver = this.#container.resolveOrFail(
-            this.#resolverToken,
-        );
+        const fileStorageResolver = this.#settings.get();
         if (this.#file === null) {
             this.#file = fileStorageResolver
                 .use(this.#adapterName)

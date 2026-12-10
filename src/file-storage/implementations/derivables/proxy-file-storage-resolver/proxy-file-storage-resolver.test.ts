@@ -3,12 +3,12 @@ import { beforeEach, describe, expect, test, vi } from "vitest";
 import { LIFETIME } from "@/di/contracts/_module-exports.js";
 import { Container } from "@/di/implementations/eager/_module-exports.js";
 import { AlsExecutionContextAdapter } from "@/execution-context/implementations/adapters/als-execution-context-adapter/_module-exports.js";
-import { ExecutionContext } from "@/execution-context/implementations/derivables/_module-exports.js";
+import { ExecutionContext } from "@/execution-context/implementations/derivables/execution-context/execution-context.js";
 import { MemoryFileStorageAdapter } from "@/file-storage/implementations/adapters/memory-file-storage-adapter/_module-exports.js";
 import { SignedFileStorageAdapter } from "@/file-storage/implementations/adapters/signed-file-storage-adapter/_module-exports.js";
 import { NoOpFileUrlAdapter } from "@/file-storage/implementations/adapters/signed-file-storage-adapter/no-op-file-url-adapter.js";
-import { FileStorageResolver } from "@/file-storage/implementations/derivables/_module-exports.js";
-import { ProxyFileStorageResolver } from "@/file-storage/implementations/derivables/di/proxy-file-storage-resolver/proxy-file-storage-resolver.js";
+import { FileStorageResolver } from "@/file-storage/implementations/derivables/file-storage-resolver/file-storage-resolver.js";
+import { ProxyFileStorageResolver } from "@/file-storage/implementations/derivables/proxy-file-storage-resolver/proxy-file-storage-resolver.js";
 import { fileStorageSerdeTestSuite } from "@/file-storage/implementations/test-utilities/_module-exports.js";
 import { SuperJsonSerde } from "@/serde/implementations/super-json-serde/_module-exports.js";
 
@@ -74,8 +74,9 @@ describe(
                 lifetime: LIFETIME.SINGLETON,
             });
             fileStorage = new ProxyFileStorageResolver<Adapters>({
-                container,
-                resolverToken: FileStorageResolver,
+                get: () => {
+                    return container.resolveOrFail(FileStorageResolver);
+                },
             });
 
             await container.init();
