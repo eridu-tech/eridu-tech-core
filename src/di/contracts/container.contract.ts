@@ -12,6 +12,7 @@ import type {
     ToTokenDeps,
 } from "@/di/contracts/_shared.js";
 import type {
+    EmptyObj,
     IAsyncDeinitizable,
     IAsyncInitizable,
     Invocable,
@@ -149,8 +150,7 @@ export type IServiceRegister = {
      * @throws {ValidationDiError} When a validation error occurs; each
      * implementation decides what it validates.
      */
-    // eslint-disable-next-line @typescript-eslint/no-empty-object-type
-    registerFactory<TService, TDeps extends Deps = {}>(
+    registerFactory<TService, TDeps extends Deps = EmptyObj>(
         settings: RegisterFactorySettings<TService, TDeps>,
     ): DiToken<TService>;
 
@@ -178,12 +178,7 @@ export type IServiceRegister = {
      * @throws {ValidationDiError} When a validation error occurs; each
      * implementation decides what it validates.
      */
-    alias<
-        TRegisteredService,
-        TServiceAlias extends TRegisteredService = TRegisteredService,
-    >(
-        service: DiToken<TRegisteredService>,
-    ): DiToken<TServiceAlias>;
+    alias<TService>(service: DiToken<TService>): DiToken<TService>;
 };
 
 /**
@@ -240,8 +235,7 @@ export type IServiceOverrider = {
      * @throws {ValidationDiError} When a validation error occurs; each
      * implementation decides what it validates.
      */
-    // eslint-disable-next-line @typescript-eslint/no-empty-object-type
-    overrideFactory<TService, TDeps extends Deps = {}>(
+    overrideFactory<TService, TDeps extends Deps = EmptyObj>(
         settings: OverrideFactorySettings<TService, TDeps>,
     ): void;
 
@@ -330,8 +324,7 @@ export type IContainerListeners = {
     /**
      * Registers a listener that runs after the container is initialized.
      */
-    // eslint-disable-next-line @typescript-eslint/no-empty-object-type
-    onAfterInit(callback: IContainerListener<{}>): void;
+    onAfterInit(callback: IContainerListener<EmptyObj>): void;
 
     /**
      * Registers a listener that runs after initialization, receiving the
@@ -345,8 +338,7 @@ export type IContainerListeners = {
     /**
      * Registers a listener that runs before the container is deinitialized.
      */
-    // eslint-disable-next-line @typescript-eslint/no-empty-object-type
-    onBeforeDeInit(callback: IContainerListener<{}>): void;
+    onBeforeDeInit(callback: IContainerListener<EmptyObj>): void;
 
     /**
      * Registers a listener that runs before de-initialization, receiving the

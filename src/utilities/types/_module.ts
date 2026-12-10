@@ -3,6 +3,7 @@ export type * from "@/utilities/types/any-function.type.js";
 export type * from "@/utilities/types/any-object-with-methods.type.js";
 export type * from "@/utilities/types/async-iterable-value.type.js";
 export type * from "@/utilities/types/class.type.js";
+export type * from "@/utilities/types/empty-obj.type.js";
 export type * from "@/utilities/types/infer-instance.type.js";
 export type * from "@/utilities/types/none-func.type.js";
 export type * from "@/utilities/types/promisable.type.js";
