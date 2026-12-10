@@ -3,10 +3,10 @@ import { beforeEach, describe, expect, test, vi } from "vitest";
 import { LIFETIME } from "@/di/contracts/_module-exports.js";
 import { Container } from "@/di/implementations/eager/_module-exports.js";
 import { AlsExecutionContextAdapter } from "@/execution-context/implementations/adapters/als-execution-context-adapter/_module-exports.js";
-import { ExecutionContext } from "@/execution-context/implementations/derivables/_module-exports.js";
+import { ExecutionContext } from "@/execution-context/implementations/derivables/execution-context/execution-context.js";
 import { MemorySemaphoreAdapter } from "@/semaphore/implementations/adapters/memory-semaphore-adapter/_module-exports.js";
-import { SemaphoreFactoryResolver } from "@/semaphore/implementations/derivables/_module-exports.js";
-import { ProxySemaphoreFactoryResolver } from "@/semaphore/implementations/derivables/di/proxy-semaphore-factory-resolver/proxy-semaphore-factory-resolver.js";
+import { ProxySemaphoreFactoryResolver } from "@/semaphore/implementations/derivables/proxy-semaphore-factory-resolver/proxy-semaphore-factory-resolver.js";
+import { SemaphoreFactoryResolver } from "@/semaphore/implementations/derivables/semaphore-factory-resolver/semaphore-factory-resolver.js";
 import { semaphoreFactorySerdeTestSuite } from "@/semaphore/implementations/test-utilities/_module-exports.js";
 import { SuperJsonSerde } from "@/serde/implementations/super-json-serde/_module-exports.js";
 
@@ -67,8 +67,9 @@ describe(
                 lifetime: LIFETIME.SINGLETON,
             });
             semaphoreFactory = new ProxySemaphoreFactoryResolver<Adapters>({
-                container,
-                resolverToken: SemaphoreFactoryResolver,
+                get: () => {
+                    return container.resolveOrFail(SemaphoreFactoryResolver);
+                },
             });
 
             await container.init();

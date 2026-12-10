@@ -10,15 +10,11 @@ import {
 } from "@/utilities/_module-exports.js";
 
 import type {
-    DiToken,
-    IServiceResolver,
-} from "@/di/contracts/_module-exports.js";
-import type {
     ISemaphore,
-    ISemaphoreFactoryResolver,
     ISemaphoreState,
     SemaphoreFactoryCreateSettings,
 } from "@/semaphore/contracts/_module-exports.js";
+import type { ProxySemaphoreFactoryResolverSettings } from "@/semaphore/implementations/derivables/proxy-semaphore-factory-resolver/proxy-semaphore-factory-resolver.js";
 import type { ITimeSpan } from "@/time-span/contracts/time-span.contract.js";
 import type { AsyncLazy } from "@/utilities/_module-exports.js";
 
@@ -30,30 +26,31 @@ export class ProxySemaphore<
 > implements ISemaphore {
     #semaphore: ISemaphore | null = null;
 
-    readonly #container: Pick<IServiceResolver, "resolveOrFail">;
-    readonly #resolverToken: DiToken<ISemaphoreFactoryResolver<TAdapters>>;
+    readonly #settings: Pick<
+        Required<ProxySemaphoreFactoryResolverSettings<TAdapters>>,
+        "get"
+    >;
     readonly #adapterName: TAdapters | undefined;
     readonly #resourceKey: string;
     readonly #createSettings: Required<SemaphoreFactoryCreateSettings>;
 
     constructor(
-        container: Pick<IServiceResolver, "resolveOrFail">,
-        resolverToken: DiToken<ISemaphoreFactoryResolver<TAdapters>>,
+        settings: Pick<
+            Required<ProxySemaphoreFactoryResolverSettings<TAdapters>>,
+            "get"
+        >,
         adapterName: TAdapters | undefined,
         resourceKey: string,
         createSettings: Required<SemaphoreFactoryCreateSettings>,
     ) {
-        this.#container = container;
-        this.#resolverToken = resolverToken;
+        this.#settings = settings;
         this.#adapterName = adapterName;
         this.#resourceKey = resourceKey;
         this.#createSettings = createSettings;
     }
 
     #getSemaphore(): ISemaphore {
-        const factoryResolver = this.#container.resolveOrFail(
-            this.#resolverToken,
-        );
+        const factoryResolver = this.#settings.get();
         if (this.#semaphore === null) {
             this.#semaphore = factoryResolver
                 .use(this.#adapterName)
