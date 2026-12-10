@@ -3,7 +3,6 @@
  */
 
 import { NotFoundExecutionContextError } from "@/execution-context/contracts/execution-context.errors.js";
-import { tokenToString } from "@/execution-context/implementations/derivables/execution-context/_shared.js";
 import { resolveLazyable } from "@/utilities/_module-exports.js";
 
 import type {
@@ -51,7 +50,7 @@ export class NoOpContext implements IContext {
     }
 
     getOrFail<TValue>(token: ContextToken<TValue>): TValue {
-        throw NotFoundExecutionContextError.create(tokenToString(token));
+        throw NotFoundExecutionContextError.create(token.label);
     }
 
     add<TValue>(
