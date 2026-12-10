@@ -12,12 +12,8 @@ import type {
     CircuitBreakerFactoryCreateSettings,
     CircuitBreakerState,
     ICircuitBreaker,
-    ICircuitBreakerFactoryResolver,
 } from "@/circuit-breaker/contracts/_module-exports.js";
-import type {
-    DiToken,
-    IServiceResolver,
-} from "@/di/contracts/_module-exports.js";
+import type { ProxyCircuitBreakerFactoryResolverSettings } from "@/circuit-breaker/implementations/derivables/proxy-circuit-breaker-factory-resolver/proxy-circuit-breaker-factory-resolver.js";
 import type {
     AsyncLazy,
     InternalSerdeIdentifiable,
@@ -31,30 +27,25 @@ export class ProxyCircuitBreaker<TAdapters extends string = string>
 {
     #circuitBreaker: ICircuitBreaker | null = null;
 
-    readonly #container: Pick<IServiceResolver, "resolveOrFail">;
-    readonly #resolverToken: DiToken<ICircuitBreakerFactoryResolver<TAdapters>>;
+    readonly #settings: ProxyCircuitBreakerFactoryResolverSettings<TAdapters>;
     readonly #adapterName: TAdapters | undefined;
     readonly #resourceKey: string;
     readonly #createSettings: CircuitBreakerFactoryCreateSettings | undefined;
 
     constructor(
-        container: Pick<IServiceResolver, "resolveOrFail">,
-        resolverToken: DiToken<ICircuitBreakerFactoryResolver<TAdapters>>,
+        settings: ProxyCircuitBreakerFactoryResolverSettings<TAdapters>,
         adapterName: TAdapters | undefined,
         resourceKey: string,
         createSettings: CircuitBreakerFactoryCreateSettings | undefined,
     ) {
-        this.#container = container;
-        this.#resolverToken = resolverToken;
+        this.#settings = settings;
         this.#adapterName = adapterName;
         this.#resourceKey = resourceKey;
         this.#createSettings = createSettings;
     }
 
     #getCircuitBreaker(): ICircuitBreaker {
-        const factoryResolver = this.#container.resolveOrFail(
-            this.#resolverToken,
-        );
+        const factoryResolver = this.#settings.get();
         if (this.#circuitBreaker === null) {
             this.#circuitBreaker = factoryResolver
                 .use(this.#adapterName)

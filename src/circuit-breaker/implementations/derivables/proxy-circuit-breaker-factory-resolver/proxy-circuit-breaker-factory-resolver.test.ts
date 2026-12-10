@@ -1,12 +1,12 @@
 import { beforeEach, describe, expect, test, vi } from "vitest";
 
 import { NoOpCircuitBreakerAdapter } from "@/circuit-breaker/implementations/adapters/no-op-circuit-breaker-adapter/no-op-circuit-breaker-adapter.js";
-import { CircuitBreakerFactoryResolver } from "@/circuit-breaker/implementations/derivables/_module-exports.js";
-import { ProxyCircuitBreakerFactoryResolver } from "@/circuit-breaker/implementations/derivables/di/proxy-circuit-breaker-factory-resolver/proxy-circuit-breaker-factory-resolver.js";
+import { CircuitBreakerFactoryResolver } from "@/circuit-breaker/implementations/derivables/circuit-breaker-factory-resolver/circuit-breaker-factory-resolver.js";
+import { ProxyCircuitBreakerFactoryResolver } from "@/circuit-breaker/implementations/derivables/proxy-circuit-breaker-factory-resolver/proxy-circuit-breaker-factory-resolver.js";
 import { LIFETIME } from "@/di/contracts/_module-exports.js";
 import { Container } from "@/di/implementations/eager/_module-exports.js";
 import { AlsExecutionContextAdapter } from "@/execution-context/implementations/adapters/als-execution-context-adapter/_module-exports.js";
-import { ExecutionContext } from "@/execution-context/implementations/derivables/_module-exports.js";
+import { ExecutionContext } from "@/execution-context/implementations/derivables/execution-context/execution-context.js";
 import { SuperJsonSerde } from "@/serde/implementations/super-json-serde/_module-exports.js";
 
 import type { Mock } from "vitest";
@@ -70,8 +70,11 @@ describe(
             });
             circuitBreakerFactory =
                 new ProxyCircuitBreakerFactoryResolver<Adapters>({
-                    container,
-                    resolverToken: CircuitBreakerFactoryResolver,
+                    get: () => {
+                        return container.resolveOrFail(
+                            CircuitBreakerFactoryResolver,
+                        );
+                    },
                 });
 
             await container.init();
