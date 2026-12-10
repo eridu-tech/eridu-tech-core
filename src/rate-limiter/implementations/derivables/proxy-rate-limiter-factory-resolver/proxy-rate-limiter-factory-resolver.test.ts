@@ -3,10 +3,10 @@ import { beforeEach, describe, expect, test, vi } from "vitest";
 import { LIFETIME } from "@/di/contracts/_module-exports.js";
 import { Container } from "@/di/implementations/eager/_module-exports.js";
 import { AlsExecutionContextAdapter } from "@/execution-context/implementations/adapters/als-execution-context-adapter/_module-exports.js";
-import { ExecutionContext } from "@/execution-context/implementations/derivables/_module-exports.js";
+import { ExecutionContext } from "@/execution-context/implementations/derivables/execution-context/execution-context.js";
 import { NoOpRateLimiterAdapter } from "@/rate-limiter/implementations/adapters/no-op-rate-limiter-adapter/no-op-rate-limiter-adapter.js";
-import { RateLimiterFactoryResolver } from "@/rate-limiter/implementations/derivables/_module-exports.js";
-import { ProxyRateLimiterFactoryResolver } from "@/rate-limiter/implementations/derivables/di/proxy-rate-limiter-factory-resolver/proxy-rate-limiter-factory-resolver.js";
+import { ProxyRateLimiterFactoryResolver } from "@/rate-limiter/implementations/derivables/proxy-rate-limiter-factory-resolver/proxy-rate-limiter-factory-resolver.js";
+import { RateLimiterFactoryResolver } from "@/rate-limiter/implementations/derivables/rate-limiter-factory-resolver/rate-limiter-factory-resolver.js";
 import { SuperJsonSerde } from "@/serde/implementations/super-json-serde/_module-exports.js";
 
 import type { Mock } from "vitest";
@@ -69,8 +69,9 @@ describe(
                 lifetime: LIFETIME.SINGLETON,
             });
             rateLimiterFactory = new ProxyRateLimiterFactoryResolver<Adapters>({
-                container,
-                resolverToken: RateLimiterFactoryResolver,
+                get: () => {
+                    return container.resolveOrFail(RateLimiterFactoryResolver);
+                },
             });
 
             await container.init();

@@ -9,15 +9,11 @@ import {
 } from "@/utilities/_module-exports.js";
 
 import type {
-    DiToken,
-    IServiceResolver,
-} from "@/di/contracts/_module-exports.js";
-import type {
     IRateLimiter,
-    IRateLimiterFactoryResolver,
     RateLimiterFactoryCreateSettings,
     RateLimiterState,
 } from "@/rate-limiter/contracts/_module-exports.js";
+import type { ProxyRateLimiterFactoryResolverSettings } from "@/rate-limiter/implementations/derivables/proxy-rate-limiter-factory-resolver/proxy-rate-limiter-factory-resolver.js";
 import type { AsyncLazy } from "@/utilities/_module-exports.js";
 
 /**
@@ -28,30 +24,25 @@ export class ProxyRateLimiter<
 > implements IRateLimiter {
     #rateLimiter: IRateLimiter | null = null;
 
-    readonly #container: Pick<IServiceResolver, "resolveOrFail">;
-    readonly #resolverToken: DiToken<IRateLimiterFactoryResolver<TAdapters>>;
+    readonly #settings: ProxyRateLimiterFactoryResolverSettings<TAdapters>;
     readonly #adapterName: TAdapters | undefined;
     readonly #resourceKey: string;
     readonly #createSettings: RateLimiterFactoryCreateSettings;
 
     constructor(
-        container: Pick<IServiceResolver, "resolveOrFail">,
-        resolverToken: DiToken<IRateLimiterFactoryResolver<TAdapters>>,
+        settings: ProxyRateLimiterFactoryResolverSettings<TAdapters>,
         adapterName: TAdapters | undefined,
         resourceKey: string,
         createSettings: RateLimiterFactoryCreateSettings,
     ) {
-        this.#container = container;
-        this.#resolverToken = resolverToken;
+        this.#settings = settings;
         this.#adapterName = adapterName;
         this.#resourceKey = resourceKey;
         this.#createSettings = createSettings;
     }
 
     #getRateLimiter(): IRateLimiter {
-        const factoryResolver = this.#container.resolveOrFail(
-            this.#resolverToken,
-        );
+        const factoryResolver = this.#settings.get();
         if (this.#rateLimiter === null) {
             this.#rateLimiter = factoryResolver
                 .use(this.#adapterName)

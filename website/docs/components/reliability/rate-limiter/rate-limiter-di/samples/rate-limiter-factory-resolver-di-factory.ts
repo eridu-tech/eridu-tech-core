@@ -1,5 +1,7 @@
-import { RateLimiterFactoryResolver } from "eridu-tech/rate-limiter";
-import { ProxyRateLimiterFactoryResolver } from "eridu-tech/rate-limiter/di";
+import {
+    RateLimiterFactoryResolver,
+    ProxyRateLimiterFactoryResolver,
+} from "eridu-tech/rate-limiter";
 import { container } from "./container.js";
 import { memoryRateLimiterAdapter } from "./memory-rate-limiter-adapter.js";
 import { redisRateLimiterAdapter } from "./redis-rate-limiter-adapter.js";
@@ -17,18 +19,18 @@ const rateLimiterFactoryResolver = new RateLimiterFactoryResolver<Adapters>({
     defaultAdapter: "memory",
 });
 
-await rateLimiterFactoryResolver.init();
+rateLimiterFactoryResolver.init();
 
 container.registerValue({
     token: RateLimiterFactoryResolver,
     value: rateLimiterFactoryResolver,
 });
 
-// Create the proxy before container.init()
 export const rateLimiterFactory = new ProxyRateLimiterFactoryResolver<Adapters>(
     {
-        container,
-        resolverToken: RateLimiterFactoryResolver,
+        get: () => {
+            return container.resolveOrFail(RateLimiterFactoryResolver);
+        },
     },
 );
 

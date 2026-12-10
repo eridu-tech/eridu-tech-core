@@ -2,18 +2,14 @@
  * @module RateLimiter
  */
 
-import { ProxyRateLimiter } from "@/rate-limiter/implementations/derivables/di/proxy-rate-limiter-factory-resolver/proxy-rate-limiter.js";
+import { ProxyRateLimiter } from "@/rate-limiter/implementations/derivables/proxy-rate-limiter-factory-resolver/proxy-rate-limiter.js";
 
-import type {
-    DiToken,
-    IServiceResolver,
-} from "@/di/contracts/_module-exports.js";
 import type {
     IRateLimiter,
     IRateLimiterFactory,
-    IRateLimiterFactoryResolver,
     RateLimiterFactoryCreateSettings,
 } from "@/rate-limiter/contracts/_module-exports.js";
+import type { ProxyRateLimiterFactoryResolverSettings } from "@/rate-limiter/implementations/derivables/proxy-rate-limiter-factory-resolver/proxy-rate-limiter-factory-resolver.js";
 
 /**
  * @internal
@@ -21,17 +17,14 @@ import type {
 export class ProxyRateLimiterFactory<
     TAdapters extends string = string,
 > implements IRateLimiterFactory {
-    readonly #container: Pick<IServiceResolver, "resolveOrFail">;
-    readonly #resolverToken: DiToken<IRateLimiterFactoryResolver<TAdapters>>;
+    readonly #settings: ProxyRateLimiterFactoryResolverSettings<TAdapters>;
     readonly #adapterName: TAdapters | undefined;
 
     constructor(
-        container: Pick<IServiceResolver, "resolveOrFail">,
-        resolverToken: DiToken<IRateLimiterFactoryResolver<TAdapters>>,
         adapterName: TAdapters | undefined,
+        settings: ProxyRateLimiterFactoryResolverSettings<TAdapters>,
     ) {
-        this.#container = container;
-        this.#resolverToken = resolverToken;
+        this.#settings = settings;
         this.#adapterName = adapterName;
     }
 
@@ -40,8 +33,7 @@ export class ProxyRateLimiterFactory<
         settings: RateLimiterFactoryCreateSettings,
     ): IRateLimiter {
         return new ProxyRateLimiter(
-            this.#container,
-            this.#resolverToken,
+            this.#settings,
             this.#adapterName,
             key,
             settings,
