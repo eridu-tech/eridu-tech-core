@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, test, vi } from "vitest";
 
-import { LIFETIME, genericToken } from "@/di/contracts/_module-exports.js";
-import { Container } from "@/di/implementations/eager/_module-exports.js";
+import { EagerContainerAdapter } from "@/di/implementations/adapters/eager-container-adapter/_module-exports.js";
+import { Container } from "@/di/implementations/derivables/_module-exports.js";
 import { AlsExecutionContextAdapter } from "@/execution-context/implementations/adapters/als-execution-context-adapter/_module-exports.js";
 import { ExecutionContext } from "@/execution-context/implementations/derivables/execution-context/execution-context.js";
 import { HttpRes } from "@/http-router/implementations/derivables/http-router/http-res/_module.js";
@@ -14,10 +14,7 @@ import { ProxyHttpRouter } from "@/http-router/implementations/derivables/proxy-
 import type {
     HttpMiddleware,
     IHttpEndpoint,
-    IHttpRouter,
 } from "@/http-router/contracts/_module-exports.js";
-
-const HTTP_ROUTER = genericToken<IHttpRouter>("HttpRouter");
 
 const MIDDLEWARE: HttpMiddleware = async ({ next }) => {
     return await next();
@@ -41,12 +38,9 @@ describe(
         test("Should delegate use to the resolved router", async () => {
             const useSpy = vi.spyOn(HttpRouter.prototype, "use");
             const container = new Container({
-                executionContext: new ExecutionContext(
-                    new AlsExecutionContextAdapter(),
-                ),
+                adapter: new EagerContainerAdapter({}),
             });
-            container.registerFactory({
-                token: HTTP_ROUTER,
+            const token = container.registerFactory({
                 factory: () =>
                     new HttpRouter({
                         router: defaultHttpRouterAdapter(),
@@ -55,11 +49,10 @@ describe(
                         ),
                     }),
                 deps: {},
-                lifetime: LIFETIME.SINGLETON,
             });
             const proxy = new ProxyHttpRouter({
                 get: () => {
-                    return container.resolveOrFail(HTTP_ROUTER);
+                    return container.resolveOrFail(token);
                 },
             });
             await container.init();
@@ -71,12 +64,9 @@ describe(
         test("Should delegate endpoint to the resolved router", async () => {
             const endpointSpy = vi.spyOn(HttpRouter.prototype, "endpoint");
             const container = new Container({
-                executionContext: new ExecutionContext(
-                    new AlsExecutionContextAdapter(),
-                ),
+                adapter: new EagerContainerAdapter({}),
             });
-            container.registerFactory({
-                token: HTTP_ROUTER,
+            const token = container.registerFactory({
                 factory: () =>
                     new HttpRouter({
                         router: defaultHttpRouterAdapter(),
@@ -85,11 +75,10 @@ describe(
                         ),
                     }),
                 deps: {},
-                lifetime: LIFETIME.SINGLETON,
             });
             const proxy = new ProxyHttpRouter({
                 get: () => {
-                    return container.resolveOrFail(HTTP_ROUTER);
+                    return container.resolveOrFail(token);
                 },
             });
             await container.init();
@@ -101,12 +90,9 @@ describe(
         test("Should delegate group to the resolved router", async () => {
             const groupSpy = vi.spyOn(HttpRouter.prototype, "group");
             const container = new Container({
-                executionContext: new ExecutionContext(
-                    new AlsExecutionContextAdapter(),
-                ),
+                adapter: new EagerContainerAdapter({}),
             });
-            container.registerFactory({
-                token: HTTP_ROUTER,
+            const token = container.registerFactory({
                 factory: () =>
                     new HttpRouter({
                         router: defaultHttpRouterAdapter(),
@@ -115,11 +101,10 @@ describe(
                         ),
                     }),
                 deps: {},
-                lifetime: LIFETIME.SINGLETON,
             });
             const proxy = new ProxyHttpRouter({
                 get: () => {
-                    return container.resolveOrFail(HTTP_ROUTER);
+                    return container.resolveOrFail(token);
                 },
             });
             await container.init();
@@ -131,12 +116,9 @@ describe(
         });
         test("Should return the proxy itself from use so chained calls keep resolving", async () => {
             const container = new Container({
-                executionContext: new ExecutionContext(
-                    new AlsExecutionContextAdapter(),
-                ),
+                adapter: new EagerContainerAdapter({}),
             });
-            container.registerFactory({
-                token: HTTP_ROUTER,
+            const token = container.registerFactory({
                 factory: () =>
                     new HttpRouter({
                         router: defaultHttpRouterAdapter(),
@@ -145,11 +127,10 @@ describe(
                         ),
                     }),
                 deps: {},
-                lifetime: LIFETIME.SINGLETON,
             });
             const proxy = new ProxyHttpRouter({
                 get: () => {
-                    return container.resolveOrFail(HTTP_ROUTER);
+                    return container.resolveOrFail(token);
                 },
             });
             await container.init();
@@ -158,12 +139,9 @@ describe(
         });
         test("Should return the proxy itself from endpoint so chained calls keep resolving", async () => {
             const container = new Container({
-                executionContext: new ExecutionContext(
-                    new AlsExecutionContextAdapter(),
-                ),
+                adapter: new EagerContainerAdapter({}),
             });
-            container.registerFactory({
-                token: HTTP_ROUTER,
+            const token = container.registerFactory({
                 factory: () =>
                     new HttpRouter({
                         router: defaultHttpRouterAdapter(),
@@ -172,11 +150,10 @@ describe(
                         ),
                     }),
                 deps: {},
-                lifetime: LIFETIME.SINGLETON,
             });
             const proxy = new ProxyHttpRouter({
                 get: () => {
-                    return container.resolveOrFail(HTTP_ROUTER);
+                    return container.resolveOrFail(token);
                 },
             });
             await container.init();
@@ -185,12 +162,9 @@ describe(
         });
         test("Should return the proxy itself from group so chained calls keep resolving", async () => {
             const container = new Container({
-                executionContext: new ExecutionContext(
-                    new AlsExecutionContextAdapter(),
-                ),
+                adapter: new EagerContainerAdapter({}),
             });
-            container.registerFactory({
-                token: HTTP_ROUTER,
+            const token = container.registerFactory({
                 factory: () =>
                     new HttpRouter({
                         router: defaultHttpRouterAdapter(),
@@ -199,11 +173,10 @@ describe(
                         ),
                     }),
                 deps: {},
-                lifetime: LIFETIME.SINGLETON,
             });
             const proxy = new ProxyHttpRouter({
                 get: () => {
-                    return container.resolveOrFail(HTTP_ROUTER);
+                    return container.resolveOrFail(token);
                 },
             });
             await container.init();
@@ -212,12 +185,9 @@ describe(
         });
         test("Should forward fetch to the resolved router", async () => {
             const container = new Container({
-                executionContext: new ExecutionContext(
-                    new AlsExecutionContextAdapter(),
-                ),
+                adapter: new EagerContainerAdapter({}),
             });
-            container.registerFactory({
-                token: HTTP_ROUTER,
+            const token = container.registerFactory({
                 factory: () =>
                     new HttpRouter({
                         router: defaultHttpRouterAdapter(),
@@ -226,11 +196,10 @@ describe(
                         ),
                     }),
                 deps: {},
-                lifetime: LIFETIME.SINGLETON,
             });
             const proxy = new ProxyHttpRouter({
                 get: () => {
-                    return container.resolveOrFail(HTTP_ROUTER);
+                    return container.resolveOrFail(token);
                 },
             });
             await container.init();

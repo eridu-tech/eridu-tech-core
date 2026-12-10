@@ -5,8 +5,8 @@
 import { beforeEach, describe, expect, test } from "vitest";
 import { z } from "zod";
 
-import { LIFETIME, genericToken } from "@/di/contracts/_module-exports.js";
-import { Container } from "@/di/implementations/eager/_module-exports.js";
+import { EagerContainerAdapter } from "@/di/implementations/adapters/eager-container-adapter/_module-exports.js";
+import { Container } from "@/di/implementations/derivables/_module-exports.js";
 import {
     contextToken,
     NotFoundExecutionContextError,
@@ -17,6 +17,7 @@ import { HttpReq } from "@/http-router/implementations/derivables/http-router/ht
 import { ProxyHttpReq } from "@/http-router/implementations/derivables/proxy-http-req/proxy-http-req.js";
 import { resolveStream } from "@/test-utilities/functions/resolve-stream.js";
 
+import type { DiToken } from "@/di/contracts/_module-exports.js";
 import type { IExecutionContext } from "@/execution-context/contracts/_module-exports.js";
 import type { IHttpReq } from "@/http-router/contracts/_module-exports.js";
 
@@ -266,9 +267,8 @@ describe(
         });
 
         describe("IContainer -> IExecutionContext proxy", () => {
-            const EXECUTION_CONTEXT =
-                genericToken<IExecutionContext>("ExecutionContext");
-            const HTTP_REQ = genericToken<IHttpReq>("ProxyHttpReq");
+            let executionContextToken: DiToken<IExecutionContext>;
+            let reqToken: DiToken<IHttpReq>;
 
             let container: Container;
             let executionContext: ExecutionContext;
@@ -277,17 +277,17 @@ describe(
                 executionContext = new ExecutionContext(
                     new AlsExecutionContextAdapter(),
                 );
-                container = new Container({ executionContext });
-                container.registerFactory({
-                    token: EXECUTION_CONTEXT,
-                    lifetime: LIFETIME.SINGLETON,
+                container = new Container({
+                    adapter: new EagerContainerAdapter({}),
+                });
+                executionContextToken = container.registerFactory({
                     deps: {},
                     factory: () => executionContext,
                 });
-                container.registerFactory({
-                    token: HTTP_REQ,
-                    lifetime: LIFETIME.SINGLETON,
-                    deps: { executionContextProxy: EXECUTION_CONTEXT },
+                reqToken = container.registerFactory({
+                    deps: {
+                        executionContextProxy: executionContextToken,
+                    },
                     factory: ({ executionContextProxy }) =>
                         new ProxyHttpReq({
                             get: () =>
@@ -306,7 +306,7 @@ describe(
                             .setParams({ id: "1" })
                             .build(),
                     );
-                    const req = container.resolveOrFail(HTTP_REQ);
+                    const req = container.resolveOrFail(reqToken);
                     return {
                         method: req.method,
                         params: req.params(),
@@ -317,7 +317,7 @@ describe(
                         CURRENT_REQ,
                         HttpReq.test("/second").setMethod("DELETE").build(),
                     );
-                    const req = container.resolveOrFail(HTTP_REQ);
+                    const req = container.resolveOrFail(reqToken);
                     return {
                         method: req.method,
                         params: req.params(),
@@ -334,15 +334,15 @@ describe(
                 });
             });
             test("Should reuse the same singleton instance across scopes:", () => {
-                const first = container.resolveOrFail(HTTP_REQ);
+                const first = container.resolveOrFail(reqToken);
                 const second = executionContext.run(() => {
-                    return container.resolveOrFail(HTTP_REQ);
+                    return container.resolveOrFail(reqToken);
                 });
 
                 expect(second).toBe(first);
             });
             test("Should resolve the request lazily when it is first accessed:", () => {
-                const req = container.resolveOrFail(HTTP_REQ);
+                const req = container.resolveOrFail(reqToken);
 
                 const result = executionContext.run(() => {
                     executionContext.put(
@@ -365,7 +365,7 @@ describe(
             });
             test("Should throw when the IExecutionContext has no request:", () => {
                 expect(() => {
-                    return container.resolveOrFail(HTTP_REQ).method;
+                    return container.resolveOrFail(reqToken).method;
                 }).toThrow(NotFoundExecutionContextError);
             });
         });

@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, test, vi } from "vitest";
 
-import { LIFETIME } from "@/di/contracts/_module-exports.js";
-import { Container } from "@/di/implementations/eager/_module-exports.js";
+import { EagerContainerAdapter } from "@/di/implementations/adapters/eager-container-adapter/_module-exports.js";
+import { Container } from "@/di/implementations/derivables/_module-exports.js";
 import { AlsExecutionContextAdapter } from "@/execution-context/implementations/adapters/als-execution-context-adapter/_module-exports.js";
 import { ExecutionContext } from "@/execution-context/implementations/derivables/execution-context/execution-context.js";
 import { NoOpTransactionAdapter } from "@/transaction-context/implementations/adapters/no-op-transaction-adapter/no-op-transaction-adapter.js";
@@ -29,7 +29,9 @@ describe(
             const executionContext = new ExecutionContext(
                 new AlsExecutionContextAdapter(),
             );
-            container = new Container({ executionContext });
+            container = new Container({
+                adapter: new EagerContainerAdapter({}),
+            });
 
             const adapter1 = new NoOpTransactionAdapter(null);
             start1 = vi.spyOn(adapter1, "start");
@@ -37,8 +39,7 @@ describe(
             const adapter2 = new NoOpTransactionAdapter(null);
             start2 = vi.spyOn(adapter2, "start");
 
-            container.registerFactory({
-                token: TransactionContextResolver,
+            const token = container.registerFactory({
                 factory: () => {
                     const resolver = new TransactionContextResolver<Adapters>({
                         adapters: {
@@ -54,11 +55,10 @@ describe(
                     factory.init();
                 },
                 deps: {},
-                lifetime: LIFETIME.SINGLETON,
             });
             transactionContext = new ProxyTransactionContextResolver<Adapters>({
                 get: () => {
-                    return container.resolveOrFail(TransactionContextResolver);
+                    return container.resolveOrFail(token);
                 },
             });
 

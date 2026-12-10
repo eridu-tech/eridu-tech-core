@@ -1,9 +1,7 @@
 import { beforeEach, describe, expect, test, vi } from "vitest";
 
-import { LIFETIME } from "@/di/contracts/_module-exports.js";
-import { Container } from "@/di/implementations/eager/_module-exports.js";
-import { AlsExecutionContextAdapter } from "@/execution-context/implementations/adapters/als-execution-context-adapter/_module-exports.js";
-import { ExecutionContext } from "@/execution-context/implementations/derivables/execution-context/execution-context.js";
+import { EagerContainerAdapter } from "@/di/implementations/adapters/eager-container-adapter/_module-exports.js";
+import { Container } from "@/di/implementations/derivables/_module-exports.js";
 import { MemorySemaphoreAdapter } from "@/semaphore/implementations/adapters/memory-semaphore-adapter/_module-exports.js";
 import { ProxySemaphoreFactoryResolver } from "@/semaphore/implementations/derivables/proxy-semaphore-factory-resolver/proxy-semaphore-factory-resolver.js";
 import { SemaphoreFactoryResolver } from "@/semaphore/implementations/derivables/semaphore-factory-resolver/semaphore-factory-resolver.js";
@@ -41,15 +39,11 @@ describe(
             const adapter2 = new MemorySemaphoreAdapter();
             acquire2 = vi.spyOn(adapter2, "acquire");
 
-            const executionContext = new ExecutionContext(
-                new AlsExecutionContextAdapter(),
-            );
             container = new Container({
-                executionContext,
+                adapter: new EagerContainerAdapter({}),
             });
             serde = new SuperJsonSerde();
-            container.registerFactory({
-                token: SemaphoreFactoryResolver,
+            const token = container.registerFactory({
                 factory: () => {
                     return new SemaphoreFactoryResolver<Adapters>({
                         adapters: {
@@ -64,11 +58,10 @@ describe(
                     factory.init();
                 },
                 deps: {},
-                lifetime: LIFETIME.SINGLETON,
             });
             semaphoreFactory = new ProxySemaphoreFactoryResolver<Adapters>({
                 get: () => {
-                    return container.resolveOrFail(SemaphoreFactoryResolver);
+                    return container.resolveOrFail(token);
                 },
             });
 

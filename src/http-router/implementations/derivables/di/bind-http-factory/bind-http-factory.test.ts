@@ -1,6 +1,7 @@
 import { describe, expect, test } from "vitest";
 
-import { Container } from "@/di/implementations/eager/_module-exports.js";
+import { EagerContainerAdapter } from "@/di/implementations/adapters/eager-container-adapter/_module-exports.js";
+import { Container } from "@/di/implementations/derivables/_module-exports.js";
 import { AlsExecutionContextAdapter } from "@/execution-context/implementations/adapters/als-execution-context-adapter/_module-exports.js";
 import { ExecutionContext } from "@/execution-context/implementations/derivables/_module-exports.js";
 import { HttpRes } from "@/http-router/implementations/derivables/_module-exports.js";
@@ -17,11 +18,8 @@ describe(
     { tags: ["Memory", "Derivables", "Implementations", "HttpRouter"] },
     () => {
         test("Should resolve the controller from the container and invoke the bound method", async () => {
-            const executionContext = new ExecutionContext(
-                new AlsExecutionContextAdapter(),
-            );
             const container = new Container({
-                executionContext,
+                adapter: new EagerContainerAdapter({}),
             });
 
             class UsersController {
@@ -29,8 +27,7 @@ describe(
                     return HttpRes.text("Hi from UsersController");
                 };
             }
-            container.registerValue({
-                token: UsersController,
+            const token = container.registerValue({
                 value: new UsersController(),
             });
 
@@ -45,7 +42,7 @@ describe(
             router.endpoint({
                 method: ["GET"],
                 url: "/users/:id",
-                handler: bindHttpFactory(container)(UsersController, "getUser"),
+                handler: bindHttpFactory(container)(token, "getUser"),
             });
 
             const response = await router.fetch(

@@ -1,9 +1,7 @@
 import { beforeEach, describe, expect, test, vi } from "vitest";
 
-import { LIFETIME } from "@/di/contracts/_module-exports.js";
-import { Container } from "@/di/implementations/eager/_module-exports.js";
-import { AlsExecutionContextAdapter } from "@/execution-context/implementations/adapters/als-execution-context-adapter/_module-exports.js";
-import { ExecutionContext } from "@/execution-context/implementations/derivables/execution-context/execution-context.js";
+import { EagerContainerAdapter } from "@/di/implementations/adapters/eager-container-adapter/_module-exports.js";
+import { Container } from "@/di/implementations/derivables/_module-exports.js";
 import { MemoryLockAdapter } from "@/lock/implementations/adapters/memory-lock-adapter/_module-exports.js";
 import { LockFactoryResolver } from "@/lock/implementations/derivables/lock-factory-resolver/lock-factory-resolver.js";
 import { ProxyLockFactoryResolver } from "@/lock/implementations/derivables/proxy-lock-factory-resolver/proxy-lock-factory-resolver.js";
@@ -40,15 +38,11 @@ describe(
             const adapter2 = new MemoryLockAdapter();
             acquire2 = vi.spyOn(adapter2, "acquire");
 
-            const executionContext = new ExecutionContext(
-                new AlsExecutionContextAdapter(),
-            );
             container = new Container({
-                executionContext,
+                adapter: new EagerContainerAdapter({}),
             });
             serde = new SuperJsonSerde();
-            container.registerFactory({
-                token: LockFactoryResolver,
+            const token = container.registerFactory({
                 factory: () => {
                     return new LockFactoryResolver<Adapters>({
                         adapters: {
@@ -63,11 +57,10 @@ describe(
                     factory.init();
                 },
                 deps: {},
-                lifetime: LIFETIME.SINGLETON,
             });
             lockFactory = new ProxyLockFactoryResolver<Adapters>({
                 get: () => {
-                    return container.resolveOrFail(LockFactoryResolver);
+                    return container.resolveOrFail(token);
                 },
             });
 

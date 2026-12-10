@@ -3,10 +3,8 @@ import { beforeEach, describe, expect, test, vi } from "vitest";
 import { NoOpCircuitBreakerAdapter } from "@/circuit-breaker/implementations/adapters/no-op-circuit-breaker-adapter/no-op-circuit-breaker-adapter.js";
 import { CircuitBreakerFactoryResolver } from "@/circuit-breaker/implementations/derivables/circuit-breaker-factory-resolver/circuit-breaker-factory-resolver.js";
 import { ProxyCircuitBreakerFactoryResolver } from "@/circuit-breaker/implementations/derivables/proxy-circuit-breaker-factory-resolver/proxy-circuit-breaker-factory-resolver.js";
-import { LIFETIME } from "@/di/contracts/_module-exports.js";
-import { Container } from "@/di/implementations/eager/_module-exports.js";
-import { AlsExecutionContextAdapter } from "@/execution-context/implementations/adapters/als-execution-context-adapter/_module-exports.js";
-import { ExecutionContext } from "@/execution-context/implementations/derivables/execution-context/execution-context.js";
+import { EagerContainerAdapter } from "@/di/implementations/adapters/eager-container-adapter/_module-exports.js";
+import { Container } from "@/di/implementations/derivables/_module-exports.js";
 import { SuperJsonSerde } from "@/serde/implementations/super-json-serde/_module-exports.js";
 
 import type { Mock } from "vitest";
@@ -37,11 +35,8 @@ describe(
 
             serde = new SuperJsonSerde();
 
-            const executionContext = new ExecutionContext(
-                new AlsExecutionContextAdapter(),
-            );
             container = new Container({
-                executionContext,
+                adapter: new EagerContainerAdapter({}),
             });
 
             const adapter1 = new NoOpCircuitBreakerAdapter();
@@ -50,8 +45,7 @@ describe(
             const adapter2 = new NoOpCircuitBreakerAdapter();
             getState2 = vi.spyOn(adapter2, "getState");
 
-            container.registerFactory({
-                token: CircuitBreakerFactoryResolver,
+            const token = container.registerFactory({
                 factory: () => {
                     return new CircuitBreakerFactoryResolver<Adapters>({
                         adapters: {
@@ -66,14 +60,11 @@ describe(
                     factory.init();
                 },
                 deps: {},
-                lifetime: LIFETIME.SINGLETON,
             });
             circuitBreakerFactory =
                 new ProxyCircuitBreakerFactoryResolver<Adapters>({
                     get: () => {
-                        return container.resolveOrFail(
-                            CircuitBreakerFactoryResolver,
-                        );
+                        return container.resolveOrFail(token);
                     },
                 });
 

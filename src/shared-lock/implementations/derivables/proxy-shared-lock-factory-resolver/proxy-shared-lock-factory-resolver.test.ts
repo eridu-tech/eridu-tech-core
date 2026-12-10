@@ -1,9 +1,7 @@
 import { beforeEach, describe, expect, test, vi } from "vitest";
 
-import { LIFETIME } from "@/di/contracts/_module-exports.js";
-import { Container } from "@/di/implementations/eager/_module-exports.js";
-import { AlsExecutionContextAdapter } from "@/execution-context/implementations/adapters/als-execution-context-adapter/_module-exports.js";
-import { ExecutionContext } from "@/execution-context/implementations/derivables/execution-context/execution-context.js";
+import { EagerContainerAdapter } from "@/di/implementations/adapters/eager-container-adapter/_module-exports.js";
+import { Container } from "@/di/implementations/derivables/_module-exports.js";
 import { SuperJsonSerde } from "@/serde/implementations/super-json-serde/_module-exports.js";
 import { MemorySharedLockAdapter } from "@/shared-lock/implementations/adapters/memory-shared-lock-adapter/_module-exports.js";
 import { ProxySharedLockFactoryResolver } from "@/shared-lock/implementations/derivables/proxy-shared-lock-factory-resolver/proxy-shared-lock-factory-resolver.js";
@@ -41,15 +39,11 @@ describe(
             const adapter2 = new MemorySharedLockAdapter();
             acquireWriter2 = vi.spyOn(adapter2, "acquireWriter");
 
-            const executionContext = new ExecutionContext(
-                new AlsExecutionContextAdapter(),
-            );
             container = new Container({
-                executionContext,
+                adapter: new EagerContainerAdapter({}),
             });
             serde = new SuperJsonSerde();
-            container.registerFactory({
-                token: SharedLockFactoryResolver,
+            const token = container.registerFactory({
                 factory: () => {
                     return new SharedLockFactoryResolver<Adapters>({
                         adapters: {
@@ -64,11 +58,10 @@ describe(
                     factory.init();
                 },
                 deps: {},
-                lifetime: LIFETIME.SINGLETON,
             });
             sharedLockFactory = new ProxySharedLockFactoryResolver<Adapters>({
                 get: () => {
-                    return container.resolveOrFail(SharedLockFactoryResolver);
+                    return container.resolveOrFail(token);
                 },
             });
 

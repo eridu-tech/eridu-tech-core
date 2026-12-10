@@ -2,20 +2,16 @@ import { EventEmitter } from "node:events";
 
 import { beforeEach, describe, expect, test, vi } from "vitest";
 
-import {
-    genericToken,
-    LateRegistrationDiError,
-    LIFETIME,
-} from "@/di/contracts/_module-exports.js";
-import { Container } from "@/di/implementations/eager/_module-exports.js";
+import { LateRegistrationDiError } from "@/di/contracts/_module-exports.js";
+import { EagerContainerAdapter } from "@/di/implementations/adapters/eager-container-adapter/_module-exports.js";
+import { Container } from "@/di/implementations/derivables/_module-exports.js";
 import { MemoryEventBusAdapter } from "@/event-bus/implementations/adapters/memory-event-bus-adapter/_module-exports.js";
 import { EventBusResolver } from "@/event-bus/implementations/derivables/event-bus-resolver/event-bus-resolver.js";
 import { ProxyEventBusResolver } from "@/event-bus/implementations/derivables/proxy-event-bus-resolver/proxy-event-bus-resolver.js";
-import { AlsExecutionContextAdapter } from "@/execution-context/implementations/adapters/als-execution-context-adapter/_module-exports.js";
-import { ExecutionContext } from "@/execution-context/implementations/derivables/execution-context/execution-context.js";
 
 import type { Mock } from "vitest";
 
+import type { DiToken } from "@/di/contracts/_module-exports.js";
 import type { IEventBusAdapter } from "@/event-bus/contracts/_module-exports.js";
 
 describe(
@@ -31,10 +27,7 @@ describe(
 
         let eventBus: ProxyEventBusResolver<Adapters, Events>;
         let container: Container;
-        const resolverToken =
-            genericToken<EventBusResolver<Adapters, Events>>(
-                "eventBusResolver",
-            );
+        let resolverToken: DiToken<EventBusResolver<Adapters, Events>>;
         let dispatch1: Mock<IEventBusAdapter["dispatch"]>;
         let dispatch2: Mock<IEventBusAdapter["dispatch"]>;
 
@@ -42,10 +35,9 @@ describe(
             vi.restoreAllMocks();
             vi.clearAllMocks();
 
-            const executionContext = new ExecutionContext(
-                new AlsExecutionContextAdapter(),
-            );
-            container = new Container({ executionContext });
+            container = new Container({
+                adapter: new EagerContainerAdapter({}),
+            });
 
             const adapter1 = new MemoryEventBusAdapter({
                 eventEmitter: new EventEmitter(),
@@ -57,8 +49,7 @@ describe(
             });
             dispatch2 = vi.spyOn(adapter2, "dispatch");
 
-            container.registerFactory({
-                token: resolverToken,
+            resolverToken = container.registerFactory({
                 factory: () => {
                     return new EventBusResolver<Adapters, Events>({
                         adapters: {
@@ -72,7 +63,6 @@ describe(
                     resolver.init();
                 },
                 deps: {},
-                lifetime: LIFETIME.SINGLETON,
             });
             eventBus = new ProxyEventBusResolver<Adapters, Events>({
                 get: () => {

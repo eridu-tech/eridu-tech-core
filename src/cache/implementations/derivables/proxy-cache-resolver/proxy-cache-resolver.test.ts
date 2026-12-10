@@ -3,10 +3,8 @@ import { beforeEach, describe, expect, test, vi } from "vitest";
 import { NoOpCacheAdapter } from "@/cache/implementations/adapters/no-op-cache-adapter/no-op-cache-adapter.js";
 import { CacheResolver } from "@/cache/implementations/derivables/cache-resolver/cache-resolver.js";
 import { ProxyCacheResolver } from "@/cache/implementations/derivables/proxy-cache-resolver/proxy-cache-resolver.js";
-import { LIFETIME } from "@/di/contracts/_module-exports.js";
-import { Container } from "@/di/implementations/eager/_module-exports.js";
-import { AlsExecutionContextAdapter } from "@/execution-context/implementations/adapters/als-execution-context-adapter/_module-exports.js";
-import { ExecutionContext } from "@/execution-context/implementations/derivables/execution-context/execution-context.js";
+import { EagerContainerAdapter } from "@/di/implementations/adapters/eager-container-adapter/_module-exports.js";
+import { Container } from "@/di/implementations/derivables/_module-exports.js";
 
 import type { Mock } from "vitest";
 
@@ -30,11 +28,8 @@ describe(
             vi.restoreAllMocks();
             vi.clearAllMocks();
 
-            const executionContext = new ExecutionContext(
-                new AlsExecutionContextAdapter(),
-            );
             container = new Container({
-                executionContext,
+                adapter: new EagerContainerAdapter({}),
             });
 
             const adapter1 = new NoOpCacheAdapter();
@@ -43,8 +38,7 @@ describe(
             const adapter2 = new NoOpCacheAdapter();
             get2 = vi.spyOn(adapter2, "get");
 
-            container.registerFactory({
-                token: CacheResolver,
+            const token = container.registerFactory({
                 factory: () => {
                     return new CacheResolver<Adapters>({
                         adapters: {
@@ -58,11 +52,10 @@ describe(
                     factory.init();
                 },
                 deps: {},
-                lifetime: LIFETIME.SINGLETON,
             });
             cache = new ProxyCacheResolver<Adapters>({
                 get: () => {
-                    return container.resolveOrFail(CacheResolver);
+                    return container.resolveOrFail(token);
                 },
             });
 

@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, test } from "vitest";
 
-import { LIFETIME } from "@/di/contracts/_module-exports.js";
-import { Container } from "@/di/implementations/eager/_module-exports.js";
+import { EagerContainerAdapter } from "@/di/implementations/adapters/eager-container-adapter/_module-exports.js";
+import { Container } from "@/di/implementations/derivables/_module-exports.js";
 import {
     contextToken,
     NotFoundExecutionContextError,
@@ -9,6 +9,9 @@ import {
 import { AlsExecutionContextAdapter } from "@/execution-context/implementations/adapters/als-execution-context-adapter/als-execution-context-adapter.js";
 import { ExecutionContext } from "@/execution-context/implementations/derivables/execution-context/execution-context.js";
 import { ProxyExecutionContext } from "@/execution-context/implementations/derivables/proxy-execution-context/proxy-execution-context.js";
+
+import type { DiToken } from "@/di/contracts/_module-exports.js";
+import type { IExecutionContext } from "@/execution-context/contracts/_module-exports.js";
 
 describe(
     "class: ProxyExecutionContext",
@@ -18,26 +21,23 @@ describe(
     () => {
         let container: Container;
         let executionContext: ProxyExecutionContext;
+        let executionContextToken: DiToken<IExecutionContext>;
 
         beforeEach(async () => {
             container = new Container({
-                executionContext: new ExecutionContext(
-                    new AlsExecutionContextAdapter(),
-                ),
+                adapter: new EagerContainerAdapter({}),
             });
-            container.registerFactory({
-                token: ExecutionContext,
+            executionContextToken = container.registerFactory({
                 factory: () => {
                     return new ExecutionContext(
                         new AlsExecutionContextAdapter(),
                     );
                 },
                 deps: {},
-                lifetime: LIFETIME.SINGLETON,
             });
             executionContext = new ProxyExecutionContext({
                 get: () => {
-                    return container.resolveOrFail(ExecutionContext);
+                    return container.resolveOrFail(executionContextToken);
                 },
             });
 

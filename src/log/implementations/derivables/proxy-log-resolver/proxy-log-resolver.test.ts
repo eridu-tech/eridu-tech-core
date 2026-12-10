@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 
-import { LIFETIME } from "@/di/contracts/_module-exports.js";
-import { Container } from "@/di/implementations/eager/_module-exports.js";
+import { EagerContainerAdapter } from "@/di/implementations/adapters/eager-container-adapter/_module-exports.js";
+import { Container } from "@/di/implementations/derivables/_module-exports.js";
 import { AlsExecutionContextAdapter } from "@/execution-context/implementations/adapters/als-execution-context-adapter/_module-exports.js";
 import { ExecutionContext } from "@/execution-context/implementations/derivables/execution-context/execution-context.js";
 import { LOG_LEVEL } from "@/log/contracts/_module-exports.js";
@@ -33,9 +33,10 @@ describe(
             transport1 = new NoOpLogTransport();
             transport2 = new NoOpLogTransport();
 
-            const container = new Container({ executionContext });
-            container.registerFactory({
-                token: LogResolver,
+            const container = new Container({
+                adapter: new EagerContainerAdapter({}),
+            });
+            const token = container.registerFactory({
                 factory: () => {
                     return new LogResolver<Transports>({
                         transports: {
@@ -50,11 +51,10 @@ describe(
                     resolver.init();
                 },
                 deps: {},
-                lifetime: LIFETIME.SINGLETON,
             });
             proxyLogResolver = new ProxyLogResolver<Transports>({
                 get: () => {
-                    return container.resolveOrFail(LogResolver);
+                    return container.resolveOrFail(token);
                 },
             });
 

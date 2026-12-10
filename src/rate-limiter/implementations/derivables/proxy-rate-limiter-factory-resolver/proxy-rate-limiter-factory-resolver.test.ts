@@ -1,9 +1,7 @@
 import { beforeEach, describe, expect, test, vi } from "vitest";
 
-import { LIFETIME } from "@/di/contracts/_module-exports.js";
-import { Container } from "@/di/implementations/eager/_module-exports.js";
-import { AlsExecutionContextAdapter } from "@/execution-context/implementations/adapters/als-execution-context-adapter/_module-exports.js";
-import { ExecutionContext } from "@/execution-context/implementations/derivables/execution-context/execution-context.js";
+import { EagerContainerAdapter } from "@/di/implementations/adapters/eager-container-adapter/_module-exports.js";
+import { Container } from "@/di/implementations/derivables/_module-exports.js";
 import { NoOpRateLimiterAdapter } from "@/rate-limiter/implementations/adapters/no-op-rate-limiter-adapter/no-op-rate-limiter-adapter.js";
 import { ProxyRateLimiterFactoryResolver } from "@/rate-limiter/implementations/derivables/proxy-rate-limiter-factory-resolver/proxy-rate-limiter-factory-resolver.js";
 import { RateLimiterFactoryResolver } from "@/rate-limiter/implementations/derivables/rate-limiter-factory-resolver/rate-limiter-factory-resolver.js";
@@ -37,11 +35,8 @@ describe(
 
             serde = new SuperJsonSerde();
 
-            const executionContext = new ExecutionContext(
-                new AlsExecutionContextAdapter(),
-            );
             container = new Container({
-                executionContext,
+                adapter: new EagerContainerAdapter({}),
             });
 
             const adapter1 = new NoOpRateLimiterAdapter();
@@ -50,8 +45,7 @@ describe(
             const adapter2 = new NoOpRateLimiterAdapter();
             getState2 = vi.spyOn(adapter2, "getState");
 
-            container.registerFactory({
-                token: RateLimiterFactoryResolver,
+            const token = container.registerFactory({
                 factory: () => {
                     return new RateLimiterFactoryResolver<Adapters>({
                         adapters: {
@@ -66,11 +60,10 @@ describe(
                     service.init();
                 },
                 deps: {},
-                lifetime: LIFETIME.SINGLETON,
             });
             rateLimiterFactory = new ProxyRateLimiterFactoryResolver<Adapters>({
                 get: () => {
-                    return container.resolveOrFail(RateLimiterFactoryResolver);
+                    return container.resolveOrFail(token);
                 },
             });
 
