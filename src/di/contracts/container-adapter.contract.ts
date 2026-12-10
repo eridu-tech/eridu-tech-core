@@ -19,6 +19,8 @@ import type {
 /**
  * Resolves services from the container.
  *
+ * Any method may throw {@link ValidationDiError} when validation fails.
+ *
  * IMPORT_PATH: `"eridu-tech/di/contracts"`
  * @group Contracts
  */
@@ -65,6 +67,8 @@ export type RegisterFactoryAdapterSettings<
 /**
  * Registers services in the container.
  *
+ * Any method may throw {@link ValidationDiError} when validation fails.
+ *
  * IMPORT_PATH: `"eridu-tech/di/contracts"`
  * @group Contracts
  */
@@ -87,6 +91,8 @@ export type IServiceRegisterAdapter = {
  * The container adapter: service registration, resolution, and lifecycle.
  *
  * `init` is optional; `deInit` is always available.
+ *
+ * Any method may throw {@link ValidationDiError} when validation fails.
  *
  * IMPORT_PATH: `"eridu-tech/di/contracts"`
  * @group Contracts

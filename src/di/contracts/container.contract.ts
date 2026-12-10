@@ -133,6 +133,8 @@ export type RegisterValueSettings<TService = unknown> =
  * The container creates and returns the token for each registration, so a
  * service cannot be registered twice.
  *
+ * Any method may throw {@link ValidationDiError} when validation fails.
+ *
  * IMPORT_PATH: `"eridu-tech/di/contracts"`
  * @group Contracts
  */
@@ -225,6 +227,8 @@ export type OverrideValueSettings<TService = unknown> = OverriderSettingsBase &
 /**
  * Replaces existing registrations, typically for tests.
  *
+ * Any method may throw {@link ValidationDiError} when validation fails.
+ *
  * IMPORT_PATH: `"eridu-tech/di/contracts"`
  * @group Contracts
  */
@@ -253,6 +257,8 @@ export type IServiceOverrider = {
 
 /**
  * Resolves services from a container.
+ *
+ * Any method may throw {@link ValidationDiError} when validation fails.
  *
  * IMPORT_PATH: `"eridu-tech/di/contracts"`
  * @group Contracts
@@ -356,6 +362,8 @@ export type IContainerListeners = {
  * The DI container: registration, resolution, overriding, and lifecycle.
  *
  * Everything registered in the container has a singleton lifetime.
+ *
+ * Any method may throw {@link ValidationDiError} when validation fails.
  *
  * IMPORT_PATH: `"eridu-tech/di/contracts"`
  * @group Contracts
