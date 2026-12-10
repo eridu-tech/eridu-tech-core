@@ -1,6 +1,5 @@
 import { genericToken, LIFETIME } from "eridu-tech/di/contracts";
-import { ProxyEventBusResolver } from "eridu-tech/event-bus/di";
-import { EventBusResolver } from "eridu-tech/event-bus";
+import { EventBusResolver, ProxyEventBusResolver } from "eridu-tech/event-bus";
 import { container } from "./container.js";
 import { memoryEventBusAdapter } from "./memory-event-bus-adapter.js";
 import { redisEventBusAdapter } from "./redis-event-bus-adapter.js";
@@ -24,17 +23,22 @@ container.registerFactory({
             },
             defaultAdapter: "memory",
         }),
-    onInit: async (resolver) => {
-        await resolver.init();
+    onAfterInit: (resolver) => {
+        resolver.init();
     },
     deps: {},
     lifetime: LIFETIME.SINGLETON,
 });
 
-// Create the proxy before container.init()
 export const eventBus = new ProxyEventBusResolver<Adapters, EventMap>({
-    container,
-    resolverToken,
+    get: () => {
+        return container.resolveOrFail(resolverToken);
+    },
+    onAfterInit: (listener) => {
+        container.onAfterInit({ resolver: resolverToken }, async () => {
+            await listener();
+        });
+    },
 });
 
 // Register listeners during application setup, before container.init()

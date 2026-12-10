@@ -3,6 +3,7 @@ export type * from "@/http-router/contracts/http-file.contract.js";
 export type * from "@/http-router/contracts/http-file-collection.contract.js";
 export type * from "@/http-router/contracts/http-handler.contract.js";
 export * from "@/http-router/contracts/http-middleware.contract.js";
+export type * from "@/http-router/contracts/http-req-files.contract.js";
 export type * from "@/http-router/contracts/http-req.contract.js";
 export type * from "@/http-router/contracts/http-res-headers.js";
 export type * from "@/http-router/contracts/http-res.contract.js";
