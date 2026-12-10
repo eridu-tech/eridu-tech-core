@@ -3,14 +3,10 @@
  */
 
 import type {
-    DiToken,
-    IServiceResolver,
-} from "@/di/contracts/_module-exports.js";
-import type {
     BaseEventMap,
-    IEventBusResolver,
     IEventDispatcher,
 } from "@/event-bus/contracts/_module-exports.js";
+import type { ProxyEventBusResolverSettings } from "@/event-bus/implementations/derivables/proxy-event-bus-resolver/proxy-event-bus-resolver.js";
 
 /**
  * @internal
@@ -19,17 +15,14 @@ export class ProxyEventDispatcher<
     TAdapters extends string = string,
     TEventMap extends BaseEventMap = BaseEventMap,
 > implements IEventDispatcher<TEventMap> {
-    readonly #container: Pick<IServiceResolver, "resolveOrFail">;
-    readonly #resolverToken: DiToken<IEventBusResolver<TAdapters, TEventMap>>;
+    readonly #settings: ProxyEventBusResolverSettings<TAdapters, TEventMap>;
     readonly #adapterName: TAdapters | undefined;
 
     constructor(
-        container: Pick<IServiceResolver, "resolveOrFail">,
-        resolverToken: DiToken<IEventBusResolver<TAdapters, TEventMap>>,
+        settings: ProxyEventBusResolverSettings<TAdapters, TEventMap>,
         adapterName: TAdapters | undefined,
     ) {
-        this.#container = container;
-        this.#resolverToken = resolverToken;
+        this.#settings = settings;
         this.#adapterName = adapterName;
     }
 
@@ -37,9 +30,7 @@ export class ProxyEventDispatcher<
         eventName: TEventName,
         event: TEventMap[TEventName],
     ): Promise<void> {
-        const eventBusResolver = this.#container.resolveOrFail(
-            this.#resolverToken,
-        );
+        const eventBusResolver = this.#settings.get();
         await eventBusResolver
             .use(this.#adapterName)
             .dispatch(eventName, event);

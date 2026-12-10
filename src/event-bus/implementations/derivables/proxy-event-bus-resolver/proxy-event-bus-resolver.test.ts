@@ -9,10 +9,10 @@ import {
 } from "@/di/contracts/_module-exports.js";
 import { Container } from "@/di/implementations/eager/_module-exports.js";
 import { MemoryEventBusAdapter } from "@/event-bus/implementations/adapters/memory-event-bus-adapter/_module-exports.js";
-import { EventBusResolver } from "@/event-bus/implementations/derivables/_module-exports.js";
-import { ProxyEventBusResolver } from "@/event-bus/implementations/derivables/di/proxy-event-bus-resolver/proxy-event-bus-resolver.js";
+import { EventBusResolver } from "@/event-bus/implementations/derivables/event-bus-resolver/event-bus-resolver.js";
+import { ProxyEventBusResolver } from "@/event-bus/implementations/derivables/proxy-event-bus-resolver/proxy-event-bus-resolver.js";
 import { AlsExecutionContextAdapter } from "@/execution-context/implementations/adapters/als-execution-context-adapter/_module-exports.js";
-import { ExecutionContext } from "@/execution-context/implementations/derivables/_module-exports.js";
+import { ExecutionContext } from "@/execution-context/implementations/derivables/execution-context/execution-context.js";
 
 import type { Mock } from "vitest";
 
@@ -75,8 +75,17 @@ describe(
                 lifetime: LIFETIME.SINGLETON,
             });
             eventBus = new ProxyEventBusResolver<Adapters, Events>({
-                container,
-                resolverToken,
+                get: () => {
+                    return container.resolveOrFail(resolverToken);
+                },
+                onAfterInit: (listener) => {
+                    container.onAfterInit(
+                        { resolver: resolverToken },
+                        async () => {
+                            await listener();
+                        },
+                    );
+                },
             });
         });
 
