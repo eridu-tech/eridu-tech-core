@@ -1,12 +1,12 @@
 import { beforeEach, describe, expect, test, vi } from "vitest";
 
 import { NoOpCacheAdapter } from "@/cache/implementations/adapters/no-op-cache-adapter/no-op-cache-adapter.js";
-import { CacheResolver } from "@/cache/implementations/derivables/_module-exports.js";
-import { ProxyCacheResolver } from "@/cache/implementations/derivables/di/proxy-cache-resolver/proxy-cache-resolver.js";
+import { CacheResolver } from "@/cache/implementations/derivables/cache-resolver/cache-resolver.js";
+import { ProxyCacheResolver } from "@/cache/implementations/derivables/proxy-cache-resolver/proxy-cache-resolver.js";
 import { LIFETIME } from "@/di/contracts/_module-exports.js";
 import { Container } from "@/di/implementations/eager/_module-exports.js";
 import { AlsExecutionContextAdapter } from "@/execution-context/implementations/adapters/als-execution-context-adapter/_module-exports.js";
-import { ExecutionContext } from "@/execution-context/implementations/derivables/_module-exports.js";
+import { ExecutionContext } from "@/execution-context/implementations/derivables/execution-context/execution-context.js";
 
 import type { Mock } from "vitest";
 
@@ -61,8 +61,9 @@ describe(
                 lifetime: LIFETIME.SINGLETON,
             });
             cache = new ProxyCacheResolver<Adapters>({
-                container,
-                resolverToken: CacheResolver,
+                get: () => {
+                    return container.resolveOrFail(CacheResolver);
+                },
             });
 
             await container.init();

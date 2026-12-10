@@ -2,12 +2,8 @@
  * @module Cache
  */
 
-import type { ICacheResolver } from "@/cache/contracts/cache-resolver.contract.js";
 import type { ICache } from "@/cache/contracts/cache.contract.js";
-import type {
-    DiToken,
-    IServiceResolver,
-} from "@/di/contracts/_module-exports.js";
+import type { ProxyCacheResolverSettings } from "@/cache/implementations/derivables/proxy-cache-resolver/proxy-cache-resolver.js";
 import type { ITimeSpan } from "@/time-span/contracts/time-span.contract.js";
 import type { AsyncLazyable, NoneFunc } from "@/utilities/_module-exports.js";
 
@@ -18,24 +14,19 @@ export class ProxyCache<
     TAdapters extends string = string,
     TType = unknown,
 > implements ICache<TType> {
-    readonly #container: Pick<IServiceResolver, "resolveOrFail">;
-    readonly #resolverToken: DiToken<ICacheResolver<TAdapters, TType>>;
+    readonly #settings: ProxyCacheResolverSettings<TAdapters, TType>;
     readonly #adapterName: TAdapters | undefined;
 
     constructor(
-        container: Pick<IServiceResolver, "resolveOrFail">,
-        resolverToken: DiToken<ICacheResolver<TAdapters, TType>>,
+        settings: ProxyCacheResolverSettings<TAdapters, TType>,
         adapterName: TAdapters | undefined,
     ) {
-        this.#container = container;
-        this.#resolverToken = resolverToken;
+        this.#settings = settings;
         this.#adapterName = adapterName;
     }
 
     #getCache(): ICache<TType> {
-        const cacheResolver = this.#container.resolveOrFail(
-            this.#resolverToken,
-        );
+        const cacheResolver = this.#settings.get();
         return cacheResolver.use(this.#adapterName);
     }
 

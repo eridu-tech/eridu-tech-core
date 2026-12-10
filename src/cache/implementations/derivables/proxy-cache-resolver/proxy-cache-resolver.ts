@@ -2,50 +2,43 @@
  * @module Cache
  */
 
-import { ProxyCache } from "@/cache/implementations/derivables/di/proxy-cache-resolver/proxy-cache.js";
+import { ProxyCache } from "@/cache/implementations/derivables/proxy-cache-resolver/proxy-cache.js";
 
 import type { ICacheResolver } from "@/cache/contracts/cache-resolver.contract.js";
 import type { ICache } from "@/cache/contracts/cache.contract.js";
-import type {
-    DiToken,
-    IServiceResolver,
-} from "@/di/contracts/_module-exports.js";
 import type { ITimeSpan } from "@/time-span/contracts/time-span.contract.js";
-import type { AsyncLazyable, NoneFunc } from "@/utilities/_module-exports.js";
+import type {
+    AsyncLazyable,
+    NoneFunc,
+    ProxyResolverSettings,
+} from "@/utilities/_module-exports.js";
 
 /**
  * Settings used to construct a {@link ProxyCacheResolver}.
  *
- * `container` resolves `resolverToken` on every operation, so register
- * the service as a `SINGLETON` when possible.
+ * `get` is invoked to obtain the underlying resolver on every operation.
  *
- * IMPORT_PATH: `"eridu-tech/cache/di"`
+ * IMPORT_PATH: `"eridu-tech/cache"`
  * @group Derivables
  */
 export type ProxyCacheResolverSettings<
     TAdapters extends string = string,
     TType = unknown,
-> = {
-    container: Pick<IServiceResolver, "resolveOrFail">;
-    resolverToken: DiToken<ICacheResolver<TAdapters, TType>>;
-};
+> = ProxyResolverSettings<ICacheResolver<TAdapters, TType>>;
 
 /**
  * An {@link ICacheResolver} and {@link ICache} that delegate to a cache
- * resolver registered in a DI container.
+ * resolver resolved through the `get` callback.
  *
- * The container resolves `resolverToken` on every operation. Register the
- * service as a `SINGLETON` when possible: `SCOPED` registrations must be
- * used inside `IContainer.run()`, and `TRANSIENT` registrations create a
- * new resolver per operation, so cached values are not shared between calls.
+ * This class can be used as a container proxy.
  *
- * `use()` returns a lightweight {@link ICache} that resolves the container on
+ * `use()` returns a lightweight {@link ICache} that resolves the resolver on
  * each call.
  *
  * @template TAdapters - Union type of the registered adapter names.
  * @template TType - The type of values cached.
  *
- * IMPORT_PATH: `"eridu-tech/cache/di"`
+ * IMPORT_PATH: `"eridu-tech/cache"`
  * @group Derivables
  */
 export class ProxyCacheResolver<
@@ -54,20 +47,14 @@ export class ProxyCacheResolver<
 >
     implements ICache<TType>, ICacheResolver<TAdapters, TType>
 {
-    readonly #container: Pick<IServiceResolver, "resolveOrFail">;
-    readonly #resolverToken: DiToken<ICacheResolver<TAdapters, TType>>;
+    readonly #settings: ProxyCacheResolverSettings<TAdapters, TType>;
 
     constructor(settings: ProxyCacheResolverSettings<TAdapters, TType>) {
-        this.#container = settings.container;
-        this.#resolverToken = settings.resolverToken;
+        this.#settings = settings;
     }
 
     use(adapterName?: TAdapters): ICache<TType> {
-        return new ProxyCache(
-            this.#container,
-            this.#resolverToken,
-            adapterName,
-        );
+        return new ProxyCache(this.#settings, adapterName);
     }
 
     exists(key: string): Promise<boolean> {
