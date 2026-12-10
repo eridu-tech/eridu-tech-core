@@ -9,8 +9,6 @@ import type {
     IContainerListener,
     RegisterFactorySettings,
     RegisterValueSettings,
-    ServiceFactory,
-    ServiceListeners,
     ToTokenDeps,
     IContainerAdapter,
     OverrideFactorySettings,
