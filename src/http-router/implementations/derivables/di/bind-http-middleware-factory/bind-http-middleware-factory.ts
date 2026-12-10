@@ -4,7 +4,6 @@
 
 import {
     callInvocable,
-    isClass,
     isInvocable,
     UnexpectedError,
 } from "@/utilities/_module-exports.js";
@@ -14,13 +13,6 @@ import type {
     HttpMiddleware,
     HttpMiddlewareFn,
 } from "@/http-router/contracts/_module-exports.js";
-
-function tokenToString(token: DiToken): string {
-    if (isClass(token)) {
-        return token.name;
-    }
-    return token.description;
-}
 
 /**
  * Creates a binder that turns a DI-registered middleware into an
@@ -45,9 +37,7 @@ export function bindHttpMiddlewareFactory(container: IContainer) {
 
             if (!isInvocable(middleware)) {
                 throw UnexpectedError.create(
-                    `Http middleware registered under token "${tokenToString(
-                        token,
-                    )}" is not invocable`,
+                    `Http middleware registered under token "${token.label}" is not invocable`,
                 );
             }
 
