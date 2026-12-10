@@ -208,12 +208,20 @@
             "import": "./dist/config-accessor/contracts/_module-exports.js"
         },
         "./di": {
-            "types": "./dist/di/implementations/eager/_module-exports.d.ts",
-            "import": "./dist/di/implementations/eager/_module-exports.js"
+            "types": "./dist/di/implementations/derivables/_module-exports.d.ts",
+            "import": "./dist/di/implementations/derivables/_module-exports.js"
         },
         "./di/contracts": {
             "types": "./dist/di/contracts/_module-exports.d.ts",
             "import": "./dist/di/contracts/_module-exports.js"
+        },
+        "./di/eager-container-adapter": {
+            "types": "./dist/di/implementations/adapters/eager-container-adapter/_module-exports.d.ts",
+            "import": "./dist/di/implementations/adapters/eager-container-adapter/_module-exports.js"
+        },
+        "./di/lazy-container-adapter": {
+            "types": "./dist/di/implementations/adapters/lazy-container-adapter/_module-exports.d.ts",
+            "import": "./dist/di/implementations/adapters/lazy-container-adapter/_module-exports.js"
         },
         "./env-accessor": {
             "types": "./dist/env-accessor/implementations/_module-exports.d.ts",
