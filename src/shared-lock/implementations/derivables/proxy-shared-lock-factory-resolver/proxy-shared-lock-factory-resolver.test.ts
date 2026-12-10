@@ -3,11 +3,11 @@ import { beforeEach, describe, expect, test, vi } from "vitest";
 import { LIFETIME } from "@/di/contracts/_module-exports.js";
 import { Container } from "@/di/implementations/eager/_module-exports.js";
 import { AlsExecutionContextAdapter } from "@/execution-context/implementations/adapters/als-execution-context-adapter/_module-exports.js";
-import { ExecutionContext } from "@/execution-context/implementations/derivables/_module-exports.js";
+import { ExecutionContext } from "@/execution-context/implementations/derivables/execution-context/execution-context.js";
 import { SuperJsonSerde } from "@/serde/implementations/super-json-serde/_module-exports.js";
 import { MemorySharedLockAdapter } from "@/shared-lock/implementations/adapters/memory-shared-lock-adapter/_module-exports.js";
-import { SharedLockFactoryResolver } from "@/shared-lock/implementations/derivables/_module-exports.js";
-import { ProxySharedLockFactoryResolver } from "@/shared-lock/implementations/derivables/di/proxy-shared-lock-factory-resolver/proxy-shared-lock-factory-resolver.js";
+import { ProxySharedLockFactoryResolver } from "@/shared-lock/implementations/derivables/proxy-shared-lock-factory-resolver/proxy-shared-lock-factory-resolver.js";
+import { SharedLockFactoryResolver } from "@/shared-lock/implementations/derivables/shared-lock-factory-resolver/shared-lock-factory-resolver.js";
 import { sharedLockFactorySerdeTestSuite } from "@/shared-lock/implementations/test-utilities/_module-exports.js";
 
 import type { Mock } from "vitest";
@@ -67,8 +67,9 @@ describe(
                 lifetime: LIFETIME.SINGLETON,
             });
             sharedLockFactory = new ProxySharedLockFactoryResolver<Adapters>({
-                container,
-                resolverToken: SharedLockFactoryResolver,
+                get: () => {
+                    return container.resolveOrFail(SharedLockFactoryResolver);
+                },
             });
 
             await container.init();

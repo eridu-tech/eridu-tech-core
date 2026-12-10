@@ -1,5 +1,7 @@
-import { SharedLockFactoryResolver } from "eridu-tech/shared-lock";
-import { ProxySharedLockFactoryResolver } from "eridu-tech/shared-lock/di";
+import {
+    SharedLockFactoryResolver,
+    ProxySharedLockFactoryResolver,
+} from "eridu-tech/shared-lock";
 import { container } from "./container.js";
 import { memorySharedLockAdapter } from "./memory-shared-lock-adapter.js";
 import { redisSharedLockAdapter } from "./redis-shared-lock-adapter.js";
@@ -14,17 +16,17 @@ const sharedLockFactoryResolver = new SharedLockFactoryResolver<Adapters>({
     defaultAdapter: "memory",
 });
 
-await sharedLockFactoryResolver.init();
+sharedLockFactoryResolver.init();
 
 container.registerValue({
     token: SharedLockFactoryResolver,
     value: sharedLockFactoryResolver,
 });
 
-// Create the proxy before container.init()
 export const sharedLockFactory = new ProxySharedLockFactoryResolver<Adapters>({
-    container,
-    resolverToken: SharedLockFactoryResolver,
+    get: () => {
+        return container.resolveOrFail(SharedLockFactoryResolver);
+    },
 });
 
 await container.init();

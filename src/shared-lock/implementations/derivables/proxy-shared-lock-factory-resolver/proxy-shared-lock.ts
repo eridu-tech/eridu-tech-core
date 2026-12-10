@@ -10,15 +10,11 @@ import {
 } from "@/utilities/_module-exports.js";
 
 import type {
-    DiToken,
-    IServiceResolver,
-} from "@/di/contracts/_module-exports.js";
-import type {
     ISharedLock,
-    ISharedLockFactoryResolver,
     ISharedLockState,
     SharedLockFactoryCreateSettings,
 } from "@/shared-lock/contracts/_module-exports.js";
+import type { ProxySharedLockFactoryResolverSettings } from "@/shared-lock/implementations/derivables/proxy-shared-lock-factory-resolver/proxy-shared-lock-factory-resolver.js";
 import type { ITimeSpan } from "@/time-span/contracts/time-span.contract.js";
 import type { AsyncLazy } from "@/utilities/_module-exports.js";
 
@@ -30,30 +26,31 @@ export class ProxySharedLock<
 > implements ISharedLock {
     #sharedLock: ISharedLock | null = null;
 
-    readonly #container: Pick<IServiceResolver, "resolveOrFail">;
-    readonly #resolverToken: DiToken<ISharedLockFactoryResolver<TAdapters>>;
+    readonly #settings: Pick<
+        Required<ProxySharedLockFactoryResolverSettings<TAdapters>>,
+        "get"
+    >;
     readonly #adapterName: TAdapters | undefined;
     readonly #resourceKey: string;
     readonly #createSettings: Required<SharedLockFactoryCreateSettings>;
 
     constructor(
-        container: Pick<IServiceResolver, "resolveOrFail">,
-        resolverToken: DiToken<ISharedLockFactoryResolver<TAdapters>>,
+        settings: Pick<
+            Required<ProxySharedLockFactoryResolverSettings<TAdapters>>,
+            "get"
+        >,
         adapterName: TAdapters | undefined,
         resourceKey: string,
         createSettings: Required<SharedLockFactoryCreateSettings>,
     ) {
-        this.#container = container;
-        this.#resolverToken = resolverToken;
+        this.#settings = settings;
         this.#adapterName = adapterName;
         this.#resourceKey = resourceKey;
         this.#createSettings = createSettings;
     }
 
     #getSharedLock(): ISharedLock {
-        const factoryResolver = this.#container.resolveOrFail(
-            this.#resolverToken,
-        );
+        const factoryResolver = this.#settings.get();
         if (this.#sharedLock === null) {
             this.#sharedLock = factoryResolver
                 .use(this.#adapterName)
