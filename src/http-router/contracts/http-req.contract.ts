@@ -4,8 +4,6 @@
 
 import {
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    NotFoundFileHttpError,
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     ValidationFileHttpError,
 } from "@/http-router/contracts/http.errors.js";
 
@@ -20,7 +18,7 @@ import type {
     CoercibleStringInputs,
     CoercibleMultiStringInputs,
 } from "@/http-router/contracts/_shared.js";
-import type { IHttpFileCollection } from "@/http-router/contracts/http-file-collection.contract.js";
+import type { IHttpReqFiles } from "@/http-router/contracts/http-req-files.contract.js";
 import type {
     StrIntellisense,
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -45,44 +43,6 @@ export type HttpMethod = StrIntellisense<
     | "TRACE"
     | "CONNECT"
 >;
-
-/**
- * The validated file collections of a request, keyed by file field name and
- * produced by {@link IHttpReq.files | files()}.
- *
- * Iterating it yields `[field, fileCollection]` pairs.
- *
- * @typeParam TFields - The declared file field names.
- *
- * IMPORT_PATH: `"eridu-tech/http-router/contracts"`
- * @group Contracts
- */
-export type IHttpReqFiles<TFields extends string = string> = Iterable<
-    [field: TFields, fileCollection: IHttpFileCollection]
-> & {
-    /**
-     * Returns the file collection of the given field, or `null` when the field
-     * has no uploaded files.
-     *
-     * @param field - The name of the file field.
-     */
-    get(field: TFields): IHttpFileCollection | null;
-
-    /**
-     * Returns the file collection of the given field.
-     *
-     * @param field - The name of the file field.
-     * @throws {NotFoundFileHttpError} when the field has no uploaded files.
-     */
-    getOrFail(field: TFields): IHttpFileCollection;
-
-    /**
-     * Whether the given field has uploaded files.
-     *
-     * @param field - The name of the file field.
-     */
-    has(field: TFields): boolean;
-};
 
 /**
  * Represents an incoming HTTP request with typed access to all request data.
@@ -136,17 +96,15 @@ export type IHttpReq = AsyncIterable<unknown> & {
     ): TCookies;
 
     /**
-     * Parses the request body as JSON.
-     */
-    json(): Promise<unknown>;
-    /**
      * Parses the request body and validates it with the given schema.
      *
      * @param schema - The schema used to validate the parsed body.
      *
      * @throws {ValidationError}
      */
-    json<TJSon>(schema: StandardSchemaV1<unknown, TJSon>): Promise<TJSon>;
+    json<TJSon = unknown>(
+        schema?: StandardSchemaV1<unknown, TJSon>,
+    ): Promise<TJSon>;
 
     /**
      * Returns the path parameters as a record of parameter name to value.

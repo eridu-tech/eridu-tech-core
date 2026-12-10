@@ -188,9 +188,9 @@ export class HttpReq implements IHttpReq {
         return this.#json;
     }
 
-    json(): Promise<unknown>;
-    json<TJSon>(schema: StandardSchemaV1<unknown, TJSon>): Promise<TJSon>;
-    async json(schema?: StandardSchemaV1): Promise<unknown> {
+    async json<TJSon = unknown>(
+        schema?: StandardSchemaV1<unknown, TJSon>,
+    ): Promise<TJSon> {
         return getJson(await this.#ensureJson(), schema);
     }
 
