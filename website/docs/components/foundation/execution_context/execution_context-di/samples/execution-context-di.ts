@@ -1,7 +1,9 @@
 import { genericToken, LIFETIME } from "eridu-tech/di/contracts";
-import { ExecutionContext } from "eridu-tech/execution-context";
+import {
+    ExecutionContext,
+    ProxyExecutionContext,
+} from "eridu-tech/execution-context";
 import { AlsExecutionContextAdapter } from "eridu-tech/execution-context/als-execution-context-adapter";
-import { ProxyExecutionContext } from "eridu-tech/execution-context/di";
 import { container } from "./container.js";
 
 import type { IExecutionContext } from "eridu-tech/execution-context/contracts";
@@ -16,10 +18,10 @@ container.registerFactory({
     lifetime: LIFETIME.SINGLETON,
 });
 
-// Create the proxy before container.init()
 export const executionContext = new ProxyExecutionContext({
-    container,
-    executionContextToken,
+    get: () => {
+        return container.resolveOrFail(executionContextToken);
+    },
 });
 
 await container.init();

@@ -1,5 +1,7 @@
-import { CircuitBreakerFactoryResolver } from "eridu-tech/circuit-breaker";
-import { ProxyCircuitBreakerFactoryResolver } from "eridu-tech/circuit-breaker/di";
+import {
+    CircuitBreakerFactoryResolver,
+    ProxyCircuitBreakerFactoryResolver,
+} from "eridu-tech/circuit-breaker";
 import { container } from "./container.js";
 import { memoryCircuitBreakerAdapter } from "./memory-circuit-breaker-adapter.js";
 import { redisCircuitBreakerAdapter } from "./redis-circuit-breaker-adapter.js";
@@ -18,18 +20,18 @@ const circuitBreakerFactoryResolver =
         defaultAdapter: "memory",
     });
 
-await circuitBreakerFactoryResolver.init();
+circuitBreakerFactoryResolver.init();
 
 container.registerValue({
     token: CircuitBreakerFactoryResolver,
     value: circuitBreakerFactoryResolver,
 });
 
-// Create the proxy before container.init()
 export const circuitBreakerFactory =
     new ProxyCircuitBreakerFactoryResolver<Adapters>({
-        container,
-        resolverToken: CircuitBreakerFactoryResolver,
+        get: () => {
+            return container.resolveOrFail(CircuitBreakerFactoryResolver);
+        },
     });
 
 await container.init();

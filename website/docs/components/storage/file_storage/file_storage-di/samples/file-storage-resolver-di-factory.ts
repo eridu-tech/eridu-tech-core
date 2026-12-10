@@ -1,5 +1,7 @@
-import { FileStorageResolver } from "eridu-tech/file-storage";
-import { ProxyFileStorageResolver } from "eridu-tech/file-storage/di";
+import {
+    FileStorageResolver,
+    ProxyFileStorageResolver,
+} from "eridu-tech/file-storage";
 import { container } from "./container.js";
 import { fsFileStorageAdapter } from "./fs-file-storage-adapter.js";
 import { memoryFileStorageAdapter } from "./memory-file-storage-adapter.js";
@@ -14,17 +16,17 @@ const fileStorageResolver = new FileStorageResolver<Adapters>({
     defaultAdapter: "memory",
 });
 
-await fileStorageResolver.init();
+fileStorageResolver.init();
 
 container.registerValue({
     token: FileStorageResolver,
     value: fileStorageResolver,
 });
 
-// Create the proxy before container.init()
 export const fileStorage = new ProxyFileStorageResolver<Adapters>({
-    container,
-    resolverToken: FileStorageResolver,
+    get: () => {
+        return container.resolveOrFail(FileStorageResolver);
+    },
 });
 
 await container.init();
