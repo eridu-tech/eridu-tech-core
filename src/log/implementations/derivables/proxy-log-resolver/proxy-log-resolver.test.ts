@@ -3,10 +3,10 @@ import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { LIFETIME } from "@/di/contracts/_module-exports.js";
 import { Container } from "@/di/implementations/eager/_module-exports.js";
 import { AlsExecutionContextAdapter } from "@/execution-context/implementations/adapters/als-execution-context-adapter/_module-exports.js";
-import { ExecutionContext } from "@/execution-context/implementations/derivables/_module-exports.js";
+import { ExecutionContext } from "@/execution-context/implementations/derivables/execution-context/execution-context.js";
 import { LOG_LEVEL } from "@/log/contracts/_module-exports.js";
-import { LogResolver } from "@/log/implementations/derivables/_module-exports.js";
-import { ProxyLogResolver } from "@/log/implementations/derivables/di/proxy-log-resolver/proxy-log-resolver.js";
+import { LogResolver } from "@/log/implementations/derivables/log-resolver/log-resolver.js";
+import { ProxyLogResolver } from "@/log/implementations/derivables/proxy-log-resolver/proxy-log-resolver.js";
 import { NoOpLogTransport } from "@/log/implementations/transports/no-op-log-transport/_module-exports.js";
 import { TimeSpan } from "@/time-span/implementations/_module-exports.js";
 
@@ -53,8 +53,9 @@ describe(
                 lifetime: LIFETIME.SINGLETON,
             });
             proxyLogResolver = new ProxyLogResolver<Transports>({
-                container,
-                resolverToken: LogResolver,
+                get: () => {
+                    return container.resolveOrFail(LogResolver);
+                },
             });
 
             await container.init();

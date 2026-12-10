@@ -3,38 +3,34 @@
  */
 
 import type {
-    DiToken,
-    IServiceResolver,
-} from "@/di/contracts/_module-exports.js";
-import type {
     FailureLogExtraInfo,
     ILog,
-    ILogResolver,
     LogExtraInfo,
     RunLogSettings,
 } from "@/log/contracts/_module-exports.js";
+import type { ProxyLogResolverSettings } from "@/log/implementations/derivables/proxy-log-resolver/proxy-log-resolver.js";
 import type { Lazy } from "@/utilities/_module-exports.js";
 
 /**
  * @internal
  */
 export class ProxyLog<TTransports extends string = string> implements ILog {
-    readonly #container: Pick<IServiceResolver, "resolveOrFail">;
-    readonly #resolverToken: DiToken<ILogResolver<TTransports>>;
+    readonly #settings: Pick<
+        Required<ProxyLogResolverSettings<TTransports>>,
+        "get"
+    >;
     readonly #transportName: TTransports | undefined;
 
     constructor(
-        container: Pick<IServiceResolver, "resolveOrFail">,
-        resolverToken: DiToken<ILogResolver<TTransports>>,
+        settings: ProxyLogResolverSettings<TTransports>,
         transportName: TTransports | undefined,
     ) {
-        this.#container = container;
-        this.#resolverToken = resolverToken;
+        this.#settings = settings;
         this.#transportName = transportName;
     }
 
     #getLogger(): ILog {
-        const logResolver = this.#container.resolveOrFail(this.#resolverToken);
+        const logResolver = this.#settings.get();
         return logResolver.use(this.#transportName);
     }
 
