@@ -3,15 +3,11 @@
  */
 
 import type {
-    DiToken,
-    IServiceResolver,
-} from "@/di/contracts/_module-exports.js";
-import type {
-    ITransactionContextResolver,
     ITransactionRunner,
     TransactionRunSettings,
     TransactionStreamSettings,
 } from "@/transaction-context/contracts/_module-exports.js";
+import type { ProxyTransactionContextResolverSettings } from "@/transaction-context/implementations/derivables/proxy-transaction-context-resolver/proxy-transaction-context-resolver.js";
 
 /**
  * @internal
@@ -19,17 +15,17 @@ import type {
 export class ProxyTransactionRunner<
     TAdapters extends string = string,
 > implements ITransactionRunner {
-    readonly #container: Pick<IServiceResolver, "resolveOrFail">;
-    readonly #resolverToken: DiToken<ITransactionContextResolver<TAdapters>>;
+    readonly #settings: ProxyTransactionContextResolverSettings<TAdapters>;
     readonly #adapterName: TAdapters | undefined;
 
     constructor(
-        container: Pick<IServiceResolver, "resolveOrFail">,
-        resolverToken: DiToken<ITransactionContextResolver<TAdapters>>,
+        settings: Pick<
+            Required<ProxyTransactionContextResolverSettings<TAdapters>>,
+            "get"
+        >,
         adapterName: TAdapters | undefined,
     ) {
-        this.#container = container;
-        this.#resolverToken = resolverToken;
+        this.#settings = settings;
         this.#adapterName = adapterName;
     }
 
@@ -46,9 +42,7 @@ export class ProxyTransactionRunner<
     }
 
     #getRunner(): ITransactionRunner {
-        const transactionContextResolver = this.#container.resolveOrFail(
-            this.#resolverToken,
-        );
+        const transactionContextResolver = this.#settings.get();
         return transactionContextResolver.use(this.#adapterName);
     }
 }

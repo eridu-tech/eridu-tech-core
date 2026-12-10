@@ -3,10 +3,10 @@ import { beforeEach, describe, expect, test, vi } from "vitest";
 import { LIFETIME } from "@/di/contracts/_module-exports.js";
 import { Container } from "@/di/implementations/eager/_module-exports.js";
 import { AlsExecutionContextAdapter } from "@/execution-context/implementations/adapters/als-execution-context-adapter/_module-exports.js";
-import { ExecutionContext } from "@/execution-context/implementations/derivables/_module-exports.js";
+import { ExecutionContext } from "@/execution-context/implementations/derivables/execution-context/execution-context.js";
 import { NoOpTransactionAdapter } from "@/transaction-context/implementations/adapters/no-op-transaction-adapter/no-op-transaction-adapter.js";
-import { TransactionContextResolver } from "@/transaction-context/implementations/derivables/_module-exports.js";
-import { ProxyTransactionContextResolver } from "@/transaction-context/implementations/derivables/di/proxy-transaction-context-resolver/proxy-transaction-context-resolver.js";
+import { ProxyTransactionContextResolver } from "@/transaction-context/implementations/derivables/proxy-transaction-context-resolver/proxy-transaction-context-resolver.js";
+import { TransactionContextResolver } from "@/transaction-context/implementations/derivables/transaction-context-resolver/transaction-context-resolver.js";
 
 import type { Mock } from "vitest";
 
@@ -57,8 +57,9 @@ describe(
                 lifetime: LIFETIME.SINGLETON,
             });
             transactionContext = new ProxyTransactionContextResolver<Adapters>({
-                container,
-                resolverToken: TransactionContextResolver,
+                get: () => {
+                    return container.resolveOrFail(TransactionContextResolver);
+                },
             });
 
             await container.init();

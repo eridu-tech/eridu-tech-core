@@ -1,6 +1,8 @@
 import { genericToken, LIFETIME } from "eridu-tech/di/contracts";
-import { ProxyTransactionContextResolver } from "eridu-tech/transaction-context/di";
-import { TransactionContextResolver } from "eridu-tech/transaction-context";
+import {
+    ProxyTransactionContextResolver,
+    TransactionContextResolver,
+} from "eridu-tech/transaction-context";
 import { container, executionContext } from "./container.js";
 import { mongodbTransactionAdapter } from "./mongodb-transaction-adapter.js";
 import { sqliteTransactionAdapter } from "./sqlite-transaction-adapter.js";
@@ -22,18 +24,18 @@ container.registerFactory({
             defaultAdapter: "primary",
             executionContext,
         }),
-    onInit: async (resolver) => {
-        await resolver.init();
+    onAfterInit: (resolver) => {
+        resolver.init();
     },
     deps: {},
     lifetime: LIFETIME.SINGLETON,
 });
 
-// Create the proxy before container.init()
 export const transactionContext = new ProxyTransactionContextResolver<Adapters>(
     {
-        container,
-        resolverToken,
+        get: () => {
+            return container.resolveOrFail(resolverToken);
+        },
     },
 );
 

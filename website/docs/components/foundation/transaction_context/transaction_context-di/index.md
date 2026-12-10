@@ -14,16 +14,16 @@ keywords:
 
 # DI Integration
 
-The `ProxyTransactionContextResolver` class provides an [`ITransactionContextResolver`](../transaction_context_resolver/index.md) whose underlying resolver is resolved from a [DI container](../../di/index.md).
+The `ProxyTransactionContextResolver` class provides an [`ITransactionContextResolver`](../transaction_context_resolver/index.md) whose underlying resolver is obtained through a caller-provided `get` callback.
 
 The proxy supports the `ITransactionContextResolver` operations:
 
-- `use(adapterName?)` returns a transaction runner that resolves the resolver from the container for each operation.
+- `use(adapterName?)` returns a transaction runner that resolves the resolver through the `get` callback for each operation.
 - `run(...)` delegates to the default adapter's transaction runner.
 - `runStream(...)` delegates to the default adapter's transaction runner and returns the resulting `ReadableStream`.
-- `afterCommit(asyncInvocable, settings?)` resolves the resolver from the container and delegates to it.
+- `afterCommit(asyncInvocable, settings?)` resolves the resolver through the `get` callback and delegates to it.
 
-The proxy resolves the resolver lazily, so it supports the container's configured lifetimes. Scoped registrations must be used inside `container.run()`. Initialize the resolver from the container before using it.
+The proxy resolves the resolver lazily on each operation, so initialize the resolver before using it.
 
 ## Initial configuration
 
