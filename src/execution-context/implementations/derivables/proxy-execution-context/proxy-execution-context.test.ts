@@ -7,8 +7,8 @@ import {
     NotFoundExecutionContextError,
 } from "@/execution-context/contracts/_module-exports.js";
 import { AlsExecutionContextAdapter } from "@/execution-context/implementations/adapters/als-execution-context-adapter/als-execution-context-adapter.js";
-import { ProxyExecutionContext } from "@/execution-context/implementations/derivables/di/proxy-execution-context/proxy-execution-context.js";
 import { ExecutionContext } from "@/execution-context/implementations/derivables/execution-context/execution-context.js";
+import { ProxyExecutionContext } from "@/execution-context/implementations/derivables/proxy-execution-context/proxy-execution-context.js";
 
 describe(
     "class: ProxyExecutionContext",
@@ -36,8 +36,9 @@ describe(
                 lifetime: LIFETIME.SINGLETON,
             });
             executionContext = new ProxyExecutionContext({
-                container,
-                resolverToken: ExecutionContext,
+                get: () => {
+                    return container.resolveOrFail(ExecutionContext);
+                },
             });
 
             await container.init();
