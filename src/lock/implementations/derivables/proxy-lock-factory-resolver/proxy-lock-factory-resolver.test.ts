@@ -3,10 +3,10 @@ import { beforeEach, describe, expect, test, vi } from "vitest";
 import { LIFETIME } from "@/di/contracts/_module-exports.js";
 import { Container } from "@/di/implementations/eager/_module-exports.js";
 import { AlsExecutionContextAdapter } from "@/execution-context/implementations/adapters/als-execution-context-adapter/_module-exports.js";
-import { ExecutionContext } from "@/execution-context/implementations/derivables/_module-exports.js";
+import { ExecutionContext } from "@/execution-context/implementations/derivables/execution-context/execution-context.js";
 import { MemoryLockAdapter } from "@/lock/implementations/adapters/memory-lock-adapter/_module-exports.js";
-import { LockFactoryResolver } from "@/lock/implementations/derivables/_module-exports.js";
-import { ProxyLockFactoryResolver } from "@/lock/implementations/derivables/di/proxy-lock-factory-resolver/proxy-lock-factory-resolver.js";
+import { LockFactoryResolver } from "@/lock/implementations/derivables/lock-factory-resolver/lock-factory-resolver.js";
+import { ProxyLockFactoryResolver } from "@/lock/implementations/derivables/proxy-lock-factory-resolver/proxy-lock-factory-resolver.js";
 import { lockFactorySerdeTestSuite } from "@/lock/implementations/test-utilities/_module-exports.js";
 import { SuperJsonSerde } from "@/serde/implementations/super-json-serde/_module-exports.js";
 
@@ -66,8 +66,9 @@ describe(
                 lifetime: LIFETIME.SINGLETON,
             });
             lockFactory = new ProxyLockFactoryResolver<Adapters>({
-                container,
-                resolverToken: LockFactoryResolver,
+                get: () => {
+                    return container.resolveOrFail(LockFactoryResolver);
+                },
             });
 
             await container.init();

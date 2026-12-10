@@ -10,15 +10,11 @@ import {
 } from "@/utilities/_module-exports.js";
 
 import type {
-    DiToken,
-    IServiceResolver,
-} from "@/di/contracts/_module-exports.js";
-import type {
     ILock,
-    ILockFactoryResolver,
     ILockState,
     LockFactoryCreateSettings,
 } from "@/lock/contracts/_module-exports.js";
+import type { ProxyLockFactoryResolverSettings } from "@/lock/implementations/derivables/proxy-lock-factory-resolver/proxy-lock-factory-resolver.js";
 import type { ITimeSpan } from "@/time-span/contracts/time-span.contract.js";
 import type { AsyncLazy } from "@/utilities/_module-exports.js";
 
@@ -28,30 +24,31 @@ import type { AsyncLazy } from "@/utilities/_module-exports.js";
 export class ProxyLock<TAdapters extends string = string> implements ILock {
     #lock: ILock | null = null;
 
-    readonly #container: Pick<IServiceResolver, "resolveOrFail">;
-    readonly #resolverToken: DiToken<ILockFactoryResolver<TAdapters>>;
+    readonly #settings: Pick<
+        Required<ProxyLockFactoryResolverSettings<TAdapters>>,
+        "get"
+    >;
     readonly #adapterName: TAdapters | undefined;
     readonly #resourceKey: string;
     readonly #createSettings: Required<LockFactoryCreateSettings>;
 
     constructor(
-        container: Pick<IServiceResolver, "resolveOrFail">,
-        resolverToken: DiToken<ILockFactoryResolver<TAdapters>>,
+        settings: Pick<
+            Required<ProxyLockFactoryResolverSettings<TAdapters>>,
+            "get"
+        >,
         adapterName: TAdapters | undefined,
         resourceKey: string,
         createSettings: Required<LockFactoryCreateSettings>,
     ) {
-        this.#container = container;
-        this.#resolverToken = resolverToken;
+        this.#settings = settings;
         this.#adapterName = adapterName;
         this.#resourceKey = resourceKey;
         this.#createSettings = createSettings;
     }
 
     #getLock(): ILock {
-        const factoryResolver = this.#container.resolveOrFail(
-            this.#resolverToken,
-        );
+        const factoryResolver = this.#settings.get();
         if (this.#lock === null) {
             this.#lock = factoryResolver
                 .use(this.#adapterName)
