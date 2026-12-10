@@ -12,12 +12,12 @@ import type { StandardSchemaV1 } from "@standard-schema/spec";
  *
  * @internal
  */
-export async function getJson(
+export async function getJson<TJSon = unknown>(
     jsonData: unknown,
-    schema?: StandardSchemaV1,
-): Promise<unknown> {
+    schema?: StandardSchemaV1<unknown, TJSon>,
+): Promise<TJSon> {
     if (schema === undefined) {
-        return jsonData;
+        return jsonData as TJSon;
     }
     return await validate(schema, jsonData);
 }
