@@ -2,7 +2,7 @@
  * @module TransactionContext
  */
 
-import { genericToken } from "@/di/contracts/_module-exports.js";
+import { diToken } from "@/di/contracts/_module-exports.js";
 import { TransactionContext } from "@/transaction-context/implementations/derivables/transaction-context/_module.js";
 import { MultiTransactionHooks } from "@/transaction-context/implementations/derivables/transaction-context-resolver/multi-transaction-hooks.js";
 import {
@@ -87,7 +87,7 @@ export class TransactionContextResolver<TAdapters extends string = string>
             const transactionContext = new TransactionContext({
                 adapter,
                 executionContext,
-                token: genericToken<any>(adapterName),
+                token: diToken<any>(adapterName),
             });
             this.#transactionContexts[adapterName] = transactionContext;
         }
