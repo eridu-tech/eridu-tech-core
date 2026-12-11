@@ -56,7 +56,10 @@ export function diToken<TService>(label: string): DiToken<TService> {
 }
 
 /**
- * Callback invoked with a service instance during the container lifecycle.
+ * Callback invoked with the resolved service instance during the container
+ * lifecycle.
+ *
+ * `TService` is awaited, so async services are unwrapped before the call.
  *
  * @typeParam TService - The type of the service passed to the listener.
  *
@@ -64,7 +67,7 @@ export function diToken<TService>(label: string): DiToken<TService> {
  * @group Contracts
  */
 export type ServiceListener<TService = unknown> = Invocable<
-    [service: TService],
+    [service: Awaited<TService>],
     Promisable<void>
 >;
 
@@ -89,7 +92,21 @@ export type ServiceListeners<TService = unknown> = {
 };
 
 /**
- * Settings for registering a service built by a factory.
+ * Identifies a service by a human-readable label.
+ *
+ * IMPORT_PATH: `"eridu-tech/di/contracts"`
+ * @group Contracts
+ */
+export type ServiceLabel = {
+    /**
+     * Human-readable name for the service, used in error messages.
+     */
+    label: string;
+};
+
+/**
+ * The factory part of a registration: the dependency tokens and the factory
+ * that builds the service.
  *
  * @typeParam TService - The type the factory produces.
  * @typeParam TDeps - The dependencies passed to the factory.
@@ -97,10 +114,10 @@ export type ServiceListeners<TService = unknown> = {
  * IMPORT_PATH: `"eridu-tech/di/contracts"`
  * @group Contracts
  */
-export type RegisterFactorySettings<
+export type RegisterFactorySettingsBase<
     TService = unknown,
     TDeps extends Deps = Deps,
-> = ServiceListeners<TService> & {
+> = {
     /**
      * Tokens of the dependencies passed to the factory.
      */
@@ -113,20 +130,52 @@ export type RegisterFactorySettings<
 };
 
 /**
+ * Settings for registering a service built by a factory.
+ *
+ * Combines the service label, optional lifecycle listeners, and the factory
+ * settings.
+ *
+ * @typeParam TService - The type the factory produces.
+ * @typeParam TDeps - The dependencies passed to the factory.
+ *
+ * IMPORT_PATH: `"eridu-tech/di/contracts"`
+ * @group Contracts
+ */
+export type RegisterFactorySettings<
+    TService = unknown,
+    TDeps extends Deps = Deps,
+> = ServiceLabel &
+    ServiceListeners<TService> &
+    RegisterFactorySettingsBase<TService, TDeps>;
+
+/**
+ * The value part of a registration: the pre-constructed service.
+ *
+ * @typeParam TService - The type of the registered value.
+ *
+ * IMPORT_PATH: `"eridu-tech/di/contracts"`
+ * @group Contracts
+ */
+export type RegisterValueSettingsBase<TService = unknown> = {
+    /**
+     * The value to register.
+     */
+    value: TService;
+};
+
+/**
  * Settings for registering a pre-constructed value.
+ *
+ * Combines the service label, optional lifecycle listeners, and the value.
  *
  * @typeParam TService - The type of the value.
  *
  * IMPORT_PATH: `"eridu-tech/di/contracts"`
  * @group Contracts
  */
-export type RegisterValueSettings<TService = unknown> =
-    ServiceListeners<TService> & {
-        /**
-         * The value to register.
-         */
-        value: TService;
-    };
+export type RegisterValueSettings<TService = unknown> = ServiceLabel &
+    ServiceListeners<TService> &
+    RegisterValueSettingsBase<TService>;
 
 /**
  * Registers services in a container.
@@ -169,16 +218,22 @@ export type IServiceRegister = {
     ): DiToken<TService>;
 
     /**
-     * Creates a token that resolves the same service as `service`.
+     * Creates an alias token: a new token with `label` that resolves the same
+     * service instance as `service`.
      *
+     * @param label - Human-readable name for the alias, used in error
+     * messages.
      * @param service - The token of a registered service.
-     * @returns A new alias token.
+     * @returns The new alias token.
      * @throws {LateRegistrationDiError} When called after the container is
      * initialized.
      * @throws {ValidationDiError} When a validation error occurs; each
      * implementation decides what it validates.
      */
-    alias<TService>(service: DiToken<TService>): DiToken<TService>;
+    alias<TService>(
+        label: string,
+        service: DiToken<TService>,
+    ): DiToken<TService>;
 };
 
 /**
@@ -187,15 +242,18 @@ export type IServiceRegister = {
  * IMPORT_PATH: `"eridu-tech/di/contracts"`
  * @group Contracts
  */
-type OverriderSettingsBase = {
+type OverriderSettingsBase<TService = unknown> = {
     /**
      * Token of the service to override.
      */
-    token: DiToken;
+    token: DiToken<TService>;
 };
 
 /**
  * Settings for replacing the factory of an existing registration.
+ *
+ * Combines the token of the target registration, optional lifecycle
+ * listeners, and the new factory settings.
  *
  * @typeParam TService - The type the factory produces.
  * @typeParam TDeps - The dependencies passed to the factory.
@@ -206,21 +264,30 @@ type OverriderSettingsBase = {
 export type OverrideFactorySettings<
     TService = unknown,
     TDeps extends Deps = Deps,
-> = OverriderSettingsBase & RegisterFactorySettings<TService, TDeps>;
+> = OverriderSettingsBase<TService> &
+    ServiceListeners<TService> &
+    RegisterFactorySettingsBase<TService, TDeps>;
 
 /**
  * Settings for replacing the value of an existing registration.
+ *
+ * Combines the token of the target registration, optional lifecycle
+ * listeners, and the new value.
  *
  * @typeParam TService - The type of the value.
  *
  * IMPORT_PATH: `"eridu-tech/di/contracts"`
  * @group Contracts
  */
-export type OverrideValueSettings<TService = unknown> = OverriderSettingsBase &
-    RegisterValueSettings<TService>;
+export type OverrideValueSettings<TService = unknown> =
+    OverriderSettingsBase<TService> &
+        ServiceListeners<TService> &
+        RegisterValueSettingsBase<TService>;
 
 /**
- * Replaces existing registrations, typically for tests.
+ * Overrides existing registrations and forbids tokens, for tests.
+ *
+ * This is test tooling: use it in test code only, never in production.
  *
  * Any method may throw {@link ValidationDiError} when validation fails.
  *
@@ -228,6 +295,14 @@ export type OverrideValueSettings<TService = unknown> = OverriderSettingsBase &
  * @group Contracts
  */
 export type IServiceOverrider = {
+    /**
+     * Marks the given tokens as forbidden: creating a service that depends
+     * on one of them throws {@link ForbiddenDepDiError}.
+     *
+     * @param tokens - The tokens to forbid.
+     */
+    forbid<TServices>(tokens: OneOrMore<DiToken<TServices>>): void;
+
     /**
      * Replaces the factory of an existing registration.
      *
@@ -268,16 +343,18 @@ export type IServiceResolver = {
     resolve<TService>(token: DiToken<TService>): TService | null;
 
     /**
-     * Returns the service for `token`, or the given default if it is not
+     * Returns the service for `token`, or `defaultService` if it is not
      * registered. The default may be a value or a lazy factory.
      *
      * @param token - The service token.
+     * @param defaultService - The value or lazy factory used as the fallback.
+     * @returns The registered service, or the resolved default.
      * @throws {ValidationDiError} When a validation error occurs; each
      * implementation decides what it validates.
      */
     resolveOr<TService>(
         token: DiToken<TService>,
-        defaultSerivce: Lazyable<TService>,
+        defaultService: Lazyable<TService>,
     ): TService;
 
     /**
@@ -302,6 +379,19 @@ export type IServiceResolver = {
 };
 
 /**
+ * The resolved dependencies of a container listener: each dependency value is
+ * awaited, so async dependencies are unwrapped to their result type.
+ *
+ * @typeParam TDeps - The dependency record to resolve.
+ *
+ * IMPORT_PATH: `"eridu-tech/di/contracts"`
+ * @group Contracts
+ */
+export type ResolvedDeps<TDeps extends Deps = Deps> = {
+    [K in keyof TDeps]: Awaited<TDeps[K]>;
+};
+
+/**
  * Callback invoked with resolved dependencies during the container lifecycle.
  *
  * @typeParam TDeps - The dependencies passed to the listener.
@@ -310,7 +400,7 @@ export type IServiceResolver = {
  * @group Contracts
  */
 export type IContainerListener<TDeps extends Deps = Deps> = Invocable<
-    [deps: TDeps],
+    [deps: ResolvedDeps<TDeps>],
     Promisable<void>
 >;
 
@@ -322,31 +412,31 @@ export type IContainerListener<TDeps extends Deps = Deps> = Invocable<
  */
 export type IContainerListeners = {
     /**
-     * Registers a listener that runs after the container is initialized.
+     * Registers listeners that run after the container is initialized.
      */
-    onAfterInit(callback: IContainerListener<EmptyObj>): void;
+    onAfterInit(listeners: OneOrMore<IContainerListener<EmptyObj>>): void;
 
     /**
-     * Registers a listener that runs after initialization, receiving the
+     * Registers listeners that run after initialization, receiving the
      * services resolved from `deps`.
      */
     onAfterInit<TDeps extends Deps>(
         deps: ToTokenDeps<TDeps>,
-        callback: IContainerListener<TDeps>,
+        listeners: OneOrMore<IContainerListener<TDeps>>,
     ): void;
 
     /**
-     * Registers a listener that runs before the container is deinitialized.
+     * Registers listeners that run before the container is deinitialized.
      */
-    onBeforeDeInit(callback: IContainerListener<EmptyObj>): void;
+    onBeforeDeInit(listeners: OneOrMore<IContainerListener<EmptyObj>>): void;
 
     /**
-     * Registers a listener that runs before de-initialization, receiving the
+     * Registers listeners that run before de-initialization, receiving the
      * services resolved from `deps`.
      */
     onBeforeDeInit<TDeps extends Deps>(
         deps: ToTokenDeps<TDeps>,
-        callback: IContainerListener<TDeps>,
+        listeners: OneOrMore<IContainerListener<TDeps>>,
     ): void;
 };
 

@@ -2,6 +2,18 @@
  * @module DI
  */
 
+import {
+    diToken,
+    ForbiddenDepDiError,
+    ServiceNotFoundDiError,
+} from "@/di/contracts/_module-exports.js";
+import {
+    callInvocable,
+    isPromiseLike,
+    resolveLazyable,
+    resolveOneOrMore,
+} from "@/utilities/_module-exports.js";
+
 import type {
     Deps,
     DiToken,
@@ -13,67 +25,274 @@ import type {
     IContainerAdapter,
     OverrideFactorySettings,
     OverrideValueSettings,
+    ServiceListener,
+    IContainerListeners,
+    ServiceFactory,
+    ResolvedDeps,
 } from "@/di/contracts/_module-exports.js";
-import type { EmptyObj, Lazyable } from "@/utilities/_module-exports.js";
+import type {
+    EmptyObj,
+    InvocableFn,
+    Lazyable,
+    OneOrMore,
+    Promisable,
+} from "@/utilities/_module-exports.js";
 
 /**
+ * Settings for creating a {@link Container}.
+ *
  * IMPORT_PATH: `"eridu-tech/di"`
  * @group Derivables
  */
 export type ContainerSettings = {
+    /**
+     * The adapter that stores registrations and creates services.
+     */
     adapter: IContainerAdapter;
 };
 
 /**
+ * Adapter-based DI container.
+ *
+ * Delegates registration and resolution to the configured adapter.
+ *
  * IMPORT_PATH: `"eridu-tech/di"`
  * @group Derivables
  */
 export class Container implements IContainer {
     readonly #adapter: IContainerAdapter;
+    #onAfterInitListeners: Array<InvocableFn<[], Promisable<void>>> = [];
+    #onBeforeDeInitListeners: Array<InvocableFn<[], Promisable<void>>> = [];
+    #forbiddenTokens = new Set<DiToken>();
 
     constructor(settings: ContainerSettings) {
         const { adapter } = settings;
         this.#adapter = adapter;
     }
 
+    #assertNoForbiddenDeps(deps: ToTokenDeps): void {
+        for (const dep of Object.values(deps)) {
+            if (this.#forbiddenTokens.has(dep)) {
+                throw ForbiddenDepDiError.create(dep);
+            }
+        }
+    }
+
     resolve<TService>(token: DiToken<TService>): TService | null {
-        throw new Error("Method not implemented.");
+        this.#assertNoForbiddenDeps({
+            token,
+        });
+        return this.#adapter.resolve(token);
     }
 
     resolveOr<TService>(
         token: DiToken<TService>,
-        defaultSerivce: Lazyable<TService>,
+        defaultService: Lazyable<TService>,
     ): TService {
-        throw new Error("Method not implemented.");
+        const service = this.resolve(token);
+        if (service === null) {
+            return resolveLazyable(defaultService);
+        }
+        return service;
     }
 
     resolveOrFail<TService>(token: DiToken<TService>): TService {
-        throw new Error("Method not implemented.");
+        const service = this.resolve(token);
+        if (service === null) {
+            throw ServiceNotFoundDiError.create(token);
+        }
+        return service;
     }
 
     has<TService>(token: DiToken<TService>): boolean {
-        throw new Error("Method not implemented.");
+        return this.resolve(token) !== null;
+    }
+
+    async #getDeps<TDeps extends Deps>(
+        deps: ToTokenDeps<TDeps>,
+    ): Promise<ResolvedDeps<TDeps>> {
+        const depRec = deps as Partial<Record<string, DiToken>>;
+        const pendingDeps = Object.entries(depRec)
+            .filter((item): item is [string, DiToken] => {
+                const [_key, token] = item;
+                return token !== undefined;
+            })
+            .map(([key, token]) => {
+                return [
+                    key,
+                    {
+                        token,
+                        value: this.resolve(token),
+                    },
+                ] as const;
+            })
+            .filter(([_key, { value, token }]) => {
+                return !(token.optional && value === null);
+            })
+            // Can be promise stored inside the container
+            .map(async ([key, { value, token }]) => {
+                if (value === null) {
+                    throw ServiceNotFoundDiError.create(token);
+                }
+                if (isPromiseLike(value)) {
+                    return [key, await value] as const;
+                }
+                return [key, value] as const;
+            });
+
+        return Object.fromEntries(
+            await Promise.all(pendingDeps),
+        ) as ResolvedDeps<TDeps>;
+    }
+
+    #hasAtLeastOneForbiddenDeps(deps: ToTokenDeps): boolean {
+        for (const dep of Object.values(deps)) {
+            if (this.#forbiddenTokens.has(dep)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    #resolveListener<TDeps extends Deps>(
+        deps: ToTokenDeps<TDeps>,
+        listener: IContainerListener<TDeps>,
+    ): InvocableFn<[], Promisable<void>> {
+        return async () => {
+            if (this.#hasAtLeastOneForbiddenDeps(deps)) {
+                return;
+            }
+            return callInvocable(listener, await this.#getDeps(deps));
+        };
+    }
+
+    #onAfterInit<TDeps extends Deps>(
+        deps: ToTokenDeps<TDeps>,
+        listeners: OneOrMore<IContainerListener<TDeps>>,
+    ): void {
+        for (const listener of resolveOneOrMore(listeners)) {
+            this.#onAfterInitListeners = [
+                ...this.#onAfterInitListeners,
+                this.#resolveListener(deps, listener),
+            ];
+        }
+    }
+
+    onAfterInit(listeners: OneOrMore<IContainerListener<EmptyObj>>): void;
+    onAfterInit<TDeps extends Deps>(
+        deps: ToTokenDeps<TDeps>,
+        listeners: OneOrMore<IContainerListener<TDeps>>,
+    ): void;
+    onAfterInit<TDeps extends Deps>(
+        deps: ToTokenDeps<TDeps> | OneOrMore<IContainerListener<EmptyObj>>,
+        listeners?: OneOrMore<IContainerListener<TDeps>>,
+    ): void {
+        if (listeners !== undefined) {
+            this.#onAfterInit(deps as ToTokenDeps<TDeps>, listeners);
+            return;
+        }
+        this.#onAfterInit({}, deps as OneOrMore<IContainerListener<EmptyObj>>);
+    }
+
+    #onBeforeDeInit<TDeps extends Deps>(
+        deps: ToTokenDeps<TDeps>,
+        listeners: OneOrMore<IContainerListener<TDeps>>,
+    ): void {
+        for (const listener of resolveOneOrMore(listeners)) {
+            this.#onBeforeDeInitListeners = [
+                ...this.#onBeforeDeInitListeners,
+                this.#resolveListener(deps, listener),
+            ];
+        }
+    }
+
+    onBeforeDeInit(listeners: OneOrMore<IContainerListener<EmptyObj>>): void;
+    onBeforeDeInit<TDeps extends Deps>(
+        deps: ToTokenDeps<TDeps>,
+        listeners: OneOrMore<IContainerListener<TDeps>>,
+    ): void;
+    onBeforeDeInit<TDeps extends Deps>(
+        deps: ToTokenDeps<TDeps> | OneOrMore<IContainerListener<EmptyObj>>,
+        listeners?: OneOrMore<IContainerListener<TDeps>>,
+    ): void {
+        if (listeners !== undefined) {
+            this.#onBeforeDeInit(deps as ToTokenDeps<TDeps>, listeners);
+            return;
+        }
+        this.#onBeforeDeInit(
+            {},
+            deps as OneOrMore<IContainerListener<EmptyObj>>,
+        );
+    }
+
+    #registerServiceListener<TService>(
+        type: keyof IContainerListeners,
+        token: DiToken<TService>,
+        listeners: OneOrMore<ServiceListener<TService>> | undefined,
+    ): void {
+        if (listeners == undefined) {
+            return;
+        }
+
+        for (const listener of resolveOneOrMore(listeners)) {
+            this[type]({ service: token }, ({ service }) => {
+                return callInvocable(listener, service);
+            });
+        }
+    }
+
+    #wrapFactory<TService, TDeps extends Deps>(
+        factory: ServiceFactory<TService, TDeps>,
+        inputDeps: ToTokenDeps<TDeps>,
+    ): ServiceFactory<TService, TDeps> {
+        return (deps) => {
+            this.#assertNoForbiddenDeps(inputDeps);
+            return callInvocable(factory, deps);
+        };
     }
 
     registerFactory<TService, TDeps extends Deps = EmptyObj>(
         settings: RegisterFactorySettings<TService, TDeps>,
     ): DiToken<TService> {
-        throw new Error("Method not implemented.");
+        const {
+            label,
+            factory,
+            onAfterInit,
+            onBeforeDeInit,
+            deps = {} as ToTokenDeps<TDeps>,
+        } = settings;
+        const token = diToken<TService>(label);
+        this.#adapter.registerFactory<TService, TDeps>({
+            token,
+            factory: this.#wrapFactory(factory, deps),
+            deps,
+        });
+
+        this.#registerServiceListener("onAfterInit", token, onAfterInit);
+
+        this.#registerServiceListener("onBeforeDeInit", token, onBeforeDeInit);
+
+        return token;
     }
 
     registerValue<TService>(
         settings: RegisterValueSettings<TService>,
     ): DiToken<TService> {
-        const { value, onAfterInit, onBeforeDeInit } = settings;
+        const { label, value, onAfterInit, onBeforeDeInit } = settings;
         return this.registerFactory({
+            label,
             factory: () => value,
             onAfterInit,
             onBeforeDeInit,
         });
     }
 
-    alias<TService>(service: DiToken<TService>): DiToken<TService> {
+    alias<TService>(
+        label: string,
+        service: DiToken<TService>,
+    ): DiToken<TService> {
         return this.registerFactory({
+            label,
             deps: {
                 service,
             },
@@ -83,42 +302,57 @@ export class Container implements IContainer {
         });
     }
 
+    forbid<TServices>(tokens: OneOrMore<DiToken<TServices>>): void {
+        this.#forbiddenTokens = new Set([
+            ...this.#forbiddenTokens,
+            ...resolveOneOrMore(tokens),
+        ]);
+    }
+
     overrideFactory<TService, TDeps extends Deps = EmptyObj>(
         settings: OverrideFactorySettings<TService, TDeps>,
     ): void {
-        throw new Error("Method not implemented.");
+        const {
+            token,
+            factory,
+            onAfterInit,
+            onBeforeDeInit,
+            deps = {} as ToTokenDeps<TDeps>,
+        } = settings;
+        this.#adapter.registerFactory<TService, TDeps>({
+            token,
+            factory: this.#wrapFactory(factory, deps),
+            deps,
+        });
+
+        this.#registerServiceListener("onAfterInit", token, onAfterInit);
+
+        this.#registerServiceListener("onBeforeDeInit", token, onBeforeDeInit);
     }
 
     overrideValue<TService>(settings: OverrideValueSettings<TService>): void {
-        throw new Error("Method not implemented.");
+        const { token, onAfterInit, onBeforeDeInit, value } = settings;
+        this.overrideFactory({
+            token,
+            factory: () => value,
+            onAfterInit,
+            onBeforeDeInit,
+        });
     }
 
-    onAfterInit(callback: IContainerListener<EmptyObj>): void;
-    onAfterInit<TDeps extends Deps>(
-        deps: ToTokenDeps<TDeps>,
-        callback: IContainerListener<TDeps>,
-    ): void;
-    onAfterInit(deps: unknown, callback?: unknown): void {
-        throw new Error("Method not implemented.");
+    async init(): Promise<void> {
+        this.#adapter.init?.();
+
+        for (const listener of this.#onAfterInitListeners) {
+            await listener();
+        }
     }
 
-    onBeforeDeInit(callback: IContainerListener<EmptyObj>): void;
-    onBeforeDeInit<TDeps extends Deps>(
-        deps: ToTokenDeps<TDeps>,
-        callback: IContainerListener<TDeps>,
-    ): void;
-    onBeforeDeInit<TDeps extends Deps>(
-        deps: ToTokenDeps<TDeps> | IContainerListener<EmptyObj>,
-        callback?: IContainerListener<TDeps>,
-    ): void {
-        throw new Error("Method not implemented.");
-    }
+    async deInit(): Promise<void> {
+        for (const listener of this.#onBeforeDeInitListeners) {
+            await listener();
+        }
 
-    init(): Promise<void> {
-        throw new Error("Method not implemented.");
-    }
-
-    deInit(): Promise<void> {
-        throw new Error("Method not implemented.");
+        this.#adapter.deInit();
     }
 }

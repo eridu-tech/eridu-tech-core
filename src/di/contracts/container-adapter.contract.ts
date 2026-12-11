@@ -56,7 +56,7 @@ export type RegisterFactoryAdapterSettings<
     /**
      * Tokens of the dependencies passed to the factory.
      */
-    deps?: ToTokenDeps<TDeps>;
+    deps: ToTokenDeps<TDeps>;
 
     /**
      * Creates the service instance from its resolved dependencies.

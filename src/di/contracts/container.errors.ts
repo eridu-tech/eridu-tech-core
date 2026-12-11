@@ -82,6 +82,47 @@ export class LateRegistrationDiError extends Error {
 }
 
 /**
+ * Error thrown when a service is created from a dependency token marked as
+ * forbidden.
+ *
+ * Tokens are marked as forbidden with `forbid()`, which is test tooling.
+ *
+ * IMPORT_PATH: `"eridu-tech/di/contracts"`
+ * @group Errors
+ */
+export class ForbiddenDepDiError extends Error {
+    /**
+     * Creates a new `ForbiddenDepDiError` for the forbidden token.
+     *
+     * @param token - The forbidden dependency token.
+     * @param cause - The underlying error, if any.
+     */
+    static create(token: DiToken, cause?: unknown): ForbiddenDepDiError {
+        return new ForbiddenDepDiError(
+            `Cannot use forbidden dependency "${token.label}".`,
+            token,
+            cause,
+        );
+    }
+
+    /**
+     * The forbidden dependency token.
+     */
+    public readonly token: DiToken;
+
+    /**
+     * Note: Do not instantiate `ForbiddenDepDiError` directly via the constructor. Use the static `create()` factory method instead.
+     * The constructor remains public only to maintain compatibility with errorPolicy types and prevent type errors.
+     * @internal
+     */
+    constructor(message: string, token: DiToken, cause?: unknown) {
+        super(message, { cause });
+        this.name = ForbiddenDepDiError.name;
+        this.token = token;
+    }
+}
+
+/**
  * Error thrown when a container validation check fails.
  *
  * IMPORT_PATH: `"eridu-tech/di/contracts"`
