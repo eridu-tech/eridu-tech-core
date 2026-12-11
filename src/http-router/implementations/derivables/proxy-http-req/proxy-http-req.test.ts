@@ -281,10 +281,12 @@ describe(
                     adapter: new EagerContainerAdapter({}),
                 });
                 executionContextToken = container.registerFactory({
+                    label: "executionContext",
                     deps: {},
                     factory: () => executionContext,
                 });
                 reqToken = container.registerFactory({
+                    label: "proxyHttpReq",
                     deps: {
                         executionContextProxy: executionContextToken,
                     },

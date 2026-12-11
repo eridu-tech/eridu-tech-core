@@ -41,6 +41,7 @@ describe(
                 adapter: new EagerContainerAdapter({}),
             });
             const token = container.registerFactory({
+                label: "httpRouter",
                 factory: () =>
                     new HttpRouter({
                         router: defaultHttpRouterAdapter(),
@@ -67,6 +68,7 @@ describe(
                 adapter: new EagerContainerAdapter({}),
             });
             const token = container.registerFactory({
+                label: "httpRouter",
                 factory: () =>
                     new HttpRouter({
                         router: defaultHttpRouterAdapter(),
@@ -93,6 +95,7 @@ describe(
                 adapter: new EagerContainerAdapter({}),
             });
             const token = container.registerFactory({
+                label: "httpRouter",
                 factory: () =>
                     new HttpRouter({
                         router: defaultHttpRouterAdapter(),
@@ -119,6 +122,7 @@ describe(
                 adapter: new EagerContainerAdapter({}),
             });
             const token = container.registerFactory({
+                label: "httpRouter",
                 factory: () =>
                     new HttpRouter({
                         router: defaultHttpRouterAdapter(),
@@ -142,6 +146,7 @@ describe(
                 adapter: new EagerContainerAdapter({}),
             });
             const token = container.registerFactory({
+                label: "httpRouter",
                 factory: () =>
                     new HttpRouter({
                         router: defaultHttpRouterAdapter(),
@@ -165,6 +170,7 @@ describe(
                 adapter: new EagerContainerAdapter({}),
             });
             const token = container.registerFactory({
+                label: "httpRouter",
                 factory: () =>
                     new HttpRouter({
                         router: defaultHttpRouterAdapter(),
@@ -188,6 +194,7 @@ describe(
                 adapter: new EagerContainerAdapter({}),
             });
             const token = container.registerFactory({
+                label: "httpRouter",
                 factory: () =>
                     new HttpRouter({
                         router: defaultHttpRouterAdapter(),

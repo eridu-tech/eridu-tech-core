@@ -44,6 +44,7 @@ describe(
             });
             serde = new SuperJsonSerde();
             const token = container.registerFactory({
+                label: "semaphoreFactoryResolver",
                 factory: () => {
                     return new SemaphoreFactoryResolver<Adapters>({
                         adapters: {

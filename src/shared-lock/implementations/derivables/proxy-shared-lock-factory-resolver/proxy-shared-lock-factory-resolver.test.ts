@@ -44,6 +44,7 @@ describe(
             });
             serde = new SuperJsonSerde();
             const token = container.registerFactory({
+                label: "sharedLockFactoryResolver",
                 factory: () => {
                     return new SharedLockFactoryResolver<Adapters>({
                         adapters: {

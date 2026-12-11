@@ -50,6 +50,7 @@ describe(
             dispatch2 = vi.spyOn(adapter2, "dispatch");
 
             resolverToken = container.registerFactory({
+                label: "eventBusResolver",
                 factory: () => {
                     return new EventBusResolver<Adapters, Events>({
                         adapters: {

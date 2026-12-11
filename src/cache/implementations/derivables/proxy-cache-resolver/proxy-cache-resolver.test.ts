@@ -39,6 +39,7 @@ describe(
             get2 = vi.spyOn(adapter2, "get");
 
             const token = container.registerFactory({
+                label: "cacheResolver",
                 factory: () => {
                     return new CacheResolver<Adapters>({
                         adapters: {

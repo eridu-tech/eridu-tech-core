@@ -45,6 +45,7 @@ describe(
             });
             serde = new SuperJsonSerde();
             const token = container.registerFactory({
+                label: "fileStorageResolver",
                 factory: () => {
                     return new FileStorageResolver<Adapters>({
                         adapters: {

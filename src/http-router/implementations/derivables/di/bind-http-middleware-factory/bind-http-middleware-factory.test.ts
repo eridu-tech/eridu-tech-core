@@ -44,7 +44,10 @@ describe(
                 const response = await next();
                 return response.setHeader("X-Logged", "yes");
             };
-            const token = container.registerValue({ value: middleware });
+            const token = container.registerValue({
+                label: "httpMiddlewareFn",
+                value: middleware,
+            });
             await container.init();
 
             router.use(bindHttpMiddlewareFactory(container)(token));
@@ -66,7 +69,10 @@ describe(
                 adapter: new EagerContainerAdapter({}),
             });
             const invoke = vi.fn(({ next }: HttpMiddlewareArgs) => next());
-            const token = container.registerValue({ value: { invoke } });
+            const token = container.registerValue({
+                label: "httpMiddlewareFnObject",
+                value: { invoke },
+            });
             await container.init();
 
             router.use(bindHttpMiddlewareFactory(container)(token));
@@ -91,6 +97,7 @@ describe(
                 return ({ next }: HttpMiddlewareArgs) => next();
             });
             const token = container.registerFactory({
+                label: "httpMiddlewareFnFactory",
                 deps: {},
                 factory: resolveMiddleware,
             });
@@ -113,6 +120,7 @@ describe(
                 adapter: new EagerContainerAdapter({}),
             });
             const token = container.registerValue({
+                label: "httpMiddleware",
                 value: { notInvocable: true } as unknown as HttpMiddleware,
             });
             await container.init();

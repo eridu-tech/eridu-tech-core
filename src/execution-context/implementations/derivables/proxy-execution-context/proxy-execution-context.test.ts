@@ -28,6 +28,7 @@ describe(
                 adapter: new EagerContainerAdapter({}),
             });
             executionContextToken = container.registerFactory({
+                label: "executionContext",
                 factory: () => {
                     return new ExecutionContext(
                         new AlsExecutionContextAdapter(),

@@ -28,6 +28,7 @@ describe(
                 };
             }
             const token = container.registerValue({
+                label: "usersController",
                 value: new UsersController(),
             });
 

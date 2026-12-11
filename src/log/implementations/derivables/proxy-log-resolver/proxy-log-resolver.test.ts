@@ -37,6 +37,7 @@ describe(
                 adapter: new EagerContainerAdapter({}),
             });
             const token = container.registerFactory({
+                label: "logResolver",
                 factory: () => {
                     return new LogResolver<Transports>({
                         transports: {

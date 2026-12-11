@@ -46,6 +46,7 @@ describe(
             getState2 = vi.spyOn(adapter2, "getState");
 
             const token = container.registerFactory({
+                label: "circuitBreakerFactoryResolver",
                 factory: () => {
                     return new CircuitBreakerFactoryResolver<Adapters>({
                         adapters: {

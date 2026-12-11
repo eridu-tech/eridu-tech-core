@@ -40,6 +40,7 @@ describe(
             start2 = vi.spyOn(adapter2, "start");
 
             const token = container.registerFactory({
+                label: "transactionContextResolver",
                 factory: () => {
                     const resolver = new TransactionContextResolver<Adapters>({
                         adapters: {
