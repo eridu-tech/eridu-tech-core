@@ -4,6 +4,12 @@
 
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
 import { ValidationDiError } from "@/di/contracts/container.errors.js";
+import {
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    use,
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    withPlugin,
+} from "@/middleware/implementations/_module-exports.js";
 
 import type {
     Deps,
@@ -16,6 +22,7 @@ import type {
     IAsyncDeinitizable,
     IAsyncInitizable,
     Invocable,
+    InvocableFn,
     Lazyable,
     OneOrMore,
     Promisable,
@@ -105,6 +112,22 @@ export type ServiceLabel = {
 };
 
 /**
+ * Transforms a service before it is stored.
+ *
+ * Receives the service instance and returns the value to keep, so it can
+ * decorate or wrap the service, for example with `withPlugin` or `use`.
+ *
+ * @typeParam TService - The type of the service being enhanced.
+ *
+ * IMPORT_PATH: `"eridu-tech/di/contracts"`
+ * @group Contracts
+ */
+export type ServiceEnhancer<TService = unknown> = InvocableFn<
+    [service: TService],
+    TService
+>;
+
+/**
  * The factory part of a registration: the dependency tokens and the factory
  * that builds the service.
  *
@@ -127,6 +150,14 @@ export type RegisterFactorySettingsBase<
      * Creates the service instance.
      */
     factory: ServiceFactory<TService, TDeps>;
+
+    /**
+     * Optionally transforms the value before it is stored, for example to wrap it.
+     *
+     * Use {@link withPlugin | `withPlugin`} to apply plugins to the value, or
+     * {@link use | `use`} to wrap a single function with middleware.
+     */
+    enhance?: ServiceEnhancer<TService>;
 };
 
 /**
@@ -161,6 +192,14 @@ export type RegisterValueSettingsBase<TService = unknown> = {
      * The value to register.
      */
     value: TService;
+
+    /**
+     * Optionally transforms the value before it is stored, for example to wrap it.
+     *
+     * Use {@link withPlugin | `withPlugin`} to apply plugins to the value, or
+     * {@link use | `use`} to wrap a single function with middleware.
+     */
+    enhance?: ServiceEnhancer<TService>;
 };
 
 /**
@@ -230,10 +269,10 @@ export type IServiceRegister = {
      * @throws {ValidationDiError} When a validation error occurs; each
      * implementation decides what it validates.
      */
-    alias<TService>(
+    alias<TService, TAliasService extends TService = TService>(
         label: string,
         service: DiToken<TService>,
-    ): DiToken<TService>;
+    ): DiToken<TAliasService>;
 };
 
 /**

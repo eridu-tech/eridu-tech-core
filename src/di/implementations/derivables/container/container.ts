@@ -29,6 +29,7 @@ import type {
     IContainerListeners,
     ServiceFactory,
     ResolvedDeps,
+    ServiceEnhancer,
 } from "@/di/contracts/_module-exports.js";
 import type {
     EmptyObj,
@@ -244,10 +245,11 @@ export class Container implements IContainer {
     #wrapFactory<TService, TDeps extends Deps>(
         factory: ServiceFactory<TService, TDeps>,
         inputDeps: ToTokenDeps<TDeps>,
+        serviceEnhancer: ServiceEnhancer<TService>,
     ): ServiceFactory<TService, TDeps> {
         return (deps) => {
             this.#assertNoForbiddenDeps(inputDeps);
-            return callInvocable(factory, deps);
+            return serviceEnhancer(callInvocable(factory, deps));
         };
     }
 
@@ -260,11 +262,12 @@ export class Container implements IContainer {
             onAfterInit,
             onBeforeDeInit,
             deps = {} as ToTokenDeps<TDeps>,
+            enhance = (service) => service,
         } = settings;
         const token = diToken<TService>(label);
         this.#adapter.registerFactory<TService, TDeps>({
             token,
-            factory: this.#wrapFactory(factory, deps),
+            factory: this.#wrapFactory(factory, deps, enhance),
             deps,
         });
 
@@ -287,10 +290,10 @@ export class Container implements IContainer {
         });
     }
 
-    alias<TService>(
+    alias<TService, TAliasService extends TService = TService>(
         label: string,
         service: DiToken<TService>,
-    ): DiToken<TService> {
+    ): DiToken<TAliasService> {
         return this.registerFactory({
             label,
             deps: {
@@ -299,7 +302,7 @@ export class Container implements IContainer {
             factory: (deps) => {
                 return deps.service;
             },
-        });
+        }) as DiToken<TAliasService>;
     }
 
     forbid<TServices>(tokens: OneOrMore<DiToken<TServices>>): void {
@@ -318,10 +321,11 @@ export class Container implements IContainer {
             onAfterInit,
             onBeforeDeInit,
             deps = {} as ToTokenDeps<TDeps>,
+            enhance = (service) => service,
         } = settings;
         this.#adapter.registerFactory<TService, TDeps>({
             token,
-            factory: this.#wrapFactory(factory, deps),
+            factory: this.#wrapFactory(factory, deps, enhance),
             deps,
         });
 
