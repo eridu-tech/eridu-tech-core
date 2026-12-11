@@ -71,18 +71,14 @@ export class Container implements IContainer {
         this.#adapter = adapter;
     }
 
-    #assertNoForbiddenDeps(deps: ToTokenDeps): void {
-        for (const dep of Object.values(deps)) {
-            if (this.#forbiddenTokens.has(dep)) {
-                throw ForbiddenDepDiError.create(dep);
-            }
+    #assertNoForbiddenDep(dep: DiToken): void {
+        if (this.#forbiddenTokens.has(dep)) {
+            throw ForbiddenDepDiError.create(dep);
         }
     }
 
     resolve<TService>(token: DiToken<TService>): TService | null {
-        this.#assertNoForbiddenDeps({
-            token,
-        });
+        this.#assertNoForbiddenDep(token);
         return this.#adapter.resolve(token);
     }
 
@@ -239,6 +235,12 @@ export class Container implements IContainer {
             this[type]({ service: token }, ({ service }) => {
                 return callInvocable(listener, service);
             });
+        }
+    }
+
+    #assertNoForbiddenDeps(deps: ToTokenDeps): void {
+        for (const dep of Object.values(deps)) {
+            this.#assertNoForbiddenDep(dep);
         }
     }
 
