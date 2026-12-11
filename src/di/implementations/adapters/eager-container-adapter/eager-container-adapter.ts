@@ -25,7 +25,12 @@ export type EagerContainerAdapterSettings = {
  * @group Adapters
  */
 export class EagerContainerAdapter implements IContainerAdapter {
-    constructor(settings: EagerContainerAdapterSettings) {}
+    readonly #checkCircularDeps: boolean;
+
+    constructor(settings: EagerContainerAdapterSettings = {}) {
+        const { checkCircularDeps = true } = settings;
+        this.#checkCircularDeps = checkCircularDeps;
+    }
 
     resolve<TService>(token: DiToken<TService>): TService | null {
         throw new Error("Method not implemented.");

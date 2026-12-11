@@ -32,7 +32,12 @@ export type LazyContainerAdapterSettings = {
  * @group Adapters
  */
 export class LazyContainerAdapter implements IContainerAdapter {
-    constructor(settings: LazyContainerAdapterSettings) {}
+    readonly #checkCircularDeps: boolean;
+
+    constructor(settings: LazyContainerAdapterSettings = {}) {
+        const { checkCircularDeps = true } = settings;
+        this.#checkCircularDeps = checkCircularDeps;
+    }
 
     resolve<TService>(token: DiToken<TService>): TService | null {
         throw new Error("Method not implemented.");
