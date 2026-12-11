@@ -30,6 +30,7 @@ import type {
     ServiceFactory,
     ResolvedDeps,
     ServiceEnhancer,
+    ServiceProviderFactory,
 } from "@/di/contracts/_module-exports.js";
 import type {
     EmptyObj,
@@ -290,6 +291,12 @@ export class Container implements IContainer {
             onAfterInit,
             onBeforeDeInit,
         });
+    }
+
+    registerProvider<TExportDeps extends Deps>(
+        provider: ServiceProviderFactory<TExportDeps>,
+    ): ToTokenDeps<TExportDeps> {
+        return callInvocable(provider, this);
     }
 
     alias<TService, TAliasService extends TService = TService>(

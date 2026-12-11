@@ -21,6 +21,7 @@ import type {
     EmptyObj,
     IAsyncDeinitizable,
     IAsyncInitizable,
+    IInvocableObject,
     Invocable,
     InvocableFn,
     Lazyable,
@@ -31,6 +32,7 @@ import type {
 /**
  * Creates an optional variant of `token` that may resolve to `null`.
  *
+ * @typeParam TService - The type of the service the token resolves to.
  * @param token - The token to make optional.
  * @returns A new token whose service type includes `null`.
  *
@@ -49,6 +51,7 @@ export function optionalDiToken<TService>(
 /**
  * Creates a required token identified by `label`.
  *
+ * @typeParam TService - The type of the service the token resolves to.
  * @param label - Human-readable name used in error messages.
  * @returns A new token with `optional` set to `false`.
  *
@@ -231,6 +234,8 @@ export type IServiceRegister = {
     /**
      * Registers a factory-based service.
      *
+     * @typeParam TService - The type the factory produces.
+     * @typeParam TDeps - The dependencies passed to the factory.
      * @param settings - The registration settings.
      * @returns The token for the registered service.
      * @throws {LateRegistrationDiError} When called after the container is
@@ -245,6 +250,7 @@ export type IServiceRegister = {
     /**
      * Registers a pre-constructed value.
      *
+     * @typeParam TService - The type of the value.
      * @param settings - The registration settings.
      * @returns The token for the registered service.
      * @throws {LateRegistrationDiError} When called after the container is
@@ -260,6 +266,9 @@ export type IServiceRegister = {
      * Creates an alias token: a new token with `label` that resolves the same
      * service instance as `service`.
      *
+     * @typeParam TService - The type of the aliased service.
+     * @typeParam TAliasService - The type exposed through the alias token; it
+     * must extend `TService`.
      * @param label - Human-readable name for the alias, used in error
      * messages.
      * @param service - The token of a registered service.
@@ -276,12 +285,98 @@ export type IServiceRegister = {
 };
 
 /**
- * Settings common to all override operations.
+ * Registration API handed to a service provider factory.
+ *
+ * Combines service registration with nested provider registration, so a
+ * provider can register services and further providers.
  *
  * IMPORT_PATH: `"eridu-tech/di/contracts"`
  * @group Contracts
  */
-type OverriderSettingsBase<TService = unknown> = {
+export type ServiceProviderFactoryRegister = IServiceRegister &
+    IServiceProviderRegister;
+
+/**
+ * Function-form service provider factory.
+ *
+ * Receives the registration API and returns the tokens of the services it
+ * registered, so they can be used as dependencies.
+ *
+ * @typeParam TExportDeps - The dependency record the factory exposes.
+ *
+ * IMPORT_PATH: `"eridu-tech/di/contracts"`
+ * @group Contracts
+ */
+export type ServiceProviderFactoryFn<TExportDeps extends Deps = Deps> =
+    InvocableFn<
+        [register: ServiceProviderFactoryRegister],
+        ToTokenDeps<TExportDeps>
+    >;
+
+/**
+ * Object-form service provider factory with an `invoke` method.
+ *
+ * Use it when the provider carries state, configuration or dependencies.
+ *
+ * @typeParam TExportDeps - The dependency record the factory exposes.
+ *
+ * IMPORT_PATH: `"eridu-tech/di/contracts"`
+ * @group Contracts
+ */
+export type IServiceProviderFactoryObject<TExportDeps extends Deps = Deps> =
+    IInvocableObject<
+        [register: ServiceProviderFactoryRegister],
+        ToTokenDeps<TExportDeps>
+    >;
+
+/**
+ * A service provider factory: a function ({@link ServiceProviderFactoryFn})
+ * or an object ({@link IServiceProviderFactoryObject}).
+ *
+ * @typeParam TExportDeps - The dependency record the factory exposes.
+ *
+ * IMPORT_PATH: `"eridu-tech/di/contracts"`
+ * @group Contracts
+ */
+export type ServiceProviderFactory<TExportDeps extends Deps = Deps> =
+    | ServiceProviderFactoryFn<TExportDeps>
+    | IServiceProviderFactoryObject<TExportDeps>;
+
+/**
+ * Registers services through provider factories.
+ *
+ * A provider receives {@link ServiceProviderFactoryRegister}, registers its
+ * own services, and returns their tokens so they can be used as dependencies
+ * elsewhere.
+ *
+ * IMPORT_PATH: `"eridu-tech/di/contracts"`
+ * @group Contracts
+ */
+export type IServiceProviderRegister = {
+    /**
+     * Registers the services of `provider` and returns their tokens.
+     *
+     * @typeParam TExportDeps - The dependency record the provider exposes.
+     * @param provider - The provider factory to run.
+     * @returns The tokens of the services the provider registered.
+     *
+     * @throws {LateRegistrationDiError} When called after the container is
+     * initialized.
+     */
+    registerProvider<TExportDeps extends Deps>(
+        provider: ServiceProviderFactory<TExportDeps>,
+    ): ToTokenDeps<TExportDeps>;
+};
+
+/**
+ * Settings common to all override operations.
+ *
+ * @typeParam TService - The type of the overridden service.
+ *
+ * IMPORT_PATH: `"eridu-tech/di/contracts"`
+ * @group Contracts
+ */
+type OverrideSettingsBase<TService = unknown> = {
     /**
      * Token of the service to override.
      */
@@ -303,7 +398,7 @@ type OverriderSettingsBase<TService = unknown> = {
 export type OverrideFactorySettings<
     TService = unknown,
     TDeps extends Deps = Deps,
-> = OverriderSettingsBase<TService> &
+> = OverrideSettingsBase<TService> &
     ServiceListeners<TService> &
     RegisterFactorySettingsBase<TService, TDeps>;
 
@@ -319,7 +414,7 @@ export type OverrideFactorySettings<
  * @group Contracts
  */
 export type OverrideValueSettings<TService = unknown> =
-    OverriderSettingsBase<TService> &
+    OverrideSettingsBase<TService> &
         ServiceListeners<TService> &
         RegisterValueSettingsBase<TService>;
 
@@ -338,6 +433,7 @@ export type IServiceOverrider = {
      * Marks the given tokens as forbidden: creating a service that depends
      * on one of them throws {@link ForbiddenDepDiError}.
      *
+     * @typeParam TServices - The type of the forbidden services.
      * @param tokens - The tokens to forbid.
      */
     forbid<TServices>(tokens: OneOrMore<DiToken<TServices>>): void;
@@ -345,6 +441,8 @@ export type IServiceOverrider = {
     /**
      * Replaces the factory of an existing registration.
      *
+     * @typeParam TService - The type the factory produces.
+     * @typeParam TDeps - The dependencies passed to the factory.
      * @param settings - The override settings.
      * @throws {ValidationDiError} When a validation error occurs; each
      * implementation decides what it validates.
@@ -356,6 +454,7 @@ export type IServiceOverrider = {
     /**
      * Replaces the value of an existing registration.
      *
+     * @typeParam TService - The type of the value.
      * @param settings - The override settings.
      * @throws {ValidationDiError} When a validation error occurs; each
      * implementation decides what it validates.
@@ -375,6 +474,7 @@ export type IServiceResolver = {
     /**
      * Returns the service for `token`, or `null` if it is not registered.
      *
+     * @typeParam TService - The type of the service.
      * @param token - The service token.
      * @throws {ValidationDiError} When a validation error occurs; each
      * implementation decides what it validates.
@@ -385,6 +485,7 @@ export type IServiceResolver = {
      * Returns the service for `token`, or `defaultService` if it is not
      * registered. The default may be a value or a lazy factory.
      *
+     * @typeParam TService - The type of the service.
      * @param token - The service token.
      * @param defaultService - The value or lazy factory used as the fallback.
      * @returns The registered service, or the resolved default.
@@ -400,6 +501,7 @@ export type IServiceResolver = {
      * Returns the service for `token`, throwing a
      * {@link ServiceNotFoundDiError} if it is not registered.
      *
+     * @typeParam TService - The type of the service.
      * @param token - The service token.
      * @throws {ServiceNotFoundDiError} When the service is not registered.
      * @throws {ValidationDiError} When a validation error occurs; each
@@ -410,6 +512,7 @@ export type IServiceResolver = {
     /**
      * Returns whether a service is registered for `token`.
      *
+     * @typeParam TService - The type of the service.
      * @param token - The service token.
      * @throws {ValidationDiError} When a validation error occurs; each
      * implementation decides what it validates.
@@ -458,6 +561,8 @@ export type IContainerListeners = {
     /**
      * Registers listeners that run after initialization, receiving the
      * services resolved from `deps`.
+     *
+     * @typeParam TDeps - The dependency record resolved for the listener.
      */
     onAfterInit<TDeps extends Deps>(
         deps: ToTokenDeps<TDeps>,
@@ -472,6 +577,8 @@ export type IContainerListeners = {
     /**
      * Registers listeners that run before de-initialization, receiving the
      * services resolved from `deps`.
+     *
+     * @typeParam TDeps - The dependency record resolved for the listener.
      */
     onBeforeDeInit<TDeps extends Deps>(
         deps: ToTokenDeps<TDeps>,
@@ -480,7 +587,8 @@ export type IContainerListeners = {
 };
 
 /**
- * The DI container: registration, resolution, overriding, and lifecycle.
+ * The DI container: registration (services and providers), resolution,
+ * overriding, and lifecycle.
  *
  * Everything registered in the container has a singleton lifetime.
  *
@@ -491,6 +599,7 @@ export type IContainerListeners = {
  */
 export type IContainer = IServiceResolver &
     IServiceRegister &
+    IServiceProviderRegister &
     IServiceOverrider &
     IContainerListeners &
     IAsyncInitizable &
