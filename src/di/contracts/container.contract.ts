@@ -529,7 +529,7 @@ export type IServiceResolver = {
  * IMPORT_PATH: `"eridu-tech/di/contracts"`
  * @group Contracts
  */
-export type ResolvedDeps<TDeps extends Deps = Deps> = {
+export type AwaitedDeps<TDeps extends Deps = Deps> = {
     [K in keyof TDeps]: Awaited<TDeps[K]>;
 };
 
@@ -542,7 +542,7 @@ export type ResolvedDeps<TDeps extends Deps = Deps> = {
  * @group Contracts
  */
 export type IContainerListener<TDeps extends Deps = Deps> = Invocable<
-    [deps: ResolvedDeps<TDeps>],
+    [deps: AwaitedDeps<TDeps>],
     Promisable<void>
 >;
 

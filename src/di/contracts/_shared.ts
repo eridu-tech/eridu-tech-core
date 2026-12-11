@@ -3,7 +3,10 @@
  */
 
 import type { ContextToken } from "@/execution-context/contracts/_module-exports.js";
-import type { Invocable } from "@/utilities/_module-exports.js";
+import type {
+    IInvocableObject,
+    InvocableFn,
+} from "@/utilities/_module-exports.js";
 
 /**
  * Identifies a service in the container.
@@ -34,6 +37,41 @@ export type DiToken<TService = unknown> = ContextToken<TService> & {
 export type Deps = Partial<Record<string, unknown>>;
 
 /**
+ * Function-form service factory.
+ *
+ * Builds the service from its resolved dependencies.
+ *
+ * @typeParam TService - The type the factory produces.
+ * @typeParam TDeps - The dependencies passed to the factory.
+ *
+ * IMPORT_PATH: `"eridu-tech/di/contracts"`
+ * @group Contracts
+ */
+export type ServiceFactoryFn<
+    TService = unknown,
+    TDeps extends Deps = Deps,
+> = InvocableFn<[deps: TDeps], TService>;
+
+/**
+ * Object-form service factory with an `invoke` method.
+ *
+ * Use it when the factory carries state, configuration or dependencies.
+ *
+ * @typeParam TService - The type the factory produces.
+ * @typeParam TDeps - The dependencies passed to the factory.
+ *
+ * IMPORT_PATH: `"eridu-tech/di/contracts"`
+ * @group Contracts
+ */
+export type IServiceFactoryObject<
+    TService = unknown,
+    TDeps extends Deps = Deps,
+> = IInvocableObject<[deps: TDeps], TService>;
+
+/**
+ * A service factory: a function ({@link ServiceFactoryFn}) or an object
+ * ({@link IServiceFactoryObject}).
+ *
  * Creates a service instance from its resolved dependencies.
  *
  * @typeParam TService - The type the factory produces.
@@ -42,10 +80,8 @@ export type Deps = Partial<Record<string, unknown>>;
  * IMPORT_PATH: `"eridu-tech/di/contracts"`
  * @group Contracts
  */
-export type ServiceFactory<
-    TService = unknown,
-    TDeps extends Deps = Deps,
-> = Invocable<[deps: TDeps], TService>;
+export type ServiceFactory<TService = unknown, TDeps extends Deps = Deps> =
+    ServiceFactoryFn<TService, TDeps> | IServiceFactoryObject<TService, TDeps>;
 
 /**
  * Maps a dependency record to the tokens used to resolve each dependency.

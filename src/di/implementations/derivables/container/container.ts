@@ -28,7 +28,7 @@ import type {
     ServiceListener,
     IContainerListeners,
     ServiceFactory,
-    ResolvedDeps,
+    AwaitedDeps,
     ServiceEnhancer,
     ServiceProviderFactory,
 } from "@/di/contracts/_module-exports.js";
@@ -108,7 +108,7 @@ export class Container implements IContainer {
 
     async #getDeps<TDeps extends Deps>(
         deps: ToTokenDeps<TDeps>,
-    ): Promise<ResolvedDeps<TDeps>> {
+    ): Promise<AwaitedDeps<TDeps>> {
         const depRec = deps as Partial<Record<string, DiToken>>;
         const pendingDeps = Object.entries(depRec)
             .filter((item): item is [string, DiToken] => {
@@ -140,7 +140,7 @@ export class Container implements IContainer {
 
         return Object.fromEntries(
             await Promise.all(pendingDeps),
-        ) as ResolvedDeps<TDeps>;
+        ) as AwaitedDeps<TDeps>;
     }
 
     #hasAtLeastOneForbiddenDeps(deps: ToTokenDeps): boolean {
