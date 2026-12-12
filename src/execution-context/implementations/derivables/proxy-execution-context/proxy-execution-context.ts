@@ -60,6 +60,10 @@ export class ProxyExecutionContext implements IExecutionContext {
         yield* this.#resolve();
     }
 
+    isInScope(): boolean {
+        return this.#resolve().isInScope();
+    }
+
     run<TValue>(invocable: Invocable<[], TValue>): TValue {
         return this.#resolve().run(invocable);
     }
