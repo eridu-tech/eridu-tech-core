@@ -451,6 +451,15 @@ export type IContext = IReadableContext & IWritableContext;
  */
 export type IExecutionContextBase = {
     /**
+     * Checks whether the execution context is currently active.
+     *
+     * Equivalent to checking that {@link scopeDepth} is greater than `0`.
+     *
+     * @returns `true` when inside a scope, otherwise `false`
+     */
+    isInScope(): boolean;
+
+    /**
      * Executes a function within this execution context.
      *
      * The function runs with this context active, making all stored context values
@@ -462,7 +471,28 @@ export type IExecutionContextBase = {
      */
     run<TValue>(invocable: Invocable<[], TValue>): TValue;
 
+    /**
+     * Wraps an async iterable so every iteration runs inside this execution context.
+     *
+     * Lets the iterable's source read context values while it is being iterated.
+     *
+     * @template TValue - The item type of the iterable
+     * @param iterable - The async iterable to run inside this context
+     * @returns An async iterable yielding the same values with the context active
+     */
     runStream<TValue>(iterable: AsyncIterable<TValue>): AsyncIterable<TValue>;
+
+    /**
+     * Wraps an iterable so every iteration runs inside this execution context.
+     *
+     * Lets the iterable's source read context values while it is being iterated.
+     *
+     * @template TValue - The item type of the iterable
+     * @param iterable - The iterable to run inside this context
+     * @returns An iterable yielding the same values with the context active
+     *
+     * @experimental
+     */
     runStream<TValue>(iterable: Iterable<TValue>): Iterable<TValue>;
 
     /**
