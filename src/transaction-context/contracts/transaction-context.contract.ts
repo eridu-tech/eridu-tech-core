@@ -176,6 +176,8 @@ export type ITransactionRunner = {
      *
      * @param iterable - The async iterable to wrap with the transaction.
      * @returns A readable stream of the wrapped iterable's values.
+     *
+     * @experimental
      */
     runStream<TValue>(
         settings: TransactionStreamSettings<TValue>,

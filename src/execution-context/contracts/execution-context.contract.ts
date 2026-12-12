@@ -490,6 +490,8 @@ export type IExecutionContextBase = {
      * @template TValue - The item type of the iterable
      * @param iterable - The iterable to run inside this context
      * @returns An iterable yielding the same values with the context active
+     *
+     * @experimental
      */
     runStream<TValue>(iterable: Iterable<TValue>): Iterable<TValue>;
 
