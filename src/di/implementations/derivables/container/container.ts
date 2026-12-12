@@ -369,6 +369,7 @@ export class Container implements IContainer {
         for (const listener of this.#onAfterInitListeners) {
             await listener();
         }
+        this.#onAfterInitListeners.clear();
     }
 
     async deInit(): Promise<void> {
@@ -386,7 +387,6 @@ export class Container implements IContainer {
         }
 
         this.#adapter.deInit();
-        this.#onAfterInitListeners.clear();
         this.#onBeforeDeInitListeners.clear();
     }
 }
