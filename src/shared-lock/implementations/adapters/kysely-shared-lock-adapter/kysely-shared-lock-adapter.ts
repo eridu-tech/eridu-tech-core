@@ -103,6 +103,11 @@ export type KyselySharedLockTables = {
  * @group Adapters
  */
 export type KyselySharedLockAdapterSettings = {
+    /**
+     * The Kysely instance or `TransactionContext` used to store shared-lock state.
+     *
+     * Pass a `TransactionContext` instance to make the adapter transaction aware. Adapters given the same instance share the same transaction.
+     */
     database: TransactionAware<Kysely<KyselySharedLockTables>>;
 };
 
