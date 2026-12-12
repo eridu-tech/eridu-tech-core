@@ -63,9 +63,17 @@ export type ContainerSettings = {
  */
 export class Container implements IContainer {
     readonly #adapter: IContainerAdapter;
-    #onAfterInitListeners: Array<InvocableFn<[], Promisable<void>>> = [];
-    #onBeforeDeInitListeners: Array<InvocableFn<[], Promisable<void>>> = [];
-    #forbiddenTokens = new Set<DiToken>();
+    readonly #onAfterInitListeners = new Set<InvocableFn<[], Promisable<void>>>(
+        [],
+    );
+    readonly #onBeforeDeInitListeners = new Set<
+        InvocableFn<[], Promisable<void>>
+    >([]);
+    readonly #forbiddenTokens = new Set<DiToken>();
+
+    #hasInitialized = false;
+
+    #hasDeInitialized = false;
 
     constructor(settings: ContainerSettings) {
         const { adapter } = settings;
@@ -169,10 +177,9 @@ export class Container implements IContainer {
         listeners: OneOrMore<IContainerListener<TDeps>>,
     ): void {
         for (const listener of resolveOneOrMore(listeners)) {
-            this.#onAfterInitListeners = [
-                ...this.#onAfterInitListeners,
+            this.#onAfterInitListeners.add(
                 this.#resolveListener(deps, listener),
-            ];
+            );
         }
     }
 
@@ -197,10 +204,9 @@ export class Container implements IContainer {
         listeners: OneOrMore<IContainerListener<TDeps>>,
     ): void {
         for (const listener of resolveOneOrMore(listeners)) {
-            this.#onBeforeDeInitListeners = [
-                ...this.#onBeforeDeInitListeners,
+            this.#onBeforeDeInitListeners.add(
                 this.#resolveListener(deps, listener),
-            ];
+            );
         }
     }
 
@@ -315,10 +321,9 @@ export class Container implements IContainer {
     }
 
     forbid<TServices>(tokens: OneOrMore<DiToken<TServices>>): void {
-        this.#forbiddenTokens = new Set([
-            ...this.#forbiddenTokens,
-            ...resolveOneOrMore(tokens),
-        ]);
+        for (const token of resolveOneOrMore(tokens)) {
+            this.#forbiddenTokens.add(token);
+        }
     }
 
     overrideFactory<TService, TDeps extends Deps = EmptyObj>(
@@ -354,6 +359,11 @@ export class Container implements IContainer {
     }
 
     async init(): Promise<void> {
+        if (this.#hasInitialized) {
+            return;
+        }
+        this.#hasInitialized = true;
+
         this.#adapter.init?.();
 
         for (const listener of this.#onAfterInitListeners) {
@@ -362,10 +372,21 @@ export class Container implements IContainer {
     }
 
     async deInit(): Promise<void> {
+        if (!this.#hasInitialized) {
+            return;
+        }
+
+        if (this.#hasDeInitialized) {
+            return;
+        }
+        this.#hasDeInitialized = true;
+
         for (const listener of this.#onBeforeDeInitListeners) {
             await listener();
         }
 
         this.#adapter.deInit();
+        this.#onAfterInitListeners.clear();
+        this.#onBeforeDeInitListeners.clear();
     }
 }
