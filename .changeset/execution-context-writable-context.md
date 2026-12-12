@@ -1,8 +1,0 @@
----
-"eridu-tech": minor
----
-
-Add the `IWritableContext` contract to `eridu-tech/execution-context/contracts`.
-
-- `IWritableContext` exposes the write side of the execution context: `add`, `put`, `update`, `remove`, the numeric increment/decrement helpers, the array push helpers, and `when()`. Every method returns `IContext`, so calls stay chainable.
-- `IContext` is now `IReadableContext & IWritableContext`. Its runtime shape is unchanged, and the read-only `IReadableContext` view can still be passed to code that must not mutate the context.
