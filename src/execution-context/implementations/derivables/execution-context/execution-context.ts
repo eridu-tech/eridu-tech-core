@@ -164,6 +164,10 @@ export class ExecutionContext implements IExecutionContext {
         return this.#current.when(condition, ...invocables);
     }
 
+    isInScope(): boolean {
+        return this.#executionContextStorage.get() !== null;
+    }
+
     #snapshot(): IContext {
         const currentContext = this.#executionContextStorage.get();
         if (currentContext === null) {
