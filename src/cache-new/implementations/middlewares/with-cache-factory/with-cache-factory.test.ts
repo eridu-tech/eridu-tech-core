@@ -43,7 +43,7 @@ describe(
             expect(spy).toHaveBeenCalledExactlyOnceWith(
                 key,
                 expect.any(Function),
-                ttl,
+                { ttl },
             );
         });
 
