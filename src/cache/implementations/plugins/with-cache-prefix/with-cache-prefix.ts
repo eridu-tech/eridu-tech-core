@@ -23,23 +23,27 @@ export function withCachePrefix(prefix: string): PluginFn<ICacheAdapter> {
     function withPrefix(key: string): string {
         return prefix + key;
     }
-    return ({ enhance }) => {
-        enhance("get", ({ args: [key, ...rest], next }) => {
+    return ({ enhance, instance }) => {
+        enhance(instance, "get", ({ args: [key, ...rest], next }) => {
             return next([withPrefix(key), ...rest]);
         });
-        enhance("getAndRemove", ({ args: [key, ...rest], next }) => {
+        enhance(instance, "getAndRemove", ({ args: [key, ...rest], next }) => {
             return next([withPrefix(key), ...rest]);
         });
-        enhance("getOrPut", ({ args: [key, ...rest], next }) => {
+        enhance(instance, "getOrPut", ({ args: [key, ...rest], next }) => {
             return next([withPrefix(key), ...rest]);
         });
-        enhance("put", ({ args: [key, ...rest], next }) => {
+        enhance(instance, "put", ({ args: [key, ...rest], next }) => {
             return next([withPrefix(key), ...rest]);
         });
-        enhance("removeByPrefix", ({ args: [key, ...rest], next }) => {
-            return next([withPrefix(key), ...rest]);
-        });
-        enhance("removeMany", ({ args: [keys, ...rest], next }) => {
+        enhance(
+            instance,
+            "removeByPrefix",
+            ({ args: [key, ...rest], next }) => {
+                return next([withPrefix(key), ...rest]);
+            },
+        );
+        enhance(instance, "removeMany", ({ args: [keys, ...rest], next }) => {
             return next([keys.map(withPrefix), ...rest]);
         });
     };

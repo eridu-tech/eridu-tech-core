@@ -17,7 +17,7 @@ const client = new MetricsClient();
 class MetricsPlugin implements IPluginObject<UserService> {
     constructor(private readonly metricsClient: MetricsClient) {}
 
-    invoke({ enhance }: PluginArgs<UserService>[0]): void {
+    invoke({ enhance, instance }: PluginArgs<UserService>[0]): void {
         const metricsMiddleware: MiddlewareFn<
             [string],
             Promise<{ name: string }>
@@ -29,7 +29,7 @@ class MetricsPlugin implements IPluginObject<UserService> {
             return result;
         };
 
-        enhance("getUser", metricsMiddleware);
+        enhance(instance, "getUser", metricsMiddleware);
     }
 }
 

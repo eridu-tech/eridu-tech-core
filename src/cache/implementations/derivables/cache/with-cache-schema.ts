@@ -60,23 +60,23 @@ export function withCacheSchema(
 ): PluginFn<Required<ICacheAdapter>> {
     const { schema, shouldValidateOutput = true } = settings;
 
-    return ({ enhance }) => {
+    return ({ enhance, instance }) => {
         if (shouldValidateOutput) {
-            enhance("get", async ({ next }) => {
+            enhance(instance, "get", async ({ next }) => {
                 const value = await next();
                 if (value === null) {
                     return value;
                 }
                 return validate(schema, value);
             });
-            enhance("getOrPut", async ({ next }) => {
+            enhance(instance, "getOrPut", async ({ next }) => {
                 const value = await next();
                 if (value === null) {
                     return value;
                 }
                 return validate(schema, value);
             });
-            enhance("getAndRemove", async ({ next }) => {
+            enhance(instance, "getAndRemove", async ({ next }) => {
                 const value = await next();
                 if (value === null) {
                     return value;
@@ -84,11 +84,23 @@ export function withCacheSchema(
                 return validate(schema, value);
             });
         }
-        enhance("put", async ({ args: [key, value, ...rest], next }) => {
-            return next([key, await validate(schema, value), ...rest]);
-        });
-        enhance("getOrPut", async ({ next, args: [key, value, ...rest] }) => {
-            return await next([key, await validate(schema, value), ...rest]);
-        });
+        enhance(
+            instance,
+            "put",
+            async ({ args: [key, value, ...rest], next }) => {
+                return next([key, await validate(schema, value), ...rest]);
+            },
+        );
+        enhance(
+            instance,
+            "getOrPut",
+            async ({ next, args: [key, value, ...rest] }) => {
+                return await next([
+                    key,
+                    await validate(schema, value),
+                    ...rest,
+                ]);
+            },
+        );
     };
 }

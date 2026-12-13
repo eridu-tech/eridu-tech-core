@@ -25,8 +25,8 @@ export function withSemaphorePrefix(
     function withPrefix(key: string): string {
         return prefix + key;
     }
-    return ({ enhance }) => {
-        enhance("acquire", ({ args: [{ key, ...rest }], next }) => {
+    return ({ enhance, instance }) => {
+        enhance(instance, "acquire", ({ args: [{ key, ...rest }], next }) => {
             return next([
                 {
                     key: withPrefix(key),
@@ -34,16 +34,20 @@ export function withSemaphorePrefix(
                 },
             ]);
         });
-        enhance("forceReleaseAll", ({ args: [key, ...rest], next }) => {
+        enhance(
+            instance,
+            "forceReleaseAll",
+            ({ args: [key, ...rest], next }) => {
+                return next([withPrefix(key), ...rest]);
+            },
+        );
+        enhance(instance, "getState", ({ args: [key, ...rest], next }) => {
             return next([withPrefix(key), ...rest]);
         });
-        enhance("getState", ({ args: [key, ...rest], next }) => {
+        enhance(instance, "refresh", ({ args: [key, ...rest], next }) => {
             return next([withPrefix(key), ...rest]);
         });
-        enhance("refresh", ({ args: [key, ...rest], next }) => {
-            return next([withPrefix(key), ...rest]);
-        });
-        enhance("release", ({ args: [key, ...rest], next }) => {
+        enhance(instance, "release", ({ args: [key, ...rest], next }) => {
             return next([withPrefix(key), ...rest]);
         });
     };

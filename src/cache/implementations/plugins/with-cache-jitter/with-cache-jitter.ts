@@ -63,11 +63,11 @@ export function withCacheJitter(
             }),
         );
     }
-    return ({ enhance }) => {
-        enhance("put", ({ args: [key, value, ttl], next }) => {
+    return ({ enhance, instance }) => {
+        enhance(instance, "put", ({ args: [key, value, ttl], next }) => {
             return next([key, value, ttlWithJitter(ttl)]);
         });
-        enhance("getOrPut", ({ args: [key, value, ttl], next }) => {
+        enhance(instance, "getOrPut", ({ args: [key, value, ttl], next }) => {
             return next([key, value, ttlWithJitter(ttl)]);
         });
     };

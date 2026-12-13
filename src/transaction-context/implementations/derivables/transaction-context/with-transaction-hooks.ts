@@ -47,15 +47,15 @@ async function runHooks(
 function withTransactionHooks<TClient_>(
     getHooks: GetTransactionHooks,
 ): PluginFn<ITransaction<TClient_>> {
-    return ({ enhance }) => {
-        enhance("abort", [
+    return ({ enhance, instance }) => {
+        enhance(instance, "abort", [
             async ({ next }) => {
                 await runHooks(getHooks, "beforeAbort");
                 await next();
                 await runHooks(getHooks, "afterAbort");
             },
         ]);
-        enhance("commit", [
+        enhance(instance, "commit", [
             async ({ next }) => {
                 await runHooks(getHooks, "beforeCommit");
                 await next();
@@ -74,8 +74,8 @@ export function withTransactionHooksAdapter<
 >(
     getHooks: GetTransactionHooks,
 ): PluginFn<ITransactionAdapter<TClient_, TTransactionClient_>> {
-    return ({ enhance }) => {
-        enhance("start", [
+    return ({ enhance, instance }) => {
+        enhance(instance, "start", [
             async ({ next }) => {
                 await runHooks(getHooks, "beforeStart");
                 const result = await next();

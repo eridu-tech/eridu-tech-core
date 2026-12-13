@@ -24,8 +24,8 @@ import type { PluginFn } from "@/middleware/contracts/_module-exports.js";
 export function withCircuitBreakerLogging(
     log: Pick<ILog, "debug" | "error">,
 ): PluginFn<ICircuitBreakerAdapter> {
-    return ({ enhance, className: adapterName }) => {
-        enhance("getState", [
+    return ({ enhance, instance, className: adapterName }) => {
+        enhance(instance, "getState", [
             async ({ args: [key], next }) => {
                 try {
                     const state = await next();
@@ -46,7 +46,7 @@ export function withCircuitBreakerLogging(
                 }
             },
         ]);
-        enhance("isolate", [
+        enhance(instance, "isolate", [
             async ({ args: [key], next }) => {
                 try {
                     await next();
@@ -65,7 +65,7 @@ export function withCircuitBreakerLogging(
                 }
             },
         ]);
-        enhance("reset", [
+        enhance(instance, "reset", [
             async ({ args: [key], next }) => {
                 try {
                     await next();
@@ -84,7 +84,7 @@ export function withCircuitBreakerLogging(
                 }
             },
         ]);
-        enhance("trackFailure", [
+        enhance(instance, "trackFailure", [
             async ({ args: [key], next }) => {
                 try {
                     await next();
@@ -103,7 +103,7 @@ export function withCircuitBreakerLogging(
                 }
             },
         ]);
-        enhance("trackSuccess", [
+        enhance(instance, "trackSuccess", [
             async ({ args: [key], next }) => {
                 try {
                     await next();
@@ -122,7 +122,7 @@ export function withCircuitBreakerLogging(
                 }
             },
         ]);
-        enhance("updateState", [
+        enhance(instance, "updateState", [
             async ({ args: [key], next }) => {
                 try {
                     const transition = await next();

@@ -289,8 +289,8 @@ describe(
             const KEY = "a";
 
             function createPlugin(): PluginFn<IFile> {
-                return ({ enhance }) => {
-                    enhance("put", async ({ next }) => {
+                return ({ enhance, instance }) => {
+                    enhance(instance, "put", async ({ next }) => {
                         await next();
                     });
                 };

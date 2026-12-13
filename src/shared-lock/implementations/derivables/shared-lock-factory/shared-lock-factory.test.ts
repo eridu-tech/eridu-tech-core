@@ -135,8 +135,8 @@ describe(
             const LIMIT = 1;
 
             function createPlugin(): PluginFn<ISharedLock> {
-                return ({ enhance }) => {
-                    enhance("acquireWriter", async ({ next }) => {
+                return ({ enhance, instance }) => {
+                    enhance(instance, "acquireWriter", async ({ next }) => {
                         return await next();
                     });
                 };

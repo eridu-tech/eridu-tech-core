@@ -745,8 +745,8 @@ describe(
             });
 
             function createPlugin(): PluginFn<ICircuitBreaker> {
-                return ({ enhance }) => {
-                    enhance("runOrFail", async ({ next }) => {
+                return ({ enhance, instance }) => {
+                    enhance(instance, "runOrFail", async ({ next }) => {
                         return await next();
                     });
                 };

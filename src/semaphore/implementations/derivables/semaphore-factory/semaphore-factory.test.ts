@@ -134,8 +134,8 @@ describe(
             const LIMIT = 5;
 
             function createPlugin(): PluginFn<ISemaphore> {
-                return ({ enhance }) => {
-                    enhance("acquire", async ({ next }) => {
+                return ({ enhance, instance }) => {
+                    enhance(instance, "acquire", async ({ next }) => {
                         return await next();
                     });
                 };

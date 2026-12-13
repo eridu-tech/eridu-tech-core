@@ -25,23 +25,23 @@ export function withCircuitBreakerPrefix(
     function withPrefix(key: string): string {
         return prefix + key;
     }
-    return ({ enhance }) => {
-        enhance("getState", ({ args: [key], next }) => {
+    return ({ enhance, instance }) => {
+        enhance(instance, "getState", ({ args: [key], next }) => {
             return next([withPrefix(key)]);
         });
-        enhance("isolate", ({ args: [key], next }) => {
+        enhance(instance, "isolate", ({ args: [key], next }) => {
             return next([withPrefix(key)]);
         });
-        enhance("reset", ({ args: [key], next }) => {
+        enhance(instance, "reset", ({ args: [key], next }) => {
             return next([withPrefix(key)]);
         });
-        enhance("trackFailure", ({ args: [key], next }) => {
+        enhance(instance, "trackFailure", ({ args: [key], next }) => {
             return next([withPrefix(key)]);
         });
-        enhance("trackSuccess", ({ args: [key], next }) => {
+        enhance(instance, "trackSuccess", ({ args: [key], next }) => {
             return next([withPrefix(key)]);
         });
-        enhance("updateState", ({ args: [key], next }) => {
+        enhance(instance, "updateState", ({ args: [key], next }) => {
             return next([withPrefix(key)]);
         });
     };

@@ -24,8 +24,8 @@ import type { ISharedLockAdapter } from "@/shared-lock/contracts/_module-exports
  * @group Plugins
  */
 export function withSharedLockLogging(log: ILog): PluginFn<ISharedLockAdapter> {
-    return ({ enhance, className: adapterName }) => {
-        enhance("acquireReader", [
+    return ({ enhance, instance, className: adapterName }) => {
+        enhance(instance, "acquireReader", [
             async ({ args: [{ key, lockId, limit, ttl }], next }) => {
                 try {
                     const hasAcquiredReader = await next();
@@ -49,7 +49,7 @@ export function withSharedLockLogging(log: ILog): PluginFn<ISharedLockAdapter> {
                 }
             },
         ]);
-        enhance("acquireWriter", [
+        enhance(instance, "acquireWriter", [
             async ({ args: [key, lockId, ttl], next }) => {
                 try {
                     const hasAcquiredWriter = await next();
@@ -72,7 +72,7 @@ export function withSharedLockLogging(log: ILog): PluginFn<ISharedLockAdapter> {
                 }
             },
         ]);
-        enhance("forceRelease", [
+        enhance(instance, "forceRelease", [
             async ({ args: [key], next }) => {
                 try {
                     const hasForceReleased = await next();
@@ -93,7 +93,7 @@ export function withSharedLockLogging(log: ILog): PluginFn<ISharedLockAdapter> {
                 }
             },
         ]);
-        enhance("getState", [
+        enhance(instance, "getState", [
             async ({ args: [key], next }) => {
                 try {
                     const state = await next();
@@ -114,7 +114,7 @@ export function withSharedLockLogging(log: ILog): PluginFn<ISharedLockAdapter> {
                 }
             },
         ]);
-        enhance("refreshReader", [
+        enhance(instance, "refreshReader", [
             async ({ args: [key, slotId, ttl], next }) => {
                 try {
                     const hasRefreshedReader = await next();
@@ -137,7 +137,7 @@ export function withSharedLockLogging(log: ILog): PluginFn<ISharedLockAdapter> {
                 }
             },
         ]);
-        enhance("refreshWriter", [
+        enhance(instance, "refreshWriter", [
             async ({ args: [key, lockId, ttl], next }) => {
                 try {
                     const hasRefreshedWriter = await next();
@@ -160,7 +160,7 @@ export function withSharedLockLogging(log: ILog): PluginFn<ISharedLockAdapter> {
                 }
             },
         ]);
-        enhance("releaseReader", [
+        enhance(instance, "releaseReader", [
             async ({ args: [key, slotId], next }) => {
                 try {
                     const hasReleasedReader = await next();
@@ -182,7 +182,7 @@ export function withSharedLockLogging(log: ILog): PluginFn<ISharedLockAdapter> {
                 }
             },
         ]);
-        enhance("releaseWriter", [
+        enhance(instance, "releaseWriter", [
             async ({ args: [key, lockId], next }) => {
                 try {
                     const hasReleasedWriter = await next();

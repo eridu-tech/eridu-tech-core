@@ -24,8 +24,8 @@ import type { ISemaphoreAdapter } from "@/semaphore/contracts/_module-exports.js
  * @group Plugins
  */
 export function withSemaphoreLogging(log: ILog): PluginFn<ISemaphoreAdapter> {
-    return ({ enhance, className: adapterName }) => {
-        enhance("acquire", [
+    return ({ enhance, instance, className: adapterName }) => {
+        enhance(instance, "acquire", [
             async ({ args: [{ key, slotId, limit, ttl }], next }) => {
                 try {
                     const hasAcquired = await next();
@@ -49,7 +49,7 @@ export function withSemaphoreLogging(log: ILog): PluginFn<ISemaphoreAdapter> {
                 }
             },
         ]);
-        enhance("forceReleaseAll", [
+        enhance(instance, "forceReleaseAll", [
             async ({ args: [key], next }) => {
                 try {
                     const hasForceReleasedAll = await next();
@@ -70,7 +70,7 @@ export function withSemaphoreLogging(log: ILog): PluginFn<ISemaphoreAdapter> {
                 }
             },
         ]);
-        enhance("getState", [
+        enhance(instance, "getState", [
             async ({ args: [key], next }) => {
                 try {
                     const state = await next();
@@ -91,7 +91,7 @@ export function withSemaphoreLogging(log: ILog): PluginFn<ISemaphoreAdapter> {
                 }
             },
         ]);
-        enhance("refresh", [
+        enhance(instance, "refresh", [
             async ({ args: [key, slotId, ttl], next }) => {
                 try {
                     const hasRefreshed = await next();
@@ -114,7 +114,7 @@ export function withSemaphoreLogging(log: ILog): PluginFn<ISemaphoreAdapter> {
                 }
             },
         ]);
-        enhance("release", [
+        enhance(instance, "release", [
             async ({ args: [key, slotId], next }) => {
                 try {
                     const hasReleased = await next();
