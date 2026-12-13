@@ -40,12 +40,17 @@ import type {
  */
 export type CacheSettingsBase<TType = unknown> = {
     /**
-     * You can decide the default ttl value. If null is passed then no ttl will be used by default.
+     * Default TTL for entries written without an explicit TTL.
+     * `null` means entries never expire.
+     *
      * @default null
      */
     defaultTtl?: ITimeSpan | null;
 
     /**
+     * Default TTL for the lock taken around `getOrPut` misses.
+     * `null` means the lock never expires.
+     *
      * @default
      * ```ts
      * import { TimeSpan } from "eridu-tech/time-span";
@@ -56,6 +61,9 @@ export type CacheSettingsBase<TType = unknown> = {
     defaultLockTtl?: ITimeSpan | null;
 
     /**
+     * Creates the locks that serialize `getOrPut` misses.
+     * Use a shared adapter, e.g. Redis, to deduplicate work across processes.
+     *
      * @default
      * ```ts
      * import { LockFactory } from "eridu-tech/lock";
@@ -69,17 +77,13 @@ export type CacheSettingsBase<TType = unknown> = {
     lockFactory?: ILockFactory;
 
     /**
-     * A standard-schema-compliant schema used to validate cache values.
-     * Compatible with libraries such as Zod, ArkType, Valibot, and others
-     * that implement the `StandardSchemaV1` specification.
+     * Validates values on write, and on read when `shouldValidateOutput` is on.
+     * Any `StandardSchemaV1` schema works, e.g. Zod, ArkType or Valibot.
      */
     schema?: StandardSchemaV1<TType>;
 
     /**
-     * Whether to validate values returned by `get` and `getAndRemove`
-     * on retrieval, in addition to validating values on write.
-     * When `true`, malformed data in the cache is caught at read time
-     * rather than silently returned.
+     * Also validate values read from the adapter, not just values on write.
      *
      * @default true
      */

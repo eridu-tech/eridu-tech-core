@@ -6,8 +6,7 @@ import type { ITimeSpan } from "@/time-span/contracts/_module-exports.js";
 import type { AsyncLazyable, OneOrMore } from "@/utilities/_module-exports.js";
 
 /**
- * Read-only cache contract for retrieving entries independently of the
- * underlying storage backend.
+ * Read-only cache contract.
  *
  * @typeParam TSchema - Union of all value types the cache can hold.
  *
@@ -16,32 +15,27 @@ import type { AsyncLazyable, OneOrMore } from "@/utilities/_module-exports.js";
  */
 export type IReadableCache<TSchema = unknown> = {
     /**
-     * Returns the cached value for `key`, or `null` when it is missing or expired.
+     * Returns the value for `key`, or `null` when missing or expired.
      *
-     * @param key - The cache key to look up.
-     *
-     * @throws {UnableToGetCacheError} If the underlying cache adapter fails while reading the entry.
+     * @throws {UnableToGetCacheError} When the adapter fails.
+     * @throws {ValidationError} When the schema rejects the value.
      */
     get<TType extends TSchema>(key: string): Promise<TType | null>;
 
     /**
-     * Returns the cached value for `key`.
+     * Returns the value for `key`.
      *
-     * @param key - The cache key to look up.
-     *
-     * @throws {KeyNotFoundCacheError} If the key is missing or has expired.
-     * @throws {UnableToGetCacheError} If the underlying cache adapter fails while reading the entry.
+     * @throws {KeyNotFoundCacheError} When the key is missing or expired.
+     * @throws {UnableToGetCacheError} When the adapter fails.
+     * @throws {ValidationError} When the schema rejects the value.
      */
     getOrFail<TType extends TSchema>(key: string): Promise<TType>;
 
     /**
-     * Returns the cached value for `key`, or the result of `defaultValue` when it
-     * is missing. The fallback is only evaluated on a miss.
+     * Returns the value for `key`, or `defaultValue` on a miss.
      *
-     * @param key - The cache key to look up.
-     * @param defaultValue - Lazily produced fallback value.
-     *
-     * @throws {UnableToGetCacheError} If the underlying cache adapter fails while reading the entry.
+     * @throws {UnableToGetCacheError} When the adapter fails.
+     * @throws {ValidationError} When the schema rejects the value.
      */
     getOr<TType extends TSchema>(
         key: string,
@@ -51,18 +45,16 @@ export type IReadableCache<TSchema = unknown> = {
     /**
      * Returns `true` when `key` exists and has not expired.
      *
-     * @param key - The cache key to check.
-     *
-     * @throws {UnableToGetCacheError} If the underlying cache adapter fails while checking the entry.
+     * @throws {UnableToGetCacheError} When the adapter fails.
+     * @throws {ValidationError} When the schema rejects the value.
      */
     exists(key: string): Promise<boolean>;
 
     /**
-     * Returns `true` when `key` is missing or has expired.
+     * Returns `true` when `key` is missing or expired.
      *
-     * @param key - The cache key to check.
-     *
-     * @throws {UnableToGetCacheError} If the underlying cache adapter fails while checking the entry.
+     * @throws {UnableToGetCacheError} When the adapter fails.
+     * @throws {ValidationError} When the schema rejects the value.
      */
     missing(key: string): Promise<boolean>;
 };
@@ -91,8 +83,7 @@ export type GetOrPutSettings = {
 };
 
 /**
- * Writable cache contract for storing and removing entries independently of the
- * underlying storage backend.
+ * Writable cache contract.
  *
  * @typeParam TSchema - Union of all value types the cache can hold.
  *
@@ -103,11 +94,10 @@ export type IWritableCache<TSchema = unknown> = {
     /**
      * Stores `value` under `key`, replacing any existing entry.
      *
-     * @param key - The cache key to write.
-     * @param value - The value to store.
-     * @param ttl - Time-to-live for the entry; `null` means it never expires.
+     * @param ttl - `null` means the entry never expires.
      *
-     * @throws {UnableToPutCacheError} If the underlying cache adapter fails while writing the entry.
+     * @throws {UnableToPutCacheError} When the adapter fails.
+     * @throws {ValidationError} When the schema rejects the value.
      */
     put<TType extends TSchema>(
         key: string,
@@ -116,15 +106,18 @@ export type IWritableCache<TSchema = unknown> = {
     ): Promise<void>;
 
     /**
-     * Returns the cached value for `key`, or computes, stores and returns
-     * `defaultValue` when it is missing.
+     * Returns the value for `key`, or stores and returns `defaultValue` on a miss.
      *
-     * @param key - The cache key to look up.
-     * @param defaultValue - Lazily produced value used and stored on a miss.
+     * Function defaults acquire a lock around the miss, so they can also throw
+     * the lock errors below.
+     *
      * @param settings - TTL and locking behavior for the write.
      *
-     * @throws {UnableToGetCacheError} If the underlying cache adapter fails while reading the entry.
-     * @throws {UnableToPutCacheError} If the underlying cache adapter fails while writing the entry.
+     * @throws {UnableToGetCacheError} When the adapter fails to read.
+     * @throws {UnableToPutCacheError} When the adapter fails to write.
+     * @throws {ValidationError} When the schema rejects the value.
+     * @throws {FailedAcquireLockError} When the lock is already held.
+     * @throws {UnableToAcquireLockError} When the lock adapter fails to acquire.
      */
     getOrPut<TType extends TSchema>(
         key: string,
@@ -133,28 +126,25 @@ export type IWritableCache<TSchema = unknown> = {
     ): Promise<TType>;
 
     /**
-     * Removes `key` and returns its value, or `null` when it was missing.
+     * Removes `key` and returns its value, or `null` when missing.
      *
-     * @param key - The cache key to remove.
-     *
-     * @throws {UnableToGetCacheError} If the underlying cache adapter fails while reading the entry.
-     * @throws {UnableToRemoveManyCacheError} If the underlying cache adapter fails while removing the entry.
+     * @throws {UnableToGetCacheError} When the adapter fails to read.
+     * @throws {UnableToRemoveManyCacheError} When the adapter fails to remove.
+     * @throws {ValidationError} When the schema rejects the value.
      */
     getAndRemove<TType extends TSchema>(key: string): Promise<TType | null>;
 
     /**
      * Removes one or more keys. Missing keys are ignored.
      *
-     * @param keys - A single key or an iterable of keys to remove.
-     *
-     * @throws {UnableToRemoveManyCacheError} If the underlying cache adapter fails while removing the entries.
+     * @throws {UnableToRemoveManyCacheError} When the adapter fails.
      */
     removeMany(keys: OneOrMore<string>): Promise<void>;
 
     /**
-     * Removes every entry in the cache.
+     * Removes every entry.
      *
-     * @throws {UnableToRemoveByPrefixCacheError} If the underlying cache adapter fails while removing the entries.
+     * @throws {UnableToRemoveByPrefixCacheError} When the adapter fails.
      */
     clear(): Promise<void>;
 };
