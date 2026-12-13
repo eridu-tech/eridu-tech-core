@@ -50,7 +50,7 @@ export class ContextEntryIterable implements Iterable<ContextEntry> {
  * @internal
  */
 export class Context implements IContext {
-    static copy(iterable: Iterable<ContextEntry> = []): IContext {
+    static copy(iterable: Iterable<ContextEntry>): IContext {
         return new Context(new Map(new ToOptionsIterable(iterable)));
     }
 
