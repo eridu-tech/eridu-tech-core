@@ -2,6 +2,7 @@
  * @module DI
  */
 
+import { ValidationDiError } from "@/di/contracts/_module-exports.js";
 import { callInvocable, UnexpectedError } from "@/utilities/_module-exports.js";
 
 import type {
@@ -16,7 +17,10 @@ import type {
  * @group Adapters
  */
 export class EagerContainerAdapter implements IContainerAdapter {
-    #registeredFactories = new Map<DiToken, RegisterFactoryAdapterSettings>();
+    readonly #registeredFactories = new Map<
+        DiToken,
+        RegisterFactoryAdapterSettings
+    >();
     readonly #values = new Map<DiToken, unknown>();
     readonly #diTokenToArgMap = new Map<DiToken, Map<DiToken, string>>();
 
@@ -136,7 +140,7 @@ export class EagerContainerAdapter implements IContainerAdapter {
                 const isReadyForInit = this.#isReadyForInit(factoryAdapter);
 
                 if (isReadyForInit) {
-                    const value = this.#initNode(factoryAdapter);
+                    const value = this.#createNode(factoryAdapter);
                     this.#setValue(factoryAdapter.token, value);
                     factoryTokens.delete(token);
                 }
@@ -145,7 +149,7 @@ export class EagerContainerAdapter implements IContainerAdapter {
             const noProgress = sizeBefore === sizeAfter && sizeBefore !== 0;
 
             if (noProgress) {
-                throw UnexpectedError.create(
+                throw ValidationDiError.create(
                     "cyclic dependency detected",
                     factoryTokens,
                 );
@@ -297,12 +301,12 @@ export class EagerContainerAdapter implements IContainerAdapter {
         return allDepsInitialized;
     }
 
-    #initNode(
+    #createNode(
         factoryAdapter: RegisterFactoryAdapterSettings<
             unknown,
             Partial<Record<string, unknown>>
         >,
-    ) {
+    ): unknown {
         const args = this.#getArgs(factoryAdapter);
         const result = callInvocable(factoryAdapter.factory, args);
         return result;

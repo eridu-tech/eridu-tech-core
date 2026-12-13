@@ -2,446 +2,377 @@
  * @module DI
  */
 
-import { describe, expect, test, vi } from "vitest";
+import { beforeEach, describe, expect, test, vi } from "vitest";
 
-import { diToken, optionalDiToken } from "@/di/contracts/_module-exports.js";
+import {
+    diToken,
+    optionalDiToken,
+    ValidationDiError,
+} from "@/di/contracts/_module-exports.js";
 import { EagerContainerAdapter } from "@/di/implementations/adapters/eager-container-adapter/eager-container-adapter.js";
-import { Container } from "@/di/implementations/derivables/container/container.js";
+import { containerAdapterTestSuite } from "@/di/implementations/test-utilities/_module-exports.js";
 
 describe(
     "class: EagerContainerAdapter",
     { tags: ["Memory", "Adapters", "Di"] },
     () => {
+        let adapter: EagerContainerAdapter;
+
+        beforeEach(() => {
+            adapter = new EagerContainerAdapter();
+        });
+
+        containerAdapterTestSuite({
+            createAdapter: () => adapter,
+            test,
+            beforeEach,
+            expect,
+            describe,
+        });
+
         describe("method: init", () => {
             describe("graph without optional dependencies", () => {
-                test("Should initialize each node exactly once for graph (a, b)", async () => {
-                    const container = new Container({
-                        adapter: new EagerContainerAdapter(),
-                    });
+                test("Should initialize each node exactly once for graph (a, b)", () => {
+                    const a = diToken<number>("a");
+                    const b = diToken<number>("b");
                     const createA = vi.fn(() => 1);
                     const createB = vi.fn(() => 1);
-
-                    const a = container.registerFactory({
-                        label: "a",
+                    adapter.registerFactory({
+                        token: a,
+                        deps: {},
                         factory: createA,
                     });
-                    const b = container.registerFactory({
-                        label: "b",
+                    adapter.registerFactory({
+                        token: b,
+                        deps: {},
                         factory: createB,
                     });
-
-                    await container.init();
+                    adapter.init();
 
                     expect(createA).toHaveBeenCalledTimes(1);
                     expect(createB).toHaveBeenCalledTimes(1);
-                    expect(container.resolve(a)).toBe(1);
-                    expect(container.resolve(b)).toBe(1);
+                    expect(adapter.resolve(a)).toBe(1);
+                    expect(adapter.resolve(b)).toBe(1);
                 });
-
-                test("Should initialize each node exactly once for graph (a -> b -> c)", async () => {
-                    const container = new Container({
-                        adapter: new EagerContainerAdapter(),
-                    });
+                test("Should initialize each node exactly once for graph (a -> b -> c)", () => {
+                    const a = diToken<number>("a");
+                    const b = diToken<number>("b");
+                    const c = diToken<number>("c");
                     const createA = vi.fn(() => 1);
                     const createB = vi.fn(() => 1);
                     const createC = vi.fn(() => 1);
-
-                    const c = container.registerFactory({
-                        label: "c",
+                    adapter.registerFactory({
+                        token: c,
+                        deps: {},
                         factory: createC,
                     });
-                    const b = container.registerFactory({
-                        label: "b",
+                    adapter.registerFactory({
+                        token: b,
                         deps: { c },
                         factory: createB,
                     });
-                    const a = container.registerFactory({
-                        label: "a",
+                    adapter.registerFactory({
+                        token: a,
                         deps: { b },
                         factory: createA,
                     });
-
-                    await container.init();
+                    adapter.init();
 
                     expect(createA).toHaveBeenCalledTimes(1);
                     expect(createB).toHaveBeenCalledTimes(1);
                     expect(createC).toHaveBeenCalledTimes(1);
-                    expect(container.resolve(a)).toBe(1);
-                    expect(container.resolve(b)).toBe(1);
-                    expect(container.resolve(c)).toBe(1);
+                    expect(adapter.resolve(a)).toBe(1);
+                    expect(adapter.resolve(b)).toBe(1);
+                    expect(adapter.resolve(c)).toBe(1);
                 });
-
-                test("Should initialize each node exactly once for graph (a -> b, a -> c)", async () => {
-                    const container = new Container({
-                        adapter: new EagerContainerAdapter(),
-                    });
+                test("Should initialize each node exactly once for graph (a -> b, a -> c)", () => {
+                    const a = diToken<number>("a");
+                    const b = diToken<number>("b");
+                    const c = diToken<number>("c");
                     const createA = vi.fn(() => 1);
                     const createB = vi.fn(() => 1);
                     const createC = vi.fn(() => 1);
-
-                    const b = container.registerFactory({
-                        label: "b",
+                    adapter.registerFactory({
+                        token: b,
+                        deps: {},
                         factory: createB,
                     });
-                    const c = container.registerFactory({
-                        label: "c",
+                    adapter.registerFactory({
+                        token: c,
+                        deps: {},
                         factory: createC,
                     });
-                    const a = container.registerFactory({
-                        label: "a",
+                    adapter.registerFactory({
+                        token: a,
                         deps: { b, c },
                         factory: createA,
                     });
-
-                    await container.init();
-
-                    expect(createA).toHaveBeenCalledTimes(1);
-                    expect(createB).toHaveBeenCalledTimes(1);
-                    expect(createC).toHaveBeenCalledTimes(1);
-                    expect(container.resolve(a)).toBe(1);
-                    expect(container.resolve(b)).toBe(1);
-                    expect(container.resolve(c)).toBe(1);
-                });
-
-                test("Should initialize each node exactly once for graph (a -> b, c -> b)", async () => {
-                    const container = new Container({
-                        adapter: new EagerContainerAdapter(),
-                    });
-                    const createA = vi.fn(() => 1);
-                    const createB = vi.fn(() => 1);
-                    const createC = vi.fn(() => 1);
-
-                    const b = container.registerFactory({
-                        label: "b",
-                        factory: createB,
-                    });
-                    const a = container.registerFactory({
-                        label: "a",
-                        deps: { b },
-                        factory: createA,
-                    });
-                    const c = container.registerFactory({
-                        label: "c",
-                        deps: { b },
-                        factory: createC,
-                    });
-
-                    await container.init();
+                    adapter.init();
 
                     expect(createA).toHaveBeenCalledTimes(1);
                     expect(createB).toHaveBeenCalledTimes(1);
                     expect(createC).toHaveBeenCalledTimes(1);
-                    expect(container.resolve(a)).toBe(1);
-                    expect(container.resolve(b)).toBe(1);
-                    expect(container.resolve(c)).toBe(1);
+                    expect(adapter.resolve(a)).toBe(1);
+                    expect(adapter.resolve(b)).toBe(1);
+                    expect(adapter.resolve(c)).toBe(1);
                 });
-            });
-
-            describe("graph with an optional dependency", () => {
-                test("Should initialize each node exactly once for graph (a -> b) when b is optional and exists", async () => {
-                    const container = new Container({
-                        adapter: new EagerContainerAdapter(),
-                    });
-                    const createA = vi.fn(() => 1);
-                    const createB = vi.fn(() => 1);
-
-                    const b = optionalDiToken(diToken<number>("b"));
-                    container.overrideFactory({
-                        token: b,
-                        deps: {},
-                        factory: createB,
-                    });
-                    const a = container.registerFactory({
-                        label: "a",
-                        deps: { b },
-                        factory: createA,
-                    });
-
-                    await container.init();
-
-                    expect(createA).toHaveBeenCalledTimes(1);
-                    expect(createB).toHaveBeenCalledTimes(1);
-                    expect(container.resolve(a)).toBe(1);
-                    expect(container.resolve(b)).toBe(1);
-                });
-
-                test("Should initialize without throwing for graph (a -> b) when b is optional and does not exist", async () => {
-                    const container = new Container({
-                        adapter: new EagerContainerAdapter(),
-                    });
-                    const createA = vi.fn(() => 1);
-                    const b = optionalDiToken(diToken<number>("b"));
-
-                    const a = container.registerFactory({
-                        label: "a",
-                        deps: { b },
-                        factory: createA,
-                    });
-
-                    await container.init();
-
-                    expect(createA).toHaveBeenCalledTimes(1);
-                    expect(container.resolve(a)).toBe(1);
-                    expect(container.resolve(b)).toBeNull();
-                });
-
-                test("Should initialize each node exactly once for graph (a -> b -> c) when b is optional and exists", async () => {
-                    const container = new Container({
-                        adapter: new EagerContainerAdapter(),
-                    });
-                    const createA = vi.fn(() => 1);
-                    const createB = vi.fn(() => 1);
-                    const createC = vi.fn(() => 1);
-
-                    const c = container.registerFactory({
-                        label: "c",
-                        factory: createC,
-                    });
-                    const b = optionalDiToken(diToken<number>("b"));
-                    container.overrideFactory({
-                        token: b,
-                        deps: { c },
-                        factory: createB,
-                    });
-                    const a = container.registerFactory({
-                        label: "a",
-                        deps: { b },
-                        factory: createA,
-                    });
-
-                    await container.init();
-
-                    expect(createA).toHaveBeenCalledTimes(1);
-                    expect(createB).toHaveBeenCalledTimes(1);
-                    expect(createC).toHaveBeenCalledTimes(1);
-                    expect(container.resolve(a)).toBe(1);
-                    expect(container.resolve(b)).toBe(1);
-                    expect(container.resolve(c)).toBe(1);
-                });
-
-                test("Should initialize without throwing for graph (a -> b -> c) when b is optional and does not exist", async () => {
-                    const container = new Container({
-                        adapter: new EagerContainerAdapter(),
-                    });
-                    const createA = vi.fn(() => 1);
-                    const createC = vi.fn(() => 1);
-                    const b = optionalDiToken(diToken<number>("b"));
-
-                    const c = container.registerFactory({
-                        label: "c",
-                        factory: createC,
-                    });
-                    const a = container.registerFactory({
-                        label: "a",
-                        deps: { b },
-                        factory: createA,
-                    });
-
-                    await container.init();
-
-                    expect(createA).toHaveBeenCalledTimes(1);
-                    expect(createC).toHaveBeenCalledTimes(1);
-                    expect(container.resolve(a)).toBe(1);
-                    expect(container.resolve(b)).toBeNull();
-                    expect(container.resolve(c)).toBe(1);
-                });
-
-                test("Should initialize each node exactly once for graph (a -> b, c -> b) when b is optional and exists", async () => {
-                    const container = new Container({
-                        adapter: new EagerContainerAdapter(),
-                    });
-                    const createA = vi.fn(() => 1);
-                    const createB = vi.fn(() => 1);
-                    const createC = vi.fn(() => 1);
-
-                    const b = optionalDiToken(diToken<number>("b"));
-                    container.overrideFactory({
-                        token: b,
-                        deps: {},
-                        factory: createB,
-                    });
-                    const a = container.registerFactory({
-                        label: "a",
-                        deps: { b },
-                        factory: createA,
-                    });
-                    const c = container.registerFactory({
-                        label: "c",
-                        deps: { b },
-                        factory: createC,
-                    });
-
-                    await container.init();
-
-                    expect(createA).toHaveBeenCalledTimes(1);
-                    expect(createB).toHaveBeenCalledTimes(1);
-                    expect(createC).toHaveBeenCalledTimes(1);
-                    expect(container.resolve(a)).toBe(1);
-                    expect(container.resolve(b)).toBe(1);
-                    expect(container.resolve(c)).toBe(1);
-                });
-
-                test("Should initialize without throwing for graph (a -> b, c -> b) when b is optional and does not exist", async () => {
-                    const container = new Container({
-                        adapter: new EagerContainerAdapter(),
-                    });
-                    const createA = vi.fn(() => 1);
-                    const createC = vi.fn(() => 1);
-                    const b = optionalDiToken(diToken<number>("b"));
-
-                    const a = container.registerFactory({
-                        label: "a",
-                        deps: { b },
-                        factory: createA,
-                    });
-                    const c = container.registerFactory({
-                        label: "c",
-                        deps: { b },
-                        factory: createC,
-                    });
-
-                    await container.init();
-
-                    expect(createA).toHaveBeenCalledTimes(1);
-                    expect(createC).toHaveBeenCalledTimes(1);
-                    expect(container.resolve(a)).toBe(1);
-                    expect(container.resolve(b)).toBeNull();
-                    expect(container.resolve(c)).toBe(1);
-                });
-            });
-
-            describe("override before init", () => {
-                test("Should initialize (a -> b -> d) instead of (a -> b -> c) after overriding b", async () => {
-                    const container = new Container({
-                        adapter: new EagerContainerAdapter(),
-                    });
-                    const createA = vi.fn(() => 1);
-                    const createB = vi.fn(() => 1);
-                    const createC = vi.fn(() => 1);
-                    const createD = vi.fn(() => 1);
-
+                test("Should initialize each node exactly once for graph (a -> b, c -> b)", () => {
+                    const a = diToken<number>("a");
+                    const b = diToken<number>("b");
                     const c = diToken<number>("c");
-                    const b = container.registerFactory({
-                        label: "b",
-                        deps: { c },
+                    const createA = vi.fn(() => 1);
+                    const createB = vi.fn(() => 1);
+                    const createC = vi.fn(() => 1);
+                    adapter.registerFactory({
+                        token: b,
+                        deps: {},
                         factory: createB,
                     });
-                    const a = container.registerFactory({
-                        label: "a",
+                    adapter.registerFactory({
+                        token: a,
                         deps: { b },
                         factory: createA,
                     });
+                    adapter.registerFactory({
+                        token: c,
+                        deps: { b },
+                        factory: createC,
+                    });
+                    adapter.init();
 
-                    const d = container.registerFactory({
-                        label: "d",
+                    expect(createA).toHaveBeenCalledTimes(1);
+                    expect(createB).toHaveBeenCalledTimes(1);
+                    expect(createC).toHaveBeenCalledTimes(1);
+                    expect(adapter.resolve(a)).toBe(1);
+                    expect(adapter.resolve(b)).toBe(1);
+                    expect(adapter.resolve(c)).toBe(1);
+                });
+            });
+            describe("graph with an optional dependency", () => {
+                test("Should initialize each node exactly once for graph (a -> b -> c) when b is optional and exists", () => {
+                    const a = diToken<number>("a");
+                    const b = optionalDiToken(diToken<number>("b"));
+                    const c = diToken<number>("c");
+                    const createA = vi.fn(() => 1);
+                    const createB = vi.fn(() => 1);
+                    const createC = vi.fn(() => 1);
+                    adapter.registerFactory({
+                        token: c,
+                        deps: {},
+                        factory: createC,
+                    });
+                    adapter.registerFactory({
+                        token: b,
+                        deps: { c },
+                        factory: createB,
+                    });
+                    adapter.registerFactory({
+                        token: a,
+                        deps: { b },
+                        factory: createA,
+                    });
+                    adapter.init();
+
+                    expect(createA).toHaveBeenCalledTimes(1);
+                    expect(createB).toHaveBeenCalledTimes(1);
+                    expect(createC).toHaveBeenCalledTimes(1);
+                    expect(adapter.resolve(a)).toBe(1);
+                    expect(adapter.resolve(b)).toBe(1);
+                    expect(adapter.resolve(c)).toBe(1);
+                });
+                test("Should initialize without throwing for graph (a -> b -> c) when b is optional and does not exist", () => {
+                    const a = diToken<number>("a");
+                    const b = optionalDiToken(diToken<number>("b"));
+                    const c = diToken<number>("c");
+                    const createA = vi.fn(() => 1);
+                    const createC = vi.fn(() => 1);
+                    adapter.registerFactory({
+                        token: c,
+                        deps: {},
+                        factory: createC,
+                    });
+                    adapter.registerFactory({
+                        token: a,
+                        deps: { b },
+                        factory: createA,
+                    });
+                    adapter.init();
+
+                    expect(createA).toHaveBeenCalledTimes(1);
+                    expect(createC).toHaveBeenCalledTimes(1);
+                    expect(adapter.resolve(a)).toBe(1);
+                    expect(adapter.resolve(b)).toBeNull();
+                    expect(adapter.resolve(c)).toBe(1);
+                });
+                test("Should initialize each node exactly once for graph (a -> b, c -> b) when b is optional and exists", () => {
+                    const a = diToken<number>("a");
+                    const b = optionalDiToken(diToken<number>("b"));
+                    const c = diToken<number>("c");
+                    const createA = vi.fn(() => 1);
+                    const createB = vi.fn(() => 1);
+                    const createC = vi.fn(() => 1);
+                    adapter.registerFactory({
+                        token: b,
+                        deps: {},
+                        factory: createB,
+                    });
+                    adapter.registerFactory({
+                        token: a,
+                        deps: { b },
+                        factory: createA,
+                    });
+                    adapter.registerFactory({
+                        token: c,
+                        deps: { b },
+                        factory: createC,
+                    });
+                    adapter.init();
+
+                    expect(createA).toHaveBeenCalledTimes(1);
+                    expect(createB).toHaveBeenCalledTimes(1);
+                    expect(createC).toHaveBeenCalledTimes(1);
+                    expect(adapter.resolve(a)).toBe(1);
+                    expect(adapter.resolve(b)).toBe(1);
+                    expect(adapter.resolve(c)).toBe(1);
+                });
+                test("Should initialize without throwing for graph (a -> b, c -> b) when b is optional and does not exist", () => {
+                    const a = diToken<number>("a");
+                    const b = optionalDiToken(diToken<number>("b"));
+                    const c = diToken<number>("c");
+                    const createA = vi.fn(() => 1);
+                    const createC = vi.fn(() => 1);
+                    adapter.registerFactory({
+                        token: a,
+                        deps: { b },
+                        factory: createA,
+                    });
+                    adapter.registerFactory({
+                        token: c,
+                        deps: { b },
+                        factory: createC,
+                    });
+                    adapter.init();
+
+                    expect(createA).toHaveBeenCalledTimes(1);
+                    expect(createC).toHaveBeenCalledTimes(1);
+                    expect(adapter.resolve(a)).toBe(1);
+                    expect(adapter.resolve(b)).toBeNull();
+                    expect(adapter.resolve(c)).toBe(1);
+                });
+            });
+            describe("override before init", () => {
+                test("Should initialize (a -> b -> d) instead of (a -> b -> c) after overriding b", () => {
+                    const a = diToken<number>("a");
+                    const b = diToken<number>("b");
+                    const c = diToken<number>("c");
+                    const d = diToken<number>("d");
+                    const createA = vi.fn(() => 1);
+                    const createB = vi.fn(() => 1);
+                    const createD = vi.fn(() => 1);
+                    adapter.registerFactory({
+                        token: b,
+                        deps: { c },
+                        factory: createB,
+                    });
+                    adapter.registerFactory({
+                        token: a,
+                        deps: { b },
+                        factory: createA,
+                    });
+                    adapter.registerFactory({
+                        token: d,
+                        deps: {},
                         factory: createD,
                     });
-                    container.overrideFactory({
+                    adapter.registerFactory({
                         token: b,
                         deps: { d },
                         factory: createB,
                     });
-
-                    await container.init();
+                    adapter.init();
 
                     expect(createA).toHaveBeenCalledTimes(1);
                     expect(createB).toHaveBeenCalledTimes(1);
                     expect(createD).toHaveBeenCalledTimes(1);
-                    expect(createC).not.toHaveBeenCalled();
-                    expect(container.resolve(a)).toBe(1);
-                    expect(container.resolve(b)).toBe(1);
-                    expect(container.resolve(d)).toBe(1);
-                    expect(container.resolve(c)).toBeNull();
+                    expect(adapter.resolve(a)).toBe(1);
+                    expect(adapter.resolve(b)).toBe(1);
+                    expect(adapter.resolve(d)).toBe(1);
+                    expect(adapter.resolve(c)).toBeNull();
                 });
-
-                test("Should initialize (a -> d, c -> d) instead of (a -> b, c -> b) after replacing b with d", async () => {
-                    const container = new Container({
-                        adapter: new EagerContainerAdapter(),
-                    });
+                test("Should initialize (a -> d, c -> d) instead of (a -> b, c -> b) after replacing b with d", () => {
+                    const a = diToken<number>("a");
+                    const b = diToken<number>("b");
+                    const c = diToken<number>("c");
+                    const d = diToken<number>("d");
                     const createA = vi.fn(() => 1);
-                    const createB = vi.fn(() => 1);
                     const createC = vi.fn(() => 1);
                     const createD = vi.fn(() => 1);
-
-                    const b = diToken<number>("b");
-                    const a = container.registerFactory({
-                        label: "a",
+                    adapter.registerFactory({
+                        token: a,
                         deps: { b },
                         factory: createA,
                     });
-                    const c = container.registerFactory({
-                        label: "c",
+                    adapter.registerFactory({
+                        token: c,
                         deps: { b },
                         factory: createC,
                     });
-
-                    const d = container.registerFactory({
-                        label: "d",
+                    adapter.registerFactory({
+                        token: d,
+                        deps: {},
                         factory: createD,
                     });
-                    container.overrideFactory({
+                    adapter.registerFactory({
                         token: a,
                         deps: { d },
                         factory: createA,
                     });
-                    container.overrideFactory({
+                    adapter.registerFactory({
                         token: c,
                         deps: { d },
                         factory: createC,
                     });
-
-                    await container.init();
+                    adapter.init();
 
                     expect(createA).toHaveBeenCalledTimes(1);
                     expect(createC).toHaveBeenCalledTimes(1);
                     expect(createD).toHaveBeenCalledTimes(1);
-                    expect(createB).not.toHaveBeenCalled();
-                    expect(container.resolve(a)).toBe(1);
-                    expect(container.resolve(c)).toBe(1);
-                    expect(container.resolve(d)).toBe(1);
-                    expect(container.resolve(b)).toBeNull();
+                    expect(adapter.resolve(a)).toBe(1);
+                    expect(adapter.resolve(c)).toBe(1);
+                    expect(adapter.resolve(d)).toBe(1);
+                    expect(adapter.resolve(b)).toBeNull();
                 });
             });
-
             describe("cyclic dependencies", () => {
-                test("Should throw when a node depends on itself (a -> a)", async () => {
-                    const container = new Container({
-                        adapter: new EagerContainerAdapter(),
-                    });
+                test("Should throw a ValidationDiError when a node depends on itself (a -> a)", () => {
                     const a = diToken<number>("a");
-
-                    container.overrideFactory({
+                    adapter.registerFactory({
                         token: a,
                         deps: { a },
                         factory: () => 1,
                     });
 
-                    await expect(container.init()).rejects.toThrow(
-                        "cyclic dependency detected",
-                    );
+                    expect(() => {
+                        adapter.init();
+                    }).toThrow(ValidationDiError);
                 });
-
-                test("Should throw when nodes form a cycle (a -> b -> a)", async () => {
-                    const container = new Container({
-                        adapter: new EagerContainerAdapter(),
-                    });
+                test("Should throw a ValidationDiError when nodes form a cycle (a -> b -> a)", () => {
                     const a = diToken<number>("a");
                     const b = diToken<number>("b");
-
-                    container.overrideFactory({
+                    adapter.registerFactory({
                         token: a,
                         deps: { b },
                         factory: () => 1,
                     });
-                    container.overrideFactory({
+                    adapter.registerFactory({
                         token: b,
                         deps: { a },
                         factory: () => 1,
                     });
 
-                    await expect(container.init()).rejects.toThrow(
-                        "cyclic dependency detected",
-                    );
+                    expect(() => {
+                        adapter.init();
+                    }).toThrow(ValidationDiError);
                 });
             });
         });
