@@ -25,7 +25,7 @@ describe(
 
         beforeEach(async () => {
             container = new Container({
-                adapter: new EagerContainerAdapter({}),
+                adapter: new EagerContainerAdapter(),
             });
             executionContextToken = container.registerFactory({
                 label: "executionContext",

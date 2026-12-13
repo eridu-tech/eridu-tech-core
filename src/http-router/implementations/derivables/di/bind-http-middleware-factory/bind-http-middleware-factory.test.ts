@@ -38,7 +38,7 @@ describe(
 
         test("Should resolve the middleware from the container and run it around the handler", async () => {
             const container = new Container({
-                adapter: new EagerContainerAdapter({}),
+                adapter: new EagerContainerAdapter(),
             });
             const middleware: HttpMiddlewareFn = async ({ next }) => {
                 const response = await next();
@@ -66,7 +66,7 @@ describe(
         });
         test("Should invoke an invocable object middleware", async () => {
             const container = new Container({
-                adapter: new EagerContainerAdapter({}),
+                adapter: new EagerContainerAdapter(),
             });
             const invoke = vi.fn(({ next }: HttpMiddlewareArgs) => next());
             const token = container.registerValue({
@@ -91,7 +91,7 @@ describe(
         });
         test("Should resolve the middleware from the container for every request", async () => {
             const container = new Container({
-                adapter: new EagerContainerAdapter({}),
+                adapter: new EagerContainerAdapter(),
             });
             const resolveMiddleware = vi.fn<() => HttpMiddlewareFn>(() => {
                 return ({ next }: HttpMiddlewareArgs) => next();
@@ -117,7 +117,7 @@ describe(
         });
         test("Should throw an UnexpectedError when the resolved middleware is not invocable", async () => {
             const container = new Container({
-                adapter: new EagerContainerAdapter({}),
+                adapter: new EagerContainerAdapter(),
             });
             const token = container.registerValue({
                 label: "httpMiddleware",

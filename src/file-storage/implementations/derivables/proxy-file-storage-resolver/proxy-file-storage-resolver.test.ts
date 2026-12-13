@@ -41,7 +41,7 @@ describe(
             exists2 = vi.spyOn(adapter2, "exists");
 
             container = new Container({
-                adapter: new EagerContainerAdapter({}),
+                adapter: new EagerContainerAdapter(),
             });
             serde = new SuperJsonSerde();
             const token = container.registerFactory({

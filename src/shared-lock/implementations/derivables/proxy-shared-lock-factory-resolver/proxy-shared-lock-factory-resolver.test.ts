@@ -40,7 +40,7 @@ describe(
             acquireWriter2 = vi.spyOn(adapter2, "acquireWriter");
 
             container = new Container({
-                adapter: new EagerContainerAdapter({}),
+                adapter: new EagerContainerAdapter(),
             });
             serde = new SuperJsonSerde();
             const token = container.registerFactory({

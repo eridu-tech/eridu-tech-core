@@ -19,7 +19,7 @@ describe(
     () => {
         test("Should resolve the controller from the container and invoke the bound method", async () => {
             const container = new Container({
-                adapter: new EagerContainerAdapter({}),
+                adapter: new EagerContainerAdapter(),
             });
 
             class UsersController {

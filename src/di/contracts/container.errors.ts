@@ -2,6 +2,8 @@
  * @module DI
  */
 
+import { tokenToString } from "@/execution-context/contracts/execution-context.contract.js";
+
 import type { DiToken } from "@/di/contracts/_shared.js";
 
 /**
@@ -19,7 +21,7 @@ export class ServiceNotFoundDiError extends Error {
      */
     static create(token: DiToken, cause?: unknown): ServiceNotFoundDiError {
         return new ServiceNotFoundDiError(
-            `Failed to resolve service "${token.label}".`,
+            `Failed to resolve service "${tokenToString(token)}".`,
             token,
             cause,
         );
@@ -99,7 +101,7 @@ export class ForbiddenDepDiError extends Error {
      */
     static create(token: DiToken, cause?: unknown): ForbiddenDepDiError {
         return new ForbiddenDepDiError(
-            `Cannot use forbidden dependency "${token.label}".`,
+            `Cannot use forbidden dependency "${tokenToString(token)}".`,
             token,
             cause,
         );

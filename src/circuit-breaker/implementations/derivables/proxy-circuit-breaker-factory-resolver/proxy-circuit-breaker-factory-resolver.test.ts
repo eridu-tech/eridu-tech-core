@@ -36,7 +36,7 @@ describe(
             serde = new SuperJsonSerde();
 
             container = new Container({
-                adapter: new EagerContainerAdapter({}),
+                adapter: new EagerContainerAdapter(),
             });
 
             const adapter1 = new NoOpCircuitBreakerAdapter();

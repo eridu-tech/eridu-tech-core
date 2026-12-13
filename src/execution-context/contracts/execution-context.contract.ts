@@ -21,10 +21,7 @@ import type {
  * @group Contracts
  */
 export type ContextToken<TValue = unknown> = {
-    /**
-     * A human-readable label, used in error messages.
-     */
-    readonly label: string;
+    readonly id: symbol;
 
     /**
      * Phantom type used only for inference; never set at runtime.
@@ -45,8 +42,16 @@ export type ContextToken<TValue = unknown> = {
  */
 export function contextToken<TValue>(id: string): ContextToken<TValue> {
     return {
-        label: id,
+        id: Symbol(id),
     } as ContextToken<TValue>;
+}
+
+/**
+ * IMPORT_PATH: `"eridu-tech/execution-context/contracts"`
+ * @group Contracts
+ */
+export function tokenToString<TValue>(token: ContextToken<TValue>): string {
+    return token.id.toString();
 }
 
 /**

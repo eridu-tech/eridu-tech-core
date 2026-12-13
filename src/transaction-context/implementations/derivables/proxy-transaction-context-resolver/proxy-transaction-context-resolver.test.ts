@@ -30,7 +30,7 @@ describe(
                 new AlsExecutionContextAdapter(),
             );
             container = new Container({
-                adapter: new EagerContainerAdapter({}),
+                adapter: new EagerContainerAdapter(),
             });
 
             const adapter1 = new NoOpTransactionAdapter(null);

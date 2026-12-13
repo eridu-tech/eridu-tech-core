@@ -2,6 +2,10 @@
  * @module ExecutionContext
  */
 
+import { tokenToString } from "@/execution-context/contracts/execution-context.contract.js";
+
+import type { ContextToken } from "@/execution-context/contracts/execution-context.contract.js";
+
 /**
  * IMPORT_PATH: `"eridu-tech/execution-context/contracts"`
  *
@@ -20,11 +24,11 @@ export class NotFoundExecutionContextError extends Error {
      * @returns A new NotFoundExecutionContextError instance
      */
     static create(
-        token: string,
+        token: ContextToken,
         cause?: unknown,
     ): NotFoundExecutionContextError {
         return new NotFoundExecutionContextError(
-            `Execution context token "${token}" was not found`,
+            `Execution context token "${tokenToString(token)}" was not found`,
             cause,
         );
     }

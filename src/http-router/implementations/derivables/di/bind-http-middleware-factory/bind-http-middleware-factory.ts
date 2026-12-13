@@ -2,6 +2,7 @@
  * @module HttpRouter
  */
 
+import { tokenToString } from "@/execution-context/contracts/execution-context.contract.js";
 import {
     callInvocable,
     isInvocable,
@@ -37,7 +38,7 @@ export function bindHttpMiddlewareFactory(container: IContainer) {
 
             if (!isInvocable(middleware)) {
                 throw UnexpectedError.create(
-                    `Http middleware registered under token "${token.label}" is not invocable`,
+                    `Http middleware registered under token "${tokenToString(token)}" is not invocable`,
                 );
             }
 

@@ -29,7 +29,7 @@ describe(
             vi.clearAllMocks();
 
             container = new Container({
-                adapter: new EagerContainerAdapter({}),
+                adapter: new EagerContainerAdapter(),
             });
 
             const adapter1 = new NoOpCacheAdapter();

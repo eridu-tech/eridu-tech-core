@@ -34,7 +34,7 @@ describe(
             transport2 = new NoOpLogTransport();
 
             const container = new Container({
-                adapter: new EagerContainerAdapter({}),
+                adapter: new EagerContainerAdapter(),
             });
             const token = container.registerFactory({
                 label: "logResolver",

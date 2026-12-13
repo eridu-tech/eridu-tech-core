@@ -38,7 +38,7 @@ describe(
         test("Should delegate use to the resolved router", async () => {
             const useSpy = vi.spyOn(HttpRouter.prototype, "use");
             const container = new Container({
-                adapter: new EagerContainerAdapter({}),
+                adapter: new EagerContainerAdapter(),
             });
             const token = container.registerFactory({
                 label: "httpRouter",
@@ -65,7 +65,7 @@ describe(
         test("Should delegate endpoint to the resolved router", async () => {
             const endpointSpy = vi.spyOn(HttpRouter.prototype, "endpoint");
             const container = new Container({
-                adapter: new EagerContainerAdapter({}),
+                adapter: new EagerContainerAdapter(),
             });
             const token = container.registerFactory({
                 label: "httpRouter",
@@ -92,7 +92,7 @@ describe(
         test("Should delegate group to the resolved router", async () => {
             const groupSpy = vi.spyOn(HttpRouter.prototype, "group");
             const container = new Container({
-                adapter: new EagerContainerAdapter({}),
+                adapter: new EagerContainerAdapter(),
             });
             const token = container.registerFactory({
                 label: "httpRouter",
@@ -119,7 +119,7 @@ describe(
         });
         test("Should return the proxy itself from use so chained calls keep resolving", async () => {
             const container = new Container({
-                adapter: new EagerContainerAdapter({}),
+                adapter: new EagerContainerAdapter(),
             });
             const token = container.registerFactory({
                 label: "httpRouter",
@@ -143,7 +143,7 @@ describe(
         });
         test("Should return the proxy itself from endpoint so chained calls keep resolving", async () => {
             const container = new Container({
-                adapter: new EagerContainerAdapter({}),
+                adapter: new EagerContainerAdapter(),
             });
             const token = container.registerFactory({
                 label: "httpRouter",
@@ -167,7 +167,7 @@ describe(
         });
         test("Should return the proxy itself from group so chained calls keep resolving", async () => {
             const container = new Container({
-                adapter: new EagerContainerAdapter({}),
+                adapter: new EagerContainerAdapter(),
             });
             const token = container.registerFactory({
                 label: "httpRouter",
@@ -191,7 +191,7 @@ describe(
         });
         test("Should forward fetch to the resolved router", async () => {
             const container = new Container({
-                adapter: new EagerContainerAdapter({}),
+                adapter: new EagerContainerAdapter(),
             });
             const token = container.registerFactory({
                 label: "httpRouter",

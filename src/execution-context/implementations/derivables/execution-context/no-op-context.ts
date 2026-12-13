@@ -50,7 +50,7 @@ export class NoOpContext implements IContext {
     }
 
     getOrFail<TValue>(token: ContextToken<TValue>): TValue {
-        throw NotFoundExecutionContextError.create(token.label);
+        throw NotFoundExecutionContextError.create(token);
     }
 
     add<TValue>(

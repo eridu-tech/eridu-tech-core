@@ -4,6 +4,7 @@
 
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
 import { ValidationDiError } from "@/di/contracts/container.errors.js";
+import { contextToken } from "@/execution-context/contracts/_module-exports.js";
 import {
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
     use,
@@ -60,9 +61,9 @@ export function optionalDiToken<TService>(
  */
 export function diToken<TService>(label: string): DiToken<TService> {
     return {
-        label,
+        ...contextToken<TService>(label),
         optional: false,
-    } as DiToken<TService>;
+    };
 }
 
 /**

@@ -3,11 +3,11 @@
  */
 
 import { NotFoundExecutionContextError } from "@/execution-context/contracts/execution-context.errors.js";
+import { ToOptionsIterable } from "@/execution-context/implementations/derivables/execution-context/to-options-iterable.js";
 import {
     callInvocable,
     isInvocable,
     OPTION,
-    optionNone,
     optionSome,
     resolveLazyable,
 } from "@/utilities/_module-exports.js";
@@ -30,19 +30,38 @@ import type {
 /**
  * @internal
  */
-export class Context implements IContext {
-    static copy(iterable: Iterable<ContextEntry>): IContext {
-        return new Context(new Map(iterable));
+export class ContextEntryIterable implements Iterable<ContextEntry> {
+    readonly #iterable: Iterable<[ContextToken, Option]>;
+
+    constructor(iterable: Iterable<[ContextToken, Option]>) {
+        this.#iterable = iterable;
     }
 
-    readonly #map: Map<ContextToken, unknown>;
+    *[Symbol.iterator](): Iterator<ContextEntry> {
+        for (const [token, option] of this.#iterable) {
+            if (option.type === "some") {
+                yield [token, option.value];
+            }
+        }
+    }
+}
 
-    constructor(map: Map<ContextToken, unknown>) {
+/**
+ * @internal
+ */
+export class Context implements IContext {
+    static copy(iterable: Iterable<ContextEntry> = []): IContext {
+        return new Context(new Map(new ToOptionsIterable(iterable)));
+    }
+
+    readonly #map: Map<ContextToken, Option>;
+
+    constructor(map: Map<ContextToken, Option>) {
         this.#map = map;
     }
 
     *[Symbol.iterator](): Iterator<ContextEntry> {
-        yield* this.#map;
+        yield* new ContextEntryIterable(this.#map);
     }
 
     contains<TValue>(
@@ -77,49 +96,46 @@ export class Context implements IContext {
         return !this.exists(token);
     }
 
-    #get_<TValue>(token: ContextToken<TValue>): Option<TValue> {
-        if (!this.#map.has(token)) {
-            return optionNone();
-        }
-        return optionSome(this.#map.get(token) as TValue);
-    }
-
     get<TValue>(token: ContextToken<TValue>): TValue | null {
-        const item = this.#get_(token);
+        const item = this.#map.get(token);
+        if (item === undefined) {
+            return null;
+        }
+
         if (item.type === OPTION.NONE) {
             return null;
         }
-        return item.value;
+        return item.value as TValue;
     }
 
     getOr<TValue>(
         token: ContextToken<TValue>,
         defaultValue: Lazyable<TValue>,
     ): TValue {
-        const item = this.#get_(token);
-        if (item.type === OPTION.NONE) {
+        const value = this.get(token);
+        if (value === null) {
             return resolveLazyable(defaultValue);
         }
-        return item.value;
+        return value;
     }
 
     getOrFail<TValue>(token: ContextToken<TValue>): TValue {
         const value = this.get(token);
         if (value === null) {
-            throw NotFoundExecutionContextError.create(token.label);
+            throw NotFoundExecutionContextError.create(token);
         }
         return value;
     }
 
     add<TValue>(token: ContextToken<TValue>, value: NoInfer<TValue>): IContext {
-        if (!this.#map.has(token)) {
-            this.#map.set(token, value);
+        if (!this.exists(token)) {
+            this.put(token, value);
         }
         return this;
     }
 
     put<TValue>(token: ContextToken<TValue>, value: NoInfer<TValue>): IContext {
-        this.#map.set(token, value);
+        this.#map.set(token, optionSome(value));
         return this;
     }
 
@@ -176,8 +192,8 @@ export class Context implements IContext {
         token: ContextToken<TValue>,
         value: NoInfer<TValue>,
     ): IContext {
-        if (this.#map.has(token)) {
-            this.#map.set(token, value);
+        if (this.exists(token)) {
+            this.put(token, value);
         }
         return this;
     }
