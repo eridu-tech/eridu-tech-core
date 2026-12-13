@@ -57,7 +57,7 @@ export type WithCacheSchemaSettings = {
  */
 export function withCacheSchema(
     settings: WithCacheSchemaSettings,
-): PluginFn<ICacheAdapter> {
+): PluginFn<Required<ICacheAdapter>> {
     const { schema, shouldValidateOutput = true } = settings;
 
     return ({ enhance }) => {
@@ -69,8 +69,13 @@ export function withCacheSchema(
                 }
                 return validate(schema, value);
             });
-        }
-        if (shouldValidateOutput) {
+            enhance("getOrPut", async ({ next }) => {
+                const value = await next();
+                if (value === null) {
+                    return value;
+                }
+                return validate(schema, value);
+            });
             enhance("getAndRemove", async ({ next }) => {
                 const value = await next();
                 if (value === null) {
@@ -79,29 +84,11 @@ export function withCacheSchema(
                 return validate(schema, value);
             });
         }
-        enhance("add", async ({ args: [key, value, ...rest], next }) => {
-            return next([key, await validate(schema, value), ...rest]);
-        });
         enhance("put", async ({ args: [key, value, ...rest], next }) => {
             return next([key, await validate(schema, value), ...rest]);
         });
-        enhance("update", async ({ args: [key, value, ...rest], next }) => {
-            return next([key, await validate(schema, value), ...rest]);
+        enhance("getOrPut", async ({ next, args: [key, value, ...rest] }) => {
+            return await next([key, await validate(schema, value), ...rest]);
         });
-        enhance(
-            "getOrAdd",
-            async ({ args: [key, valueToAdd, ttl, ...rest], next }) => {
-                const valueToReturn = await next([
-                    key,
-                    async () => validate(schema, await valueToAdd()),
-                    ttl,
-                    ...rest,
-                ]);
-                if (shouldValidateOutput) {
-                    return await validate(schema, valueToReturn);
-                }
-                return valueToReturn;
-            },
-        );
     };
 }

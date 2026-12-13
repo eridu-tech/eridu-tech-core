@@ -64,13 +64,10 @@ export function withCacheJitter(
         );
     }
     return ({ enhance }) => {
-        enhance("add", ({ args: [key, value, ttl], next }) => {
-            return next([key, value, ttlWithJitter(ttl)]);
-        });
         enhance("put", ({ args: [key, value, ttl], next }) => {
             return next([key, value, ttlWithJitter(ttl)]);
         });
-        enhance("getOrAdd", ({ args: [key, value, ttl], next }) => {
+        enhance("getOrPut", ({ args: [key, value, ttl], next }) => {
             return next([key, value, ttlWithJitter(ttl)]);
         });
     };

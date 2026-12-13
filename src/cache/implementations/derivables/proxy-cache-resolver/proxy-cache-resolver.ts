@@ -5,11 +5,14 @@
 import { ProxyCache } from "@/cache/implementations/derivables/proxy-cache-resolver/proxy-cache.js";
 
 import type { ICacheResolver } from "@/cache/contracts/cache-resolver.contract.js";
-import type { ICache } from "@/cache/contracts/cache.contract.js";
+import type {
+    GetOrPutSettings,
+    ICache,
+} from "@/cache/contracts/cache.contract.js";
 import type { ITimeSpan } from "@/time-span/contracts/time-span.contract.js";
 import type {
     AsyncLazyable,
-    NoneFunc,
+    OneOrMore,
     ProxyResolverSettings,
 } from "@/utilities/_module-exports.js";
 
@@ -36,25 +39,40 @@ export type ProxyCacheResolverSettings<
  * each call.
  *
  * @template TAdapters - Union type of the registered adapter names.
- * @template TType - The type of values cached.
+ * @template TSchema - The type of values cached.
  *
  * IMPORT_PATH: `"eridu-tech/cache"`
  * @group Derivables
  */
 export class ProxyCacheResolver<
     TAdapters extends string = string,
-    TType = unknown,
+    TSchema = unknown,
 >
-    implements ICache<TType>, ICacheResolver<TAdapters, TType>
+    implements ICache<TSchema>, ICacheResolver<TAdapters, TSchema>
 {
-    readonly #settings: ProxyCacheResolverSettings<TAdapters, TType>;
+    readonly #settings: ProxyCacheResolverSettings<TAdapters, TSchema>;
 
-    constructor(settings: ProxyCacheResolverSettings<TAdapters, TType>) {
+    constructor(settings: ProxyCacheResolverSettings<TAdapters, TSchema>) {
         this.#settings = settings;
     }
 
-    use(adapterName?: TAdapters): ICache<TType> {
+    use(adapterName?: TAdapters): ICache<TSchema> {
         return new ProxyCache(this.#settings, adapterName);
+    }
+
+    get<TType extends TSchema>(key: string): Promise<TType | null> {
+        return this.use().get(key);
+    }
+
+    getOrFail<TType extends TSchema>(key: string): Promise<TType> {
+        return this.use().getOrFail(key);
+    }
+
+    getOr<TType extends TSchema>(
+        key: string,
+        defaultValue: AsyncLazyable<TType>,
+    ): Promise<TType> {
+        return this.use().getOr(key, defaultValue);
     }
 
     exists(key: string): Promise<boolean> {
@@ -65,84 +83,27 @@ export class ProxyCacheResolver<
         return this.use().missing(key);
     }
 
-    get(key: string): Promise<TType | null> {
-        return this.use().get(key);
-    }
-
-    getOrFail(key: string): Promise<TType> {
-        return this.use().getOrFail(key);
-    }
-
-    getOr(
+    put<TType extends TSchema>(
         key: string,
-        defaultValue: AsyncLazyable<NoneFunc<TType>>,
-    ): Promise<TType> {
-        return this.use().getOr(key, defaultValue);
-    }
-
-    getAndRemove(key: string): Promise<TType | null> {
-        return this.use().getAndRemove(key);
-    }
-
-    getOrAdd(
-        key: string,
-        valueToAdd: AsyncLazyable<TType>,
+        value: TType,
         ttl?: ITimeSpan | null,
-    ): Promise<TType> {
-        return this.use().getOrAdd(key, valueToAdd, ttl);
-    }
-
-    add(key: string, value: TType, ttl?: ITimeSpan): Promise<boolean> {
-        return this.use().add(key, value, ttl);
-    }
-
-    addOrFail(key: string, value: TType, ttl?: ITimeSpan): Promise<void> {
-        return this.use().addOrFail(key, value, ttl);
-    }
-
-    put(key: string, value: TType, ttl?: ITimeSpan): Promise<boolean> {
+    ): Promise<void> {
         return this.use().put(key, value, ttl);
     }
 
-    update(key: string, value: TType): Promise<boolean> {
-        return this.use().update(key, value);
-    }
-
-    updateOrFail(key: string, value: TType): Promise<void> {
-        return this.use().updateOrFail(key, value);
-    }
-
-    increment(key: string, value?: Extract<TType, number>): Promise<boolean> {
-        return this.use().increment(key, value);
-    }
-
-    incrementOrFail(
+    getOrPut<TType extends TSchema>(
         key: string,
-        value?: Extract<TType, number>,
-    ): Promise<void> {
-        return this.use().incrementOrFail(key, value);
+        defaultValue: AsyncLazyable<TType>,
+        settings?: GetOrPutSettings,
+    ): Promise<TType> {
+        return this.use().getOrPut(key, defaultValue, settings);
     }
 
-    decrement(key: string, value?: Extract<TType, number>): Promise<boolean> {
-        return this.use().decrement(key, value);
+    getAndRemove<TType extends TSchema>(key: string): Promise<TType | null> {
+        return this.use().getAndRemove(key);
     }
 
-    decrementOrFail(
-        key: string,
-        value?: Extract<TType, number>,
-    ): Promise<void> {
-        return this.use().decrementOrFail(key, value);
-    }
-
-    remove(key: string): Promise<boolean> {
-        return this.use().remove(key);
-    }
-
-    removeOrFail(key: string): Promise<void> {
-        return this.use().removeOrFail(key);
-    }
-
-    removeMany(keys: Array<string>): Promise<boolean> {
+    removeMany(keys: OneOrMore<string>): Promise<void> {
         return this.use().removeMany(keys);
     }
 

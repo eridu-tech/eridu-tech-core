@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 
 import Sqlite from "better-sqlite3";
 import { Kysely, SqliteDialect } from "kysely";
-import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, test } from "vitest";
 
 import { AlsExecutionContextAdapter } from "@/execution-context/implementations/adapters/als-execution-context-adapter/_module-exports.js";
 import { ExecutionContext } from "@/execution-context/implementations/derivables/_module-exports.js";
@@ -40,8 +40,6 @@ describe(
         let tableNames: Record<keyof KyselySemaphoreTables, string>;
 
         beforeEach(() => {
-            vi.clearAllMocks();
-            vi.resetAllMocks();
             tableNames = {
                 semaphore: randomUUID(),
             };

@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 
 import Sqlite from "better-sqlite3";
 import { Kysely, SqliteDialect } from "kysely";
-import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, test } from "vitest";
 
 import { BACKOFFS } from "@/backoff-policies/implementations/_module-exports.js";
 import { AlsExecutionContextAdapter } from "@/execution-context/implementations/adapters/als-execution-context-adapter/_module-exports.js";
@@ -35,8 +35,6 @@ describe(
         let tableNames: Record<keyof KyselyRateLimiterTables, string>;
 
         beforeEach(() => {
-            vi.clearAllMocks();
-            vi.resetAllMocks();
             tableNames = {
                 rateLimiter: randomUUID(),
             };

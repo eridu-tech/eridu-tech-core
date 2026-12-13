@@ -21,7 +21,7 @@ export type RemoveCacheResolver<TAdapters extends string = string> = {
      * @param adapter - The adapter to use. Defaults to the resolver's default
      * adapter.
      */
-    use(adapterName?: TAdapters): Pick<ICache, "remove">;
+    use(adapterName?: TAdapters): Pick<ICache, "removeMany">;
 };
 
 /**
@@ -112,7 +112,7 @@ export function withInvalidationFactory<TAdapters extends string = string>(
                     if (callInvocable(shouldInvalidate, args, value)) {
                         await cacheResolver
                             .use(adapterName)
-                            .remove(callInvocable(key, args));
+                            .removeMany(callInvocable(key, args));
                     }
                     return value;
                 };

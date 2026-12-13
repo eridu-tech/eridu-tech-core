@@ -13,7 +13,7 @@ import type { Invocable } from "@/utilities/_module-exports.js";
  * Minimal resolver contract required by {@link withCacheFactory}.
  *
  * A narrowed form of `ICacheResolver`: `use()` only has to return a cache that
- * exposes `getOrAdd`.
+ * exposes `getOrPut`.
  *
  * @typeParam TAdapters - Union type of the registered adapter names.
  *
@@ -22,13 +22,13 @@ import type { Invocable } from "@/utilities/_module-exports.js";
  */
 export type GetOrAddCacheResolver<TAdapters extends string = string> = {
     /**
-     * Selects the cache adapter used for `getOrAdd`.
+     * Selects the cache adapter used for `getOrPut`.
      *
      * @param adapterName - The adapter to use. Defaults to the resolver's
      * default adapter.
-     * @returns The resolved cache, limited to `getOrAdd`.
+     * @returns The resolved cache, limited to `getOrPut`.
      */
-    use(adapterName?: TAdapters): Pick<ICache, "getOrAdd">;
+    use(adapterName?: TAdapters): Pick<ICache, "getOrPut">;
 };
 
 /**
@@ -115,11 +115,9 @@ export function withCacheFactory<TAdapters extends string = string>(
                 // eslint-disable-next-line @typescript-eslint/no-unsafe-return
                 return cache
                     .use(adapterName)
-                    .getOrAdd(
-                        callInvocable(key, args),
-                        next,
+                    .getOrPut(callInvocable(key, args), next, {
                         ttl,
-                    ) as Promise<any>;
+                    });
             };
         };
     };

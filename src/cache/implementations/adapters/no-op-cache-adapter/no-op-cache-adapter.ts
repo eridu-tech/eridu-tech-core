@@ -7,7 +7,6 @@ import type {
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
     ICache,
 } from "@/cache/contracts/_module-exports.js";
-import type { InvocableFn, Promisable } from "@/utilities/_module-exports.js";
 
 /**
  * The `NoOpCacheAdapter` will do nothing and is used for easily mocking {@link ICache | `ICache`} for testing.
@@ -17,14 +16,6 @@ import type { InvocableFn, Promisable } from "@/utilities/_module-exports.js";
  * @group Adapters
  */
 export class NoOpCacheAdapter<TType = unknown> implements ICacheAdapter<TType> {
-    async getOrAdd(
-        _key: string,
-        valueToAdd: InvocableFn<[], Promisable<TType>>,
-        _ttl: Date | null,
-    ): Promise<TType> {
-        return Promise.resolve(valueToAdd());
-    }
-
     get(_key: string): Promise<TType | null> {
         return Promise.resolve(null);
     }
@@ -33,24 +24,20 @@ export class NoOpCacheAdapter<TType = unknown> implements ICacheAdapter<TType> {
         return Promise.resolve(null);
     }
 
-    add(_key: string, _value: TType, _ttl: Date | null): Promise<boolean> {
-        return Promise.resolve(true);
+    getOrPut(
+        _key: string,
+        valueToAdd: TType,
+        _ttl: Date | null,
+    ): Promise<TType> {
+        return Promise.resolve(valueToAdd);
     }
 
-    put(_key: string, _value: TType, _ttl: Date | null): Promise<boolean> {
-        return Promise.resolve(true);
+    put(_key: string, _value: TType, _ttl: Date | null): Promise<void> {
+        return Promise.resolve();
     }
 
-    update(_key: string, _value: TType): Promise<boolean> {
-        return Promise.resolve(true);
-    }
-
-    increment(_key: string, _value: number): Promise<boolean> {
-        return Promise.resolve(true);
-    }
-
-    removeMany(_keys: Array<string>): Promise<boolean> {
-        return Promise.resolve(true);
+    removeMany(_keys: Array<string>): Promise<void> {
+        return Promise.resolve();
     }
 
     removeByPrefix(_prefix: string): Promise<void> {

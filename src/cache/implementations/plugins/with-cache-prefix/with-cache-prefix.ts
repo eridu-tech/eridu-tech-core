@@ -24,16 +24,13 @@ export function withCachePrefix(prefix: string): PluginFn<ICacheAdapter> {
         return prefix + key;
     }
     return ({ enhance }) => {
-        enhance("add", ({ args: [key, ...rest], next }) => {
-            return next([withPrefix(key), ...rest]);
-        });
         enhance("get", ({ args: [key, ...rest], next }) => {
             return next([withPrefix(key), ...rest]);
         });
         enhance("getAndRemove", ({ args: [key, ...rest], next }) => {
             return next([withPrefix(key), ...rest]);
         });
-        enhance("increment", ({ args: [key, ...rest], next }) => {
+        enhance("getOrPut", ({ args: [key, ...rest], next }) => {
             return next([withPrefix(key), ...rest]);
         });
         enhance("put", ({ args: [key, ...rest], next }) => {
@@ -44,12 +41,6 @@ export function withCachePrefix(prefix: string): PluginFn<ICacheAdapter> {
         });
         enhance("removeMany", ({ args: [keys, ...rest], next }) => {
             return next([keys.map(withPrefix), ...rest]);
-        });
-        enhance("update", ({ args: [key, ...rest], next }) => {
-            return next([withPrefix(key), ...rest]);
-        });
-        enhance("getOrAdd", ({ args: [key, ...rest], next }) => {
-            return next([withPrefix(key), ...rest]);
         });
     };
 }

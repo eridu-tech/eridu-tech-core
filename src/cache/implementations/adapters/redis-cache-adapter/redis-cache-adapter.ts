@@ -2,32 +2,73 @@
  * @module Cache
  */
 
-import { ReplyError } from "ioredis";
+import { Cluster } from "ioredis";
 
-import { RedisCacheAdapterSerde } from "@/cache/implementations/adapters/redis-cache-adapter/redis-cache-adapter-serde.js";
-import { UnexpectedError } from "@/utilities/_module-exports.js";
+import { cacheFactoryLua } from "@/cache/implementations/adapters/redis-cache-adapter/lua/_module.js";
+import {
+    UnexpectedError,
+    containsRedisClusterHashTag,
+} from "@/utilities/_module-exports.js";
 
 import type { Redis, Result } from "ioredis";
 
 import type { ICacheAdapter } from "@/cache/contracts/_module-exports.js";
 import type { ISerde } from "@/serde/contracts/_module-exports.js";
-import type { InvocableFn, Promisable } from "@/utilities/_module-exports.js";
+import type { IInitizable } from "@/utilities/_module-exports.js";
 
 declare module "ioredis" {
     // eslint-disable-next-line @typescript-eslint/naming-convention
     interface RedisCommander<Context> {
+        /**
+         * @param key
+         * @param currentDate As unix timestamp in miliseconds
+         * @returns The serialized cache value or `null` when the entry is missing or expired.
+         */
         // eslint-disable-next-line @typescript-eslint/naming-convention
-        eridu_cache_increment(
+        eridu_cache_get(
             key: string,
-            number: string,
-        ): Result<number, Context>;
+            currentDate: number,
+        ): Result<string | null, Context>;
 
+        /**
+         * @param key
+         * @param currentDate As unix timestamp in miliseconds
+         * @returns The serialized cache value or `null` when the entry is missing or expired.
+         */
+        // eslint-disable-next-line @typescript-eslint/naming-convention
+        eridu_cache_get_and_remove(
+            key: string,
+            currentDate: number,
+        ): Result<string | null, Context>;
+
+        /**
+         * @param key
+         * @param value
+         * @param expiration As unix timestamp in miliseconds, or `null` for an unexpireable entry
+         * @param currentDate As unix timestamp in miliseconds
+         * @returns The existing or newly stored serialized cache value.
+         */
         // eslint-disable-next-line @typescript-eslint/naming-convention
         eridu_cache_get_or_add(
             key: string,
             value: string,
-            ttlInMs: number,
+            expiration: number | null,
+            currentDate: number,
         ): Result<string, Context>;
+
+        /**
+         * @param key
+         * @param value
+         * @param expiration As unix timestamp in miliseconds, or `null` for an unexpireable entry
+         * @param currentDate As unix timestamp in miliseconds
+         */
+        // eslint-disable-next-line @typescript-eslint/naming-convention
+        eridu_cache_put(
+            key: string,
+            value: string,
+            expiration: number | null,
+            currentDate: number,
+        ): Result<1 | 0, Context>;
     }
 }
 
@@ -42,11 +83,21 @@ export type RedisCacheAdapterSettings = {
     /**
      * The Redis client instance for cache operations.
      */
-    database: Redis;
+    database: Redis | Cluster;
+
     /**
      * Serde instance for serializing and deserializing cache values to and from strings.
      */
     serde: ISerde<string>;
+
+    /**
+     * Wraps the key in a Redis hash tag, e.g. `lock` becomes `{lock}`, so keys
+     * with the same name land in the same hash slot across clusters. Set it to
+     * `false` to use the key as is, e.g. when it already contains a hash tag.
+     *
+     * @default true
+     */
+    useShardingKey?: boolean;
 };
 
 /**
@@ -55,38 +106,56 @@ export type RedisCacheAdapterSettings = {
  * IMPORT_PATH: `"eridu-tech/cache/redis-cache-adapter"`
  * @group Adapters
  */
-export class RedisCacheAdapter<
-    TType = unknown,
-> implements ICacheAdapter<TType> {
-    static #isRedisTypeError(
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any, @typescript-eslint/explicit-module-boundary-types
-        value: any,
-    ): boolean {
-        // eslint-disable-next-line @typescript-eslint/no-unsafe-return
-        return (
-            value instanceof ReplyError &&
-            // eslint-disable-next-line @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access
-            value.message.includes("ERR value is not a valid float")
-        );
-    }
-
-    /**
-     * Escapes the characters that are special in a Redis glob pattern, plus the
-     * escape character itself, so a prefix is matched literally.
-     */
-    static #escapeRedisChars(value: string): string {
-        return value.replace(/[\\*?[\]]/g, (char) => `\\${char}`);
-    }
-
+export class RedisCacheAdapter<TType = unknown>
+    implements ICacheAdapter<TType>, IInitizable
+{
     readonly #serde: ISerde<string>;
-    readonly #database: Redis;
+    readonly #database: Redis | Cluster;
+    readonly #useShardingKey: boolean;
 
     constructor(settings: RedisCacheAdapterSettings) {
-        const { database, serde } = settings;
+        const { database, serde, useShardingKey = true } = settings;
+        this.#serde = serde;
         this.#database = database;
-        this.#serde = new RedisCacheAdapterSerde(serde);
-        this.#initIncrementCommand();
-        this.#initGetOrAddCommand();
+        this.#useShardingKey = useShardingKey;
+    }
+
+    #initGetCommand(): void {
+        if (typeof this.#database.eridu_cache_get === "function") {
+            return;
+        }
+
+        this.#database.defineCommand("eridu_cache_get", {
+            numberOfKeys: 1,
+            lua: `
+                ${cacheFactoryLua}
+
+                local key = KEYS[1];
+                local currentDate = tonumber(ARGV[1]);
+
+                local cache = cacheFactory(currentDate)
+                return cache.get(key)
+            `,
+        });
+    }
+
+    #initGetAndRemoveCommand(): void {
+        if (typeof this.#database.eridu_cache_get_and_remove === "function") {
+            return;
+        }
+
+        this.#database.defineCommand("eridu_cache_get_and_remove", {
+            numberOfKeys: 1,
+            lua: `
+                ${cacheFactoryLua}
+
+                local key = KEYS[1];
+                local currentDate = tonumber(ARGV[1]);
+
+                local cache = cacheFactory(currentDate)
+                return cache.getAndRemove(key)
+            `,
+        });
     }
 
     #initGetOrAddCommand(): void {
@@ -97,59 +166,59 @@ export class RedisCacheAdapter<
         this.#database.defineCommand("eridu_cache_get_or_add", {
             numberOfKeys: 1,
             lua: `
-                local key = KEYS[1]
-                local newValue = ARGV[1]
-                local ttl = tonumber(ARGV[2])
-                local existing = redis.call("get", key)
-                if existing then
-                    return existing
-                end
-                if ttl == -1 then
-                    redis.call("set", key, newValue)
-                else
-                    redis.call("set", key, newValue, "PXAT", ttl)
-                end
-                return newValue
-                `,
+                ${cacheFactoryLua}
+
+                local key = KEYS[1];
+                local value = ARGV[1];
+                local expiration = tonumber(ARGV[2]);
+                local currentDate = tonumber(ARGV[3]);
+
+                local cache = cacheFactory(currentDate)
+                return cache.getOrPut(key, value, expiration)
+            `,
         });
     }
 
-    async getOrAdd(
-        key: string,
-        valueToAdd: InvocableFn<[], Promisable<TType>>,
-        ttl: Date | null,
-    ): Promise<TType> {
-        const serializedValue = this.#serde.serialize(valueToAdd());
-        const ttlInMs = ttl?.getTime() ?? -1;
-        const result = await this.#database.eridu_cache_get_or_add(
-            key,
-            serializedValue,
-            ttlInMs,
-        );
-        return this.#serde.deserialize(result);
-    }
-
-    #initIncrementCommand(): void {
-        if (typeof this.#database.eridu_cache_increment === "function") {
+    #initPutCommand(): void {
+        if (typeof this.#database.eridu_cache_put === "function") {
             return;
         }
 
-        this.#database.defineCommand("eridu_cache_increment", {
+        this.#database.defineCommand("eridu_cache_put", {
             numberOfKeys: 1,
             lua: `
-                local hasKey = redis.call("exists", KEYS[1])
-        
-                if hasKey == 1 then
-                    redis.call("incrbyfloat", KEYS[1], tonumber(ARGV[1]))
-                end
-                
-                return hasKey
-                `,
+                ${cacheFactoryLua}
+
+                local key = KEYS[1];
+                local value = ARGV[1];
+                local expiration = tonumber(ARGV[2]);
+                local currentDate = tonumber(ARGV[3]);
+
+                local cache = cacheFactory(currentDate)
+                cache.put(key, value, expiration)
+            `,
         });
     }
 
+    init(): void {
+        this.#initGetCommand();
+        this.#initGetAndRemoveCommand();
+        this.#initGetOrAddCommand();
+        this.#initPutCommand();
+    }
+
+    #shardingKey(key: string): string {
+        if (this.#useShardingKey && !containsRedisClusterHashTag(key)) {
+            return `{${key}}`;
+        }
+        return key;
+    }
+
     async get(key: string): Promise<TType | null> {
-        const value = await this.#database.get(key);
+        const value = await this.#database.eridu_cache_get(
+            this.#shardingKey(key),
+            Date.now(),
+        );
         if (value === null) {
             return null;
         }
@@ -157,91 +226,66 @@ export class RedisCacheAdapter<
     }
 
     async getAndRemove(key: string): Promise<TType | null> {
-        const value = await this.#database.getdel(key);
+        const value = await this.#database.eridu_cache_get_and_remove(
+            this.#shardingKey(key),
+            Date.now(),
+        );
         if (value === null) {
             return null;
         }
         return this.#serde.deserialize(value);
     }
 
-    async add(key: string, value: TType, ttl: Date | null): Promise<boolean> {
-        const serializedValue = this.#serde.serialize(value);
-        if (ttl === null) {
-            const result = await this.#database.set(key, serializedValue, "NX");
-            return result === "OK";
-        }
-        const result = await this.#database.set(
-            key,
-            serializedValue,
-            "PXAT",
-            ttl.getTime(),
-            "NX",
+    async getOrPut(
+        key: string,
+        valueToAdd: TType,
+        ttl: Date | null,
+    ): Promise<TType> {
+        const value = await this.#database.eridu_cache_get_or_add(
+            this.#shardingKey(key),
+            this.#serde.serialize(valueToAdd),
+            ttl?.getTime() ?? null,
+            Date.now(),
         );
-        return result === "OK";
+        return this.#serde.deserialize(value);
     }
 
-    async put(key: string, value: TType, ttl: Date | null): Promise<boolean> {
-        const serializedValue = this.#serde.serialize(value);
-        if (ttl === null) {
-            const result = await this.#database.set(
-                key,
-                serializedValue,
-                "GET",
-            );
-            return result !== null;
-        }
-        const result = await this.#database.set(
-            key,
-            serializedValue,
-            "PXAT",
-            ttl.getTime(),
-            "GET",
-        );
-        return result !== null;
-    }
-
-    async update(key: string, value: TType): Promise<boolean> {
-        const result = await this.#database.set(
-            key,
+    async put(key: string, value: TType, ttl: Date | null): Promise<void> {
+        await this.#database.eridu_cache_put(
+            this.#shardingKey(key),
             this.#serde.serialize(value),
-            "XX",
+            ttl?.getTime() ?? null,
+            Date.now(),
         );
-        return result === "OK";
     }
 
-    async increment(key: string, value: number): Promise<boolean> {
-        try {
-            const redisResult = await this.#database.eridu_cache_increment(
-                key,
-                this.#serde.serialize(value),
-            );
-            const keyExists = redisResult === 1;
-            return keyExists;
-        } catch (error: unknown) {
-            if (!RedisCacheAdapter.#isRedisTypeError(error)) {
-                throw error;
-            }
-            throw new TypeError(
-                `Unable to increment or decrement none number type key "${key}"`,
-            );
-        }
-    }
-
-    async removeMany(keys: Array<string>): Promise<boolean> {
-        const deleteResult = await this.#database.del(...keys);
-        return deleteResult > 0;
-    }
-
-    async #removeAll(): Promise<void> {
-        await this.#database.flushdb();
-    }
-
-    async removeByPrefix(prefix: string): Promise<void> {
-        if (prefix === "") {
-            await this.#removeAll();
+    async removeMany(keys: Array<string>): Promise<void> {
+        if (keys.length === 0) {
             return;
         }
-        for await (const elements of this.#database.scanStream({
+        await this.#database.del(...keys.map((key) => this.#shardingKey(key)));
+    }
+
+    /**
+     * Escapes the characters that are special in a Redis glob pattern, plus the
+     * escape character itself, so a prefix is matched literally.
+     */
+    static #escapeRedisChars(value: string): string {
+        return value.replace(/[\\*?[\]]/g, (char) => `\\${char}`);
+    }
+
+    #databases(): Array<Redis> {
+        if (this.#database instanceof Cluster) {
+            return this.#database.nodes("all");
+        }
+        return [this.#database];
+    }
+
+    static async #removeByPrefix(
+        database: Redis,
+        prefix: string,
+    ): Promise<void> {
+        for await (const elements of database.scanStream({
             match: `${RedisCacheAdapter.#escapeRedisChars(prefix)}*`,
         })) {
             if (!Array.isArray(elements)) {
@@ -261,7 +305,21 @@ export class RedisCacheAdapter<
                 continue;
             }
 
-            await this.#database.del(strElements);
+            await database.del(strElements);
+        }
+    }
+
+    async removeByPrefix(prefix: string): Promise<void> {
+        for (const database of this.#databases()) {
+            await RedisCacheAdapter.#removeByPrefix(database, prefix);
+            // Sharded keys are stored with a leading hash tag, e.g. `{key}`.
+            if (
+                prefix !== "" &&
+                this.#useShardingKey &&
+                !containsRedisClusterHashTag(prefix)
+            ) {
+                await RedisCacheAdapter.#removeByPrefix(database, `{${prefix}`);
+            }
         }
     }
 }
