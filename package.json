@@ -367,6 +367,34 @@
             "types": "./dist/http-router/implementations/adapters/to-temp-file-storage-adapter/_module-exports.d.ts",
             "import": "./dist/http-router/implementations/adapters/to-temp-file-storage-adapter/_module-exports.js"
         },
+        "./infra/mongodb-provider": {
+            "types": "./dist/infra/mongodb-provider/_module-exports.d.ts",
+            "import": "./dist/infra/mongodb-provider/_module-exports.js"
+        },
+        "./infra/postgres-kysley-provider": {
+            "types": "./dist/infra/postgres-kysley-provider/_module-exports.d.ts",
+            "import": "./dist/infra/postgres-kysley-provider/_module-exports.js"
+        },
+        "./infra/postgres-provider": {
+            "types": "./dist/infra/postgres-provider/_module-exports.d.ts",
+            "import": "./dist/infra/postgres-provider/_module-exports.js"
+        },
+        "./infra/redis-cluster-provider": {
+            "types": "./dist/infra/redis-cluster-provider/_module-exports.d.ts",
+            "import": "./dist/infra/redis-cluster-provider/_module-exports.js"
+        },
+        "./infra/redis-provider": {
+            "types": "./dist/infra/redis-provider/_module-exports.d.ts",
+            "import": "./dist/infra/redis-provider/_module-exports.js"
+        },
+        "./infra/sqlite-kysley-provider": {
+            "types": "./dist/infra/sqlite-kysley-provider/_module-exports.d.ts",
+            "import": "./dist/infra/sqlite-kysley-provider/_module-exports.js"
+        },
+        "./infra/sqlite-provider": {
+            "types": "./dist/infra/sqlite-provider/_module-exports.d.ts",
+            "import": "./dist/infra/sqlite-provider/_module-exports.js"
+        },
         "./lazy-file": {
             "types": "./dist/lazy-file/_module-export.d.ts",
             "import": "./dist/lazy-file/_module-export.js"
