@@ -260,6 +260,14 @@ The `ITimeSpan` contract requires you to implement the `TO_MILLISECONDS` method 
 
 ```
 
+### Narrowing ITimeSpan with `isTimeSpan`
+
+Use the `isTimeSpan` guard to narrow an unknown value to `ITimeSpan` without an `instanceof` check:
+
+```ts file=./samples/type-guard-is-time-span.ts
+
+```
+
 ## Further information
 
 For further information refer to [`eridu-tech/time-span`](https://eridu-tech.github.io/eridu-tech-core/modules/TimeSpan.html) API docs.

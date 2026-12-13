@@ -2,16 +2,16 @@ import { PluginFn } from "eridu-tech/middleware/contracts";
 import { withCache, withInvalidation } from "./eridu/_module";
 import { UserService } from "./3-service";
 
-export const enhanceUserService: PluginFn<UserService> = (
-    userService,
+export const enhanceUserService: PluginFn<UserService> = ({
     enhance,
-) => {
-    enhance(userService, "get", [
+    instance,
+}) => {
+    enhance(instance, "get", [
         withCache({
             key: ([userId]) => userId,
         }),
     ]);
-    enhance(userService, "delete", [
+    enhance(instance, "delete", [
         withInvalidation({
             key: ([userId]) => userId,
         }),

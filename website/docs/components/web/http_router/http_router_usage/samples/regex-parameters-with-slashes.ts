@@ -1,10 +1,11 @@
+import { HttpRes } from "eridu-tech/http-router";
 import { router } from "./http-router-initial-config.js";
 
 router.endpoint({
-    url: "/posts/:filename{.+\\.png}",
+    url: "/files/:filename{.+.png}",
     method: ["GET"],
-    handler: async ({ req, json }) => {
+    handler: async ({ req }) => {
         const { filename } = req.params();
-        return json({ filename });
+        return HttpRes.json({ filename });
     },
 });

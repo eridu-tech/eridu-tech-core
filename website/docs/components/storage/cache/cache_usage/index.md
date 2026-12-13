@@ -32,21 +32,27 @@ Here is a complete list of settings for the [`Cache`](https://eridu-tech.github.
 
 ## Cache basics
 
-### Adding keys
+### Storing keys
 
-You can add a key with a optional TTL to overide the default:
+Use `put` to store a value under a key, optionally with a TTL that overrides the default. An existing entry is replaced and nothing is returned:
 
-```ts file=./samples/cache-add.ts
+```ts file=./samples/cache-put.ts
 
 ```
-
-The method returns true if the key does not exists.
 
 ### Retrieving keys
 
 You can retrieve the key:
 
 ```ts file=./samples/cache-get.ts
+
+```
+
+### Getting or storing a value
+
+`getOrPut` returns the cached value, or stores and returns the default when the key is missing. The default can be a value or a function; function defaults run under a lock, so concurrent callers compute the value only once. Pass `ttl` and `lockTtl` through the settings:
+
+```ts file=./samples/cache-get-or-put.ts
 
 ```
 
@@ -64,41 +70,15 @@ You can check if the key is missing:
 
 ```
 
-### Updating keys
-
-You can update a key and true will be returned if the key exists and was updated:
-
-```ts file=./samples/cache-update.ts
-
-```
-
-You can increment the a key and true will be returned if the key exists and was updated. If the key is not a number an error will be thrown:
-
-```ts file=./samples/cache-increment.ts
-
-```
-
-You can decrement the a key and true will be returned if the key exists and was updated. If the key is not a number an error will be thrown,:
-
-```ts file=./samples/cache-decrement.ts
-
-```
-
-You can perform an upsert that replaces the ttl when updated. True will be returned if the key was updated otherwise false is returned:
-
-```ts file=./samples/cache-put.ts
-
-```
-
 ### Removing keys
 
-You can remove a key and true will be returned if the key was found and removed:
+Use `getAndRemove` to read a value and remove it in one call:
 
-```ts file=./samples/cache-remove.ts
+```ts file=./samples/cache-get-and-remove.ts
 
 ```
 
-You can remove multiple keys and true will be returned if one of the keys exists and where removed:
+Use `removeMany` to remove one or more keys. Missing keys are ignored, and nothing is returned:
 
 ```ts file=./samples/cache-remove-many.ts
 
@@ -138,8 +118,8 @@ You can validate cache values against a standard-schema-compliant schema by prov
 
 When a schema is provided, values are validated:
 
-- **On write** — before a value is stored, for the `add`, `put`, `update` and `getOrAdd` methods.
-- **On read** — when `shouldValidateOutput` is `true` (the default), values returned by `get`, `getAndRemove` and `getOrAdd` are validated on retrieval. This catches malformed data already present in the cache at read time, instead of silently returning it.
+- **On write** — before a value is stored, for the `put` and `getOrPut` methods.
+- **On read** — when `shouldValidateOutput` is `true` (the default), values returned by `get`, `getAndRemove` and `getOrPut` are validated on retrieval. This catches malformed data already present in the cache at read time, instead of silently returning it.
 
 If validation fails, a `ValidationError` is thrown.
 
@@ -166,48 +146,6 @@ You can retrieve the key and if it does not exist an error will be thrown:
 You can retrieve the key and if it does not exist you can return a default value:
 
 ```ts file=./samples/cache-get-or.ts
-
-```
-
-You can retrieve the key and if it does not exist you can insert a default value that will aslo be returned:
-
-```ts file=./samples/cache-get-or-add.ts
-
-```
-
-You can retrieve the key and afterwards remove it:
-
-```ts file=./samples/cache-get-and-remove.ts
-
-```
-
-You can add key and if it does exist an error will be thrown:
-
-```ts file=./samples/cache-add-or-fail.ts
-
-```
-
-You can update the key and if it does not exist an error will be thrown:
-
-```ts file=./samples/cache-update-or-fail.ts
-
-```
-
-You can increment the key and if it does not exist an error will be thrown:
-
-```ts file=./samples/cache-increment-or-fail.ts
-
-```
-
-You can decrement the key and if it does not exist an error will be thrown:
-
-```ts file=./samples/cache-decrement-or-fail.ts
-
-```
-
-You can remove the key and if it does not exist an error will be thrown:
-
-```ts file=./samples/cache-remove-or-fail.ts
 
 ```
 

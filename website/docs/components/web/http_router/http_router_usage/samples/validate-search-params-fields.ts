@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { HttpRes } from "eridu-tech/http-router";
 import { router } from "./http-router-initial-config.js";
 
 const searchParamsSchema = z.object({
@@ -14,11 +15,11 @@ const fieldsSchema = z.object({
 router.endpoint({
     url: "/signup",
     method: ["POST"],
-    handler: async ({ req, json }) => {
+    handler: async ({ req }) => {
         const searchParams = req.searchParams(searchParamsSchema);
         const fields = await req.fields(fieldsSchema);
 
-        return json({
+        return HttpRes.json({
             include: searchParams.include,
             tags: searchParams.tags,
             name: fields.name,

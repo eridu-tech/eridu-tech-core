@@ -24,7 +24,7 @@ The `eridu-tech/log` component provides leveled logging with run-scoped groups, 
 
 ## Initial configuration
 
-To begin using the `Log` class, you'll need to create and configure an instance:
+To begin using the `Log` class, you'll need to create and configure an instance. The `executionContext` setting is required:
 
 ```ts file=./samples/log-initial-config.ts
 
@@ -80,7 +80,7 @@ Pass `metadata` to `run` to attach values to every entry logged while the invoca
 
 ## Execution context
 
-Run scopes are read and written through an execution context. With the default `NoOpExecutionContextAdapter` they are inert, so pair the log with the `AlsExecutionContextAdapter` to propagate them across async boundaries.
+`LogSettings.executionContext` is required: run scopes, spans and scoped metadata are read and written through this context. Use `AlsExecutionContextAdapter` in Node.js so they propagate across async boundaries. There is no implicit no-op fallback, so logging cannot silently drop spans and scoped metadata.
 
 ```ts file=./samples/log-execution-context.ts
 

@@ -1,6 +1,7 @@
+import { HttpRes } from "eridu-tech/http-router";
 import { router } from "./http-router-initial-config.js";
 
-router.use(async ({ req, next }) => {
+router.use(async ({ next }) => {
     const start = Date.now();
     const response = await next();
     const duration = Date.now() - start;
@@ -11,5 +12,5 @@ router.use(async ({ req, next }) => {
 router.endpoint({
     url: "/api/data",
     method: ["GET"],
-    handler: async ({ json }) => json({ data: "test" }),
+    handler: async () => HttpRes.json({ data: "test" }),
 });

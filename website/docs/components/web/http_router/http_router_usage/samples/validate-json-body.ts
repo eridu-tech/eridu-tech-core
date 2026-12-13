@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { HttpRes } from "eridu-tech/http-router";
 import { router } from "./http-router-initial-config.js";
 
 const jsonSchema = z.object({
@@ -9,9 +10,9 @@ const jsonSchema = z.object({
 router.endpoint({
     url: "/users",
     method: ["POST"],
-    handler: async ({ req, json }) => {
+    handler: async ({ req }) => {
         const body = await req.json(jsonSchema);
 
-        return json({ name: body.name, age: body.age });
+        return HttpRes.json({ name: body.name, age: body.age });
     },
 });

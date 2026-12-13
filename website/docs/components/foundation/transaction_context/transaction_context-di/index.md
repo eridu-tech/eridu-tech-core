@@ -27,7 +27,7 @@ The proxy resolves the resolver lazily on each operation, so initialize the reso
 
 ## Initial configuration
 
-Set up the MongoDB and SQLite databases and transaction adapters. Create the container, register the MongoDB adapter as primary (default) and the SQLite adapter as secondary, initialize the resolver from its `onInit` hook, and wrap it with `ProxyTransactionContextResolver`:
+Set up the MongoDB and SQLite databases and transaction adapters. Create the container, register the MongoDB adapter as primary (default) and the SQLite adapter as secondary, initialize the resolver from its `onAfterInit` hook, and wrap it with `ProxyTransactionContextResolver`:
 
 #### 1. Set up the MongoDB database
 

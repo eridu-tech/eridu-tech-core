@@ -20,7 +20,7 @@ const sendWelcomeEmailAfterCommitOrSkip = use(
 // Runs once the transaction commits
 await transactionContextResolver
     .use("primary")
-    .run(() => sendWelcomeEmailAfterCommit("1"));
+    .run({ scope: () => sendWelcomeEmailAfterCommit("1") });
 
 // Does nothing, because no transaction is active
 await sendWelcomeEmailAfterCommitOrSkip("2");

@@ -1,18 +1,19 @@
+import { HttpRes } from "eridu-tech/http-router";
 import { router } from "./http-router-initial-config.js";
 
-router.group("/api", (api) => {
-    api.endpoint({
+router.group("/api", () => {
+    router.endpoint({
         url: "/users",
         method: ["GET"],
-        handler: async ({ json }) => json({ users: [] }),
+        handler: async () => HttpRes.json({ users: [] }),
     });
 
-    api.endpoint({
+    router.endpoint({
         url: "/users/:id",
         method: ["GET"],
-        handler: async ({ req, json }) => {
+        handler: async ({ req }) => {
             const { id } = req.params();
-            return json({ userId: id });
+            return HttpRes.json({ userId: id });
         },
     });
 });

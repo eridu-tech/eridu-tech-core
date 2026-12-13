@@ -1,10 +1,11 @@
+import { HttpRes } from "eridu-tech/http-router";
 import { router } from "./http-router-initial-config.js";
 
 router.endpoint({
-    url: "/posts/:id/comment/:commentId",
+    url: "/posts/:postId/comments/:commentId",
     method: ["GET"],
-    handler: async ({ req, json }) => {
-        const { id, commentId } = req.params();
-        return json({ postId: id, commentId });
+    handler: async ({ req }) => {
+        const { postId, commentId } = req.params();
+        return HttpRes.json({ postId, commentId });
     },
 });

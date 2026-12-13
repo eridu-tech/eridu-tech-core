@@ -1,10 +1,8 @@
+import { HttpRes } from "eridu-tech/http-router";
 import { router } from "./http-router-initial-config.js";
 
 router.endpoint({
-    url: "/get-only",
+    url: "/only-get",
     method: ["GET"],
-    handler: async ({ text }) => text("Only GET"),
+    handler: async () => HttpRes.text("Only GET"),
 });
-
-// POST /get-only → 404 Not Found
-// GET /get-only  → 200 "Only GET"

@@ -48,9 +48,21 @@ Here is a complete list of settings for the [`TransactionContext`](https://eridu
 
 ### Running code in a transaction
 
-You can run an invocable inside a transaction scope with `run()`. When no transaction is active a new one is started, committed after the invocable succeeds, and the invocable's return value is returned:
+You can run an invocable inside a transaction scope with `run()`. It takes a settings object whose `scope` is the invocable to run. When no transaction is active a new one is started, committed after the invocable succeeds, and the invocable's return value is returned:
 
 ```ts file=./samples/transaction-context-run.ts
+
+```
+
+### Start hooks
+
+`run()` and `runStream()` accept `beforeStart` and `afterStart` hooks. They run only when `REQUIRED` propagation starts a new transaction; when an active transaction is reused, or another propagation mode is used, they are skipped. For `runStream()`, they run when the stream is consumed and starts its own transaction.
+
+```ts file=./samples/transaction-context-before-start.ts
+
+```
+
+```ts file=./samples/transaction-context-after-start.ts
 
 ```
 

@@ -234,6 +234,7 @@ Every plugin receives a single object (typed as `PluginArgs`):
 - `withPlugin` **always** creates a copy of the target (whether a class instance or object literal), preserving the original unchanged.
 - Each plugin is invoked in order and receives a single argument object with `enhance`, `instance` (the copy being configured) and `className`.
 - Plugins pass the copy to `enhance`: `enhance(instance, field, middlewares)` wraps one method, and `enhance(instance, middlewares)` wraps every method.
+- The copy keeps the private (`#`) state of methods and accessors declared on the instance's own class, because they are rebound to the original instance. Members inherited from a parent class stay on the prototype chain, so an inherited method that relies on its declaring class's private (`#`) state cannot run against the copy — call `enhance` on the original instance in that case.
 - The enhanced copy is returned, leaving the original untouched.
 - Because every method is discovered through the prototype chain, methods and static methods inherited from parent classes are wrapped too.
 

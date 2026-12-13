@@ -1,10 +1,12 @@
-import type { HttpHandlerFn } from "eridu-tech/http-router/contracts";
+import { HttpRes } from "eridu-tech/http-router";
 import { container } from "./container.js";
 
+import type { HttpHandlerFn } from "eridu-tech/http-router/contracts";
+
 export class UsersController {
-    getUser: HttpHandlerFn = ({ req, json }) => {
+    getUser: HttpHandlerFn = ({ req }) => {
         const { id } = req.params();
-        return json({ id });
+        return HttpRes.json({ id });
     };
 }
 

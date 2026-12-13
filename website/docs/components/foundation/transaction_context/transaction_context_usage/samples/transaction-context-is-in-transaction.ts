@@ -27,4 +27,4 @@ async function createUserAndNotify(userId: string): Promise<void> {
 
 console.log(transactionContext.isInTransaction); // false
 
-await transactionContext.run(() => createUserAndNotify("1"));
+await transactionContext.run({ scope: () => createUserAndNotify("1") });

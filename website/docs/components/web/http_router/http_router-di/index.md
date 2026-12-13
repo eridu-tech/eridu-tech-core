@@ -72,7 +72,7 @@ The `bindHttpMiddlewareFactory` function turns a middleware registered in the co
 `bindHttpMiddlewareFactory(container)` returns a binder with the signature `(token) => HttpMiddlewareFn`, where `token` is the token of the middleware to resolve. For each request, the binder:
 
 1. Resolves the middleware with [`container.resolveOrFail(token)`](../../../foundation/di/index.md#resolve_or_fail), so the middleware follows the lifetime of its registration.
-2. Invokes the middleware with the [middleware arguments](../http_router_usage/index.md#middleware) (`req`, `res`, `context` and `next`).
+2. Invokes the middleware with the [middleware arguments](../http_router_usage/index.md#middleware) (`req` and `next`).
 3. Throws `UnexpectedError` when the resolved middleware is not invocable.
 
 Both middleware functions and invocable objects (values with an `invoke` method) are supported.
@@ -92,6 +92,16 @@ Then pass `bindHttpMiddleware(token)` wherever a middleware is accepted — to `
 Or to the `middlewares` of a single endpoint:
 
 ```ts file=./samples/bind-http-middleware-factory-endpoint.ts
+
+```
+
+`bindHttpFactory` and `bindHttpMiddlewareFactory` are re-exported from `eridu-tech/http-router`. The `eridu-tech/http-router/di` entrypoint still works for them.
+
+## ProxyHttpRouter
+
+`ProxyHttpRouter` is an [`IHttpRouter`](https://eridu-tech.github.io/eridu-tech-core/types/HttpRouter.IHttpRouter.html) implementation that resolves the underlying router through a `get` callback on every operation, so it can be registered and used with the container's configured lifetimes:
+
+```ts file=./samples/proxy-http-router.ts
 
 ```
 

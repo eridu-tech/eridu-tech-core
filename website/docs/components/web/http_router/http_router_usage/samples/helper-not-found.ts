@@ -1,7 +1,3 @@
-import type {
-    HttpHandlerArgs,
-    IHttpRes,
-} from "eridu-tech/http-router/contracts";
+import { HttpRes } from "eridu-tech/http-router";
 
-async ({ notFound }: HttpHandlerArgs): Promise<IHttpRes> => notFound();
-// Status: 404, Content-Type: text/html
+export const handler = async () => HttpRes.notFound();

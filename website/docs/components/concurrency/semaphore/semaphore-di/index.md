@@ -14,7 +14,7 @@ keywords:
 
 # DI Integration
 
-The `semaphoreFactoryResolverDiFactory` function creates an [`ISemaphoreFactoryResolver`](../semaphore_factory_resolver/index.md) whose underlying resolver is resolved from a [DI container](../../../foundation/di/index.md).
+The `ProxySemaphoreFactoryResolver` class creates an [`ISemaphoreFactoryResolver`](../semaphore_factory_resolver/index.md) whose underlying resolver is resolved from a [DI container](../../../foundation/di/index.md) through its `get` callback.
 
 The returned proxy implements both `ISemaphoreFactoryResolver` and `ISemaphoreFactory`:
 
@@ -25,7 +25,7 @@ The proxy is wired to the container during `container.init()`. Create it **befor
 
 ## Initial configuration
 
-Set up the memory and Redis semaphore adapters, create the container, then register the `SemaphoreFactoryResolver` and wrap it with `semaphoreFactoryResolverDiFactory`:
+Set up the memory and Redis semaphore adapters, create the container, then register the `SemaphoreFactoryResolver` and wrap it with `ProxySemaphoreFactoryResolver`:
 
 #### 1. Set up the memory semaphore adapter
 

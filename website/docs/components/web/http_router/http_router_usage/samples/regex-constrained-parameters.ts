@@ -1,10 +1,11 @@
+import { HttpRes } from "eridu-tech/http-router";
 import { router } from "./http-router-initial-config.js";
 
 router.endpoint({
-    url: "/post/:date{[0-9]+}/:title{[a-z]+}",
+    url: "/posts/:date{\\d{4}-\\d{2}-\\d{2}}/:title",
     method: ["GET"],
-    handler: async ({ req, json }) => {
+    handler: async ({ req }) => {
         const { date, title } = req.params();
-        return json({ date, title });
+        return HttpRes.json({ date, title });
     },
 });

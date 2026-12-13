@@ -1,32 +1,32 @@
 import { FileSize } from "eridu-tech/file-size";
-import { type FileInputs } from "eridu-tech/http-router/contracts";
+import { HttpRes } from "eridu-tech/http-router";
 import { router } from "./http-router-initial-config.js";
 
+import type { FileInputs } from "eridu-tech/http-router/contracts";
+
 const fileInputs = {
-    // Static validation rules known ahead of time.
     avatar: {
         contentType: "image/png",
-        fileSize: FileSize.fromMegaBytes(5),
+        maxFileSize: FileSize.fromMegaBytes(5),
         name: /\.png$/,
         max: 1,
         optional: false,
     },
-    // Dynamic validation rules not known ahead of time.
-    // returns an error message string, or `null` when the files pass.
-    docs: (collection) => (collection.size() > 2 ? "Too many documents" : null),
+    docs: (collection) =>
+        collection !== null && collection.size() > 2
+            ? "Too many documents"
+            : null,
 } satisfies FileInputs;
 
 router.endpoint({
     url: "/upload-avatar",
     method: ["POST"],
-    handler: async ({ req, json }) => {
+    handler: async ({ req }) => {
         const files = await req.files(fileInputs);
 
-        const avatarFiles = files.avatar;
-        const file = avatarFiles.firstOrFail();
+        const file = files.getOrFail("avatar").firstOrFail();
         const content = await file.asBytes();
-        // Process the avatar...
 
-        return json({ name: file.name });
+        return HttpRes.json({ name: file.name });
     },
 });

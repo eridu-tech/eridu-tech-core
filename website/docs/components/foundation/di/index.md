@@ -34,7 +34,7 @@ The container follows a strict lifecycle.
 
 #### Register Services and Container Hooks
 
-Register your services by defining their lifespans, dependencies, and service factories. Register hooks that will run after container initialization or de-initialization. All registrations must occur before initialization. The following methods are used to register services: [`registerFactory`](#register_factory), [`registerValue`](#register_value), [`registerDynamic`](#dynamic), [`registerAlias`](#register_alias). The following are used to register container hooks: [`onInit`](#container_hooks) and [`onDeInit`](#container_hooks).
+Register your services by defining their lifespans, dependencies, and service factories. Register hooks that will run after container initialization or de-initialization. All registrations must occur before initialization. The following methods are used to register services: [`registerFactory`](#register_factory), [`registerValue`](#register_value), [`registerDynamic`](#dynamic), [`registerAlias`](#register_alias). The following are used to register container hooks: [`onAfterInit`](#container_hooks) and [`onBeforeDeInit`](#container_hooks).
 
 :::info
 Services and hooks can only be registered before the container is initialized. Once the container is initialized, registering new services or hooks will throw [`InvalidMethodCallDiError`](#invalid_method_call_di_error).
@@ -127,6 +127,8 @@ Use `registerFactory()` to register a **Singleton**, **Scoped**, or **Transient*
 
 - **`lifetime`** — The lifetime of the service. Must be either `LIFETIME.SINGLETON`, `LIFETIME.TRANSIENT` or `LIFETIME.SCOPED`.
 
+- **`enhance`** — Optional synchronous callback that receives the instance the registration produces and returns the instance that replaces it. It runs each time an instance is produced: once for a singleton, once per scope, and on every transient resolution. Hooks and injected dependencies see the enhanced instance.
+
 Here is a simple example of `registerFactory()` with no dependencies:
 
 ```ts file=./samples/register-factory-no-dependencies.ts
@@ -163,6 +165,12 @@ Here is an example of a service factory defined as an object with an `invoke` me
 
 ```
 
+Registrations can enhance the instance they produce. The curried `withPlugin(plugins)` and `use(middlewares)` forms both return the `(instance) => instance` shape that `enhance` expects:
+
+```ts file=./samples/enhance-registration.ts
+
+```
+
 #### `registerValue` {#register_value}
 
 The `CONFIG` token:
@@ -175,6 +183,16 @@ Use `registerValue()` to register values as singletons.
 
 ```ts file=./samples/register-value.ts
 
+```
+
+A value registration also accepts an optional `enhance` callback, which runs when the value is produced:
+
+```ts
+container.registerValue({
+    token: CONFIG,
+    value: rawConfig,
+    enhance: withPlugin(withConfigDefaults()),
+});
 ```
 
 #### Grouping Registrations {#grouping_registrations}
@@ -201,6 +219,7 @@ Use `registerAlias()` to expose an existing service under an additional token. R
 
 - **`target`** — The token of the already-registered service to alias.
 - **`alias`** — The new token that resolves the same service as `target`.
+- **`enhance`** — Optional synchronous callback that enhances the alias resolution only; the target service resolves unchanged.
 
 Aliases are registered as **Singleton** services that depend on their target, so the target must be a registered **Singleton** — a value registered with [`registerValue()`](#register_value) qualifies.
 
@@ -353,12 +372,12 @@ Example of an invalid relationship — a singleton service depending on a transi
 
 ### Container Hooks {#container_hooks}
 
-You can register multiple initialization hooks by calling `onInit()` multiple times, and multiple de-initialization hooks by calling `onDeInit()` multiple times. Initialization hooks run when `container.init()` is called, while de-initialization hooks run when `container.deInit()` is called.
+You can register multiple initialization hooks by calling `onAfterInit()` multiple times, and multiple de-initialization hooks by calling `onBeforeDeInit()` multiple times. Initialization hooks run when `container.init()` is called, while de-initialization hooks run when `container.deInit()` is called.
 
-Both `onInit()` and `onDeInit()` accept an optional record that maps argument names to **tokens**. The container resolves those tokens before the listener runs and passes the resolved values to it. When no record is passed, the listener receives no arguments.
+Both `onAfterInit()` and `onBeforeDeInit()` accept an optional record that maps argument names to **tokens**. The container resolves those tokens before the listener runs and passes the resolved values to it. When no record is passed, the listener receives no arguments.
 
 :::info
-Hooks must be registered before `container.init()` is called. Calling `onInit()` or `onDeInit()` after `container.init()` throws [`InvalidMethodCallDiError`](#invalid_method_call_di_error).
+Hooks must be registered before `container.init()` is called. Calling `onAfterInit()` or `onBeforeDeInit()` after `container.init()` throws [`InvalidMethodCallDiError`](#invalid_method_call_di_error).
 :::
 
 ```ts file=./samples/container-hooks.ts
@@ -512,8 +531,8 @@ The container exposes several contracts that separate concerns for different use
 - [`registerValue(settings)`](#register_value)
 - [`registerDynamic(token)`](#dynamic)
 - [`registerAlias(settings)`](#register_alias)
-- [`onInit(handler)`](#container_hooks)
-- [`onDeInit(handler)`](#container_hooks)
+- [`onAfterInit(handler)`](#container_hooks)
+- [`onBeforeDeInit(handler)`](#container_hooks)
 
 #### `IServiceResolver`
 

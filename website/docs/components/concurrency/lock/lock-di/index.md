@@ -14,7 +14,7 @@ keywords:
 
 # DI Integration
 
-The `lockFactoryResolverDiFactory` function creates an [`ILockFactoryResolver`](../lock_factory_resolver/index.md) whose underlying resolver is resolved from a [DI container](../../../foundation/di/index.md).
+The `ProxyLockFactoryResolver` class creates an [`ILockFactoryResolver`](../lock_factory_resolver/index.md) whose underlying resolver is resolved from a [DI container](../../../foundation/di/index.md) through its `get` callback.
 
 The returned proxy implements both `ILockFactoryResolver` and `ILockFactory`:
 
@@ -25,7 +25,7 @@ The proxy is wired to the container during `container.init()`. Create it **befor
 
 ## Initial configuration
 
-Set up the memory and Redis lock adapters, create the container, then register the `LockFactoryResolver` and wrap it with `lockFactoryResolverDiFactory`:
+Set up the memory and Redis lock adapters, create the container, then register the `LockFactoryResolver` and wrap it with `ProxyLockFactoryResolver`:
 
 #### 1. Set up the memory lock adapter
 
