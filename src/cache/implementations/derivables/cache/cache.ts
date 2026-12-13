@@ -3,6 +3,7 @@
  */
 
 import { KeyNotFoundCacheError } from "@/cache/contracts/_module-exports.js";
+import { handleUnexpectedCacheAdapterError } from "@/cache/implementations/derivables/cache/handle-unexpected-cache-adapter-error.js";
 import { RequiredCacheAdapter } from "@/cache/implementations/derivables/cache/required-cache-adapter.js";
 import { withCacheSchema } from "@/cache/implementations/derivables/cache/with-cache-schema.js";
 import { NoOpLockAdapter } from "@/lock/implementations/adapters/no-op-lock-adapter/_module-exports.js";
@@ -133,11 +134,15 @@ export class Cache<TSchema = unknown> implements ICache<TSchema> {
             defaultLockTtl === null
                 ? null
                 : TimeSpan.fromTimeSpan(defaultLockTtl);
-        this.#adapter = new RequiredCacheAdapter(adapter);
+        const adapterWithErrorHandling = withPlugin(
+            adapter,
+            handleUnexpectedCacheAdapterError(),
+        );
+        this.#adapter = new RequiredCacheAdapter(adapterWithErrorHandling);
 
         if (schema) {
             this.#adapter = withPlugin(
-                new RequiredCacheAdapter(adapter),
+                new RequiredCacheAdapter(adapterWithErrorHandling),
                 withCacheSchema({
                     schema,
                     shouldValidateOutput,
