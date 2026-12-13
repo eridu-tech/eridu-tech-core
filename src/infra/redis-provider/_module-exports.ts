@@ -1,1 +1,1 @@
-export * from "@/infra/redis-provider/redis-provider.js";
+export * from "@/infra/redis-provider/redis.provider.js";

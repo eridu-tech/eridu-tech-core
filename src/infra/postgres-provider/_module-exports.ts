@@ -1,1 +1,1 @@
-export * from "@/infra/postgres-provider/postgres-provider.js";
+export * from "@/infra/postgres-provider/postgres.provider.js";

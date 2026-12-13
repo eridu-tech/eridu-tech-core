@@ -1,1 +1,1 @@
-export * from "@/infra/mongodb-provider/mongodb-provider.js";
+export * from "@/infra/mongodb-provider/mongodb.provider.js";

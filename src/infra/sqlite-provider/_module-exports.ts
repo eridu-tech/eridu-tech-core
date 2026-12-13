@@ -1,1 +1,1 @@
-export * from "@/infra/sqlite-provider/sqlite-provider.js";
+export * from "@/infra/sqlite-provider/sqlite.provider.js";
