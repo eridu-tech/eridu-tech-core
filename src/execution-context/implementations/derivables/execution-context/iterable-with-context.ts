@@ -60,6 +60,10 @@ export class IterableWithContext<TValue> implements Iterable<TValue> {
     }
 
     [Symbol.iterator](): Iterator<TValue> {
+        const isInScope = this.#executionContextStorage.get() !== null;
+        if (isInScope) {
+            return this.#iterable[Symbol.iterator]();
+        }
         return iteratorWithContext(
             this.#iterable[Symbol.iterator](),
             this.#context,

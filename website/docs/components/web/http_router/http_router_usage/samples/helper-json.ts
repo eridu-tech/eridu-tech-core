@@ -1,8 +1,3 @@
-import type {
-    HttpHandlerArgs,
-    IHttpRes,
-} from "eridu-tech/http-router/contracts";
+import { HttpRes } from "eridu-tech/http-router";
 
-async ({ json }: HttpHandlerArgs): Promise<IHttpRes> =>
-    json({ message: "success" });
-// Content-Type: application/json
+export const handler = async () => HttpRes.json({ message: "success" });

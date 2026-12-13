@@ -14,4 +14,4 @@ const cache = new Cache<IUser>({
 // A typescript error will occur because the type is not matching.
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore
-await cache.add("a", "asd");
+await cache.put("a", "asd");

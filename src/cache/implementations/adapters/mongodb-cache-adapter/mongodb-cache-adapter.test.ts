@@ -66,6 +66,8 @@ describe(
             beforeEach,
             expect,
             describe,
+            includeGetAndRemove: true,
+            includeGetOrPut: true,
         });
         describe("method: init", () => {
             test("Should not throw error when called multiple times", async () => {
@@ -115,7 +117,7 @@ describe(
                 const lockId = "1";
                 const ttl = null;
 
-                await adapter.add(key, lockId, ttl);
+                await adapter.put(key, lockId, ttl);
 
                 const doc = await collection.findOne({
                     key,
@@ -139,7 +141,7 @@ describe(
                 const ttl = TimeSpan.fromMinutes(5);
                 const expiration = ttl.toEndDate();
 
-                await adapter.add(key, lockId, expiration);
+                await adapter.put(key, lockId, expiration);
 
                 const doc = await collection.findOne({
                     key,
@@ -175,8 +177,8 @@ describe(
                 try {
                     await trxCtx.run({
                         scope: async () => {
-                            await trxAdapter.add("a", 1, null);
-                            await trxAdapter.add("b", 1, null);
+                            await trxAdapter.put("a", 1, null);
+                            await trxAdapter.put("b", 1, null);
                             throw new Error("Transaction failure");
                         },
                     });
@@ -192,8 +194,8 @@ describe(
             test("Should persist changes when the transaction succeeds", async () => {
                 await trxCtx.run({
                     scope: async () => {
-                        await trxAdapter.add("a", 1, null);
-                        await trxAdapter.add("b", 1, null);
+                        await trxAdapter.put("a", 1, null);
+                        await trxAdapter.put("b", 1, null);
                     },
                 });
 

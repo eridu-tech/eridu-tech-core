@@ -53,8 +53,9 @@ export function withFileStorageInferFileTypeOnWrite(): PluginFn<IFileStorageAdap
         };
     }
 
-    return ({ enhance }) => {
+    return ({ enhance, instance }) => {
         enhance(
+            instance,
             "put",
             async ({ args: [key, { data, ...restContent }], next }) => {
                 return next([
@@ -68,6 +69,7 @@ export function withFileStorageInferFileTypeOnWrite(): PluginFn<IFileStorageAdap
             },
         );
         enhance(
+            instance,
             "putStream",
             async ({ args: [key, { data, ...restContent }], next }) => {
                 return next([

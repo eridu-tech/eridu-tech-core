@@ -1,8 +1,5 @@
-import type {
-    HttpHandlerArgs,
-    IHttpRes,
-} from "eridu-tech/http-router/contracts";
+import { HttpRes } from "eridu-tech/http-router";
 
-async ({ res }: HttpHandlerArgs): Promise<IHttpRes> => {
-    return res.withoutCookies().setBody("All cookies stripped");
+export const handler = async () => {
+    return HttpRes.create().withoutCookies().setBody("All cookies stripped");
 };

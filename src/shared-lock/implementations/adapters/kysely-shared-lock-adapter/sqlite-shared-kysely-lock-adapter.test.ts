@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 
 import Sqlite from "better-sqlite3";
 import { Kysely, SqliteDialect } from "kysely";
-import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, test } from "vitest";
 
 import { contextToken } from "@/execution-context/contracts/_module-exports.js";
 import { AlsExecutionContextAdapter } from "@/execution-context/implementations/adapters/als-execution-context-adapter/_module-exports.js";
@@ -33,8 +33,6 @@ describe(
         let tableNames: Record<keyof KyselySharedLockTables, string>;
 
         beforeEach(() => {
-            vi.clearAllMocks();
-            vi.resetAllMocks();
             tableNames = {
                 sharedLock: randomUUID(),
             };

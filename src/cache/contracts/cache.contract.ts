@@ -3,240 +3,159 @@
  */
 
 import type { ITimeSpan } from "@/time-span/contracts/_module-exports.js";
-import type {
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    Invocable,
-    AsyncLazyable,
-    NoneFunc,
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    ValidationError,
-} from "@/utilities/_module-exports.js";
+import type { AsyncLazyable, OneOrMore } from "@/utilities/_module-exports.js";
 
 /**
- * The `IReadableCache` contract defines a read-only interface for accessing cached key-value pairs.
- * It provides methods to retrieve values independent of the underlying cache storage backend (Redis, Memcached, database, etc.).
- * Use this contract when you need read-only access to cache data without mutation capabilities.
+ * Read-only cache contract.
+ *
+ * @typeParam TSchema - Union of all value types the cache can hold.
  *
  * IMPORT_PATH: `"eridu-tech/cache/contracts"`
  * @group Contracts
  */
-export type IReadableCache<TType = unknown> = {
+export type IReadableCache<TSchema = unknown> = {
     /**
-     * Checks if a key exists in the cache.
+     * Returns the value for `key`, or `null` when missing or expired.
      *
-     * @param key - The cache key to check
-     * @returns true if the key exists, false otherwise
+     * @throws {UnableToGetCacheError} When the adapter fails.
+     * @throws {ValidationError} When the schema rejects the value.
+     */
+    get<TType extends TSchema>(key: string): Promise<TType | null>;
+
+    /**
+     * Returns the value for `key`.
+     *
+     * @throws {KeyNotFoundCacheError} When the key is missing or expired.
+     * @throws {UnableToGetCacheError} When the adapter fails.
+     * @throws {ValidationError} When the schema rejects the value.
+     */
+    getOrFail<TType extends TSchema>(key: string): Promise<TType>;
+
+    /**
+     * Returns the value for `key`, or `defaultValue` on a miss.
+     *
+     * @throws {UnableToGetCacheError} When the adapter fails.
+     * @throws {ValidationError} When the schema rejects the value.
+     */
+    getOr<TType extends TSchema>(
+        key: string,
+        defaultValue: AsyncLazyable<TType>,
+    ): Promise<TType>;
+
+    /**
+     * Returns `true` when `key` exists and has not expired.
+     *
+     * @throws {UnableToGetCacheError} When the adapter fails.
+     * @throws {ValidationError} When the schema rejects the value.
      */
     exists(key: string): Promise<boolean>;
 
     /**
-     * Checks if a key does not exist in the cache.
+     * Returns `true` when `key` is missing or expired.
      *
-     * @param key - The cache key to check
-     * @returns true if the key is missing, false if it exists
+     * @throws {UnableToGetCacheError} When the adapter fails.
+     * @throws {ValidationError} When the schema rejects the value.
      */
     missing(key: string): Promise<boolean>;
-
-    /**
-     * Retrieves a cached value by key.
-     *
-     * @param key - The cache key to retrieve
-     * @returns The cached value, or null if the key is not found or has expired
-     * @throws {ValidationError}
-     */
-    get(key: string): Promise<TType | null>;
-
-    /**
-     * Retrieves a cached value by key, throwing an error if not found.
-     *
-     * @param key - The cache key to retrieve
-     * @returns The cached value
-     * @throws {KeyNotFoundCacheError} If the key is not found or has expired
-     * @throws {ValidationError}
-     */
-    getOrFail(key: string): Promise<TType>;
-
-    /**
-     * Retrieves a cached value with a default fallback.
-     *
-     * @param key - The cache key to retrieve
-     * @param defaultValue - Default value to return if key is not found. Can be a static value, sync function, or async function.
-     * @returns The cached value, or the default value if the key is not found
-     * @throws {ValidationError}
-     */
-    getOr(
-        key: string,
-        defaultValue: AsyncLazyable<NoneFunc<TType>>,
-    ): Promise<TType>;
 };
 
 /**
- * The `IWritableCache` contract defines a writable interface for caching key-value pairs.
- * It provides methods to store, update, and remove cached values independent of the underlying cache storage backend (Redis, Memcached, database, etc.).
- * Use this contract when you need read-write access to cache data.
+ * Settings for overriding how {@link IWritableCache.getOrPut} stores the entry
+ * it writes.
  *
  * IMPORT_PATH: `"eridu-tech/cache/contracts"`
  * @group Contracts
  */
-export type IWritableCache<TType> = {
+export type GetOrPutSettings = {
     /**
-     * The `getAndRemove` method returns the value when `key` is found otherwise null will be returned.
-     * The key will be removed after it is returned.
-     * @throws {ValidationError}
+     * Time-to-live for the stored entry.
+     * `null` means the entry never expires; when omitted the cache default is used.
      */
-    getAndRemove(key: string): Promise<TType | null>;
+    ttl?: ITimeSpan | null;
 
     /**
-     * The `getOrAdd` method retrieves the value for the given `key` if it exists,
-     * otherwise it evaluates `valueToAdd`, stores the result in the cache, and returns it.
+     * Time-to-live for the lock that serializes concurrent `getOrPut` calls for
+     * the same key. `null` means the lock never expires.
      *
-     * The `valueToAdd` can be a plain value, a sync function, or an async function that
-     * lazily produces the value to cache. When a function is provided, it is invoked only
-     * when the key is missing (or expired).
-     *
-     * @param key - The cache key to retrieve or add.
-     * @param valueToAdd - The value to store if the key is not found, or a function that lazily produces it.
-     * @param ttl - Optional time-to-live for the cached item. If `null` is passed, the item will not expire.
-     *
-     * @returns The cached value if the key exists, or the newly added value.
-     * @throws {ValidationError}
+     * Only used when a function is passed as `defaultValue`.
      */
-    getOrAdd(
+    lockTtl?: ITimeSpan | null;
+};
+
+/**
+ * Writable cache contract.
+ *
+ * @typeParam TSchema - Union of all value types the cache can hold.
+ *
+ * IMPORT_PATH: `"eridu-tech/cache/contracts"`
+ * @group Contracts
+ */
+export type IWritableCache<TSchema = unknown> = {
+    /**
+     * Stores `value` under `key`, replacing any existing entry.
+     *
+     * @param ttl - `null` means the entry never expires.
+     *
+     * @throws {UnableToPutCacheError} When the adapter fails.
+     * @throws {ValidationError} When the schema rejects the value.
+     */
+    put<TType extends TSchema>(
         key: string,
-        valueToAdd: AsyncLazyable<TType>,
+        value: TType,
         ttl?: ITimeSpan | null,
+    ): Promise<void>;
+
+    /**
+     * Returns the value for `key`, or stores and returns `defaultValue` on a miss.
+     *
+     * Function defaults acquire a lock around the miss, so they can also throw
+     * the lock errors below.
+     *
+     * @param settings - TTL and locking behavior for the write.
+     *
+     * @throws {UnableToGetCacheError} When the adapter fails to read.
+     * @throws {UnableToPutCacheError} When the adapter fails to write.
+     * @throws {ValidationError} When the schema rejects the value.
+     * @throws {FailedAcquireLockError} When the lock is already held.
+     * @throws {UnableToAcquireLockError} When the lock adapter fails to acquire.
+     */
+    getOrPut<TType extends TSchema>(
+        key: string,
+        defaultValue: AsyncLazyable<TType>,
+        settings?: GetOrPutSettings,
     ): Promise<TType>;
 
     /**
-     * The `add` method adds a `key` with given `value` when key doesn't exists.
+     * Removes `key` and returns its value, or `null` when missing.
      *
-     * @param settings.ttl - If null is passed, the item will not expire.
-     *
-     * @returns Returns true when key doesn't exists otherwise false will be returned.
-     * @throws {ValidationError}
+     * @throws {UnableToGetCacheError} When the adapter fails to read.
+     * @throws {UnableToRemoveManyCacheError} When the adapter fails to remove.
+     * @throws {ValidationError} When the schema rejects the value.
      */
-    add(key: string, value: TType, ttl?: ITimeSpan): Promise<boolean>;
+    getAndRemove<TType extends TSchema>(key: string): Promise<TType | null>;
 
     /**
-     * The `addOrFail` method adds a `key` with given `value` when key doesn't exists.
-     * Throws an error if the `key` exists.
+     * Removes one or more keys. Missing keys are ignored.
      *
-     * @throws {KeyExistsCacheError}
-     * @throws {ValidationError}
+     * @throws {UnableToRemoveManyCacheError} When the adapter fails.
      */
-    addOrFail(key: string, value: TType, ttl?: ITimeSpan): Promise<void>;
+    removeMany(keys: OneOrMore<string>): Promise<void>;
 
     /**
-     * The `put` methods upsert the given key and replaces the ttl when updated.
+     * Removes every entry.
      *
-     * @param settings.ttl - If null is passed, the item will not expire.
-     *
-     * @returns Returns true if the `key` where replaced otherwise false is returned.
-     * @throws {ValidationError}
-     */
-    put(key: string, value: TType, ttl?: ITimeSpan): Promise<boolean>;
-
-    /**
-     * The `update` method updates the given `key` with given `value`.
-     *
-     * @returns Returns true if the `key` where updated otherwise false will be returned.
-     * @throws {ValidationError}
-     */
-    update(key: string, value: TType): Promise<boolean>;
-
-    /**
-     * The `updateOrFail` method updates the given `key` with given `value`.
-     * Thorws error if the `key` is not found.
-     *
-     * @throws {KeyNotFoundCacheError}
-     * @throws {ValidationError}
-     */
-    updateOrFail(key: string, value: TType): Promise<void>;
-
-    /**
-     * The `increment` method increments the given `key` with given `value`.
-     * An error will thrown if the value is not a number.
-     *
-     * @param value - If not defined then it will be defaulted to 1.
-     *
-     * @returns Returns true if the `key` where incremented otherwise false will be returned.
-     *
-     * @throws {TypeError}
-     * @throws {ValidationError}
-     */
-    increment(key: string, value?: Extract<TType, number>): Promise<boolean>;
-
-    /**
-     * The `incrementOrFail` method increments the given `key` with given `value`.
-     * An error will thrown if the value is not a number or if the key is not found.
-     *
-     * @param value - If not defined then it will be defaulted to 1.
-     *
-     * @throws {KeyNotFoundCacheError}
-     * @throws {TypeError}
-     * @throws {ValidationError}
-     */
-    incrementOrFail(key: string, value?: Extract<TType, number>): Promise<void>;
-
-    /**
-     * The `decrement` method decrements the given `key` with given `value`.
-     * An error will thrown if the value is not a number.
-     *
-     * @param value - If not defined then it will be defaulted to 1.
-     *
-     * @returns Returns true if the `key` where decremented otherwise false will be returned.
-     *
-     * @throws {TypeError}
-     * @throws {ValidationError}
-     */
-    decrement(key: string, value?: Extract<TType, number>): Promise<boolean>;
-
-    /**
-     * The `decrementOrFail` method decrements the given `key` with given `value`.
-     * An error will thrown if the value is not a number or if the key is not found.
-     *
-     * @param value - If not defined then it will be defaulted to 1.
-     *
-     * @throws {KeyNotFoundCacheError}
-     * @throws {TypeError}
-     * @throws {ValidationError}
-     */
-    decrementOrFail(key: string, value?: Extract<TType, number>): Promise<void>;
-
-    /**
-     * The `remove` method removes the given `key`.
-     *
-     * @returns Returns true if the key is found otherwise false is returned.
-     */
-    remove(key: string): Promise<boolean>;
-
-    /**
-     * The `removeOrFail` method removes the given `key`.
-     * Throws an error if the key is not found.
-     *
-     * @throws {KeyNotFoundCacheError}
-     */
-    removeOrFail(key: string): Promise<void>;
-
-    /**
-     * The `removeMany` method removes many keys.
-     *
-     * @param keys
-     * @returns Returns true if one of the keys where deleted otherwise false is returned.
-     */
-    removeMany(keys: Array<string>): Promise<boolean>;
-
-    /**
-     * The `clear` method removes all the keys in the cache. If a cache is in a group then only the keys part of the group will be removed.
+     * @throws {UnableToRemoveByPrefixCacheError} When the adapter fails.
      */
     clear(): Promise<void>;
 };
 
 /**
- * The `ICache` contract defines a way for storing and reading as key-value pairs independent of data storage.
+ * Full cache contract combining read and write access.
+ *
+ * @typeParam TSchema - Union of all value types the cache can hold.
  *
  * IMPORT_PATH: `"eridu-tech/cache/contracts"`
  * @group Contracts
  */
-export type ICache<TType = unknown> = IReadableCache<TType> &
-    IWritableCache<TType>;
+export type ICache<TSchema = unknown> = IReadableCache<TSchema> &
+    IWritableCache<TSchema>;

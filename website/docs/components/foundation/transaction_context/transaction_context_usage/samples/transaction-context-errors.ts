@@ -8,8 +8,10 @@ import {
 import { transactionContext } from "./transaction-context-initial-config.js";
 
 try {
-    await transactionContext.run(async () => {
-        // ...
+    await transactionContext.run({
+        scope: async () => {
+            // ...
+        },
     });
 } catch (error: unknown) {
     if (error instanceof StartTransactionError) {

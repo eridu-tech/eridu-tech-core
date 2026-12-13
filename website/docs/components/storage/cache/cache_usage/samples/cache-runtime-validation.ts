@@ -13,14 +13,14 @@ const cache = new Cache({
     schema: userSchema,
 });
 
-await cache.add("user1", {
+await cache.put("user1", {
     name: "John",
     email: "john@example.com",
     age: 30,
 });
 
 // Throws a ValidationError because the email is not valid
-await cache.add("user2", {
+await cache.put("user2", {
     name: "Jane",
     email: "not-an-email",
     // eslint-disable-next-line @typescript-eslint/ban-ts-comment

@@ -113,6 +113,8 @@ To remove the cache collection and all stored cache data, use `deInit` method:
 
 ```
 
+`init()` and `deInit()` surface real MongoDB failures (missing permissions, authentication errors, conflicting index options) instead of hiding them. Dropping a collection removes its indexes, and a missing collection is treated as already removed.
+
 :::
 
 ## RedisCacheAdapter
@@ -144,18 +146,18 @@ To use the `KyselyCacheAdapter`, you'll need to:
 
 1. Install the required dependency: [`kysely`](https://www.npmjs.com/package/kysely) package.
 2. Provide a string serializer ([`ISerde`](/docs/components/foundation/serde)). We recommend using `SuperJsonSerdeAdapter` for this purpose.
-3. Provide a [`TransactionContext`](/docs/components/foundation/transaction_context/transaction_context_usage) that wraps the `Kysely` instance. The adapter is transaction aware: every cache operation runs through the context's `current` client, so cache reads and writes join the transaction of the current scope.
+3. Provide a `database` setting: either a `Kysely` instance or a [`TransactionContext`](/docs/components/foundation/transaction_context/transaction_context_usage) that wraps one. A `Kysely` instance is enough for single-database setups; pass a `TransactionContext` to join the ambient transaction.
 
 ### Setup
 
-Create the string serializer ([`ISerde`](/docs/components/foundation/serde)) and a function that creates the [`TransactionContext`](/docs/components/foundation/transaction_context/transaction_context_usage) by wrapping a `Kysely` instance in a [`KyselyTransactionAdapter`](/docs/components/foundation/transaction_context/configuring_transaction_context_adapters/#kysely_transaction_adapter):
+Create the string serializer ([`ISerde`](/docs/components/foundation/serde)) and, optionally, a [`TransactionContext`](/docs/components/foundation/transaction_context/transaction_context_usage) by wrapping a `Kysely` instance in a [`KyselyTransactionAdapter`](/docs/components/foundation/transaction_context/configuring_transaction_context_adapters/#kysely_transaction_adapter):
 
 ```ts file=./samples/kysely-cache-adapter-setup.ts
 
 ```
 
 :::info
-The `transactionContext` setting makes the adapter transaction aware. Adapters given the same instance share the same transaction when available.
+When `database` is a `Kysely` instance the adapter is not transaction aware. Pass a `TransactionContext` instead to make the adapter join its ambient transaction.
 :::
 
 ### Usage with Sqlite
@@ -179,9 +181,7 @@ You will need to install [`pg`](https://www.npmjs.com/package/pg) package:
 Note [`kysely`](https://www.npmjs.com/package/kysely) has support for multiple [databases](https://github.com/kysely-org/awesome-kysely?tab=readme-ov-file#dialects).
 
 :::danger
-Before choosing a database, ensure it supports transactions, because `KyselyCacheAdapter` runs
-all of its operations through the `TransactionContext`. Without transaction support, starting a
-transaction fails and you won't be able to use the `put` and `increment` methods.
+`KyselyCacheAdapter` uses `RETURNING` clauses, which MySQL does not support. Use SQLite, Postgres or another dialect that supports them.
 :::
 
 ### Settings
@@ -199,6 +199,7 @@ To remove the cache table and all stored cache data, use `deInit` method:
 
 ```
 
+`init()` and `deInit()` use `CREATE TABLE/INDEX IF NOT EXISTS` and `DROP TABLE/INDEX IF EXISTS`, so repeated calls are no-ops while real failures reject the returned promise. MySQL is not supported for these schema calls because it lacks `CREATE INDEX IF NOT EXISTS` and `DROP INDEX IF EXISTS`.
 :::
 
 ## NoOpCacheAdapter
@@ -214,7 +215,7 @@ The `NoOpCacheAdapter` is useful when you want to mock out or disable your [`Cac
 :::
 
 :::info
-Note `NoOpCacheAdapter` returns always null when retrieving items and return true when adding, updating, and removing items.
+Note `NoOpCacheAdapter` always returns `null` when retrieving items and resolves without doing anything when storing or removing them.
 :::
 
 ## Further information

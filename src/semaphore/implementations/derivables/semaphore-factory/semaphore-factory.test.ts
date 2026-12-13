@@ -2,7 +2,11 @@ import Sqlite from "better-sqlite3";
 import { Kysely, SqliteDialect } from "kysely";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 
-import { UnableToAcquireSemaphoreError } from "@/semaphore/contracts/_module-exports.js";
+import { withPlugin } from "@/middleware/implementations/_module-exports.js";
+import {
+    SEMAPHORE_STATE,
+    UnableToAcquireSemaphoreError,
+} from "@/semaphore/contracts/_module-exports.js";
 import { KyselySemaphoreAdapter } from "@/semaphore/implementations/adapters/kysely-semaphore-adapter/_module-exports.js";
 import { MemorySemaphoreAdapter } from "@/semaphore/implementations/adapters/memory-semaphore-adapter/_module-exports.js";
 import { SemaphoreFactory } from "@/semaphore/implementations/derivables/_module-exports.js";
@@ -11,7 +15,9 @@ import {
     semaphoreFactoryTestSuite,
 } from "@/semaphore/implementations/test-utilities/_module-exports.js";
 import { SuperJsonSerde } from "@/serde/implementations/super-json-serde/_module-exports.js";
+import { TimeSpan } from "@/time-span/implementations/_module-exports.js";
 
+import type { PluginFn } from "@/middleware/contracts/_module-exports.js";
 import type { ISemaphore } from "@/semaphore/contracts/_module-exports.js";
 import type { KyselySemaphoreTables } from "@/semaphore/implementations/adapters/kysely-semaphore-adapter/_module-exports.js";
 
@@ -122,6 +128,98 @@ describe(
                 const result = await deserializeSemaphore2.acquire();
 
                 expect(result).toBe(true);
+            });
+            const KEY = "a";
+            const TTL = TimeSpan.fromMinutes(1);
+            const LIMIT = 5;
+
+            function createPlugin(): PluginFn<ISemaphore> {
+                return ({ enhance, instance }) => {
+                    enhance(instance, "acquire", async ({ next }) => {
+                        return await next();
+                    });
+                };
+            }
+
+            test("Should preserve the key, id, ttl and limit of a wrapped semaphore", () => {
+                const semaphore = suiteSemaphoreFactory.create(KEY, {
+                    ttl: TTL,
+                    limit: LIMIT,
+                });
+                const wrappedSemaphore = withPlugin(semaphore, createPlugin());
+
+                const deserializedSemaphore =
+                    suiteSerde.deserialize<ISemaphore>(
+                        suiteSerde.serialize(wrappedSemaphore),
+                    );
+
+                expect(deserializedSemaphore.key).toBe(KEY);
+                expect(deserializedSemaphore.id).toBe(semaphore.id);
+                expect(deserializedSemaphore.limit).toBe(LIMIT);
+                expect(deserializedSemaphore.ttl?.toMilliseconds()).toBe(
+                    TTL.toMilliseconds(),
+                );
+            });
+            test("Should preserve a null ttl of a wrapped semaphore", () => {
+                const semaphore = suiteSemaphoreFactory.create(KEY, {
+                    ttl: null,
+                    limit: LIMIT,
+                });
+                const wrappedSemaphore = withPlugin(semaphore, createPlugin());
+
+                const deserializedSemaphore =
+                    suiteSerde.deserialize<ISemaphore>(
+                        suiteSerde.serialize(wrappedSemaphore),
+                    );
+
+                expect(deserializedSemaphore.key).toBe(KEY);
+                expect(deserializedSemaphore.id).toBe(semaphore.id);
+                expect(deserializedSemaphore.ttl).toBeNull();
+            });
+            test("Should serialize a wrapped semaphore with an enhanced method and keep its state", async () => {
+                const semaphore = suiteSemaphoreFactory.create(KEY, {
+                    ttl: TTL,
+                    limit: LIMIT,
+                });
+                const wrappedSemaphore = withPlugin(semaphore, createPlugin());
+
+                await expect(wrappedSemaphore.acquire()).resolves.toBe(true);
+
+                const deserializedSemaphore =
+                    suiteSerde.deserialize<ISemaphore>(
+                        suiteSerde.serialize(wrappedSemaphore),
+                    );
+
+                await expect(
+                    deserializedSemaphore.getState(),
+                ).resolves.toMatchObject({
+                    type: SEMAPHORE_STATE.ACQUIRED,
+                });
+                await expect(deserializedSemaphore.release()).resolves.toBe(
+                    true,
+                );
+            });
+            test("Should preserve a wrapped semaphore when a custom serializationId is set", () => {
+                const customSemaphoreFactory = new SemaphoreFactory({
+                    adapter: new MemorySemaphoreAdapter(),
+                    serde: suiteSerde,
+                    serializationId: "custom",
+                });
+                customSemaphoreFactory.init();
+
+                const semaphore = customSemaphoreFactory.create(KEY, {
+                    ttl: TTL,
+                    limit: LIMIT,
+                });
+                const wrappedSemaphore = withPlugin(semaphore, createPlugin());
+
+                const deserializedSemaphore =
+                    suiteSerde.deserialize<ISemaphore>(
+                        suiteSerde.serialize(wrappedSemaphore),
+                    );
+
+                expect(deserializedSemaphore.key).toBe(KEY);
+                expect(deserializedSemaphore.id).toBe(semaphore.id);
             });
         });
         describe("Unexpected adapter error handling:", () => {

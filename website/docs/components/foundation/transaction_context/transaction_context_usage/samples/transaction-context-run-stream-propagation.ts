@@ -6,12 +6,14 @@ async function* names(): AsyncIterable<string> {
     yield "Ana";
 }
 
-await transactionContext.run(async () => {
-    // Joins the transaction opened by run() instead of starting a new one
-    for await (const name of transactionContext.runStream(
-        TRANSACTION_PROPAGATION.REQUIRED,
-        names(),
-    )) {
-        console.log(name);
-    }
+await transactionContext.run({
+    scope: async () => {
+        // Joins the transaction opened by run() instead of starting a new one
+        for await (const name of transactionContext.runStream({
+            propagation: TRANSACTION_PROPAGATION.REQUIRED,
+            iterable: names(),
+        })) {
+            console.log(name);
+        }
+    },
 });

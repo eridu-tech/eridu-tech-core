@@ -1,8 +1,3 @@
-import type {
-    HttpHandlerArgs,
-    IHttpRes,
-} from "eridu-tech/http-router/contracts";
+import { HttpRes } from "eridu-tech/http-router";
 
-async ({ redirect }: HttpHandlerArgs): Promise<IHttpRes> =>
-    redirect("/new-location");
-// Status: 302, Location: /new-location
+export const handler = async () => HttpRes.redirect("/login");

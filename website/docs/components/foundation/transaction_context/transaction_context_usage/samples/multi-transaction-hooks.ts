@@ -48,16 +48,20 @@ await transactionContextResolver.afterCommit(() =>
 
 // Only the postgres context is in a transaction, so the hook is registered on
 // it and runs once that transaction commits
-await transactionContextResolver.use("postgres").run(async () => {
-    await transactionContextResolver.afterCommit(() =>
-        publishUserCreatedEvent("1"),
-    );
+await transactionContextResolver.use("postgres").run({
+    scope: async () => {
+        await transactionContextResolver.afterCommit(() =>
+            publishUserCreatedEvent("1"),
+        );
+    },
 });
 
 // Only the sqlite context is in a transaction, so the hook is registered on it
 // and runs once that transaction commits
-await transactionContextResolver.use("sqlite").run(async () => {
-    await transactionContextResolver.afterCommit(() =>
-        publishUserCreatedEvent("1"),
-    );
+await transactionContextResolver.use("sqlite").run({
+    scope: async () => {
+        await transactionContextResolver.afterCommit(() =>
+            publishUserCreatedEvent("1"),
+        );
+    },
 });

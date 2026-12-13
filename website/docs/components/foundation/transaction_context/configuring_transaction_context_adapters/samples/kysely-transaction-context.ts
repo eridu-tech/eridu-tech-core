@@ -25,7 +25,9 @@ async function createUser(userId: string): Promise<void> {
 // No transaction is active, so `current` is the base client
 await createUser("1");
 
-await transactionContext.run(async () => {
-    // A transaction is active, so the same call runs inside it
-    await createUser("2");
+await transactionContext.run({
+    scope: async () => {
+        // A transaction is active, so the same call runs inside it
+        await createUser("2");
+    },
 });

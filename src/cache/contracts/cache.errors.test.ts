@@ -2,8 +2,11 @@ import { describe, expect, test } from "vitest";
 
 import {
     isCacheError,
-    KeyExistsCacheError,
     KeyNotFoundCacheError,
+    UnableToGetCacheError,
+    UnableToPutCacheError,
+    UnableToRemoveByPrefixCacheError,
+    UnableToRemoveManyCacheError,
 } from "@/cache/contracts/cache.errors.js";
 
 describe("file: cache.errors.ts", { tags: ["Contracts", "Cache"] }, () => {
@@ -12,8 +15,20 @@ describe("file: cache.errors.ts", { tags: ["Contracts", "Cache"] }, () => {
             const error = KeyNotFoundCacheError.create("a");
             expect(isCacheError(error)).toBe(true);
         });
-        test("Should return true when given KeyExistsCacheError instance", () => {
-            const error = KeyExistsCacheError.create("a");
+        test("Should return true when given UnableToGetCacheError instance", () => {
+            const error = UnableToGetCacheError.create("a");
+            expect(isCacheError(error)).toBe(true);
+        });
+        test("Should return true when given UnableToPutCacheError instance", () => {
+            const error = UnableToPutCacheError.create("a");
+            expect(isCacheError(error)).toBe(true);
+        });
+        test("Should return true when given UnableToRemoveManyCacheError instance", () => {
+            const error = UnableToRemoveManyCacheError.create(["a", "b"]);
+            expect(isCacheError(error)).toBe(true);
+        });
+        test("Should return true when given UnableToRemoveByPrefixCacheError instance", () => {
+            const error = UnableToRemoveByPrefixCacheError.create("a");
             expect(isCacheError(error)).toBe(true);
         });
         test("Should return false when given a generic Error instance", () => {

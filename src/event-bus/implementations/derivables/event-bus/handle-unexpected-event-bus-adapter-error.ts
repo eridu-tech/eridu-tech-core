@@ -27,8 +27,8 @@ import type { PluginFn } from "@/middleware/contracts/_module-exports.js";
  * @internal
  */
 export function handleUnexpectedEventBusAdapterError(): PluginFn<IEventBusAdapter> {
-    return ({ enhance }) => {
-        enhance("dispatch", async ({ args: [eventName], next }) => {
+    return ({ enhance, instance }) => {
+        enhance(instance, "dispatch", async ({ args: [eventName], next }) => {
             try {
                 await next();
                 return;
@@ -36,24 +36,35 @@ export function handleUnexpectedEventBusAdapterError(): PluginFn<IEventBusAdapte
                 throw UnableToDispatchEventBusError.create(eventName, cause);
             }
         });
-        enhance("addListener", async ({ args: [eventName], next }) => {
-            try {
-                await next();
-                return;
-            } catch (cause) {
-                throw UnableToAddListenerEventBusError.create(eventName, cause);
-            }
-        });
-        enhance("removeListener", async ({ args: [eventName], next }) => {
-            try {
-                await next();
-                return;
-            } catch (cause) {
-                throw UnableToRemoveListenerEventBusError.create(
-                    eventName,
-                    cause,
-                );
-            }
-        });
+        enhance(
+            instance,
+            "addListener",
+            async ({ args: [eventName], next }) => {
+                try {
+                    await next();
+                    return;
+                } catch (cause) {
+                    throw UnableToAddListenerEventBusError.create(
+                        eventName,
+                        cause,
+                    );
+                }
+            },
+        );
+        enhance(
+            instance,
+            "removeListener",
+            async ({ args: [eventName], next }) => {
+                try {
+                    await next();
+                    return;
+                } catch (cause) {
+                    throw UnableToRemoveListenerEventBusError.create(
+                        eventName,
+                        cause,
+                    );
+                }
+            },
+        );
     };
 }

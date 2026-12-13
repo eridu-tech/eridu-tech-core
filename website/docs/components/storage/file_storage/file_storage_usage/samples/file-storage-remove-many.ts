@@ -1,7 +1,3 @@
 import { fileStorage } from "./file-storage-initial-config.js";
 
-await fileStorage.removeMany([
-    fileStorage.create("file-1.txt"),
-    fileStorage.create("file-2.txt"),
-    fileStorage.create("file-3.txt"),
-]);
+await fileStorage.removeMany(["file-1.txt", "file-2.txt", "file-3.txt"]);

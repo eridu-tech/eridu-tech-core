@@ -2,56 +2,12 @@
  * @module Middleware
  */
 
-import type {
-    InferMethodNames,
-    InferParameters,
-    InferReturn,
-} from "@/middleware/contracts/enhance.contract.js";
-import type { Middleware } from "@/middleware/contracts/use.contract.js";
+import type { Enhance } from "@/middleware/contracts/enhance.contract.js";
 import type {
     InvocableFn,
     IInvocableObject,
     OneOrMore,
 } from "@/utilities/_module-exports.js";
-
-/**
- * Applies middleware to a method of the plugin's instance.
- *
- * Plugins call it as `enhance(field, middlewares)`; the target instance is supplied
- * by {@link WithPlugin}.
- *
- * @typeParam TInstance - Type of the instance being configured
- *
- * IMPORT_PATH: `eridu-tech/middleware/contracts`
- * @group Contracts
- */
-export type PluginEnhance<TInstance> = {
-    /**
-     * Wraps one method of the instance; its name is kept and callers are unaffected.
-     *
-     * @typeParam TField - Method of the instance to wrap
-     * @param field - Name of the method to wrap
-     * @param middlewares - Middleware run in priority order
-     * @returns `void`
-     */
-    <TField extends InferMethodNames<TInstance>>(
-        field: TField,
-        middlewares: OneOrMore<
-            Middleware<
-                InferParameters<TInstance[TField]>,
-                InferReturn<TInstance[TField]>
-            >
-        >,
-    ): void;
-
-    /**
-     * Wraps every method of the instance; JS private (`#`) members are skipped.
-     *
-     * @param middlewares - Middleware run in priority order
-     * @returns `void`
-     */
-    (middlewares: OneOrMore<Middleware>): void;
-};
 
 /**
  * Arguments passed to every plugin.
@@ -64,10 +20,10 @@ export type PluginEnhance<TInstance> = {
 export type PluginArgs<TInstance = unknown> = [
     arg: {
         /** Instance-bound {@link PluginEnhance} for wrapping methods. */
-        enhance: PluginEnhance<TInstance>;
+        enhance: Enhance;
 
         /** Copy of the instance being configured. */
-        adapter: TInstance;
+        instance: TInstance;
 
         /** Name of the instance's class. */
         className: string;

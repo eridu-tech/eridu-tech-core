@@ -1,13 +1,15 @@
+import { randomUUID } from "node:crypto";
+
 import Sqlite from "better-sqlite3";
 import { Kysely, SqliteDialect } from "kysely";
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
 
 import { KyselyCacheAdapter } from "@/cache/implementations/adapters/kysely-cache-adapter/_module-exports.js";
 import { cacheAdapterTestSuite } from "@/cache/implementations/test-utilities/_module-exports.js";
-import { contextToken } from "@/execution-context/contracts/_module-exports.js";
 import { AlsExecutionContextAdapter } from "@/execution-context/implementations/adapters/als-execution-context-adapter/_module-exports.js";
 import { ExecutionContext } from "@/execution-context/implementations/derivables/_module-exports.js";
 import { SuperJsonSerde } from "@/serde/implementations/super-json-serde/_module-exports.js";
+import { WithKyselyTableName } from "@/test-utilities/_module.js";
 import { KyselyTransactionAdapter } from "@/transaction-context/implementations/adapters/kysely-transaction-adapter/_module-exports.js";
 import { TransactionContext } from "@/transaction-context/implementations/derivables/_module-exports.js";
 
@@ -21,34 +23,34 @@ describe(
     "sqlite class: KyselyCacheAdapter",
     { tags: ["Memory", "Adapters", "Implementations", "Cache"] },
     () => {
-        let database: Database;
-        let trxCtx: ITransactionContext<Kysely<KyselyCacheTables>>;
+        let client: Database;
+        let database: Kysely<KyselyCacheTables>;
+        let adapter: KyselyCacheAdapter;
+        let tableNames: Record<keyof KyselyCacheTables, string>;
+        const serde = new SuperJsonSerde();
 
         beforeEach(() => {
-            database = new Sqlite(":memory:");
-            trxCtx = new TransactionContext({
-                token: contextToken("kysely"),
-                executionContext: new ExecutionContext(
-                    new AlsExecutionContextAdapter(),
-                ),
-                adapter: new KyselyTransactionAdapter({
-                    database: new Kysely({
-                        dialect: new SqliteDialect({
-                            database,
-                        }),
-                    }),
+            tableNames = {
+                cache: randomUUID(),
+            };
+            client = new Sqlite(":memory:");
+            database = new Kysely<KyselyCacheTables>({
+                dialect: new SqliteDialect({
+                    database: client,
                 }),
+                plugins: [new WithKyselyTableName(tableNames)],
+            });
+            adapter = new KyselyCacheAdapter({
+                database,
+                serde,
             });
         });
         afterEach(() => {
-            database.close();
+            client.close();
         });
+
         cacheAdapterTestSuite({
             createAdapter: async () => {
-                const adapter = new KyselyCacheAdapter({
-                    transactionContext: trxCtx,
-                    serde: new SuperJsonSerde(),
-                });
                 await adapter.init();
                 return adapter;
             },
@@ -56,16 +58,14 @@ describe(
             beforeEach,
             expect,
             describe,
+            includeGetAndRemove: true,
+            includeGetOrPut: true,
         });
         describe("method: removeAllExpired", () => {
             test("Should remove all expired keys", async () => {
-                const adapter = new KyselyCacheAdapter({
-                    transactionContext: trxCtx,
-                    serde: new SuperJsonSerde(),
-                });
                 await adapter.init();
 
-                await trxCtx.client
+                await database
                     .insertInto("cache")
                     .values({
                         key: "a",
@@ -73,7 +73,7 @@ describe(
                         expiration: Date.now() - 1000,
                     })
                     .execute();
-                await trxCtx.client
+                await database
                     .insertInto("cache")
                     .values({
                         key: "b",
@@ -81,7 +81,7 @@ describe(
                         expiration: Date.now() - 1000,
                     })
                     .execute();
-                await trxCtx.client
+                await database
                     .insertInto("cache")
                     .values({
                         key: "c",
@@ -93,21 +93,21 @@ describe(
                 await adapter.removeAllExpired();
 
                 expect(
-                    await trxCtx.client
+                    await database
                         .selectFrom("cache")
                         .where("cache.key", "=", "a")
                         .selectAll()
                         .executeTakeFirst(),
                 ).toBeUndefined();
                 expect(
-                    await trxCtx.client
+                    await database
                         .selectFrom("cache")
                         .where("cache.key", "=", "b")
                         .selectAll()
                         .executeTakeFirst(),
                 ).toBeUndefined();
                 expect(
-                    await trxCtx.client
+                    await database
                         .selectFrom("cache")
                         .where("cache.key", "=", "c")
                         .selectAll()
@@ -117,17 +117,13 @@ describe(
         });
         describe("method: init", () => {
             test("Should create cache table", async () => {
-                const adapter = new KyselyCacheAdapter({
-                    transactionContext: trxCtx,
-                    serde: new SuperJsonSerde(),
-                });
                 await adapter.init();
 
-                const tables = await trxCtx.client.introspection.getTables();
+                const tables = await database.introspection.getTables();
 
                 expect(tables).toContainEqual(
                     expect.objectContaining<Partial<TableMetadata>>({
-                        name: "cache",
+                        name: tableNames.cache,
                         // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-argument
                         columns: expect.arrayContaining<
                             Partial<ColumnMetadata>
@@ -156,10 +152,6 @@ describe(
                 );
             });
             test("Should not throw error when called multiple times", async () => {
-                const adapter = new KyselyCacheAdapter({
-                    transactionContext: trxCtx,
-                    serde: new SuperJsonSerde(),
-                });
                 await adapter.init();
 
                 const promise = adapter.init();
@@ -169,14 +161,10 @@ describe(
         });
         describe("method: deInit", () => {
             test("Should remove cache table", async () => {
-                const adapter = new KyselyCacheAdapter({
-                    transactionContext: trxCtx,
-                    serde: new SuperJsonSerde(),
-                });
                 await adapter.init();
                 await adapter.deInit();
 
-                const tables = await trxCtx.client.introspection.getTables();
+                const tables = await database.introspection.getTables();
 
                 expect(tables).not.toContainEqual(
                     expect.objectContaining<Partial<TableMetadata>>({
@@ -185,10 +173,6 @@ describe(
                 );
             });
             test("Should not throw error when called multiple times", async () => {
-                const adapter = new KyselyCacheAdapter({
-                    transactionContext: trxCtx,
-                    serde: new SuperJsonSerde(),
-                });
                 await adapter.init();
                 await adapter.deInit();
 
@@ -197,29 +181,35 @@ describe(
                 await expect(promise).resolves.toBeUndefined();
             });
             test("Should not throw error when called before init", async () => {
-                const adapter = new KyselyCacheAdapter({
-                    transactionContext: trxCtx,
-                    serde: new SuperJsonSerde(),
-                });
-
                 const promise = adapter.deInit();
 
                 await expect(promise).resolves.toBeUndefined();
             });
         });
         describe("Transaction tests:", () => {
-            test("Should not persist changes when the transaction fails", async () => {
-                const adapter = new KyselyCacheAdapter({
-                    transactionContext: trxCtx,
-                    serde: new SuperJsonSerde(),
+            let trxAdapter: KyselyCacheAdapter;
+            let trxCtx: ITransactionContext<Kysely<KyselyCacheTables>>;
+            beforeEach(async () => {
+                trxCtx = new TransactionContext({
+                    executionContext: new ExecutionContext(
+                        new AlsExecutionContextAdapter(),
+                    ),
+                    adapter: new KyselyTransactionAdapter({
+                        database,
+                    }),
                 });
-                await adapter.init();
-
+                trxAdapter = new KyselyCacheAdapter({
+                    database: trxCtx,
+                    serde,
+                });
+                await trxAdapter.init();
+            });
+            test("Should not persist changes when the transaction fails", async () => {
                 try {
                     await trxCtx.run({
                         scope: async () => {
-                            await adapter.add("a", 1, null);
-                            await adapter.add("b", 1, null);
+                            await trxAdapter.put("a", 1, null);
+                            await trxAdapter.put("b", 1, null);
                             throw new Error("Transaction failure");
                         },
                     });
@@ -235,16 +225,10 @@ describe(
                 expect(rows.length).toBe(0);
             });
             test("Should persist changes when the transaction succeeds", async () => {
-                const adapter = new KyselyCacheAdapter({
-                    transactionContext: trxCtx,
-                    serde: new SuperJsonSerde(),
-                });
-                await adapter.init();
-
                 await trxCtx.run({
                     scope: async () => {
-                        await adapter.add("a", 1, null);
-                        await adapter.add("b", 1, null);
+                        await trxAdapter.put("a", 1, null);
+                        await trxAdapter.put("b", 1, null);
                     },
                 });
 

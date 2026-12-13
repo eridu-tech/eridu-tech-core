@@ -14,7 +14,7 @@ keywords:
 
 # DI Integration
 
-The `rateLimiterFactoryResolverDiFactory` function creates an [`IRateLimiterFactoryResolver`](../rate_limiter_factory_resolver/index.md) whose underlying resolver is resolved from a [DI container](../../../foundation/di/index.md).
+The `ProxyRateLimiterFactoryResolver` class creates an [`IRateLimiterFactoryResolver`](../rate_limiter_factory_resolver/index.md) whose underlying resolver is resolved from a [DI container](../../../foundation/di/index.md) through its `get` callback.
 
 The returned proxy implements both `IRateLimiterFactoryResolver` and `IRateLimiterFactory`:
 
@@ -25,7 +25,7 @@ The proxy is wired to the container during `container.init()`. Create it **befor
 
 ## Initial configuration
 
-Set up the memory and Redis rate-limiter adapters, create the container, then register the `RateLimiterFactoryResolver` and wrap it with `rateLimiterFactoryResolverDiFactory`:
+Set up the memory and Redis rate-limiter adapters, create the container, then register the `RateLimiterFactoryResolver` and wrap it with `ProxyRateLimiterFactoryResolver`:
 
 #### 1. Set up the memory rate-limiter adapter
 

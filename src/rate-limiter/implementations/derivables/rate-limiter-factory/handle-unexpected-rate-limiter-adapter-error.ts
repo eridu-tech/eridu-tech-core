@@ -27,22 +27,22 @@ import type { IRateLimiterAdapter } from "@/rate-limiter/contracts/_module-expor
  * @internal
  */
 export function handleUnexpectedRateLimiterAdapterError(): PluginFn<IRateLimiterAdapter> {
-    return ({ enhance }) => {
-        enhance("getState", async ({ args: [key], next }) => {
+    return ({ enhance, instance }) => {
+        enhance(instance, "getState", async ({ args: [key], next }) => {
             try {
                 return await next();
             } catch (cause) {
                 throw UnableToGetStateRateLimiterError.create(key, cause);
             }
         });
-        enhance("updateState", async ({ args: [key], next }) => {
+        enhance(instance, "updateState", async ({ args: [key], next }) => {
             try {
                 return await next();
             } catch (cause) {
                 throw UnableToUpdateStateRateLimiterError.create(key, cause);
             }
         });
-        enhance("reset", async ({ args: [key], next }) => {
+        enhance(instance, "reset", async ({ args: [key], next }) => {
             try {
                 await next();
                 return;

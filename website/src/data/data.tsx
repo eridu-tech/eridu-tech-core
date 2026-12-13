@@ -1561,16 +1561,15 @@ class Fetcher {
     }
 }
 
-// Reusable plugin factory, apply to any service
-const withRetryAndTimeout: PluginFn<Fetcher> = () =>
-    (instance, enhance) => {
-        enhance(instance, "getUser", [
-            timeout({ waitTime: TimeSpan.fromSeconds(10) }),
-            retry({ maxAttempts: 3, throwLastError: true }),
-        ]);
-    };
+// Reusable plugin, apply to any service
+const withRetryAndTimeout: PluginFn<Fetcher> = ({ enhance, instance }) => {
+    enhance(instance, "getUser", [
+        timeout({ waitTime: TimeSpan.fromSeconds(10) }),
+        retry({ maxAttempts: 3, throwLastError: true }),
+    ]);
+};
 
-const fetcher = withPlugin(new Fetcher(), [withRetryAndTimeout()]);
+const fetcher = withPlugin(new Fetcher(), withRetryAndTimeout);
 
 await fetcher.getUser("42");
 // Retries up to 3 times, each attempt times out after 10s`,

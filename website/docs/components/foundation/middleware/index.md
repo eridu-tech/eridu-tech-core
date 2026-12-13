@@ -225,15 +225,16 @@ Pass only the plugins to get back a function that takes the instance, so one plu
 
 Every plugin receives a single object (typed as `PluginArgs`):
 
-- `enhance` — wraps methods of the copy; already bound, so no adapter argument is needed.
-- `adapter` — the copy being configured, for plugins that need to read or set other members.
+- `enhance` — the [`enhance`](#enhance) utility. Pass the `instance` copy as its first argument: `enhance(instance, field, middlewares)` to wrap one method, or `enhance(instance, middlewares)` to wrap every method.
+- `instance` — the copy being configured; pass it to `enhance` and use it to read or set other members.
 - `className` — the name of the configured class.
 
 ### How it Works
 
 - `withPlugin` **always** creates a copy of the target (whether a class instance or object literal), preserving the original unchanged.
-- Each plugin is invoked in order and receives a single argument object with `enhance`, `adapter` (the copy being configured) and `className`.
-- `enhance` is already bound to the copy, so plugins call `enhance(field, middlewares)` without passing the adapter, or `enhance(middlewares)` to wrap every method.
+- Each plugin is invoked in order and receives a single argument object with `enhance`, `instance` (the copy being configured) and `className`.
+- Plugins pass the copy to `enhance`: `enhance(instance, field, middlewares)` wraps one method, and `enhance(instance, middlewares)` wraps every method.
+- The copy keeps the private (`#`) state of methods and accessors declared on the instance's own class, because they are rebound to the original instance. Members inherited from a parent class stay on the prototype chain, so an inherited method that relies on its declaring class's private (`#`) state cannot run against the copy — call `enhance` on the original instance in that case.
 - The enhanced copy is returned, leaving the original untouched.
 - Because every method is discovered through the prototype chain, methods and static methods inherited from parent classes are wrapped too.
 

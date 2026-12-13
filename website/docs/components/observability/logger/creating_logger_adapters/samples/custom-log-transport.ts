@@ -1,3 +1,5 @@
+import { ExecutionContext } from "eridu-tech/execution-context";
+import { AlsExecutionContextAdapter } from "eridu-tech/execution-context/als-execution-context-adapter";
 import { Log } from "eridu-tech/log";
 import type { ILogTransport, LogData } from "eridu-tech/log/contracts";
 
@@ -9,6 +11,9 @@ export class InMemoryLogTransport implements ILogTransport {
     }
 }
 
+const executionContext = new ExecutionContext(new AlsExecutionContextAdapter());
+
 export const log = new Log({
     transport: new InMemoryLogTransport(),
+    executionContext,
 });

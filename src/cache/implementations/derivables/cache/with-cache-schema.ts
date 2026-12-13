@@ -57,12 +57,26 @@ export type WithCacheSchemaSettings = {
  */
 export function withCacheSchema(
     settings: WithCacheSchemaSettings,
-): PluginFn<ICacheAdapter> {
+): PluginFn<Required<ICacheAdapter>> {
     const { schema, shouldValidateOutput = true } = settings;
 
-    return ({ enhance }) => {
+    return ({ enhance, instance }) => {
         if (shouldValidateOutput) {
-            enhance("get", async ({ next }) => {
+            enhance(instance, "get", async ({ next }) => {
+                const value = await next();
+                if (value === null) {
+                    return value;
+                }
+                return validate(schema, value);
+            });
+            enhance(instance, "getOrPut", async ({ next }) => {
+                const value = await next();
+                if (value === null) {
+                    return value;
+                }
+                return validate(schema, value);
+            });
+            enhance(instance, "getAndRemove", async ({ next }) => {
                 const value = await next();
                 if (value === null) {
                     return value;
@@ -70,37 +84,22 @@ export function withCacheSchema(
                 return validate(schema, value);
             });
         }
-        if (shouldValidateOutput) {
-            enhance("getAndRemove", async ({ next }) => {
-                const value = await next();
-                if (value === null) {
-                    return value;
-                }
-                return validate(schema, value);
-            });
-        }
-        enhance("add", async ({ args: [key, value, ...rest], next }) => {
-            return next([key, await validate(schema, value), ...rest]);
-        });
-        enhance("put", async ({ args: [key, value, ...rest], next }) => {
-            return next([key, await validate(schema, value), ...rest]);
-        });
-        enhance("update", async ({ args: [key, value, ...rest], next }) => {
-            return next([key, await validate(schema, value), ...rest]);
-        });
         enhance(
-            "getOrAdd",
-            async ({ args: [key, valueToAdd, ttl, ...rest], next }) => {
-                const valueToReturn = await next([
+            instance,
+            "put",
+            async ({ args: [key, value, ...rest], next }) => {
+                return next([key, await validate(schema, value), ...rest]);
+            },
+        );
+        enhance(
+            instance,
+            "getOrPut",
+            async ({ next, args: [key, value, ...rest] }) => {
+                return await next([
                     key,
-                    async () => validate(schema, await valueToAdd()),
-                    ttl,
+                    await validate(schema, value),
                     ...rest,
                 ]);
-                if (shouldValidateOutput) {
-                    return await validate(schema, valueToReturn);
-                }
-                return valueToReturn;
             },
         );
     };

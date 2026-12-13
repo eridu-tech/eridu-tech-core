@@ -32,7 +32,9 @@ async function createUser(name: string): Promise<void> {
 // No transaction is active, so the insert runs on the base database
 await createUser("Jose");
 
-await transactionContext.run(async () => {
-    // A transaction is active, so the insert joins it
-    await createUser("Jose");
+await transactionContext.run({
+    scope: async () => {
+        // A transaction is active, so the insert joins it
+        await createUser("Jose");
+    },
 });

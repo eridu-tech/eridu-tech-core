@@ -9,9 +9,7 @@ import type {
 } from "@/cache/contracts/_module-exports.js";
 import type {
     IAsyncDeinitizable,
-    InvocableFn,
     IAsyncPrunable,
-    Promisable,
 } from "@/utilities/_module-exports.js";
 
 /**
@@ -41,7 +39,7 @@ export class MemoryCacheAdapter<TType = unknown>
         this.#map = map;
     }
 
-    #internalGet(key: string): MemoryCacheEntryData<TType> | null {
+    #get(key: string): MemoryCacheEntryData<TType> | null {
         const cacheEntry = this.#map.get(key);
         if (cacheEntry === undefined) {
             return null;
@@ -55,134 +53,71 @@ export class MemoryCacheAdapter<TType = unknown>
         return cacheEntry;
     }
 
-    #hasKey(key: string): boolean {
-        const cacheEntry = this.#internalGet(key);
-        return cacheEntry !== null;
-    }
-
-    removeAllExpired(): Promise<void> {
-        for (const key of this.#map.keys()) {
-            if (this.#hasKey(key)) {
-                continue;
-            }
-            this.#map.delete(key);
-        }
-        return Promise.resolve();
-    }
-
+    /**
+     * Removes all in-memory cache data.
+     */
     deInit(): Promise<void> {
         this.#map.clear();
         return Promise.resolve();
     }
 
+    /**
+     * Removes all expired in-memory cache entries.
+     */
+    removeAllExpired(): Promise<void> {
+        for (const key of this.#map.keys()) {
+            if (this.#get(key) !== null) {
+                continue;
+            }
+
+            this.#map.delete(key);
+        }
+        return Promise.resolve();
+    }
+
     get(key: string): Promise<TType | null> {
-        const cacheEntry = this.#internalGet(key);
+        const cacheEntry = this.#get(key);
         if (cacheEntry === null) {
             return Promise.resolve(null);
         }
         return Promise.resolve(cacheEntry.value);
+    }
+
+    getOrPut(key: string, valueToAdd: TType, ttl: Date | null): Promise<TType> {
+        const cacheEntry = this.#get(key);
+        if (cacheEntry !== null) {
+            return Promise.resolve(cacheEntry.value);
+        }
+
+        this.#map.set(key, {
+            value: valueToAdd,
+            expiration: ttl ?? null,
+        });
+        return Promise.resolve(valueToAdd);
     }
 
     getAndRemove(key: string): Promise<TType | null> {
-        const cacheEntry = this.#map.get(key);
+        const cacheEntry = this.#get(key);
         this.#map.delete(key);
-        if (cacheEntry === undefined) {
-            return Promise.resolve(null);
-        }
-        if (cacheEntry.expiration === null) {
-            return Promise.resolve(cacheEntry.value);
-        }
-        if (cacheEntry.expiration <= new Date()) {
+        if (cacheEntry === null) {
             return Promise.resolve(null);
         }
         return Promise.resolve(cacheEntry.value);
     }
 
-    #internalAdd(key: string, value: TType, ttl: Date | null): boolean {
-        if (this.#hasKey(key)) {
-            return false;
-        }
+    put(key: string, value: TType, ttl: Date | null): Promise<void> {
         this.#map.set(key, {
             value,
             expiration: ttl ?? null,
         });
-        return true;
+        return Promise.resolve();
     }
 
-    add(key: string, value: TType, ttl: Date | null): Promise<boolean> {
-        return Promise.resolve(this.#internalAdd(key, value, ttl));
-    }
-
-    async getOrAdd(
-        key: string,
-        valueToAdd: InvocableFn<[], Promisable<TType>>,
-        ttl: Date | null,
-    ): Promise<TType> {
-        const cacheEntry = this.#internalGet(key);
-        if (cacheEntry === null) {
-            this.#internalAdd(key, await valueToAdd(), ttl);
-            return valueToAdd();
-        }
-        return cacheEntry.value;
-    }
-
-    put(key: string, value: TType, ttl: Date | null): Promise<boolean> {
-        const hasKey = this.#hasKey(key);
-        this.#map.set(key, {
-            value,
-            expiration: ttl ?? null,
-        });
-        return Promise.resolve(hasKey);
-    }
-
-    #internalRemove(key: string): boolean {
-        const hasKey = this.#hasKey(key);
-        this.#map.delete(key);
-        return hasKey;
-    }
-
-    update(key: string, value: TType): Promise<boolean> {
-        const cacheEntry = this.#internalGet(key);
-        if (cacheEntry === null) {
-            this.#internalRemove(key);
-            return Promise.resolve(false);
-        }
-        this.#map.set(key, {
-            expiration: cacheEntry.expiration,
-            value,
-        });
-        return Promise.resolve(true);
-    }
-
-    increment(key: string, value: number): Promise<boolean> {
-        const cacheEntry = this.#internalGet(key);
-        if (cacheEntry === null) {
-            this.#internalRemove(key);
-            return Promise.resolve(false);
-        }
-        if (typeof cacheEntry.value !== "number") {
-            return Promise.reject(
-                new TypeError(
-                    `Unable to increment or decrement none number type key "${key}"`,
-                ),
-            );
-        }
-        const newValue = cacheEntry.value + value;
-        this.#map.set(key, {
-            expiration: cacheEntry.expiration,
-            value: newValue as TType,
-        });
-        return Promise.resolve(true);
-    }
-
-    removeMany(keys: Array<string>): Promise<boolean> {
-        let hasRemoved = false;
+    removeMany(keys: Array<string>): Promise<void> {
         for (const key of keys) {
-            if (this.#internalRemove(key)) {
-                hasRemoved = true;
-            }
+            this.#map.delete(key);
         }
-        return Promise.resolve(hasRemoved);
+        return Promise.resolve();
     }
 
     removeByPrefix(prefix: string): Promise<void> {
@@ -194,7 +129,8 @@ export class MemoryCacheAdapter<TType = unknown>
             if (!key.startsWith(prefix)) {
                 continue;
             }
-            this.#internalRemove(key);
+
+            this.#map.delete(key);
         }
         return Promise.resolve();
     }

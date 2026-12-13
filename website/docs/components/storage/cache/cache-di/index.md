@@ -14,18 +14,18 @@ keywords:
 
 # DI Integration
 
-The `cacheResolverDiFactory` function creates an [`ICacheResolver`](../cache_resolver/index.md) whose underlying resolver is resolved from a [DI container](../../../foundation/di/index.md).
+The `ProxyCacheResolver` class creates an [`ICacheResolver`](../cache_resolver/index.md) whose underlying resolver is resolved from a [DI container](../../../foundation/di/index.md) through its `get` callback.
 
 The returned proxy implements both `ICacheResolver` and `ICache`:
 
 - `use(adapterName?)` selects an adapter on the resolved `CacheResolver`.
-- The `ICache` methods such as `get`, `add` and `getOrAdd` delegate to the resolver's default adapter.
+- The `ICache` methods such as `get`, `put` and `getOrPut` delegate to the resolver's default adapter.
 
 The proxy is wired to the container during `container.init()`. Create it **before** calling `init()`; calling `use()` or a cache method before the container is initialized throws an error.
 
 ## Initial configuration
 
-Set up the memory and Redis cache adapters, create the container, then register the `CacheResolver` and wrap it with `cacheResolverDiFactory`:
+Set up the memory and Redis cache adapters, create the container, then register the `CacheResolver` and wrap it with `ProxyCacheResolver`:
 
 #### 1. Set up the memory cache adapter
 

@@ -19,7 +19,7 @@ keywords:
 
 The `eridu-tech/http-router` component provides a framework-agnostic HTTP router built on top of the [Hono](https://hono.dev/) router engine. It implements the **Winter TC fetch object standard**, which means it exposes a standard `fetch(request): Response` signature. This allows it to be integrated directly into any runtime or framework that supports the Fetch API including Node.js, Bun, Deno, Cloudflare Workers, Next.js, Nuxt, SvelteKit, and more.
 
-The router provides typed path parameters, a middleware chain with shared context, response helpers, cookie management, file upload validation, and schema-based request validation.
+The router provides typed path parameters, a middleware chain with a request-scoped context, static response helpers on `HttpRes`, cookie management, file upload validation, and schema-based request validation.
 
 ## Initial configuration
 
@@ -36,6 +36,8 @@ You can also use the bundled `defaultHttpRouterAdapter`:
 ```ts file=./samples/default-adapter-http-router-initial-config.ts
 
 ```
+
+The `executionContext` setting is required. The router uses it to carry the active route group's prefix and inherited middlewares while the group callback runs.
 
 :::info
 Here is a complete list of settings for the [`HttpRouter`](https://eridu-tech.github.io/eridu-tech-core/types/HttpRouter.HttpRouterSettings.html) class.
@@ -137,7 +139,7 @@ If a request arrives for a path that exists but with a method that is not regist
 
 ### Route grouping
 
-You can group routes under a common prefix using the `group` method:
+You can group routes under a common prefix using the `group` method. The callback registers routes on the same router instance; the group prefix and inherited middlewares are carried in the router's execution context while the callback runs:
 
 ```ts file=./samples/route-grouping.ts
 
@@ -145,7 +147,7 @@ You can group routes under a common prefix using the `group` method:
 
 Routes defined inside the group are automatically prefixed. For example, `/users` becomes `/api/users`.
 
-Groups can also be nested without a prefix:
+Groups can also be nested. Nesting accumulates prefixes, and middleware registered inside a group stays inside it:
 
 ```ts file=./samples/nested-group.ts
 
@@ -153,7 +155,7 @@ Groups can also be nested without a prefix:
 
 ### Handler arguments
 
-Route handlers receive an object with the following properties:
+Handlers receive an object with a single property, `req`.
 
 #### `req` The incoming request
 
@@ -163,25 +165,21 @@ The `req` object provides access to all request data:
 
 ```
 
-#### `res` The response builder
+#### `req.context`
 
-The `res` object allows building the response using a fluent API:
-
-```ts file=./samples/handler-res-builder.ts
-
-```
-
-#### `context`
-
-The `context` object is a shared key-value store that lives for the duration of a single request. It persists across the middleware chain and the final handler, making it ideal for passing data between middleware and handlers:
+The request-scoped execution context is exposed as `req.context`. It is a shared key-value store that lives for the duration of a single request and persists across the middleware chain and the final handler, making it ideal for passing data between middleware and handlers:
 
 ```ts file=./samples/handler-context.ts
 
 ```
 
-### Response helpers
+### Responses
 
-Handler arguments include response helper methods for creating common responses. These are destructured directly from the handler args:
+Build responses with the static methods on `HttpRes`. The constructor is private, so use `HttpRes.create()` for a manual response.
+
+```ts file=./samples/handler-res-builder.ts
+
+```
 
 #### text
 
@@ -225,9 +223,11 @@ The `json` helper also accepts an optional Standard Schema for runtime validatio
 
 ```
 
+Use `HttpRes.fromWebRes(response)` to wrap a Web API `Response` produced elsewhere.
+
 ### Cookie management
 
-The response builder provides full cookie management through the fluent API.
+`HttpRes` provides cookie helpers that mutate the response headers in place. Replacing or removing a cookie only touches that cookie, so other cookies and headers are preserved.
 
 #### Setting cookies
 
@@ -270,6 +270,8 @@ You can remove all cookies or a specific cookie from the response:
 
 ### Middleware
 
+Middleware receives `{ req, next }`. Calling `next()` passes control to the next middleware or the handler.
+
 #### Shared middleware
 
 Use the `use` method to register middleware that applies to **multiple routes** registered on the same router instance:
@@ -300,7 +302,7 @@ Each middleware receives a `next` function. Calling `await next()` passes contro
 
 ### Handling file uploads
 
-Uploaded files are accessed through the `files()` method, which returns a record mapping each file field name to an `IHttpFileCollection`:
+Uploaded files are accessed through the `files()` method. It returns an `IHttpReqFiles` value: an iterable of `[field, collection]` pairs with `get(field)`, `getOrFail(field)` and `has(field)` lookups:
 
 ```ts file=./samples/file-upload.ts
 
@@ -308,14 +310,14 @@ Uploaded files are accessed through the `files()` method, which returns a record
 
 An `IHttpFileCollection` handles zero, one, or many files with the same API:
 
-| Method             | Description                                                     |
-| ------------------ | --------------------------------------------------------------- |
-| `size()`           | Returns the number of files in the collection                   |
-| `get(index)`       | Returns the file at a 0-based index, or `null` if out of bounds |
-| `getOrFail(index)` | Returns the file at a 0-based index, throws a 400 if missing    |
-| `first()`          | Returns the first file, or `null` if the collection is empty    |
-| `firstOrFail()`    | Returns the first file, throws a 400 if the collection is empty |
-| `isEmpty()`        | Returns whether the collection has no files                     |
+| Method             | Description                                                                           |
+| ------------------ | ------------------------------------------------------------------------------------- |
+| `size()`           | Returns the number of files in the collection                                         |
+| `get(index)`       | Returns the file at a 0-based index, or `null` if out of bounds                       |
+| `getOrFail(index)` | Returns the file at a 0-based index, throws `IndexOutOfBoundFileHttpError` if missing |
+| `first()`          | Returns the first file, or `null` if the collection is empty                          |
+| `firstOrFail()`    | Returns the first file, throws `IndexOutOfBoundFileHttpError` if empty                |
+| `isEmpty()`        | Returns whether the collection has no files                                           |
 
 #### File access methods
 
@@ -338,7 +340,7 @@ An `IHttpFileCollection` handles zero, one, or many files with the same API:
 
 ### Validating request data
 
-You can enforce runtime and compile-time type safety by passing [Standard Schema](https://standardschema.dev/) schemas directly to the request methods.
+You can enforce runtime and compile-time type safety by passing [Standard Schema](https://standardschema.dev/) schemas directly to the request methods. When a schema rejects a value, the method throws the schema's `ValidationError`; the router converts it into a `400 HttpError` response at the boundary, so handlers, middleware and tests can catch `ValidationError` directly.
 
 #### Validating cookies, params, and headers
 
@@ -366,14 +368,16 @@ The `json()` method parses the request body and validates it asynchronously:
 
 #### Validating uploaded files
 
-You can define file validation rules by passing a record of file definitions directly to `req.files()`. Each file field accepts a `FileDef`, which is the union of a `StaticFileDef` (rules known ahead of time) and a `DynamicFileDef` (a function that inspects the uploaded files at runtime):
+Pass a record of file definitions to `req.files(schema)`. With a schema, only the declared fields are returned and uploads to undeclared file fields are rejected. Without a schema, a collection is returned for every form field, and fields without uploads have an empty collection.
+
+Each field accepts a `FileDef`: a `StaticFileDef` (rules known ahead of time) or a `DynamicFileDef` (a function that inspects the uploaded collection, or `null` when there are no uploads):
 
 ```ts file=./samples/validate-uploaded-files.ts
 
 ```
 
 :::info
-All validation throw an `HttpError` with status code `400` if constraints are not met.
+Validation failures throw `ValidationFileHttpError` (with per-field messages in `results`), `NotFoundFileHttpError`, or `IndexOutOfBoundFileHttpError`. The router converts each into a `400 HttpError`, carrying the field results in `details` for validation failures.
 :::
 
 ### Error handling
@@ -392,39 +396,35 @@ You can test the code by creating a standard web `Request` object and passing it
 
 ```
 
-You can also use `HttpReq.test()` to easily create a standard web `Request`:
+You can also use `HttpReq.test()` to build a request through a chainable, immutable builder:
 
 ```ts file=./samples/testing-http-req-test.ts
 
 ```
 
-#### `TestReqJsonBody`
+The builder starts as a `GET` request to the given path and offers `set*`, `add*` and `remove*` methods for the HTTP method, hostname, path params, search params, headers, cookies and context, plus `setJson`, `setFormUrlEncoded`, `setFormData` and `setBody` for the body variants. Call `build()` to get the `IHttpReq`. Every builder method returns a new builder, so partial setups can be shared safely.
 
-Simulates an `application/json` payload:
+#### JSON body
 
 ```ts file=./samples/testing-json-body.ts
 
 ```
 
-#### `TestReqUrlEncodedBody`
-
-Simulates an `application/x-www-form-urlencoded` form:
+#### URL-encoded body
 
 ```ts file=./samples/testing-url-encoded-body.ts
 
 ```
 
-#### `TestReqMultipartFormDataBody`
+#### Multipart form data body
 
-Simulates a `multipart/form-data` payload with optional text fields and file uploads:
+`setFormData` generates the matching `multipart/form-data; boundary=...` header, so the request can be read back with `fields()`, `formData()` and `files()`:
 
 ```ts file=./samples/testing-multipart-body.ts
 
 ```
 
-#### `TestReqCustom`
-
-Passes `data` through as-is for arbitrary payloads:
+#### Custom body
 
 ```ts file=./samples/testing-custom-body.ts
 
@@ -432,10 +432,18 @@ Passes `data` through as-is for arbitrary payloads:
 
 ### Using the context for request-scoped data
 
-The shared `context` object is useful for passing data between middleware and handlers:
+The request-scoped context is available on `req.context` and is useful for passing data between middleware and handlers:
 
 ```ts file=./samples/request-scoped-context.ts
 
+```
+
+You can also seed it in tests with `updateContext`:
+
+```ts
+const httpReq = HttpReq.test("/users/1")
+    .updateContext((context) => context.add(USER, { id: "1" }))
+    .build();
 ```
 
 ### Using invocable objects as handlers and middleware
@@ -466,4 +474,12 @@ A Winter TC handler is a function with the signature `(request: Request) => Prom
 
 ```
 
-The method internally passes `req.webReq` (the underlying Web API `Request`) to the Winter TC handler and converts the returned `Response` into an `IHttpRes` via `fromWebRes()`.
+The method internally passes `req.webReq` (the underlying Web API `Request`) to the Winter TC handler and converts the returned `Response` into an `IHttpRes` via `HttpRes.fromWebRes()`.
+
+### Resolving the request through a proxy
+
+`ProxyHttpReq` is an `IHttpReq` implementation that resolves the underlying request through a `get` callback on every access. It is useful when the request is stored in a container or an execution context:
+
+```ts file=./samples/proxy-http-req.ts
+
+```

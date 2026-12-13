@@ -1,18 +1,14 @@
 import { TimeSpan } from "eridu-tech/time-span";
+import { HttpRes } from "eridu-tech/http-router";
 
-import type {
-    HttpHandlerArgs,
-    IHttpRes,
-} from "eridu-tech/http-router/contracts";
-
-async ({ res }: HttpHandlerArgs): Promise<IHttpRes> => {
-    return res
-        .putCookie("session", "abc123", {
-            httpOnly: true,
-            secure: true,
-            maxAge: TimeSpan.fromHours(1),
-            path: "/",
-            sameSite: "Lax",
-        })
-        .setBody("Cookie set");
+export const handler = async () => {
+    const res = HttpRes.create();
+    res.putCookie("session", "abc123", {
+        httpOnly: true,
+        secure: true,
+        maxAge: TimeSpan.fromHours(1),
+        path: "/",
+        sameSite: "Lax",
+    });
+    return res.setBody("Cookie set");
 };

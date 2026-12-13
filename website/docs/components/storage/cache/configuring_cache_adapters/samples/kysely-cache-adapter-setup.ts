@@ -11,9 +11,8 @@ export const serde = new SuperJsonSerde();
 
 const executionContext = new ExecutionContext(new AlsExecutionContextAdapter());
 
-// `KyselyCacheAdapter` is transaction aware: it runs every cache operation
-// through the `current` client of this context, which is the transaction-scoped
-// client while a transaction is active and the base client otherwise.
+// Optional: pass a transaction context as `database` to make the adapter join
+// the ambient transaction. A plain `Kysely` instance works too.
 export function createTransactionContext(
     kysely: Kysely<any>,
 ): ITransactionContext<Kysely<any>> {

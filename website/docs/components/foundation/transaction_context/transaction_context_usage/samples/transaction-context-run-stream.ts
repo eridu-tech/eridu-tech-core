@@ -11,6 +11,8 @@ async function* readUserNames(): AsyncIterable<string> {
 }
 
 // The transaction starts when the stream is read and commits when it ends
-for await (const name of transactionContext.runStream(readUserNames())) {
+for await (const name of transactionContext.runStream({
+    iterable: readUserNames(),
+})) {
     console.log(name);
 }

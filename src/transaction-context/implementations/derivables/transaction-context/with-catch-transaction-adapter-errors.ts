@@ -24,13 +24,13 @@ import type {
 function withCatchTransactionErrors<TClient_>(): PluginFn<
     ITransaction<TClient_>
 > {
-    return ({ enhance }) => {
-        enhance("abort", [
+    return ({ enhance, instance }) => {
+        enhance(instance, "abort", [
             withOnError((_, error) => {
                 throw AbortTransactionError.create(error);
             }),
         ]);
-        enhance("commit", [
+        enhance(instance, "commit", [
             withOnError((_, error) => {
                 throw CommitTransactionError.create(error);
             }),
@@ -45,8 +45,8 @@ export function withCatchTransactionAdapterErrors<
     TClient_,
     TTransactionClient_ = TClient_,
 >(): PluginFn<ITransactionAdapter<TClient_, TTransactionClient_>> {
-    return ({ enhance }) => {
-        enhance("start", [
+    return ({ enhance, instance }) => {
+        enhance(instance, "start", [
             withOnError((_, error) => {
                 throw StartTransactionError.create(error);
             }),

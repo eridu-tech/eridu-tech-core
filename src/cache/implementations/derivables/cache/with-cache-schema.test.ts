@@ -18,42 +18,6 @@ describe(
             adapter = new MemoryCacheAdapter();
         });
 
-        describe("method: add", () => {
-            test("Should store the value when input is valid", async () => {
-                const enhanced = withPlugin(
-                    adapter,
-                    withCacheSchema({ schema: passingSchema }),
-                );
-
-                await enhanced.add("myKey", "validValue", null);
-
-                await expect(adapter.get("myKey")).resolves.toBe("validValue");
-            });
-            test("Should throw when input validation fails", async () => {
-                const enhanced = withPlugin(
-                    adapter,
-                    withCacheSchema({ schema: failingSchema }),
-                );
-
-                await expect(
-                    enhanced.add("myKey", "invalidValue", null),
-                ).rejects.toThrow(ValidationError);
-                await expect(adapter.get("myKey")).resolves.toBeNull();
-            });
-            test("Should still validate input when shouldValidateOutput is false", async () => {
-                const enhanced = withPlugin(
-                    adapter,
-                    withCacheSchema({
-                        schema: passingSchema,
-                        shouldValidateOutput: false,
-                    }),
-                );
-
-                await enhanced.add("myKey", "validValue", null);
-
-                await expect(adapter.get("myKey")).resolves.toBe("validValue");
-            });
-        });
         describe("method: put", () => {
             test("Should store the value when input is valid", async () => {
                 const enhanced = withPlugin(
@@ -90,48 +54,9 @@ describe(
                 await expect(adapter.get("myKey")).resolves.toBe("validValue");
             });
         });
-        describe("method: update", () => {
-            test("Should update the value when input is valid", async () => {
-                await adapter.add("myKey", "oldValue", null);
-                const enhanced = withPlugin(
-                    adapter,
-                    withCacheSchema({ schema: passingSchema }),
-                );
-
-                await enhanced.update("myKey", "validValue");
-
-                await expect(adapter.get("myKey")).resolves.toBe("validValue");
-            });
-            test("Should throw when input validation fails", async () => {
-                await adapter.add("myKey", "oldValue", null);
-                const enhanced = withPlugin(
-                    adapter,
-                    withCacheSchema({ schema: failingSchema }),
-                );
-
-                await expect(
-                    enhanced.update("myKey", "invalidValue"),
-                ).rejects.toThrow(ValidationError);
-                await expect(adapter.get("myKey")).resolves.toBe("oldValue");
-            });
-            test("Should still validate input when shouldValidateOutput is false", async () => {
-                await adapter.add("myKey", "oldValue", null);
-                const enhanced = withPlugin(
-                    adapter,
-                    withCacheSchema({
-                        schema: passingSchema,
-                        shouldValidateOutput: false,
-                    }),
-                );
-
-                await enhanced.update("myKey", "validValue");
-
-                await expect(adapter.get("myKey")).resolves.toBe("validValue");
-            });
-        });
         describe("method: get", () => {
             test("Should return the stored value when output is valid", async () => {
-                await adapter.add("myKey", "storedValue", null);
+                await adapter.put("myKey", "storedValue", null);
                 const enhanced = withPlugin(
                     adapter,
                     withCacheSchema({ schema: passingSchema }),
@@ -142,7 +67,7 @@ describe(
                 );
             });
             test("Should throw when output validation fails", async () => {
-                await adapter.add("myKey", "invalidValue", null);
+                await adapter.put("myKey", "invalidValue", null);
                 const enhanced = withPlugin(
                     adapter,
                     withCacheSchema({ schema: failingSchema }),
@@ -161,7 +86,7 @@ describe(
                 await expect(enhanced.get("myKey")).resolves.toBeNull();
             });
             test("Should skip output validation when shouldValidateOutput is false", async () => {
-                await adapter.add("myKey", "someValue", null);
+                await adapter.put("myKey", "someValue", null);
                 const enhanced = withPlugin(
                     adapter,
                     withCacheSchema({
@@ -174,8 +99,8 @@ describe(
             });
         });
         describe("method: getAndRemove", () => {
-            test("Should return and remove the stored value when output is valid", async () => {
-                await adapter.add("myKey", "storedValue", null);
+            test("Should return the stored value when output is valid", async () => {
+                await adapter.put("myKey", "storedValue", null);
                 const enhanced = withPlugin(
                     adapter,
                     withCacheSchema({ schema: passingSchema }),
@@ -187,7 +112,7 @@ describe(
                 await expect(adapter.get("myKey")).resolves.toBeNull();
             });
             test("Should throw when output validation fails", async () => {
-                await adapter.add("myKey", "invalidValue", null);
+                await adapter.put("myKey", "invalidValue", null);
                 const enhanced = withPlugin(
                     adapter,
                     withCacheSchema({ schema: failingSchema }),
@@ -208,7 +133,7 @@ describe(
                 ).resolves.toBeNull();
             });
             test("Should skip output validation when shouldValidateOutput is false", async () => {
-                await adapter.add("myKey", "someValue", null);
+                await adapter.put("myKey", "someValue", null);
                 const enhanced = withPlugin(
                     adapter,
                     withCacheSchema({
@@ -220,68 +145,18 @@ describe(
                 await expect(enhanced.getAndRemove("myKey")).resolves.toBe(
                     "someValue",
                 );
-                await expect(adapter.get("myKey")).resolves.toBeNull();
             });
         });
-        describe("method: getOrAdd", () => {
-            test("Should return the cached value without invoking the factory", async () => {
-                await adapter.add("myKey", "storedValue", null);
+        describe("method: getOrPut", () => {
+            test("Should store the value when input is valid", async () => {
                 const enhanced = withPlugin(
                     adapter,
                     withCacheSchema({ schema: passingSchema }),
-                );
-
-                const result = await enhanced.getOrAdd(
-                    "myKey",
-                    () => "new-value",
-                    null,
-                );
-
-                expect(result).toBe("storedValue");
-                await expect(adapter.get("myKey")).resolves.toBe("storedValue");
-            });
-            test("Should throw when output validation fails", async () => {
-                await adapter.add("myKey", "invalidValue", null);
-                const enhanced = withPlugin(
-                    adapter,
-                    withCacheSchema({ schema: failingSchema }),
                 );
 
                 await expect(
-                    enhanced.getOrAdd("myKey", () => "new-value", null),
-                ).rejects.toThrow(ValidationError);
-            });
-            test("Should skip output validation when shouldValidateOutput is false", async () => {
-                await adapter.add("myKey", "someValue", null);
-                const enhanced = withPlugin(
-                    adapter,
-                    withCacheSchema({
-                        schema: failingSchema,
-                        shouldValidateOutput: false,
-                    }),
-                );
-
-                const result = await enhanced.getOrAdd(
-                    "myKey",
-                    () => "new-value",
-                    null,
-                );
-
-                expect(result).toBe("someValue");
-            });
-            test("Should store and return the factory value when input is valid", async () => {
-                const enhanced = withPlugin(
-                    adapter,
-                    withCacheSchema({ schema: passingSchema }),
-                );
-
-                const result = await enhanced.getOrAdd(
-                    "myKey",
-                    () => "validValue",
-                    null,
-                );
-
-                expect(result).toBe("validValue");
+                    enhanced.getOrPut("myKey", "validValue", null),
+                ).resolves.toBe("validValue");
                 await expect(adapter.get("myKey")).resolves.toBe("validValue");
             });
             test("Should throw when input validation fails", async () => {
@@ -291,27 +166,45 @@ describe(
                 );
 
                 await expect(
-                    enhanced.getOrAdd("myKey", () => "invalidValue", null),
+                    enhanced.getOrPut("myKey", "invalidValue", null),
                 ).rejects.toThrow(ValidationError);
                 await expect(adapter.get("myKey")).resolves.toBeNull();
             });
-            test("Should still validate input when shouldValidateOutput is false", async () => {
+            test("Should return the stored value when output is valid", async () => {
+                await adapter.put("myKey", "storedValue", null);
+                const enhanced = withPlugin(
+                    adapter,
+                    withCacheSchema({ schema: passingSchema }),
+                );
+
+                await expect(
+                    enhanced.getOrPut("myKey", "valueToAdd", null),
+                ).resolves.toBe("storedValue");
+            });
+            test("Should throw when output validation fails", async () => {
+                await adapter.put("myKey", "invalidValue", null);
+                const enhanced = withPlugin(
+                    adapter,
+                    withCacheSchema({ schema: failingSchema }),
+                );
+
+                await expect(
+                    enhanced.getOrPut("myKey", "a".repeat(100), null),
+                ).rejects.toThrow(ValidationError);
+            });
+            test("Should skip output validation when shouldValidateOutput is false", async () => {
+                await adapter.put("myKey", "someValue", null);
                 const enhanced = withPlugin(
                     adapter,
                     withCacheSchema({
-                        schema: passingSchema,
+                        schema: failingSchema,
                         shouldValidateOutput: false,
                     }),
                 );
 
-                const result = await enhanced.getOrAdd(
-                    "myKey",
-                    () => "validValue",
-                    null,
-                );
-
-                expect(result).toBe("validValue");
-                await expect(adapter.get("myKey")).resolves.toBe("validValue");
+                await expect(
+                    enhanced.getOrPut("myKey", "a".repeat(100), null),
+                ).resolves.toBe("someValue");
             });
         });
     },

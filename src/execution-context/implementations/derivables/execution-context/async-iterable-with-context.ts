@@ -62,6 +62,10 @@ export class AsyncIterableWithContext<TValue> implements AsyncIterable<TValue> {
     }
 
     [Symbol.asyncIterator](): AsyncIterator<TValue> {
+        const isInScope = this.#executionContextStorage.get() !== null;
+        if (isInScope) {
+            return this.#iterable[Symbol.asyncIterator]();
+        }
         return asyncIteratorWithContext(
             this.#iterable[Symbol.asyncIterator](),
             this.#context,

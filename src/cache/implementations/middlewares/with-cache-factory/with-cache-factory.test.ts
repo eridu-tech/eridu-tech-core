@@ -24,8 +24,8 @@ describe(
             vi.clearAllMocks();
         });
 
-        test("Should call getOrAdd with the key, loader and ttl", async () => {
-            const spy = vi.spyOn(Cache.prototype, "getOrAdd");
+        test("Should call getOrPut with the key, loader and ttl", async () => {
+            const spy = vi.spyOn(Cache.prototype, "getOrPut");
 
             const withCache = withCacheFactory(cacheResolver);
 
@@ -43,13 +43,13 @@ describe(
             expect(spy).toHaveBeenCalledExactlyOnceWith(
                 key,
                 expect.any(Function),
-                ttl,
+                { ttl },
             );
         });
 
         test("Should cache using the selected adapter", async () => {
             const useSpy = vi.spyOn(cacheResolver, "use");
-            const getOrAddSpy = vi.spyOn(Cache.prototype, "getOrAdd");
+            const getOrPutSpy = vi.spyOn(Cache.prototype, "getOrPut");
 
             const withCache = withCacheFactory(cacheResolver);
 
@@ -62,7 +62,7 @@ describe(
             )("key");
 
             expect(useSpy).toHaveBeenCalledExactlyOnceWith("memory");
-            expect(getOrAddSpy).toHaveBeenCalledOnce();
+            expect(getOrPutSpy).toHaveBeenCalledOnce();
         });
     },
 );

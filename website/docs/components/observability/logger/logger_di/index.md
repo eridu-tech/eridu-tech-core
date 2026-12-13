@@ -21,7 +21,7 @@ The returned proxy implements both `ILogResolver` and `ILog`:
 - `use(transportName?)` selects a transport alias on the resolved `LogResolver`.
 - The `ILog` methods such as `info`, `error`, `run` and `putMetadata` delegate to the log of the default transport.
 
-The `resolverToken` is resolved on every operation, so every `LIFETIME` is supported. Prefer `SINGLETON` or `SCOPED`: a `TRANSIENT` resolver creates new logs per operation, so `run` scopes do not carry across operations.
+The resolver is resolved through the proxy's `get` callback on every operation, so every `LIFETIME` is supported. Prefer `SINGLETON` or `SCOPED`: a `TRANSIENT` resolver creates new logs per operation, so `run` scopes do not carry across operations.
 
 ## Initial configuration
 

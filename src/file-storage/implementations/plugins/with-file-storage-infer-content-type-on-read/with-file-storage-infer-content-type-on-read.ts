@@ -32,8 +32,8 @@ export function withFileStorageInferContentTypeOnRead(): PluginFn<IFileStorageAd
         }
         return inferredContentType;
     }
-    return ({ enhance }) => {
-        enhance("getMetaData", async ({ args: [key], next }) => {
+    return ({ enhance, instance }) => {
+        enhance(instance, "getMetaData", async ({ args: [key], next }) => {
             const metadata = await next([key]);
             if (metadata === null) {
                 return null;

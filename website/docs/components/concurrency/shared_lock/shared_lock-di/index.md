@@ -14,7 +14,7 @@ keywords:
 
 # DI Integration
 
-The `sharedLockFactoryResolverDiFactory` function creates an [`ISharedLockFactoryResolver`](../shared_lock_factory_resolver/index.md) whose underlying resolver is resolved from a [DI container](../../../foundation/di/index.md).
+The `ProxySharedLockFactoryResolver` class creates an [`ISharedLockFactoryResolver`](../shared_lock_factory_resolver/index.md) whose underlying resolver is resolved from a [DI container](../../../foundation/di/index.md) through its `get` callback.
 
 The returned proxy implements both `ISharedLockFactoryResolver` and `ISharedLockFactory`:
 
@@ -25,7 +25,7 @@ The proxy is wired to the container during `container.init()`. Create it **befor
 
 ## Initial configuration
 
-Set up the memory and Redis shared-lock adapters, create the container, then register the `SharedLockFactoryResolver` and wrap it with `sharedLockFactoryResolverDiFactory`:
+Set up the memory and Redis shared-lock adapters, create the container, then register the `SharedLockFactoryResolver` and wrap it with `ProxySharedLockFactoryResolver`:
 
 #### 1. Set up the memory shared-lock adapter
 

@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 
 import Sqlite from "better-sqlite3";
 import { Kysely, SqliteDialect } from "kysely";
-import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, test } from "vitest";
 
 import {
     BREAKER_POLICIES,
@@ -34,8 +34,6 @@ describe(
         let adapter: KyselyCircuitBreakerAdapter;
 
         beforeEach(() => {
-            vi.clearAllMocks();
-            vi.resetAllMocks();
             tableNames = {
                 circuitBreaker: randomUUID(),
             };

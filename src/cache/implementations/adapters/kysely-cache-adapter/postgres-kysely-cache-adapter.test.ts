@@ -18,7 +18,7 @@ import { KyselyCacheAdapter } from "@/cache/implementations/adapters/kysely-cach
 import { cacheAdapterTestSuite } from "@/cache/implementations/test-utilities/_module-exports.js";
 import { AlsExecutionContextAdapter } from "@/execution-context/implementations/adapters/als-execution-context-adapter/_module-exports.js";
 import { ExecutionContext } from "@/execution-context/implementations/derivables/_module-exports.js";
-import { SuperJsonSerde } from "@/serde/implementations/super-json-serde/_module-exports.js";
+import { SuperJsonSerde } from "@/serde/implementations/super-json-serde/super-json-serde.js";
 import { WithKyselyTableName } from "@/test-utilities/functions/_module.js";
 import { TimeSpan } from "@/time-span/implementations/_module-exports.js";
 import { KyselyTransactionAdapter } from "@/transaction-context/implementations/adapters/kysely-transaction-adapter/_module-exports.js";
@@ -36,14 +36,15 @@ describe(
     { tags: ["Postgres", "Adapters", "Implementations", "Cache"] },
     () => {
         let container: StartedPostgreSqlContainer;
-        let database: Pool;
-        let trxCtx: ITransactionContext<Kysely<KyselyCacheTables>>;
+        let client: Pool;
+        let database: Kysely<KyselyCacheTables>;
         let adapter: KyselyCacheAdapter;
         let tableNames: Record<keyof KyselyCacheTables, string>;
+        const serde = new SuperJsonSerde();
 
         beforeAll(async () => {
             container = await new PostgreSqlContainer("postgres:17.5").start();
-            database = new Pool({
+            client = new Pool({
                 database: container.getDatabase(),
                 host: container.getHost(),
                 user: container.getUsername(),
@@ -53,7 +54,7 @@ describe(
             });
         }, timeout.toMilliseconds());
         afterAll(async () => {
-            await database.end();
+            await client.end();
             await container.stop();
         }, timeout.toMilliseconds());
         beforeEach(() => {
@@ -62,27 +63,19 @@ describe(
             tableNames = {
                 cache: randomUUID(),
             };
-            const kysely = new Kysely<KyselyCacheTables>({
+            database = new Kysely<KyselyCacheTables>({
                 dialect: new PostgresDialect({
-                    pool: database,
+                    pool: client,
                 }),
                 plugins: [new WithKyselyTableName(tableNames)],
             });
-            trxCtx = new TransactionContext({
-                executionContext: new ExecutionContext(
-                    new AlsExecutionContextAdapter(),
-                ),
-                adapter: new KyselyTransactionAdapter({
-                    database: kysely,
-                }),
-            });
             adapter = new KyselyCacheAdapter({
-                transactionContext: trxCtx,
-                serde: new SuperJsonSerde(),
+                database,
+                serde,
             });
         });
         afterEach(async () => {
-            await trxCtx.client.schema.dropTable("cache").ifExists().execute();
+            await database.schema.dropTable("lock").ifExists().execute();
         });
 
         cacheAdapterTestSuite({
@@ -94,12 +87,14 @@ describe(
             beforeEach,
             expect,
             describe,
+            includeGetAndRemove: true,
+            includeGetOrPut: true,
         });
         describe("method: removeAllExpired", () => {
             test("Should remove all expired keys", async () => {
                 await adapter.init();
 
-                await trxCtx.client
+                await database
                     .insertInto("cache")
                     .values({
                         key: "a",
@@ -107,7 +102,7 @@ describe(
                         expiration: Date.now() - 1000,
                     })
                     .execute();
-                await trxCtx.client
+                await database
                     .insertInto("cache")
                     .values({
                         key: "b",
@@ -115,7 +110,7 @@ describe(
                         expiration: Date.now() - 1000,
                     })
                     .execute();
-                await trxCtx.client
+                await database
                     .insertInto("cache")
                     .values({
                         key: "c",
@@ -127,21 +122,21 @@ describe(
                 await adapter.removeAllExpired();
 
                 expect(
-                    await trxCtx.client
+                    await database
                         .selectFrom("cache")
                         .where("cache.key", "=", "a")
                         .selectAll()
                         .executeTakeFirst(),
                 ).toBeUndefined();
                 expect(
-                    await trxCtx.client
+                    await database
                         .selectFrom("cache")
                         .where("cache.key", "=", "b")
                         .selectAll()
                         .executeTakeFirst(),
                 ).toBeUndefined();
                 expect(
-                    await trxCtx.client
+                    await database
                         .selectFrom("cache")
                         .where("cache.key", "=", "c")
                         .selectAll()
@@ -153,7 +148,7 @@ describe(
             test("Should create cache table", async () => {
                 await adapter.init();
 
-                const tables = await trxCtx.client.introspection.getTables();
+                const tables = await database.introspection.getTables();
 
                 expect(tables).toContainEqual(
                     expect.objectContaining<Partial<TableMetadata>>({
@@ -197,7 +192,7 @@ describe(
                 await adapter.init();
                 await adapter.deInit();
 
-                const tables = await trxCtx.client.introspection.getTables();
+                const tables = await database.introspection.getTables();
 
                 expect(tables).not.toContainEqual(
                     expect.objectContaining<Partial<TableMetadata>>({
@@ -220,14 +215,29 @@ describe(
             });
         });
         describe("Transaction tests:", () => {
+            let trxAdapter: KyselyCacheAdapter;
+            let trxCtx: ITransactionContext<Kysely<KyselyCacheTables>>;
+            beforeEach(async () => {
+                trxCtx = new TransactionContext({
+                    executionContext: new ExecutionContext(
+                        new AlsExecutionContextAdapter(),
+                    ),
+                    adapter: new KyselyTransactionAdapter({
+                        database,
+                    }),
+                });
+                trxAdapter = new KyselyCacheAdapter({
+                    database: trxCtx,
+                    serde,
+                });
+                await trxAdapter.init();
+            });
             test("Should not persist changes when the transaction fails", async () => {
-                await adapter.init();
-
                 try {
                     await trxCtx.run({
                         scope: async () => {
-                            await adapter.add("a", 1, null);
-                            await adapter.add("b", 1, null);
+                            await trxAdapter.put("a", 1, null);
+                            await trxAdapter.put("b", 1, null);
                             throw new Error("Transaction failure");
                         },
                     });
@@ -243,12 +253,10 @@ describe(
                 expect(rows.length).toBe(0);
             });
             test("Should persist changes when the transaction succeeds", async () => {
-                await adapter.init();
-
                 await trxCtx.run({
                     scope: async () => {
-                        await adapter.add("a", 1, null);
-                        await adapter.add("b", 1, null);
+                        await trxAdapter.put("a", 1, null);
+                        await trxAdapter.put("b", 1, null);
                     },
                 });
 

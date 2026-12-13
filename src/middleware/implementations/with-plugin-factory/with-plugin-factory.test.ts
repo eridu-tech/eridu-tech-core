@@ -34,8 +34,9 @@ describe(
 
             const plugin: PluginFn<typeof objectLiteral> = ({
                 enhance: enhanceFn,
+                instance: configuredInstance,
             }) => {
-                enhanceFn("methodA", middlewareA);
+                enhanceFn(configuredInstance, "methodA", middlewareA);
             };
 
             withPlugin(objectLiteral, plugin);
@@ -56,8 +57,9 @@ describe(
 
             const plugin: PluginFn<typeof objectLiteral> = ({
                 enhance: enhanceFn,
+                instance: configuredInstance,
             }) => {
-                enhanceFn("methodA", middlewareA);
+                enhanceFn(configuredInstance, "methodA", middlewareA);
             };
 
             const enhancedInstance = withPlugin(objectLiteral, plugin);
@@ -81,8 +83,9 @@ describe(
 
             const plugin: PluginFn<typeof objectLiteral> = ({
                 enhance: enhanceFn,
+                instance: configuredInstance,
             }) => {
-                enhanceFn("methodA", middlewareA);
+                enhanceFn(configuredInstance, "methodA", middlewareA);
             };
 
             const methodName = objectLiteral.methodA.name;
@@ -109,8 +112,11 @@ describe(
 
             const middlewareA = vi.fn<MiddlewareFn<[value: string], void>>();
 
-            const plugin: PluginFn<Test> = ({ enhance: enhanceFn }) => {
-                enhanceFn("methodA", middlewareA);
+            const plugin: PluginFn<Test> = ({
+                enhance: enhanceFn,
+                instance: configuredInstance,
+            }) => {
+                enhanceFn(configuredInstance, "methodA", middlewareA);
             };
 
             withPlugin(instance, plugin);
@@ -130,8 +136,11 @@ describe(
 
             const middlewareA = vi.fn<MiddlewareFn<[value: string], void>>();
 
-            const plugin: PluginFn<Test> = ({ enhance: enhanceFn }) => {
-                enhanceFn("methodA", middlewareA);
+            const plugin: PluginFn<Test> = ({
+                enhance: enhanceFn,
+                instance: configuredInstance,
+            }) => {
+                enhanceFn(configuredInstance, "methodA", middlewareA);
             };
 
             const enhancedInstance = withPlugin(instance, plugin);
@@ -155,8 +164,11 @@ describe(
 
             const middlewareA = vi.fn<MiddlewareFn<[value: string], void>>();
 
-            const plugin: PluginFn<Test> = ({ enhance: enhanceFn }) => {
-                enhanceFn("methodA", middlewareA);
+            const plugin: PluginFn<Test> = ({
+                enhance: enhanceFn,
+                instance: configuredInstance,
+            }) => {
+                enhanceFn(configuredInstance, "methodA", middlewareA);
             };
 
             const enhancedInstance = withPlugin(instance, plugin);
@@ -315,8 +327,11 @@ describe(
 
             const executionOrder: Array<string> = [];
 
-            const pluginA: PluginFn<typeof obj> = ({ enhance: enhanceFn }) => {
-                enhanceFn("method", ({ args, next }) => {
+            const pluginA: PluginFn<typeof obj> = ({
+                enhance: enhanceFn,
+                instance: configuredInstance,
+            }) => {
+                enhanceFn(configuredInstance, "method", ({ args, next }) => {
                     executionOrder.push("middlewareA before");
                     const result = next(args);
                     executionOrder.push("middlewareA after");
@@ -324,8 +339,11 @@ describe(
                 });
             };
 
-            const pluginB: PluginFn<typeof obj> = ({ enhance: enhanceFn }) => {
-                enhanceFn("method", ({ args, next }) => {
+            const pluginB: PluginFn<typeof obj> = ({
+                enhance: enhanceFn,
+                instance: configuredInstance,
+            }) => {
+                enhanceFn(configuredInstance, "method", ({ args, next }) => {
                     executionOrder.push("middlewareB before");
                     const result = next(args);
                     executionOrder.push("middlewareB after");
@@ -364,8 +382,9 @@ describe(
 
             const plugin: PluginFn<typeof objectLiteral> = ({
                 enhance: enhanceFn,
+                instance: configuredInstance,
             }) => {
-                enhanceFn(middlewareA);
+                enhanceFn(configuredInstance, middlewareA);
             };
 
             const enhancedInstance = withPlugin(objectLiteral, plugin);
@@ -408,8 +427,11 @@ describe(
                 next(args),
             );
 
-            const plugin: PluginFn<Test> = ({ enhance: enhanceFn }) => {
-                enhanceFn(middlewareA);
+            const plugin: PluginFn<Test> = ({
+                enhance: enhanceFn,
+                instance: configuredInstance,
+            }) => {
+                enhanceFn(configuredInstance, middlewareA);
             };
 
             const enhancedInstance = withPlugin(instance, plugin);
@@ -453,8 +475,11 @@ describe(
                 next(args),
             );
 
-            const plugin: PluginFn<typeof Test> = ({ enhance: enhanceFn }) => {
-                enhanceFn(middlewareA);
+            const plugin: PluginFn<typeof Test> = ({
+                enhance: enhanceFn,
+                instance: configuredInstance,
+            }) => {
+                enhanceFn(configuredInstance, middlewareA);
             };
 
             const enhancedInstance = withPlugin(Test, plugin);
@@ -500,8 +525,11 @@ describe(
                 next(args),
             );
 
-            const plugin: PluginFn<typeof Child> = ({ enhance: enhanceFn }) => {
-                enhanceFn(middlewareA);
+            const plugin: PluginFn<typeof Child> = ({
+                enhance: enhanceFn,
+                instance: configuredInstance,
+            }) => {
+                enhanceFn(configuredInstance, middlewareA);
             };
 
             const enhancedInstance = withPlugin(Child, plugin);
@@ -531,8 +559,9 @@ describe(
 
             const plugin: PluginFn<typeof objectLiteral> = ({
                 enhance: enhanceFn,
+                instance: configuredInstance,
             }) => {
-                enhanceFn("method-a", middlewareA);
+                enhanceFn(configuredInstance, "method-a", middlewareA);
             };
 
             const enhancedInstance = withPlugin(objectLiteral, plugin);
@@ -562,8 +591,9 @@ describe(
 
             const plugin: PluginFn<typeof objectLiteral> = ({
                 enhance: enhanceFn,
+                instance: configuredInstance,
             }) => {
-                enhanceFn(1, middlewareA);
+                enhanceFn(configuredInstance, 1, middlewareA);
             };
 
             const enhancedInstance = withPlugin(objectLiteral, plugin);
@@ -593,8 +623,9 @@ describe(
 
             const plugin: PluginFn<typeof objectLiteral> = ({
                 enhance: enhanceFn,
+                instance: configuredInstance,
             }) => {
-                enhanceFn(methodKey, middlewareA);
+                enhanceFn(configuredInstance, methodKey, middlewareA);
             };
 
             const enhancedInstance = withPlugin(objectLiteral, plugin);
@@ -624,8 +655,9 @@ describe(
 
             const plugin: PluginFn<typeof objectLiteral> = ({
                 enhance: enhanceFn,
+                instance: configuredInstance,
             }) => {
-                enhanceFn("method", middlewareA);
+                enhanceFn(configuredInstance, "method", middlewareA);
             };
 
             const configure = withPlugin<typeof objectLiteral>(plugin);
@@ -656,8 +688,11 @@ describe(
                 ({ args, next }) => next(args),
             );
 
-            const plugin: PluginFn<Test> = ({ enhance: enhanceFn }) => {
-                enhanceFn("method", middlewareA);
+            const plugin: PluginFn<Test> = ({
+                enhance: enhanceFn,
+                instance: configuredInstance,
+            }) => {
+                enhanceFn(configuredInstance, "method", middlewareA);
             };
 
             const configure = withPlugin<Test>(plugin);

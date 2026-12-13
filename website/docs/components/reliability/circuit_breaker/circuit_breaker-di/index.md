@@ -14,7 +14,7 @@ keywords:
 
 # DI Integration
 
-The `circuitBreakerFactoryResolverDiFactory` function creates an [`ICircuitBreakerFactoryResolver`](../circuit_breaker_factory_resolver/index.md) whose underlying resolver is resolved from a [DI container](../../../foundation/di/index.md).
+The `ProxyCircuitBreakerFactoryResolver` class creates an [`ICircuitBreakerFactoryResolver`](../circuit_breaker_factory_resolver/index.md) whose underlying resolver is resolved from a [DI container](../../../foundation/di/index.md) through its `get` callback.
 
 The returned proxy implements both `ICircuitBreakerFactoryResolver` and `ICircuitBreakerFactory`:
 
@@ -25,7 +25,7 @@ The proxy is wired to the container during `container.init()`. Create it **befor
 
 ## Initial configuration
 
-Set up the memory and Redis circuit-breaker adapters, create the container, then register the `CircuitBreakerFactoryResolver` and wrap it with `circuitBreakerFactoryResolverDiFactory`:
+Set up the memory and Redis circuit-breaker adapters, create the container, then register the `CircuitBreakerFactoryResolver` and wrap it with `ProxyCircuitBreakerFactoryResolver`:
 
 #### 1. Set up the memory circuit-breaker adapter
 

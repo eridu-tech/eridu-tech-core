@@ -14,10 +14,6 @@ import type {
     Plugin,
     WithPlugin,
     Enhance,
-    InferMethodNames,
-    Middleware,
-    InferParameters,
-    InferReturn,
 } from "@/middleware/contracts/_module-exports.js";
 import type { InvocableFn, OneOrMore } from "@/utilities/_module-exports.js";
 
@@ -30,25 +26,11 @@ export function withPluginFactory(enhance_: Enhance): WithPlugin {
         plugins: OneOrMore<Plugin<NoInfer<TInstance>>>,
     ): TInstance {
         const copyOfInstance = copyObj(instance);
-        function pluginEnhance<TField extends InferMethodNames<TInstance>>(
-            field: TField,
-            middlewares: OneOrMore<
-                Middleware<
-                    InferParameters<TInstance[TField]>,
-                    InferReturn<TInstance[TField]>
-                >
-            >,
-        ): void;
-        function pluginEnhance(middlewares: OneOrMore<Middleware>): void;
-        function pluginEnhance(field: any, middlewares?: any): any {
-            // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
-            enhance_(copyOfInstance, field, middlewares);
-        }
 
         for (const plugin of resolveOneOrMore(plugins).reverse()) {
             callInvocable(plugin, {
-                enhance: pluginEnhance,
-                adapter: copyOfInstance,
+                enhance: enhance_,
+                instance: copyOfInstance,
                 className: getConstructorName(instance),
             });
         }

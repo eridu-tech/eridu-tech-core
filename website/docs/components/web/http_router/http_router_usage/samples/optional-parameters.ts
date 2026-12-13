@@ -1,8 +1,8 @@
+import { HttpRes } from "eridu-tech/http-router";
 import { router } from "./http-router-initial-config.js";
 
-// Will match `/api/animal` and `/api/animal/:type`
 router.endpoint({
-    url: "/api/animal/:type?",
+    url: "/animal/:name?",
     method: ["GET"],
-    handler: async ({ text }) => text("Animal!"),
+    handler: async () => HttpRes.text("Animal!"),
 });

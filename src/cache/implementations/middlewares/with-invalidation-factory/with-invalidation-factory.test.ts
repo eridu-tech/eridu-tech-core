@@ -21,7 +21,7 @@ describe(
             vi.clearAllMocks();
         });
         test("Should remove the key derived from the arguments before invoking the wrapped function", async () => {
-            const spy = vi.spyOn(cache, "remove");
+            const spy = vi.spyOn(cache, "removeMany");
             const withInvalidation = withInvalidationFactory(cacheResolver);
             const innerFn = vi.fn((id: string): Promise<string> => {
                 return Promise.resolve(`value-${id}`);
@@ -41,7 +41,7 @@ describe(
             expect(innerFn).toHaveBeenCalledExactlyOnceWith("42");
         });
         test("Should remove the key after calling the wrapped function", async () => {
-            const spy = vi.spyOn(cache, "remove");
+            const spy = vi.spyOn(cache, "removeMany");
             const withInvalidation = withInvalidationFactory(cacheResolver);
             const innerFn = vi.fn((_id: string): Promise<void> =>
                 Promise.resolve(),
@@ -63,7 +63,7 @@ describe(
             expect(innerOrder).toBeLessThan(removeOrder);
         });
         test("Should derive the key from multiple wrapped function arguments", async () => {
-            const spy = vi.spyOn(cache, "remove");
+            const spy = vi.spyOn(cache, "removeMany");
             const withInvalidation = withInvalidationFactory(cacheResolver);
             const innerFn = vi.fn(
                 (_userId: string, _postId: string): Promise<void> =>
@@ -83,7 +83,7 @@ describe(
             expect(innerFn).toHaveBeenCalledExactlyOnceWith("u1", "p2");
         });
         test("Should pass through the wrapped function's arguments and return value", async () => {
-            const spy = vi.spyOn(cache, "remove");
+            const spy = vi.spyOn(cache, "removeMany");
             const withInvalidation = withInvalidationFactory(cacheResolver);
             const innerFn = vi.fn((a: string, b: string): Promise<string> =>
                 Promise.resolve(`${a}-${b}`),
@@ -104,7 +104,7 @@ describe(
         });
 
         test("Should invalidate using the selected cache adapter", async () => {
-            const spy = vi.spyOn(cache, "remove");
+            const spy = vi.spyOn(cache, "removeMany");
             const withInvalidation = withInvalidationFactory(cacheResolver);
             const innerFn = vi.fn((): Promise<void> => Promise.resolve());
 

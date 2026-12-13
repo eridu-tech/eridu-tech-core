@@ -48,6 +48,36 @@ Creating `FileSize` from peta bytes:
 
 ```
 
+Creating a `FileSize` from another `IFileSize` implementation:
+
+```ts file=./samples/creating-from-file-size.ts
+
+```
+
+### Arithmetic
+
+You can add to a `FileSize`:
+
+```ts file=./samples/arithmetic-add.ts
+
+```
+
+You can subtract from a `FileSize`:
+
+```ts file=./samples/arithmetic-subtract.ts
+
+```
+
+You can multiply and divide a `FileSize`:
+
+```ts file=./samples/arithmetic-scale.ts
+
+```
+
+:::info
+Every arithmetic method returns a new `FileSize`. Results are never negative: sizes that would go below zero are clamped to `0`, matching the constructor.
+:::
+
 ### Comparing FileSize:s
 
 Equals:
@@ -133,9 +163,17 @@ To integrate a new library, its file-size objects must simply implement the `IFi
 Note `FileSize` class implements `IFileSize` contract.
 :::
 
-The `IFileSize` contract requires you to implement the `TO_MILLISECONDS` method on the file-size object, which must return the file-size in milliseconds.
+The `IFileSize` contract requires you to implement the `TO_BYTES` method on the file-size object, which must return the file-size in bytes.
 
 ```ts file=./samples/implementing-ifile-size.ts
+
+```
+
+### Narrowing IFileSize with `isFileSize`
+
+Use the `isFileSize` guard to narrow an unknown value to `IFileSize` without an `instanceof` check:
+
+```ts file=./samples/type-guard-is-file-size.ts
 
 ```
 

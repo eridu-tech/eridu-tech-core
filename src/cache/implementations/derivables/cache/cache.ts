@@ -2,27 +2,35 @@
  * @module Cache
  */
 
-import {
-    KeyNotFoundCacheError,
-    KeyExistsCacheError,
-} from "@/cache/contracts/_module-exports.js";
+import { KeyNotFoundCacheError } from "@/cache/contracts/_module-exports.js";
+import { handleUnexpectedCacheAdapterError } from "@/cache/implementations/derivables/cache/handle-unexpected-cache-adapter-error.js";
+import { RequiredCacheAdapter } from "@/cache/implementations/derivables/cache/required-cache-adapter.js";
 import { withCacheSchema } from "@/cache/implementations/derivables/cache/with-cache-schema.js";
+import { NoOpLockAdapter } from "@/lock/implementations/adapters/no-op-lock-adapter/_module-exports.js";
+import { LockFactory } from "@/lock/implementations/derivables/_module-exports.js";
 import { withPlugin } from "@/middleware/implementations/_module-exports.js";
 import { TimeSpan } from "@/time-span/implementations/_module-exports.js";
 import {
     callInvocable,
     isInvocable,
     resolveAsyncLazyable,
+    resolveOneOrMore,
 } from "@/utilities/_module-exports.js";
 
 import type { StandardSchemaV1 } from "@standard-schema/spec";
 
 import type {
+    GetOrPutSettings,
     ICache,
     ICacheAdapter,
 } from "@/cache/contracts/_module-exports.js";
+import type { ILockFactory } from "@/lock/contracts/lock-factory.contract.js";
 import type { ITimeSpan } from "@/time-span/contracts/_module-exports.js";
-import type { AsyncLazyable, NoneFunc } from "@/utilities/_module-exports.js";
+import type {
+    AsyncLazy,
+    AsyncLazyable,
+    OneOrMore,
+} from "@/utilities/_module-exports.js";
 
 /**
  * Base configuration shared by all `Cache` variants.
@@ -33,23 +41,50 @@ import type { AsyncLazyable, NoneFunc } from "@/utilities/_module-exports.js";
  */
 export type CacheSettingsBase<TType = unknown> = {
     /**
-     * You can decide the default ttl value. If null is passed then no ttl will be used by default.
+     * Default TTL for entries written without an explicit TTL.
+     * `null` means entries never expire.
+     *
      * @default null
      */
     defaultTtl?: ITimeSpan | null;
 
     /**
-     * A standard-schema-compliant schema used to validate cache values.
-     * Compatible with libraries such as Zod, ArkType, Valibot, and others
-     * that implement the `StandardSchemaV1` specification.
+     * Default TTL for the lock taken around `getOrPut` misses.
+     * `null` means the lock never expires.
+     *
+     * @default
+     * ```ts
+     * import { TimeSpan } from "eridu-tech/time-span";
+     *
+     * TimeSpan.fromSeconds(30);
+     * ```
+     */
+    defaultLockTtl?: ITimeSpan | null;
+
+    /**
+     * Creates the locks that serialize `getOrPut` misses.
+     * Use a shared adapter, e.g. Redis, to deduplicate work across processes.
+     *
+     * @default
+     * ```ts
+     * import { LockFactory } from "eridu-tech/lock";
+     * import { NoOpLockAdapter } from "eridu-tech/lock/no-op-lock-adapter";
+     *
+     * new LockFactory({
+     *   adapter: new NoOpLockAdapter(),
+     * })
+     * ```
+     */
+    lockFactory?: ILockFactory;
+
+    /**
+     * Validates values on write, and on read when `shouldValidateOutput` is on.
+     * Any `StandardSchemaV1` schema works, e.g. Zod, ArkType or Valibot.
      */
     schema?: StandardSchemaV1<TType>;
 
     /**
-     * Whether to validate values returned by `get` and `getAndRemove`
-     * on retrieval, in addition to validating values on write.
-     * When `true`, malformed data in the cache is caught at read time
-     * rather than silently returned.
+     * Also validate values read from the adapter, not just values on write.
      *
      * @default true
      */
@@ -74,25 +109,40 @@ export type CacheSettings<TType = unknown> = CacheSettingsBase<TType> & {
  * IMPORT_PATH: `"eridu-tech/cache"`
  * @group Derivables
  */
-export class Cache<TType = unknown> implements ICache<TType> {
-    readonly #adapter: ICacheAdapter<TType>;
+export class Cache<TSchema = unknown> implements ICache<TSchema> {
+    readonly #adapter: Required<ICacheAdapter<TSchema>>;
     readonly #defaultTtl: TimeSpan | null;
+    readonly #defaultLockTtl: TimeSpan | null = null;
+    readonly #lockFactory: ILockFactory;
 
-    constructor(settings: CacheSettings<TType>) {
+    constructor(settings: CacheSettings<TSchema>) {
         const {
             adapter,
             defaultTtl = null,
+            defaultLockTtl = TimeSpan.fromSeconds(30),
+            lockFactory = new LockFactory({
+                adapter: new NoOpLockAdapter(),
+            }),
             schema,
             shouldValidateOutput,
         } = settings;
 
+        this.#lockFactory = lockFactory;
         this.#defaultTtl =
             defaultTtl === null ? null : TimeSpan.fromTimeSpan(defaultTtl);
+        this.#defaultLockTtl =
+            defaultLockTtl === null
+                ? null
+                : TimeSpan.fromTimeSpan(defaultLockTtl);
+        const adapterWithErrorHandling = withPlugin(
+            adapter,
+            handleUnexpectedCacheAdapterError(),
+        );
+        this.#adapter = new RequiredCacheAdapter(adapterWithErrorHandling);
 
-        this.#adapter = adapter;
         if (schema) {
             this.#adapter = withPlugin(
-                adapter,
+                new RequiredCacheAdapter(adapterWithErrorHandling),
                 withCacheSchema({
                     schema,
                     shouldValidateOutput,
@@ -111,25 +161,27 @@ export class Cache<TType = unknown> implements ICache<TType> {
         return !hasKey;
     }
 
-    async get(key: string): Promise<TType | null> {
-        return await this.#adapter.get(key);
+    async get<TType extends TSchema>(key: string): Promise<TType | null> {
+        return (await this.#adapter.get(key)) as TType;
     }
 
-    async getOrFail(key: string): Promise<TType> {
+    async getOrFail<TType extends TSchema>(key: string): Promise<TType> {
         const value = await this.get(key);
         if (value === null) {
             throw KeyNotFoundCacheError.create(key);
         }
-        return value;
+        return value as TType;
     }
 
-    async getAndRemove(key: string): Promise<TType | null> {
-        return await this.#adapter.getAndRemove(key);
-    }
-
-    async getOr(
+    async getAndRemove<TType extends TSchema>(
         key: string,
-        defaultValue: AsyncLazyable<NoneFunc<TType>>,
+    ): Promise<TType | null> {
+        return (await this.#adapter.getAndRemove(key)) as TType;
+    }
+
+    async getOr<TType extends TSchema>(
+        key: string,
+        defaultValue: AsyncLazyable<TType>,
     ): Promise<TType> {
         const value = await this.get(key);
         if (value === null) {
@@ -137,133 +189,72 @@ export class Cache<TType = unknown> implements ICache<TType> {
                 await resolveAsyncLazyable(defaultValue);
             return simplifiedValueToAdd;
         }
-        return value;
+        return value as TType;
     }
 
-    async getOrAdd(
+    async getOrPutLazy<TType extends TSchema>(
         key: string,
-        valueToAdd: AsyncLazyable<TType>,
-        ttl: ITimeSpan | null = this.#defaultTtl,
+        defaultValue: AsyncLazy<TType>,
+        settings: Required<GetOrPutSettings>,
     ): Promise<TType> {
-        return await this.#adapter.getOrAdd(
-            key,
-            () => {
-                if (isInvocable(valueToAdd)) {
-                    return callInvocable(valueToAdd);
-                }
-                return valueToAdd;
-            },
-            ttl === null ? null : TimeSpan.fromTimeSpan(ttl).toEndDate(),
-        );
+        const value = await this.get(key);
+        if (value !== null) {
+            return value as TType;
+        }
+
+        const { ttl, lockTtl } = settings;
+
+        return await this.#lockFactory
+            .create(key, {
+                ttl: lockTtl,
+            })
+            .runOrFail(async () => {
+                const resolvedValue = await callInvocable(defaultValue);
+                await this.put(key, resolvedValue, ttl);
+                return resolvedValue;
+            });
     }
 
-    async add(
+    async getOrPut<TType extends TSchema>(
+        key: string,
+        defaultValue: AsyncLazyable<TType>,
+        settings: GetOrPutSettings = {},
+    ): Promise<TType> {
+        const { ttl = this.#defaultTtl, lockTtl = this.#defaultLockTtl } =
+            settings;
+
+        if (isInvocable(defaultValue)) {
+            return this.getOrPutLazy(key, defaultValue, {
+                ttl,
+                lockTtl,
+            });
+        }
+
+        return (await this.#adapter.getOrPut(
+            key,
+            defaultValue,
+            ttl === null ? null : TimeSpan.fromTimeSpan(ttl).toEndDate(),
+        )) as TType;
+    }
+
+    async put<TType extends TSchema>(
         key: string,
         value: TType,
         ttl: ITimeSpan | null = this.#defaultTtl,
-    ): Promise<boolean> {
-        const hasAdded = await this.#adapter.add(
+    ): Promise<void> {
+        await this.#adapter.put(
             key,
             value,
             ttl === null ? null : TimeSpan.fromTimeSpan(ttl).toEndDate(),
         );
-
-        return hasAdded;
     }
 
-    async addOrFail(
-        key: string,
-        value: TType,
-        ttl: ITimeSpan | null = this.#defaultTtl,
-    ): Promise<void> {
-        const isNotFound = await this.add(key, value, ttl);
-        if (!isNotFound) {
-            throw KeyExistsCacheError.create(key);
-        }
-    }
-
-    async put(
-        key: string,
-        value: TType,
-        ttl: ITimeSpan | null = this.#defaultTtl,
-    ): Promise<boolean> {
-        const hasUpdated = await this.#adapter.put(
-            key,
-            value,
-            ttl === null ? null : TimeSpan.fromTimeSpan(ttl).toEndDate(),
-        );
-        return hasUpdated;
-    }
-
-    async update(key: string, value: TType): Promise<boolean> {
-        const hasUpdated = await this.#adapter.update(key, value);
-
-        return hasUpdated;
-    }
-
-    async updateOrFail(key: string, value: TType): Promise<void> {
-        const isFound = await this.update(key, value);
-        if (!isFound) {
-            throw KeyNotFoundCacheError.create(key);
-        }
-    }
-
-    async increment(
-        key: string,
-        value = 1 as Extract<TType, number>,
-    ): Promise<boolean> {
-        const hasUpdated = await this.#adapter.increment(key, value);
-
-        return hasUpdated;
-    }
-
-    async incrementOrFail(
-        key: string,
-        value?: Extract<TType, number>,
-    ): Promise<void> {
-        const isFound = await this.increment(key, value);
-        if (!isFound) {
-            throw KeyNotFoundCacheError.create(key);
-        }
-    }
-
-    async decrement(
-        key: string,
-        value = 1 as Extract<TType, number>,
-    ): Promise<boolean> {
-        return await this.increment(key, -value as Extract<TType, number>);
-    }
-
-    async decrementOrFail(
-        key: string,
-        value?: Extract<TType, number>,
-    ): Promise<void> {
-        const isFound = await this.decrement(key, value);
-        if (!isFound) {
-            throw KeyNotFoundCacheError.create(key);
-        }
-    }
-
-    async remove(key: string): Promise<boolean> {
-        const hasRemoved = await this.#adapter.removeMany([key]);
-
-        return hasRemoved;
-    }
-
-    async removeOrFail(key: string): Promise<void> {
-        const isFound = await this.remove(key);
-        if (!isFound) {
-            throw KeyNotFoundCacheError.create(key);
-        }
-    }
-
-    async removeMany(keys: Array<string>): Promise<boolean> {
-        const keysArr = [...keys];
+    async removeMany(keys: OneOrMore<string>): Promise<void> {
+        const keysArr = [...resolveOneOrMore(keys)];
         if (keysArr.length === 0) {
-            return true;
+            return;
         }
-        const hasRemovedAtLeastOne = await this.#adapter.removeMany(keys);
-        return hasRemovedAtLeastOne;
+        await this.#adapter.removeMany(keysArr);
     }
 
     async clear(): Promise<void> {

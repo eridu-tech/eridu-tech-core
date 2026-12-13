@@ -86,6 +86,11 @@ export type KyselySemaphoreTables = {
  * @group Adapters
  */
 export type KyselySemaphoreAdapterSettings = {
+    /**
+     * The Kysely instance or `TransactionContext` used to store semaphore state.
+     *
+     * Pass a `TransactionContext` instance to make the adapter transaction aware. Adapters given the same instance share the same transaction.
+     */
     database: TransactionAware<Kysely<KyselySemaphoreTables>>;
 };
 
