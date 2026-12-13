@@ -367,6 +367,10 @@
             "types": "./dist/http-router/implementations/adapters/to-temp-file-storage-adapter/_module-exports.d.ts",
             "import": "./dist/http-router/implementations/adapters/to-temp-file-storage-adapter/_module-exports.js"
         },
+        "./infra/mongodb-db-provider": {
+            "types": "./dist/infra/mongodb-db-provider/_module-exports.d.ts",
+            "import": "./dist/infra/mongodb-db-provider/_module-exports.js"
+        },
         "./infra/mongodb-provider": {
             "types": "./dist/infra/mongodb-provider/_module-exports.d.ts",
             "import": "./dist/infra/mongodb-provider/_module-exports.js"
