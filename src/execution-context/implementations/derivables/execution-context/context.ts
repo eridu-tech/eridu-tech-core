@@ -3,6 +3,7 @@
  */
 
 import { NotFoundExecutionContextError } from "@/execution-context/contracts/execution-context.errors.js";
+import { ToContextEntryIterable } from "@/execution-context/implementations/derivables/execution-context/to-context-entry-iterable.js";
 import { ToOptionsIterable } from "@/execution-context/implementations/derivables/execution-context/to-options-iterable.js";
 import {
     callInvocable,
@@ -30,25 +31,6 @@ import type {
 /**
  * @internal
  */
-export class ContextEntryIterable implements Iterable<ContextEntry> {
-    readonly #iterable: Iterable<[ContextToken, Option]>;
-
-    constructor(iterable: Iterable<[ContextToken, Option]>) {
-        this.#iterable = iterable;
-    }
-
-    *[Symbol.iterator](): Iterator<ContextEntry> {
-        for (const [token, option] of this.#iterable) {
-            if (option.type === "some") {
-                yield [token, option.value];
-            }
-        }
-    }
-}
-
-/**
- * @internal
- */
 export class Context implements IContext {
     static copy(iterable: Iterable<ContextEntry>): IContext {
         return new Context(new Map(new ToOptionsIterable(iterable)));
@@ -61,7 +43,7 @@ export class Context implements IContext {
     }
 
     *[Symbol.iterator](): Iterator<ContextEntry> {
-        yield* new ContextEntryIterable(this.#map);
+        yield* new ToContextEntryIterable(this.#map);
     }
 
     contains<TValue>(
