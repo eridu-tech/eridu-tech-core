@@ -66,6 +66,8 @@ describe(
             beforeEach,
             expect,
             describe,
+            includeGetAndRemove: true,
+            includeGetOrPut: true,
         });
         describe("method: init", () => {
             test("Should not throw error when called multiple times", async () => {

@@ -147,6 +147,69 @@ export class KyselyCacheAdapter<TType = unknown>
         return this.#serde.deserialize(row.value);
     }
 
+    async getAndRemove(key: string): Promise<TType | null> {
+        const row = await this.#trxCtx.current
+            .deleteFrom("cache")
+            .where("cache.key", "=", key)
+            .returning(["cache.value", "cache.expiration"])
+            .executeTakeFirst();
+
+        if (row === undefined) {
+            return null;
+        }
+        if (row.expiration !== null && Number(row.expiration) <= Date.now()) {
+            return null;
+        }
+        return this.#serde.deserialize(row.value);
+    }
+
+    async getOrPut(
+        key: string,
+        valueToAdd: TType,
+        ttl: Date | null,
+    ): Promise<TType> {
+        const serializedValue = this.#serde.serialize(valueToAdd);
+        const expiration = ttl?.getTime() ?? null;
+        const now = Date.now();
+
+        const row = await this.#trxCtx.current
+            .insertInto("cache")
+            .values({
+                key,
+                value: serializedValue,
+                expiration,
+            })
+            .onConflict((oc) =>
+                oc.column("key").doUpdateSet((eb) => {
+                    const isExpired = eb.and([
+                        eb("cache.expiration", "is not", null),
+                        eb("cache.expiration", "<=", now),
+                    ]);
+                    return {
+                        value: eb
+                            .case()
+                            .when(isExpired)
+                            .then(serializedValue)
+                            .else(eb.ref("cache.value"))
+                            .end(),
+                        expiration: eb
+                            .case()
+                            .when(isExpired)
+                            .then(expiration)
+                            .else(eb.ref("cache.expiration"))
+                            .end(),
+                    };
+                }),
+            )
+            .returning(["cache.value"])
+            .executeTakeFirst();
+
+        if (row === undefined) {
+            return valueToAdd;
+        }
+        return this.#serde.deserialize(row.value);
+    }
+
     async put(key: string, value: TType, ttl: Date | null): Promise<void> {
         const serializedValue = this.#serde.serialize(value);
         const expiration = ttl?.getTime() ?? null;

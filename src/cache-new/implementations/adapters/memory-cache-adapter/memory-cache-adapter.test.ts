@@ -14,6 +14,8 @@ describe(
     () => {
         cacheAdapterTestSuite({
             createAdapter: () => new MemoryCacheAdapter(),
+            includeGetAndRemove: true,
+            includeGetOrPut: true,
             test,
             beforeEach,
             expect,

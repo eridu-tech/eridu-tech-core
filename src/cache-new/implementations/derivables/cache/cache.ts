@@ -3,25 +3,33 @@
  */
 
 import { KeyNotFoundCacheError } from "@/cache-new/contracts/_module-exports.js";
+import { RequiredCacheAdapter } from "@/cache-new/implementations/derivables/cache/required-cache-adapter.js";
 import { withCacheSchema } from "@/cache-new/implementations/derivables/cache/with-cache-schema.js";
+import { NoOpLockAdapter } from "@/lock/implementations/adapters/no-op-lock-adapter/_module-exports.js";
+import { LockFactory } from "@/lock/implementations/derivables/_module-exports.js";
 import { withPlugin } from "@/middleware/implementations/_module-exports.js";
 import { TimeSpan } from "@/time-span/implementations/_module-exports.js";
 import {
+    callInvocable,
+    isInvocable,
     resolveAsyncLazyable,
-    resolveLazyable,
     resolveOneOrMore,
 } from "@/utilities/_module-exports.js";
 
 import type { StandardSchemaV1 } from "@standard-schema/spec";
 
 import type {
-    GetOrPutResult,
     GetOrPutSettings,
     ICache,
     ICacheAdapter,
 } from "@/cache-new/contracts/_module-exports.js";
+import type { ILockFactory } from "@/lock/contracts/lock-factory.contract.js";
 import type { ITimeSpan } from "@/time-span/contracts/_module-exports.js";
-import type { AsyncLazyable, OneOrMore } from "@/utilities/_module-exports.js";
+import type {
+    AsyncLazy,
+    AsyncLazyable,
+    OneOrMore,
+} from "@/utilities/_module-exports.js";
 
 /**
  * Base configuration shared by all `Cache` variants.
@@ -36,6 +44,29 @@ export type CacheSettingsBase<TType = unknown> = {
      * @default null
      */
     defaultTtl?: ITimeSpan | null;
+
+    /**
+     * @default
+     * ```ts
+     * import { TimeSpan } from "eridu-tech/time-span";
+     *
+     * TimeSpan.fromSeconds(30);
+     * ```
+     */
+    defaultLockTtl?: ITimeSpan | null;
+
+    /**
+     * @default
+     * ```ts
+     * import { LockFactory } from "eridu-tech/lock";
+     * import { NoOpLockAdapter } from "eridu-tech/lock/no-op-lock-adapter";
+     *
+     * new LockFactory({
+     *   adapter: new NoOpLockAdapter(),
+     * })
+     * ```
+     */
+    lockFactory?: ILockFactory;
 
     /**
      * A standard-schema-compliant schema used to validate cache values.
@@ -74,24 +105,35 @@ export type CacheSettings<TType = unknown> = CacheSettingsBase<TType> & {
  * @group Derivables
  */
 export class Cache<TSchema = unknown> implements ICache<TSchema> {
-    readonly #adapter: ICacheAdapter<TSchema>;
+    readonly #adapter: Required<ICacheAdapter<TSchema>>;
     readonly #defaultTtl: TimeSpan | null;
+    readonly #defaultLockTtl: TimeSpan | null = null;
+    readonly #lockFactory: ILockFactory;
 
     constructor(settings: CacheSettings<TSchema>) {
         const {
             adapter,
             defaultTtl = null,
+            defaultLockTtl = TimeSpan.fromSeconds(30),
+            lockFactory = new LockFactory({
+                adapter: new NoOpLockAdapter(),
+            }),
             schema,
             shouldValidateOutput,
         } = settings;
 
+        this.#lockFactory = lockFactory;
         this.#defaultTtl =
             defaultTtl === null ? null : TimeSpan.fromTimeSpan(defaultTtl);
+        this.#defaultLockTtl =
+            defaultLockTtl === null
+                ? null
+                : TimeSpan.fromTimeSpan(defaultLockTtl);
+        this.#adapter = new RequiredCacheAdapter(adapter);
 
-        this.#adapter = adapter;
         if (schema) {
             this.#adapter = withPlugin(
-                adapter,
+                new RequiredCacheAdapter(adapter),
                 withCacheSchema({
                     schema,
                     shouldValidateOutput,
@@ -125,11 +167,7 @@ export class Cache<TSchema = unknown> implements ICache<TSchema> {
     async getAndRemove<TType extends TSchema>(
         key: string,
     ): Promise<TType | null> {
-        const value = await this.get(key);
-        if (value !== null) {
-            await this.removeMany([key]);
-        }
-        return value as TType | null;
+        return (await this.#adapter.getAndRemove(key)) as TType;
     }
 
     async getOr<TType extends TSchema>(
@@ -145,19 +183,49 @@ export class Cache<TSchema = unknown> implements ICache<TSchema> {
         return value as TType;
     }
 
+    async getOrPutLazy<TType extends TSchema>(
+        key: string,
+        defaultValue: AsyncLazy<TType>,
+        settings: Required<GetOrPutSettings>,
+    ): Promise<TType> {
+        const value = await this.get(key);
+        if (value !== null) {
+            return value as TType;
+        }
+
+        const { ttl, lockTtl } = settings;
+
+        return await this.#lockFactory
+            .create(key, {
+                ttl: lockTtl,
+            })
+            .runOrFail(async () => {
+                const resolvedValue = await callInvocable(defaultValue);
+                await this.put(key, resolvedValue, ttl);
+                return resolvedValue;
+            });
+    }
+
     async getOrPut<TType extends TSchema>(
         key: string,
         defaultValue: AsyncLazyable<TType>,
         settings: GetOrPutSettings = {},
-    ): Promise<GetOrPutResult<TType>> {
-        const value = await this.get(key);
-        if (value === null) {
-            const { ttl = this.#defaultTtl, lockTtl } = settings;
-            const resolvedValue = await resolveAsyncLazyable(defaultValue);
-            await this.put(key, resolvedValue, ttl);
-            return [resolvedValue, false];
+    ): Promise<TType> {
+        const { ttl = this.#defaultTtl, lockTtl = this.#defaultLockTtl } =
+            settings;
+
+        if (isInvocable(defaultValue)) {
+            return this.getOrPutLazy(key, defaultValue, {
+                ttl,
+                lockTtl,
+            });
         }
-        return [value as TType, true];
+
+        return (await this.#adapter.getOrPut(
+            key,
+            defaultValue,
+            ttl === null ? null : TimeSpan.fromTimeSpan(ttl).toEndDate(),
+        )) as TType;
     }
 
     async put<TType extends TSchema>(

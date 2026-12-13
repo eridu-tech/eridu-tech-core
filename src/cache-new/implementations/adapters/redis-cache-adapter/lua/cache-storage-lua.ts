@@ -57,6 +57,12 @@ local function CacheStorage(currentDate)
         -- @param state ICacheJsonState
         -- @return void
         save = saveState,
+
+        -- @param key string
+        -- @return void
+        remove = function(key)
+            redis.call("del", key)
+        end,
     }
 end
 `;

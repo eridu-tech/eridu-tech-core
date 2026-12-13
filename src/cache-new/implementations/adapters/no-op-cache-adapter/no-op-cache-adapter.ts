@@ -20,6 +20,18 @@ export class NoOpCacheAdapter<TType = unknown> implements ICacheAdapter<TType> {
         return Promise.resolve(null);
     }
 
+    getAndRemove(_key: string): Promise<TType | null> {
+        return Promise.resolve(null);
+    }
+
+    getOrPut(
+        _key: string,
+        valueToAdd: TType,
+        _ttl: Date | null,
+    ): Promise<TType> {
+        return Promise.resolve(valueToAdd);
+    }
+
     put(_key: string, _value: TType, _ttl: Date | null): Promise<void> {
         return Promise.resolve();
     }

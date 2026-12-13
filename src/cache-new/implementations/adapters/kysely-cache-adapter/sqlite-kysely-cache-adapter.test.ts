@@ -58,6 +58,8 @@ describe(
             beforeEach,
             expect,
             describe,
+            includeGetAndRemove: true,
+            includeGetOrPut: true,
         });
         describe("method: removeAllExpired", () => {
             test("Should remove all expired keys", async () => {

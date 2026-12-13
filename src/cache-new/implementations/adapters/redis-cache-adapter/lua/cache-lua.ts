@@ -25,6 +25,35 @@ local function Cache(cacheStorage)
         end,
 
         -- @param key string
+        -- @return string | nil
+        getAndRemove = function(key)
+            local state = cacheStorage.find(key)
+            cacheStorage.remove(key)
+            if state == nil then
+                return nil
+            end
+
+            return state.value
+        end,
+
+        -- @param key string
+        -- @param value string
+        -- @param expiration number | nil
+        -- @return string
+        getOrPut = function(key, value, expiration)
+            local state = cacheStorage.find(key)
+            if state ~= nil then
+                return state.value
+            end
+
+            cacheStorage.save(key, {
+                value = value,
+                expiration = expiration,
+            })
+            return value
+        end,
+
+        -- @param key string
         -- @param value string
         -- @param expiration number | nil
         -- @return void

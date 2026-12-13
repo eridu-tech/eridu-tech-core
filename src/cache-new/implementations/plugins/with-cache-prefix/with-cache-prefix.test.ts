@@ -8,11 +8,27 @@ import { withPluginFactory } from "@/middleware/implementations/with-plugin-fact
 
 import type { ICacheAdapter } from "@/cache-new/contracts/_module-exports.js";
 
+class NoOpCacheAdapterWithOptionalMethods extends NoOpCacheAdapter {
+    override getAndRemove(_key: string): Promise<unknown> {
+        return Promise.resolve(null);
+    }
+
+    override getOrPut(
+        _key: string,
+        valueToAdd: unknown,
+        _ttl: Date | null,
+    ): Promise<unknown> {
+        return Promise.resolve(valueToAdd);
+    }
+}
+
 describe(
     "function: withCachePrefix",
     { tags: ["Memory", "Plugins", "Implementations", "Cache"] },
     () => {
         const adapter = new NoOpCacheAdapter();
+        const adapterWithOptionalMethods =
+            new NoOpCacheAdapterWithOptionalMethods();
         const prefix = "test-prefix:";
         const currentDate = new Date();
         const withPlugin = withPluginFactory(enhanceFactory(useFactory()));
@@ -33,6 +49,41 @@ describe(
                 expect(spy).toHaveBeenCalledExactlyOnceWith<
                     Parameters<ICacheAdapter["get"]>
                 >(`${prefix}myKey`);
+            });
+        });
+        describe("method: getAndRemove", () => {
+            test("Should prefix keys", async () => {
+                const spy = vi.spyOn(
+                    adapterWithOptionalMethods,
+                    "getAndRemove",
+                );
+
+                const enhanced = withPlugin(
+                    adapterWithOptionalMethods,
+                    withCachePrefix(prefix),
+                );
+
+                await enhanced.getAndRemove("myKey");
+
+                expect(spy).toHaveBeenCalledExactlyOnceWith<
+                    Parameters<Required<ICacheAdapter>["getAndRemove"]>
+                >(`${prefix}myKey`);
+            });
+        });
+        describe("method: getOrPut", () => {
+            test("Should prefix keys", async () => {
+                const spy = vi.spyOn(adapterWithOptionalMethods, "getOrPut");
+
+                const enhanced = withPlugin(
+                    adapterWithOptionalMethods,
+                    withCachePrefix(prefix),
+                );
+
+                await enhanced.getOrPut("myKey", "value", currentDate);
+
+                expect(spy).toHaveBeenCalledExactlyOnceWith<
+                    Parameters<Required<ICacheAdapter>["getOrPut"]>
+                >(`${prefix}myKey`, "value", currentDate);
             });
         });
         describe("method: put", () => {

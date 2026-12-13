@@ -53,6 +53,8 @@ describe(
             beforeEach,
             expect,
             describe,
+            includeGetAndRemove: true,
+            includeGetOrPut: true,
         });
 
         describe("method: removeByPrefix", () => {

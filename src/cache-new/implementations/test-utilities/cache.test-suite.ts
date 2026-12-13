@@ -317,7 +317,7 @@ export function cacheTestSuite(settings: CacheTestSuiteSettings): void {
                 const key = "a";
 
                 const valueToAdd = -1;
-                const [value] = await cache.getOrPut(key, valueToAdd);
+                const value = await cache.getOrPut(key, valueToAdd);
 
                 expect(value).toBe(valueToAdd);
             });
@@ -330,21 +330,13 @@ export function cacheTestSuite(settings: CacheTestSuiteSettings): void {
                 const result = await cache.get(key);
                 expect(result).toBe(valueToAdd);
             });
-            test("Should return warm false when key does not exists", async () => {
-                const key = "a";
-
-                const valueToAdd = -1;
-                const [, warm] = await cache.getOrPut(key, valueToAdd);
-
-                expect(warm).toBe(false);
-            });
             test("Should return value to add when key is expired", async () => {
                 const key = "a";
                 await cache.put(key, 1, TTL);
                 await delayWithBuffer(TTL);
 
                 const valueToAdd = -1;
-                const [result] = await cache.getOrPut(key, valueToAdd);
+                const result = await cache.getOrPut(key, valueToAdd);
 
                 expect(result).toBe(valueToAdd);
             });
@@ -359,16 +351,6 @@ export function cacheTestSuite(settings: CacheTestSuiteSettings): void {
                 const result = await cache.get(key);
                 expect(result).toBe(valueToAdd);
             });
-            test("Should return warm false when key is expired", async () => {
-                const key = "a";
-                await cache.put(key, 1, TTL);
-                await delayWithBuffer(TTL);
-
-                const valueToAdd = -1;
-                const [, warm] = await cache.getOrPut(key, valueToAdd);
-
-                expect(warm).toBe(false);
-            });
             test("Should return value when key exists", async () => {
                 const key = "a";
 
@@ -376,7 +358,7 @@ export function cacheTestSuite(settings: CacheTestSuiteSettings): void {
                 await cache.put(key, value);
 
                 const valueToAdd = -1;
-                const [result] = await cache.getOrPut(key, valueToAdd);
+                const result = await cache.getOrPut(key, valueToAdd);
 
                 expect(result).toBe(value);
             });
@@ -392,17 +374,6 @@ export function cacheTestSuite(settings: CacheTestSuiteSettings): void {
                 const result = await cache.get(key);
                 expect(result).toBe(value);
             });
-            test("Should return warm true when key exists", async () => {
-                const key = "a";
-
-                const value = 1;
-                await cache.put(key, value);
-
-                const valueToAdd = -1;
-                const [, warm] = await cache.getOrPut(key, valueToAdd);
-
-                expect(warm).toBe(true);
-            });
             test("Should return value when key is unexpired", async () => {
                 const key = "a";
 
@@ -410,7 +381,7 @@ export function cacheTestSuite(settings: CacheTestSuiteSettings): void {
                 await cache.put(key, value, LONG_TTL);
 
                 const valueToAdd = -1;
-                const [result] = await cache.getOrPut(key, valueToAdd);
+                const result = await cache.getOrPut(key, valueToAdd);
 
                 expect(result).toBe(value);
             });
@@ -425,17 +396,6 @@ export function cacheTestSuite(settings: CacheTestSuiteSettings): void {
 
                 const result = await cache.get(key);
                 expect(result).toBe(value);
-            });
-            test("Should return warm true when key is unexpired", async () => {
-                const key = "a";
-
-                const value = 1;
-                await cache.put(key, value, LONG_TTL);
-
-                const valueToAdd = -1;
-                const [, warm] = await cache.getOrPut(key, valueToAdd);
-
-                expect(warm).toBe(true);
             });
         });
         describe("method: put", () => {

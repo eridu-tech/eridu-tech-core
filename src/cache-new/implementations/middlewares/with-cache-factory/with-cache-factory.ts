@@ -117,7 +117,7 @@ export function withCacheFactory<TAdapters extends string = string>(
                     .use(adapterName)
                     .getOrPut(callInvocable(key, args), next, {
                         ttl,
-                    }) as Promise<any>;
+                    });
             };
         };
     };

@@ -32,6 +32,32 @@ declare module "ioredis" {
 
         /**
          * @param key
+         * @param currentDate As unix timestamp in miliseconds
+         * @returns The serialized cache value or `null` when the entry is missing or expired.
+         */
+        // eslint-disable-next-line @typescript-eslint/naming-convention
+        eridu_cache_get_and_remove(
+            key: string,
+            currentDate: number,
+        ): Result<string | null, Context>;
+
+        /**
+         * @param key
+         * @param value
+         * @param expiration As unix timestamp in miliseconds, or `null` for an unexpireable entry
+         * @param currentDate As unix timestamp in miliseconds
+         * @returns The existing or newly stored serialized cache value.
+         */
+        // eslint-disable-next-line @typescript-eslint/naming-convention
+        eridu_cache_get_or_add(
+            key: string,
+            value: string,
+            expiration: number | null,
+            currentDate: number,
+        ): Result<string, Context>;
+
+        /**
+         * @param key
          * @param value
          * @param expiration As unix timestamp in miliseconds, or `null` for an unexpireable entry
          * @param currentDate As unix timestamp in miliseconds
@@ -113,6 +139,46 @@ export class RedisCacheAdapter<TType = unknown>
         });
     }
 
+    #initGetAndRemoveCommand(): void {
+        if (typeof this.#database.eridu_cache_get_and_remove === "function") {
+            return;
+        }
+
+        this.#database.defineCommand("eridu_cache_get_and_remove", {
+            numberOfKeys: 1,
+            lua: `
+                ${cacheFactoryLua}
+
+                local key = KEYS[1];
+                local currentDate = tonumber(ARGV[1]);
+
+                local cache = cacheFactory(currentDate)
+                return cache.getAndRemove(key)
+            `,
+        });
+    }
+
+    #initGetOrAddCommand(): void {
+        if (typeof this.#database.eridu_cache_get_or_add === "function") {
+            return;
+        }
+
+        this.#database.defineCommand("eridu_cache_get_or_add", {
+            numberOfKeys: 1,
+            lua: `
+                ${cacheFactoryLua}
+
+                local key = KEYS[1];
+                local value = ARGV[1];
+                local expiration = tonumber(ARGV[2]);
+                local currentDate = tonumber(ARGV[3]);
+
+                local cache = cacheFactory(currentDate)
+                return cache.getOrPut(key, value, expiration)
+            `,
+        });
+    }
+
     #initPutCommand(): void {
         if (typeof this.#database.eridu_cache_put === "function") {
             return;
@@ -136,6 +202,8 @@ export class RedisCacheAdapter<TType = unknown>
 
     init(): void {
         this.#initGetCommand();
+        this.#initGetAndRemoveCommand();
+        this.#initGetOrAddCommand();
         this.#initPutCommand();
     }
 
@@ -154,6 +222,31 @@ export class RedisCacheAdapter<TType = unknown>
         if (value === null) {
             return null;
         }
+        return this.#serde.deserialize(value);
+    }
+
+    async getAndRemove(key: string): Promise<TType | null> {
+        const value = await this.#database.eridu_cache_get_and_remove(
+            this.#shardingKey(key),
+            Date.now(),
+        );
+        if (value === null) {
+            return null;
+        }
+        return this.#serde.deserialize(value);
+    }
+
+    async getOrPut(
+        key: string,
+        valueToAdd: TType,
+        ttl: Date | null,
+    ): Promise<TType> {
+        const value = await this.#database.eridu_cache_get_or_add(
+            this.#shardingKey(key),
+            this.#serde.serialize(valueToAdd),
+            ttl?.getTime() ?? null,
+            Date.now(),
+        );
         return this.#serde.deserialize(value);
     }
 

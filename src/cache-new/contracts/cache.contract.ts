@@ -68,19 +68,6 @@ export type IReadableCache<TSchema = unknown> = {
 };
 
 /**
- * Tuple returned by {@link IWritableCache.getOrPut}.
- *
- * `warm` is `true` when the value was already cached and `false` when this call
- * computed and stored it.
- *
- * @typeParam TType - The type of the cached value.
- *
- * IMPORT_PATH: `"eridu-tech/cache/contracts"`
- * @group Contracts
- */
-export type GetOrPutResult<TType = unknown> = [value: TType, warm: boolean];
-
-/**
  * Settings for overriding how {@link IWritableCache.getOrPut} stores the entry
  * it writes.
  *
@@ -143,7 +130,7 @@ export type IWritableCache<TSchema = unknown> = {
         key: string,
         defaultValue: AsyncLazyable<TType>,
         settings?: GetOrPutSettings,
-    ): Promise<GetOrPutResult<TType>>;
+    ): Promise<TType>;
 
     /**
      * Removes `key` and returns its value, or `null` when it was missing.

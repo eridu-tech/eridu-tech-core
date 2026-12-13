@@ -67,5 +67,8 @@ export function withCacheJitter(
         enhance("put", ({ args: [key, value, ttl], next }) => {
             return next([key, value, ttlWithJitter(ttl)]);
         });
+        enhance("getOrPut", ({ args: [key, value, ttl], next }) => {
+            return next([key, value, ttlWithJitter(ttl)]);
+        });
     };
 }

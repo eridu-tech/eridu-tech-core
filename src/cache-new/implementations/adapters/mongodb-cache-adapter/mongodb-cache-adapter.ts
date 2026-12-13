@@ -155,6 +155,94 @@ export class MongodbCacheAdapter<TType = unknown>
         return this.#serde.deserialize(document.value);
     }
 
+    async getAndRemove(key: string): Promise<TType | null> {
+        const document = await this.#collection.findOneAndDelete(
+            {
+                key,
+            },
+            {
+                projection: {
+                    _id: 0,
+                    expiration: 1,
+                    value: 1,
+                },
+                session: this.#trxCtx.transaction ?? undefined,
+            },
+        );
+
+        if (document === null) {
+            return null;
+        }
+        if (
+            document.expiration !== null &&
+            document.expiration.getTime() <= Date.now()
+        ) {
+            return null;
+        }
+        return this.#serde.deserialize(document.value);
+    }
+
+    async getOrPut(
+        key: string,
+        valueToAdd: TType,
+        ttl: Date | null,
+    ): Promise<TType> {
+        const serializedValue = this.#serde.serialize(valueToAdd);
+        const now = new Date();
+        const isExpiredQuery = {
+            $and: [
+                { $ne: ["$expiration", null] },
+                { $lte: ["$expiration", now] },
+            ],
+        };
+
+        const document = await this.#collection.findOneAndUpdate(
+            {
+                key,
+            },
+            [
+                {
+                    $set: {
+                        value: {
+                            $cond: {
+                                if: isExpiredQuery,
+                                then: serializedValue,
+                                else: { $ifNull: ["$value", serializedValue] },
+                            },
+                        },
+                        expiration: {
+                            $cond: {
+                                if: isExpiredQuery,
+                                then: ttl ?? null,
+                                else: { $ifNull: ["$expiration", ttl ?? null] },
+                            },
+                        },
+                    },
+                },
+            ],
+            {
+                upsert: true,
+                projection: {
+                    _id: 0,
+                    expiration: 1,
+                    value: 1,
+                },
+                session: this.#trxCtx.transaction ?? undefined,
+            },
+        );
+
+        if (document === null) {
+            return valueToAdd;
+        }
+        if (
+            document.expiration !== null &&
+            document.expiration.getTime() <= now.getTime()
+        ) {
+            return valueToAdd;
+        }
+        return this.#serde.deserialize(document.value);
+    }
+
     async put(key: string, value: TType, ttl: Date | null): Promise<void> {
         await this.#collection.updateOne(
             {

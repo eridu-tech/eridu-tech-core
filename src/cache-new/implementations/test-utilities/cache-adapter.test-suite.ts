@@ -23,6 +23,24 @@ export type CacheAdapterTestSuiteSettings = {
     createAdapter: () => Promisable<ICacheAdapter>;
 
     /**
+     * Set to `true` when the adapter implements the optional
+     * {@link ICacheAdapter.getAndRemove | `getAndRemove`} method, so its tests
+     * run instead of being skipped.
+     *
+     * @default false
+     */
+    includeGetAndRemove?: boolean;
+
+    /**
+     * Set to `true` when the adapter implements the optional
+     * {@link ICacheAdapter.getOrPut | `getOrPut`} method, so its tests run
+     * instead of being skipped.
+     *
+     * @default false
+     */
+    includeGetOrPut?: boolean;
+
+    /**
      * @default
      * ```ts
      * import { TimeSpan } from "eridu-tech/time-span";
@@ -48,6 +66,8 @@ export function cacheAdapterTestSuite(
         createAdapter,
         describe,
         beforeEach: beforeEach_,
+        includeGetAndRemove = false,
+        includeGetOrPut = false,
         delayBuffer = TimeSpan.fromMilliseconds(10),
     } = settings;
     let adapter: ICacheAdapter<string | number>;
@@ -74,6 +94,134 @@ export function cacheAdapterTestSuite(
                 await adapter.put("a", 1, TTL.toEndDate());
                 await delayWithBuffer(TTL);
                 expect(await adapter.get("a")).toBeNull();
+            });
+        });
+        describe.skipIf(!includeGetAndRemove)("method: getAndRemove", () => {
+            test("Should return value when key exists", async () => {
+                await adapter.put("a", 1, null);
+                await delayWithBuffer(TTL.divide(2));
+                expect(await adapter.getAndRemove?.("a")).toBe(1);
+            });
+            test("Should return null when key doesnt exists", async () => {
+                expect(await adapter.getAndRemove?.("a")).toBeNull();
+            });
+            test("Should return null when key is expired", async () => {
+                await adapter.put("a", 1, TTL.toEndDate());
+                await delayWithBuffer(TTL);
+                expect(await adapter.getAndRemove?.("a")).toBeNull();
+            });
+            test("Should persist removal when key exists", async () => {
+                await adapter.put("a", 1, null);
+                await delayWithBuffer(TTL.divide(2));
+                await adapter.getAndRemove?.("a");
+                await delayWithBuffer(TTL.divide(2));
+                expect(await adapter.get("a")).toBeNull();
+            });
+        });
+        describe.skipIf(!includeGetOrPut)("method: getOrPut", () => {
+            describe("method: getOrPut", () => {
+                test("Should return value to add when key does not exists", async () => {
+                    const key = "a";
+
+                    const valueToAdd = -1;
+                    const result = await adapter.getOrPut?.(
+                        key,
+                        valueToAdd,
+                        null,
+                    );
+
+                    expect(result).toBe(valueToAdd);
+                });
+                test("Should persist value when key does not exists", async () => {
+                    const key = "a";
+
+                    const valueToAdd = -1;
+                    await adapter.getOrPut?.(key, valueToAdd, null);
+
+                    const result = await adapter.get(key);
+                    expect(result).toBe(valueToAdd);
+                });
+                test("Should return value to add when key is expired", async () => {
+                    const key = "a";
+                    await adapter.put(key, 1, TTL.toEndDate());
+                    await delayWithBuffer(TTL);
+
+                    const valueToAdd = -1;
+                    const result = await adapter.getOrPut?.(
+                        key,
+                        valueToAdd,
+                        null,
+                    );
+
+                    expect(result).toBe(valueToAdd);
+                });
+                test("Should persist value when key is expired", async () => {
+                    const key = "a";
+                    await adapter.put(key, 1, TTL.toEndDate());
+                    await delayWithBuffer(TTL);
+
+                    const valueToAdd = -1;
+                    await adapter.getOrPut?.(key, valueToAdd, null);
+
+                    const result = await adapter.get(key);
+                    expect(result).toBe(valueToAdd);
+                });
+                test("Should return value when key exists", async () => {
+                    const key = "a";
+
+                    const value = 1;
+                    await adapter.put(key, value, null);
+
+                    const valueToAdd = -1;
+                    const result = await adapter.getOrPut?.(
+                        key,
+                        valueToAdd,
+                        null,
+                    );
+
+                    expect(result).toBe(value);
+                });
+                test("Should not persist value when key exists", async () => {
+                    const key = "a";
+
+                    const value = 1;
+                    await adapter.put(key, value, null);
+
+                    const valueToAdd = -1;
+                    await adapter.getOrPut?.(key, valueToAdd, null);
+
+                    const result = await adapter.get(key);
+                    expect(result).toBe(value);
+                });
+                test("Should return value when key is unexpired", async () => {
+                    const key = "a";
+                    const longTtl = TimeSpan.fromMinutes(5);
+
+                    const value = 1;
+                    await adapter.put(key, value, longTtl.toEndDate());
+
+                    const valueToAdd = -1;
+                    const result = await adapter.getOrPut?.(
+                        key,
+                        valueToAdd,
+                        null,
+                    );
+
+                    expect(result).toBe(value);
+                });
+                test("Should not persist when key is unexpired", async () => {
+                    const key = "a";
+                    const longTtl = TimeSpan.fromMinutes(5);
+
+                    const value = 1;
+                    await adapter.put(key, value, longTtl.toEndDate());
+
+                    const valueToAdd = -1;
+                    await adapter.getOrPut?.(key, valueToAdd, null);
+
+                    const result = await adapter.get(key);
+                    expect(result).toBe(value);
+                });
             });
         });
         describe("method: put", () => {

@@ -22,6 +22,28 @@ export type ICacheAdapter<TType = unknown> = {
     get(key: string): Promise<TType | null>;
 
     /**
+     * Atomically returns the value for `key` and removes it.
+     * Returns `null` when the entry is missing or expired.
+     *
+     * Optional; when omitted, `get` followed by `removeMany` is used.
+     *
+     * @param key - The cache key to take.
+     */
+    getAndRemove?(key: string): Promise<TType | null>;
+
+    /**
+     * Atomically returns the value for `key`, or stores and returns
+     * `valueToAdd` when the entry is missing or expired.
+     *
+     * Optional; when omitted, `get` followed by `put` is used.
+     *
+     * @param key - The cache key to look up.
+     * @param valueToAdd - The value to store on a miss.
+     * @param ttl - Expiration date; `null` means it never expires.
+     */
+    getOrPut?(key: string, valueToAdd: TType, ttl: Date | null): Promise<TType>;
+
+    /**
      * Stores `value` under `key` with the given expiration.
      *
      * @param key - The cache key to write.

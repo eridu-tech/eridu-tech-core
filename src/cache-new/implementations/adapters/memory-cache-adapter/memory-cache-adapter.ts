@@ -83,6 +83,28 @@ export class MemoryCacheAdapter<TType = unknown>
         return Promise.resolve(cacheEntry.value);
     }
 
+    getOrPut(key: string, valueToAdd: TType, ttl: Date | null): Promise<TType> {
+        const cacheEntry = this.#get(key);
+        if (cacheEntry !== null) {
+            return Promise.resolve(cacheEntry.value);
+        }
+
+        this.#map.set(key, {
+            value: valueToAdd,
+            expiration: ttl ?? null,
+        });
+        return Promise.resolve(valueToAdd);
+    }
+
+    getAndRemove(key: string): Promise<TType | null> {
+        const cacheEntry = this.#get(key);
+        this.#map.delete(key);
+        if (cacheEntry === null) {
+            return Promise.resolve(null);
+        }
+        return Promise.resolve(cacheEntry.value);
+    }
+
     put(key: string, value: TType, ttl: Date | null): Promise<void> {
         this.#map.set(key, {
             value,

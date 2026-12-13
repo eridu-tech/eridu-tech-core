@@ -6,7 +6,6 @@ import { ProxyCache } from "@/cache-new/implementations/derivables/proxy-cache-r
 
 import type { ICacheResolver } from "@/cache-new/contracts/cache-resolver.contract.js";
 import type {
-    GetOrPutResult,
     GetOrPutSettings,
     ICache,
 } from "@/cache-new/contracts/cache.contract.js";
@@ -96,7 +95,7 @@ export class ProxyCacheResolver<
         key: string,
         defaultValue: AsyncLazyable<TType>,
         settings?: GetOrPutSettings,
-    ): Promise<GetOrPutResult<TType>> {
+    ): Promise<TType> {
         return this.use().getOrPut(key, defaultValue, settings);
     }
 
