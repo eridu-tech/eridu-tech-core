@@ -347,7 +347,7 @@ export class TestHttpReqBuilder {
     updateContext(
         updateFn: InvocableFn<[context: IContext], IContext>,
     ): TestHttpReqBuilder {
-        const context = this.#settings.context ?? new Context(new Map());
+        const context = this.#settings.context ?? new Context();
         return new TestHttpReqBuilder({
             ...this.#settings,
             context: updateFn(Context.copy(context)),
@@ -367,7 +367,7 @@ export class TestHttpReqBuilder {
             headers = {},
             cookies = {},
             body,
-            context = new Context(new Map()),
+            context = new Context(),
         } = this.#settings;
 
         const finalUrl = buildTestUrl(hostname, url, searchParams);

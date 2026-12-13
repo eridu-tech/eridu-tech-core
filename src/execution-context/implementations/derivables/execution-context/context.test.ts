@@ -13,7 +13,7 @@ describe(
         let context: Context;
 
         beforeEach(() => {
-            context = new Context(new Map());
+            context = new Context();
         });
 
         describe("method: [Symbol.iterator]", () => {

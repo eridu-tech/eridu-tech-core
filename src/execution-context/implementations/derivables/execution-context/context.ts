@@ -3,8 +3,7 @@
  */
 
 import { NotFoundExecutionContextError } from "@/execution-context/contracts/execution-context.errors.js";
-import { ToContextEntryIterable } from "@/execution-context/implementations/derivables/execution-context/to-context-entry-iterable.js";
-import { ToOptionsIterable } from "@/execution-context/implementations/derivables/execution-context/to-options-iterable.js";
+import { TokenMap } from "@/execution-context/implementations/derivables/execution-context/token-map.js";
 import {
     callInvocable,
     isInvocable,
@@ -14,6 +13,7 @@ import {
 } from "@/utilities/_module-exports.js";
 
 import type {
+    ContainsPredicate,
     ContextEntry,
     ContextToken,
     DecrementSettings,
@@ -21,41 +21,48 @@ import type {
     IncrementSettings,
     PutDecrementSettings,
     PutIncrementSettings,
+    WhenInvocable,
 } from "@/execution-context/contracts/_module-exports.js";
-import type {
-    Invocable,
-    Lazyable,
-    Option,
-} from "@/utilities/_module-exports.js";
+import type { Lazyable, Option } from "@/utilities/_module-exports.js";
 
 /**
  * @internal
  */
 export class Context implements IContext {
-    static copy(iterable: Iterable<ContextEntry>): IContext {
-        return new Context(new Map(new ToOptionsIterable(iterable)));
+    static copy(iterable: Iterable<ContextEntry> = []): IContext {
+        return new Context(
+            new TokenMap(
+                Array.from(iterable, ([token, value]): ContextEntry => [
+                    token,
+                    optionSome(value),
+                ]),
+            ),
+        );
     }
 
-    readonly #map: Map<ContextToken, Option>;
+    readonly #map: TokenMap<unknown, Option>;
 
-    constructor(map: Map<ContextToken, Option>) {
+    constructor(map = new TokenMap<ContextToken, Option>([])) {
         this.#map = map;
     }
 
     *[Symbol.iterator](): Iterator<ContextEntry> {
-        yield* new ToContextEntryIterable(this.#map);
+        for (const [token, option] of this.#map) {
+            if (option.type === OPTION.SOME) {
+                yield [token, option.value];
+            }
+        }
     }
 
     contains<TValue>(
         token: ContextToken<Array<TValue>>,
-        matchValue:
-            NoInfer<TValue> | Invocable<[value: NoInfer<TValue>], boolean>,
+        matchValue: NoInfer<TValue> | ContainsPredicate<TValue>,
     ): boolean {
         const arr = this.get(token);
         if (arr === null) {
             return false;
         }
-        let predicate: Invocable<[value: NoInfer<TValue>], boolean>;
+        let predicate: ContainsPredicate<TValue>;
         if (!isInvocable(matchValue)) {
             const value = matchValue;
             predicate = (item_) => item_ === value;
@@ -221,13 +228,13 @@ export class Context implements IContext {
     }
 
     remove<TValue>(token: ContextToken<TValue>): IContext {
-        this.#map.delete(token);
+        this.#map.remove(token);
         return this;
     }
 
     when(
         condition: Lazyable<boolean>,
-        ...invocables: Array<Invocable<[context: IContext], IContext>>
+        ...invocables: Array<WhenInvocable>
     ): IContext {
         if (resolveLazyable(condition)) {
             for (const invocable of invocables) {

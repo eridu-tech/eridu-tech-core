@@ -9,6 +9,7 @@ import { NoOpContext } from "@/execution-context/implementations/derivables/exec
 import { callInvocable, isAsyncIterable } from "@/utilities/_module-exports.js";
 
 import type {
+    ContainsPredicate,
     ContextEntry,
     ContextToken,
     DecrementSettings,
@@ -67,8 +68,7 @@ export class ExecutionContext implements IExecutionContext {
 
     contains<TValue>(
         token: ContextToken<Array<TValue>>,
-        matchValue:
-            NoInfer<TValue> | Invocable<[value: NoInfer<TValue>], boolean>,
+        matchValue: NoInfer<TValue> | ContainsPredicate<TValue>,
     ): boolean {
         return this.#current.contains(token, matchValue);
     }
@@ -167,7 +167,7 @@ export class ExecutionContext implements IExecutionContext {
     #snapshot(): IContext {
         const currentContext = this.#executionContextStorage.get();
         if (currentContext === null) {
-            return new Context(new Map());
+            return new Context();
         }
         return Context.copy(currentContext);
     }

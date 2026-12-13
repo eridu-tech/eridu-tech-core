@@ -6,6 +6,7 @@ import { NotFoundExecutionContextError } from "@/execution-context/contracts/exe
 import { resolveLazyable } from "@/utilities/_module-exports.js";
 
 import type {
+    ContainsPredicate,
     ContextEntry,
     ContextToken,
     DecrementSettings,
@@ -13,8 +14,9 @@ import type {
     IncrementSettings,
     PutDecrementSettings,
     PutIncrementSettings,
+    WhenInvocable,
 } from "@/execution-context/contracts/_module-exports.js";
-import type { Invocable, Lazyable } from "@/utilities/_module-exports.js";
+import type { Lazyable } from "@/utilities/_module-exports.js";
 
 /**
  * @internal
@@ -24,8 +26,7 @@ export class NoOpContext implements IContext {
 
     contains<TValue>(
         _token: ContextToken<Array<TValue>>,
-        _matchValue:
-            NoInfer<TValue> | Invocable<[value: NoInfer<TValue>], boolean>,
+        _matchValue: NoInfer<TValue> | ContainsPredicate<TValue>,
     ): boolean {
         return false;
     }
@@ -122,7 +123,7 @@ export class NoOpContext implements IContext {
 
     when(
         _condition: Lazyable<boolean>,
-        ..._invocables: Array<Invocable<[context: IContext], IContext>>
+        ..._invocables: Array<WhenInvocable>
     ): IContext {
         return this;
     }

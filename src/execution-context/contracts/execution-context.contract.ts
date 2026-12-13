@@ -137,6 +137,19 @@ export type PutDecrementSettings = DecrementSettings & {
 export type ContextEntry = [token: ContextToken, value: unknown];
 
 /**
+ * Predicate used by `contains()` to test array items against a condition.
+ *
+ * @typeParam TValue - The type of the array item.
+ *
+ * IMPORT_PATH: `"eridu-tech/execution-context/contracts"`
+ * @group Contracts
+ */
+export type ContainsPredicate<TValue> = Invocable<
+    [value: NoInfer<TValue>],
+    boolean
+>;
+
+/**
  *
  * Read-only contract for accessing execution context values.
  *
@@ -158,8 +171,7 @@ export type IReadableContext = Iterable<ContextEntry> & {
      */
     contains<TValue>(
         token: ContextToken<Array<TValue>>,
-        matchValue:
-            NoInfer<TValue> | Invocable<[value: NoInfer<TValue>], boolean>,
+        matchValue: NoInfer<TValue> | ContainsPredicate<TValue>,
     ): boolean;
 
     /**
@@ -218,6 +230,12 @@ export type IReadableContext = Iterable<ContextEntry> & {
      */
     getOrFail<TValue>(token: ContextToken<TValue>): TValue;
 };
+
+/**
+ * IMPORT_PATH: `"eridu-tech/execution-context/contracts"`
+ * @group Contracts
+ */
+export type WhenInvocable = Invocable<[context: IContext], IContext>;
 
 /**
  *
@@ -306,7 +324,7 @@ export type IWritableContext = {
      */
     putPush<TValue>(
         token: ContextToken<Array<TValue>>,
-        ...values: Array<NoInfer<TValue>>
+        ...values: NoInfer<Array<TValue>>
     ): IContext;
 
     /**
@@ -396,7 +414,7 @@ export type IWritableContext = {
      */
     when(
         condition: Lazyable<boolean>,
-        ...invocables: Array<Invocable<[context: IContext], IContext>>
+        ...invocables: Array<WhenInvocable>
     ): IContext;
 };
 
