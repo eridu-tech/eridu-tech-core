@@ -1,15 +1,23 @@
 import { Redis } from "ioredis";
 
-import { defineProviderFactory } from "@/di/contracts/_module-exports.js";
-
 import type { RedisOptions } from "ioredis";
 
 import type { ProviderFactory } from "@/di/contracts/_module-exports.js";
 
+/**
+ * The tokens exposed by {@link redisProvider}.
+ *
+ * IMPORT_PATH: `"eridu-tech/infra/redis-provider"`
+ * @group Implementations
+ */
+export type RedisExports = {
+    redis: Redis;
+};
+
 export function redisProvider(
     settings: RedisOptions = {},
-): ProviderFactory<{ redis: Redis }> {
-    return defineProviderFactory((container) => {
+): ProviderFactory<RedisExports> {
+    return (container) => {
         return {
             redis: container.registerValue({
                 label: Redis.name,
@@ -22,5 +30,5 @@ export function redisProvider(
                 },
             }),
         };
-    });
+    };
 }

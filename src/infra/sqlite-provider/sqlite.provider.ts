@@ -1,7 +1,5 @@
 import Sqlite from "better-sqlite3";
 
-import { defineProviderFactory } from "@/di/contracts/_module-exports.js";
-
 import type {
     Database as SqliteDatabase,
     Options as SqliteOptions,
@@ -13,11 +11,21 @@ export type SqliteProviderSettings = SqliteOptions & {
     filename?: string | Buffer;
 };
 
+/**
+ * The tokens exposed by {@link sqliteProvider}.
+ *
+ * IMPORT_PATH: `"eridu-tech/infra/sqlite-provider"`
+ * @group Implementations
+ */
+export type SqliteExports = {
+    sqlite: SqliteDatabase;
+};
+
 export function sqliteProvider(
     settings: SqliteProviderSettings = {},
-): ProviderFactory<{ sqlite: SqliteDatabase }> {
+): ProviderFactory<SqliteExports> {
     const { filename, ...rest } = settings;
-    return defineProviderFactory((container) => {
+    return (container) => {
         return {
             sqlite: container.registerValue({
                 label: Sqlite.name,
@@ -27,5 +35,5 @@ export function sqliteProvider(
                 },
             }),
         };
-    });
+    };
 }

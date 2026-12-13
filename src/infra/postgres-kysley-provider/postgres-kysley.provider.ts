@@ -1,7 +1,5 @@
 import { Kysely, PostgresDialect } from "kysely";
 
-import { defineProviderFactory } from "@/di/contracts/_module-exports.js";
-
 import type { KyselyConfig, PostgresDialectConfig } from "kysely";
 import type { Pool } from "pg";
 
@@ -19,11 +17,21 @@ export type PostgresKysleyProviderSettings = Omit<KyselyConfig, "dialect"> & {
     dialectSettings?: Omit<PostgresDialectConfig, "pool">;
 };
 
-export function postgresKysleyProvider<TDatabase = unknown>(
+/**
+ * The tokens exposed by {@link postgresKysleyProvider}.
+ *
+ * IMPORT_PATH: `"eridu-tech/infra/postgres-kysley-provider"`
+ * @group Implementations
+ */
+export type PostgresKysleyExports<TDatabase = any> = {
+    postgresKysley: Kysely<TDatabase>;
+};
+
+export function postgresKysleyProvider<TDatabase = any>(
     settings: WithTokenDeps<PostgresKysleyProviderSettings, "postgres">,
-): ProviderFactory<{ postgresKysley: Kysely<TDatabase> }> {
+): ProviderFactory<PostgresKysleyExports<TDatabase>> {
     const { postgres, dialectSettings, ...rest } = settings;
-    return defineProviderFactory((container) => {
+    return (container) => {
         return {
             postgresKysley: container.registerFactory({
                 label: Kysely.name,
@@ -41,5 +49,5 @@ export function postgresKysleyProvider<TDatabase = unknown>(
                 },
             }),
         };
-    });
+    };
 }

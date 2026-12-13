@@ -1,7 +1,5 @@
 import { Cluster } from "ioredis";
 
-import { defineProviderFactory } from "@/di/contracts/_module-exports.js";
-
 import type { ClusterNode, ClusterOptions } from "ioredis";
 
 import type { ProviderFactory } from "@/di/contracts/_module-exports.js";
@@ -10,11 +8,21 @@ export type RedisClusterProviderSettings = ClusterOptions & {
     startupNodes: Array<ClusterNode>;
 };
 
+/**
+ * The tokens exposed by {@link redisClusterProvider}.
+ *
+ * IMPORT_PATH: `"eridu-tech/infra/redis-cluster-provider"`
+ * @group Implementations
+ */
+export type RedisClusterExports = {
+    redis: Cluster;
+};
+
 export function redisClusterProvider(
     settings: RedisClusterProviderSettings,
-): ProviderFactory<{ redis: Cluster }> {
+): ProviderFactory<RedisClusterExports> {
     const { startupNodes, ...rest } = settings;
-    return defineProviderFactory((container) => {
+    return (container) => {
         return {
             redis: container.registerValue({
                 label: Cluster.name,
@@ -30,5 +38,5 @@ export function redisClusterProvider(
                 },
             }),
         };
-    });
+    };
 }

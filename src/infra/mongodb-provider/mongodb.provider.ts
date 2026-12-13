@@ -1,7 +1,5 @@
 import { MongoClient } from "mongodb";
 
-import { defineProviderFactory } from "@/di/contracts/_module-exports.js";
-
 import type { MongoClientOptions } from "mongodb";
 
 import type { ProviderFactory } from "@/di/contracts/_module-exports.js";
@@ -17,11 +15,21 @@ export type MongodbProviderSettings = Partial<MongoClientOptions> & {
     eagerConnect?: boolean;
 };
 
+/**
+ * The tokens exposed by {@link mongodbProvider}.
+ *
+ * IMPORT_PATH: `"eridu-tech/infra/mongodb-provider"`
+ * @group Implementations
+ */
+export type MongodbExports = {
+    mongodb: MongoClient;
+};
+
 export function mongodbProvider(
     settings: MongodbProviderSettings,
-): ProviderFactory<{ mongodb: MongoClient }> {
+): ProviderFactory<MongodbExports> {
     const { url, eagerConnect = true, ...rest } = settings;
-    return defineProviderFactory((container) => {
+    return (container) => {
         return {
             mongodb: container.registerValue({
                 label: MongoClient.name,
@@ -36,5 +44,5 @@ export function mongodbProvider(
                 },
             }),
         };
-    });
+    };
 }

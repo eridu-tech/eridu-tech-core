@@ -1,7 +1,5 @@
 import { Kysely, SqliteDialect } from "kysely";
 
-import { defineProviderFactory } from "@/di/contracts/_module-exports.js";
-
 import type { Database as SqliteDatabase } from "better-sqlite3";
 import type { KyselyConfig, SqliteDialectConfig } from "kysely";
 
@@ -19,11 +17,21 @@ export type SqliteKysleyProviderSettings = Omit<KyselyConfig, "dialect"> & {
     dialectSettings?: Omit<SqliteDialectConfig, "database">;
 };
 
-export function sqliteKysleyProvider<TDatabase = unknown>(
+/**
+ * The tokens exposed by {@link sqliteKysleyProvider}.
+ *
+ * IMPORT_PATH: `"eridu-tech/infra/sqlite-kysley-provider"`
+ * @group Implementations
+ */
+export type SqliteKysleyExports<TDatabase = any> = {
+    sqliteKysley: Kysely<TDatabase>;
+};
+
+export function sqliteKysleyProvider<TDatabase = any>(
     settings: WithTokenDeps<SqliteKysleyProviderSettings, "sqlite">,
-): ProviderFactory<{ sqliteKysley: Kysely<TDatabase> }> {
+): ProviderFactory<SqliteKysleyExports<TDatabase>> {
     const { sqlite, dialectSettings, ...rest } = settings;
-    return defineProviderFactory((container) => {
+    return (container) => {
         return {
             sqliteKysley: container.registerFactory({
                 label: Kysely.name,
@@ -41,5 +49,5 @@ export function sqliteKysleyProvider<TDatabase = unknown>(
                 },
             }),
         };
-    });
+    };
 }
