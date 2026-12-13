@@ -9,6 +9,10 @@ import {
 import { MemoryCacheAdapter } from "@/cache/implementations/adapters/memory-cache-adapter/_module-exports.js";
 import { Cache } from "@/cache/implementations/derivables/_module-exports.js";
 import { cacheTestSuite } from "@/cache/implementations/test-utilities/_module-exports.js";
+import { NoOpLockAdapter } from "@/lock/implementations/adapters/no-op-lock-adapter/_module-exports.js";
+import { LockFactory } from "@/lock/implementations/derivables/_module-exports.js";
+import { Lock } from "@/lock/implementations/derivables/lock-factory/lock.js";
+import { TimeSpan } from "@/time-span/implementations/_module-exports.js";
 
 import type { ICacheAdapter } from "@/cache/contracts/_module-exports.js";
 
@@ -25,6 +29,45 @@ describe(
             beforeEach,
             expect,
             describe,
+        });
+
+        describe("Lock usage:", () => {
+            beforeEach(() => {
+                vi.restoreAllMocks();
+            });
+
+            test("Should call LockFactory.create method when key is missing during getOrPut", async () => {
+                const createSpy = vi.spyOn(LockFactory.prototype, "create");
+                const cache = new Cache({
+                    adapter: new MemoryCacheAdapter(),
+                    lockFactory: new LockFactory({
+                        adapter: new NoOpLockAdapter(),
+                    }),
+                });
+                const key = "a";
+                const value = "value";
+
+                await cache.getOrPut(key, () => value);
+
+                expect(createSpy).toHaveBeenCalledExactlyOnceWith(key, {
+                    ttl: expect.any(TimeSpan) as TimeSpan,
+                });
+            });
+            test("Should call Lock.acquire method when key is missing during getOrPut", async () => {
+                const acquireSpy = vi.spyOn(Lock.prototype, "acquire");
+                const cache = new Cache({
+                    adapter: new MemoryCacheAdapter(),
+                    lockFactory: new LockFactory({
+                        adapter: new NoOpLockAdapter(),
+                    }),
+                });
+                const key = "a";
+                const value = "value";
+
+                await cache.getOrPut(key, () => value);
+
+                expect(acquireSpy).toHaveBeenCalledOnce();
+            });
         });
 
         describe("Unexpected adapter error handling:", () => {
