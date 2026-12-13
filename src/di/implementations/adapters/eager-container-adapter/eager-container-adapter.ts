@@ -9,7 +9,6 @@ import type {
     DiToken,
     IContainerAdapter,
     RegisterFactoryAdapterSettings,
-    ToTokenDeps,
 } from "@/di/contracts/_module-exports.js";
 
 /**
@@ -17,15 +16,12 @@ import type {
  * @group Adapters
  */
 export class EagerContainerAdapter implements IContainerAdapter {
-    #registeredFactories: Map<
-        DiToken,
-        RegisterFactoryAdapterSettings<unknown, Deps>
-    > = new Map();
-    readonly #values: Map<DiToken, unknown> = new Map();
-    readonly #DiTokenToArgMap: Map<DiToken, Map<DiToken, string>> = new Map();
+    #registeredFactories = new Map<DiToken, RegisterFactoryAdapterSettings>();
+    readonly #values = new Map<DiToken, unknown>();
+    readonly #diTokenToArgMap = new Map<DiToken, Map<DiToken, string>>();
 
     resolve<TService>(token: DiToken<TService>): TService | null {
-        if (this.#hasValue(token) === false) {
+        if (!this.#hasValue(token)) {
             return null;
         }
         return this.#unsafeConvert(this.#getValue(token));
@@ -37,11 +33,11 @@ export class EagerContainerAdapter implements IContainerAdapter {
         const _settings = settings as RegisterFactoryAdapterSettings;
 
         this.#registeredFactories.set(_settings.token, _settings);
-        this.#registerDiTokenToArgsMap(_settings)
+        this.#registerDiTokenToArgsMap(_settings);
     }
 
-    #registerDiTokenToArgsMap( settings:RegisterFactoryAdapterSettings){
-           const args: [string, DiToken][] = Object.entries(settings.deps);
+    #registerDiTokenToArgsMap(settings: RegisterFactoryAdapterSettings) {
+        const args: Array<[string, DiToken]> = Object.entries(settings.deps);
         const reversedArgs = new Map<DiToken, string>();
 
         for (const [currentKey, diToken] of args) {
@@ -60,7 +56,7 @@ export class EagerContainerAdapter implements IContainerAdapter {
             reversedArgs.set(diToken, currentKey);
         }
 
-        this.#DiTokenToArgMap.set(settings.token, reversedArgs);
+        this.#diTokenToArgMap.set(settings.token, reversedArgs);
     }
 
     #addFactoriesForMissingNoneOptionalDependency() {
@@ -160,7 +156,7 @@ export class EagerContainerAdapter implements IContainerAdapter {
     deInit(): void {
         this.#values.clear();
         this.#registeredFactories.clear();
-        this.#DiTokenToArgMap.clear();
+        this.#diTokenToArgMap.clear();
     }
 
     #unsafeConvert<TService>(value: unknown): TService {
@@ -173,7 +169,7 @@ export class EagerContainerAdapter implements IContainerAdapter {
         unknown,
         Partial<Record<string, unknown>>
     > {
-        if (this.#registeredFactories.has(factoryToken) === false) {
+        if (!this.#registeredFactories.has(factoryToken)) {
             throw UnexpectedError.create(
                 "factory is not registered",
                 factoryToken,
@@ -201,7 +197,7 @@ export class EagerContainerAdapter implements IContainerAdapter {
     }
 
     #getValue(token: DiToken): unknown {
-        if (this.#values.has(token) === false) {
+        if (!this.#values.has(token)) {
             throw UnexpectedError.create("uninitialized value", token);
         }
         return this.#values.get(token);
@@ -225,24 +221,24 @@ export class EagerContainerAdapter implements IContainerAdapter {
         >,
         depsToken: DiToken,
     ): string {
-        if (this.#DiTokenToArgMap.has(factoryAdapter.token) === false) {
+        if (!this.#diTokenToArgMap.has(factoryAdapter.token)) {
             throw UnexpectedError.create(
                 "argument map is missing for factory",
                 factoryAdapter.token,
             );
         }
-        const factoryDiToArgsMap = this.#DiTokenToArgMap.get(
+        const factoryDiToArgsMap = this.#diTokenToArgMap.get(
             factoryAdapter.token,
         );
 
-        if (factoryDiToArgsMap instanceof Map === false) {
+        if (!(factoryDiToArgsMap instanceof Map)) {
             throw UnexpectedError.create(
                 "argument map for factory is invalid",
                 factoryAdapter.token,
             );
         }
 
-        if (factoryDiToArgsMap.has(depsToken) === false) {
+        if (!factoryDiToArgsMap.has(depsToken)) {
             throw UnexpectedError.create(
                 "argument name is missing for dependency",
                 depsToken,
@@ -266,7 +262,7 @@ export class EagerContainerAdapter implements IContainerAdapter {
             unknown,
             Partial<Record<string, unknown>>
         >,
-    ): { [arg: string]: unknown } {
+    ): Record<string, unknown> {
         const values = this.#getDependencies(factoryAdapter).map(
             (depsToken) => {
                 const argStr = this.#getArgStr(factoryAdapter, depsToken);
