@@ -1,7 +1,3 @@
-import type {
-    HttpHandlerArgs,
-    IHttpRes,
-} from "eridu-tech/http-router/contracts";
+import { HttpRes } from "eridu-tech/http-router";
 
-async ({ html }: HttpHandlerArgs): Promise<IHttpRes> => html("<h1>Title</h1>");
-// Content-Type: text/html
+export const handler = async () => HttpRes.html("<h1>Title</h1>");

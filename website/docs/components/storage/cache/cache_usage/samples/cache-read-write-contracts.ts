@@ -3,7 +3,7 @@ import { Cache } from "eridu-tech/cache";
 import { MemoryCacheAdapter } from "eridu-tech/cache/memory-cache-adapter";
 
 async function readingFunc(cache: IReadableCache): Promise<void> {
-    // You cannot access write methods like put, add and update
+    // You cannot access write methods like put or getOrPut
     // You will get typescript error if you try
 
     console.log("reading only:", await cache.get("a"));
@@ -11,7 +11,7 @@ async function readingFunc(cache: IReadableCache): Promise<void> {
 async function manipulatingFunc(cache: ICache): Promise<void> {
     // You will get typescript error if you try
 
-    await cache.add("a", 1);
+    await cache.put("a", 1);
     console.log("writing and reading:", await cache.get("a"));
 }
 

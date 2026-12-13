@@ -11,7 +11,6 @@ keywords:
     - withCachePrefix
     - withCacheJitter
     - withCacheSchema
-    - withCacheWriteLock
 ---
 
 # Cache Plugins
@@ -37,11 +36,8 @@ The plugin prefixes keys for the following methods:
 | ---------------- | ------------------------ | --------------------------- |
 | `get`            | Second argument (`key`)  | `prefix + key`              |
 | `getAndRemove`   | Second argument (`key`)  | `prefix + key`              |
-| `add`            | Second argument (`key`)  | `prefix + key`              |
-| `getOrAdd`       | Second argument (`key`)  | `prefix + key`              |
+| `getOrPut`       | Second argument (`key`)  | `prefix + key`              |
 | `put`            | Second argument (`key`)  | `prefix + key`              |
-| `update`         | Second argument (`key`)  | `prefix + key`              |
-| `increment`      | Second argument (`key`)  | `prefix + key`              |
 | `removeMany`     | Second argument (`keys`) | `keys.map(k => prefix + k)` |
 | `removeByPrefix` | Second argument (`key`)  | `prefix + key`              |
 
@@ -85,7 +81,7 @@ The `removeMany` method receives an array of keys. The plugin maps over the arra
 
 ## withCacheJitter plugin
 
-The Cache jitter plugin adds random jitter to TTL values on cache `add` and `put` operations. Applying jitter to TTLs helps prevent cache stampedes (thundering-herd problems) by staggering the expiration times of cache entries that were originally created with the same TTL.
+The Cache jitter plugin adds random jitter to TTL values on cache `put` and `getOrPut` operations. Applying jitter to TTLs helps prevent cache stampedes (thundering-herd problems) by staggering the expiration times of cache entries that were originally created with the same TTL.
 
 ### Use cases
 
@@ -95,15 +91,14 @@ The Cache jitter plugin adds random jitter to TTL values on cache `add` and `put
 
 ### How it works
 
-The `withCacheJitter` function returns a [`PluginFn`](/docs/components/foundation/middleware) that calls `enhance` on the `add` and `put` methods of the adapter. When either method is invoked, the plugin intercepts the call, applies a random jitter factor to the TTL, and forwards the modified arguments to the original method.
+The `withCacheJitter` function returns a [`PluginFn`](/docs/components/foundation/middleware) that calls `enhance` on the `put` and `getOrPut` methods of the adapter. When either method is invoked, the plugin intercepts the call, applies a random jitter factor to the TTL, and forwards the modified arguments to the original method.
 
 The jitter is calculated as a random percentage of the original TTL. For example, with the default `defaultJitter` of `0.2` (20 %), a TTL of 60 seconds will be randomly adjusted to somewhere between 48 and 72 seconds.
 
 | Method     | TTL argument   | Behaviour                        |
 | ---------- | -------------- | -------------------------------- |
-| `add`      | Third argument | Applies random jitter to the TTL |
-| `add`      | Third argument | Applies random jitter to the TTL |
-| `getOrAdd` | Third argument | Applies random jitter to the TTL |
+| `put`      | Third argument | Applies random jitter to the TTL |
+| `getOrPut` | Third argument | Applies random jitter to the TTL |
 
 ### Usage
 
@@ -123,57 +118,4 @@ Because `withPlugin` uses `enhance` under the hood, the same edge case applies: 
 
 :::info
 For more information about the `withPlugin` function and applying plugins to adapters, see the [Middleware plugin](/docs/components/foundation/middleware/#plugin) documentation.
-:::
-
-## withCacheWriteLock plugin
-
-The Cache write lock plugin acquires a distributed lock before executing mutating cache operations. It wraps write operations (`add`, `put`, `update`, `increment`, `getAndRemove`, `removeMany`) with a lock acquired via an [`ILockFactory`](/docs/components/concurrency/lock/lock_usage), ensuring that concurrent writes to the same cache entry are serialised.
-
-### Use cases
-
-- **Concurrency control** — Prevent race conditions when multiple processes write to the same cache key
-- **Distributed environments** — Coordinate writes across multiple application instances
-- **Critical sections** — Ensure exclusive access for read-modify-write operations like `increment` and `update`
-- **Batch safety** — Serialise operations on multiple keys in `removeMany`
-
-### How it works
-
-The `withCacheWriteLock` function returns a [`PluginFn`](/docs/components/foundation/middleware) that calls `enhance` on the selected mutating methods of the adapter. When an enhanced method is invoked, the plugin acquires a lock keyed by the cache key (or keys, for `removeMany`) before executing the operation. The lock is released automatically after the operation completes.
-
-The lock key is derived directly from the cache key, ensuring that concurrent writes to the same cache entry are serialised while writes to different entries can proceed in parallel.
-
-By default, all mutating methods are protected:
-
-| Method         | Lock key source | Behaviour                                     |
-| -------------- | --------------- | --------------------------------------------- |
-| `add`          | Single key      | Acquires lock for the key before adding       |
-| `getOrAdd`     | Single key      | Acquires lock for the key before adding       |
-| `put`          | Single key      | Acquires lock for the key before putting      |
-| `update`       | Single key      | Acquires lock for the key before updating     |
-| `increment`    | Single key      | Acquires lock for the key before incrementing |
-| `getAndRemove` | Single key      | Acquires lock for the key before removing     |
-| `removeMany`   | Multiple keys   | Acquires locks for each key sequentially      |
-
-Read-only methods (`get`, `removeAll`, `removeByPrefix`) are unaffected.
-
-### Usage
-
-```ts file=./samples/with-cache-write-lock.ts
-
-```
-
-### Settings
-
-| Option        | Type                               | Default                                                               | Description                                        |
-| ------------- | ---------------------------------- | --------------------------------------------------------------------- | -------------------------------------------------- |
-| `lockFactory` | `ILockFactory`                     | _(required)_                                                          | A factory that creates named locks                 |
-| `onlyMethods` | `Array<WithCacheWriteLockMethods>` | `["getAndRemove", "add", "put", "update", "increment", "removeMany"]` | The subset of methods to protect with a write lock |
-
-:::danger
-Because `withPlugin` uses `enhance` under the hood, the same edge case applies: if one enhanced method internally calls another enhanced method via `this`, the middleware will apply **twice**. Be mindful of inter-method calls when applying plugins that enhance multiple methods on the same instance.
-:::
-
-:::info
-For more information about the `withPlugin` function and applying plugins to adapters, see the [Middleware plugin](/docs/components/foundation/middleware/#plugin) documentation.
-For more information about lock factories, see the [Lock](/docs/components/concurrency/lock/lock_usage) documentation.
 :::

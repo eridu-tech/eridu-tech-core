@@ -96,7 +96,8 @@ You can conditionally update the context:
 The library includes several contracts that separate concerns for different use cases:
 
 - `IReadableContext`: Read-only access to context values (safe for consumers that should not mutate context).
-- `IContext`: Adds all mutation methods (put, update, remove, etc.) for full context management.
+- `IWritableContext`: The write side of the context: `add`, `put`, `update`, `remove`, the increment/decrement helpers, the push helpers, and `when()`. Every method returns `IContext`, so calls stay chainable.
+- `IContext`: `IReadableContext & IWritableContext`, for full context management.
 - `IExecutionContextBase`: Adds execution boundary methods (run, bind, runStream) for context propagation and isolation.
 - `IExecutionContext`: Combines all of the above for complete context management and execution.
 
@@ -106,7 +107,7 @@ The library includes several contracts that separate concerns for different use 
 - `bind(fn)` — Returns a new function that, when called, executes the original function within the captured context.
 - `runStream(iterable)` — Wraps an `Iterable` or `AsyncIterable` so the iterable's own code executes within a snapshot of the captured context.
 
-#### `IContext`
+#### `IWritableContext`
 
 - `add(token, value)` — Adds a value only if it doesn't already exist. No-op if the key exists.
 - `put(token, value)` — Sets or overwrites a value for the token.

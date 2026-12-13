@@ -1,10 +1,7 @@
 import { KyselyCacheAdapter } from "eridu-tech/cache/kysely-cache-adapter";
 import { Pool } from "pg";
 import { Kysely, PostgresDialect } from "kysely";
-import {
-    createTransactionContext,
-    serde,
-} from "./kysely-cache-adapter-setup.js";
+import { serde } from "./kysely-cache-adapter-setup.js";
 
 const database = new Pool({
     database: "DATABASE_NAME",
@@ -20,9 +17,8 @@ const kysely = new Kysely<any>({
         pool: database,
     }),
 });
-const transactionContext = createTransactionContext(kysely);
 const kyselyCacheAdapter = new KyselyCacheAdapter({
-    transactionContext,
+    database: kysely,
     serde,
 });
 

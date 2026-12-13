@@ -1,10 +1,7 @@
 import { z } from "zod";
-import type {
-    HttpHandlerArgs,
-    IHttpRes,
-} from "eridu-tech/http-router/contracts";
+import { HttpRes } from "eridu-tech/http-router";
 
 const responseSchema = z.object({ name: z.string() });
 
-async ({ json }: HttpHandlerArgs): Promise<IHttpRes> =>
-    json({ name: "John" }, responseSchema);
+export const handler = async () =>
+    HttpRes.json({ name: "John" }, responseSchema);

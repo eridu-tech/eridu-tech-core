@@ -1,8 +1,15 @@
+import { ExecutionContext } from "eridu-tech/execution-context";
+import { AlsExecutionContextAdapter } from "eridu-tech/execution-context/als-execution-context-adapter";
 // src/index.ts
-import { HttpRouter, defaultHttpRouterAdapter } from "eridu-tech/http-router";
+import {
+    HttpRes,
+    HttpRouter,
+    defaultHttpRouterAdapter,
+} from "eridu-tech/http-router";
 import { serve } from "@hono/node-server";
 
 const router = new HttpRouter({
+    executionContext: new ExecutionContext(new AlsExecutionContextAdapter()),
     router: defaultHttpRouterAdapter(),
     baseUrl: "/api",
 });
@@ -12,7 +19,7 @@ router.endpoint({
     method: ["GET", "HEAD", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"],
     handler: (args) => {
         const { name } = args.req.params();
-        return args.text(
+        return HttpRes.text(
             [
                 `METHOD: ${args.req.method},`,
                 "Hello from Next.js",

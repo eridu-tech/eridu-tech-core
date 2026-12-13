@@ -1,9 +1,7 @@
-import type {
-    HttpHandlerArgs,
-    IHttpRes,
-} from "eridu-tech/http-router/contracts";
+import { HttpRes } from "eridu-tech/http-router";
 
-async ({ res }: HttpHandlerArgs): Promise<IHttpRes> => {
+export const handler = async () => {
+    const res = HttpRes.create();
     if (res.hasCookies("session")) {
         res.removeCookie("session");
     }

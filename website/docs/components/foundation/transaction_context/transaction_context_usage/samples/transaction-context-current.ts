@@ -13,10 +13,12 @@ console.log(transactionContext.current); // The base client
 
 await createUser("1");
 
-await transactionContext.run(async () => {
-    // A transaction is active, so the transaction-scoped client is used
-    console.log(transactionContext.current); // The transaction-scoped client
+await transactionContext.run({
+    scope: async () => {
+        // A transaction is active, so the transaction-scoped client is used
+        console.log(transactionContext.current); // The transaction-scoped client
 
-    // The very same function now takes part in the transaction
-    await createUser("2");
+        // The very same function now takes part in the transaction
+        await createUser("2");
+    },
 });

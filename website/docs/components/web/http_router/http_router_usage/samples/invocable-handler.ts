@@ -1,16 +1,17 @@
-import {
-    type IHttpHandlerObject,
-    type HttpHandlerArgs,
-    type IHttpRes,
-} from "eridu-tech/http-router/contracts";
+import { HttpRes } from "eridu-tech/http-router";
 import { router } from "./http-router-initial-config.js";
+
+import type {
+    IHttpHandlerObject,
+    HttpHandlerArgs,
+    IHttpRes,
+} from "eridu-tech/http-router/contracts";
 
 class GreetingHandler implements IHttpHandlerObject {
     constructor(private readonly greeting: string) {}
 
-    invoke(args: HttpHandlerArgs): IHttpRes {
-        const { text } = args;
-        return text(this.greeting);
+    invoke(_args: HttpHandlerArgs): IHttpRes {
+        return HttpRes.text(this.greeting);
     }
 }
 

@@ -14,7 +14,7 @@ keywords:
 
 # DI Integration
 
-The `fileStorageResolverDiFactory` function creates an [`IFileStorageResolver`](../file_storage_resolver/index.md) whose underlying resolver is resolved from a [DI container](../../../foundation/di/index.md).
+The `ProxyFileStorageResolver` class creates an [`IFileStorageResolver`](../file_storage_resolver/index.md) whose underlying resolver is resolved from a [DI container](../../../foundation/di/index.md) through its `get` callback.
 
 The returned proxy implements both `IFileStorageResolver` and `IFileStorage`:
 
@@ -25,7 +25,7 @@ The proxy is wired to the container during `container.init()`. Create it **befor
 
 ## Initial configuration
 
-Set up the memory and filesystem file-storage adapters, create the container, then register the `FileStorageResolver` and wrap it with `fileStorageResolverDiFactory`:
+Set up the memory and filesystem file-storage adapters, create the container, then register the `FileStorageResolver` and wrap it with `ProxyFileStorageResolver`:
 
 #### 1. Set up the memory file-storage adapter
 

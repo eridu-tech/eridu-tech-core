@@ -76,7 +76,7 @@ The after-commit middleware intercepts function calls and registers them to run 
 
 When no transaction is active, the wrapped function runs immediately, unless `runIfNoTransaction` is `false`, in which case it is discarded.
 
-When using a `TransactionContextResolver`, `afterCommit` can be called within a transaction started by any configured adapter, for example `resolver.use("primary").run(callback)` or `resolver.use("secondary").run(callback)`. The hook runs after the active transaction commits.
+When using a `TransactionContextResolver`, `afterCommit` can be called within a transaction started by any configured adapter, for example `resolver.use("primary").run({ scope })` or `resolver.use("secondary").run({ scope })`. The hook runs after the active transaction commits.
 
 ### Usage
 
@@ -93,6 +93,30 @@ Here is a complete list of settings for the [`withAfterCommitFactory`](https://e
 | Option               | Type      | Default | Description                                                                                                      |
 | -------------------- | --------- | ------- | ---------------------------------------------------------------------------------------------------------------- |
 | `runIfNoTransaction` | `boolean` | `true`  | Whether to invoke the wrapped function immediately when there is no active transaction, instead of discarding it |
+
+## withBeforeCommitFactory middleware
+
+The before-commit middleware registers the wrapped function to run before the active transaction commits, through `transactionContext.beforeCommit()`.
+
+```ts file=./samples/with-before-commit.ts
+
+```
+
+## withBeforeAbortFactory middleware
+
+The before-abort middleware registers the wrapped function to run before the active transaction aborts, through `transactionContext.beforeAbort()`.
+
+```ts file=./samples/with-before-abort.ts
+
+```
+
+## withAfterAbortFactory middleware
+
+The after-abort middleware registers the wrapped function to run after the active transaction aborts, through `transactionContext.afterAbort()`.
+
+```ts file=./samples/with-after-abort.ts
+
+```
 
 ## Further information
 

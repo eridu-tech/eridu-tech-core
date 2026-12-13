@@ -38,6 +38,23 @@ Here is a complete list of settings for the [`FileStorage`](https://eridu-tech.g
 Note the file object represents a reference to a file and doesnt create the real underlying file.
 :::
 
+### Flat key-based API
+
+Next to the `IFile` handle API, `IFileStorage` exposes the same operations directly by key:
+
+- **Read** — `getText`, `getTextOrFail`, `getBytes`, `getBytesOrFail`, `getArrayBuffer`, `getArrayBufferOrFail`, `getReadableStream`, `getReadableStreamOrFail`, `getMetadata`, `getMetadataOrFail`, `exists`, `missing`, `getPublicUrl` and `getSignedDownloadUrl(key, settings?)`. The non-`OrFail` variants return `null` when the key is missing; the `OrFail` variants throw `KeyNotFoundFileError`.
+- **Write** — `put(key, content)`, `putStream(key, stream)`, `copy(source, destination)`, `copyOrFail`, `move`, `moveOrFail`, `getSignedUploadUrl(key, settings?)`, `clear` and `removeMany(keys)`.
+
+Both APIs apply the same storage-level defaults and throw the same errors, so they behave identically:
+
+```ts file=./samples/file-storage-flat-api.ts
+
+```
+
+:::info
+`removeMany()` takes only keys. Pass `file.key` when you have an `IFile` value.
+:::
+
 ### Writing buffered files
 
 You can put a file. It upserts, so an existing file is overwritten:

@@ -1,39 +1,41 @@
+import { ExecutionContext } from "eridu-tech/execution-context";
+import { AlsExecutionContextAdapter } from "eridu-tech/execution-context/als-execution-context-adapter";
 import {
+    HttpRes,
     HttpRouter,
-    defaultHttpRouterAdapter,
     HttpReq,
+    defaultHttpRouterAdapter,
 } from "eridu-tech/http-router";
 import { describe, expect, test } from "vitest";
 
 describe("JSON body", () => {
-    test("should send JSON data", async () => {
+    test("should build and send the request", async () => {
         const router = new HttpRouter({
             router: defaultHttpRouterAdapter(),
+            executionContext: new ExecutionContext(
+                new AlsExecutionContextAdapter(),
+            ),
         });
 
         router.endpoint({
             url: "/users/:id",
             method: ["POST"],
-            handler: async ({ req, json }) =>
-                json({
+            handler: async ({ req }) =>
+                HttpRes.json({
                     params: req.params(),
                     body: await req.json(),
                 }),
         });
 
-        const httpReq = HttpReq.test({
-            method: "POST",
-            url: "/users/:id",
-            hostname: "https://api.example.com",
-            params: { id: "42" },
-            searchParams: { include: "profile", tags: ["a", "b"] },
-            headers: { authorization: "Bearer token" },
-            cookies: { session: "abc123" },
-            body: {
-                type: "application/json",
-                data: { name: "John" },
-            },
-        });
+        const httpReq = HttpReq.test("/users/:id")
+            .setMethod("POST")
+            .setHostname("https://api.example.com")
+            .addParam("id", "42")
+            .addSearchParams({ include: "profile" })
+            .addHeader("authorization", "Bearer token")
+            .addCookie("session", "abc123")
+            .setJson({ name: "John" })
+            .build();
 
         const response = await router.fetch(httpReq.webReq);
         expect(response.status).toBe(200);

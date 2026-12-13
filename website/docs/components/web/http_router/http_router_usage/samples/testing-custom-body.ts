@@ -1,30 +1,32 @@
+import { ExecutionContext } from "eridu-tech/execution-context";
+import { AlsExecutionContextAdapter } from "eridu-tech/execution-context/als-execution-context-adapter";
 import {
+    HttpRes,
     HttpRouter,
-    defaultHttpRouterAdapter,
     HttpReq,
+    defaultHttpRouterAdapter,
 } from "eridu-tech/http-router";
 import { describe, expect, test } from "vitest";
 
 describe("Custom body", () => {
-    test("should send raw data", async () => {
+    test("should build and send the request", async () => {
         const router = new HttpRouter({
             router: defaultHttpRouterAdapter(),
+            executionContext: new ExecutionContext(
+                new AlsExecutionContextAdapter(),
+            ),
         });
 
         router.endpoint({
             url: "/raw",
             method: ["POST"],
-            handler: async ({ req, text }) => text(await req.text()),
+            handler: async ({ req }) => HttpRes.text(await req.text()),
         });
 
-        const httpReq = HttpReq.test({
-            method: "POST",
-            url: "/raw",
-            body: {
-                type: "custom",
-                data: new Blob(["raw data"]),
-            },
-        });
+        const httpReq = HttpReq.test("/raw")
+            .setMethod("POST")
+            .setBody(new Blob(["raw data"]))
+            .build();
 
         const response = await router.fetch(httpReq.webReq);
         expect(response.status).toBe(200);

@@ -9,14 +9,14 @@ container.registerFactory({
     lifetime: LIFETIME.SINGLETON,
 });
 
-container.onInit({ db: Database }, async ({ db }) => {
+container.onAfterInit({ db: Database }, async ({ db }) => {
     // Runs when container.init() is called
     // The container resolves the tokens passed as deps before the hook runs
     await db.connect();
     console.log("Container initialized");
 });
 
-container.onDeInit({ db: Database }, async ({ db }) => {
+container.onBeforeDeInit({ db: Database }, async ({ db }) => {
     // Runs when container.deInit() is called
     await db.disconnect();
     console.log("Container deinitialized");
