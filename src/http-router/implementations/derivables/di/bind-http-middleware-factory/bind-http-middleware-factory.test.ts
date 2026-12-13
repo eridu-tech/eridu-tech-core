@@ -93,13 +93,46 @@ describe(
             const container = new Container({
                 adapter: new EagerContainerAdapter(),
             });
-            const resolveMiddleware = vi.fn<() => HttpMiddlewareFn>(() => {
-                return ({ next }: HttpMiddlewareArgs) => next();
+            const middleware: HttpMiddlewareFn = async ({ next }) => {
+                const response = await next();
+                return response.setHeader("X-Resolved", "yes");
+            };
+            const token = container.registerValue({
+                label: "httpMiddlewareFn",
+                value: middleware,
             });
-            const token = container.registerFactory({
-                label: "httpMiddlewareFnFactory",
-                deps: {},
-                factory: resolveMiddleware,
+            await container.init();
+
+            const resolveOrFailSpy = vi.spyOn(container, "resolveOrFail");
+
+            router.use(bindHttpMiddlewareFactory(container)(token));
+            router.endpoint({
+                url: "/users",
+                method: ["GET"],
+                handler: () => HttpRes.text("ok"),
+            });
+
+            const firstResponse = await router.fetch(
+                new Request("https://example.com/users"),
+            );
+            const secondResponse = await router.fetch(
+                new Request("https://example.com/users"),
+            );
+
+            expect(resolveOrFailSpy).toHaveBeenCalledTimes(2);
+            expect(resolveOrFailSpy).toHaveBeenNthCalledWith(1, token);
+            expect(resolveOrFailSpy).toHaveBeenNthCalledWith(2, token);
+            expect(firstResponse.headers.get("x-resolved")).toBe("yes");
+            expect(secondResponse.headers.get("x-resolved")).toBe("yes");
+        });
+        test("Should invoke the registered middleware for every request", async () => {
+            const container = new Container({
+                adapter: new EagerContainerAdapter(),
+            });
+            const middleware = vi.fn(({ next }: HttpMiddlewareArgs) => next());
+            const token = container.registerValue({
+                label: "httpMiddlewareFn",
+                value: middleware,
             });
             await container.init();
 
@@ -113,7 +146,7 @@ describe(
             await router.fetch(new Request("https://example.com/users"));
             await router.fetch(new Request("https://example.com/users"));
 
-            expect(resolveMiddleware).toHaveBeenCalledTimes(2);
+            expect(middleware).toHaveBeenCalledTimes(2);
         });
         test("Should throw an UnexpectedError when the resolved middleware is not invocable", async () => {
             const container = new Container({
