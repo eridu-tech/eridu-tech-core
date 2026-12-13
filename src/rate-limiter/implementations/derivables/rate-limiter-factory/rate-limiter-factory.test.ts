@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, test, vi } from "vitest";
 
+import { withPlugin } from "@/middleware/implementations/_module-exports.js";
 import {
     BlockedRateLimiterError,
     RATE_LIMITER_STATE,
@@ -8,10 +9,12 @@ import {
     UnableToUpdateStateRateLimiterError,
 } from "@/rate-limiter/contracts/_module-exports.js";
 import { MemoryRateLimiterAdapter } from "@/rate-limiter/implementations/adapters/memory-rate-limiter-adapter/memory-rate-limiter-adapter.js";
+import { NoOpRateLimiterAdapter } from "@/rate-limiter/implementations/adapters/no-op-rate-limiter-adapter/_module-exports.js";
 import { RateLimiterFactory } from "@/rate-limiter/implementations/derivables/rate-limiter-factory/rate-limiter-factory.js";
 import { SuperJsonSerde } from "@/serde/implementations/super-json-serde/_module-exports.js";
 import { TimeSpan } from "@/time-span/implementations/_module-exports.js";
 
+import type { PluginFn } from "@/middleware/contracts/_module-exports.js";
 import type {
     RateLimiterExpiredState,
     IRateLimiterAdapter,
@@ -25,30 +28,20 @@ describe(
     "class: RateLimiterFactory",
     { tags: ["Memory", "Derivables", "Implementations", "RateLimiter"] },
     () => {
-        const adapter: IRateLimiterAdapter = {
-            getState(_key: string): Promise<IRateLimiterAdapterState | null> {
-                throw new Error("Function not implemented.");
-            },
-            updateState(
-                _key: string,
-                _limit: number,
-            ): Promise<IRateLimiterAdapterState> {
-                throw new Error("Function not implemented.");
-            },
-            reset(_key: string): Promise<void> {
-                throw new Error("Function not implemented.");
-            },
-        };
+        const adapter = new NoOpRateLimiterAdapter();
         const KEY = "a";
 
         class UnexpectedErrorA extends Error {}
 
+        let suiteSerde: SuperJsonSerde;
         let rateLimiterFactory: RateLimiterFactory;
         beforeEach(() => {
             vi.resetAllMocks();
             vi.clearAllMocks();
+            suiteSerde = new SuperJsonSerde();
             rateLimiterFactory = new RateLimiterFactory({
                 adapter,
+                serde: suiteSerde,
             });
             rateLimiterFactory.init();
         });
@@ -512,6 +505,83 @@ describe(
                 const handler = vi.fn();
                 await deserializedRateLimiter2.runOrFail(handler);
                 expect(handler).toHaveBeenCalledOnce();
+            });
+            const LIMIT = 5;
+
+            function createPlugin(): PluginFn<IRateLimiter> {
+                return ({ enhance }) => {
+                    enhance("runOrFail", async ({ next }) => {
+                        return await next();
+                    });
+                };
+            }
+
+            test("Should preserve the key and limit of a wrapped rate limiter", async () => {
+                const rateLimiter = rateLimiterFactory.create(KEY, {
+                    limit: LIMIT,
+                });
+                const wrappedRateLimiter = withPlugin(
+                    rateLimiter,
+                    createPlugin(),
+                );
+
+                const deserializedRateLimiter =
+                    suiteSerde.deserialize<IRateLimiter>(
+                        suiteSerde.serialize(wrappedRateLimiter),
+                    );
+
+                expect(deserializedRateLimiter.key).toBe(KEY);
+                expect(deserializedRateLimiter.limit).toBe(LIMIT);
+                await expect(
+                    deserializedRateLimiter.getState(),
+                ).resolves.toMatchObject({
+                    type: RATE_LIMITER_STATE.ALLOWED,
+                });
+            });
+            test("Should serialize a wrapped rate limiter with an enhanced method and keep it operational", async () => {
+                const rateLimiter = rateLimiterFactory.create(KEY, {
+                    limit: LIMIT,
+                });
+                const wrappedRateLimiter = withPlugin(
+                    rateLimiter,
+                    createPlugin(),
+                );
+
+                const handler = vi.fn();
+                await wrappedRateLimiter.runOrFail(handler);
+                expect(handler).toHaveBeenCalledOnce();
+
+                const deserializedRateLimiter =
+                    suiteSerde.deserialize<IRateLimiter>(
+                        suiteSerde.serialize(wrappedRateLimiter),
+                    );
+                const deserializedHandler = vi.fn();
+                await deserializedRateLimiter.runOrFail(deserializedHandler);
+                expect(deserializedHandler).toHaveBeenCalledOnce();
+            });
+            test("Should preserve a wrapped rate limiter when a custom serializationId is set", () => {
+                const customRateLimiterFactory = new RateLimiterFactory({
+                    adapter,
+                    serde: suiteSerde,
+                    serializationId: "custom",
+                });
+                customRateLimiterFactory.init();
+
+                const rateLimiter = customRateLimiterFactory.create(KEY, {
+                    limit: LIMIT,
+                });
+                const wrappedRateLimiter = withPlugin(
+                    rateLimiter,
+                    createPlugin(),
+                );
+
+                const deserializedRateLimiter =
+                    suiteSerde.deserialize<IRateLimiter>(
+                        suiteSerde.serialize(wrappedRateLimiter),
+                    );
+
+                expect(deserializedRateLimiter.key).toBe(KEY);
+                expect(deserializedRateLimiter.limit).toBe(LIMIT);
             });
         });
         describe("Unexpected adapter error handling:", () => {
