@@ -30,7 +30,7 @@ import type {
     ServiceFactory,
     AwaitedDeps,
     ServiceEnhancer,
-    ServiceProviderFactory,
+    ProviderFactory,
 } from "@/di/contracts/_module-exports.js";
 import type {
     EmptyObj,
@@ -300,7 +300,7 @@ export class Container implements IContainer {
     }
 
     registerProvider<TExportDeps extends Deps>(
-        provider: ServiceProviderFactory<TExportDeps>,
+        provider: ProviderFactory<TExportDeps>,
     ): ToTokenDeps<TExportDeps> {
         return callInvocable(provider, this);
     }

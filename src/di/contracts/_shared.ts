@@ -94,3 +94,18 @@ export type ServiceFactory<TService = unknown, TDeps extends Deps = Deps> =
 export type ToTokenDeps<TDeps extends Deps = Deps> = {
     [K in keyof TDeps]: DiToken<TDeps[K]>;
 };
+
+/**
+ * Maps the selected settings keys to DI tokens while keeping the remaining
+ * settings inline.
+ *
+ * @typeParam TSettings - The settings record.
+ * @typeParam TKeys - The keys of `TSettings` that are replaced by DI tokens.
+ *
+ * IMPORT_PATH: `"eridu-tech/di/contracts"`
+ * @group Contracts
+ */
+export type WithTokenDeps<
+    TSettings extends Deps,
+    TKeys extends keyof TSettings,
+> = ToTokenDeps<Pick<TSettings, TKeys>> & Omit<TSettings, TKeys>;

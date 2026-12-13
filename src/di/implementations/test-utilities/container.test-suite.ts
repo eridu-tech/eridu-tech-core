@@ -28,7 +28,7 @@ export type ContainerTestSuiteSettings = {
 /**
  * End-to-end tests for the {@link IContainer | `IContainer`} contracts:
  * {@link IServiceRegister | `IServiceRegister`},
- * {@link IServiceProviderRegister | `IServiceProviderRegister`},
+ * {@link IProviderRegister | `IProviderRegister`},
  * {@link IServiceOverrider | `IServiceOverrider`},
  * {@link IContainerListeners | `IContainerListeners`} and resolution.
  *
