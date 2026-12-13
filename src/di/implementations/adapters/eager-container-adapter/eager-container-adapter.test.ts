@@ -346,33 +346,39 @@ describe(
             describe("cyclic dependencies", () => {
                 test("Should throw a ValidationDiError when a node depends on itself (a -> a)", () => {
                     const a = diToken<number>("a");
+                    const createA = vi.fn(() => 1);
                     adapter.registerFactory({
                         token: a,
                         deps: { a },
-                        factory: () => 1,
+                        factory: createA,
                     });
 
                     expect(() => {
                         adapter.init();
                     }).toThrow(ValidationDiError);
+                    expect(createA).not.toHaveBeenCalled();
                 });
                 test("Should throw a ValidationDiError when nodes form a cycle (a -> b -> a)", () => {
                     const a = diToken<number>("a");
                     const b = diToken<number>("b");
+                    const createA = vi.fn(() => 1);
+                    const createB = vi.fn(() => 1);
                     adapter.registerFactory({
                         token: a,
                         deps: { b },
-                        factory: () => 1,
+                        factory: createA,
                     });
                     adapter.registerFactory({
                         token: b,
                         deps: { a },
-                        factory: () => 1,
+                        factory: createB,
                     });
 
                     expect(() => {
                         adapter.init();
                     }).toThrow(ValidationDiError);
+                    expect(createA).not.toHaveBeenCalled();
+                    expect(createB).not.toHaveBeenCalled();
                 });
             });
         });

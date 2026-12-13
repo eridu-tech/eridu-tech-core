@@ -440,10 +440,14 @@ export function containerTestSuite(settings: ContainerTestSuiteSettings): void {
         describe("method: init", () => {
             test("Should be idempotent", async () => {
                 const factory = vi.fn(() => 1);
-                container.registerFactory({ label: "a", factory });
+                const token = container.registerFactory({
+                    label: "a",
+                    factory,
+                });
                 await container.init();
                 await container.init();
 
+                expect(container.resolve(token)).toBe(1);
                 expect(factory).toHaveBeenCalledTimes(1);
             });
         });
