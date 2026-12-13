@@ -10,6 +10,7 @@ import {
     fileStorageSerdeTestSuite,
     fileStorageTestSuite,
 } from "@/file-storage/implementations/test-utilities/_module-exports.js";
+import { withPlugin } from "@/middleware/implementations/_module-exports.js";
 import { SuperJsonSerde } from "@/serde/implementations/super-json-serde/_module-exports.js";
 
 import type {
@@ -22,6 +23,7 @@ import type {
     WritableFileAdapterContent,
     WritableFileAdapterStream,
 } from "@/file-storage/contracts/_module-exports.js";
+import type { PluginFn } from "@/middleware/contracts/_module-exports.js";
 
 describe(
     "class: FileStorage",
@@ -283,6 +285,84 @@ describe(
                 const result = await deserializeFile2.exists();
 
                 expect(result).toBe(true);
+            });
+            const KEY = "a";
+
+            function createPlugin(): PluginFn<IFile> {
+                return ({ enhance }) => {
+                    enhance("put", async ({ next }) => {
+                        await next();
+                    });
+                };
+            }
+
+            test("Should preserve the key of a wrapped file", async () => {
+                const serde = new SuperJsonSerde();
+                const fileStorage = new FileStorage({
+                    adapter: new SignedFileStorageAdapter({
+                        adapter: new MemoryFileStorageAdapter(),
+                        urlAdapter: {},
+                    }),
+                    serde,
+                });
+                fileStorage.init();
+
+                const file = fileStorage.create(KEY);
+                const wrappedFile = withPlugin(file, createPlugin());
+
+                const deserializedFile = serde.deserialize<IFile>(
+                    serde.serialize(wrappedFile),
+                );
+
+                expect(deserializedFile.key).toBe(KEY);
+                await expect(deserializedFile.exists()).resolves.toBe(false);
+            });
+            test("Should serialize a wrapped file with an enhanced method and keep it operational", async () => {
+                const serde = new SuperJsonSerde();
+                const fileStorage = new FileStorage({
+                    adapter: new SignedFileStorageAdapter({
+                        adapter: new MemoryFileStorageAdapter(),
+                        urlAdapter: {},
+                    }),
+                    serde,
+                });
+                fileStorage.init();
+
+                const file = fileStorage.create(KEY);
+                const wrappedFile = withPlugin(file, createPlugin());
+
+                await wrappedFile.put({
+                    data: new Uint8Array(Buffer.from("CONTENT")),
+                });
+
+                const deserializedFile = serde.deserialize<IFile>(
+                    serde.serialize(wrappedFile),
+                );
+
+                await expect(deserializedFile.getText()).resolves.toBe(
+                    "CONTENT",
+                );
+            });
+            test("Should preserve a wrapped file when a custom serializationId is set", () => {
+                const serde = new SuperJsonSerde();
+                const fileStorage = new FileStorage({
+                    adapter: new SignedFileStorageAdapter({
+                        adapter: new MemoryFileStorageAdapter(),
+                        urlAdapter: {},
+                    }),
+                    serde,
+                    serializationId: "custom",
+                });
+                fileStorage.init();
+
+                const file = fileStorage.create(KEY);
+                const wrappedFile = withPlugin(file, createPlugin());
+
+                const deserializedFile = serde.deserialize<IFile>(
+                    serde.serialize(wrappedFile),
+                );
+
+                expect(deserializedFile.key).toBe(KEY);
             });
         });
         describe("Unexpected adapter error handling:", () => {

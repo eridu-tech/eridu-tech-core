@@ -26,7 +26,6 @@ import type {
     ILockFactory,
     ILockUnavailableState,
 } from "@/lock/contracts/_module-exports.js";
-import type { ISerde } from "@/serde/contracts/_module-exports.js";
 import type { ITimeSpan } from "@/time-span/contracts/_module-exports.js";
 import type { Promisable } from "@/utilities/_module-exports.js";
 
@@ -41,7 +40,6 @@ export type LockFactoryTestSuiteSettings = {
     beforeEach: typeof beforeEach;
     createLockFactory: () => Promisable<{
         lockFactory: ILockFactory;
-        serde: ISerde;
     }>;
 
     /**

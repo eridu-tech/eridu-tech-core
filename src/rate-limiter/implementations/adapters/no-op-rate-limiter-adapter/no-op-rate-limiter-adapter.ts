@@ -18,7 +18,7 @@ import type {
  * @group Adapters
  */
 export class NoOpRateLimiterAdapter implements IRateLimiterAdapter {
-    getState(_key: string): Promise<IRateLimiterAdapterState> {
+    getState(_key: string): Promise<IRateLimiterAdapterState | null> {
         return Promise.resolve({
             success: true,
             attempt: 1,

@@ -12,7 +12,9 @@ import {
     UnableToUpdateStateCircuitBreakerError,
 } from "@/circuit-breaker/contracts/_module-exports.js";
 import { MemoryCircuitBreakerAdapter } from "@/circuit-breaker/implementations/adapters/memory-circuit-breaker-adapter/_module-exports.js";
+import { NoOpCircuitBreakerAdapter } from "@/circuit-breaker/implementations/adapters/no-op-circuit-breaker-adapter/_module-exports.js";
 import { CircuitBreakerFactory } from "@/circuit-breaker/implementations/derivables/circuit-breaker-factory/circuit-breaker-factory.js";
+import { withPlugin } from "@/middleware/implementations/_module-exports.js";
 import { SuperJsonSerde } from "@/serde/implementations/super-json-serde/_module-exports.js";
 import { TimeSpan } from "@/time-span/implementations/_module-exports.js";
 import { delay } from "@/utilities/_module-exports.js";
@@ -23,41 +25,25 @@ import type {
     CircuitBreakerState,
     ICircuitBreaker,
 } from "@/circuit-breaker/contracts/_module-exports.js";
+import type { PluginFn } from "@/middleware/contracts/_module-exports.js";
 
 describe(
     "class: CircuitBreakerFactory",
     { tags: ["Memory", "Derivables", "Implementations", "CircuitBreaker"] },
     () => {
-        const adapter: ICircuitBreakerAdapter = {
-            getState(_key: string): Promise<CircuitBreakerState> {
-                throw new Error("Function not implemented.");
-            },
-            updateState(_key: string): Promise<CircuitBreakerStateTransition> {
-                throw new Error("Function not implemented.");
-            },
-            isolate(_key: string): Promise<void> {
-                throw new Error("Function not implemented.");
-            },
-            trackFailure(_key: string): Promise<void> {
-                throw new Error("Function not implemented.");
-            },
-            trackSuccess(_key: string): Promise<void> {
-                throw new Error("Function not implemented.");
-            },
-            reset(_key: string): Promise<void> {
-                throw new Error("Function not implemented.");
-            },
-        };
+        const adapter = new NoOpCircuitBreakerAdapter();
         const KEY = "A";
 
+        let suiteSerde: SuperJsonSerde;
         let circuitBreakerFactory: CircuitBreakerFactory;
         const slowCallTime = TimeSpan.fromMilliseconds(50);
         beforeEach(() => {
             vi.resetAllMocks();
             vi.clearAllMocks();
+            suiteSerde = new SuperJsonSerde();
             circuitBreakerFactory = new CircuitBreakerFactory({
                 adapter,
-                serde: new SuperJsonSerde(),
+                serde: suiteSerde,
                 defaultSlowCallTime: slowCallTime,
                 enableAsyncTracking: false,
             });
@@ -756,6 +742,73 @@ describe(
                 const handler = vi.fn();
                 await deserializedCircuitBreaker2.runOrFail(handler);
                 expect(handler).toHaveBeenCalledOnce();
+            });
+
+            function createPlugin(): PluginFn<ICircuitBreaker> {
+                return ({ enhance }) => {
+                    enhance("runOrFail", async ({ next }) => {
+                        return await next();
+                    });
+                };
+            }
+
+            test("Should preserve the key of a wrapped circuit breaker", async () => {
+                const circuitBreaker = circuitBreakerFactory.create(KEY);
+                const wrappedCircuitBreaker = withPlugin(
+                    circuitBreaker,
+                    createPlugin(),
+                );
+
+                const deserializedCircuitBreaker =
+                    suiteSerde.deserialize<ICircuitBreaker>(
+                        suiteSerde.serialize(wrappedCircuitBreaker),
+                    );
+
+                expect(deserializedCircuitBreaker.key).toBe(KEY);
+                await expect(
+                    deserializedCircuitBreaker.getState(),
+                ).resolves.toBe(CIRCUIT_BREAKER_STATE.CLOSED);
+            });
+            test("Should serialize a wrapped circuit breaker with an enhanced method and keep it operational", async () => {
+                const circuitBreaker = circuitBreakerFactory.create(KEY);
+                const wrappedCircuitBreaker = withPlugin(
+                    circuitBreaker,
+                    createPlugin(),
+                );
+
+                const handler = vi.fn();
+                await wrappedCircuitBreaker.runOrFail(handler);
+                expect(handler).toHaveBeenCalledOnce();
+
+                const deserializedCircuitBreaker =
+                    suiteSerde.deserialize<ICircuitBreaker>(
+                        suiteSerde.serialize(wrappedCircuitBreaker),
+                    );
+                const deserializedHandler = vi.fn();
+                await deserializedCircuitBreaker.runOrFail(deserializedHandler);
+                expect(deserializedHandler).toHaveBeenCalledOnce();
+            });
+            test("Should preserve a wrapped circuit breaker when a custom serializationId is set", () => {
+                const customCircuitBreakerFactory = new CircuitBreakerFactory({
+                    adapter: new NoOpCircuitBreakerAdapter(),
+                    enableAsyncTracking: false,
+                    serde: suiteSerde,
+                    serializationId: "custom",
+                });
+                customCircuitBreakerFactory.init();
+
+                const circuitBreaker = customCircuitBreakerFactory.create(KEY);
+                const wrappedCircuitBreaker = withPlugin(
+                    circuitBreaker,
+                    createPlugin(),
+                );
+
+                const deserializedCircuitBreaker =
+                    suiteSerde.deserialize<ICircuitBreaker>(
+                        suiteSerde.serialize(wrappedCircuitBreaker),
+                    );
+
+                expect(deserializedCircuitBreaker.key).toBe(KEY);
             });
         });
         describe("Unexpected adapter error handling:", () => {
