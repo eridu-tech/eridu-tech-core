@@ -509,8 +509,8 @@ describe(
             const LIMIT = 5;
 
             function createPlugin(): PluginFn<IRateLimiter> {
-                return ({ enhance }) => {
-                    enhance("runOrFail", async ({ next }) => {
+                return ({ enhance, instance }) => {
+                    enhance(instance, "runOrFail", async ({ next }) => {
                         return await next();
                     });
                 };

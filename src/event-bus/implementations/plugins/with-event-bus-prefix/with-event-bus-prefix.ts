@@ -23,15 +23,27 @@ export function withEventBusPrefix(prefix: string): PluginFn<IEventBusAdapter> {
     function withPrefix(key: string): string {
         return prefix + key;
     }
-    return ({ enhance }) => {
-        enhance("dispatch", ({ args: [eventName, ...rest], next }) => {
-            return next([withPrefix(eventName), ...rest]);
-        });
-        enhance("addListener", ({ args: [eventName, ...rest], next }) => {
-            return next([withPrefix(eventName), ...rest]);
-        });
-        enhance("removeListener", ({ args: [eventName, ...rest], next }) => {
-            return next([withPrefix(eventName), ...rest]);
-        });
+    return ({ enhance, instance }) => {
+        enhance(
+            instance,
+            "dispatch",
+            ({ args: [eventName, ...rest], next }) => {
+                return next([withPrefix(eventName), ...rest]);
+            },
+        );
+        enhance(
+            instance,
+            "addListener",
+            ({ args: [eventName, ...rest], next }) => {
+                return next([withPrefix(eventName), ...rest]);
+            },
+        );
+        enhance(
+            instance,
+            "removeListener",
+            ({ args: [eventName, ...rest], next }) => {
+                return next([withPrefix(eventName), ...rest]);
+            },
+        );
     };
 }

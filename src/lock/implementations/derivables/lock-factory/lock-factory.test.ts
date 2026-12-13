@@ -128,8 +128,8 @@ describe(
             const TTL = TimeSpan.fromMinutes(1);
 
             function createPlugin(): PluginFn<ILock> {
-                return ({ enhance }) => {
-                    enhance("acquire", async ({ next }) => {
+                return ({ enhance, instance }) => {
+                    enhance(instance, "acquire", async ({ next }) => {
                         return await next();
                     });
                 };

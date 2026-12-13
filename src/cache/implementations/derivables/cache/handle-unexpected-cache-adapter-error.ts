@@ -36,29 +36,29 @@ import type { PluginFn } from "@/middleware/contracts/_module-exports.js";
 export function handleUnexpectedCacheAdapterError<TType = unknown>(): PluginFn<
     ICacheAdapter<TType>
 > {
-    return ({ enhance }) => {
-        enhance("get", async ({ args: [key], next }) => {
+    return ({ enhance, instance }) => {
+        enhance(instance, "get", async ({ args: [key], next }) => {
             try {
                 return await next();
             } catch (cause) {
                 throw UnableToGetCacheError.create(key, cause);
             }
         });
-        enhance("getAndRemove", async ({ args: [key], next }) => {
+        enhance(instance, "getAndRemove", async ({ args: [key], next }) => {
             try {
                 return await next();
             } catch (cause) {
                 throw UnableToGetCacheError.create(key, cause);
             }
         });
-        enhance("getOrPut", async ({ args: [key], next }) => {
+        enhance(instance, "getOrPut", async ({ args: [key], next }) => {
             try {
                 return await next();
             } catch (cause) {
                 throw UnableToGetCacheError.create(key, cause);
             }
         });
-        enhance("put", async ({ args: [key], next }) => {
+        enhance(instance, "put", async ({ args: [key], next }) => {
             try {
                 await next();
                 return;
@@ -66,7 +66,7 @@ export function handleUnexpectedCacheAdapterError<TType = unknown>(): PluginFn<
                 throw UnableToPutCacheError.create(key, cause);
             }
         });
-        enhance("removeMany", async ({ args: [keys], next }) => {
+        enhance(instance, "removeMany", async ({ args: [keys], next }) => {
             try {
                 await next();
                 return;
@@ -74,13 +74,20 @@ export function handleUnexpectedCacheAdapterError<TType = unknown>(): PluginFn<
                 throw UnableToRemoveManyCacheError.create(keys, cause);
             }
         });
-        enhance("removeByPrefix", async ({ args: [prefix], next }) => {
-            try {
-                await next();
-                return;
-            } catch (cause) {
-                throw UnableToRemoveByPrefixCacheError.create(prefix, cause);
-            }
-        });
+        enhance(
+            instance,
+            "removeByPrefix",
+            async ({ args: [prefix], next }) => {
+                try {
+                    await next();
+                    return;
+                } catch (cause) {
+                    throw UnableToRemoveByPrefixCacheError.create(
+                        prefix,
+                        cause,
+                    );
+                }
+            },
+        );
     };
 }

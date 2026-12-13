@@ -65,9 +65,10 @@ export function withFileStorageInferContentTypeOnWrite(
         }
         return inferredContentType;
     }
-    return ({ enhance }) => {
+    return ({ enhance, instance }) => {
         if (inferSignedDownloadUrl) {
             enhance(
+                instance,
                 "getSignedDownloadUrl",
                 ({ args: [key, { contentType, ...restSettings }], next }) => {
                     return next([
@@ -85,6 +86,7 @@ export function withFileStorageInferContentTypeOnWrite(
         }
         if (inferSignedUploadUrl) {
             enhance(
+                instance,
                 "getSignedUploadUrl",
                 ({ args: [key, { contentType, ...restSettings }], next }) => {
                     return next([
@@ -100,23 +102,31 @@ export function withFileStorageInferContentTypeOnWrite(
                 },
             );
         }
-        enhance("put", ({ args: [key, { ...restContent }], next }) => {
-            return next([
-                key,
-                {
-                    ...restContent,
-                    contentType: inferContentType(key),
-                },
-            ]);
-        });
-        enhance("putStream", ({ args: [key, { ...restContent }], next }) => {
-            return next([
-                key,
-                {
-                    ...restContent,
-                    contentType: inferContentType(key),
-                },
-            ]);
-        });
+        enhance(
+            instance,
+            "put",
+            ({ args: [key, { ...restContent }], next }) => {
+                return next([
+                    key,
+                    {
+                        ...restContent,
+                        contentType: inferContentType(key),
+                    },
+                ]);
+            },
+        );
+        enhance(
+            instance,
+            "putStream",
+            ({ args: [key, { ...restContent }], next }) => {
+                return next([
+                    key,
+                    {
+                        ...restContent,
+                        contentType: inferContentType(key),
+                    },
+                ]);
+            },
+        );
     };
 }

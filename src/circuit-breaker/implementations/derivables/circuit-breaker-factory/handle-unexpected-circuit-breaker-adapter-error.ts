@@ -33,22 +33,22 @@ import type { PluginFn } from "@/middleware/contracts/_module-exports.js";
  * @internal
  */
 export function handleUnexpectedCircuitBreakerAdapterError(): PluginFn<ICircuitBreakerAdapter> {
-    return ({ enhance }) => {
-        enhance("getState", async ({ args: [key], next }) => {
+    return ({ enhance, instance }) => {
+        enhance(instance, "getState", async ({ args: [key], next }) => {
             try {
                 return await next();
             } catch (cause) {
                 throw UnableToGetStateCircuitBreakerError.create(key, cause);
             }
         });
-        enhance("updateState", async ({ args: [key], next }) => {
+        enhance(instance, "updateState", async ({ args: [key], next }) => {
             try {
                 return await next();
             } catch (cause) {
                 throw UnableToUpdateStateCircuitBreakerError.create(key, cause);
             }
         });
-        enhance("isolate", async ({ args: [key], next }) => {
+        enhance(instance, "isolate", async ({ args: [key], next }) => {
             try {
                 await next();
                 return;
@@ -56,7 +56,7 @@ export function handleUnexpectedCircuitBreakerAdapterError(): PluginFn<ICircuitB
                 throw UnableToIsolateCircuitBreakerError.create(key, cause);
             }
         });
-        enhance("trackFailure", async ({ args: [key], next }) => {
+        enhance(instance, "trackFailure", async ({ args: [key], next }) => {
             try {
                 await next();
                 return;
@@ -67,7 +67,7 @@ export function handleUnexpectedCircuitBreakerAdapterError(): PluginFn<ICircuitB
                 );
             }
         });
-        enhance("trackSuccess", async ({ args: [key], next }) => {
+        enhance(instance, "trackSuccess", async ({ args: [key], next }) => {
             try {
                 await next();
                 return;
@@ -78,7 +78,7 @@ export function handleUnexpectedCircuitBreakerAdapterError(): PluginFn<ICircuitB
                 );
             }
         });
-        enhance("reset", async ({ args: [key], next }) => {
+        enhance(instance, "reset", async ({ args: [key], next }) => {
             try {
                 await next();
                 return;
