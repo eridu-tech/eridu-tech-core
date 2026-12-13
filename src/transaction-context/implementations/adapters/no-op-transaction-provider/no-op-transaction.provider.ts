@@ -2,7 +2,7 @@
  * @module TransactionContext
  */
 
-import { NoOpTransactionAdapter } from "@/transaction-context/implementations/adapters/no-op-transaction-adapter/no-op-transaction-adapter.js";
+import { NoOpTransactionAdapter } from "@/transaction-context/implementations/adapters/no-op-transaction-adapter/_module-exports.js";
 
 import type { ProviderFactory } from "@/di/contracts/_module-exports.js";
 

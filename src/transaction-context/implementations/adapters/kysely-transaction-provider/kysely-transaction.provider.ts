@@ -8,7 +8,7 @@ import type {
     ProviderFactory,
     WithTokenDeps,
 } from "@/di/contracts/_module-exports.js";
-import type { KyselyTransactionAdapterSettings } from "@/transaction-context/implementations/adapters/kysely-transaction-adapter/kysely-transaction-adapter.js";
+import type { KyselyTransactionAdapterSettings } from "@/transaction-context/implementations/adapters/kysely-transaction-adapter/_module-exports.js";
 
 /**
  * Settings for {@link kyselyTransactionProvider}.

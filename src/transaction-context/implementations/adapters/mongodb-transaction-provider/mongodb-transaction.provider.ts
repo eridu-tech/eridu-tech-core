@@ -2,13 +2,13 @@
  * @module TransactionContext
  */
 
-import { MongodbTransactionAdapter } from "@/transaction-context/implementations/adapters/mongodb-transaction-adapter/mongodb-transaction-adapter.js";
+import { MongodbTransactionAdapter } from "@/transaction-context/implementations/adapters/mongodb-transaction-adapter/_module-exports.js";
 
 import type {
     ProviderFactory,
     WithTokenDeps,
 } from "@/di/contracts/_module-exports.js";
-import type { MongodbTransactionAdapterSettings } from "@/transaction-context/implementations/adapters/mongodb-transaction-adapter/mongodb-transaction-adapter.js";
+import type { MongodbTransactionAdapterSettings } from "@/transaction-context/implementations/adapters/mongodb-transaction-adapter/_module-exports.js";
 
 /**
  * Settings for {@link mongodbTransactionProvider}.
