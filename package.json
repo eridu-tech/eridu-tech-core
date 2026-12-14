@@ -367,6 +367,14 @@
             "types": "./dist/http-router/implementations/adapters/to-temp-file-storage-adapter/_module-exports.d.ts",
             "import": "./dist/http-router/implementations/adapters/to-temp-file-storage-adapter/_module-exports.js"
         },
+        "./infra/ftp-pool": {
+            "types": "./dist/infra/ftp-pool/_module-exports.d.ts",
+            "import": "./dist/infra/ftp-pool/_module-exports.js"
+        },
+        "./infra/ftp-provider": {
+            "types": "./dist/infra/ftp-provider/_module-exports.d.ts",
+            "import": "./dist/infra/ftp-provider/_module-exports.js"
+        },
         "./infra/mongodb-db-provider": {
             "types": "./dist/infra/mongodb-db-provider/_module-exports.d.ts",
             "import": "./dist/infra/mongodb-db-provider/_module-exports.js"
@@ -398,6 +406,14 @@
         "./infra/s3-provider": {
             "types": "./dist/infra/s3-provider/_module-exports.d.ts",
             "import": "./dist/infra/s3-provider/_module-exports.js"
+        },
+        "./infra/sftp-pool": {
+            "types": "./dist/infra/sftp-pool/_module-exports.d.ts",
+            "import": "./dist/infra/sftp-pool/_module-exports.js"
+        },
+        "./infra/sftp-provider": {
+            "types": "./dist/infra/sftp-provider/_module-exports.d.ts",
+            "import": "./dist/infra/sftp-provider/_module-exports.js"
         },
         "./infra/sqlite-kysley-provider": {
             "types": "./dist/infra/sqlite-kysley-provider/_module-exports.d.ts",

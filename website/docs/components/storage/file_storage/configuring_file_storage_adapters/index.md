@@ -120,7 +120,7 @@ Note this adapter with object storage services that are compatible with aws s3 l
 To use the `SftpFileStorageAdapter`, you'll need to:
 
 1. Install the required dependency: [`ssh2-sftp-client`](https://www.npmjs.com/package/ssh2-sftp-client) package.
-2. Create a pool of SFTP connections with `sftpPool`, which combines `SftpFactory` with a `QueuePool`.
+2. Create a pool of SFTP connections with `sftpPool` from `eridu-tech/infra/sftp-pool`, which combines `SftpFactory` with a `QueuePool`.
 
 ```ts file=./samples/sftp-file-storage-adapter.ts
 
@@ -152,7 +152,7 @@ It also doesn't support explicitly setting the content-type and will instead inf
 To use the `FtpFileStorageAdapter`, you'll need to:
 
 1. Install the required dependency: [`basic-ftp`](https://www.npmjs.com/package/basic-ftp) package.
-2. Create a pool of FTP connections with `ftpPool`, which combines `FtpFactory` with a `QueuePool`.
+2. Create a pool of FTP connections with `ftpPool` from `eridu-tech/infra/ftp-pool`, which combines `FtpFactory` with a `QueuePool`.
 
 ```ts file=./samples/ftp-file-storage-adapter.ts
 

@@ -1,5 +1,5 @@
 /**
- * @module FileStorage
+ * @module Infra
  */
 
 import { Client } from "basic-ftp";
@@ -13,8 +13,8 @@ import type { IResourceFactory } from "@/generic-pool/contracts/_module-exports.
 import type { Invocable } from "@/utilities/_module-exports.js";
 
 /**
- * IMPORT_PATH: `"eridu-tech/file-storage/ftp-file-storage-adapter"`
- * @group Adapters
+ * IMPORT_PATH: `"eridu-tech/infra/ftp-pool"`
+ * @group Implementations
  */
 export type FtpFactorySettingsBase = {
     /**
@@ -39,8 +39,8 @@ export type FtpFactorySettingsBase = {
 /**
  * Settings for `FtpFactory`.
  *
- * IMPORT_PATH: `"eridu-tech/file-storage/ftp-file-storage-adapter"`
- * @group Adapters
+ * IMPORT_PATH: `"eridu-tech/infra/ftp-pool"`
+ * @group Implementations
  */
 export type FtpFactorySettings = FtpFactorySettingsBase & {
     /**
@@ -66,8 +66,8 @@ export type FtpFactorySettings = FtpFactorySettingsBase & {
  * `validate` reports whether an existing client still responds, and `destroy`
  * closes the connection.
  *
- * IMPORT_PATH: `"eridu-tech/file-storage/ftp-file-storage-adapter"`
- * @group Adapters
+ * IMPORT_PATH: `"eridu-tech/infra/ftp-pool"`
+ * @group Implementations
  */
 export class FtpFactory implements IResourceFactory<Client> {
     readonly #settings: FtpFactorySettings;

@@ -1,5 +1,5 @@
 /**
- * @module FileStorage
+ * @module Infra
  */
 
 import SftpClient from "ssh2-sftp-client";
@@ -12,8 +12,8 @@ import type { IResourceFactory } from "@/generic-pool/contracts/_module-exports.
  * Extends `SftpClient.ConnectOptions`, so `host`, `port`, `username`, `password`,
  * `privateKey`, and retry options are forwarded to `client.connect()` unchanged.
  *
- * IMPORT_PATH: `"eridu-tech/file-storage/sftp-file-storage-adapter"`
- * @group Adapters
+ * IMPORT_PATH: `"eridu-tech/infra/sftp-pool"`
+ * @group Implementations
  */
 export type SftpFactorySettings = {
     /**
@@ -35,8 +35,8 @@ export type SftpFactorySettings = {
  * `create` opens and connects a new client, `validate` reports whether an existing
  * client still responds, and `destroy` ends the connection.
  *
- * IMPORT_PATH: `"eridu-tech/file-storage/sftp-file-storage-adapter"`
- * @group Adapters
+ * IMPORT_PATH: `"eridu-tech/infra/sftp-pool"`
+ * @group Implementations
  */
 export class SftpFactory implements IResourceFactory<SftpClient> {
     readonly #settings: SftpFactorySettings;

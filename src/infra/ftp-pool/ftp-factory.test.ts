@@ -3,7 +3,7 @@ import { Readable } from "node:stream";
 import { Client } from "basic-ftp";
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
 
-import { FtpFactory } from "@/file-storage/implementations/adapters/ftp-file-storage-adapter/_module-exports.js";
+import { FtpFactory } from "@/infra/ftp-pool/ftp-factory.js";
 import { FtpServer } from "@/test-utilities/_module.js";
 import { TimeSpan } from "@/time-span/implementations/_module-exports.js";
 
@@ -20,7 +20,7 @@ const PASSIVE_PORT_END = 32009;
 describe(
     "class: FtpFactory",
     {
-        tags: ["FTP", "Adapters", "Implementations", "FileStorage"],
+        tags: ["FTP", "Implementations"],
         concurrent: false,
         timeout: TimeSpan.fromSeconds(10).toMilliseconds(),
     },

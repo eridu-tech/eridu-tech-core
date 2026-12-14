@@ -11,10 +11,10 @@ import {
 } from "vitest";
 
 import { SftpFileStorageAdapter } from "@/file-storage/implementations/adapters/sftp-file-storage-adapter/sftp-file-storage-adapter.js";
-import { sftpPool } from "@/file-storage/implementations/adapters/sftp-file-storage-adapter/sftp-pool.js";
 import { withFileStoragePrefix } from "@/file-storage/implementations/plugins/_module-exports.js";
 import { fileStorageAdapterTestSuite } from "@/file-storage/implementations/test-utilities/_module-exports.js";
 import { QueuePool } from "@/generic-pool/implementations/_module-exports.js";
+import { sftpPool } from "@/infra/sftp-pool/sftp-pool.js";
 import { withPlugin } from "@/middleware/implementations/_module-exports.js";
 import { SftpServer } from "@/test-utilities/_module.js";
 import {

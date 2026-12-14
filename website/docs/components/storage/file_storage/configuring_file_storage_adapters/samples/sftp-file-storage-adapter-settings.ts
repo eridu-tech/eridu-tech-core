@@ -2,8 +2,8 @@ import { Base64Codec } from "eridu-tech/codec/base-64-codec";
 import {
     PATH_TYPE,
     SftpFileStorageAdapter,
-    sftpPool,
 } from "eridu-tech/file-storage/sftp-file-storage-adapter";
+import { sftpPool } from "eridu-tech/infra/sftp-pool";
 
 const sftpFileStorageAdapter = new SftpFileStorageAdapter({
     pool: sftpPool({

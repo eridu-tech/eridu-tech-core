@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
 
-import { SftpFactory } from "@/file-storage/implementations/adapters/sftp-file-storage-adapter/_module-exports.js";
+import { SftpFactory } from "@/infra/sftp-pool/sftp-factory.js";
 import { SftpServer } from "@/test-utilities/_module.js";
 import { TimeSpan } from "@/time-span/implementations/_module-exports.js";
 
@@ -9,7 +9,7 @@ const timeout = TimeSpan.fromMinutes(2);
 describe(
     "class: SftpFactory",
     {
-        tags: ["SFTP", "Adapters", "Implementations", "FileStorage"],
+        tags: ["SFTP", "Implementations"],
         concurrent: false,
         timeout: TimeSpan.fromSeconds(10).toMilliseconds(),
     },
