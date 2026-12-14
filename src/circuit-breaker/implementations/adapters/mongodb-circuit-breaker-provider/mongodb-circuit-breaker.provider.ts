@@ -1,0 +1,68 @@
+/**
+ * @module CircuitBreaker
+ */
+
+import { MongodbCircuitBreakerAdapter } from "@/circuit-breaker/implementations/adapters/mongodb-circuit-breaker-adapter/mongodb-circuit-breaker-adapter.js";
+
+import type { MongodbCircuitBreakerAdapterSettings } from "@/circuit-breaker/implementations/adapters/mongodb-circuit-breaker-adapter/mongodb-circuit-breaker-adapter.js";
+import type {
+    ProviderFactory,
+    WithTokenDeps,
+} from "@/di/contracts/_module-exports.js";
+
+/**
+ * Settings for {@link mongodbCircuitBreakerProvider}.
+ *
+ * The `database` setting is a DI token resolved from the container.
+ *
+ * @group Implementations
+ */
+export type MongodbCircuitBreakerProviderSettings = WithTokenDeps<
+    MongodbCircuitBreakerAdapterSettings,
+    "database"
+>;
+
+/**
+ * The tokens exposed by {@link mongodbCircuitBreakerProvider}.
+ *
+ * @group Implementations
+ */
+export type MongodbCircuitBreakerExports = {
+    mongodbCircuitBreaker: MongodbCircuitBreakerAdapter;
+};
+
+/**
+ * Creates a provider factory that registers a
+ * {@link MongodbCircuitBreakerAdapter}.
+ *
+ * The adapter index is created after the container is initialized.
+ *
+ * @param settings - The provider settings.
+ * @returns A provider factory exposing the `mongodbCircuitBreaker` token.
+ *
+ * @group Implementations
+ */
+export function mongodbCircuitBreakerProvider(
+    settings: MongodbCircuitBreakerProviderSettings,
+): ProviderFactory<MongodbCircuitBreakerExports> {
+    const { database, ...rest } = settings;
+    return (container) => {
+        return {
+            mongodbCircuitBreaker: container.registerFactory({
+                label: MongodbCircuitBreakerAdapter.name,
+                deps: {
+                    database,
+                },
+                factory: (deps) => {
+                    return new MongodbCircuitBreakerAdapter({
+                        database: deps.database,
+                        ...rest,
+                    });
+                },
+                onAfterInit: async (adapter) => {
+                    await adapter.init();
+                },
+            }),
+        };
+    };
+}
