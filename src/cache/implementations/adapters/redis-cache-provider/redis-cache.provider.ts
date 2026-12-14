@@ -6,6 +6,7 @@ import { RedisCacheAdapter } from "@/cache/implementations/adapters/redis-cache-
 
 import type { RedisCacheAdapterSettings } from "@/cache/implementations/adapters/redis-cache-adapter/redis-cache-adapter.js";
 import type {
+    EnhancerSetting,
     ProviderFactory,
     WithTokenDeps,
 } from "@/di/contracts/_module-exports.js";
@@ -15,12 +16,15 @@ import type {
  *
  * The `database` setting is a DI token resolved from the container.
  *
+ * @typeParam TType - The type of the cached values.
+ *
  * @group Implementations
  */
-export type RedisCacheProviderSettings = WithTokenDeps<
+export type RedisCacheProviderSettings<TType = unknown> = WithTokenDeps<
     RedisCacheAdapterSettings,
     "database" | "serde"
->;
+> &
+    EnhancerSetting<RedisCacheAdapter<TType>>;
 
 /**
  * The tokens exposed by {@link redisCacheProvider}.
@@ -43,13 +47,14 @@ export type RedisCacheExports<TType = unknown> = {
  * @group Implementations
  */
 export function redisCacheProvider<TType = unknown>(
-    settings: RedisCacheProviderSettings,
+    settings: RedisCacheProviderSettings<TType>,
 ): ProviderFactory<RedisCacheExports<TType>> {
-    const { database, serde, ...rest } = settings;
+    const { database, serde, enhance, ...rest } = settings;
     return (container) => {
         return {
             redisCache: container.registerFactory({
                 label: RedisCacheAdapter.name,
+                enhance,
                 deps: {
                     database,
                     serde,

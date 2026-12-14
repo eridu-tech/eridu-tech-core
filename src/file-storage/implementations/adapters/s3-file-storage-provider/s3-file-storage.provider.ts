@@ -5,6 +5,7 @@
 import { S3FileStorageAdapter } from "@/file-storage/implementations/adapters/s3-file-storage-adapter/s3-file-storage-adapter.js";
 
 import type {
+    EnhancerSetting,
     ProviderFactory,
     WithTokenDeps,
 } from "@/di/contracts/_module-exports.js";
@@ -20,7 +21,8 @@ import type { S3FileStorageAdapterSettings } from "@/file-storage/implementation
 export type S3FileStorageProviderSettings = WithTokenDeps<
     S3FileStorageAdapterSettings,
     "client"
->;
+> &
+    EnhancerSetting<S3FileStorageAdapter>;
 
 /**
  * The tokens exposed by {@link s3FileStorageProvider}.
@@ -42,11 +44,12 @@ export type S3FileStorageExports = {
 export function s3FileStorageProvider(
     settings: S3FileStorageProviderSettings,
 ): ProviderFactory<S3FileStorageExports> {
-    const { client, ...rest } = settings;
+    const { client, enhance, ...rest } = settings;
     return (container) => {
         return {
             s3FileStorage: container.registerFactory({
                 label: S3FileStorageAdapter.name,
+                enhance,
                 deps: {
                     client,
                 },

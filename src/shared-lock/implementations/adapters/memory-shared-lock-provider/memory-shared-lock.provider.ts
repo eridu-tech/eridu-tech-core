@@ -4,7 +4,10 @@
 
 import { MemorySharedLockAdapter } from "@/shared-lock/implementations/adapters/memory-shared-lock-adapter/memory-shared-lock-adapter.js";
 
-import type { ProviderFactory } from "@/di/contracts/_module-exports.js";
+import type {
+    EnhancerSetting,
+    ProviderFactory,
+} from "@/di/contracts/_module-exports.js";
 import type { MemorySharedLockData } from "@/shared-lock/implementations/adapters/memory-shared-lock-adapter/memory-shared-lock-adapter.js";
 
 /**
@@ -17,7 +20,7 @@ export type MemorySharedLockProviderSettings = {
      * The map used to store shared lock state.
      */
     map?: Map<string, MemorySharedLockData>;
-};
+} & EnhancerSetting<MemorySharedLockAdapter>;
 
 /**
  * The tokens exposed by {@link memorySharedLockProvider}.
@@ -41,11 +44,13 @@ export type MemorySharedLockExports = {
 export function memorySharedLockProvider(
     settings: MemorySharedLockProviderSettings = {},
 ): ProviderFactory<MemorySharedLockExports> {
+    const { map, enhance } = settings;
     return (container) => {
         return {
             memorySharedLock: container.registerValue({
                 label: MemorySharedLockAdapter.name,
-                value: new MemorySharedLockAdapter(settings.map),
+                enhance,
+                value: new MemorySharedLockAdapter(map),
                 onBeforeDeInit: async (adapter) => {
                     await adapter.deInit();
                 },

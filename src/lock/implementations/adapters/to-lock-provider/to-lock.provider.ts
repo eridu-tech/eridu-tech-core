@@ -5,6 +5,7 @@
 import { ToLockAdapter } from "@/lock/implementations/adapters/to-lock-adapter/to-lock-adapter.js";
 
 import type {
+    EnhancerSetting,
     ProviderFactory,
     WithTokenDeps,
 } from "@/di/contracts/_module-exports.js";
@@ -22,7 +23,8 @@ export type ToLockProviderSettings = WithTokenDeps<
         sharedLockAdapter: ISharedLockAdapter;
     },
     "sharedLockAdapter"
->;
+> &
+    EnhancerSetting<ToLockAdapter>;
 
 /**
  * The tokens exposed by {@link toLockProvider}.
@@ -44,11 +46,12 @@ export type ToLockExports = {
 export function toLockProvider(
     settings: ToLockProviderSettings,
 ): ProviderFactory<ToLockExports> {
-    const { sharedLockAdapter } = settings;
+    const { sharedLockAdapter, enhance } = settings;
     return (container) => {
         return {
             toLock: container.registerFactory({
                 label: ToLockAdapter.name,
+                enhance,
                 deps: {
                     sharedLockAdapter,
                 },

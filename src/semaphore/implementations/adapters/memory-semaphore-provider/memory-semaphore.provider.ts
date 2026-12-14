@@ -4,7 +4,10 @@
 
 import { MemorySemaphoreAdapter } from "@/semaphore/implementations/adapters/memory-semaphore-adapter/memory-semaphore-adapter.js";
 
-import type { ProviderFactory } from "@/di/contracts/_module-exports.js";
+import type {
+    EnhancerSetting,
+    ProviderFactory,
+} from "@/di/contracts/_module-exports.js";
 import type { ISemaphoreAdapterState } from "@/semaphore/contracts/_module-exports.js";
 
 /**
@@ -17,7 +20,7 @@ export type MemorySemaphoreProviderSettings = {
      * The map used to store semaphore state.
      */
     map?: Map<string, ISemaphoreAdapterState>;
-};
+} & EnhancerSetting<MemorySemaphoreAdapter>;
 
 /**
  * The tokens exposed by {@link memorySemaphoreProvider}.
@@ -41,11 +44,13 @@ export type MemorySemaphoreExports = {
 export function memorySemaphoreProvider(
     settings: MemorySemaphoreProviderSettings = {},
 ): ProviderFactory<MemorySemaphoreExports> {
+    const { map, enhance } = settings;
     return (container) => {
         return {
             memorySemaphore: container.registerValue({
                 label: MemorySemaphoreAdapter.name,
-                value: new MemorySemaphoreAdapter(settings.map),
+                enhance,
+                value: new MemorySemaphoreAdapter(map),
                 onBeforeDeInit: async (adapter) => {
                     await adapter.deInit();
                 },

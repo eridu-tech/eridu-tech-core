@@ -6,6 +6,7 @@ import { KyselyCircuitBreakerAdapter } from "@/circuit-breaker/implementations/a
 
 import type { KyselyCircuitBreakerAdapterSettings } from "@/circuit-breaker/implementations/adapters/kysely-circuit-breaker-adapter/kysely-circuit-breaker-adapter.js";
 import type {
+    EnhancerSetting,
     ProviderFactory,
     WithTokenDeps,
 } from "@/di/contracts/_module-exports.js";
@@ -20,7 +21,8 @@ import type {
 export type KyselyCircuitBreakerProviderSettings = WithTokenDeps<
     KyselyCircuitBreakerAdapterSettings,
     "database"
->;
+> &
+    EnhancerSetting<KyselyCircuitBreakerAdapter>;
 
 /**
  * The tokens exposed by {@link kyselyCircuitBreakerProvider}.
@@ -45,11 +47,12 @@ export type KyselyCircuitBreakerExports = {
 export function kyselyCircuitBreakerProvider(
     settings: KyselyCircuitBreakerProviderSettings,
 ): ProviderFactory<KyselyCircuitBreakerExports> {
-    const { database, ...rest } = settings;
+    const { database, enhance, ...rest } = settings;
     return (container) => {
         return {
             kyselyCircuitBreaker: container.registerFactory({
                 label: KyselyCircuitBreakerAdapter.name,
+                enhance,
                 deps: {
                     database,
                 },

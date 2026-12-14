@@ -5,6 +5,7 @@
 import { WebdavFileStorageAdapter } from "@/file-storage/implementations/adapters/webdav-file-storage-adapter/webdav-file-storage-adapter.js";
 
 import type {
+    EnhancerSetting,
     ProviderFactory,
     WithTokenDeps,
 } from "@/di/contracts/_module-exports.js";
@@ -20,7 +21,8 @@ import type { WebdavFileStorageAdapterSettings } from "@/file-storage/implementa
 export type WebdavFileStorageProviderSettings = WithTokenDeps<
     WebdavFileStorageAdapterSettings,
     "client"
->;
+> &
+    EnhancerSetting<WebdavFileStorageAdapter>;
 
 /**
  * The tokens exposed by {@link webdavFileStorageProvider}.
@@ -42,11 +44,12 @@ export type WebdavFileStorageExports = {
 export function webdavFileStorageProvider(
     settings: WebdavFileStorageProviderSettings,
 ): ProviderFactory<WebdavFileStorageExports> {
-    const { client, ...rest } = settings;
+    const { client, enhance, ...rest } = settings;
     return (container) => {
         return {
             webdavFileStorage: container.registerFactory({
                 label: WebdavFileStorageAdapter.name,
+                enhance,
                 deps: {
                     client,
                 },

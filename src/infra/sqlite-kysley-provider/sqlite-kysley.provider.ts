@@ -4,6 +4,7 @@ import type { Database as SqliteDatabase } from "better-sqlite3";
 import type { KyselyConfig, SqliteDialectConfig } from "kysely";
 
 import type {
+    EnhancerSetting,
     ProviderFactory,
     WithTokenDeps,
 } from "@/di/contracts/_module-exports.js";
@@ -28,13 +29,15 @@ export type SqliteKysleyExports<TDatabase = any> = {
 };
 
 export function sqliteKysleyProvider<TDatabase = any>(
-    settings: WithTokenDeps<SqliteKysleyProviderSettings, "sqlite">,
+    settings: WithTokenDeps<SqliteKysleyProviderSettings, "sqlite"> &
+        EnhancerSetting<Kysely<TDatabase>>,
 ): ProviderFactory<SqliteKysleyExports<TDatabase>> {
-    const { sqlite, dialectSettings, ...rest } = settings;
+    const { sqlite, dialectSettings, enhance, ...rest } = settings;
     return (container) => {
         return {
             sqliteKysley: container.registerFactory({
                 label: Kysely.name,
+                enhance,
                 deps: {
                     sqlite,
                 },

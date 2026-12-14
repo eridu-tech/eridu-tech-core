@@ -5,6 +5,7 @@
 import { RedisSemaphoreAdapter } from "@/semaphore/implementations/adapters/redis-semaphore-adapter/redis-semaphore-adapter.js";
 
 import type {
+    EnhancerSetting,
     ProviderFactory,
     WithTokenDeps,
 } from "@/di/contracts/_module-exports.js";
@@ -20,7 +21,8 @@ import type { RedisSemaphoreAdapterSettings } from "@/semaphore/implementations/
 export type RedisSemaphoreProviderSettings = WithTokenDeps<
     RedisSemaphoreAdapterSettings,
     "database"
->;
+> &
+    EnhancerSetting<RedisSemaphoreAdapter>;
 
 /**
  * The tokens exposed by {@link redisSemaphoreProvider}.
@@ -42,11 +44,12 @@ export type RedisSemaphoreExports = {
 export function redisSemaphoreProvider(
     settings: RedisSemaphoreProviderSettings,
 ): ProviderFactory<RedisSemaphoreExports> {
-    const { database, ...rest } = settings;
+    const { database, enhance, ...rest } = settings;
     return (container) => {
         return {
             redisSemaphore: container.registerFactory({
                 label: RedisSemaphoreAdapter.name,
+                enhance,
                 deps: {
                     database,
                 },

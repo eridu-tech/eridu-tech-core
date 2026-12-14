@@ -5,6 +5,7 @@
 import { KyselyTransactionAdapter } from "@/transaction-context/implementations/adapters/kysely-transaction-adapter/kysely-transaction-adapter.js";
 
 import type {
+    EnhancerSetting,
     ProviderFactory,
     WithTokenDeps,
 } from "@/di/contracts/_module-exports.js";
@@ -20,7 +21,8 @@ import type { KyselyTransactionAdapterSettings } from "@/transaction-context/imp
 export type KyselyTransactionProviderSettings<TDatabase = any> = WithTokenDeps<
     KyselyTransactionAdapterSettings<TDatabase>,
     "database"
->;
+> &
+    EnhancerSetting<KyselyTransactionAdapter<TDatabase>>;
 
 /**
  * The tokens exposed by {@link kyselyTransactionProvider}.
@@ -42,11 +44,12 @@ export type KyselyTransactionExports<TDatabase = any> = {
 export function kyselyTransactionProvider<TDatabase = any>(
     settings: KyselyTransactionProviderSettings<TDatabase>,
 ): ProviderFactory<KyselyTransactionExports<TDatabase>> {
-    const { database, ...rest } = settings;
+    const { database, enhance, ...rest } = settings;
     return (container) => {
         return {
             kyselyTransaction: container.registerFactory({
                 label: KyselyTransactionAdapter.name,
+                enhance,
                 deps: {
                     database,
                 },

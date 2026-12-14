@@ -7,6 +7,7 @@ import { Db } from "mongodb";
 import type { MongoClient } from "mongodb";
 
 import type {
+    EnhancerSetting,
     ProviderFactory,
     WithTokenDeps,
 } from "@/di/contracts/_module-exports.js";
@@ -31,7 +32,8 @@ export type MongodbDbProviderSettings = WithTokenDeps<
         databaseName: string;
     },
     "mongodb"
->;
+> &
+    EnhancerSetting<Db>;
 
 /**
  * The tokens exposed by {@link mongodbDbProvider}.
@@ -53,11 +55,12 @@ export type MongodbDbExports = {
 export function mongodbDbProvider(
     settings: MongodbDbProviderSettings,
 ): ProviderFactory<MongodbDbExports> {
-    const { mongodb, databaseName } = settings;
+    const { mongodb, databaseName, enhance } = settings;
     return (container) => {
         return {
             mongodbDb: container.registerFactory({
                 label: Db.name,
+                enhance,
                 deps: {
                     mongodb,
                 },

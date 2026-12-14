@@ -5,6 +5,7 @@
 import { RedisLockAdapter } from "@/lock/implementations/adapters/redis-lock-adapter/redis-lock-adapter.js";
 
 import type {
+    EnhancerSetting,
     ProviderFactory,
     WithTokenDeps,
 } from "@/di/contracts/_module-exports.js";
@@ -20,7 +21,8 @@ import type { RedisLockAdapterSettings } from "@/lock/implementations/adapters/r
 export type RedisLockProviderSettings = WithTokenDeps<
     RedisLockAdapterSettings,
     "database"
->;
+> &
+    EnhancerSetting<RedisLockAdapter>;
 
 /**
  * The tokens exposed by {@link redisLockProvider}.
@@ -42,11 +44,12 @@ export type RedisLockExports = {
 export function redisLockProvider(
     settings: RedisLockProviderSettings,
 ): ProviderFactory<RedisLockExports> {
-    const { database, ...rest } = settings;
+    const { database, enhance, ...rest } = settings;
     return (container) => {
         return {
             redisLock: container.registerFactory({
                 label: RedisLockAdapter.name,
+                enhance,
                 deps: {
                     database,
                 },

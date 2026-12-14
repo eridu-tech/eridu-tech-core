@@ -5,6 +5,7 @@
 import { KyselyRateLimiterAdapter } from "@/rate-limiter/implementations/adapters/kysely-rate-limiter-adapter/kysely-rate-limiter-adapter.js";
 
 import type {
+    EnhancerSetting,
     ProviderFactory,
     WithTokenDeps,
 } from "@/di/contracts/_module-exports.js";
@@ -20,7 +21,8 @@ import type { KyselyRateLimiterAdapterSettings } from "@/rate-limiter/implementa
 export type KyselyRateLimiterProviderSettings = WithTokenDeps<
     KyselyRateLimiterAdapterSettings,
     "database"
->;
+> &
+    EnhancerSetting<KyselyRateLimiterAdapter>;
 
 /**
  * The tokens exposed by {@link kyselyRateLimiterProvider}.
@@ -45,11 +47,12 @@ export type KyselyRateLimiterExports = {
 export function kyselyRateLimiterProvider(
     settings: KyselyRateLimiterProviderSettings,
 ): ProviderFactory<KyselyRateLimiterExports> {
-    const { database, ...rest } = settings;
+    const { database, enhance, ...rest } = settings;
     return (container) => {
         return {
             kyselyRateLimiter: container.registerFactory({
                 label: KyselyRateLimiterAdapter.name,
+                enhance,
                 deps: {
                     database,
                 },

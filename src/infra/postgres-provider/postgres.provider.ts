@@ -2,7 +2,17 @@ import { Pool } from "pg";
 
 import type { PoolConfig } from "pg";
 
-import type { ProviderFactory } from "@/di/contracts/_module-exports.js";
+import type {
+    EnhancerSetting,
+    ProviderFactory,
+} from "@/di/contracts/_module-exports.js";
+
+/**
+ * Settings for {@link postgresProvider}.
+ *
+ * @group Implementations
+ */
+export type PostgresProviderSettings = PoolConfig & EnhancerSetting<Pool>;
 
 /**
  * The tokens exposed by {@link postgresProvider}.
@@ -15,13 +25,15 @@ export type PostgresExports = {
 };
 
 export function postgresProvider(
-    settings: PoolConfig,
+    settings: PostgresProviderSettings,
 ): ProviderFactory<PostgresExports> {
+    const { enhance, ...poolConfig } = settings;
     return (container) => {
         return {
             postgres: container.registerValue({
                 label: Pool.name,
-                value: new Pool(settings),
+                enhance,
+                value: new Pool(poolConfig),
                 onBeforeDeInit: async (database) => {
                     await database.end();
                 },

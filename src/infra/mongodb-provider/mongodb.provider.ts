@@ -2,7 +2,10 @@ import { MongoClient } from "mongodb";
 
 import type { MongoClientOptions } from "mongodb";
 
-import type { ProviderFactory } from "@/di/contracts/_module-exports.js";
+import type {
+    EnhancerSetting,
+    ProviderFactory,
+} from "@/di/contracts/_module-exports.js";
 
 export type MongodbProviderSettings = Partial<MongoClientOptions> & {
     url: string;
@@ -13,7 +16,7 @@ export type MongodbProviderSettings = Partial<MongoClientOptions> & {
      * @default true
      */
     eagerConnect?: boolean;
-};
+} & EnhancerSetting<MongoClient>;
 
 /**
  * The tokens exposed by {@link mongodbProvider}.
@@ -28,11 +31,12 @@ export type MongodbExports = {
 export function mongodbProvider(
     settings: MongodbProviderSettings,
 ): ProviderFactory<MongodbExports> {
-    const { url, eagerConnect = true, ...rest } = settings;
+    const { url, eagerConnect = true, enhance, ...rest } = settings;
     return (container) => {
         return {
             mongodb: container.registerValue({
                 label: MongoClient.name,
+                enhance,
                 value: new MongoClient(url, rest),
                 onAfterInit: async (client) => {
                     if (eagerConnect) {

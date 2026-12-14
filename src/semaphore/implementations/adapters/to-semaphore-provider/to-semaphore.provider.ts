@@ -5,6 +5,7 @@
 import { ToSemaphoreAdapter } from "@/semaphore/implementations/adapters/to-semaphore-adapter/to-semaphore-adapter.js";
 
 import type {
+    EnhancerSetting,
     ProviderFactory,
     WithTokenDeps,
 } from "@/di/contracts/_module-exports.js";
@@ -22,7 +23,8 @@ export type ToSemaphoreProviderSettings = WithTokenDeps<
         sharedLockAdapter: ISharedLockAdapter;
     },
     "sharedLockAdapter"
->;
+> &
+    EnhancerSetting<ToSemaphoreAdapter>;
 
 /**
  * The tokens exposed by {@link toSemaphoreProvider}.
@@ -44,11 +46,12 @@ export type ToSemaphoreExports = {
 export function toSemaphoreProvider(
     settings: ToSemaphoreProviderSettings,
 ): ProviderFactory<ToSemaphoreExports> {
-    const { sharedLockAdapter } = settings;
+    const { sharedLockAdapter, enhance } = settings;
     return (container) => {
         return {
             toSemaphore: container.registerFactory({
                 label: ToSemaphoreAdapter.name,
+                enhance,
                 deps: {
                     sharedLockAdapter,
                 },

@@ -5,6 +5,7 @@
 import { MongodbSemaphoreAdapter } from "@/semaphore/implementations/adapters/mongodb-semaphore-adapter/mongodb-semaphore-adapter.js";
 
 import type {
+    EnhancerSetting,
     ProviderFactory,
     WithTokenDeps,
 } from "@/di/contracts/_module-exports.js";
@@ -20,7 +21,8 @@ import type { MongodbSemaphoreAdapterSettings } from "@/semaphore/implementation
 export type MongodbSemaphoreProviderSettings = WithTokenDeps<
     MongodbSemaphoreAdapterSettings,
     "database"
->;
+> &
+    EnhancerSetting<MongodbSemaphoreAdapter>;
 
 /**
  * The tokens exposed by {@link mongodbSemaphoreProvider}.
@@ -44,11 +46,12 @@ export type MongodbSemaphoreExports = {
 export function mongodbSemaphoreProvider(
     settings: MongodbSemaphoreProviderSettings,
 ): ProviderFactory<MongodbSemaphoreExports> {
-    const { database, ...rest } = settings;
+    const { database, enhance, ...rest } = settings;
     return (container) => {
         return {
             mongodbSemaphore: container.registerFactory({
                 label: MongodbSemaphoreAdapter.name,
+                enhance,
                 deps: {
                     database,
                 },

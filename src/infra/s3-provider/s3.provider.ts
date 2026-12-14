@@ -6,7 +6,10 @@ import { S3Client } from "@aws-sdk/client-s3";
 
 import type { S3ClientConfig } from "@aws-sdk/client-s3";
 
-import type { ProviderFactory } from "@/di/contracts/_module-exports.js";
+import type {
+    EnhancerSetting,
+    ProviderFactory,
+} from "@/di/contracts/_module-exports.js";
 
 /**
  * Settings for {@link s3Provider}.
@@ -20,7 +23,7 @@ export type S3ProviderSettings = S3ClientConfig & {
      * @default false
      */
     destroyOnDeInit?: boolean;
-};
+} & EnhancerSetting<S3Client>;
 
 /**
  * The tokens exposed by {@link s3Provider}.
@@ -45,11 +48,12 @@ export type S3Exports = {
 export function s3Provider(
     settings: S3ProviderSettings,
 ): ProviderFactory<S3Exports> {
-    const { destroyOnDeInit = false, ...clientSettings } = settings;
+    const { destroyOnDeInit = false, enhance, ...clientSettings } = settings;
     return (container) => {
         return {
             s3: container.registerValue({
                 label: S3Client.name,
+                enhance,
                 value: new S3Client(clientSettings),
                 onBeforeDeInit: (client) => {
                     if (destroyOnDeInit) {

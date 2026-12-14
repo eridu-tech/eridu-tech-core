@@ -5,7 +5,10 @@
 import { MemoryCacheAdapter } from "@/cache/implementations/adapters/memory-cache-adapter/memory-cache-adapter.js";
 
 import type { MemoryCacheEntryData } from "@/cache/implementations/adapters/memory-cache-adapter/memory-cache-adapter.js";
-import type { ProviderFactory } from "@/di/contracts/_module-exports.js";
+import type {
+    EnhancerSetting,
+    ProviderFactory,
+} from "@/di/contracts/_module-exports.js";
 
 /**
  * Settings for {@link memoryCacheProvider}.
@@ -19,7 +22,7 @@ export type MemoryCacheProviderSettings<TType = unknown> = {
      * The map used to store cache entries.
      */
     map?: Map<string, MemoryCacheEntryData<TType>>;
-};
+} & EnhancerSetting<MemoryCacheAdapter<TType>>;
 
 /**
  * The tokens exposed by {@link memoryCacheProvider}.
@@ -44,11 +47,13 @@ export type MemoryCacheExports<TType = unknown> = {
 export function memoryCacheProvider<TType = unknown>(
     settings: MemoryCacheProviderSettings<TType> = {},
 ): ProviderFactory<MemoryCacheExports<TType>> {
+    const { map, enhance } = settings;
     return (container) => {
         return {
             memoryCache: container.registerValue({
                 label: MemoryCacheAdapter.name,
-                value: new MemoryCacheAdapter<TType>(settings.map),
+                enhance,
+                value: new MemoryCacheAdapter<TType>(map),
                 onBeforeDeInit: async (cache) => {
                     await cache.deInit();
                 },

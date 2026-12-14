@@ -5,6 +5,7 @@
 import { MongdobRateLimiter } from "@/rate-limiter/implementations/adapters/mongodb-rate-limiter-adapter/mongodb-rate-limiter-adapter.js";
 
 import type {
+    EnhancerSetting,
     ProviderFactory,
     WithTokenDeps,
 } from "@/di/contracts/_module-exports.js";
@@ -20,7 +21,8 @@ import type { MongodbRateLimiterSettings } from "@/rate-limiter/implementations/
 export type MongodbRateLimiterProviderSettings = WithTokenDeps<
     MongodbRateLimiterSettings,
     "database"
->;
+> &
+    EnhancerSetting<MongdobRateLimiter>;
 
 /**
  * The tokens exposed by {@link mongodbRateLimiterProvider}.
@@ -45,11 +47,12 @@ export type MongodbRateLimiterExports = {
 export function mongodbRateLimiterProvider(
     settings: MongodbRateLimiterProviderSettings,
 ): ProviderFactory<MongodbRateLimiterExports> {
-    const { database, ...rest } = settings;
+    const { database, enhance, ...rest } = settings;
     return (container) => {
         return {
             mongodbRateLimiter: container.registerFactory({
                 label: MongdobRateLimiter.name,
+                enhance,
                 deps: {
                     database,
                 },

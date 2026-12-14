@@ -5,6 +5,7 @@
 import { RedisRateLimiterAdapter } from "@/rate-limiter/implementations/adapters/redis-rate-limiter-adapter/redis-rate-limiter-adapter.js";
 
 import type {
+    EnhancerSetting,
     ProviderFactory,
     WithTokenDeps,
 } from "@/di/contracts/_module-exports.js";
@@ -20,7 +21,8 @@ import type { RedisRateLimiterAdapterSettings } from "@/rate-limiter/implementat
 export type RedisRateLimiterProviderSettings = WithTokenDeps<
     RedisRateLimiterAdapterSettings,
     "database"
->;
+> &
+    EnhancerSetting<RedisRateLimiterAdapter>;
 
 /**
  * The tokens exposed by {@link redisRateLimiterProvider}.
@@ -43,11 +45,12 @@ export type RedisRateLimiterExports = {
 export function redisRateLimiterProvider(
     settings: RedisRateLimiterProviderSettings,
 ): ProviderFactory<RedisRateLimiterExports> {
-    const { database, ...rest } = settings;
+    const { database, enhance, ...rest } = settings;
     return (container) => {
         return {
             redisRateLimiter: container.registerFactory({
                 label: RedisRateLimiterAdapter.name,
+                enhance,
                 deps: {
                     database,
                 },

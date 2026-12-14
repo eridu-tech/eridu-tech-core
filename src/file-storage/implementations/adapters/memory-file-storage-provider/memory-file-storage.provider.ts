@@ -4,7 +4,10 @@
 
 import { MemoryFileStorageAdapter } from "@/file-storage/implementations/adapters/memory-file-storage-adapter/memory-file-storage-adapter.js";
 
-import type { ProviderFactory } from "@/di/contracts/_module-exports.js";
+import type {
+    EnhancerSetting,
+    ProviderFactory,
+} from "@/di/contracts/_module-exports.js";
 import type { MemoryFile } from "@/file-storage/implementations/adapters/memory-file-storage-adapter/memory-file-storage-adapter.js";
 
 /**
@@ -17,7 +20,7 @@ export type MemoryFileStorageProviderSettings = {
      * Map that stores the files. A new `Map` is used when it is omitted.
      */
     map?: Map<string, MemoryFile>;
-};
+} & EnhancerSetting<MemoryFileStorageAdapter>;
 
 /**
  * The tokens exposed by {@link memoryFileStorageProvider}.
@@ -41,11 +44,13 @@ export type MemoryFileStorageExports = {
 export function memoryFileStorageProvider(
     settings: MemoryFileStorageProviderSettings = {},
 ): ProviderFactory<MemoryFileStorageExports> {
+    const { map, enhance } = settings;
     return (container) => {
         return {
             memoryFileStorage: container.registerValue({
                 label: MemoryFileStorageAdapter.name,
-                value: new MemoryFileStorageAdapter(settings.map),
+                enhance,
+                value: new MemoryFileStorageAdapter(map),
                 onBeforeDeInit: async (adapter) => {
                     await adapter.deInit();
                 },

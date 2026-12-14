@@ -6,6 +6,7 @@ import { KyselyCacheAdapter } from "@/cache/implementations/adapters/kysely-cach
 
 import type { KyselyCacheAdapterSettings } from "@/cache/implementations/adapters/kysely-cache-adapter/kysely-cache-adapter.js";
 import type {
+    EnhancerSetting,
     ProviderFactory,
     WithTokenDeps,
 } from "@/di/contracts/_module-exports.js";
@@ -15,12 +16,15 @@ import type {
  *
  * The `database` setting is a DI token resolved from the container.
  *
+ * @typeParam TType - The type of the cached values.
+ *
  * @group Implementations
  */
-export type KyselyCacheProviderSettings = WithTokenDeps<
+export type KyselyCacheProviderSettings<TType = unknown> = WithTokenDeps<
     KyselyCacheAdapterSettings,
     "database" | "serde"
->;
+> &
+    EnhancerSetting<KyselyCacheAdapter<TType>>;
 
 /**
  * The tokens exposed by {@link kyselyCacheProvider}.
@@ -45,13 +49,14 @@ export type KyselyCacheExports<TType = unknown> = {
  * @group Implementations
  */
 export function kyselyCacheProvider<TType = unknown>(
-    settings: KyselyCacheProviderSettings,
+    settings: KyselyCacheProviderSettings<TType>,
 ): ProviderFactory<KyselyCacheExports<TType>> {
-    const { database, serde, ...rest } = settings;
+    const { database, serde, enhance, ...rest } = settings;
     return (container) => {
         return {
             kyselyCache: container.registerFactory({
                 label: KyselyCacheAdapter.name,
+                enhance,
                 deps: {
                     database,
                     serde,

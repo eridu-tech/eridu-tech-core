@@ -6,6 +6,7 @@ import { TransactionContextResolver } from "@/transaction-context/implementation
 
 import type {
     DiToken,
+    EnhancerSetting,
     ProviderFactory,
 } from "@/di/contracts/_module-exports.js";
 import type { IExecutionContext } from "@/execution-context/contracts/_module-exports.js";
@@ -49,7 +50,7 @@ export type TransactionContextResolverProviderSettings<
      * Must be a key of `adapters`.
      */
     defaultAdapter?: NoInfer<TAdapters>;
-};
+} & EnhancerSetting<TransactionContextResolver<TAdapters>>;
 
 /**
  * The tokens exposed by {@link transactionContextResolverProvider}.
@@ -82,11 +83,12 @@ export function transactionContextResolverProvider<
 >(
     settings: TransactionContextResolverProviderSettings<TAdapters>,
 ): ProviderFactory<TransactionContextResolverExports<TAdapters>> {
-    const { adapters, executionContext, defaultAdapter } = settings;
+    const { adapters, executionContext, defaultAdapter, enhance } = settings;
     return (container) => {
         return {
             transactionContextResolver: container.registerFactory({
                 label: TransactionContextResolver.name,
+                enhance,
                 deps: {
                     executionContext,
                     ...adapters,

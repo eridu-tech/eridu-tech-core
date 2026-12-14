@@ -4,7 +4,10 @@
 
 import { MemoryEventBusAdapter } from "@/event-bus/implementations/adapters/memory-event-bus-adapter/memory-event-bus-adapter.js";
 
-import type { ProviderFactory } from "@/di/contracts/_module-exports.js";
+import type {
+    EnhancerSetting,
+    ProviderFactory,
+} from "@/di/contracts/_module-exports.js";
 import type { MemoryEventBusAdapterSettings } from "@/event-bus/implementations/adapters/memory-event-bus-adapter/memory-event-bus-adapter.js";
 
 /**
@@ -12,7 +15,8 @@ import type { MemoryEventBusAdapterSettings } from "@/event-bus/implementations/
  *
  * @group Implementations
  */
-export type MemoryEventBusProviderSettings = MemoryEventBusAdapterSettings;
+export type MemoryEventBusProviderSettings = MemoryEventBusAdapterSettings &
+    EnhancerSetting<MemoryEventBusAdapter>;
 
 /**
  * The tokens exposed by {@link memoryEventBusProvider}.
@@ -36,11 +40,13 @@ export type MemoryEventBusExports = {
 export function memoryEventBusProvider(
     settings: MemoryEventBusProviderSettings = {},
 ): ProviderFactory<MemoryEventBusExports> {
+    const { enhance, ...rest } = settings;
     return (container) => {
         return {
             memoryEventBus: container.registerValue({
                 label: MemoryEventBusAdapter.name,
-                value: new MemoryEventBusAdapter(settings),
+                enhance,
+                value: new MemoryEventBusAdapter(rest),
                 onBeforeDeInit: (adapter) => {
                     adapter.deInit();
                 },

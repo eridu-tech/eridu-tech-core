@@ -5,6 +5,7 @@
 import { KyselyLockAdapter } from "@/lock/implementations/adapters/kysely-lock-adapter/kysely-lock-adapter.js";
 
 import type {
+    EnhancerSetting,
     ProviderFactory,
     WithTokenDeps,
 } from "@/di/contracts/_module-exports.js";
@@ -20,7 +21,8 @@ import type { KyselyLockAdapterSettings } from "@/lock/implementations/adapters/
 export type KyselyLockProviderSettings = WithTokenDeps<
     KyselyLockAdapterSettings,
     "database"
->;
+> &
+    EnhancerSetting<KyselyLockAdapter>;
 
 /**
  * The tokens exposed by {@link kyselyLockProvider}.
@@ -44,11 +46,12 @@ export type KyselyLockExports = {
 export function kyselyLockProvider(
     settings: KyselyLockProviderSettings,
 ): ProviderFactory<KyselyLockExports> {
-    const { database, ...rest } = settings;
+    const { database, enhance, ...rest } = settings;
     return (container) => {
         return {
             kyselyLock: container.registerFactory({
                 label: KyselyLockAdapter.name,
+                enhance,
                 deps: {
                     database,
                 },

@@ -5,6 +5,7 @@
 import { RedisEventBusAdapter } from "@/event-bus/implementations/adapters/redis-event-bus-adapter/redis-event-bus-adapter.js";
 
 import type {
+    EnhancerSetting,
     ProviderFactory,
     WithTokenDeps,
 } from "@/di/contracts/_module-exports.js";
@@ -20,7 +21,8 @@ import type { RedisEventBusAdapterSettings } from "@/event-bus/implementations/a
 export type RedisEventBusProviderSettings = WithTokenDeps<
     RedisEventBusAdapterSettings,
     "client" | "serde"
->;
+> &
+    EnhancerSetting<RedisEventBusAdapter>;
 
 /**
  * The tokens exposed by {@link redisEventBusProvider}.
@@ -45,11 +47,12 @@ export type RedisEventBusExports = {
 export function redisEventBusProvider(
     settings: RedisEventBusProviderSettings,
 ): ProviderFactory<RedisEventBusExports> {
-    const { client, serde, ...rest } = settings;
+    const { client, serde, enhance, ...rest } = settings;
     return (container) => {
         return {
             redisEventBus: container.registerFactory({
                 label: RedisEventBusAdapter.name,
+                enhance,
                 deps: {
                     client,
                     serde,

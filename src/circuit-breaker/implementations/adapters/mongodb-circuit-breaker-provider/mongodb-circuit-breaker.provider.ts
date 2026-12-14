@@ -6,6 +6,7 @@ import { MongodbCircuitBreakerAdapter } from "@/circuit-breaker/implementations/
 
 import type { MongodbCircuitBreakerAdapterSettings } from "@/circuit-breaker/implementations/adapters/mongodb-circuit-breaker-adapter/mongodb-circuit-breaker-adapter.js";
 import type {
+    EnhancerSetting,
     ProviderFactory,
     WithTokenDeps,
 } from "@/di/contracts/_module-exports.js";
@@ -20,7 +21,8 @@ import type {
 export type MongodbCircuitBreakerProviderSettings = WithTokenDeps<
     MongodbCircuitBreakerAdapterSettings,
     "database"
->;
+> &
+    EnhancerSetting<MongodbCircuitBreakerAdapter>;
 
 /**
  * The tokens exposed by {@link mongodbCircuitBreakerProvider}.
@@ -45,11 +47,12 @@ export type MongodbCircuitBreakerExports = {
 export function mongodbCircuitBreakerProvider(
     settings: MongodbCircuitBreakerProviderSettings,
 ): ProviderFactory<MongodbCircuitBreakerExports> {
-    const { database, ...rest } = settings;
+    const { database, enhance, ...rest } = settings;
     return (container) => {
         return {
             mongodbCircuitBreaker: container.registerFactory({
                 label: MongodbCircuitBreakerAdapter.name,
+                enhance,
                 deps: {
                     database,
                 },

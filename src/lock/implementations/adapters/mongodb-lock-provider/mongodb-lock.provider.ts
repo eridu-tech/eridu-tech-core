@@ -5,6 +5,7 @@
 import { MongodbLockAdapter } from "@/lock/implementations/adapters/mongodb-lock-adapter/mongodb-lock-adapter.js";
 
 import type {
+    EnhancerSetting,
     ProviderFactory,
     WithTokenDeps,
 } from "@/di/contracts/_module-exports.js";
@@ -20,7 +21,8 @@ import type { MongodbLockAdapterSettings } from "@/lock/implementations/adapters
 export type MongodbLockProviderSettings = WithTokenDeps<
     MongodbLockAdapterSettings,
     "database"
->;
+> &
+    EnhancerSetting<MongodbLockAdapter>;
 
 /**
  * The tokens exposed by {@link mongodbLockProvider}.
@@ -44,11 +46,12 @@ export type MongodbLockExports = {
 export function mongodbLockProvider(
     settings: MongodbLockProviderSettings,
 ): ProviderFactory<MongodbLockExports> {
-    const { database, ...rest } = settings;
+    const { database, enhance, ...rest } = settings;
     return (container) => {
         return {
             mongodbLock: container.registerFactory({
                 label: MongodbLockAdapter.name,
+                enhance,
                 deps: {
                     database,
                 },

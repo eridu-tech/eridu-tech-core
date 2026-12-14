@@ -6,6 +6,7 @@ import { MongodbCacheAdapter } from "@/cache/implementations/adapters/mongodb-ca
 
 import type { MongodbCacheAdapterSettings } from "@/cache/implementations/adapters/mongodb-cache-adapter/mongodb-cache-adapter.js";
 import type {
+    EnhancerSetting,
     ProviderFactory,
     WithTokenDeps,
 } from "@/di/contracts/_module-exports.js";
@@ -15,12 +16,15 @@ import type {
  *
  * The `database` setting is a DI token resolved from the container.
  *
+ * @typeParam TType - The type of the cached values.
+ *
  * @group Implementations
  */
-export type MongodbCacheProviderSettings = WithTokenDeps<
+export type MongodbCacheProviderSettings<TType = unknown> = WithTokenDeps<
     MongodbCacheAdapterSettings,
     "database" | "serde"
->;
+> &
+    EnhancerSetting<MongodbCacheAdapter<TType>>;
 
 /**
  * The tokens exposed by {@link mongodbCacheProvider}.
@@ -45,13 +49,14 @@ export type MongodbCacheExports<TType = unknown> = {
  * @group Implementations
  */
 export function mongodbCacheProvider<TType = unknown>(
-    settings: MongodbCacheProviderSettings,
+    settings: MongodbCacheProviderSettings<TType>,
 ): ProviderFactory<MongodbCacheExports<TType>> {
-    const { database, serde, ...rest } = settings;
+    const { database, serde, enhance, ...rest } = settings;
     return (container) => {
         return {
             mongodbCache: container.registerFactory({
                 label: MongodbCacheAdapter.name,
+                enhance,
                 deps: {
                     database,
                     serde,

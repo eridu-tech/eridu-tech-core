@@ -5,6 +5,7 @@
 import { SftpFileStorageAdapter } from "@/file-storage/implementations/adapters/sftp-file-storage-adapter/sftp-file-storage-adapter.js";
 
 import type {
+    EnhancerSetting,
     ProviderFactory,
     WithTokenDeps,
 } from "@/di/contracts/_module-exports.js";
@@ -20,7 +21,8 @@ import type { SftpFileStorageAdapterSettings } from "@/file-storage/implementati
 export type SftpFileStorageProviderSettings = WithTokenDeps<
     SftpFileStorageAdapterSettings,
     "pool"
->;
+> &
+    EnhancerSetting<SftpFileStorageAdapter>;
 
 /**
  * The tokens exposed by {@link sftpFileStorageProvider}.
@@ -42,11 +44,12 @@ export type SftpFileStorageExports = {
 export function sftpFileStorageProvider(
     settings: SftpFileStorageProviderSettings,
 ): ProviderFactory<SftpFileStorageExports> {
-    const { pool, ...rest } = settings;
+    const { pool, enhance, ...rest } = settings;
     return (container) => {
         return {
             sftpFileStorage: container.registerFactory({
                 label: SftpFileStorageAdapter.name,
+                enhance,
                 deps: {
                     pool,
                 },

@@ -4,7 +4,10 @@
 
 import { MemoryLockAdapter } from "@/lock/implementations/adapters/memory-lock-adapter/memory-lock-adapter.js";
 
-import type { ProviderFactory } from "@/di/contracts/_module-exports.js";
+import type {
+    EnhancerSetting,
+    ProviderFactory,
+} from "@/di/contracts/_module-exports.js";
 import type { ILockAdapterState } from "@/lock/contracts/_module-exports.js";
 
 /**
@@ -17,7 +20,7 @@ export type MemoryLockProviderSettings = {
      * The map used to store lock state.
      */
     map?: Map<string, ILockAdapterState>;
-};
+} & EnhancerSetting<MemoryLockAdapter>;
 
 /**
  * The tokens exposed by {@link memoryLockProvider}.
@@ -41,11 +44,13 @@ export type MemoryLockExports = {
 export function memoryLockProvider(
     settings: MemoryLockProviderSettings = {},
 ): ProviderFactory<MemoryLockExports> {
+    const { map, enhance } = settings;
     return (container) => {
         return {
             memoryLock: container.registerValue({
                 label: MemoryLockAdapter.name,
-                value: new MemoryLockAdapter(settings.map),
+                enhance,
+                value: new MemoryLockAdapter(map),
                 onBeforeDeInit: async (adapter) => {
                     await adapter.deInit();
                 },

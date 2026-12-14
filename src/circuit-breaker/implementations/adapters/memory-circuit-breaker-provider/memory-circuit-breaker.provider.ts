@@ -5,7 +5,10 @@
 import { MemoryCircuitBreakerAdapter } from "@/circuit-breaker/implementations/adapters/memory-circuit-breaker-adapter/memory-circuit-breaker-adapter.js";
 
 import type { MemoryCircuitBreakerAdapterSettings } from "@/circuit-breaker/implementations/adapters/memory-circuit-breaker-adapter/memory-circuit-breaker-adapter.js";
-import type { ProviderFactory } from "@/di/contracts/_module-exports.js";
+import type {
+    EnhancerSetting,
+    ProviderFactory,
+} from "@/di/contracts/_module-exports.js";
 
 /**
  * Settings for {@link memoryCircuitBreakerProvider}.
@@ -14,8 +17,9 @@ import type { ProviderFactory } from "@/di/contracts/_module-exports.js";
  *
  * @group Implementations
  */
-export type MemoryCircuitBreakerProviderSettings =
-    MemoryCircuitBreakerAdapterSettings;
+export type MemoryCircuitBreakerProviderSettings<TMetrics = unknown> =
+    MemoryCircuitBreakerAdapterSettings &
+        EnhancerSetting<MemoryCircuitBreakerAdapter<TMetrics>>;
 
 /**
  * The tokens exposed by {@link memoryCircuitBreakerProvider}.
@@ -41,13 +45,15 @@ export type MemoryCircuitBreakerExports<TMetrics = unknown> = {
  * @group Implementations
  */
 export function memoryCircuitBreakerProvider<TMetrics = unknown>(
-    settings: MemoryCircuitBreakerProviderSettings = {},
+    settings: MemoryCircuitBreakerProviderSettings<TMetrics> = {},
 ): ProviderFactory<MemoryCircuitBreakerExports<TMetrics>> {
+    const { enhance, ...rest } = settings;
     return (container) => {
         return {
             memoryCircuitBreaker: container.registerValue({
                 label: MemoryCircuitBreakerAdapter.name,
-                value: new MemoryCircuitBreakerAdapter<TMetrics>(settings),
+                enhance,
+                value: new MemoryCircuitBreakerAdapter<TMetrics>(rest),
                 onBeforeDeInit: (adapter) => {
                     adapter.deInit();
                 },

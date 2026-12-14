@@ -2,11 +2,14 @@ import { Cluster } from "ioredis";
 
 import type { ClusterNode, ClusterOptions } from "ioredis";
 
-import type { ProviderFactory } from "@/di/contracts/_module-exports.js";
+import type {
+    EnhancerSetting,
+    ProviderFactory,
+} from "@/di/contracts/_module-exports.js";
 
 export type RedisClusterProviderSettings = ClusterOptions & {
     startupNodes: Array<ClusterNode>;
-};
+} & EnhancerSetting<Cluster>;
 
 /**
  * The tokens exposed by {@link redisClusterProvider}.
@@ -21,11 +24,12 @@ export type RedisClusterExports = {
 export function redisClusterProvider(
     settings: RedisClusterProviderSettings,
 ): ProviderFactory<RedisClusterExports> {
-    const { startupNodes, ...rest } = settings;
+    const { startupNodes, enhance, ...rest } = settings;
     return (container) => {
         return {
             redis: container.registerValue({
                 label: Cluster.name,
+                enhance,
                 value: new Cluster(startupNodes, {
                     ...rest,
                     lazyConnect: true,

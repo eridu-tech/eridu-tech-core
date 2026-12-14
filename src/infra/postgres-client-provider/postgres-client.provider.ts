@@ -6,7 +6,18 @@ import { Client } from "pg";
 
 import type { ClientConfig } from "pg";
 
-import type { ProviderFactory } from "@/di/contracts/_module-exports.js";
+import type {
+    EnhancerSetting,
+    ProviderFactory,
+} from "@/di/contracts/_module-exports.js";
+
+/**
+ * Settings for {@link postgresClientProvider}.
+ *
+ * @group Implementations
+ */
+export type PostgresClientProviderSettings = ClientConfig &
+    EnhancerSetting<Client>;
 
 /**
  * The tokens exposed by {@link postgresClientProvider}.
@@ -29,13 +40,15 @@ export type PostgresClientExports = {
  * @group Implementations
  */
 export function postgresClientProvider(
-    settings: ClientConfig,
+    settings: PostgresClientProviderSettings,
 ): ProviderFactory<PostgresClientExports> {
+    const { enhance, ...clientSettings } = settings;
     return (container) => {
         return {
             postgresClient: container.registerValue({
                 label: Client.name,
-                value: new Client(settings),
+                enhance,
+                value: new Client(clientSettings),
                 onAfterInit: async (client) => {
                     await client.connect();
                 },

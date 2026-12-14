@@ -4,7 +4,10 @@
 
 import { ExecutionContext } from "@/execution-context/implementations/derivables/execution-context/execution-context.js";
 
-import type { ProviderFactory } from "@/di/contracts/_module-exports.js";
+import type {
+    EnhancerSetting,
+    ProviderFactory,
+} from "@/di/contracts/_module-exports.js";
 import type {
     IContext,
     IExecutionContextAdapter,
@@ -21,7 +24,7 @@ export type ExecutionContextProviderSettings = {
      * The adapter that stores and manages context values.
      */
     adapter: IExecutionContextAdapter<IContext>;
-};
+} & EnhancerSetting<ExecutionContext>;
 
 /**
  * The tokens exposed by {@link executionContextProvider}.
@@ -49,6 +52,7 @@ export function executionContextProvider(
         return {
             executionContext: container.registerValue({
                 label: ExecutionContext.name,
+                enhance: settings.enhance,
                 value: new ExecutionContext(settings.adapter),
             }),
         };

@@ -5,6 +5,7 @@
 import { KyselySharedLockAdapter } from "@/shared-lock/implementations/adapters/kysely-shared-lock-adapter/kysely-shared-lock-adapter.js";
 
 import type {
+    EnhancerSetting,
     ProviderFactory,
     WithTokenDeps,
 } from "@/di/contracts/_module-exports.js";
@@ -20,7 +21,8 @@ import type { KyselySharedLockAdapterSettings } from "@/shared-lock/implementati
 export type KyselySharedLockProviderSettings = WithTokenDeps<
     KyselySharedLockAdapterSettings,
     "database"
->;
+> &
+    EnhancerSetting<KyselySharedLockAdapter>;
 
 /**
  * The tokens exposed by {@link kyselySharedLockProvider}.
@@ -45,11 +47,12 @@ export type KyselySharedLockExports = {
 export function kyselySharedLockProvider(
     settings: KyselySharedLockProviderSettings,
 ): ProviderFactory<KyselySharedLockExports> {
-    const { database, ...rest } = settings;
+    const { database, enhance, ...rest } = settings;
     return (container) => {
         return {
             kyselySharedLock: container.registerFactory({
                 label: KyselySharedLockAdapter.name,
+                enhance,
                 deps: {
                     database,
                 },

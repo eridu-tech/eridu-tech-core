@@ -5,6 +5,7 @@
 import { FtpFileStorageAdapter } from "@/file-storage/implementations/adapters/ftp-file-storage-adapter/ftp-file-storage-adapter.js";
 
 import type {
+    EnhancerSetting,
     ProviderFactory,
     WithTokenDeps,
 } from "@/di/contracts/_module-exports.js";
@@ -20,7 +21,8 @@ import type { FtpFileStorageAdapterSettings } from "@/file-storage/implementatio
 export type FtpFileStorageProviderSettings = WithTokenDeps<
     FtpFileStorageAdapterSettings,
     "pool"
->;
+> &
+    EnhancerSetting<FtpFileStorageAdapter>;
 
 /**
  * The tokens exposed by {@link ftpFileStorageProvider}.
@@ -42,11 +44,12 @@ export type FtpFileStorageExports = {
 export function ftpFileStorageProvider(
     settings: FtpFileStorageProviderSettings,
 ): ProviderFactory<FtpFileStorageExports> {
-    const { pool, ...rest } = settings;
+    const { pool, enhance, ...rest } = settings;
     return (container) => {
         return {
             ftpFileStorage: container.registerFactory({
                 label: FtpFileStorageAdapter.name,
+                enhance,
                 deps: {
                     pool,
                 },

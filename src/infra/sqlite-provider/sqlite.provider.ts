@@ -5,11 +5,14 @@ import type {
     Options as SqliteOptions,
 } from "better-sqlite3";
 
-import type { ProviderFactory } from "@/di/contracts/_module-exports.js";
+import type {
+    EnhancerSetting,
+    ProviderFactory,
+} from "@/di/contracts/_module-exports.js";
 
 export type SqliteProviderSettings = SqliteOptions & {
     filename?: string | Buffer;
-};
+} & EnhancerSetting<SqliteDatabase>;
 
 /**
  * The tokens exposed by {@link sqliteProvider}.
@@ -24,11 +27,12 @@ export type SqliteExports = {
 export function sqliteProvider(
     settings: SqliteProviderSettings = {},
 ): ProviderFactory<SqliteExports> {
-    const { filename, ...rest } = settings;
+    const { filename, enhance, ...rest } = settings;
     return (container) => {
         return {
             sqlite: container.registerValue({
                 label: Sqlite.name,
+                enhance,
                 value: new Sqlite(filename, rest),
                 onBeforeDeInit: (database) => {
                     database.close();

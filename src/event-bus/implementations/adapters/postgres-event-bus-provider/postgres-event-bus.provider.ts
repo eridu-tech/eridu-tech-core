@@ -5,6 +5,7 @@
 import { PostgresEventBusAdapter } from "@/event-bus/implementations/adapters/postgres-event-bus-adapter/postgres-event-bus-adapter.js";
 
 import type {
+    EnhancerSetting,
     ProviderFactory,
     WithTokenDeps,
 } from "@/di/contracts/_module-exports.js";
@@ -20,7 +21,8 @@ import type { PostgresEventBusAdapterSettings } from "@/event-bus/implementation
 export type PostgresEventBusProviderSettings = WithTokenDeps<
     PostgresEventBusAdapterSettings,
     "client" | "serde"
->;
+> &
+    EnhancerSetting<PostgresEventBusAdapter>;
 
 /**
  * The tokens exposed by {@link postgresEventBusProvider}.
@@ -45,11 +47,12 @@ export type PostgresEventBusExports = {
 export function postgresEventBusProvider(
     settings: PostgresEventBusProviderSettings,
 ): ProviderFactory<PostgresEventBusExports> {
-    const { client, serde, ...rest } = settings;
+    const { client, serde, enhance, ...rest } = settings;
     return (container) => {
         return {
             postgresEventBus: container.registerFactory({
                 label: PostgresEventBusAdapter.name,
+                enhance,
                 deps: {
                     client,
                     serde,

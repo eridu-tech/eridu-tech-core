@@ -5,6 +5,7 @@
 import { RedisSharedLockAdapter } from "@/shared-lock/implementations/adapters/redis-shared-lock-adapter/redis-shared-lock-adapter.js";
 
 import type {
+    EnhancerSetting,
     ProviderFactory,
     WithTokenDeps,
 } from "@/di/contracts/_module-exports.js";
@@ -20,7 +21,8 @@ import type { RedisSharedLockAdapterSettings } from "@/shared-lock/implementatio
 export type RedisSharedLockProviderSettings = WithTokenDeps<
     RedisSharedLockAdapterSettings,
     "database"
->;
+> &
+    EnhancerSetting<RedisSharedLockAdapter>;
 
 /**
  * The tokens exposed by {@link redisSharedLockProvider}.
@@ -43,11 +45,12 @@ export type RedisSharedLockExports = {
 export function redisSharedLockProvider(
     settings: RedisSharedLockProviderSettings,
 ): ProviderFactory<RedisSharedLockExports> {
-    const { database, ...rest } = settings;
+    const { database, enhance, ...rest } = settings;
     return (container) => {
         return {
             redisSharedLock: container.registerFactory({
                 label: RedisSharedLockAdapter.name,
+                enhance,
                 deps: {
                     database,
                 },

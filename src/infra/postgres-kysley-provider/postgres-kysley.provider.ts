@@ -4,6 +4,7 @@ import type { KyselyConfig, PostgresDialectConfig } from "kysely";
 import type { Pool } from "pg";
 
 import type {
+    EnhancerSetting,
     ProviderFactory,
     WithTokenDeps,
 } from "@/di/contracts/_module-exports.js";
@@ -28,13 +29,15 @@ export type PostgresKysleyExports<TDatabase = any> = {
 };
 
 export function postgresKysleyProvider<TDatabase = any>(
-    settings: WithTokenDeps<PostgresKysleyProviderSettings, "postgres">,
+    settings: WithTokenDeps<PostgresKysleyProviderSettings, "postgres"> &
+        EnhancerSetting<Kysely<TDatabase>>,
 ): ProviderFactory<PostgresKysleyExports<TDatabase>> {
-    const { postgres, dialectSettings, ...rest } = settings;
+    const { postgres, dialectSettings, enhance, ...rest } = settings;
     return (container) => {
         return {
             postgresKysley: container.registerFactory({
                 label: Kysely.name,
+                enhance,
                 deps: {
                     postgres,
                 },

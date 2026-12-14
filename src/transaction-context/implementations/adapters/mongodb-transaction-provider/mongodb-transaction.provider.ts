@@ -5,6 +5,7 @@
 import { MongodbTransactionAdapter } from "@/transaction-context/implementations/adapters/mongodb-transaction-adapter/_module-exports.js";
 
 import type {
+    EnhancerSetting,
     ProviderFactory,
     WithTokenDeps,
 } from "@/di/contracts/_module-exports.js";
@@ -21,7 +22,8 @@ import type { MongodbTransactionAdapterSettings } from "@/transaction-context/im
 export type MongodbTransactionProviderSettings = WithTokenDeps<
     MongodbTransactionAdapterSettings,
     "client" | "database"
->;
+> &
+    EnhancerSetting<MongodbTransactionAdapter>;
 
 /**
  * The tokens exposed by {@link mongodbTransactionProvider}.
@@ -43,11 +45,12 @@ export type MongodbTransactionExports = {
 export function mongodbTransactionProvider(
     settings: MongodbTransactionProviderSettings,
 ): ProviderFactory<MongodbTransactionExports> {
-    const { client, database, ...rest } = settings;
+    const { client, database, enhance, ...rest } = settings;
     return (container) => {
         return {
             mongodbTransaction: container.registerFactory({
                 label: MongodbTransactionAdapter.name,
+                enhance,
                 deps: {
                     client,
                     database,

@@ -6,7 +6,10 @@ import { createClient } from "webdav";
 
 import type { WebDAVClient, WebDAVClientOptions } from "webdav";
 
-import type { ProviderFactory } from "@/di/contracts/_module-exports.js";
+import type {
+    EnhancerSetting,
+    ProviderFactory,
+} from "@/di/contracts/_module-exports.js";
 
 /**
  * Settings for {@link webdavProvider}.
@@ -23,7 +26,7 @@ export type WebdavProviderSettings = {
      * The options passed to `createClient`.
      */
     options?: WebDAVClientOptions;
-};
+} & EnhancerSetting<WebDAVClient>;
 
 /**
  * The tokens exposed by {@link webdavProvider}.
@@ -45,11 +48,12 @@ export type WebdavExports = {
 export function webdavProvider(
     settings: WebdavProviderSettings,
 ): ProviderFactory<WebdavExports> {
-    const { url, options } = settings;
+    const { url, options, enhance } = settings;
     return (container) => {
         return {
             webdav: container.registerValue({
                 label: "WebDAVClient",
+                enhance,
                 value: createClient(url, options),
             }),
         };

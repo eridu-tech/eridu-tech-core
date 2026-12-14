@@ -6,6 +6,7 @@ import { RedisCircuitBreakerAdapter } from "@/circuit-breaker/implementations/ad
 
 import type { RedisCircuitBreakerAdapterSettings } from "@/circuit-breaker/implementations/adapters/redis-circuit-breaker-adapter/redis-circuit-breaker-adapter.js";
 import type {
+    EnhancerSetting,
     ProviderFactory,
     WithTokenDeps,
 } from "@/di/contracts/_module-exports.js";
@@ -20,7 +21,8 @@ import type {
 export type RedisCircuitBreakerProviderSettings = WithTokenDeps<
     RedisCircuitBreakerAdapterSettings,
     "database"
->;
+> &
+    EnhancerSetting<RedisCircuitBreakerAdapter>;
 
 /**
  * The tokens exposed by {@link redisCircuitBreakerProvider}.
@@ -43,11 +45,12 @@ export type RedisCircuitBreakerExports = {
 export function redisCircuitBreakerProvider(
     settings: RedisCircuitBreakerProviderSettings,
 ): ProviderFactory<RedisCircuitBreakerExports> {
-    const { database, ...rest } = settings;
+    const { database, enhance, ...rest } = settings;
     return (container) => {
         return {
             redisCircuitBreaker: container.registerFactory({
                 label: RedisCircuitBreakerAdapter.name,
+                enhance,
                 deps: {
                     database,
                 },

@@ -5,6 +5,7 @@
 import { SignedFileStorageAdapter } from "@/file-storage/implementations/adapters/signed-file-storage-adapter/signed-file-storage-adapter.js";
 
 import type {
+    EnhancerSetting,
     ProviderFactory,
     WithTokenDeps,
 } from "@/di/contracts/_module-exports.js";
@@ -20,7 +21,8 @@ import type { SignedFileStorageAdapterSettings } from "@/file-storage/implementa
 export type SignedFileStorageProviderSettings = WithTokenDeps<
     SignedFileStorageAdapterSettings,
     "adapter"
->;
+> &
+    EnhancerSetting<SignedFileStorageAdapter>;
 
 /**
  * The tokens exposed by {@link signedFileStorageProvider}.
@@ -42,11 +44,12 @@ export type SignedFileStorageExports = {
 export function signedFileStorageProvider(
     settings: SignedFileStorageProviderSettings,
 ): ProviderFactory<SignedFileStorageExports> {
-    const { adapter, ...rest } = settings;
+    const { adapter, enhance, ...rest } = settings;
     return (container) => {
         return {
             signedFileStorage: container.registerFactory({
                 label: SignedFileStorageAdapter.name,
+                enhance,
                 deps: {
                     adapter,
                 },

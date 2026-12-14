@@ -4,8 +4,19 @@
 
 import { FsFileStorageAdapter } from "@/file-storage/implementations/adapters/fs-file-storage-adapter/fs-file-storage-adapter.js";
 
-import type { ProviderFactory } from "@/di/contracts/_module-exports.js";
+import type {
+    EnhancerSetting,
+    ProviderFactory,
+} from "@/di/contracts/_module-exports.js";
 import type { FsFileStorageAdapterSettings } from "@/file-storage/implementations/adapters/fs-file-storage-adapter/fs-file-storage-adapter.js";
+
+/**
+ * Settings for {@link fsFileStorageProvider}.
+ *
+ * @group Implementations
+ */
+export type FsFileStorageProviderSettings = FsFileStorageAdapterSettings &
+    EnhancerSetting<FsFileStorageAdapter>;
 
 /**
  * The tokens exposed by {@link fsFileStorageProvider}.
@@ -25,13 +36,15 @@ export type FsFileStorageExports = {
  * @group Implementations
  */
 export function fsFileStorageProvider(
-    settings: FsFileStorageAdapterSettings = {},
+    settings: FsFileStorageProviderSettings = {},
 ): ProviderFactory<FsFileStorageExports> {
+    const { enhance, ...rest } = settings;
     return (container) => {
         return {
             fsFileStorage: container.registerValue({
                 label: FsFileStorageAdapter.name,
-                value: new FsFileStorageAdapter(settings),
+                enhance,
+                value: new FsFileStorageAdapter(rest),
             }),
         };
     };

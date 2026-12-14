@@ -4,7 +4,10 @@
 
 import { MemoryRateLimiterAdapter } from "@/rate-limiter/implementations/adapters/memory-rate-limiter-adapter/memory-rate-limiter-adapter.js";
 
-import type { ProviderFactory } from "@/di/contracts/_module-exports.js";
+import type {
+    EnhancerSetting,
+    ProviderFactory,
+} from "@/di/contracts/_module-exports.js";
 import type { MemoryRateLimiterAdapterSettings } from "@/rate-limiter/implementations/adapters/memory-rate-limiter-adapter/memory-rate-limiter-adapter.js";
 
 /**
@@ -13,7 +16,8 @@ import type { MemoryRateLimiterAdapterSettings } from "@/rate-limiter/implementa
  * @group Implementations
  */
 export type MemoryRateLimiterProviderSettings =
-    MemoryRateLimiterAdapterSettings;
+    MemoryRateLimiterAdapterSettings &
+        EnhancerSetting<MemoryRateLimiterAdapter>;
 
 /**
  * The tokens exposed by {@link memoryRateLimiterProvider}.
@@ -38,11 +42,13 @@ export type MemoryRateLimiterExports = {
 export function memoryRateLimiterProvider(
     settings: MemoryRateLimiterProviderSettings = {},
 ): ProviderFactory<MemoryRateLimiterExports> {
+    const { enhance, ...rest } = settings;
     return (container) => {
         return {
             memoryRateLimiter: container.registerValue({
                 label: MemoryRateLimiterAdapter.name,
-                value: new MemoryRateLimiterAdapter(settings),
+                enhance,
+                value: new MemoryRateLimiterAdapter(rest),
                 onBeforeDeInit: (adapter) => {
                     adapter.deInit();
                 },

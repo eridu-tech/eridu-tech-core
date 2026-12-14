@@ -5,6 +5,7 @@
 import { KyselySemaphoreAdapter } from "@/semaphore/implementations/adapters/kysely-semaphore-adapter/kysely-semaphore-adapter.js";
 
 import type {
+    EnhancerSetting,
     ProviderFactory,
     WithTokenDeps,
 } from "@/di/contracts/_module-exports.js";
@@ -20,7 +21,8 @@ import type { KyselySemaphoreAdapterSettings } from "@/semaphore/implementations
 export type KyselySemaphoreProviderSettings = WithTokenDeps<
     KyselySemaphoreAdapterSettings,
     "database"
->;
+> &
+    EnhancerSetting<KyselySemaphoreAdapter>;
 
 /**
  * The tokens exposed by {@link kyselySemaphoreProvider}.
@@ -44,11 +46,12 @@ export type KyselySemaphoreExports = {
 export function kyselySemaphoreProvider(
     settings: KyselySemaphoreProviderSettings,
 ): ProviderFactory<KyselySemaphoreExports> {
-    const { database, ...rest } = settings;
+    const { database, enhance, ...rest } = settings;
     return (container) => {
         return {
             kyselySemaphore: container.registerFactory({
                 label: KyselySemaphoreAdapter.name,
+                enhance,
                 deps: {
                     database,
                 },
