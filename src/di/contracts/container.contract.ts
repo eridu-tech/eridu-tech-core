@@ -132,6 +132,25 @@ export type ServiceEnhancer<TService = unknown> = InvocableFn<
 >;
 
 /**
+ * Adds an optional `enhance` setting to a registration's settings.
+ *
+ * Combine it with a provider's settings type, for example
+ * `MongodbProvider & EnhancerSetting<MongodbAdapter>`.
+ *
+ * @typeParam TService - The type of the service being enhanced.
+ *
+ * IMPORT_PATH: `"eridu-tech/di/contracts"`
+ * @group Contracts
+ */
+export type EnhancerSetting<TService = unknown> = {
+    /**
+     * Optionally transforms the service before it is stored, for example to
+     * wrap it with plugins or middleware.
+     */
+    enhance?: ServiceEnhancer<TService>;
+};
+
+/**
  * The factory part of a registration: the dependency tokens and the factory
  * that builds the service.
  *
