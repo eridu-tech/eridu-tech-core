@@ -3,8 +3,7 @@
  */
 
 import { ValidationDiError } from "@/di/contracts/_module-exports.js";
-import { contextToken } from "@/execution-context/contracts/execution-context.contract.js";
-import { Context } from "@/execution-context/implementations/derivables/execution-context/context.js";
+import { toServiceArgs } from "@/di/implementations/adapters-utilities/to-service-args.js";
 import { TokenMap } from "@/execution-context/implementations/derivables/execution-context/token-map.js";
 import { callInvocable, UnexpectedError } from "@/utilities/_module-exports.js";
 
@@ -17,164 +16,92 @@ import type {
 import type { ContextToken } from "@/execution-context/contracts/execution-context.contract.js";
 
 /**
+ * @internal
+ */
+class TokenMapHelper<TKey extends ContextToken, TValue> {
+    readonly map: TokenMap<TKey, TValue>;
+
+    constructor(map: TokenMap<TKey, TValue>) {
+        this.map = map;
+    }
+
+    getOrFail(token: TKey): TValue {
+        if (!this.map.has(token)) {
+            throw UnexpectedError.create("value is not initialized", token);
+        }
+        return this.map.get(token) as TValue;
+    }
+
+    setOrFail(token: TKey, value: TValue): void {
+        if (this.map.has(token)) {
+            throw UnexpectedError.create("key already exists", token);
+        }
+        this.map.set(token, value);
+    }
+}
+
+/**
  * IMPORT_PATH: `"eridu-tech/di/eager-container-adapter"`
  * @group Adapters
  */
-type TValue = {
-    factoryAdapter: RegisterFactoryAdapterSettings;
-    optional: boolean;
-};
 export class EagerContainerAdapter implements IContainerAdapter {
-    readonly #registeredFactories = new Context();
-    readonly #values = new Map<ContextToken<TValue>, unknown>();
+    readonly #factoryAdapterSettingsRegistry = new TokenMapHelper(
+        new TokenMap<DiToken, RegisterFactoryAdapterSettings>(),
+    );
+    readonly #serviceRegistry = new TokenMapHelper(
+        new TokenMap<DiToken, unknown>(),
+    );
 
-    readonly #diTokenToArgMap = new Map<
-        ContextToken,
-        Map<ContextToken, string>
-    >();
-
-    resolve<TService>(token: ContextToken<TService>): TService | null {
-        if (!this.#hasValue(token)) {
+    resolve<TService>(token: DiToken<TService>): TService | null {
+        if (!this.#serviceRegistry.map.has(token)) {
             return null;
         }
-        return this.#unsafeConvert(this.#getValue(token));
+        return this.#assumeType(this.#serviceRegistry.getOrFail(token));
     }
 
     registerFactory<TService, TDeps extends Deps>(
         settings: RegisterFactoryAdapterSettings<TService, TDeps>,
     ): void {
-        const _settings = settings as RegisterFactoryAdapterSettings;
+        const _settings =
+            this.#assumeType<RegisterFactoryAdapterSettings>(settings);
 
-        const token: ContextToken<TValue> = this.convertToContextToken<TValue>(
+        this.#factoryAdapterSettingsRegistry.map.set(
             _settings.token,
+            _settings,
         );
-
-        this.#registeredFactories.put(token, {
-            factoryAdapter: _settings,
-            optional: settings.token.optional,
-        });
-
-        this.#registerDiTokenToArgsMap(_settings);
     }
 
-    convertToContextToken<T1>(token: ContextToken): ContextToken<T1> {
-        const _token: ContextToken<T1> = token as ContextToken<T1>;
-
-        return _token;
-    }
-
-    #registerDiTokenToArgsMap(settings: RegisterFactoryAdapterSettings) {
-        const args: Array<[string, ContextToken]> = Object.entries(
-            settings.deps,
-        );
-        const reversedArgs = new Map<ContextToken, string>();
-
-        for (const [currentKey, diToken] of args) {
-            const isDiTokenUsedByPreviousKey = reversedArgs.has(diToken);
-
-            if (isDiTokenUsedByPreviousKey) {
-                const previousKey = reversedArgs.get(diToken);
-                throw UnexpectedError.create(
-                    "Dependency token is used by more than one argument name",
-                    {
-                        token: diToken,
-                        argumentNames: [previousKey, currentKey],
-                    },
-                );
-            }
-            reversedArgs.set(diToken, currentKey);
-        }
-
-        this.#diTokenToArgMap.set(settings.token, reversedArgs);
-    }
-
-    #addFactoriesForMissingNoneOptionalDependency() {
-        const factoryTokens = new Set(this.#registeredFactories.keys());
-        const dependencyTokens = new Set<ContextToken>();
-
-        for (const token of factoryTokens) {
-            const factoryAdapter = this.#getFactoryAdapterSetting(token);
-            for (const dependency of this.#getDependencies(factoryAdapter)) {
-                dependencyTokens.add(dependency);
-            }
-        }
-
-        const missingNoneOptionalTokens = [...dependencyTokens].filter(
-            (token) =>
-                !this.#registeredFactories.getOrFail<TValue>(
-                    this.convertToContextToken<TValue>(token),
-                ).optional && !factoryTokens.has(token),
-        );
-
-        missingNoneOptionalTokens.forEach((missingOptionalToken) => {
-            this.#registeredFactories.put<TValue>(
-                this.convertToContextToken<TValue>(missingOptionalToken),
-                {
-                    factoryAdapter: {
-                        deps: {},
-                        factory: () => {
-                            throw UnexpectedError.create(
-                                "non-optional dependency token is not registered",
-                                missingOptionalToken,
-                            );
-                        },
-                        token: missingOptionalToken,
-                    },
-                },
-            );
-        });
-    }
-
-    #addFactoriesForMissingOptionalDependency() {
-        const factoryTokens = new Set(this.#registeredFactories.keys());
-        const dependencyTokens = new Set<ContextToken>();
-
-        for (const token of factoryTokens) {
-            const factoryAdapter = this.#getFactoryAdapterSetting(token);
-            for (const dependency of this.#getDependencies(factoryAdapter)) {
-                dependencyTokens.add(dependency);
-            }
-        }
-
-        const allTokens = new Set([...dependencyTokens, ...factoryTokens]);
-        const missingOptionalTokens = [...allTokens].filter(
-            (token) => token.optional && !factoryTokens.has(token),
-        );
-
-        const DEFAULT_VALUE_FOR_MISSING_OPTIONAL_NODE = null;
-
-        missingOptionalTokens.forEach((missingOptionalToken) => {
-            this.#registeredFactories.set(missingOptionalToken, {
-                deps: {},
-                factory: () => DEFAULT_VALUE_FOR_MISSING_OPTIONAL_NODE,
-                token: missingOptionalToken,
-            });
-        });
-    }
-
-    /**
-     * Note: Not handled properly:
-     * - J: an optional dependency created with `optionalDiToken(...)` at the
-     *   dependency site is a different token reference than the registered
-     *   token, so it resolves to `null` even when a same-label service is
-     *   registered.
-     */
     init(): void {
-        this.#addFactoriesForMissingOptionalDependency();
-        this.#addFactoriesForMissingNoneOptionalDependency();
+        const missingOptionalFactories =
+            this.#factoriesForMissingOptionalDependency();
+        const missingNoneOptionalFactories =
+            this.#factoriesForMissingNoneOptionalDependency();
 
-        const factoryTokens = new Set(this.#registeredFactories.keys());
+        for (const [token, settings] of [
+            ...missingOptionalFactories,
+            ...missingNoneOptionalFactories,
+        ]) {
+            this.#factoryAdapterSettingsRegistry.map.set(token, settings);
+        }
+
+        const factoryTokens = new Set(
+            this.#factoryAdapterSettingsRegistry.map.keys(),
+        );
 
         while (factoryTokens.size > 0) {
             const sizeBefore = factoryTokens.size;
             for (const token of factoryTokens) {
-                const factoryAdapter = this.#getFactoryAdapterSetting(token);
+                const factoryAdapter =
+                    this.#factoryAdapterSettingsRegistry.getOrFail(token);
 
-                const isReadyForInit = this.#isReadyForInit(factoryAdapter);
+                const canInitialize = this.#canInitialize(factoryAdapter);
 
-                if (isReadyForInit) {
-                    const value = this.#createNode(factoryAdapter);
-                    this.#setValue(factoryAdapter.token, value);
+                if (canInitialize) {
+                    const service = this.#buildService(token);
+                    this.#serviceRegistry.setOrFail(
+                        factoryAdapter.token,
+                        service,
+                    );
                     factoryTokens.delete(token);
                 }
             }
@@ -191,157 +118,133 @@ export class EagerContainerAdapter implements IContainerAdapter {
     }
 
     deInit(): void {
-        this.#values.clear();
-        this.#registeredFactories.clear();
-        this.#diTokenToArgMap.clear();
+        this.#serviceRegistry.map.clear();
+        this.#factoryAdapterSettingsRegistry.map.clear();
     }
 
-    #unsafeConvert<TService>(value: unknown): TService {
+    #assumeType<TService>(value: unknown): TService {
         return value as TService;
     }
 
-    #getFactoryAdapterSetting(
-        factoryToken: ContextToken,
-    ): RegisterFactoryAdapterSettings<
-        unknown,
-        Partial<Record<string, unknown>>
-    > {
-        if (!this.#registeredFactories.has(factoryToken)) {
-            throw UnexpectedError.create(
-                "factory is not registered",
-                factoryToken,
-            );
-        }
-
-        const factoryAdapterSetting =
-            this.#registeredFactories.get(factoryToken);
-        if (factoryAdapterSetting === undefined) {
-            throw UnexpectedError.create(
-                "registered factory is missing",
-                factoryToken,
-            );
-        }
-        return factoryAdapterSetting;
+    #buildService(token: DiToken): unknown {
+        const factoryAdapter =
+            this.#factoryAdapterSettingsRegistry.getOrFail(token);
+        const args = this.#getServiceArgs(token);
+        const service = callInvocable(factoryAdapter.factory, args);
+        return service;
     }
 
-    #getDependencies(
-        factoryAdapter: RegisterFactoryAdapterSettings<
-            unknown,
-            Partial<Record<string, unknown>>
-        >,
-    ): Array<ContextToken> {
-        return Object.values(factoryAdapter.deps);
-    }
-
-    #getValue(token: ContextToken): unknown {
-        if (!this.#values.has(token)) {
-            throw UnexpectedError.create("uninitialized value", token);
-        }
-        return this.#values.get(token);
-    }
-
-    #setValue(factoryToken: ContextToken, value: unknown) {
-        if (this.#values.has(factoryToken)) {
-            throw UnexpectedError.create(
-                "value is already initialized",
-                factoryToken,
-            );
-        }
-
-        this.#values.set(factoryToken, value);
-    }
-
-    #getArgStr(
-        factoryAdapter: RegisterFactoryAdapterSettings<
-            unknown,
-            Partial<Record<string, unknown>>
-        >,
-        depsToken: ContextToken,
-    ): string {
-        if (!this.#diTokenToArgMap.has(factoryAdapter.token)) {
-            throw UnexpectedError.create(
-                "argument map is missing for factory",
-                factoryAdapter.token,
-            );
-        }
-        const factoryDiToArgsMap = this.#diTokenToArgMap.get(
-            factoryAdapter.token,
+    #getServiceArgs(token: DiToken): Record<string, unknown> {
+        const factoryAdapter =
+            this.#factoryAdapterSettingsRegistry.getOrFail(token);
+        const dependencyValues = new TokenMap(
+            Object.values(factoryAdapter.deps).map((depsToken) => {
+                return [
+                    depsToken,
+                    this.#serviceRegistry.getOrFail(depsToken),
+                ] as const;
+            }),
         );
-
-        if (!(factoryDiToArgsMap instanceof Map)) {
-            throw UnexpectedError.create(
-                "argument map for factory is invalid",
-                factoryAdapter.token,
-            );
-        }
-
-        if (!factoryDiToArgsMap.has(depsToken)) {
-            throw UnexpectedError.create(
-                "argument name is missing for dependency",
-                depsToken,
-            );
-        }
-
-        const argStr = factoryDiToArgsMap.get(depsToken);
-
-        if (typeof argStr !== "string") {
-            throw UnexpectedError.create(
-                "argument name for dependency is not a string",
-                depsToken,
-            );
-        }
-
-        return argStr;
-    }
-
-    #getArgs(
-        factoryAdapter: RegisterFactoryAdapterSettings<
-            unknown,
-            Partial<Record<string, unknown>>
-        >,
-    ): Record<string, unknown> {
-        const values = this.#getDependencies(factoryAdapter).map(
-            (depsToken) => {
-                const argStr = this.#getArgStr(factoryAdapter, depsToken);
-                return [argStr, this.#getValue(depsToken)] as const;
-            },
-        );
-
-        const args = Object.fromEntries(values);
+        const args = toServiceArgs(factoryAdapter.deps, dependencyValues);
         return args;
     }
 
-    #hasValue(token: ContextToken): boolean {
-        return this.#values.has(token);
-    }
-
-    #isReadyForInit(
+    #canInitialize(
         factoryAdapter: RegisterFactoryAdapterSettings<
             unknown,
             Partial<Record<string, unknown>>
         >,
     ): boolean {
-        const dependencyTokens = this.#getDependencies(factoryAdapter);
+        const dependencyTokens = Object.values(factoryAdapter.deps);
 
-        if (dependencyTokens.length === 0) {
+        const serviceHaveNoArgs = dependencyTokens.length === 0;
+
+        if (serviceHaveNoArgs) {
             return true;
         }
 
-        const allDepsInitialized = dependencyTokens.every((token) =>
-            this.#hasValue(token),
+        const allServiceDepsHaveValue = dependencyTokens.every((token) =>
+            this.#serviceRegistry.map.has(token),
         );
 
-        return allDepsInitialized;
+        return allServiceDepsHaveValue;
     }
 
-    #createNode(
-        factoryAdapter: RegisterFactoryAdapterSettings<
-            unknown,
-            Partial<Record<string, unknown>>
-        >,
-    ): unknown {
-        const args = this.#getArgs(factoryAdapter);
-        const result = callInvocable(factoryAdapter.factory, args);
-        return result;
+    #factoriesForMissingNoneOptionalDependency(): TokenMap<
+        DiToken,
+        RegisterFactoryAdapterSettings
+    > {
+        const factoryTokens = new Set(
+            this.#factoryAdapterSettingsRegistry.map.keys(),
+        );
+        const dependencyTokens = new Set<DiToken>();
+
+        for (const token of factoryTokens) {
+            const factoryAdapter =
+                this.#factoryAdapterSettingsRegistry.getOrFail(token);
+            for (const dependency of Object.values(factoryAdapter.deps)) {
+                dependencyTokens.add(dependency);
+            }
+        }
+
+        const missingNoneOptionalTokens = [...dependencyTokens].filter(
+            (token) => !token.optional && !factoryTokens.has(token),
+        );
+
+        const missingFactories = new TokenMap<
+            DiToken,
+            RegisterFactoryAdapterSettings
+        >();
+        missingNoneOptionalTokens.forEach((missingNoneOptionalToken) => {
+            missingFactories.set(missingNoneOptionalToken, {
+                deps: {},
+                factory: () => {
+                    throw UnexpectedError.create(
+                        "non-optional dependency token is not registered",
+                        missingNoneOptionalToken,
+                    );
+                },
+                token: missingNoneOptionalToken,
+            });
+        });
+        return missingFactories;
+    }
+
+    #factoriesForMissingOptionalDependency(): TokenMap<
+        DiToken,
+        RegisterFactoryAdapterSettings
+    > {
+        const factoryTokens = new Set(
+            this.#factoryAdapterSettingsRegistry.map.keys(),
+        );
+        const dependencyTokens = new Set<DiToken>();
+
+        for (const token of factoryTokens) {
+            const factoryAdapter =
+                this.#factoryAdapterSettingsRegistry.getOrFail(token);
+            for (const dependency of Object.values(factoryAdapter.deps)) {
+                dependencyTokens.add(dependency);
+            }
+        }
+
+        const allTokens = new Set([...dependencyTokens, ...factoryTokens]);
+        const missingOptionalTokens = [...allTokens].filter(
+            (token) => token.optional && !factoryTokens.has(token),
+        );
+
+        const DEFAULT_VALUE_FOR_MISSING_OPTIONAL_NODE = null;
+
+        const missingFactories = new TokenMap<
+            DiToken,
+            RegisterFactoryAdapterSettings
+        >();
+        missingOptionalTokens.forEach((missingOptionalToken) => {
+            missingFactories.set(missingOptionalToken, {
+                deps: {},
+                factory: () => DEFAULT_VALUE_FOR_MISSING_OPTIONAL_NODE,
+                token: missingOptionalToken,
+            });
+        });
+        return missingFactories;
     }
 }

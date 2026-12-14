@@ -203,6 +203,10 @@
             "types": "./dist/di/implementations/derivables/_module-exports.d.ts",
             "import": "./dist/di/implementations/derivables/_module-exports.js"
         },
+        "./di/adapters-utilities": {
+            "types": "./dist/di/implementations/adapters-utilities/_module-exports.d.ts",
+            "import": "./dist/di/implementations/adapters-utilities/_module-exports.js"
+        },
         "./di/contracts": {
             "types": "./dist/di/contracts/_module-exports.d.ts",
             "import": "./dist/di/contracts/_module-exports.js"
