@@ -9,6 +9,20 @@ import type {
 } from "@/transaction-context/contracts/_module-exports.js";
 
 /**
+ * Minimal transaction hooks contract required by
+ * {@link withAfterCommitFactory}.
+ *
+ * A narrowed form of `ITransactionHooks`: only `afterCommit` is required.
+ *
+ * IMPORT_PATH: `"eridu-tech/transaction-context/middlewares"`
+ * @group Middlewares
+ */
+export type AfterCommitTransactionHooks = Pick<
+    ITransactionHooks,
+    "afterCommit"
+>;
+
+/**
  * Creates a middleware factory that runs the wrapped function once the active
  * transaction commits.
  *
@@ -26,7 +40,9 @@ import type {
  * IMPORT_PATH: `"eridu-tech/transaction-context/middlewares"`
  * @group Middlewares
  */
-export function withAfterCommitFactory(transactionContext: ITransactionHooks) {
+export function withAfterCommitFactory(
+    transactionContext: AfterCommitTransactionHooks,
+) {
     return <TParameters extends Array<unknown>>(
         settings: TransactionHookSettings = {},
     ): MiddlewareFn<TParameters, Promise<void>> => {

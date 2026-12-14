@@ -29,7 +29,7 @@ export type RunTransactionResolver<TAdapters extends string = string> = {
      * default adapter.
      * @returns The resolved context, limited to `run`.
      */
-    use(adapterName?: TAdapters): ITransactionRunner;
+    use(adapterName?: TAdapters): Pick<ITransactionRunner, "run">;
 };
 
 /**

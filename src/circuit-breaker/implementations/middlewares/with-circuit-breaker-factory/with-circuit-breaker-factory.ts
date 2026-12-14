@@ -34,7 +34,7 @@ export type CreateCircuitBreakerResolver<TAdapters extends string = string> = {
      * default adapter.
      * @returns The resolved factory, limited to `create`.
      */
-    use(adapterName?: TAdapters): ICircuitBreakerFactory;
+    use(adapterName?: TAdapters): Pick<ICircuitBreakerFactory, "create">;
 };
 
 /**

@@ -9,6 +9,20 @@ import type {
 } from "@/transaction-context/contracts/_module-exports.js";
 
 /**
+ * Minimal transaction hooks contract required by
+ * {@link withBeforeCommitFactory}.
+ *
+ * A narrowed form of `ITransactionHooks`: only `beforeCommit` is required.
+ *
+ * IMPORT_PATH: `"eridu-tech/transaction-context/middlewares"`
+ * @group Middlewares
+ */
+export type BeforeCommitTransactionHooks = Pick<
+    ITransactionHooks,
+    "beforeCommit"
+>;
+
+/**
  * Creates a middleware factory that runs the wrapped function before the active
  * transaction commits.
  *
@@ -26,7 +40,9 @@ import type {
  * IMPORT_PATH: `"eridu-tech/transaction-context/middlewares"`
  * @group Middlewares
  */
-export function withBeforeCommitFactory(transactionContext: ITransactionHooks) {
+export function withBeforeCommitFactory(
+    transactionContext: BeforeCommitTransactionHooks,
+) {
     return <TParameters extends Array<unknown>>(
         settings: TransactionHookSettings = {},
     ): MiddlewareFn<TParameters, Promise<void>> => {

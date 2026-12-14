@@ -30,7 +30,7 @@ export type CreateLockResolver<TAdapters extends string = string> = {
      * default adapter.
      * @returns The resolved factory, limited to `create`.
      */
-    use(adapterName?: TAdapters): ILockFactory;
+    use(adapterName?: TAdapters): Pick<ILockFactory, "create">;
 };
 
 /**
