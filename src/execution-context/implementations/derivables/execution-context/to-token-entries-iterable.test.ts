@@ -7,7 +7,10 @@ import { describe, expect, test } from "vitest";
 import { contextToken } from "@/execution-context/contracts/_module-exports.js";
 import { ToTokenEntriesIterable } from "@/execution-context/implementations/derivables/execution-context/to-token-entries-iterable.js";
 
-import type { ContextEntry } from "@/execution-context/contracts/_module-exports.js";
+import type {
+    ContextEntry,
+    ContextToken,
+} from "@/execution-context/contracts/_module-exports.js";
 
 describe(
     "class: ToTokenEntriesIterable",
@@ -25,7 +28,10 @@ describe(
             test("Should key each entry by the token id", () => {
                 const nameToken = contextToken<string>("name");
                 const ageToken = contextToken<number>("age");
-                const iterable = new ToTokenEntriesIterable<string, number>([
+                const iterable = new ToTokenEntriesIterable<
+                    ContextToken,
+                    string | number
+                >([
                     [nameToken, "Ada"],
                     [ageToken, 30],
                 ]);
@@ -52,7 +58,10 @@ describe(
             test("Should keep falsy values", () => {
                 const zeroToken = contextToken<number>("zero");
                 const emptyToken = contextToken<string>("empty");
-                const iterable = new ToTokenEntriesIterable([
+                const iterable = new ToTokenEntriesIterable<
+                    ContextToken,
+                    number | string
+                >([
                     [zeroToken, 0],
                     [emptyToken, ""],
                 ]);

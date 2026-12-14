@@ -229,6 +229,20 @@ export type IReadableContext = Iterable<ContextEntry> & {
      * @throws {NotFoundExecutionContextError} if the value is not found in the context
      */
     getOrFail<TValue>(token: ContextToken<TValue>): TValue;
+
+    /**
+     * Iterates over the tokens of the stored entries, skipping missing values.
+     *
+     * @returns An iterable of context tokens
+     */
+    keys(): Iterable<ContextToken>;
+
+    /**
+     * Iterates over the stored values, skipping missing values.
+     *
+     * @returns An iterable of context values
+     */
+    values(): Iterable<unknown>;
 };
 
 /**

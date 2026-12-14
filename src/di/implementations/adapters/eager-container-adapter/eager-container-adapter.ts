@@ -3,6 +3,9 @@
  */
 
 import { ValidationDiError } from "@/di/contracts/_module-exports.js";
+import { contextToken } from "@/execution-context/contracts/execution-context.contract.js";
+import { Context } from "@/execution-context/implementations/derivables/execution-context/context.js";
+import { TokenMap } from "@/execution-context/implementations/derivables/execution-context/token-map.js";
 import { callInvocable, UnexpectedError } from "@/utilities/_module-exports.js";
 
 import type {
@@ -11,20 +14,26 @@ import type {
     IContainerAdapter,
     RegisterFactoryAdapterSettings,
 } from "@/di/contracts/_module-exports.js";
+import type { ContextToken } from "@/execution-context/contracts/execution-context.contract.js";
 
 /**
  * IMPORT_PATH: `"eridu-tech/di/eager-container-adapter"`
  * @group Adapters
  */
+type TValue = {
+    factoryAdapter: RegisterFactoryAdapterSettings;
+    optional: boolean;
+};
 export class EagerContainerAdapter implements IContainerAdapter {
-    readonly #registeredFactories = new Map<
-        DiToken,
-        RegisterFactoryAdapterSettings
-    >();
-    readonly #values = new Map<DiToken, unknown>();
-    readonly #diTokenToArgMap = new Map<DiToken, Map<DiToken, string>>();
+    readonly #registeredFactories = new Context();
+    readonly #values = new Map<ContextToken<TValue>, unknown>();
 
-    resolve<TService>(token: DiToken<TService>): TService | null {
+    readonly #diTokenToArgMap = new Map<
+        ContextToken,
+        Map<ContextToken, string>
+    >();
+
+    resolve<TService>(token: ContextToken<TService>): TService | null {
         if (!this.#hasValue(token)) {
             return null;
         }
@@ -36,13 +45,29 @@ export class EagerContainerAdapter implements IContainerAdapter {
     ): void {
         const _settings = settings as RegisterFactoryAdapterSettings;
 
-        this.#registeredFactories.set(_settings.token, _settings);
+        const token: ContextToken<TValue> = this.convertToContextToken<TValue>(
+            _settings.token,
+        );
+
+        this.#registeredFactories.put(token, {
+            factoryAdapter: _settings,
+            optional: settings.token.optional,
+        });
+
         this.#registerDiTokenToArgsMap(_settings);
     }
 
+    convertToContextToken<T1>(token: ContextToken): ContextToken<T1> {
+        const _token: ContextToken<T1> = token as ContextToken<T1>;
+
+        return _token;
+    }
+
     #registerDiTokenToArgsMap(settings: RegisterFactoryAdapterSettings) {
-        const args: Array<[string, DiToken]> = Object.entries(settings.deps);
-        const reversedArgs = new Map<DiToken, string>();
+        const args: Array<[string, ContextToken]> = Object.entries(
+            settings.deps,
+        );
+        const reversedArgs = new Map<ContextToken, string>();
 
         for (const [currentKey, diToken] of args) {
             const isDiTokenUsedByPreviousKey = reversedArgs.has(diToken);
@@ -65,7 +90,7 @@ export class EagerContainerAdapter implements IContainerAdapter {
 
     #addFactoriesForMissingNoneOptionalDependency() {
         const factoryTokens = new Set(this.#registeredFactories.keys());
-        const dependencyTokens = new Set<DiToken>();
+        const dependencyTokens = new Set<ContextToken>();
 
         for (const token of factoryTokens) {
             const factoryAdapter = this.#getFactoryAdapterSetting(token);
@@ -75,26 +100,34 @@ export class EagerContainerAdapter implements IContainerAdapter {
         }
 
         const missingNoneOptionalTokens = [...dependencyTokens].filter(
-            (token) => !token.optional && !factoryTokens.has(token),
+            (token) =>
+                !this.#registeredFactories.getOrFail<TValue>(
+                    this.convertToContextToken<TValue>(token),
+                ).optional && !factoryTokens.has(token),
         );
 
         missingNoneOptionalTokens.forEach((missingOptionalToken) => {
-            this.#registeredFactories.set(missingOptionalToken, {
-                deps: {},
-                factory: () => {
-                    throw UnexpectedError.create(
-                        "non-optional dependency token is not registered",
-                        missingOptionalToken,
-                    );
+            this.#registeredFactories.put<TValue>(
+                this.convertToContextToken<TValue>(missingOptionalToken),
+                {
+                    factoryAdapter: {
+                        deps: {},
+                        factory: () => {
+                            throw UnexpectedError.create(
+                                "non-optional dependency token is not registered",
+                                missingOptionalToken,
+                            );
+                        },
+                        token: missingOptionalToken,
+                    },
                 },
-                token: missingOptionalToken,
-            });
+            );
         });
     }
 
     #addFactoriesForMissingOptionalDependency() {
         const factoryTokens = new Set(this.#registeredFactories.keys());
-        const dependencyTokens = new Set<DiToken>();
+        const dependencyTokens = new Set<ContextToken>();
 
         for (const token of factoryTokens) {
             const factoryAdapter = this.#getFactoryAdapterSetting(token);
@@ -168,7 +201,7 @@ export class EagerContainerAdapter implements IContainerAdapter {
     }
 
     #getFactoryAdapterSetting(
-        factoryToken: DiToken,
+        factoryToken: ContextToken,
     ): RegisterFactoryAdapterSettings<
         unknown,
         Partial<Record<string, unknown>>
@@ -196,18 +229,18 @@ export class EagerContainerAdapter implements IContainerAdapter {
             unknown,
             Partial<Record<string, unknown>>
         >,
-    ): Array<DiToken> {
+    ): Array<ContextToken> {
         return Object.values(factoryAdapter.deps);
     }
 
-    #getValue(token: DiToken): unknown {
+    #getValue(token: ContextToken): unknown {
         if (!this.#values.has(token)) {
             throw UnexpectedError.create("uninitialized value", token);
         }
         return this.#values.get(token);
     }
 
-    #setValue(factoryToken: DiToken, value: unknown) {
+    #setValue(factoryToken: ContextToken, value: unknown) {
         if (this.#values.has(factoryToken)) {
             throw UnexpectedError.create(
                 "value is already initialized",
@@ -223,7 +256,7 @@ export class EagerContainerAdapter implements IContainerAdapter {
             unknown,
             Partial<Record<string, unknown>>
         >,
-        depsToken: DiToken,
+        depsToken: ContextToken,
     ): string {
         if (!this.#diTokenToArgMap.has(factoryAdapter.token)) {
             throw UnexpectedError.create(
@@ -278,7 +311,7 @@ export class EagerContainerAdapter implements IContainerAdapter {
         return args;
     }
 
-    #hasValue(token: DiToken): boolean {
+    #hasValue(token: ContextToken): boolean {
         return this.#values.has(token);
     }
 

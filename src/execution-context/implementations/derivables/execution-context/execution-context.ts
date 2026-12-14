@@ -54,6 +54,14 @@ export class ExecutionContext implements IExecutionContext {
         this.#executionContextStorage = executionContextStorage;
     }
 
+    *keys(): Iterable<ContextToken> {
+        yield* this.#current.keys();
+    }
+
+    *values(): Iterable<unknown> {
+        yield* this.#current.values();
+    }
+
     *[Symbol.iterator](): Iterator<ContextEntry> {
         yield* this.#current;
     }

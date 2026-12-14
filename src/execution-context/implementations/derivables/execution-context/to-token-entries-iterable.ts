@@ -2,26 +2,24 @@
  * @module ExecutionContext
  */
 
-import type {
-    ContextEntry,
-    ContextToken,
-} from "@/execution-context/contracts/_module-exports.js";
+import type { ContextToken } from "@/execution-context/contracts/_module-exports.js";
 
 /**
  * @internal
  */
-export class ToTokenEntriesIterable<TKey, TValue> implements Iterable<
-    [symbol, [ContextToken<TKey>, TValue]]
-> {
-    readonly #iterable: Iterable<ContextEntry>;
+export class ToTokenEntriesIterable<
+    TKey extends ContextToken,
+    TValue,
+> implements Iterable<[symbol, [TKey, TValue]]> {
+    readonly #iterable: Iterable<[TKey, TValue]>;
 
-    constructor(iterable: Iterable<ContextEntry>) {
+    constructor(iterable: Iterable<[TKey, TValue]>) {
         this.#iterable = iterable;
     }
 
-    *[Symbol.iterator](): Iterator<[symbol, [ContextToken<TKey>, TValue]]> {
+    *[Symbol.iterator](): Iterator<[symbol, [TKey, TValue]]> {
         for (const [token, value] of this.#iterable) {
-            yield [token.id, [token as ContextToken<TKey>, value as TValue]];
+            yield [token.id, [token, value]];
         }
     }
 }
