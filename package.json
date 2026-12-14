@@ -375,6 +375,10 @@
             "types": "./dist/infra/mongodb-provider/_module-exports.d.ts",
             "import": "./dist/infra/mongodb-provider/_module-exports.js"
         },
+        "./infra/postgres-client-provider": {
+            "types": "./dist/infra/postgres-client-provider/_module-exports.d.ts",
+            "import": "./dist/infra/postgres-client-provider/_module-exports.js"
+        },
         "./infra/postgres-kysley-provider": {
             "types": "./dist/infra/postgres-kysley-provider/_module-exports.d.ts",
             "import": "./dist/infra/postgres-kysley-provider/_module-exports.js"
