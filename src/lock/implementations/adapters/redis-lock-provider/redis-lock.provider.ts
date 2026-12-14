@@ -1,0 +1,65 @@
+/**
+ * @module Lock
+ */
+
+import { RedisLockAdapter } from "@/lock/implementations/adapters/redis-lock-adapter/redis-lock-adapter.js";
+
+import type {
+    ProviderFactory,
+    WithTokenDeps,
+} from "@/di/contracts/_module-exports.js";
+import type { RedisLockAdapterSettings } from "@/lock/implementations/adapters/redis-lock-adapter/redis-lock-adapter.js";
+
+/**
+ * Settings for {@link redisLockProvider}.
+ *
+ * The `database` setting is a DI token resolved from the container.
+ *
+ * @group Implementations
+ */
+export type RedisLockProviderSettings = WithTokenDeps<
+    RedisLockAdapterSettings,
+    "database"
+>;
+
+/**
+ * The tokens exposed by {@link redisLockProvider}.
+ *
+ * @group Implementations
+ */
+export type RedisLockExports = {
+    redisLock: RedisLockAdapter;
+};
+
+/**
+ * Creates a provider factory that registers a {@link RedisLockAdapter}.
+ *
+ * @param settings - The provider settings.
+ * @returns A provider factory exposing the `redisLock` token.
+ *
+ * @group Implementations
+ */
+export function redisLockProvider(
+    settings: RedisLockProviderSettings,
+): ProviderFactory<RedisLockExports> {
+    const { database, ...rest } = settings;
+    return (container) => {
+        return {
+            redisLock: container.registerFactory({
+                label: RedisLockAdapter.name,
+                deps: {
+                    database,
+                },
+                factory: (deps) => {
+                    return new RedisLockAdapter({
+                        database: deps.database,
+                        ...rest,
+                    });
+                },
+                onAfterInit: (adapter) => {
+                    adapter.init();
+                },
+            }),
+        };
+    };
+}
