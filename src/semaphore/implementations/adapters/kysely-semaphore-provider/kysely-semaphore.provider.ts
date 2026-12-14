@@ -1,0 +1,67 @@
+/**
+ * @module Semaphore
+ */
+
+import { KyselySemaphoreAdapter } from "@/semaphore/implementations/adapters/kysely-semaphore-adapter/kysely-semaphore-adapter.js";
+
+import type {
+    ProviderFactory,
+    WithTokenDeps,
+} from "@/di/contracts/_module-exports.js";
+import type { KyselySemaphoreAdapterSettings } from "@/semaphore/implementations/adapters/kysely-semaphore-adapter/kysely-semaphore-adapter.js";
+
+/**
+ * Settings for {@link kyselySemaphoreProvider}.
+ *
+ * The `database` setting is a DI token resolved from the container.
+ *
+ * @group Implementations
+ */
+export type KyselySemaphoreProviderSettings = WithTokenDeps<
+    KyselySemaphoreAdapterSettings,
+    "database"
+>;
+
+/**
+ * The tokens exposed by {@link kyselySemaphoreProvider}.
+ *
+ * @group Implementations
+ */
+export type KyselySemaphoreExports = {
+    kyselySemaphore: KyselySemaphoreAdapter;
+};
+
+/**
+ * Creates a provider factory that registers a {@link KyselySemaphoreAdapter}.
+ *
+ * The adapter schema is created after the container is initialized.
+ *
+ * @param settings - The provider settings.
+ * @returns A provider factory exposing the `kyselySemaphore` token.
+ *
+ * @group Implementations
+ */
+export function kyselySemaphoreProvider(
+    settings: KyselySemaphoreProviderSettings,
+): ProviderFactory<KyselySemaphoreExports> {
+    const { database, ...rest } = settings;
+    return (container) => {
+        return {
+            kyselySemaphore: container.registerFactory({
+                label: KyselySemaphoreAdapter.name,
+                deps: {
+                    database,
+                },
+                factory: (deps) => {
+                    return new KyselySemaphoreAdapter({
+                        database: deps.database,
+                        ...rest,
+                    });
+                },
+                onAfterInit: async (adapter) => {
+                    await adapter.init();
+                },
+            }),
+        };
+    };
+}
