@@ -41,9 +41,9 @@ export type ProxyLogResolverSettings<TTransports extends string = string> =
  * IMPORT_PATH: `"eridu-tech/log"`
  * @group Derivables
  */
-export class ProxyLogResolver<TTransports extends string = string>
-    implements ILog, ILogResolver<TTransports>
-{
+export class ProxyLogResolver<
+    TTransports extends string = string,
+> implements ILogResolver<TTransports> {
     readonly #settings: Required<ProxyLogResolverSettings<TTransports>>;
 
     constructor(settings: ProxyLogResolverSettings<TTransports>) {

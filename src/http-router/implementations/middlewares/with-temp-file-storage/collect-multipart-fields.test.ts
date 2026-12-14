@@ -6,7 +6,7 @@ import { MaxPartsExceededError } from "@remix-run/multipart-parser/future";
 import { beforeEach, describe, expect, test } from "vitest";
 
 import { MemoryFileStorageAdapter } from "@/file-storage/implementations/adapters/memory-file-storage-adapter/_module-exports.js";
-import { TempFileNotFoundError } from "@/http-router/contracts/temp-file-storage-adapter.errors.js";
+import { TempFileNotFoundHttpError } from "@/http-router/contracts/_module-exports.js";
 import { ToTempFileStorageAdapter } from "@/http-router/implementations/adapters/to-temp-file-storage-adapter/_module-exports.js";
 import { collectMultipartFields } from "@/http-router/implementations/middlewares/with-temp-file-storage/collect-multipart-fields.js";
 import { LazyFile } from "@/lazy-file/_module-export.js";
@@ -300,7 +300,7 @@ describe(
             ]);
         });
 
-        test("Should throw TempFileNotFoundError when the stored file is missing", async () => {
+        test("Should throw TempFileNotFoundHttpError when the stored file is missing", async () => {
             const missingAdapter: ITempFileStorageAdapter = {
                 putStream: () => Promise.resolve(),
                 getStream: () => Promise.resolve(null),
@@ -321,10 +321,12 @@ describe(
                 createFileId: createFileIdGenerator(),
             });
 
-            await expect(promise).rejects.toBeInstanceOf(TempFileNotFoundError);
+            await expect(promise).rejects.toBeInstanceOf(
+                TempFileNotFoundHttpError,
+            );
         });
 
-        test("Should pass the temp file id to the TempFileNotFoundError", async () => {
+        test("Should pass the temp file id to the TempFileNotFoundHttpError", async () => {
             const missingAdapter: ITempFileStorageAdapter = {
                 putStream: () => Promise.resolve(),
                 getStream: () => Promise.resolve(null),

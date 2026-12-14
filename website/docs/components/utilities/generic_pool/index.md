@@ -79,7 +79,7 @@ Closing the pool ends all idle connections and rejects every waiting caller. Con
 
 ## Usage in the library
 
-The FTP and SFTP file storage adapters use this component to pool their clients, so concurrent operations do not share one connection. Both adapters hand the stream they return to `runStream()`, so the client is not released while the stream is still being read. For SFTP, `SftpFactory` is an `IResourceFactory<SftpClient>` and `sftpPool()` combines it with a pool, both available from `eridu-tech/file-storage/sftp-file-storage-adapter`.
+The FTP and SFTP clients in `eridu-tech/infra/ftp-pool` and `eridu-tech/infra/sftp-pool` use this component to pool their clients, so concurrent operations do not share one connection. `FtpFactory` and `SftpFactory` are `IResourceFactory` implementations that `ftpPool()` and `sftpPool()` combine with a pool. The FTP and SFTP file storage adapters hand the streams they return to `runStream()`, so the client is not released while the stream is still being read.
 
 ## Further information
 

@@ -6,6 +6,7 @@ import { callInvocable } from "@/utilities/_module-exports.js";
 
 import type {
     CircuitBreakerTrigger,
+    ICircuitBreaker,
     ICircuitBreakerFactory,
 } from "@/circuit-breaker/contracts/_module-exports.js";
 import type { MiddlewareFn } from "@/middleware/contracts/_module-exports.js";
@@ -34,7 +35,11 @@ export type CreateCircuitBreakerResolver<TAdapters extends string = string> = {
      * default adapter.
      * @returns The resolved factory, limited to `create`.
      */
-    use(adapterName?: TAdapters): ICircuitBreakerFactory;
+    use(adapterName?: TAdapters): {
+        create(
+            ...args: Parameters<ICircuitBreakerFactory["create"]>
+        ): Pick<ICircuitBreaker, "runOrFail">;
+    };
 };
 
 /**

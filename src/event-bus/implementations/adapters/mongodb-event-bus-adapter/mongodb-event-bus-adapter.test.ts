@@ -83,6 +83,13 @@ describe(
             excludePreSubscriptionTests: true,
         });
 
+        describe("method: init", () => {
+            test("Should not throw when called multiple times in a row", async () => {
+                await expect(adapter.init()).resolves.toBeUndefined();
+                await expect(adapter.init()).resolves.toBeUndefined();
+            });
+        });
+
         describe("method: addListener, dispatch", () => {
             let prefixlessAdapter: MongodbEventBusAdapter;
             beforeEach(async () => {

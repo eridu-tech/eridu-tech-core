@@ -11,9 +11,11 @@ import {
 } from "@/utilities/_module-exports.js";
 
 import type {
+    ICircuitBreaker,
     ICircuitBreakerFactoryResolver,
     ICircuitBreakerFactory,
     ICircuitBreakerAdapter,
+    CircuitBreakerFactoryCreateSettings,
 } from "@/circuit-breaker/contracts/_module-exports.js";
 import type { CircuitBreakerFactorySettingsBase } from "@/circuit-breaker/implementations/derivables/circuit-breaker-factory/_module.js";
 import type { IInitizable } from "@/utilities/_module-exports.js";
@@ -103,5 +105,12 @@ export class CircuitBreakerFactoryResolver<TAdapters extends string = string>
             );
         }
         return factory;
+    }
+
+    create(
+        key: string,
+        settings?: CircuitBreakerFactoryCreateSettings,
+    ): ICircuitBreaker {
+        return this.use().create(key, settings);
     }
 }

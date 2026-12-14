@@ -11,6 +11,8 @@ import type {
     ISemaphoreFactoryResolver,
     ISemaphoreFactory,
     ISemaphoreAdapter,
+    ISemaphore,
+    SemaphoreFactoryCreateSettings,
 } from "@/semaphore/contracts/_module-exports.js";
 import type { SemaphoreFactorySettingsBase } from "@/semaphore/implementations/derivables/semaphore-factory/_module.js";
 import type { IInitizable } from "@/utilities/_module-exports.js";
@@ -98,5 +100,9 @@ export class SemaphoreFactoryResolver<TAdapters extends string = string>
             );
         }
         return factory;
+    }
+
+    create(key: string, settings: SemaphoreFactoryCreateSettings): ISemaphore {
+        return this.use().create(key, settings);
     }
 }

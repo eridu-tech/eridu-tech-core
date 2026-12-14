@@ -9,7 +9,7 @@ import { AlsExecutionContextAdapter } from "@/execution-context/implementations/
 import { ExecutionContext } from "@/execution-context/implementations/derivables/_module-exports.js";
 import { FileSize } from "@/file-size/implementations/_module-exports.js";
 import { MemoryFileStorageAdapter } from "@/file-storage/implementations/adapters/memory-file-storage-adapter/_module-exports.js";
-import { MultipartParsingError } from "@/http-router/contracts/temp-file-storage-adapter.errors.js";
+import { MultipartParsingHttpError } from "@/http-router/contracts/_module-exports.js";
 import { ToTempFileStorageAdapter } from "@/http-router/implementations/adapters/to-temp-file-storage-adapter/_module-exports.js";
 import { HttpRes } from "@/http-router/implementations/derivables/http-router/http-res/_module.js";
 import {
@@ -353,7 +353,7 @@ describe(
             expect(map.size).toBe(0);
         });
 
-        test("Should throw a MultipartParsingError with the parser error as cause", async () => {
+        test("Should throw a MultipartParsingHttpError with the parser error as cause", async () => {
             const errors: Array<unknown> = [];
             const capturingRouter = new HttpRouter({
                 router: defaultHttpRouterAdapter(),
@@ -395,8 +395,8 @@ describe(
 
             expect(errors).toHaveLength(1);
             const [error] = errors;
-            expect(error).toBeInstanceOf(MultipartParsingError);
-            expect((error as MultipartParsingError).cause).toBeInstanceOf(
+            expect(error).toBeInstanceOf(MultipartParsingHttpError);
+            expect((error as MultipartParsingHttpError).cause).toBeInstanceOf(
                 MultipartParseError,
             );
         });

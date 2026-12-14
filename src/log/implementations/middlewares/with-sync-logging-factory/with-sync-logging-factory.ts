@@ -1,8 +1,30 @@
 /**
  * @module Log
  */
-import type { ILogResolver } from "@/log/contracts/_module-exports.js";
+import type { ILog } from "@/log/contracts/_module-exports.js";
 import type { MiddlewareFn } from "@/middleware/contracts/_module-exports.js";
+
+/**
+ * Minimal resolver contract required by {@link withSyncLoggingFactory}.
+ *
+ * A narrowed form of `ILogResolver`: `use()` only has to return a log that
+ * exposes `verbose`, `error`, and `fatal`.
+ *
+ * @typeParam TTransports - Union type of the registered transport names.
+ *
+ * IMPORT_PATH: `"eridu-tech/log/middlewares"`
+ * @group Middlewares
+ */
+export type SyncLoggingResolver<TTransports extends string = string> = {
+    /**
+     * Selects the transport whose log writes the entries.
+     *
+     * @param transportName - The transport to use. Defaults to the resolver's
+     * default transport.
+     * @returns The resolved log, limited to `verbose`, `error`, and `fatal`.
+     */
+    use(transportName?: TTransports): Pick<ILog, "verbose" | "error" | "fatal">;
+};
 
 /**
  * Settings for {@link WithSyncLogging}.
@@ -84,7 +106,7 @@ export type WithSyncLoggingResolver<TTransports extends string = string> = {
  * @group Middlewares
  */
 export function withSyncLoggingFactory<TTransports extends string = string>(
-    logResolver: ILogResolver<TTransports>,
+    logResolver: SyncLoggingResolver<TTransports>,
 ): WithSyncLogging & WithSyncLoggingResolver<TTransports> {
     const withSyncLoggingResolver: WithSyncLoggingResolver<TTransports>["use"] =
         (transportName) => {

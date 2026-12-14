@@ -3,18 +3,17 @@
  */
 
 import { NotFoundExecutionContextError } from "@/execution-context/contracts/execution-context.errors.js";
-import { tokenToString } from "@/execution-context/implementations/derivables/execution-context/_shared.js";
+import { TokenMap } from "@/execution-context/implementations/derivables/execution-context/token-map.js";
 import {
     callInvocable,
     isInvocable,
     OPTION,
-    optionNone,
     optionSome,
     resolveLazyable,
 } from "@/utilities/_module-exports.js";
 
-import type { DiToken } from "@/di/contracts/_module-exports.js";
 import type {
+    ContainsPredicate,
     ContextEntry,
     ContextToken,
     DecrementSettings,
@@ -22,41 +21,74 @@ import type {
     IncrementSettings,
     PutDecrementSettings,
     PutIncrementSettings,
+    WhenInvocable,
 } from "@/execution-context/contracts/_module-exports.js";
-import type {
-    Invocable,
-    Lazyable,
-    Option,
-} from "@/utilities/_module-exports.js";
+import type { Lazyable, Option } from "@/utilities/_module-exports.js";
 
 /**
  * @internal
  */
 export class Context implements IContext {
-    static copy(iterable: Iterable<ContextEntry>): IContext {
-        return new Context(new Map(iterable));
+    static copy(iterable: Iterable<ContextEntry> = []): IContext {
+        return new Context(
+            new TokenMap<ContextToken, Option>(
+                Array.from(iterable, ([token, value]) => [
+                    token,
+                    optionSome(value),
+                ]),
+            ),
+        );
     }
 
-    readonly #map: Map<DiToken, unknown>;
+    readonly #map: TokenMap<ContextToken, Option>;
 
-    constructor(map: Map<DiToken, unknown>) {
+    constructor(map = new TokenMap<ContextToken, Option>([])) {
         this.#map = map;
     }
 
     *[Symbol.iterator](): Iterator<ContextEntry> {
-        yield* this.#map;
+        for (const [token, option] of this.#map) {
+            if (option.type === OPTION.SOME) {
+                yield [token, option.value];
+            }
+        }
+    }
+
+    keys(): Iterable<ContextToken> {
+        const map = this.#map;
+        return {
+            *[Symbol.iterator](): Iterator<ContextToken> {
+                for (const [token, option] of map) {
+                    if (option.type === OPTION.SOME) {
+                        yield token;
+                    }
+                }
+            },
+        };
+    }
+
+    values(): Iterable<unknown> {
+        const map = this.#map;
+        return {
+            *[Symbol.iterator](): Iterator<unknown> {
+                for (const [_token, option] of map) {
+                    if (option.type === OPTION.SOME) {
+                        yield option.value;
+                    }
+                }
+            },
+        };
     }
 
     contains<TValue>(
         token: ContextToken<Array<TValue>>,
-        matchValue:
-            NoInfer<TValue> | Invocable<[value: NoInfer<TValue>], boolean>,
+        matchValue: NoInfer<TValue> | ContainsPredicate<TValue>,
     ): boolean {
         const arr = this.get(token);
         if (arr === null) {
             return false;
         }
-        let predicate: Invocable<[value: NoInfer<TValue>], boolean>;
+        let predicate: ContainsPredicate<TValue>;
         if (!isInvocable(matchValue)) {
             const value = matchValue;
             predicate = (item_) => item_ === value;
@@ -79,49 +111,46 @@ export class Context implements IContext {
         return !this.exists(token);
     }
 
-    #get_<TValue>(token: ContextToken<TValue>): Option<TValue> {
-        if (!this.#map.has(token)) {
-            return optionNone();
-        }
-        return optionSome(this.#map.get(token) as TValue);
-    }
-
     get<TValue>(token: ContextToken<TValue>): TValue | null {
-        const item = this.#get_(token);
+        const item = this.#map.get(token);
+        if (item === undefined) {
+            return null;
+        }
+
         if (item.type === OPTION.NONE) {
             return null;
         }
-        return item.value;
+        return item.value as TValue;
     }
 
     getOr<TValue>(
         token: ContextToken<TValue>,
         defaultValue: Lazyable<TValue>,
     ): TValue {
-        const item = this.#get_(token);
-        if (item.type === OPTION.NONE) {
+        const value = this.get(token);
+        if (value === null) {
             return resolveLazyable(defaultValue);
         }
-        return item.value;
+        return value;
     }
 
     getOrFail<TValue>(token: ContextToken<TValue>): TValue {
         const value = this.get(token);
         if (value === null) {
-            throw NotFoundExecutionContextError.create(tokenToString(token));
+            throw NotFoundExecutionContextError.create(token);
         }
         return value;
     }
 
     add<TValue>(token: ContextToken<TValue>, value: NoInfer<TValue>): IContext {
-        if (!this.#map.has(token)) {
-            this.#map.set(token, value);
+        if (!this.exists(token)) {
+            this.put(token, value);
         }
         return this;
     }
 
     put<TValue>(token: ContextToken<TValue>, value: NoInfer<TValue>): IContext {
-        this.#map.set(token, value);
+        this.#map.set(token, optionSome(value));
         return this;
     }
 
@@ -178,8 +207,8 @@ export class Context implements IContext {
         token: ContextToken<TValue>,
         value: NoInfer<TValue>,
     ): IContext {
-        if (this.#map.has(token)) {
-            this.#map.set(token, value);
+        if (this.exists(token)) {
+            this.put(token, value);
         }
         return this;
     }
@@ -225,13 +254,13 @@ export class Context implements IContext {
     }
 
     remove<TValue>(token: ContextToken<TValue>): IContext {
-        this.#map.delete(token);
+        this.#map.remove(token);
         return this;
     }
 
     when(
         condition: Lazyable<boolean>,
-        ...invocables: Array<Invocable<[context: IContext], IContext>>
+        ...invocables: Array<WhenInvocable>
     ): IContext {
         if (resolveLazyable(condition)) {
             for (const invocable of invocables) {

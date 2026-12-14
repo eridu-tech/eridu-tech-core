@@ -1,7 +1,5 @@
-import {
-    FtpFileStorageAdapter,
-    ftpPool,
-} from "eridu-tech/file-storage/ftp-file-storage-adapter";
+import { FtpFileStorageAdapter } from "eridu-tech/file-storage/ftp-file-storage-adapter";
+import { ftpPool } from "eridu-tech/infra/ftp-pool";
 
 const ftpFileStorageAdapter = new FtpFileStorageAdapter({
     pool: ftpPool({

@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, test, vi } from "vitest";
 
-import { LIFETIME, genericToken } from "@/di/contracts/_module-exports.js";
-import { Container } from "@/di/implementations/eager/_module-exports.js";
+import { EagerContainerAdapter } from "@/di/implementations/adapters/eager-container-adapter/_module-exports.js";
+import { Container } from "@/di/implementations/derivables/_module-exports.js";
 import { AlsExecutionContextAdapter } from "@/execution-context/implementations/adapters/als-execution-context-adapter/_module-exports.js";
 import { ExecutionContext } from "@/execution-context/implementations/derivables/_module-exports.js";
 import {
@@ -37,17 +37,17 @@ describe(
         });
 
         test("Should resolve the middleware from the container and run it around the handler", async () => {
-            const token = genericToken<HttpMiddleware>("loggingMiddleware");
             const container = new Container({
-                executionContext: new ExecutionContext(
-                    new AlsExecutionContextAdapter(),
-                ),
+                adapter: new EagerContainerAdapter(),
             });
             const middleware: HttpMiddlewareFn = async ({ next }) => {
                 const response = await next();
                 return response.setHeader("X-Logged", "yes");
             };
-            container.registerValue({ token, value: middleware });
+            const token = container.registerValue({
+                label: "httpMiddlewareFn",
+                value: middleware,
+            });
             await container.init();
 
             router.use(bindHttpMiddlewareFactory(container)(token));
@@ -65,14 +65,14 @@ describe(
             expect(await response.text()).toBe("ok");
         });
         test("Should invoke an invocable object middleware", async () => {
-            const token = genericToken<HttpMiddleware>("objectMiddleware");
             const container = new Container({
-                executionContext: new ExecutionContext(
-                    new AlsExecutionContextAdapter(),
-                ),
+                adapter: new EagerContainerAdapter(),
             });
             const invoke = vi.fn(({ next }: HttpMiddlewareArgs) => next());
-            container.registerValue({ token, value: { invoke } });
+            const token = container.registerValue({
+                label: "httpMiddlewareFnObject",
+                value: { invoke },
+            });
             await container.init();
 
             router.use(bindHttpMiddlewareFactory(container)(token));
@@ -90,20 +90,49 @@ describe(
             expect(await response.text()).toBe("ok");
         });
         test("Should resolve the middleware from the container for every request", async () => {
-            const token = genericToken<HttpMiddleware>("transientMiddleware");
             const container = new Container({
-                executionContext: new ExecutionContext(
-                    new AlsExecutionContextAdapter(),
-                ),
+                adapter: new EagerContainerAdapter(),
             });
-            const resolveMiddleware = vi.fn<() => HttpMiddlewareFn>(() => {
-                return ({ next }: HttpMiddlewareArgs) => next();
+            const middleware: HttpMiddlewareFn = async ({ next }) => {
+                const response = await next();
+                return response.setHeader("X-Resolved", "yes");
+            };
+            const token = container.registerValue({
+                label: "httpMiddlewareFn",
+                value: middleware,
             });
-            container.registerFactory({
-                token,
-                lifetime: LIFETIME.TRANSIENT,
-                deps: {},
-                factory: resolveMiddleware,
+            await container.init();
+
+            const resolveOrFailSpy = vi.spyOn(container, "resolveOrFail");
+
+            router.use(bindHttpMiddlewareFactory(container)(token));
+            router.endpoint({
+                url: "/users",
+                method: ["GET"],
+                handler: () => HttpRes.text("ok"),
+            });
+
+            const firstResponse = await router.fetch(
+                new Request("https://example.com/users"),
+            );
+            const secondResponse = await router.fetch(
+                new Request("https://example.com/users"),
+            );
+
+            expect(resolveOrFailSpy).toHaveBeenCalledTimes(2);
+            expect(resolveOrFailSpy).toHaveBeenNthCalledWith(1, token);
+            expect(resolveOrFailSpy).toHaveBeenNthCalledWith(2, token);
+            expect(firstResponse.headers.get("x-resolved")).toBe("yes");
+            expect(secondResponse.headers.get("x-resolved")).toBe("yes");
+        });
+        test("Should invoke the registered middleware for every request", async () => {
+            const container = new Container({
+                adapter: new EagerContainerAdapter(),
+            });
+            const middleware = vi.fn(({ next }: HttpMiddlewareArgs) => next());
+            const token = container.registerValue({
+                label: "httpMiddlewareFn",
+                value: middleware,
             });
             await container.init();
 
@@ -117,17 +146,14 @@ describe(
             await router.fetch(new Request("https://example.com/users"));
             await router.fetch(new Request("https://example.com/users"));
 
-            expect(resolveMiddleware).toHaveBeenCalledTimes(2);
+            expect(middleware).toHaveBeenCalledTimes(2);
         });
         test("Should throw an UnexpectedError when the resolved middleware is not invocable", async () => {
-            const token = genericToken<HttpMiddleware>("invalidMiddleware");
             const container = new Container({
-                executionContext: new ExecutionContext(
-                    new AlsExecutionContextAdapter(),
-                ),
+                adapter: new EagerContainerAdapter(),
             });
-            container.registerValue({
-                token,
+            const token = container.registerValue({
+                label: "httpMiddleware",
                 value: { notInvocable: true } as unknown as HttpMiddleware,
             });
             await container.init();

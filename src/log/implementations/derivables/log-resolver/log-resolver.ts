@@ -11,12 +11,19 @@ import {
 } from "@/utilities/_module-exports.js";
 
 import type {
+    FailureLogExtraInfo,
     ILog,
     ILogResolver,
     ILogTransport,
+    LogExtraInfo,
+    RunLogSettings,
 } from "@/log/contracts/_module-exports.js";
 import type { LogSettingsBase } from "@/log/implementations/derivables/log/_module.js";
-import type { IInitizable, OneOrMore } from "@/utilities/_module-exports.js";
+import type {
+    IInitizable,
+    Lazy,
+    OneOrMore,
+} from "@/utilities/_module-exports.js";
 
 /**
  * Named registry of log transports. Each key is a transport alias and the
@@ -117,5 +124,49 @@ export class LogResolver<TTransports extends string = string>
         );
 
         return composedLog;
+    }
+
+    debug(messages: Array<unknown>, extraInfo?: LogExtraInfo): void {
+        this.use().debug(messages, extraInfo);
+    }
+
+    verbose(messages: Array<unknown>, extraInfo?: LogExtraInfo): void {
+        this.use().verbose(messages, extraInfo);
+    }
+
+    info(messages: Array<unknown>, extraInfo?: LogExtraInfo): void {
+        this.use().info(messages, extraInfo);
+    }
+
+    warn(messages: Array<unknown>, extraInfo?: FailureLogExtraInfo): void {
+        this.use().warn(messages, extraInfo);
+    }
+
+    error(messages: Array<unknown>, extraInfo?: FailureLogExtraInfo): void {
+        this.use().error(messages, extraInfo);
+    }
+
+    fatal(messages: Array<unknown>, extraInfo?: FailureLogExtraInfo): void {
+        this.use().fatal(messages, extraInfo);
+    }
+
+    run<TValue = void>(
+        invocable: Lazy<TValue>,
+        settings?: RunLogSettings,
+    ): TValue {
+        return this.use().run(invocable, settings);
+    }
+
+    putMetadata(values: Partial<Record<string, unknown>>): void;
+    putMetadata(key: string, value: unknown): void;
+    putMetadata(
+        keyOrValue: string | Partial<Record<string, unknown>>,
+        value?: unknown,
+    ): void {
+        if (typeof keyOrValue === "string") {
+            this.use().putMetadata(keyOrValue, value);
+            return;
+        }
+        this.use().putMetadata(keyOrValue);
     }
 }

@@ -79,5 +79,17 @@ describe(
                 expect(adapter1Spy).not.toHaveBeenCalled();
             });
         });
+
+        describe("Direct cache methods", () => {
+            test("Should call the default adapter", async () => {
+                const adapter1Spy = vi.spyOn(adapter1, "get");
+                const adapter2Spy = vi.spyOn(adapter2, "get");
+
+                await resolver.get("a");
+
+                expect(adapter1Spy).toHaveBeenCalledOnce();
+                expect(adapter2Spy).not.toHaveBeenCalled();
+            });
+        });
     },
 );

@@ -51,11 +51,11 @@ export class Transaction implements ITransaction<Kysely<any>> {
  *
  * @group Adapters
  */
-export type KyselyTransactionAdapterSettings = {
+export type KyselyTransactionAdapterSettings<TDatabase = any> = {
     /**
      * The base Kysely database used to start transactions.
      */
-    database: Kysely<any>;
+    database: Kysely<TDatabase>;
 
     /**
      * The access mode applied to each new transaction.
@@ -80,9 +80,9 @@ export type KyselyTransactionAdapterSettings = {
  *
  * @group Adapters
  */
-export class KyselyTransactionAdapter implements ITransactionAdapter<
-    Kysely<any>
-> {
+export class KyselyTransactionAdapter<
+    TDatabase = any,
+> implements ITransactionAdapter<Kysely<TDatabase>> {
     /**
      * The base Kysely client that operates outside of any transaction.
      */
@@ -95,7 +95,7 @@ export class KyselyTransactionAdapter implements ITransactionAdapter<
      *
      * @param settings - The settings used to configure the adapter.
      */
-    constructor(settings: KyselyTransactionAdapterSettings) {
+    constructor(settings: KyselyTransactionAdapterSettings<TDatabase>) {
         const {
             database,
             accessMode = "read write",

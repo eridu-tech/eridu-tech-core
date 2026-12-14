@@ -91,5 +91,17 @@ describe(
                 expect(adapter1Spy).not.toHaveBeenCalled();
             });
         });
+
+        describe("Direct file storage methods", () => {
+            test("Should call the default adapter", async () => {
+                const adapter1Spy = vi.spyOn(adapter1, "exists");
+                const adapter2Spy = vi.spyOn(adapter2, "exists");
+
+                await resolver.exists("key");
+
+                expect(adapter1Spy).toHaveBeenCalledOnce();
+                expect(adapter2Spy).not.toHaveBeenCalled();
+            });
+        });
     },
 );

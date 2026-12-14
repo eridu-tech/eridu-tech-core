@@ -7,7 +7,10 @@ import { v4 } from "uuid";
 import { callInvocable } from "@/utilities/_module-exports.js";
 
 import type { MiddlewareFn } from "@/middleware/contracts/_module-exports.js";
-import type { ISemaphoreFactory } from "@/semaphore/contracts/_module-exports.js";
+import type {
+    ISemaphore,
+    ISemaphoreFactory,
+} from "@/semaphore/contracts/_module-exports.js";
 import type { ITimeSpan } from "@/time-span/contracts/_module-exports.js";
 import type { Invocable } from "@/utilities/_module-exports.js";
 
@@ -30,7 +33,11 @@ export type CreateSemaphoreResolver<TAdapters extends string = string> = {
      * default adapter.
      * @returns The resolved factory, limited to `create`.
      */
-    use(adapterName?: TAdapters): ISemaphoreFactory;
+    use(adapterName?: TAdapters): {
+        create(
+            ...args: Parameters<ISemaphoreFactory["create"]>
+        ): Pick<ISemaphore, "runOrFail">;
+    };
 };
 
 /**

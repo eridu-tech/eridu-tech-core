@@ -10,7 +10,7 @@ import { v4 } from "uuid";
 
 import { TO_BYTES } from "@/file-size/contracts/_module-exports.js";
 import { FileSize } from "@/file-size/implementations/_module-exports.js";
-import { MultipartParsingError } from "@/http-router/contracts/temp-file-storage-adapter.errors.js";
+import { MultipartParsingHttpError } from "@/http-router/contracts/_module-exports.js";
 import { collectMultipartFields } from "@/http-router/implementations/middlewares/with-temp-file-storage/collect-multipart-fields.js";
 import { ParsedMultipartRequest } from "@/http-router/implementations/middlewares/with-temp-file-storage/parsed-multipart-request.js";
 import { resolveInvocable } from "@/utilities/_module-exports.js";
@@ -117,7 +117,7 @@ const MAX_TOTAL_SIZE_ALLOWANCE = 20;
  * @param settings - Storage adapter and optional parser/id settings.
  * @returns A middleware that exposes parsed multipart fields through
  *   `request.formData()`.
- * @throws {MultipartParsingError} When the multipart body can't be parsed. The
+ * @throws {MultipartParsingHttpError} When the multipart body can't be parsed. The
  *   original parser error is available on the error's `cause`.
  *
  * IMPORT_PATH: `"eridu-tech/http-router/middlewares"`
@@ -161,7 +161,7 @@ export function withTempFileStorage(
             );
         } catch (error: unknown) {
             if (error instanceof MultipartParseError) {
-                throw MultipartParsingError.create(error);
+                throw MultipartParsingHttpError.create(error);
             }
             throw error;
         }

@@ -14,6 +14,8 @@ import type {
     IRateLimiterFactoryResolver,
     IRateLimiterFactory,
     IRateLimiterAdapter,
+    IRateLimiter,
+    RateLimiterFactoryCreateSettings,
 } from "@/rate-limiter/contracts/_module-exports.js";
 import type { RateLimiterFactorySettingsBase } from "@/rate-limiter/implementations/derivables/rate-limiter-factory/_module.js";
 import type { IInitizable } from "@/utilities/_module-exports.js";
@@ -101,5 +103,12 @@ export class RateLimiterFactoryResolver<TAdapters extends string = string>
             );
         }
         return factory;
+    }
+
+    create(
+        key: string,
+        settings: RateLimiterFactoryCreateSettings,
+    ): IRateLimiter {
+        return this.use().create(key, settings);
     }
 }

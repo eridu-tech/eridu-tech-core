@@ -16,6 +16,7 @@ import type {
     TransactionRunSettings,
     TransactionStreamSettings,
 } from "@/transaction-context/contracts/_module-exports.js";
+import type { EmptyObj } from "@/utilities/_module-exports.js";
 
 describe(
     "function: isTransactionContext",
@@ -41,28 +42,28 @@ describe(
             expect(isTransactionContext(database)).toBe(false);
         });
         test("Should return true for an ITransactionContext instance", () => {
-            // eslint-disable-next-line @typescript-eslint/no-empty-object-type
-            const transactionContext: ITransactionContext<{}, {}> = {
-                client: {},
-                isInTransaction: false,
-                transaction: null,
-                current: {},
-                getTransactionOrFail: () => ({}),
-                run: async <TValue = void>(
-                    settings: TransactionRunSettings<TValue>,
-                ): Promise<TValue> => {
-                    return callInvocable(settings.scope);
-                },
-                runStream: <TValue>(
-                    _settings: TransactionStreamSettings<TValue>,
-                ): ReadableStream<TValue> => {
-                    return new ReadableStream<TValue>();
-                },
-                beforeCommit: async (_asyncInvocable, _settings) => {},
-                afterCommit: async (_asyncInvocable, _settings) => {},
-                beforeAbort: async (_asyncInvocable, _settings) => {},
-                afterAbort: async (_asyncInvocable, _settings) => {},
-            };
+            const transactionContext: ITransactionContext<EmptyObj, EmptyObj> =
+                {
+                    client: {},
+                    isInTransaction: false,
+                    transaction: null,
+                    current: {},
+                    getTransactionOrFail: () => ({}),
+                    run: async <TValue = void>(
+                        settings: TransactionRunSettings<TValue>,
+                    ): Promise<TValue> => {
+                        return callInvocable(settings.scope);
+                    },
+                    runStream: <TValue>(
+                        _settings: TransactionStreamSettings<TValue>,
+                    ): ReadableStream<TValue> => {
+                        return new ReadableStream<TValue>();
+                    },
+                    beforeCommit: async (_asyncInvocable, _settings) => {},
+                    afterCommit: async (_asyncInvocable, _settings) => {},
+                    beforeAbort: async (_asyncInvocable, _settings) => {},
+                    afterAbort: async (_asyncInvocable, _settings) => {},
+                };
 
             expect(isTransactionContext(transactionContext)).toBe(true);
         });

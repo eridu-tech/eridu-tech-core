@@ -1,0 +1,73 @@
+/**
+ * @module EventBus
+ */
+
+import { RedisEventBusAdapter } from "@/event-bus/implementations/adapters/redis-event-bus-adapter/redis-event-bus-adapter.js";
+
+import type {
+    EnhancerSetting,
+    ProviderFactory,
+    WithTokenDeps,
+} from "@/di/contracts/_module-exports.js";
+import type { RedisEventBusAdapterSettings } from "@/event-bus/implementations/adapters/redis-event-bus-adapter/redis-event-bus-adapter.js";
+
+/**
+ * Settings for {@link redisEventBusProvider}.
+ *
+ * The `client` and `serde` settings are DI tokens resolved from the container.
+ *
+ * @group Implementations
+ */
+export type RedisEventBusProviderSettings = WithTokenDeps<
+    RedisEventBusAdapterSettings,
+    "client" | "serde"
+> &
+    EnhancerSetting<RedisEventBusAdapter>;
+
+/**
+ * The tokens exposed by {@link redisEventBusProvider}.
+ *
+ * @group Implementations
+ */
+export type RedisEventBusExports = {
+    redisEventBus: RedisEventBusAdapter;
+};
+
+/**
+ * Creates a provider factory that registers a {@link RedisEventBusAdapter}.
+ *
+ * The adapter unsubscribes and closes its listener connection before the
+ * container is deinitialized.
+ *
+ * @param settings - The provider settings.
+ * @returns A provider factory exposing the `redisEventBus` token.
+ *
+ * @group Implementations
+ */
+export function redisEventBusProvider(
+    settings: RedisEventBusProviderSettings,
+): ProviderFactory<RedisEventBusExports> {
+    const { client, serde, enhance, ...rest } = settings;
+    return (container) => {
+        return {
+            redisEventBus: container.registerFactory({
+                label: RedisEventBusAdapter.name,
+                enhance,
+                deps: {
+                    client,
+                    serde,
+                },
+                factory: (deps) => {
+                    return new RedisEventBusAdapter({
+                        client: deps.client,
+                        serde: deps.serde,
+                        ...rest,
+                    });
+                },
+                onBeforeDeInit: async (adapter) => {
+                    await adapter.deInit();
+                },
+            }),
+        };
+    };
+}

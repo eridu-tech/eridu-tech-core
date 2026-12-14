@@ -5,9 +5,31 @@ import { fileURLToPath } from "node:url";
 
 import { callInvocable } from "@/utilities/_module-exports.js";
 
-import type { ILogResolver } from "@/log/contracts/_module-exports.js";
+import type { ILog } from "@/log/contracts/_module-exports.js";
 import type { MiddlewareFn } from "@/middleware/contracts/_module-exports.js";
 import type { Invocable } from "@/utilities/_module-exports.js";
+
+/**
+ * Minimal resolver contract required by {@link withMetadataFactory}.
+ *
+ * A narrowed form of `ILogResolver`: `use()` only has to return a log that
+ * exposes `run`.
+ *
+ * @typeParam TTransports - Union type of the registered transport names.
+ *
+ * IMPORT_PATH: `"eridu-tech/log/middlewares"`
+ * @group Middlewares
+ */
+export type MetadataResolver<TTransports extends string = string> = {
+    /**
+     * Selects the transport whose log scopes the metadata.
+     *
+     * @param transportName - The transport to use. Defaults to the resolver's
+     * default transport.
+     * @returns The resolved log, limited to `run`.
+     */
+    use(transportName?: TTransports): Pick<ILog, "run">;
+};
 
 /**
  * Details passed to the `metadata` callback of
@@ -127,7 +149,7 @@ export type WithMetadataResolver<TTransports extends string = string> = {
  * @group Middlewares
  */
 export function withMetadataFactory<TTransports extends string = string>(
-    logResolver: ILogResolver<TTransports>,
+    logResolver: MetadataResolver<TTransports>,
 ): WithMetadata & WithMetadataResolver<TTransports> {
     const withMetadataResolver: WithMetadataResolver<TTransports>["use"] = (
         transportName,

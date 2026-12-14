@@ -9,6 +9,17 @@ import type {
 } from "@/transaction-context/contracts/_module-exports.js";
 
 /**
+ * Minimal transaction hooks contract required by
+ * {@link withAfterAbortFactory}.
+ *
+ * A narrowed form of `ITransactionHooks`: only `afterAbort` is required.
+ *
+ * IMPORT_PATH: `"eridu-tech/transaction-context/middlewares"`
+ * @group Middlewares
+ */
+export type AfterAbortTransactionHooks = Pick<ITransactionHooks, "afterAbort">;
+
+/**
  * Creates a middleware factory that runs the wrapped function once the active
  * transaction aborts.
  *
@@ -26,7 +37,9 @@ import type {
  * IMPORT_PATH: `"eridu-tech/transaction-context/middlewares"`
  * @group Middlewares
  */
-export function withAfterAbortFactory(transactionContext: ITransactionHooks) {
+export function withAfterAbortFactory(
+    transactionContext: AfterAbortTransactionHooks,
+) {
     return <TParameters extends Array<unknown>>(
         settings: TransactionHookSettings = {},
     ): MiddlewareFn<TParameters, Promise<void>> => {

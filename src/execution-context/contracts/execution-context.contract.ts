@@ -6,77 +6,52 @@ import type {
     Invocable,
     InvocableFn,
     Lazyable,
-    Class,
 } from "@/utilities/_module-exports.js";
 
 /**
- * A class constructor used as a context token. The class itself serves as the
- * registration key — no separate token object is needed.
+ * A typed key used to store and retrieve a value in an execution context.
  *
- * @typeParam TInstance - The type of the class instance.
+ * Tokens are compared by identity, so a token must be created once with
+ * {@link contextToken} and reused — two tokens with the same description
+ * still address different values.
  *
- * IMPORT_PATH: `"eridu-tech/execution-context/contracts"`
- * @group Contracts
- */
-export type ClassToken<TInstance = unknown> = Class<Array<any>, TInstance>;
-
-/**
- * Type-safe token for storing and retrieving execution context values.
- *
- * A context token is a unique identifier that acts as a key for storing and accessing
- * values within an execution context. The generic type parameter ensures type safety
- * when storing and retrieving values associated with this token.
- *
- * @template TValue - The type of value this token represents in the context
+ * @typeParam TValue - The type of the value stored under the token.
  *
  * IMPORT_PATH: `"eridu-tech/execution-context/contracts"`
  * @group Contracts
  */
-export type GenericToken<TValue> = {
-    /**
-     * A human-readable description.
-     */
-    readonly description: string;
+export type ContextToken<TValue = unknown> = {
+    readonly id: symbol;
 
     /**
-     * Phantom type that is only used for type inference.
-     * This property is never actually set at runtime and exists only to help
-     * TypeScript infer the correct value type when using get/put operations.
+     * Phantom type used only for inference; never set at runtime.
      */
     readonly _type: TValue | null;
 };
 
 /**
- * A union of {@link ClassToken} and {@link GenericToken} — the two ways to
- * identify a value stored in an execution context.
+ * Creates a type-safe context token.
  *
- * @typeParam TValue - The type of the value this token represents.
- *
- * IMPORT_PATH: `"eridu-tech/execution-context/contracts"`
- * @group Contracts
- */
-export type ContextToken<TValue = unknown> =
-    GenericToken<TValue> | ClassToken<TValue>;
-
-/**
- * Factory function that creates a type-safe context token.
- *
- * This function creates a new token that can be used to store and retrieve values
- * of a specific type within an execution context. The token acts as a typed key
- * that ensures type safety when working with context values.
- *
- * @template TValue - The type of value this token will represent
- * @param id - Unique identifier string for the token (recommend using a descriptive name or UUID)
- * @returns A new contextToken with the specified value type. Note: each call creates a
- * distinct token, so the token must be created once and exported for reuse.
+ * @typeParam TValue - The type of the value stored under the token.
+ * @param id - A human-readable label, used in error messages.
+ * @returns A new {@link ContextToken} for `TValue`. Each call returns a distinct
+ * token, so create it once and export it for reuse.
  *
  * IMPORT_PATH: `"eridu-tech/execution-context/contracts"`
  * @group Contracts
  */
 export function contextToken<TValue>(id: string): ContextToken<TValue> {
     return {
-        description: id,
+        id: Symbol(id),
     } as ContextToken<TValue>;
+}
+
+/**
+ * IMPORT_PATH: `"eridu-tech/execution-context/contracts"`
+ * @group Contracts
+ */
+export function tokenToString<TValue>(token: ContextToken<TValue>): string {
+    return token.id.toString();
 }
 
 /**
@@ -162,6 +137,19 @@ export type PutDecrementSettings = DecrementSettings & {
 export type ContextEntry = [token: ContextToken, value: unknown];
 
 /**
+ * Predicate used by `contains()` to test array items against a condition.
+ *
+ * @typeParam TValue - The type of the array item.
+ *
+ * IMPORT_PATH: `"eridu-tech/execution-context/contracts"`
+ * @group Contracts
+ */
+export type ContainsPredicate<TValue> = Invocable<
+    [value: NoInfer<TValue>],
+    boolean
+>;
+
+/**
  *
  * Read-only contract for accessing execution context values.
  *
@@ -183,8 +171,7 @@ export type IReadableContext = Iterable<ContextEntry> & {
      */
     contains<TValue>(
         token: ContextToken<Array<TValue>>,
-        matchValue:
-            NoInfer<TValue> | Invocable<[value: NoInfer<TValue>], boolean>,
+        matchValue: NoInfer<TValue> | ContainsPredicate<TValue>,
     ): boolean;
 
     /**
@@ -242,7 +229,27 @@ export type IReadableContext = Iterable<ContextEntry> & {
      * @throws {NotFoundExecutionContextError} if the value is not found in the context
      */
     getOrFail<TValue>(token: ContextToken<TValue>): TValue;
+
+    /**
+     * Iterates over the tokens of the stored entries, skipping missing values.
+     *
+     * @returns An iterable of context tokens
+     */
+    keys(): Iterable<ContextToken>;
+
+    /**
+     * Iterates over the stored values, skipping missing values.
+     *
+     * @returns An iterable of context values
+     */
+    values(): Iterable<unknown>;
 };
+
+/**
+ * IMPORT_PATH: `"eridu-tech/execution-context/contracts"`
+ * @group Contracts
+ */
+export type WhenInvocable = Invocable<[context: IContext], IContext>;
 
 /**
  *
@@ -331,7 +338,7 @@ export type IWritableContext = {
      */
     putPush<TValue>(
         token: ContextToken<Array<TValue>>,
-        ...values: Array<NoInfer<TValue>>
+        ...values: NoInfer<Array<TValue>>
     ): IContext;
 
     /**
@@ -421,7 +428,7 @@ export type IWritableContext = {
      */
     when(
         condition: Lazyable<boolean>,
-        ...invocables: Array<Invocable<[context: IContext], IContext>>
+        ...invocables: Array<WhenInvocable>
     ): IContext;
 };
 

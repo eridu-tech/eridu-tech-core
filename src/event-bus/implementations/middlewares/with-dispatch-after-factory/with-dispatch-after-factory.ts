@@ -7,10 +7,36 @@ import { callInvocable } from "@/utilities/_module-exports.js";
 
 import type {
     BaseEventMap,
-    IEventBusResolver,
+    IEventDispatcher,
 } from "@/event-bus/contracts/_module-exports.js";
 import type { MiddlewareFn } from "@/middleware/contracts/_module-exports.js";
 import type { Invocable } from "@/utilities/_module-exports.js";
+
+/**
+ * Minimal resolver contract required by {@link withDispatchAfterFactory}.
+ *
+ * A narrowed form of `IEventBusResolver`: `use()` only has to return a
+ * dispatcher that exposes `dispatch`.
+ *
+ * @typeParam TAdapters - Union type of the registered adapter names.
+ * @typeParam TEventMap - The event map of the event dispatcher.
+ *
+ * IMPORT_PATH: `"eridu-tech/event-bus/middlewares"`
+ * @group Middlewares
+ */
+export type DispatchAfterResolver<
+    TAdapters extends string = string,
+    TEventMap extends BaseEventMap = BaseEventMap,
+> = {
+    /**
+     * Selects the event bus used to dispatch the event.
+     *
+     * @param adapterName - The adapter to use. Defaults to the resolver's
+     * default adapter.
+     * @returns The resolved dispatcher, limited to `dispatch`.
+     */
+    use(adapterName?: TAdapters): Pick<IEventDispatcher<TEventMap>, "dispatch">;
+};
 
 /**
  * The settings object passed to the {@link WithDispatchAfterSettings.payload | `payload`}
@@ -138,7 +164,7 @@ export function withDispatchAfterFactory<
     TEventMap extends BaseEventMap = BaseEventMap,
     TAdapters extends string = string,
 >(
-    eventBusResolver: Pick<IEventBusResolver<TAdapters, TEventMap>, "use">,
+    eventBusResolver: DispatchAfterResolver<TAdapters, TEventMap>,
 ): WithDispatchAfter<TEventMap> &
     WithDispatchAfterResolver<TAdapters, TEventMap> {
     const withDispatchAfterResolver: WithDispatchAfterResolver<

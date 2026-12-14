@@ -9,6 +9,20 @@ import type {
 } from "@/transaction-context/contracts/_module-exports.js";
 
 /**
+ * Minimal transaction hooks contract required by
+ * {@link withBeforeAbortFactory}.
+ *
+ * A narrowed form of `ITransactionHooks`: only `beforeAbort` is required.
+ *
+ * IMPORT_PATH: `"eridu-tech/transaction-context/middlewares"`
+ * @group Middlewares
+ */
+export type BeforeAbortTransactionHooks = Pick<
+    ITransactionHooks,
+    "beforeAbort"
+>;
+
+/**
  * Creates a middleware factory that runs the wrapped function before the active
  * transaction aborts.
  *
@@ -26,7 +40,9 @@ import type {
  * IMPORT_PATH: `"eridu-tech/transaction-context/middlewares"`
  * @group Middlewares
  */
-export function withBeforeAbortFactory(transactionContext: ITransactionHooks) {
+export function withBeforeAbortFactory(
+    transactionContext: BeforeAbortTransactionHooks,
+) {
     return <TParameters extends Array<unknown>>(
         settings: TransactionHookSettings = {},
     ): MiddlewareFn<TParameters, Promise<void>> => {

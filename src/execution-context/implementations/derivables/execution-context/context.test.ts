@@ -13,7 +13,7 @@ describe(
         let context: Context;
 
         beforeEach(() => {
-            context = new Context(new Map());
+            context = new Context();
         });
 
         describe("method: [Symbol.iterator]", () => {
@@ -39,6 +39,52 @@ describe(
                 context.remove(ageToken);
 
                 expect([...context]).toEqual([[nameToken, "Ada"]]);
+            });
+        });
+
+        describe("method: keys", () => {
+            test("Should yield nothing when the context is empty", () => {
+                expect([...context.keys()]).toEqual([]);
+            });
+
+            test("Should yield tokens in insertion order", () => {
+                const nameToken = contextToken<string>("name");
+                const ageToken = contextToken<number>("age");
+                context.put(nameToken, "Ada").put(ageToken, 30);
+
+                expect([...context.keys()]).toEqual([nameToken, ageToken]);
+            });
+
+            test("Should skip removed entries", () => {
+                const nameToken = contextToken<string>("name");
+                const ageToken = contextToken<number>("age");
+                context.put(nameToken, "Ada").put(ageToken, 30);
+                context.remove(ageToken);
+
+                expect([...context.keys()]).toEqual([nameToken]);
+            });
+        });
+
+        describe("method: values", () => {
+            test("Should yield nothing when the context is empty", () => {
+                expect([...context.values()]).toEqual([]);
+            });
+
+            test("Should yield values in insertion order", () => {
+                const nameToken = contextToken<string>("name");
+                const ageToken = contextToken<number>("age");
+                context.put(nameToken, "Ada").put(ageToken, 30);
+
+                expect([...context.values()]).toEqual(["Ada", 30]);
+            });
+
+            test("Should skip removed entries", () => {
+                const nameToken = contextToken<string>("name");
+                const ageToken = contextToken<number>("age");
+                context.put(nameToken, "Ada").put(ageToken, 30);
+                context.remove(ageToken);
+
+                expect([...context.values()]).toEqual(["Ada"]);
             });
         });
 

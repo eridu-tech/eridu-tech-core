@@ -5,6 +5,7 @@
 import { isAsyncIterable } from "@/utilities/_module-exports.js";
 
 import type {
+    ContainsPredicate,
     ContextEntry,
     ContextToken,
     DecrementSettings,
@@ -60,6 +61,14 @@ export class ProxyExecutionContext implements IExecutionContext {
         yield* this.#resolve();
     }
 
+    keys(): Iterable<ContextToken> {
+        return this.#resolve().keys();
+    }
+
+    values(): Iterable<unknown> {
+        return this.#resolve().values();
+    }
+
     isInScope(): boolean {
         return this.#resolve().isInScope();
     }
@@ -88,8 +97,7 @@ export class ProxyExecutionContext implements IExecutionContext {
 
     contains<TValue>(
         token: ContextToken<Array<TValue>>,
-        matchValue:
-            NoInfer<TValue> | Invocable<[value: NoInfer<TValue>], boolean>,
+        matchValue: NoInfer<TValue> | ContainsPredicate<TValue>,
     ): boolean {
         return this.#resolve().contains(token, matchValue);
     }

@@ -2,8 +2,30 @@
  * @module Log
  */
 
-import type { ILogResolver } from "@/log/contracts/_module-exports.js";
+import type { ILog } from "@/log/contracts/_module-exports.js";
 import type { MiddlewareFn } from "@/middleware/contracts/_module-exports.js";
+
+/**
+ * Minimal resolver contract required by {@link withSyncLogSpanFactory}.
+ *
+ * A narrowed form of `ILogResolver`: `use()` only has to return a log that
+ * exposes `run`.
+ *
+ * @typeParam TTransports - Union type of the registered transport names.
+ *
+ * IMPORT_PATH: `"eridu-tech/log/middlewares"`
+ * @group Middlewares
+ */
+export type SyncLogSpanResolver<TTransports extends string = string> = {
+    /**
+     * Selects the transport whose log opens the span.
+     *
+     * @param transportName - The transport to use. Defaults to the resolver's
+     * default transport.
+     * @returns The resolved log, limited to `run`.
+     */
+    use(transportName?: TTransports): Pick<ILog, "run">;
+};
 
 /**
  * Synchronous variant of `WithLogSpan`: runs the wrapped function inside a
@@ -59,7 +81,7 @@ export type WithSyncLogSpanResolver<TTransports extends string = string> = {
  * @group Middlewares
  */
 export function withSyncLogSpanFactory<TTransports extends string = string>(
-    logResolver: ILogResolver<TTransports>,
+    logResolver: SyncLogSpanResolver<TTransports>,
 ): WithSyncLogSpan & WithSyncLogSpanResolver<TTransports> {
     const withSyncLogSpanResolver: WithSyncLogSpanResolver<TTransports>["use"] =
         (transportName) => {

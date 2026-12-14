@@ -9,12 +9,18 @@ import {
 } from "@/utilities/_module-exports.js";
 
 import type {
+    GetOrPutSettings,
     ICache,
     ICacheAdapter,
     ICacheResolver,
 } from "@/cache/contracts/_module-exports.js";
 import type { CacheSettingsBase } from "@/cache/implementations/derivables/cache/_module.js";
-import type { IInitizable } from "@/utilities/_module-exports.js";
+import type { ITimeSpan } from "@/time-span/contracts/_module-exports.js";
+import type {
+    AsyncLazyable,
+    IInitizable,
+    OneOrMore,
+} from "@/utilities/_module-exports.js";
 
 /**
  * IMPORT_PATH: `"eridu-tech/cache"`
@@ -94,5 +100,56 @@ export class CacheResolver<TAdapters extends string = string, TType = unknown>
             );
         }
         return cache;
+    }
+
+    get<TValue extends TType>(key: string): Promise<TValue | null> {
+        return this.use().get<TValue>(key);
+    }
+
+    getOrFail<TValue extends TType>(key: string): Promise<TValue> {
+        return this.use().getOrFail<TValue>(key);
+    }
+
+    getOr<TValue extends TType>(
+        key: string,
+        defaultValue: AsyncLazyable<TValue>,
+    ): Promise<TValue> {
+        return this.use().getOr(key, defaultValue);
+    }
+
+    exists(key: string): Promise<boolean> {
+        return this.use().exists(key);
+    }
+
+    missing(key: string): Promise<boolean> {
+        return this.use().missing(key);
+    }
+
+    put<TValue extends TType>(
+        key: string,
+        value: TValue,
+        ttl?: ITimeSpan | null,
+    ): Promise<void> {
+        return this.use().put(key, value, ttl);
+    }
+
+    getOrPut<TValue extends TType>(
+        key: string,
+        defaultValue: AsyncLazyable<TValue>,
+        settings?: GetOrPutSettings,
+    ): Promise<TValue> {
+        return this.use().getOrPut(key, defaultValue, settings);
+    }
+
+    getAndRemove<TValue extends TType>(key: string): Promise<TValue | null> {
+        return this.use().getAndRemove<TValue>(key);
+    }
+
+    removeMany(keys: OneOrMore<string>): Promise<void> {
+        return this.use().removeMany(keys);
+    }
+
+    clear(): Promise<void> {
+        return this.use().clear();
     }
 }

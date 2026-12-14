@@ -5,7 +5,10 @@
 import { callInvocable } from "@/utilities/_module-exports.js";
 
 import type { MiddlewareFn } from "@/middleware/contracts/_module-exports.js";
-import type { IRateLimiterFactory } from "@/rate-limiter/contracts/_module-exports.js";
+import type {
+    IRateLimiter,
+    IRateLimiterFactory,
+} from "@/rate-limiter/contracts/_module-exports.js";
 import type {
     ErrorPolicySettings,
     Invocable,
@@ -30,7 +33,11 @@ export type CreateRateLimiterResolver<TAdapters extends string = string> = {
      * default adapter.
      * @returns The resolved factory, limited to `create`.
      */
-    use(adapterName?: TAdapters): IRateLimiterFactory;
+    use(adapterName?: TAdapters): {
+        create(
+            ...args: Parameters<IRateLimiterFactory["create"]>
+        ): Pick<IRateLimiter, "runOrFail">;
+    };
 };
 
 /**

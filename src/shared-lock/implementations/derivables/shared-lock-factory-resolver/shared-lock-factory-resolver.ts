@@ -9,9 +9,11 @@ import {
 } from "@/utilities/_module-exports.js";
 
 import type {
+    ISharedLock,
     ISharedLockFactoryResolver,
     ISharedLockAdapter,
     ISharedLockFactory,
+    SharedLockFactoryCreateSettings,
 } from "@/shared-lock/contracts/_module-exports.js";
 import type { SharedLockFactorySettingsBase } from "@/shared-lock/implementations/derivables/shared-lock-factory/_module.js";
 import type { IInitizable } from "@/utilities/_module-exports.js";
@@ -99,5 +101,12 @@ export class SharedLockFactoryResolver<TAdapters extends string = string>
             );
         }
         return factory;
+    }
+
+    create(
+        key: string,
+        settings: SharedLockFactoryCreateSettings,
+    ): ISharedLock {
+        return this.use().create(key, settings);
     }
 }

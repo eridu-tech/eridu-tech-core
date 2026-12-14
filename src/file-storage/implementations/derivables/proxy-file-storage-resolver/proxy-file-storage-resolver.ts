@@ -45,9 +45,9 @@ export type ProxyFileStorageResolverSettings<
  * IMPORT_PATH: `"eridu-tech/file-storage"`
  * @group Derivables
  */
-export class ProxyFileStorageResolver<TAdapters extends string = string>
-    implements IFileStorageResolver<TAdapters>, IFileStorage
-{
+export class ProxyFileStorageResolver<
+    TAdapters extends string = string,
+> implements IFileStorageResolver<TAdapters> {
     readonly #settings: ProxyFileStorageResolverSettings<TAdapters>;
 
     constructor(settings: ProxyFileStorageResolverSettings<TAdapters>) {

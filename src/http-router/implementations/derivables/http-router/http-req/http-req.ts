@@ -94,10 +94,8 @@ export class HttpReq implements IHttpReq {
          */
         settings: FromWebReqSettings = {},
     ): IHttpReq {
-        const {
-            internalRawParams = {},
-            internalContext = new Context(new Map()),
-        } = settings;
+        const { internalRawParams = {}, internalContext = new Context() } =
+            settings;
         return new HttpReq(request, internalContext, internalRawParams);
     }
 

@@ -13,7 +13,7 @@ import type { ICircuitBreakerFactory } from "@/circuit-breaker/contracts/circuit
  * @group Contracts
  */
 export type ICircuitBreakerFactoryResolver<TAdapters extends string = string> =
-    {
+    ICircuitBreakerFactory & {
         /**
          * Selects and returns a circuit breaker factory implementation.
          * If an adapter name is provided, that specific implementation is returned.

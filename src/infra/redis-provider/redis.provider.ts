@@ -1,0 +1,47 @@
+import { Redis } from "ioredis";
+
+import type { RedisOptions } from "ioredis";
+
+import type {
+    EnhancerSetting,
+    ProviderFactory,
+} from "@/di/contracts/_module-exports.js";
+
+/**
+ * Settings for {@link redisProvider}.
+ *
+ * IMPORT_PATH: `"eridu-tech/infra/redis-provider"`
+ * @group Implementations
+ */
+export type RedisProviderSettings = RedisOptions & EnhancerSetting<Redis>;
+
+/**
+ * The tokens exposed by {@link redisProvider}.
+ *
+ * IMPORT_PATH: `"eridu-tech/infra/redis-provider"`
+ * @group Implementations
+ */
+export type RedisExports = {
+    redis: Redis;
+};
+
+export function redisProvider(
+    settings: RedisProviderSettings = {},
+): ProviderFactory<RedisExports> {
+    const { enhance, ...redisOptions } = settings;
+    return (container) => {
+        return {
+            redis: container.registerValue({
+                label: Redis.name,
+                enhance,
+                value: new Redis({ ...redisOptions, lazyConnect: true }),
+                onAfterInit: async (redis) => {
+                    await redis.connect();
+                },
+                onBeforeDeInit: async (redis) => {
+                    await redis.quit();
+                },
+            }),
+        };
+    };
+}

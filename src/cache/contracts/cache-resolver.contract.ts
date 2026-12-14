@@ -23,7 +23,7 @@ import type { ICache } from "@/cache/contracts/cache.contract.js";
 export type ICacheResolver<
     TAdapters extends string = string,
     TType = unknown,
-> = {
+> = ICache<TType> & {
     /**
      * Retrieves a cache adapter by name.
      * If no adapter name is provided, uses the default registered adapter.
