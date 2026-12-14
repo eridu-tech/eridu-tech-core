@@ -6,7 +6,7 @@ import { v4 } from "uuid";
 
 import { callInvocable } from "@/utilities/_module-exports.js";
 
-import type { ILockFactory } from "@/lock/contracts/_module-exports.js";
+import type { ILock, ILockFactory } from "@/lock/contracts/_module-exports.js";
 import type { MiddlewareFn } from "@/middleware/contracts/_module-exports.js";
 import type { ITimeSpan } from "@/time-span/contracts/_module-exports.js";
 import type { Invocable } from "@/utilities/_module-exports.js";
@@ -30,7 +30,11 @@ export type CreateLockResolver<TAdapters extends string = string> = {
      * default adapter.
      * @returns The resolved factory, limited to `create`.
      */
-    use(adapterName?: TAdapters): Pick<ILockFactory, "create">;
+    use(adapterName?: TAdapters): {
+        create(
+            ...args: Parameters<ILockFactory["create"]>
+        ): Pick<ILock, "runOrFail">;
+    };
 };
 
 /**

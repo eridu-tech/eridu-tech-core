@@ -7,7 +7,10 @@ import { v4 } from "uuid";
 import { callInvocable } from "@/utilities/_module-exports.js";
 
 import type { MiddlewareFn } from "@/middleware/contracts/_module-exports.js";
-import type { ISharedLockFactory } from "@/shared-lock/contracts/_module-exports.js";
+import type {
+    ISharedLock,
+    ISharedLockFactory,
+} from "@/shared-lock/contracts/_module-exports.js";
 import type { ITimeSpan } from "@/time-span/contracts/_module-exports.js";
 import type { Invocable } from "@/utilities/_module-exports.js";
 
@@ -51,7 +54,11 @@ export type CreateSharedLockResolver<TAdapters extends string = string> = {
      * default adapter.
      * @returns The resolved factory, limited to `create`.
      */
-    use(adapterName?: TAdapters): ISharedLockFactory;
+    use(adapterName?: TAdapters): {
+        create(
+            ...args: Parameters<ISharedLockFactory["create"]>
+        ): Pick<ISharedLock, "runReaderOrFail" | "runWriterOrFail">;
+    };
 };
 
 /**
