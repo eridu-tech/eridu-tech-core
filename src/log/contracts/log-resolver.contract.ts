@@ -20,7 +20,7 @@ import type { OneOrMore } from "@/utilities/_module-exports.js";
  * IMPORT_PATH: `"eridu-tech/log/contracts"`
  * @group Contracts
  */
-export type ILogResolver<TTransports extends string = string> = {
+export type ILogResolver<TTransports extends string = string> = ILog & {
     /**
      * Retrieves a log by transport name.
      * If no transport name is provided, uses the default registered transport.
