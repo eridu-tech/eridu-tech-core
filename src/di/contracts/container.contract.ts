@@ -18,6 +18,8 @@ import type {
     ServiceFactory,
     ToTokenDeps,
 } from "@/di/contracts/_shared.js";
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+import type { LateRegistrationDiError } from "@/di/contracts/container.errors.js";
 import type {
     EmptyObj,
     IAsyncDeinitizable,
@@ -586,12 +588,18 @@ export type IContainerListener<TDeps extends Deps = Deps> = Invocable<
 /**
  * Registers container lifecycle listeners.
  *
+ * Registering a listener after the container has been initialized throws
+ * {@link LateRegistrationDiError}.
+ *
  * IMPORT_PATH: `"eridu-tech/di/contracts"`
  * @group Contracts
  */
 export type IContainerListeners = {
     /**
      * Registers listeners that run after the container is initialized.
+     *
+     * @throws {LateRegistrationDiError} When called after the container is
+     * initialized.
      */
     onAfterInit(listeners: OneOrMore<IContainerListener<EmptyObj>>): void;
 
@@ -600,6 +608,8 @@ export type IContainerListeners = {
      * services resolved from `deps`.
      *
      * @typeParam TDeps - The dependency record resolved for the listener.
+     * @throws {LateRegistrationDiError} When called after the container is
+     * initialized.
      */
     onAfterInit<TDeps extends Deps>(
         deps: ToTokenDeps<TDeps>,
@@ -608,6 +618,9 @@ export type IContainerListeners = {
 
     /**
      * Registers listeners that run before the container is deinitialized.
+     *
+     * @throws {LateRegistrationDiError} When called after the container is
+     * initialized.
      */
     onBeforeDeInit(listeners: OneOrMore<IContainerListener<EmptyObj>>): void;
 
@@ -616,6 +629,8 @@ export type IContainerListeners = {
      * services resolved from `deps`.
      *
      * @typeParam TDeps - The dependency record resolved for the listener.
+     * @throws {LateRegistrationDiError} When called after the container is
+     * initialized.
      */
     onBeforeDeInit<TDeps extends Deps>(
         deps: ToTokenDeps<TDeps>,

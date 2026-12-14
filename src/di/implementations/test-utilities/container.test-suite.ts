@@ -6,6 +6,7 @@ import { vi } from "vitest";
 
 import {
     diToken,
+    LateRegistrationDiError,
     ServiceNotFoundDiError,
 } from "@/di/contracts/_module-exports.js";
 
@@ -314,6 +315,13 @@ export function containerTestSuite(settings: ContainerTestSuiteSettings): void {
                 expect(first).toHaveBeenCalledTimes(1);
                 expect(second).toHaveBeenCalledTimes(1);
             });
+            test("Should throw LateRegistrationDiError when called after init", async () => {
+                await container.init();
+
+                expect(() => {
+                    container.onAfterInit(() => {});
+                }).toThrow(LateRegistrationDiError);
+            });
         });
 
         describe("method: onBeforeDeInit", () => {
@@ -345,6 +353,13 @@ export function containerTestSuite(settings: ContainerTestSuiteSettings): void {
 
                 expect(first).toHaveBeenCalledTimes(1);
                 expect(second).toHaveBeenCalledTimes(1);
+            });
+            test("Should throw LateRegistrationDiError when called after init", async () => {
+                await container.init();
+
+                expect(() => {
+                    container.onBeforeDeInit(() => {});
+                }).toThrow(LateRegistrationDiError);
             });
         });
 

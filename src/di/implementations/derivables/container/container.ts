@@ -5,6 +5,7 @@
 import {
     diToken,
     ForbiddenDepDiError,
+    LateRegistrationDiError,
     ServiceNotFoundDiError,
 } from "@/di/contracts/_module-exports.js";
 import {
@@ -192,6 +193,10 @@ export class Container implements IContainer {
         deps: ToTokenDeps<TDeps> | OneOrMore<IContainerListener<EmptyObj>>,
         listeners?: OneOrMore<IContainerListener<TDeps>>,
     ): void {
+        if (this.#hasInitialized) {
+            throw LateRegistrationDiError.create("onAfterInit");
+        }
+
         if (listeners !== undefined) {
             this.#onAfterInit(deps as ToTokenDeps<TDeps>, listeners);
             return;
@@ -219,6 +224,10 @@ export class Container implements IContainer {
         deps: ToTokenDeps<TDeps> | OneOrMore<IContainerListener<EmptyObj>>,
         listeners?: OneOrMore<IContainerListener<TDeps>>,
     ): void {
+        if (this.#hasInitialized) {
+            throw LateRegistrationDiError.create("onBeforeDeInit");
+        }
+
         if (listeners !== undefined) {
             this.#onBeforeDeInit(deps as ToTokenDeps<TDeps>, listeners);
             return;
