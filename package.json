@@ -667,9 +667,17 @@
             "types": "./dist/serde/contracts/_module-exports.d.ts",
             "import": "./dist/serde/contracts/_module-exports.js"
         },
+        "./serde/super-json-serde-provider": {
+            "types": "./dist/serde/implementations/super-json-serde-provider/_module-exports.d.ts",
+            "import": "./dist/serde/implementations/super-json-serde-provider/_module-exports.js"
+        },
         "./serde/super-json-serde": {
             "types": "./dist/serde/implementations/super-json-serde/_module-exports.d.ts",
             "import": "./dist/serde/implementations/super-json-serde/_module-exports.js"
+        },
+        "./serde/no-op-serde-provider": {
+            "types": "./dist/serde/implementations/no-op-serde-provider/_module-exports.d.ts",
+            "import": "./dist/serde/implementations/no-op-serde-provider/_module-exports.js"
         },
         "./serde/no-op-serde": {
             "types": "./dist/serde/implementations/no-op-serde/_module-exports.d.ts",
