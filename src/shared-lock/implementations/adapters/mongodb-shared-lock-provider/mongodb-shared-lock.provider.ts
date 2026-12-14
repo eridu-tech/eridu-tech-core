@@ -1,0 +1,68 @@
+/**
+ * @module SharedLock
+ */
+
+import { MongodbSharedLockAdapter } from "@/shared-lock/implementations/adapters/mongodb-shared-lock-adapter/mongodb-shared-lock-adapter.js";
+
+import type {
+    ProviderFactory,
+    WithTokenDeps,
+} from "@/di/contracts/_module-exports.js";
+import type { MongodbSharedLockAdapterSettings } from "@/shared-lock/implementations/adapters/mongodb-shared-lock-adapter/mongodb-shared-lock-adapter.js";
+
+/**
+ * Settings for {@link mongodbSharedLockProvider}.
+ *
+ * The `database` setting is a DI token resolved from the container.
+ *
+ * @group Implementations
+ */
+export type MongodbSharedLockProviderSettings = WithTokenDeps<
+    MongodbSharedLockAdapterSettings,
+    "database"
+>;
+
+/**
+ * The tokens exposed by {@link mongodbSharedLockProvider}.
+ *
+ * @group Implementations
+ */
+export type MongodbSharedLockExports = {
+    mongodbSharedLock: MongodbSharedLockAdapter;
+};
+
+/**
+ * Creates a provider factory that registers a
+ * {@link MongodbSharedLockAdapter}.
+ *
+ * The adapter index is created after the container is initialized.
+ *
+ * @param settings - The provider settings.
+ * @returns A provider factory exposing the `mongodbSharedLock` token.
+ *
+ * @group Implementations
+ */
+export function mongodbSharedLockProvider(
+    settings: MongodbSharedLockProviderSettings,
+): ProviderFactory<MongodbSharedLockExports> {
+    const { database, ...rest } = settings;
+    return (container) => {
+        return {
+            mongodbSharedLock: container.registerFactory({
+                label: MongodbSharedLockAdapter.name,
+                deps: {
+                    database,
+                },
+                factory: (deps) => {
+                    return new MongodbSharedLockAdapter({
+                        database: deps.database,
+                        ...rest,
+                    });
+                },
+                onAfterInit: async (adapter) => {
+                    await adapter.init();
+                },
+            }),
+        };
+    };
+}
