@@ -87,5 +87,17 @@ describe(
                 expect(adapter1Spy).not.toHaveBeenCalled();
             });
         });
+
+        describe("Method: create", () => {
+            test("Should call the default adapter", async () => {
+                const adapter1Spy = vi.spyOn(adapter1, "acquireWriter");
+                const adapter2Spy = vi.spyOn(adapter2, "acquireWriter");
+
+                await resolver.create("key", { limit: 1 }).acquireWriter();
+
+                expect(adapter1Spy).toHaveBeenCalledOnce();
+                expect(adapter2Spy).not.toHaveBeenCalled();
+            });
+        });
     },
 );

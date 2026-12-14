@@ -47,9 +47,9 @@ export type ProxyLockFactoryResolverSettings<
  * IMPORT_PATH: `"eridu-tech/lock"`
  * @group Derivables
  */
-export class ProxyLockFactoryResolver<TAdapters extends string = string>
-    implements ILockFactoryResolver<TAdapters>, ILockFactory
-{
+export class ProxyLockFactoryResolver<
+    TAdapters extends string = string,
+> implements ILockFactoryResolver<TAdapters> {
     readonly #settings: Required<ProxyLockFactoryResolverSettings<TAdapters>>;
 
     constructor(settings: ProxyLockFactoryResolverSettings) {

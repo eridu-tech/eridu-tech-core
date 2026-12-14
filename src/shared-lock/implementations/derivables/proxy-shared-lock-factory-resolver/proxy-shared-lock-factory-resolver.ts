@@ -48,9 +48,9 @@ export type ProxySharedLockFactoryResolverSettings<
  * IMPORT_PATH: `"eridu-tech/shared-lock"`
  * @group Derivables
  */
-export class ProxySharedLockFactoryResolver<TAdapters extends string = string>
-    implements ISharedLockFactoryResolver<TAdapters>, ISharedLockFactory
-{
+export class ProxySharedLockFactoryResolver<
+    TAdapters extends string = string,
+> implements ISharedLockFactoryResolver<TAdapters> {
     readonly #settings: Required<
         ProxySharedLockFactoryResolverSettings<TAdapters>
     >;

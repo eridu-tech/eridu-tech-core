@@ -47,9 +47,7 @@ export type ProxyCacheResolverSettings<
 export class ProxyCacheResolver<
     TAdapters extends string = string,
     TSchema = unknown,
->
-    implements ICache<TSchema>, ICacheResolver<TAdapters, TSchema>
-{
+> implements ICacheResolver<TAdapters, TSchema> {
     readonly #settings: ProxyCacheResolverSettings<TAdapters, TSchema>;
 
     constructor(settings: ProxyCacheResolverSettings<TAdapters, TSchema>) {

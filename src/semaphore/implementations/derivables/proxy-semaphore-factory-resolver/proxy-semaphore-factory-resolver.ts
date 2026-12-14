@@ -48,9 +48,9 @@ export type ProxySemaphoreFactoryResolverSettings<
  * IMPORT_PATH: `"eridu-tech/semaphore"`
  * @group Derivables
  */
-export class ProxySemaphoreFactoryResolver<TAdapters extends string = string>
-    implements ISemaphoreFactoryResolver<TAdapters>, ISemaphoreFactory
-{
+export class ProxySemaphoreFactoryResolver<
+    TAdapters extends string = string,
+> implements ISemaphoreFactoryResolver<TAdapters> {
     readonly #settings: Required<
         ProxySemaphoreFactoryResolverSettings<TAdapters>
     >;

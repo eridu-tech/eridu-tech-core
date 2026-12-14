@@ -8,9 +8,11 @@ import {
 } from "@/utilities/_module-exports.js";
 
 import type {
+    ILock,
     ILockFactoryResolver,
     ILockFactory,
     ILockAdapter,
+    LockFactoryCreateSettings,
 } from "@/lock/contracts/_module-exports.js";
 import type { LockFactorySettingsBase } from "@/lock/implementations/derivables/lock-factory/_module.js";
 import type { IInitizable } from "@/utilities/_module-exports.js";
@@ -98,5 +100,9 @@ export class LockFactoryResolver<TAdapters extends string = string>
             );
         }
         return factory;
+    }
+
+    create(key: string, settings?: LockFactoryCreateSettings): ILock {
+        return this.use().create(key, settings);
     }
 }

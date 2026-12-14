@@ -39,9 +39,9 @@ export type ProxyRateLimiterFactoryResolverSettings<
  * IMPORT_PATH: `"eridu-tech/rate-limiter"`
  * @group Derivables
  */
-export class ProxyRateLimiterFactoryResolver<TAdapters extends string = string>
-    implements IRateLimiterFactoryResolver<TAdapters>, IRateLimiterFactory
-{
+export class ProxyRateLimiterFactoryResolver<
+    TAdapters extends string = string,
+> implements IRateLimiterFactoryResolver<TAdapters> {
     readonly #settings: ProxyRateLimiterFactoryResolverSettings<TAdapters>;
 
     constructor(settings: ProxyRateLimiterFactoryResolverSettings<TAdapters>) {

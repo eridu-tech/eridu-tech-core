@@ -41,9 +41,7 @@ export type ProxyCircuitBreakerFactoryResolverSettings<
  */
 export class ProxyCircuitBreakerFactoryResolver<
     TAdapters extends string = string,
->
-    implements ICircuitBreakerFactoryResolver<TAdapters>, ICircuitBreakerFactory
-{
+> implements ICircuitBreakerFactoryResolver<TAdapters> {
     readonly #settings: ProxyCircuitBreakerFactoryResolverSettings<TAdapters>;
 
     constructor(

@@ -219,5 +219,21 @@ describe(
                 });
             });
         });
+
+        describe("Direct log methods", () => {
+            test("Should call the default transport", () => {
+                const transport1Spy = vi.spyOn(transport1, "log");
+                const transport2Spy = vi.spyOn(transport2, "log");
+
+                resolver.info(["hello"]);
+
+                expect(transport1Spy).toHaveBeenCalledOnce();
+                expect(transport2Spy).not.toHaveBeenCalled();
+            });
+
+            test("Should delegate run and return its value", () => {
+                expect(resolver.run(() => "value")).toBe("value");
+            });
+        });
     },
 );
