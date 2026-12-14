@@ -62,12 +62,12 @@ export class EagerContainerAdapter implements IContainerAdapter {
     registerFactory<TService, TDeps extends Deps>(
         settings: RegisterFactoryAdapterSettings<TService, TDeps>,
     ): void {
-        const _settings =
+        const settings_ =
             this.#assumeType<RegisterFactoryAdapterSettings>(settings);
 
         this.#factoryAdapterSettingsRegistry.map.set(
-            _settings.token,
-            _settings,
+            settings_.token,
+            settings_,
         );
     }
 
@@ -195,7 +195,7 @@ export class EagerContainerAdapter implements IContainerAdapter {
             DiToken,
             RegisterFactoryAdapterSettings
         >();
-        missingNoneOptionalTokens.forEach((missingNoneOptionalToken) => {
+        for (const missingNoneOptionalToken of missingNoneOptionalTokens) {
             missingFactories.set(missingNoneOptionalToken, {
                 deps: {},
                 factory: () => {
@@ -206,7 +206,7 @@ export class EagerContainerAdapter implements IContainerAdapter {
                 },
                 token: missingNoneOptionalToken,
             });
-        });
+        }
         return missingFactories;
     }
 
@@ -238,13 +238,13 @@ export class EagerContainerAdapter implements IContainerAdapter {
             DiToken,
             RegisterFactoryAdapterSettings
         >();
-        missingOptionalTokens.forEach((missingOptionalToken) => {
+        for (const missingOptionalToken of missingOptionalTokens) {
             missingFactories.set(missingOptionalToken, {
                 deps: {},
                 factory: () => DEFAULT_VALUE_FOR_MISSING_OPTIONAL_NODE,
                 token: missingOptionalToken,
             });
-        });
+        }
         return missingFactories;
     }
 }

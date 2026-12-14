@@ -263,10 +263,6 @@
             "types": "./dist/di/implementations/adapters/eager-container-adapter/_module-exports.d.ts",
             "import": "./dist/di/implementations/adapters/eager-container-adapter/_module-exports.js"
         },
-        "./di/lazy-container-adapter": {
-            "types": "./dist/di/implementations/adapters/lazy-container-adapter/_module-exports.d.ts",
-            "import": "./dist/di/implementations/adapters/lazy-container-adapter/_module-exports.js"
-        },
         "./di/test-utilities": {
             "types": "./dist/di/implementations/test-utilities/_module-exports.d.ts",
             "import": "./dist/di/implementations/test-utilities/_module-exports.js"
