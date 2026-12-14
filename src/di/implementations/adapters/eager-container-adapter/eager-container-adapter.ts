@@ -3,7 +3,7 @@
  */
 
 import { ValidationDiError } from "@/di/contracts/_module-exports.js";
-import { toServiceArgs } from "@/di/implementations/adapters-utilities/to-service-args.js";
+import { toServiceArgs } from "@/di/implementations/adapters/eager-container-adapter/_shared/_module.js";
 import { TokenMap } from "@/execution-context/implementations/derivables/execution-context/token-map.js";
 import { callInvocable, UnexpectedError } from "@/utilities/_module-exports.js";
 
