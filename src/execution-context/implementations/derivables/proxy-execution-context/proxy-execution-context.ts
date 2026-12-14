@@ -61,6 +61,14 @@ export class ProxyExecutionContext implements IExecutionContext {
         yield* this.#resolve();
     }
 
+    keys(): Iterable<ContextToken> {
+        return this.#resolve().keys();
+    }
+
+    values(): Iterable<unknown> {
+        return this.#resolve().values();
+    }
+
     isInScope(): boolean {
         return this.#resolve().isInScope();
     }

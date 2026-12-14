@@ -31,8 +31,8 @@ import type { Lazyable, Option } from "@/utilities/_module-exports.js";
 export class Context implements IContext {
     static copy(iterable: Iterable<ContextEntry> = []): IContext {
         return new Context(
-            new TokenMap(
-                Array.from(iterable, ([token, value]): ContextEntry => [
+            new TokenMap<ContextToken, Option>(
+                Array.from(iterable, ([token, value]) => [
                     token,
                     optionSome(value),
                 ]),
@@ -40,7 +40,7 @@ export class Context implements IContext {
         );
     }
 
-    readonly #map: TokenMap<unknown, Option>;
+    readonly #map: TokenMap<ContextToken, Option>;
 
     constructor(map = new TokenMap<ContextToken, Option>([])) {
         this.#map = map;
@@ -52,6 +52,32 @@ export class Context implements IContext {
                 yield [token, option.value];
             }
         }
+    }
+
+    keys(): Iterable<ContextToken> {
+        const map = this.#map;
+        return {
+            *[Symbol.iterator](): Iterator<ContextToken> {
+                for (const [token, option] of map) {
+                    if (option.type === OPTION.SOME) {
+                        yield token;
+                    }
+                }
+            },
+        };
+    }
+
+    values(): Iterable<unknown> {
+        const map = this.#map;
+        return {
+            *[Symbol.iterator](): Iterator<unknown> {
+                for (const [_token, option] of map) {
+                    if (option.type === OPTION.SOME) {
+                        yield option.value;
+                    }
+                }
+            },
+        };
     }
 
     contains<TValue>(

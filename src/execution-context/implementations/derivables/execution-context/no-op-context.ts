@@ -24,6 +24,14 @@ import type { Lazyable } from "@/utilities/_module-exports.js";
 export class NoOpContext implements IContext {
     *[Symbol.iterator](): Iterator<ContextEntry> {}
 
+    keys(): Iterable<ContextToken> {
+        return [];
+    }
+
+    values(): Iterable<unknown> {
+        return [];
+    }
+
     contains<TValue>(
         _token: ContextToken<Array<TValue>>,
         _matchValue: NoInfer<TValue> | ContainsPredicate<TValue>,
