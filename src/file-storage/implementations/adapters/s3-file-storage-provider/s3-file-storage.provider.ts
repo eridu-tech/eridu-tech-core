@@ -1,0 +1,62 @@
+/**
+ * @module FileStorage
+ */
+
+import { S3FileStorageAdapter } from "@/file-storage/implementations/adapters/s3-file-storage-adapter/s3-file-storage-adapter.js";
+
+import type {
+    ProviderFactory,
+    WithTokenDeps,
+} from "@/di/contracts/_module-exports.js";
+import type { S3FileStorageAdapterSettings } from "@/file-storage/implementations/adapters/s3-file-storage-adapter/s3-file-storage-adapter.js";
+
+/**
+ * Settings for {@link s3FileStorageProvider}.
+ *
+ * The `client` setting is a DI token resolved from the container.
+ *
+ * @group Implementations
+ */
+export type S3FileStorageProviderSettings = WithTokenDeps<
+    S3FileStorageAdapterSettings,
+    "client"
+>;
+
+/**
+ * The tokens exposed by {@link s3FileStorageProvider}.
+ *
+ * @group Implementations
+ */
+export type S3FileStorageExports = {
+    s3FileStorage: S3FileStorageAdapter;
+};
+
+/**
+ * Creates a provider factory that registers a {@link S3FileStorageAdapter}.
+ *
+ * @param settings - The provider settings.
+ * @returns A provider factory exposing the `s3FileStorage` token.
+ *
+ * @group Implementations
+ */
+export function s3FileStorageProvider(
+    settings: S3FileStorageProviderSettings,
+): ProviderFactory<S3FileStorageExports> {
+    const { client, ...rest } = settings;
+    return (container) => {
+        return {
+            s3FileStorage: container.registerFactory({
+                label: S3FileStorageAdapter.name,
+                deps: {
+                    client,
+                },
+                factory: (deps) => {
+                    return new S3FileStorageAdapter({
+                        client: deps.client,
+                        ...rest,
+                    });
+                },
+            }),
+        };
+    };
+}
