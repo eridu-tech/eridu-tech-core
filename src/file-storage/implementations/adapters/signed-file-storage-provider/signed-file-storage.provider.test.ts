@@ -44,7 +44,7 @@ describe(
 
             expect(adapter).toBeInstanceOf(SignedFileStorageAdapter);
             expect(await adapter.exists("key")).toBe(true);
-            expect(await adapter.getPublicUrl("key")).toBeNull();
+            expect(await adapter.getPublicUrl("key")).toBe("");
 
             await container.deInit();
         });
