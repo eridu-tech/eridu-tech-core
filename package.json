@@ -395,6 +395,10 @@
             "types": "./dist/infra/redis-provider/_module-exports.d.ts",
             "import": "./dist/infra/redis-provider/_module-exports.js"
         },
+        "./infra/s3-provider": {
+            "types": "./dist/infra/s3-provider/_module-exports.d.ts",
+            "import": "./dist/infra/s3-provider/_module-exports.js"
+        },
         "./infra/sqlite-kysley-provider": {
             "types": "./dist/infra/sqlite-kysley-provider/_module-exports.d.ts",
             "import": "./dist/infra/sqlite-kysley-provider/_module-exports.js"
@@ -402,6 +406,10 @@
         "./infra/sqlite-provider": {
             "types": "./dist/infra/sqlite-provider/_module-exports.d.ts",
             "import": "./dist/infra/sqlite-provider/_module-exports.js"
+        },
+        "./infra/webdav-provider": {
+            "types": "./dist/infra/webdav-provider/_module-exports.d.ts",
+            "import": "./dist/infra/webdav-provider/_module-exports.js"
         },
         "./lazy-file": {
             "types": "./dist/lazy-file/_module-export.d.ts",
