@@ -1,0 +1,68 @@
+/**
+ * @module RateLimiter
+ */
+
+import { KyselyRateLimiterAdapter } from "@/rate-limiter/implementations/adapters/kysely-rate-limiter-adapter/kysely-rate-limiter-adapter.js";
+
+import type {
+    ProviderFactory,
+    WithTokenDeps,
+} from "@/di/contracts/_module-exports.js";
+import type { KyselyRateLimiterAdapterSettings } from "@/rate-limiter/implementations/adapters/kysely-rate-limiter-adapter/kysely-rate-limiter-adapter.js";
+
+/**
+ * Settings for {@link kyselyRateLimiterProvider}.
+ *
+ * The `database` setting is a DI token resolved from the container.
+ *
+ * @group Implementations
+ */
+export type KyselyRateLimiterProviderSettings = WithTokenDeps<
+    KyselyRateLimiterAdapterSettings,
+    "database"
+>;
+
+/**
+ * The tokens exposed by {@link kyselyRateLimiterProvider}.
+ *
+ * @group Implementations
+ */
+export type KyselyRateLimiterExports = {
+    kyselyRateLimiter: KyselyRateLimiterAdapter;
+};
+
+/**
+ * Creates a provider factory that registers a
+ * {@link KyselyRateLimiterAdapter}.
+ *
+ * The adapter schema is created after the container is initialized.
+ *
+ * @param settings - The provider settings.
+ * @returns A provider factory exposing the `kyselyRateLimiter` token.
+ *
+ * @group Implementations
+ */
+export function kyselyRateLimiterProvider(
+    settings: KyselyRateLimiterProviderSettings,
+): ProviderFactory<KyselyRateLimiterExports> {
+    const { database, ...rest } = settings;
+    return (container) => {
+        return {
+            kyselyRateLimiter: container.registerFactory({
+                label: KyselyRateLimiterAdapter.name,
+                deps: {
+                    database,
+                },
+                factory: (deps) => {
+                    return new KyselyRateLimiterAdapter({
+                        database: deps.database,
+                        ...rest,
+                    });
+                },
+                onAfterInit: async (adapter) => {
+                    await adapter.init();
+                },
+            }),
+        };
+    };
+}

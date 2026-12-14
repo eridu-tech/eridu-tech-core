@@ -1,0 +1,68 @@
+/**
+ * @module RateLimiter
+ */
+
+import { MongdobRateLimiter } from "@/rate-limiter/implementations/adapters/mongodb-rate-limiter-adapter/mongodb-rate-limiter-adapter.js";
+
+import type {
+    ProviderFactory,
+    WithTokenDeps,
+} from "@/di/contracts/_module-exports.js";
+import type { MongodbRateLimiterSettings } from "@/rate-limiter/implementations/adapters/mongodb-rate-limiter-adapter/mongodb-rate-limiter-adapter.js";
+
+/**
+ * Settings for {@link mongodbRateLimiterProvider}.
+ *
+ * The `database` setting is a DI token resolved from the container.
+ *
+ * @group Implementations
+ */
+export type MongodbRateLimiterProviderSettings = WithTokenDeps<
+    MongodbRateLimiterSettings,
+    "database"
+>;
+
+/**
+ * The tokens exposed by {@link mongodbRateLimiterProvider}.
+ *
+ * @group Implementations
+ */
+export type MongodbRateLimiterExports = {
+    mongodbRateLimiter: MongdobRateLimiter;
+};
+
+/**
+ * Creates a provider factory that registers a
+ * {@link MongodbRateLimiterAdapter}.
+ *
+ * The adapter index is created after the container is initialized.
+ *
+ * @param settings - The provider settings.
+ * @returns A provider factory exposing the `mongodbRateLimiter` token.
+ *
+ * @group Implementations
+ */
+export function mongodbRateLimiterProvider(
+    settings: MongodbRateLimiterProviderSettings,
+): ProviderFactory<MongodbRateLimiterExports> {
+    const { database, ...rest } = settings;
+    return (container) => {
+        return {
+            mongodbRateLimiter: container.registerFactory({
+                label: MongdobRateLimiter.name,
+                deps: {
+                    database,
+                },
+                factory: (deps) => {
+                    return new MongdobRateLimiter({
+                        database: deps.database,
+                        ...rest,
+                    });
+                },
+                onAfterInit: async (adapter) => {
+                    await adapter.init();
+                },
+            }),
+        };
+    };
+}
