@@ -4,10 +4,15 @@
 
 import { NoOpTransactionAdapter } from "@/transaction-context/implementations/adapters/no-op-transaction-adapter/_module-exports.js";
 
-import type { ProviderFactory } from "@/di/contracts/_module-exports.js";
+import type {
+    DiToken,
+    ProviderFactory,
+} from "@/di/contracts/_module-exports.js";
 
 /**
  * Settings for {@link noOpTransactionProvider}.
+ *
+ * The `client` setting is a DI token resolved from the container.
  *
  * @typeParam TClient - The type of the base (non-transactional) client.
  *
@@ -15,9 +20,9 @@ import type { ProviderFactory } from "@/di/contracts/_module-exports.js";
  */
 export type NoOpTransactionProviderSettings<TClient = unknown> = {
     /**
-     * The base client that operates outside of any transaction.
+     * The token of the base client that operates outside of any transaction.
      */
-    client: TClient;
+    client: DiToken<TClient>;
 };
 
 /**
@@ -43,11 +48,17 @@ export type NoOpTransactionExports<TClient = unknown> = {
 export function noOpTransactionProvider<TClient = unknown>(
     settings: NoOpTransactionProviderSettings<TClient>,
 ): ProviderFactory<NoOpTransactionExports<TClient>> {
+    const { client } = settings;
     return (container) => {
         return {
-            noOpTransaction: container.registerValue({
+            noOpTransaction: container.registerFactory({
                 label: NoOpTransactionAdapter.name,
-                value: new NoOpTransactionAdapter(settings.client),
+                deps: {
+                    client,
+                },
+                factory: (deps) => {
+                    return new NoOpTransactionAdapter(deps.client);
+                },
             }),
         };
     };

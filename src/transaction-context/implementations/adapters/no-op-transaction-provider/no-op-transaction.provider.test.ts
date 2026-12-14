@@ -19,8 +19,12 @@ describe(
 
         test("Should register and resolve a no-op transaction adapter", async () => {
             const client = { value: 1 };
+            const clientToken = container.registerValue({
+                label: "client",
+                value: client,
+            });
             const { noOpTransaction } = container.registerProvider(
-                noOpTransactionProvider({ client }),
+                noOpTransactionProvider({ client: clientToken }),
             );
 
             await container.init();
