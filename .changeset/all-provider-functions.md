@@ -119,7 +119,7 @@ The following provider functions are available. Resolver providers are exported 
 
 ### Transaction Context
 
-- `kyselyTransactionProvider` — `eridu-tech/transaction-context/kysely-transaction-provider`
-- `mongodbTransactionProvider` — `eridu-tech/transaction-context/mongodb-transaction-provider`
-- `noOpTransactionProvider` — `eridu-tech/transaction-context/no-op-transaction-provider`
+- `kyselyTransactionProvider` — `eridu-tech/transaction-context/kysely-transaction-adapter`
+- `mongodbTransactionProvider` — `eridu-tech/transaction-context/mongodb-transaction-adapter`
+- `noOpTransactionProvider` — `eridu-tech/transaction-context/no-op-transaction-adapter`
 - `transactionContextResolverProvider` — `eridu-tech/transaction-context`

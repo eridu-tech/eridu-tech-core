@@ -4,8 +4,10 @@ import { beforeEach, describe, expect, test } from "vitest";
 
 import { EagerContainerAdapter } from "@/di/implementations/adapters/eager-container-adapter/_module-exports.js";
 import { Container } from "@/di/implementations/derivables/_module-exports.js";
-import { KyselyTransactionAdapter } from "@/transaction-context/implementations/adapters/kysely-transaction-adapter/_module-exports.js";
-import { kyselyTransactionProvider } from "@/transaction-context/implementations/adapters/kysely-transaction-provider/_module-exports.js";
+import {
+    KyselyTransactionAdapter,
+    kyselyTransactionProvider,
+} from "@/transaction-context/implementations/adapters/kysely-transaction-adapter/_module-exports.js";
 
 describe(
     "function: kyselyTransactionProvider",

@@ -3,8 +3,10 @@ import { beforeEach, describe, expect, test } from "vitest";
 
 import { EagerContainerAdapter } from "@/di/implementations/adapters/eager-container-adapter/_module-exports.js";
 import { Container } from "@/di/implementations/derivables/_module-exports.js";
-import { MongodbTransactionAdapter } from "@/transaction-context/implementations/adapters/mongodb-transaction-adapter/_module-exports.js";
-import { mongodbTransactionProvider } from "@/transaction-context/implementations/adapters/mongodb-transaction-provider/_module-exports.js";
+import {
+    MongodbTransactionAdapter,
+    mongodbTransactionProvider,
+} from "@/transaction-context/implementations/adapters/mongodb-transaction-adapter/_module-exports.js";
 
 describe(
     "function: mongodbTransactionProvider",

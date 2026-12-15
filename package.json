@@ -907,18 +907,6 @@
             "types": "./dist/transaction-context/implementations/adapters/no-op-transaction-adapter/_module-exports.d.ts",
             "import": "./dist/transaction-context/implementations/adapters/no-op-transaction-adapter/_module-exports.js"
         },
-        "./transaction-context/kysely-transaction-provider": {
-            "types": "./dist/transaction-context/implementations/adapters/kysely-transaction-provider/_module-exports.d.ts",
-            "import": "./dist/transaction-context/implementations/adapters/kysely-transaction-provider/_module-exports.js"
-        },
-        "./transaction-context/mongodb-transaction-provider": {
-            "types": "./dist/transaction-context/implementations/adapters/mongodb-transaction-provider/_module-exports.d.ts",
-            "import": "./dist/transaction-context/implementations/adapters/mongodb-transaction-provider/_module-exports.js"
-        },
-        "./transaction-context/no-op-transaction-provider": {
-            "types": "./dist/transaction-context/implementations/adapters/no-op-transaction-provider/_module-exports.d.ts",
-            "import": "./dist/transaction-context/implementations/adapters/no-op-transaction-provider/_module-exports.js"
-        },
         "./utilities": {
             "types": "./dist/utilities/_module-exports.d.ts",
             "import": "./dist/utilities/_module-exports.js"

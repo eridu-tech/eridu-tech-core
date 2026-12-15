@@ -2,8 +2,10 @@ import { beforeEach, describe, expect, test } from "vitest";
 
 import { EagerContainerAdapter } from "@/di/implementations/adapters/eager-container-adapter/_module-exports.js";
 import { Container } from "@/di/implementations/derivables/_module-exports.js";
-import { NoOpTransactionAdapter } from "@/transaction-context/implementations/adapters/no-op-transaction-adapter/_module-exports.js";
-import { noOpTransactionProvider } from "@/transaction-context/implementations/adapters/no-op-transaction-provider/_module-exports.js";
+import {
+    NoOpTransactionAdapter,
+    noOpTransactionProvider,
+} from "@/transaction-context/implementations/adapters/no-op-transaction-adapter/_module-exports.js";
 
 describe(
     "function: noOpTransactionProvider",
