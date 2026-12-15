@@ -575,26 +575,6 @@
             "types": "./dist/rate-limiter/implementations/test-utilities/_module-exports.d.ts",
             "import": "./dist/rate-limiter/implementations/test-utilities/_module-exports.js"
         },
-        "./rate-limiter/kysely-rate-limiter-provider": {
-            "types": "./dist/rate-limiter/implementations/adapters/kysely-rate-limiter-provider/_module-exports.d.ts",
-            "import": "./dist/rate-limiter/implementations/adapters/kysely-rate-limiter-provider/_module-exports.js"
-        },
-        "./rate-limiter/memory-rate-limiter-provider": {
-            "types": "./dist/rate-limiter/implementations/adapters/memory-rate-limiter-provider/_module-exports.d.ts",
-            "import": "./dist/rate-limiter/implementations/adapters/memory-rate-limiter-provider/_module-exports.js"
-        },
-        "./rate-limiter/mongodb-rate-limiter-provider": {
-            "types": "./dist/rate-limiter/implementations/adapters/mongodb-rate-limiter-provider/_module-exports.d.ts",
-            "import": "./dist/rate-limiter/implementations/adapters/mongodb-rate-limiter-provider/_module-exports.js"
-        },
-        "./rate-limiter/no-op-rate-limiter-provider": {
-            "types": "./dist/rate-limiter/implementations/adapters/no-op-rate-limiter-provider/_module-exports.d.ts",
-            "import": "./dist/rate-limiter/implementations/adapters/no-op-rate-limiter-provider/_module-exports.js"
-        },
-        "./rate-limiter/redis-rate-limiter-provider": {
-            "types": "./dist/rate-limiter/implementations/adapters/redis-rate-limiter-provider/_module-exports.d.ts",
-            "import": "./dist/rate-limiter/implementations/adapters/redis-rate-limiter-provider/_module-exports.js"
-        },
         "./redis-utilities": {
             "types": "./dist/redis-utilities/_module.d.ts",
             "import": "./dist/redis-utilities/_module.js"

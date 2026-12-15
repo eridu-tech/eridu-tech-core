@@ -4,8 +4,10 @@ import { beforeEach, describe, expect, test } from "vitest";
 
 import { EagerContainerAdapter } from "@/di/implementations/adapters/eager-container-adapter/_module-exports.js";
 import { Container } from "@/di/implementations/derivables/_module-exports.js";
-import { KyselyRateLimiterAdapter } from "@/rate-limiter/implementations/adapters/kysely-rate-limiter-adapter/_module-exports.js";
-import { kyselyRateLimiterProvider } from "@/rate-limiter/implementations/adapters/kysely-rate-limiter-provider/_module-exports.js";
+import {
+    KyselyRateLimiterAdapter,
+    kyselyRateLimiterProvider,
+} from "@/rate-limiter/implementations/adapters/kysely-rate-limiter-adapter/_module-exports.js";
 
 import type { KyselyRateLimiterTables } from "@/rate-limiter/implementations/adapters/kysely-rate-limiter-adapter/_module-exports.js";
 

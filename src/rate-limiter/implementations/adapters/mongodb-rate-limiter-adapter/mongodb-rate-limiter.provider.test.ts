@@ -10,8 +10,10 @@ import {
 
 import { EagerContainerAdapter } from "@/di/implementations/adapters/eager-container-adapter/_module-exports.js";
 import { Container } from "@/di/implementations/derivables/_module-exports.js";
-import { MongdobRateLimiter } from "@/rate-limiter/implementations/adapters/mongodb-rate-limiter-adapter/_module-exports.js";
-import { mongodbRateLimiterProvider } from "@/rate-limiter/implementations/adapters/mongodb-rate-limiter-provider/_module-exports.js";
+import {
+    MongdobRateLimiter,
+    mongodbRateLimiterProvider,
+} from "@/rate-limiter/implementations/adapters/mongodb-rate-limiter-adapter/_module-exports.js";
 import { MongodbServer } from "@/test-utilities/_module.js";
 import { TimeSpan } from "@/time-span/implementations/_module-exports.js";
 

@@ -2,11 +2,13 @@ import { beforeEach, describe, expect, test } from "vitest";
 
 import { EagerContainerAdapter } from "@/di/implementations/adapters/eager-container-adapter/_module-exports.js";
 import { Container } from "@/di/implementations/derivables/_module-exports.js";
-import { NoOpRateLimiterAdapter } from "@/rate-limiter/implementations/adapters/no-op-rate-limiter-adapter/_module-exports.js";
-import { noOpRateLimiterProvider } from "@/rate-limiter/implementations/adapters/no-op-rate-limiter-provider/_module-exports.js";
+import {
+    MemoryRateLimiterAdapter,
+    memoryRateLimiterProvider,
+} from "@/rate-limiter/implementations/adapters/memory-rate-limiter-adapter/_module-exports.js";
 
 describe(
-    "function: noOpRateLimiterProvider",
+    "function: memoryRateLimiterProvider",
     { tags: ["Memory", "Implementations", "RateLimiter"] },
     () => {
         let container: Container;
@@ -17,17 +19,17 @@ describe(
             });
         });
 
-        test("Should register and resolve a no-op rate limiter adapter", async () => {
-            const { noOpRateLimiter } = container.registerProvider(
-                noOpRateLimiterProvider(),
+        test("Should register and resolve a memory rate limiter adapter", async () => {
+            const { memoryRateLimiter } = container.registerProvider(
+                memoryRateLimiterProvider(),
             );
 
             await container.init();
 
-            const adapter = container.resolveOrFail(noOpRateLimiter);
+            const adapter = container.resolveOrFail(memoryRateLimiter);
             const state = await adapter.updateState("key", 1);
 
-            expect(adapter).toBeInstanceOf(NoOpRateLimiterAdapter);
+            expect(adapter).toBeInstanceOf(MemoryRateLimiterAdapter);
             expect(state.success).toBe(true);
 
             await container.deInit();

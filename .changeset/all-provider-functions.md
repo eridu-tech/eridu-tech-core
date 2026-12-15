@@ -86,11 +86,11 @@ The following provider functions are available. Resolver providers are exported 
 
 ### Rate Limiter
 
-- `kyselyRateLimiterProvider` — `eridu-tech/rate-limiter/kysely-rate-limiter-provider`
-- `memoryRateLimiterProvider` — `eridu-tech/rate-limiter/memory-rate-limiter-provider`
-- `mongodbRateLimiterProvider` — `eridu-tech/rate-limiter/mongodb-rate-limiter-provider`
-- `noOpRateLimiterProvider` — `eridu-tech/rate-limiter/no-op-rate-limiter-provider`
-- `redisRateLimiterProvider` — `eridu-tech/rate-limiter/redis-rate-limiter-provider`
+- `kyselyRateLimiterProvider` — `eridu-tech/rate-limiter/kysely-rate-limiter-adapter`
+- `memoryRateLimiterProvider` — `eridu-tech/rate-limiter/memory-rate-limiter-adapter`
+- `mongodbRateLimiterProvider` — `eridu-tech/rate-limiter/mongodb-rate-limiter-adapter`
+- `noOpRateLimiterProvider` — `eridu-tech/rate-limiter/no-op-rate-limiter-adapter`
+- `redisRateLimiterProvider` — `eridu-tech/rate-limiter/redis-rate-limiter-adapter`
 - `rateLimiterFactoryResolverProvider` — `eridu-tech/rate-limiter`
 
 ### Semaphore

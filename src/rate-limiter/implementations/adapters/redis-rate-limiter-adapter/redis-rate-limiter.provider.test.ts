@@ -3,8 +3,10 @@ import { beforeEach, describe, expect, test } from "vitest";
 
 import { EagerContainerAdapter } from "@/di/implementations/adapters/eager-container-adapter/_module-exports.js";
 import { Container } from "@/di/implementations/derivables/_module-exports.js";
-import { RedisRateLimiterAdapter } from "@/rate-limiter/implementations/adapters/redis-rate-limiter-adapter/_module-exports.js";
-import { redisRateLimiterProvider } from "@/rate-limiter/implementations/adapters/redis-rate-limiter-provider/_module-exports.js";
+import {
+    RedisRateLimiterAdapter,
+    redisRateLimiterProvider,
+} from "@/rate-limiter/implementations/adapters/redis-rate-limiter-adapter/_module-exports.js";
 
 describe(
     "function: redisRateLimiterProvider",
