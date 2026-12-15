@@ -2,8 +2,10 @@ import { beforeEach, describe, expect, test, vi } from "vitest";
 
 import { EagerContainerAdapter } from "@/di/implementations/adapters/eager-container-adapter/_module-exports.js";
 import { Container } from "@/di/implementations/derivables/_module-exports.js";
-import { MemoryEventBusAdapter } from "@/event-bus/implementations/adapters/memory-event-bus-adapter/_module-exports.js";
-import { memoryEventBusProvider } from "@/event-bus/implementations/adapters/memory-event-bus-provider/_module-exports.js";
+import {
+    MemoryEventBusAdapter,
+    memoryEventBusProvider,
+} from "@/event-bus/implementations/adapters/memory-event-bus-adapter/_module-exports.js";
 
 describe(
     "function: memoryEventBusProvider",

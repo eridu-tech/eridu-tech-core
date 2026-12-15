@@ -1,5 +1,4 @@
-import { RedisContainer } from "@testcontainers/redis";
-import { Redis } from "ioredis";
+import { MongoClient } from "mongodb";
 import {
     afterAll,
     beforeAll,
@@ -11,31 +10,35 @@ import {
 
 import { EagerContainerAdapter } from "@/di/implementations/adapters/eager-container-adapter/_module-exports.js";
 import { Container } from "@/di/implementations/derivables/_module-exports.js";
-import { RedisEventBusAdapter } from "@/event-bus/implementations/adapters/redis-event-bus-adapter/_module-exports.js";
-import { redisEventBusProvider } from "@/event-bus/implementations/adapters/redis-event-bus-provider/_module-exports.js";
+import {
+    MongodbEventBusAdapter,
+    mongodbEventBusProvider,
+} from "@/event-bus/implementations/adapters/mongodb-event-bus-adapter/_module-exports.js";
 import { SuperJsonSerde } from "@/serde/implementations/adapters/super-json-serde/_module-exports.js";
+import { MongodbServer } from "@/test-utilities/_module.js";
 import { TimeSpan } from "@/time-span/implementations/_module-exports.js";
-
-import type { StartedRedisContainer } from "@testcontainers/redis";
 
 const timeout = TimeSpan.fromMinutes(2);
 
 describe(
-    "function: redisEventBusProvider",
-    { tags: ["Redis", "Implementations", "EventBus"] },
+    "function: mongodbEventBusProvider",
+    { tags: ["Mongodb", "Implementations", "EventBus"] },
     () => {
-        let startedContainer: StartedRedisContainer;
-        let client: Redis;
+        const server = new MongodbServer();
+        let client: MongoClient;
         let container: Container;
 
         beforeAll(async () => {
-            startedContainer = await new RedisContainer("redis:7.4.2").start();
-            client = new Redis(startedContainer.getConnectionUrl());
+            await server.init();
+            client = new MongoClient(server.getSettings().url, {
+                directConnection: true,
+            });
+            await client.connect();
         }, timeout.toMilliseconds());
 
         afterAll(async () => {
-            await client.quit();
-            await startedContainer.stop();
+            await client.close();
+            await server.deInit();
         }, timeout.toMilliseconds());
 
         beforeEach(() => {
@@ -45,29 +48,29 @@ describe(
         });
 
         test(
-            "Should register and resolve a Redis event bus adapter",
+            "Should register and resolve a MongoDB event bus adapter",
             async () => {
-                const clientToken = container.registerValue({
-                    label: "redis",
-                    value: client,
+                const databaseToken = container.registerValue({
+                    label: "mongodb",
+                    value: client.db("test"),
                 });
                 const serdeToken = container.registerValue({
                     label: "serde",
                     value: new SuperJsonSerde(),
                 });
-                const { redisEventBus } = container.registerProvider(
-                    redisEventBusProvider({
-                        client: clientToken,
+                const { mongodbEventBus } = container.registerProvider(
+                    mongodbEventBusProvider({
+                        database: databaseToken,
                         serde: serdeToken,
                     }),
                 );
 
                 await container.init();
 
-                const adapter = container.resolveOrFail(redisEventBus);
+                const adapter = container.resolveOrFail(mongodbEventBus);
                 await adapter.dispatch("event", { value: 1 });
 
-                expect(adapter).toBeInstanceOf(RedisEventBusAdapter);
+                expect(adapter).toBeInstanceOf(MongodbEventBusAdapter);
 
                 await container.deInit();
             },

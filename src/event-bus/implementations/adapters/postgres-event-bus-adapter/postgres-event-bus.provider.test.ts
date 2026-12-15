@@ -11,8 +11,10 @@ import {
 
 import { EagerContainerAdapter } from "@/di/implementations/adapters/eager-container-adapter/_module-exports.js";
 import { Container } from "@/di/implementations/derivables/_module-exports.js";
-import { PostgresEventBusAdapter } from "@/event-bus/implementations/adapters/postgres-event-bus-adapter/_module-exports.js";
-import { postgresEventBusProvider } from "@/event-bus/implementations/adapters/postgres-event-bus-provider/_module-exports.js";
+import {
+    PostgresEventBusAdapter,
+    postgresEventBusProvider,
+} from "@/event-bus/implementations/adapters/postgres-event-bus-adapter/_module-exports.js";
 import { SuperJsonSerde } from "@/serde/implementations/adapters/super-json-serde/_module-exports.js";
 import { TimeSpan } from "@/time-span/implementations/_module-exports.js";
 

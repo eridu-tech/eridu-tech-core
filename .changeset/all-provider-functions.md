@@ -26,11 +26,11 @@ The following provider functions are available. Resolver providers are exported 
 
 ### Event Bus
 
-- `memoryEventBusProvider` — `eridu-tech/event-bus/memory-event-bus-provider`
-- `mongodbEventBusProvider` — `eridu-tech/event-bus/mongodb-event-bus-provider`
-- `noOpEventBusProvider` — `eridu-tech/event-bus/no-op-event-bus-provider`
-- `postgresEventBusProvider` — `eridu-tech/event-bus/postgres-event-bus-provider`
-- `redisEventBusProvider` — `eridu-tech/event-bus/redis-event-bus-provider`
+- `memoryEventBusProvider` — `eridu-tech/event-bus/memory-event-bus-adapter`
+- `mongodbEventBusProvider` — `eridu-tech/event-bus/mongodb-event-bus-adapter`
+- `noOpEventBusProvider` — `eridu-tech/event-bus/no-op-event-bus-adapter`
+- `postgresEventBusProvider` — `eridu-tech/event-bus/postgres-event-bus-adapter`
+- `redisEventBusProvider` — `eridu-tech/event-bus/redis-event-bus-adapter`
 - `eventBusResolverProvider` — `eridu-tech/event-bus`
 
 ### Execution Context

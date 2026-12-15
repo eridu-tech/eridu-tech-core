@@ -2,8 +2,10 @@ import { beforeEach, describe, expect, test } from "vitest";
 
 import { EagerContainerAdapter } from "@/di/implementations/adapters/eager-container-adapter/_module-exports.js";
 import { Container } from "@/di/implementations/derivables/_module-exports.js";
-import { NoOpEventBusAdapter } from "@/event-bus/implementations/adapters/no-op-event-bus-adapter/_module-exports.js";
-import { noOpEventBusProvider } from "@/event-bus/implementations/adapters/no-op-event-bus-provider/_module-exports.js";
+import {
+    NoOpEventBusAdapter,
+    noOpEventBusProvider,
+} from "@/event-bus/implementations/adapters/no-op-event-bus-adapter/_module-exports.js";
 
 describe(
     "function: noOpEventBusProvider",
