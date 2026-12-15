@@ -55,4 +55,8 @@ export class ToLockAdapter implements ILockAdapter {
     async getState(key: string): Promise<ILockAdapterState | null> {
         return ToLockAdapter.#toLockState(await this.#adapter.getState(key));
     }
+
+    removeByPrefix(prefix: string): Promise<void> {
+        return this.#adapter.removeByPrefix(prefix);
+    }
 }

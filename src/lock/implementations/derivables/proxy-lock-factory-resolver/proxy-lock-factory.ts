@@ -39,4 +39,8 @@ export class ProxyLockFactory<
             ttl,
         });
     }
+
+    clear(): Promise<void> {
+        return this.#settings.get().use(this.#adapterName).clear();
+    }
 }

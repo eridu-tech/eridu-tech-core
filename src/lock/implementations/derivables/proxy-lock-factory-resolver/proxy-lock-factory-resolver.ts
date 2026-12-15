@@ -73,4 +73,8 @@ export class ProxyLockFactoryResolver<
     create(key: string, settings?: LockFactoryCreateSettings): ILock {
         return this.use().create(key, settings);
     }
+
+    clear(): Promise<void> {
+        return this.use().clear();
+    }
 }

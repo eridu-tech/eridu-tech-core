@@ -39,4 +39,8 @@ export class NoOpLockAdapter implements ILockAdapter {
     getState(_key: string): Promise<ILockAdapterState | null> {
         return Promise.resolve(null);
     }
+
+    removeByPrefix(_prefix: string): Promise<void> {
+        return Promise.resolve();
+    }
 }

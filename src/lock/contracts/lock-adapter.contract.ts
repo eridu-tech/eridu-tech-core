@@ -88,4 +88,11 @@ export type ILockAdapter = {
      * @returns Promise resolving to the non-expired lock state if it exists; otherwise null for missing or expired locks
      */
     getState(key: string): Promise<ILockAdapterState | null>;
+
+    /**
+     * Removes every entry whose key starts with `prefix`.
+     *
+     * @param prefix - The key prefix to match.
+     */
+    removeByPrefix(prefix: string): Promise<void>;
 };

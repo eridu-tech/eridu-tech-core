@@ -2,6 +2,8 @@
  * @module Lock
  */
 
+import escapeStringRegexp from "escape-string-regexp";
+
 import { resolveTransactionAware } from "@/transaction-context/implementations/derivables/_module-exports.js";
 
 import type {
@@ -284,5 +286,27 @@ export class MongodbLockAdapter
             owner: lockData.owner,
             expiration: lockData.expiration,
         };
+    }
+
+    async removeByPrefix(prefix: string): Promise<void> {
+        if (prefix === "") {
+            await this.#collection.deleteMany(
+                {},
+                {
+                    session: this.#trxCtx.transaction ?? undefined,
+                },
+            );
+            return;
+        }
+        await this.#collection.deleteMany(
+            {
+                key: {
+                    $regex: new RegExp(`^${escapeStringRegexp(prefix)}`),
+                },
+            },
+            {
+                session: this.#trxCtx.transaction ?? undefined,
+            },
+        );
     }
 }
