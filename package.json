@@ -827,6 +827,10 @@
             "types": "./dist/serde/contracts/_module-exports.d.ts",
             "import": "./dist/serde/contracts/_module-exports.js"
         },
+        "./serde/proxy-serde": {
+            "types": "./dist/serde/implementations/proxy-serde/_module-exports.d.ts",
+            "import": "./dist/serde/implementations/proxy-serde/_module-exports.js"
+        },
         "./serde/super-json-serde-provider": {
             "types": "./dist/serde/implementations/adapters/super-json-serde-provider/_module-exports.d.ts",
             "import": "./dist/serde/implementations/adapters/super-json-serde-provider/_module-exports.js"
