@@ -855,26 +855,6 @@
             "types": "./dist/shared-lock/implementations/test-utilities/_module-exports.d.ts",
             "import": "./dist/shared-lock/implementations/test-utilities/_module-exports.js"
         },
-        "./shared-lock/kysely-shared-lock-provider": {
-            "types": "./dist/shared-lock/implementations/adapters/kysely-shared-lock-provider/_module-exports.d.ts",
-            "import": "./dist/shared-lock/implementations/adapters/kysely-shared-lock-provider/_module-exports.js"
-        },
-        "./shared-lock/memory-shared-lock-provider": {
-            "types": "./dist/shared-lock/implementations/adapters/memory-shared-lock-provider/_module-exports.d.ts",
-            "import": "./dist/shared-lock/implementations/adapters/memory-shared-lock-provider/_module-exports.js"
-        },
-        "./shared-lock/mongodb-shared-lock-provider": {
-            "types": "./dist/shared-lock/implementations/adapters/mongodb-shared-lock-provider/_module-exports.d.ts",
-            "import": "./dist/shared-lock/implementations/adapters/mongodb-shared-lock-provider/_module-exports.js"
-        },
-        "./shared-lock/no-op-shared-lock-provider": {
-            "types": "./dist/shared-lock/implementations/adapters/no-op-shared-lock-provider/_module-exports.d.ts",
-            "import": "./dist/shared-lock/implementations/adapters/no-op-shared-lock-provider/_module-exports.js"
-        },
-        "./shared-lock/redis-shared-lock-provider": {
-            "types": "./dist/shared-lock/implementations/adapters/redis-shared-lock-provider/_module-exports.d.ts",
-            "import": "./dist/shared-lock/implementations/adapters/redis-shared-lock-provider/_module-exports.js"
-        },
         "./time-span": {
             "types": "./dist/time-span/implementations/_module-exports.d.ts",
             "import": "./dist/time-span/implementations/_module-exports.js"

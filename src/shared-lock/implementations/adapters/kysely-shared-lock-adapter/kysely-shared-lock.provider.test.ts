@@ -4,8 +4,10 @@ import { beforeEach, describe, expect, test } from "vitest";
 
 import { EagerContainerAdapter } from "@/di/implementations/adapters/eager-container-adapter/_module-exports.js";
 import { Container } from "@/di/implementations/derivables/_module-exports.js";
-import { KyselySharedLockAdapter } from "@/shared-lock/implementations/adapters/kysely-shared-lock-adapter/_module-exports.js";
-import { kyselySharedLockProvider } from "@/shared-lock/implementations/adapters/kysely-shared-lock-provider/_module-exports.js";
+import {
+    KyselySharedLockAdapter,
+    kyselySharedLockProvider,
+} from "@/shared-lock/implementations/adapters/kysely-shared-lock-adapter/_module-exports.js";
 
 import type { KyselySharedLockTables } from "@/shared-lock/implementations/adapters/kysely-shared-lock-adapter/_module-exports.js";
 

@@ -10,8 +10,10 @@ import {
 
 import { EagerContainerAdapter } from "@/di/implementations/adapters/eager-container-adapter/_module-exports.js";
 import { Container } from "@/di/implementations/derivables/_module-exports.js";
-import { MongodbSharedLockAdapter } from "@/shared-lock/implementations/adapters/mongodb-shared-lock-adapter/_module-exports.js";
-import { mongodbSharedLockProvider } from "@/shared-lock/implementations/adapters/mongodb-shared-lock-provider/_module-exports.js";
+import {
+    MongodbSharedLockAdapter,
+    mongodbSharedLockProvider,
+} from "@/shared-lock/implementations/adapters/mongodb-shared-lock-adapter/_module-exports.js";
 import { MongodbServer } from "@/test-utilities/_module.js";
 import { TimeSpan } from "@/time-span/implementations/_module-exports.js";
 

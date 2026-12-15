@@ -110,11 +110,11 @@ The following provider functions are available. Resolver providers are exported 
 
 ### Shared Lock
 
-- `kyselySharedLockProvider` — `eridu-tech/shared-lock/kysely-shared-lock-provider`
-- `memorySharedLockProvider` — `eridu-tech/shared-lock/memory-shared-lock-provider`
-- `mongodbSharedLockProvider` — `eridu-tech/shared-lock/mongodb-shared-lock-provider`
-- `noOpSharedLockProvider` — `eridu-tech/shared-lock/no-op-shared-lock-provider`
-- `redisSharedLockProvider` — `eridu-tech/shared-lock/redis-shared-lock-provider`
+- `kyselySharedLockProvider` — `eridu-tech/shared-lock/kysely-shared-lock-adapter`
+- `memorySharedLockProvider` — `eridu-tech/shared-lock/memory-shared-lock-adapter`
+- `mongodbSharedLockProvider` — `eridu-tech/shared-lock/mongodb-shared-lock-adapter`
+- `noOpSharedLockProvider` — `eridu-tech/shared-lock/no-op-shared-lock-adapter`
+- `redisSharedLockProvider` — `eridu-tech/shared-lock/redis-shared-lock-adapter`
 - `sharedLockFactoryResolverProvider` — `eridu-tech/shared-lock`
 
 ### Transaction Context

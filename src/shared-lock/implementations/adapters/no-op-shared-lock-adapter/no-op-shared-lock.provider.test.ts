@@ -2,8 +2,10 @@ import { beforeEach, describe, expect, test } from "vitest";
 
 import { EagerContainerAdapter } from "@/di/implementations/adapters/eager-container-adapter/_module-exports.js";
 import { Container } from "@/di/implementations/derivables/_module-exports.js";
-import { NoOpSharedLockAdapter } from "@/shared-lock/implementations/adapters/no-op-shared-lock-adapter/_module-exports.js";
-import { noOpSharedLockProvider } from "@/shared-lock/implementations/adapters/no-op-shared-lock-provider/_module-exports.js";
+import {
+    NoOpSharedLockAdapter,
+    noOpSharedLockProvider,
+} from "@/shared-lock/implementations/adapters/no-op-shared-lock-adapter/_module-exports.js";
 
 describe(
     "function: noOpSharedLockProvider",
