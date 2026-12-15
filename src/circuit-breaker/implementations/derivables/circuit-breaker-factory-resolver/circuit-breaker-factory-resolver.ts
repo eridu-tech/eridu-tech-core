@@ -113,4 +113,8 @@ export class CircuitBreakerFactoryResolver<TAdapters extends string = string>
     ): ICircuitBreaker {
         return this.use().create(key, settings);
     }
+
+    clear(): Promise<void> {
+        return this.use().clear();
+    }
 }

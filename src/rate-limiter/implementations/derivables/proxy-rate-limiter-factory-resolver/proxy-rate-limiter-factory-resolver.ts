@@ -58,4 +58,8 @@ export class ProxyRateLimiterFactoryResolver<
     ): IRateLimiter {
         return this.use().create(key, settings);
     }
+
+    clear(): Promise<void> {
+        return this.use().clear();
+    }
 }

@@ -52,4 +52,8 @@ export class NoOpSharedLockAdapter implements ISharedLockAdapter {
     getState(_key: string): Promise<ISharedLockAdapterState | null> {
         return Promise.resolve(null);
     }
+
+    removeByPrefix(_prefix: string): Promise<void> {
+        return Promise.resolve();
+    }
 }

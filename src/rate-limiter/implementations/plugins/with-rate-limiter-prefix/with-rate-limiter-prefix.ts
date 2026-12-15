@@ -35,5 +35,12 @@ export function withRateLimiterPrefix(
         enhance(instance, "updateState", ({ args: [key, ...rest], next }) => {
             return next([withPrefix(key), ...rest]);
         });
+        enhance(
+            instance,
+            "removeByPrefix",
+            ({ args: [key, ...rest], next }) => {
+                return next([withPrefix(key), ...rest]);
+            },
+        );
     };
 }

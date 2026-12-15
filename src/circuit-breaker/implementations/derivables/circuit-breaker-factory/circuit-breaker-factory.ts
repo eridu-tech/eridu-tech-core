@@ -175,6 +175,7 @@ export class CircuitBreakerFactory
                 trackFailure: (key) => adapter.trackFailure(key),
                 trackSuccess: (key) => adapter.trackSuccess(key),
                 reset: (key) => adapter.reset(key),
+                removeByPrefix: (prefix) => adapter.removeByPrefix(prefix),
             },
             handleUnexpectedCircuitBreakerAdapterError(),
         );
@@ -223,5 +224,9 @@ export class CircuitBreakerFactory
             trigger,
             serializationId: this.#serializationId,
         });
+    }
+
+    clear(): Promise<void> {
+        return this.#adapter.removeByPrefix("");
     }
 }

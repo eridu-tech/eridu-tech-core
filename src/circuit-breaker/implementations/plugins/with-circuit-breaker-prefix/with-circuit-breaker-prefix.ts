@@ -44,5 +44,8 @@ export function withCircuitBreakerPrefix(
         enhance(instance, "updateState", ({ args: [key], next }) => {
             return next([withPrefix(key)]);
         });
+        enhance(instance, "removeByPrefix", ({ args: [key], next }) => {
+            return next([withPrefix(key)]);
+        });
     };
 }

@@ -327,4 +327,18 @@ export class MemorySharedLockAdapter
             reader: readerState,
         });
     }
+
+    removeByPrefix(prefix: string): Promise<void> {
+        if (prefix === "") {
+            this.#map.clear();
+            return Promise.resolve();
+        }
+        for (const key of this.#map.keys()) {
+            if (!key.startsWith(prefix)) {
+                continue;
+            }
+            this.#map.delete(key);
+        }
+        return Promise.resolve();
+    }
 }

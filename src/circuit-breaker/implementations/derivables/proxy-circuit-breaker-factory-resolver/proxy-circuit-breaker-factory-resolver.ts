@@ -60,4 +60,8 @@ export class ProxyCircuitBreakerFactoryResolver<
     ): ICircuitBreaker {
         return this.use().create(key, settings);
     }
+
+    clear(): Promise<void> {
+        return this.use().clear();
+    }
 }

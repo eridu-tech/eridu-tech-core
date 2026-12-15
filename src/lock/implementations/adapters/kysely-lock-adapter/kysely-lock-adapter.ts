@@ -247,4 +247,15 @@ export class KyselyLockAdapter
                     : new Date(Number(lock.expiration)),
         };
     }
+
+    async removeByPrefix(prefix: string): Promise<void> {
+        if (prefix === "") {
+            await this.#trxCtx.current.deleteFrom("lock").execute();
+            return;
+        }
+        await this.#trxCtx.current
+            .deleteFrom("lock")
+            .where("lock.key", "like", `${prefix}%`)
+            .execute();
+    }
 }

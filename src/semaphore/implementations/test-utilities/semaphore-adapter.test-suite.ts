@@ -1070,5 +1070,59 @@ export function semaphoreAdapterTestSuite(
                 });
             });
         });
+        describe("method: removeByPrefix", () => {
+            test(`Should remove all keys that start with prefix "cache"`, async () => {
+                await adapter.acquire({
+                    key: "cache/a",
+                    slotId: "slot-a",
+                    limit: 2,
+                    ttl: null,
+                });
+                await adapter.acquire({
+                    key: "cache/b",
+                    slotId: "slot-b",
+                    limit: 2,
+                    ttl: null,
+                });
+                await adapter.acquire({
+                    key: "c",
+                    slotId: "slot-c",
+                    limit: 2,
+                    ttl: null,
+                });
+
+                await adapter.removeByPrefix("cache");
+
+                expect(await adapter.getState("cache/a")).toBeNull();
+                expect(await adapter.getState("cache/b")).toBeNull();
+                expect(await adapter.getState("c")).not.toBeNull();
+            });
+            test("Should remove all keys when prefix is empty string", async () => {
+                await adapter.acquire({
+                    key: "cache/a",
+                    slotId: "slot-a",
+                    limit: 2,
+                    ttl: null,
+                });
+                await adapter.acquire({
+                    key: "cache/b",
+                    slotId: "slot-b",
+                    limit: 2,
+                    ttl: null,
+                });
+                await adapter.acquire({
+                    key: "c",
+                    slotId: "slot-c",
+                    limit: 2,
+                    ttl: null,
+                });
+
+                await adapter.removeByPrefix("");
+
+                expect(await adapter.getState("cache/a")).toBeNull();
+                expect(await adapter.getState("cache/b")).toBeNull();
+                expect(await adapter.getState("c")).toBeNull();
+            });
+        });
     });
 }

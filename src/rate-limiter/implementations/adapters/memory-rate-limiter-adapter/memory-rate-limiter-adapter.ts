@@ -163,4 +163,9 @@ export class MemoryRateLimiterAdapter
         this.#rateLimiterStorage.remove(key);
         return Promise.resolve();
     }
+
+    removeByPrefix(prefix: string): Promise<void> {
+        this.#rateLimiterStorage.removeByPrefix(prefix);
+        return Promise.resolve();
+    }
 }

@@ -46,4 +46,9 @@ export type IRateLimiterFactory = {
         key: string,
         settings: RateLimiterFactoryCreateSettings,
     ): IRateLimiter;
+
+    /**
+     * Removes every rate limiter entry.
+     */
+    clear(): Promise<void>;
 };

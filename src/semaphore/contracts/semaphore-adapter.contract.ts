@@ -118,4 +118,11 @@ export type ISemaphoreAdapter = {
      * @returns Promise resolving to the non-expired semaphore state if it exists; otherwise null for missing or expired semaphores
      */
     getState(key: string): Promise<ISemaphoreAdapterState | null>;
+
+    /**
+     * Removes every entry whose key starts with `prefix`.
+     *
+     * @param prefix - The key prefix to match.
+     */
+    removeByPrefix(prefix: string): Promise<void>;
 };

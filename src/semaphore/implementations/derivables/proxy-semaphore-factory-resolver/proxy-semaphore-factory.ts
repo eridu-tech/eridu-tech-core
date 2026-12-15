@@ -43,4 +43,8 @@ export class ProxySemaphoreFactory<
             limit,
         });
     }
+
+    clear(): Promise<void> {
+        return this.#settings.get().use(this.#adapterName).clear();
+    }
 }

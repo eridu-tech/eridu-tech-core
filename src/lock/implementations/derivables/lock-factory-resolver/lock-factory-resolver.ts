@@ -105,4 +105,8 @@ export class LockFactoryResolver<TAdapters extends string = string>
     create(key: string, settings?: LockFactoryCreateSettings): ILock {
         return this.use().create(key, settings);
     }
+
+    clear(): Promise<void> {
+        return this.use().clear();
+    }
 }

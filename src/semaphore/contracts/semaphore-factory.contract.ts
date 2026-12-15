@@ -46,4 +46,9 @@ export type ISemaphoreFactory = {
      * The `create` method is used to create an instance of {@link ISemaphore | `ISemaphore`}.
      */
     create(key: string, settings: SemaphoreFactoryCreateSettings): ISemaphore;
+
+    /**
+     * Removes every semaphore entry.
+     */
+    clear(): Promise<void>;
 };

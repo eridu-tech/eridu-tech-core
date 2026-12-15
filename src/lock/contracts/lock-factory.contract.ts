@@ -37,4 +37,9 @@ export type ILockFactory = {
      * The `create` method is used to create an instance of {@link ILock | `ILock`}.
      */
     create(key: string, settings?: LockFactoryCreateSettings): ILock;
+
+    /**
+     * Removes every lock entry.
+     */
+    clear(): Promise<void>;
 };

@@ -640,6 +640,9 @@ describe(
                     reset(key: string): Promise<void> {
                         return this.#adapter_.reset(key);
                     }
+                    removeByPrefix(prefix: string): Promise<void> {
+                        return this.#adapter_.removeByPrefix(prefix);
+                    }
                 }
 
                 const serde = new SuperJsonSerde();
@@ -829,6 +832,9 @@ describe(
                             .fn()
                             .mockRejectedValue(unexpectedError),
                         reset: vi.fn().mockRejectedValue(unexpectedError),
+                        removeByPrefix: vi
+                            .fn()
+                            .mockRejectedValue(unexpectedError),
                     },
                 });
                 failingCircuitBreakerFactory.init();

@@ -62,4 +62,8 @@ export class ToSemaphoreAdapter implements ISemaphoreAdapter {
             await this.#adapter.getState(key),
         );
     }
+
+    removeByPrefix(prefix: string): Promise<void> {
+        return this.#adapter.removeByPrefix(prefix);
+    }
 }

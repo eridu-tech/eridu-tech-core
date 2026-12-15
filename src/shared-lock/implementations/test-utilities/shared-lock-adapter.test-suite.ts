@@ -2133,5 +2133,29 @@ export function sharedLockAdapterTestSuite(
                 });
             });
         });
+        describe("method: removeByPrefix", () => {
+            test(`Should remove all keys that start with prefix "cache"`, async () => {
+                await adapter.acquireWriter("cache/a", "lock-a", null);
+                await adapter.acquireWriter("cache/b", "lock-b", null);
+                await adapter.acquireWriter("c", "lock-c", null);
+
+                await adapter.removeByPrefix("cache");
+
+                expect(await adapter.getState("cache/a")).toBeNull();
+                expect(await adapter.getState("cache/b")).toBeNull();
+                expect(await adapter.getState("c")).not.toBeNull();
+            });
+            test("Should remove all keys when prefix is empty string", async () => {
+                await adapter.acquireWriter("cache/a", "lock-a", null);
+                await adapter.acquireWriter("cache/b", "lock-b", null);
+                await adapter.acquireWriter("c", "lock-c", null);
+
+                await adapter.removeByPrefix("");
+
+                expect(await adapter.getState("cache/a")).toBeNull();
+                expect(await adapter.getState("cache/b")).toBeNull();
+                expect(await adapter.getState("c")).toBeNull();
+            });
+        });
     });
 }

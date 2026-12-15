@@ -79,4 +79,8 @@ export class ProxySharedLockFactoryResolver<
     ): ISharedLock {
         return this.use().create(key, settings);
     }
+
+    clear(): Promise<void> {
+        return this.use().clear();
+    }
 }

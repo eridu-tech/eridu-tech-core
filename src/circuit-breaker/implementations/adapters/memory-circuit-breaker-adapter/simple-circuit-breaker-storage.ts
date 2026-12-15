@@ -29,4 +29,17 @@ export class SimpleCircuitBreakerStorage<TType> implements IDeinitizable {
     remove(key: string): void {
         this.#map.delete(key);
     }
+
+    removeByPrefix(prefix: string): void {
+        if (prefix === "") {
+            this.#map.clear();
+            return;
+        }
+        for (const key of this.#map.keys()) {
+            if (!key.startsWith(prefix)) {
+                continue;
+            }
+            this.#map.delete(key);
+        }
+    }
 }

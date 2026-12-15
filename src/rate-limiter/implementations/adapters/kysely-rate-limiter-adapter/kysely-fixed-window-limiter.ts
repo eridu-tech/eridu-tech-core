@@ -366,4 +366,15 @@ export class KyselyFixedWindowLimiter implements IRateLimiterAdapter {
             .where("rateLimiter.key", "=", key)
             .execute();
     }
+
+    async removeByPrefix(prefix: string): Promise<void> {
+        if (prefix === "") {
+            await this.#trxCtx.current.deleteFrom("rateLimiter").execute();
+            return;
+        }
+        await this.#trxCtx.current
+            .deleteFrom("rateLimiter")
+            .where("rateLimiter.key", "like", `${prefix}%`)
+            .execute();
+    }
 }

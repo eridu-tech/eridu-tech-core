@@ -2,15 +2,11 @@
  * @module Cache
  */
 
-import { Cluster } from "ioredis";
-
 import { cacheFactoryLua } from "@/cache/implementations/adapters/redis-cache-adapter/lua/_module.js";
-import {
-    UnexpectedError,
-    containsRedisClusterHashTag,
-} from "@/utilities/_module-exports.js";
+import { removeRedisKeysByPrefix } from "@/redis-utilities/_module.js";
+import { containsRedisClusterHashTag } from "@/utilities/_module-exports.js";
 
-import type { Redis, Result } from "ioredis";
+import type { Cluster, Redis, Result } from "ioredis";
 
 import type { ICacheAdapter } from "@/cache/contracts/_module-exports.js";
 import type { ISerde } from "@/serde/contracts/_module-exports.js";
@@ -266,60 +262,11 @@ export class RedisCacheAdapter<TType = unknown>
         await this.#database.del(...keys.map((key) => this.#shardingKey(key)));
     }
 
-    /**
-     * Escapes the characters that are special in a Redis glob pattern, plus the
-     * escape character itself, so a prefix is matched literally.
-     */
-    static #escapeRedisChars(value: string): string {
-        return value.replace(/[\\*?[\]]/g, (char) => `\\${char}`);
-    }
-
-    #databases(): Array<Redis> {
-        if (this.#database instanceof Cluster) {
-            return this.#database.nodes("all");
-        }
-        return [this.#database];
-    }
-
-    static async #removeByPrefix(
-        database: Redis,
-        prefix: string,
-    ): Promise<void> {
-        for await (const elements of database.scanStream({
-            match: `${RedisCacheAdapter.#escapeRedisChars(prefix)}*`,
-        })) {
-            if (!Array.isArray(elements)) {
-                throw UnexpectedError.create(
-                    "Redis scan stream yielded a batch that is not an array",
-                );
-            }
-            const strElements = elements.map((element) => {
-                if (typeof element !== "string") {
-                    throw UnexpectedError.create(
-                        "Redis scan stream yielded a key that is not a string",
-                    );
-                }
-                return element;
-            });
-            if (strElements.length === 0) {
-                continue;
-            }
-
-            await database.del(strElements);
-        }
-    }
-
     async removeByPrefix(prefix: string): Promise<void> {
-        for (const database of this.#databases()) {
-            await RedisCacheAdapter.#removeByPrefix(database, prefix);
-            // Sharded keys are stored with a leading hash tag, e.g. `{key}`.
-            if (
-                prefix !== "" &&
-                this.#useShardingKey &&
-                !containsRedisClusterHashTag(prefix)
-            ) {
-                await RedisCacheAdapter.#removeByPrefix(database, `{${prefix}`);
-            }
-        }
+        await removeRedisKeysByPrefix(
+            this.#database,
+            prefix,
+            this.#useShardingKey,
+        );
     }
 }

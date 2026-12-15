@@ -156,6 +156,7 @@ export class LockFactory implements ILockFactory, IInitizable {
                 refresh: (key, lockId, ttl) =>
                     adapter.refresh(key, lockId, ttl),
                 getState: (key) => adapter.getState(key),
+                removeByPrefix: (prefix) => adapter.removeByPrefix(prefix),
             },
             handleUnexpectedLockAdapterError(),
         );
@@ -186,5 +187,9 @@ export class LockFactory implements ILockFactory, IInitizable {
             serializationId: this.#serializationId,
             defaultRefreshTime: this.#defaultRefreshTime,
         });
+    }
+
+    clear(): Promise<void> {
+        return this.#adapter.removeByPrefix("");
     }
 }
