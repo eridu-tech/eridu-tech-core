@@ -307,65 +307,33 @@
             "types": "./dist/file-storage/contracts/_module-exports.d.ts",
             "import": "./dist/file-storage/contracts/_module-exports.js"
         },
-        "./file-storage/fs-file-storage-provider": {
-            "types": "./dist/file-storage/implementations/adapters/fs-file-storage-provider/_module-exports.d.ts",
-            "import": "./dist/file-storage/implementations/adapters/fs-file-storage-provider/_module-exports.js"
-        },
         "./file-storage/fs-file-storage-adapter": {
             "types": "./dist/file-storage/implementations/adapters/fs-file-storage-adapter/_module-exports.d.ts",
             "import": "./dist/file-storage/implementations/adapters/fs-file-storage-adapter/_module-exports.js"
-        },
-        "./file-storage/ftp-file-storage-provider": {
-            "types": "./dist/file-storage/implementations/adapters/ftp-file-storage-provider/_module-exports.d.ts",
-            "import": "./dist/file-storage/implementations/adapters/ftp-file-storage-provider/_module-exports.js"
         },
         "./file-storage/ftp-file-storage-adapter": {
             "types": "./dist/file-storage/implementations/adapters/ftp-file-storage-adapter/_module-exports.d.ts",
             "import": "./dist/file-storage/implementations/adapters/ftp-file-storage-adapter/_module-exports.js"
         },
-        "./file-storage/memory-file-storage-provider": {
-            "types": "./dist/file-storage/implementations/adapters/memory-file-storage-provider/_module-exports.d.ts",
-            "import": "./dist/file-storage/implementations/adapters/memory-file-storage-provider/_module-exports.js"
-        },
         "./file-storage/memory-file-storage-adapter": {
             "types": "./dist/file-storage/implementations/adapters/memory-file-storage-adapter/_module-exports.d.ts",
             "import": "./dist/file-storage/implementations/adapters/memory-file-storage-adapter/_module-exports.js"
-        },
-        "./file-storage/no-op-file-storage-provider": {
-            "types": "./dist/file-storage/implementations/adapters/no-op-file-storage-provider/_module-exports.d.ts",
-            "import": "./dist/file-storage/implementations/adapters/no-op-file-storage-provider/_module-exports.js"
         },
         "./file-storage/no-op-file-storage-adapter": {
             "types": "./dist/file-storage/implementations/adapters/no-op-file-storage-adapter/_module-exports.d.ts",
             "import": "./dist/file-storage/implementations/adapters/no-op-file-storage-adapter/_module-exports.js"
         },
-        "./file-storage/s3-file-storage-provider": {
-            "types": "./dist/file-storage/implementations/adapters/s3-file-storage-provider/_module-exports.d.ts",
-            "import": "./dist/file-storage/implementations/adapters/s3-file-storage-provider/_module-exports.js"
-        },
         "./file-storage/s3-file-storage-adapter": {
             "types": "./dist/file-storage/implementations/adapters/s3-file-storage-adapter/_module-exports.d.ts",
             "import": "./dist/file-storage/implementations/adapters/s3-file-storage-adapter/_module-exports.js"
-        },
-        "./file-storage/sftp-file-storage-provider": {
-            "types": "./dist/file-storage/implementations/adapters/sftp-file-storage-provider/_module-exports.d.ts",
-            "import": "./dist/file-storage/implementations/adapters/sftp-file-storage-provider/_module-exports.js"
         },
         "./file-storage/sftp-file-storage-adapter": {
             "types": "./dist/file-storage/implementations/adapters/sftp-file-storage-adapter/_module-exports.d.ts",
             "import": "./dist/file-storage/implementations/adapters/sftp-file-storage-adapter/_module-exports.js"
         },
-        "./file-storage/signed-file-storage-provider": {
-            "types": "./dist/file-storage/implementations/adapters/signed-file-storage-provider/_module-exports.d.ts",
-            "import": "./dist/file-storage/implementations/adapters/signed-file-storage-provider/_module-exports.js"
-        },
         "./file-storage/signed-file-storage-adapter": {
             "types": "./dist/file-storage/implementations/adapters/signed-file-storage-adapter/_module-exports.d.ts",
             "import": "./dist/file-storage/implementations/adapters/signed-file-storage-adapter/_module-exports.js"
-        },
-        "./file-storage/webdav-file-storage-provider": {
-            "types": "./dist/file-storage/implementations/adapters/webdav-file-storage-provider/_module-exports.d.ts",
-            "import": "./dist/file-storage/implementations/adapters/webdav-file-storage-provider/_module-exports.js"
         },
         "./file-storage/webdav-file-storage-adapter": {
             "types": "./dist/file-storage/implementations/adapters/webdav-file-storage-adapter/_module-exports.d.ts",

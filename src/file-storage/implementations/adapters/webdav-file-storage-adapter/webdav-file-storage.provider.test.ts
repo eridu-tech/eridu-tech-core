@@ -8,42 +8,41 @@ import {
     expect,
     test,
 } from "vitest";
+import { createClient } from "webdav";
 
 import { EagerContainerAdapter } from "@/di/implementations/adapters/eager-container-adapter/_module-exports.js";
 import { Container } from "@/di/implementations/derivables/_module-exports.js";
-import { FtpFileStorageAdapter } from "@/file-storage/implementations/adapters/ftp-file-storage-adapter/ftp-file-storage-adapter.js";
-import { ftpFileStorageProvider } from "@/file-storage/implementations/adapters/ftp-file-storage-provider/ftp-file-storage.provider.js";
-import { ftpPool } from "@/infra/ftp-pool/ftp-pool.js";
-import { FtpServer } from "@/test-utilities/_module.js";
+import { WebdavFileStorageAdapter } from "@/file-storage/implementations/adapters/webdav-file-storage-adapter/webdav-file-storage-adapter.js";
+import { webdavFileStorageProvider } from "@/file-storage/implementations/adapters/webdav-file-storage-adapter/webdav-file-storage.provider.js";
+import { WebdavServer } from "@/test-utilities/_module.js";
 import {
     createFileAdapterContent,
     encode,
 } from "@/test-utilities/functions/_module.js";
 import { TimeSpan } from "@/time-span/implementations/_module-exports.js";
 
-import type { Client } from "basic-ftp";
-
-import type { IGenericPool } from "@/generic-pool/contracts/_module-exports.js";
+import type { WebDAVClient } from "webdav";
 
 const timeout = TimeSpan.fromMinutes(2);
 
 describe(
-    "function: ftpFileStorageProvider",
-    { tags: ["FTP", "Implementations", "FileStorage"] },
+    "function: webdavFileStorageProvider",
+    { tags: ["WebDAV", "Implementations", "FileStorage"] },
     () => {
-        const server = new FtpServer();
-        let pool: IGenericPool<Client>;
+        const server = new WebdavServer();
+        let client: WebDAVClient;
         let container: Container;
 
         beforeAll(async () => {
             await server.init();
-            pool = ftpPool({
-                accessSettings: server.getSettings(),
+            const { url, username, password } = server.getSettings();
+            client = createClient(url, {
+                username,
+                password,
             });
         }, timeout.toMilliseconds());
 
         afterAll(async () => {
-            await pool.close();
             await server.deInit();
         }, timeout.toMilliseconds());
 
@@ -54,26 +53,26 @@ describe(
         });
 
         test(
-            "Should register and resolve a FTP file storage adapter",
+            "Should register and resolve a WebDAV file storage adapter",
             async () => {
-                const poolToken = container.registerValue({
-                    label: "pool",
-                    value: pool,
+                const clientToken = container.registerValue({
+                    label: "client",
+                    value: client,
                 });
-                const { ftpFileStorage } = container.registerProvider(
-                    ftpFileStorageProvider({ pool: poolToken }),
+                const { webdavFileStorage } = container.registerProvider(
+                    webdavFileStorageProvider({ client: clientToken }),
                 );
 
                 await container.init();
 
-                const adapter = container.resolveOrFail(ftpFileStorage);
+                const adapter = container.resolveOrFail(webdavFileStorage);
                 const key = randomUUID();
                 await adapter.put(
                     key,
                     createFileAdapterContent(encode("content")),
                 );
 
-                expect(adapter).toBeInstanceOf(FtpFileStorageAdapter);
+                expect(adapter).toBeInstanceOf(WebdavFileStorageAdapter);
                 expect(await adapter.exists(key)).toBe(true);
 
                 await container.deInit();

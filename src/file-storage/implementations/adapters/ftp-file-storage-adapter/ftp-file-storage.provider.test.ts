@@ -1,6 +1,5 @@
 import { randomUUID } from "node:crypto";
 
-import { S3Client } from "@aws-sdk/client-s3";
 import {
     afterAll,
     beforeAll,
@@ -12,34 +11,39 @@ import {
 
 import { EagerContainerAdapter } from "@/di/implementations/adapters/eager-container-adapter/_module-exports.js";
 import { Container } from "@/di/implementations/derivables/_module-exports.js";
-import { S3FileStorageAdapter } from "@/file-storage/implementations/adapters/s3-file-storage-adapter/s3-file-storage-adapter.js";
-import { s3FileStorageProvider } from "@/file-storage/implementations/adapters/s3-file-storage-provider/s3-file-storage.provider.js";
-import { S3Server } from "@/test-utilities/_module.js";
+import { FtpFileStorageAdapter } from "@/file-storage/implementations/adapters/ftp-file-storage-adapter/ftp-file-storage-adapter.js";
+import { ftpFileStorageProvider } from "@/file-storage/implementations/adapters/ftp-file-storage-adapter/ftp-file-storage.provider.js";
+import { ftpPool } from "@/infra/ftp-pool/ftp-pool.js";
+import { FtpServer } from "@/test-utilities/_module.js";
 import {
     createFileAdapterContent,
     encode,
 } from "@/test-utilities/functions/_module.js";
 import { TimeSpan } from "@/time-span/implementations/_module-exports.js";
 
+import type { Client } from "basic-ftp";
+
+import type { IGenericPool } from "@/generic-pool/contracts/_module-exports.js";
+
 const timeout = TimeSpan.fromMinutes(2);
 
-const BUCKET = "files";
-
 describe(
-    "function: s3FileStorageProvider",
-    { tags: ["S3", "Implementations", "FileStorage"] },
+    "function: ftpFileStorageProvider",
+    { tags: ["FTP", "Implementations", "FileStorage"] },
     () => {
-        const server = new S3Server({ BUCKET });
-        let client: S3Client;
+        const server = new FtpServer();
+        let pool: IGenericPool<Client>;
         let container: Container;
 
         beforeAll(async () => {
             await server.init();
-            client = new S3Client(server.getSettings());
+            pool = ftpPool({
+                accessSettings: server.getSettings(),
+            });
         }, timeout.toMilliseconds());
 
         afterAll(async () => {
-            client.destroy();
+            await pool.close();
             await server.deInit();
         }, timeout.toMilliseconds());
 
@@ -50,29 +54,26 @@ describe(
         });
 
         test(
-            "Should register and resolve a S3 file storage adapter",
+            "Should register and resolve a FTP file storage adapter",
             async () => {
-                const clientToken = container.registerValue({
-                    label: S3Client.name,
-                    value: client,
+                const poolToken = container.registerValue({
+                    label: "pool",
+                    value: pool,
                 });
-                const { s3FileStorage } = container.registerProvider(
-                    s3FileStorageProvider({
-                        client: clientToken,
-                        bucket: BUCKET,
-                    }),
+                const { ftpFileStorage } = container.registerProvider(
+                    ftpFileStorageProvider({ pool: poolToken }),
                 );
 
                 await container.init();
 
-                const adapter = container.resolveOrFail(s3FileStorage);
+                const adapter = container.resolveOrFail(ftpFileStorage);
                 const key = randomUUID();
                 await adapter.put(
                     key,
                     createFileAdapterContent(encode("content")),
                 );
 
-                expect(adapter).toBeInstanceOf(S3FileStorageAdapter);
+                expect(adapter).toBeInstanceOf(FtpFileStorageAdapter);
                 expect(await adapter.exists(key)).toBe(true);
 
                 await container.deInit();

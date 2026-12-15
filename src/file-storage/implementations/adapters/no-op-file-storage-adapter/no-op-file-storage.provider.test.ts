@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, test } from "vitest";
 import { EagerContainerAdapter } from "@/di/implementations/adapters/eager-container-adapter/_module-exports.js";
 import { Container } from "@/di/implementations/derivables/_module-exports.js";
 import { NoOpFileStorageAdapter } from "@/file-storage/implementations/adapters/no-op-file-storage-adapter/no-op-file-storage-adapter.js";
-import { noOpFileStorageProvider } from "@/file-storage/implementations/adapters/no-op-file-storage-provider/no-op-file-storage.provider.js";
+import { noOpFileStorageProvider } from "@/file-storage/implementations/adapters/no-op-file-storage-adapter/no-op-file-storage.provider.js";
 
 describe(
     "function: noOpFileStorageProvider",

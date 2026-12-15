@@ -8,41 +8,42 @@ import {
     expect,
     test,
 } from "vitest";
-import { createClient } from "webdav";
 
 import { EagerContainerAdapter } from "@/di/implementations/adapters/eager-container-adapter/_module-exports.js";
 import { Container } from "@/di/implementations/derivables/_module-exports.js";
-import { WebdavFileStorageAdapter } from "@/file-storage/implementations/adapters/webdav-file-storage-adapter/webdav-file-storage-adapter.js";
-import { webdavFileStorageProvider } from "@/file-storage/implementations/adapters/webdav-file-storage-provider/webdav-file-storage.provider.js";
-import { WebdavServer } from "@/test-utilities/_module.js";
+import { SftpFileStorageAdapter } from "@/file-storage/implementations/adapters/sftp-file-storage-adapter/sftp-file-storage-adapter.js";
+import { sftpFileStorageProvider } from "@/file-storage/implementations/adapters/sftp-file-storage-adapter/sftp-file-storage.provider.js";
+import { sftpPool } from "@/infra/sftp-pool/sftp-pool.js";
+import { SftpServer } from "@/test-utilities/_module.js";
 import {
     createFileAdapterContent,
     encode,
 } from "@/test-utilities/functions/_module.js";
 import { TimeSpan } from "@/time-span/implementations/_module-exports.js";
 
-import type { WebDAVClient } from "webdav";
+import type SftpClient from "ssh2-sftp-client";
+
+import type { IGenericPool } from "@/generic-pool/contracts/_module-exports.js";
 
 const timeout = TimeSpan.fromMinutes(2);
 
 describe(
-    "function: webdavFileStorageProvider",
-    { tags: ["WebDAV", "Implementations", "FileStorage"] },
+    "function: sftpFileStorageProvider",
+    { tags: ["SFTP", "Implementations", "FileStorage"] },
     () => {
-        const server = new WebdavServer();
-        let client: WebDAVClient;
+        const server = new SftpServer();
+        let pool: IGenericPool<SftpClient>;
         let container: Container;
 
         beforeAll(async () => {
             await server.init();
-            const { url, username, password } = server.getSettings();
-            client = createClient(url, {
-                username,
-                password,
+            pool = sftpPool({
+                connectionSettings: server.getSettings(),
             });
         }, timeout.toMilliseconds());
 
         afterAll(async () => {
+            await pool.close();
             await server.deInit();
         }, timeout.toMilliseconds());
 
@@ -53,26 +54,26 @@ describe(
         });
 
         test(
-            "Should register and resolve a WebDAV file storage adapter",
+            "Should register and resolve a SFTP file storage adapter",
             async () => {
-                const clientToken = container.registerValue({
-                    label: "client",
-                    value: client,
+                const poolToken = container.registerValue({
+                    label: "pool",
+                    value: pool,
                 });
-                const { webdavFileStorage } = container.registerProvider(
-                    webdavFileStorageProvider({ client: clientToken }),
+                const { sftpFileStorage } = container.registerProvider(
+                    sftpFileStorageProvider({ pool: poolToken }),
                 );
 
                 await container.init();
 
-                const adapter = container.resolveOrFail(webdavFileStorage);
+                const adapter = container.resolveOrFail(sftpFileStorage);
                 const key = randomUUID();
                 await adapter.put(
                     key,
                     createFileAdapterContent(encode("content")),
                 );
 
-                expect(adapter).toBeInstanceOf(WebdavFileStorageAdapter);
+                expect(adapter).toBeInstanceOf(SftpFileStorageAdapter);
                 expect(await adapter.exists(key)).toBe(true);
 
                 await container.deInit();

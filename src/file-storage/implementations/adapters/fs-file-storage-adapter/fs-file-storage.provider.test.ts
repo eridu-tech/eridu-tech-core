@@ -7,7 +7,7 @@ import { beforeEach, describe, expect, test } from "vitest";
 import { EagerContainerAdapter } from "@/di/implementations/adapters/eager-container-adapter/_module-exports.js";
 import { Container } from "@/di/implementations/derivables/_module-exports.js";
 import { FsFileStorageAdapter } from "@/file-storage/implementations/adapters/fs-file-storage-adapter/fs-file-storage-adapter.js";
-import { fsFileStorageProvider } from "@/file-storage/implementations/adapters/fs-file-storage-provider/fs-file-storage.provider.js";
+import { fsFileStorageProvider } from "@/file-storage/implementations/adapters/fs-file-storage-adapter/fs-file-storage.provider.js";
 import {
     createFileAdapterContent,
     encode,

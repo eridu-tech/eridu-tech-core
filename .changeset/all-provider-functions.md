@@ -39,14 +39,14 @@ The following provider functions are available. Resolver providers are exported 
 
 ### File Storage
 
-- `fsFileStorageProvider` — `eridu-tech/file-storage/fs-file-storage-provider`
-- `ftpFileStorageProvider` — `eridu-tech/file-storage/ftp-file-storage-provider`
-- `memoryFileStorageProvider` — `eridu-tech/file-storage/memory-file-storage-provider`
-- `noOpFileStorageProvider` — `eridu-tech/file-storage/no-op-file-storage-provider`
-- `s3FileStorageProvider` — `eridu-tech/file-storage/s3-file-storage-provider`
-- `sftpFileStorageProvider` — `eridu-tech/file-storage/sftp-file-storage-provider`
-- `signedFileStorageProvider` — `eridu-tech/file-storage/signed-file-storage-provider`
-- `webdavFileStorageProvider` — `eridu-tech/file-storage/webdav-file-storage-provider`
+- `fsFileStorageProvider` — `eridu-tech/file-storage/fs-file-storage-adapter`
+- `ftpFileStorageProvider` — `eridu-tech/file-storage/ftp-file-storage-adapter`
+- `memoryFileStorageProvider` — `eridu-tech/file-storage/memory-file-storage-adapter`
+- `noOpFileStorageProvider` — `eridu-tech/file-storage/no-op-file-storage-adapter`
+- `s3FileStorageProvider` — `eridu-tech/file-storage/s3-file-storage-adapter`
+- `sftpFileStorageProvider` — `eridu-tech/file-storage/sftp-file-storage-adapter`
+- `signedFileStorageProvider` — `eridu-tech/file-storage/signed-file-storage-adapter`
+- `webdavFileStorageProvider` — `eridu-tech/file-storage/webdav-file-storage-adapter`
 - `fileStorageResolverProvider` — `eridu-tech/file-storage`
 
 ### Infra
