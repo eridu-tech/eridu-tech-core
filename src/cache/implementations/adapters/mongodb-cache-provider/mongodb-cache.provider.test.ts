@@ -12,7 +12,7 @@ import { MongodbCacheAdapter } from "@/cache/implementations/adapters/mongodb-ca
 import { mongodbCacheProvider } from "@/cache/implementations/adapters/mongodb-cache-provider/_module-exports.js";
 import { EagerContainerAdapter } from "@/di/implementations/adapters/eager-container-adapter/_module-exports.js";
 import { Container } from "@/di/implementations/derivables/_module-exports.js";
-import { SuperJsonSerde } from "@/serde/implementations/super-json-serde/_module-exports.js";
+import { SuperJsonSerde } from "@/serde/implementations/adapters/super-json-serde/_module-exports.js";
 import { MongodbServer } from "@/test-utilities/_module.js";
 import { TimeSpan } from "@/time-span/implementations/_module-exports.js";
 

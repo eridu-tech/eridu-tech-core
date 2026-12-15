@@ -4,7 +4,7 @@ import {
     UnableToDeserializeSerdeError,
     UnableToSerializeSerdeError,
 } from "@/serde/contracts/_module-exports.js";
-import { SuperJsonSerde } from "@/serde/implementations/super-json-serde/_module-exports.js";
+import { SuperJsonSerde } from "@/serde/implementations/adapters/super-json-serde/_module-exports.js";
 
 import type { ISerdeTransformer } from "@/serde/contracts/_module-exports.js";
 

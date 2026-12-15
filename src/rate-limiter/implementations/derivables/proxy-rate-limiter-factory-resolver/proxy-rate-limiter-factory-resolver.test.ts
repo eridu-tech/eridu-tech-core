@@ -5,7 +5,7 @@ import { Container } from "@/di/implementations/derivables/_module-exports.js";
 import { NoOpRateLimiterAdapter } from "@/rate-limiter/implementations/adapters/no-op-rate-limiter-adapter/no-op-rate-limiter-adapter.js";
 import { ProxyRateLimiterFactoryResolver } from "@/rate-limiter/implementations/derivables/proxy-rate-limiter-factory-resolver/proxy-rate-limiter-factory-resolver.js";
 import { RateLimiterFactoryResolver } from "@/rate-limiter/implementations/derivables/rate-limiter-factory-resolver/rate-limiter-factory-resolver.js";
-import { SuperJsonSerde } from "@/serde/implementations/super-json-serde/_module-exports.js";
+import { SuperJsonSerde } from "@/serde/implementations/adapters/super-json-serde/_module-exports.js";
 
 import type { Mock } from "vitest";
 

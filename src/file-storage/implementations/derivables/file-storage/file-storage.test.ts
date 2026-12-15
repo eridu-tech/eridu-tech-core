@@ -11,7 +11,7 @@ import {
     fileStorageTestSuite,
 } from "@/file-storage/implementations/test-utilities/_module-exports.js";
 import { withPlugin } from "@/middleware/implementations/_module-exports.js";
-import { SuperJsonSerde } from "@/serde/implementations/super-json-serde/_module-exports.js";
+import { SuperJsonSerde } from "@/serde/implementations/adapters/super-json-serde/_module-exports.js";
 
 import type {
     FileAdapterMetadata,

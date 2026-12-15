@@ -5,7 +5,7 @@ import { CircuitBreakerFactoryResolver } from "@/circuit-breaker/implementations
 import { ProxyCircuitBreakerFactoryResolver } from "@/circuit-breaker/implementations/derivables/proxy-circuit-breaker-factory-resolver/proxy-circuit-breaker-factory-resolver.js";
 import { EagerContainerAdapter } from "@/di/implementations/adapters/eager-container-adapter/_module-exports.js";
 import { Container } from "@/di/implementations/derivables/_module-exports.js";
-import { SuperJsonSerde } from "@/serde/implementations/super-json-serde/_module-exports.js";
+import { SuperJsonSerde } from "@/serde/implementations/adapters/super-json-serde/_module-exports.js";
 
 import type { Mock } from "vitest";
 

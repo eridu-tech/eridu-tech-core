@@ -18,7 +18,7 @@ import { KyselyCacheAdapter } from "@/cache/implementations/adapters/kysely-cach
 import { cacheAdapterTestSuite } from "@/cache/implementations/test-utilities/_module-exports.js";
 import { AlsExecutionContextAdapter } from "@/execution-context/implementations/adapters/als-execution-context-adapter/_module-exports.js";
 import { ExecutionContext } from "@/execution-context/implementations/derivables/_module-exports.js";
-import { SuperJsonSerde } from "@/serde/implementations/super-json-serde/super-json-serde.js";
+import { SuperJsonSerde } from "@/serde/implementations/adapters/super-json-serde/super-json-serde.js";
 import { WithKyselyTableName } from "@/test-utilities/functions/_module.js";
 import { TimeSpan } from "@/time-span/implementations/_module-exports.js";
 import { KyselyTransactionAdapter } from "@/transaction-context/implementations/adapters/kysely-transaction-adapter/_module-exports.js";

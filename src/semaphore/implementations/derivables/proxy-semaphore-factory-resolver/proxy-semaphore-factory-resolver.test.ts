@@ -6,7 +6,7 @@ import { MemorySemaphoreAdapter } from "@/semaphore/implementations/adapters/mem
 import { ProxySemaphoreFactoryResolver } from "@/semaphore/implementations/derivables/proxy-semaphore-factory-resolver/proxy-semaphore-factory-resolver.js";
 import { SemaphoreFactoryResolver } from "@/semaphore/implementations/derivables/semaphore-factory-resolver/semaphore-factory-resolver.js";
 import { semaphoreFactorySerdeTestSuite } from "@/semaphore/implementations/test-utilities/_module-exports.js";
-import { SuperJsonSerde } from "@/serde/implementations/super-json-serde/_module-exports.js";
+import { SuperJsonSerde } from "@/serde/implementations/adapters/super-json-serde/_module-exports.js";
 
 import type { Mock } from "vitest";
 

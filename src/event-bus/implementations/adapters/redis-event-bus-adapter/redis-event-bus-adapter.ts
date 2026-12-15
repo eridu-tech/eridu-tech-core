@@ -8,7 +8,7 @@ import { Cluster, Redis } from "ioredis";
 import {
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
     SuperJsonSerde,
-} from "@/serde/implementations/super-json-serde/_module-exports.js";
+} from "@/serde/implementations/adapters/super-json-serde/_module-exports.js";
 import { TransactionContext } from "@/transaction-context/implementations/derivables/_module-exports.js";
 import { containsRedisClusterHashTag } from "@/utilities/_module-exports.js";
 

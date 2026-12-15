@@ -5,7 +5,7 @@ import { RedisCacheAdapter } from "@/cache/implementations/adapters/redis-cache-
 import { redisCacheProvider } from "@/cache/implementations/adapters/redis-cache-provider/_module-exports.js";
 import { EagerContainerAdapter } from "@/di/implementations/adapters/eager-container-adapter/_module-exports.js";
 import { Container } from "@/di/implementations/derivables/_module-exports.js";
-import { SuperJsonSerde } from "@/serde/implementations/super-json-serde/_module-exports.js";
+import { SuperJsonSerde } from "@/serde/implementations/adapters/super-json-serde/_module-exports.js";
 
 describe(
     "function: redisCacheProvider",

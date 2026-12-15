@@ -2,8 +2,8 @@ import { beforeEach, describe, expect, test } from "vitest";
 
 import { EagerContainerAdapter } from "@/di/implementations/adapters/eager-container-adapter/_module-exports.js";
 import { Container } from "@/di/implementations/derivables/_module-exports.js";
-import { SuperJsonSerde } from "@/serde/implementations/super-json-serde/super-json-serde.js";
-import { superJsonSerdeProvider } from "@/serde/implementations/super-json-serde-provider/super-json-serde.provider.js";
+import { SuperJsonSerde } from "@/serde/implementations/adapters/super-json-serde/super-json-serde.js";
+import { superJsonSerdeProvider } from "@/serde/implementations/adapters/super-json-serde-provider/super-json-serde.provider.js";
 
 describe("function: superJsonSerdeProvider", { tags: ["Serde"] }, () => {
     let container: Container;

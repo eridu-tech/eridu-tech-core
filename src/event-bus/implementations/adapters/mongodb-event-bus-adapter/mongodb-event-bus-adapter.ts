@@ -8,7 +8,7 @@ import { ObjectId } from "mongodb";
 import {
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
     SuperJsonSerde,
-} from "@/serde/implementations/super-json-serde/_module-exports.js";
+} from "@/serde/implementations/adapters/super-json-serde/_module-exports.js";
 import { TimeSpan } from "@/time-span/implementations/_module-exports.js";
 import {
     resolveTransactionAware,

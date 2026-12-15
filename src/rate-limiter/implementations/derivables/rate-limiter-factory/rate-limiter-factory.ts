@@ -6,7 +6,7 @@ import { withPlugin } from "@/middleware/implementations/_module-exports.js";
 import { handleUnexpectedRateLimiterAdapterError } from "@/rate-limiter/implementations/derivables/rate-limiter-factory/handle-unexpected-rate-limiter-adapter-error.js";
 import { RateLimiterSerdeTransformer } from "@/rate-limiter/implementations/derivables/rate-limiter-factory/rate-limiter-serde-transformer.js";
 import { RateLimiter } from "@/rate-limiter/implementations/derivables/rate-limiter-factory/rate-limiter.js";
-import { NoOpSerde } from "@/serde/implementations/no-op-serde/_module-exports.js";
+import { NoOpSerde } from "@/serde/implementations/adapters/no-op-serde/_module-exports.js";
 import {
     CORE,
     resolveOneOrMore,

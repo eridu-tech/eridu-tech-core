@@ -14,7 +14,7 @@ import {
     semaphoreFactorySerdeTestSuite,
     semaphoreFactoryTestSuite,
 } from "@/semaphore/implementations/test-utilities/_module-exports.js";
-import { SuperJsonSerde } from "@/serde/implementations/super-json-serde/_module-exports.js";
+import { SuperJsonSerde } from "@/serde/implementations/adapters/super-json-serde/_module-exports.js";
 import { TimeSpan } from "@/time-span/implementations/_module-exports.js";
 
 import type { PluginFn } from "@/middleware/contracts/_module-exports.js";

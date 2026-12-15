@@ -8,7 +8,7 @@ import { handleUnexpectedLockAdapterError } from "@/lock/implementations/derivab
 import { LockSerdeTransformer } from "@/lock/implementations/derivables/lock-factory/lock-serde-transformer.js";
 import { Lock } from "@/lock/implementations/derivables/lock-factory/lock.js";
 import { withPlugin } from "@/middleware/implementations/_module-exports.js";
-import { NoOpSerde } from "@/serde/implementations/no-op-serde/_module-exports.js";
+import { NoOpSerde } from "@/serde/implementations/adapters/no-op-serde/_module-exports.js";
 import { TimeSpan } from "@/time-span/implementations/_module-exports.js";
 import {
     CORE,

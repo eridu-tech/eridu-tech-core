@@ -6,7 +6,7 @@ import { MemoryLockAdapter } from "@/lock/implementations/adapters/memory-lock-a
 import { LockFactoryResolver } from "@/lock/implementations/derivables/lock-factory-resolver/lock-factory-resolver.js";
 import { ProxyLockFactoryResolver } from "@/lock/implementations/derivables/proxy-lock-factory-resolver/proxy-lock-factory-resolver.js";
 import { lockFactorySerdeTestSuite } from "@/lock/implementations/test-utilities/_module-exports.js";
-import { SuperJsonSerde } from "@/serde/implementations/super-json-serde/_module-exports.js";
+import { SuperJsonSerde } from "@/serde/implementations/adapters/super-json-serde/_module-exports.js";
 
 import type { Mock } from "vitest";
 
