@@ -739,6 +739,10 @@
             "types": "./dist/rate-limiter/implementations/adapters/redis-rate-limiter-provider/_module-exports.d.ts",
             "import": "./dist/rate-limiter/implementations/adapters/redis-rate-limiter-provider/_module-exports.js"
         },
+        "./redis-utilities": {
+            "types": "./dist/redis-utilities/_module.d.ts",
+            "import": "./dist/redis-utilities/_module.js"
+        },
         "./resilience": {
             "types": "./dist/resilience/implementations/_module-exports.d.ts",
             "import": "./dist/resilience/implementations/_module-exports.js"
