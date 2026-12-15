@@ -4,34 +4,34 @@
 
 Add di container provider functions for all implementations.
 
-The following provider files are available:
+The following provider functions are available. Resolver providers and adapter providers are exported from their module entrypoints instead of dedicated subpaths.
 
 ### Cache
 
-- `kyselyCacheProvider` — `eridu-tech/cache/kysely-cache-provider`
-- `memoryCacheProvider` — `eridu-tech/cache/memory-cache-provider`
-- `mongodbCacheProvider` — `eridu-tech/cache/mongodb-cache-provider`
-- `noOpCacheProvider` — `eridu-tech/cache/no-op-cache-provider`
-- `redisCacheProvider` — `eridu-tech/cache/redis-cache-provider`
-- `cacheResolverProvider` — `eridu-tech/cache/cache-resolver-provider`
+- `kyselyCacheProvider` — `eridu-tech/cache/kysely-cache-adapter`
+- `memoryCacheProvider` — `eridu-tech/cache/memory-cache-adapter`
+- `mongodbCacheProvider` — `eridu-tech/cache/mongodb-cache-adapter`
+- `noOpCacheProvider` — `eridu-tech/cache/no-op-cache-adapter`
+- `redisCacheProvider` — `eridu-tech/cache/redis-cache-adapter`
+- `cacheResolverProvider` — `eridu-tech/cache`
 
 ### Circuit Breaker
 
-- `kyselyCircuitBreakerProvider` — `eridu-tech/circuit-breaker/kysely-circuit-breaker-provider`
-- `memoryCircuitBreakerProvider` — `eridu-tech/circuit-breaker/memory-circuit-breaker-provider`
-- `mongodbCircuitBreakerProvider` — `eridu-tech/circuit-breaker/mongodb-circuit-breaker-provider`
-- `noOpCircuitBreakerProvider` — `eridu-tech/circuit-breaker/no-op-circuit-breaker-provider`
-- `redisCircuitBreakerProvider` — `eridu-tech/circuit-breaker/redis-circuit-breaker-provider`
-- `circuitBreakerFactoryResolverProvider` — `eridu-tech/circuit-breaker/circuit-breaker-factory-resolver-provider`
+- `kyselyCircuitBreakerProvider` — `eridu-tech/circuit-breaker/kysely-circuit-breaker-adapter`
+- `memoryCircuitBreakerProvider` — `eridu-tech/circuit-breaker/memory-circuit-breaker-adapter`
+- `mongodbCircuitBreakerProvider` — `eridu-tech/circuit-breaker/mongodb-circuit-breaker-adapter`
+- `noOpCircuitBreakerProvider` — `eridu-tech/circuit-breaker/no-op-circuit-breaker-adapter`
+- `redisCircuitBreakerProvider` — `eridu-tech/circuit-breaker/redis-circuit-breaker-adapter`
+- `circuitBreakerFactoryResolverProvider` — `eridu-tech/circuit-breaker`
 
 ### Event Bus
 
-- `memoryEventBusProvider` — `eridu-tech/event-bus/memory-event-bus-provider`
-- `mongodbEventBusProvider` — `eridu-tech/event-bus/mongodb-event-bus-provider`
-- `noOpEventBusProvider` — `eridu-tech/event-bus/no-op-event-bus-provider`
-- `postgresEventBusProvider` — `eridu-tech/event-bus/postgres-event-bus-provider`
-- `redisEventBusProvider` — `eridu-tech/event-bus/redis-event-bus-provider`
-- `eventBusResolverProvider` — `eridu-tech/event-bus/event-bus-resolver-provider`
+- `memoryEventBusProvider` — `eridu-tech/event-bus/memory-event-bus-adapter`
+- `mongodbEventBusProvider` — `eridu-tech/event-bus/mongodb-event-bus-adapter`
+- `noOpEventBusProvider` — `eridu-tech/event-bus/no-op-event-bus-adapter`
+- `postgresEventBusProvider` — `eridu-tech/event-bus/postgres-event-bus-adapter`
+- `redisEventBusProvider` — `eridu-tech/event-bus/redis-event-bus-adapter`
+- `eventBusResolverProvider` — `eridu-tech/event-bus`
 
 ### Execution Context
 
@@ -39,15 +39,15 @@ The following provider files are available:
 
 ### File Storage
 
-- `fsFileStorageProvider` — `eridu-tech/file-storage/fs-file-storage-provider`
-- `ftpFileStorageProvider` — `eridu-tech/file-storage/ftp-file-storage-provider`
-- `memoryFileStorageProvider` — `eridu-tech/file-storage/memory-file-storage-provider`
-- `noOpFileStorageProvider` — `eridu-tech/file-storage/no-op-file-storage-provider`
-- `s3FileStorageProvider` — `eridu-tech/file-storage/s3-file-storage-provider`
-- `sftpFileStorageProvider` — `eridu-tech/file-storage/sftp-file-storage-provider`
-- `signedFileStorageProvider` — `eridu-tech/file-storage/signed-file-storage-provider`
-- `webdavFileStorageProvider` — `eridu-tech/file-storage/webdav-file-storage-provider`
-- `fileStorageResolverProvider` — `eridu-tech/file-storage/file-storage-resolver-provider`
+- `fsFileStorageProvider` — `eridu-tech/file-storage/fs-file-storage-adapter`
+- `ftpFileStorageProvider` — `eridu-tech/file-storage/ftp-file-storage-adapter`
+- `memoryFileStorageProvider` — `eridu-tech/file-storage/memory-file-storage-adapter`
+- `noOpFileStorageProvider` — `eridu-tech/file-storage/no-op-file-storage-adapter`
+- `s3FileStorageProvider` — `eridu-tech/file-storage/s3-file-storage-adapter`
+- `sftpFileStorageProvider` — `eridu-tech/file-storage/sftp-file-storage-adapter`
+- `signedFileStorageProvider` — `eridu-tech/file-storage/signed-file-storage-adapter`
+- `webdavFileStorageProvider` — `eridu-tech/file-storage/webdav-file-storage-adapter`
+- `fileStorageResolverProvider` — `eridu-tech/file-storage`
 
 ### Infra
 
@@ -67,17 +67,17 @@ The following provider files are available:
 
 ### Lock
 
-- `kyselyLockProvider` — `eridu-tech/lock/kysely-lock-provider`
-- `memoryLockProvider` — `eridu-tech/lock/memory-lock-provider`
-- `mongodbLockProvider` — `eridu-tech/lock/mongodb-lock-provider`
-- `noOpLockProvider` — `eridu-tech/lock/no-op-lock-provider`
-- `redisLockProvider` — `eridu-tech/lock/redis-lock-provider`
-- `toLockProvider` — `eridu-tech/lock/to-lock-provider`
-- `lockFactoryResolverProvider` — `eridu-tech/lock/lock-factory-resolver-provider`
+- `kyselyLockProvider` — `eridu-tech/lock/kysely-lock-adapter`
+- `memoryLockProvider` — `eridu-tech/lock/memory-lock-adapter`
+- `mongodbLockProvider` — `eridu-tech/lock/mongodb-lock-adapter`
+- `noOpLockProvider` — `eridu-tech/lock/no-op-lock-adapter`
+- `redisLockProvider` — `eridu-tech/lock/redis-lock-adapter`
+- `toLockProvider` — `eridu-tech/lock/to-lock-adapter`
+- `lockFactoryResolverProvider` — `eridu-tech/lock`
 
 ### Log
 
-- `logResolverProvider` — `eridu-tech/log/log-resolver-provider`
+- `logResolverProvider` — `eridu-tech/log`
 - `consoleLogTransportProvider` — `eridu-tech/log/console-log-transport-provider`
 - `loglayerLogTransportProvider` — `eridu-tech/log/loglayer-log-transport-provider`
 - `memoryLogTransportProvider` — `eridu-tech/log/memory-log-transport-provider`
@@ -86,40 +86,40 @@ The following provider files are available:
 
 ### Rate Limiter
 
-- `kyselyRateLimiterProvider` — `eridu-tech/rate-limiter/kysely-rate-limiter-provider`
-- `memoryRateLimiterProvider` — `eridu-tech/rate-limiter/memory-rate-limiter-provider`
-- `mongodbRateLimiterProvider` — `eridu-tech/rate-limiter/mongodb-rate-limiter-provider`
-- `noOpRateLimiterProvider` — `eridu-tech/rate-limiter/no-op-rate-limiter-provider`
-- `redisRateLimiterProvider` — `eridu-tech/rate-limiter/redis-rate-limiter-provider`
-- `rateLimiterFactoryResolverProvider` — `eridu-tech/rate-limiter/rate-limiter-factory-resolver-provider`
+- `kyselyRateLimiterProvider` — `eridu-tech/rate-limiter/kysely-rate-limiter-adapter`
+- `memoryRateLimiterProvider` — `eridu-tech/rate-limiter/memory-rate-limiter-adapter`
+- `mongodbRateLimiterProvider` — `eridu-tech/rate-limiter/mongodb-rate-limiter-adapter`
+- `noOpRateLimiterProvider` — `eridu-tech/rate-limiter/no-op-rate-limiter-adapter`
+- `redisRateLimiterProvider` — `eridu-tech/rate-limiter/redis-rate-limiter-adapter`
+- `rateLimiterFactoryResolverProvider` — `eridu-tech/rate-limiter`
 
 ### Semaphore
 
-- `kyselySemaphoreProvider` — `eridu-tech/semaphore/kysely-semaphore-provider`
-- `memorySemaphoreProvider` — `eridu-tech/semaphore/memory-semaphore-provider`
-- `mongodbSemaphoreProvider` — `eridu-tech/semaphore/mongodb-semaphore-provider`
-- `noOpSemaphoreProvider` — `eridu-tech/semaphore/no-op-semaphore-provider`
-- `redisSemaphoreProvider` — `eridu-tech/semaphore/redis-semaphore-provider`
-- `toSemaphoreProvider` — `eridu-tech/semaphore/to-semaphore-provider`
-- `semaphoreFactoryResolverProvider` — `eridu-tech/semaphore/semaphore-factory-resolver-provider`
+- `kyselySemaphoreProvider` — `eridu-tech/semaphore/kysely-semaphore-adapter`
+- `memorySemaphoreProvider` — `eridu-tech/semaphore/memory-semaphore-adapter`
+- `mongodbSemaphoreProvider` — `eridu-tech/semaphore/mongodb-semaphore-adapter`
+- `noOpSemaphoreProvider` — `eridu-tech/semaphore/no-op-semaphore-adapter`
+- `redisSemaphoreProvider` — `eridu-tech/semaphore/redis-semaphore-adapter`
+- `toSemaphoreProvider` — `eridu-tech/semaphore/to-semaphore-adapter`
+- `semaphoreFactoryResolverProvider` — `eridu-tech/semaphore`
 
 ### Serde
 
-- `noOpSerdeProvider` — `eridu-tech/serde/no-op-serde-provider`
-- `superJsonSerdeProvider` — `eridu-tech/serde/super-json-serde-provider`
+- `noOpSerdeProvider` — `eridu-tech/serde/no-op-serde`
+- `superJsonSerdeProvider` — `eridu-tech/serde/super-json-serde`
 
 ### Shared Lock
 
-- `kyselySharedLockProvider` — `eridu-tech/shared-lock/kysely-shared-lock-provider`
-- `memorySharedLockProvider` — `eridu-tech/shared-lock/memory-shared-lock-provider`
-- `mongodbSharedLockProvider` — `eridu-tech/shared-lock/mongodb-shared-lock-provider`
-- `noOpSharedLockProvider` — `eridu-tech/shared-lock/no-op-shared-lock-provider`
-- `redisSharedLockProvider` — `eridu-tech/shared-lock/redis-shared-lock-provider`
-- `sharedLockFactoryResolverProvider` — `eridu-tech/shared-lock/shared-lock-factory-resolver-provider`
+- `kyselySharedLockProvider` — `eridu-tech/shared-lock/kysely-shared-lock-adapter`
+- `memorySharedLockProvider` — `eridu-tech/shared-lock/memory-shared-lock-adapter`
+- `mongodbSharedLockProvider` — `eridu-tech/shared-lock/mongodb-shared-lock-adapter`
+- `noOpSharedLockProvider` — `eridu-tech/shared-lock/no-op-shared-lock-adapter`
+- `redisSharedLockProvider` — `eridu-tech/shared-lock/redis-shared-lock-adapter`
+- `sharedLockFactoryResolverProvider` — `eridu-tech/shared-lock`
 
 ### Transaction Context
 
-- `kyselyTransactionProvider` — `eridu-tech/transaction-context/kysely-transaction-provider`
-- `mongodbTransactionProvider` — `eridu-tech/transaction-context/mongodb-transaction-provider`
-- `noOpTransactionProvider` — `eridu-tech/transaction-context/no-op-transaction-provider`
-- `transactionContextResolverProvider` — `eridu-tech/transaction-context/transaction-context-resolver-provider`
+- `kyselyTransactionProvider` — `eridu-tech/transaction-context/kysely-transaction-adapter`
+- `mongodbTransactionProvider` — `eridu-tech/transaction-context/mongodb-transaction-adapter`
+- `noOpTransactionProvider` — `eridu-tech/transaction-context/no-op-transaction-adapter`
+- `transactionContextResolverProvider` — `eridu-tech/transaction-context`
