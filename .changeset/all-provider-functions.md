@@ -4,7 +4,7 @@
 
 Add di container provider functions for all implementations.
 
-The following provider files are available:
+The following provider functions are available. Resolver providers are exported from their module entrypoints instead of dedicated subpaths.
 
 ### Cache
 
@@ -13,7 +13,7 @@ The following provider files are available:
 - `mongodbCacheProvider` — `eridu-tech/cache/mongodb-cache-provider`
 - `noOpCacheProvider` — `eridu-tech/cache/no-op-cache-provider`
 - `redisCacheProvider` — `eridu-tech/cache/redis-cache-provider`
-- `cacheResolverProvider` — `eridu-tech/cache/cache-resolver-provider`
+- `cacheResolverProvider` — `eridu-tech/cache`
 
 ### Circuit Breaker
 
@@ -22,7 +22,7 @@ The following provider files are available:
 - `mongodbCircuitBreakerProvider` — `eridu-tech/circuit-breaker/mongodb-circuit-breaker-provider`
 - `noOpCircuitBreakerProvider` — `eridu-tech/circuit-breaker/no-op-circuit-breaker-provider`
 - `redisCircuitBreakerProvider` — `eridu-tech/circuit-breaker/redis-circuit-breaker-provider`
-- `circuitBreakerFactoryResolverProvider` — `eridu-tech/circuit-breaker/circuit-breaker-factory-resolver-provider`
+- `circuitBreakerFactoryResolverProvider` — `eridu-tech/circuit-breaker`
 
 ### Event Bus
 
@@ -31,7 +31,7 @@ The following provider files are available:
 - `noOpEventBusProvider` — `eridu-tech/event-bus/no-op-event-bus-provider`
 - `postgresEventBusProvider` — `eridu-tech/event-bus/postgres-event-bus-provider`
 - `redisEventBusProvider` — `eridu-tech/event-bus/redis-event-bus-provider`
-- `eventBusResolverProvider` — `eridu-tech/event-bus/event-bus-resolver-provider`
+- `eventBusResolverProvider` — `eridu-tech/event-bus`
 
 ### Execution Context
 
@@ -47,7 +47,7 @@ The following provider files are available:
 - `sftpFileStorageProvider` — `eridu-tech/file-storage/sftp-file-storage-provider`
 - `signedFileStorageProvider` — `eridu-tech/file-storage/signed-file-storage-provider`
 - `webdavFileStorageProvider` — `eridu-tech/file-storage/webdav-file-storage-provider`
-- `fileStorageResolverProvider` — `eridu-tech/file-storage/file-storage-resolver-provider`
+- `fileStorageResolverProvider` — `eridu-tech/file-storage`
 
 ### Infra
 
@@ -73,11 +73,11 @@ The following provider files are available:
 - `noOpLockProvider` — `eridu-tech/lock/no-op-lock-provider`
 - `redisLockProvider` — `eridu-tech/lock/redis-lock-provider`
 - `toLockProvider` — `eridu-tech/lock/to-lock-provider`
-- `lockFactoryResolverProvider` — `eridu-tech/lock/lock-factory-resolver-provider`
+- `lockFactoryResolverProvider` — `eridu-tech/lock`
 
 ### Log
 
-- `logResolverProvider` — `eridu-tech/log/log-resolver-provider`
+- `logResolverProvider` — `eridu-tech/log`
 - `consoleLogTransportProvider` — `eridu-tech/log/console-log-transport-provider`
 - `loglayerLogTransportProvider` — `eridu-tech/log/loglayer-log-transport-provider`
 - `memoryLogTransportProvider` — `eridu-tech/log/memory-log-transport-provider`
@@ -91,7 +91,7 @@ The following provider files are available:
 - `mongodbRateLimiterProvider` — `eridu-tech/rate-limiter/mongodb-rate-limiter-provider`
 - `noOpRateLimiterProvider` — `eridu-tech/rate-limiter/no-op-rate-limiter-provider`
 - `redisRateLimiterProvider` — `eridu-tech/rate-limiter/redis-rate-limiter-provider`
-- `rateLimiterFactoryResolverProvider` — `eridu-tech/rate-limiter/rate-limiter-factory-resolver-provider`
+- `rateLimiterFactoryResolverProvider` — `eridu-tech/rate-limiter`
 
 ### Semaphore
 
@@ -101,7 +101,7 @@ The following provider files are available:
 - `noOpSemaphoreProvider` — `eridu-tech/semaphore/no-op-semaphore-provider`
 - `redisSemaphoreProvider` — `eridu-tech/semaphore/redis-semaphore-provider`
 - `toSemaphoreProvider` — `eridu-tech/semaphore/to-semaphore-provider`
-- `semaphoreFactoryResolverProvider` — `eridu-tech/semaphore/semaphore-factory-resolver-provider`
+- `semaphoreFactoryResolverProvider` — `eridu-tech/semaphore`
 
 ### Serde
 
@@ -115,11 +115,11 @@ The following provider files are available:
 - `mongodbSharedLockProvider` — `eridu-tech/shared-lock/mongodb-shared-lock-provider`
 - `noOpSharedLockProvider` — `eridu-tech/shared-lock/no-op-shared-lock-provider`
 - `redisSharedLockProvider` — `eridu-tech/shared-lock/redis-shared-lock-provider`
-- `sharedLockFactoryResolverProvider` — `eridu-tech/shared-lock/shared-lock-factory-resolver-provider`
+- `sharedLockFactoryResolverProvider` — `eridu-tech/shared-lock`
 
 ### Transaction Context
 
 - `kyselyTransactionProvider` — `eridu-tech/transaction-context/kysely-transaction-provider`
 - `mongodbTransactionProvider` — `eridu-tech/transaction-context/mongodb-transaction-provider`
 - `noOpTransactionProvider` — `eridu-tech/transaction-context/no-op-transaction-provider`
-- `transactionContextResolverProvider` — `eridu-tech/transaction-context/transaction-context-resolver-provider`
+- `transactionContextResolverProvider` — `eridu-tech/transaction-context`

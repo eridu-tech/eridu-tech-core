@@ -131,10 +131,6 @@
             "types": "./dist/cache/implementations/test-utilities/_module-exports.d.ts",
             "import": "./dist/cache/implementations/test-utilities/_module-exports.js"
         },
-        "./cache/cache-resolver-provider": {
-            "types": "./dist/cache/implementations/derivables/cache-resolver-provider/_module-exports.d.ts",
-            "import": "./dist/cache/implementations/derivables/cache-resolver-provider/_module-exports.js"
-        },
         "./cache/kysely-cache-provider": {
             "types": "./dist/cache/implementations/adapters/kysely-cache-provider/_module-exports.d.ts",
             "import": "./dist/cache/implementations/adapters/kysely-cache-provider/_module-exports.js"
@@ -206,10 +202,6 @@
         "./circuit-breaker/test-utilities": {
             "types": "./dist/circuit-breaker/implementations/test-utilities/_module-exports.d.ts",
             "import": "./dist/circuit-breaker/implementations/test-utilities/_module-exports.js"
-        },
-        "./circuit-breaker/circuit-breaker-factory-resolver-provider": {
-            "types": "./dist/circuit-breaker/implementations/derivables/circuit-breaker-factory-resolver-provider/_module-exports.d.ts",
-            "import": "./dist/circuit-breaker/implementations/derivables/circuit-breaker-factory-resolver-provider/_module-exports.js"
         },
         "./circuit-breaker/kysely-circuit-breaker-provider": {
             "types": "./dist/circuit-breaker/implementations/adapters/kysely-circuit-breaker-provider/_module-exports.d.ts",
@@ -310,10 +302,6 @@
         "./event-bus/test-utilities": {
             "types": "./dist/event-bus/implementations/test-utilities/_module-exports.d.ts",
             "import": "./dist/event-bus/implementations/test-utilities/_module-exports.js"
-        },
-        "./event-bus/event-bus-resolver-provider": {
-            "types": "./dist/event-bus/implementations/derivables/event-bus-resolver-provider/_module-exports.d.ts",
-            "import": "./dist/event-bus/implementations/derivables/event-bus-resolver-provider/_module-exports.js"
         },
         "./event-bus/memory-event-bus-provider": {
             "types": "./dist/event-bus/implementations/adapters/memory-event-bus-provider/_module-exports.d.ts",
@@ -446,10 +434,6 @@
         "./file-storage/test-utilities": {
             "types": "./dist/file-storage/implementations/test-utilities/_module-exports.d.ts",
             "import": "./dist/file-storage/implementations/test-utilities/_module-exports.js"
-        },
-        "./file-storage/file-storage-resolver-provider": {
-            "types": "./dist/file-storage/implementations/derivables/file-storage-resolver-provider/_module-exports.d.ts",
-            "import": "./dist/file-storage/implementations/derivables/file-storage-resolver-provider/_module-exports.js"
         },
         "./generic-pool": {
             "types": "./dist/generic-pool/implementations/_module-exports.d.ts",
@@ -587,10 +571,6 @@
             "types": "./dist/lock/implementations/adapters/kysely-lock-provider/_module-exports.d.ts",
             "import": "./dist/lock/implementations/adapters/kysely-lock-provider/_module-exports.js"
         },
-        "./lock/lock-factory-resolver-provider": {
-            "types": "./dist/lock/implementations/derivables/lock-factory-resolver-provider/_module-exports.d.ts",
-            "import": "./dist/lock/implementations/derivables/lock-factory-resolver-provider/_module-exports.js"
-        },
         "./lock/memory-lock-provider": {
             "types": "./dist/lock/implementations/adapters/memory-lock-provider/_module-exports.d.ts",
             "import": "./dist/lock/implementations/adapters/memory-lock-provider/_module-exports.js"
@@ -663,10 +643,6 @@
             "types": "./dist/log/implementations/transports/otel-log-transport/_module-exports.d.ts",
             "import": "./dist/log/implementations/transports/otel-log-transport/_module-exports.js"
         },
-        "./log/log-resolver-provider": {
-            "types": "./dist/log/implementations/derivables/log-resolver-provider/_module-exports.d.ts",
-            "import": "./dist/log/implementations/derivables/log-resolver-provider/_module-exports.js"
-        },
         "./middleware": {
             "types": "./dist/middleware/implementations/_module-exports.d.ts",
             "import": "./dist/middleware/implementations/_module-exports.js"
@@ -730,10 +706,6 @@
         "./rate-limiter/no-op-rate-limiter-provider": {
             "types": "./dist/rate-limiter/implementations/adapters/no-op-rate-limiter-provider/_module-exports.d.ts",
             "import": "./dist/rate-limiter/implementations/adapters/no-op-rate-limiter-provider/_module-exports.js"
-        },
-        "./rate-limiter/rate-limiter-factory-resolver-provider": {
-            "types": "./dist/rate-limiter/implementations/derivables/rate-limiter-factory-resolver-provider/_module-exports.d.ts",
-            "import": "./dist/rate-limiter/implementations/derivables/rate-limiter-factory-resolver-provider/_module-exports.js"
         },
         "./rate-limiter/redis-rate-limiter-provider": {
             "types": "./dist/rate-limiter/implementations/adapters/redis-rate-limiter-provider/_module-exports.d.ts",
@@ -818,10 +790,6 @@
         "./semaphore/redis-semaphore-provider": {
             "types": "./dist/semaphore/implementations/adapters/redis-semaphore-provider/_module-exports.d.ts",
             "import": "./dist/semaphore/implementations/adapters/redis-semaphore-provider/_module-exports.js"
-        },
-        "./semaphore/semaphore-factory-resolver-provider": {
-            "types": "./dist/semaphore/implementations/derivables/semaphore-factory-resolver-provider/_module-exports.d.ts",
-            "import": "./dist/semaphore/implementations/derivables/semaphore-factory-resolver-provider/_module-exports.js"
         },
         "./semaphore/to-semaphore-provider": {
             "types": "./dist/semaphore/implementations/adapters/to-semaphore-provider/_module-exports.d.ts",
@@ -915,10 +883,6 @@
             "types": "./dist/shared-lock/implementations/adapters/redis-shared-lock-provider/_module-exports.d.ts",
             "import": "./dist/shared-lock/implementations/adapters/redis-shared-lock-provider/_module-exports.js"
         },
-        "./shared-lock/shared-lock-factory-resolver-provider": {
-            "types": "./dist/shared-lock/implementations/derivables/shared-lock-factory-resolver-provider/_module-exports.d.ts",
-            "import": "./dist/shared-lock/implementations/derivables/shared-lock-factory-resolver-provider/_module-exports.js"
-        },
         "./time-span": {
             "types": "./dist/time-span/implementations/_module-exports.d.ts",
             "import": "./dist/time-span/implementations/_module-exports.js"
@@ -962,10 +926,6 @@
         "./transaction-context/no-op-transaction-provider": {
             "types": "./dist/transaction-context/implementations/adapters/no-op-transaction-provider/_module-exports.d.ts",
             "import": "./dist/transaction-context/implementations/adapters/no-op-transaction-provider/_module-exports.js"
-        },
-        "./transaction-context/transaction-context-resolver-provider": {
-            "types": "./dist/transaction-context/implementations/derivables/transaction-context-resolver-provider/_module-exports.d.ts",
-            "import": "./dist/transaction-context/implementations/derivables/transaction-context-resolver-provider/_module-exports.js"
         },
         "./utilities": {
             "types": "./dist/utilities/_module-exports.d.ts",
