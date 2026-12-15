@@ -2,6 +2,7 @@
  * @module Semaphore
  */
 
+import { removeRedisKeysByPrefix } from "@/redis-utilities/_module.js";
 import { semaphoreFactoryLua } from "@/semaphore/implementations/adapters/redis-semaphore-adapter/lua/_module.js";
 import { containsRedisClusterHashTag } from "@/utilities/_module-exports.js";
 
@@ -351,5 +352,13 @@ export class RedisSemaphoreAdapter implements ISemaphoreAdapter, IInitizable {
                 }),
             ),
         };
+    }
+
+    async removeByPrefix(prefix: string): Promise<void> {
+        await removeRedisKeysByPrefix(
+            this.#database,
+            prefix,
+            this.#useShardingKey,
+        );
     }
 }

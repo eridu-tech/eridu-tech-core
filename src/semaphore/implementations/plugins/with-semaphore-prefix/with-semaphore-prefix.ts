@@ -50,5 +50,12 @@ export function withSemaphorePrefix(
         enhance(instance, "release", ({ args: [key, ...rest], next }) => {
             return next([withPrefix(key), ...rest]);
         });
+        enhance(
+            instance,
+            "removeByPrefix",
+            ({ args: [key, ...rest], next }) => {
+                return next([withPrefix(key), ...rest]);
+            },
+        );
     };
 }

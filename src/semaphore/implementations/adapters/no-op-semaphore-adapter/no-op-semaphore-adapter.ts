@@ -39,4 +39,8 @@ export class NoOpSemaphoreAdapter implements ISemaphoreAdapter {
     refresh(_key: string, _slotId: string, _ttl: Date): Promise<boolean> {
         return Promise.resolve(true);
     }
+
+    removeByPrefix(_prefix: string): Promise<void> {
+        return Promise.resolve();
+    }
 }

@@ -105,4 +105,8 @@ export class SemaphoreFactoryResolver<TAdapters extends string = string>
     create(key: string, settings: SemaphoreFactoryCreateSettings): ISemaphore {
         return this.use().create(key, settings);
     }
+
+    clear(): Promise<void> {
+        return this.use().clear();
+    }
 }

@@ -549,4 +549,15 @@ export class KyselySemaphoreAdapter
             acquiredSlots,
         };
     }
+
+    async removeByPrefix(prefix: string): Promise<void> {
+        if (prefix === "") {
+            await this.#trxCtx.current.deleteFrom("semaphore").execute();
+            return;
+        }
+        await this.#trxCtx.current
+            .deleteFrom("semaphore")
+            .where("semaphore.key", "like", `${prefix}%`)
+            .execute();
+    }
 }

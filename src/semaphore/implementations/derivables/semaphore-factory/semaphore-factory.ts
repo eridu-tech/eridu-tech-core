@@ -156,6 +156,7 @@ export class SemaphoreFactory implements ISemaphoreFactory, IInitizable {
                 refresh: (key, slotId, ttl) =>
                     adapter.refresh(key, slotId, ttl),
                 getState: (key) => adapter.getState(key),
+                removeByPrefix: (prefix) => adapter.removeByPrefix(prefix),
             },
             handleUnexpectedSemaphoreAdapterError(),
         );
@@ -189,5 +190,9 @@ export class SemaphoreFactory implements ISemaphoreFactory, IInitizable {
             serializationId: this.#serializationId,
             defaultRefreshTime: this.#defaultRefreshTime,
         });
+    }
+
+    clear(): Promise<void> {
+        return this.#adapter.removeByPrefix("");
     }
 }
