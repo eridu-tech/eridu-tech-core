@@ -105,8 +105,8 @@ The following provider functions are available. Resolver providers are exported 
 
 ### Serde
 
-- `noOpSerdeProvider` — `eridu-tech/serde/no-op-serde-provider`
-- `superJsonSerdeProvider` — `eridu-tech/serde/super-json-serde-provider`
+- `noOpSerdeProvider` — `eridu-tech/serde/no-op-serde`
+- `superJsonSerdeProvider` — `eridu-tech/serde/super-json-serde`
 
 ### Shared Lock
 

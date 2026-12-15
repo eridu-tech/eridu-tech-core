@@ -807,17 +807,9 @@
             "types": "./dist/serde/implementations/derivables/proxy-serde/_module.d.ts",
             "import": "./dist/serde/implementations/derivables/proxy-serde/_module.js"
         },
-        "./serde/super-json-serde-provider": {
-            "types": "./dist/serde/implementations/adapters/super-json-serde-provider/_module-exports.d.ts",
-            "import": "./dist/serde/implementations/adapters/super-json-serde-provider/_module-exports.js"
-        },
         "./serde/super-json-serde": {
             "types": "./dist/serde/implementations/adapters/super-json-serde/_module-exports.d.ts",
             "import": "./dist/serde/implementations/adapters/super-json-serde/_module-exports.js"
-        },
-        "./serde/no-op-serde-provider": {
-            "types": "./dist/serde/implementations/adapters/no-op-serde-provider/_module-exports.d.ts",
-            "import": "./dist/serde/implementations/adapters/no-op-serde-provider/_module-exports.js"
         },
         "./serde/no-op-serde": {
             "types": "./dist/serde/implementations/adapters/no-op-serde/_module-exports.d.ts",
