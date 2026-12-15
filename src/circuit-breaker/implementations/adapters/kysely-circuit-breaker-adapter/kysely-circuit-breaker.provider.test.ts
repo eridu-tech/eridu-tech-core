@@ -3,8 +3,10 @@ import { Kysely, SqliteDialect } from "kysely";
 import { beforeEach, describe, expect, test } from "vitest";
 
 import { CIRCUIT_BREAKER_STATE } from "@/circuit-breaker/contracts/_module-exports.js";
-import { KyselyCircuitBreakerAdapter } from "@/circuit-breaker/implementations/adapters/kysely-circuit-breaker-adapter/_module-exports.js";
-import { kyselyCircuitBreakerProvider } from "@/circuit-breaker/implementations/adapters/kysely-circuit-breaker-provider/_module-exports.js";
+import {
+    KyselyCircuitBreakerAdapter,
+    kyselyCircuitBreakerProvider,
+} from "@/circuit-breaker/implementations/adapters/kysely-circuit-breaker-adapter/_module-exports.js";
 import { EagerContainerAdapter } from "@/di/implementations/adapters/eager-container-adapter/_module-exports.js";
 import { Container } from "@/di/implementations/derivables/_module-exports.js";
 

@@ -1,8 +1,10 @@
 import { Redis } from "ioredis";
 import { beforeEach, describe, expect, test } from "vitest";
 
-import { RedisCircuitBreakerAdapter } from "@/circuit-breaker/implementations/adapters/redis-circuit-breaker-adapter/_module-exports.js";
-import { redisCircuitBreakerProvider } from "@/circuit-breaker/implementations/adapters/redis-circuit-breaker-provider/_module-exports.js";
+import {
+    RedisCircuitBreakerAdapter,
+    redisCircuitBreakerProvider,
+} from "@/circuit-breaker/implementations/adapters/redis-circuit-breaker-adapter/_module-exports.js";
 import { EagerContainerAdapter } from "@/di/implementations/adapters/eager-container-adapter/_module-exports.js";
 import { Container } from "@/di/implementations/derivables/_module-exports.js";
 

@@ -9,8 +9,10 @@ import {
 } from "vitest";
 
 import { CIRCUIT_BREAKER_STATE } from "@/circuit-breaker/contracts/_module-exports.js";
-import { MongodbCircuitBreakerAdapter } from "@/circuit-breaker/implementations/adapters/mongodb-circuit-breaker-adapter/_module-exports.js";
-import { mongodbCircuitBreakerProvider } from "@/circuit-breaker/implementations/adapters/mongodb-circuit-breaker-provider/_module-exports.js";
+import {
+    MongodbCircuitBreakerAdapter,
+    mongodbCircuitBreakerProvider,
+} from "@/circuit-breaker/implementations/adapters/mongodb-circuit-breaker-adapter/_module-exports.js";
 import { EagerContainerAdapter } from "@/di/implementations/adapters/eager-container-adapter/_module-exports.js";
 import { Container } from "@/di/implementations/derivables/_module-exports.js";
 import { MongodbServer } from "@/test-utilities/_module.js";

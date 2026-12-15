@@ -183,26 +183,6 @@
             "types": "./dist/circuit-breaker/implementations/test-utilities/_module-exports.d.ts",
             "import": "./dist/circuit-breaker/implementations/test-utilities/_module-exports.js"
         },
-        "./circuit-breaker/kysely-circuit-breaker-provider": {
-            "types": "./dist/circuit-breaker/implementations/adapters/kysely-circuit-breaker-provider/_module-exports.d.ts",
-            "import": "./dist/circuit-breaker/implementations/adapters/kysely-circuit-breaker-provider/_module-exports.js"
-        },
-        "./circuit-breaker/memory-circuit-breaker-provider": {
-            "types": "./dist/circuit-breaker/implementations/adapters/memory-circuit-breaker-provider/_module-exports.d.ts",
-            "import": "./dist/circuit-breaker/implementations/adapters/memory-circuit-breaker-provider/_module-exports.js"
-        },
-        "./circuit-breaker/mongodb-circuit-breaker-provider": {
-            "types": "./dist/circuit-breaker/implementations/adapters/mongodb-circuit-breaker-provider/_module-exports.d.ts",
-            "import": "./dist/circuit-breaker/implementations/adapters/mongodb-circuit-breaker-provider/_module-exports.js"
-        },
-        "./circuit-breaker/no-op-circuit-breaker-provider": {
-            "types": "./dist/circuit-breaker/implementations/adapters/no-op-circuit-breaker-provider/_module-exports.d.ts",
-            "import": "./dist/circuit-breaker/implementations/adapters/no-op-circuit-breaker-provider/_module-exports.js"
-        },
-        "./circuit-breaker/redis-circuit-breaker-provider": {
-            "types": "./dist/circuit-breaker/implementations/adapters/redis-circuit-breaker-provider/_module-exports.d.ts",
-            "import": "./dist/circuit-breaker/implementations/adapters/redis-circuit-breaker-provider/_module-exports.js"
-        },
         "./collection": {
             "types": "./dist/collection/implementations/_module-exports.d.ts",
             "import": "./dist/collection/implementations/_module-exports.js"

@@ -17,11 +17,11 @@ The following provider functions are available. Resolver providers are exported 
 
 ### Circuit Breaker
 
-- `kyselyCircuitBreakerProvider` — `eridu-tech/circuit-breaker/kysely-circuit-breaker-provider`
-- `memoryCircuitBreakerProvider` — `eridu-tech/circuit-breaker/memory-circuit-breaker-provider`
-- `mongodbCircuitBreakerProvider` — `eridu-tech/circuit-breaker/mongodb-circuit-breaker-provider`
-- `noOpCircuitBreakerProvider` — `eridu-tech/circuit-breaker/no-op-circuit-breaker-provider`
-- `redisCircuitBreakerProvider` — `eridu-tech/circuit-breaker/redis-circuit-breaker-provider`
+- `kyselyCircuitBreakerProvider` — `eridu-tech/circuit-breaker/kysely-circuit-breaker-adapter`
+- `memoryCircuitBreakerProvider` — `eridu-tech/circuit-breaker/memory-circuit-breaker-adapter`
+- `mongodbCircuitBreakerProvider` — `eridu-tech/circuit-breaker/mongodb-circuit-breaker-adapter`
+- `noOpCircuitBreakerProvider` — `eridu-tech/circuit-breaker/no-op-circuit-breaker-adapter`
+- `redisCircuitBreakerProvider` — `eridu-tech/circuit-breaker/redis-circuit-breaker-adapter`
 - `circuitBreakerFactoryResolverProvider` — `eridu-tech/circuit-breaker`
 
 ### Event Bus

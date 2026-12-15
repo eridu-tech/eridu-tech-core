@@ -1,13 +1,15 @@
 import { beforeEach, describe, expect, test } from "vitest";
 
 import { CIRCUIT_BREAKER_STATE } from "@/circuit-breaker/contracts/_module-exports.js";
-import { MemoryCircuitBreakerAdapter } from "@/circuit-breaker/implementations/adapters/memory-circuit-breaker-adapter/_module-exports.js";
-import { memoryCircuitBreakerProvider } from "@/circuit-breaker/implementations/adapters/memory-circuit-breaker-provider/_module-exports.js";
+import {
+    NoOpCircuitBreakerAdapter,
+    noOpCircuitBreakerProvider,
+} from "@/circuit-breaker/implementations/adapters/no-op-circuit-breaker-adapter/_module-exports.js";
 import { EagerContainerAdapter } from "@/di/implementations/adapters/eager-container-adapter/_module-exports.js";
 import { Container } from "@/di/implementations/derivables/_module-exports.js";
 
 describe(
-    "function: memoryCircuitBreakerProvider",
+    "function: noOpCircuitBreakerProvider",
     { tags: ["Memory", "Implementations", "CircuitBreaker"] },
     () => {
         let container: Container;
@@ -18,16 +20,16 @@ describe(
             });
         });
 
-        test("Should register and resolve a memory circuit breaker adapter", async () => {
-            const { memoryCircuitBreaker } = container.registerProvider(
-                memoryCircuitBreakerProvider(),
+        test("Should register and resolve a no-op circuit breaker adapter", async () => {
+            const { noOpCircuitBreaker } = container.registerProvider(
+                noOpCircuitBreakerProvider(),
             );
 
             await container.init();
 
-            const adapter = container.resolveOrFail(memoryCircuitBreaker);
+            const adapter = container.resolveOrFail(noOpCircuitBreaker);
 
-            expect(adapter).toBeInstanceOf(MemoryCircuitBreakerAdapter);
+            expect(adapter).toBeInstanceOf(NoOpCircuitBreakerAdapter);
             expect(await adapter.getState("key")).toBe(
                 CIRCUIT_BREAKER_STATE.CLOSED,
             );
