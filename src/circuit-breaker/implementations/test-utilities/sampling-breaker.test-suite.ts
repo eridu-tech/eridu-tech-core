@@ -466,6 +466,42 @@ export function samplingBreakerTestSuite(
                 expect(state).toBe(CIRCUIT_BREAKER_STATE.CLOSED);
             });
         });
+        describe("method: removeByPrefix", () => {
+            test(`Should remove all keys that start with prefix "cache"`, async () => {
+                await adapter.isolate("cache/a");
+                await adapter.isolate("cache/b");
+                await adapter.isolate("c");
+
+                await adapter.removeByPrefix("cache");
+
+                expect(await adapter.getState("cache/a")).toBe(
+                    CIRCUIT_BREAKER_STATE.CLOSED,
+                );
+                expect(await adapter.getState("cache/b")).toBe(
+                    CIRCUIT_BREAKER_STATE.CLOSED,
+                );
+                expect(await adapter.getState("c")).toBe(
+                    CIRCUIT_BREAKER_STATE.ISOLATED,
+                );
+            });
+            test("Should remove all keys when prefix is empty string", async () => {
+                await adapter.isolate("cache/a");
+                await adapter.isolate("cache/b");
+                await adapter.isolate("c");
+
+                await adapter.removeByPrefix("");
+
+                expect(await adapter.getState("cache/a")).toBe(
+                    CIRCUIT_BREAKER_STATE.CLOSED,
+                );
+                expect(await adapter.getState("cache/b")).toBe(
+                    CIRCUIT_BREAKER_STATE.CLOSED,
+                );
+                expect(await adapter.getState("c")).toBe(
+                    CIRCUIT_BREAKER_STATE.CLOSED,
+                );
+            });
+        });
     });
 }
 

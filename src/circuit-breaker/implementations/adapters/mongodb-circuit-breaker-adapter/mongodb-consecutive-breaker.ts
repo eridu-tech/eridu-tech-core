@@ -2,6 +2,8 @@
  * @module CircuitBreaker
  */
 
+import escapeStringRegexp from "escape-string-regexp";
+
 import {
     BREAKER_POLICIES,
     CIRCUIT_BREAKER_STATE,
@@ -233,6 +235,24 @@ export class MongodbConsecutiveBreaker implements ICircuitBreakerAdapter {
     async reset(key: string): Promise<void> {
         await this.#collection.deleteOne(
             { key },
+            { session: this.#trxCtx.transaction ?? undefined },
+        );
+    }
+
+    async removeByPrefix(prefix: string): Promise<void> {
+        if (prefix === "") {
+            await this.#collection.deleteMany(
+                {},
+                { session: this.#trxCtx.transaction ?? undefined },
+            );
+            return;
+        }
+        await this.#collection.deleteMany(
+            {
+                key: {
+                    $regex: new RegExp(`^${escapeStringRegexp(prefix)}`),
+                },
+            },
             { session: this.#trxCtx.transaction ?? undefined },
         );
     }

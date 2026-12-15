@@ -94,4 +94,11 @@ export type ICircuitBreakerAdapter = {
      * @returns Promise that resolves when the reset is complete
      */
     reset(key: string): Promise<void>;
+
+    /**
+     * Removes every entry whose key starts with `prefix`.
+     *
+     * @param prefix - The key prefix to match.
+     */
+    removeByPrefix(prefix: string): Promise<void>;
 };

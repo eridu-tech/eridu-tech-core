@@ -500,4 +500,15 @@ export class KyselyCountBreaker implements ICircuitBreakerAdapter {
             .where("circuitBreaker.key", "=", key)
             .execute();
     }
+
+    async removeByPrefix(prefix: string): Promise<void> {
+        if (prefix === "") {
+            await this.#trxCtx.current.deleteFrom("circuitBreaker").execute();
+            return;
+        }
+        await this.#trxCtx.current
+            .deleteFrom("circuitBreaker")
+            .where("circuitBreaker.key", "like", `${prefix}%`)
+            .execute();
+    }
 }

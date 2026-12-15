@@ -211,4 +211,8 @@ export class KyselyCircuitBreakerAdapter
     reset(key: string): Promise<void> {
         return this.#adapter.reset(key);
     }
+
+    removeByPrefix(prefix: string): Promise<void> {
+        return this.#adapter.removeByPrefix(prefix);
+    }
 }

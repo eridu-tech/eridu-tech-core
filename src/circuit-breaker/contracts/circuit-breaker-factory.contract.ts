@@ -58,4 +58,9 @@ export type ICircuitBreakerFactory = {
         key: string,
         settings?: CircuitBreakerFactoryCreateSettings,
     ): ICircuitBreaker;
+
+    /**
+     * Removes every circuit breaker entry.
+     */
+    clear(): Promise<void>;
 };

@@ -63,4 +63,8 @@ export class CircuitBreakerStorage<
     remove(key: string): void {
         this.#simpleStorage.remove(key);
     }
+
+    removeByPrefix(prefix: string): void {
+        this.#simpleStorage.removeByPrefix(prefix);
+    }
 }

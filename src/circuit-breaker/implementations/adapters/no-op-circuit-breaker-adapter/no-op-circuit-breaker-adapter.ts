@@ -48,4 +48,8 @@ export class NoOpCircuitBreakerAdapter implements ICircuitBreakerAdapter {
     reset(_key: string): Promise<void> {
         return Promise.resolve();
     }
+
+    removeByPrefix(_prefix: string): Promise<void> {
+        return Promise.resolve();
+    }
 }

@@ -16,6 +16,7 @@ import {
     serializeCircuitBreakerPolicySettingsEnum,
 } from "@/circuit-breaker/implementations/adapters/_shared/_module.js";
 import { circuitBreakerFactoryLua } from "@/circuit-breaker/implementations/adapters/redis-circuit-breaker-adapter/lua/_module.js";
+import { removeRedisKeysByPrefix } from "@/redis-utilities/_module.js";
 import { containsRedisClusterHashTag } from "@/utilities/_module-exports.js";
 
 import type { Cluster, Redis, Result } from "ioredis";
@@ -275,5 +276,13 @@ export class RedisCircuitBreakerAdapter
 
     async reset(key: string): Promise<void> {
         await this.#database.del(this.#shardingKey(key));
+    }
+
+    async removeByPrefix(prefix: string): Promise<void> {
+        await removeRedisKeysByPrefix(
+            this.#database,
+            prefix,
+            this.#useShardingKey,
+        );
     }
 }

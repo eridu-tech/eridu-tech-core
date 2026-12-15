@@ -169,4 +169,9 @@ export class MemoryCircuitBreakerAdapter<TMetrics = unknown>
         );
         return Promise.resolve();
     }
+
+    removeByPrefix(prefix: string): Promise<void> {
+        this.#circuitBreakerStorage.removeByPrefix(prefix);
+        return Promise.resolve();
+    }
 }
