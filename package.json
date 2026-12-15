@@ -131,26 +131,6 @@
             "types": "./dist/cache/implementations/test-utilities/_module-exports.d.ts",
             "import": "./dist/cache/implementations/test-utilities/_module-exports.js"
         },
-        "./cache/kysely-cache-provider": {
-            "types": "./dist/cache/implementations/adapters/kysely-cache-provider/_module-exports.d.ts",
-            "import": "./dist/cache/implementations/adapters/kysely-cache-provider/_module-exports.js"
-        },
-        "./cache/memory-cache-provider": {
-            "types": "./dist/cache/implementations/adapters/memory-cache-provider/_module-exports.d.ts",
-            "import": "./dist/cache/implementations/adapters/memory-cache-provider/_module-exports.js"
-        },
-        "./cache/mongodb-cache-provider": {
-            "types": "./dist/cache/implementations/adapters/mongodb-cache-provider/_module-exports.d.ts",
-            "import": "./dist/cache/implementations/adapters/mongodb-cache-provider/_module-exports.js"
-        },
-        "./cache/no-op-cache-provider": {
-            "types": "./dist/cache/implementations/adapters/no-op-cache-provider/_module-exports.d.ts",
-            "import": "./dist/cache/implementations/adapters/no-op-cache-provider/_module-exports.js"
-        },
-        "./cache/redis-cache-provider": {
-            "types": "./dist/cache/implementations/adapters/redis-cache-provider/_module-exports.d.ts",
-            "import": "./dist/cache/implementations/adapters/redis-cache-provider/_module-exports.js"
-        },
         "./codec/contracts": {
             "types": "./dist/codec/contracts/_module-exports.d.ts",
             "import": "./dist/codec/contracts/_module-exports.js"

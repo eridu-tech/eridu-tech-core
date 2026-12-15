@@ -8,8 +8,10 @@ import {
     test,
 } from "vitest";
 
-import { MongodbCacheAdapter } from "@/cache/implementations/adapters/mongodb-cache-adapter/_module-exports.js";
-import { mongodbCacheProvider } from "@/cache/implementations/adapters/mongodb-cache-provider/_module-exports.js";
+import {
+    MongodbCacheAdapter,
+    mongodbCacheProvider,
+} from "@/cache/implementations/adapters/mongodb-cache-adapter/_module-exports.js";
 import { EagerContainerAdapter } from "@/di/implementations/adapters/eager-container-adapter/_module-exports.js";
 import { Container } from "@/di/implementations/derivables/_module-exports.js";
 import { SuperJsonSerde } from "@/serde/implementations/adapters/super-json-serde/_module-exports.js";

@@ -1,8 +1,10 @@
 import { Redis } from "ioredis";
 import { beforeEach, describe, expect, test } from "vitest";
 
-import { RedisCacheAdapter } from "@/cache/implementations/adapters/redis-cache-adapter/_module-exports.js";
-import { redisCacheProvider } from "@/cache/implementations/adapters/redis-cache-provider/_module-exports.js";
+import {
+    RedisCacheAdapter,
+    redisCacheProvider,
+} from "@/cache/implementations/adapters/redis-cache-adapter/_module-exports.js";
 import { EagerContainerAdapter } from "@/di/implementations/adapters/eager-container-adapter/_module-exports.js";
 import { Container } from "@/di/implementations/derivables/_module-exports.js";
 import { SuperJsonSerde } from "@/serde/implementations/adapters/super-json-serde/_module-exports.js";

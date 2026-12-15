@@ -1,7 +1,9 @@
 import { beforeEach, describe, expect, test } from "vitest";
 
-import { MemoryCacheAdapter } from "@/cache/implementations/adapters/memory-cache-adapter/_module-exports.js";
-import { memoryCacheProvider } from "@/cache/implementations/adapters/memory-cache-provider/_module-exports.js";
+import {
+    MemoryCacheAdapter,
+    memoryCacheProvider,
+} from "@/cache/implementations/adapters/memory-cache-adapter/_module-exports.js";
 import { EagerContainerAdapter } from "@/di/implementations/adapters/eager-container-adapter/_module-exports.js";
 import { Container } from "@/di/implementations/derivables/_module-exports.js";
 

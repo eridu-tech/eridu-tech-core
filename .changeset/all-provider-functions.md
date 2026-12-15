@@ -8,11 +8,11 @@ The following provider functions are available. Resolver providers are exported 
 
 ### Cache
 
-- `kyselyCacheProvider` — `eridu-tech/cache/kysely-cache-provider`
-- `memoryCacheProvider` — `eridu-tech/cache/memory-cache-provider`
-- `mongodbCacheProvider` — `eridu-tech/cache/mongodb-cache-provider`
-- `noOpCacheProvider` — `eridu-tech/cache/no-op-cache-provider`
-- `redisCacheProvider` — `eridu-tech/cache/redis-cache-provider`
+- `kyselyCacheProvider` — `eridu-tech/cache/kysely-cache-adapter`
+- `memoryCacheProvider` — `eridu-tech/cache/memory-cache-adapter`
+- `mongodbCacheProvider` — `eridu-tech/cache/mongodb-cache-adapter`
+- `noOpCacheProvider` — `eridu-tech/cache/no-op-cache-adapter`
+- `redisCacheProvider` — `eridu-tech/cache/redis-cache-adapter`
 - `cacheResolverProvider` — `eridu-tech/cache`
 
 ### Circuit Breaker

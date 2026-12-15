@@ -2,8 +2,10 @@ import Sqlite from "better-sqlite3";
 import { Kysely, SqliteDialect } from "kysely";
 import { beforeEach, describe, expect, test } from "vitest";
 
-import { KyselyCacheAdapter } from "@/cache/implementations/adapters/kysely-cache-adapter/_module-exports.js";
-import { kyselyCacheProvider } from "@/cache/implementations/adapters/kysely-cache-provider/_module-exports.js";
+import {
+    KyselyCacheAdapter,
+    kyselyCacheProvider,
+} from "@/cache/implementations/adapters/kysely-cache-adapter/_module-exports.js";
 import { EagerContainerAdapter } from "@/di/implementations/adapters/eager-container-adapter/_module-exports.js";
 import { Container } from "@/di/implementations/derivables/_module-exports.js";
 import { SuperJsonSerde } from "@/serde/implementations/adapters/super-json-serde/_module-exports.js";
