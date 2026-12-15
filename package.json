@@ -635,30 +635,6 @@
             "types": "./dist/semaphore/implementations/adapters/to-semaphore-adapter/_module-exports.d.ts",
             "import": "./dist/semaphore/implementations/adapters/to-semaphore-adapter/_module-exports.js"
         },
-        "./semaphore/kysely-semaphore-provider": {
-            "types": "./dist/semaphore/implementations/adapters/kysely-semaphore-provider/_module-exports.d.ts",
-            "import": "./dist/semaphore/implementations/adapters/kysely-semaphore-provider/_module-exports.js"
-        },
-        "./semaphore/memory-semaphore-provider": {
-            "types": "./dist/semaphore/implementations/adapters/memory-semaphore-provider/_module-exports.d.ts",
-            "import": "./dist/semaphore/implementations/adapters/memory-semaphore-provider/_module-exports.js"
-        },
-        "./semaphore/mongodb-semaphore-provider": {
-            "types": "./dist/semaphore/implementations/adapters/mongodb-semaphore-provider/_module-exports.d.ts",
-            "import": "./dist/semaphore/implementations/adapters/mongodb-semaphore-provider/_module-exports.js"
-        },
-        "./semaphore/no-op-semaphore-provider": {
-            "types": "./dist/semaphore/implementations/adapters/no-op-semaphore-provider/_module-exports.d.ts",
-            "import": "./dist/semaphore/implementations/adapters/no-op-semaphore-provider/_module-exports.js"
-        },
-        "./semaphore/redis-semaphore-provider": {
-            "types": "./dist/semaphore/implementations/adapters/redis-semaphore-provider/_module-exports.d.ts",
-            "import": "./dist/semaphore/implementations/adapters/redis-semaphore-provider/_module-exports.js"
-        },
-        "./semaphore/to-semaphore-provider": {
-            "types": "./dist/semaphore/implementations/adapters/to-semaphore-provider/_module-exports.d.ts",
-            "import": "./dist/semaphore/implementations/adapters/to-semaphore-provider/_module-exports.js"
-        },
         "./serde": {
             "types": "./dist/serde/implementations/derivables/_module-exports.d.ts",
             "import": "./dist/serde/implementations/derivables/_module-exports.js"

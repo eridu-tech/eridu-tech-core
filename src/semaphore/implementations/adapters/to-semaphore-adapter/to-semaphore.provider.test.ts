@@ -2,8 +2,10 @@ import { beforeEach, describe, expect, test } from "vitest";
 
 import { EagerContainerAdapter } from "@/di/implementations/adapters/eager-container-adapter/_module-exports.js";
 import { Container } from "@/di/implementations/derivables/_module-exports.js";
-import { ToSemaphoreAdapter } from "@/semaphore/implementations/adapters/to-semaphore-adapter/_module-exports.js";
-import { toSemaphoreProvider } from "@/semaphore/implementations/adapters/to-semaphore-provider/_module-exports.js";
+import {
+    ToSemaphoreAdapter,
+    toSemaphoreProvider,
+} from "@/semaphore/implementations/adapters/to-semaphore-adapter/_module-exports.js";
 import { NoOpSharedLockAdapter } from "@/shared-lock/implementations/adapters/no-op-shared-lock-adapter/_module-exports.js";
 
 describe(

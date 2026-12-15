@@ -2,11 +2,13 @@ import { beforeEach, describe, expect, test } from "vitest";
 
 import { EagerContainerAdapter } from "@/di/implementations/adapters/eager-container-adapter/_module-exports.js";
 import { Container } from "@/di/implementations/derivables/_module-exports.js";
-import { MemorySemaphoreAdapter } from "@/semaphore/implementations/adapters/memory-semaphore-adapter/_module-exports.js";
-import { memorySemaphoreProvider } from "@/semaphore/implementations/adapters/memory-semaphore-provider/_module-exports.js";
+import {
+    NoOpSemaphoreAdapter,
+    noOpSemaphoreProvider,
+} from "@/semaphore/implementations/adapters/no-op-semaphore-adapter/_module-exports.js";
 
 describe(
-    "function: memorySemaphoreProvider",
+    "function: noOpSemaphoreProvider",
     { tags: ["Memory", "Implementations", "Semaphore"] },
     () => {
         let container: Container;
@@ -17,16 +19,16 @@ describe(
             });
         });
 
-        test("Should register and resolve a memory semaphore adapter", async () => {
-            const { memorySemaphore } = container.registerProvider(
-                memorySemaphoreProvider(),
+        test("Should register and resolve a no-op semaphore adapter", async () => {
+            const { noOpSemaphore } = container.registerProvider(
+                noOpSemaphoreProvider(),
             );
 
             await container.init();
 
-            const adapter = container.resolveOrFail(memorySemaphore);
+            const adapter = container.resolveOrFail(noOpSemaphore);
 
-            expect(adapter).toBeInstanceOf(MemorySemaphoreAdapter);
+            expect(adapter).toBeInstanceOf(NoOpSemaphoreAdapter);
             expect(
                 await adapter.acquire({
                     key: "key",

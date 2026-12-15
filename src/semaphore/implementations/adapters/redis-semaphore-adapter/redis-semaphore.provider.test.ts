@@ -3,8 +3,10 @@ import { beforeEach, describe, expect, test } from "vitest";
 
 import { EagerContainerAdapter } from "@/di/implementations/adapters/eager-container-adapter/_module-exports.js";
 import { Container } from "@/di/implementations/derivables/_module-exports.js";
-import { RedisSemaphoreAdapter } from "@/semaphore/implementations/adapters/redis-semaphore-adapter/_module-exports.js";
-import { redisSemaphoreProvider } from "@/semaphore/implementations/adapters/redis-semaphore-provider/_module-exports.js";
+import {
+    RedisSemaphoreAdapter,
+    redisSemaphoreProvider,
+} from "@/semaphore/implementations/adapters/redis-semaphore-adapter/_module-exports.js";
 
 describe(
     "function: redisSemaphoreProvider",

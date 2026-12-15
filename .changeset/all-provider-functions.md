@@ -4,7 +4,7 @@
 
 Add di container provider functions for all implementations.
 
-The following provider functions are available. Resolver providers are exported from their module entrypoints instead of dedicated subpaths.
+The following provider functions are available. Resolver providers and adapter providers are exported from their module entrypoints instead of dedicated subpaths.
 
 ### Cache
 
@@ -95,12 +95,12 @@ The following provider functions are available. Resolver providers are exported 
 
 ### Semaphore
 
-- `kyselySemaphoreProvider` — `eridu-tech/semaphore/kysely-semaphore-provider`
-- `memorySemaphoreProvider` — `eridu-tech/semaphore/memory-semaphore-provider`
-- `mongodbSemaphoreProvider` — `eridu-tech/semaphore/mongodb-semaphore-provider`
-- `noOpSemaphoreProvider` — `eridu-tech/semaphore/no-op-semaphore-provider`
-- `redisSemaphoreProvider` — `eridu-tech/semaphore/redis-semaphore-provider`
-- `toSemaphoreProvider` — `eridu-tech/semaphore/to-semaphore-provider`
+- `kyselySemaphoreProvider` — `eridu-tech/semaphore/kysely-semaphore-adapter`
+- `memorySemaphoreProvider` — `eridu-tech/semaphore/memory-semaphore-adapter`
+- `mongodbSemaphoreProvider` — `eridu-tech/semaphore/mongodb-semaphore-adapter`
+- `noOpSemaphoreProvider` — `eridu-tech/semaphore/no-op-semaphore-adapter`
+- `redisSemaphoreProvider` — `eridu-tech/semaphore/redis-semaphore-adapter`
+- `toSemaphoreProvider` — `eridu-tech/semaphore/to-semaphore-adapter`
 - `semaphoreFactoryResolverProvider` — `eridu-tech/semaphore`
 
 ### Serde

@@ -4,8 +4,10 @@ import { beforeEach, describe, expect, test } from "vitest";
 
 import { EagerContainerAdapter } from "@/di/implementations/adapters/eager-container-adapter/_module-exports.js";
 import { Container } from "@/di/implementations/derivables/_module-exports.js";
-import { KyselySemaphoreAdapter } from "@/semaphore/implementations/adapters/kysely-semaphore-adapter/_module-exports.js";
-import { kyselySemaphoreProvider } from "@/semaphore/implementations/adapters/kysely-semaphore-provider/_module-exports.js";
+import {
+    KyselySemaphoreAdapter,
+    kyselySemaphoreProvider,
+} from "@/semaphore/implementations/adapters/kysely-semaphore-adapter/_module-exports.js";
 
 import type { KyselySemaphoreTables } from "@/semaphore/implementations/adapters/kysely-semaphore-adapter/_module-exports.js";
 

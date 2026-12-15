@@ -10,8 +10,10 @@ import {
 
 import { EagerContainerAdapter } from "@/di/implementations/adapters/eager-container-adapter/_module-exports.js";
 import { Container } from "@/di/implementations/derivables/_module-exports.js";
-import { MongodbSemaphoreAdapter } from "@/semaphore/implementations/adapters/mongodb-semaphore-adapter/_module-exports.js";
-import { mongodbSemaphoreProvider } from "@/semaphore/implementations/adapters/mongodb-semaphore-provider/_module-exports.js";
+import {
+    MongodbSemaphoreAdapter,
+    mongodbSemaphoreProvider,
+} from "@/semaphore/implementations/adapters/mongodb-semaphore-adapter/_module-exports.js";
 import { MongodbServer } from "@/test-utilities/_module.js";
 import { TimeSpan } from "@/time-span/implementations/_module-exports.js";
 
