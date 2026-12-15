@@ -163,6 +163,7 @@ export class SharedLockFactory implements ISharedLockFactory, IInitizable {
                     adapter.refreshReader(key, slotId, ttl),
                 forceRelease: (key) => adapter.forceRelease(key),
                 getState: (key) => adapter.getState(key),
+                removeByPrefix: (prefix) => adapter.removeByPrefix(prefix),
             },
             handleUnexpectedSharedLockAdapterError(),
         );
@@ -198,5 +199,9 @@ export class SharedLockFactory implements ISharedLockFactory, IInitizable {
             serializationId: this.#serializationId,
             defaultRefreshTime: this.#defaultRefreshTime,
         });
+    }
+
+    clear(): Promise<void> {
+        return this.#adapter.removeByPrefix("");
     }
 }

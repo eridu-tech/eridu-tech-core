@@ -2,6 +2,7 @@
  * @module SharedLock
  */
 
+import { removeRedisKeysByPrefix } from "@/redis-utilities/_module.js";
 import { sharedLockFactoryLua } from "@/shared-lock/implementations/adapters/redis-shared-lock-adapter/lua/_module.js";
 import { containsRedisClusterHashTag } from "@/utilities/_module-exports.js";
 import { UnexpectedError } from "@/utilities/errors.js";
@@ -603,6 +604,14 @@ export class RedisSharedLockAdapter implements ISharedLockAdapter, IInitizable {
 
         throw UnexpectedError.create(
             "Invalid ISharedLockAdapterState, expected either the reader field must be defined or the writer field must be defined, but not both.",
+        );
+    }
+
+    async removeByPrefix(prefix: string): Promise<void> {
+        await removeRedisKeysByPrefix(
+            this.#database,
+            prefix,
+            this.#useShardingKey,
         );
     }
 }

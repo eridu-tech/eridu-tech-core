@@ -828,6 +828,17 @@ export class KyselySharedLockAdapter
         return null;
     }
 
+    async removeByPrefix(prefix: string): Promise<void> {
+        if (prefix === "") {
+            await this.#trxCtx.current.deleteFrom("sharedLock").execute();
+            return;
+        }
+        await this.#trxCtx.current
+            .deleteFrom("sharedLock")
+            .where("sharedLock.key", "like", `${prefix}%`)
+            .execute();
+    }
+
     static #toWriterState(
         value: KyselyWriterLockEntry | string | null,
         now: number,

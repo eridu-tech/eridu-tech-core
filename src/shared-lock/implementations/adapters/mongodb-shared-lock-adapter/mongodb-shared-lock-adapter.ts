@@ -2,6 +2,8 @@
  * @module SharedLock
  */
 
+import escapeStringRegexp from "escape-string-regexp";
+
 import { TimeSpan } from "@/time-span/implementations/_module-exports.js";
 import { resolveTransactionAware } from "@/transaction-context/implementations/derivables/_module-exports.js";
 import {
@@ -915,6 +917,28 @@ export class MongodbSharedLockAdapter
 
         throw UnexpectedError.create(
             "Invalid ISharedLockAdapterState, expected either the writer field must be defined, but not both.",
+        );
+    }
+
+    async removeByPrefix(prefix: string): Promise<void> {
+        if (prefix === "") {
+            await this.#collection.deleteMany(
+                {},
+                {
+                    session: this.#trxCtx.transaction ?? undefined,
+                },
+            );
+            return;
+        }
+        await this.#collection.deleteMany(
+            {
+                key: {
+                    $regex: new RegExp(`^${escapeStringRegexp(prefix)}`),
+                },
+            },
+            {
+                session: this.#trxCtx.transaction ?? undefined,
+            },
         );
     }
 }

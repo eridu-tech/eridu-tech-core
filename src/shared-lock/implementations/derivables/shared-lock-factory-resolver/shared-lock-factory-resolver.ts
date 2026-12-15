@@ -109,4 +109,8 @@ export class SharedLockFactoryResolver<TAdapters extends string = string>
     ): ISharedLock {
         return this.use().create(key, settings);
     }
+
+    clear(): Promise<void> {
+        return this.use().clear();
+    }
 }

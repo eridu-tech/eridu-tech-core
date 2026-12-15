@@ -45,4 +45,9 @@ export type ISharedLockFactory = {
      * The `create` method is used to create an instance of {@link ISharedLock | `ISharedLock`}.
      */
     create(key: string, settings: SharedLockFactoryCreateSettings): ISharedLock;
+
+    /**
+     * Removes every shared lock entry.
+     */
+    clear(): Promise<void>;
 };

@@ -195,4 +195,11 @@ export type ISharedLockAdapter = {
      * @returns Promise resolving to the non-expired shared lock state if it exists; otherwise null for missing or expired shared locks
      */
     getState(key: string): Promise<ISharedLockAdapterState | null>;
+
+    /**
+     * Removes every entry whose key starts with `prefix`.
+     *
+     * @param prefix - The key prefix to match.
+     */
+    removeByPrefix(prefix: string): Promise<void>;
 };

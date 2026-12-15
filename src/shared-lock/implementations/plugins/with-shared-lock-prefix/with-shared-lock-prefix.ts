@@ -61,5 +61,12 @@ export function withSharedLockPrefix(
         enhance(instance, "releaseReader", ({ args: [key, ...rest], next }) => {
             return next([withPrefix(key), ...rest]);
         });
+        enhance(
+            instance,
+            "removeByPrefix",
+            ({ args: [key, ...rest], next }) => {
+                return next([withPrefix(key), ...rest]);
+            },
+        );
     };
 }
