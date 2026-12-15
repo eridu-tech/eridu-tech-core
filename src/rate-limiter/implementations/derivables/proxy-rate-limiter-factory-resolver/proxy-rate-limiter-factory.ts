@@ -39,4 +39,8 @@ export class ProxyRateLimiterFactory<
             settings,
         );
     }
+
+    clear(): Promise<void> {
+        return this.#settings.get().use(this.#adapterName).clear();
+    }
 }

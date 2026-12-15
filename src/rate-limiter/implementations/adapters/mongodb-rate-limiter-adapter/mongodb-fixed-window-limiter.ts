@@ -2,6 +2,8 @@
  * @module RateLimiter
  */
 
+import escapeStringRegexp from "escape-string-regexp";
+
 import {
     LIMITER_POLICIES,
     RATE_LIMITER_STATE,
@@ -292,6 +294,24 @@ export class MongodbFixedWindowLimiter implements IRateLimiterAdapter {
     async reset(key: string): Promise<void> {
         await this.#collection.deleteOne(
             { key },
+            { session: this.#trxCtx.transaction ?? undefined },
+        );
+    }
+
+    async removeByPrefix(prefix: string): Promise<void> {
+        if (prefix === "") {
+            await this.#collection.deleteMany(
+                {},
+                { session: this.#trxCtx.transaction ?? undefined },
+            );
+            return;
+        }
+        await this.#collection.deleteMany(
+            {
+                key: {
+                    $regex: new RegExp(`^${escapeStringRegexp(prefix)}`),
+                },
+            },
             { session: this.#trxCtx.transaction ?? undefined },
         );
     }

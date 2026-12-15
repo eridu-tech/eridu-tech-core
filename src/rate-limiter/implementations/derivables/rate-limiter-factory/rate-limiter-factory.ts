@@ -120,6 +120,7 @@ export class RateLimiterFactory implements IRateLimiterFactory, IInitizable {
                 getState: (key) => adapter.getState(key),
                 updateState: (key, limit) => adapter.updateState(key, limit),
                 reset: (key) => adapter.reset(key),
+                removeByPrefix: (prefix) => adapter.removeByPrefix(prefix),
             },
             handleUnexpectedRateLimiterAdapterError(),
         );
@@ -157,5 +158,9 @@ export class RateLimiterFactory implements IRateLimiterFactory, IInitizable {
             onlyError,
             serializationId: this.#serializationId,
         });
+    }
+
+    clear(): Promise<void> {
+        return this.#adapter.removeByPrefix("");
     }
 }

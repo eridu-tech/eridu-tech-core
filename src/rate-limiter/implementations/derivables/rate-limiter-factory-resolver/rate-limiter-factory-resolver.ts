@@ -111,4 +111,8 @@ export class RateLimiterFactoryResolver<TAdapters extends string = string>
     ): IRateLimiter {
         return this.use().create(key, settings);
     }
+
+    clear(): Promise<void> {
+        return this.use().clear();
+    }
 }

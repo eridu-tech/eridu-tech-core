@@ -61,4 +61,11 @@ export type IRateLimiterAdapter = {
      * @param key - Key of the rate limiter to clear
      */
     reset(key: string): Promise<void>;
+
+    /**
+     * Removes every entry whose key starts with `prefix`.
+     *
+     * @param prefix - The key prefix to match.
+     */
+    removeByPrefix(prefix: string): Promise<void>;
 };
