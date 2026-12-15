@@ -6,35 +6,23 @@ import type { ISerde } from "@/serde/contracts/serde.contract.js";
 import type { OneOrMore } from "@/utilities/_module-exports.js";
 
 /**
- * Base structure for serialized values with version tracking.
- * Enables safe deserialization with schema evolution support.
- *
- * All serialized values should include a version field to handle migration
- * as serialization formats evolve.
+ * Base shape for versioned serialized values.
  *
  * IMPORT_PATH: `"eridu-tech/serde/contracts"`
  * @group Contracts
  */
 export type SerializedValueBase = {
     /**
-     * Version identifier for the serialization format.
-     * Used to determine which deserializer/decoder to apply during deserialization.
-     * Can be numeric (e.g., 1, 2, 3) or string (e.g., "1.0", "2.1").
+     * The serialization format version.
      */
     version: string | number;
 };
 
 /**
- * Custom serialization transformer for specialized handling of non-class objects.
- * Provides type detection, serialization, and deserialization logic for custom types.
+ * Custom serializer and deserializer for a specific type.
  *
- * Use transformers for:
- * - Built-in types with special serialization rules (e.g., Date, Map, Set)
- * - Domain objects without class definitions
- * - Values requiring custom transformation logic
- *
- * @template TDeserializedValue - The runtime/decoded type
- * @template TSerializedValue - The serialized/encoded representation type
+ * @typeParam TDeserializedValue - The runtime value type.
+ * @typeParam TSerializedValue - The serialized representation type.
  *
  * IMPORT_PATH: `"eridu-tech/serde/contracts"`
  * @group Contracts
@@ -44,55 +32,44 @@ export type ISerdeTransformer<
     TSerializedValue extends SerializedValueBase,
 > = {
     /**
-     * Name(s) for identifying this transformer in serialized output.
-     * Used to route deserialized data to the correct transformer.
-     * Can be a single name or array of aliases.
+     * Name(s) identifying this transformer.
      */
     name: OneOrMore<string>;
 
     /**
-     * Type guard checking if a value matches this transformer's type.
-     * Used during serialization to determine which transformer to apply.
+     * Checks whether a value should use this transformer.
      *
-     * @param value - The value to check
-     * @returns True if value should be serialized by this transformer, false otherwise
+     * @param value - The value to check.
+     * @returns Whether the transformer applies to the value.
      */
     isApplicable(value: unknown): value is TDeserializedValue;
 
     /**
-     * Deserializes a value from the serialized format to runtime format.
-     *
-     * @param serializedValue - The value in serialized format
-     * @returns The value in deserialized/runtime format
+     * Converts a serialized value back to its runtime type.
      */
     deserialize(serializedValue: TSerializedValue): TDeserializedValue;
 
     /**
-     * Serializes a value from runtime format to the serialized format.
-     *
-     * @param deserializedValue - The value in deserialized/runtime format
-     * @returns The value in serialized format (must include version field)
+     * Converts a runtime value to its serialized representation.
      */
     serialize(deserializedValue: TDeserializedValue): TSerializedValue;
 };
 
 /**
- * Registration interface for Custom serialization and deserialization transformers.
- * Use this interface to register custom logic for classes and objects that require special serialization handling.
+ * Registers custom serde transformers.
  *
  * IMPORT_PATH: `"eridu-tech/serde/contracts"`
  * @group Contracts
  */
 export interface ISerdeRegister {
     /**
-     * Registers a custom transformer for arbitrary serialization and deserialization logic.
-     * Use this for non-class objects or special serialization behavior.
+     * Registers a custom transformer with an optional name prefix.
      *
-     * @template TCustomDeserialized - The deserialized (runtime) type
-     * @template TCustomSerialized - The serialized representation type
-     * @param transformer - Transformer implementing ISerdeTransformer interface
-     * @param prefix - Optional name prefix(es) for distinguishing this transformer in serialized output
-     * @returns this for method chaining
+     * @typeParam TCustomDeserialized - The runtime value type.
+     * @typeParam TCustomSerialized - The serialized representation type.
+     * @param transformer - The transformer to register.
+     * @param prefix - Optional name prefix(es) for the transformer.
+     * @returns This instance for chaining.
      */
     registerCustom<
         TCustomDeserialized,
@@ -104,20 +81,9 @@ export interface ISerdeRegister {
 }
 
 /**
- * Flexible serde contract combining plain data serialization with custom class/transformer support.
- * Provides the broadest serialization capabilities: works with plain objects, custom classes, and transformers.
+ * An {@link ISerde} that also supports registering custom transformers.
  *
- * Extends ISerde with registration capabilities for:
- * - Custom classes implementing ISerializable
- * - Arbitrary transformers for special types
- *
- * Useful for applications needing:
- * - Server state serialization with typed classes
- * - Configuration files with custom objects
- * - Event payload serialization with class instances
- * - Domain-driven design with entity serialization
- *
- * @template TSerializedValue - The serialized format (JSON, binary, etc., defaults to unknown)
+ * @typeParam TSerializedValue - The serialized format.
  *
  * IMPORT_PATH: `"eridu-tech/serde/contracts"`
  * @group Contracts

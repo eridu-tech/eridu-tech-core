@@ -3,7 +3,7 @@ import { Kysely, SqliteDialect } from "kysely";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 
 import { withPlugin } from "@/middleware/implementations/_module-exports.js";
-import { SuperJsonSerde } from "@/serde/implementations/super-json-serde/_module-exports.js";
+import { SuperJsonSerde } from "@/serde/implementations/adapters/super-json-serde/_module-exports.js";
 import {
     SHARED_LOCK_STATE,
     UnableToAcquireWriterLockError,

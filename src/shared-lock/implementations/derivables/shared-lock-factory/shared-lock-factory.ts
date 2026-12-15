@@ -5,7 +5,7 @@
 import { v4 } from "uuid";
 
 import { withPlugin } from "@/middleware/implementations/_module-exports.js";
-import { NoOpSerde } from "@/serde/implementations/no-op-serde/_module-exports.js";
+import { NoOpSerde } from "@/serde/implementations/adapters/no-op-serde/_module-exports.js";
 import { handleUnexpectedSharedLockAdapterError } from "@/shared-lock/implementations/derivables/shared-lock-factory/handle-unexpected-shared-lock-adapter-error.js";
 import { SharedLockSerdeTransformer } from "@/shared-lock/implementations/derivables/shared-lock-factory/shared-lock-serde-transformer.js";
 import { SharedLock } from "@/shared-lock/implementations/derivables/shared-lock-factory/shared-lock.js";

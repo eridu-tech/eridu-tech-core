@@ -3,7 +3,7 @@
  */
 
 /**
- * The error occurs when a value is unable to be serialized.
+ * Thrown when a value cannot be serialized.
  *
  * IMPORT_PATH: `"eridu-tech/serde/contracts"`
  * @group Errors
@@ -17,8 +17,8 @@ export class UnableToSerializeSerdeError extends Error {
     }
 
     /**
-     * Note: Do not instantiate `UnableToSerializeSerdeError` directly via the constructor. Use the static `create()` factory method instead.
-     * The constructor remains public only to maintain compatibility with errorPolicy types and prevent type errors.
+     * Use {@link UnableToSerializeSerdeError.create} instead.
+     *
      * @internal
      */
     constructor(message: string, cause?: unknown) {
@@ -28,7 +28,7 @@ export class UnableToSerializeSerdeError extends Error {
 }
 
 /**
- * The error occurs when a value is unable to be deserialized.
+ * Thrown when a value cannot be deserialized.
  *
  * IMPORT_PATH: `"eridu-tech/serde/contracts"`
  * @group Errors
@@ -42,8 +42,8 @@ export class UnableToDeserializeSerdeError extends Error {
     }
 
     /**
-     * Note: Do not instantiate `UnableToDeserializeSerdeError` directly via the constructor. Use the static `create()` factory method instead.
-     * The constructor remains public only to maintain compatibility with errorPolicy types and prevent type errors.
+     * Use {@link UnableToDeserializeSerdeError.create} instead.
+     *
      * @internal
      */
     constructor(message: string, cause?: unknown) {
@@ -53,6 +53,8 @@ export class UnableToDeserializeSerdeError extends Error {
 }
 
 /**
+ * All serde error classes.
+ *
  * IMPORT_PATH: `"eridu-tech/serde/contracts"`
  * @group Errors
  */
@@ -62,6 +64,8 @@ export const SERDE_ERRORS = {
 } as const;
 
 /**
+ * Union of all serde errors.
+ *
  * IMPORT_PATH: `"eridu-tech/serde/contracts"`
  * @group Errors
  */
@@ -69,6 +73,8 @@ export type AllSerdeErrors =
     UnableToSerializeSerdeError | UnableToDeserializeSerdeError;
 
 /**
+ * Checks whether a value is a serde error.
+ *
  * IMPORT_PATH: `"eridu-tech/serde/contracts"`
  * @group Errors
  */

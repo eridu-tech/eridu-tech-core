@@ -2,7 +2,7 @@
  * @module Serde
  */
 
-import { SuperJsonSerde } from "@/serde/implementations/super-json-serde/super-json-serde.js";
+import { SuperJsonSerde } from "@/serde/implementations/adapters/super-json-serde/super-json-serde.js";
 
 import type {
     EnhancerSetting,

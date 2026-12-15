@@ -8,7 +8,7 @@ import { NoOpFileUrlAdapter } from "@/file-storage/implementations/adapters/sign
 import { FileStorageResolver } from "@/file-storage/implementations/derivables/file-storage-resolver/file-storage-resolver.js";
 import { ProxyFileStorageResolver } from "@/file-storage/implementations/derivables/proxy-file-storage-resolver/proxy-file-storage-resolver.js";
 import { fileStorageSerdeTestSuite } from "@/file-storage/implementations/test-utilities/_module-exports.js";
-import { SuperJsonSerde } from "@/serde/implementations/super-json-serde/_module-exports.js";
+import { SuperJsonSerde } from "@/serde/implementations/adapters/super-json-serde/_module-exports.js";
 
 import type { Mock } from "vitest";
 

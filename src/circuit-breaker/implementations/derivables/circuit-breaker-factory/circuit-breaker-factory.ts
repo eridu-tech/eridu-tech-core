@@ -7,7 +7,7 @@ import { CircuitBreakerSerdeTransformer } from "@/circuit-breaker/implementation
 import { CircuitBreaker } from "@/circuit-breaker/implementations/derivables/circuit-breaker-factory/circuit-breaker.js";
 import { handleUnexpectedCircuitBreakerAdapterError } from "@/circuit-breaker/implementations/derivables/circuit-breaker-factory/handle-unexpected-circuit-breaker-adapter-error.js";
 import { withPlugin } from "@/middleware/implementations/_module-exports.js";
-import { NoOpSerde } from "@/serde/implementations/no-op-serde/_module-exports.js";
+import { NoOpSerde } from "@/serde/implementations/adapters/no-op-serde/_module-exports.js";
 import { TimeSpan } from "@/time-span/implementations/_module-exports.js";
 import {
     CORE,

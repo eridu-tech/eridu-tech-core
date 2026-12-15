@@ -6,32 +6,21 @@
 import { UnableToDeserializeSerdeError } from "@/serde/contracts/serde.errors.js";
 
 /**
- * Deserializer contract for converting serialized data back to runtime values.
- * Transforms a serialized format (usually JSON-compatible) to runtime objects.
+ * Converts serialized data back into runtime values.
  *
- * Difference from ICodec (Decoder):
- * - Deserializer: Works with arbitrary plain data (no custom class instances)
- * - Decoder: Can be specialized for specific types
- *
- * Common use cases:
- * - Parse JSON from API requests into runtime objects
- * - Reconstruct data structures from stored serialized data
- * - Process incoming network data
- *
- * @template TSerializedValue - The serialized input format (usually JSON-compatible, defaults to unknown)
+ * @typeParam TSerializedValue - The serialized input format.
  *
  * IMPORT_PATH: `"eridu-tech/serde/contracts"`
  * @group Contracts
  */
 export type IDeserializer<TSerializedValue = unknown> = {
     /**
-     * Deserializes the given serialized value into a runtime value.
-     * Converts from storage/transmission format back to usable runtime objects.
+     * Deserializes a serialized value.
      *
-     * @template TValue - The type of value being deserialized to
-     * @param serializedValue - The serialized representation to deserialize
-     * @returns The deserialized runtime value
-     * @throws {UnableToDeserializeSerdeError} If deserialization fails (invalid format, type mismatch, etc.)
+     * @typeParam TValue - The deserialized value type.
+     * @param serializedValue - The serialized value.
+     * @returns The deserialized value.
+     * @throws {UnableToDeserializeSerdeError} When deserialization fails.
      */
     deserialize<TValue>(serializedValue: TSerializedValue): TValue;
 };

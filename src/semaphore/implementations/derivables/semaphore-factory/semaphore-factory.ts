@@ -8,7 +8,7 @@ import { withPlugin } from "@/middleware/implementations/_module-exports.js";
 import { handleUnexpectedSemaphoreAdapterError } from "@/semaphore/implementations/derivables/semaphore-factory/handle-unexpected-semaphore-adapter-error.js";
 import { SemaphoreSerdeTransformer } from "@/semaphore/implementations/derivables/semaphore-factory/semaphore-serde-transformer.js";
 import { Semaphore } from "@/semaphore/implementations/derivables/semaphore-factory/semaphore.js";
-import { NoOpSerde } from "@/serde/implementations/no-op-serde/_module-exports.js";
+import { NoOpSerde } from "@/serde/implementations/adapters/no-op-serde/_module-exports.js";
 import { TimeSpan } from "@/time-span/implementations/_module-exports.js";
 import {
     callInvocable,

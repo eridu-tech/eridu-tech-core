@@ -2,7 +2,7 @@
  * @module Serde
  */
 
-import { NoOpSerde } from "@/serde/implementations/no-op-serde/no-op-serde.js";
+import { NoOpSerde } from "@/serde/implementations/adapters/no-op-serde/no-op-serde.js";
 
 import type { ProviderFactory } from "@/di/contracts/_module-exports.js";
 

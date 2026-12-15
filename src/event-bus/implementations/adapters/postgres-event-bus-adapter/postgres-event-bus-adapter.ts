@@ -7,7 +7,7 @@ import { EventEmitter } from "eventemitter3";
 import {
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
     SuperJsonSerde,
-} from "@/serde/implementations/super-json-serde/_module-exports.js";
+} from "@/serde/implementations/adapters/super-json-serde/_module-exports.js";
 import { TransactionContext } from "@/transaction-context/implementations/derivables/_module-exports.js";
 import { callInvocable } from "@/utilities/_module-exports.js";
 import { UnexpectedError } from "@/utilities/errors.js";

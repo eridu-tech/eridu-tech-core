@@ -12,7 +12,7 @@ import { EagerContainerAdapter } from "@/di/implementations/adapters/eager-conta
 import { Container } from "@/di/implementations/derivables/_module-exports.js";
 import { MongodbEventBusAdapter } from "@/event-bus/implementations/adapters/mongodb-event-bus-adapter/_module-exports.js";
 import { mongodbEventBusProvider } from "@/event-bus/implementations/adapters/mongodb-event-bus-provider/_module-exports.js";
-import { SuperJsonSerde } from "@/serde/implementations/super-json-serde/_module-exports.js";
+import { SuperJsonSerde } from "@/serde/implementations/adapters/super-json-serde/_module-exports.js";
 import { MongodbServer } from "@/test-utilities/_module.js";
 import { TimeSpan } from "@/time-span/implementations/_module-exports.js";
 

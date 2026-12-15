@@ -13,7 +13,7 @@ import { EagerContainerAdapter } from "@/di/implementations/adapters/eager-conta
 import { Container } from "@/di/implementations/derivables/_module-exports.js";
 import { RedisEventBusAdapter } from "@/event-bus/implementations/adapters/redis-event-bus-adapter/_module-exports.js";
 import { redisEventBusProvider } from "@/event-bus/implementations/adapters/redis-event-bus-provider/_module-exports.js";
-import { SuperJsonSerde } from "@/serde/implementations/super-json-serde/_module-exports.js";
+import { SuperJsonSerde } from "@/serde/implementations/adapters/super-json-serde/_module-exports.js";
 import { TimeSpan } from "@/time-span/implementations/_module-exports.js";
 
 import type { StartedRedisContainer } from "@testcontainers/redis";

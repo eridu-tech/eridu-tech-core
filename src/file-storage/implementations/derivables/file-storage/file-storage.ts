@@ -7,7 +7,7 @@ import { FileStorageBase } from "@/file-storage/implementations/derivables/file-
 import { File } from "@/file-storage/implementations/derivables/file-storage/file.js";
 import { handleUnexpectedFileStorageAdapterError } from "@/file-storage/implementations/derivables/file-storage/handle-unexpected-file-storage-adapter-error.js";
 import { withPlugin } from "@/middleware/implementations/_module-exports.js";
-import { NoOpSerde } from "@/serde/implementations/no-op-serde/_module-exports.js";
+import { NoOpSerde } from "@/serde/implementations/adapters/no-op-serde/_module-exports.js";
 import {
     CORE,
     resolveOneOrMore,
