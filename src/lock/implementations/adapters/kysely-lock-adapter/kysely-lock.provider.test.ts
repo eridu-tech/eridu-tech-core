@@ -4,8 +4,10 @@ import { beforeEach, describe, expect, test } from "vitest";
 
 import { EagerContainerAdapter } from "@/di/implementations/adapters/eager-container-adapter/_module-exports.js";
 import { Container } from "@/di/implementations/derivables/_module-exports.js";
-import { KyselyLockAdapter } from "@/lock/implementations/adapters/kysely-lock-adapter/_module-exports.js";
-import { kyselyLockProvider } from "@/lock/implementations/adapters/kysely-lock-provider/_module-exports.js";
+import {
+    KyselyLockAdapter,
+    kyselyLockProvider,
+} from "@/lock/implementations/adapters/kysely-lock-adapter/_module-exports.js";
 
 import type { KyselyLockTables } from "@/lock/implementations/adapters/kysely-lock-adapter/_module-exports.js";
 

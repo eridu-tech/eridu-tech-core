@@ -67,12 +67,12 @@ The following provider functions are available. Resolver providers are exported 
 
 ### Lock
 
-- `kyselyLockProvider` — `eridu-tech/lock/kysely-lock-provider`
-- `memoryLockProvider` — `eridu-tech/lock/memory-lock-provider`
-- `mongodbLockProvider` — `eridu-tech/lock/mongodb-lock-provider`
-- `noOpLockProvider` — `eridu-tech/lock/no-op-lock-provider`
-- `redisLockProvider` — `eridu-tech/lock/redis-lock-provider`
-- `toLockProvider` — `eridu-tech/lock/to-lock-provider`
+- `kyselyLockProvider` — `eridu-tech/lock/kysely-lock-adapter`
+- `memoryLockProvider` — `eridu-tech/lock/memory-lock-adapter`
+- `mongodbLockProvider` — `eridu-tech/lock/mongodb-lock-adapter`
+- `noOpLockProvider` — `eridu-tech/lock/no-op-lock-adapter`
+- `redisLockProvider` — `eridu-tech/lock/redis-lock-adapter`
+- `toLockProvider` — `eridu-tech/lock/to-lock-adapter`
 - `lockFactoryResolverProvider` — `eridu-tech/lock`
 
 ### Log

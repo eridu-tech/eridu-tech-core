@@ -3,8 +3,10 @@ import { beforeEach, describe, expect, test } from "vitest";
 
 import { EagerContainerAdapter } from "@/di/implementations/adapters/eager-container-adapter/_module-exports.js";
 import { Container } from "@/di/implementations/derivables/_module-exports.js";
-import { RedisLockAdapter } from "@/lock/implementations/adapters/redis-lock-adapter/_module-exports.js";
-import { redisLockProvider } from "@/lock/implementations/adapters/redis-lock-provider/_module-exports.js";
+import {
+    RedisLockAdapter,
+    redisLockProvider,
+} from "@/lock/implementations/adapters/redis-lock-adapter/_module-exports.js";
 
 describe(
     "function: redisLockProvider",

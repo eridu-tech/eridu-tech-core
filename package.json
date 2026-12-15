@@ -567,30 +567,6 @@
             "types": "./dist/lock/implementations/adapters/to-lock-adapter/_module-exports.d.ts",
             "import": "./dist/lock/implementations/adapters/to-lock-adapter/_module-exports.js"
         },
-        "./lock/kysely-lock-provider": {
-            "types": "./dist/lock/implementations/adapters/kysely-lock-provider/_module-exports.d.ts",
-            "import": "./dist/lock/implementations/adapters/kysely-lock-provider/_module-exports.js"
-        },
-        "./lock/memory-lock-provider": {
-            "types": "./dist/lock/implementations/adapters/memory-lock-provider/_module-exports.d.ts",
-            "import": "./dist/lock/implementations/adapters/memory-lock-provider/_module-exports.js"
-        },
-        "./lock/mongodb-lock-provider": {
-            "types": "./dist/lock/implementations/adapters/mongodb-lock-provider/_module-exports.d.ts",
-            "import": "./dist/lock/implementations/adapters/mongodb-lock-provider/_module-exports.js"
-        },
-        "./lock/no-op-lock-provider": {
-            "types": "./dist/lock/implementations/adapters/no-op-lock-provider/_module-exports.d.ts",
-            "import": "./dist/lock/implementations/adapters/no-op-lock-provider/_module-exports.js"
-        },
-        "./lock/redis-lock-provider": {
-            "types": "./dist/lock/implementations/adapters/redis-lock-provider/_module-exports.d.ts",
-            "import": "./dist/lock/implementations/adapters/redis-lock-provider/_module-exports.js"
-        },
-        "./lock/to-lock-provider": {
-            "types": "./dist/lock/implementations/adapters/to-lock-provider/_module-exports.d.ts",
-            "import": "./dist/lock/implementations/adapters/to-lock-provider/_module-exports.js"
-        },
         "./log": {
             "types": "./dist/log/implementations/derivables/_module-exports.d.ts",
             "import": "./dist/log/implementations/derivables/_module-exports.js"

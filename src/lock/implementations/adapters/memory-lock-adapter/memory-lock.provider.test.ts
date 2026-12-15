@@ -2,11 +2,13 @@ import { beforeEach, describe, expect, test } from "vitest";
 
 import { EagerContainerAdapter } from "@/di/implementations/adapters/eager-container-adapter/_module-exports.js";
 import { Container } from "@/di/implementations/derivables/_module-exports.js";
-import { NoOpLockAdapter } from "@/lock/implementations/adapters/no-op-lock-adapter/_module-exports.js";
-import { noOpLockProvider } from "@/lock/implementations/adapters/no-op-lock-provider/_module-exports.js";
+import {
+    MemoryLockAdapter,
+    memoryLockProvider,
+} from "@/lock/implementations/adapters/memory-lock-adapter/_module-exports.js";
 
 describe(
-    "function: noOpLockProvider",
+    "function: memoryLockProvider",
     { tags: ["Memory", "Implementations", "Lock"] },
     () => {
         let container: Container;
@@ -17,14 +19,15 @@ describe(
             });
         });
 
-        test("Should register and resolve a no-op lock adapter", async () => {
-            const { noOpLock } = container.registerProvider(noOpLockProvider());
+        test("Should register and resolve a memory lock adapter", async () => {
+            const { memoryLock } =
+                container.registerProvider(memoryLockProvider());
 
             await container.init();
 
-            const adapter = container.resolveOrFail(noOpLock);
+            const adapter = container.resolveOrFail(memoryLock);
 
-            expect(adapter).toBeInstanceOf(NoOpLockAdapter);
+            expect(adapter).toBeInstanceOf(MemoryLockAdapter);
             expect(await adapter.acquire("key", "lockId", null)).toBe(true);
 
             await container.deInit();
