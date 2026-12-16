@@ -35,10 +35,8 @@ import type {
 } from "@/di/contracts/_module-exports.js";
 import type {
     EmptyObj,
-    InvocableFn,
     Lazyable,
     OneOrMore,
-    Promisable,
 } from "@/utilities/_module-exports.js";
 
 /**
@@ -55,6 +53,14 @@ export type ContainerSettings = {
 };
 
 /**
+ * @internal
+ */
+type ContainerListenerEntry = {
+    deps: ToTokenDeps;
+    listener: IContainerListener;
+};
+
+/**
  * Adapter-based DI container.
  *
  * Delegates registration and resolution to the configured adapter.
@@ -64,12 +70,8 @@ export type ContainerSettings = {
  */
 export class Container implements IContainer {
     readonly #adapter: IContainerAdapter;
-    readonly #onAfterInitListeners = new Set<InvocableFn<[], Promisable<void>>>(
-        [],
-    );
-    readonly #onBeforeDeInitListeners = new Set<
-        InvocableFn<[], Promisable<void>>
-    >([]);
+    readonly #onAfterInitListeners = new Set<ContainerListenerEntry>();
+    readonly #onBeforeDeInitListeners = new Set<ContainerListenerEntry>();
     readonly #forbiddenTokens = new Set<DiToken>();
 
     #hasInitialized = false;
@@ -161,16 +163,15 @@ export class Container implements IContainer {
         return false;
     }
 
-    #resolveListener<TDeps extends Deps>(
-        deps: ToTokenDeps<TDeps>,
-        listener: IContainerListener<TDeps>,
-    ): InvocableFn<[], Promisable<void>> {
-        return async () => {
+    async #callListeners(
+        listeners: Set<ContainerListenerEntry>,
+    ): Promise<void> {
+        for (const { deps, listener } of listeners) {
             if (this.#hasAtLeastOneForbiddenDeps(deps)) {
-                return;
+                continue;
             }
-            return callInvocable(listener, await this.#getDeps(deps));
-        };
+            await callInvocable(listener, await this.#getDeps(deps));
+        }
     }
 
     #onAfterInit<TDeps extends Deps>(
@@ -178,9 +179,10 @@ export class Container implements IContainer {
         listeners: OneOrMore<IContainerListener<TDeps>>,
     ): void {
         for (const listener of resolveOneOrMore(listeners)) {
-            this.#onAfterInitListeners.add(
-                this.#resolveListener(deps, listener),
-            );
+            this.#onAfterInitListeners.add({
+                deps,
+                listener: listener as IContainerListener,
+            });
         }
     }
 
@@ -209,9 +211,10 @@ export class Container implements IContainer {
         listeners: OneOrMore<IContainerListener<TDeps>>,
     ): void {
         for (const listener of resolveOneOrMore(listeners)) {
-            this.#onBeforeDeInitListeners.add(
-                this.#resolveListener(deps, listener),
-            );
+            this.#onBeforeDeInitListeners.add({
+                deps,
+                listener: listener as IContainerListener,
+            });
         }
     }
 
@@ -375,11 +378,11 @@ export class Container implements IContainer {
         const forked = new Container({
             adapter: this.#adapter.fork(),
         });
-        for (const listener of this.#onAfterInitListeners) {
-            forked.#onAfterInitListeners.add(listener);
+        for (const entry of this.#onAfterInitListeners) {
+            forked.#onAfterInitListeners.add(entry);
         }
-        for (const listener of this.#onBeforeDeInitListeners) {
-            forked.#onBeforeDeInitListeners.add(listener);
+        for (const entry of this.#onBeforeDeInitListeners) {
+            forked.#onBeforeDeInitListeners.add(entry);
         }
         for (const token of this.#forbiddenTokens) {
             forked.#forbiddenTokens.add(token);
@@ -395,9 +398,7 @@ export class Container implements IContainer {
 
         this.#adapter.init?.();
 
-        for (const listener of this.#onAfterInitListeners) {
-            await listener();
-        }
+        await this.#callListeners(this.#onAfterInitListeners);
         this.#onAfterInitListeners.clear();
     }
 
@@ -411,9 +412,7 @@ export class Container implements IContainer {
         }
         this.#hasDeInitialized = true;
 
-        for (const listener of this.#onBeforeDeInitListeners) {
-            await listener();
-        }
+        await this.#callListeners(this.#onBeforeDeInitListeners);
 
         this.#adapter.deInit();
         this.#onBeforeDeInitListeners.clear();
