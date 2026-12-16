@@ -7,7 +7,7 @@ import { RedisSharedLockAdapter } from "@/shared-lock/implementations/adapters/r
 import type {
     EnhancerSetting,
     ProviderFactory,
-    WithTokenDeps,
+    ToTokenDeps,
 } from "@/di/contracts/_module-exports.js";
 import type { RedisSharedLockAdapterSettings } from "@/shared-lock/implementations/adapters/redis-shared-lock-adapter/redis-shared-lock-adapter.js";
 
@@ -18,10 +18,10 @@ import type { RedisSharedLockAdapterSettings } from "@/shared-lock/implementatio
  *
  * @group Implementations
  */
-export type RedisSharedLockProviderSettings = WithTokenDeps<
-    RedisSharedLockAdapterSettings,
-    "database"
+export type RedisSharedLockProviderSettings = ToTokenDeps<
+    Pick<RedisSharedLockAdapterSettings, "database">
 > &
+    Omit<RedisSharedLockAdapterSettings, "database"> &
     EnhancerSetting<RedisSharedLockAdapter>;
 
 /**

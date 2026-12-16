@@ -8,7 +8,7 @@ import type { RedisCacheAdapterSettings } from "@/cache/implementations/adapters
 import type {
     EnhancerSetting,
     ProviderFactory,
-    WithTokenDeps,
+    ToTokenDeps,
 } from "@/di/contracts/_module-exports.js";
 
 /**
@@ -20,10 +20,10 @@ import type {
  *
  * @group Implementations
  */
-export type RedisCacheProviderSettings<TType = unknown> = WithTokenDeps<
-    RedisCacheAdapterSettings,
-    "database" | "serde"
+export type RedisCacheProviderSettings<TType = unknown> = ToTokenDeps<
+    Pick<RedisCacheAdapterSettings, "database" | "serde">
 > &
+    Omit<RedisCacheAdapterSettings, "database" | "serde"> &
     EnhancerSetting<RedisCacheAdapter<TType>>;
 
 /**

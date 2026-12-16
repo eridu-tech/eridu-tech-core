@@ -7,7 +7,7 @@ import { ProxyHttpReq } from "@/http-router/implementations/derivables/proxy-htt
 import type {
     EnhancerSetting,
     ProviderFactory,
-    WithTokenDeps,
+    ToTokenDeps,
 } from "@/di/contracts/_module-exports.js";
 import type { IExecutionContext } from "@/execution-context/contracts/_module-exports.js";
 import type {
@@ -27,7 +27,7 @@ import type {
  * IMPORT_PATH: `"eridu-tech/http-router"`
  * @group Derivables
  */
-export type HttpReqProviderSettings = WithTokenDeps<{
+export type HttpReqProviderSettings = ToTokenDeps<{
     executionContext: IExecutionContext;
     httpRouter: IHttpRouter;
     httpReq: IHttpReq;

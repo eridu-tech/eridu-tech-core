@@ -7,7 +7,7 @@ import { KyselySemaphoreAdapter } from "@/semaphore/implementations/adapters/kys
 import type {
     EnhancerSetting,
     ProviderFactory,
-    WithTokenDeps,
+    ToTokenDeps,
 } from "@/di/contracts/_module-exports.js";
 import type { KyselySemaphoreAdapterSettings } from "@/semaphore/implementations/adapters/kysely-semaphore-adapter/kysely-semaphore-adapter.js";
 
@@ -18,10 +18,10 @@ import type { KyselySemaphoreAdapterSettings } from "@/semaphore/implementations
  *
  * @group Implementations
  */
-export type KyselySemaphoreProviderSettings = WithTokenDeps<
-    KyselySemaphoreAdapterSettings,
-    "database"
+export type KyselySemaphoreProviderSettings = ToTokenDeps<
+    Pick<KyselySemaphoreAdapterSettings, "database">
 > &
+    Omit<KyselySemaphoreAdapterSettings, "database"> &
     EnhancerSetting<KyselySemaphoreAdapter>;
 
 /**

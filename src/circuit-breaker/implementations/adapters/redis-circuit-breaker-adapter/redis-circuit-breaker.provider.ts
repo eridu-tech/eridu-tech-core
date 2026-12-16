@@ -8,7 +8,7 @@ import type { RedisCircuitBreakerAdapterSettings } from "@/circuit-breaker/imple
 import type {
     EnhancerSetting,
     ProviderFactory,
-    WithTokenDeps,
+    ToTokenDeps,
 } from "@/di/contracts/_module-exports.js";
 
 /**
@@ -18,10 +18,10 @@ import type {
  *
  * @group Implementations
  */
-export type RedisCircuitBreakerProviderSettings = WithTokenDeps<
-    RedisCircuitBreakerAdapterSettings,
-    "database"
+export type RedisCircuitBreakerProviderSettings = ToTokenDeps<
+    Pick<RedisCircuitBreakerAdapterSettings, "database">
 > &
+    Omit<RedisCircuitBreakerAdapterSettings, "database"> &
     EnhancerSetting<RedisCircuitBreakerAdapter>;
 
 /**

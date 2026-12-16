@@ -7,7 +7,7 @@ import { S3FileStorageAdapter } from "@/file-storage/implementations/adapters/s3
 import type {
     EnhancerSetting,
     ProviderFactory,
-    WithTokenDeps,
+    ToTokenDeps,
 } from "@/di/contracts/_module-exports.js";
 import type { S3FileStorageAdapterSettings } from "@/file-storage/implementations/adapters/s3-file-storage-adapter/s3-file-storage-adapter.js";
 
@@ -18,10 +18,10 @@ import type { S3FileStorageAdapterSettings } from "@/file-storage/implementation
  *
  * @group Implementations
  */
-export type S3FileStorageProviderSettings = WithTokenDeps<
-    S3FileStorageAdapterSettings,
-    "client"
+export type S3FileStorageProviderSettings = ToTokenDeps<
+    Pick<S3FileStorageAdapterSettings, "client">
 > &
+    Omit<S3FileStorageAdapterSettings, "client"> &
     EnhancerSetting<S3FileStorageAdapter>;
 
 /**

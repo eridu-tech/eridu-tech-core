@@ -7,7 +7,7 @@ import { MongodbEventBusAdapter } from "@/event-bus/implementations/adapters/mon
 import type {
     EnhancerSetting,
     ProviderFactory,
-    WithTokenDeps,
+    ToTokenDeps,
 } from "@/di/contracts/_module-exports.js";
 import type { MongodbEventBusAdapterSettings } from "@/event-bus/implementations/adapters/mongodb-event-bus-adapter/mongodb-event-bus-adapter.js";
 
@@ -19,10 +19,10 @@ import type { MongodbEventBusAdapterSettings } from "@/event-bus/implementations
  *
  * @group Implementations
  */
-export type MongodbEventBusProviderSettings = WithTokenDeps<
-    MongodbEventBusAdapterSettings,
-    "database" | "serde"
+export type MongodbEventBusProviderSettings = ToTokenDeps<
+    Pick<MongodbEventBusAdapterSettings, "database" | "serde">
 > &
+    Omit<MongodbEventBusAdapterSettings, "database" | "serde"> &
     EnhancerSetting<MongodbEventBusAdapter>;
 
 /**

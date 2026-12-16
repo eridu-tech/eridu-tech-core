@@ -7,9 +7,9 @@ import { Db } from "mongodb";
 import type { MongoClient } from "mongodb";
 
 import type {
+    DiToken,
     EnhancerSetting,
     ProviderFactory,
-    WithTokenDeps,
 } from "@/di/contracts/_module-exports.js";
 
 /**
@@ -19,21 +19,17 @@ import type {
  *
  * @group Implementations
  */
-export type MongodbDbProviderSettings = WithTokenDeps<
-    {
-        /**
-         * The MongoDB client used to create the database.
-         */
-        mongodb: MongoClient;
+export type MongodbDbProviderSettings = {
+    /**
+     * The MongoDB client used to create the database.
+     */
+    mongodb: DiToken<MongoClient>;
 
-        /**
-         * The name of the database.
-         */
-        databaseName: string;
-    },
-    "mongodb"
-> &
-    EnhancerSetting<Db>;
+    /**
+     * The name of the database.
+     */
+    databaseName: string;
+} & EnhancerSetting<Db>;
 
 /**
  * The tokens exposed by {@link mongodbDbProvider}.

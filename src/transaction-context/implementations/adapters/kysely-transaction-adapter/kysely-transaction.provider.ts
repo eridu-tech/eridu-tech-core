@@ -7,7 +7,7 @@ import { KyselyTransactionAdapter } from "@/transaction-context/implementations/
 import type {
     EnhancerSetting,
     ProviderFactory,
-    WithTokenDeps,
+    ToTokenDeps,
 } from "@/di/contracts/_module-exports.js";
 import type { KyselyTransactionAdapterSettings } from "@/transaction-context/implementations/adapters/kysely-transaction-adapter/_module-exports.js";
 
@@ -18,10 +18,10 @@ import type { KyselyTransactionAdapterSettings } from "@/transaction-context/imp
  *
  * @group Implementations
  */
-export type KyselyTransactionProviderSettings<TDatabase = any> = WithTokenDeps<
-    KyselyTransactionAdapterSettings<TDatabase>,
-    "database"
+export type KyselyTransactionProviderSettings<TDatabase = any> = ToTokenDeps<
+    Pick<KyselyTransactionAdapterSettings<TDatabase>, "database">
 > &
+    Omit<KyselyTransactionAdapterSettings<TDatabase>, "database"> &
     EnhancerSetting<KyselyTransactionAdapter<TDatabase>>;
 
 /**

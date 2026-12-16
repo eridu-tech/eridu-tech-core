@@ -7,7 +7,7 @@ import { WebdavFileStorageAdapter } from "@/file-storage/implementations/adapter
 import type {
     EnhancerSetting,
     ProviderFactory,
-    WithTokenDeps,
+    ToTokenDeps,
 } from "@/di/contracts/_module-exports.js";
 import type { WebdavFileStorageAdapterSettings } from "@/file-storage/implementations/adapters/webdav-file-storage-adapter/webdav-file-storage-adapter.js";
 
@@ -18,10 +18,10 @@ import type { WebdavFileStorageAdapterSettings } from "@/file-storage/implementa
  *
  * @group Implementations
  */
-export type WebdavFileStorageProviderSettings = WithTokenDeps<
-    WebdavFileStorageAdapterSettings,
-    "client"
+export type WebdavFileStorageProviderSettings = ToTokenDeps<
+    Pick<WebdavFileStorageAdapterSettings, "client">
 > &
+    Omit<WebdavFileStorageAdapterSettings, "client"> &
     EnhancerSetting<WebdavFileStorageAdapter>;
 
 /**

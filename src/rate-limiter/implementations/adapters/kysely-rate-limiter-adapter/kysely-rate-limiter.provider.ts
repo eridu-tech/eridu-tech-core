@@ -7,7 +7,7 @@ import { KyselyRateLimiterAdapter } from "@/rate-limiter/implementations/adapter
 import type {
     EnhancerSetting,
     ProviderFactory,
-    WithTokenDeps,
+    ToTokenDeps,
 } from "@/di/contracts/_module-exports.js";
 import type { KyselyRateLimiterAdapterSettings } from "@/rate-limiter/implementations/adapters/kysely-rate-limiter-adapter/kysely-rate-limiter-adapter.js";
 
@@ -18,10 +18,10 @@ import type { KyselyRateLimiterAdapterSettings } from "@/rate-limiter/implementa
  *
  * @group Implementations
  */
-export type KyselyRateLimiterProviderSettings = WithTokenDeps<
-    KyselyRateLimiterAdapterSettings,
-    "database"
+export type KyselyRateLimiterProviderSettings = ToTokenDeps<
+    Pick<KyselyRateLimiterAdapterSettings, "database">
 > &
+    Omit<KyselyRateLimiterAdapterSettings, "database"> &
     EnhancerSetting<KyselyRateLimiterAdapter>;
 
 /**

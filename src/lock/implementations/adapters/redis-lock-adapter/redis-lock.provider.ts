@@ -7,7 +7,7 @@ import { RedisLockAdapter } from "@/lock/implementations/adapters/redis-lock-ada
 import type {
     EnhancerSetting,
     ProviderFactory,
-    WithTokenDeps,
+    ToTokenDeps,
 } from "@/di/contracts/_module-exports.js";
 import type { RedisLockAdapterSettings } from "@/lock/implementations/adapters/redis-lock-adapter/redis-lock-adapter.js";
 
@@ -18,10 +18,10 @@ import type { RedisLockAdapterSettings } from "@/lock/implementations/adapters/r
  *
  * @group Implementations
  */
-export type RedisLockProviderSettings = WithTokenDeps<
-    RedisLockAdapterSettings,
-    "database"
+export type RedisLockProviderSettings = ToTokenDeps<
+    Pick<RedisLockAdapterSettings, "database">
 > &
+    Omit<RedisLockAdapterSettings, "database"> &
     EnhancerSetting<RedisLockAdapter>;
 
 /**
