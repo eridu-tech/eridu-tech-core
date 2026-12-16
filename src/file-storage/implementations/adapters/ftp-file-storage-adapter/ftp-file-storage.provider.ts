@@ -7,7 +7,7 @@ import { FtpFileStorageAdapter } from "@/file-storage/implementations/adapters/f
 import type {
     EnhancerSetting,
     ProviderFactory,
-    WithTokenDeps,
+    ToTokenDeps,
 } from "@/di/contracts/_module-exports.js";
 import type { FtpFileStorageAdapterSettings } from "@/file-storage/implementations/adapters/ftp-file-storage-adapter/ftp-file-storage-adapter.js";
 
@@ -18,10 +18,10 @@ import type { FtpFileStorageAdapterSettings } from "@/file-storage/implementatio
  *
  * @group Implementations
  */
-export type FtpFileStorageProviderSettings = WithTokenDeps<
-    FtpFileStorageAdapterSettings,
-    "pool"
+export type FtpFileStorageProviderSettings = ToTokenDeps<
+    Pick<FtpFileStorageAdapterSettings, "pool">
 > &
+    Omit<FtpFileStorageAdapterSettings, "pool"> &
     EnhancerSetting<FtpFileStorageAdapter>;
 
 /**

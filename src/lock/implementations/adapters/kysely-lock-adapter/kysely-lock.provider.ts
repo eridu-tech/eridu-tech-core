@@ -7,7 +7,7 @@ import { KyselyLockAdapter } from "@/lock/implementations/adapters/kysely-lock-a
 import type {
     EnhancerSetting,
     ProviderFactory,
-    WithTokenDeps,
+    ToTokenDeps,
 } from "@/di/contracts/_module-exports.js";
 import type { KyselyLockAdapterSettings } from "@/lock/implementations/adapters/kysely-lock-adapter/kysely-lock-adapter.js";
 
@@ -18,10 +18,10 @@ import type { KyselyLockAdapterSettings } from "@/lock/implementations/adapters/
  *
  * @group Implementations
  */
-export type KyselyLockProviderSettings = WithTokenDeps<
-    KyselyLockAdapterSettings,
-    "database"
+export type KyselyLockProviderSettings = ToTokenDeps<
+    Pick<KyselyLockAdapterSettings, "database">
 > &
+    Omit<KyselyLockAdapterSettings, "database"> &
     EnhancerSetting<KyselyLockAdapter>;
 
 /**

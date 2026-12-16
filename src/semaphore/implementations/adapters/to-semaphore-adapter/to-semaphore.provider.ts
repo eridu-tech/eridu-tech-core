@@ -5,9 +5,9 @@
 import { ToSemaphoreAdapter } from "@/semaphore/implementations/adapters/to-semaphore-adapter/to-semaphore-adapter.js";
 
 import type {
+    DiToken,
     EnhancerSetting,
     ProviderFactory,
-    WithTokenDeps,
 } from "@/di/contracts/_module-exports.js";
 import type { ISharedLockAdapter } from "@/shared-lock/contracts/_module-exports.js";
 
@@ -18,13 +18,9 @@ import type { ISharedLockAdapter } from "@/shared-lock/contracts/_module-exports
  *
  * @group Implementations
  */
-export type ToSemaphoreProviderSettings = WithTokenDeps<
-    {
-        sharedLockAdapter: ISharedLockAdapter;
-    },
-    "sharedLockAdapter"
-> &
-    EnhancerSetting<ToSemaphoreAdapter>;
+export type ToSemaphoreProviderSettings = {
+    sharedLockAdapter: DiToken<ISharedLockAdapter>;
+} & EnhancerSetting<ToSemaphoreAdapter>;
 
 /**
  * The tokens exposed by {@link toSemaphoreProvider}.

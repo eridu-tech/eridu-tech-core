@@ -6,7 +6,7 @@ import type { Pool } from "pg";
 import type {
     EnhancerSetting,
     ProviderFactory,
-    WithTokenDeps,
+    ToTokenDeps,
 } from "@/di/contracts/_module-exports.js";
 
 export type PostgresKysleyProviderSettings = Omit<KyselyConfig, "dialect"> & {
@@ -29,7 +29,8 @@ export type PostgresKysleyExports<TDatabase = any> = {
 };
 
 export function postgresKysleyProvider<TDatabase = any>(
-    settings: WithTokenDeps<PostgresKysleyProviderSettings, "postgres"> &
+    settings: ToTokenDeps<Pick<PostgresKysleyProviderSettings, "postgres">> &
+        Omit<PostgresKysleyProviderSettings, "postgres"> &
         EnhancerSetting<Kysely<TDatabase>>,
 ): ProviderFactory<PostgresKysleyExports<TDatabase>> {
     const { postgres, dialectSettings, enhance, ...rest } = settings;

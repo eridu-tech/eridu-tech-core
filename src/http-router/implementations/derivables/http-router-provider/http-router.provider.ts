@@ -7,7 +7,7 @@ import { HttpRouter } from "@/http-router/implementations/derivables/http-router
 import type {
     EnhancerSetting,
     ProviderFactory,
-    WithTokenDeps,
+    ToTokenDeps,
 } from "@/di/contracts/_module-exports.js";
 import type { HttpRouterSettings } from "@/http-router/implementations/derivables/http-router/http-router/http-router.js";
 
@@ -19,10 +19,10 @@ import type { HttpRouterSettings } from "@/http-router/implementations/derivable
  * IMPORT_PATH: `"eridu-tech/http-router"`
  * @group Derivables
  */
-export type HttpRouterProviderSettings = WithTokenDeps<
-    HttpRouterSettings,
-    "executionContext"
+export type HttpRouterProviderSettings = ToTokenDeps<
+    Pick<HttpRouterSettings, "executionContext">
 > &
+    Omit<HttpRouterSettings, "executionContext"> &
     EnhancerSetting<HttpRouter>;
 
 /**

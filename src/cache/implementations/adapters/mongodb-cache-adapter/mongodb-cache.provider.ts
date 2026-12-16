@@ -8,7 +8,7 @@ import type { MongodbCacheAdapterSettings } from "@/cache/implementations/adapte
 import type {
     EnhancerSetting,
     ProviderFactory,
-    WithTokenDeps,
+    ToTokenDeps,
 } from "@/di/contracts/_module-exports.js";
 
 /**
@@ -20,10 +20,10 @@ import type {
  *
  * @group Implementations
  */
-export type MongodbCacheProviderSettings<TType = unknown> = WithTokenDeps<
-    MongodbCacheAdapterSettings,
-    "database" | "serde"
+export type MongodbCacheProviderSettings<TType = unknown> = ToTokenDeps<
+    Pick<MongodbCacheAdapterSettings, "database" | "serde">
 > &
+    Omit<MongodbCacheAdapterSettings, "database" | "serde"> &
     EnhancerSetting<MongodbCacheAdapter<TType>>;
 
 /**

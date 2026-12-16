@@ -7,7 +7,7 @@ import { PostgresEventBusAdapter } from "@/event-bus/implementations/adapters/po
 import type {
     EnhancerSetting,
     ProviderFactory,
-    WithTokenDeps,
+    ToTokenDeps,
 } from "@/di/contracts/_module-exports.js";
 import type { PostgresEventBusAdapterSettings } from "@/event-bus/implementations/adapters/postgres-event-bus-adapter/postgres-event-bus-adapter.js";
 
@@ -18,10 +18,10 @@ import type { PostgresEventBusAdapterSettings } from "@/event-bus/implementation
  *
  * @group Implementations
  */
-export type PostgresEventBusProviderSettings = WithTokenDeps<
-    PostgresEventBusAdapterSettings,
-    "client" | "serde"
+export type PostgresEventBusProviderSettings = ToTokenDeps<
+    Pick<PostgresEventBusAdapterSettings, "client" | "serde">
 > &
+    Omit<PostgresEventBusAdapterSettings, "client" | "serde"> &
     EnhancerSetting<PostgresEventBusAdapter>;
 
 /**

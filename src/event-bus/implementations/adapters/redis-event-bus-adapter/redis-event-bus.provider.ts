@@ -7,7 +7,7 @@ import { RedisEventBusAdapter } from "@/event-bus/implementations/adapters/redis
 import type {
     EnhancerSetting,
     ProviderFactory,
-    WithTokenDeps,
+    ToTokenDeps,
 } from "@/di/contracts/_module-exports.js";
 import type { RedisEventBusAdapterSettings } from "@/event-bus/implementations/adapters/redis-event-bus-adapter/redis-event-bus-adapter.js";
 
@@ -18,10 +18,10 @@ import type { RedisEventBusAdapterSettings } from "@/event-bus/implementations/a
  *
  * @group Implementations
  */
-export type RedisEventBusProviderSettings = WithTokenDeps<
-    RedisEventBusAdapterSettings,
-    "client" | "serde"
+export type RedisEventBusProviderSettings = ToTokenDeps<
+    Pick<RedisEventBusAdapterSettings, "client" | "serde">
 > &
+    Omit<RedisEventBusAdapterSettings, "client" | "serde"> &
     EnhancerSetting<RedisEventBusAdapter>;
 
 /**

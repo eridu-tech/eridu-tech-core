@@ -7,7 +7,7 @@ import { MongodbLockAdapter } from "@/lock/implementations/adapters/mongodb-lock
 import type {
     EnhancerSetting,
     ProviderFactory,
-    WithTokenDeps,
+    ToTokenDeps,
 } from "@/di/contracts/_module-exports.js";
 import type { MongodbLockAdapterSettings } from "@/lock/implementations/adapters/mongodb-lock-adapter/mongodb-lock-adapter.js";
 
@@ -18,10 +18,10 @@ import type { MongodbLockAdapterSettings } from "@/lock/implementations/adapters
  *
  * @group Implementations
  */
-export type MongodbLockProviderSettings = WithTokenDeps<
-    MongodbLockAdapterSettings,
-    "database"
+export type MongodbLockProviderSettings = ToTokenDeps<
+    Pick<MongodbLockAdapterSettings, "database">
 > &
+    Omit<MongodbLockAdapterSettings, "database"> &
     EnhancerSetting<MongodbLockAdapter>;
 
 /**

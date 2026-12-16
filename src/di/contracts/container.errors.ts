@@ -4,7 +4,7 @@
 
 import { tokenToString } from "@/execution-context/contracts/execution-context.contract.js";
 
-import type { DiToken } from "@/di/contracts/_shared.js";
+import type { DiToken } from "@/di/contracts/container.contract.js";
 
 /**
  * Error thrown by `resolveOrFail()` when the service is not registered.

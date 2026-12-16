@@ -7,7 +7,7 @@ import { MongodbTransactionAdapter } from "@/transaction-context/implementations
 import type {
     EnhancerSetting,
     ProviderFactory,
-    WithTokenDeps,
+    ToTokenDeps,
 } from "@/di/contracts/_module-exports.js";
 import type { MongodbTransactionAdapterSettings } from "@/transaction-context/implementations/adapters/mongodb-transaction-adapter/_module-exports.js";
 
@@ -19,10 +19,10 @@ import type { MongodbTransactionAdapterSettings } from "@/transaction-context/im
  *
  * @group Implementations
  */
-export type MongodbTransactionProviderSettings = WithTokenDeps<
-    MongodbTransactionAdapterSettings,
-    "client" | "database"
+export type MongodbTransactionProviderSettings = ToTokenDeps<
+    Pick<MongodbTransactionAdapterSettings, "client" | "database">
 > &
+    Omit<MongodbTransactionAdapterSettings, "client" | "database"> &
     EnhancerSetting<MongodbTransactionAdapter>;
 
 /**

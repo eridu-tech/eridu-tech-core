@@ -7,7 +7,7 @@ import { SignedFileStorageAdapter } from "@/file-storage/implementations/adapter
 import type {
     EnhancerSetting,
     ProviderFactory,
-    WithTokenDeps,
+    ToTokenDeps,
 } from "@/di/contracts/_module-exports.js";
 import type { SignedFileStorageAdapterSettings } from "@/file-storage/implementations/adapters/signed-file-storage-adapter/signed-file-storage-adapter.js";
 
@@ -18,10 +18,10 @@ import type { SignedFileStorageAdapterSettings } from "@/file-storage/implementa
  *
  * @group Implementations
  */
-export type SignedFileStorageProviderSettings = WithTokenDeps<
-    SignedFileStorageAdapterSettings,
-    "adapter"
+export type SignedFileStorageProviderSettings = ToTokenDeps<
+    Pick<SignedFileStorageAdapterSettings, "adapter">
 > &
+    Omit<SignedFileStorageAdapterSettings, "adapter"> &
     EnhancerSetting<SignedFileStorageAdapter>;
 
 /**

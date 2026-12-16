@@ -1,4 +1,4 @@
-import type { ToTokenDeps } from "@/di/contracts/_shared.js";
+import type { ToTokenDeps } from "@/di/contracts/container.contract.js";
 import type { ContextToken } from "@/execution-context/contracts/execution-context.contract.js";
 import type { TokenMap } from "@/execution-context/implementations/derivables/execution-context/token-map.js";
 

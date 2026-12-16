@@ -8,7 +8,7 @@ import type { KyselyCacheAdapterSettings } from "@/cache/implementations/adapter
 import type {
     EnhancerSetting,
     ProviderFactory,
-    WithTokenDeps,
+    ToTokenDeps,
 } from "@/di/contracts/_module-exports.js";
 
 /**
@@ -20,10 +20,10 @@ import type {
  *
  * @group Implementations
  */
-export type KyselyCacheProviderSettings<TType = unknown> = WithTokenDeps<
-    KyselyCacheAdapterSettings,
-    "database" | "serde"
+export type KyselyCacheProviderSettings<TType = unknown> = ToTokenDeps<
+    Pick<KyselyCacheAdapterSettings, "database" | "serde">
 > &
+    Omit<KyselyCacheAdapterSettings, "database" | "serde"> &
     EnhancerSetting<KyselyCacheAdapter<TType>>;
 
 /**

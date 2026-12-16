@@ -8,7 +8,7 @@ import type { KyselyCircuitBreakerAdapterSettings } from "@/circuit-breaker/impl
 import type {
     EnhancerSetting,
     ProviderFactory,
-    WithTokenDeps,
+    ToTokenDeps,
 } from "@/di/contracts/_module-exports.js";
 
 /**
@@ -18,10 +18,10 @@ import type {
  *
  * @group Implementations
  */
-export type KyselyCircuitBreakerProviderSettings = WithTokenDeps<
-    KyselyCircuitBreakerAdapterSettings,
-    "database"
+export type KyselyCircuitBreakerProviderSettings = ToTokenDeps<
+    Pick<KyselyCircuitBreakerAdapterSettings, "database">
 > &
+    Omit<KyselyCircuitBreakerAdapterSettings, "database"> &
     EnhancerSetting<KyselyCircuitBreakerAdapter>;
 
 /**

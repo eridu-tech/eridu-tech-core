@@ -7,7 +7,7 @@ import { MongodbSemaphoreAdapter } from "@/semaphore/implementations/adapters/mo
 import type {
     EnhancerSetting,
     ProviderFactory,
-    WithTokenDeps,
+    ToTokenDeps,
 } from "@/di/contracts/_module-exports.js";
 import type { MongodbSemaphoreAdapterSettings } from "@/semaphore/implementations/adapters/mongodb-semaphore-adapter/mongodb-semaphore-adapter.js";
 
@@ -18,10 +18,10 @@ import type { MongodbSemaphoreAdapterSettings } from "@/semaphore/implementation
  *
  * @group Implementations
  */
-export type MongodbSemaphoreProviderSettings = WithTokenDeps<
-    MongodbSemaphoreAdapterSettings,
-    "database"
+export type MongodbSemaphoreProviderSettings = ToTokenDeps<
+    Pick<MongodbSemaphoreAdapterSettings, "database">
 > &
+    Omit<MongodbSemaphoreAdapterSettings, "database"> &
     EnhancerSetting<MongodbSemaphoreAdapter>;
 
 /**

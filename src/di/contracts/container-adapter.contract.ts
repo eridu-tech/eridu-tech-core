@@ -10,7 +10,7 @@ import type {
     DiToken,
     ServiceFactory,
     ToTokenDeps,
-} from "@/di/contracts/_shared.js";
+} from "@/di/contracts/container.contract.js";
 import type {
     IDeinitizable,
     IInitizable,

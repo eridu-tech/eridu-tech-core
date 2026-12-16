@@ -6,7 +6,7 @@ import type { KyselyConfig, SqliteDialectConfig } from "kysely";
 import type {
     EnhancerSetting,
     ProviderFactory,
-    WithTokenDeps,
+    ToTokenDeps,
 } from "@/di/contracts/_module-exports.js";
 
 export type SqliteKysleyProviderSettings = Omit<KyselyConfig, "dialect"> & {
@@ -29,7 +29,8 @@ export type SqliteKysleyExports<TDatabase = any> = {
 };
 
 export function sqliteKysleyProvider<TDatabase = any>(
-    settings: WithTokenDeps<SqliteKysleyProviderSettings, "sqlite"> &
+    settings: ToTokenDeps<Pick<SqliteKysleyProviderSettings, "sqlite">> &
+        Omit<SqliteKysleyProviderSettings, "sqlite"> &
         EnhancerSetting<Kysely<TDatabase>>,
 ): ProviderFactory<SqliteKysleyExports<TDatabase>> {
     const { sqlite, dialectSettings, enhance, ...rest } = settings;

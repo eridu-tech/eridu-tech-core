@@ -7,7 +7,7 @@ import { MongdobRateLimiter } from "@/rate-limiter/implementations/adapters/mong
 import type {
     EnhancerSetting,
     ProviderFactory,
-    WithTokenDeps,
+    ToTokenDeps,
 } from "@/di/contracts/_module-exports.js";
 import type { MongodbRateLimiterSettings } from "@/rate-limiter/implementations/adapters/mongodb-rate-limiter-adapter/mongodb-rate-limiter-adapter.js";
 
@@ -18,10 +18,10 @@ import type { MongodbRateLimiterSettings } from "@/rate-limiter/implementations/
  *
  * @group Implementations
  */
-export type MongodbRateLimiterProviderSettings = WithTokenDeps<
-    MongodbRateLimiterSettings,
-    "database"
+export type MongodbRateLimiterProviderSettings = ToTokenDeps<
+    Pick<MongodbRateLimiterSettings, "database">
 > &
+    Omit<MongodbRateLimiterSettings, "database"> &
     EnhancerSetting<MongdobRateLimiter>;
 
 /**

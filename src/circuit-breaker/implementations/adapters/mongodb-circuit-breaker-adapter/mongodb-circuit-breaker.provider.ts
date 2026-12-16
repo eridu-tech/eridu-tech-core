@@ -8,7 +8,7 @@ import type { MongodbCircuitBreakerAdapterSettings } from "@/circuit-breaker/imp
 import type {
     EnhancerSetting,
     ProviderFactory,
-    WithTokenDeps,
+    ToTokenDeps,
 } from "@/di/contracts/_module-exports.js";
 
 /**
@@ -18,10 +18,10 @@ import type {
  *
  * @group Implementations
  */
-export type MongodbCircuitBreakerProviderSettings = WithTokenDeps<
-    MongodbCircuitBreakerAdapterSettings,
-    "database"
+export type MongodbCircuitBreakerProviderSettings = ToTokenDeps<
+    Pick<MongodbCircuitBreakerAdapterSettings, "database">
 > &
+    Omit<MongodbCircuitBreakerAdapterSettings, "database"> &
     EnhancerSetting<MongodbCircuitBreakerAdapter>;
 
 /**

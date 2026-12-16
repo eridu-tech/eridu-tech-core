@@ -7,7 +7,7 @@ import { MongodbSharedLockAdapter } from "@/shared-lock/implementations/adapters
 import type {
     EnhancerSetting,
     ProviderFactory,
-    WithTokenDeps,
+    ToTokenDeps,
 } from "@/di/contracts/_module-exports.js";
 import type { MongodbSharedLockAdapterSettings } from "@/shared-lock/implementations/adapters/mongodb-shared-lock-adapter/mongodb-shared-lock-adapter.js";
 
@@ -18,10 +18,10 @@ import type { MongodbSharedLockAdapterSettings } from "@/shared-lock/implementat
  *
  * @group Implementations
  */
-export type MongodbSharedLockProviderSettings = WithTokenDeps<
-    MongodbSharedLockAdapterSettings,
-    "database"
+export type MongodbSharedLockProviderSettings = ToTokenDeps<
+    Pick<MongodbSharedLockAdapterSettings, "database">
 > &
+    Omit<MongodbSharedLockAdapterSettings, "database"> &
     EnhancerSetting<MongodbSharedLockAdapter>;
 
 /**

@@ -5,9 +5,9 @@
 import { ToLockAdapter } from "@/lock/implementations/adapters/to-lock-adapter/to-lock-adapter.js";
 
 import type {
+    DiToken,
     EnhancerSetting,
     ProviderFactory,
-    WithTokenDeps,
 } from "@/di/contracts/_module-exports.js";
 import type { ISharedLockAdapter } from "@/shared-lock/contracts/_module-exports.js";
 
@@ -18,13 +18,9 @@ import type { ISharedLockAdapter } from "@/shared-lock/contracts/_module-exports
  *
  * @group Implementations
  */
-export type ToLockProviderSettings = WithTokenDeps<
-    {
-        sharedLockAdapter: ISharedLockAdapter;
-    },
-    "sharedLockAdapter"
-> &
-    EnhancerSetting<ToLockAdapter>;
+export type ToLockProviderSettings = {
+    sharedLockAdapter: DiToken<ISharedLockAdapter>;
+} & EnhancerSetting<ToLockAdapter>;
 
 /**
  * The tokens exposed by {@link toLockProvider}.

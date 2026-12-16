@@ -7,7 +7,7 @@ import { RedisRateLimiterAdapter } from "@/rate-limiter/implementations/adapters
 import type {
     EnhancerSetting,
     ProviderFactory,
-    WithTokenDeps,
+    ToTokenDeps,
 } from "@/di/contracts/_module-exports.js";
 import type { RedisRateLimiterAdapterSettings } from "@/rate-limiter/implementations/adapters/redis-rate-limiter-adapter/redis-rate-limiter-adapter.js";
 
@@ -18,10 +18,10 @@ import type { RedisRateLimiterAdapterSettings } from "@/rate-limiter/implementat
  *
  * @group Implementations
  */
-export type RedisRateLimiterProviderSettings = WithTokenDeps<
-    RedisRateLimiterAdapterSettings,
-    "database"
+export type RedisRateLimiterProviderSettings = ToTokenDeps<
+    Pick<RedisRateLimiterAdapterSettings, "database">
 > &
+    Omit<RedisRateLimiterAdapterSettings, "database"> &
     EnhancerSetting<RedisRateLimiterAdapter>;
 
 /**

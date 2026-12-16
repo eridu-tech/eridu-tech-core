@@ -7,7 +7,7 @@ import { KyselySharedLockAdapter } from "@/shared-lock/implementations/adapters/
 import type {
     EnhancerSetting,
     ProviderFactory,
-    WithTokenDeps,
+    ToTokenDeps,
 } from "@/di/contracts/_module-exports.js";
 import type { KyselySharedLockAdapterSettings } from "@/shared-lock/implementations/adapters/kysely-shared-lock-adapter/kysely-shared-lock-adapter.js";
 
@@ -18,10 +18,10 @@ import type { KyselySharedLockAdapterSettings } from "@/shared-lock/implementati
  *
  * @group Implementations
  */
-export type KyselySharedLockProviderSettings = WithTokenDeps<
-    KyselySharedLockAdapterSettings,
-    "database"
+export type KyselySharedLockProviderSettings = ToTokenDeps<
+    Pick<KyselySharedLockAdapterSettings, "database">
 > &
+    Omit<KyselySharedLockAdapterSettings, "database"> &
     EnhancerSetting<KyselySharedLockAdapter>;
 
 /**

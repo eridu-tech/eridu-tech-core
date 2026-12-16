@@ -7,7 +7,7 @@ import { LogLayerLogTransport } from "@/log/implementations/transports/loglayer-
 import type {
     EnhancerSetting,
     ProviderFactory,
-    WithTokenDeps,
+    ToTokenDeps,
 } from "@/di/contracts/_module-exports.js";
 import type { LogLayerLogTransportSettings } from "@/log/implementations/transports/loglayer-log-transport/loglayer-log-transport.js";
 
@@ -18,10 +18,10 @@ import type { LogLayerLogTransportSettings } from "@/log/implementations/transpo
  *
  * @group Transports
  */
-export type LogLayerLogTransportProviderSettings = WithTokenDeps<
-    LogLayerLogTransportSettings,
-    "log"
+export type LogLayerLogTransportProviderSettings = ToTokenDeps<
+    Pick<LogLayerLogTransportSettings, "log">
 > &
+    Omit<LogLayerLogTransportSettings, "log"> &
     EnhancerSetting<LogLayerLogTransport>;
 
 /**

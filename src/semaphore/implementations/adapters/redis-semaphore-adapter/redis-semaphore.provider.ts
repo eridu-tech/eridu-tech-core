@@ -7,7 +7,7 @@ import { RedisSemaphoreAdapter } from "@/semaphore/implementations/adapters/redi
 import type {
     EnhancerSetting,
     ProviderFactory,
-    WithTokenDeps,
+    ToTokenDeps,
 } from "@/di/contracts/_module-exports.js";
 import type { RedisSemaphoreAdapterSettings } from "@/semaphore/implementations/adapters/redis-semaphore-adapter/redis-semaphore-adapter.js";
 
@@ -18,10 +18,10 @@ import type { RedisSemaphoreAdapterSettings } from "@/semaphore/implementations/
  *
  * @group Implementations
  */
-export type RedisSemaphoreProviderSettings = WithTokenDeps<
-    RedisSemaphoreAdapterSettings,
-    "database"
+export type RedisSemaphoreProviderSettings = ToTokenDeps<
+    Pick<RedisSemaphoreAdapterSettings, "database">
 > &
+    Omit<RedisSemaphoreAdapterSettings, "database"> &
     EnhancerSetting<RedisSemaphoreAdapter>;
 
 /**

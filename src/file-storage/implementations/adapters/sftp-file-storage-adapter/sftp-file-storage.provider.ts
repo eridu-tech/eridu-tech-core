@@ -7,7 +7,7 @@ import { SftpFileStorageAdapter } from "@/file-storage/implementations/adapters/
 import type {
     EnhancerSetting,
     ProviderFactory,
-    WithTokenDeps,
+    ToTokenDeps,
 } from "@/di/contracts/_module-exports.js";
 import type { SftpFileStorageAdapterSettings } from "@/file-storage/implementations/adapters/sftp-file-storage-adapter/sftp-file-storage-adapter.js";
 
@@ -18,10 +18,10 @@ import type { SftpFileStorageAdapterSettings } from "@/file-storage/implementati
  *
  * @group Implementations
  */
-export type SftpFileStorageProviderSettings = WithTokenDeps<
-    SftpFileStorageAdapterSettings,
-    "pool"
+export type SftpFileStorageProviderSettings = ToTokenDeps<
+    Pick<SftpFileStorageAdapterSettings, "pool">
 > &
+    Omit<SftpFileStorageAdapterSettings, "pool"> &
     EnhancerSetting<SftpFileStorageAdapter>;
 
 /**
