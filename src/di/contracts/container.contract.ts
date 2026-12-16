@@ -586,6 +586,27 @@ export type IServiceOverrider = {
 };
 
 /**
+ * Creates isolated child containers.
+ *
+ * The child inherits the parent's registrations and state at the moment of
+ * forking; afterward, the two containers are fully isolated.
+ *
+ * IMPORT_PATH: `"eridu-tech/di/contracts"`
+ * @group Contracts
+ */
+export type IContainerFork = {
+    /**
+     * Creates an isolated child container that inherits the registrations and
+     * overrides of this container.
+     *
+     * @returns The forked child container.
+     * @throws {LateRegistrationDiError} When called after the container is
+     * initialized.
+     */
+    fork(): IContainer;
+};
+
+/**
  * Resolves services from a container.
  *
  * Any method may throw {@link ValidationDiError} when validation fails.
@@ -738,5 +759,6 @@ export type IContainer = IServiceResolver &
     IProviderRegister &
     IServiceOverrider &
     IContainerListeners &
+    IContainerFork &
     IAsyncInitizable &
     IAsyncDeinitizable;

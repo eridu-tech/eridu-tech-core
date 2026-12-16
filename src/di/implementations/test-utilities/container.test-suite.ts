@@ -263,6 +263,50 @@ export function containerTestSuite(settings: ContainerTestSuiteSettings): void {
             });
         });
 
+        describe("method: fork", () => {
+            test("Should inherit registered services", async () => {
+                const token = container.registerValue({
+                    label: "a",
+                    value: 1,
+                });
+                const forked = container.fork();
+                await forked.init();
+
+                expect(forked.resolve(token)).toBe(1);
+            });
+            test("Should isolate overrides in the child from the parent", async () => {
+                const token = container.registerValue({
+                    label: "a",
+                    value: 1,
+                });
+                const forked = container.fork();
+                forked.overrideValue({ token, value: 2 });
+                await container.init();
+                await forked.init();
+
+                expect(container.resolve(token)).toBe(1);
+                expect(forked.resolve(token)).toBe(2);
+            });
+            test("Should inherit lifecycle listeners", async () => {
+                const token = container.registerValue({
+                    label: "a",
+                    value: 1,
+                });
+                const listener = vi.fn();
+                container.onAfterInit({ a: token }, listener);
+                const forked = container.fork();
+                forked.overrideValue({ token, value: 2 });
+                await forked.init();
+
+                expect(listener).toHaveBeenCalledExactlyOnceWith({ a: 2 });
+            });
+            test("Should throw LateRegistrationDiError when called after init", async () => {
+                await container.init();
+
+                expect(() => container.fork()).toThrow(LateRegistrationDiError);
+            });
+        });
+
         describe("method: forbid", () => {
             test("Should throw when resolving a forbidden token", async () => {
                 const token = container.registerValue({
