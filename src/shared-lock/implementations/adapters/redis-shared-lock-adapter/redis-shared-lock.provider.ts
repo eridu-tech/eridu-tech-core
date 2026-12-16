@@ -19,11 +19,10 @@ import type { RedisSharedLockAdapterSettings } from "@/shared-lock/implementatio
  * IMPORT_PATH: `"eridu-tech/shared-lock/redis-shared-lock-adapter"`
  * @group Implementations
  */
-export type RedisSharedLockProviderSettings = ToTokenDeps<
-    Pick<RedisSharedLockAdapterSettings, "database">
-> &
-    Omit<RedisSharedLockAdapterSettings, "database"> &
-    EnhancerSetting<RedisSharedLockAdapter>;
+export type RedisSharedLockProviderSettings =
+    EnhancerSetting<RedisSharedLockAdapter> &
+        ToTokenDeps<Pick<RedisSharedLockAdapterSettings, "database">> &
+        Omit<RedisSharedLockAdapterSettings, "database">;
 
 /**
  * The tokens exposed by {@link redisSharedLockProvider}.

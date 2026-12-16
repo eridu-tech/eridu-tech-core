@@ -17,8 +17,8 @@ import type {
  * IMPORT_PATH: `"eridu-tech/infra/postgres-client-provider"`
  * @group Implementations
  */
-export type PostgresClientProviderSettings = ClientConfig &
-    EnhancerSetting<Client>;
+export type PostgresClientProviderSettings = EnhancerSetting<Client> &
+    ClientConfig;
 
 /**
  * The tokens exposed by {@link postgresClientProvider}.

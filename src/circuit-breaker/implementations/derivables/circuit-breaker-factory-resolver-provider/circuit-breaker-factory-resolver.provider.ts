@@ -35,12 +35,13 @@ export type CircuitBreakerAdapterTokens<TAdapters extends string = string> =
  */
 export type CircuitBreakerFactoryResolverProviderSettings<
     TAdapters extends string = string,
-> = Omit<CircuitBreakerFactoryResolverSettings<TAdapters>, "adapters"> & {
-    /**
-     * Named registry of circuit-breaker adapter tokens.
-     */
-    adapters: CircuitBreakerAdapterTokens<TAdapters>;
-} & EnhancerSetting<CircuitBreakerFactoryResolver<TAdapters>>;
+> = EnhancerSetting<CircuitBreakerFactoryResolver<TAdapters>> &
+    Omit<CircuitBreakerFactoryResolverSettings<TAdapters>, "adapters"> & {
+        /**
+         * Named registry of circuit-breaker adapter tokens.
+         */
+        adapters: CircuitBreakerAdapterTokens<TAdapters>;
+    };
 
 /**
  * The tokens exposed by {@link circuitBreakerFactoryResolverProvider}.

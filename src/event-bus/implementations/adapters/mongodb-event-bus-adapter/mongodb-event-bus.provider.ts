@@ -20,11 +20,12 @@ import type { MongodbEventBusAdapterSettings } from "@/event-bus/implementations
  * IMPORT_PATH: `"eridu-tech/event-bus/mongodb-event-bus-adapter"`
  * @group Implementations
  */
-export type MongodbEventBusProviderSettings = ToTokenDeps<
-    Pick<MongodbEventBusAdapterSettings, "database" | "serde">
-> &
-    Omit<MongodbEventBusAdapterSettings, "database" | "serde"> &
-    EnhancerSetting<MongodbEventBusAdapter>;
+export type MongodbEventBusProviderSettings =
+    EnhancerSetting<MongodbEventBusAdapter> &
+        ToTokenDeps<
+            Pick<MongodbEventBusAdapterSettings, "database" | "serde">
+        > &
+        Omit<MongodbEventBusAdapterSettings, "database" | "serde">;
 
 /**
  * The tokens exposed by {@link mongodbEventBusProvider}.

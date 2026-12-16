@@ -35,12 +35,13 @@ export type FileStorageAdapterTokens<TAdapters extends string = string> =
  */
 export type FileStorageResolverProviderSettings<
     TAdapters extends string = string,
-> = Omit<FileStorageResolverSettings<TAdapters>, "adapters"> & {
-    /**
-     * Named registry of file-storage adapter tokens.
-     */
-    adapters: FileStorageAdapterTokens<TAdapters>;
-} & EnhancerSetting<FileStorageResolver<TAdapters>>;
+> = EnhancerSetting<FileStorageResolver<TAdapters>> &
+    Omit<FileStorageResolverSettings<TAdapters>, "adapters"> & {
+        /**
+         * Named registry of file-storage adapter tokens.
+         */
+        adapters: FileStorageAdapterTokens<TAdapters>;
+    };
 
 /**
  * The tokens exposed by {@link fileStorageResolverProvider}.

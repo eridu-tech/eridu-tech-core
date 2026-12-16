@@ -17,14 +17,15 @@ import type {
  * IMPORT_PATH: `"eridu-tech/infra/s3-provider"`
  * @group Implementations
  */
-export type S3ProviderSettings = S3ClientConfig & {
-    /**
-     * Whether to destroy the client before the container is deinitialized.
-     *
-     * @default false
-     */
-    destroyOnDeInit?: boolean;
-} & EnhancerSetting<S3Client>;
+export type S3ProviderSettings = EnhancerSetting<S3Client> &
+    S3ClientConfig & {
+        /**
+         * Whether to destroy the client before the container is deinitialized.
+         *
+         * @default false
+         */
+        destroyOnDeInit?: boolean;
+    };
 
 /**
  * The tokens exposed by {@link s3Provider}.

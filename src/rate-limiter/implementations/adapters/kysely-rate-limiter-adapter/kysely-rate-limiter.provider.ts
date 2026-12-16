@@ -19,11 +19,10 @@ import type { KyselyRateLimiterAdapterSettings } from "@/rate-limiter/implementa
  * IMPORT_PATH: `"eridu-tech/rate-limiter/kysely-rate-limiter-adapter"`
  * @group Implementations
  */
-export type KyselyRateLimiterProviderSettings = ToTokenDeps<
-    Pick<KyselyRateLimiterAdapterSettings, "database">
-> &
-    Omit<KyselyRateLimiterAdapterSettings, "database"> &
-    EnhancerSetting<KyselyRateLimiterAdapter>;
+export type KyselyRateLimiterProviderSettings =
+    EnhancerSetting<KyselyRateLimiterAdapter> &
+        ToTokenDeps<Pick<KyselyRateLimiterAdapterSettings, "database">> &
+        Omit<KyselyRateLimiterAdapterSettings, "database">;
 
 /**
  * The tokens exposed by {@link kyselyRateLimiterProvider}.

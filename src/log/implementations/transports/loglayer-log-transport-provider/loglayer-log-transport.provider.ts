@@ -19,11 +19,10 @@ import type { LogLayerLogTransportSettings } from "@/log/implementations/transpo
  * IMPORT_PATH: `"eridu-tech/log/loglayer-log-transport-provider"`
  * @group Transports
  */
-export type LogLayerLogTransportProviderSettings = ToTokenDeps<
-    Pick<LogLayerLogTransportSettings, "log">
-> &
-    Omit<LogLayerLogTransportSettings, "log"> &
-    EnhancerSetting<LogLayerLogTransport>;
+export type LogLayerLogTransportProviderSettings =
+    EnhancerSetting<LogLayerLogTransport> &
+        ToTokenDeps<Pick<LogLayerLogTransportSettings, "log">> &
+        Omit<LogLayerLogTransportSettings, "log">;
 
 /**
  * The tokens exposed by {@link loglayerLogTransportProvider}.

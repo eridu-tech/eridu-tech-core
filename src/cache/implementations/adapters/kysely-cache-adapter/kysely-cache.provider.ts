@@ -21,11 +21,11 @@ import type {
  * IMPORT_PATH: `"eridu-tech/cache/kysely-cache-adapter"`
  * @group Implementations
  */
-export type KyselyCacheProviderSettings<TType = unknown> = ToTokenDeps<
-    Pick<KyselyCacheAdapterSettings, "database" | "serde">
+export type KyselyCacheProviderSettings<TType = unknown> = EnhancerSetting<
+    KyselyCacheAdapter<TType>
 > &
-    Omit<KyselyCacheAdapterSettings, "database" | "serde"> &
-    EnhancerSetting<KyselyCacheAdapter<TType>>;
+    ToTokenDeps<Pick<KyselyCacheAdapterSettings, "database" | "serde">> &
+    Omit<KyselyCacheAdapterSettings, "database" | "serde">;
 
 /**
  * The tokens exposed by {@link kyselyCacheProvider}.

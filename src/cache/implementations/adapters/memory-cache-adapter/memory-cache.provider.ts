@@ -18,12 +18,14 @@ import type {
  * IMPORT_PATH: `"eridu-tech/cache/memory-cache-adapter"`
  * @group Implementations
  */
-export type MemoryCacheProviderSettings<TType = unknown> = {
+export type MemoryCacheProviderSettings<TType = unknown> = EnhancerSetting<
+    MemoryCacheAdapter<TType>
+> & {
     /**
      * The map used to store cache entries.
      */
     map?: Map<string, MemoryCacheEntryData<TType>>;
-} & EnhancerSetting<MemoryCacheAdapter<TType>>;
+};
 
 /**
  * The tokens exposed by {@link memoryCacheProvider}.

@@ -16,8 +16,8 @@ import type { OtelLogTransportSettings } from "@/log/implementations/transports/
  * IMPORT_PATH: `"eridu-tech/log/otel-log-transport-provider"`
  * @group Transports
  */
-export type OtelLogTransportProviderSettings = OtelLogTransportSettings &
-    EnhancerSetting<OtelLogTransport>;
+export type OtelLogTransportProviderSettings =
+    EnhancerSetting<OtelLogTransport> & OtelLogTransportSettings;
 
 /**
  * The tokens exposed by {@link otelLogTransportProvider}.

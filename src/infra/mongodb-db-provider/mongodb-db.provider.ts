@@ -20,7 +20,7 @@ import type {
  * IMPORT_PATH: `"eridu-tech/infra/mongodb-db-provider"`
  * @group Implementations
  */
-export type MongodbDbProviderSettings = {
+export type MongodbDbProviderSettings = EnhancerSetting<Db> & {
     /**
      * The MongoDB client used to create the database.
      */
@@ -30,7 +30,7 @@ export type MongodbDbProviderSettings = {
      * The name of the database.
      */
     databaseName: string;
-} & EnhancerSetting<Db>;
+};
 
 /**
  * The tokens exposed by {@link mongodbDbProvider}.

@@ -40,12 +40,13 @@ export type CacheAdapterTokens<
 export type CacheResolverProviderSettings<
     TAdapters extends string = string,
     TType = unknown,
-> = Omit<CacheResolverSettings<TAdapters, TType>, "adapters"> & {
-    /**
-     * Named registry of cache adapter tokens.
-     */
-    adapters: CacheAdapterTokens<TAdapters, TType>;
-} & EnhancerSetting<CacheResolver<TAdapters, TType>>;
+> = EnhancerSetting<CacheResolver<TAdapters, TType>> &
+    Omit<CacheResolverSettings<TAdapters, TType>, "adapters"> & {
+        /**
+         * Named registry of cache adapter tokens.
+         */
+        adapters: CacheAdapterTokens<TAdapters, TType>;
+    };
 
 /**
  * The tokens exposed by {@link cacheResolverProvider}.

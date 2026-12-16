@@ -17,7 +17,7 @@ import type {
  * IMPORT_PATH: `"eridu-tech/infra/webdav-provider"`
  * @group Implementations
  */
-export type WebdavProviderSettings = {
+export type WebdavProviderSettings = EnhancerSetting<WebDAVClient> & {
     /**
      * The WebDAV server URL.
      */
@@ -27,7 +27,7 @@ export type WebdavProviderSettings = {
      * The options passed to `createClient`.
      */
     options?: WebDAVClientOptions;
-} & EnhancerSetting<WebDAVClient>;
+};
 
 /**
  * The tokens exposed by {@link webdavProvider}.

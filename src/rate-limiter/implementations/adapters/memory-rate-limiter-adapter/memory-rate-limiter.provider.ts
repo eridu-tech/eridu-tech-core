@@ -17,8 +17,8 @@ import type { MemoryRateLimiterAdapterSettings } from "@/rate-limiter/implementa
  * @group Implementations
  */
 export type MemoryRateLimiterProviderSettings =
-    MemoryRateLimiterAdapterSettings &
-        EnhancerSetting<MemoryRateLimiterAdapter>;
+    EnhancerSetting<MemoryRateLimiterAdapter> &
+        MemoryRateLimiterAdapterSettings;
 
 /**
  * The tokens exposed by {@link memoryRateLimiterProvider}.

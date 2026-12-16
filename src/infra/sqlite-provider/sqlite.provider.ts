@@ -16,9 +16,10 @@ import type {
  * IMPORT_PATH: `"eridu-tech/infra/sqlite-provider"`
  * @group Implementations
  */
-export type SqliteProviderSettings = SqliteOptions & {
-    filename?: string | Buffer;
-} & EnhancerSetting<SqliteDatabase>;
+export type SqliteProviderSettings = EnhancerSetting<SqliteDatabase> &
+    SqliteOptions & {
+        filename?: string | Buffer;
+    };
 
 /**
  * The tokens exposed by {@link sqliteProvider}.

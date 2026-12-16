@@ -36,7 +36,7 @@ export type TransactionAdapterTokens<TAdapters extends string = string> =
  */
 export type TransactionContextResolverProviderSettings<
     TAdapters extends string = string,
-> = {
+> = EnhancerSetting<TransactionContextResolver<TAdapters>> & {
     /**
      * Named registry of transaction adapter tokens.
      */
@@ -52,7 +52,7 @@ export type TransactionContextResolverProviderSettings<
      * Must be a key of `adapters`.
      */
     defaultAdapter?: NoInfer<TAdapters>;
-} & EnhancerSetting<TransactionContextResolver<TAdapters>>;
+};
 
 /**
  * The tokens exposed by {@link transactionContextResolverProvider}.

@@ -19,11 +19,9 @@ import type { MongodbLockAdapterSettings } from "@/lock/implementations/adapters
  * IMPORT_PATH: `"eridu-tech/lock/mongodb-lock-adapter"`
  * @group Implementations
  */
-export type MongodbLockProviderSettings = ToTokenDeps<
-    Pick<MongodbLockAdapterSettings, "database">
-> &
-    Omit<MongodbLockAdapterSettings, "database"> &
-    EnhancerSetting<MongodbLockAdapter>;
+export type MongodbLockProviderSettings = EnhancerSetting<MongodbLockAdapter> &
+    ToTokenDeps<Pick<MongodbLockAdapterSettings, "database">> &
+    Omit<MongodbLockAdapterSettings, "database">;
 
 /**
  * The tokens exposed by {@link mongodbLockProvider}.

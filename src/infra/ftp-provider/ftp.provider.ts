@@ -20,8 +20,8 @@ import type { FtpPoolSettings } from "@/infra/ftp-pool/ftp-pool.js";
  * IMPORT_PATH: `"eridu-tech/infra/ftp-provider"`
  * @group Implementations
  */
-export type FtpProviderSettings = FtpPoolSettings &
-    EnhancerSetting<IGenericPool<Client>>;
+export type FtpProviderSettings = EnhancerSetting<IGenericPool<Client>> &
+    FtpPoolSettings;
 
 /**
  * The tokens exposed by {@link ftpProvider}.

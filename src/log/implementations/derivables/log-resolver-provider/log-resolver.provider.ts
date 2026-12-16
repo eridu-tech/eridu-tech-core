@@ -37,20 +37,21 @@ export type LogTransportTokens<TTransports extends string = string> = Partial<
  * @group Derivables
  */
 export type LogResolverProviderSettings<TTransports extends string = string> =
-    Omit<
-        LogResolverSettings<TTransports>,
-        "transports" | "executionContext"
-    > & {
-        /**
-         * Named registry of log transport tokens.
-         */
-        transports: LogTransportTokens<TTransports>;
+    EnhancerSetting<LogResolver<TTransports>> &
+        Omit<
+            LogResolverSettings<TTransports>,
+            "transports" | "executionContext"
+        > & {
+            /**
+             * Named registry of log transport tokens.
+             */
+            transports: LogTransportTokens<TTransports>;
 
-        /**
-         * The token of the execution context used by every log.
-         */
-        executionContext: DiToken<IExecutionContext>;
-    } & EnhancerSetting<LogResolver<TTransports>>;
+            /**
+             * The token of the execution context used by every log.
+             */
+            executionContext: DiToken<IExecutionContext>;
+        };
 
 /**
  * The tokens exposed by {@link logResolverProvider}.

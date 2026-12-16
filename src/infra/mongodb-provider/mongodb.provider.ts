@@ -13,16 +13,17 @@ import type {
  * IMPORT_PATH: `"eridu-tech/infra/mongodb-provider"`
  * @group Implementations
  */
-export type MongodbProviderSettings = Partial<MongoClientOptions> & {
-    url: string;
+export type MongodbProviderSettings = EnhancerSetting<MongoClient> &
+    Partial<MongoClientOptions> & {
+        url: string;
 
-    /**
-     * Whether to connect right after the container is initialized.
-     *
-     * @default true
-     */
-    eagerConnect?: boolean;
-} & EnhancerSetting<MongoClient>;
+        /**
+         * Whether to connect right after the container is initialized.
+         *
+         * @default true
+         */
+        eagerConnect?: boolean;
+    };
 
 /**
  * The tokens exposed by {@link mongodbProvider}.

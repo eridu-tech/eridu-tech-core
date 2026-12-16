@@ -15,15 +15,18 @@ import type {
  * IMPORT_PATH: `"eridu-tech/infra/sqlite-kysley-provider"`
  * @group Implementations
  */
-export type SqliteKysleyProviderSettings<TDatabase = any> = ToTokenDeps<{
-    sqlite: SqliteDatabase;
-}> &
+export type SqliteKysleyProviderSettings<TDatabase = any> = EnhancerSetting<
+    Kysely<TDatabase>
+> &
+    ToTokenDeps<{
+        sqlite: SqliteDatabase;
+    }> &
     Omit<KyselyConfig, "dialect"> & {
         /**
          * Settings passed to the dialect, excluding the database itself.
          */
         dialectSettings?: Omit<SqliteDialectConfig, "database">;
-    } & EnhancerSetting<Kysely<TDatabase>>;
+    };
 
 /**
  * The tokens exposed by {@link sqliteKysleyProvider}.

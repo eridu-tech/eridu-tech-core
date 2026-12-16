@@ -16,12 +16,12 @@ import type { ILockAdapterState } from "@/lock/contracts/_module-exports.js";
  * IMPORT_PATH: `"eridu-tech/lock/memory-lock-adapter"`
  * @group Implementations
  */
-export type MemoryLockProviderSettings = {
+export type MemoryLockProviderSettings = EnhancerSetting<MemoryLockAdapter> & {
     /**
      * The map used to store lock state.
      */
     map?: Map<string, ILockAdapterState>;
-} & EnhancerSetting<MemoryLockAdapter>;
+};
 
 /**
  * The tokens exposed by {@link memoryLockProvider}.

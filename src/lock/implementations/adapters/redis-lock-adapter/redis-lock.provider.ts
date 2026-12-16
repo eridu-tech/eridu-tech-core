@@ -19,11 +19,9 @@ import type { RedisLockAdapterSettings } from "@/lock/implementations/adapters/r
  * IMPORT_PATH: `"eridu-tech/lock/redis-lock-adapter"`
  * @group Implementations
  */
-export type RedisLockProviderSettings = ToTokenDeps<
-    Pick<RedisLockAdapterSettings, "database">
-> &
-    Omit<RedisLockAdapterSettings, "database"> &
-    EnhancerSetting<RedisLockAdapter>;
+export type RedisLockProviderSettings = EnhancerSetting<RedisLockAdapter> &
+    ToTokenDeps<Pick<RedisLockAdapterSettings, "database">> &
+    Omit<RedisLockAdapterSettings, "database">;
 
 /**
  * The tokens exposed by {@link redisLockProvider}.

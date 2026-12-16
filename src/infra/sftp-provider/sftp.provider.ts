@@ -20,8 +20,8 @@ import type { SftpPoolSettings } from "@/infra/sftp-pool/sftp-pool.js";
  * IMPORT_PATH: `"eridu-tech/infra/sftp-provider"`
  * @group Implementations
  */
-export type SftpProviderSettings = SftpPoolSettings &
-    EnhancerSetting<IGenericPool<SftpClient>>;
+export type SftpProviderSettings = EnhancerSetting<IGenericPool<SftpClient>> &
+    SftpPoolSettings;
 
 /**
  * The tokens exposed by {@link sftpProvider}.

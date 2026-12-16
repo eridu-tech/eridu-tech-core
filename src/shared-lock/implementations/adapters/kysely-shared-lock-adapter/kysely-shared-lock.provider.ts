@@ -19,11 +19,10 @@ import type { KyselySharedLockAdapterSettings } from "@/shared-lock/implementati
  * IMPORT_PATH: `"eridu-tech/shared-lock/kysely-shared-lock-adapter"`
  * @group Implementations
  */
-export type KyselySharedLockProviderSettings = ToTokenDeps<
-    Pick<KyselySharedLockAdapterSettings, "database">
-> &
-    Omit<KyselySharedLockAdapterSettings, "database"> &
-    EnhancerSetting<KyselySharedLockAdapter>;
+export type KyselySharedLockProviderSettings =
+    EnhancerSetting<KyselySharedLockAdapter> &
+        ToTokenDeps<Pick<KyselySharedLockAdapterSettings, "database">> &
+        Omit<KyselySharedLockAdapterSettings, "database">;
 
 /**
  * The tokens exposed by {@link kyselySharedLockProvider}.

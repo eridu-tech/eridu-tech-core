@@ -19,11 +19,10 @@ import type { MongodbRateLimiterSettings } from "@/rate-limiter/implementations/
  * IMPORT_PATH: `"eridu-tech/rate-limiter/mongodb-rate-limiter-adapter"`
  * @group Implementations
  */
-export type MongodbRateLimiterProviderSettings = ToTokenDeps<
-    Pick<MongodbRateLimiterSettings, "database">
-> &
-    Omit<MongodbRateLimiterSettings, "database"> &
-    EnhancerSetting<MongdobRateLimiter>;
+export type MongodbRateLimiterProviderSettings =
+    EnhancerSetting<MongdobRateLimiter> &
+        ToTokenDeps<Pick<MongodbRateLimiterSettings, "database">> &
+        Omit<MongodbRateLimiterSettings, "database">;
 
 /**
  * The tokens exposed by {@link mongodbRateLimiterProvider}.

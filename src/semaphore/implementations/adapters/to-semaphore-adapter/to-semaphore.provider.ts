@@ -19,9 +19,10 @@ import type { ISharedLockAdapter } from "@/shared-lock/contracts/_module-exports
  * IMPORT_PATH: `"eridu-tech/semaphore/to-semaphore-adapter"`
  * @group Implementations
  */
-export type ToSemaphoreProviderSettings = {
-    sharedLockAdapter: DiToken<ISharedLockAdapter>;
-} & EnhancerSetting<ToSemaphoreAdapter>;
+export type ToSemaphoreProviderSettings =
+    EnhancerSetting<ToSemaphoreAdapter> & {
+        sharedLockAdapter: DiToken<ISharedLockAdapter>;
+    };
 
 /**
  * The tokens exposed by {@link toSemaphoreProvider}.

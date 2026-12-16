@@ -36,12 +36,13 @@ export type SemaphoreAdapterTokens<TAdapters extends string = string> = Partial<
  */
 export type SemaphoreFactoryResolverProviderSettings<
     TAdapters extends string = string,
-> = Omit<SemaphoreFactoryResolverSettings<TAdapters>, "adapters"> & {
-    /**
-     * Named registry of semaphore adapter tokens.
-     */
-    adapters: SemaphoreAdapterTokens<TAdapters>;
-} & EnhancerSetting<SemaphoreFactoryResolver<TAdapters>>;
+> = EnhancerSetting<SemaphoreFactoryResolver<TAdapters>> &
+    Omit<SemaphoreFactoryResolverSettings<TAdapters>, "adapters"> & {
+        /**
+         * Named registry of semaphore adapter tokens.
+         */
+        adapters: SemaphoreAdapterTokens<TAdapters>;
+    };
 
 /**
  * The tokens exposed by {@link semaphoreFactoryResolverProvider}.

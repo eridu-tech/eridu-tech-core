@@ -13,7 +13,7 @@ import type {
  * IMPORT_PATH: `"eridu-tech/infra/redis-provider"`
  * @group Implementations
  */
-export type RedisProviderSettings = RedisOptions & EnhancerSetting<Redis>;
+export type RedisProviderSettings = EnhancerSetting<Redis> & RedisOptions;
 
 /**
  * The tokens exposed by {@link redisProvider}.

@@ -13,7 +13,7 @@ import type {
  * IMPORT_PATH: `"eridu-tech/infra/postgres-provider"`
  * @group Implementations
  */
-export type PostgresProviderSettings = PoolConfig & EnhancerSetting<Pool>;
+export type PostgresProviderSettings = EnhancerSetting<Pool> & PoolConfig;
 
 /**
  * The tokens exposed by {@link postgresProvider}.

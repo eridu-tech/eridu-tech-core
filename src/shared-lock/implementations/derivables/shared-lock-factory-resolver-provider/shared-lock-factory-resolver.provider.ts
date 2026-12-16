@@ -35,12 +35,13 @@ export type SharedLockAdapterTokens<TAdapters extends string = string> =
  */
 export type SharedLockFactoryResolverProviderSettings<
     TAdapters extends string = string,
-> = Omit<SharedLockFactoryResolverSettings<TAdapters>, "adapters"> & {
-    /**
-     * Named registry of shared-lock adapter tokens.
-     */
-    adapters: SharedLockAdapterTokens<TAdapters>;
-} & EnhancerSetting<SharedLockFactoryResolver<TAdapters>>;
+> = EnhancerSetting<SharedLockFactoryResolver<TAdapters>> &
+    Omit<SharedLockFactoryResolverSettings<TAdapters>, "adapters"> & {
+        /**
+         * Named registry of shared-lock adapter tokens.
+         */
+        adapters: SharedLockAdapterTokens<TAdapters>;
+    };
 
 /**
  * The tokens exposed by {@link sharedLockFactoryResolverProvider}.

@@ -19,9 +19,9 @@ import type { ISharedLockAdapter } from "@/shared-lock/contracts/_module-exports
  * IMPORT_PATH: `"eridu-tech/lock/to-lock-adapter"`
  * @group Implementations
  */
-export type ToLockProviderSettings = {
+export type ToLockProviderSettings = EnhancerSetting<ToLockAdapter> & {
     sharedLockAdapter: DiToken<ISharedLockAdapter>;
-} & EnhancerSetting<ToLockAdapter>;
+};
 
 /**
  * The tokens exposed by {@link toLockProvider}.

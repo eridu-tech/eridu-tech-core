@@ -41,12 +41,13 @@ export type EventBusAdapterTokens<TAdapters extends string = string> = Partial<
 export type EventBusResolverProviderSettings<
     TAdapters extends string = string,
     TEventMap extends BaseEventMap = BaseEventMap,
-> = Omit<EventBusResolverSettings<TAdapters, TEventMap>, "adapters"> & {
-    /**
-     * Named registry of event-bus adapter tokens.
-     */
-    adapters: EventBusAdapterTokens<TAdapters>;
-} & EnhancerSetting<EventBusResolver<TAdapters, TEventMap>>;
+> = EnhancerSetting<EventBusResolver<TAdapters, TEventMap>> &
+    Omit<EventBusResolverSettings<TAdapters, TEventMap>, "adapters"> & {
+        /**
+         * Named registry of event-bus adapter tokens.
+         */
+        adapters: EventBusAdapterTokens<TAdapters>;
+    };
 
 /**
  * The tokens exposed by {@link eventBusResolverProvider}.

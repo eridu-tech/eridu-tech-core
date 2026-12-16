@@ -19,11 +19,10 @@ import type { WebdavFileStorageAdapterSettings } from "@/file-storage/implementa
  * IMPORT_PATH: `"eridu-tech/file-storage/webdav-file-storage-adapter"`
  * @group Implementations
  */
-export type WebdavFileStorageProviderSettings = ToTokenDeps<
-    Pick<WebdavFileStorageAdapterSettings, "client">
-> &
-    Omit<WebdavFileStorageAdapterSettings, "client"> &
-    EnhancerSetting<WebdavFileStorageAdapter>;
+export type WebdavFileStorageProviderSettings =
+    EnhancerSetting<WebdavFileStorageAdapter> &
+        ToTokenDeps<Pick<WebdavFileStorageAdapterSettings, "client">> &
+        Omit<WebdavFileStorageAdapterSettings, "client">;
 
 /**
  * The tokens exposed by {@link webdavFileStorageProvider}.

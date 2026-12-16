@@ -16,12 +16,13 @@ import type { MemorySharedLockData } from "@/shared-lock/implementations/adapter
  * IMPORT_PATH: `"eridu-tech/shared-lock/memory-shared-lock-adapter"`
  * @group Implementations
  */
-export type MemorySharedLockProviderSettings = {
-    /**
-     * The map used to store shared lock state.
-     */
-    map?: Map<string, MemorySharedLockData>;
-} & EnhancerSetting<MemorySharedLockAdapter>;
+export type MemorySharedLockProviderSettings =
+    EnhancerSetting<MemorySharedLockAdapter> & {
+        /**
+         * The map used to store shared lock state.
+         */
+        map?: Map<string, MemorySharedLockData>;
+    };
 
 /**
  * The tokens exposed by {@link memorySharedLockProvider}.

@@ -35,12 +35,13 @@ export type RateLimiterAdapterTokens<TAdapters extends string = string> =
  */
 export type RateLimiterFactoryResolverProviderSettings<
     TAdapters extends string = string,
-> = Omit<RateLimiterFactoryResolverSettings<TAdapters>, "adapters"> & {
-    /**
-     * Named registry of rate-limiter adapter tokens.
-     */
-    adapters: RateLimiterAdapterTokens<TAdapters>;
-} & EnhancerSetting<RateLimiterFactoryResolver<TAdapters>>;
+> = EnhancerSetting<RateLimiterFactoryResolver<TAdapters>> &
+    Omit<RateLimiterFactoryResolverSettings<TAdapters>, "adapters"> & {
+        /**
+         * Named registry of rate-limiter adapter tokens.
+         */
+        adapters: RateLimiterAdapterTokens<TAdapters>;
+    };
 
 /**
  * The tokens exposed by {@link rateLimiterFactoryResolverProvider}.

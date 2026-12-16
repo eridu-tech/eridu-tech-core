@@ -19,8 +19,8 @@ import type {
  * @group Implementations
  */
 export type MemoryCircuitBreakerProviderSettings<TMetrics = unknown> =
-    MemoryCircuitBreakerAdapterSettings &
-        EnhancerSetting<MemoryCircuitBreakerAdapter<TMetrics>>;
+    EnhancerSetting<MemoryCircuitBreakerAdapter<TMetrics>> &
+        MemoryCircuitBreakerAdapterSettings;
 
 /**
  * The tokens exposed by {@link memoryCircuitBreakerProvider}.

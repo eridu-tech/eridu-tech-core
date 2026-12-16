@@ -21,11 +21,11 @@ import type {
  * IMPORT_PATH: `"eridu-tech/cache/mongodb-cache-adapter"`
  * @group Implementations
  */
-export type MongodbCacheProviderSettings<TType = unknown> = ToTokenDeps<
-    Pick<MongodbCacheAdapterSettings, "database" | "serde">
+export type MongodbCacheProviderSettings<TType = unknown> = EnhancerSetting<
+    MongodbCacheAdapter<TType>
 > &
-    Omit<MongodbCacheAdapterSettings, "database" | "serde"> &
-    EnhancerSetting<MongodbCacheAdapter<TType>>;
+    ToTokenDeps<Pick<MongodbCacheAdapterSettings, "database" | "serde">> &
+    Omit<MongodbCacheAdapterSettings, "database" | "serde">;
 
 /**
  * The tokens exposed by {@link mongodbCacheProvider}.

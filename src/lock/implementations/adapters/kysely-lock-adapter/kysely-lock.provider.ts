@@ -19,11 +19,9 @@ import type { KyselyLockAdapterSettings } from "@/lock/implementations/adapters/
  * IMPORT_PATH: `"eridu-tech/lock/kysely-lock-adapter"`
  * @group Implementations
  */
-export type KyselyLockProviderSettings = ToTokenDeps<
-    Pick<KyselyLockAdapterSettings, "database">
-> &
-    Omit<KyselyLockAdapterSettings, "database"> &
-    EnhancerSetting<KyselyLockAdapter>;
+export type KyselyLockProviderSettings = EnhancerSetting<KyselyLockAdapter> &
+    ToTokenDeps<Pick<KyselyLockAdapterSettings, "database">> &
+    Omit<KyselyLockAdapterSettings, "database">;
 
 /**
  * The tokens exposed by {@link kyselyLockProvider}.

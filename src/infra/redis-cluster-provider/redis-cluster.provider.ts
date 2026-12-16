@@ -13,9 +13,10 @@ import type {
  * IMPORT_PATH: `"eridu-tech/infra/redis-cluster-provider"`
  * @group Implementations
  */
-export type RedisClusterProviderSettings = ClusterOptions & {
-    startupNodes: Array<ClusterNode>;
-} & EnhancerSetting<Cluster>;
+export type RedisClusterProviderSettings = EnhancerSetting<Cluster> &
+    ClusterOptions & {
+        startupNodes: Array<ClusterNode>;
+    };
 
 /**
  * The tokens exposed by {@link redisClusterProvider}.

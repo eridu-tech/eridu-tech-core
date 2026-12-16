@@ -21,11 +21,11 @@ import type {
  * IMPORT_PATH: `"eridu-tech/cache/redis-cache-adapter"`
  * @group Implementations
  */
-export type RedisCacheProviderSettings<TType = unknown> = ToTokenDeps<
-    Pick<RedisCacheAdapterSettings, "database" | "serde">
+export type RedisCacheProviderSettings<TType = unknown> = EnhancerSetting<
+    RedisCacheAdapter<TType>
 > &
-    Omit<RedisCacheAdapterSettings, "database" | "serde"> &
-    EnhancerSetting<RedisCacheAdapter<TType>>;
+    ToTokenDeps<Pick<RedisCacheAdapterSettings, "database" | "serde">> &
+    Omit<RedisCacheAdapterSettings, "database" | "serde">;
 
 /**
  * The tokens exposed by {@link redisCacheProvider}.

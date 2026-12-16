@@ -19,11 +19,10 @@ import type { SignedFileStorageAdapterSettings } from "@/file-storage/implementa
  * IMPORT_PATH: `"eridu-tech/file-storage/signed-file-storage-adapter"`
  * @group Implementations
  */
-export type SignedFileStorageProviderSettings = ToTokenDeps<
-    Pick<SignedFileStorageAdapterSettings, "adapter">
-> &
-    Omit<SignedFileStorageAdapterSettings, "adapter"> &
-    EnhancerSetting<SignedFileStorageAdapter>;
+export type SignedFileStorageProviderSettings =
+    EnhancerSetting<SignedFileStorageAdapter> &
+        ToTokenDeps<Pick<SignedFileStorageAdapterSettings, "adapter">> &
+        Omit<SignedFileStorageAdapterSettings, "adapter">;
 
 /**
  * The tokens exposed by {@link signedFileStorageProvider}.

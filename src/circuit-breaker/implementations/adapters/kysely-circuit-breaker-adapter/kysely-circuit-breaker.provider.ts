@@ -19,11 +19,10 @@ import type {
  * IMPORT_PATH: `"eridu-tech/circuit-breaker/kysely-circuit-breaker-adapter"`
  * @group Implementations
  */
-export type KyselyCircuitBreakerProviderSettings = ToTokenDeps<
-    Pick<KyselyCircuitBreakerAdapterSettings, "database">
-> &
-    Omit<KyselyCircuitBreakerAdapterSettings, "database"> &
-    EnhancerSetting<KyselyCircuitBreakerAdapter>;
+export type KyselyCircuitBreakerProviderSettings =
+    EnhancerSetting<KyselyCircuitBreakerAdapter> &
+        ToTokenDeps<Pick<KyselyCircuitBreakerAdapterSettings, "database">> &
+        Omit<KyselyCircuitBreakerAdapterSettings, "database">;
 
 /**
  * The tokens exposed by {@link kyselyCircuitBreakerProvider}.

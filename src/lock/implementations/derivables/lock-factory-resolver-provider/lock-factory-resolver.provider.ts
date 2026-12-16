@@ -36,12 +36,13 @@ export type LockAdapterTokens<TAdapters extends string = string> = Partial<
  */
 export type LockFactoryResolverProviderSettings<
     TAdapters extends string = string,
-> = Omit<LockFactoryResolverSettings<TAdapters>, "adapters"> & {
-    /**
-     * Named registry of lock adapter tokens.
-     */
-    adapters: LockAdapterTokens<TAdapters>;
-} & EnhancerSetting<LockFactoryResolver<TAdapters>>;
+> = EnhancerSetting<LockFactoryResolver<TAdapters>> &
+    Omit<LockFactoryResolverSettings<TAdapters>, "adapters"> & {
+        /**
+         * Named registry of lock adapter tokens.
+         */
+        adapters: LockAdapterTokens<TAdapters>;
+    };
 
 /**
  * The tokens exposed by {@link lockFactoryResolverProvider}.

@@ -19,11 +19,10 @@ import type { PostgresEventBusAdapterSettings } from "@/event-bus/implementation
  * IMPORT_PATH: `"eridu-tech/event-bus/postgres-event-bus-adapter"`
  * @group Implementations
  */
-export type PostgresEventBusProviderSettings = ToTokenDeps<
-    Pick<PostgresEventBusAdapterSettings, "client" | "serde">
-> &
-    Omit<PostgresEventBusAdapterSettings, "client" | "serde"> &
-    EnhancerSetting<PostgresEventBusAdapter>;
+export type PostgresEventBusProviderSettings =
+    EnhancerSetting<PostgresEventBusAdapter> &
+        ToTokenDeps<Pick<PostgresEventBusAdapterSettings, "client" | "serde">> &
+        Omit<PostgresEventBusAdapterSettings, "client" | "serde">;
 
 /**
  * The tokens exposed by {@link postgresEventBusProvider}.

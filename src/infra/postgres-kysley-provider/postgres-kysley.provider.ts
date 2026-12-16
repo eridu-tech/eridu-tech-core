@@ -30,11 +30,11 @@ export type PostgresKysleySettings = Omit<KyselyConfig, "dialect"> & {
  * IMPORT_PATH: `"eridu-tech/infra/postgres-kysley-provider"`
  * @group Implementations
  */
-export type PostgresKysleyProviderSettings<TDatabase = any> = ToTokenDeps<
-    Pick<PostgresKysleySettings, "postgres">
+export type PostgresKysleyProviderSettings<TDatabase = any> = EnhancerSetting<
+    Kysely<TDatabase>
 > &
-    Omit<PostgresKysleySettings, "postgres"> &
-    EnhancerSetting<Kysely<TDatabase>>;
+    ToTokenDeps<Pick<PostgresKysleySettings, "postgres">> &
+    Omit<PostgresKysleySettings, "postgres">;
 
 /**
  * The tokens exposed by {@link postgresKysleyProvider}.
