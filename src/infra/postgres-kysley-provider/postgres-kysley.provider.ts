@@ -9,7 +9,13 @@ import type {
     ToTokenDeps,
 } from "@/di/contracts/_module-exports.js";
 
-export type PostgresKysleyProviderSettings = Omit<KyselyConfig, "dialect"> & {
+/**
+ * Settings for a Kysely client backed by PostgreSQL.
+ *
+ * IMPORT_PATH: `"eridu-tech/infra/postgres-kysley-provider"`
+ * @group Implementations
+ */
+export type PostgresKysleySettings = Omit<KyselyConfig, "dialect"> & {
     postgres: Pool;
 
     /**
@@ -17,6 +23,18 @@ export type PostgresKysleyProviderSettings = Omit<KyselyConfig, "dialect"> & {
      */
     dialectSettings?: Omit<PostgresDialectConfig, "pool">;
 };
+
+/**
+ * Settings for {@link postgresKysleyProvider}.
+ *
+ * IMPORT_PATH: `"eridu-tech/infra/postgres-kysley-provider"`
+ * @group Implementations
+ */
+export type PostgresKysleyProviderSettings<TDatabase = any> = ToTokenDeps<
+    Pick<PostgresKysleySettings, "postgres">
+> &
+    Omit<PostgresKysleySettings, "postgres"> &
+    EnhancerSetting<Kysely<TDatabase>>;
 
 /**
  * The tokens exposed by {@link postgresKysleyProvider}.
@@ -28,10 +46,17 @@ export type PostgresKysleyExports<TDatabase = any> = {
     postgresKysley: Kysely<TDatabase>;
 };
 
+/**
+ * Creates a provider factory that registers a Kysely client backed by PostgreSQL.
+ *
+ * @param settings - The provider settings.
+ * @returns A provider factory exposing the `postgresKysley` token.
+ *
+ * IMPORT_PATH: `"eridu-tech/infra/postgres-kysley-provider"`
+ * @group Implementations
+ */
 export function postgresKysleyProvider<TDatabase = any>(
-    settings: ToTokenDeps<Pick<PostgresKysleyProviderSettings, "postgres">> &
-        Omit<PostgresKysleyProviderSettings, "postgres"> &
-        EnhancerSetting<Kysely<TDatabase>>,
+    settings: PostgresKysleyProviderSettings<TDatabase>,
 ): ProviderFactory<PostgresKysleyExports<TDatabase>> {
     const { postgres, dialectSettings, enhance, ...rest } = settings;
     return (container) => {

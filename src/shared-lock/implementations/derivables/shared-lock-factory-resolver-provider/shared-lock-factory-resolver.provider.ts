@@ -17,6 +17,7 @@ import type { SharedLockFactoryResolverSettings } from "@/shared-lock/implementa
  *
  * @typeParam TAdapters - The adapter aliases.
  *
+ * IMPORT_PATH: `"eridu-tech/shared-lock"`
  * @group Derivables
  */
 export type SharedLockAdapterTokens<TAdapters extends string = string> =
@@ -29,6 +30,7 @@ export type SharedLockAdapterTokens<TAdapters extends string = string> =
  *
  * @typeParam TAdapters - The adapter aliases.
  *
+ * IMPORT_PATH: `"eridu-tech/shared-lock"`
  * @group Derivables
  */
 export type SharedLockFactoryResolverProviderSettings<
@@ -45,6 +47,7 @@ export type SharedLockFactoryResolverProviderSettings<
  *
  * @typeParam TAdapters - The adapter aliases.
  *
+ * IMPORT_PATH: `"eridu-tech/shared-lock"`
  * @group Derivables
  */
 export type SharedLockFactoryResolverExports<
@@ -64,6 +67,7 @@ export type SharedLockFactoryResolverExports<
  * @param settings - The provider settings.
  * @returns A provider factory exposing the `sharedLockFactoryResolver` token.
  *
+ * IMPORT_PATH: `"eridu-tech/shared-lock"`
  * @group Derivables
  */
 export function sharedLockFactoryResolverProvider<

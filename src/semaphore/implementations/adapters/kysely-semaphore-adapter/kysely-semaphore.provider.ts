@@ -16,6 +16,7 @@ import type { KyselySemaphoreAdapterSettings } from "@/semaphore/implementations
  *
  * The `database` setting is a DI token resolved from the container.
  *
+ * IMPORT_PATH: `"eridu-tech/semaphore/kysely-semaphore-adapter"`
  * @group Implementations
  */
 export type KyselySemaphoreProviderSettings = ToTokenDeps<
@@ -27,6 +28,7 @@ export type KyselySemaphoreProviderSettings = ToTokenDeps<
 /**
  * The tokens exposed by {@link kyselySemaphoreProvider}.
  *
+ * IMPORT_PATH: `"eridu-tech/semaphore/kysely-semaphore-adapter"`
  * @group Implementations
  */
 export type KyselySemaphoreExports = {
@@ -41,6 +43,7 @@ export type KyselySemaphoreExports = {
  * @param settings - The provider settings.
  * @returns A provider factory exposing the `kyselySemaphore` token.
  *
+ * IMPORT_PATH: `"eridu-tech/semaphore/kysely-semaphore-adapter"`
  * @group Implementations
  */
 export function kyselySemaphoreProvider(

@@ -14,6 +14,7 @@ import type {
 /**
  * Settings for {@link s3Provider}.
  *
+ * IMPORT_PATH: `"eridu-tech/infra/s3-provider"`
  * @group Implementations
  */
 export type S3ProviderSettings = S3ClientConfig & {
@@ -28,6 +29,7 @@ export type S3ProviderSettings = S3ClientConfig & {
 /**
  * The tokens exposed by {@link s3Provider}.
  *
+ * IMPORT_PATH: `"eridu-tech/infra/s3-provider"`
  * @group Implementations
  */
 export type S3Exports = {
@@ -43,6 +45,7 @@ export type S3Exports = {
  * @param settings - The S3 client settings.
  * @returns A provider factory exposing the `s3` token.
  *
+ * IMPORT_PATH: `"eridu-tech/infra/s3-provider"`
  * @group Implementations
  */
 export function s3Provider(

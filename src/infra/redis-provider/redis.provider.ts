@@ -25,6 +25,15 @@ export type RedisExports = {
     redis: Redis;
 };
 
+/**
+ * Creates a provider factory that registers a Redis client.
+ *
+ * @param settings - The provider settings.
+ * @returns A provider factory exposing the `redis` token.
+ *
+ * IMPORT_PATH: `"eridu-tech/infra/redis-provider"`
+ * @group Implementations
+ */
 export function redisProvider(
     settings: RedisProviderSettings = {},
 ): ProviderFactory<RedisExports> {

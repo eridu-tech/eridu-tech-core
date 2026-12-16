@@ -14,6 +14,7 @@ import type {
 /**
  * Settings for {@link postgresClientProvider}.
  *
+ * IMPORT_PATH: `"eridu-tech/infra/postgres-client-provider"`
  * @group Implementations
  */
 export type PostgresClientProviderSettings = ClientConfig &
@@ -22,6 +23,7 @@ export type PostgresClientProviderSettings = ClientConfig &
 /**
  * The tokens exposed by {@link postgresClientProvider}.
  *
+ * IMPORT_PATH: `"eridu-tech/infra/postgres-client-provider"`
  * @group Implementations
  */
 export type PostgresClientExports = {
@@ -37,6 +39,7 @@ export type PostgresClientExports = {
  * @param settings - The PostgreSQL client settings.
  * @returns A provider factory exposing the `postgresClient` token.
  *
+ * IMPORT_PATH: `"eridu-tech/infra/postgres-client-provider"`
  * @group Implementations
  */
 export function postgresClientProvider(

@@ -18,6 +18,7 @@ import type {
  * @typeParam TAdapters - The adapter aliases.
  * @typeParam TType - The type of the cached values.
  *
+ * IMPORT_PATH: `"eridu-tech/cache"`
  * @group Derivables
  */
 export type CacheAdapterTokens<
@@ -33,6 +34,7 @@ export type CacheAdapterTokens<
  * @typeParam TAdapters - The adapter aliases.
  * @typeParam TType - The type of the cached values.
  *
+ * IMPORT_PATH: `"eridu-tech/cache"`
  * @group Derivables
  */
 export type CacheResolverProviderSettings<
@@ -51,6 +53,7 @@ export type CacheResolverProviderSettings<
  * @typeParam TAdapters - The adapter aliases.
  * @typeParam TType - The type of the cached values.
  *
+ * IMPORT_PATH: `"eridu-tech/cache"`
  * @group Derivables
  */
 export type CacheResolverExports<
@@ -71,6 +74,7 @@ export type CacheResolverExports<
  * @param settings - The provider settings.
  * @returns A provider factory exposing the `cacheResolver` token.
  *
+ * IMPORT_PATH: `"eridu-tech/cache"`
  * @group Derivables
  */
 export function cacheResolverProvider<

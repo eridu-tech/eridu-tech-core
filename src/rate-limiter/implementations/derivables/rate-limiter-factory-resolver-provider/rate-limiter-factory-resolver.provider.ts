@@ -17,6 +17,7 @@ import type { RateLimiterFactoryResolverSettings } from "@/rate-limiter/implemen
  *
  * @typeParam TAdapters - The adapter aliases.
  *
+ * IMPORT_PATH: `"eridu-tech/rate-limiter"`
  * @group Derivables
  */
 export type RateLimiterAdapterTokens<TAdapters extends string = string> =
@@ -29,6 +30,7 @@ export type RateLimiterAdapterTokens<TAdapters extends string = string> =
  *
  * @typeParam TAdapters - The adapter aliases.
  *
+ * IMPORT_PATH: `"eridu-tech/rate-limiter"`
  * @group Derivables
  */
 export type RateLimiterFactoryResolverProviderSettings<
@@ -45,6 +47,7 @@ export type RateLimiterFactoryResolverProviderSettings<
  *
  * @typeParam TAdapters - The adapter aliases.
  *
+ * IMPORT_PATH: `"eridu-tech/rate-limiter"`
  * @group Derivables
  */
 export type RateLimiterFactoryResolverExports<
@@ -64,6 +67,7 @@ export type RateLimiterFactoryResolverExports<
  * @param settings - The provider settings.
  * @returns A provider factory exposing the `rateLimiterFactoryResolver` token.
  *
+ * IMPORT_PATH: `"eridu-tech/rate-limiter"`
  * @group Derivables
  */
 export function rateLimiterFactoryResolverProvider<

@@ -18,6 +18,7 @@ import type {
  *
  * @typeParam TType - The type of the cached values.
  *
+ * IMPORT_PATH: `"eridu-tech/cache/mongodb-cache-adapter"`
  * @group Implementations
  */
 export type MongodbCacheProviderSettings<TType = unknown> = ToTokenDeps<
@@ -31,6 +32,7 @@ export type MongodbCacheProviderSettings<TType = unknown> = ToTokenDeps<
  *
  * @typeParam TType - The type of the cached values.
  *
+ * IMPORT_PATH: `"eridu-tech/cache/mongodb-cache-adapter"`
  * @group Implementations
  */
 export type MongodbCacheExports<TType = unknown> = {
@@ -46,6 +48,7 @@ export type MongodbCacheExports<TType = unknown> = {
  * @param settings - The provider settings.
  * @returns A provider factory exposing the `mongodbCache` token.
  *
+ * IMPORT_PATH: `"eridu-tech/cache/mongodb-cache-adapter"`
  * @group Implementations
  */
 export function mongodbCacheProvider<TType = unknown>(

@@ -14,6 +14,7 @@ import type {
 /**
  * Settings for {@link webdavProvider}.
  *
+ * IMPORT_PATH: `"eridu-tech/infra/webdav-provider"`
  * @group Implementations
  */
 export type WebdavProviderSettings = {
@@ -31,6 +32,7 @@ export type WebdavProviderSettings = {
 /**
  * The tokens exposed by {@link webdavProvider}.
  *
+ * IMPORT_PATH: `"eridu-tech/infra/webdav-provider"`
  * @group Implementations
  */
 export type WebdavExports = {
@@ -43,6 +45,7 @@ export type WebdavExports = {
  * @param settings - The provider settings.
  * @returns A provider factory exposing the `webdav` token.
  *
+ * IMPORT_PATH: `"eridu-tech/infra/webdav-provider"`
  * @group Implementations
  */
 export function webdavProvider(

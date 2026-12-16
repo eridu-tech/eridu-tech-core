@@ -9,6 +9,7 @@ import type { ProviderFactory } from "@/di/contracts/_module-exports.js";
 /**
  * The tokens exposed by {@link noOpLockProvider}.
  *
+ * IMPORT_PATH: `"eridu-tech/lock/no-op-lock-adapter"`
  * @group Implementations
  */
 export type NoOpLockExports = {
@@ -20,6 +21,7 @@ export type NoOpLockExports = {
  *
  * @returns A provider factory exposing the `noOpLock` token.
  *
+ * IMPORT_PATH: `"eridu-tech/lock/no-op-lock-adapter"`
  * @group Implementations
  */
 export function noOpLockProvider(): ProviderFactory<NoOpLockExports> {

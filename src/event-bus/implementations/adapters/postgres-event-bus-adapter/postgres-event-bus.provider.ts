@@ -16,6 +16,7 @@ import type { PostgresEventBusAdapterSettings } from "@/event-bus/implementation
  *
  * The `client` and `serde` settings are DI tokens resolved from the container.
  *
+ * IMPORT_PATH: `"eridu-tech/event-bus/postgres-event-bus-adapter"`
  * @group Implementations
  */
 export type PostgresEventBusProviderSettings = ToTokenDeps<
@@ -27,6 +28,7 @@ export type PostgresEventBusProviderSettings = ToTokenDeps<
 /**
  * The tokens exposed by {@link postgresEventBusProvider}.
  *
+ * IMPORT_PATH: `"eridu-tech/event-bus/postgres-event-bus-adapter"`
  * @group Implementations
  */
 export type PostgresEventBusExports = {
@@ -42,6 +44,7 @@ export type PostgresEventBusExports = {
  * @param settings - The provider settings.
  * @returns A provider factory exposing the `postgresEventBus` token.
  *
+ * IMPORT_PATH: `"eridu-tech/event-bus/postgres-event-bus-adapter"`
  * @group Implementations
  */
 export function postgresEventBusProvider(

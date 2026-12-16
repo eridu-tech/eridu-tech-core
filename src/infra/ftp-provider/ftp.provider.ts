@@ -17,6 +17,7 @@ import type { FtpPoolSettings } from "@/infra/ftp-pool/ftp-pool.js";
 /**
  * Settings for {@link ftpProvider}.
  *
+ * IMPORT_PATH: `"eridu-tech/infra/ftp-provider"`
  * @group Implementations
  */
 export type FtpProviderSettings = FtpPoolSettings &
@@ -25,6 +26,7 @@ export type FtpProviderSettings = FtpPoolSettings &
 /**
  * The tokens exposed by {@link ftpProvider}.
  *
+ * IMPORT_PATH: `"eridu-tech/infra/ftp-provider"`
  * @group Implementations
  */
 export type FtpExports = {
@@ -40,6 +42,7 @@ export type FtpExports = {
  * @param settings - The provider settings.
  * @returns A provider factory exposing the `ftp` token.
  *
+ * IMPORT_PATH: `"eridu-tech/infra/ftp-provider"`
  * @group Implementations
  */
 export function ftpProvider(

@@ -16,6 +16,7 @@ import type { KyselyTransactionAdapterSettings } from "@/transaction-context/imp
  *
  * The `database` setting is a DI token resolved from the container.
  *
+ * IMPORT_PATH: `"eridu-tech/transaction-context/kysely-transaction-adapter"`
  * @group Implementations
  */
 export type KyselyTransactionProviderSettings<TDatabase = any> = ToTokenDeps<
@@ -27,6 +28,7 @@ export type KyselyTransactionProviderSettings<TDatabase = any> = ToTokenDeps<
 /**
  * The tokens exposed by {@link kyselyTransactionProvider}.
  *
+ * IMPORT_PATH: `"eridu-tech/transaction-context/kysely-transaction-adapter"`
  * @group Implementations
  */
 export type KyselyTransactionExports<TDatabase = any> = {
@@ -39,6 +41,7 @@ export type KyselyTransactionExports<TDatabase = any> = {
  * @param settings - The provider settings.
  * @returns A provider factory exposing the `kyselyTransaction` token.
  *
+ * IMPORT_PATH: `"eridu-tech/transaction-context/kysely-transaction-adapter"`
  * @group Implementations
  */
 export function kyselyTransactionProvider<TDatabase = any>(

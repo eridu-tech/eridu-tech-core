@@ -16,6 +16,7 @@ import type { SignedFileStorageAdapterSettings } from "@/file-storage/implementa
  *
  * The `adapter` setting is a DI token resolved from the container.
  *
+ * IMPORT_PATH: `"eridu-tech/file-storage/signed-file-storage-adapter"`
  * @group Implementations
  */
 export type SignedFileStorageProviderSettings = ToTokenDeps<
@@ -27,6 +28,7 @@ export type SignedFileStorageProviderSettings = ToTokenDeps<
 /**
  * The tokens exposed by {@link signedFileStorageProvider}.
  *
+ * IMPORT_PATH: `"eridu-tech/file-storage/signed-file-storage-adapter"`
  * @group Implementations
  */
 export type SignedFileStorageExports = {
@@ -39,6 +41,7 @@ export type SignedFileStorageExports = {
  * @param settings - The provider settings.
  * @returns A provider factory exposing the `signedFileStorage` token.
  *
+ * IMPORT_PATH: `"eridu-tech/file-storage/signed-file-storage-adapter"`
  * @group Implementations
  */
 export function signedFileStorageProvider(

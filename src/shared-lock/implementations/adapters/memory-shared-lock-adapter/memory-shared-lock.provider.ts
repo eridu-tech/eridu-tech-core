@@ -13,6 +13,7 @@ import type { MemorySharedLockData } from "@/shared-lock/implementations/adapter
 /**
  * Settings for {@link memorySharedLockProvider}.
  *
+ * IMPORT_PATH: `"eridu-tech/shared-lock/memory-shared-lock-adapter"`
  * @group Implementations
  */
 export type MemorySharedLockProviderSettings = {
@@ -25,6 +26,7 @@ export type MemorySharedLockProviderSettings = {
 /**
  * The tokens exposed by {@link memorySharedLockProvider}.
  *
+ * IMPORT_PATH: `"eridu-tech/shared-lock/memory-shared-lock-adapter"`
  * @group Implementations
  */
 export type MemorySharedLockExports = {
@@ -39,6 +41,7 @@ export type MemorySharedLockExports = {
  * @param settings - The provider settings.
  * @returns A provider factory exposing the `memorySharedLock` token.
  *
+ * IMPORT_PATH: `"eridu-tech/shared-lock/memory-shared-lock-adapter"`
  * @group Implementations
  */
 export function memorySharedLockProvider(

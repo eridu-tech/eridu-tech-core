@@ -12,6 +12,7 @@ import type {
 /**
  * Settings for {@link superJsonSerdeProvider}.
  *
+ * IMPORT_PATH: `"eridu-tech/serde/super-json-serde"`
  * @group Serde
  */
 export type SuperJsonSerdeProviderSettings = EnhancerSetting<SuperJsonSerde>;
@@ -19,6 +20,7 @@ export type SuperJsonSerdeProviderSettings = EnhancerSetting<SuperJsonSerde>;
 /**
  * The tokens exposed by {@link superJsonSerdeProvider}.
  *
+ * IMPORT_PATH: `"eridu-tech/serde/super-json-serde"`
  * @group Serde
  */
 export type SuperJsonSerdeExports = {
@@ -31,6 +33,7 @@ export type SuperJsonSerdeExports = {
  * @param settings - The provider settings.
  * @returns A provider factory exposing the `superJsonSerde` token.
  *
+ * IMPORT_PATH: `"eridu-tech/serde/super-json-serde"`
  * @group Serde
  */
 export function superJsonSerdeProvider(

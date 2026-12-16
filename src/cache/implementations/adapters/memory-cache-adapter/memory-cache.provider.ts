@@ -15,6 +15,7 @@ import type {
  *
  * @typeParam TType - The type of the cached values.
  *
+ * IMPORT_PATH: `"eridu-tech/cache/memory-cache-adapter"`
  * @group Implementations
  */
 export type MemoryCacheProviderSettings<TType = unknown> = {
@@ -29,6 +30,7 @@ export type MemoryCacheProviderSettings<TType = unknown> = {
  *
  * @typeParam TType - The type of the cached values.
  *
+ * IMPORT_PATH: `"eridu-tech/cache/memory-cache-adapter"`
  * @group Implementations
  */
 export type MemoryCacheExports<TType = unknown> = {
@@ -42,6 +44,7 @@ export type MemoryCacheExports<TType = unknown> = {
  * @param settings - The provider settings.
  * @returns A provider factory exposing the `memoryCache` token.
  *
+ * IMPORT_PATH: `"eridu-tech/cache/memory-cache-adapter"`
  * @group Implementations
  */
 export function memoryCacheProvider<TType = unknown>(

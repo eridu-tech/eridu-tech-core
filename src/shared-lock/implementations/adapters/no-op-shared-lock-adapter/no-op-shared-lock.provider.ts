@@ -9,6 +9,7 @@ import type { ProviderFactory } from "@/di/contracts/_module-exports.js";
 /**
  * The tokens exposed by {@link noOpSharedLockProvider}.
  *
+ * IMPORT_PATH: `"eridu-tech/shared-lock/no-op-shared-lock-adapter"`
  * @group Implementations
  */
 export type NoOpSharedLockExports = {
@@ -20,6 +21,7 @@ export type NoOpSharedLockExports = {
  *
  * @returns A provider factory exposing the `noOpSharedLock` token.
  *
+ * IMPORT_PATH: `"eridu-tech/shared-lock/no-op-shared-lock-adapter"`
  * @group Implementations
  */
 export function noOpSharedLockProvider(): ProviderFactory<NoOpSharedLockExports> {

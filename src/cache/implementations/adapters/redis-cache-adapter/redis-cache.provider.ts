@@ -18,6 +18,7 @@ import type {
  *
  * @typeParam TType - The type of the cached values.
  *
+ * IMPORT_PATH: `"eridu-tech/cache/redis-cache-adapter"`
  * @group Implementations
  */
 export type RedisCacheProviderSettings<TType = unknown> = ToTokenDeps<
@@ -31,6 +32,7 @@ export type RedisCacheProviderSettings<TType = unknown> = ToTokenDeps<
  *
  * @typeParam TType - The type of the cached values.
  *
+ * IMPORT_PATH: `"eridu-tech/cache/redis-cache-adapter"`
  * @group Implementations
  */
 export type RedisCacheExports<TType = unknown> = {
@@ -44,6 +46,7 @@ export type RedisCacheExports<TType = unknown> = {
  * @param settings - The provider settings.
  * @returns A provider factory exposing the `redisCache` token.
  *
+ * IMPORT_PATH: `"eridu-tech/cache/redis-cache-adapter"`
  * @group Implementations
  */
 export function redisCacheProvider<TType = unknown>(

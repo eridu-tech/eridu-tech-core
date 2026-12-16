@@ -13,6 +13,7 @@ import type { ILockAdapterState } from "@/lock/contracts/_module-exports.js";
 /**
  * Settings for {@link memoryLockProvider}.
  *
+ * IMPORT_PATH: `"eridu-tech/lock/memory-lock-adapter"`
  * @group Implementations
  */
 export type MemoryLockProviderSettings = {
@@ -25,6 +26,7 @@ export type MemoryLockProviderSettings = {
 /**
  * The tokens exposed by {@link memoryLockProvider}.
  *
+ * IMPORT_PATH: `"eridu-tech/lock/memory-lock-adapter"`
  * @group Implementations
  */
 export type MemoryLockExports = {
@@ -39,6 +41,7 @@ export type MemoryLockExports = {
  * @param settings - The provider settings.
  * @returns A provider factory exposing the `memoryLock` token.
  *
+ * IMPORT_PATH: `"eridu-tech/lock/memory-lock-adapter"`
  * @group Implementations
  */
 export function memoryLockProvider(

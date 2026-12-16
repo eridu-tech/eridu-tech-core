@@ -17,6 +17,7 @@ import type { MongodbTransactionAdapterSettings } from "@/transaction-context/im
  * The `client` and `database` settings are DI tokens resolved from the
  * container.
  *
+ * IMPORT_PATH: `"eridu-tech/transaction-context/mongodb-transaction-adapter"`
  * @group Implementations
  */
 export type MongodbTransactionProviderSettings = ToTokenDeps<
@@ -28,6 +29,7 @@ export type MongodbTransactionProviderSettings = ToTokenDeps<
 /**
  * The tokens exposed by {@link mongodbTransactionProvider}.
  *
+ * IMPORT_PATH: `"eridu-tech/transaction-context/mongodb-transaction-adapter"`
  * @group Implementations
  */
 export type MongodbTransactionExports = {
@@ -40,6 +42,7 @@ export type MongodbTransactionExports = {
  * @param settings - The provider settings.
  * @returns A provider factory exposing the `mongodbTransaction` token.
  *
+ * IMPORT_PATH: `"eridu-tech/transaction-context/mongodb-transaction-adapter"`
  * @group Implementations
  */
 export function mongodbTransactionProvider(

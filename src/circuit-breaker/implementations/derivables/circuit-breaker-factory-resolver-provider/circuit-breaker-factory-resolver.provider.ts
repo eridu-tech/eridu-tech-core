@@ -17,6 +17,7 @@ import type {
  *
  * @typeParam TAdapters - The adapter aliases.
  *
+ * IMPORT_PATH: `"eridu-tech/circuit-breaker"`
  * @group Derivables
  */
 export type CircuitBreakerAdapterTokens<TAdapters extends string = string> =
@@ -29,6 +30,7 @@ export type CircuitBreakerAdapterTokens<TAdapters extends string = string> =
  *
  * @typeParam TAdapters - The adapter aliases.
  *
+ * IMPORT_PATH: `"eridu-tech/circuit-breaker"`
  * @group Derivables
  */
 export type CircuitBreakerFactoryResolverProviderSettings<
@@ -45,6 +47,7 @@ export type CircuitBreakerFactoryResolverProviderSettings<
  *
  * @typeParam TAdapters - The adapter aliases.
  *
+ * IMPORT_PATH: `"eridu-tech/circuit-breaker"`
  * @group Derivables
  */
 export type CircuitBreakerFactoryResolverExports<
@@ -65,6 +68,7 @@ export type CircuitBreakerFactoryResolverExports<
  * @returns A provider factory exposing the
  * `circuitBreakerFactoryResolver` token.
  *
+ * IMPORT_PATH: `"eridu-tech/circuit-breaker"`
  * @group Derivables
  */
 export function circuitBreakerFactoryResolverProvider<

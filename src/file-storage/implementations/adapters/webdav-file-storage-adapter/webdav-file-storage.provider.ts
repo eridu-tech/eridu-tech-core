@@ -16,6 +16,7 @@ import type { WebdavFileStorageAdapterSettings } from "@/file-storage/implementa
  *
  * The `client` setting is a DI token resolved from the container.
  *
+ * IMPORT_PATH: `"eridu-tech/file-storage/webdav-file-storage-adapter"`
  * @group Implementations
  */
 export type WebdavFileStorageProviderSettings = ToTokenDeps<
@@ -27,6 +28,7 @@ export type WebdavFileStorageProviderSettings = ToTokenDeps<
 /**
  * The tokens exposed by {@link webdavFileStorageProvider}.
  *
+ * IMPORT_PATH: `"eridu-tech/file-storage/webdav-file-storage-adapter"`
  * @group Implementations
  */
 export type WebdavFileStorageExports = {
@@ -39,6 +41,7 @@ export type WebdavFileStorageExports = {
  * @param settings - The provider settings.
  * @returns A provider factory exposing the `webdavFileStorage` token.
  *
+ * IMPORT_PATH: `"eridu-tech/file-storage/webdav-file-storage-adapter"`
  * @group Implementations
  */
 export function webdavFileStorageProvider(

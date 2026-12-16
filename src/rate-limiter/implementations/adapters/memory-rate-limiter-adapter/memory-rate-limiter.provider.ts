@@ -13,6 +13,7 @@ import type { MemoryRateLimiterAdapterSettings } from "@/rate-limiter/implementa
 /**
  * Settings for {@link memoryRateLimiterProvider}.
  *
+ * IMPORT_PATH: `"eridu-tech/rate-limiter/memory-rate-limiter-adapter"`
  * @group Implementations
  */
 export type MemoryRateLimiterProviderSettings =
@@ -22,6 +23,7 @@ export type MemoryRateLimiterProviderSettings =
 /**
  * The tokens exposed by {@link memoryRateLimiterProvider}.
  *
+ * IMPORT_PATH: `"eridu-tech/rate-limiter/memory-rate-limiter-adapter"`
  * @group Implementations
  */
 export type MemoryRateLimiterExports = {
@@ -37,6 +39,7 @@ export type MemoryRateLimiterExports = {
  * @param settings - The provider settings.
  * @returns A provider factory exposing the `memoryRateLimiter` token.
  *
+ * IMPORT_PATH: `"eridu-tech/rate-limiter/memory-rate-limiter-adapter"`
  * @group Implementations
  */
 export function memoryRateLimiterProvider(

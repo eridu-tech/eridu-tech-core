@@ -16,6 +16,7 @@ import type { KyselyLockAdapterSettings } from "@/lock/implementations/adapters/
  *
  * The `database` setting is a DI token resolved from the container.
  *
+ * IMPORT_PATH: `"eridu-tech/lock/kysely-lock-adapter"`
  * @group Implementations
  */
 export type KyselyLockProviderSettings = ToTokenDeps<
@@ -27,6 +28,7 @@ export type KyselyLockProviderSettings = ToTokenDeps<
 /**
  * The tokens exposed by {@link kyselyLockProvider}.
  *
+ * IMPORT_PATH: `"eridu-tech/lock/kysely-lock-adapter"`
  * @group Implementations
  */
 export type KyselyLockExports = {
@@ -41,6 +43,7 @@ export type KyselyLockExports = {
  * @param settings - The provider settings.
  * @returns A provider factory exposing the `kyselyLock` token.
  *
+ * IMPORT_PATH: `"eridu-tech/lock/kysely-lock-adapter"`
  * @group Implementations
  */
 export function kyselyLockProvider(

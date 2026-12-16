@@ -9,6 +9,7 @@ import type { ProviderFactory } from "@/di/contracts/_module-exports.js";
 /**
  * The tokens exposed by {@link noOpCircuitBreakerProvider}.
  *
+ * IMPORT_PATH: `"eridu-tech/circuit-breaker/no-op-circuit-breaker-adapter"`
  * @group Implementations
  */
 export type NoOpCircuitBreakerExports = {
@@ -21,6 +22,7 @@ export type NoOpCircuitBreakerExports = {
  *
  * @returns A provider factory exposing the `noOpCircuitBreaker` token.
  *
+ * IMPORT_PATH: `"eridu-tech/circuit-breaker/no-op-circuit-breaker-adapter"`
  * @group Implementations
  */
 export function noOpCircuitBreakerProvider(): ProviderFactory<NoOpCircuitBreakerExports> {

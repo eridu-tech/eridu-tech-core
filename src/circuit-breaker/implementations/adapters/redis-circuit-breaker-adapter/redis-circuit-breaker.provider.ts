@@ -16,6 +16,7 @@ import type {
  *
  * The `database` setting is a DI token resolved from the container.
  *
+ * IMPORT_PATH: `"eridu-tech/circuit-breaker/redis-circuit-breaker-adapter"`
  * @group Implementations
  */
 export type RedisCircuitBreakerProviderSettings = ToTokenDeps<
@@ -27,6 +28,7 @@ export type RedisCircuitBreakerProviderSettings = ToTokenDeps<
 /**
  * The tokens exposed by {@link redisCircuitBreakerProvider}.
  *
+ * IMPORT_PATH: `"eridu-tech/circuit-breaker/redis-circuit-breaker-adapter"`
  * @group Implementations
  */
 export type RedisCircuitBreakerExports = {
@@ -40,6 +42,7 @@ export type RedisCircuitBreakerExports = {
  * @param settings - The provider settings.
  * @returns A provider factory exposing the `redisCircuitBreaker` token.
  *
+ * IMPORT_PATH: `"eridu-tech/circuit-breaker/redis-circuit-breaker-adapter"`
  * @group Implementations
  */
 export function redisCircuitBreakerProvider(

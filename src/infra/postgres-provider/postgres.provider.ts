@@ -10,6 +10,7 @@ import type {
 /**
  * Settings for {@link postgresProvider}.
  *
+ * IMPORT_PATH: `"eridu-tech/infra/postgres-provider"`
  * @group Implementations
  */
 export type PostgresProviderSettings = PoolConfig & EnhancerSetting<Pool>;
@@ -24,6 +25,15 @@ export type PostgresExports = {
     postgres: Pool;
 };
 
+/**
+ * Creates a provider factory that registers a PostgreSQL pool.
+ *
+ * @param settings - The provider settings.
+ * @returns A provider factory exposing the `postgres` token.
+ *
+ * IMPORT_PATH: `"eridu-tech/infra/postgres-provider"`
+ * @group Implementations
+ */
 export function postgresProvider(
     settings: PostgresProviderSettings,
 ): ProviderFactory<PostgresExports> {

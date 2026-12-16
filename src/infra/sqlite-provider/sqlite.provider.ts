@@ -10,6 +10,12 @@ import type {
     ProviderFactory,
 } from "@/di/contracts/_module-exports.js";
 
+/**
+ * Settings for {@link sqliteProvider}.
+ *
+ * IMPORT_PATH: `"eridu-tech/infra/sqlite-provider"`
+ * @group Implementations
+ */
 export type SqliteProviderSettings = SqliteOptions & {
     filename?: string | Buffer;
 } & EnhancerSetting<SqliteDatabase>;
@@ -24,6 +30,15 @@ export type SqliteExports = {
     sqlite: SqliteDatabase;
 };
 
+/**
+ * Creates a provider factory that registers a SQLite database.
+ *
+ * @param settings - The provider settings.
+ * @returns A provider factory exposing the `sqlite` token.
+ *
+ * IMPORT_PATH: `"eridu-tech/infra/sqlite-provider"`
+ * @group Implementations
+ */
 export function sqliteProvider(
     settings: SqliteProviderSettings = {},
 ): ProviderFactory<SqliteExports> {

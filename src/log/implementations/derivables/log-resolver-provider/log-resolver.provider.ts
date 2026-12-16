@@ -18,6 +18,7 @@ import type { LogResolverSettings } from "@/log/implementations/derivables/log-r
  *
  * @typeParam TTransports - The transport aliases.
  *
+ * IMPORT_PATH: `"eridu-tech/log"`
  * @group Derivables
  */
 export type LogTransportTokens<TTransports extends string = string> = Partial<
@@ -32,6 +33,7 @@ export type LogTransportTokens<TTransports extends string = string> = Partial<
  *
  * @typeParam TTransports - The transport aliases.
  *
+ * IMPORT_PATH: `"eridu-tech/log"`
  * @group Derivables
  */
 export type LogResolverProviderSettings<TTransports extends string = string> =
@@ -55,6 +57,7 @@ export type LogResolverProviderSettings<TTransports extends string = string> =
  *
  * @typeParam TTransports - The transport aliases.
  *
+ * IMPORT_PATH: `"eridu-tech/log"`
  * @group Derivables
  */
 export type LogResolverExports<TTransports extends string = string> = {
@@ -71,6 +74,7 @@ export type LogResolverExports<TTransports extends string = string> = {
  * @param settings - The provider settings.
  * @returns A provider factory exposing the `logResolver` token.
  *
+ * IMPORT_PATH: `"eridu-tech/log"`
  * @group Derivables
  */
 export function logResolverProvider<TTransports extends string = string>(

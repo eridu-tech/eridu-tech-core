@@ -16,6 +16,7 @@ import type { ISharedLockAdapter } from "@/shared-lock/contracts/_module-exports
  *
  * The `sharedLockAdapter` setting is a DI token resolved from the container.
  *
+ * IMPORT_PATH: `"eridu-tech/semaphore/to-semaphore-adapter"`
  * @group Implementations
  */
 export type ToSemaphoreProviderSettings = {
@@ -25,6 +26,7 @@ export type ToSemaphoreProviderSettings = {
 /**
  * The tokens exposed by {@link toSemaphoreProvider}.
  *
+ * IMPORT_PATH: `"eridu-tech/semaphore/to-semaphore-adapter"`
  * @group Implementations
  */
 export type ToSemaphoreExports = {
@@ -37,6 +39,7 @@ export type ToSemaphoreExports = {
  * @param settings - The provider settings.
  * @returns A provider factory exposing the `toSemaphore` token.
  *
+ * IMPORT_PATH: `"eridu-tech/semaphore/to-semaphore-adapter"`
  * @group Implementations
  */
 export function toSemaphoreProvider(

@@ -18,6 +18,7 @@ import type {
  *
  * @typeParam TType - The type of the cached values.
  *
+ * IMPORT_PATH: `"eridu-tech/cache/kysely-cache-adapter"`
  * @group Implementations
  */
 export type KyselyCacheProviderSettings<TType = unknown> = ToTokenDeps<
@@ -31,6 +32,7 @@ export type KyselyCacheProviderSettings<TType = unknown> = ToTokenDeps<
  *
  * @typeParam TType - The type of the cached values.
  *
+ * IMPORT_PATH: `"eridu-tech/cache/kysely-cache-adapter"`
  * @group Implementations
  */
 export type KyselyCacheExports<TType = unknown> = {
@@ -46,6 +48,7 @@ export type KyselyCacheExports<TType = unknown> = {
  * @param settings - The provider settings.
  * @returns A provider factory exposing the `kyselyCache` token.
  *
+ * IMPORT_PATH: `"eridu-tech/cache/kysely-cache-adapter"`
  * @group Implementations
  */
 export function kyselyCacheProvider<TType = unknown>(

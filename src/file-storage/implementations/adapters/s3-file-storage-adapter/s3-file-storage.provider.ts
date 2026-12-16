@@ -16,6 +16,7 @@ import type { S3FileStorageAdapterSettings } from "@/file-storage/implementation
  *
  * The `client` setting is a DI token resolved from the container.
  *
+ * IMPORT_PATH: `"eridu-tech/file-storage/s3-file-storage-adapter"`
  * @group Implementations
  */
 export type S3FileStorageProviderSettings = ToTokenDeps<
@@ -27,6 +28,7 @@ export type S3FileStorageProviderSettings = ToTokenDeps<
 /**
  * The tokens exposed by {@link s3FileStorageProvider}.
  *
+ * IMPORT_PATH: `"eridu-tech/file-storage/s3-file-storage-adapter"`
  * @group Implementations
  */
 export type S3FileStorageExports = {
@@ -39,6 +41,7 @@ export type S3FileStorageExports = {
  * @param settings - The provider settings.
  * @returns A provider factory exposing the `s3FileStorage` token.
  *
+ * IMPORT_PATH: `"eridu-tech/file-storage/s3-file-storage-adapter"`
  * @group Implementations
  */
 export function s3FileStorageProvider(

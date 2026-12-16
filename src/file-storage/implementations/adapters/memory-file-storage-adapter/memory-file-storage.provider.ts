@@ -13,6 +13,7 @@ import type { MemoryFile } from "@/file-storage/implementations/adapters/memory-
 /**
  * Settings for {@link memoryFileStorageProvider}.
  *
+ * IMPORT_PATH: `"eridu-tech/file-storage/memory-file-storage-adapter"`
  * @group Implementations
  */
 export type MemoryFileStorageProviderSettings = {
@@ -25,6 +26,7 @@ export type MemoryFileStorageProviderSettings = {
 /**
  * The tokens exposed by {@link memoryFileStorageProvider}.
  *
+ * IMPORT_PATH: `"eridu-tech/file-storage/memory-file-storage-adapter"`
  * @group Implementations
  */
 export type MemoryFileStorageExports = {
@@ -39,6 +41,7 @@ export type MemoryFileStorageExports = {
  * @param settings - The provider settings.
  * @returns A provider factory exposing the `memoryFileStorage` token.
  *
+ * IMPORT_PATH: `"eridu-tech/file-storage/memory-file-storage-adapter"`
  * @group Implementations
  */
 export function memoryFileStorageProvider(

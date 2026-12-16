@@ -7,6 +7,12 @@ import type {
     ProviderFactory,
 } from "@/di/contracts/_module-exports.js";
 
+/**
+ * Settings for {@link redisClusterProvider}.
+ *
+ * IMPORT_PATH: `"eridu-tech/infra/redis-cluster-provider"`
+ * @group Implementations
+ */
 export type RedisClusterProviderSettings = ClusterOptions & {
     startupNodes: Array<ClusterNode>;
 } & EnhancerSetting<Cluster>;
@@ -21,6 +27,15 @@ export type RedisClusterExports = {
     redis: Cluster;
 };
 
+/**
+ * Creates a provider factory that registers a Redis cluster client.
+ *
+ * @param settings - The provider settings.
+ * @returns A provider factory exposing the `redis` token.
+ *
+ * IMPORT_PATH: `"eridu-tech/infra/redis-cluster-provider"`
+ * @group Implementations
+ */
 export function redisClusterProvider(
     settings: RedisClusterProviderSettings,
 ): ProviderFactory<RedisClusterExports> {
