@@ -6,8 +6,8 @@ import { contextToken } from "@/execution-context/contracts/_module-exports.js";
 import { ProxyHttpReq } from "@/http-router/implementations/derivables/proxy-http-req/_module.js";
 
 import type {
+    DiToken,
     ProviderFactory,
-    ToTokenDeps,
 } from "@/di/contracts/_module-exports.js";
 import type { IExecutionContext } from "@/execution-context/contracts/_module-exports.js";
 import type {
@@ -24,10 +24,10 @@ import type {
  * IMPORT_PATH: `"eridu-tech/http-router"`
  * @group Derivables
  */
-export type HttpReqProviderSettings = ToTokenDeps<{
-    executionContext: IExecutionContext;
-    httpRouter: IHttpRouter;
-}>;
+export type HttpReqProviderSettings = {
+    executionContext: DiToken<IExecutionContext>;
+    httpRouter: DiToken<IHttpRouter>;
+};
 
 /**
  * Tokens exposed by {@link httpReqProvider}.

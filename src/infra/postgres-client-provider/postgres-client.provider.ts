@@ -9,14 +9,6 @@ import type { ClientConfig } from "pg";
 import type { ProviderFactory } from "@/di/contracts/_module-exports.js";
 
 /**
- * Settings for {@link postgresClientProvider}.
- *
- * IMPORT_PATH: `"eridu-tech/infra/postgres-client-provider"`
- * @group Implementations
- */
-export type PostgresClientProviderSettings = ClientConfig;
-
-/**
  * The tokens exposed by {@link postgresClientProvider}.
  *
  * IMPORT_PATH: `"eridu-tech/infra/postgres-client-provider"`
@@ -39,7 +31,7 @@ export type PostgresClientExports = {
  * @group Implementations
  */
 export function postgresClientProvider(
-    settings: PostgresClientProviderSettings,
+    settings: ClientConfig,
 ): ProviderFactory<PostgresClientExports> {
     return (container) => {
         return {

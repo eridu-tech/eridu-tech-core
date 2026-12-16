@@ -4,8 +4,8 @@ import type { KyselyConfig, PostgresDialectConfig } from "kysely";
 import type { Pool } from "pg";
 
 import type {
+    DiToken,
     ProviderFactory,
-    ToTokenDeps,
 } from "@/di/contracts/_module-exports.js";
 
 /**
@@ -14,15 +14,14 @@ import type {
  * IMPORT_PATH: `"eridu-tech/infra/postgres-kysley-provider"`
  * @group Implementations
  */
-export type PostgresKysleyProviderSettings = ToTokenDeps<{
-    postgres: Pool;
-}> &
-    Omit<KyselyConfig, "dialect"> & {
-        /**
-         * Settings passed to the dialect, excluding the pool itself.
-         */
-        dialectSettings?: Omit<PostgresDialectConfig, "pool">;
-    };
+export type PostgresKysleyProviderSettings = Omit<KyselyConfig, "dialect"> & {
+    postgres: DiToken<Pool>;
+
+    /**
+     * Settings passed to the dialect, excluding the pool itself.
+     */
+    dialectSettings?: Omit<PostgresDialectConfig, "pool">;
+};
 
 /**
  * The tokens exposed by {@link postgresKysleyProvider}.

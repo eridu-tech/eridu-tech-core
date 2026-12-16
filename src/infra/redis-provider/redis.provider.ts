@@ -5,14 +5,6 @@ import type { RedisOptions } from "ioredis";
 import type { ProviderFactory } from "@/di/contracts/_module-exports.js";
 
 /**
- * Settings for {@link redisProvider}.
- *
- * IMPORT_PATH: `"eridu-tech/infra/redis-provider"`
- * @group Implementations
- */
-export type RedisProviderSettings = RedisOptions;
-
-/**
  * The tokens exposed by {@link redisProvider}.
  *
  * IMPORT_PATH: `"eridu-tech/infra/redis-provider"`
@@ -32,7 +24,7 @@ export type RedisExports = {
  * @group Implementations
  */
 export function redisProvider(
-    settings: RedisProviderSettings = {},
+    settings: RedisOptions = {},
 ): ProviderFactory<RedisExports> {
     return (container) => {
         return {

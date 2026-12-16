@@ -55,9 +55,10 @@ export function s3Provider(
                 label: S3Client.name,
                 value: new S3Client(clientSettings),
                 onBeforeDeInit: (client) => {
-                    if (destroyOnDeInit) {
-                        client.destroy();
+                    if (!destroyOnDeInit) {
+                        return;
                     }
+                    client.destroy();
                 },
             }),
         };

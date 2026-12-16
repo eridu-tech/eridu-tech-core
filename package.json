@@ -391,9 +391,9 @@
             "types": "./dist/infra/postgres-kysley-provider/_module-exports.d.ts",
             "import": "./dist/infra/postgres-kysley-provider/_module-exports.js"
         },
-        "./infra/postgres-provider": {
-            "types": "./dist/infra/postgres-provider/_module-exports.d.ts",
-            "import": "./dist/infra/postgres-provider/_module-exports.js"
+        "./infra/postgres-pool-provider": {
+            "types": "./dist/infra/postgres-pool-provider/_module-exports.d.ts",
+            "import": "./dist/infra/postgres-pool-provider/_module-exports.js"
         },
         "./infra/redis-cluster-provider": {
             "types": "./dist/infra/redis-cluster-provider/_module-exports.d.ts",

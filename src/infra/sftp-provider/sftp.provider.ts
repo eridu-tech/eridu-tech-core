@@ -12,14 +12,6 @@ import type { IGenericPool } from "@/generic-pool/contracts/_module-exports.js";
 import type { SftpPoolSettings } from "@/infra/sftp-pool/sftp-pool.js";
 
 /**
- * Settings for {@link sftpProvider}.
- *
- * IMPORT_PATH: `"eridu-tech/infra/sftp-provider"`
- * @group Implementations
- */
-export type SftpProviderSettings = SftpPoolSettings;
-
-/**
  * The tokens exposed by {@link sftpProvider}.
  *
  * IMPORT_PATH: `"eridu-tech/infra/sftp-provider"`
@@ -42,7 +34,7 @@ export type SftpExports = {
  * @group Implementations
  */
 export function sftpProvider(
-    settings: SftpProviderSettings = {},
+    settings: SftpPoolSettings = {},
 ): ProviderFactory<SftpExports> {
     return (container) => {
         return {

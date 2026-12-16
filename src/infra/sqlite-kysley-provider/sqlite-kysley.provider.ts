@@ -4,8 +4,8 @@ import type { Database } from "better-sqlite3";
 import type { KyselyConfig, SqliteDialectConfig } from "kysely";
 
 import type {
+    DiToken,
     ProviderFactory,
-    ToTokenDeps,
 } from "@/di/contracts/_module-exports.js";
 
 /**
@@ -14,15 +14,14 @@ import type {
  * IMPORT_PATH: `"eridu-tech/infra/sqlite-kysley-provider"`
  * @group Implementations
  */
-export type SqliteKysleyProviderSettings = ToTokenDeps<{
-    sqlite: Database;
-}> &
-    Omit<KyselyConfig, "dialect"> & {
-        /**
-         * Settings passed to the dialect, excluding the database itself.
-         */
-        dialectSettings?: Omit<SqliteDialectConfig, "database">;
-    };
+export type SqliteKysleyProviderSettings = Omit<KyselyConfig, "dialect"> & {
+    sqlite: DiToken<Database>;
+
+    /**
+     * Settings passed to the dialect, excluding the database itself.
+     */
+    dialectSettings?: Omit<SqliteDialectConfig, "database">;
+};
 
 /**
  * The tokens exposed by {@link sqliteKysleyProvider}.
