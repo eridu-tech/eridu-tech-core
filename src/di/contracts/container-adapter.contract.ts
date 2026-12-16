@@ -88,6 +88,22 @@ export type IServiceRegisterAdapter = {
 };
 
 /**
+ * Creates isolated copies of a container adapter.
+ *
+ * IMPORT_PATH: `"eridu-tech/di/contracts"`
+ * @group Contracts
+ */
+export type IContainerAdapterFork = {
+    /**
+     * Creates an isolated copy of this adapter with its current registrations
+     * and built services.
+     *
+     * @returns The forked adapter.
+     */
+    fork(): IContainerAdapter;
+};
+
+/**
  * The container adapter: service registration, resolution, and lifecycle.
  *
  * `init` is optional; `deInit` is always available.
@@ -99,5 +115,6 @@ export type IServiceRegisterAdapter = {
  */
 export type IContainerAdapter = IServiceResolverAdapter &
     IServiceRegisterAdapter &
+    IContainerAdapterFork &
     Partial<IInitizable> &
     IDeinitizable;

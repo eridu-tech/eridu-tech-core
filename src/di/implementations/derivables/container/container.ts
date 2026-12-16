@@ -367,6 +367,26 @@ export class Container implements IContainer {
         });
     }
 
+    fork(): IContainer {
+        if (this.#hasInitialized) {
+            throw LateRegistrationDiError.create("fork");
+        }
+
+        const forked = new Container({
+            adapter: this.#adapter.fork(),
+        });
+        for (const listener of this.#onAfterInitListeners) {
+            forked.#onAfterInitListeners.add(listener);
+        }
+        for (const listener of this.#onBeforeDeInitListeners) {
+            forked.#onBeforeDeInitListeners.add(listener);
+        }
+        for (const token of this.#forbiddenTokens) {
+            forked.#forbiddenTokens.add(token);
+        }
+        return forked;
+    }
+
     async init(): Promise<void> {
         if (this.#hasInitialized) {
             return;
