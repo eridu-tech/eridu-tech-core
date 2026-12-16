@@ -2,10 +2,7 @@ import { Redis } from "ioredis";
 
 import type { RedisOptions } from "ioredis";
 
-import type {
-    EnhancerSetting,
-    ProviderFactory,
-} from "@/di/contracts/_module-exports.js";
+import type { ProviderFactory } from "@/di/contracts/_module-exports.js";
 
 /**
  * Settings for {@link redisProvider}.
@@ -13,7 +10,7 @@ import type {
  * IMPORT_PATH: `"eridu-tech/infra/redis-provider"`
  * @group Implementations
  */
-export type RedisProviderSettings = EnhancerSetting<Redis> & RedisOptions;
+export type RedisProviderSettings = RedisOptions;
 
 /**
  * The tokens exposed by {@link redisProvider}.
@@ -37,13 +34,11 @@ export type RedisExports = {
 export function redisProvider(
     settings: RedisProviderSettings = {},
 ): ProviderFactory<RedisExports> {
-    const { enhance, ...redisOptions } = settings;
     return (container) => {
         return {
             redis: container.registerValue({
                 label: Redis.name,
-                enhance,
-                value: new Redis({ ...redisOptions, lazyConnect: true }),
+                value: new Redis({ ...settings, lazyConnect: true }),
                 onAfterInit: async (redis) => {
                     await redis.connect();
                 },

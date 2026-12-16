@@ -2,10 +2,7 @@ import { MongoClient } from "mongodb";
 
 import type { MongoClientOptions } from "mongodb";
 
-import type {
-    EnhancerSetting,
-    ProviderFactory,
-} from "@/di/contracts/_module-exports.js";
+import type { ProviderFactory } from "@/di/contracts/_module-exports.js";
 
 /**
  * Settings for {@link mongodbProvider}.
@@ -13,17 +10,16 @@ import type {
  * IMPORT_PATH: `"eridu-tech/infra/mongodb-provider"`
  * @group Implementations
  */
-export type MongodbProviderSettings = EnhancerSetting<MongoClient> &
-    Partial<MongoClientOptions> & {
-        url: string;
+export type MongodbProviderSettings = Partial<MongoClientOptions> & {
+    url: string;
 
-        /**
-         * Whether to connect right after the container is initialized.
-         *
-         * @default true
-         */
-        eagerConnect?: boolean;
-    };
+    /**
+     * Whether to connect right after the container is initialized.
+     *
+     * @default true
+     */
+    eagerConnect?: boolean;
+};
 
 /**
  * The tokens exposed by {@link mongodbProvider}.
@@ -47,12 +43,11 @@ export type MongodbExports = {
 export function mongodbProvider(
     settings: MongodbProviderSettings,
 ): ProviderFactory<MongodbExports> {
-    const { url, eagerConnect = true, enhance, ...rest } = settings;
+    const { url, eagerConnect = true, ...rest } = settings;
     return (container) => {
         return {
             mongodb: container.registerValue({
                 label: MongoClient.name,
-                enhance,
                 value: new MongoClient(url, rest),
                 onAfterInit: async (client) => {
                     if (eagerConnect) {

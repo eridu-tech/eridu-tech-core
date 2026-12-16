@@ -8,7 +8,6 @@ import type { MongoClient } from "mongodb";
 
 import type {
     DiToken,
-    EnhancerSetting,
     ProviderFactory,
 } from "@/di/contracts/_module-exports.js";
 
@@ -20,7 +19,7 @@ import type {
  * IMPORT_PATH: `"eridu-tech/infra/mongodb-db-provider"`
  * @group Implementations
  */
-export type MongodbDbProviderSettings = EnhancerSetting<Db> & {
+export type MongodbDbProviderSettings = {
     /**
      * The MongoDB client used to create the database.
      */
@@ -54,12 +53,11 @@ export type MongodbDbExports = {
 export function mongodbDbProvider(
     settings: MongodbDbProviderSettings,
 ): ProviderFactory<MongodbDbExports> {
-    const { mongodb, databaseName, enhance } = settings;
+    const { mongodb, databaseName } = settings;
     return (container) => {
         return {
             mongodbDb: container.registerFactory({
                 label: Db.name,
-                enhance,
                 deps: {
                     mongodb,
                 },

@@ -4,25 +4,9 @@ import type { KyselyConfig, PostgresDialectConfig } from "kysely";
 import type { Pool } from "pg";
 
 import type {
-    EnhancerSetting,
     ProviderFactory,
     ToTokenDeps,
 } from "@/di/contracts/_module-exports.js";
-
-/**
- * Settings for a Kysely client backed by PostgreSQL.
- *
- * IMPORT_PATH: `"eridu-tech/infra/postgres-kysley-provider"`
- * @group Implementations
- */
-export type PostgresKysleySettings = Omit<KyselyConfig, "dialect"> & {
-    postgres: Pool;
-
-    /**
-     * Settings passed to the dialect, excluding the pool itself.
-     */
-    dialectSettings?: Omit<PostgresDialectConfig, "pool">;
-};
 
 /**
  * Settings for {@link postgresKysleyProvider}.
@@ -30,11 +14,15 @@ export type PostgresKysleySettings = Omit<KyselyConfig, "dialect"> & {
  * IMPORT_PATH: `"eridu-tech/infra/postgres-kysley-provider"`
  * @group Implementations
  */
-export type PostgresKysleyProviderSettings<TDatabase = any> = EnhancerSetting<
-    Kysely<TDatabase>
-> &
-    ToTokenDeps<Pick<PostgresKysleySettings, "postgres">> &
-    Omit<PostgresKysleySettings, "postgres">;
+export type PostgresKysleyProviderSettings = ToTokenDeps<{
+    postgres: Pool;
+}> &
+    Omit<KyselyConfig, "dialect"> & {
+        /**
+         * Settings passed to the dialect, excluding the pool itself.
+         */
+        dialectSettings?: Omit<PostgresDialectConfig, "pool">;
+    };
 
 /**
  * The tokens exposed by {@link postgresKysleyProvider}.
@@ -56,14 +44,13 @@ export type PostgresKysleyExports<TDatabase = any> = {
  * @group Implementations
  */
 export function postgresKysleyProvider<TDatabase = any>(
-    settings: PostgresKysleyProviderSettings<TDatabase>,
+    settings: PostgresKysleyProviderSettings,
 ): ProviderFactory<PostgresKysleyExports<TDatabase>> {
-    const { postgres, dialectSettings, enhance, ...rest } = settings;
+    const { postgres, dialectSettings, ...rest } = settings;
     return (container) => {
         return {
             postgresKysley: container.registerFactory({
                 label: Kysely.name,
-                enhance,
                 deps: {
                     postgres,
                 },

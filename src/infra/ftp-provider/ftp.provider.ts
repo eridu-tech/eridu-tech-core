@@ -7,10 +7,7 @@ import { ftpPool } from "@/infra/ftp-pool/ftp-pool.js";
 
 import type { Client } from "basic-ftp";
 
-import type {
-    EnhancerSetting,
-    ProviderFactory,
-} from "@/di/contracts/_module-exports.js";
+import type { ProviderFactory } from "@/di/contracts/_module-exports.js";
 import type { IGenericPool } from "@/generic-pool/contracts/_module-exports.js";
 import type { FtpPoolSettings } from "@/infra/ftp-pool/ftp-pool.js";
 
@@ -20,8 +17,7 @@ import type { FtpPoolSettings } from "@/infra/ftp-pool/ftp-pool.js";
  * IMPORT_PATH: `"eridu-tech/infra/ftp-provider"`
  * @group Implementations
  */
-export type FtpProviderSettings = EnhancerSetting<IGenericPool<Client>> &
-    FtpPoolSettings;
+export type FtpProviderSettings = FtpPoolSettings;
 
 /**
  * The tokens exposed by {@link ftpProvider}.
@@ -48,13 +44,11 @@ export type FtpExports = {
 export function ftpProvider(
     settings: FtpProviderSettings = {},
 ): ProviderFactory<FtpExports> {
-    const { enhance, ...rest } = settings;
     return (container) => {
         return {
             ftp: container.registerValue({
                 label: QueuePool.name,
-                enhance,
-                value: ftpPool(rest),
+                value: ftpPool(settings),
                 onBeforeDeInit: async (pool) => {
                     await pool.close();
                 },

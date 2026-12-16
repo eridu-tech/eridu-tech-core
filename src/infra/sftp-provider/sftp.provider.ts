@@ -7,10 +7,7 @@ import { sftpPool } from "@/infra/sftp-pool/sftp-pool.js";
 
 import type SftpClient from "ssh2-sftp-client";
 
-import type {
-    EnhancerSetting,
-    ProviderFactory,
-} from "@/di/contracts/_module-exports.js";
+import type { ProviderFactory } from "@/di/contracts/_module-exports.js";
 import type { IGenericPool } from "@/generic-pool/contracts/_module-exports.js";
 import type { SftpPoolSettings } from "@/infra/sftp-pool/sftp-pool.js";
 
@@ -20,8 +17,7 @@ import type { SftpPoolSettings } from "@/infra/sftp-pool/sftp-pool.js";
  * IMPORT_PATH: `"eridu-tech/infra/sftp-provider"`
  * @group Implementations
  */
-export type SftpProviderSettings = EnhancerSetting<IGenericPool<SftpClient>> &
-    SftpPoolSettings;
+export type SftpProviderSettings = SftpPoolSettings;
 
 /**
  * The tokens exposed by {@link sftpProvider}.
@@ -48,13 +44,11 @@ export type SftpExports = {
 export function sftpProvider(
     settings: SftpProviderSettings = {},
 ): ProviderFactory<SftpExports> {
-    const { enhance, ...rest } = settings;
     return (container) => {
         return {
             sftp: container.registerValue({
                 label: QueuePool.name,
-                enhance,
-                value: sftpPool(rest),
+                value: sftpPool(settings),
                 onBeforeDeInit: async (pool) => {
                     await pool.close();
                 },

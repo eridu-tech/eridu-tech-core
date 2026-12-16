@@ -1,10 +1,9 @@
 import { Kysely, SqliteDialect } from "kysely";
 
-import type { Database as SqliteDatabase } from "better-sqlite3";
+import type { Database } from "better-sqlite3";
 import type { KyselyConfig, SqliteDialectConfig } from "kysely";
 
 import type {
-    EnhancerSetting,
     ProviderFactory,
     ToTokenDeps,
 } from "@/di/contracts/_module-exports.js";
@@ -15,12 +14,9 @@ import type {
  * IMPORT_PATH: `"eridu-tech/infra/sqlite-kysley-provider"`
  * @group Implementations
  */
-export type SqliteKysleyProviderSettings<TDatabase = any> = EnhancerSetting<
-    Kysely<TDatabase>
-> &
-    ToTokenDeps<{
-        sqlite: SqliteDatabase;
-    }> &
+export type SqliteKysleyProviderSettings = ToTokenDeps<{
+    sqlite: Database;
+}> &
     Omit<KyselyConfig, "dialect"> & {
         /**
          * Settings passed to the dialect, excluding the database itself.
@@ -48,14 +44,13 @@ export type SqliteKysleyExports<TDatabase = any> = {
  * @group Implementations
  */
 export function sqliteKysleyProvider<TDatabase = any>(
-    settings: SqliteKysleyProviderSettings<TDatabase>,
+    settings: SqliteKysleyProviderSettings,
 ): ProviderFactory<SqliteKysleyExports<TDatabase>> {
-    const { sqlite, dialectSettings, enhance, ...rest } = settings;
+    const { sqlite, dialectSettings, ...rest } = settings;
     return (container) => {
         return {
             sqliteKysley: container.registerFactory({
                 label: Kysely.name,
-                enhance,
                 deps: {
                     sqlite,
                 },

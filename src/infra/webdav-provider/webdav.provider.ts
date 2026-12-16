@@ -6,10 +6,7 @@ import { createClient } from "webdav";
 
 import type { WebDAVClient, WebDAVClientOptions } from "webdav";
 
-import type {
-    EnhancerSetting,
-    ProviderFactory,
-} from "@/di/contracts/_module-exports.js";
+import type { ProviderFactory } from "@/di/contracts/_module-exports.js";
 
 /**
  * Settings for {@link webdavProvider}.
@@ -17,7 +14,7 @@ import type {
  * IMPORT_PATH: `"eridu-tech/infra/webdav-provider"`
  * @group Implementations
  */
-export type WebdavProviderSettings = EnhancerSetting<WebDAVClient> & {
+export type WebdavProviderSettings = {
     /**
      * The WebDAV server URL.
      */
@@ -51,12 +48,11 @@ export type WebdavExports = {
 export function webdavProvider(
     settings: WebdavProviderSettings,
 ): ProviderFactory<WebdavExports> {
-    const { url, options, enhance } = settings;
+    const { url, options } = settings;
     return (container) => {
         return {
             webdav: container.registerValue({
                 label: "WebDAVClient",
-                enhance,
                 value: createClient(url, options),
             }),
         };
