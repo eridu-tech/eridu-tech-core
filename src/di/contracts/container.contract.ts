@@ -325,14 +325,14 @@ export type ProviderFactoryRegister = IServiceRegister &
  * Receives the registration API and returns the tokens of the services it
  * registered, so they can be used as dependencies.
  *
- * @typeParam TExportDeps - The dependency record the factory exposes.
+ * @typeParam TOutputDeps - The dependency record the factory exposes.
  *
  * IMPORT_PATH: `"eridu-tech/di/contracts"`
  * @group Contracts
  */
-export type ProviderFactoryFn<TExportDeps extends Deps = Deps> = InvocableFn<
+export type ProviderFactoryFn<TOutputDeps extends Deps = Deps> = InvocableFn<
     [register: ProviderFactoryRegister],
-    ToTokenDeps<TExportDeps>
+    ToTokenDeps<TOutputDeps>
 >;
 
 /**
@@ -340,28 +340,28 @@ export type ProviderFactoryFn<TExportDeps extends Deps = Deps> = InvocableFn<
  *
  * Use it when the provider carries state, configuration or dependencies.
  *
- * @typeParam TExportDeps - The dependency record the factory exposes.
+ * @typeParam TOutputDeps - The dependency record the factory exposes.
  *
  * IMPORT_PATH: `"eridu-tech/di/contracts"`
  * @group Contracts
  */
-export type IProviderFactoryObject<TExportDeps extends Deps = Deps> =
+export type IProviderFactoryObject<TOutputDeps extends Deps = Deps> =
     IInvocableObject<
         [register: ProviderFactoryRegister],
-        ToTokenDeps<TExportDeps>
+        ToTokenDeps<TOutputDeps>
     >;
 
 /**
  * A service provider factory: a function ({@link ProviderFactoryFn})
  * or an object ({@link IProviderFactoryObject}).
  *
- * @typeParam TExportDeps - The dependency record the factory exposes.
+ * @typeParam TOutputDeps - The dependency record the factory exposes.
  *
  * IMPORT_PATH: `"eridu-tech/di/contracts"`
  * @group Contracts
  */
-export type ProviderFactory<TExportDeps extends Deps = Deps> =
-    ProviderFactoryFn<TExportDeps> | IProviderFactoryObject<TExportDeps>;
+export type ProviderFactory<TOutputDeps extends Deps = Deps> =
+    ProviderFactoryFn<TOutputDeps> | IProviderFactoryObject<TOutputDeps>;
 
 /**
  * Types a {@link ProviderFactory} and returns it unchanged.
@@ -370,16 +370,16 @@ export type ProviderFactory<TExportDeps extends Deps = Deps> =
  * so inline function and object providers keep their value types when passed
  * to {@link IProviderRegister.registerProvider}.
  *
- * @typeParam TExportDeps - The dependency record the factory exposes.
+ * @typeParam TOutputDeps - The dependency record the factory exposes.
  * @param factory - The provider factory implementation.
  * @returns The same provider factory.
  *
  * IMPORT_PATH: `"eridu-tech/di/contracts"`
  * @group Contracts
  */
-export function defineProviderFactory<TExportDeps extends Deps = Deps>(
-    factory: ProviderFactory<TExportDeps>,
-): ProviderFactory<TExportDeps> {
+export function defineProviderFactory<TOutputDeps extends Deps = Deps>(
+    factory: ProviderFactory<TOutputDeps>,
+): ProviderFactory<TOutputDeps> {
     return factory;
 }
 
@@ -397,16 +397,16 @@ export type IProviderRegister = {
     /**
      * Registers the services of `provider` and returns their tokens.
      *
-     * @typeParam TExportDeps - The dependency record the provider exposes.
+     * @typeParam TOutputDeps - The dependency record the provider exposes.
      * @param provider - The provider factory to run.
      * @returns The tokens of the services the provider registered.
      *
      * @throws {LateRegistrationDiError} When called after the container is
      * initialized.
      */
-    registerProvider<TExportDeps extends Deps>(
-        provider: ProviderFactory<TExportDeps>,
-    ): ToTokenDeps<TExportDeps>;
+    registerProvider<TOutputDeps extends Deps>(
+        provider: ProviderFactory<TOutputDeps>,
+    ): ToTokenDeps<TOutputDeps>;
 };
 
 /**
@@ -417,7 +417,7 @@ export type IProviderRegister = {
  * IMPORT_PATH: `"eridu-tech/di/contracts"`
  * @group Contracts
  */
-type OverrideSettingsBase<TService = unknown> = {
+export type OverrideSettingsBase<TService = unknown> = {
     /**
      * Token of the service to override.
      */
