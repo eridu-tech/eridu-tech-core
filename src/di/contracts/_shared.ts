@@ -107,5 +107,5 @@ export type ToTokenDeps<TDeps extends Deps = Deps> = {
  */
 export type WithTokenDeps<
     TSettings extends Deps,
-    TKeys extends keyof TSettings,
+    TKeys extends keyof TSettings = keyof TSettings,
 > = ToTokenDeps<Pick<TSettings, TKeys>> & Omit<TSettings, TKeys>;

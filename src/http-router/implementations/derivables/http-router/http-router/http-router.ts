@@ -97,14 +97,6 @@ export function defaultHttpRouterAdapter(): Router<RouterEntry> {
 }
 
 /**
- * The default implementation of {@link IHttpRouter} and {@link IWinterTcFetch}.
- *
- * Implements the **Winter TC fetch object standard**, which means it exposes a
- * standard `fetch(request): Response` signature. This allows it to be easily
- * integrated directly into frameworks that support the fetch API, such as:
- * Next.js, Nuxt, SvelteKit, AnalogJS, TanStack Start, SolidStart, and Hono's
- * runtime adapters (Node.js, Bun, Deno, AWS lambda, Azure Functions, Google Cloud Run etc.).
- *
  * IMPORT_PATH: `"eridu-tech/http-router"`
  * @group Implementations
  */

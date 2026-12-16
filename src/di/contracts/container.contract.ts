@@ -315,7 +315,9 @@ export type IServiceRegister = {
  * IMPORT_PATH: `"eridu-tech/di/contracts"`
  * @group Contracts
  */
-export type ProviderFactoryRegister = IServiceRegister & IProviderRegister;
+export type ProviderFactoryRegister = IServiceRegister &
+    IProviderRegister &
+    IContainerListeners;
 
 /**
  * Function-form service provider factory.

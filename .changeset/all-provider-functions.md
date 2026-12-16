@@ -49,6 +49,11 @@ The following provider functions are available. Resolver providers and adapter p
 - `webdavFileStorageProvider` — `eridu-tech/file-storage/webdav-file-storage-adapter`
 - `fileStorageResolverProvider` — `eridu-tech/file-storage`
 
+### Http Router
+
+- `httpReqProvider` — `eridu-tech/http-router`
+- `httpRouterProvider` — `eridu-tech/http-router`
+
 ### Infra
 
 - `ftpProvider` — `eridu-tech/infra/ftp-provider`
