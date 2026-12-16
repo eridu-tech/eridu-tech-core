@@ -2,10 +2,10 @@
  * @module HttpRouter
  */
 
+import { contextToken } from "@/execution-context/contracts/_module-exports.js";
 import { ProxyHttpReq } from "@/http-router/implementations/derivables/proxy-http-req/_module.js";
 
 import type {
-    EnhancerSetting,
     ProviderFactory,
     ToTokenDeps,
 } from "@/di/contracts/_module-exports.js";
@@ -18,11 +18,8 @@ import type {
 /**
  * Settings for {@link httpReqProvider}.
  *
- * All three settings are DI tokens resolved from the container:
- *
- * - `executionContext` — Stores the current request during handling.
- * - `httpRouter` — Router where the request-binding middleware is registered.
- * - `httpReq` — Token used to store and retrieve the current request.
+ * `executionContext` stores the current request, and `httpRouter` receives the
+ * request-binding middleware. Both are DI tokens.
  *
  * IMPORT_PATH: `"eridu-tech/http-router"`
  * @group Derivables
@@ -30,12 +27,10 @@ import type {
 export type HttpReqProviderSettings = ToTokenDeps<{
     executionContext: IExecutionContext;
     httpRouter: IHttpRouter;
-    httpReq: IHttpReq;
-}> &
-    EnhancerSetting<IHttpReq>;
+}>;
 
 /**
- * The tokens exposed by {@link httpReqProvider}.
+ * Tokens exposed by {@link httpReqProvider}.
  *
  * IMPORT_PATH: `"eridu-tech/http-router"`
  * @group Derivables
@@ -47,14 +42,11 @@ export type HttpReqExports = {
 /**
  * Creates a provider factory that registers a request-bound `ProxyHttpReq`.
  *
- * On container init, registers middleware with `httpRouter.use` that stores
- * the current request under the `httpReq` token inside
- * `executionContext.run`.
+ * On container init, adds middleware to `httpRouter` that stores the current
+ * request in `executionContext`. The `httpReq` token reads that request on
+ * each access.
  *
- * The exposed `httpReq` token resolves to a `ProxyHttpReq` that reads the
- * active request from the execution context on every access.
- *
- * @param settings - The provider settings.
+ * @param settings - Provider settings.
  * @returns A provider factory exposing the `httpReq` token.
  *
  * IMPORT_PATH: `"eridu-tech/http-router"`
@@ -63,7 +55,8 @@ export type HttpReqExports = {
 export function httpReqProvider(
     settings: HttpReqProviderSettings,
 ): ProviderFactory<HttpReqExports> {
-    const { executionContext, httpReq, httpRouter, enhance } = settings;
+    const { executionContext, httpRouter } = settings;
+    const httpReq = contextToken<IHttpReq>("CURRENT_HTTP_REQ");
     return (container) => {
         container.onAfterInit({ httpRouter, executionContext }, (deps) => {
             deps.httpRouter.use(({ req, next }) => {
@@ -76,7 +69,6 @@ export function httpReqProvider(
         return {
             httpReq: container.registerFactory({
                 label: ProxyHttpReq.name,
-                enhance,
                 deps: {
                     executionContext,
                 },

@@ -5,7 +5,6 @@
 import { HttpRouter } from "@/http-router/implementations/derivables/http-router/http-router/http-router.js";
 
 import type {
-    EnhancerSetting,
     ProviderFactory,
     ToTokenDeps,
 } from "@/di/contracts/_module-exports.js";
@@ -14,7 +13,8 @@ import type { HttpRouterSettings } from "@/http-router/implementations/derivable
 /**
  * Settings for {@link httpRouterProvider}.
  *
- * The `executionContext` setting is a DI token resolved from the container.
+ * `executionContext` is a DI token; the remaining settings configure the
+ * router.
  *
  * IMPORT_PATH: `"eridu-tech/http-router"`
  * @group Derivables
@@ -22,11 +22,10 @@ import type { HttpRouterSettings } from "@/http-router/implementations/derivable
 export type HttpRouterProviderSettings = ToTokenDeps<
     Pick<HttpRouterSettings, "executionContext">
 > &
-    Omit<HttpRouterSettings, "executionContext"> &
-    EnhancerSetting<HttpRouter>;
+    Omit<HttpRouterSettings, "executionContext">;
 
 /**
- * The tokens exposed by {@link httpRouterProvider}.
+ * Tokens exposed by {@link httpRouterProvider}.
  *
  * IMPORT_PATH: `"eridu-tech/http-router"`
  * @group Derivables
@@ -38,7 +37,7 @@ export type HttpRouterExports = {
 /**
  * Creates a provider factory that registers an {@link HttpRouter}.
  *
- * @param settings - The provider settings.
+ * @param settings - Provider settings.
  * @returns A provider factory exposing the `httpRouter` token.
  *
  * IMPORT_PATH: `"eridu-tech/http-router"`
@@ -47,12 +46,11 @@ export type HttpRouterExports = {
 export function httpRouterProvider(
     settings: HttpRouterProviderSettings,
 ): ProviderFactory<HttpRouterExports> {
-    const { executionContext, enhance, ...rest } = settings;
+    const { executionContext, ...rest } = settings;
     return (container) => {
         return {
             httpRouter: container.registerFactory({
                 label: HttpRouter.name,
-                enhance,
                 deps: {
                     executionContext,
                 },

@@ -51,6 +51,7 @@ The following provider functions are available. Resolver providers and adapter p
 
 ### Http Router
 
+- `httpBundleProvider` — `eridu-tech/http-router`
 - `httpReqProvider` — `eridu-tech/http-router`
 - `httpRouterProvider` — `eridu-tech/http-router`
 
