@@ -382,5 +382,73 @@ describe(
                 });
             });
         });
+        describe("method: fork", () => {
+            test("Should copy registrations to the forked adapter", () => {
+                const a = diToken<number>("a");
+                adapter.registerFactory({
+                    token: a,
+                    deps: {},
+                    factory: () => 1,
+                });
+
+                const forked = adapter.fork();
+                forked.init?.();
+
+                expect(forked.resolve(a)).toBe(1);
+            });
+            test("Should copy built services to the forked adapter", () => {
+                const a = diToken<number>("a");
+                adapter.registerFactory({
+                    token: a,
+                    deps: {},
+                    factory: () => 1,
+                });
+                adapter.init();
+
+                const forked = adapter.fork();
+
+                expect(forked.resolve(a)).toBe(1);
+            });
+            test("Should not share its registration map with the original adapter", () => {
+                const a = diToken<number>("a");
+                const b = diToken<number>("b");
+                adapter.registerFactory({
+                    token: a,
+                    deps: {},
+                    factory: () => 1,
+                });
+
+                const forked = adapter.fork();
+                forked.registerFactory({
+                    token: b,
+                    deps: {},
+                    factory: () => 2,
+                });
+                adapter.init();
+                forked.init?.();
+
+                expect(adapter.resolve(b)).toBeNull();
+                expect(forked.resolve(a)).toBe(1);
+                expect(forked.resolve(b)).toBe(2);
+            });
+            test("Should not share its service map with the original adapter", () => {
+                const a = diToken<number>("a");
+                adapter.registerFactory({
+                    token: a,
+                    deps: {},
+                    factory: () => 1,
+                });
+                adapter.init();
+
+                const firstFork = adapter.fork();
+                const secondFork = adapter.fork();
+                adapter.deInit();
+                firstFork.deInit();
+
+                expect(secondFork.resolve(a)).toBe(1);
+                expect(firstFork.resolve(a)).toBeNull();
+                expect(adapter.resolve(a)).toBeNull();
+            });
+        });
     },
 );

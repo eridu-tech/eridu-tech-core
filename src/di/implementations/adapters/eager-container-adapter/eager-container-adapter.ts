@@ -247,4 +247,19 @@ export class EagerContainerAdapter implements IContainerAdapter {
         }
         return missingFactories;
     }
+
+    fork(): IContainerAdapter {
+        const forked = new EagerContainerAdapter();
+
+        for (const [token, settings] of this.#factoryAdapterSettingsRegistry
+            .map) {
+            forked.#factoryAdapterSettingsRegistry.map.set(token, settings);
+        }
+
+        for (const [token, service] of this.#serviceRegistry.map) {
+            forked.#serviceRegistry.map.set(token, service);
+        }
+
+        return forked;
+    }
 }
