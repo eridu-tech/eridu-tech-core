@@ -84,11 +84,11 @@ The following provider functions are available. Resolver providers and adapter p
 ### Log
 
 - `logResolverProvider` — `eridu-tech/log`
-- `consoleLogTransportProvider` — `eridu-tech/log/console-log-transport-provider`
-- `loglayerLogTransportProvider` — `eridu-tech/log/loglayer-log-transport-provider`
-- `memoryLogTransportProvider` — `eridu-tech/log/memory-log-transport-provider`
-- `noOpLogTransportProvider` — `eridu-tech/log/no-op-log-transport-provider`
-- `otelLogTransportProvider` — `eridu-tech/log/otel-log-transport-provider`
+- `consoleLogTransportProvider` — `eridu-tech/log/console-log-transport`
+- `loglayerLogTransportProvider` — `eridu-tech/log/loglayer-log-transport`
+- `memoryLogTransportProvider` — `eridu-tech/log/memory-log-transport`
+- `noOpLogTransportProvider` — `eridu-tech/log/no-op-log-transport`
+- `otelLogTransportProvider` — `eridu-tech/log/otel-log-transport`
 
 ### Rate Limiter
 

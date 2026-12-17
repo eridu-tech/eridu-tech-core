@@ -12,7 +12,7 @@ import type {
 /**
  * Settings for {@link consoleLogTransportProvider}.
  *
- * IMPORT_PATH: `"eridu-tech/log/console-log-transport-provider"`
+ * IMPORT_PATH: `"eridu-tech/log/console-log-transport"`
  * @group Transports
  */
 export type ConsoleLogTransportProviderSettings =
@@ -21,7 +21,7 @@ export type ConsoleLogTransportProviderSettings =
 /**
  * The tokens exposed by {@link consoleLogTransportProvider}.
  *
- * IMPORT_PATH: `"eridu-tech/log/console-log-transport-provider"`
+ * IMPORT_PATH: `"eridu-tech/log/console-log-transport"`
  * @group Transports
  */
 export type ConsoleLogTransportExports = {
@@ -34,7 +34,7 @@ export type ConsoleLogTransportExports = {
  * @param settings - The provider settings.
  * @returns A provider factory exposing the `consoleLogTransport` token.
  *
- * IMPORT_PATH: `"eridu-tech/log/console-log-transport-provider"`
+ * IMPORT_PATH: `"eridu-tech/log/console-log-transport"`
  * @group Transports
  */
 export function consoleLogTransportProvider(

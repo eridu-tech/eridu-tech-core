@@ -487,41 +487,21 @@
             "types": "./dist/log/contracts/_module-exports.d.ts",
             "import": "./dist/log/contracts/_module-exports.js"
         },
-        "./log/console-log-transport-provider": {
-            "types": "./dist/log/implementations/transports/console-log-transport-provider/_module-exports.d.ts",
-            "import": "./dist/log/implementations/transports/console-log-transport-provider/_module-exports.js"
-        },
         "./log/console-log-transport": {
             "types": "./dist/log/implementations/transports/console-log-transport/_module-exports.d.ts",
             "import": "./dist/log/implementations/transports/console-log-transport/_module-exports.js"
-        },
-        "./log/loglayer-log-transport-provider": {
-            "types": "./dist/log/implementations/transports/loglayer-log-transport-provider/_module-exports.d.ts",
-            "import": "./dist/log/implementations/transports/loglayer-log-transport-provider/_module-exports.js"
         },
         "./log/loglayer-log-transport": {
             "types": "./dist/log/implementations/transports/loglayer-log-transport/_module-exports.d.ts",
             "import": "./dist/log/implementations/transports/loglayer-log-transport/_module-exports.js"
         },
-        "./log/memory-log-transport-provider": {
-            "types": "./dist/log/implementations/transports/memory-log-transport-provider/_module-exports.d.ts",
-            "import": "./dist/log/implementations/transports/memory-log-transport-provider/_module-exports.js"
-        },
         "./log/memory-log-transport": {
             "types": "./dist/log/implementations/transports/memory-log-transport/_module-exports.d.ts",
             "import": "./dist/log/implementations/transports/memory-log-transport/_module-exports.js"
         },
-        "./log/no-op-log-transport-provider": {
-            "types": "./dist/log/implementations/transports/no-op-log-transport-provider/_module-exports.d.ts",
-            "import": "./dist/log/implementations/transports/no-op-log-transport-provider/_module-exports.js"
-        },
         "./log/no-op-log-transport": {
             "types": "./dist/log/implementations/transports/no-op-log-transport/_module-exports.d.ts",
             "import": "./dist/log/implementations/transports/no-op-log-transport/_module-exports.js"
-        },
-        "./log/otel-log-transport-provider": {
-            "types": "./dist/log/implementations/transports/otel-log-transport-provider/_module-exports.d.ts",
-            "import": "./dist/log/implementations/transports/otel-log-transport-provider/_module-exports.js"
         },
         "./log/otel-log-transport": {
             "types": "./dist/log/implementations/transports/otel-log-transport/_module-exports.d.ts",

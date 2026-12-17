@@ -3,8 +3,10 @@ import { beforeEach, describe, expect, test, vi } from "vitest";
 import { EagerContainerAdapter } from "@/di/implementations/adapters/eager-container-adapter/_module-exports.js";
 import { Container } from "@/di/implementations/derivables/_module-exports.js";
 import { LOG_LEVEL } from "@/log/contracts/_module-exports.js";
-import { ConsoleLogTransport } from "@/log/implementations/transports/console-log-transport/console-log-transport.js";
-import { consoleLogTransportProvider } from "@/log/implementations/transports/console-log-transport-provider/console-log-transport.provider.js";
+import {
+    ConsoleLogTransport,
+    consoleLogTransportProvider,
+} from "@/log/implementations/transports/console-log-transport/_module-exports.js";
 
 describe(
     "function: consoleLogTransportProvider",
