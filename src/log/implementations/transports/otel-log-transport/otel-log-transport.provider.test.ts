@@ -3,8 +3,10 @@ import { beforeEach, describe, expect, test, vi } from "vitest";
 import { EagerContainerAdapter } from "@/di/implementations/adapters/eager-container-adapter/_module-exports.js";
 import { Container } from "@/di/implementations/derivables/_module-exports.js";
 import { LOG_LEVEL } from "@/log/contracts/_module-exports.js";
-import { OtelLogTransport } from "@/log/implementations/transports/otel-log-transport/otel-log-transport.js";
-import { otelLogTransportProvider } from "@/log/implementations/transports/otel-log-transport-provider/otel-log-transport.provider.js";
+import {
+    OtelLogTransport,
+    otelLogTransportProvider,
+} from "@/log/implementations/transports/otel-log-transport/_module-exports.js";
 
 import type { Logger } from "@opentelemetry/api";
 

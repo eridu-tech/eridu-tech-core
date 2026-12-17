@@ -9,7 +9,7 @@ import type { ProviderFactory } from "@/di/contracts/_module-exports.js";
 /**
  * The tokens exposed by {@link noOpLogTransportProvider}.
  *
- * IMPORT_PATH: `"eridu-tech/log/no-op-log-transport-provider"`
+ * IMPORT_PATH: `"eridu-tech/log/no-op-log-transport"`
  * @group Transports
  */
 export type NoOpLogTransportExports = {
@@ -21,7 +21,7 @@ export type NoOpLogTransportExports = {
  *
  * @returns A provider factory exposing the `noOpLogTransport` token.
  *
- * IMPORT_PATH: `"eridu-tech/log/no-op-log-transport-provider"`
+ * IMPORT_PATH: `"eridu-tech/log/no-op-log-transport"`
  * @group Transports
  */
 export function noOpLogTransportProvider(): ProviderFactory<NoOpLogTransportExports> {
