@@ -2,7 +2,7 @@ import { describe, test } from "vitest";
 
 describe(
     "class: ProxyTracerResolver",
-    { tags: ["Derivables", "Implementations", "Tracer"] },
+    { tags: ["Memory", "Derivables", "Implementations", "Tracer"] },
     () => {
         test.todo("Write tests!!!");
     },
