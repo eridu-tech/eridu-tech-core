@@ -723,9 +723,21 @@
             "types": "./dist/transaction-context/implementations/adapters/mongodb-transaction-adapter/_module-exports.d.ts",
             "import": "./dist/transaction-context/implementations/adapters/mongodb-transaction-adapter/_module-exports.js"
         },
+        "./transaction-context/mongodb-transaction-bundle-provider": {
+            "types": "./dist/transaction-context/implementations/adapters/mongodb-transaction-bundle-provider/_module-exports.d.ts",
+            "import": "./dist/transaction-context/implementations/adapters/mongodb-transaction-bundle-provider/_module-exports.js"
+        },
         "./transaction-context/no-op-transaction-adapter": {
             "types": "./dist/transaction-context/implementations/adapters/no-op-transaction-adapter/_module-exports.d.ts",
             "import": "./dist/transaction-context/implementations/adapters/no-op-transaction-adapter/_module-exports.js"
+        },
+        "./transaction-context/postgres-transaction-bundle-provider": {
+            "types": "./dist/transaction-context/implementations/adapters/postgres-transaction-bundle-provider/_module-exports.d.ts",
+            "import": "./dist/transaction-context/implementations/adapters/postgres-transaction-bundle-provider/_module-exports.js"
+        },
+        "./transaction-context/sqlite-transaction-bundle-provider": {
+            "types": "./dist/transaction-context/implementations/adapters/sqlite-transaction-bundle-provider/_module-exports.d.ts",
+            "import": "./dist/transaction-context/implementations/adapters/sqlite-transaction-bundle-provider/_module-exports.js"
         },
         "./utilities": {
             "types": "./dist/utilities/_module-exports.d.ts",
