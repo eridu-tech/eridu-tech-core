@@ -17,6 +17,7 @@ import type { LockFactoryResolverSettings } from "@/lock/implementations/derivab
  *
  * @typeParam TAdapters - The adapter aliases.
  *
+ * IMPORT_PATH: `"eridu-tech/lock"`
  * @group Derivables
  */
 export type LockAdapterTokens<TAdapters extends string = string> = Partial<
@@ -30,22 +31,25 @@ export type LockAdapterTokens<TAdapters extends string = string> = Partial<
  *
  * @typeParam TAdapters - The adapter aliases.
  *
+ * IMPORT_PATH: `"eridu-tech/lock"`
  * @group Derivables
  */
 export type LockFactoryResolverProviderSettings<
     TAdapters extends string = string,
-> = Omit<LockFactoryResolverSettings<TAdapters>, "adapters"> & {
-    /**
-     * Named registry of lock adapter tokens.
-     */
-    adapters: LockAdapterTokens<TAdapters>;
-} & EnhancerSetting<LockFactoryResolver<TAdapters>>;
+> = EnhancerSetting<LockFactoryResolver<TAdapters>> &
+    Omit<LockFactoryResolverSettings<TAdapters>, "adapters"> & {
+        /**
+         * Named registry of lock adapter tokens.
+         */
+        adapters: LockAdapterTokens<TAdapters>;
+    };
 
 /**
  * The tokens exposed by {@link lockFactoryResolverProvider}.
  *
  * @typeParam TAdapters - The adapter aliases.
  *
+ * IMPORT_PATH: `"eridu-tech/lock"`
  * @group Derivables
  */
 export type LockFactoryResolverExports<TAdapters extends string = string> = {
@@ -62,6 +66,7 @@ export type LockFactoryResolverExports<TAdapters extends string = string> = {
  * @param settings - The provider settings.
  * @returns A provider factory exposing the `lockFactoryResolver` token.
  *
+ * IMPORT_PATH: `"eridu-tech/lock"`
  * @group Derivables
  */
 export function lockFactoryResolverProvider<TAdapters extends string = string>(

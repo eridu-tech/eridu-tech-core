@@ -19,12 +19,13 @@ import type {
  * IMPORT_PATH: `"eridu-tech/execution-context"`
  * @group Derivables
  */
-export type ExecutionContextProviderSettings = {
-    /**
-     * The adapter that stores and manages context values.
-     */
-    adapter: IExecutionContextAdapter<IContext>;
-} & EnhancerSetting<ExecutionContext>;
+export type ExecutionContextProviderSettings =
+    EnhancerSetting<ExecutionContext> & {
+        /**
+         * The adapter that stores and manages context values.
+         */
+        adapter: IExecutionContextAdapter<IContext>;
+    };
 
 /**
  * The tokens exposed by {@link executionContextProvider}.

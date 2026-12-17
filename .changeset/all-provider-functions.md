@@ -62,7 +62,7 @@ The following provider functions are available. Resolver providers and adapter p
 - `mongodbProvider` — `eridu-tech/infra/mongodb-provider`
 - `postgresClientProvider` — `eridu-tech/infra/postgres-client-provider`
 - `postgresKysleyProvider` — `eridu-tech/infra/postgres-kysley-provider`
-- `postgresProvider` — `eridu-tech/infra/postgres-provider`
+- `postgresPoolProvider` — `eridu-tech/infra/postgres-pool-provider`
 - `redisClusterProvider` — `eridu-tech/infra/redis-cluster-provider`
 - `redisProvider` — `eridu-tech/infra/redis-provider`
 - `s3Provider` — `eridu-tech/infra/s3-provider`

@@ -16,17 +16,18 @@ import type { MongodbSharedLockAdapterSettings } from "@/shared-lock/implementat
  *
  * The `database` setting is a DI token resolved from the container.
  *
+ * IMPORT_PATH: `"eridu-tech/shared-lock/mongodb-shared-lock-adapter"`
  * @group Implementations
  */
-export type MongodbSharedLockProviderSettings = ToTokenDeps<
-    Pick<MongodbSharedLockAdapterSettings, "database">
-> &
-    Omit<MongodbSharedLockAdapterSettings, "database"> &
-    EnhancerSetting<MongodbSharedLockAdapter>;
+export type MongodbSharedLockProviderSettings =
+    EnhancerSetting<MongodbSharedLockAdapter> &
+        ToTokenDeps<Pick<MongodbSharedLockAdapterSettings, "database">> &
+        Omit<MongodbSharedLockAdapterSettings, "database">;
 
 /**
  * The tokens exposed by {@link mongodbSharedLockProvider}.
  *
+ * IMPORT_PATH: `"eridu-tech/shared-lock/mongodb-shared-lock-adapter"`
  * @group Implementations
  */
 export type MongodbSharedLockExports = {
@@ -42,6 +43,7 @@ export type MongodbSharedLockExports = {
  * @param settings - The provider settings.
  * @returns A provider factory exposing the `mongodbSharedLock` token.
  *
+ * IMPORT_PATH: `"eridu-tech/shared-lock/mongodb-shared-lock-adapter"`
  * @group Implementations
  */
 export function mongodbSharedLockProvider(

@@ -13,18 +13,21 @@ import type { ISemaphoreAdapterState } from "@/semaphore/contracts/_module-expor
 /**
  * Settings for {@link memorySemaphoreProvider}.
  *
+ * IMPORT_PATH: `"eridu-tech/semaphore/memory-semaphore-adapter"`
  * @group Implementations
  */
-export type MemorySemaphoreProviderSettings = {
-    /**
-     * The map used to store semaphore state.
-     */
-    map?: Map<string, ISemaphoreAdapterState>;
-} & EnhancerSetting<MemorySemaphoreAdapter>;
+export type MemorySemaphoreProviderSettings =
+    EnhancerSetting<MemorySemaphoreAdapter> & {
+        /**
+         * The map used to store semaphore state.
+         */
+        map?: Map<string, ISemaphoreAdapterState>;
+    };
 
 /**
  * The tokens exposed by {@link memorySemaphoreProvider}.
  *
+ * IMPORT_PATH: `"eridu-tech/semaphore/memory-semaphore-adapter"`
  * @group Implementations
  */
 export type MemorySemaphoreExports = {
@@ -39,6 +42,7 @@ export type MemorySemaphoreExports = {
  * @param settings - The provider settings.
  * @returns A provider factory exposing the `memorySemaphore` token.
  *
+ * IMPORT_PATH: `"eridu-tech/semaphore/memory-semaphore-adapter"`
  * @group Implementations
  */
 export function memorySemaphoreProvider(

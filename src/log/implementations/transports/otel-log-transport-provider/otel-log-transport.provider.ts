@@ -13,14 +13,16 @@ import type { OtelLogTransportSettings } from "@/log/implementations/transports/
 /**
  * Settings for {@link otelLogTransportProvider}.
  *
+ * IMPORT_PATH: `"eridu-tech/log/otel-log-transport-provider"`
  * @group Transports
  */
-export type OtelLogTransportProviderSettings = OtelLogTransportSettings &
-    EnhancerSetting<OtelLogTransport>;
+export type OtelLogTransportProviderSettings =
+    EnhancerSetting<OtelLogTransport> & OtelLogTransportSettings;
 
 /**
  * The tokens exposed by {@link otelLogTransportProvider}.
  *
+ * IMPORT_PATH: `"eridu-tech/log/otel-log-transport-provider"`
  * @group Transports
  */
 export type OtelLogTransportExports = {
@@ -33,6 +35,7 @@ export type OtelLogTransportExports = {
  * @param settings - The provider settings.
  * @returns A provider factory exposing the `otelLogTransport` token.
  *
+ * IMPORT_PATH: `"eridu-tech/log/otel-log-transport-provider"`
  * @group Transports
  */
 export function otelLogTransportProvider(

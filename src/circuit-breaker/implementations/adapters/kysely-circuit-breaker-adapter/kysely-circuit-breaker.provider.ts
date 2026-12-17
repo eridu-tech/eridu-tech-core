@@ -16,17 +16,18 @@ import type {
  *
  * The `database` setting is a DI token resolved from the container.
  *
+ * IMPORT_PATH: `"eridu-tech/circuit-breaker/kysely-circuit-breaker-adapter"`
  * @group Implementations
  */
-export type KyselyCircuitBreakerProviderSettings = ToTokenDeps<
-    Pick<KyselyCircuitBreakerAdapterSettings, "database">
-> &
-    Omit<KyselyCircuitBreakerAdapterSettings, "database"> &
-    EnhancerSetting<KyselyCircuitBreakerAdapter>;
+export type KyselyCircuitBreakerProviderSettings =
+    EnhancerSetting<KyselyCircuitBreakerAdapter> &
+        ToTokenDeps<Pick<KyselyCircuitBreakerAdapterSettings, "database">> &
+        Omit<KyselyCircuitBreakerAdapterSettings, "database">;
 
 /**
  * The tokens exposed by {@link kyselyCircuitBreakerProvider}.
  *
+ * IMPORT_PATH: `"eridu-tech/circuit-breaker/kysely-circuit-breaker-adapter"`
  * @group Implementations
  */
 export type KyselyCircuitBreakerExports = {
@@ -42,6 +43,7 @@ export type KyselyCircuitBreakerExports = {
  * @param settings - The provider settings.
  * @returns A provider factory exposing the `kyselyCircuitBreaker` token.
  *
+ * IMPORT_PATH: `"eridu-tech/circuit-breaker/kysely-circuit-breaker-adapter"`
  * @group Implementations
  */
 export function kyselyCircuitBreakerProvider(

@@ -18,6 +18,7 @@ import type { LogResolverSettings } from "@/log/implementations/derivables/log-r
  *
  * @typeParam TTransports - The transport aliases.
  *
+ * IMPORT_PATH: `"eridu-tech/log"`
  * @group Derivables
  */
 export type LogTransportTokens<TTransports extends string = string> = Partial<
@@ -32,29 +33,32 @@ export type LogTransportTokens<TTransports extends string = string> = Partial<
  *
  * @typeParam TTransports - The transport aliases.
  *
+ * IMPORT_PATH: `"eridu-tech/log"`
  * @group Derivables
  */
 export type LogResolverProviderSettings<TTransports extends string = string> =
-    Omit<
-        LogResolverSettings<TTransports>,
-        "transports" | "executionContext"
-    > & {
-        /**
-         * Named registry of log transport tokens.
-         */
-        transports: LogTransportTokens<TTransports>;
+    EnhancerSetting<LogResolver<TTransports>> &
+        Omit<
+            LogResolverSettings<TTransports>,
+            "transports" | "executionContext"
+        > & {
+            /**
+             * Named registry of log transport tokens.
+             */
+            transports: LogTransportTokens<TTransports>;
 
-        /**
-         * The token of the execution context used by every log.
-         */
-        executionContext: DiToken<IExecutionContext>;
-    } & EnhancerSetting<LogResolver<TTransports>>;
+            /**
+             * The token of the execution context used by every log.
+             */
+            executionContext: DiToken<IExecutionContext>;
+        };
 
 /**
  * The tokens exposed by {@link logResolverProvider}.
  *
  * @typeParam TTransports - The transport aliases.
  *
+ * IMPORT_PATH: `"eridu-tech/log"`
  * @group Derivables
  */
 export type LogResolverExports<TTransports extends string = string> = {
@@ -71,6 +75,7 @@ export type LogResolverExports<TTransports extends string = string> = {
  * @param settings - The provider settings.
  * @returns A provider factory exposing the `logResolver` token.
  *
+ * IMPORT_PATH: `"eridu-tech/log"`
  * @group Derivables
  */
 export function logResolverProvider<TTransports extends string = string>(

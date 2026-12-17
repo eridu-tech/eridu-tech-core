@@ -13,14 +13,16 @@ import type { MemoryEventBusAdapterSettings } from "@/event-bus/implementations/
 /**
  * Settings for {@link memoryEventBusProvider}.
  *
+ * IMPORT_PATH: `"eridu-tech/event-bus/memory-event-bus-adapter"`
  * @group Implementations
  */
-export type MemoryEventBusProviderSettings = MemoryEventBusAdapterSettings &
-    EnhancerSetting<MemoryEventBusAdapter>;
+export type MemoryEventBusProviderSettings =
+    EnhancerSetting<MemoryEventBusAdapter> & MemoryEventBusAdapterSettings;
 
 /**
  * The tokens exposed by {@link memoryEventBusProvider}.
  *
+ * IMPORT_PATH: `"eridu-tech/event-bus/memory-event-bus-adapter"`
  * @group Implementations
  */
 export type MemoryEventBusExports = {
@@ -35,6 +37,7 @@ export type MemoryEventBusExports = {
  * @param settings - The provider settings.
  * @returns A provider factory exposing the `memoryEventBus` token.
  *
+ * IMPORT_PATH: `"eridu-tech/event-bus/memory-event-bus-adapter"`
  * @group Implementations
  */
 export function memoryEventBusProvider(

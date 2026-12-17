@@ -16,17 +16,18 @@ import type { KyselyRateLimiterAdapterSettings } from "@/rate-limiter/implementa
  *
  * The `database` setting is a DI token resolved from the container.
  *
+ * IMPORT_PATH: `"eridu-tech/rate-limiter/kysely-rate-limiter-adapter"`
  * @group Implementations
  */
-export type KyselyRateLimiterProviderSettings = ToTokenDeps<
-    Pick<KyselyRateLimiterAdapterSettings, "database">
-> &
-    Omit<KyselyRateLimiterAdapterSettings, "database"> &
-    EnhancerSetting<KyselyRateLimiterAdapter>;
+export type KyselyRateLimiterProviderSettings =
+    EnhancerSetting<KyselyRateLimiterAdapter> &
+        ToTokenDeps<Pick<KyselyRateLimiterAdapterSettings, "database">> &
+        Omit<KyselyRateLimiterAdapterSettings, "database">;
 
 /**
  * The tokens exposed by {@link kyselyRateLimiterProvider}.
  *
+ * IMPORT_PATH: `"eridu-tech/rate-limiter/kysely-rate-limiter-adapter"`
  * @group Implementations
  */
 export type KyselyRateLimiterExports = {
@@ -42,6 +43,7 @@ export type KyselyRateLimiterExports = {
  * @param settings - The provider settings.
  * @returns A provider factory exposing the `kyselyRateLimiter` token.
  *
+ * IMPORT_PATH: `"eridu-tech/rate-limiter/kysely-rate-limiter-adapter"`
  * @group Implementations
  */
 export function kyselyRateLimiterProvider(

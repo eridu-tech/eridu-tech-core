@@ -13,14 +13,16 @@ import type { FsFileStorageAdapterSettings } from "@/file-storage/implementation
 /**
  * Settings for {@link fsFileStorageProvider}.
  *
+ * IMPORT_PATH: `"eridu-tech/file-storage/fs-file-storage-adapter"`
  * @group Implementations
  */
-export type FsFileStorageProviderSettings = FsFileStorageAdapterSettings &
-    EnhancerSetting<FsFileStorageAdapter>;
+export type FsFileStorageProviderSettings =
+    EnhancerSetting<FsFileStorageAdapter> & FsFileStorageAdapterSettings;
 
 /**
  * The tokens exposed by {@link fsFileStorageProvider}.
  *
+ * IMPORT_PATH: `"eridu-tech/file-storage/fs-file-storage-adapter"`
  * @group Implementations
  */
 export type FsFileStorageExports = {
@@ -33,6 +35,7 @@ export type FsFileStorageExports = {
  * @param settings - The provider settings.
  * @returns A provider factory exposing the `fsFileStorage` token.
  *
+ * IMPORT_PATH: `"eridu-tech/file-storage/fs-file-storage-adapter"`
  * @group Implementations
  */
 export function fsFileStorageProvider(

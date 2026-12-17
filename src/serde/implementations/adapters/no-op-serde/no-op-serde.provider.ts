@@ -11,6 +11,7 @@ import type { ProviderFactory } from "@/di/contracts/_module-exports.js";
  *
  * @typeParam TSerializedValue - The type of the serialized values.
  *
+ * IMPORT_PATH: `"eridu-tech/serde/no-op-serde"`
  * @group Serde
  */
 export type NoOpSerdeExports<TSerializedValue = unknown> = {
@@ -23,6 +24,7 @@ export type NoOpSerdeExports<TSerializedValue = unknown> = {
  * @typeParam TSerializedValue - The type of the serialized values.
  * @returns A provider factory exposing the `noOpSerde` token.
  *
+ * IMPORT_PATH: `"eridu-tech/serde/no-op-serde"`
  * @group Serde
  */
 export function noOpSerdeProvider<

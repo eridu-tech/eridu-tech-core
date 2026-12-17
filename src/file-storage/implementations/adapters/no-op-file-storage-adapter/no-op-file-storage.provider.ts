@@ -9,6 +9,7 @@ import type { ProviderFactory } from "@/di/contracts/_module-exports.js";
 /**
  * The tokens exposed by {@link noOpFileStorageProvider}.
  *
+ * IMPORT_PATH: `"eridu-tech/file-storage/no-op-file-storage-adapter"`
  * @group Implementations
  */
 export type NoOpFileStorageExports = {
@@ -20,6 +21,7 @@ export type NoOpFileStorageExports = {
  *
  * @returns A provider factory exposing the `noOpFileStorage` token.
  *
+ * IMPORT_PATH: `"eridu-tech/file-storage/no-op-file-storage-adapter"`
  * @group Implementations
  */
 export function noOpFileStorageProvider(): ProviderFactory<NoOpFileStorageExports> {

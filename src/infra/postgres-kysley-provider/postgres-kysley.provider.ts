@@ -4,13 +4,18 @@ import type { KyselyConfig, PostgresDialectConfig } from "kysely";
 import type { Pool } from "pg";
 
 import type {
-    EnhancerSetting,
+    DiToken,
     ProviderFactory,
-    ToTokenDeps,
 } from "@/di/contracts/_module-exports.js";
 
+/**
+ * Settings for {@link postgresKysleyProvider}.
+ *
+ * IMPORT_PATH: `"eridu-tech/infra/postgres-kysley-provider"`
+ * @group Implementations
+ */
 export type PostgresKysleyProviderSettings = Omit<KyselyConfig, "dialect"> & {
-    postgres: Pool;
+    postgres: DiToken<Pool>;
 
     /**
      * Settings passed to the dialect, excluding the pool itself.
@@ -28,17 +33,23 @@ export type PostgresKysleyExports<TDatabase = any> = {
     postgresKysley: Kysely<TDatabase>;
 };
 
+/**
+ * Creates a provider factory that registers a Kysely client backed by PostgreSQL.
+ *
+ * @param settings - The provider settings.
+ * @returns A provider factory exposing the `postgresKysley` token.
+ *
+ * IMPORT_PATH: `"eridu-tech/infra/postgres-kysley-provider"`
+ * @group Implementations
+ */
 export function postgresKysleyProvider<TDatabase = any>(
-    settings: ToTokenDeps<Pick<PostgresKysleyProviderSettings, "postgres">> &
-        Omit<PostgresKysleyProviderSettings, "postgres"> &
-        EnhancerSetting<Kysely<TDatabase>>,
+    settings: PostgresKysleyProviderSettings,
 ): ProviderFactory<PostgresKysleyExports<TDatabase>> {
-    const { postgres, dialectSettings, enhance, ...rest } = settings;
+    const { postgres, dialectSettings, ...rest } = settings;
     return (container) => {
         return {
             postgresKysley: container.registerFactory({
                 label: Kysely.name,
-                enhance,
                 deps: {
                     postgres,
                 },

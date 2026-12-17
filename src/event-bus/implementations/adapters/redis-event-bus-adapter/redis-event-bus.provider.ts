@@ -16,17 +16,18 @@ import type { RedisEventBusAdapterSettings } from "@/event-bus/implementations/a
  *
  * The `client` and `serde` settings are DI tokens resolved from the container.
  *
+ * IMPORT_PATH: `"eridu-tech/event-bus/redis-event-bus-adapter"`
  * @group Implementations
  */
-export type RedisEventBusProviderSettings = ToTokenDeps<
-    Pick<RedisEventBusAdapterSettings, "client" | "serde">
-> &
-    Omit<RedisEventBusAdapterSettings, "client" | "serde"> &
-    EnhancerSetting<RedisEventBusAdapter>;
+export type RedisEventBusProviderSettings =
+    EnhancerSetting<RedisEventBusAdapter> &
+        ToTokenDeps<Pick<RedisEventBusAdapterSettings, "client" | "serde">> &
+        Omit<RedisEventBusAdapterSettings, "client" | "serde">;
 
 /**
  * The tokens exposed by {@link redisEventBusProvider}.
  *
+ * IMPORT_PATH: `"eridu-tech/event-bus/redis-event-bus-adapter"`
  * @group Implementations
  */
 export type RedisEventBusExports = {
@@ -42,6 +43,7 @@ export type RedisEventBusExports = {
  * @param settings - The provider settings.
  * @returns A provider factory exposing the `redisEventBus` token.
  *
+ * IMPORT_PATH: `"eridu-tech/event-bus/redis-event-bus-adapter"`
  * @group Implementations
  */
 export function redisEventBusProvider(

@@ -12,7 +12,7 @@ import {
 import { EagerContainerAdapter } from "@/di/implementations/adapters/eager-container-adapter/_module-exports.js";
 import { Container } from "@/di/implementations/derivables/_module-exports.js";
 import { postgresKysleyProvider } from "@/infra/postgres-kysley-provider/_module-exports.js";
-import { postgresProvider } from "@/infra/postgres-provider/_module-exports.js";
+import { postgresPoolProvider } from "@/infra/postgres-pool-provider/_module-exports.js";
 import { TimeSpan } from "@/time-span/implementations/_module-exports.js";
 
 import type { StartedPostgreSqlContainer } from "@testcontainers/postgresql";
@@ -45,8 +45,8 @@ describe(
         test(
             "Should resolve a Kysely client backed by the PostgreSQL pool",
             async () => {
-                const { postgres } = container.registerProvider(
-                    postgresProvider({
+                const { postgresPool } = container.registerProvider(
+                    postgresPoolProvider({
                         host: startedContainer.getHost(),
                         port: startedContainer.getPort(),
                         database: startedContainer.getDatabase(),
@@ -55,7 +55,7 @@ describe(
                     }),
                 );
                 const { postgresKysley } = container.registerProvider(
-                    postgresKysleyProvider({ postgres }),
+                    postgresKysleyProvider({ postgres: postgresPool }),
                 );
 
                 await container.init();

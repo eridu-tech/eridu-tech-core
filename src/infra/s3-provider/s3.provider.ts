@@ -6,14 +6,12 @@ import { S3Client } from "@aws-sdk/client-s3";
 
 import type { S3ClientConfig } from "@aws-sdk/client-s3";
 
-import type {
-    EnhancerSetting,
-    ProviderFactory,
-} from "@/di/contracts/_module-exports.js";
+import type { ProviderFactory } from "@/di/contracts/_module-exports.js";
 
 /**
  * Settings for {@link s3Provider}.
  *
+ * IMPORT_PATH: `"eridu-tech/infra/s3-provider"`
  * @group Implementations
  */
 export type S3ProviderSettings = S3ClientConfig & {
@@ -23,11 +21,12 @@ export type S3ProviderSettings = S3ClientConfig & {
      * @default false
      */
     destroyOnDeInit?: boolean;
-} & EnhancerSetting<S3Client>;
+};
 
 /**
  * The tokens exposed by {@link s3Provider}.
  *
+ * IMPORT_PATH: `"eridu-tech/infra/s3-provider"`
  * @group Implementations
  */
 export type S3Exports = {
@@ -43,22 +42,23 @@ export type S3Exports = {
  * @param settings - The S3 client settings.
  * @returns A provider factory exposing the `s3` token.
  *
+ * IMPORT_PATH: `"eridu-tech/infra/s3-provider"`
  * @group Implementations
  */
 export function s3Provider(
     settings: S3ProviderSettings,
 ): ProviderFactory<S3Exports> {
-    const { destroyOnDeInit = false, enhance, ...clientSettings } = settings;
+    const { destroyOnDeInit = false, ...clientSettings } = settings;
     return (container) => {
         return {
             s3: container.registerValue({
                 label: S3Client.name,
-                enhance,
                 value: new S3Client(clientSettings),
                 onBeforeDeInit: (client) => {
-                    if (destroyOnDeInit) {
-                        client.destroy();
+                    if (!destroyOnDeInit) {
+                        return;
                     }
+                    client.destroy();
                 },
             }),
         };

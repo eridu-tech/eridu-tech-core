@@ -17,17 +17,20 @@ import type { MongodbEventBusAdapterSettings } from "@/event-bus/implementations
  * The `database` and `serde` settings are DI tokens resolved from the
  * container.
  *
+ * IMPORT_PATH: `"eridu-tech/event-bus/mongodb-event-bus-adapter"`
  * @group Implementations
  */
-export type MongodbEventBusProviderSettings = ToTokenDeps<
-    Pick<MongodbEventBusAdapterSettings, "database" | "serde">
-> &
-    Omit<MongodbEventBusAdapterSettings, "database" | "serde"> &
-    EnhancerSetting<MongodbEventBusAdapter>;
+export type MongodbEventBusProviderSettings =
+    EnhancerSetting<MongodbEventBusAdapter> &
+        ToTokenDeps<
+            Pick<MongodbEventBusAdapterSettings, "database" | "serde">
+        > &
+        Omit<MongodbEventBusAdapterSettings, "database" | "serde">;
 
 /**
  * The tokens exposed by {@link mongodbEventBusProvider}.
  *
+ * IMPORT_PATH: `"eridu-tech/event-bus/mongodb-event-bus-adapter"`
  * @group Implementations
  */
 export type MongodbEventBusExports = {
@@ -43,6 +46,7 @@ export type MongodbEventBusExports = {
  * @param settings - The provider settings.
  * @returns A provider factory exposing the `mongodbEventBus` token.
  *
+ * IMPORT_PATH: `"eridu-tech/event-bus/mongodb-event-bus-adapter"`
  * @group Implementations
  */
 export function mongodbEventBusProvider(

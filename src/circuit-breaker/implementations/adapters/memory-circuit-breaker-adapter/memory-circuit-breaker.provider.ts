@@ -15,17 +15,19 @@ import type {
  *
  * @typeParam TMetrics - The type of the metrics tracked by the adapter.
  *
+ * IMPORT_PATH: `"eridu-tech/circuit-breaker/memory-circuit-breaker-adapter"`
  * @group Implementations
  */
 export type MemoryCircuitBreakerProviderSettings<TMetrics = unknown> =
-    MemoryCircuitBreakerAdapterSettings &
-        EnhancerSetting<MemoryCircuitBreakerAdapter<TMetrics>>;
+    EnhancerSetting<MemoryCircuitBreakerAdapter<TMetrics>> &
+        MemoryCircuitBreakerAdapterSettings;
 
 /**
  * The tokens exposed by {@link memoryCircuitBreakerProvider}.
  *
  * @typeParam TMetrics - The type of the metrics tracked by the adapter.
  *
+ * IMPORT_PATH: `"eridu-tech/circuit-breaker/memory-circuit-breaker-adapter"`
  * @group Implementations
  */
 export type MemoryCircuitBreakerExports<TMetrics = unknown> = {
@@ -42,6 +44,7 @@ export type MemoryCircuitBreakerExports<TMetrics = unknown> = {
  * @param settings - The provider settings.
  * @returns A provider factory exposing the `memoryCircuitBreaker` token.
  *
+ * IMPORT_PATH: `"eridu-tech/circuit-breaker/memory-circuit-breaker-adapter"`
  * @group Implementations
  */
 export function memoryCircuitBreakerProvider<TMetrics = unknown>(

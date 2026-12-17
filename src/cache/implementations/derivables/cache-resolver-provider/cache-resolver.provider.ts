@@ -18,6 +18,7 @@ import type {
  * @typeParam TAdapters - The adapter aliases.
  * @typeParam TType - The type of the cached values.
  *
+ * IMPORT_PATH: `"eridu-tech/cache"`
  * @group Derivables
  */
 export type CacheAdapterTokens<
@@ -33,17 +34,19 @@ export type CacheAdapterTokens<
  * @typeParam TAdapters - The adapter aliases.
  * @typeParam TType - The type of the cached values.
  *
+ * IMPORT_PATH: `"eridu-tech/cache"`
  * @group Derivables
  */
 export type CacheResolverProviderSettings<
     TAdapters extends string = string,
     TType = unknown,
-> = Omit<CacheResolverSettings<TAdapters, TType>, "adapters"> & {
-    /**
-     * Named registry of cache adapter tokens.
-     */
-    adapters: CacheAdapterTokens<TAdapters, TType>;
-} & EnhancerSetting<CacheResolver<TAdapters, TType>>;
+> = EnhancerSetting<CacheResolver<TAdapters, TType>> &
+    Omit<CacheResolverSettings<TAdapters, TType>, "adapters"> & {
+        /**
+         * Named registry of cache adapter tokens.
+         */
+        adapters: CacheAdapterTokens<TAdapters, TType>;
+    };
 
 /**
  * The tokens exposed by {@link cacheResolverProvider}.
@@ -51,6 +54,7 @@ export type CacheResolverProviderSettings<
  * @typeParam TAdapters - The adapter aliases.
  * @typeParam TType - The type of the cached values.
  *
+ * IMPORT_PATH: `"eridu-tech/cache"`
  * @group Derivables
  */
 export type CacheResolverExports<
@@ -71,6 +75,7 @@ export type CacheResolverExports<
  * @param settings - The provider settings.
  * @returns A provider factory exposing the `cacheResolver` token.
  *
+ * IMPORT_PATH: `"eridu-tech/cache"`
  * @group Derivables
  */
 export function cacheResolverProvider<

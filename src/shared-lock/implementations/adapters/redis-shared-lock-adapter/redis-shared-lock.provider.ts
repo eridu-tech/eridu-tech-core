@@ -16,17 +16,18 @@ import type { RedisSharedLockAdapterSettings } from "@/shared-lock/implementatio
  *
  * The `database` setting is a DI token resolved from the container.
  *
+ * IMPORT_PATH: `"eridu-tech/shared-lock/redis-shared-lock-adapter"`
  * @group Implementations
  */
-export type RedisSharedLockProviderSettings = ToTokenDeps<
-    Pick<RedisSharedLockAdapterSettings, "database">
-> &
-    Omit<RedisSharedLockAdapterSettings, "database"> &
-    EnhancerSetting<RedisSharedLockAdapter>;
+export type RedisSharedLockProviderSettings =
+    EnhancerSetting<RedisSharedLockAdapter> &
+        ToTokenDeps<Pick<RedisSharedLockAdapterSettings, "database">> &
+        Omit<RedisSharedLockAdapterSettings, "database">;
 
 /**
  * The tokens exposed by {@link redisSharedLockProvider}.
  *
+ * IMPORT_PATH: `"eridu-tech/shared-lock/redis-shared-lock-adapter"`
  * @group Implementations
  */
 export type RedisSharedLockExports = {
@@ -40,6 +41,7 @@ export type RedisSharedLockExports = {
  * @param settings - The provider settings.
  * @returns A provider factory exposing the `redisSharedLock` token.
  *
+ * IMPORT_PATH: `"eridu-tech/shared-lock/redis-shared-lock-adapter"`
  * @group Implementations
  */
 export function redisSharedLockProvider(

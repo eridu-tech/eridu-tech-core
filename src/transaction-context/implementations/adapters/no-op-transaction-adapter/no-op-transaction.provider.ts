@@ -16,6 +16,7 @@ import type {
  *
  * @typeParam TClient - The type of the base (non-transactional) client.
  *
+ * IMPORT_PATH: `"eridu-tech/transaction-context/no-op-transaction-adapter"`
  * @group Implementations
  */
 export type NoOpTransactionProviderSettings<TClient = unknown> = {
@@ -30,6 +31,7 @@ export type NoOpTransactionProviderSettings<TClient = unknown> = {
  *
  * @typeParam TClient - The type of the base (non-transactional) client.
  *
+ * IMPORT_PATH: `"eridu-tech/transaction-context/no-op-transaction-adapter"`
  * @group Implementations
  */
 export type NoOpTransactionExports<TClient = unknown> = {
@@ -43,6 +45,7 @@ export type NoOpTransactionExports<TClient = unknown> = {
  * @param settings - The provider settings.
  * @returns A provider factory exposing the `noOpTransaction` token.
  *
+ * IMPORT_PATH: `"eridu-tech/transaction-context/no-op-transaction-adapter"`
  * @group Implementations
  */
 export function noOpTransactionProvider<TClient = unknown>(

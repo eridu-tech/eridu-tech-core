@@ -17,6 +17,7 @@ import type { ITransactionAdapter } from "@/transaction-context/contracts/_modul
  *
  * @typeParam TAdapters - The adapter aliases.
  *
+ * IMPORT_PATH: `"eridu-tech/transaction-context"`
  * @group Derivables
  */
 export type TransactionAdapterTokens<TAdapters extends string = string> =
@@ -30,11 +31,12 @@ export type TransactionAdapterTokens<TAdapters extends string = string> =
  *
  * @typeParam TAdapters - The adapter aliases.
  *
+ * IMPORT_PATH: `"eridu-tech/transaction-context"`
  * @group Derivables
  */
 export type TransactionContextResolverProviderSettings<
     TAdapters extends string = string,
-> = {
+> = EnhancerSetting<TransactionContextResolver<TAdapters>> & {
     /**
      * Named registry of transaction adapter tokens.
      */
@@ -50,13 +52,14 @@ export type TransactionContextResolverProviderSettings<
      * Must be a key of `adapters`.
      */
     defaultAdapter?: NoInfer<TAdapters>;
-} & EnhancerSetting<TransactionContextResolver<TAdapters>>;
+};
 
 /**
  * The tokens exposed by {@link transactionContextResolverProvider}.
  *
  * @typeParam TAdapters - The adapter aliases.
  *
+ * IMPORT_PATH: `"eridu-tech/transaction-context"`
  * @group Derivables
  */
 export type TransactionContextResolverExports<
@@ -76,6 +79,7 @@ export type TransactionContextResolverExports<
  * @param settings - The provider settings.
  * @returns A provider factory exposing the `transactionContextResolver` token.
  *
+ * IMPORT_PATH: `"eridu-tech/transaction-context"`
  * @group Derivables
  */
 export function transactionContextResolverProvider<

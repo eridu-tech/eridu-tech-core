@@ -20,6 +20,7 @@ import type { EventBusResolverSettings } from "@/event-bus/implementations/deriv
  *
  * @typeParam TAdapters - The adapter aliases.
  *
+ * IMPORT_PATH: `"eridu-tech/event-bus"`
  * @group Derivables
  */
 export type EventBusAdapterTokens<TAdapters extends string = string> = Partial<
@@ -34,17 +35,19 @@ export type EventBusAdapterTokens<TAdapters extends string = string> = Partial<
  * @typeParam TAdapters - The adapter aliases.
  * @typeParam TEventMap - Event map used by the event bus.
  *
+ * IMPORT_PATH: `"eridu-tech/event-bus"`
  * @group Derivables
  */
 export type EventBusResolverProviderSettings<
     TAdapters extends string = string,
     TEventMap extends BaseEventMap = BaseEventMap,
-> = Omit<EventBusResolverSettings<TAdapters, TEventMap>, "adapters"> & {
-    /**
-     * Named registry of event-bus adapter tokens.
-     */
-    adapters: EventBusAdapterTokens<TAdapters>;
-} & EnhancerSetting<EventBusResolver<TAdapters, TEventMap>>;
+> = EnhancerSetting<EventBusResolver<TAdapters, TEventMap>> &
+    Omit<EventBusResolverSettings<TAdapters, TEventMap>, "adapters"> & {
+        /**
+         * Named registry of event-bus adapter tokens.
+         */
+        adapters: EventBusAdapterTokens<TAdapters>;
+    };
 
 /**
  * The tokens exposed by {@link eventBusResolverProvider}.
@@ -52,6 +55,7 @@ export type EventBusResolverProviderSettings<
  * @typeParam TAdapters - The adapter aliases.
  * @typeParam TEventMap - Event map used by the event bus.
  *
+ * IMPORT_PATH: `"eridu-tech/event-bus"`
  * @group Derivables
  */
 export type EventBusResolverExports<
@@ -72,6 +76,7 @@ export type EventBusResolverExports<
  * @param settings - The provider settings.
  * @returns A provider factory exposing the `eventBusResolver` token.
  *
+ * IMPORT_PATH: `"eridu-tech/event-bus"`
  * @group Derivables
  */
 export function eventBusResolverProvider<

@@ -17,6 +17,7 @@ import type { FileStorageResolverSettings } from "@/file-storage/implementations
  *
  * @typeParam TAdapters - The adapter aliases.
  *
+ * IMPORT_PATH: `"eridu-tech/file-storage"`
  * @group Derivables
  */
 export type FileStorageAdapterTokens<TAdapters extends string = string> =
@@ -29,22 +30,25 @@ export type FileStorageAdapterTokens<TAdapters extends string = string> =
  *
  * @typeParam TAdapters - The adapter aliases.
  *
+ * IMPORT_PATH: `"eridu-tech/file-storage"`
  * @group Derivables
  */
 export type FileStorageResolverProviderSettings<
     TAdapters extends string = string,
-> = Omit<FileStorageResolverSettings<TAdapters>, "adapters"> & {
-    /**
-     * Named registry of file-storage adapter tokens.
-     */
-    adapters: FileStorageAdapterTokens<TAdapters>;
-} & EnhancerSetting<FileStorageResolver<TAdapters>>;
+> = EnhancerSetting<FileStorageResolver<TAdapters>> &
+    Omit<FileStorageResolverSettings<TAdapters>, "adapters"> & {
+        /**
+         * Named registry of file-storage adapter tokens.
+         */
+        adapters: FileStorageAdapterTokens<TAdapters>;
+    };
 
 /**
  * The tokens exposed by {@link fileStorageResolverProvider}.
  *
  * @typeParam TAdapters - The adapter aliases.
  *
+ * IMPORT_PATH: `"eridu-tech/file-storage"`
  * @group Derivables
  */
 export type FileStorageResolverExports<TAdapters extends string = string> = {
@@ -61,6 +65,7 @@ export type FileStorageResolverExports<TAdapters extends string = string> = {
  * @param settings - The provider settings.
  * @returns A provider factory exposing the `fileStorageResolver` token.
  *
+ * IMPORT_PATH: `"eridu-tech/file-storage"`
  * @group Derivables
  */
 export function fileStorageResolverProvider<TAdapters extends string = string>(

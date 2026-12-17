@@ -8,7 +8,6 @@ import type { MongoClient } from "mongodb";
 
 import type {
     DiToken,
-    EnhancerSetting,
     ProviderFactory,
 } from "@/di/contracts/_module-exports.js";
 
@@ -17,6 +16,7 @@ import type {
  *
  * The `mongodb` setting is a DI token resolved from the container.
  *
+ * IMPORT_PATH: `"eridu-tech/infra/mongodb-db-provider"`
  * @group Implementations
  */
 export type MongodbDbProviderSettings = {
@@ -29,11 +29,12 @@ export type MongodbDbProviderSettings = {
      * The name of the database.
      */
     databaseName: string;
-} & EnhancerSetting<Db>;
+};
 
 /**
  * The tokens exposed by {@link mongodbDbProvider}.
  *
+ * IMPORT_PATH: `"eridu-tech/infra/mongodb-db-provider"`
  * @group Implementations
  */
 export type MongodbDbExports = {
@@ -46,17 +47,17 @@ export type MongodbDbExports = {
  * @param settings - The provider settings.
  * @returns A provider factory exposing the `mongodbDb` token.
  *
+ * IMPORT_PATH: `"eridu-tech/infra/mongodb-db-provider"`
  * @group Implementations
  */
 export function mongodbDbProvider(
     settings: MongodbDbProviderSettings,
 ): ProviderFactory<MongodbDbExports> {
-    const { mongodb, databaseName, enhance } = settings;
+    const { mongodb, databaseName } = settings;
     return (container) => {
         return {
             mongodbDb: container.registerFactory({
                 label: Db.name,
-                enhance,
                 deps: {
                     mongodb,
                 },

@@ -16,17 +16,18 @@ import type { FtpFileStorageAdapterSettings } from "@/file-storage/implementatio
  *
  * The `pool` setting is a DI token resolved from the container.
  *
+ * IMPORT_PATH: `"eridu-tech/file-storage/ftp-file-storage-adapter"`
  * @group Implementations
  */
-export type FtpFileStorageProviderSettings = ToTokenDeps<
-    Pick<FtpFileStorageAdapterSettings, "pool">
-> &
-    Omit<FtpFileStorageAdapterSettings, "pool"> &
-    EnhancerSetting<FtpFileStorageAdapter>;
+export type FtpFileStorageProviderSettings =
+    EnhancerSetting<FtpFileStorageAdapter> &
+        ToTokenDeps<Pick<FtpFileStorageAdapterSettings, "pool">> &
+        Omit<FtpFileStorageAdapterSettings, "pool">;
 
 /**
  * The tokens exposed by {@link ftpFileStorageProvider}.
  *
+ * IMPORT_PATH: `"eridu-tech/file-storage/ftp-file-storage-adapter"`
  * @group Implementations
  */
 export type FtpFileStorageExports = {
@@ -39,6 +40,7 @@ export type FtpFileStorageExports = {
  * @param settings - The provider settings.
  * @returns A provider factory exposing the `ftpFileStorage` token.
  *
+ * IMPORT_PATH: `"eridu-tech/file-storage/ftp-file-storage-adapter"`
  * @group Implementations
  */
 export function ftpFileStorageProvider(

@@ -9,6 +9,7 @@ import type { ProviderFactory } from "@/di/contracts/_module-exports.js";
 /**
  * The tokens exposed by {@link noOpEventBusProvider}.
  *
+ * IMPORT_PATH: `"eridu-tech/event-bus/no-op-event-bus-adapter"`
  * @group Implementations
  */
 export type NoOpEventBusExports = {
@@ -20,6 +21,7 @@ export type NoOpEventBusExports = {
  *
  * @returns A provider factory exposing the `noOpEventBus` token.
  *
+ * IMPORT_PATH: `"eridu-tech/event-bus/no-op-event-bus-adapter"`
  * @group Implementations
  */
 export function noOpEventBusProvider(): ProviderFactory<NoOpEventBusExports> {

@@ -10,7 +10,7 @@ import {
 
 import { EagerContainerAdapter } from "@/di/implementations/adapters/eager-container-adapter/_module-exports.js";
 import { Container } from "@/di/implementations/derivables/_module-exports.js";
-import { postgresProvider } from "@/infra/postgres-provider/_module-exports.js";
+import { postgresPoolProvider } from "@/infra/postgres-pool-provider/_module-exports.js";
 import { TimeSpan } from "@/time-span/implementations/_module-exports.js";
 
 import type { StartedPostgreSqlContainer } from "@testcontainers/postgresql";
@@ -18,7 +18,7 @@ import type { StartedPostgreSqlContainer } from "@testcontainers/postgresql";
 const timeout = TimeSpan.fromMinutes(2);
 
 describe(
-    "function: postgresProvider",
+    "function: postgresPoolProvider",
     { tags: ["Postgres", "Implementations"] },
     () => {
         let startedContainer: StartedPostgreSqlContainer;
@@ -43,8 +43,8 @@ describe(
         test(
             "Should resolve a working PostgreSQL pool",
             async () => {
-                const { postgres } = container.registerProvider(
-                    postgresProvider({
+                const { postgresPool } = container.registerProvider(
+                    postgresPoolProvider({
                         host: startedContainer.getHost(),
                         port: startedContainer.getPort(),
                         database: startedContainer.getDatabase(),
@@ -55,7 +55,7 @@ describe(
 
                 await container.init();
 
-                const pool = container.resolveOrFail(postgres);
+                const pool = container.resolveOrFail(postgresPool);
                 const result = await pool.query("SELECT 1 AS value");
 
                 expect(result.rows).toEqual([{ value: 1 }]);

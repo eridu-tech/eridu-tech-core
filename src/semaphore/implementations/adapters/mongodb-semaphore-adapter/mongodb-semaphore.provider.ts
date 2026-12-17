@@ -16,17 +16,18 @@ import type { MongodbSemaphoreAdapterSettings } from "@/semaphore/implementation
  *
  * The `database` setting is a DI token resolved from the container.
  *
+ * IMPORT_PATH: `"eridu-tech/semaphore/mongodb-semaphore-adapter"`
  * @group Implementations
  */
-export type MongodbSemaphoreProviderSettings = ToTokenDeps<
-    Pick<MongodbSemaphoreAdapterSettings, "database">
-> &
-    Omit<MongodbSemaphoreAdapterSettings, "database"> &
-    EnhancerSetting<MongodbSemaphoreAdapter>;
+export type MongodbSemaphoreProviderSettings =
+    EnhancerSetting<MongodbSemaphoreAdapter> &
+        ToTokenDeps<Pick<MongodbSemaphoreAdapterSettings, "database">> &
+        Omit<MongodbSemaphoreAdapterSettings, "database">;
 
 /**
  * The tokens exposed by {@link mongodbSemaphoreProvider}.
  *
+ * IMPORT_PATH: `"eridu-tech/semaphore/mongodb-semaphore-adapter"`
  * @group Implementations
  */
 export type MongodbSemaphoreExports = {
@@ -41,6 +42,7 @@ export type MongodbSemaphoreExports = {
  * @param settings - The provider settings.
  * @returns A provider factory exposing the `mongodbSemaphore` token.
  *
+ * IMPORT_PATH: `"eridu-tech/semaphore/mongodb-semaphore-adapter"`
  * @group Implementations
  */
 export function mongodbSemaphoreProvider(

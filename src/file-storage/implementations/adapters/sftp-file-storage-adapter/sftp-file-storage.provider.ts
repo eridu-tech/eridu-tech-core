@@ -16,17 +16,18 @@ import type { SftpFileStorageAdapterSettings } from "@/file-storage/implementati
  *
  * The `pool` setting is a DI token resolved from the container.
  *
+ * IMPORT_PATH: `"eridu-tech/file-storage/sftp-file-storage-adapter"`
  * @group Implementations
  */
-export type SftpFileStorageProviderSettings = ToTokenDeps<
-    Pick<SftpFileStorageAdapterSettings, "pool">
-> &
-    Omit<SftpFileStorageAdapterSettings, "pool"> &
-    EnhancerSetting<SftpFileStorageAdapter>;
+export type SftpFileStorageProviderSettings =
+    EnhancerSetting<SftpFileStorageAdapter> &
+        ToTokenDeps<Pick<SftpFileStorageAdapterSettings, "pool">> &
+        Omit<SftpFileStorageAdapterSettings, "pool">;
 
 /**
  * The tokens exposed by {@link sftpFileStorageProvider}.
  *
+ * IMPORT_PATH: `"eridu-tech/file-storage/sftp-file-storage-adapter"`
  * @group Implementations
  */
 export type SftpFileStorageExports = {
@@ -39,6 +40,7 @@ export type SftpFileStorageExports = {
  * @param settings - The provider settings.
  * @returns A provider factory exposing the `sftpFileStorage` token.
  *
+ * IMPORT_PATH: `"eridu-tech/file-storage/sftp-file-storage-adapter"`
  * @group Implementations
  */
 export function sftpFileStorageProvider(

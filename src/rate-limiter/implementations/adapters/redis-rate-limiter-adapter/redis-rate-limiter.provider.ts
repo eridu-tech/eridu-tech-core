@@ -16,17 +16,18 @@ import type { RedisRateLimiterAdapterSettings } from "@/rate-limiter/implementat
  *
  * The `database` setting is a DI token resolved from the container.
  *
+ * IMPORT_PATH: `"eridu-tech/rate-limiter/redis-rate-limiter-adapter"`
  * @group Implementations
  */
-export type RedisRateLimiterProviderSettings = ToTokenDeps<
-    Pick<RedisRateLimiterAdapterSettings, "database">
-> &
-    Omit<RedisRateLimiterAdapterSettings, "database"> &
-    EnhancerSetting<RedisRateLimiterAdapter>;
+export type RedisRateLimiterProviderSettings =
+    EnhancerSetting<RedisRateLimiterAdapter> &
+        ToTokenDeps<Pick<RedisRateLimiterAdapterSettings, "database">> &
+        Omit<RedisRateLimiterAdapterSettings, "database">;
 
 /**
  * The tokens exposed by {@link redisRateLimiterProvider}.
  *
+ * IMPORT_PATH: `"eridu-tech/rate-limiter/redis-rate-limiter-adapter"`
  * @group Implementations
  */
 export type RedisRateLimiterExports = {
@@ -40,6 +41,7 @@ export type RedisRateLimiterExports = {
  * @param settings - The provider settings.
  * @returns A provider factory exposing the `redisRateLimiter` token.
  *
+ * IMPORT_PATH: `"eridu-tech/rate-limiter/redis-rate-limiter-adapter"`
  * @group Implementations
  */
 export function redisRateLimiterProvider(

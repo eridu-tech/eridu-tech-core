@@ -16,17 +16,18 @@ import type { LogLayerLogTransportSettings } from "@/log/implementations/transpo
  *
  * The `log` setting is a DI token resolved from the container.
  *
+ * IMPORT_PATH: `"eridu-tech/log/loglayer-log-transport-provider"`
  * @group Transports
  */
-export type LogLayerLogTransportProviderSettings = ToTokenDeps<
-    Pick<LogLayerLogTransportSettings, "log">
-> &
-    Omit<LogLayerLogTransportSettings, "log"> &
-    EnhancerSetting<LogLayerLogTransport>;
+export type LogLayerLogTransportProviderSettings =
+    EnhancerSetting<LogLayerLogTransport> &
+        ToTokenDeps<Pick<LogLayerLogTransportSettings, "log">> &
+        Omit<LogLayerLogTransportSettings, "log">;
 
 /**
  * The tokens exposed by {@link loglayerLogTransportProvider}.
  *
+ * IMPORT_PATH: `"eridu-tech/log/loglayer-log-transport-provider"`
  * @group Transports
  */
 export type LogLayerLogTransportExports = {
@@ -39,6 +40,7 @@ export type LogLayerLogTransportExports = {
  * @param settings - The provider settings.
  * @returns A provider factory exposing the `loglayerLogTransport` token.
  *
+ * IMPORT_PATH: `"eridu-tech/log/loglayer-log-transport-provider"`
  * @group Transports
  */
 export function loglayerLogTransportProvider(

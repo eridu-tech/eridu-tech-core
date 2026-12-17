@@ -9,6 +9,7 @@ import type { ProviderFactory } from "@/di/contracts/_module-exports.js";
 /**
  * The tokens exposed by {@link noOpRateLimiterProvider}.
  *
+ * IMPORT_PATH: `"eridu-tech/rate-limiter/no-op-rate-limiter-adapter"`
  * @group Implementations
  */
 export type NoOpRateLimiterExports = {
@@ -21,6 +22,7 @@ export type NoOpRateLimiterExports = {
  *
  * @returns A provider factory exposing the `noOpRateLimiter` token.
  *
+ * IMPORT_PATH: `"eridu-tech/rate-limiter/no-op-rate-limiter-adapter"`
  * @group Implementations
  */
 export function noOpRateLimiterProvider(): ProviderFactory<NoOpRateLimiterExports> {

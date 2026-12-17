@@ -11,6 +11,7 @@ import type { ProviderFactory } from "@/di/contracts/_module-exports.js";
  *
  * @typeParam TType - The type of the cached values.
  *
+ * IMPORT_PATH: `"eridu-tech/cache/no-op-cache-adapter"`
  * @group Implementations
  */
 export type NoOpCacheExports<TType = unknown> = {
@@ -23,6 +24,7 @@ export type NoOpCacheExports<TType = unknown> = {
  * @typeParam TType - The type of the cached values.
  * @returns A provider factory exposing the `noOpCache` token.
  *
+ * IMPORT_PATH: `"eridu-tech/cache/no-op-cache-adapter"`
  * @group Implementations
  */
 export function noOpCacheProvider<TType = unknown>(): ProviderFactory<

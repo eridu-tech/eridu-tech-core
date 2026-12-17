@@ -18,19 +18,21 @@ import type {
  *
  * @typeParam TType - The type of the cached values.
  *
+ * IMPORT_PATH: `"eridu-tech/cache/redis-cache-adapter"`
  * @group Implementations
  */
-export type RedisCacheProviderSettings<TType = unknown> = ToTokenDeps<
-    Pick<RedisCacheAdapterSettings, "database" | "serde">
+export type RedisCacheProviderSettings<TType = unknown> = EnhancerSetting<
+    RedisCacheAdapter<TType>
 > &
-    Omit<RedisCacheAdapterSettings, "database" | "serde"> &
-    EnhancerSetting<RedisCacheAdapter<TType>>;
+    ToTokenDeps<Pick<RedisCacheAdapterSettings, "database" | "serde">> &
+    Omit<RedisCacheAdapterSettings, "database" | "serde">;
 
 /**
  * The tokens exposed by {@link redisCacheProvider}.
  *
  * @typeParam TType - The type of the cached values.
  *
+ * IMPORT_PATH: `"eridu-tech/cache/redis-cache-adapter"`
  * @group Implementations
  */
 export type RedisCacheExports<TType = unknown> = {
@@ -44,6 +46,7 @@ export type RedisCacheExports<TType = unknown> = {
  * @param settings - The provider settings.
  * @returns A provider factory exposing the `redisCache` token.
  *
+ * IMPORT_PATH: `"eridu-tech/cache/redis-cache-adapter"`
  * @group Implementations
  */
 export function redisCacheProvider<TType = unknown>(

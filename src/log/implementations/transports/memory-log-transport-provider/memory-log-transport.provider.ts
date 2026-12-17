@@ -12,6 +12,7 @@ import type {
 /**
  * Settings for {@link memoryLogTransportProvider}.
  *
+ * IMPORT_PATH: `"eridu-tech/log/memory-log-transport-provider"`
  * @group Transports
  */
 export type MemoryLogTransportProviderSettings =
@@ -20,6 +21,7 @@ export type MemoryLogTransportProviderSettings =
 /**
  * The tokens exposed by {@link memoryLogTransportProvider}.
  *
+ * IMPORT_PATH: `"eridu-tech/log/memory-log-transport-provider"`
  * @group Transports
  */
 export type MemoryLogTransportExports = {
@@ -34,6 +36,7 @@ export type MemoryLogTransportExports = {
  * @param settings - The provider settings.
  * @returns A provider factory exposing the `memoryLogTransport` token.
  *
+ * IMPORT_PATH: `"eridu-tech/log/memory-log-transport-provider"`
  * @group Transports
  */
 export function memoryLogTransportProvider(

@@ -6,22 +6,12 @@ import { Client } from "pg";
 
 import type { ClientConfig } from "pg";
 
-import type {
-    EnhancerSetting,
-    ProviderFactory,
-} from "@/di/contracts/_module-exports.js";
-
-/**
- * Settings for {@link postgresClientProvider}.
- *
- * @group Implementations
- */
-export type PostgresClientProviderSettings = ClientConfig &
-    EnhancerSetting<Client>;
+import type { ProviderFactory } from "@/di/contracts/_module-exports.js";
 
 /**
  * The tokens exposed by {@link postgresClientProvider}.
  *
+ * IMPORT_PATH: `"eridu-tech/infra/postgres-client-provider"`
  * @group Implementations
  */
 export type PostgresClientExports = {
@@ -37,18 +27,17 @@ export type PostgresClientExports = {
  * @param settings - The PostgreSQL client settings.
  * @returns A provider factory exposing the `postgresClient` token.
  *
+ * IMPORT_PATH: `"eridu-tech/infra/postgres-client-provider"`
  * @group Implementations
  */
 export function postgresClientProvider(
-    settings: PostgresClientProviderSettings,
+    settings: ClientConfig,
 ): ProviderFactory<PostgresClientExports> {
-    const { enhance, ...clientSettings } = settings;
     return (container) => {
         return {
             postgresClient: container.registerValue({
                 label: Client.name,
-                enhance,
-                value: new Client(clientSettings),
+                value: new Client(settings),
                 onAfterInit: async (client) => {
                     await client.connect();
                 },
