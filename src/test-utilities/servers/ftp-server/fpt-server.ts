@@ -177,7 +177,9 @@ export class FtpServer implements ITestServer<AccessOptions> {
 
     getSettings(): AccessOptions {
         if (this.#startedContainer === null) {
-            throw UnexpectedError.create("!!__MESSAGE__!!");
+            throw UnexpectedError.create(
+                "FtpServer.init() must be called before using the server",
+            );
         }
         return {
             host: this.#startedContainer.getHost(),
