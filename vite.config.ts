@@ -175,6 +175,10 @@ export default defineConfig({
                 description: "All time-span tests",
             },
             {
+                name: "Tracer",
+                description: "All tracer tests",
+            },
+            {
                 name: "TransactionContext",
                 description: "All transaction-context tests",
             },
