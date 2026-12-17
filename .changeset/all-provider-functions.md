@@ -126,6 +126,9 @@ The following provider functions are available. Resolver providers and adapter p
 ### Transaction Context
 
 - `kyselyTransactionProvider` — `eridu-tech/transaction-context/kysely-transaction-adapter`
+- `mongodbTransactionBundleProvider` — `eridu-tech/transaction-context/mongodb-transaction-bundle-provider`
 - `mongodbTransactionProvider` — `eridu-tech/transaction-context/mongodb-transaction-adapter`
 - `noOpTransactionProvider` — `eridu-tech/transaction-context/no-op-transaction-adapter`
+- `postgresTransactionBundleProvider` — `eridu-tech/transaction-context/postgres-transaction-bundle-provider`
+- `sqliteTransactionBundleProvider` — `eridu-tech/transaction-context/sqlite-transaction-bundle-provider`
 - `transactionContextResolverProvider` — `eridu-tech/transaction-context`
