@@ -4,9 +4,9 @@ import { EagerContainerAdapter } from "@/di/implementations/adapters/eager-conta
 import { Container } from "@/di/implementations/derivables/_module-exports.js";
 import { NoOpExecutionContextAdapter } from "@/execution-context/implementations/adapters/no-op-execution-context-adapter/_module-exports.js";
 import { executionContextProvider } from "@/execution-context/implementations/derivables/_module-exports.js";
-import { OtelTracerAdapter } from "@/tracer/implementations/adapters/otel-tracer-adapter/_module-exports.js";
 import { TracerResolver } from "@/tracer/implementations/derivables/tracer-resolver/_module.js";
 import { tracerResolverProvider } from "@/tracer/implementations/derivables/tracer-resolver-provider/tracer-resolver.provider.js";
+import { OtelTracerTransport } from "@/tracer/implementations/transports/otel-tracer-transport/_module-exports.js";
 
 import type { IContext } from "@/execution-context/contracts/_module-exports.js";
 
@@ -25,7 +25,7 @@ describe(
         test("Should register and initialize a resolver from tokenized adapters", async () => {
             const adapterToken = container.registerValue({
                 label: "primaryAdapter",
-                value: new OtelTracerAdapter(),
+                value: new OtelTracerTransport(),
             });
             const { tracerResolver } = container.registerProvider(
                 tracerResolverProvider({
@@ -54,7 +54,7 @@ describe(
             );
             const adapterToken = container.registerValue({
                 label: "primaryAdapter",
-                value: new OtelTracerAdapter(),
+                value: new OtelTracerTransport(),
             });
             const { tracerResolver } = container.registerProvider(
                 tracerResolverProvider({

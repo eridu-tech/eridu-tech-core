@@ -1,8 +1,8 @@
 import { beforeEach, describe, expect, test, vi } from "vitest";
 
-import { OtelTracerAdapter } from "@/tracer/implementations/adapters/otel-tracer-adapter/_module-exports.js";
 import { ProxyTracerResolver } from "@/tracer/implementations/derivables/proxy-tracer-resolver/proxy-tracer-resolver.js";
 import { TracerResolver } from "@/tracer/implementations/derivables/tracer-resolver/tracer-resolver.js";
+import { OtelTracerTransport } from "@/tracer/implementations/transports/otel-tracer-transport/_module-exports.js";
 
 type Adapters = "adapter1" | "adapter2";
 
@@ -19,8 +19,8 @@ describe(
 
             resolver = new TracerResolver<Adapters>({
                 adapters: {
-                    adapter1: new OtelTracerAdapter(),
-                    adapter2: new OtelTracerAdapter(),
+                    adapter1: new OtelTracerTransport(),
+                    adapter2: new OtelTracerTransport(),
                 },
                 defaultAdapter: "adapter1",
             });

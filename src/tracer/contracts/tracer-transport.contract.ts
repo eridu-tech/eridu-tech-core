@@ -185,7 +185,7 @@ export type SpanStatus = {
  * IMPORT_PATH: `"eridu-tech/tracer/contracts"`
  * @group Contracts
  */
-export type SpanEventAdapterSettings = {
+export type SpanEventTransportSettings = {
     /**
      * Name of the event.
      */
@@ -243,7 +243,7 @@ export type ISpanBase = {
  * IMPORT_PATH: `"eridu-tech/tracer/contracts"`
  * @group Contracts
  */
-export type ISpanAdapter = ISpanBase &
+export type ISpanTransport = ISpanBase &
     IExternalSpan & {
         /**
          * The parent span, or `null` for a root span.
@@ -270,7 +270,7 @@ export type ISpanAdapter = ISpanBase &
          *
          * @param settings - Event name, timestamp, and attributes.
          */
-        addEvent(settings: SpanEventAdapterSettings): void;
+        addEvent(settings: SpanEventTransportSettings): void;
 
         /**
          * Adds links from this span to related spans.
@@ -288,13 +288,13 @@ export type ISpanAdapter = ISpanBase &
     };
 
 /**
- * Everything the adapter needs to create a span, with every decision already
+ * Everything the transport needs to create a span, with every decision already
  * made: parent, sampling, type, links, and timestamps.
  *
  * IMPORT_PATH: `"eridu-tech/tracer/contracts"`
  * @group Contracts
  */
-export type SpanAdapterSettings = {
+export type SpanTransportSettings = {
     /**
      * Name of the operation the span represents.
      */
@@ -328,7 +328,7 @@ export type SpanAdapterSettings = {
 };
 
 /**
- * Technology-agnostic tracing adapter contract.
+ * Technology-agnostic tracing transport contract.
  *
  * Implement it to send spans to a specific tracing backend (OpenTelemetry,
  * Sentry, Jaeger, etc.) without coupling callers to that backend.
@@ -336,12 +336,12 @@ export type SpanAdapterSettings = {
  * IMPORT_PATH: `"eridu-tech/tracer/contracts"`
  * @group Contracts
  */
-export type ITracerAdapter = {
+export type ITracerTransport = {
     /**
      * Starts a span from fully resolved settings.
      *
      * @param settings - Name, parent, sampling, type, links, and timestamps.
      * @returns The started span.
      */
-    start(settings: SpanAdapterSettings): ISpanAdapter;
+    start(settings: SpanTransportSettings): ISpanTransport;
 };

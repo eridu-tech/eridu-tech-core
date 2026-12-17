@@ -13,7 +13,7 @@ import type {
     AttributeValue,
     IReadableSpan,
     ITracer,
-    ITracerAdapter,
+    ITracerTransport,
     ITracerResolver,
     SpanEventSettings,
     SpanSettings,
@@ -29,7 +29,7 @@ import type { IInitizable, Lazy } from "@/utilities/_module-exports.js";
  * @group Derivables
  */
 export type TracerAdapters<TAdapters extends string = string> = Partial<
-    Record<TAdapters, ITracerAdapter>
+    Record<TAdapters, ITracerTransport>
 >;
 
 /**

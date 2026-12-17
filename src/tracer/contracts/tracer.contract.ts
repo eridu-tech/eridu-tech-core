@@ -8,7 +8,7 @@ import type {
     IExternalSpan,
     ISpanBase,
     SpanType,
-} from "@/tracer/contracts/tracer-adapter.contract.js";
+} from "@/tracer/contracts/tracer-transport.contract.js";
 import type { Lazy } from "@/utilities/_module-exports.js";
 
 /**
@@ -39,7 +39,7 @@ export type IReadableSpan = ISpanBase & IExternalSpan;
 
 /**
  * Options for the span opened by {@link ITracer.run | `run`}. Only `name` is
- * required; the tracer resolves the rest before reaching the adapter.
+ * required; the tracer resolves the rest before reaching the transport.
  *
  * IMPORT_PATH: `"eridu-tech/tracer/contracts"`
  * @group Contracts

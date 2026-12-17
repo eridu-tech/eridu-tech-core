@@ -1,10 +1,10 @@
 import { beforeEach, describe, expect, test, vi } from "vitest";
 
-import { OtelTracerAdapter } from "@/tracer/implementations/adapters/otel-tracer-adapter/_module-exports.js";
 import {
     Tracer,
     TracerResolver,
 } from "@/tracer/implementations/derivables/_module-exports.js";
+import { OtelTracerTransport } from "@/tracer/implementations/transports/otel-tracer-transport/_module-exports.js";
 import {
     DefaultAdapterNotDefinedError,
     UnregisteredAdapterError,
@@ -15,8 +15,8 @@ describe(
     { tags: ["Derivables", "Implementations", "Tracer"] },
     () => {
         type Adapters = "adapter1" | "adapter2" | "adapter3";
-        const adapter1 = new OtelTracerAdapter();
-        const adapter2 = new OtelTracerAdapter();
+        const adapter1 = new OtelTracerTransport();
+        const adapter2 = new OtelTracerTransport();
         const resolver = new TracerResolver<Adapters>({
             adapters: {
                 adapter1,

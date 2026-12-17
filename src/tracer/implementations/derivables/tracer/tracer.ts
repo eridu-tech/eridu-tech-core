@@ -8,7 +8,7 @@ import type {
     AttributeValue,
     IReadableSpan,
     ITracer,
-    ITracerAdapter,
+    ITracerTransport,
     SpanEventSettings,
     SpanSettings,
 } from "@/tracer/contracts/_module-exports.js";
@@ -27,7 +27,7 @@ export type TracerSettingsBase = {
  * @group Transports
  */
 export type TracerSettings = TracerSettingsBase & {
-    adapter: ITracerAdapter;
+    adapter: ITracerTransport;
 };
 
 /**

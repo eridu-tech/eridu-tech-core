@@ -10,7 +10,7 @@ import type {
     ProviderFactory,
 } from "@/di/contracts/_module-exports.js";
 import type { IExecutionContext } from "@/execution-context/contracts/_module-exports.js";
-import type { ITracerAdapter } from "@/tracer/contracts/_module-exports.js";
+import type { ITracerTransport } from "@/tracer/contracts/_module-exports.js";
 import type { TracerResolverSettings } from "@/tracer/implementations/derivables/tracer-resolver/_module.js";
 
 /**
@@ -22,7 +22,7 @@ import type { TracerResolverSettings } from "@/tracer/implementations/derivables
  * @group Derivables
  */
 export type TracerAdapterTokens<TAdapters extends string = string> = Partial<
-    Record<TAdapters, DiToken<ITracerAdapter>>
+    Record<TAdapters, DiToken<ITracerTransport>>
 >;
 
 /**
