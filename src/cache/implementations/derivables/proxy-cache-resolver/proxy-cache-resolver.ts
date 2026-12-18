@@ -11,8 +11,8 @@ import type {
     GetOrPutSettings,
     ICache,
     ICacheBase,
+    ICacheResolver,
 } from "@/cache/contracts/_module-exports.js";
-import type { ICacheResolver } from "@/cache/contracts/cache-resolver.contract.js";
 import type { ITimeSpan } from "@/time-span/contracts/_module-exports.js";
 import type {
     AsyncLazyable,

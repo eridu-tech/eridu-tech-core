@@ -15,6 +15,9 @@ import {
 import type {
     IEventBus,
     IEventBusAdapter,
+    IEventBusBase,
+    EventBusSchemaSettings,
+    EventMapSchema,
     BaseEvent,
     BaseEventMap,
     EventListener,
@@ -22,7 +25,6 @@ import type {
     Unsubscribe,
     InferEvent,
 } from "@/event-bus/contracts/_module-exports.js";
-import type { EventMapSchema } from "@/event-bus/implementations/derivables/event-bus/with-event-bus-schema.js";
 import type { OneOrArray, InvocableFn } from "@/utilities/_module-exports.js";
 
 /**
@@ -42,52 +44,24 @@ export function defineEventMapSchema<TEventMap extends BaseEventMap>(
 }
 
 /**
- * Base configuration shared by all `EventBus` variants.
- * Supports optional schema-based validation for event maps.
- *
- * IMPORT_PATH: `"eridu-tech/event-bus"`
- * @group Derivables
- */
-export type EventBusSettingsBase<
-    TEventMap extends BaseEventMap = BaseEventMap,
-> = {
-    /**
-     * A map of event names to standard-schema-compliant schemas.
-     * Compatible with libraries such as Zod, ArkType, Valibot, and others
-     * that implement the `StandardSchemaV1` specification.
-     */
-    eventMapSchema?: EventMapSchema<TEventMap>;
-
-    /**
-     * Whether to validate event data in listener functions when events are received,
-     * in addition to validating on dispatch.
-     * When `true`, listeners will receive validated event data that conforms to the schema.
-     *
-     * @default true
-     */
-    shouldValidateListeners?: boolean;
-};
-
-/**
  * Configuration for the `EventBus` class.
  * Extends {@link EventBusSettingsBase | `EventBusSettingsBase`} with a required adapter.
  *
  * IMPORT_PATH: `"eridu-tech/event-bus"`
  * @group Derivables
  */
-export type EventBusSettings<TEventMap extends BaseEventMap = BaseEventMap> =
-    EventBusSettingsBase<TEventMap> & {
-        /**
-         * The underlying event-bus adapter that handles message dispatching and subscription.
-         */
-        adapter: IEventBusAdapter;
+export type EventBusSettings = {
+    /**
+     * The underlying event-bus adapter that handles message dispatching and subscription.
+     */
+    adapter: IEventBusAdapter;
 
-        /**
-         * Thist settings is only used for testing, dont use it in your code !
-         * @internal
-         */
-        _onUncaughtRejection?: (error: unknown) => void;
-    };
+    /**
+     * Thist settings is only used for testing, dont use it in your code !
+     * @internal
+     */
+    _onUncaughtRejection?: (error: unknown) => void;
+};
 
 /**
  * `EventBus` class can be derived from any {@link IEventBusAdapter | `IEventBusAdapter`}.
@@ -109,7 +83,7 @@ export class EventBus<
      */
     readonly #onUncaughtRejection: InvocableFn<[error: unknown], void>;
 
-    constructor(settings: EventBusSettings<TEventMap>) {
+    constructor(settings: EventBusSettings) {
         const {
             _onUncaughtRejection = (error) => {
                 console.error(
@@ -117,8 +91,6 @@ export class EventBus<
                 );
             },
             adapter,
-            eventMapSchema,
-            shouldValidateListeners = true,
         } = settings;
 
         this.#adapter = withPlugin(
@@ -132,16 +104,27 @@ export class EventBus<
             } satisfies IEventBusAdapter,
             handleUnexpectedEventBusAdapterError(),
         );
-        if (eventMapSchema !== undefined) {
-            const plugin = withEventBusSchema({
-                eventMapSchema,
-                shouldValidateListeners,
-            });
-            this.#adapter = withPlugin(this.#adapter, [
-                shouldValidateListeners ? withListenerTracking(plugin) : plugin,
-            ]);
-        }
         this.#onUncaughtRejection = _onUncaughtRejection;
+    }
+
+    withSchema<TEventMap_ extends BaseEventMap>(
+        eventMapSchema: EventMapSchema<TEventMap_>,
+        settings: EventBusSchemaSettings = {},
+    ): IEventBusBase<TEventMap_> {
+        const { shouldValidateListeners = true } = settings;
+
+        const plugin = withEventBusSchema({
+            eventMapSchema,
+            shouldValidateListeners,
+        });
+        const newAdapter = withPlugin(this.#adapter, [
+            shouldValidateListeners ? withListenerTracking(plugin) : plugin,
+        ]);
+
+        return new EventBus<TEventMap_>({
+            adapter: newAdapter,
+            _onUncaughtRejection: this.#onUncaughtRejection,
+        });
     }
 
     #createWrappedListener<TEventName extends keyof TEventMap>(

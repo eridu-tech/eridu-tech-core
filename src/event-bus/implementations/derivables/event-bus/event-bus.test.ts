@@ -1,6 +1,7 @@
 import { EventEmitter } from "node:events";
 
 import { describe, test, beforeEach, expect, vi } from "vitest";
+import { z } from "zod";
 
 import {
     UnableToAddListenerEventBusError,
@@ -10,6 +11,7 @@ import { MemoryEventBusAdapter } from "@/event-bus/implementations/adapters/memo
 import { NoOpEventBusAdapter } from "@/event-bus/implementations/adapters/no-op-event-bus-adapter/_module-exports.js";
 import { EventBus } from "@/event-bus/implementations/derivables/event-bus/event-bus.js";
 import { eventBusTestSuite } from "@/event-bus/implementations/test-utilities/_module-exports.js";
+import { ValidationError } from "@/utilities/_module-exports.js";
 
 describe(
     "class: EventBus",
@@ -65,6 +67,38 @@ describe(
                     "cause",
                     unexpectedError,
                 );
+            });
+        });
+
+        describe("method: withSchema", () => {
+            const passingSchema = z.object({
+                userId: z.string().min(3),
+            });
+            const failingSchema = z.object({
+                userId: z.string().min(100),
+            });
+
+            test("Should dispatch valid event data", async () => {
+                const eventBus = new EventBus({
+                    adapter: new MemoryEventBusAdapter({ eventEmitter }),
+                }).withSchema({
+                    "user.created": passingSchema,
+                });
+
+                await expect(
+                    eventBus.dispatch("user.created", { userId: "123" }),
+                ).resolves.toBeUndefined();
+            });
+            test("Should throw ValidationError when dispatch event data is invalid", async () => {
+                const eventBus = new EventBus({
+                    adapter: new MemoryEventBusAdapter({ eventEmitter }),
+                }).withSchema({
+                    "user.created": failingSchema,
+                });
+
+                await expect(
+                    eventBus.dispatch("user.created", { userId: "123" }),
+                ).rejects.toThrow(ValidationError);
             });
         });
     },

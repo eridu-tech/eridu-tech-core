@@ -8,7 +8,9 @@ import type { Promisable } from "type-fest";
 
 import type {
     BaseEventMap,
+    EventBusSchemaSettings,
     EventListener,
+    EventMapSchema,
     IEventBusResolver,
     IEventDispatcher,
     InferEvent,
@@ -72,5 +74,16 @@ export class ProxyEventBusResolver<
 
     use(adapterName?: TAdapters): IEventDispatcher<TEventMap> {
         return new ProxyEventDispatcher(this.#settings, adapterName);
+    }
+
+    withSchema<TNewEventMap extends BaseEventMap>(
+        eventMapSchema: EventMapSchema<TNewEventMap>,
+        settings?: EventBusSchemaSettings,
+    ): IEventBusResolver<TAdapters, TNewEventMap> {
+        return new ProxyEventBusResolver<TAdapters, TNewEventMap>({
+            ...this.#settings,
+            get: () =>
+                this.#settings.get().withSchema(eventMapSchema, settings),
+        });
     }
 }

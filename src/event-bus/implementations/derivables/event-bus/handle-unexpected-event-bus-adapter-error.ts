@@ -7,6 +7,7 @@ import {
     UnableToDispatchEventBusError,
     UnableToRemoveListenerEventBusError,
 } from "@/event-bus/contracts/_module-exports.js";
+import { ValidationError } from "@/utilities/_module-exports.js";
 
 import type { IEventBusAdapter } from "@/event-bus/contracts/_module-exports.js";
 import type { PluginFn } from "@/middleware/contracts/_module-exports.js";
@@ -33,6 +34,9 @@ export function handleUnexpectedEventBusAdapterError(): PluginFn<IEventBusAdapte
                 await next();
                 return;
             } catch (cause) {
+                if (cause instanceof ValidationError) {
+                    throw cause;
+                }
                 throw UnableToDispatchEventBusError.create(eventName, cause);
             }
         });
@@ -44,6 +48,9 @@ export function handleUnexpectedEventBusAdapterError(): PluginFn<IEventBusAdapte
                     await next();
                     return;
                 } catch (cause) {
+                    if (cause instanceof ValidationError) {
+                        throw cause;
+                    }
                     throw UnableToAddListenerEventBusError.create(
                         eventName,
                         cause,
@@ -59,6 +66,9 @@ export function handleUnexpectedEventBusAdapterError(): PluginFn<IEventBusAdapte
                     await next();
                     return;
                 } catch (cause) {
+                    if (cause instanceof ValidationError) {
+                        throw cause;
+                    }
                     throw UnableToRemoveListenerEventBusError.create(
                         eventName,
                         cause,

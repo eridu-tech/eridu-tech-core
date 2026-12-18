@@ -1,6 +1,7 @@
 import { EventEmitter } from "node:events";
 
 import { beforeEach, describe, expect, test, vi } from "vitest";
+import { z } from "zod";
 
 import { LateRegistrationDiError } from "@/di/contracts/_module-exports.js";
 import { EagerContainerAdapter } from "@/di/implementations/adapters/eager-container-adapter/_module-exports.js";
@@ -8,6 +9,7 @@ import { Container } from "@/di/implementations/derivables/_module-exports.js";
 import { MemoryEventBusAdapter } from "@/event-bus/implementations/adapters/memory-event-bus-adapter/_module-exports.js";
 import { EventBusResolver } from "@/event-bus/implementations/derivables/event-bus-resolver/event-bus-resolver.js";
 import { ProxyEventBusResolver } from "@/event-bus/implementations/derivables/proxy-event-bus-resolver/proxy-event-bus-resolver.js";
+import { ValidationError } from "@/utilities/_module-exports.js";
 
 import type { Mock } from "vitest";
 
@@ -144,6 +146,16 @@ describe(
             await expect(
                 eventBus.addListener("userCreated", () => {}),
             ).rejects.toThrow(LateRegistrationDiError);
+        });
+        test("Validates dispatched events when a schema is applied:", async () => {
+            await container.init();
+            const schemaEventBus = eventBus.withSchema({
+                userCreated: z.object({ userId: z.string().min(5) }),
+            });
+
+            await expect(
+                schemaEventBus.use().dispatch("userCreated", { userId: "a" }),
+            ).rejects.toThrow(ValidationError);
         });
     },
 );

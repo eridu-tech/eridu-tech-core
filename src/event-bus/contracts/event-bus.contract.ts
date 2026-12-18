@@ -2,6 +2,8 @@
  * @module EventBus
  */
 
+import type { StandardSchemaV1 } from "@standard-schema/spec";
+
 import type {
     BaseEvent,
     EventListenerFn,
@@ -21,6 +23,18 @@ import type {
  * @group Contracts
  */
 export type BaseEventMap = Record<string, BaseEvent>;
+
+/**
+ * A map of event names to their corresponding Standard Schema validators.
+ *
+ * @typeParam TEventMap - The event map mapping event names to payloads.
+ *
+ * IMPORT_PATH: `"eridu-tech/event-bus/contracts"`
+ * @group Contracts
+ */
+export type EventMapSchema<TEventMap extends BaseEventMap = BaseEventMap> = {
+    [TEventName in keyof TEventMap]: StandardSchemaV1<TEventMap[TEventName]>;
+};
 
 /**
  * Function type returned when subscribing to events.
@@ -178,6 +192,58 @@ export type IEventDispatcher<TEventMap extends BaseEventMap = BaseEventMap> = {
 };
 
 /**
+ * Event bus contract with both listening and dispatching access.
+ *
+ * @typeParam TEventMap - The event map mapping event names to payloads.
+ *
+ * IMPORT_PATH: `"eridu-tech/event-bus/contracts"`
+ * @group Contracts
+ */
+export type IEventBusBase<TEventMap extends BaseEventMap = BaseEventMap> =
+    IEventListenable<TEventMap> & IEventDispatcher<TEventMap>;
+
+/**
+ * Settings for {@link IEventBusSchema.withSchema}.
+ *
+ * IMPORT_PATH: `"eridu-tech/event-bus/contracts"`
+ * @group Contracts
+ */
+export type EventBusSchemaSettings = {
+    /**
+     * Also validate event data in listener functions when events are received,
+     * not just on dispatch.
+     *
+     * @default true
+     */
+    shouldValidateListeners?: boolean;
+};
+
+/**
+ * Adds schema validation support to an event bus.
+ *
+ * IMPORT_PATH: `"eridu-tech/event-bus/contracts"`
+ * @group Contracts
+ */
+export type IEventBusSchema = {
+    /**
+     * Returns a typed event bus view that validates event data with
+     * Standard Schema validators.
+     *
+     * Dispatching is always validated; listeners are validated when
+     * {@link EventBusSchemaSettings.shouldValidateListeners} is `true`.
+     *
+     * @typeParam TEventMap - The event map inferred from the schemas.
+     * @param eventMapSchema - A map of event names to Standard Schema validators.
+     * @param settings - Controls listener validation.
+     * @returns An event bus whose events are typed as `TEventMap`.
+     */
+    withSchema<TEventMap extends BaseEventMap>(
+        eventMapSchema: EventMapSchema<TEventMap>,
+        settings?: EventBusSchemaSettings,
+    ): IEventBusBase<TEventMap>;
+};
+
+/**
  * The `IEventBus` contract defines a way for dispatching and listening to events independent of underlying technology.
  * It comes with more convenient methods compared to `IEventBusAdapter`.
  *
@@ -185,4 +251,4 @@ export type IEventDispatcher<TEventMap extends BaseEventMap = BaseEventMap> = {
  * @group Contracts
  */
 export type IEventBus<TEventMap extends BaseEventMap = BaseEventMap> =
-    IEventListenable<TEventMap> & IEventDispatcher<TEventMap>;
+    IEventBusBase<TEventMap> & IEventBusSchema;
