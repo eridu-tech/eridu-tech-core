@@ -10,6 +10,7 @@ import { handleUnexpectedEventBusAdapterError } from "@/event-bus/implementation
 import { enhanceFactory } from "@/middleware/implementations/enhance-factory/_module.js";
 import { useFactory } from "@/middleware/implementations/use-factory/_module.js";
 import { withPluginFactory } from "@/middleware/implementations/with-plugin-factory/_module.js";
+import { ValidationError } from "@/utilities/_module-exports.js";
 
 describe(
     "function: handleUnexpectedEventBusAdapterError",
@@ -18,6 +19,9 @@ describe(
         const adapter = new NoOpEventBusAdapter();
         const withPlugin = withPluginFactory(enhanceFactory(useFactory()));
         const unexpectedError = new Error("Unexpected adapter error");
+        const validationError = ValidationError.create([
+            { message: "Invalid event" },
+        ]);
         const eventName = "my-event";
         const listener = () => {};
 
@@ -75,6 +79,32 @@ describe(
                     unexpectedError,
                 );
             });
+            test("Should rethrow ValidationError without wrapping when adapter rejects with ValidationError", async () => {
+                vi.spyOn(adapter, "dispatch").mockRejectedValue(
+                    validationError,
+                );
+                const enhanced = withPlugin(
+                    adapter,
+                    handleUnexpectedEventBusAdapterError(),
+                );
+
+                await expect(
+                    enhanced.dispatch(eventName, { value: 1 }),
+                ).rejects.toBe(validationError);
+            });
+            test("Should rethrow ValidationError without wrapping when adapter throws ValidationError synchronously", async () => {
+                vi.spyOn(adapter, "dispatch").mockImplementation(() => {
+                    throw validationError;
+                });
+                const enhanced = withPlugin(
+                    adapter,
+                    handleUnexpectedEventBusAdapterError(),
+                );
+
+                await expect(
+                    enhanced.dispatch(eventName, { value: 1 }),
+                ).rejects.toBe(validationError);
+            });
         });
 
         describe("method: addListener", () => {
@@ -107,6 +137,19 @@ describe(
                     unexpectedError,
                 );
             });
+            test("Should rethrow ValidationError without wrapping when adapter rejects with ValidationError", async () => {
+                vi.spyOn(adapter, "addListener").mockRejectedValue(
+                    validationError,
+                );
+                const enhanced = withPlugin(
+                    adapter,
+                    handleUnexpectedEventBusAdapterError(),
+                );
+
+                await expect(
+                    enhanced.addListener(eventName, listener),
+                ).rejects.toBe(validationError);
+            });
         });
 
         describe("method: removeListener", () => {
@@ -138,6 +181,19 @@ describe(
                     "cause",
                     unexpectedError,
                 );
+            });
+            test("Should rethrow ValidationError without wrapping when adapter rejects with ValidationError", async () => {
+                vi.spyOn(adapter, "removeListener").mockRejectedValue(
+                    validationError,
+                );
+                const enhanced = withPlugin(
+                    adapter,
+                    handleUnexpectedEventBusAdapterError(),
+                );
+
+                await expect(
+                    enhanced.removeListener(eventName, listener),
+                ).rejects.toBe(validationError);
             });
         });
     },

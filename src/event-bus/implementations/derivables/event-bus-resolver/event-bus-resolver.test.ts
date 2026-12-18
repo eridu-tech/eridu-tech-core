@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, test, vi } from "vitest";
+import { z } from "zod";
 
 import { NoOpEventBusAdapter } from "@/event-bus/implementations/adapters/no-op-event-bus-adapter/no-op-event-bus-adapter.js";
 import {
@@ -8,6 +9,7 @@ import {
 import {
     DefaultAdapterNotDefinedError,
     UnregisteredAdapterError,
+    ValidationError,
 } from "@/utilities/_module-exports.js";
 
 describe(
@@ -84,6 +86,18 @@ describe(
 
                 expect(adapter2Spy).toHaveBeenCalledOnce();
                 expect(adapter1Spy).not.toHaveBeenCalled();
+            });
+        });
+
+        describe("Method: withSchema", () => {
+            test("Should validate dispatched events using the schema", async () => {
+                const schemaResolver = resolver.withSchema({
+                    event1: z.object({ value: z.string().min(5) }),
+                });
+
+                await expect(
+                    schemaResolver.use().dispatch("event1", { value: "a" }),
+                ).rejects.toThrow(ValidationError);
             });
         });
     },

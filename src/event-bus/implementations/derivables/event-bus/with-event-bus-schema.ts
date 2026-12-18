@@ -5,29 +5,14 @@
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
 import { validate, ValidationError } from "@/utilities/_module-exports.js";
 
-import type { StandardSchemaV1 } from "@standard-schema/spec";
-
 import type {
     BaseEvent,
-    BaseEventMap,
     EventListenerFn,
+    EventMapSchema,
     IEventBusAdapter,
 } from "@/event-bus/contracts/_module-exports.js";
 import type { PluginFn } from "@/middleware/contracts/_module-exports.js";
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
-
-/**
- * A map of event names to their corresponding standard schemas.
- * Used to define validation rules for each event in the event map.
- *
- * @typeParam TEventMap - The event map type mapping event names to their payloads.
- *
- * IMPORT_PATH: `"eridu-tech/event-bus"`
- * @group Derivables
- */
-export type EventMapSchema<TEventMap extends BaseEventMap = BaseEventMap> = {
-    [TEventName in keyof TEventMap]: StandardSchemaV1<TEventMap[TEventName]>;
-};
 
 /**
  * Settings for the {@link withEventBusSchema} plugin.

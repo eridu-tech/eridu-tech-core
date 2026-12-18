@@ -5,6 +5,7 @@
 import { EventBus } from "@/event-bus/implementations/derivables/event-bus/_module.js";
 import {
     DefaultAdapterNotDefinedError,
+    UnexpectedError,
     UnregisteredAdapterError,
 } from "@/utilities/_module-exports.js";
 
@@ -13,10 +14,11 @@ import type {
     BaseEventMap,
     IEventBusAdapter,
     EventListener,
+    EventBusSchemaSettings,
+    EventMapSchema,
     IEventDispatcher,
     InferEvent,
 } from "@/event-bus/contracts/_module-exports.js";
-import type { EventBusSettingsBase } from "@/event-bus/implementations/derivables/event-bus/_module.js";
 import type { IInitizable, OneOrArray } from "@/utilities/_module-exports.js";
 
 /**
@@ -34,10 +36,7 @@ export type EventBusAdapters<TAdapters extends string = string> = Partial<
  * IMPORT_PATH: `"eridu-tech/event-bus"`
  * @group Derivables
  */
-export type EventBusResolverSettings<
-    TAdapters extends string = string,
-    TEventMap extends BaseEventMap = BaseEventMap,
-> = EventBusSettingsBase<TEventMap> & {
+export type EventBusResolverSettings<TAdapters extends string = string> = {
     /**
      * Named registry of event-bus adapters. Each key is an adapter alias and the corresponding value is the adapter instance.
      */
@@ -62,9 +61,9 @@ export class EventBusResolver<
 >
     implements IEventBusResolver<TAdapters, TEventMap>, IInitizable
 {
-    readonly #settings: EventBusResolverSettings<TAdapters, TEventMap>;
+    readonly #settings: EventBusResolverSettings<TAdapters>;
 
-    constructor(settings: EventBusResolverSettings<TAdapters, TEventMap>) {
+    constructor(settings: EventBusResolverSettings<TAdapters>) {
         this.#settings = settings;
     }
 
@@ -77,7 +76,7 @@ export class EventBusResolver<
             if (adapter === undefined) {
                 continue;
             }
-            const eventBus = new EventBus({
+            const eventBus = new EventBus<TEventMap>({
                 adapter,
                 ...rest,
             });
@@ -119,5 +118,33 @@ export class EventBusResolver<
             );
         }
         return eventBus;
+    }
+
+    withSchema<TNewEventMap extends BaseEventMap>(
+        eventMapSchema: EventMapSchema<TNewEventMap>,
+        settings: EventBusSchemaSettings = {},
+    ): IEventBusResolver<TAdapters, TNewEventMap> {
+        const { shouldValidateListeners = true } = settings;
+        const resolver = new EventBusResolver<TAdapters, TNewEventMap>({
+            adapters: this.#settings.adapters,
+            defaultAdapter: this.#settings.defaultAdapter,
+        });
+        resolver.init();
+        for (const adapterName in resolver.#factories) {
+            const eventBus = resolver.#factories[adapterName];
+            if (eventBus === undefined) {
+                continue;
+            }
+            const newEventBus = eventBus.withSchema(eventMapSchema, {
+                shouldValidateListeners,
+            });
+            if (!(newEventBus instanceof EventBus)) {
+                throw UnexpectedError.create(
+                    `EventBus.withSchema returned a non-EventBus value for adapter "${adapterName}"`,
+                );
+            }
+            resolver.#factories[adapterName] = newEventBus;
+        }
+        return resolver;
     }
 }
