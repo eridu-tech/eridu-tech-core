@@ -20,9 +20,11 @@ import {
 import type { StandardSchemaV1 } from "@standard-schema/spec";
 
 import type {
+    CacheSchemaSettings,
     GetOrPutSettings,
     ICache,
     ICacheAdapter,
+    ICacheBase,
 } from "@/cache/contracts/_module-exports.js";
 import type { ILockFactory } from "@/lock/contracts/lock-factory.contract.js";
 import type { ITimeSpan } from "@/time-span/contracts/_module-exports.js";
@@ -39,7 +41,7 @@ import type {
  * IMPORT_PATH: `"eridu-tech/cache"`
  * @group Derivables
  */
-export type CacheSettingsBase<TType = unknown> = {
+export type CacheSettingsBase = {
     /**
      * Default TTL for entries written without an explicit TTL.
      * `null` means entries never expire.
@@ -76,19 +78,6 @@ export type CacheSettingsBase<TType = unknown> = {
      * ```
      */
     lockFactory?: ILockFactory;
-
-    /**
-     * Validates values on write, and on read when `shouldValidateOutput` is on.
-     * Any `StandardSchemaV1` schema works, e.g. Zod, ArkType or Valibot.
-     */
-    schema?: StandardSchemaV1<TType>;
-
-    /**
-     * Also validate values read from the adapter, not just values on write.
-     *
-     * @default true
-     */
-    shouldValidateOutput?: boolean;
 };
 
 /**
@@ -98,7 +87,7 @@ export type CacheSettingsBase<TType = unknown> = {
  * IMPORT_PATH: `"eridu-tech/cache"`
  * @group Derivables
  */
-export type CacheSettings<TType = unknown> = CacheSettingsBase<TType> & {
+export type CacheSettings = CacheSettingsBase & {
     /**
      * The underlying cache adapter that handles the actual storage operations.
      */
@@ -115,7 +104,7 @@ export class Cache<TSchema = unknown> implements ICache<TSchema> {
     readonly #defaultLockTtl: TimeSpan | null = null;
     readonly #lockFactory: ILockFactory;
 
-    constructor(settings: CacheSettings<TSchema>) {
+    constructor(settings: CacheSettings) {
         const {
             adapter,
             defaultTtl = null,
@@ -123,8 +112,6 @@ export class Cache<TSchema = unknown> implements ICache<TSchema> {
             lockFactory = new LockFactory({
                 adapter: new NoOpLockAdapter(),
             }),
-            schema,
-            shouldValidateOutput,
         } = settings;
 
         this.#lockFactory = lockFactory;
@@ -134,21 +121,9 @@ export class Cache<TSchema = unknown> implements ICache<TSchema> {
             defaultLockTtl === null
                 ? null
                 : TimeSpan.fromTimeSpan(defaultLockTtl);
-        const adapterWithErrorHandling = withPlugin(
-            adapter,
-            handleUnexpectedCacheAdapterError(),
+        this.#adapter = new RequiredCacheAdapter(
+            withPlugin(adapter, handleUnexpectedCacheAdapterError()),
         );
-        this.#adapter = new RequiredCacheAdapter(adapterWithErrorHandling);
-
-        if (schema) {
-            this.#adapter = withPlugin(
-                new RequiredCacheAdapter(adapterWithErrorHandling),
-                withCacheSchema({
-                    schema,
-                    shouldValidateOutput,
-                }),
-            );
-        }
     }
 
     async exists(key: string): Promise<boolean> {
@@ -259,5 +234,24 @@ export class Cache<TSchema = unknown> implements ICache<TSchema> {
 
     async clear(): Promise<void> {
         await this.#adapter.removeByPrefix("");
+    }
+
+    withSchema<TSchema_>(
+        schema: StandardSchemaV1<TSchema_>,
+        settings: CacheSchemaSettings = {},
+    ): ICacheBase<TSchema_> {
+        const { shouldValidateOutput = true } = settings;
+        return new Cache({
+            adapter: withPlugin(
+                this.#adapter,
+                withCacheSchema({
+                    schema,
+                    shouldValidateOutput,
+                }),
+            ),
+            defaultLockTtl: this.#defaultLockTtl,
+            defaultTtl: this.#defaultTtl,
+            lockFactory: this.#lockFactory,
+        });
     }
 }

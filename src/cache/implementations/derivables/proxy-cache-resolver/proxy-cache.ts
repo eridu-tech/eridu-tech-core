@@ -2,12 +2,16 @@
  * @module Cache
  */
 
+import type { StandardSchemaV1 } from "@standard-schema/spec";
+
 import type {
+    CacheSchemaSettings,
     GetOrPutSettings,
     ICache,
-} from "@/cache/contracts/cache.contract.js";
+    ICacheBase,
+} from "@/cache/contracts/_module-exports.js";
 import type { ProxyCacheResolverSettings } from "@/cache/implementations/derivables/proxy-cache-resolver/proxy-cache-resolver.js";
-import type { ITimeSpan } from "@/time-span/contracts/time-span.contract.js";
+import type { ITimeSpan } from "@/time-span/contracts/_module-exports.js";
 import type { AsyncLazyable, OneOrMore } from "@/utilities/_module-exports.js";
 
 /**
@@ -82,5 +86,12 @@ export class ProxyCache<
 
     clear(): Promise<void> {
         return this.#getCache().clear();
+    }
+
+    withSchema<TSchema_>(
+        schema: StandardSchemaV1<TSchema_>,
+        settings?: CacheSchemaSettings,
+    ): ICacheBase<TSchema_> {
+        return this.#getCache().withSchema(schema, settings);
     }
 }

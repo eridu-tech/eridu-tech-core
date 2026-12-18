@@ -8,10 +8,14 @@ import {
     UnregisteredAdapterError,
 } from "@/utilities/_module-exports.js";
 
+import type { StandardSchemaV1 } from "@standard-schema/spec";
+
 import type {
+    CacheSchemaSettings,
     GetOrPutSettings,
     ICache,
     ICacheAdapter,
+    ICacheBase,
     ICacheResolver,
 } from "@/cache/contracts/_module-exports.js";
 import type { CacheSettingsBase } from "@/cache/implementations/derivables/cache/_module.js";
@@ -151,5 +155,12 @@ export class CacheResolver<TAdapters extends string = string, TType = unknown>
 
     clear(): Promise<void> {
         return this.use().clear();
+    }
+
+    withSchema<TSchema>(
+        schema: StandardSchemaV1<TSchema>,
+        settings?: CacheSchemaSettings,
+    ): ICacheBase<TSchema> {
+        return this.use().withSchema(schema, settings);
     }
 }
