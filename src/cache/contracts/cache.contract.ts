@@ -2,6 +2,8 @@
  * @module Cache
  */
 
+import type { StandardSchemaV1 } from "@standard-schema/spec";
+
 import type { ITimeSpan } from "@/time-span/contracts/_module-exports.js";
 import type { AsyncLazyable, OneOrMore } from "@/utilities/_module-exports.js";
 
@@ -150,12 +152,62 @@ export type IWritableCache<TSchema = unknown> = {
 };
 
 /**
- * Full cache contract combining read and write access.
+ * Cache contract with both read and write access.
  *
  * @typeParam TSchema - Union of all value types the cache can hold.
  *
  * IMPORT_PATH: `"eridu-tech/cache/contracts"`
  * @group Contracts
  */
-export type ICache<TSchema = unknown> = IReadableCache<TSchema> &
+export type ICacheBase<TSchema = unknown> = IReadableCache<TSchema> &
     IWritableCache<TSchema>;
+
+/**
+ * Settings for {@link ICacheSchema.withSchema}.
+ *
+ * IMPORT_PATH: `"eridu-tech/cache/contracts"`
+ * @group Contracts
+ */
+export type CacheSchemaSettings = {
+    /**
+     * Also validate values read from the adapter, not just values on write.
+     *
+     * @default true
+     */
+    shouldValidateOutput?: boolean;
+};
+
+/**
+ * Adds schema validation support to a cache.
+ *
+ * IMPORT_PATH: `"eridu-tech/cache/contracts"`
+ * @group Contracts
+ */
+export type ICacheSchema = {
+    /**
+     * Returns a typed cache view that validates values with a
+     * Standard Schema validator.
+     *
+     * Writes are always validated; reads are validated when
+     * {@link CacheSchemaSettings.shouldValidateOutput} is `true`.
+     *
+     * @typeParam TSchema - The validated value type.
+     * @param schema - A Standard Schema validator, such as Zod or Valibot.
+     * @param settings - Controls output validation.
+     * @returns A cache whose values are validated as `TSchema`.
+     */
+    withSchema<TSchema>(
+        schema: StandardSchemaV1<TSchema>,
+        settings?: CacheSchemaSettings,
+    ): ICacheBase<TSchema>;
+};
+
+/**
+ * Full cache contract combining read/write access with schema validation.
+ *
+ * @typeParam TSchema - Union of all value types the cache can hold.
+ *
+ * IMPORT_PATH: `"eridu-tech/cache/contracts"`
+ * @group Contracts
+ */
+export type ICache<TType = unknown> = ICacheBase<TType> & ICacheSchema;

@@ -11,6 +11,7 @@ import { handleUnexpectedCacheAdapterError } from "@/cache/implementations/deriv
 import { enhanceFactory } from "@/middleware/implementations/enhance-factory/_module.js";
 import { useFactory } from "@/middleware/implementations/use-factory/_module.js";
 import { withPluginFactory } from "@/middleware/implementations/with-plugin-factory/_module.js";
+import { ValidationError } from "@/utilities/_module-exports.js";
 
 describe(
     "function: handleUnexpectedCacheAdapterError",
@@ -68,6 +69,20 @@ describe(
                     "cause",
                     unexpectedError,
                 );
+            });
+            test("Should rethrow ValidationError unchanged when adapter rejects", async () => {
+                const validationError = ValidationError.create([
+                    { message: "Invalid value" },
+                ]);
+                vi.spyOn(adapter, "get").mockRejectedValue(validationError);
+                const enhanced = withPlugin(
+                    adapter,
+                    handleUnexpectedCacheAdapterError(),
+                );
+
+                const promise = enhanced.get(key);
+
+                await expect(promise).rejects.toBe(validationError);
             });
         });
 
@@ -154,6 +169,20 @@ describe(
                     "cause",
                     unexpectedError,
                 );
+            });
+            test("Should rethrow ValidationError unchanged when adapter rejects", async () => {
+                const validationError = ValidationError.create([
+                    { message: "Invalid value" },
+                ]);
+                vi.spyOn(adapter, "put").mockRejectedValue(validationError);
+                const enhanced = withPlugin(
+                    adapter,
+                    handleUnexpectedCacheAdapterError(),
+                );
+
+                const promise = enhanced.put(key, value, ttl);
+
+                await expect(promise).rejects.toBe(validationError);
             });
         });
 

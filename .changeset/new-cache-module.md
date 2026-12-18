@@ -41,18 +41,19 @@ Add the new `cache` module with a rewritten contract, derivables, adapters, midd
 - **`IWritableCache.put`** — returns `Promise<void>` instead of `Promise<boolean>`.
 - **`IWritableCache.removeMany`** — accepts `OneOrMore<string>` (a key or an iterable of keys) and returns `Promise<void>`; previously it took `Array<string>` and returned `Promise<boolean>`.
 - **`IReadableCache.getOr`** — `defaultValue` is now `AsyncLazyable<TType>` instead of `AsyncLazyable<NoneFunc<TType>>`.
-- **`Cache`:** `getOrAdd` → `getOrPut` (same `GetOrPutSettings` and plain-value return); `put` and `removeMany` follow the new `ICache` signatures above.
+- **`Cache`:** no longer accepts a schema in the constructor; call `withSchema(schema, settings?)` to get a schema-validated cache view. `getOrAdd` → `getOrPut` (same `GetOrPutSettings` and plain-value return); `put` and `removeMany` follow the new `ICache` signatures above.
 - **Adapters** (`memory`, `no-op`, `redis`, `kysely`, `mongodb`): the `add`, `update`, `increment` and `getOrAdd` methods are gone; `getOrPut` and `getAndRemove` are implemented (natively where the backend supports it, e.g. `GETDEL`, `SET ... NX`, `DELETE ... RETURNING`, `findOneAndDelete`); `put` and `removeMany` resolve `void`.
 - **`withCacheJitter`** — enhances `put` and `getOrPut` (previously `add`, `put` and `getOrAdd`).
 - **`withCachePrefix`** — enhances `get`, `getAndRemove`, `getOrPut`, `put`, `removeByPrefix` and `removeMany` (previously also `add`, `update`, `increment` and `getOrAdd`).
 - **`withCacheFactory`** — calls `getOrPut` instead of `getOrAdd`, and its minimal resolver type selects `Pick<ICache, "getOrPut">`.
 - **`cacheAdapterTestSuite`** — the `getOrAdd` suite became a `getOrPut` suite, and both the `getAndRemove` and `getOrPut` suites are now conditional through the new `includeGetAndRemove` / `includeGetOrPut` settings (default `false`).
-- **`cacheTestSuite`** — `getOrPut` expectations now use the returned value instead of a `[value, warm]` tuple.
+- **`ICache`:** now includes schema validation via `ICacheSchema.withSchema(schema, settings?)`. The previous `schema` method was renamed to `withSchema` on `Cache`, `CacheResolver`, `ProxyCache` and `ProxyCacheResolver`.
+- **Schema validation errors** — `ValidationError` from `withSchema` is propagated unchanged instead of being wrapped in `UnableToGetCacheError` or `UnableToPutCacheError`.
 - **Errors** — `UnableToGetCacheError`, `UnableToPutCacheError`, `UnableToRemoveManyCacheError` and `UnableToRemoveByPrefixCacheError` were added; `KeyNotFoundCacheError` is unchanged.
 
 ## Added
 
-- **Contracts** (`eridu-tech/cache/contracts`): `ICache`, `IReadableCache`, `IWritableCache`, `ICacheAdapter`, `ICacheResolver`, `GetOrPutSettings` and the cache errors.
+- **Contracts** (`eridu-tech/cache/contracts`): `ICache`, `ICacheBase`, `ICacheSchema`, `CacheSchemaSettings`, `IReadableCache`, `IWritableCache`, `ICacheAdapter`, `ICacheResolver`, `GetOrPutSettings` and the cache errors.
 - **Derivables** (`eridu-tech/cache`): `Cache`, `CacheResolver` and `ProxyCacheResolver`, with optional schema validation, configurable default TTLs and a configurable lock factory.
 - **Adapters:** `memory-cache-adapter`, `no-op-cache-adapter`, `redis-cache-adapter`, `kysely-cache-adapter` (SQLite/Postgres) and `mongodb-cache-adapter`.
     - `RedisCacheAdapter` is implemented using Redis Lua scripts. The `eridu_cache_get`, `eridu_cache_put`, `eridu_cache_get_and_remove` and `eridu_cache_get_or_add` commands run the cache logic inside Redis through `defineCommand`, so reads, writes and expiry checks are atomic and hash-tag sharded keys stay in the same slot.

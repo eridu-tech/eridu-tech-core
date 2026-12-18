@@ -4,8 +4,9 @@
 
 import { KeyNotFoundCacheError } from "@/cache/contracts/_module-exports.js";
 import { TimeSpan } from "@/time-span/implementations/_module-exports.js";
-import { delay } from "@/utilities/_module-exports.js";
+import { delay, ValidationError } from "@/utilities/_module-exports.js";
 
+import type { StandardSchemaV1 } from "@standard-schema/spec";
 import type { TestAPI, SuiteAPI, ExpectStatic, beforeEach } from "vitest";
 
 import type { ICache } from "@/cache/contracts/_module-exports.js";
@@ -56,6 +57,21 @@ export function cacheTestSuite(settings: CacheTestSuiteSettings): void {
 
     async function delayWithBuffer(ttl: ITimeSpan): Promise<void> {
         await delay(TimeSpan.fromTimeSpan(ttl).addTimeSpan(delayBuffer));
+    }
+
+    function createSchema<TValue>(
+        check: (value: unknown) => boolean,
+    ): StandardSchemaV1<TValue> {
+        return {
+            "~standard": {
+                version: 1,
+                vendor: "test",
+                validate: (value) =>
+                    check(value)
+                        ? { value: value as TValue }
+                        : { issues: [{ message: "Invalid value" }] },
+            },
+        };
     }
 
     const TTL = TimeSpan.fromMilliseconds(50);
@@ -482,6 +498,58 @@ export function cacheTestSuite(settings: CacheTestSuiteSettings): void {
                 expect(resultB).toBeNull();
                 const resultC = await cache.get(keyC);
                 expect(resultC).toBeNull();
+            });
+        });
+        describe("method: withSchema", () => {
+            const numberSchema = createSchema<number>(
+                (value) => typeof value === "number",
+            );
+            const largeNumberSchema = createSchema<number>(
+                (value) => typeof value === "number" && value >= 100,
+            );
+            const stringSchema = createSchema<string>(
+                (value) => typeof value === "string",
+            );
+
+            test("Should store and return values that pass validation", async () => {
+                const key = "a";
+                const value = 100;
+                const schemaCache = cache.withSchema(numberSchema);
+
+                await schemaCache.put(key, value);
+
+                const result = await schemaCache.get(key);
+                expect(result).toBe(value);
+            });
+            test("Should throw ValidationError when storing an invalid value", async () => {
+                const key = "a";
+                const value = 1;
+                const schemaCache = cache.withSchema(largeNumberSchema);
+
+                await expect(schemaCache.put(key, value)).rejects.toThrow(
+                    ValidationError,
+                );
+                const result = await cache.get(key);
+                expect(result).toBeNull();
+            });
+            test("Should throw ValidationError when reading an invalid value", async () => {
+                const key = "a";
+                await cache.put(key, 1);
+                const schemaCache = cache.withSchema(stringSchema);
+
+                await expect(schemaCache.get(key)).rejects.toThrow(
+                    ValidationError,
+                );
+            });
+            test("Should skip output validation when shouldValidateOutput is false", async () => {
+                const key = "a";
+                await cache.put(key, 1);
+                const schemaCache = cache.withSchema(stringSchema, {
+                    shouldValidateOutput: false,
+                });
+
+                const result = await schemaCache.get(key);
+                expect(result).toBe(1);
             });
         });
     });
