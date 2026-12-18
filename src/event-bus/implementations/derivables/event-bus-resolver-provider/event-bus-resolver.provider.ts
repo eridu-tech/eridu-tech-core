@@ -42,7 +42,7 @@ export type EventBusResolverProviderSettings<
     TAdapters extends string = string,
     TEventMap extends BaseEventMap = BaseEventMap,
 > = EnhancerSetting<EventBusResolver<TAdapters, TEventMap>> &
-    Omit<EventBusResolverSettings<TAdapters, TEventMap>, "adapters"> & {
+    Omit<EventBusResolverSettings<TAdapters>, "adapters"> & {
         /**
          * Named registry of event-bus adapter tokens.
          */
