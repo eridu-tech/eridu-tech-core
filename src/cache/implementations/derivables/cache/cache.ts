@@ -3,8 +3,10 @@
  */
 
 import { KeyNotFoundCacheError } from "@/cache/contracts/_module-exports.js";
+import { cacheTokenToString } from "@/cache/implementations/derivables/cache/cache-token-to-string.js";
 import { handleUnexpectedCacheAdapterError } from "@/cache/implementations/derivables/cache/handle-unexpected-cache-adapter-error.js";
 import { RequiredCacheAdapter } from "@/cache/implementations/derivables/cache/required-cache-adapter.js";
+import { validateCacheToken } from "@/cache/implementations/derivables/cache/validate-cache-token.js";
 import { NoOpLockAdapter } from "@/lock/implementations/adapters/no-op-lock-adapter/_module-exports.js";
 import { LockFactory } from "@/lock/implementations/derivables/_module-exports.js";
 import { withPlugin } from "@/middleware/implementations/_module-exports.js";
@@ -14,11 +16,9 @@ import {
     isInvocable,
     resolveAsyncLazyable,
     resolveOneOrMore,
-    validateSync,
 } from "@/utilities/_module-exports.js";
 
 import type {
-    CacheToken,
     CacheTokenAware,
     GetOrPutSettings,
     ICache,
@@ -91,43 +91,6 @@ export type CacheSettings = CacheSettingsBase & {
      */
     adapter: ICacheAdapter<any>;
 };
-
-/**
- * @internal
- */
-function resolveCacheTokenAware<TType>(
-    cacheTokenAware: CacheTokenAware<TType>,
-): CacheToken<TType> {
-    if (typeof cacheTokenAware === "string") {
-        return {
-            key: cacheTokenAware,
-        };
-    }
-    return cacheTokenAware;
-}
-
-/**
- * @internal
- */
-function cacheTokenToString<TType>(
-    cacheTokenAware: CacheTokenAware<TType>,
-): string {
-    return resolveCacheTokenAware(cacheTokenAware).key;
-}
-
-/**
- * @internal
- */
-function validateCacheToken<TType>(
-    cacheTokenAware: CacheTokenAware<TType>,
-    value: TType,
-): TType {
-    const { schema } = resolveCacheTokenAware(cacheTokenAware);
-    if (schema && value !== null) {
-        return validateSync(schema, value);
-    }
-    return value;
-}
 
 /**
  * IMPORT_PATH: `"eridu-tech/cache"`
