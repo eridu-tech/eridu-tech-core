@@ -21,6 +21,7 @@ import type { StandardSchemaV1 } from "@standard-schema/spec";
 
 import type {
     CacheSchemaSettings,
+    CacheToken,
     GetOrPutSettings,
     ICache,
     ICacheAdapter,
@@ -136,26 +137,30 @@ export class Cache<TSchema = unknown> implements ICache<TSchema> {
         return !hasKey;
     }
 
-    async get<TType extends TSchema>(key: string): Promise<TType | null> {
+    async get<TType extends TSchema>(
+        key: CacheToken<TType>,
+    ): Promise<TType | null> {
         return (await this.#adapter.get(key)) as TType;
     }
 
-    async getOrFail<TType extends TSchema>(key: string): Promise<TType> {
+    async getOrFail<TType extends TSchema>(
+        key: CacheToken<TType>,
+    ): Promise<TType> {
         const value = await this.get(key);
         if (value === null) {
             throw KeyNotFoundCacheError.create(key);
         }
-        return value as TType;
+        return value;
     }
 
     async getAndRemove<TType extends TSchema>(
-        key: string,
+        key: CacheToken<TType>,
     ): Promise<TType | null> {
         return (await this.#adapter.getAndRemove(key)) as TType;
     }
 
     async getOr<TType extends TSchema>(
-        key: string,
+        key: CacheToken<TType>,
         defaultValue: AsyncLazyable<TType>,
     ): Promise<TType> {
         const value = await this.get(key);
@@ -164,17 +169,17 @@ export class Cache<TSchema = unknown> implements ICache<TSchema> {
                 await resolveAsyncLazyable(defaultValue);
             return simplifiedValueToAdd;
         }
-        return value as TType;
+        return value;
     }
 
     async getOrPutLazy<TType extends TSchema>(
-        key: string,
+        key: CacheToken<TType>,
         defaultValue: AsyncLazy<TType>,
         settings: Required<GetOrPutSettings>,
     ): Promise<TType> {
         const value = await this.get(key);
         if (value !== null) {
-            return value as TType;
+            return value;
         }
 
         const { ttl, lockTtl } = settings;
@@ -191,7 +196,7 @@ export class Cache<TSchema = unknown> implements ICache<TSchema> {
     }
 
     async getOrPut<TType extends TSchema>(
-        key: string,
+        key: CacheToken<TType>,
         defaultValue: AsyncLazyable<TType>,
         settings: GetOrPutSettings = {},
     ): Promise<TType> {
@@ -213,7 +218,7 @@ export class Cache<TSchema = unknown> implements ICache<TSchema> {
     }
 
     async put<TType extends TSchema>(
-        key: string,
+        key: CacheToken<TType>,
         value: TType,
         ttl: ITimeSpan | null = this.#defaultTtl,
     ): Promise<void> {

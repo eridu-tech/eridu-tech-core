@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/unified-signatures */
 /**
  * @module Cache
  */
@@ -6,6 +7,38 @@ import type { StandardSchemaV1 } from "@standard-schema/spec";
 
 import type { ITimeSpan } from "@/time-span/contracts/_module-exports.js";
 import type { AsyncLazyable, OneOrMore } from "@/utilities/_module-exports.js";
+
+/**
+ * A cache key that carries the type of the value stored under it.
+ *
+ * At runtime it is a plain string. The phantom `_type` property lets
+ * TypeScript infer the cached value type from the key.
+ *
+ * @typeParam TType - The type of the value stored under the token.
+ *
+ * IMPORT_PATH: `"eridu-tech/cache/contracts"`
+ * @group Contracts
+ */
+export type CacheToken<TType = never> = string & {
+    /**
+     * Phantom type used only for inference; never set at runtime.
+     */
+    readonly _type?: TType;
+};
+
+/**
+ * Creates a typed cache key for values of type `TType`.
+ *
+ * @typeParam TType - The type of the value stored under the key.
+ * @param key - The cache key string.
+ * @returns The key as a {@link CacheToken} for `TType`.
+ *
+ * IMPORT_PATH: `"eridu-tech/cache/contracts"`
+ * @group Contracts
+ */
+export function cacheToken<TType>(key: string): CacheToken<TType> {
+    return key;
+}
 
 /**
  * Read-only cache contract.
@@ -22,7 +55,7 @@ export type IReadableCache<TSchema = unknown> = {
      * @throws {UnableToGetCacheError} When the adapter fails.
      * @throws {ValidationError} When the schema rejects the value.
      */
-    get<TType extends TSchema>(key: string): Promise<TType | null>;
+    get<TType extends TSchema>(key: CacheToken<TType>): Promise<TType | null>;
 
     /**
      * Returns the value for `key`.
@@ -31,7 +64,7 @@ export type IReadableCache<TSchema = unknown> = {
      * @throws {UnableToGetCacheError} When the adapter fails.
      * @throws {ValidationError} When the schema rejects the value.
      */
-    getOrFail<TType extends TSchema>(key: string): Promise<TType>;
+    getOrFail<TType extends TSchema>(key: CacheToken<TType>): Promise<TType>;
 
     /**
      * Returns the value for `key`, or `defaultValue` on a miss.
@@ -40,7 +73,7 @@ export type IReadableCache<TSchema = unknown> = {
      * @throws {ValidationError} When the schema rejects the value.
      */
     getOr<TType extends TSchema>(
-        key: string,
+        key: CacheToken<TType>,
         defaultValue: AsyncLazyable<TType>,
     ): Promise<TType>;
 
@@ -102,7 +135,7 @@ export type IWritableCache<TSchema = unknown> = {
      * @throws {ValidationError} When the schema rejects the value.
      */
     put<TType extends TSchema>(
-        key: string,
+        key: CacheToken<TType>,
         value: TType,
         ttl?: ITimeSpan | null,
     ): Promise<void>;
@@ -122,7 +155,7 @@ export type IWritableCache<TSchema = unknown> = {
      * @throws {UnableToAcquireLockError} When the lock adapter fails to acquire.
      */
     getOrPut<TType extends TSchema>(
-        key: string,
+        key: CacheToken<TType>,
         defaultValue: AsyncLazyable<TType>,
         settings?: GetOrPutSettings,
     ): Promise<TType>;
@@ -134,7 +167,9 @@ export type IWritableCache<TSchema = unknown> = {
      * @throws {UnableToRemoveManyCacheError} When the adapter fails to remove.
      * @throws {ValidationError} When the schema rejects the value.
      */
-    getAndRemove<TType extends TSchema>(key: string): Promise<TType | null>;
+    getAndRemove<TType extends TSchema>(
+        key: CacheToken<TType>,
+    ): Promise<TType | null>;
 
     /**
      * Removes one or more keys. Missing keys are ignored.

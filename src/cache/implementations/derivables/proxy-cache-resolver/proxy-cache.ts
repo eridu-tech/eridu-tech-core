@@ -6,6 +6,7 @@ import type { StandardSchemaV1 } from "@standard-schema/spec";
 
 import type {
     CacheSchemaSettings,
+    CacheToken,
     GetOrPutSettings,
     ICache,
     ICacheBase,
@@ -37,16 +38,16 @@ export class ProxyCache<
         return cacheResolver.use(this.#adapterName);
     }
 
-    get<TType extends TSchema>(key: string): Promise<TType | null> {
+    get<TType extends TSchema>(key: CacheToken<TType>): Promise<TType | null> {
         return this.#getCache().get(key);
     }
 
-    getOrFail<TType extends TSchema>(key: string): Promise<TType> {
+    getOrFail<TType extends TSchema>(key: CacheToken<TType>): Promise<TType> {
         return this.#getCache().getOrFail(key);
     }
 
     getOr<TType extends TSchema>(
-        key: string,
+        key: CacheToken<TType>,
         defaultValue: AsyncLazyable<TType>,
     ): Promise<TType> {
         return this.#getCache().getOr(key, defaultValue);
@@ -61,7 +62,7 @@ export class ProxyCache<
     }
 
     put<TType extends TSchema>(
-        key: string,
+        key: CacheToken<TType>,
         value: TType,
         ttl?: ITimeSpan | null,
     ): Promise<void> {
@@ -69,14 +70,16 @@ export class ProxyCache<
     }
 
     getOrPut<TType extends TSchema>(
-        key: string,
+        key: CacheToken<TType>,
         defaultValue: AsyncLazyable<TType>,
         settings?: GetOrPutSettings,
     ): Promise<TType> {
         return this.#getCache().getOrPut(key, defaultValue, settings);
     }
 
-    getAndRemove<TType extends TSchema>(key: string): Promise<TType | null> {
+    getAndRemove<TType extends TSchema>(
+        key: CacheToken<TType>,
+    ): Promise<TType | null> {
         return this.#getCache().getAndRemove(key);
     }
 

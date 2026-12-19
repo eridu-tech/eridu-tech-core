@@ -12,6 +12,7 @@ import type { StandardSchemaV1 } from "@standard-schema/spec";
 
 import type {
     CacheSchemaSettings,
+    CacheToken,
     GetOrPutSettings,
     ICache,
     ICacheAdapter,
@@ -106,16 +107,16 @@ export class CacheResolver<TAdapters extends string = string, TType = unknown>
         return cache;
     }
 
-    get<TValue extends TType>(key: string): Promise<TValue | null> {
+    get<TValue extends TType>(key: CacheToken<TValue>): Promise<TValue | null> {
         return this.use().get<TValue>(key);
     }
 
-    getOrFail<TValue extends TType>(key: string): Promise<TValue> {
+    getOrFail<TValue extends TType>(key: CacheToken<TValue>): Promise<TValue> {
         return this.use().getOrFail<TValue>(key);
     }
 
     getOr<TValue extends TType>(
-        key: string,
+        key: CacheToken<TValue>,
         defaultValue: AsyncLazyable<TValue>,
     ): Promise<TValue> {
         return this.use().getOr(key, defaultValue);
@@ -130,7 +131,7 @@ export class CacheResolver<TAdapters extends string = string, TType = unknown>
     }
 
     put<TValue extends TType>(
-        key: string,
+        key: CacheToken<TValue>,
         value: TValue,
         ttl?: ITimeSpan | null,
     ): Promise<void> {
@@ -138,14 +139,16 @@ export class CacheResolver<TAdapters extends string = string, TType = unknown>
     }
 
     getOrPut<TValue extends TType>(
-        key: string,
+        key: CacheToken<TValue>,
         defaultValue: AsyncLazyable<TValue>,
         settings?: GetOrPutSettings,
     ): Promise<TValue> {
         return this.use().getOrPut(key, defaultValue, settings);
     }
 
-    getAndRemove<TValue extends TType>(key: string): Promise<TValue | null> {
+    getAndRemove<TValue extends TType>(
+        key: CacheToken<TValue>,
+    ): Promise<TValue | null> {
         return this.use().getAndRemove<TValue>(key);
     }
 
