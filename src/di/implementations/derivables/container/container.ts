@@ -136,7 +136,7 @@ export class Container implements IContainer {
                 ] as const;
             })
             .filter(([_key, { value, token }]) => {
-                return !(token.optional && value === null);
+                return !((token.optional ?? false) && value === null);
             })
             // Can be promise stored inside the container
             .map(async ([key, { value, token }]) => {
