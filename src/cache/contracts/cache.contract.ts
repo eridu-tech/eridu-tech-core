@@ -23,10 +23,10 @@ export type CacheToken<TType = unknown> = {
     /**
      * The cache key string.
      */
-    key: string;
+    readonly cacheKey: string;
 
     /**
-     * Validates values stored under `key`.
+     * Validates values stored under `cacheKey`.
      */
     readonly schema?: StandardSchemaV1<TType>;
 
@@ -61,7 +61,7 @@ export function cacheToken<TType>(
     schema?: StandardSchemaV1<TType>,
 ): CacheToken<TType> {
     return {
-        key,
+        cacheKey: key,
         schema,
     };
 }
