@@ -25,10 +25,8 @@ import type {
  * IMPORT_PATH: `"eridu-tech/cache"`
  * @group Derivables
  */
-export type ProxyCacheResolverSettings<
-    TAdapters extends string = string,
-    TType = unknown,
-> = ProxyResolverSettings<ICacheResolver<TAdapters, TType>>;
+export type ProxyCacheResolverSettings<TAdapters extends string = string> =
+    ProxyResolverSettings<ICacheResolver<TAdapters>>;
 
 /**
  * An {@link ICacheResolver} and {@link ICache} that delegate to a cache
@@ -40,38 +38,32 @@ export type ProxyCacheResolverSettings<
  * each call.
  *
  * @template TAdapters - Union type of the registered adapter names.
- * @template TSchema - The type of values cached.
  *
  * IMPORT_PATH: `"eridu-tech/cache"`
  * @group Derivables
  */
 export class ProxyCacheResolver<
     TAdapters extends string = string,
-    TSchema = unknown,
-> implements ICacheResolver<TAdapters, TSchema> {
-    readonly #settings: ProxyCacheResolverSettings<TAdapters, TSchema>;
+> implements ICacheResolver<TAdapters> {
+    readonly #settings: ProxyCacheResolverSettings<TAdapters>;
 
-    constructor(settings: ProxyCacheResolverSettings<TAdapters, TSchema>) {
+    constructor(settings: ProxyCacheResolverSettings<TAdapters>) {
         this.#settings = settings;
     }
 
-    use(adapterName?: TAdapters): ICache<TSchema> {
+    use(adapterName?: TAdapters): ICache {
         return new ProxyCache(this.#settings, adapterName);
     }
 
-    get<TType extends TSchema>(
-        key: CacheTokenAware<TType>,
-    ): Promise<TType | null> {
+    get<TType>(key: CacheTokenAware<TType>): Promise<TType | null> {
         return this.use().get(key);
     }
 
-    getOrFail<TType extends TSchema>(
-        key: CacheTokenAware<TType>,
-    ): Promise<TType> {
+    getOrFail<TType>(key: CacheTokenAware<TType>): Promise<TType> {
         return this.use().getOrFail(key);
     }
 
-    getOr<TType extends TSchema>(
+    getOr<TType>(
         key: CacheTokenAware<TType>,
         defaultValue: AsyncLazyable<TType>,
     ): Promise<TType> {
@@ -86,7 +78,7 @@ export class ProxyCacheResolver<
         return this.use().missing(key);
     }
 
-    put<TType extends TSchema>(
+    put<TType>(
         key: CacheTokenAware<TType>,
         value: TType,
         ttl?: ITimeSpan | null,
@@ -94,7 +86,7 @@ export class ProxyCacheResolver<
         return this.use().put(key, value, ttl);
     }
 
-    getOrPut<TType extends TSchema>(
+    getOrPut<TType>(
         key: CacheTokenAware<TType>,
         defaultValue: AsyncLazyable<TType>,
         settings?: GetOrPutSettings,
@@ -102,9 +94,7 @@ export class ProxyCacheResolver<
         return this.use().getOrPut(key, defaultValue, settings);
     }
 
-    getAndRemove<TType extends TSchema>(
-        key: CacheTokenAware<TType>,
-    ): Promise<TType | null> {
+    getAndRemove<TType>(key: CacheTokenAware<TType>): Promise<TType | null> {
         return this.use().getAndRemove(key);
     }
 

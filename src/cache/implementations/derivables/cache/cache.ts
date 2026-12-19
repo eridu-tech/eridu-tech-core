@@ -89,15 +89,15 @@ export type CacheSettings = CacheSettingsBase & {
     /**
      * The underlying cache adapter that handles the actual storage operations.
      */
-    adapter: ICacheAdapter<any>;
+    adapter: ICacheAdapter;
 };
 
 /**
  * IMPORT_PATH: `"eridu-tech/cache"`
  * @group Derivables
  */
-export class Cache<TSchema = unknown> implements ICache<TSchema> {
-    readonly #adapter: Required<ICacheAdapter<TSchema>>;
+export class Cache implements ICache {
+    readonly #adapter: Required<ICacheAdapter>;
     readonly #defaultTtl: TimeSpan | null;
     readonly #defaultLockTtl: TimeSpan | null = null;
     readonly #lockFactory: ILockFactory;
@@ -134,18 +134,14 @@ export class Cache<TSchema = unknown> implements ICache<TSchema> {
         return !hasKey;
     }
 
-    async get<TType extends TSchema>(
-        key: CacheTokenAware<TType>,
-    ): Promise<TType | null> {
+    async get<TType>(key: CacheTokenAware<TType>): Promise<TType | null> {
         return validateCacheToken(
             key,
             (await this.#adapter.get(cacheTokenToString(key))) as TType | null,
         );
     }
 
-    async getOrFail<TType extends TSchema>(
-        key: CacheTokenAware<TType>,
-    ): Promise<TType> {
+    async getOrFail<TType>(key: CacheTokenAware<TType>): Promise<TType> {
         const value = await this.get(key);
         if (value === null) {
             throw KeyNotFoundCacheError.create(cacheTokenToString(key));
@@ -153,7 +149,7 @@ export class Cache<TSchema = unknown> implements ICache<TSchema> {
         return value;
     }
 
-    async getAndRemove<TType extends TSchema>(
+    async getAndRemove<TType>(
         key: CacheTokenAware<TType>,
     ): Promise<TType | null> {
         return validateCacheToken(
@@ -164,7 +160,7 @@ export class Cache<TSchema = unknown> implements ICache<TSchema> {
         );
     }
 
-    async getOr<TType extends TSchema>(
+    async getOr<TType>(
         key: CacheTokenAware<TType>,
         defaultValue: AsyncLazyable<TType>,
     ): Promise<TType> {
@@ -177,7 +173,7 @@ export class Cache<TSchema = unknown> implements ICache<TSchema> {
         return value;
     }
 
-    async getOrPutLazy<TType extends TSchema>(
+    async getOrPutLazy<TType>(
         key: CacheTokenAware<TType>,
         defaultValue: AsyncLazy<TType>,
         settings: Required<GetOrPutSettings>,
@@ -200,7 +196,7 @@ export class Cache<TSchema = unknown> implements ICache<TSchema> {
             });
     }
 
-    async getOrPut<TType extends TSchema>(
+    async getOrPut<TType>(
         key: CacheTokenAware<TType>,
         defaultValue: AsyncLazyable<TType>,
         settings: GetOrPutSettings = {},
@@ -225,7 +221,7 @@ export class Cache<TSchema = unknown> implements ICache<TSchema> {
         );
     }
 
-    async put<TType extends TSchema>(
+    async put<TType>(
         key: CacheTokenAware<TType>,
         value: TType,
         ttl: ITimeSpan | null = this.#defaultTtl,

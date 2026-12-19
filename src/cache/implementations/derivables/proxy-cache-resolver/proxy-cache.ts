@@ -14,39 +14,32 @@ import type { AsyncLazyable, OneOrMore } from "@/utilities/_module-exports.js";
 /**
  * @internal
  */
-export class ProxyCache<
-    TAdapters extends string = string,
-    TSchema = unknown,
-> implements ICache<TSchema> {
-    readonly #settings: ProxyCacheResolverSettings<TAdapters, TSchema>;
+export class ProxyCache<TAdapters extends string = string> implements ICache {
+    readonly #settings: ProxyCacheResolverSettings<TAdapters>;
     readonly #adapterName: TAdapters | undefined;
 
     constructor(
-        settings: ProxyCacheResolverSettings<TAdapters, TSchema>,
+        settings: ProxyCacheResolverSettings<TAdapters>,
         adapterName: TAdapters | undefined,
     ) {
         this.#settings = settings;
         this.#adapterName = adapterName;
     }
 
-    #getCache(): ICache<TSchema> {
+    #getCache(): ICache {
         const cacheResolver = this.#settings.get();
         return cacheResolver.use(this.#adapterName);
     }
 
-    get<TType extends TSchema>(
-        key: CacheTokenAware<TType>,
-    ): Promise<TType | null> {
+    get<TType>(key: CacheTokenAware<TType>): Promise<TType | null> {
         return this.#getCache().get(key);
     }
 
-    getOrFail<TType extends TSchema>(
-        key: CacheTokenAware<TType>,
-    ): Promise<TType> {
+    getOrFail<TType>(key: CacheTokenAware<TType>): Promise<TType> {
         return this.#getCache().getOrFail(key);
     }
 
-    getOr<TType extends TSchema>(
+    getOr<TType>(
         key: CacheTokenAware<TType>,
         defaultValue: AsyncLazyable<TType>,
     ): Promise<TType> {
@@ -61,7 +54,7 @@ export class ProxyCache<
         return this.#getCache().missing(key);
     }
 
-    put<TType extends TSchema>(
+    put<TType>(
         key: CacheTokenAware<TType>,
         value: TType,
         ttl?: ITimeSpan | null,
@@ -69,7 +62,7 @@ export class ProxyCache<
         return this.#getCache().put(key, value, ttl);
     }
 
-    getOrPut<TType extends TSchema>(
+    getOrPut<TType>(
         key: CacheTokenAware<TType>,
         defaultValue: AsyncLazyable<TType>,
         settings?: GetOrPutSettings,
@@ -77,9 +70,7 @@ export class ProxyCache<
         return this.#getCache().getOrPut(key, defaultValue, settings);
     }
 
-    getAndRemove<TType extends TSchema>(
-        key: CacheTokenAware<TType>,
-    ): Promise<TType | null> {
+    getAndRemove<TType>(key: CacheTokenAware<TType>): Promise<TType | null> {
         return this.#getCache().getAndRemove(key);
     }
 
