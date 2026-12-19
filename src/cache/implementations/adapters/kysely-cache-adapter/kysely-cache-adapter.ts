@@ -19,34 +19,52 @@ import type {
 } from "@/utilities/_module-exports.js";
 
 /**
+ * Row shape of the Kysely cache table.
+ *
  * IMPORT_PATH: `"eridu-tech/cache/kysely-cache-adapter"`
  * @group Adapters
  */
 export type KyselyCacheEntryTable = {
+    /**
+     * The cache key.
+     */
     key: string;
+
+    /**
+     * The serialized cache value.
+     */
     value: string;
-    // In ms since unix epoch
+
+    /**
+     * Expiration time in milliseconds since the Unix epoch, or `null` when the
+     * entry never expires.
+     */
     expiration: number | string | null;
 };
 
 /**
+ * Tables used by `KyselyCacheAdapter`.
+ *
  * IMPORT_PATH: `"eridu-tech/cache/kysely-cache-adapter"`
  * @group Adapters
  */
 export type KyselyCacheTables = {
+    /**
+     * The cache entries table.
+     */
     cache: KyselyCacheEntryTable;
 };
 
 /**
  * Configuration for `KyselyCacheAdapter`.
- * Requires a Kysely database instance and a serde for serialising cache values to strings.
+ * Requires a Kysely database instance and a serde for serializing cache values to strings.
  *
  * IMPORT_PATH: `"eridu-tech/cache/kysely-cache-adapter"`
  * @group Adapters
  */
 export type KyselyCacheAdapterSettings = {
     /**
-     * The Kysely instance or `TransactionContext` used to store lock state.
+     * The Kysely instance or `TransactionContext` used to store cache entries.
      *
      * Pass a `TransactionContext` instance to make the adapter transaction aware. Adapters given the same instance share the same transaction.
      */
@@ -59,8 +77,12 @@ export type KyselyCacheAdapterSettings = {
 };
 
 /**
- * To utilize the `KyselyCacheAdapter`, you must install the [`"kysely"`](https://www.npmjs.com/package/kysely) package and configure a `Kysely` class instance.
- * The adapter have been tested with `sqlite` and `postgres` databases.
+ * Kysely-backed cache adapter that stores serialized values in a `cache` table.
+ *
+ * To use it, install the [`"kysely"`](https://www.npmjs.com/package/kysely) package
+ * and configure a `Kysely` instance. The adapter has been tested with `sqlite` and
+ * `postgres` databases. Call `init()` before using the adapter to create the
+ * table and expiration index.
  *
  * IMPORT_PATH: `"eridu-tech/cache/kysely-cache-adapter"`
  * @group Adapters
@@ -95,8 +117,8 @@ export class KyselyCacheAdapter<TType = unknown>
     }
 
     /**
-     * Removes the cache table and its rows.
-     * Note all cache data will be removed.
+     * Drops the cache table and its index.
+     * All cache data will be removed.
      */
     async deInit(): Promise<void> {
         await this.#trxCtx.client.schema

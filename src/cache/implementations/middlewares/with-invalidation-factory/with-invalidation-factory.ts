@@ -18,14 +18,17 @@ export type RemoveCacheResolver<TAdapters extends string = string> = {
     /**
      * Selects the cache adapter used to remove the entry.
      *
-     * @param adapter - The adapter to use. Defaults to the resolver's default
-     * adapter.
+     * @param adapterName - The adapter to use. Defaults to the resolver's
+     * default adapter.
      */
     use(adapterName?: TAdapters): Pick<ICache, "removeMany">;
 };
 
 /**
+ * Settings for the invalidation middleware.
+ *
  * @typeParam TParameters - Tuple type of the wrapped function's parameters.
+ * @typeParam TReturn - Return type of the wrapped function.
  *
  * IMPORT_PATH: `"eridu-tech/cache/middlewares"`
  * @group Middlewares
@@ -35,8 +38,8 @@ export type WithInvalidationSettings<
     TReturn = unknown,
 > = {
     /**
-     *  A function that produces the cache key from the
-     * wrapped function's arguments.
+     * A function that produces the cache key from the wrapped function's
+     * arguments.
      */
     key: Invocable<[args: TParameters], string>;
 
@@ -79,8 +82,8 @@ export type WithInvalidationResolver<TAdapters extends string = string> = {
     /**
      * Selects the adapter the returned middleware factory uses.
      *
-     * @param adapter - The adapter to use. Defaults to the resolver's default
-     * adapter.
+     * @param adapterName - The adapter to use. Defaults to the resolver's
+     * default adapter.
      */
     use(adapterName?: TAdapters): WithInvalidation;
 };

@@ -8,6 +8,9 @@ import type {
 } from "@/cache/contracts/_module-exports.js";
 
 /**
+ * Normalizes a string key to a `CacheToken` and returns token objects
+ * unchanged.
+ *
  * @internal
  */
 export function resolveCacheTokenAware<TType>(

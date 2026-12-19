@@ -37,7 +37,7 @@ export type ProxyCacheResolverSettings<TAdapters extends string = string> =
  * `use()` returns a lightweight {@link ICache} that resolves the resolver on
  * each call.
  *
- * @template TAdapters - Union type of the registered adapter names.
+ * @typeParam TAdapters - Union type of the registered adapter names.
  *
  * IMPORT_PATH: `"eridu-tech/cache"`
  * @group Derivables

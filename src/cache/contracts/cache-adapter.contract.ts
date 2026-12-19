@@ -49,7 +49,6 @@ export type ICacheAdapter<TType = unknown> = {
      * @param key - The cache key to write.
      * @param value - The value to store.
      * @param ttl - Expiration date of the entry; `null` means it never expires.
-     * @returns `true` when the entry was written.
      */
     put(key: string, value: TType, ttl: Date | null): Promise<void>;
 
@@ -57,7 +56,6 @@ export type ICacheAdapter<TType = unknown> = {
      * Removes the given keys. Missing keys are ignored.
      *
      * @param keys - The cache keys to remove.
-     * @returns `true` when at least one key was removed.
      */
     removeMany(keys: Array<string>): Promise<void>;
 

@@ -42,11 +42,15 @@ export type GetOrAddCacheResolver<TAdapters extends string = string> = {
 export type WithCacheSettings<
     TParameters extends Array<unknown> = Array<unknown>,
 > = {
+    /**
+     * Time-to-live for the cached result. `null` means the entry never
+     * expires; when omitted the cache default is used.
+     */
     ttl?: ITimeSpan | null;
 
     /**
-     *  A function that produces the cache key from the
-     * wrapped function's arguments.
+     * A function that produces the cache key from the wrapped function's
+     * arguments.
      */
     key: Invocable<[args: TParameters], string>;
 };
@@ -80,8 +84,8 @@ export type WitCacheResolver<TAdapters extends string = string> = {
     /**
      * Selects the adapter the returned middleware factory uses.
      *
-     * @param adapter - The adapter to use. Defaults to the resolver's default
-     * adapter.
+     * @param adapterName - The adapter to use. Defaults to the resolver's
+     * default adapter.
      * @returns A {@link WithCache} bound to the selected adapter.
      */
     use(adapterName?: TAdapters): WithCache;

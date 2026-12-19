@@ -33,8 +33,7 @@ import type {
 } from "@/utilities/_module-exports.js";
 
 /**
- * Base configuration shared by all `Cache` variants.
- * Provides optional schema validation for all cached values.
+ * Base settings shared by cache implementations.
  *
  * IMPORT_PATH: `"eridu-tech/cache"`
  * @group Derivables
@@ -93,6 +92,12 @@ export type CacheSettings = CacheSettingsBase & {
 };
 
 /**
+ * Cache implementation backed by an `ICacheAdapter`.
+ *
+ * Fills in optional adapter methods, maps unexpected adapter errors to
+ * `UnableTo*CacheError`, validates values read through cache tokens with
+ * schemas, and coordinates `getOrPut` misses with a `LockFactory`.
+ *
  * IMPORT_PATH: `"eridu-tech/cache"`
  * @group Derivables
  */
@@ -173,6 +178,10 @@ export class Cache implements ICache {
         return value;
     }
 
+    /**
+     * Returns the cached value, or resolves `defaultValue` under a lock and
+     * stores it with the given TTLs when `key` is missing.
+     */
     async getOrPutLazy<TType>(
         key: CacheTokenAware<TType>,
         defaultValue: AsyncLazy<TType>,

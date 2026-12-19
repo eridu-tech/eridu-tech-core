@@ -125,6 +125,9 @@ export type ToTokenDeps<TDeps extends Deps = Deps> = {
 /**
  * Creates an optional variant of `token` that may resolve to `null`.
  *
+ * The returned token keeps the same `contextKey`, so it resolves the value
+ * registered under `token`.
+ *
  * @typeParam TService - The type of the service the token resolves to.
  * @param token - The token to make optional.
  * @returns A new token whose service type includes `null`.
@@ -226,8 +229,8 @@ export type ServiceEnhancer<TService = unknown> = InvocableFn<
 /**
  * Adds an optional `enhance` setting to a registration's settings.
  *
- * Combine it with a provider's settings type, for example
- * `MongodbProvider & EnhancerSetting<MongodbAdapter>`.
+ * Combine it with a provider's settings type to allow transforming the
+ * registered service.
  *
  * @typeParam TService - The type of the service being enhanced.
  *
@@ -334,8 +337,8 @@ export type RegisterValueSettings<TService = unknown> = ServiceLabel &
 /**
  * Registers services in a container.
  *
- * The container creates and returns the token for each registration, so a
- * service cannot be registered twice.
+ * Each registration creates and returns a new token, so every service is
+ * registered under its own token.
  *
  * Any method may throw {@link ValidationDiError} when validation fails.
  *
@@ -350,8 +353,6 @@ export type IServiceRegister = {
      * @typeParam TDeps - The dependencies passed to the factory.
      * @param settings - The registration settings.
      * @returns The token for the registered service.
-     * @throws {LateRegistrationDiError} When called after the container is
-     * initialized.
      * @throws {ValidationDiError} When a validation error occurs; each
      * implementation decides what it validates.
      */
@@ -365,8 +366,6 @@ export type IServiceRegister = {
      * @typeParam TService - The type of the value.
      * @param settings - The registration settings.
      * @returns The token for the registered service.
-     * @throws {LateRegistrationDiError} When called after the container is
-     * initialized.
      * @throws {ValidationDiError} When a validation error occurs; each
      * implementation decides what it validates.
      */
@@ -385,8 +384,6 @@ export type IServiceRegister = {
      * messages.
      * @param service - The token of a registered service.
      * @returns The new alias token.
-     * @throws {LateRegistrationDiError} When called after the container is
-     * initialized.
      * @throws {ValidationDiError} When a validation error occurs; each
      * implementation decides what it validates.
      */
@@ -490,9 +487,6 @@ export type IProviderRegister = {
      * @typeParam TOutputDeps - The dependency record the provider exposes.
      * @param provider - The provider factory to run.
      * @returns The tokens of the services the provider registered.
-     *
-     * @throws {LateRegistrationDiError} When called after the container is
-     * initialized.
      */
     registerProvider<TOutputDeps extends Deps>(
         provider: ProviderFactory<TOutputDeps>,
@@ -561,8 +555,9 @@ export type OverrideValueSettings<TService = unknown> =
  */
 export type IServiceOverrider = {
     /**
-     * Marks the given tokens as forbidden: creating a service that depends
-     * on one of them throws {@link ForbiddenDepDiError}.
+     * Marks the given tokens as forbidden: resolving one of them or creating
+     * a service that depends on one of them throws
+     * {@link ForbiddenDepDiError}.
      *
      * @typeParam TServices - The type of the forbidden services.
      * @param tokens - The tokens to forbid.

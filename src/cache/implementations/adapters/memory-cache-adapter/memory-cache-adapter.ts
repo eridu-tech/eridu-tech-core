@@ -2,27 +2,39 @@
  * @module Cache
  */
 
-import type {
-    ICacheAdapter,
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    ICache,
-} from "@/cache/contracts/_module-exports.js";
+import type { ICacheAdapter } from "@/cache/contracts/_module-exports.js";
 import type {
     IAsyncDeinitizable,
     IAsyncPrunable,
 } from "@/utilities/_module-exports.js";
 
 /**
+ * A cache entry stored in the memory adapter.
+ *
+ * @typeParam TValue - The type of the stored value.
+ *
  * IMPORT_PATH: `"eridu-tech/cache/memory-cache-adapter"`
  * @group Adapters
  */
 export type MemoryCacheEntryData<TValue = unknown> = {
+    /**
+     * The cached value.
+     */
     value: TValue;
+
+    /**
+     * The expiration date, or `null` when the entry never expires.
+     */
     expiration: Date | null;
 };
 
 /**
- * The `MemoryCacheAdapter` is used for easily faking{@link ICache | `ICache`} for testing.
+ * In-memory `ICacheAdapter` backed by a `Map`.
+ *
+ * Useful for tests and local workflows. `deInit()` clears all entries and
+ * `removeAllExpired()` removes only expired entries.
+ *
+ * @typeParam TType - The type of the cached values.
  *
  * IMPORT_PATH: `"eridu-tech/cache/memory-cache-adapter"`
  * @group Adapters
@@ -33,7 +45,8 @@ export class MemoryCacheAdapter<TType = unknown>
     readonly #map: Map<string, MemoryCacheEntryData<TType>>;
 
     /**
-     * You can provide an optional {@link Map | `Map`}, that will be used for storing the data.
+     * @param map - Optional `Map` used to store entries; defaults to a new
+     * `Map`.
      */
     constructor(map = new Map<string, MemoryCacheEntryData<TType>>()) {
         this.#map = map;

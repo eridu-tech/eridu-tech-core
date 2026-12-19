@@ -5,30 +5,28 @@
 import type { ICache } from "@/cache/contracts/cache.contract.js";
 
 /**
- * Cache resolver contract for dynamically selecting and switching between cache adapters.
- * Simplifies adapter management by providing a single interface to access registered cache implementations.
+ * Cache resolver contract for selecting and switching between cache adapters.
  *
- * Typical usage:
- * - Development: Use in-memory cache
- * - Testing: Use no-op cache or mock
- * - Production: Use Redis or distributed cache
- * All without changing application code (just switch the configured adapter).
+ * `use()` returns the `ICache` for a named adapter, or for the default adapter
+ * when no name is given. The cache methods on the resolver delegate to the
+ * default adapter.
  *
- * @template TAdapters - Union type of registered adapter names (e.g., "memory" | "redis" | "memcached")
+ * @typeParam TAdapters - Union of the registered adapter names.
  *
  * IMPORT_PATH: `"eridu-tech/cache/contracts"`
  * @group Contracts
  */
 export type ICacheResolver<TAdapters extends string = string> = ICache & {
     /**
-     * Retrieves a cache adapter by name.
-     * If no adapter name is provided, uses the default registered adapter.
+     * Returns the cache for `adapterName`, or for the default adapter when
+     * omitted.
      *
-     * @param adapterName - The name of the adapter to retrieve (optional). If not provided, uses the default adapter.
-     * @returns The requested cache adapter instance
-     *
-     * @throws {UnregisteredAdapterError} If the specified adapter name is not registered
-     * @throws {DefaultAdapterNotDefinedError} If no adapter name is provided and no default adapter is defined
+     * @param adapterName - The adapter alias to use; defaults to the resolver's
+     * default adapter.
+     * @returns The cache bound to the selected adapter.
+     * @throws {UnregisteredAdapterError} When `adapterName` is not registered.
+     * @throws {DefaultAdapterNotDefinedError} When no name is given and no
+     * default adapter is configured.
      */
     use(adapterName?: TAdapters): ICache;
 };

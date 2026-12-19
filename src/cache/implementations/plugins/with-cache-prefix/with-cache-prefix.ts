@@ -8,10 +8,10 @@ import type { PluginFn } from "@/middleware/contracts/_module-exports.js";
 /**
  * Creates a plugin that prefixes all keys passed to a cache adapter.
  *
- * Every method that accepts a cache key will have the given `prefix` prepended
- * before the call is forwarded to the underlying adapter. This is useful for
- * namespacing cache entries when multiple independent consumers share the same
- * cache backend.
+ * The prefix is prepended to the keys of `get`, `getAndRemove`, `getOrPut`,
+ * `put`, `removeMany`, and `removeByPrefix` before the call is forwarded to the
+ * underlying adapter. This is useful for namespacing cache entries when
+ * multiple independent consumers share the same cache backend.
  *
  * @param prefix - The string to prepend to every cache key.
  * @returns A middleware plugin that wraps an `ICacheAdapter`.

@@ -6,7 +6,8 @@ import type { DiToken } from "@/di/contracts/container.contract.js";
 import type { InferInstance } from "@/utilities/_module-exports.js";
 
 /**
- * Error thrown by `resolveOrFail()` when the service is not registered.
+ * Error thrown when a required service is not registered, for example by
+ * `resolveOrFail()` or when resolving a listener dependency.
  *
  * IMPORT_PATH: `"eridu-tech/di/contracts"`
  * @group Errors
@@ -44,8 +45,8 @@ export class ServiceNotFoundDiError extends Error {
 }
 
 /**
- * Error thrown when a registration method is called after the container is
- * initialized.
+ * Error thrown when lifecycle listener registration or `fork()` is called
+ * after the container is initialized.
  *
  * IMPORT_PATH: `"eridu-tech/di/contracts"`
  * @group Errors
@@ -152,6 +153,8 @@ export class ValidationDiError extends Error {
 }
 
 /**
+ * All DI error classes.
+ *
  * IMPORT_PATH: `"eridu-tech/di/contracts"`
  * @group Errors
  */
@@ -163,6 +166,8 @@ export const DI_ERRORS = {
 } as const;
 
 /**
+ * Union of all DI errors.
+ *
  * IMPORT_PATH: `"eridu-tech/di/contracts"`
  * @group Errors
  */

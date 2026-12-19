@@ -17,6 +17,15 @@ import type {
 } from "@/di/contracts/_module-exports.js";
 
 /**
+ * Eager `IContainerAdapter` that stores factory registrations and builds every
+ * service during `init()`.
+ *
+ * Dependencies are built before their dependents. Missing optional
+ * dependencies resolve to `null`, missing required dependencies fail when
+ * their placeholder service is built, and cyclic dependencies throw
+ * {@link ValidationDiError}. `deInit()` clears all registrations and built
+ * services, and `fork()` copies both into a new adapter.
+ *
  * IMPORT_PATH: `"eridu-tech/di/eager-container-adapter"`
  * @group Adapters
  */

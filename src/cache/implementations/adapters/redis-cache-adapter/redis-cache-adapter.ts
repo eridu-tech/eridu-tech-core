@@ -16,8 +16,8 @@ declare module "ioredis" {
     // eslint-disable-next-line @typescript-eslint/naming-convention
     interface RedisCommander<Context> {
         /**
-         * @param key
-         * @param currentDate As unix timestamp in miliseconds
+         * @param key - The cache key.
+         * @param currentDate - The current time as a Unix timestamp in milliseconds.
          * @returns The serialized cache value or `null` when the entry is missing or expired.
          */
         // eslint-disable-next-line @typescript-eslint/naming-convention
@@ -27,8 +27,8 @@ declare module "ioredis" {
         ): Result<string | null, Context>;
 
         /**
-         * @param key
-         * @param currentDate As unix timestamp in miliseconds
+         * @param key - The cache key.
+         * @param currentDate - The current time as a Unix timestamp in milliseconds.
          * @returns The serialized cache value or `null` when the entry is missing or expired.
          */
         // eslint-disable-next-line @typescript-eslint/naming-convention
@@ -38,10 +38,10 @@ declare module "ioredis" {
         ): Result<string | null, Context>;
 
         /**
-         * @param key
-         * @param value
-         * @param expiration As unix timestamp in miliseconds, or `null` for an unexpireable entry
-         * @param currentDate As unix timestamp in miliseconds
+         * @param key - The cache key.
+         * @param value - The serialized value to store on a miss.
+         * @param expiration - Expiration time as a Unix timestamp in milliseconds, or `null` for a non-expiring entry.
+         * @param currentDate - The current time as a Unix timestamp in milliseconds.
          * @returns The existing or newly stored serialized cache value.
          */
         // eslint-disable-next-line @typescript-eslint/naming-convention
@@ -53,10 +53,10 @@ declare module "ioredis" {
         ): Result<string, Context>;
 
         /**
-         * @param key
-         * @param value
-         * @param expiration As unix timestamp in miliseconds, or `null` for an unexpireable entry
-         * @param currentDate As unix timestamp in miliseconds
+         * @param key - The cache key.
+         * @param value - The serialized value to store.
+         * @param expiration - Expiration time as a Unix timestamp in milliseconds, or `null` for a non-expiring entry.
+         * @param currentDate - The current time as a Unix timestamp in milliseconds.
          */
         // eslint-disable-next-line @typescript-eslint/naming-convention
         eridu_cache_put(
@@ -70,7 +70,7 @@ declare module "ioredis" {
 
 /**
  * Configuration for `RedisCacheAdapter`.
- * Requires a Redis client and a serde for serialising cache values to strings.
+ * Requires a Redis client and a serde for serializing cache values to strings.
  *
  * IMPORT_PATH: `"eridu-tech/cache/redis-cache-adapter"`
  * @group Adapters
@@ -87,9 +87,9 @@ export type RedisCacheAdapterSettings = {
     serde: ISerde<string>;
 
     /**
-     * Wraps the key in a Redis hash tag, e.g. `lock` becomes `{lock}`, so keys
-     * with the same name land in the same hash slot across clusters. Set it to
-     * `false` to use the key as is, e.g. when it already contains a hash tag.
+     * Wraps the key in a Redis hash tag, e.g. `user:1` becomes `{user:1}`, so
+     * keys with the same name land in the same hash slot across clusters. Set it
+     * to `false` to use the key as is, e.g. when it already contains a hash tag.
      *
      * @default true
      */
@@ -97,7 +97,12 @@ export type RedisCacheAdapterSettings = {
 };
 
 /**
- * To utilize the `RedisCacheAdapter`, you must install the [`"ioredis"`](https://www.npmjs.com/package/ioredis) package and supply a {@link ISerde | `ISerde`}, with adapter like {@link SuperJsonSerde | `SuperJsonSerde`}.
+ * Redis-backed cache adapter that uses Lua scripts for atomic operations.
+ *
+ * To use it, install the [`"ioredis"`](https://www.npmjs.com/package/ioredis) package
+ * and supply an {@link ISerde | `ISerde`}, such as `SuperJsonSerde`.
+ * Call `init()` before using the adapter to define the Lua-backed commands on the
+ * Redis client.
  *
  * IMPORT_PATH: `"eridu-tech/cache/redis-cache-adapter"`
  * @group Adapters
@@ -196,6 +201,9 @@ export class RedisCacheAdapter<TType = unknown>
         });
     }
 
+    /**
+     * Defines the Lua-backed cache commands on the Redis client.
+     */
     init(): void {
         this.#initGetCommand();
         this.#initGetAndRemoveCommand();

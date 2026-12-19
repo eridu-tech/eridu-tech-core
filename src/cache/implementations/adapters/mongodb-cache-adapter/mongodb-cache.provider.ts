@@ -14,7 +14,8 @@ import type {
 /**
  * Settings for {@link mongodbCacheProvider}.
  *
- * The `database` setting is a DI token resolved from the container.
+ * The `database` and `serde` settings are DI tokens resolved from the
+ * container.
  *
  * @typeParam TType - The type of the cached values.
  *
@@ -42,7 +43,7 @@ export type MongodbCacheExports<TType = unknown> = {
 /**
  * Creates a provider factory that registers a {@link MongodbCacheAdapter}.
  *
- * The adapter index is created after the container is initialized.
+ * The adapter indexes are created after the container is initialized.
  *
  * @typeParam TType - The type of the cached values.
  * @param settings - The provider settings.

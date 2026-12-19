@@ -14,7 +14,8 @@ import type {
 /**
  * Settings for {@link kyselyCacheProvider}.
  *
- * The `database` setting is a DI token resolved from the container.
+ * The `database` and `serde` settings are DI tokens resolved from the
+ * container.
  *
  * @typeParam TType - The type of the cached values.
  *
@@ -42,7 +43,8 @@ export type KyselyCacheExports<TType = unknown> = {
 /**
  * Creates a provider factory that registers a {@link KyselyCacheAdapter}.
  *
- * The adapter schema is created after the container is initialized.
+ * The cache table and expiration index are created after the container is
+ * initialized.
  *
  * @typeParam TType - The type of the cached values.
  * @param settings - The provider settings.
