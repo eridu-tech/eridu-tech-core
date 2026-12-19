@@ -8,8 +8,6 @@ import { diToken } from "@/di/contracts/_module-exports.js";
 import { DiTokenMap } from "@/di/implementations/adapters/eager-container-adapter/_shared/di-token-map.js";
 import { UnexpectedError } from "@/utilities/_module-exports.js";
 
-import type { DiToken } from "@/di/contracts/_module-exports.js";
-
 describe(
     "class: DiTokenMap",
     {
@@ -18,7 +16,7 @@ describe(
     () => {
         describe("constructor", () => {
             test("Should be empty when the iterable is empty", () => {
-                const map = new DiTokenMap<DiToken, number>([]);
+                const map = new DiTokenMap<number>([]);
 
                 expect([...map]).toEqual([]);
             });
@@ -26,7 +24,7 @@ describe(
             test("Should populate entries from the iterable", () => {
                 const nameToken = diToken<string>("name");
                 const ageToken = diToken<number>("age");
-                const map = new DiTokenMap<DiToken, unknown>([
+                const map = new DiTokenMap<unknown>([
                     [nameToken, "Ada"],
                     [ageToken, 30],
                 ]);
@@ -39,7 +37,7 @@ describe(
 
             test("Should keep the last value when a token is repeated", () => {
                 const token = diToken<string>("name");
-                const map = new DiTokenMap<DiToken, unknown>([
+                const map = new DiTokenMap<unknown>([
                     [token, "first"],
                     [token, "second"],
                 ]);
@@ -53,7 +51,7 @@ describe(
                 const firstToken = diToken<string>("first");
                 const secondToken = diToken<string>("second");
                 const thirdToken = diToken<string>("third");
-                const map = new DiTokenMap<DiToken, unknown>([
+                const map = new DiTokenMap<unknown>([
                     [thirdToken, "c"],
                     [firstToken, "a"],
                 ]);
@@ -68,7 +66,7 @@ describe(
 
             test("Should start a new iteration each time", () => {
                 const token = diToken<string>("name");
-                const map = new DiTokenMap<DiToken, unknown>([[token, "Ada"]]);
+                const map = new DiTokenMap<unknown>([[token, "Ada"]]);
 
                 expect([...map]).toEqual([...map]);
             });
@@ -78,7 +76,7 @@ describe(
             test("Should yield tokens in insertion order", () => {
                 const firstToken = diToken<string>("first");
                 const secondToken = diToken<string>("second");
-                const map = new DiTokenMap<DiToken, unknown>([
+                const map = new DiTokenMap<unknown>([
                     [firstToken, "a"],
                     [secondToken, "b"],
                 ]);
@@ -87,14 +85,14 @@ describe(
             });
 
             test("Should yield nothing for an empty map", () => {
-                const map = new DiTokenMap<DiToken, number>([]);
+                const map = new DiTokenMap<number>([]);
 
                 expect([...map.keys()]).toEqual([]);
             });
 
             test("Should start a new iteration each time", () => {
                 const token = diToken<string>("name");
-                const map = new DiTokenMap<DiToken, unknown>([[token, "Ada"]]);
+                const map = new DiTokenMap<unknown>([[token, "Ada"]]);
 
                 expect([...map.keys()]).toEqual([...map.keys()]);
             });
@@ -103,7 +101,7 @@ describe(
         describe("method: set", () => {
             test("Should store a value retrievable with get", () => {
                 const token = diToken<string>("name");
-                const map = new DiTokenMap<DiToken, string>([]);
+                const map = new DiTokenMap<string>([]);
 
                 map.set(token, "Ada");
 
@@ -112,7 +110,7 @@ describe(
 
             test("Should overwrite the value of an existing token", () => {
                 const token = diToken<string>("name");
-                const map = new DiTokenMap<DiToken, string>([[token, "Ada"]]);
+                const map = new DiTokenMap<string>([[token, "Ada"]]);
 
                 map.set(token, "Grace");
 
@@ -123,7 +121,7 @@ describe(
             test("Should treat tokens with the same label as different keys", () => {
                 const firstToken = diToken<string>("name");
                 const secondToken = diToken<string>("name");
-                const map = new DiTokenMap<DiToken, string>([]);
+                const map = new DiTokenMap<string>([]);
 
                 map.set(firstToken, "Ada");
                 map.set(secondToken, "Grace");
@@ -138,7 +136,7 @@ describe(
         describe("method: addOrFail", () => {
             test("Should add a new entry when the token is not present", () => {
                 const token = diToken<string>("name");
-                const map = new DiTokenMap<DiToken, string>([]);
+                const map = new DiTokenMap<string>([]);
 
                 map.addOrFail(token, "Ada");
 
@@ -147,7 +145,7 @@ describe(
 
             test("Should throw UnexpectedError when the token already exists", () => {
                 const token = diToken<string>("name");
-                const map = new DiTokenMap<DiToken, string>([[token, "Ada"]]);
+                const map = new DiTokenMap<string>([[token, "Ada"]]);
 
                 expect(() => {
                     map.addOrFail(token, "Grace");
@@ -158,7 +156,7 @@ describe(
             test("Should allow tokens with the same label as different keys", () => {
                 const firstToken = diToken<string>("name");
                 const secondToken = diToken<string>("name");
-                const map = new DiTokenMap<DiToken, string>([]);
+                const map = new DiTokenMap<string>([]);
 
                 map.addOrFail(firstToken, "Ada");
                 map.addOrFail(secondToken, "Grace");
@@ -172,7 +170,7 @@ describe(
 
         describe("method: get", () => {
             test("Should return undefined for a missing token", () => {
-                const map = new DiTokenMap<DiToken, string>([]);
+                const map = new DiTokenMap<string>([]);
 
                 expect(map.get(diToken<string>("missing"))).toBeUndefined();
             });
@@ -180,7 +178,7 @@ describe(
             test("Should keep falsy values", () => {
                 const zeroToken = diToken<number>("zero");
                 const emptyToken = diToken<string>("empty");
-                const map = new DiTokenMap<DiToken, unknown>([]);
+                const map = new DiTokenMap<unknown>([]);
 
                 map.set(zeroToken, 0);
                 map.set(emptyToken, "");
@@ -193,7 +191,7 @@ describe(
         describe("method: getOrFail", () => {
             test("Should return the stored value when the token exists", () => {
                 const token = diToken<string>("name");
-                const map = new DiTokenMap<DiToken, string>([[token, "Ada"]]);
+                const map = new DiTokenMap<string>([[token, "Ada"]]);
 
                 expect(map.getOrFail(token)).toBe("Ada");
             });
@@ -201,7 +199,7 @@ describe(
             test("Should keep falsy values", () => {
                 const zeroToken = diToken<number>("zero");
                 const emptyToken = diToken<string>("empty");
-                const map = new DiTokenMap<DiToken, unknown>([
+                const map = new DiTokenMap<unknown>([
                     [zeroToken, 0],
                     [emptyToken, ""],
                 ]);
@@ -211,7 +209,7 @@ describe(
             });
 
             test("Should throw UnexpectedError for a missing token", () => {
-                const map = new DiTokenMap<DiToken, string>([]);
+                const map = new DiTokenMap<string>([]);
 
                 expect(() => {
                     map.getOrFail(diToken<string>("missing"));
@@ -222,20 +220,20 @@ describe(
         describe("method: has", () => {
             test("Should return true for an existing token", () => {
                 const token = diToken<string>("name");
-                const map = new DiTokenMap<DiToken, string>([]);
+                const map = new DiTokenMap<string>([]);
                 map.set(token, "Ada");
 
                 expect(map.has(token)).toBe(true);
             });
 
             test("Should return false for a missing token", () => {
-                const map = new DiTokenMap<DiToken, string>([]);
+                const map = new DiTokenMap<string>([]);
 
                 expect(map.has(diToken<string>("missing"))).toBe(false);
             });
 
             test("Should match only the same token identity", () => {
-                const map = new DiTokenMap<DiToken, string>([]);
+                const map = new DiTokenMap<string>([]);
                 map.set(diToken<string>("name"), "Ada");
 
                 expect(map.has(diToken<string>("name"))).toBe(false);
@@ -245,7 +243,7 @@ describe(
         describe("method: remove", () => {
             test("Should delete the entry", () => {
                 const token = diToken<string>("name");
-                const map = new DiTokenMap<DiToken, string>([[token, "Ada"]]);
+                const map = new DiTokenMap<string>([[token, "Ada"]]);
 
                 map.remove(token);
 
@@ -256,7 +254,7 @@ describe(
 
             test("Should be a no-op for a missing token", () => {
                 const token = diToken<string>("name");
-                const map = new DiTokenMap<DiToken, string>([[token, "Ada"]]);
+                const map = new DiTokenMap<string>([[token, "Ada"]]);
 
                 map.remove(diToken<string>("missing"));
 
@@ -268,7 +266,7 @@ describe(
             test("Should remove all entries", () => {
                 const nameToken = diToken<string>("name");
                 const ageToken = diToken<number>("age");
-                const map = new DiTokenMap<DiToken, unknown>([
+                const map = new DiTokenMap<unknown>([
                     [nameToken, "Ada"],
                     [ageToken, 30],
                 ]);
@@ -281,7 +279,7 @@ describe(
             });
 
             test("Should be a no-op for an empty map", () => {
-                const map = new DiTokenMap<DiToken, number>([]);
+                const map = new DiTokenMap<number>([]);
 
                 map.clear();
 

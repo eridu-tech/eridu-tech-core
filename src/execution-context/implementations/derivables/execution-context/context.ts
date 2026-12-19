@@ -3,13 +3,14 @@
  */
 
 import { NotFoundExecutionContextError } from "@/execution-context/contracts/execution-context.errors.js";
-import { TokenMap } from "@/execution-context/implementations/derivables/execution-context/token-map.js";
+import { ContextTokenMap } from "@/execution-context/implementations/derivables/execution-context/context-token-map.js";
 import {
     callInvocable,
     isInvocable,
     OPTION,
     optionSome,
     resolveLazyable,
+    validateSync,
 } from "@/utilities/_module-exports.js";
 
 import type {
@@ -31,7 +32,7 @@ import type { Lazyable, Option } from "@/utilities/_module-exports.js";
 export class Context implements IContext {
     static copy(iterable: Iterable<ContextEntry> = []): IContext {
         return new Context(
-            new TokenMap<ContextToken, Option>(
+            new ContextTokenMap<Option>(
                 Array.from(iterable, ([token, value]) => [
                     token,
                     optionSome(value),
@@ -40,9 +41,9 @@ export class Context implements IContext {
         );
     }
 
-    readonly #map: TokenMap<ContextToken, Option>;
+    readonly #map: ContextTokenMap<Option>;
 
-    constructor(map = new TokenMap<ContextToken, Option>([])) {
+    constructor(map = new ContextTokenMap<Option>([])) {
         this.#map = map;
     }
 
@@ -120,7 +121,12 @@ export class Context implements IContext {
         if (item.type === OPTION.NONE) {
             return null;
         }
-        return item.value as TValue;
+
+        if (token.schema === undefined) {
+            return item.value as TValue;
+        }
+
+        return validateSync(token.schema, item.value);
     }
 
     getOr<TValue>(
@@ -149,6 +155,10 @@ export class Context implements IContext {
     }
 
     put<TValue>(token: ContextToken<TValue>, value: NoInfer<TValue>): void {
+        if (token.schema !== undefined) {
+            value = validateSync(token.schema, value);
+        }
+
         this.#map.set(token, optionSome(value));
     }
 

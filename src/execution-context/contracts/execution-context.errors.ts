@@ -2,8 +2,6 @@
  * @module ExecutionContext
  */
 
-import { tokenToString } from "@/execution-context/contracts/execution-context.contract.js";
-
 import type { ContextToken } from "@/execution-context/contracts/execution-context.contract.js";
 
 /**
@@ -28,7 +26,7 @@ export class NotFoundExecutionContextError extends Error {
         cause?: unknown,
     ): NotFoundExecutionContextError {
         return new NotFoundExecutionContextError(
-            `Execution context token "${tokenToString(token)}" was not found`,
+            `Execution context token "${String(token.contextKey)}" was not found`,
             cause,
         );
     }

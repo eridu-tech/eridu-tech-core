@@ -2,10 +2,14 @@
  * @module ExecutionContext
  */
 
+import type { StandardSchemaV1 } from "@standard-schema/spec";
+
 import type {
     Invocable,
     InvocableFn,
     Lazyable,
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    ValidationError,
 } from "@/utilities/_module-exports.js";
 
 /**
@@ -15,43 +19,41 @@ import type {
  * {@link contextToken} and reused — two tokens with the same description
  * still address different values.
  *
- * @typeParam TValue - The type of the value stored under the token.
+ * @typeParam TType - The type of the value stored under the token.
  *
  * IMPORT_PATH: `"eridu-tech/execution-context/contracts"`
  * @group Contracts
  */
-export type ContextToken<TValue = unknown> = {
-    readonly id: symbol;
+export type ContextToken<TType = unknown> = {
+    readonly contextKey: symbol;
+
+    readonly schema?: StandardSchemaV1<TType>;
 
     /**
      * Phantom type used only for inference; never set at runtime.
      */
-    readonly _type: TValue | null;
+    readonly _type?: TType;
 };
 
 /**
  * Creates a type-safe context token.
  *
- * @typeParam TValue - The type of the value stored under the token.
+ * @typeParam TType - The type of the value stored under the token.
  * @param id - A human-readable label, used in error messages.
- * @returns A new {@link ContextToken} for `TValue`. Each call returns a distinct
+ * @returns A new {@link ContextToken} for `TType`. Each call returns a distinct
  * token, so create it once and export it for reuse.
  *
  * IMPORT_PATH: `"eridu-tech/execution-context/contracts"`
  * @group Contracts
  */
-export function contextToken<TValue>(id: string): ContextToken<TValue> {
+export function contextToken<TType>(
+    id: string,
+    schema?: StandardSchemaV1<TType>,
+): ContextToken<TType> {
     return {
-        id: Symbol(id),
-    } as ContextToken<TValue>;
-}
-
-/**
- * IMPORT_PATH: `"eridu-tech/execution-context/contracts"`
- * @group Contracts
- */
-export function tokenToString<TValue>(token: ContextToken<TValue>): string {
-    return token.id.toString();
+        contextKey: Symbol(id),
+        schema,
+    };
 }
 
 /**
@@ -198,6 +200,7 @@ export type IReadableContext = Iterable<ContextEntry> & {
      * @template TValue - The type of the value
      * @param token - Token representing the value to retrieve
      * @returns The context value, or null if not found
+     * @throws {ValidationError} When the schema rejects the value.
      */
     get<TValue>(token: ContextToken<TValue>): TValue | null;
 
@@ -211,6 +214,7 @@ export type IReadableContext = Iterable<ContextEntry> & {
      * @param token - Token representing the value to retrieve
      * @param defaultValue - The default value to return if not found (can be a function)
      * @returns The context value, or the default value if not found
+     * @throws {ValidationError} When the schema rejects the value.
      */
     getOr<TValue>(
         token: ContextToken<TValue>,
@@ -227,6 +231,7 @@ export type IReadableContext = Iterable<ContextEntry> & {
      * @param token - Token representing the value to retrieve
      * @returns The context value
      * @throws {NotFoundExecutionContextError} if the value is not found in the context
+     * @throws {ValidationError} When the schema rejects the value.
      */
     getOrFail<TValue>(token: ContextToken<TValue>): TValue;
 
@@ -276,6 +281,7 @@ export type IWritableContext = {
      * @param token - Token representing the context key
      * @param value - The value to add
      * @returns This context instance for method chaining
+     * @throws {ValidationError} When the schema rejects the value.
      */
     add<TValue>(token: ContextToken<TValue>, value: NoInfer<TValue>): void;
 
@@ -289,6 +295,7 @@ export type IWritableContext = {
      * @param token - Token representing the context key
      * @param value - The value to store
      * @returns This context instance for method chaining
+     * @throws {ValidationError} When the schema rejects the value.
      */
     put<TValue>(token: ContextToken<TValue>, value: NoInfer<TValue>): void;
 
@@ -302,6 +309,7 @@ export type IWritableContext = {
      * @param token - Token representing a numeric value in the context
      * @param settings - Configuration for initialization and increment behavior
      * @returns This context instance for method chaining
+     * @throws {ValidationError} When the schema rejects the value.
      */
     putIncrement(
         token: ContextToken<number>,
@@ -318,6 +326,7 @@ export type IWritableContext = {
      * @param token - Token representing a numeric value in the context
      * @param settings - Configuration for initialization and decrement behavior
      * @returns This context instance for method chaining
+     * @throws {ValidationError} When the schema rejects the value.
      */
     putDecrement(
         token: ContextToken<number>,
@@ -335,6 +344,7 @@ export type IWritableContext = {
      * @param token - Token representing an array in the context
      * @param values - The values to push to the array
      * @returns This context instance for method chaining
+     * @throws {ValidationError} When the schema rejects the value.
      */
     putPush<TValue>(
         token: ContextToken<Array<TValue>>,
@@ -351,6 +361,7 @@ export type IWritableContext = {
      * @param token - Token representing the context key
      * @param value - The new value
      * @returns This context instance for method chaining
+     * @throws {ValidationError} When the schema rejects the value.
      */
     update<TValue>(token: ContextToken<TValue>, value: NoInfer<TValue>): void;
 
@@ -363,6 +374,7 @@ export type IWritableContext = {
      * @param token - Token representing a numeric value in the context
      * @param settings - Configuration for increment behavior
      * @returns This context instance for method chaining
+     * @throws {ValidationError} When the schema rejects the value.
      */
     updateIncrement(
         token: ContextToken<number>,
@@ -378,6 +390,7 @@ export type IWritableContext = {
      * @param token - Token representing a numeric value in the context
      * @param settings - Configuration for decrement behavior
      * @returns This context instance for method chaining
+     * @throws {ValidationError} When the schema rejects the value.
      */
     updateDecrement(
         token: ContextToken<number>,
@@ -394,6 +407,7 @@ export type IWritableContext = {
      * @param token - Token representing an array in the context
      * @param values - The values to push to the array
      * @returns This context instance for method chaining
+     * @throws {ValidationError} When the schema rejects the value.
      */
     updatePush<TValue>(
         token: ContextToken<Array<TValue>>,

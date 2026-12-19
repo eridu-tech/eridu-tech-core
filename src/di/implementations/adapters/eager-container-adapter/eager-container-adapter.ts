@@ -21,12 +21,10 @@ import type {
  * @group Adapters
  */
 export class EagerContainerAdapter implements IContainerAdapter {
-    readonly #factoryAdapterSettingsRegistry = new DiTokenMap<
-        DiToken,
-        RegisterFactoryAdapterSettings
-    >();
+    readonly #factoryAdapterSettingsRegistry =
+        new DiTokenMap<RegisterFactoryAdapterSettings>();
 
-    readonly #serviceRegistry = new DiTokenMap<DiToken, unknown>();
+    readonly #serviceRegistry = new DiTokenMap<unknown>();
 
     resolve<TService>(token: DiToken<TService>): TService | null {
         if (!this.#serviceRegistry.has(token)) {
@@ -143,10 +141,7 @@ export class EagerContainerAdapter implements IContainerAdapter {
         return allServiceDepsHaveValue;
     }
 
-    #factoriesForMissingNoneOptionalDependency(): DiTokenMap<
-        DiToken,
-        RegisterFactoryAdapterSettings
-    > {
+    #factoriesForMissingNoneOptionalDependency(): DiTokenMap<RegisterFactoryAdapterSettings> {
         const factoryTokens = new Set(
             this.#factoryAdapterSettingsRegistry.keys(),
         );
@@ -164,10 +159,8 @@ export class EagerContainerAdapter implements IContainerAdapter {
             (token) => !(token.optional ?? false) && !factoryTokens.has(token),
         );
 
-        const missingFactories = new DiTokenMap<
-            DiToken,
-            RegisterFactoryAdapterSettings
-        >();
+        const missingFactories =
+            new DiTokenMap<RegisterFactoryAdapterSettings>();
         for (const missingNoneOptionalToken of missingNoneOptionalTokens) {
             missingFactories.set(missingNoneOptionalToken, {
                 deps: {},
@@ -183,10 +176,7 @@ export class EagerContainerAdapter implements IContainerAdapter {
         return missingFactories;
     }
 
-    #factoriesForMissingOptionalDependency(): DiTokenMap<
-        DiToken,
-        RegisterFactoryAdapterSettings
-    > {
+    #factoriesForMissingOptionalDependency(): DiTokenMap<RegisterFactoryAdapterSettings> {
         const factoryTokens = new Set(
             this.#factoryAdapterSettingsRegistry.keys(),
         );
@@ -207,10 +197,8 @@ export class EagerContainerAdapter implements IContainerAdapter {
 
         const DEFAULT_VALUE_FOR_MISSING_OPTIONAL_NODE = null;
 
-        const missingFactories = new DiTokenMap<
-            DiToken,
-            RegisterFactoryAdapterSettings
-        >();
+        const missingFactories =
+            new DiTokenMap<RegisterFactoryAdapterSettings>();
         for (const missingOptionalToken of missingOptionalTokens) {
             missingFactories.set(missingOptionalToken, {
                 deps: {},
