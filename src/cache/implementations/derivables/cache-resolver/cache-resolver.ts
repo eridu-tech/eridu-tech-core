@@ -8,15 +8,11 @@ import {
     UnregisteredAdapterError,
 } from "@/utilities/_module-exports.js";
 
-import type { StandardSchemaV1 } from "@standard-schema/spec";
-
 import type {
-    CacheSchemaSettings,
-    CacheToken,
+    CacheTokenAware,
     GetOrPutSettings,
     ICache,
     ICacheAdapter,
-    ICacheBase,
     ICacheResolver,
 } from "@/cache/contracts/_module-exports.js";
 import type { CacheSettingsBase } from "@/cache/implementations/derivables/cache/_module.js";
@@ -107,31 +103,35 @@ export class CacheResolver<TAdapters extends string = string, TType = unknown>
         return cache;
     }
 
-    get<TValue extends TType>(key: CacheToken<TValue>): Promise<TValue | null> {
+    get<TValue extends TType>(
+        key: CacheTokenAware<TValue>,
+    ): Promise<TValue | null> {
         return this.use().get<TValue>(key);
     }
 
-    getOrFail<TValue extends TType>(key: CacheToken<TValue>): Promise<TValue> {
+    getOrFail<TValue extends TType>(
+        key: CacheTokenAware<TValue>,
+    ): Promise<TValue> {
         return this.use().getOrFail<TValue>(key);
     }
 
     getOr<TValue extends TType>(
-        key: CacheToken<TValue>,
+        key: CacheTokenAware<TValue>,
         defaultValue: AsyncLazyable<TValue>,
     ): Promise<TValue> {
         return this.use().getOr(key, defaultValue);
     }
 
-    exists(key: string): Promise<boolean> {
+    exists(key: CacheTokenAware): Promise<boolean> {
         return this.use().exists(key);
     }
 
-    missing(key: string): Promise<boolean> {
+    missing(key: CacheTokenAware): Promise<boolean> {
         return this.use().missing(key);
     }
 
     put<TValue extends TType>(
-        key: CacheToken<TValue>,
+        key: CacheTokenAware<TValue>,
         value: TValue,
         ttl?: ITimeSpan | null,
     ): Promise<void> {
@@ -139,7 +139,7 @@ export class CacheResolver<TAdapters extends string = string, TType = unknown>
     }
 
     getOrPut<TValue extends TType>(
-        key: CacheToken<TValue>,
+        key: CacheTokenAware<TValue>,
         defaultValue: AsyncLazyable<TValue>,
         settings?: GetOrPutSettings,
     ): Promise<TValue> {
@@ -147,23 +147,16 @@ export class CacheResolver<TAdapters extends string = string, TType = unknown>
     }
 
     getAndRemove<TValue extends TType>(
-        key: CacheToken<TValue>,
+        key: CacheTokenAware<TValue>,
     ): Promise<TValue | null> {
         return this.use().getAndRemove<TValue>(key);
     }
 
-    removeMany(keys: OneOrMore<string>): Promise<void> {
+    removeMany(keys: OneOrMore<CacheTokenAware<string>>): Promise<void> {
         return this.use().removeMany(keys);
     }
 
     clear(): Promise<void> {
         return this.use().clear();
-    }
-
-    withSchema<TSchema>(
-        schema: StandardSchemaV1<TSchema>,
-        settings?: CacheSchemaSettings,
-    ): ICacheBase<TSchema> {
-        return this.use().withSchema(schema, settings);
     }
 }

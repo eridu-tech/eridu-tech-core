@@ -2,61 +2,61 @@
 "eridu-tech": minor
 ---
 
-Add the new `cache` module with a rewritten contract, derivables, adapters, middlewares, plugins and test utilities.
+Rewrite the `cache` module with new contracts, derivables, adapters, middlewares, plugins and test utilities.
 
-> **Breaking change.** The new module replaces the previous `eridu-tech/cache` surface. Existing cache adapters and consumers must be updated before upgrading.
+> **Breaking change.** The new module replaces the previous `eridu-tech/cache` API. Cache adapters and consumers must be updated before upgrading.
 
 ## Removed methods
 
-- **`ICacheAdapter`:**
-    - `add(key, value, ttl)`
-    - `update(key, value)`
-    - `increment(key, value)`
-    - `getOrAdd(key, valueToAdd, ttl)` (replaced by `getOrPut`, see below)
-- **`IWritableCache` and the `Cache` derivable:**
-    - `getOrAdd(key, valueToAdd, ttl)` (replaced by `getOrPut`, see below)
-    - `add(key, value, ttl)`
-    - `addOrFail(key, value, ttl)`
-    - `update(key, value)`
-    - `updateOrFail(key, value)`
-    - `increment(key, value)`
-    - `incrementOrFail(key, value)`
-    - `decrement(key, value)`
-    - `decrementOrFail(key, value)`
-    - `remove(key)`
-    - `removeOrFail(key)`
-- **`withCacheWriteLock` plugin** — removed entirely; the plugin, its file and its `eridu-tech/cache/plugins` export no longer exist. Write serialization is now handled by the `lockFactory` / `defaultLockTtl` settings and the per-call `lockTtl` option on `Cache.getOrPut`, which locks function-valued misses, and by the adapters' atomic `getAndRemove` / `getOrPut` operations.
-- **Other plugins:**
-    - `withCacheJitter` no longer enhances `add`.
-    - `withCachePrefix` no longer enhances `add`, `update` or `increment`.
-- **Errors:** `KeyExistsCacheError` (only used by the removed `addOrFail`).
+- **`ICacheAdapter`**: `add`, `update`, `increment` and `getOrAdd` (replaced by `getOrPut`).
+- **`IWritableCache` and the cache derivables**: `getOrAdd` (replaced by `getOrPut`), `add`, `addOrFail`, `update`, `updateOrFail`, `increment`, `incrementOrFail`, `decrement`, `decrementOrFail`, `remove` and `removeOrFail`.
+- **`withCacheWriteLock` plugin** (`WithCacheWriteLockMethods`, `WithCacheWriteLockSettings` and its `eridu-tech/cache/plugins` export): removed entirely. `Cache.getOrPut` now serializes function-valued misses with `lockFactory`, `defaultLockTtl` and the per-call `lockTtl` option, while adapters use atomic `getOrPut` / `getAndRemove` operations.
+- **Schema settings**: the `schema` and `shouldValidateOutput` settings on `CacheSettingsBase` (used by `Cache` and `CacheResolver`) are removed. Schema validation is now configured per key through `cacheToken(key, schema)` and runs when reading values with that token; write-time validation is no longer performed.
+- **Errors**: `KeyExistsCacheError` (only used by `addOrFail`) is removed.
 
 ## Changed methods
 
-- **`ICacheAdapter.getAndRemove`** — was required, now optional (`getAndRemove?`). Adapters without a native atomic read-and-delete fall back to `get` + `removeMany`.
-- **`ICacheAdapter.getOrPut`** (previously `getOrAdd`) — renamed and made optional. The second argument is now a plain `TType` instead of an `InvocableFn`, because the loader is evaluated by `Cache.getOrPut`, not by the adapter.
-- **`ICacheAdapter.put`** — returns `Promise<void>` instead of `Promise<boolean>`.
-- **`ICacheAdapter.removeMany`** — returns `Promise<void>` instead of `Promise<boolean>`.
-- **`IWritableCache.getOrPut`** — replaces `getOrAdd(key, valueToAdd, ttl?)`. It takes `(key, defaultValue, settings?: GetOrPutSettings)`, where `GetOrPutSettings` is `{ ttl?, lockTtl? }`, and resolves to the cached value.
-- **`IWritableCache.put`** — returns `Promise<void>` instead of `Promise<boolean>`.
-- **`IWritableCache.removeMany`** — accepts `OneOrMore<string>` (a key or an iterable of keys) and returns `Promise<void>`; previously it took `Array<string>` and returned `Promise<boolean>`.
-- **`IReadableCache.getOr`** — `defaultValue` is now `AsyncLazyable<TType>` instead of `AsyncLazyable<NoneFunc<TType>>`.
-- **`Cache`:** no longer accepts a schema in the constructor; call `withSchema(schema, settings?)` to get a schema-validated cache view. `getOrAdd` → `getOrPut` (same `GetOrPutSettings` and plain-value return); `put` and `removeMany` follow the new `ICache` signatures above.
-- **Adapters** (`memory`, `no-op`, `redis`, `kysely`, `mongodb`): the `add`, `update`, `increment` and `getOrAdd` methods are gone; `getOrPut` and `getAndRemove` are implemented (natively where the backend supports it, e.g. `GETDEL`, `SET ... NX`, `DELETE ... RETURNING`, `findOneAndDelete`); `put` and `removeMany` resolve `void`.
-- **`withCacheJitter`** — enhances `put` and `getOrPut` (previously `add`, `put` and `getOrAdd`).
-- **`withCachePrefix`** — enhances `get`, `getAndRemove`, `getOrPut`, `put`, `removeByPrefix` and `removeMany` (previously also `add`, `update`, `increment` and `getOrAdd`).
-- **`withCacheFactory`** — calls `getOrPut` instead of `getOrAdd`, and its minimal resolver type selects `Pick<ICache, "getOrPut">`.
-- **`cacheAdapterTestSuite`** — the `getOrAdd` suite became a `getOrPut` suite, and both the `getAndRemove` and `getOrPut` suites are now conditional through the new `includeGetAndRemove` / `includeGetOrPut` settings (default `false`).
-- **`ICache`:** now includes schema validation via `ICacheSchema.withSchema(schema, settings?)`. The previous `schema` method was renamed to `withSchema` on `Cache`, `CacheResolver`, `ProxyCache` and `ProxyCacheResolver`.
-- **Schema validation errors** — `ValidationError` from `withSchema` is propagated unchanged instead of being wrapped in `UnableToGetCacheError` or `UnableToPutCacheError`.
-- **Errors** — `UnableToGetCacheError`, `UnableToPutCacheError`, `UnableToRemoveManyCacheError` and `UnableToRemoveByPrefixCacheError` were added; `KeyNotFoundCacheError` is unchanged.
+### Contracts
 
-## Typed cache keys
+| Member                                     | Change                                                                                                                                                                                                                                                            |
+| ------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ICacheAdapter.getOrPut`                   | Renamed from `getOrAdd` and now optional. Takes `(key, valueToAdd: TType, ttl: Date \| null)` with a plain value instead of an invocable loader, because `Cache` evaluates function defaults. Fallback when omitted: `get` + `put`.                               |
+| `ICacheAdapter.getAndRemove`               | Now optional. Fallback when omitted: `get` + `removeMany`.                                                                                                                                                                                                        |
+| `ICacheAdapter.put`                        | Returns `Promise<void>` instead of `Promise<boolean>`.                                                                                                                                                                                                            |
+| `ICacheAdapter.removeMany`                 | Returns `Promise<void>` instead of `Promise<boolean>`.                                                                                                                                                                                                            |
+| `IReadableCache.get`, `getOrFail`, `getOr` | Key type is `CacheTokenAware<TType>` instead of `string`; the value type is inferred from the token, and a token's schema validates read values.                                                                                                                  |
+| `IWritableCache.getAndRemove`              | Key type is `CacheTokenAware<TType>` instead of `string`; the value type is inferred from the token, and a token's schema validates the returned value.                                                                                                           |
+| `IReadableCache.getOr`                     | `defaultValue` is `AsyncLazyable<TType>` instead of `AsyncLazyable<NoneFunc<TType>>`.                                                                                                                                                                             |
+| `IReadableCache.exists`, `missing`         | Accept `CacheTokenAware` instead of `string`.                                                                                                                                                                                                                     |
+| `IWritableCache.getOrPut`                  | Replaces `getOrAdd(key, valueToAdd, ttl?)`. Signature is `getOrPut(key, defaultValue: AsyncLazyable<TType>, settings?: GetOrPutSettings)`, where `GetOrPutSettings` is `{ ttl?, lockTtl? }`. Function defaults run under a lock for the key; resolves to `TType`. |
+| `IWritableCache.put`                       | Key type is `CacheTokenAware<TType>`; returns `Promise<void>` instead of `Promise<boolean>`.                                                                                                                                                                      |
+| `IWritableCache.removeMany`                | Accepts `OneOrMore<CacheTokenAware<string>>` instead of `Array<string>` and returns `Promise<void>` instead of `Promise<boolean>`.                                                                                                                                |
+| `ICacheResolver`                           | Now extends `ICache<TType>` (previously it only declared `use()`), so `CacheResolver` and `ProxyCacheResolver` expose every cache method directly, delegating to the default adapter.                                                                             |
 
-`CacheToken<TType>` lets a cache key carry the type of the value stored under it. Create one with `cacheToken<TType>(key)`. At runtime it is still a plain string, so adapters, locks, plugins and existing string-based calls keep working, while the token lets TypeScript infer the cached value type from the key.
+### Derivables, adapters, middlewares and plugins
 
-- `IReadableCache`, `IWritableCache`, `Cache`, `CacheResolver` and `ProxyCacheResolver` accept `CacheToken<TType>` for key parameters. Plain strings remain assignable.
-- Passing a token to `put`, `get`, `getOrFail`, `getOr`, `getOrPut` or `getAndRemove` infers the value type from the token, so mismatched values are rejected by the compiler.
+- **`Cache`**: constructor no longer accepts `schema` or `shouldValidateOutput`; it adds `defaultLockTtl` (default 30 seconds) and `lockFactory` (default no-op lock), and adapter failures are normalized into `UnableTo*CacheError`. `getOrAdd` is replaced by `getOrPut`; all methods follow the new signatures and validate token schemas on read.
+- **`CacheResolver` / `ProxyCacheResolver`**: follow the new signatures and inherit the new lock settings; `CacheResolver` now also implements the cache methods directly (see `ICacheResolver`).
+- **Adapters** (`memory`, `no-op`, `redis`, `kysely`, `mongodb`): dropped the removed methods and implement the optional `getOrPut` / `getAndRemove` natively where supported (Redis Lua `eridu_cache_*` commands, Kysely `INSERT ... ON CONFLICT ... DO UPDATE ... RETURNING` / `DELETE ... RETURNING`, MongoDB `findOneAndDelete`); `put` and `removeMany` resolve `void`.
+- **`withCacheJitter`**: enhances `put` and `getOrPut` (previously `add`, `put` and `getOrAdd`).
+- **`withCachePrefix`**: enhances `get`, `getAndRemove`, `getOrPut`, `put`, `removeByPrefix` and `removeMany` (previously also `add`, `update`, `increment` and `getOrAdd`).
+- **`withCacheFactory`**: calls `getOrPut` instead of `getOrAdd`; `GetOrAddCacheResolver` selects `Pick<ICache, "getOrPut">`.
+- **`withInvalidationFactory`**: invalidates with `removeMany` instead of `remove`; `RemoveCacheResolver` selects `Pick<ICache, "removeMany">`.
+- **`cacheTestSuite` / `cacheAdapterTestSuite`**: updated for the new API; the adapter suite's `getOrAdd` suite became `getOrPut`, and the `getAndRemove` / `getOrPut` suites are gated by `includeGetAndRemove` / `includeGetOrPut` (default `false`).
+
+### Errors
+
+- Added `UnableToGetCacheError`, `UnableToPutCacheError`, `UnableToRemoveManyCacheError` and `UnableToRemoveByPrefixCacheError`; adapter failures are wrapped in these, while `ValidationError` is propagated unchanged.
+- `KeyNotFoundCacheError` is unchanged.
+
+## Typed keys and schemas with `cacheToken`
+
+`cacheToken<TType>(key, schema?)` creates a `CacheToken<TType>` (`{ key, schema? }`) that carries the cached value type and an optional Standard Schema validator. Every key-accepting cache method takes `CacheTokenAware<TType> = string | CacheToken<TType>`. Tokens are resolved to their `key` before reaching adapters, locks and plugins, so those keep receiving plain strings; plain string keys remain supported.
+
+- **Typing a key**: passing a token infers the value type on all cache methods and rejects mismatched values at compile time.
+- **Using a schema**: pass a Standard Schema validator (Zod, Valibot, ArkType, ...) as the second argument. Values read through `get`, `getAndRemove` and `getOrPut` (and therefore `getOrFail` and `getOr`) are validated; invalid values throw `ValidationError` unchanged rather than being wrapped in `UnableTo*CacheError`. Validation is synchronous (async validators are rejected), and `put` does not validate.
+
+### Typing a key
 
 ```ts
 import { Cache } from "eridu-tech/cache";
@@ -67,20 +67,42 @@ type User = { id: string; name: string };
 
 const USER_KEY = cacheToken<User>("user:1");
 
-const cache = new Cache<unknown>({
-    adapter: new MemoryCacheAdapter(),
-});
+const cache = new Cache<unknown>({ adapter: new MemoryCacheAdapter() });
 
 await cache.put(USER_KEY, { id: "1", name: "Ada" });
+const user = await cache.get(USER_KEY); // User | null, inferred from USER_KEY
+await cache.put(USER_KEY, "not a user"); // TypeScript error
+```
 
-// User is inferred from the token; no type argument is needed.
+### Using a schema
+
+```ts
+import { Cache } from "eridu-tech/cache";
+import { cacheToken } from "eridu-tech/cache/contracts";
+import { MemoryCacheAdapter } from "eridu-tech/cache/memory-cache-adapter";
+import { ValidationError } from "eridu-tech/utilities";
+import { z } from "zod";
+
+type User = { id: string; name: string };
+
+const userSchema = z.object({ id: z.string(), name: z.string() });
+const USER_KEY = cacheToken<User>("user:1", userSchema);
+
+const cache = new Cache<unknown>({ adapter: new MemoryCacheAdapter() });
+
+// Values are validated when read through USER_KEY.
+await cache.put(USER_KEY, { id: "1", name: "Ada" });
 const user = await cache.get(USER_KEY); // User | null
+
+// An invalid cached value rejects with ValidationError.
+await cache.put("user:2", { id: 2 });
+await cache.get(cacheToken<User>("user:2", userSchema)); // throws ValidationError
 ```
 
 ## Added
 
-- **Contracts** (`eridu-tech/cache/contracts`): `ICache`, `ICacheBase`, `ICacheSchema`, `CacheSchemaSettings`, `IReadableCache`, `IWritableCache`, `ICacheAdapter`, `ICacheResolver`, `GetOrPutSettings`, `CacheToken`, `cacheToken` and the cache errors.
-- **Derivables** (`eridu-tech/cache`): `Cache`, `CacheResolver` and `ProxyCacheResolver`, with optional schema validation, configurable default TTLs and a configurable lock factory.
-- **Adapters:** `memory-cache-adapter`, `no-op-cache-adapter`, `redis-cache-adapter`, `kysely-cache-adapter` (SQLite/Postgres) and `mongodb-cache-adapter`.
-    - `RedisCacheAdapter` is implemented using Redis Lua scripts. The `eridu_cache_get`, `eridu_cache_put`, `eridu_cache_get_and_remove` and `eridu_cache_get_or_add` commands run the cache logic inside Redis through `defineCommand`, so reads, writes and expiry checks are atomic and hash-tag sharded keys stay in the same slot.
-    - `KyselyCacheAdapter` does not use transactions at all. Every operation is a single atomic database statement (`DELETE ... RETURNING` for `getAndRemove`, and `INSERT ... ON CONFLICT ... DO UPDATE ... RETURNING` for `getOrPut`), so it stays consistent without wrapping calls in a transaction.
+- **Contracts** (`eridu-tech/cache/contracts`): `ICache`, `ICacheBase`, `IReadableCache`, `IWritableCache`, `ICacheAdapter`, `ICacheResolver`, `GetOrPutSettings`, `CacheToken`, `CacheTokenAware`, `cacheToken` and the cache errors (`UnableToGetCacheError`, `UnableToPutCacheError`, `UnableToRemoveManyCacheError`, `UnableToRemoveByPrefixCacheError`, `KeyNotFoundCacheError`).
+- **Derivables** (`eridu-tech/cache`): `Cache`, `CacheResolver` and `ProxyCacheResolver`, with per-key schema validation, configurable default TTLs and lock settings.
+- **Adapters**: `memory-cache-adapter`, `no-op-cache-adapter`, `redis-cache-adapter`, `kysely-cache-adapter` (SQLite/Postgres) and `mongodb-cache-adapter`.
+    - `RedisCacheAdapter` uses Redis Lua scripts: the `eridu_cache_get`, `eridu_cache_put`, `eridu_cache_get_or_add` and `eridu_cache_get_and_remove` commands run through `defineCommand`, so reads, writes and expiry checks are atomic.
+    - `KyselyCacheAdapter` performs each operation in a single atomic statement without transactions (`DELETE ... RETURNING` for `getAndRemove`, `INSERT ... ON CONFLICT ... DO UPDATE ... RETURNING` for `getOrPut`).
