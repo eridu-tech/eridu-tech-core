@@ -142,22 +142,20 @@ export class Context implements IContext {
         return value;
     }
 
-    add<TValue>(token: ContextToken<TValue>, value: NoInfer<TValue>): IContext {
+    add<TValue>(token: ContextToken<TValue>, value: NoInfer<TValue>): void {
         if (!this.exists(token)) {
             this.put(token, value);
         }
-        return this;
     }
 
-    put<TValue>(token: ContextToken<TValue>, value: NoInfer<TValue>): IContext {
+    put<TValue>(token: ContextToken<TValue>, value: NoInfer<TValue>): void {
         this.#map.set(token, optionSome(value));
-        return this;
     }
 
     putIncrement(
         token: ContextToken<number>,
         settings: PutIncrementSettings = {},
-    ): IContext {
+    ): void {
         const { nbr = 1, max = null, initialValue = 0 } = settings;
         const value = this.get(token);
         if (value === null) {
@@ -165,17 +163,16 @@ export class Context implements IContext {
                 token,
                 max === null ? initialValue : Math.min(initialValue, max),
             );
-            return this;
+            return;
         }
         const newValue = value + nbr;
         this.update(token, max === null ? newValue : Math.min(newValue, max));
-        return this;
     }
 
     putDecrement(
         token: ContextToken<number>,
         settings: PutDecrementSettings = {},
-    ): IContext {
+    ): void {
         const { nbr = 1, min = null, initialValue = 0 } = settings;
         const value = this.get(token);
         if (value === null) {
@@ -183,90 +180,79 @@ export class Context implements IContext {
                 token,
                 min === null ? initialValue : Math.max(initialValue, min),
             );
-            return this;
+            return;
         }
         const newValue = value - nbr;
         this.update(token, min === null ? newValue : Math.max(newValue, min));
-        return this;
     }
 
     putPush<TValue>(
         token: ContextToken<Array<TValue>>,
         ...values: Array<NoInfer<TValue>>
-    ): IContext {
+    ): void {
         const prevArr = this.get(token);
         if (prevArr === null) {
             this.add(token, values);
-            return this;
+            return;
         }
         this.update(token, [...prevArr, ...values]);
-        return this;
     }
 
-    update<TValue>(
-        token: ContextToken<TValue>,
-        value: NoInfer<TValue>,
-    ): IContext {
+    update<TValue>(token: ContextToken<TValue>, value: NoInfer<TValue>): void {
         if (this.exists(token)) {
             this.put(token, value);
         }
-        return this;
     }
 
     updateIncrement(
         token: ContextToken<number>,
         settings: IncrementSettings = {},
-    ): IContext {
+    ): void {
         const { nbr = 1, max = null } = settings;
         const value = this.get(token);
         if (value === null) {
-            return this;
+            return;
         }
         const newValue = value + nbr;
         this.update(token, max === null ? newValue : Math.min(newValue, max));
-        return this;
     }
 
     updateDecrement(
         token: ContextToken<number>,
         settings: DecrementSettings = {},
-    ): IContext {
+    ): void {
         const { nbr = 1, min = null } = settings;
         const value = this.get(token);
         if (value === null) {
-            return this;
+            return;
         }
         const newValue = value - nbr;
         this.update(token, min === null ? newValue : Math.max(newValue, min));
-        return this;
     }
 
     updatePush<TValue>(
         token: ContextToken<Array<TValue>>,
         ...values: Array<NoInfer<TValue>>
-    ): IContext {
+    ): void {
         const prevArr = this.get(token);
         if (prevArr === null) {
-            return this;
+            return;
         }
         this.update(token, [...prevArr, ...values]);
-        return this;
     }
 
-    remove<TValue>(token: ContextToken<TValue>): IContext {
+    remove<TValue>(token: ContextToken<TValue>): void {
         this.#map.remove(token);
-        return this;
     }
 
     when(
         condition: Lazyable<boolean>,
         ...invocables: Array<WhenInvocable>
-    ): IContext {
+    ): void {
         if (resolveLazyable(condition)) {
             for (const invocable of invocables) {
                 callInvocable(invocable, this);
             }
         }
-        return this;
     }
 }

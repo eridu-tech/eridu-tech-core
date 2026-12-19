@@ -332,7 +332,10 @@ describe(
                 const token = contextToken<string>("name");
 
                 const httpReq = TestHttpReqBuilder.create("/test")
-                    .updateContext((context) => context.put(token, "Ada"))
+                    .updateContext((context) => {
+                        context.put(token, "Ada");
+                        return context;
+                    })
                     .build();
 
                 expect(httpReq.context.get(token)).toBe("Ada");
@@ -342,8 +345,14 @@ describe(
                 const ageToken = contextToken<number>("age");
 
                 const httpReq = TestHttpReqBuilder.create("/test")
-                    .updateContext((context) => context.put(nameToken, "Ada"))
-                    .updateContext((context) => context.put(ageToken, 30))
+                    .updateContext((context) => {
+                        context.put(nameToken, "Ada");
+                        return context;
+                    })
+                    .updateContext((context) => {
+                        context.put(ageToken, 30);
+                        return context;
+                    })
                     .build();
 
                 expect(httpReq.context.get(nameToken)).toBe("Ada");
@@ -353,11 +362,15 @@ describe(
                 const token = contextToken<string>("name");
 
                 const base = TestHttpReqBuilder.create("/test").updateContext(
-                    (context) => context.put(token, "Ada"),
+                    (context) => {
+                        context.put(token, "Ada");
+                        return context;
+                    },
                 );
-                const extended = base.updateContext((context) =>
-                    context.put(token, "Grace"),
-                );
+                const extended = base.updateContext((context) => {
+                    context.put(token, "Grace");
+                    return context;
+                });
 
                 expect(base.build().context.get(token)).toBe("Ada");
                 expect(extended.build().context.get(token)).toBe("Grace");
@@ -369,7 +382,8 @@ describe(
                 TestHttpReqBuilder.create("/test")
                     .updateContext((context) => {
                         contexts.push(context);
-                        return context.put(token, "Ada");
+                        context.put(token, "Ada");
+                        return context;
                     })
                     .updateContext((context) => {
                         contexts.push(context);

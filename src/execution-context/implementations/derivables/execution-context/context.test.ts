@@ -24,7 +24,8 @@ describe(
             test("Should yield a token and its value for each entry", () => {
                 const nameToken = contextToken<string>("name");
                 const ageToken = contextToken<number>("age");
-                context.put(nameToken, "Ada").put(ageToken, 30);
+                context.put(nameToken, "Ada");
+                context.put(ageToken, 30);
 
                 expect([...context]).toEqual([
                     [nameToken, "Ada"],
@@ -35,7 +36,8 @@ describe(
             test("Should skip removed entries", () => {
                 const nameToken = contextToken<string>("name");
                 const ageToken = contextToken<number>("age");
-                context.put(nameToken, "Ada").put(ageToken, 30);
+                context.put(nameToken, "Ada");
+                context.put(ageToken, 30);
                 context.remove(ageToken);
 
                 expect([...context]).toEqual([[nameToken, "Ada"]]);
@@ -50,7 +52,8 @@ describe(
             test("Should yield tokens in insertion order", () => {
                 const nameToken = contextToken<string>("name");
                 const ageToken = contextToken<number>("age");
-                context.put(nameToken, "Ada").put(ageToken, 30);
+                context.put(nameToken, "Ada");
+                context.put(ageToken, 30);
 
                 expect([...context.keys()]).toEqual([nameToken, ageToken]);
             });
@@ -58,7 +61,8 @@ describe(
             test("Should skip removed entries", () => {
                 const nameToken = contextToken<string>("name");
                 const ageToken = contextToken<number>("age");
-                context.put(nameToken, "Ada").put(ageToken, 30);
+                context.put(nameToken, "Ada");
+                context.put(ageToken, 30);
                 context.remove(ageToken);
 
                 expect([...context.keys()]).toEqual([nameToken]);
@@ -73,7 +77,8 @@ describe(
             test("Should yield values in insertion order", () => {
                 const nameToken = contextToken<string>("name");
                 const ageToken = contextToken<number>("age");
-                context.put(nameToken, "Ada").put(ageToken, 30);
+                context.put(nameToken, "Ada");
+                context.put(ageToken, 30);
 
                 expect([...context.values()]).toEqual(["Ada", 30]);
             });
@@ -81,7 +86,8 @@ describe(
             test("Should skip removed entries", () => {
                 const nameToken = contextToken<string>("name");
                 const ageToken = contextToken<number>("age");
-                context.put(nameToken, "Ada").put(ageToken, 30);
+                context.put(nameToken, "Ada");
+                context.put(ageToken, 30);
                 context.remove(ageToken);
 
                 expect([...context.values()]).toEqual(["Ada"]);
@@ -305,14 +311,6 @@ describe(
                 expect(context.get(token)).toBe("existing");
             });
 
-            test("Should return the context for chaining", () => {
-                const token = contextToken<string>("key");
-
-                const result = context.add(token, "value");
-
-                expect(result).toBe(context);
-            });
-
             test("Should work with various types", () => {
                 const stringToken = contextToken<string>("string");
                 const numberToken = contextToken<number>("number");
@@ -344,14 +342,6 @@ describe(
                 context.put(token, "new");
 
                 expect(context.get(token)).toBe("new");
-            });
-
-            test("Should return the context for chaining", () => {
-                const token = contextToken<string>("key");
-
-                const result = context.put(token, "value");
-
-                expect(result).toBe(context);
             });
         });
 
@@ -398,14 +388,6 @@ describe(
                 context.putIncrement(token, { max: 10, nbr: 1 });
 
                 expect(context.get(token)).toBe(10);
-            });
-
-            test("Should return the context for chaining", () => {
-                const token = contextToken<number>("count");
-
-                const result = context.putIncrement(token);
-
-                expect(result).toBe(context);
             });
 
             test("Should use default initialValue of 0 when not specified", () => {
@@ -512,14 +494,6 @@ describe(
                 expect(context.get(token)).toBe(0);
             });
 
-            test("Should return the context for chaining", () => {
-                const token = contextToken<number>("count");
-
-                const result = context.putDecrement(token);
-
-                expect(result).toBe(context);
-            });
-
             test("Should decrement with no min constraint", () => {
                 const token = contextToken<number>("count");
                 context.put(token, 10);
@@ -605,14 +579,6 @@ describe(
 
                 expect(context.get(token)).toEqual(["hello"]);
             });
-
-            test("Should return the context for chaining", () => {
-                const token = contextToken<Array<number>>("items");
-
-                const result = context.putPush(token, 1);
-
-                expect(result).toBe(context);
-            });
         });
 
         describe("method: update", () => {
@@ -631,15 +597,6 @@ describe(
                 context.update(token, "value");
 
                 expect(context.get(token)).toBeNull();
-            });
-
-            test("Should return the context for chaining", () => {
-                const token = contextToken<string>("key");
-                context.put(token, "value");
-
-                const result = context.update(token, "new");
-
-                expect(result).toBe(context);
             });
         });
 
@@ -677,15 +634,6 @@ describe(
                 context.updateIncrement(token, { max: 10 });
 
                 expect(context.get(token)).toBe(10);
-            });
-
-            test("Should return the context for chaining", () => {
-                const token = contextToken<number>("count");
-                context.put(token, 5);
-
-                const result = context.updateIncrement(token);
-
-                expect(result).toBe(context);
             });
 
             test("Should cap value to max when incrementing brings it to exactly max", () => {
@@ -770,15 +718,6 @@ describe(
                 expect(context.get(token)).toBe(0);
             });
 
-            test("Should return the context for chaining", () => {
-                const token = contextToken<number>("count");
-                context.put(token, 5);
-
-                const result = context.updateDecrement(token);
-
-                expect(result).toBe(context);
-            });
-
             test("Should cap value to min when decrementing brings it to exactly min", () => {
                 const token = contextToken<number>("count");
                 context.put(token, 1);
@@ -851,15 +790,6 @@ describe(
 
                 expect(context.get(token)).toEqual(["a", "b"]);
             });
-
-            test("Should return the context for chaining", () => {
-                const token = contextToken<Array<number>>("items");
-                context.put(token, [1]);
-
-                const result = context.updatePush(token, 2);
-
-                expect(result).toBe(context);
-            });
         });
 
         describe("method: remove", () => {
@@ -876,16 +806,9 @@ describe(
             test("Should not throw when removing a non-existent token", () => {
                 const token = contextToken<string>("nonexistent");
 
-                expect(() => context.remove(token)).not.toThrow();
-            });
-
-            test("Should return the context for chaining", () => {
-                const token = contextToken<string>("key");
-                context.put(token, "value");
-
-                const result = context.remove(token);
-
-                expect(result).toBe(context);
+                expect(() => {
+                    context.remove(token);
+                }).not.toThrow();
             });
 
             test("Should remove only the specified token", () => {
@@ -968,18 +891,6 @@ describe(
 
                 expect(context.get(token)).toBe(2);
             });
-
-            test("Should return the context for chaining", () => {
-                const result = context.when(true, (ctx) => ctx);
-
-                expect(result).toBe(context);
-            });
-
-            test("Should return the context even when condition is false", () => {
-                const result = context.when(false, (ctx) => ctx);
-
-                expect(result).toBe(context);
-            });
         });
 
         describe("integration: method chaining", () => {
@@ -988,12 +899,11 @@ describe(
                 const token2 = contextToken<number>("count");
                 const token3 = contextToken<Array<string>>("items");
 
-                context
-                    .put(token1, "test")
-                    .put(token2, 5)
-                    .putPush(token3, "a", "b")
-                    .update(token2, 10)
-                    .updatePush(token3, "c");
+                context.put(token1, "test");
+                context.put(token2, 5);
+                context.putPush(token3, "a", "b");
+                context.update(token2, 10);
+                context.updatePush(token3, "c");
 
                 expect(context.get(token1)).toBe("test");
                 expect(context.get(token2)).toBe(10);
@@ -1006,22 +916,22 @@ describe(
                     contextToken<Array<string>>("activeUsers");
                 const maxUsersToken = contextToken<number>("maxUsers");
 
-                context
-                    .put(maxUsersToken, 100)
-                    .put(userCountToken, 0)
-                    .put(activeUsersToken, [])
-                    .when(context.getOrFail(maxUsersToken) > 0, (ctx) =>
-                        ctx
-                            .putIncrement(userCountToken)
-                            .putPush(activeUsersToken, "user1"),
-                    )
-                    .when(
-                        () => context.getOrFail(userCountToken) < 10,
-                        (ctx) =>
-                            ctx
-                                .putIncrement(userCountToken)
-                                .putPush(activeUsersToken, "user2"),
-                    );
+                context.put(maxUsersToken, 100);
+                context.put(userCountToken, 0);
+                context.put(activeUsersToken, []);
+                context.when(context.getOrFail(maxUsersToken) > 0, (ctx) => {
+                    ctx.putIncrement(userCountToken);
+                    ctx.putPush(activeUsersToken, "user1");
+                    return ctx;
+                });
+                context.when(
+                    () => context.getOrFail(userCountToken) < 10,
+                    (ctx) => {
+                        ctx.putIncrement(userCountToken);
+                        ctx.putPush(activeUsersToken, "user2");
+                        return ctx;
+                    },
+                );
 
                 expect(context.get(userCountToken)).toBe(2);
                 expect(context.get(activeUsersToken)).toEqual([

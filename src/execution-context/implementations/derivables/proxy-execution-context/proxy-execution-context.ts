@@ -125,71 +125,68 @@ export class ProxyExecutionContext implements IExecutionContext {
         return this.#resolve().getOrFail(token);
     }
 
-    add<TValue>(token: ContextToken<TValue>, value: NoInfer<TValue>): IContext {
-        return this.#resolve().add(token, value);
+    add<TValue>(token: ContextToken<TValue>, value: NoInfer<TValue>): void {
+        this.#resolve().add(token, value);
     }
 
-    put<TValue>(token: ContextToken<TValue>, value: NoInfer<TValue>): IContext {
-        return this.#resolve().put(token, value);
+    put<TValue>(token: ContextToken<TValue>, value: NoInfer<TValue>): void {
+        this.#resolve().put(token, value);
     }
 
     putIncrement(
         token: ContextToken<number>,
         settings?: PutIncrementSettings,
-    ): IContext {
-        return this.#resolve().putIncrement(token, settings);
+    ): void {
+        this.#resolve().putIncrement(token, settings);
     }
 
     putDecrement(
         token: ContextToken<number>,
         settings?: PutDecrementSettings,
-    ): IContext {
-        return this.#resolve().putDecrement(token, settings);
+    ): void {
+        this.#resolve().putDecrement(token, settings);
     }
 
     putPush<TValue>(
         token: ContextToken<Array<TValue>>,
         ...values: Array<NoInfer<TValue>>
-    ): IContext {
-        return this.#resolve().putPush(token, ...values);
+    ): void {
+        this.#resolve().putPush(token, ...values);
     }
 
-    update<TValue>(
-        token: ContextToken<TValue>,
-        value: NoInfer<TValue>,
-    ): IContext {
-        return this.#resolve().update(token, value);
+    update<TValue>(token: ContextToken<TValue>, value: NoInfer<TValue>): void {
+        this.#resolve().update(token, value);
     }
 
     updateIncrement(
         token: ContextToken<number>,
         settings?: IncrementSettings,
-    ): IContext {
-        return this.#resolve().updateIncrement(token, settings);
+    ): void {
+        this.#resolve().updateIncrement(token, settings);
     }
 
     updateDecrement(
         token: ContextToken<number>,
         settings?: DecrementSettings,
-    ): IContext {
-        return this.#resolve().updateDecrement(token, settings);
+    ): void {
+        this.#resolve().updateDecrement(token, settings);
     }
 
     updatePush<TValue>(
         token: ContextToken<Array<TValue>>,
         ...values: Array<NoInfer<TValue>>
-    ): IContext {
-        return this.#resolve().updatePush(token, ...values);
+    ): void {
+        this.#resolve().updatePush(token, ...values);
     }
 
-    remove<TValue>(token: ContextToken<TValue>): IContext {
-        return this.#resolve().remove(token);
+    remove<TValue>(token: ContextToken<TValue>): void {
+        this.#resolve().remove(token);
     }
 
     when(
         condition: Lazyable<boolean>,
         ...invocables: Array<Invocable<[context: IContext], IContext>>
-    ): IContext {
-        return this.#resolve().when(condition, ...invocables);
+    ): void {
+        this.#resolve().when(condition, ...invocables);
     }
 }

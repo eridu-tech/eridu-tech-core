@@ -104,72 +104,69 @@ export class ExecutionContext implements IExecutionContext {
         return this.#current.getOrFail(token);
     }
 
-    add<TValue>(token: ContextToken<TValue>, value: NoInfer<TValue>): IContext {
-        return this.#current.add(token, value);
+    add<TValue>(token: ContextToken<TValue>, value: NoInfer<TValue>): void {
+        this.#current.add(token, value);
     }
 
-    put<TValue>(token: ContextToken<TValue>, value: NoInfer<TValue>): IContext {
-        return this.#current.put(token, value);
+    put<TValue>(token: ContextToken<TValue>, value: NoInfer<TValue>): void {
+        this.#current.put(token, value);
     }
 
     putIncrement(
         token: ContextToken<number>,
         settings?: PutIncrementSettings,
-    ): IContext {
-        return this.#current.putIncrement(token, settings);
+    ): void {
+        this.#current.putIncrement(token, settings);
     }
 
     putDecrement(
         token: ContextToken<number>,
         settings?: PutDecrementSettings,
-    ): IContext {
-        return this.#current.putDecrement(token, settings);
+    ): void {
+        this.#current.putDecrement(token, settings);
     }
 
     putPush<TValue>(
         token: ContextToken<Array<TValue>>,
         ...values: Array<NoInfer<TValue>>
-    ): IContext {
-        return this.#current.putPush(token, ...values);
+    ): void {
+        this.#current.putPush(token, ...values);
     }
 
-    update<TValue>(
-        token: ContextToken<TValue>,
-        value: NoInfer<TValue>,
-    ): IContext {
-        return this.#current.update(token, value);
+    update<TValue>(token: ContextToken<TValue>, value: NoInfer<TValue>): void {
+        this.#current.update(token, value);
     }
 
     updateIncrement(
         token: ContextToken<number>,
         settings?: IncrementSettings,
-    ): IContext {
-        return this.#current.updateIncrement(token, settings);
+    ): void {
+        this.#current.updateIncrement(token, settings);
     }
 
     updateDecrement(
         token: ContextToken<number>,
         settings?: DecrementSettings,
-    ): IContext {
-        return this.#current.updateDecrement(token, settings);
+    ): void {
+        this.#current.updateDecrement(token, settings);
     }
 
     updatePush<TValue>(
         token: ContextToken<Array<TValue>>,
         ...values: Array<NoInfer<TValue>>
-    ): IContext {
-        return this.#current.updatePush(token, ...values);
+    ): void {
+        this.#current.updatePush(token, ...values);
     }
 
-    remove<TValue>(token: ContextToken<TValue>): IContext {
-        return this.#current.remove(token);
+    remove<TValue>(token: ContextToken<TValue>): void {
+        this.#current.remove(token);
     }
 
     when(
         condition: Lazyable<boolean>,
         ...invocables: Array<Invocable<[context: IContext], IContext>>
-    ): IContext {
-        return this.#current.when(condition, ...invocables);
+    ): void {
+        this.#current.when(condition, ...invocables);
     }
 
     isInScope(): boolean {

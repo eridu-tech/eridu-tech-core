@@ -277,7 +277,7 @@ export type IWritableContext = {
      * @param value - The value to add
      * @returns This context instance for method chaining
      */
-    add<TValue>(token: ContextToken<TValue>, value: NoInfer<TValue>): IContext;
+    add<TValue>(token: ContextToken<TValue>, value: NoInfer<TValue>): void;
 
     /**
      * Puts a value into the context, creating or overwriting any existing value.
@@ -290,7 +290,7 @@ export type IWritableContext = {
      * @param value - The value to store
      * @returns This context instance for method chaining
      */
-    put<TValue>(token: ContextToken<TValue>, value: NoInfer<TValue>): IContext;
+    put<TValue>(token: ContextToken<TValue>, value: NoInfer<TValue>): void;
 
     /**
      * Puts a numeric value in the context and increments it.
@@ -306,7 +306,7 @@ export type IWritableContext = {
     putIncrement(
         token: ContextToken<number>,
         settings?: PutIncrementSettings,
-    ): IContext;
+    ): void;
 
     /**
      * Puts a numeric value in the context and decrements it.
@@ -322,7 +322,7 @@ export type IWritableContext = {
     putDecrement(
         token: ContextToken<number>,
         settings?: PutDecrementSettings,
-    ): IContext;
+    ): void;
 
     /**
      * Puts an array into the context and pushes values to it.
@@ -339,7 +339,7 @@ export type IWritableContext = {
     putPush<TValue>(
         token: ContextToken<Array<TValue>>,
         ...values: NoInfer<Array<TValue>>
-    ): IContext;
+    ): void;
 
     /**
      * Updates an existing context value only if it already exists.
@@ -352,10 +352,7 @@ export type IWritableContext = {
      * @param value - The new value
      * @returns This context instance for method chaining
      */
-    update<TValue>(
-        token: ContextToken<TValue>,
-        value: NoInfer<TValue>,
-    ): IContext;
+    update<TValue>(token: ContextToken<TValue>, value: NoInfer<TValue>): void;
 
     /**
      * Updates an existing numeric value in the context by incrementing it.
@@ -370,7 +367,7 @@ export type IWritableContext = {
     updateIncrement(
         token: ContextToken<number>,
         settings?: IncrementSettings,
-    ): IContext;
+    ): void;
 
     /**
      * Updates an existing numeric value in the context by decrementing it.
@@ -385,7 +382,7 @@ export type IWritableContext = {
     updateDecrement(
         token: ContextToken<number>,
         settings?: DecrementSettings,
-    ): IContext;
+    ): void;
 
     /**
      * Updates an existing array in the context by pushing values to it.
@@ -401,7 +398,7 @@ export type IWritableContext = {
     updatePush<TValue>(
         token: ContextToken<Array<TValue>>,
         ...values: Array<NoInfer<TValue>>
-    ): IContext;
+    ): void;
 
     /**
      * Removes a value from the context.
@@ -413,7 +410,7 @@ export type IWritableContext = {
      * @param token - Token representing the context key to remove
      * @returns This context instance for method chaining
      */
-    remove<TValue>(token: ContextToken<TValue>): IContext;
+    remove<TValue>(token: ContextToken<TValue>): void;
 
     /**
      * Conditionally applies one or more operations to the context.
@@ -429,7 +426,7 @@ export type IWritableContext = {
     when(
         condition: Lazyable<boolean>,
         ...invocables: Array<WhenInvocable>
-    ): IContext;
+    ): void;
 };
 
 /**
@@ -459,8 +456,6 @@ export type IContext = IReadableContext & IWritableContext;
 export type IExecutionContextBase = {
     /**
      * Checks whether the execution context is currently active.
-     *
-     * Equivalent to checking that {@link scopeDepth} is greater than `0`.
      *
      * @returns `true` when inside a scope, otherwise `false`
      */
