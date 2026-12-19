@@ -24,23 +24,22 @@ export type WithCacheJitterSettings = {
     defaultJitter?: number;
 
     /**
+     * Returns a random number between 0 and 1. Intended for tests.
+     *
      * @internal
      */
     internalMathRandom?: () => number;
 };
 
 /**
- * Creates a plugin that adds random jitter to TTL values on cache `add` and
- * `put` operations.
+ * Creates a plugin that adds random jitter to TTL values on cache `put` and
+ * `getOrPut` operations. A `null` TTL is left unchanged.
  *
  * Applying jitter to TTLs helps prevent cache stampedes / thundering-herd
  * problems by staggering the expiration times of cache entries that were
  * originally created with the same TTL.
  *
  * @param settings - Configuration for the jitter behaviour.
- * @param settings.defaultJitter - The jitter factor as a ratio of the original
- *                                 TTL (e.g., `0.2` means 20 %).
- *                                 @default 0.2
  * @returns A middleware plugin that wraps an `ICacheAdapter`.
  *
  * IMPORT_PATH: `"eridu-tech/cache/plugins"`

@@ -28,7 +28,7 @@ import type {
 
 /**
  * Configuration for `MongodbCacheAdapter`.
- * Requires a MongoDB `Db` instance and a serde for serialising cache values to strings.
+ * Requires a MongoDB `Db` instance and a serde for serializing cache values to strings.
  *
  * IMPORT_PATH: `"eridu-tech/cache/mongodb-cache-adapter"`
  * @group Adapters
@@ -59,18 +59,40 @@ export type MongodbCacheAdapterSettings = {
 };
 
 /**
+ * Document shape of a cache entry in the MongoDB collection.
+ *
  * IMPORT_PATH: `"eridu-tech/cache/mongodb-cache-adapter"`
  * @group Adapters
  */
 export type MongodbCacheEntryDocument = {
+    /**
+     * The MongoDB document id.
+     */
     _id: ObjectId;
+
+    /**
+     * The cache key.
+     */
     key: string;
+
+    /**
+     * The serialized cache value.
+     */
     value: number | string;
+
+    /**
+     * The expiration date, or `null` when the entry never expires.
+     */
     expiration: Date | null;
 };
 
 /**
- * To utilize the `MongodbCacheAdapter`, you must install the [`"mongodb"`](https://www.npmjs.com/package/mongodb) package and supply a {@link ISerde | `ISerde`}, with an adapter like {@link SuperJsonSerde | `SuperJsonSerde`}.
+ * MongoDB-backed cache adapter that stores cache entries in a collection.
+ *
+ * To use it, install the [`"mongodb"`](https://www.npmjs.com/package/mongodb) package
+ * and supply an {@link ISerde | `ISerde`}, such as `SuperJsonSerde`.
+ * Call `init()` before using the adapter to create the unique key index and the
+ * expiration TTL index; `deInit()` drops the collection.
  *
  * IMPORT_PATH: `"eridu-tech/cache/mongodb-cache-adapter"`
  * @group Adapters
@@ -103,8 +125,8 @@ export class MongodbCacheAdapter<TType = unknown>
     }
 
     /**
-     * Creates all related indexes.
-     * Note the `init` method needs to be called once before using the adapter.
+     * Creates the unique key index and the expiration TTL index.
+     * The `init` method must be called once before using the adapter.
      */
     async init(): Promise<void> {
         await this.#collection.createIndex(
@@ -121,8 +143,8 @@ export class MongodbCacheAdapter<TType = unknown>
     }
 
     /**
-     * Removes the collection where the cache values are stored and all it's related indexes.
-     * Note all cache data will be removed.
+     * Drops the collection where cache entries are stored and its indexes.
+     * All cache data will be removed.
      */
     async deInit(): Promise<void> {
         await this.#collection.drop();

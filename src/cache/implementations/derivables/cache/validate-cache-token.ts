@@ -8,6 +8,9 @@ import { validateSync } from "@/utilities/_module-exports.js";
 import type { CacheTokenAware } from "@/cache/contracts/_module-exports.js";
 
 /**
+ * Validates `value` with the token schema when one is present and the value is
+ * not `null`, returning the possibly transformed schema output.
+ *
  * @internal
  */
 export function validateCacheToken<TType>(

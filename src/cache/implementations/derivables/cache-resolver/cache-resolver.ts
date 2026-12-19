@@ -24,6 +24,11 @@ import type {
 } from "@/utilities/_module-exports.js";
 
 /**
+ * Named registry of cache adapters.
+ *
+ * @typeParam TAdapters - The adapter aliases.
+ * @typeParam TType - The type of the cached values.
+ *
  * IMPORT_PATH: `"eridu-tech/cache"`
  * @group Derivables
  */
@@ -33,8 +38,8 @@ export type CacheAdapters<
 > = Partial<Record<TAdapters, ICacheAdapter<TType>>>;
 
 /**
- * Configuration for `CacheResolver`.
- * Registers named cache adapters with optional schema validation and designates a default.
+ * Settings for `CacheResolver`.
+ * Registers named cache adapters and optionally designates a default.
  *
  * IMPORT_PATH: `"eridu-tech/cache"`
  * @group Derivables
@@ -49,12 +54,19 @@ export type CacheResolverSettings<
     adapters: CacheAdapters<TAdapters, TType>;
 
     /**
-     * The alias of the adapter to use when none is explicitly specified. Must be a key in the `adapters` map.
+     * The alias of the adapter used when none is explicitly specified.
+     * Must be a key in `adapters`; when omitted, calling `use()` without a
+     * name throws `DefaultAdapterNotDefinedError`.
      */
     defaultAdapter?: NoInfer<TAdapters>;
 };
 
 /**
+ * Cache resolver that creates one `Cache` per registered adapter during
+ * `init()` and delegates cache operations to the default adapter.
+ *
+ * Call `init()` before `use()` or any cache method.
+ *
  * IMPORT_PATH: `"eridu-tech/cache"`
  * @group Derivables
  */
@@ -69,6 +81,9 @@ export class CacheResolver<TAdapters extends string = string, TType = unknown>
 
     readonly #factories = {} as Partial<Record<TAdapters, Cache>>;
 
+    /**
+     * Creates a `Cache` instance for each registered adapter.
+     */
     init(): void {
         const { adapters, ...rest } = this.#settings;
         for (const adapterName in adapters) {

@@ -5,6 +5,9 @@ import { cacheLua } from "@/cache/implementations/adapters/redis-cache-adapter/l
 import { cacheStorageLua } from "@/cache/implementations/adapters/redis-cache-adapter/lua/cache-storage-lua.js";
 
 /**
+ * Lua source that combines the cache storage and cache implementations and
+ * exposes the `cacheFactory` helper.
+ *
  * @internal
  */
 export const cacheFactoryLua = `

@@ -63,7 +63,9 @@ type ContainerListenerEntry = {
 /**
  * Adapter-based DI container.
  *
- * Delegates registration and resolution to the configured adapter.
+ * Registers services with fresh tokens, delegates storage and instantiation to
+ * the configured adapter, and manages lifecycle listeners and forbidden
+ * dependencies. `init()` and `deInit()` are idempotent.
  *
  * IMPORT_PATH: `"eridu-tech/di"`
  * @group Derivables

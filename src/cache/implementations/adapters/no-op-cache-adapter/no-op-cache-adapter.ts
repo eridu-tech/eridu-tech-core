@@ -9,8 +9,12 @@ import type {
 } from "@/cache/contracts/_module-exports.js";
 
 /**
- * The `NoOpCacheAdapter` will do nothing and is used for easily mocking {@link ICache | `ICache`} for testing.
+ * A no-op `ICacheAdapter` that stores nothing.
  *
+ * Useful for tests and for disabling caching. Reads always miss and writes are
+ * ignored.
+ *
+ * @typeParam TType - The type of the cached values.
  *
  * IMPORT_PATH: `"eridu-tech/cache/no-op-cache-adapter"`
  * @group Adapters

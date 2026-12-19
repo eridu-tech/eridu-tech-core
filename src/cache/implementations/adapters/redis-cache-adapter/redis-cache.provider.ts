@@ -14,7 +14,8 @@ import type {
 /**
  * Settings for {@link redisCacheProvider}.
  *
- * The `database` setting is a DI token resolved from the container.
+ * The `database` and `serde` settings are DI tokens resolved from the
+ * container.
  *
  * @typeParam TType - The type of the cached values.
  *

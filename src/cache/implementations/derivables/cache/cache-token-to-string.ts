@@ -7,6 +7,8 @@ import { resolveCacheTokenAware } from "@/cache/implementations/derivables/cache
 import type { CacheTokenAware } from "@/cache/contracts/_module-exports.js";
 
 /**
+ * Extracts the string key from a plain key or a `CacheToken`.
+ *
  * @internal
  */
 export function cacheTokenToString<TType>(

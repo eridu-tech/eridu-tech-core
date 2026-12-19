@@ -26,7 +26,7 @@ export type CacheToken<TType = unknown> = {
     readonly cacheKey: string;
 
     /**
-     * Validates values stored under `cacheKey`.
+     * Optional schema used to validate values returned for `cacheKey`.
      */
     readonly schema?: StandardSchemaV1<TType>;
 
@@ -51,7 +51,8 @@ export type CacheTokenAware<TType = unknown> = string | CacheToken<TType>;
  *
  * @typeParam TType - The type of the value stored under the key.
  * @param key - The cache key string.
- * @returns The key as a {@link CacheTokenAware} for `TType`.
+ * @param schema - Optional schema used to validate values returned for this key.
+ * @returns A new {@link CacheToken} for `key`.
  *
  * IMPORT_PATH: `"eridu-tech/cache/contracts"`
  * @group Contracts
@@ -68,8 +69,6 @@ export function cacheToken<TType>(
 
 /**
  * Read-only cache contract.
- *
- * @typeParam TSchema - Union of all value types the cache can hold.
  *
  * IMPORT_PATH: `"eridu-tech/cache/contracts"`
  * @group Contracts
@@ -107,7 +106,6 @@ export type IReadableCache = {
      * Returns `true` when `key` exists and has not expired.
      *
      * @throws {UnableToGetCacheError} When the adapter fails.
-     * @throws {ValidationError} When the schema rejects the value.
      */
     exists(key: CacheTokenAware): Promise<boolean>;
 
@@ -115,7 +113,6 @@ export type IReadableCache = {
      * Returns `true` when `key` is missing or expired.
      *
      * @throws {UnableToGetCacheError} When the adapter fails.
-     * @throws {ValidationError} When the schema rejects the value.
      */
     missing(key: CacheTokenAware): Promise<boolean>;
 };
@@ -146,8 +143,6 @@ export type GetOrPutSettings = {
 /**
  * Writable cache contract.
  *
- * @typeParam TSchema - Union of all value types the cache can hold.
- *
  * IMPORT_PATH: `"eridu-tech/cache/contracts"`
  * @group Contracts
  */
@@ -155,10 +150,11 @@ export type IWritableCache = {
     /**
      * Stores `value` under `key`, replacing any existing entry.
      *
+     * The token schema, when present, is not applied on write.
+     *
      * @param ttl - `null` means the entry never expires.
      *
      * @throws {UnableToPutCacheError} When the adapter fails.
-     * @throws {ValidationError} When the schema rejects the value.
      */
     put<TType>(
         key: CacheTokenAware<TType>,
@@ -170,7 +166,8 @@ export type IWritableCache = {
      * Returns the value for `key`, or stores and returns `defaultValue` on a miss.
      *
      * Function defaults acquire a lock around the miss, so they can also throw
-     * the lock errors below.
+     * the lock errors below. Cached values read through a key with a schema are
+     * validated with that schema.
      *
      * @param settings - TTL and locking behavior for the write.
      *
@@ -211,9 +208,7 @@ export type IWritableCache = {
 };
 
 /**
- * Full cache contract combining read/write access with schema validation.
- *
- * @typeParam TSchema - Union of all value types the cache can hold.
+ * Full cache contract combining readable and writable cache operations.
  *
  * IMPORT_PATH: `"eridu-tech/cache/contracts"`
  * @group Contracts

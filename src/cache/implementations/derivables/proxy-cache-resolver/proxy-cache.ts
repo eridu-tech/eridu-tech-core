@@ -12,6 +12,9 @@ import type { ITimeSpan } from "@/time-span/contracts/_module-exports.js";
 import type { AsyncLazyable, OneOrMore } from "@/utilities/_module-exports.js";
 
 /**
+ * Cache bound to an adapter name that resolves the current `ICacheResolver`
+ * from the settings callback on every operation.
+ *
  * @internal
  */
 export class ProxyCache<TAdapters extends string = string> implements ICache {

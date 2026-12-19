@@ -1,5 +1,5 @@
 /**
- * @module Serde
+ * @module Cache
  */
 
 import {
@@ -10,6 +10,9 @@ import {
 import type { ISerde } from "@/serde/contracts/_module-exports.js";
 
 /**
+ * Adapts a string serde for MongoDB cache storage: finite numbers are stored
+ * as numbers, and all other values are delegated to the wrapped serde.
+ *
  * @internal
  */
 export class MongodbCacheAdapterSerde implements ISerde<string | number> {

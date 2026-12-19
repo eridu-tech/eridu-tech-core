@@ -12,6 +12,12 @@ import type { InferInstance } from "@/utilities/_module-exports.js";
  * @group Errors
  */
 export class KeyNotFoundCacheError extends Error {
+    /**
+     * Creates a new `KeyNotFoundCacheError` for the given key.
+     *
+     * @param key - The missing or expired cache key.
+     * @param cause - The underlying error, if any.
+     */
     static create(key: string, cause?: unknown): KeyNotFoundCacheError {
         return new KeyNotFoundCacheError(
             key,
@@ -44,6 +50,12 @@ export class KeyNotFoundCacheError extends Error {
  * @group Errors
  */
 export class UnableToGetCacheError extends Error {
+    /**
+     * Creates a new `UnableToGetCacheError` for the given key.
+     *
+     * @param key - The cache key that could not be read.
+     * @param cause - The underlying adapter error, if any.
+     */
     static create(key: string, cause?: unknown): UnableToGetCacheError {
         return new UnableToGetCacheError(
             key,
@@ -76,6 +88,12 @@ export class UnableToGetCacheError extends Error {
  * @group Errors
  */
 export class UnableToPutCacheError extends Error {
+    /**
+     * Creates a new `UnableToPutCacheError` for the given key.
+     *
+     * @param key - The cache key that could not be written.
+     * @param cause - The underlying adapter error, if any.
+     */
     static create(key: string, cause?: unknown): UnableToPutCacheError {
         return new UnableToPutCacheError(
             key,
@@ -108,6 +126,12 @@ export class UnableToPutCacheError extends Error {
  * @group Errors
  */
 export class UnableToRemoveManyCacheError extends Error {
+    /**
+     * Creates a new `UnableToRemoveManyCacheError` for the given keys.
+     *
+     * @param keys - The cache keys that could not be removed.
+     * @param cause - The underlying adapter error, if any.
+     */
     static create(
         keys: Array<string>,
         cause?: unknown,
@@ -143,6 +167,12 @@ export class UnableToRemoveManyCacheError extends Error {
  * @group Errors
  */
 export class UnableToRemoveByPrefixCacheError extends Error {
+    /**
+     * Creates a new `UnableToRemoveByPrefixCacheError` for the given prefix.
+     *
+     * @param prefix - The key prefix that could not be removed.
+     * @param cause - The underlying adapter error, if any.
+     */
     static create(
         prefix: string,
         cause?: unknown,
@@ -170,6 +200,8 @@ export class UnableToRemoveByPrefixCacheError extends Error {
 }
 
 /**
+ * All cache error classes.
+ *
  * IMPORT_PATH: `"eridu-tech/cache/contracts"`
  * @group Errors
  */
@@ -182,6 +214,8 @@ export const CACHE_ERRORS = {
 } as const;
 
 /**
+ * Union of all cache errors.
+ *
  * IMPORT_PATH: `"eridu-tech/cache/contracts"`
  * @group Errors
  */
