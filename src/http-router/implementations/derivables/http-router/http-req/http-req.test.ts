@@ -166,7 +166,10 @@ describe(
             test("Should preserve the context when the web request is dispatched through a router", async () => {
                 const token = contextToken<string>("USER");
                 const httpReq = HttpReq.test("/users/1")
-                    .updateContext((context) => context.add(token, "Ada"))
+                    .updateContext((context) => {
+                        context.add(token, "Ada");
+                        return context;
+                    })
                     .build();
 
                 const handler = vi.fn<HttpHandlerFn>(() => HttpRes.text("ok"));
@@ -192,7 +195,10 @@ describe(
             test("Should preserve the context for a middleware that runs before the endpoint", async () => {
                 const token = contextToken<string>("USER");
                 const httpReq = HttpReq.test("/users/1")
-                    .updateContext((context) => context.add(token, "Ada"))
+                    .updateContext((context) => {
+                        context.add(token, "Ada");
+                        return context;
+                    })
                     .build();
 
                 const middleware = vi.fn<HttpMiddlewareFn>(async ({ next }) => {
@@ -221,7 +227,10 @@ describe(
             test("Should forward the context to a middleware when a Winter TC middleware wraps the request", async () => {
                 const token = contextToken<string>("USER");
                 const httpReq = HttpReq.test("/users/1")
-                    .updateContext((context) => context.add(token, "Ada"))
+                    .updateContext((context) => {
+                        context.add(token, "Ada");
+                        return context;
+                    })
                     .build();
 
                 const wrapRequest: WinterTcMiddlewareFn = async (
@@ -256,7 +265,10 @@ describe(
             test("Should forward the context to the handler when a Winter TC middleware wraps the request", async () => {
                 const token = contextToken<string>("USER");
                 const httpReq = HttpReq.test("/users/1")
-                    .updateContext((context) => context.add(token, "Ada"))
+                    .updateContext((context) => {
+                        context.add(token, "Ada");
+                        return context;
+                    })
                     .build();
 
                 const wrapRequest: WinterTcMiddlewareFn = async (
@@ -288,7 +300,10 @@ describe(
             test("Should preserve the context for a middleware when a Winter TC middleware wraps the request", async () => {
                 const token = contextToken<string>("USER");
                 const httpReq = HttpReq.test("/users/1")
-                    .updateContext((context) => context.add(token, "Ada"))
+                    .updateContext((context) => {
+                        context.add(token, "Ada");
+                        return context;
+                    })
                     .build();
 
                 const wrapRequest: WinterTcMiddlewareFn = async (
@@ -328,7 +343,10 @@ describe(
             test("Should preserve the context for the handler when a Winter TC middleware wraps the request", async () => {
                 const token = contextToken<string>("USER");
                 const httpReq = HttpReq.test("/users/1")
-                    .updateContext((context) => context.add(token, "Ada"))
+                    .updateContext((context) => {
+                        context.add(token, "Ada");
+                        return context;
+                    })
                     .build();
 
                 const wrapRequest: WinterTcMiddlewareFn = async (

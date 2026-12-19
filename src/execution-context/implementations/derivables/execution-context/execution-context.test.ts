@@ -39,7 +39,8 @@ describe(
                 const ageToken = contextToken<number>("age");
 
                 const entries = context.run(() => {
-                    context.add(nameToken, "Ada").add(ageToken, 30);
+                    context.add(nameToken, "Ada");
+                    context.add(ageToken, 30);
                     return [...context];
                 });
 
@@ -276,7 +277,8 @@ describe(
                 const ageToken = contextToken<number>("age");
 
                 const result = context.run(() => {
-                    context.add(nameToken, "George").add(ageToken, 30);
+                    context.add(nameToken, "George");
+                    context.add(ageToken, 30);
                     return {
                         name: context.get(nameToken),
                         age: context.get(ageToken),
@@ -316,7 +318,8 @@ describe(
                 const ageToken = contextToken<number>("age");
 
                 const result = context.run(() => {
-                    context.put(nameToken, "Kevin").put(ageToken, 25);
+                    context.put(nameToken, "Kevin");
+                    context.put(ageToken, 25);
                     return {
                         name: context.get(nameToken),
                         age: context.get(ageToken),
@@ -581,7 +584,8 @@ describe(
                 const result = context.run(() => {
                     context.put(nameToken, "Nancy");
                     context.put(ageToken, 28);
-                    context.update(nameToken, "Naomi").update(ageToken, 29);
+                    context.update(nameToken, "Naomi");
+                    context.update(ageToken, 29);
                     return {
                         name: context.get(nameToken),
                         age: context.get(ageToken),
@@ -875,7 +879,10 @@ describe(
                 const token = contextToken<number>("counter");
 
                 const result = context.run(() => {
-                    context.when(true, (ctx) => ctx.put(token, 42));
+                    context.when(true, (ctx) => {
+                        ctx.put(token, 42);
+                        return ctx;
+                    });
                     return context.get(token);
                 });
 
@@ -886,7 +893,10 @@ describe(
                 const token = contextToken<number>("counter");
 
                 const result = context.run(() => {
-                    context.when(false, (ctx) => ctx.put(token, 42));
+                    context.when(false, (ctx) => {
+                        ctx.put(token, 42);
+                        return ctx;
+                    });
                     return context.get(token);
                 });
 
@@ -898,7 +908,10 @@ describe(
                 const condition = vi.fn((): boolean => true);
 
                 const result = context.run(() => {
-                    context.when(condition, (ctx) => ctx.put(token, 100));
+                    context.when(condition, (ctx) => {
+                        ctx.put(token, 100);
+                        return ctx;
+                    });
                     return context.get(token);
                 });
 
@@ -913,8 +926,14 @@ describe(
                 const result = context.run(() => {
                     context.when(
                         true,
-                        (ctx) => ctx.put(token1, 10),
-                        (ctx) => ctx.put(token2, 20),
+                        (ctx) => {
+                            ctx.put(token1, 10);
+                            return ctx;
+                        },
+                        (ctx) => {
+                            ctx.put(token2, 20);
+                            return ctx;
+                        },
                     );
 
                     return {
@@ -1990,7 +2009,8 @@ describe(
                 const token2 = contextToken<string>("key2");
 
                 const result = context.run(() => {
-                    context.put(token1, "value1").put(token2, "value2");
+                    context.put(token1, "value1");
+                    context.put(token2, "value2");
                     return {
                         key1: context.get(token1),
                         key2: context.get(token2),
@@ -2081,12 +2101,11 @@ describe(
                 const token3 = contextToken<Array<string>>("items");
 
                 const result = context.run(() => {
-                    context
-                        .put(token1, "test")
-                        .put(token2, 5)
-                        .putPush(token3, "a", "b")
-                        .update(token2, 10)
-                        .updatePush(token3, "c");
+                    context.put(token1, "test");
+                    context.put(token2, 5);
+                    context.putPush(token3, "a", "b");
+                    context.update(token2, 10);
+                    context.updatePush(token3, "c");
 
                     return {
                         name: context.get(token1),
@@ -2109,22 +2128,25 @@ describe(
                 const maxUsersToken = contextToken<number>("maxUsers");
 
                 const result = context.run(() => {
-                    context
-                        .put(maxUsersToken, 100)
-                        .put(userCountToken, 0)
-                        .put(activeUsersToken, [])
-                        .when(context.getOrFail(maxUsersToken) > 0, (ctx) =>
-                            ctx
-                                .putIncrement(userCountToken)
-                                .putPush(activeUsersToken, "user1"),
-                        )
-                        .when(
-                            () => context.getOrFail(userCountToken) < 10,
-                            (ctx) =>
-                                ctx
-                                    .putIncrement(userCountToken)
-                                    .putPush(activeUsersToken, "user2"),
-                        );
+                    context.put(maxUsersToken, 100);
+                    context.put(userCountToken, 0);
+                    context.put(activeUsersToken, []);
+                    context.when(
+                        context.getOrFail(maxUsersToken) > 0,
+                        (ctx) => {
+                            ctx.putIncrement(userCountToken);
+                            ctx.putPush(activeUsersToken, "user1");
+                            return ctx;
+                        },
+                    );
+                    context.when(
+                        () => context.getOrFail(userCountToken) < 10,
+                        (ctx) => {
+                            ctx.putIncrement(userCountToken);
+                            ctx.putPush(activeUsersToken, "user2");
+                            return ctx;
+                        },
+                    );
 
                     return {
                         userCount: context.get(userCountToken),
@@ -2606,14 +2628,19 @@ describe(
                         context.put(token, 0);
 
                         context.run(() => {
-                            context.when(true, (ctx) =>
-                                ctx.putIncrement(token).putIncrement(token),
-                            );
+                            context.when(true, (ctx) => {
+                                ctx.putIncrement(token);
+                                ctx.putIncrement(token);
+                                return ctx;
+                            });
 
                             context.run(() => {
                                 context.when(
                                     () => context.get(token) === 0,
-                                    (ctx) => ctx.put(token, 999),
+                                    (ctx) => {
+                                        ctx.put(token, 999);
+                                        return ctx;
+                                    },
                                 );
                             });
                         });
@@ -2688,10 +2715,12 @@ describe(
                     const t2 = contextToken<number>("t2");
 
                     const result = context.run(() => {
-                        context.put(t1, 1).put(t2, 2);
+                        context.put(t1, 1);
+                        context.put(t2, 2);
 
                         const nested = context.run(() => {
-                            context.update(t1, 10).update(t2, 20);
+                            context.update(t1, 10);
+                            context.update(t2, 20);
 
                             return {
                                 t1: context.get(t1),
@@ -3044,11 +3073,10 @@ describe(
                     const token1 = contextToken<string>("key1");
                     const token2 = contextToken<number>("key2");
 
-                    context
-                        .put(token1, "value1")
-                        .put(token2, 42)
-                        .update(token1, "value2")
-                        .updateIncrement(token2);
+                    context.put(token1, "value1");
+                    context.put(token2, 42);
+                    context.update(token1, "value2");
+                    context.updateIncrement(token2);
 
                     // Verify nothing was stored
                     expect(context.get(token1)).toBeNull();

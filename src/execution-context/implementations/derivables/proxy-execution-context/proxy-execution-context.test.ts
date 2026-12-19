@@ -84,7 +84,8 @@ describe(
             const age = contextToken<number>("age");
 
             const result = executionContext.run(() => {
-                executionContext.put(name, "John").put(age, 30);
+                executionContext.put(name, "John");
+                executionContext.put(age, 30);
                 return [executionContext.get(name), executionContext.get(age)];
             });
 
@@ -95,18 +96,17 @@ describe(
             const items = contextToken<Array<number>>("items");
 
             const result = executionContext.run(() => {
-                executionContext
-                    .put(count, 0)
-                    .putIncrement(count)
-                    .putIncrement(count, { nbr: 5 })
-                    .putDecrement(count, { nbr: 2 })
-                    .updateIncrement(count)
-                    .updateDecrement(count)
-                    .add(count, 100)
-                    .update(count, 10)
-                    .putPush(items, 1)
-                    .putPush(items, 2, 3)
-                    .updatePush(items, 4);
+                executionContext.put(count, 0);
+                executionContext.putIncrement(count);
+                executionContext.putIncrement(count, { nbr: 5 });
+                executionContext.putDecrement(count, { nbr: 2 });
+                executionContext.updateIncrement(count);
+                executionContext.updateDecrement(count);
+                executionContext.add(count, 100);
+                executionContext.update(count, 10);
+                executionContext.putPush(items, 1);
+                executionContext.putPush(items, 2, 3);
+                executionContext.updatePush(items, 4);
 
                 const values = {
                     count: executionContext.get(count),
@@ -173,7 +173,8 @@ describe(
             const result = executionContext.run(() => {
                 executionContext.put(token, 1);
                 executionContext.when(true, (context) => {
-                    return context.put(token, 5);
+                    context.put(token, 5);
+                    return context;
                 });
                 return executionContext.get(token);
             });

@@ -62,77 +62,71 @@ export class NoOpContext implements IContext {
         throw NotFoundExecutionContextError.create(token);
     }
 
-    add<TValue>(
-        _token: ContextToken<TValue>,
-        _value: NoInfer<TValue>,
-    ): IContext {
-        return this;
+    add<TValue>(_token: ContextToken<TValue>, _value: NoInfer<TValue>): void {
+        return;
     }
 
-    put<TValue>(
-        _token: ContextToken<TValue>,
-        _value: NoInfer<TValue>,
-    ): IContext {
-        return this;
+    put<TValue>(_token: ContextToken<TValue>, _value: NoInfer<TValue>): void {
+        return;
     }
 
     putIncrement(
         _token: ContextToken<number>,
         _settings?: PutIncrementSettings,
-    ): IContext {
-        return this;
+    ): void {
+        return;
     }
 
     putDecrement(
         _token: ContextToken<number>,
         _settings?: PutDecrementSettings,
-    ): IContext {
-        return this;
+    ): void {
+        return;
     }
 
     putPush<TValue>(
         _token: ContextToken<Array<TValue>>,
         ..._values: Array<NoInfer<TValue>>
-    ): IContext {
-        return this;
+    ): void {
+        return;
     }
 
     update<TValue>(
         _token: ContextToken<TValue>,
         _value: NoInfer<TValue>,
-    ): IContext {
-        return this;
+    ): void {
+        return;
     }
 
     updateIncrement(
         _token: ContextToken<number>,
         _settings?: IncrementSettings,
-    ): IContext {
-        return this;
+    ): void {
+        return;
     }
 
     updateDecrement(
         _token: ContextToken<number>,
         _settings?: DecrementSettings,
-    ): IContext {
-        return this;
+    ): void {
+        return;
     }
 
     updatePush<TValue>(
         _token: ContextToken<Array<TValue>>,
         ..._values: Array<NoInfer<TValue>>
-    ): IContext {
-        return this;
+    ): void {
+        return;
     }
 
-    remove<TValue>(_token: ContextToken<TValue>): IContext {
-        return this;
+    remove<TValue>(_token: ContextToken<TValue>): void {
+        return;
     }
 
     when(
         _condition: Lazyable<boolean>,
         ..._invocables: Array<WhenInvocable>
-    ): IContext {
-        return this;
+    ): void {
+        return;
     }
 }
