@@ -9,7 +9,7 @@ describe(
     "function: withInvalidationFactory",
     { tags: ["Memory", "Middlewares", "Implementations", "Cache"] },
     () => {
-        const cache = new Cache<string>({
+        const cache = new Cache({
             adapter: new NoOpCacheAdapter(),
         });
         const cacheResolver = {

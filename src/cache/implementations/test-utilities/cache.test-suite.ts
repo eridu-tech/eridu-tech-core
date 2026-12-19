@@ -53,7 +53,7 @@ export function cacheTestSuite(settings: CacheTestSuiteSettings): void {
         beforeEach: beforeEach_,
         delayBuffer = TimeSpan.fromMilliseconds(10),
     } = settings;
-    let cache: ICache<number>;
+    let cache: ICache;
     beforeEach_(async () => {
         cache = await createCache();
     });

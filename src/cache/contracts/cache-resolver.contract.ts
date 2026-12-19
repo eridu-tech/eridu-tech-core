@@ -15,15 +15,11 @@ import type { ICache } from "@/cache/contracts/cache.contract.js";
  * All without changing application code (just switch the configured adapter).
  *
  * @template TAdapters - Union type of registered adapter names (e.g., "memory" | "redis" | "memcached")
- * @template TType - The type of values cached (optional, defaults to unknown)
  *
  * IMPORT_PATH: `"eridu-tech/cache/contracts"`
  * @group Contracts
  */
-export type ICacheResolver<
-    TAdapters extends string = string,
-    TType = unknown,
-> = ICache<TType> & {
+export type ICacheResolver<TAdapters extends string = string> = ICache & {
     /**
      * Retrieves a cache adapter by name.
      * If no adapter name is provided, uses the default registered adapter.
@@ -34,5 +30,5 @@ export type ICacheResolver<
      * @throws {UnregisteredAdapterError} If the specified adapter name is not registered
      * @throws {DefaultAdapterNotDefinedError} If no adapter name is provided and no default adapter is defined
      */
-    use(adapterName?: TAdapters): ICache<TType>;
+    use(adapterName?: TAdapters): ICache;
 };

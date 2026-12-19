@@ -74,16 +74,14 @@ export function cacheToken<TType>(
  * IMPORT_PATH: `"eridu-tech/cache/contracts"`
  * @group Contracts
  */
-export type IReadableCache<TShape = unknown> = {
+export type IReadableCache = {
     /**
      * Returns the value for `key`, or `null` when missing or expired.
      *
      * @throws {UnableToGetCacheError} When the adapter fails.
      * @throws {ValidationError} When the schema rejects the value.
      */
-    get<TType extends TShape>(
-        key: CacheTokenAware<TType>,
-    ): Promise<TType | null>;
+    get<TType>(key: CacheTokenAware<TType>): Promise<TType | null>;
 
     /**
      * Returns the value for `key`.
@@ -92,9 +90,7 @@ export type IReadableCache<TShape = unknown> = {
      * @throws {UnableToGetCacheError} When the adapter fails.
      * @throws {ValidationError} When the schema rejects the value.
      */
-    getOrFail<TType extends TShape>(
-        key: CacheTokenAware<TType>,
-    ): Promise<TType>;
+    getOrFail<TType>(key: CacheTokenAware<TType>): Promise<TType>;
 
     /**
      * Returns the value for `key`, or `defaultValue` on a miss.
@@ -102,7 +98,7 @@ export type IReadableCache<TShape = unknown> = {
      * @throws {UnableToGetCacheError} When the adapter fails.
      * @throws {ValidationError} When the schema rejects the value.
      */
-    getOr<TType extends TShape>(
+    getOr<TType>(
         key: CacheTokenAware<TType>,
         defaultValue: AsyncLazyable<TType>,
     ): Promise<TType>;
@@ -155,7 +151,7 @@ export type GetOrPutSettings = {
  * IMPORT_PATH: `"eridu-tech/cache/contracts"`
  * @group Contracts
  */
-export type IWritableCache<TSchema = unknown> = {
+export type IWritableCache = {
     /**
      * Stores `value` under `key`, replacing any existing entry.
      *
@@ -164,7 +160,7 @@ export type IWritableCache<TSchema = unknown> = {
      * @throws {UnableToPutCacheError} When the adapter fails.
      * @throws {ValidationError} When the schema rejects the value.
      */
-    put<TType extends TSchema>(
+    put<TType>(
         key: CacheTokenAware<TType>,
         value: TType,
         ttl?: ITimeSpan | null,
@@ -184,7 +180,7 @@ export type IWritableCache<TSchema = unknown> = {
      * @throws {FailedAcquireLockError} When the lock is already held.
      * @throws {UnableToAcquireLockError} When the lock adapter fails to acquire.
      */
-    getOrPut<TType extends TSchema>(
+    getOrPut<TType>(
         key: CacheTokenAware<TType>,
         defaultValue: AsyncLazyable<TType>,
         settings?: GetOrPutSettings,
@@ -197,9 +193,7 @@ export type IWritableCache<TSchema = unknown> = {
      * @throws {UnableToRemoveManyCacheError} When the adapter fails to remove.
      * @throws {ValidationError} When the schema rejects the value.
      */
-    getAndRemove<TType extends TSchema>(
-        key: CacheTokenAware<TType>,
-    ): Promise<TType | null>;
+    getAndRemove<TType>(key: CacheTokenAware<TType>): Promise<TType | null>;
 
     /**
      * Removes one or more keys. Missing keys are ignored.
@@ -217,17 +211,6 @@ export type IWritableCache<TSchema = unknown> = {
 };
 
 /**
- * Cache contract with both read and write access.
- *
- * @typeParam TSchema - Union of all value types the cache can hold.
- *
- * IMPORT_PATH: `"eridu-tech/cache/contracts"`
- * @group Contracts
- */
-export type ICacheBase<TSchema = unknown> = IReadableCache<TSchema> &
-    IWritableCache<TSchema>;
-
-/**
  * Full cache contract combining read/write access with schema validation.
  *
  * @typeParam TSchema - Union of all value types the cache can hold.
@@ -235,5 +218,4 @@ export type ICacheBase<TSchema = unknown> = IReadableCache<TSchema> &
  * IMPORT_PATH: `"eridu-tech/cache/contracts"`
  * @group Contracts
  */
-export type ICache<TShape = unknown> = IReadableCache<TShape> &
-    IWritableCache<TShape>;
+export type ICache = IReadableCache & IWritableCache;

@@ -59,7 +59,7 @@ export type CacheResolverSettings<
  * @group Derivables
  */
 export class CacheResolver<TAdapters extends string = string, TType = unknown>
-    implements ICacheResolver<TAdapters, TType>, IInitizable
+    implements ICacheResolver<TAdapters>, IInitizable
 {
     readonly #settings: CacheResolverSettings<TAdapters, TType>;
 
@@ -67,7 +67,7 @@ export class CacheResolver<TAdapters extends string = string, TType = unknown>
         this.#settings = settings;
     }
 
-    readonly #factories = {} as Partial<Record<TAdapters, Cache<TType>>>;
+    readonly #factories = {} as Partial<Record<TAdapters, Cache>>;
 
     init(): void {
         const { adapters, ...rest } = this.#settings;
@@ -80,13 +80,13 @@ export class CacheResolver<TAdapters extends string = string, TType = unknown>
                 ...rest,
                 adapter,
             });
-            this.#factories[adapterName] = factory as Cache<TType>;
+            this.#factories[adapterName] = factory;
         }
     }
 
     use(
         adapterName: TAdapters | undefined = this.#settings.defaultAdapter,
-    ): ICache<TType> {
+    ): ICache {
         if (adapterName === undefined) {
             throw DefaultAdapterNotDefinedError.create(
                 Cache.name,
@@ -103,19 +103,15 @@ export class CacheResolver<TAdapters extends string = string, TType = unknown>
         return cache;
     }
 
-    get<TValue extends TType>(
-        key: CacheTokenAware<TValue>,
-    ): Promise<TValue | null> {
+    get<TValue>(key: CacheTokenAware<TValue>): Promise<TValue | null> {
         return this.use().get<TValue>(key);
     }
 
-    getOrFail<TValue extends TType>(
-        key: CacheTokenAware<TValue>,
-    ): Promise<TValue> {
+    getOrFail<TValue>(key: CacheTokenAware<TValue>): Promise<TValue> {
         return this.use().getOrFail<TValue>(key);
     }
 
-    getOr<TValue extends TType>(
+    getOr<TValue>(
         key: CacheTokenAware<TValue>,
         defaultValue: AsyncLazyable<TValue>,
     ): Promise<TValue> {
@@ -130,7 +126,7 @@ export class CacheResolver<TAdapters extends string = string, TType = unknown>
         return this.use().missing(key);
     }
 
-    put<TValue extends TType>(
+    put<TValue>(
         key: CacheTokenAware<TValue>,
         value: TValue,
         ttl?: ITimeSpan | null,
@@ -138,7 +134,7 @@ export class CacheResolver<TAdapters extends string = string, TType = unknown>
         return this.use().put(key, value, ttl);
     }
 
-    getOrPut<TValue extends TType>(
+    getOrPut<TValue>(
         key: CacheTokenAware<TValue>,
         defaultValue: AsyncLazyable<TValue>,
         settings?: GetOrPutSettings,
@@ -146,9 +142,7 @@ export class CacheResolver<TAdapters extends string = string, TType = unknown>
         return this.use().getOrPut(key, defaultValue, settings);
     }
 
-    getAndRemove<TValue extends TType>(
-        key: CacheTokenAware<TValue>,
-    ): Promise<TValue | null> {
+    getAndRemove<TValue>(key: CacheTokenAware<TValue>): Promise<TValue | null> {
         return this.use().getAndRemove<TValue>(key);
     }
 

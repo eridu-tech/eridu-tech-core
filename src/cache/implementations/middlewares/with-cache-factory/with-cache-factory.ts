@@ -112,7 +112,6 @@ export function withCacheFactory<TAdapters extends string = string>(
         return (settings) => {
             const { key, ttl } = settings;
             return ({ next, args }) => {
-                // eslint-disable-next-line @typescript-eslint/no-unsafe-return
                 return cache
                     .use(adapterName)
                     .getOrPut(callInvocable(key, args), next, {
