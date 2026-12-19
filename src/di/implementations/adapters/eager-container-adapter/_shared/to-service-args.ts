@@ -1,6 +1,8 @@
-import type { ToTokenDeps } from "@/di/contracts/container.contract.js";
-import type { ContextToken } from "@/execution-context/contracts/execution-context.contract.js";
-import type { TokenMap } from "@/execution-context/implementations/derivables/execution-context/token-map.js";
+import type {
+    DiToken,
+    ToTokenDeps,
+} from "@/di/contracts/container.contract.js";
+import type { DiTokenMap } from "@/di/implementations/adapters/eager-container-adapter/_shared/di-token-map.js";
 
 /**
  * Maps a factory's dependency tokens to the argument object passed to it.
@@ -17,7 +19,7 @@ import type { TokenMap } from "@/execution-context/implementations/derivables/ex
  */
 export function toServiceArgs(
     deps: ToTokenDeps,
-    values: TokenMap<ContextToken, unknown>,
+    values: DiTokenMap<DiToken, unknown>,
 ): Record<string, unknown> {
     const factoryArgsArray: Array<[string, unknown]> = [];
 

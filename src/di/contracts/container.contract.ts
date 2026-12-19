@@ -4,7 +4,6 @@
 
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
 import { ValidationDiError } from "@/di/contracts/container.errors.js";
-import { contextToken } from "@/execution-context/contracts/_module-exports.js";
 import {
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
     use,
@@ -14,7 +13,6 @@ import {
 
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
 import type { LateRegistrationDiError } from "@/di/contracts/container.errors.js";
-import type { ContextToken } from "@/execution-context/contracts/_module-exports.js";
 import type {
     EmptyObj,
     IAsyncDeinitizable,
@@ -38,13 +36,23 @@ import type {
  * IMPORT_PATH: `"eridu-tech/di/contracts"`
  * @group Contracts
  */
-export type DiToken<TService = unknown> = ContextToken<TService> & {
+export type DiToken<TService = unknown> = {
+    /**
+     * The unique symbol that identifies the token.
+     */
+    readonly contextKey: symbol;
+
+    /**
+     * Phantom type used only for inference; never set at runtime.
+     */
+    readonly _type?: TService;
+
     /**
      * Whether the token may resolve to `null`.
      *
      * Set to `true` by {@link optionalDiToken}.
      */
-    readonly optional: boolean;
+    readonly optional?: boolean;
 };
 
 /**
@@ -145,7 +153,7 @@ export function optionalDiToken<TService>(
  */
 export function diToken<TService>(label: string): DiToken<TService> {
     return {
-        ...contextToken<TService>(label),
+        contextKey: Symbol(label),
         optional: false,
     };
 }

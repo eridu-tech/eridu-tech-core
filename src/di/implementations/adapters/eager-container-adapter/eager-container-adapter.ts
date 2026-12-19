@@ -3,8 +3,10 @@
  */
 
 import { ValidationDiError } from "@/di/contracts/_module-exports.js";
-import { toServiceArgs } from "@/di/implementations/adapters/eager-container-adapter/_shared/_module.js";
-import { TokenMap } from "@/execution-context/implementations/derivables/execution-context/token-map.js";
+import {
+    DiTokenMap,
+    toServiceArgs,
+} from "@/di/implementations/adapters/eager-container-adapter/_shared/_module.js";
 import { callInvocable, UnexpectedError } from "@/utilities/_module-exports.js";
 
 import type {
@@ -13,47 +15,21 @@ import type {
     IContainerAdapter,
     RegisterFactoryAdapterSettings,
 } from "@/di/contracts/_module-exports.js";
-import type { ContextToken } from "@/execution-context/contracts/execution-context.contract.js";
-
-/**
- * @internal
- */
-class TokenMapHelper<TKey extends ContextToken, TValue> {
-    readonly map: TokenMap<TKey, TValue>;
-
-    constructor(map: TokenMap<TKey, TValue>) {
-        this.map = map;
-    }
-
-    getOrFail(token: TKey): TValue {
-        if (!this.map.has(token)) {
-            throw UnexpectedError.create("value is not initialized", token);
-        }
-        return this.map.get(token) as TValue;
-    }
-
-    setOrFail(token: TKey, value: TValue): void {
-        if (this.map.has(token)) {
-            throw UnexpectedError.create("key already exists", token);
-        }
-        this.map.set(token, value);
-    }
-}
 
 /**
  * IMPORT_PATH: `"eridu-tech/di/eager-container-adapter"`
  * @group Adapters
  */
 export class EagerContainerAdapter implements IContainerAdapter {
-    readonly #factoryAdapterSettingsRegistry = new TokenMapHelper(
-        new TokenMap<DiToken, RegisterFactoryAdapterSettings>(),
-    );
-    readonly #serviceRegistry = new TokenMapHelper(
-        new TokenMap<DiToken, unknown>(),
-    );
+    readonly #factoryAdapterSettingsRegistry = new DiTokenMap<
+        DiToken,
+        RegisterFactoryAdapterSettings
+    >();
+
+    readonly #serviceRegistry = new DiTokenMap<DiToken, unknown>();
 
     resolve<TService>(token: DiToken<TService>): TService | null {
-        if (!this.#serviceRegistry.map.has(token)) {
+        if (!this.#serviceRegistry.has(token)) {
             return null;
         }
         return this.#assumeType(this.#serviceRegistry.getOrFail(token));
@@ -65,10 +41,7 @@ export class EagerContainerAdapter implements IContainerAdapter {
         const settings_ =
             this.#assumeType<RegisterFactoryAdapterSettings>(settings);
 
-        this.#factoryAdapterSettingsRegistry.map.set(
-            settings_.token,
-            settings_,
-        );
+        this.#factoryAdapterSettingsRegistry.set(settings_.token, settings_);
     }
 
     init(): void {
@@ -81,11 +54,11 @@ export class EagerContainerAdapter implements IContainerAdapter {
             ...missingOptionalFactories,
             ...missingNoneOptionalFactories,
         ]) {
-            this.#factoryAdapterSettingsRegistry.map.set(token, settings);
+            this.#factoryAdapterSettingsRegistry.set(token, settings);
         }
 
         const factoryTokens = new Set(
-            this.#factoryAdapterSettingsRegistry.map.keys(),
+            this.#factoryAdapterSettingsRegistry.keys(),
         );
 
         while (factoryTokens.size > 0) {
@@ -98,7 +71,7 @@ export class EagerContainerAdapter implements IContainerAdapter {
 
                 if (canInitialize) {
                     const service = this.#buildService(token);
-                    this.#serviceRegistry.setOrFail(
+                    this.#serviceRegistry.addOrFail(
                         factoryAdapter.token,
                         service,
                     );
@@ -118,8 +91,8 @@ export class EagerContainerAdapter implements IContainerAdapter {
     }
 
     deInit(): void {
-        this.#serviceRegistry.map.clear();
-        this.#factoryAdapterSettingsRegistry.map.clear();
+        this.#serviceRegistry.clear();
+        this.#factoryAdapterSettingsRegistry.clear();
     }
 
     #assumeType<TService>(value: unknown): TService {
@@ -137,7 +110,7 @@ export class EagerContainerAdapter implements IContainerAdapter {
     #getServiceArgs(token: DiToken): Record<string, unknown> {
         const factoryAdapter =
             this.#factoryAdapterSettingsRegistry.getOrFail(token);
-        const dependencyValues = new TokenMap(
+        const dependencyValues = new DiTokenMap(
             Object.values(factoryAdapter.deps).map((depsToken) => {
                 return [
                     depsToken,
@@ -164,18 +137,18 @@ export class EagerContainerAdapter implements IContainerAdapter {
         }
 
         const allServiceDepsHaveValue = dependencyTokens.every((token) =>
-            this.#serviceRegistry.map.has(token),
+            this.#serviceRegistry.has(token),
         );
 
         return allServiceDepsHaveValue;
     }
 
-    #factoriesForMissingNoneOptionalDependency(): TokenMap<
+    #factoriesForMissingNoneOptionalDependency(): DiTokenMap<
         DiToken,
         RegisterFactoryAdapterSettings
     > {
         const factoryTokens = new Set(
-            this.#factoryAdapterSettingsRegistry.map.keys(),
+            this.#factoryAdapterSettingsRegistry.keys(),
         );
         const dependencyTokens = new Set<DiToken>();
 
@@ -188,10 +161,10 @@ export class EagerContainerAdapter implements IContainerAdapter {
         }
 
         const missingNoneOptionalTokens = [...dependencyTokens].filter(
-            (token) => !token.optional && !factoryTokens.has(token),
+            (token) => !(token.optional ?? false) && !factoryTokens.has(token),
         );
 
-        const missingFactories = new TokenMap<
+        const missingFactories = new DiTokenMap<
             DiToken,
             RegisterFactoryAdapterSettings
         >();
@@ -210,12 +183,12 @@ export class EagerContainerAdapter implements IContainerAdapter {
         return missingFactories;
     }
 
-    #factoriesForMissingOptionalDependency(): TokenMap<
+    #factoriesForMissingOptionalDependency(): DiTokenMap<
         DiToken,
         RegisterFactoryAdapterSettings
     > {
         const factoryTokens = new Set(
-            this.#factoryAdapterSettingsRegistry.map.keys(),
+            this.#factoryAdapterSettingsRegistry.keys(),
         );
         const dependencyTokens = new Set<DiToken>();
 
@@ -229,12 +202,12 @@ export class EagerContainerAdapter implements IContainerAdapter {
 
         const allTokens = new Set([...dependencyTokens, ...factoryTokens]);
         const missingOptionalTokens = [...allTokens].filter(
-            (token) => token.optional && !factoryTokens.has(token),
+            (token) => (token.optional ?? false) && !factoryTokens.has(token),
         );
 
         const DEFAULT_VALUE_FOR_MISSING_OPTIONAL_NODE = null;
 
-        const missingFactories = new TokenMap<
+        const missingFactories = new DiTokenMap<
             DiToken,
             RegisterFactoryAdapterSettings
         >();
@@ -251,13 +224,12 @@ export class EagerContainerAdapter implements IContainerAdapter {
     fork(): IContainerAdapter {
         const forked = new EagerContainerAdapter();
 
-        for (const [token, settings] of this.#factoryAdapterSettingsRegistry
-            .map) {
-            forked.#factoryAdapterSettingsRegistry.map.set(token, settings);
+        for (const [token, settings] of this.#factoryAdapterSettingsRegistry) {
+            forked.#factoryAdapterSettingsRegistry.set(token, settings);
         }
 
-        for (const [token, service] of this.#serviceRegistry.map) {
-            forked.#serviceRegistry.map.set(token, service);
+        for (const [token, service] of this.#serviceRegistry) {
+            forked.#serviceRegistry.set(token, service);
         }
 
         return forked;
