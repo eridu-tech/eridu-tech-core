@@ -3,6 +3,7 @@
  */
 
 import type { DiToken } from "@/di/contracts/container.contract.js";
+import type { InferInstance } from "@/utilities/_module-exports.js";
 
 /**
  * Error thrown by `resolveOrFail()` when the service is not registered.
@@ -148,4 +149,38 @@ export class ValidationDiError extends Error {
         super(message, { cause });
         this.name = ValidationDiError.name;
     }
+}
+
+/**
+ * IMPORT_PATH: `"eridu-tech/di/contracts"`
+ * @group Errors
+ */
+export const DI_ERRORS = {
+    ServiceNotFound: ServiceNotFoundDiError,
+    LateRegistration: LateRegistrationDiError,
+    ForbiddenDep: ForbiddenDepDiError,
+    Validation: ValidationDiError,
+} as const;
+
+/**
+ * IMPORT_PATH: `"eridu-tech/di/contracts"`
+ * @group Errors
+ */
+export type AllDiErrors = InferInstance<
+    (typeof DI_ERRORS)[keyof typeof DI_ERRORS]
+>;
+
+/**
+ * Returns `true` when `value` is one of the DI errors.
+ *
+ * IMPORT_PATH: `"eridu-tech/di/contracts"`
+ * @group Errors
+ */
+export function isDiError(value: unknown): value is AllDiErrors {
+    for (const errorClass of Object.values(DI_ERRORS)) {
+        if (value instanceof errorClass) {
+            return true;
+        }
+    }
+    return false;
 }
