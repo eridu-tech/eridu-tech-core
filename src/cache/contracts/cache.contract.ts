@@ -19,7 +19,17 @@ import type { AsyncLazyable, OneOrMore } from "@/utilities/_module-exports.js";
  * IMPORT_PATH: `"eridu-tech/cache/contracts"`
  * @group Contracts
  */
-export type CacheToken<TType = never> = string & {
+export type CacheToken<TType = unknown> = {
+    /**
+     * The cache key string.
+     */
+    key: string;
+
+    /**
+     * Validates values stored under `key`.
+     */
+    readonly schema?: StandardSchemaV1<TType>;
+
     /**
      * Phantom type used only for inference; never set at runtime.
      */
@@ -27,17 +37,33 @@ export type CacheToken<TType = never> = string & {
 };
 
 /**
- * Creates a typed cache key for values of type `TType`.
+ * A cache key, given either as a plain string or as a {@link CacheToken}.
  *
  * @typeParam TType - The type of the value stored under the key.
- * @param key - The cache key string.
- * @returns The key as a {@link CacheToken} for `TType`.
  *
  * IMPORT_PATH: `"eridu-tech/cache/contracts"`
  * @group Contracts
  */
-export function cacheToken<TType>(key: string): CacheToken<TType> {
-    return key;
+export type CacheTokenAware<TType = unknown> = string | CacheToken<TType>;
+
+/**
+ * Creates a typed cache key for values of type `TType`.
+ *
+ * @typeParam TType - The type of the value stored under the key.
+ * @param key - The cache key string.
+ * @returns The key as a {@link CacheTokenAware} for `TType`.
+ *
+ * IMPORT_PATH: `"eridu-tech/cache/contracts"`
+ * @group Contracts
+ */
+export function cacheToken<TType>(
+    key: string,
+    schema?: StandardSchemaV1<TType>,
+): CacheToken<TType> {
+    return {
+        key,
+        schema,
+    };
 }
 
 /**
@@ -48,14 +74,16 @@ export function cacheToken<TType>(key: string): CacheToken<TType> {
  * IMPORT_PATH: `"eridu-tech/cache/contracts"`
  * @group Contracts
  */
-export type IReadableCache<TSchema = unknown> = {
+export type IReadableCache<TShape = unknown> = {
     /**
      * Returns the value for `key`, or `null` when missing or expired.
      *
      * @throws {UnableToGetCacheError} When the adapter fails.
      * @throws {ValidationError} When the schema rejects the value.
      */
-    get<TType extends TSchema>(key: CacheToken<TType>): Promise<TType | null>;
+    get<TType extends TShape>(
+        key: CacheTokenAware<TType>,
+    ): Promise<TType | null>;
 
     /**
      * Returns the value for `key`.
@@ -64,7 +92,9 @@ export type IReadableCache<TSchema = unknown> = {
      * @throws {UnableToGetCacheError} When the adapter fails.
      * @throws {ValidationError} When the schema rejects the value.
      */
-    getOrFail<TType extends TSchema>(key: CacheToken<TType>): Promise<TType>;
+    getOrFail<TType extends TShape>(
+        key: CacheTokenAware<TType>,
+    ): Promise<TType>;
 
     /**
      * Returns the value for `key`, or `defaultValue` on a miss.
@@ -72,8 +102,8 @@ export type IReadableCache<TSchema = unknown> = {
      * @throws {UnableToGetCacheError} When the adapter fails.
      * @throws {ValidationError} When the schema rejects the value.
      */
-    getOr<TType extends TSchema>(
-        key: CacheToken<TType>,
+    getOr<TType extends TShape>(
+        key: CacheTokenAware<TType>,
         defaultValue: AsyncLazyable<TType>,
     ): Promise<TType>;
 
@@ -83,7 +113,7 @@ export type IReadableCache<TSchema = unknown> = {
      * @throws {UnableToGetCacheError} When the adapter fails.
      * @throws {ValidationError} When the schema rejects the value.
      */
-    exists(key: string): Promise<boolean>;
+    exists(key: CacheTokenAware): Promise<boolean>;
 
     /**
      * Returns `true` when `key` is missing or expired.
@@ -91,7 +121,7 @@ export type IReadableCache<TSchema = unknown> = {
      * @throws {UnableToGetCacheError} When the adapter fails.
      * @throws {ValidationError} When the schema rejects the value.
      */
-    missing(key: string): Promise<boolean>;
+    missing(key: CacheTokenAware): Promise<boolean>;
 };
 
 /**
@@ -135,7 +165,7 @@ export type IWritableCache<TSchema = unknown> = {
      * @throws {ValidationError} When the schema rejects the value.
      */
     put<TType extends TSchema>(
-        key: CacheToken<TType>,
+        key: CacheTokenAware<TType>,
         value: TType,
         ttl?: ITimeSpan | null,
     ): Promise<void>;
@@ -155,7 +185,7 @@ export type IWritableCache<TSchema = unknown> = {
      * @throws {UnableToAcquireLockError} When the lock adapter fails to acquire.
      */
     getOrPut<TType extends TSchema>(
-        key: CacheToken<TType>,
+        key: CacheTokenAware<TType>,
         defaultValue: AsyncLazyable<TType>,
         settings?: GetOrPutSettings,
     ): Promise<TType>;
@@ -168,7 +198,7 @@ export type IWritableCache<TSchema = unknown> = {
      * @throws {ValidationError} When the schema rejects the value.
      */
     getAndRemove<TType extends TSchema>(
-        key: CacheToken<TType>,
+        key: CacheTokenAware<TType>,
     ): Promise<TType | null>;
 
     /**
@@ -176,7 +206,7 @@ export type IWritableCache<TSchema = unknown> = {
      *
      * @throws {UnableToRemoveManyCacheError} When the adapter fails.
      */
-    removeMany(keys: OneOrMore<string>): Promise<void>;
+    removeMany(keys: OneOrMore<CacheTokenAware<string>>): Promise<void>;
 
     /**
      * Removes every entry.
@@ -198,46 +228,6 @@ export type ICacheBase<TSchema = unknown> = IReadableCache<TSchema> &
     IWritableCache<TSchema>;
 
 /**
- * Settings for {@link ICacheSchema.withSchema}.
- *
- * IMPORT_PATH: `"eridu-tech/cache/contracts"`
- * @group Contracts
- */
-export type CacheSchemaSettings = {
-    /**
-     * Also validate values read from the adapter, not just values on write.
-     *
-     * @default true
-     */
-    shouldValidateOutput?: boolean;
-};
-
-/**
- * Adds schema validation support to a cache.
- *
- * IMPORT_PATH: `"eridu-tech/cache/contracts"`
- * @group Contracts
- */
-export type ICacheSchema = {
-    /**
-     * Returns a typed cache view that validates values with a
-     * Standard Schema validator.
-     *
-     * Writes are always validated; reads are validated when
-     * {@link CacheSchemaSettings.shouldValidateOutput} is `true`.
-     *
-     * @typeParam TSchema - The validated value type.
-     * @param schema - A Standard Schema validator, such as Zod or Valibot.
-     * @param settings - Controls output validation.
-     * @returns A cache whose values are validated as `TSchema`.
-     */
-    withSchema<TSchema>(
-        schema: StandardSchemaV1<TSchema>,
-        settings?: CacheSchemaSettings,
-    ): ICacheBase<TSchema>;
-};
-
-/**
  * Full cache contract combining read/write access with schema validation.
  *
  * @typeParam TSchema - Union of all value types the cache can hold.
@@ -245,4 +235,5 @@ export type ICacheSchema = {
  * IMPORT_PATH: `"eridu-tech/cache/contracts"`
  * @group Contracts
  */
-export type ICache<TType = unknown> = ICacheBase<TType> & ICacheSchema;
+export type ICache<TShape = unknown> = IReadableCache<TShape> &
+    IWritableCache<TShape>;

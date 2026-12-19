@@ -5,7 +5,6 @@
 import { KeyNotFoundCacheError } from "@/cache/contracts/_module-exports.js";
 import { handleUnexpectedCacheAdapterError } from "@/cache/implementations/derivables/cache/handle-unexpected-cache-adapter-error.js";
 import { RequiredCacheAdapter } from "@/cache/implementations/derivables/cache/required-cache-adapter.js";
-import { withCacheSchema } from "@/cache/implementations/derivables/cache/with-cache-schema.js";
 import { NoOpLockAdapter } from "@/lock/implementations/adapters/no-op-lock-adapter/_module-exports.js";
 import { LockFactory } from "@/lock/implementations/derivables/_module-exports.js";
 import { withPlugin } from "@/middleware/implementations/_module-exports.js";
@@ -15,17 +14,15 @@ import {
     isInvocable,
     resolveAsyncLazyable,
     resolveOneOrMore,
+    validateSync,
 } from "@/utilities/_module-exports.js";
 
-import type { StandardSchemaV1 } from "@standard-schema/spec";
-
 import type {
-    CacheSchemaSettings,
     CacheToken,
+    CacheTokenAware,
     GetOrPutSettings,
     ICache,
     ICacheAdapter,
-    ICacheBase,
 } from "@/cache/contracts/_module-exports.js";
 import type { ILockFactory } from "@/lock/contracts/lock-factory.contract.js";
 import type { ITimeSpan } from "@/time-span/contracts/_module-exports.js";
@@ -96,6 +93,43 @@ export type CacheSettings = CacheSettingsBase & {
 };
 
 /**
+ * @internal
+ */
+function resolveCacheTokenAware<TType>(
+    cacheTokenAware: CacheTokenAware<TType>,
+): CacheToken<TType> {
+    if (typeof cacheTokenAware === "string") {
+        return {
+            key: cacheTokenAware,
+        };
+    }
+    return cacheTokenAware;
+}
+
+/**
+ * @internal
+ */
+function cacheTokenToString<TType>(
+    cacheTokenAware: CacheTokenAware<TType>,
+): string {
+    return resolveCacheTokenAware(cacheTokenAware).key;
+}
+
+/**
+ * @internal
+ */
+function validateCacheToken<TType>(
+    cacheTokenAware: CacheTokenAware<TType>,
+    value: TType,
+): TType {
+    const { schema } = resolveCacheTokenAware(cacheTokenAware);
+    if (schema && value !== null) {
+        return validateSync(schema, value);
+    }
+    return value;
+}
+
+/**
  * IMPORT_PATH: `"eridu-tech/cache"`
  * @group Derivables
  */
@@ -127,40 +161,48 @@ export class Cache<TSchema = unknown> implements ICache<TSchema> {
         );
     }
 
-    async exists(key: string): Promise<boolean> {
-        const value = await this.get(key);
+    async exists(key: CacheTokenAware): Promise<boolean> {
+        const value = await this.get(cacheTokenToString(key));
         return value !== null;
     }
 
-    async missing(key: string): Promise<boolean> {
+    async missing(key: CacheTokenAware): Promise<boolean> {
         const hasKey = await this.exists(key);
         return !hasKey;
     }
 
     async get<TType extends TSchema>(
-        key: CacheToken<TType>,
+        key: CacheTokenAware<TType>,
     ): Promise<TType | null> {
-        return (await this.#adapter.get(key)) as TType;
+        return validateCacheToken(
+            key,
+            (await this.#adapter.get(cacheTokenToString(key))) as TType | null,
+        );
     }
 
     async getOrFail<TType extends TSchema>(
-        key: CacheToken<TType>,
+        key: CacheTokenAware<TType>,
     ): Promise<TType> {
         const value = await this.get(key);
         if (value === null) {
-            throw KeyNotFoundCacheError.create(key);
+            throw KeyNotFoundCacheError.create(cacheTokenToString(key));
         }
         return value;
     }
 
     async getAndRemove<TType extends TSchema>(
-        key: CacheToken<TType>,
+        key: CacheTokenAware<TType>,
     ): Promise<TType | null> {
-        return (await this.#adapter.getAndRemove(key)) as TType;
+        return validateCacheToken(
+            key,
+            (await this.#adapter.getAndRemove(
+                cacheTokenToString(key),
+            )) as TType | null,
+        );
     }
 
     async getOr<TType extends TSchema>(
-        key: CacheToken<TType>,
+        key: CacheTokenAware<TType>,
         defaultValue: AsyncLazyable<TType>,
     ): Promise<TType> {
         const value = await this.get(key);
@@ -173,7 +215,7 @@ export class Cache<TSchema = unknown> implements ICache<TSchema> {
     }
 
     async getOrPutLazy<TType extends TSchema>(
-        key: CacheToken<TType>,
+        key: CacheTokenAware<TType>,
         defaultValue: AsyncLazy<TType>,
         settings: Required<GetOrPutSettings>,
     ): Promise<TType> {
@@ -185,7 +227,7 @@ export class Cache<TSchema = unknown> implements ICache<TSchema> {
         const { ttl, lockTtl } = settings;
 
         return await this.#lockFactory
-            .create(key, {
+            .create(cacheTokenToString(key), {
                 ttl: lockTtl,
             })
             .runOrFail(async () => {
@@ -196,7 +238,7 @@ export class Cache<TSchema = unknown> implements ICache<TSchema> {
     }
 
     async getOrPut<TType extends TSchema>(
-        key: CacheToken<TType>,
+        key: CacheTokenAware<TType>,
         defaultValue: AsyncLazyable<TType>,
         settings: GetOrPutSettings = {},
     ): Promise<TType> {
@@ -210,27 +252,32 @@ export class Cache<TSchema = unknown> implements ICache<TSchema> {
             });
         }
 
-        return (await this.#adapter.getOrPut(
+        return validateCacheToken(
             key,
-            defaultValue,
-            ttl === null ? null : TimeSpan.fromTimeSpan(ttl).toEndDate(),
-        )) as TType;
+            (await this.#adapter.getOrPut(
+                cacheTokenToString(key),
+                defaultValue,
+                ttl === null ? null : TimeSpan.fromTimeSpan(ttl).toEndDate(),
+            )) as TType,
+        );
     }
 
     async put<TType extends TSchema>(
-        key: CacheToken<TType>,
+        key: CacheTokenAware<TType>,
         value: TType,
         ttl: ITimeSpan | null = this.#defaultTtl,
     ): Promise<void> {
         await this.#adapter.put(
-            key,
+            cacheTokenToString(key),
             value,
             ttl === null ? null : TimeSpan.fromTimeSpan(ttl).toEndDate(),
         );
     }
 
-    async removeMany(keys: OneOrMore<string>): Promise<void> {
-        const keysArr = [...resolveOneOrMore(keys)];
+    async removeMany(keys: OneOrMore<CacheTokenAware>): Promise<void> {
+        const keysArr = [...resolveOneOrMore(keys)].map((key) =>
+            cacheTokenToString(key),
+        );
         if (keysArr.length === 0) {
             return;
         }
@@ -239,24 +286,5 @@ export class Cache<TSchema = unknown> implements ICache<TSchema> {
 
     async clear(): Promise<void> {
         await this.#adapter.removeByPrefix("");
-    }
-
-    withSchema<TSchema_>(
-        schema: StandardSchemaV1<TSchema_>,
-        settings: CacheSchemaSettings = {},
-    ): ICacheBase<TSchema_> {
-        const { shouldValidateOutput = true } = settings;
-        return new Cache({
-            adapter: withPlugin(
-                this.#adapter,
-                withCacheSchema({
-                    schema,
-                    shouldValidateOutput,
-                }),
-            ),
-            defaultLockTtl: this.#defaultLockTtl,
-            defaultTtl: this.#defaultTtl,
-            lockFactory: this.#lockFactory,
-        });
     }
 }
