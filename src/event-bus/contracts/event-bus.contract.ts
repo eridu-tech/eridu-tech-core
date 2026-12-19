@@ -9,45 +9,103 @@ import type {
     EventListenerFn,
 } from "@/event-bus/contracts/event-bus-adapter.contract.js";
 import type {
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    UnableToAddListenerEventBusError,
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    UnableToDispatchEventBusError,
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    UnableToRemoveListenerEventBusError,
+} from "@/event-bus/contracts/event-bus.errors.js";
+import type {
     IInvocableObject,
-    OneOrArray,
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
     ValidationError,
 } from "@/utilities/_module-exports.js";
 
 /**
- * Base type for event maps - a record of event names to their event payloads.
- * Used to provide type-safe event handling in event listeners and subscribers.
+ * A typed token that identifies an event by name and payload type.
+ *
+ * @typeParam TEvent - The type of the event payload.
  *
  * IMPORT_PATH: `"eridu-tech/event-bus/contracts"`
  * @group Contracts
  */
-export type BaseEventMap = Record<string, BaseEvent>;
+export type EventToken<TEvent extends BaseEvent = BaseEvent> = {
+    /**
+     * The event name string.
+     */
+    readonly eventName: string;
 
-/**
- * A map of event names to their corresponding Standard Schema validators.
- *
- * @typeParam TEventMap - The event map mapping event names to payloads.
- *
- * IMPORT_PATH: `"eridu-tech/event-bus/contracts"`
- * @group Contracts
- */
-export type EventMapSchema<TEventMap extends BaseEventMap = BaseEventMap> = {
-    [TEventName in keyof TEventMap]: StandardSchemaV1<TEventMap[TEventName]>;
+    /**
+     * Optional schema used to validate event data for `eventName`.
+     */
+    readonly schema?: StandardSchemaV1<TEvent>;
+
+    /**
+     * Phantom type used only for inference; never set at runtime.
+     */
+    readonly _type?: TEvent;
 };
 
 /**
- * Function type returned when subscribing to events.
- * Call this function to unsubscribe from the event and clean up the listener.
+ * Creates a typed event token for `eventName`.
+ *
+ * @typeParam TEvent - The type of the event payload.
+ * @param eventName - The event name.
+ * @returns A new {@link EventToken} for `eventName`.
  *
  * IMPORT_PATH: `"eridu-tech/event-bus/contracts"`
  * @group Contracts
  */
-export type Unsubscribe = () => Promise<void>;
+export function eventToken<TEvent extends BaseEvent>(
+    eventName: string,
+): EventToken<TEvent> {
+    return {
+        eventName,
+    };
+}
 
 /**
- * Event listener that implements the invocable object pattern.
- * Allows treating objects as callable functions for event handling.
+ * Maps an event map to the tokens used to subscribe to each event.
+ *
+ * @typeParam TDeps - Record of event names to event payload types.
+ *
+ * IMPORT_PATH: `"eridu-tech/event-bus/contracts"`
+ * @group Contracts
+ */
+export type ToEventTokenDeps<
+    TDeps extends Record<string, BaseEvent> = Record<string, BaseEvent>,
+> = {
+    [K in keyof TDeps]: EventToken<TDeps[K]>;
+};
+
+/**
+ * A map of event names to their event payloads.
+ *
+ * IMPORT_PATH: `"eridu-tech/event-bus/contracts"`
+ * @group Contracts
+ */
+export type Events = Record<string, BaseEvent>;
+
+/**
+ * Union of event payloads from `TEvents`, each tagged with its event name as
+ * `type`.
+ *
+ * @typeParam TEvents - Event map to infer from.
+ *
+ * IMPORT_PATH: `"eridu-tech/event-bus/contracts"`
+ * @group Contracts
+ */
+export type InferEvents<TEvents extends Events = Events> = {
+    [K in keyof TEvents]: TEvents[K] & {
+        type: K;
+    };
+}[keyof TEvents];
+
+/**
+ * Object-form event listener with an `invoke` method.
+ *
+ * @typeParam TEvent - The type of the event payload.
  *
  * IMPORT_PATH: `"eridu-tech/event-bus/contracts"`
  * @group Contracts
@@ -55,7 +113,9 @@ export type Unsubscribe = () => Promise<void>;
 export type IEventListenerObject<TEvent> = IInvocableObject<[event: TEvent]>;
 
 /**
- * Event listener that can be either a function or an object implementing the event listener pattern.
+ * Event listener: either a function or an object with an `invoke` method.
+ *
+ * @typeParam TEvent - The type of the event payload.
  *
  * IMPORT_PATH: `"eridu-tech/event-bus/contracts"`
  * @group Contracts
@@ -63,192 +123,214 @@ export type IEventListenerObject<TEvent> = IInvocableObject<[event: TEvent]>;
 export type EventListener<TEvent> =
     IEventListenerObject<TEvent> | EventListenerFn<TEvent>;
 
-export type EventWithType<TEvent, TEventName> = TEvent & {
-    type: TEventName;
-};
-
-export type InferEvent<
-    TEventMap extends BaseEventMap = BaseEventMap,
-    TEventName extends keyof TEventMap = keyof TEventMap,
-> = {
-    [TCurrentEventName in keyof TEventMap]: EventWithType<
-        TEventMap[TCurrentEventName],
-        TCurrentEventName
-    >;
-}[TEventName];
-
 /**
- * High-level event subscription and listening interface.
- * Provides multiple patterns for subscribing to events and receiving notifications of their occurrence.
- * Implementation is independent of the underlying event distribution technology (in-memory, Redis, etc.).
+ * Removes a subscription and cleans up its listener.
  *
  * IMPORT_PATH: `"eridu-tech/event-bus/contracts"`
  * @group Contracts
  */
-export type IEventListenable<TEventMap extends BaseEventMap = BaseEventMap> = {
+export type Unsubscribe = () => Promise<void>;
+
+/**
+ * Token-based event bus contract for subscribing to and unsubscribing from
+ * events, independent of the underlying adapter.
+ *
+ * IMPORT_PATH: `"eridu-tech/event-bus/contracts"`
+ * @group Contracts
+ */
+export type IEventListenable = {
     /**
-     * Subscribes one or more listeners to events.
-     * The same listener can only be registered once per event - duplicate registrations are ignored.
+     * Subscribes `listener` to one or more events.
      *
-     * @template TEventName - The name(s) of the event(s) to listen to
-     * @param eventNames - Single event name or array of event names to subscribe to
-     * @param listener - Callback function or object to invoke when events are dispatched
-     * @throws {ValidationError} Inside the listener
-     * @throws {UnableToAddListenerEventBusError} If the event bus adapter fails with an unexpected error while adding the listener
+     * Duplicate registrations of the same listener for an event are ignored.
+     *
+     * @typeParam TEvents - Event map whose values are the event payloads.
+     * @param events - Event name to token map to subscribe to.
+     * @param listener - Listener invoked with the union of the subscribed
+     * events, each tagged with its event name as `type`.
+     * @throws {ValidationError} Inside the listener.
+     * @throws {UnableToAddListenerEventBusError} When the adapter fails while
+     * adding the listener.
      */
-    addListener<TEventName extends keyof TEventMap>(
-        eventNames: OneOrArray<TEventName>,
-        listener: EventListener<InferEvent<TEventMap, TEventName>>,
+    addListener<TEvents extends Events>(
+        events: ToEventTokenDeps<TEvents>,
+        listener: EventListener<InferEvents<TEvents>>,
     ): Promise<void>;
 
     /**
-     * Unsubscribes one or more listeners from events.
+     * Subscribes `listener` to a single event.
+     *
+     * Duplicate registrations of the same listener for the event are ignored.
+     *
+     * @typeParam TEvent - The type of the event payload.
+     * @param events - The event token to subscribe to.
+     * @param listener - Listener invoked with the event payload.
+     * @throws {ValidationError} Inside the listener.
+     * @throws {UnableToAddListenerEventBusError} When the adapter fails while
+     * adding the listener.
+     */
+    addListener<TEvent extends BaseEvent>(
+        events: EventToken<TEvent>,
+        listener: EventListener<TEvent>,
+    ): Promise<void>;
+
+    /**
+     * Unsubscribes `listener` from one or more events.
+     *
      * Removing a listener that was not registered is a no-op.
      *
-     * @template TEventName - The name(s) of the event(s) to stop listening to
-     * @param eventNames - Single event name or array of event names to unsubscribe from
-     * @param listener - The listener callback to remove
-     * @throws {ValidationError} Inside the listener
-     * @throws {UnableToRemoveListenerEventBusError} If the event bus adapter fails with an unexpected error while removing the listener
+     * @typeParam TEvents - Event map whose values are the event payloads.
+     * @param events - Event name to token map to unsubscribe from.
+     * @param listener - Listener to remove.
+     * @throws {ValidationError} Inside the listener.
+     * @throws {UnableToRemoveListenerEventBusError} When the adapter fails
+     * while removing the listener.
      */
-    removeListener<TEventName extends keyof TEventMap>(
-        eventNames: OneOrArray<TEventName>,
-        listener: EventListener<InferEvent<TEventMap, TEventName>>,
+    removeListener<TEvents extends Events>(
+        events: ToEventTokenDeps<TEvents>,
+        listener: EventListener<InferEvents<TEvents>>,
     ): Promise<void>;
 
     /**
-     * Subscribes a listener to an event that automatically unsubscribes after the first occurrence.
+     * Unsubscribes `listener` from a single event.
      *
-     * @template TEventName - The name of the event to listen to
-     * @param eventName - The event name to subscribe to
-     * @param listener - Callback function or object to invoke when the event is dispatched
-     * @throws {ValidationError} Inside the listener
-     * @throws {UnableToAddListenerEventBusError} If the event bus adapter fails with an unexpected error while adding the listener
+     * Removing a listener that was not registered is a no-op.
+     *
+     * @typeParam TEvent - The type of the event payload.
+     * @param events - The event token to unsubscribe from.
+     * @param listener - Listener to remove.
+     * @throws {ValidationError} Inside the listener.
+     * @throws {UnableToRemoveListenerEventBusError} When the adapter fails
+     * while removing the listener.
      */
-    listenOnce<TEventName extends keyof TEventMap>(
-        eventName: TEventName,
-        listener: EventListener<InferEvent<TEventMap, TEventName>>,
+    removeListener<TEvent extends BaseEvent>(
+        events: EventToken<TEvent>,
+        listener: EventListener<TEvent>,
     ): Promise<void>;
 
     /**
-     * Returns a Promise that resolves when an event is dispatched.
-     * Useful for one-time event waiting without creating persistent listeners.
+     * Subscribes `listener` to `event` and automatically unsubscribes it after
+     * the first occurrence.
      *
-     * @template TEventName - The name of the event to wait for
-     * @param eventName - The event name to wait for
-     * @returns A Promise that resolves with the event when it is dispatched
-     * @throws {ValidationError}
-     * @throws {UnableToAddListenerEventBusError} If the event bus adapter fails with an unexpected error while adding the listener
+     * @typeParam TEvent - The type of the event payload.
+     * @param event - The event token to subscribe to.
+     * @param listener - Listener invoked with the event payload.
+     * @throws {ValidationError} Inside the listener.
+     * @throws {UnableToAddListenerEventBusError} When the adapter fails while
+     * adding the listener.
      */
-    asPromise<TEventName extends keyof TEventMap>(
-        eventName: TEventName,
-    ): Promise<InferEvent<TEventMap, TEventName>>;
+    listenOnce<TEvent extends BaseEvent>(
+        event: EventToken<TEvent>,
+        listener: EventListener<TEvent>,
+    ): Promise<void>;
 
     /**
-     * Subscribes a listener to an event once and returns a cleanup function.
-     * The listener is automatically removed after the first event occurrence.
+     * Returns a Promise that resolves with the next event dispatched for
+     * `event`.
      *
-     * @template TEventName - The name of the event to listen to
-     * @param eventName - The event name to subscribe to
-     * @param listener - Callback function or object to invoke when the event is dispatched
-     * @returns A cleanup function that removes the listener when called
-     * @throws {ValidationError} Inside the listener
-     * @throws {UnableToAddListenerEventBusError} If the event bus adapter fails with an unexpected error while adding the listener
+     * @typeParam TEvent - The type of the event payload.
+     * @param event - The event token to wait for.
+     * @returns A Promise resolving to the next event payload.
+     * @throws {ValidationError} When event validation fails.
+     * @throws {UnableToAddListenerEventBusError} When the adapter fails while
+     * adding the listener.
      */
-    subscribeOnce<TEventName extends keyof TEventMap>(
-        eventName: TEventName,
-        listener: EventListener<InferEvent<TEventMap, TEventName>>,
+    asPromise<TEvent extends BaseEvent>(
+        event: EventToken<TEvent>,
+    ): Promise<TEvent>;
+
+    /**
+     * Subscribes `listener` to `event` once and returns an unsubscribe
+     * function.
+     *
+     * The listener is automatically removed after the first occurrence.
+     *
+     * @typeParam TEvent - The type of the event payload.
+     * @param event - The event token to subscribe to.
+     * @param listener - Listener invoked with the event payload.
+     * @returns A cleanup function that removes the listener.
+     * @throws {ValidationError} Inside the listener.
+     * @throws {UnableToAddListenerEventBusError} When the adapter fails while
+     * adding the listener.
+     */
+    subscribeOnce<TEvent extends BaseEvent>(
+        event: EventToken<TEvent>,
+        listener: EventListener<TEvent>,
     ): Promise<Unsubscribe>;
 
     /**
-     * The `subscribe` method is used for listening to one or more {@link BaseEvent | `BaseEvent`} and it returns a cleanup function that removes listener when called.
-     * The same listener can only be added once for a specific event. Adding the same listener multiple times will have no effect and nothing will occur.
-     * @throws {ValidationError} Inside the listener
-     * @throws {UnableToAddListenerEventBusError} If the event bus adapter fails with an unexpected error while adding the listener
-     * @throws {UnableToRemoveListenerEventBusError} If the event bus adapter fails with an unexpected error while removing the listener through the returned cleanup function
+     * Subscribes `listener` to one or more events and returns an unsubscribe
+     * function.
+     *
+     * The same listener is only added once per event.
+     *
+     * @typeParam TEvents - Event map whose values are the event payloads.
+     * @param events - Event name to token map to subscribe to.
+     * @param listener - Listener invoked with the union of the subscribed
+     * events, each tagged with its event name as `type`.
+     * @returns A cleanup function that removes the listener from the subscribed
+     * events.
+     * @throws {ValidationError} Inside the listener.
+     * @throws {UnableToAddListenerEventBusError} When the adapter fails while
+     * adding the listener.
+     * @throws {UnableToRemoveListenerEventBusError} When the adapter fails
+     * while removing a listener through the returned cleanup function.
      */
-    subscribe<TEventName extends keyof TEventMap>(
-        eventNames: OneOrArray<TEventName>,
-        listener: EventListener<InferEvent<TEventMap, TEventName>>,
+    subscribe<TEvents extends Events>(
+        events: ToEventTokenDeps<TEvents>,
+        listener: EventListener<InferEvents<TEvents>>,
+    ): Promise<Unsubscribe>;
+
+    /**
+     * Subscribes `listener` to a single event and returns an unsubscribe
+     * function.
+     *
+     * The same listener is only added once for the event.
+     *
+     * @typeParam TEvent - The type of the event payload.
+     * @param events - The event token to subscribe to.
+     * @param listener - Listener invoked with the event payload.
+     * @returns A cleanup function that removes the listener.
+     * @throws {ValidationError} Inside the listener.
+     * @throws {UnableToAddListenerEventBusError} When the adapter fails while
+     * adding the listener.
+     * @throws {UnableToRemoveListenerEventBusError} When the adapter fails
+     * while removing the listener through the returned cleanup function.
+     */
+    subscribe<TEvent extends BaseEvent>(
+        events: EventToken<TEvent>,
+        listener: EventListener<TEvent>,
     ): Promise<Unsubscribe>;
 };
 
 /**
- * The `IEventDispatcher` contract defines a way for dispatching to events independent of underlying technology.
+ * Token-based event bus contract for dispatching events, independent of the
+ * underlying adapter.
  *
  * IMPORT_PATH: `"eridu-tech/event-bus/contracts"`
  * @group Contracts
  */
-export type IEventDispatcher<TEventMap extends BaseEventMap = BaseEventMap> = {
+export type IEventDispatcher = {
     /**
-     * The `dispatch` method is used for dispatching a {@link BaseEvent | `BaseEvent`}.
-     * @throws {ValidationError}
-     * @throws {UnableToDispatchEventBusError} If the event bus adapter fails with an unexpected error while dispatching the event
+     * Dispatches `event` for `token`.
+     *
+     * @typeParam TEvent - The type of the event payload.
+     * @param token - The event token to dispatch.
+     * @param event - The event payload to dispatch.
+     * @throws {ValidationError} When event validation fails.
+     * @throws {UnableToDispatchEventBusError} When the adapter fails while
+     * dispatching the event.
      */
-    dispatch<TEventName extends keyof TEventMap>(
-        eventName: TEventName,
-        event: TEventMap[TEventName],
+    dispatch<TEvent extends BaseEvent>(
+        token: EventToken<TEvent>,
+        event: TEvent,
     ): Promise<void>;
 };
 
 /**
- * Event bus contract with both listening and dispatching access.
- *
- * @typeParam TEventMap - The event map mapping event names to payloads.
+ * Token-based event bus contract combining listening and dispatching.
  *
  * IMPORT_PATH: `"eridu-tech/event-bus/contracts"`
  * @group Contracts
  */
-export type IEventBusBase<TEventMap extends BaseEventMap = BaseEventMap> =
-    IEventListenable<TEventMap> & IEventDispatcher<TEventMap>;
-
-/**
- * Settings for {@link IEventBusSchema.withSchema}.
- *
- * IMPORT_PATH: `"eridu-tech/event-bus/contracts"`
- * @group Contracts
- */
-export type EventBusSchemaSettings = {
-    /**
-     * Also validate event data in listener functions when events are received,
-     * not just on dispatch.
-     *
-     * @default true
-     */
-    shouldValidateListeners?: boolean;
-};
-
-/**
- * Adds schema validation support to an event bus.
- *
- * IMPORT_PATH: `"eridu-tech/event-bus/contracts"`
- * @group Contracts
- */
-export type IEventBusSchema = {
-    /**
-     * Returns a typed event bus view that validates event data with
-     * Standard Schema validators.
-     *
-     * Dispatching is always validated; listeners are validated when
-     * {@link EventBusSchemaSettings.shouldValidateListeners} is `true`.
-     *
-     * @typeParam TEventMap - The event map inferred from the schemas.
-     * @param eventMapSchema - A map of event names to Standard Schema validators.
-     * @param settings - Controls listener validation.
-     * @returns An event bus whose events are typed as `TEventMap`.
-     */
-    withSchema<TEventMap extends BaseEventMap>(
-        eventMapSchema: EventMapSchema<TEventMap>,
-        settings?: EventBusSchemaSettings,
-    ): IEventBusBase<TEventMap>;
-};
-
-/**
- * The `IEventBus` contract defines a way for dispatching and listening to events independent of underlying technology.
- * It comes with more convenient methods compared to `IEventBusAdapter`.
- *
- * IMPORT_PATH: `"eridu-tech/event-bus/contracts"`
- * @group Contracts
- */
-export type IEventBus<TEventMap extends BaseEventMap = BaseEventMap> =
-    IEventBusBase<TEventMap> & IEventBusSchema;
+export type IEventBus = IEventListenable & IEventDispatcher;
