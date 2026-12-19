@@ -9,28 +9,26 @@ import type { DiToken } from "@/di/contracts/_module-exports.js";
 /**
  * @internal
  */
-export class DiTokenMap<TKey extends DiToken, TValue> implements Iterable<
-    [TKey, TValue]
-> {
-    readonly #map: Map<symbol, [TKey, TValue]>;
+export class DiTokenMap<TValue> implements Iterable<[DiToken, TValue]> {
+    readonly #map: Map<symbol, [DiToken, TValue]>;
 
-    constructor(iterable: Iterable<[TKey, TValue]> = []) {
+    constructor(iterable: Iterable<[DiToken, TValue]> = []) {
         this.#map = new Map();
         for (const [token, value] of iterable) {
             this.#map.set(token.contextKey, [token, value]);
         }
     }
 
-    *[Symbol.iterator](): Iterator<[TKey, TValue]> {
+    *[Symbol.iterator](): Iterator<[DiToken, TValue]> {
         for (const item of this.#map.values()) {
             yield item;
         }
     }
 
-    keys(): Iterable<TKey> {
+    keys(): Iterable<DiToken> {
         const map = this.#map;
         return {
-            *[Symbol.iterator](): Iterator<TKey> {
+            *[Symbol.iterator](): Iterator<DiToken> {
                 for (const [token] of map.values()) {
                     yield token;
                 }
@@ -38,18 +36,18 @@ export class DiTokenMap<TKey extends DiToken, TValue> implements Iterable<
         };
     }
 
-    set(token: TKey, value: TValue): void {
+    set(token: DiToken, value: TValue): void {
         this.#map.set(token.contextKey, [token, value]);
     }
 
-    addOrFail(token: TKey, value: TValue): void {
+    addOrFail(token: DiToken, value: TValue): void {
         if (this.has(token)) {
             throw UnexpectedError.create("key already exists", token);
         }
         this.set(token, value);
     }
 
-    get(token: TKey): TValue | undefined {
+    get(token: DiToken): TValue | undefined {
         const item = this.#map.get(token.contextKey);
         if (item === undefined) {
             return;
@@ -58,18 +56,18 @@ export class DiTokenMap<TKey extends DiToken, TValue> implements Iterable<
         return value;
     }
 
-    getOrFail(token: TKey): TValue {
+    getOrFail(token: DiToken): TValue {
         if (!this.has(token)) {
             throw UnexpectedError.create("value is not initialized", token);
         }
         return this.get(token) as TValue;
     }
 
-    has(token: TKey): boolean {
+    has(token: DiToken): boolean {
         return this.#map.has(token.contextKey);
     }
 
-    remove(token: TKey): void {
+    remove(token: DiToken): void {
         this.#map.delete(token.contextKey);
     }
 

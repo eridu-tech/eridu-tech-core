@@ -7,7 +7,7 @@ import type { ContextToken } from "@/execution-context/contracts/_module-exports
 /**
  * @internal
  */
-export class ToTokenEntriesIterable<
+export class ToContextTokenEntriesIterable<
     TKey extends ContextToken,
     TValue,
 > implements Iterable<[symbol, [TKey, TValue]]> {
@@ -18,8 +18,8 @@ export class ToTokenEntriesIterable<
     }
 
     *[Symbol.iterator](): Iterator<[symbol, [TKey, TValue]]> {
-        for (const [token, value] of this.#iterable) {
-            yield [token.id, [token, value]];
+        for (const [contextToken, value] of this.#iterable) {
+            yield [contextToken.contextKey, [contextToken, value]];
         }
     }
 }

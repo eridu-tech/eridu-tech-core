@@ -1,7 +1,4 @@
-import type {
-    DiToken,
-    ToTokenDeps,
-} from "@/di/contracts/container.contract.js";
+import type { ToTokenDeps } from "@/di/contracts/container.contract.js";
 import type { DiTokenMap } from "@/di/implementations/adapters/eager-container-adapter/_shared/di-token-map.js";
 
 /**
@@ -19,7 +16,7 @@ import type { DiTokenMap } from "@/di/implementations/adapters/eager-container-a
  */
 export function toServiceArgs(
     deps: ToTokenDeps,
-    values: DiTokenMap<DiToken, unknown>,
+    values: DiTokenMap<unknown>,
 ): Record<string, unknown> {
     const factoryArgsArray: Array<[string, unknown]> = [];
 

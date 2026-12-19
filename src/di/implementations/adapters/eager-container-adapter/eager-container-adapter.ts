@@ -21,12 +21,10 @@ import type {
  * @group Adapters
  */
 export class EagerContainerAdapter implements IContainerAdapter {
-    readonly #factoryAdapterSettingsRegistry = new DiTokenMap<
-        DiToken,
-        RegisterFactoryAdapterSettings
-    >();
+    readonly #factoryAdapterSettingsRegistry =
+        new DiTokenMap<RegisterFactoryAdapterSettings>();
 
-    readonly #serviceRegistry = new DiTokenMap<DiToken, unknown>();
+    readonly #serviceRegistry = new DiTokenMap<unknown>();
 
     resolve<TService>(token: DiToken<TService>): TService | null {
         if (!this.#serviceRegistry.has(token)) {
@@ -144,7 +142,6 @@ export class EagerContainerAdapter implements IContainerAdapter {
     }
 
     #factoriesForMissingNoneOptionalDependency(): DiTokenMap<
-        DiToken,
         RegisterFactoryAdapterSettings
     > {
         const factoryTokens = new Set(
@@ -165,7 +162,6 @@ export class EagerContainerAdapter implements IContainerAdapter {
         );
 
         const missingFactories = new DiTokenMap<
-            DiToken,
             RegisterFactoryAdapterSettings
         >();
         for (const missingNoneOptionalToken of missingNoneOptionalTokens) {
@@ -184,7 +180,6 @@ export class EagerContainerAdapter implements IContainerAdapter {
     }
 
     #factoriesForMissingOptionalDependency(): DiTokenMap<
-        DiToken,
         RegisterFactoryAdapterSettings
     > {
         const factoryTokens = new Set(
@@ -208,7 +203,6 @@ export class EagerContainerAdapter implements IContainerAdapter {
         const DEFAULT_VALUE_FOR_MISSING_OPTIONAL_NODE = null;
 
         const missingFactories = new DiTokenMap<
-            DiToken,
             RegisterFactoryAdapterSettings
         >();
         for (const missingOptionalToken of missingOptionalTokens) {

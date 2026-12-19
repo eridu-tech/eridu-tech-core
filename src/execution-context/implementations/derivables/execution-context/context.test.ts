@@ -1,8 +1,12 @@
 import { describe, expect, test, beforeEach, vi } from "vitest";
+import { z } from "zod";
 
 import { contextToken } from "@/execution-context/contracts/_module-exports.js";
 import { NotFoundExecutionContextError } from "@/execution-context/contracts/execution-context.errors.js";
 import { Context } from "@/execution-context/implementations/derivables/execution-context/context.js";
+import { ValidationError } from "@/utilities/_module-exports.js";
+
+import type { ContextToken } from "@/execution-context/contracts/_module-exports.js";
 
 describe(
     "class: Context",
@@ -227,6 +231,32 @@ describe(
 
                 expect(context.get(token)).toBeNull();
             });
+
+            test("Should throw ValidationError when schema rejects the stored value", () => {
+                const storageToken = contextToken<number>("count");
+                const schema = z.number().min(10);
+                const token: ContextToken<number> = {
+                    contextKey: storageToken.contextKey,
+                    schema,
+                };
+                context.put(storageToken, 1);
+
+                expect(() => context.get(token)).toThrow(ValidationError);
+            });
+
+            test("Should return the validated value when schema accepts the stored value", () => {
+                const storageToken = contextToken<string>("name");
+                const schema = z
+                    .string()
+                    .transform((value) => value.toUpperCase());
+                const token: ContextToken<string> = {
+                    contextKey: storageToken.contextKey,
+                    schema,
+                };
+                context.put(storageToken, "ada");
+
+                expect(context.get(token)).toBe("ADA");
+            });
         });
 
         describe("method: getOr", () => {
@@ -266,6 +296,20 @@ describe(
                 expect(result).toBe("value");
                 expect(lazyDefault).not.toHaveBeenCalled();
             });
+
+            test("Should throw ValidationError when schema rejects the stored value", () => {
+                const storageToken = contextToken<number>("count");
+                const schema = z.number().min(10);
+                const token: ContextToken<number> = {
+                    contextKey: storageToken.contextKey,
+                    schema,
+                };
+                context.put(storageToken, 1);
+
+                expect(() => context.getOr(token, 100)).toThrow(
+                    ValidationError,
+                );
+            });
         });
 
         describe("method: getOrFail", () => {
@@ -290,6 +334,18 @@ describe(
                 expect(() => context.getOrFail(token)).toThrow(
                     NotFoundExecutionContextError,
                 );
+            });
+
+            test("Should throw ValidationError when schema rejects the stored value", () => {
+                const storageToken = contextToken<number>("count");
+                const schema = z.number().min(10);
+                const token: ContextToken<number> = {
+                    contextKey: storageToken.contextKey,
+                    schema,
+                };
+                context.put(storageToken, 1);
+
+                expect(() => context.getOrFail(token)).toThrow(ValidationError);
             });
         });
 
@@ -324,6 +380,15 @@ describe(
                 expect(context.get(numberToken)).toBe(42);
                 expect(context.get(arrayToken)).toEqual([1, 2, 3]);
             });
+
+            test("Should throw ValidationError when schema rejects the value", () => {
+                const token = contextToken<string>("name", z.string().min(5));
+
+                expect(() => {
+                    context.add(token, "abc");
+                }).toThrow(ValidationError);
+                expect(context.exists(token)).toBe(false);
+            });
         });
 
         describe("method: put", () => {
@@ -342,6 +407,26 @@ describe(
                 context.put(token, "new");
 
                 expect(context.get(token)).toBe("new");
+            });
+
+            test("Should throw ValidationError when schema rejects the value", () => {
+                const token = contextToken<string>("name", z.string().min(5));
+
+                expect(() => {
+                    context.put(token, "abc");
+                }).toThrow(ValidationError);
+                expect(context.exists(token)).toBe(false);
+            });
+
+            test("Should store the validated value", () => {
+                const token = contextToken<string>(
+                    "name",
+                    z.string().transform((value) => value.toUpperCase()),
+                );
+
+                context.put(token, "ada");
+
+                expect(context.get(token)).toBe("ADA");
             });
         });
 
@@ -446,6 +531,15 @@ describe(
                 context.putIncrement(token, { initialValue: 10, max: 10 });
 
                 expect(context.get(token)).toBe(10);
+            });
+
+            test("Should throw ValidationError when schema rejects the incremented value", () => {
+                const token = contextToken<number>("count", z.number().max(10));
+                context.put(token, 10);
+
+                expect(() => {
+                    context.putIncrement(token, { nbr: 5 });
+                }).toThrow(ValidationError);
             });
         });
 
@@ -552,6 +646,15 @@ describe(
 
                 expect(context.get(token)).toBe(-5);
             });
+
+            test("Should throw ValidationError when schema rejects the decremented value", () => {
+                const token = contextToken<number>("count", z.number().min(0));
+                context.put(token, 0);
+
+                expect(() => {
+                    context.putDecrement(token, { nbr: 1 });
+                }).toThrow(ValidationError);
+            });
         });
 
         describe("method: putPush", () => {
@@ -579,6 +682,17 @@ describe(
 
                 expect(context.get(token)).toEqual(["hello"]);
             });
+
+            test("Should throw ValidationError when schema rejects the array", () => {
+                const token = contextToken<Array<number>>(
+                    "items",
+                    z.array(z.number().max(5)),
+                );
+
+                expect(() => {
+                    context.putPush(token, 10);
+                }).toThrow(ValidationError);
+            });
         });
 
         describe("method: update", () => {
@@ -597,6 +711,15 @@ describe(
                 context.update(token, "value");
 
                 expect(context.get(token)).toBeNull();
+            });
+
+            test("Should throw ValidationError when schema rejects the new value", () => {
+                const token = contextToken<string>("name", z.string().min(5));
+                context.put(token, "valid");
+
+                expect(() => {
+                    context.update(token, "abc");
+                }).toThrow(ValidationError);
             });
         });
 
@@ -680,6 +803,15 @@ describe(
 
                 expect(context.get(token)).toBe(10);
             });
+
+            test("Should throw ValidationError when schema rejects the incremented value", () => {
+                const token = contextToken<number>("count", z.number().max(10));
+                context.put(token, 10);
+
+                expect(() => {
+                    context.updateIncrement(token, { nbr: 5 });
+                }).toThrow(ValidationError);
+            });
         });
 
         describe("method: updateDecrement", () => {
@@ -762,6 +894,15 @@ describe(
 
                 expect(context.get(token)).toBe(0);
             });
+
+            test("Should throw ValidationError when schema rejects the decremented value", () => {
+                const token = contextToken<number>("count", z.number().min(0));
+                context.put(token, 0);
+
+                expect(() => {
+                    context.updateDecrement(token, { nbr: 1 });
+                }).toThrow(ValidationError);
+            });
         });
 
         describe("method: updatePush", () => {
@@ -789,6 +930,18 @@ describe(
                 context.updatePush(token, "b");
 
                 expect(context.get(token)).toEqual(["a", "b"]);
+            });
+
+            test("Should throw ValidationError when schema rejects the array", () => {
+                const token = contextToken<Array<number>>(
+                    "items",
+                    z.array(z.number().max(5)),
+                );
+                context.put(token, [1]);
+
+                expect(() => {
+                    context.updatePush(token, 10);
+                }).toThrow(ValidationError);
             });
         });
 
