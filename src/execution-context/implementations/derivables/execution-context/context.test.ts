@@ -6,8 +6,6 @@ import { NotFoundExecutionContextError } from "@/execution-context/contracts/exe
 import { Context } from "@/execution-context/implementations/derivables/execution-context/context.js";
 import { ValidationError } from "@/utilities/_module-exports.js";
 
-import type { ContextToken } from "@/execution-context/contracts/_module-exports.js";
-
 describe(
     "class: Context",
     {
@@ -233,31 +231,23 @@ describe(
             });
 
             test("Should throw ValidationError when schema rejects the stored value", () => {
-                const storageToken = contextToken<number>("count");
-                const schema = z.number().min(10);
-                const token: ContextToken<number> = {
-                    contextKey: storageToken.contextKey,
-                    schema,
-                    serializable: false,
-                };
-                context.put(storageToken, 1);
+                const token = contextToken<number>("count", {
+                    schema: z.number().min(10),
+                });
+                const storedContext = Context.copy([[token, 1]]);
 
-                expect(() => context.get(token)).toThrow(ValidationError);
+                expect(() => storedContext.get(token)).toThrow(ValidationError);
             });
 
             test("Should return the validated value when schema accepts the stored value", () => {
-                const storageToken = contextToken<string>("name");
-                const schema = z
-                    .string()
-                    .transform((value) => value.toUpperCase());
-                const token: ContextToken<string> = {
-                    contextKey: storageToken.contextKey,
-                    schema,
-                    serializable: false,
-                };
-                context.put(storageToken, "ada");
+                const token = contextToken<string>("name", {
+                    schema: z
+                        .string()
+                        .transform((value) => value.toUpperCase()),
+                });
+                const storedContext = Context.copy([[token, "ada"]]);
 
-                expect(context.get(token)).toBe("ADA");
+                expect(storedContext.get(token)).toBe("ADA");
             });
         });
 
@@ -300,16 +290,12 @@ describe(
             });
 
             test("Should throw ValidationError when schema rejects the stored value", () => {
-                const storageToken = contextToken<number>("count");
-                const schema = z.number().min(10);
-                const token: ContextToken<number> = {
-                    contextKey: storageToken.contextKey,
-                    schema,
-                    serializable: false,
-                };
-                context.put(storageToken, 1);
+                const token = contextToken<number>("count", {
+                    schema: z.number().min(10),
+                });
+                const storedContext = Context.copy([[token, 1]]);
 
-                expect(() => context.getOr(token, 100)).toThrow(
+                expect(() => storedContext.getOr(token, 100)).toThrow(
                     ValidationError,
                 );
             });
@@ -340,16 +326,14 @@ describe(
             });
 
             test("Should throw ValidationError when schema rejects the stored value", () => {
-                const storageToken = contextToken<number>("count");
-                const schema = z.number().min(10);
-                const token: ContextToken<number> = {
-                    contextKey: storageToken.contextKey,
-                    schema,
-                    serializable: false,
-                };
-                context.put(storageToken, 1);
+                const token = contextToken<number>("count", {
+                    schema: z.number().min(10),
+                });
+                const storedContext = Context.copy([[token, 1]]);
 
-                expect(() => context.getOrFail(token)).toThrow(ValidationError);
+                expect(() => storedContext.getOrFail(token)).toThrow(
+                    ValidationError,
+                );
             });
         });
 
