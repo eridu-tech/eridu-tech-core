@@ -11,7 +11,7 @@ Rewrite the `cache` module with new contracts, derivables, adapters, middlewares
 - **`ICacheAdapter`**: `add`, `update`, `increment` and `getOrAdd` (replaced by `getOrPut`).
 - **`IWritableCache` and the cache derivables**: `getOrAdd` (replaced by `getOrPut`), `add`, `addOrFail`, `update`, `updateOrFail`, `increment`, `incrementOrFail`, `decrement`, `decrementOrFail`, `remove` and `removeOrFail`.
 - **`withCacheWriteLock` plugin** (`WithCacheWriteLockMethods`, `WithCacheWriteLockSettings` and its `eridu-tech/cache/plugins` export): removed entirely. `Cache.getOrPut` now serializes function-valued misses with `lockFactory`, `defaultLockTtl` and the per-call `lockTtl` option, while adapters use atomic `getOrPut` / `getAndRemove` operations.
-- **Schema settings**: the `schema` and `shouldValidateOutput` settings on `CacheSettingsBase` (used by `Cache` and `CacheResolver`) are removed. Schema validation is now configured per key through `cacheToken(key, schema)` and runs when reading values with that token; write-time validation is no longer performed.
+- **Schema settings**: the `schema` and `shouldValidateOutput` settings on `CacheSettingsBase` (used by `Cache` and `CacheResolver`) are removed. Schema validation is now configured per key through `cacheToken(key, { schema })` and runs when reading values with that token; write-time validation is no longer performed.
 - **Errors**: `KeyExistsCacheError` (only used by `addOrFail`) is removed.
 
 ## Changed methods
@@ -51,10 +51,10 @@ Rewrite the `cache` module with new contracts, derivables, adapters, middlewares
 
 ## Typed keys and schemas with `cacheToken`
 
-`cacheToken<TType>(key, schema?)` creates a `CacheToken<TType>` (`{ key, schema? }`) that carries the cached value type and an optional Standard Schema validator. Every key-accepting cache method takes `CacheTokenAware<TType> = string | CacheToken<TType>`. Tokens are resolved to their `key` before reaching adapters, locks and plugins, so those keep receiving plain strings; plain string keys remain supported.
+`cacheToken<TType>(key, settings?)` creates a `CacheToken<TType>` (`{ cacheKey, schema? }`) that carries the cached value type and an optional Standard Schema validator passed through `CacheTokenSettings<TType>`. Every key-accepting cache method takes `CacheTokenAware<TType> = string | CacheToken<TType>`. Tokens are resolved to their `key` before reaching adapters, locks and plugins, so those keep receiving plain strings; plain string keys remain supported.
 
 - **Typing a key**: passing a token infers the value type on all cache methods and rejects mismatched values at compile time.
-- **Using a schema**: pass a Standard Schema validator (Zod, Valibot, ArkType, ...) as the second argument. Values read through `get`, `getAndRemove` and `getOrPut` (and therefore `getOrFail` and `getOr`) are validated; invalid values throw `ValidationError` unchanged rather than being wrapped in `UnableTo*CacheError`. Validation is synchronous (async validators are rejected), and `put` does not validate.
+- **Using a schema**: pass a Standard Schema validator (Zod, Valibot, ArkType, ...) through the `schema` setting. Values read through `get`, `getAndRemove` and `getOrPut` (and therefore `getOrFail` and `getOr`) are validated; invalid values throw `ValidationError` unchanged rather than being wrapped in `UnableTo*CacheError`. Validation is synchronous (async validators are rejected), and `put` does not validate.
 
 ### Typing a key
 
@@ -86,7 +86,7 @@ import { z } from "zod";
 type User = { id: string; name: string };
 
 const userSchema = z.object({ id: z.string(), name: z.string() });
-const USER_KEY = cacheToken<User>("user:1", userSchema);
+const USER_KEY = cacheToken<User>("user:1", { schema: userSchema });
 
 const cache = new Cache<unknown>({ adapter: new MemoryCacheAdapter() });
 
@@ -96,12 +96,12 @@ const user = await cache.get(USER_KEY); // User | null
 
 // An invalid cached value rejects with ValidationError.
 await cache.put("user:2", { id: 2 });
-await cache.get(cacheToken<User>("user:2", userSchema)); // throws ValidationError
+await cache.get(cacheToken<User>("user:2", { schema: userSchema })); // throws ValidationError
 ```
 
 ## Added
 
-- **Contracts** (`eridu-tech/cache/contracts`): `ICache`, `ICacheBase`, `IReadableCache`, `IWritableCache`, `ICacheAdapter`, `ICacheResolver`, `GetOrPutSettings`, `CacheToken`, `CacheTokenAware`, `cacheToken` and the cache errors (`UnableToGetCacheError`, `UnableToPutCacheError`, `UnableToRemoveManyCacheError`, `UnableToRemoveByPrefixCacheError`, `KeyNotFoundCacheError`).
+- **Contracts** (`eridu-tech/cache/contracts`): `ICache`, `ICacheBase`, `IReadableCache`, `IWritableCache`, `ICacheAdapter`, `ICacheResolver`, `GetOrPutSettings`, `CacheToken`, `CacheTokenSettings`, `CacheTokenAware`, `cacheToken` and the cache errors (`UnableToGetCacheError`, `UnableToPutCacheError`, `UnableToRemoveManyCacheError`, `UnableToRemoveByPrefixCacheError`, `KeyNotFoundCacheError`).
 - **Derivables** (`eridu-tech/cache`): `Cache`, `CacheResolver` and `ProxyCacheResolver`, with per-key schema validation, configurable default TTLs and lock settings.
 - **Adapters**: `memory-cache-adapter`, `no-op-cache-adapter`, `redis-cache-adapter`, `kysely-cache-adapter` (SQLite/Postgres) and `mongodb-cache-adapter`.
     - `RedisCacheAdapter` uses Redis Lua scripts: the `eridu_cache_get`, `eridu_cache_put`, `eridu_cache_get_or_add` and `eridu_cache_get_and_remove` commands run through `defineCommand`, so reads, writes and expiry checks are atomic.

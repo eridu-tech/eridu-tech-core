@@ -6,7 +6,7 @@ Replace the event-map event bus API with typed event tokens and inline token sch
 
 ### Contracts (`eridu-tech/event-bus/contracts`)
 
-- Add `EventToken<TEvent>` and the `eventToken(eventName)` helper, along with `ToEventTokenDeps`, `Events`, and `InferEvents`.
+- Add `EventToken<TEvent>`, `EventTokenSettings<TEvent>` and the `eventToken(eventName, settings?)` helper, along with `ToEventTokenDeps`, `Events`, and `InferEvents`.
 - `IEventListenable` and `IEventDispatcher` now operate on event tokens:
     - `addListener`, `removeListener`, and `subscribe` accept either a single `EventToken` or an event-name-to-token map.
     - `listenOnce`, `asPromise`, `subscribeOnce`, and `dispatch` accept an `EventToken`.

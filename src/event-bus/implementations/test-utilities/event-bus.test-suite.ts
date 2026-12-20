@@ -11,10 +11,7 @@ import { delay, ValidationError } from "@/utilities/_module-exports.js";
 
 import type { TestAPI, SuiteAPI, ExpectStatic, beforeEach } from "vitest";
 
-import type {
-    EventToken,
-    IEventBus,
-} from "@/event-bus/contracts/_module-exports.js";
+import type { IEventBus } from "@/event-bus/contracts/_module-exports.js";
 import type { Promisable } from "@/utilities/_module-exports.js";
 
 /**
@@ -63,11 +60,12 @@ export function eventBusTestSuite(settings: EventBusTestSuiteSettings): void {
         b: z.number().min(100),
     });
 
-    const addToken: EventToken<AddEvent> = eventToken<AddEvent>("add");
-    const subtractToken: EventToken<SubtractEvent> =
-        eventToken<SubtractEvent>("subtract");
-    const addSchemaToken = eventToken("add", addSchema);
-    const failingAddSchemaToken = eventToken("add", failingAddSchema);
+    const addToken = eventToken<AddEvent>("add");
+    const subtractToken = eventToken<SubtractEvent>("subtract");
+    const addSchemaToken = eventToken("add", { schema: addSchema });
+    const failingAddSchemaToken = eventToken("add", {
+        schema: failingAddSchema,
+    });
     const eventTokens = {
         add: addToken,
         subtract: subtractToken,

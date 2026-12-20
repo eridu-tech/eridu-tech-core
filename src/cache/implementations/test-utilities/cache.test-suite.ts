@@ -494,7 +494,9 @@ export function cacheTestSuite(settings: CacheTestSuiteSettings): void {
             const largeNumberSchema = z.number().min(100);
 
             test("Should store and return values that pass validation", async () => {
-                const key = cacheToken<number>("a", numberSchema);
+                const key = cacheToken<number>("a", {
+                    schema: numberSchema,
+                });
                 const value = 100;
 
                 await cache.put(key, value);
@@ -503,7 +505,9 @@ export function cacheTestSuite(settings: CacheTestSuiteSettings): void {
                 expect(result).toBe(value);
             });
             test("Should throw ValidationError when reading an invalid value", async () => {
-                const key = cacheToken<number>("a", largeNumberSchema);
+                const key = cacheToken<number>("a", {
+                    schema: largeNumberSchema,
+                });
                 await cache.put("a", 1);
 
                 await expect(cache.get(key)).rejects.toThrow(ValidationError);
