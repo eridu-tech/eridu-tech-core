@@ -3,36 +3,9 @@
  */
 
 import type {
-    BaseEventMap,
-    EventBusSchemaSettings,
-    EventMapSchema,
     IEventDispatcher,
     IEventListenable,
 } from "@/event-bus/contracts/event-bus.contract.js";
-
-/**
- * Adds schema validation support to an event bus resolver.
- *
- * @typeParam TAdapters - Union of registered adapter names.
- *
- * IMPORT_PATH: `"eridu-tech/event-bus/contracts"`
- * @group Contracts
- */
-export type IEventBusResolverSchema<TAdapters extends string = string> = {
-    /**
-     * Returns a typed event bus resolver whose resolved event buses validate
-     * event data with Standard Schema validators.
-     *
-     * @typeParam TEventMap - The event map inferred from the schemas.
-     * @param eventMapSchema - A map of event names to Standard Schema validators.
-     * @param settings - Controls listener validation.
-     * @returns An event bus resolver whose events are typed as `TEventMap`.
-     */
-    withSchema<TEventMap extends BaseEventMap>(
-        eventMapSchema: EventMapSchema<TEventMap>,
-        settings?: EventBusSchemaSettings,
-    ): IEventBusResolver<TAdapters, TEventMap>;
-};
 
 /**
  * Event bus resolver contract for dynamically selecting and switching between event bus implementations.
@@ -54,20 +27,19 @@ export type IEventBusResolverSchema<TAdapters extends string = string> = {
  * IMPORT_PATH: `"eridu-tech/event-bus/contracts"`
  * @group Contracts
  */
-export type IEventBusResolver<
-    TAdapters extends string = string,
-    TEventMap extends BaseEventMap = BaseEventMap,
-> = Pick<IEventListenable<TEventMap>, "addListener"> &
-    IEventBusResolverSchema<TAdapters> & {
-        /**
-         * Retrieves an event bus adapter by name.
-         * If no adapter name is provided, uses the default registered adapter.
-         *
-         * @param adapterName - The name of the adapter to retrieve (optional). If not provided, uses the default adapter.
-         * @returns The requested event bus adapter instance
-         *
-         * @throws {UnregisteredAdapterError} If the specified adapter name is not registered
-         * @throws {DefaultAdapterNotDefinedError} If no adapter name is provided and no default adapter is defined
-         */
-        use(adapterName?: TAdapters): IEventDispatcher<TEventMap>;
-    };
+export type IEventBusResolver<TAdapters extends string = string> = Pick<
+    IEventListenable,
+    "addListener"
+> & {
+    /**
+     * Retrieves an event bus adapter by name.
+     * If no adapter name is provided, uses the default registered adapter.
+     *
+     * @param adapterName - The name of the adapter to retrieve (optional). If not provided, uses the default adapter.
+     * @returns The requested event bus adapter instance
+     *
+     * @throws {UnregisteredAdapterError} If the specified adapter name is not registered
+     * @throws {DefaultAdapterNotDefinedError} If no adapter name is provided and no default adapter is defined
+     */
+    use(adapterName?: TAdapters): IEventDispatcher;
+};

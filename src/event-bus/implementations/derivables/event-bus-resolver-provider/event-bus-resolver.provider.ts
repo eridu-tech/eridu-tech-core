@@ -9,10 +9,7 @@ import type {
     EnhancerSetting,
     ProviderFactory,
 } from "@/di/contracts/_module-exports.js";
-import type {
-    BaseEventMap,
-    IEventBusAdapter,
-} from "@/event-bus/contracts/_module-exports.js";
+import type { IEventBusAdapter } from "@/event-bus/contracts/_module-exports.js";
 import type { EventBusResolverSettings } from "@/event-bus/implementations/derivables/event-bus-resolver/_module.js";
 
 /**
@@ -40,8 +37,7 @@ export type EventBusAdapterTokens<TAdapters extends string = string> = Partial<
  */
 export type EventBusResolverProviderSettings<
     TAdapters extends string = string,
-    TEventMap extends BaseEventMap = BaseEventMap,
-> = EnhancerSetting<EventBusResolver<TAdapters, TEventMap>> &
+> = EnhancerSetting<EventBusResolver<TAdapters>> &
     Omit<EventBusResolverSettings<TAdapters>, "adapters"> & {
         /**
          * Named registry of event-bus adapter tokens.
@@ -58,11 +54,8 @@ export type EventBusResolverProviderSettings<
  * IMPORT_PATH: `"eridu-tech/event-bus"`
  * @group Derivables
  */
-export type EventBusResolverExports<
-    TAdapters extends string = string,
-    TEventMap extends BaseEventMap = BaseEventMap,
-> = {
-    eventBusResolver: EventBusResolver<TAdapters, TEventMap>;
+export type EventBusResolverExports<TAdapters extends string = string> = {
+    eventBusResolver: EventBusResolver<TAdapters>;
 };
 
 /**
@@ -79,12 +72,9 @@ export type EventBusResolverExports<
  * IMPORT_PATH: `"eridu-tech/event-bus"`
  * @group Derivables
  */
-export function eventBusResolverProvider<
-    TAdapters extends string = string,
-    TEventMap extends BaseEventMap = BaseEventMap,
->(
-    settings: EventBusResolverProviderSettings<TAdapters, TEventMap>,
-): ProviderFactory<EventBusResolverExports<TAdapters, TEventMap>> {
+export function eventBusResolverProvider<TAdapters extends string = string>(
+    settings: EventBusResolverProviderSettings<TAdapters>,
+): ProviderFactory<EventBusResolverExports<TAdapters>> {
     const { adapters, enhance, ...rest } = settings;
     return (container) => {
         return {
@@ -93,7 +83,7 @@ export function eventBusResolverProvider<
                 enhance,
                 deps: adapters,
                 factory: (deps) => {
-                    return new EventBusResolver<TAdapters, TEventMap>({
+                    return new EventBusResolver<TAdapters>({
                         ...rest,
                         adapters: deps,
                     });

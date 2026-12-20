@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, test, vi } from "vitest";
 
+import { eventToken } from "@/event-bus/contracts/event-bus.contract.js";
 import { NoOpEventBusAdapter } from "@/event-bus/implementations/adapters/no-op-event-bus-adapter/_module-exports.js";
 import { EventBus } from "@/event-bus/implementations/derivables/_module-exports.js";
 import { withDispatchOnErrorFactory } from "@/event-bus/implementations/middlewares/with-dispatch-on-error-factory/with-dispatch-on-error-factory.js";
@@ -18,6 +19,7 @@ describe(
         const eventBusResolver = {
             use: vi.fn((_adapter?: "primary" | "secondary") => eventDispatcher),
         };
+        const userCreatedToken = eventToken<{ userId: string }>("user.created");
         const withDispatchOnError =
             withDispatchOnErrorFactory(eventBusResolver);
 
@@ -35,7 +37,7 @@ describe(
             const wrapped = use(
                 innerFn,
                 withDispatchOnError({
-                    type: "user.created",
+                    token: userCreatedToken,
                     payload,
                 }),
             );
@@ -55,7 +57,7 @@ describe(
             const wrapped = use(
                 innerFn,
                 withDispatchOnError({
-                    type: "user.created",
+                    token: userCreatedToken,
                     payload,
                 }),
             );
@@ -69,7 +71,7 @@ describe(
             const wrapped = use(
                 innerFn,
                 withDispatchOnError({
-                    type: "user.created",
+                    token: userCreatedToken,
                     payload,
                 }),
             );
@@ -88,7 +90,7 @@ describe(
             const wrapped = use(
                 innerFn,
                 withDispatchOnError({
-                    type: "user.created",
+                    token: userCreatedToken,
                     payload,
                 }),
             );
@@ -115,7 +117,7 @@ describe(
             const wrapped = use(
                 innerFn,
                 withDispatchOnError({
-                    type: "user.created",
+                    token: userCreatedToken,
                     payload,
                 }),
             );
@@ -148,7 +150,7 @@ describe(
             const wrapped = use(
                 innerFn,
                 withDispatchOnError({
-                    type: "user.created",
+                    token: userCreatedToken,
                     payload: { invoke: payloadInvoke },
                 }),
             );
@@ -186,7 +188,7 @@ describe(
             const wrapped = use(
                 innerFn,
                 withDispatchOnError({
-                    type: "user.created",
+                    token: userCreatedToken,
                     payload,
                 }),
             );
@@ -225,7 +227,7 @@ describe(
             const wrapped = use(
                 innerFn,
                 withDispatchOnError({
-                    type: "user.created",
+                    token: userCreatedToken,
                     payload,
                 }),
             );
@@ -240,7 +242,7 @@ describe(
             const wrapped = use(
                 (): Promise<void> => Promise.reject(new Error("boom")),
                 withDispatchOnError({
-                    type: "user.created",
+                    token: userCreatedToken,
                     payload: () => ({ userId: "42" }),
                 }),
             );
@@ -256,7 +258,7 @@ describe(
             const wrapped = use(
                 (): Promise<void> => Promise.reject(new Error("boom")),
                 withDispatchOnError.use("secondary")({
-                    type: "user.created",
+                    token: userCreatedToken,
                     payload: () => ({ userId: "42" }),
                 }),
             );

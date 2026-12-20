@@ -7,6 +7,7 @@ import {
     UnableToAddListenerEventBusError,
     UnableToDispatchEventBusError,
 } from "@/event-bus/contracts/_module-exports.js";
+import { eventToken } from "@/event-bus/contracts/event-bus.contract.js";
 import { MemoryEventBusAdapter } from "@/event-bus/implementations/adapters/memory-event-bus-adapter/memory-event-bus-adapter.js";
 import { NoOpEventBusAdapter } from "@/event-bus/implementations/adapters/no-op-event-bus-adapter/_module-exports.js";
 import { EventBus } from "@/event-bus/implementations/derivables/event-bus/event-bus.js";
@@ -39,8 +40,9 @@ describe(
                     unexpectedError,
                 );
                 const eventBus = new EventBus({ adapter });
+                const token = eventToken("my-event");
 
-                const promise = eventBus.dispatch("my-event", {});
+                const promise = eventBus.dispatch(token, {});
 
                 await expect(promise).rejects.toThrow(
                     UnableToDispatchEventBusError,
@@ -57,8 +59,9 @@ describe(
                     unexpectedError,
                 );
                 const eventBus = new EventBus({ adapter });
+                const token = eventToken("my-event");
 
-                const promise = eventBus.addListener("my-event", () => {});
+                const promise = eventBus.addListener(token, () => {});
 
                 await expect(promise).rejects.toThrow(
                     UnableToAddListenerEventBusError,
@@ -70,34 +73,41 @@ describe(
             });
         });
 
-        describe("method: withSchema", () => {
+        describe("token schema validation", () => {
+            type UserEvent = {
+                userId: string;
+            };
             const passingSchema = z.object({
                 userId: z.string().min(3),
             });
             const failingSchema = z.object({
                 userId: z.string().min(100),
             });
+            const passingToken = {
+                ...eventToken<UserEvent>("user.created"),
+                schema: passingSchema,
+            };
+            const failingToken = {
+                ...eventToken<UserEvent>("user.created"),
+                schema: failingSchema,
+            };
 
             test("Should dispatch valid event data", async () => {
                 const eventBus = new EventBus({
                     adapter: new MemoryEventBusAdapter({ eventEmitter }),
-                }).withSchema({
-                    "user.created": passingSchema,
                 });
 
                 await expect(
-                    eventBus.dispatch("user.created", { userId: "123" }),
+                    eventBus.dispatch(passingToken, { userId: "123" }),
                 ).resolves.toBeUndefined();
             });
             test("Should throw ValidationError when dispatch event data is invalid", async () => {
                 const eventBus = new EventBus({
                     adapter: new MemoryEventBusAdapter({ eventEmitter }),
-                }).withSchema({
-                    "user.created": failingSchema,
                 });
 
                 await expect(
-                    eventBus.dispatch("user.created", { userId: "123" }),
+                    eventBus.dispatch(failingToken, { userId: "123" }),
                 ).rejects.toThrow(ValidationError);
             });
         });

@@ -8,6 +8,8 @@ import type { AllEventBusErrors } from "@/event-bus/contracts/_module-exports.js
 import type { HttpMiddlewareFn } from "@/http-router/contracts/_module-exports.js";
 
 /**
+ * Converts an event bus error into a 503 {@link HttpError}.
+ *
  * @internal
  */
 function toHttpError(eventBusError: AllEventBusErrors): HttpError {
@@ -19,12 +21,11 @@ function toHttpError(eventBusError: AllEventBusErrors): HttpError {
 }
 
 /**
- * Creates an HTTP middleware that converts every event bus error thrown by the
- * wrapped handler or middleware into an {@link HttpError}.
+ * Creates an HTTP middleware that converts event bus errors into 503
+ * {@link HttpError} responses.
  *
- * The original error is preserved as the `cause` of the `HttpError`, and no
- * identifiers are exposed in the response body. Errors that are not event bus
- * errors are rethrown untouched.
+ * The original error is preserved as `cause`, and no identifiers are exposed.
+ * Errors that are not event bus errors are rethrown untouched.
  *
  * @returns The HTTP middleware.
  *
