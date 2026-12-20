@@ -27,6 +27,8 @@ import type {
 import type { Lazyable, Option } from "@/utilities/_module-exports.js";
 
 /**
+ * Mutable in-memory implementation of {@link IContext}.
+ *
  * @internal
  */
 export class Context implements IContext {

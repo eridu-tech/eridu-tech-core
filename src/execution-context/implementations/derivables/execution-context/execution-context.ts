@@ -40,17 +40,14 @@ export type ExecutionContextSettings = {
 };
 
 /**
- * Manages execution context values and provides a way to execute functions within a context.
+ * Adapter-backed implementation of {@link IExecutionContext}.
  *
- * The ExecutionContext class serves as the main entry point for context management.
- * It delegates all operations to an underlying context adapter that handles the actual
- * storage and lifecycle of context values. This allows different adapter implementations
- * (e.g., AsyncLocalStorage for Node.js) to manage context differently.
+ * Delegates storage and access to the configured
+ * {@link IExecutionContextAdapter} (e.g. `AsyncLocalStorage` in Node.js).
+ * Outside an active `run()` scope it behaves as an empty context.
  *
- * Provides methods to:
- * - Get, set, update, and remove context values using context tokens
- * - Execute functions within a specific context
- * - Bind functions to capture and preserve context across async boundaries
+ * Provides read/write access to values via {@link ContextToken}s, iteration
+ * over entries, and helpers to run or bind functions to the current context.
  *
  * @group Derivables
  * IMPORT_PATH: `"eridu-tech/execution-context"`
@@ -58,11 +55,6 @@ export type ExecutionContextSettings = {
 export class ExecutionContext implements IExecutionContext {
     readonly #executionContextStorage: IExecutionContextAdapter<IContext>;
 
-    /**
-     * Creates a new ExecutionContext instance.
-     *
-     * @param settings - The settings used to create the execution context
-     */
     constructor(settings: ExecutionContextSettings) {
         this.#executionContextStorage = settings.adapter;
     }

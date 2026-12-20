@@ -19,6 +19,8 @@ import type {
 import type { Lazyable } from "@/utilities/_module-exports.js";
 
 /**
+ * Empty context implementation that ignores all writes.
+ *
  * @internal
  */
 export class NoOpContext implements IContext {

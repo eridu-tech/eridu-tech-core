@@ -5,6 +5,8 @@
 import type { ContextToken } from "@/execution-context/contracts/_module-exports.js";
 
 /**
+ * Yields `[contextKey, [token, value]]` entries for {@link ContextTokenMap}.
+ *
  * @internal
  */
 export class ToContextTokenEntriesIterable<

@@ -42,6 +42,8 @@ function iteratorWithContext<TValue>(
 }
 
 /**
+ * Wraps an iterable so each iteration step runs with the captured context.
+ *
  * @internal
  */
 export class IterableWithContext<TValue> implements Iterable<TValue> {

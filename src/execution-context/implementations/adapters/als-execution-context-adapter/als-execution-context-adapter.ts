@@ -8,17 +8,11 @@ import type { IExecutionContextAdapter } from "@/execution-context/contracts/_mo
 import type { InvocableFn } from "@/utilities/_module-exports.js";
 
 /**
+ * Execution context adapter backed by Node.js `AsyncLocalStorage`.
+ *
+ * Propagates context across async boundaries (promises, callbacks, timers).
+ *
  * IMPORT_PATH: `"eridu-tech/execution-context/als-execution-context-adapter"`
- *
- * Execution context adapter using Node.js AsyncLocalStorage.
- *
- * This adapter implements context storage using Node.js's AsyncLocalStorage API,
- * which provides automatic context propagation across async boundaries.
- * It ensures context values are maintained correctly through promises, callbacks,
- * and other asynchronous operations.
- *
- * Recommended for Node.js environments where async context isolation is needed.
- *
  * @group Adapters
  */
 export class AlsExecutionContextAdapter<

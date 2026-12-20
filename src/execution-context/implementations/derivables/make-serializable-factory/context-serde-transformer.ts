@@ -10,6 +10,8 @@ import type { ISerdeTransformer } from "@/serde/contracts/_module-exports.js";
 import type { OneOrMore } from "@/utilities/_module-exports.js";
 
 /**
+ * Serialized form of a serializable {@link ContextToken}.
+ *
  * @internal
  */
 export type SerializableContextToken = {
@@ -18,6 +20,8 @@ export type SerializableContextToken = {
 };
 
 /**
+ * Serde transformer that resolves serializable context tokens by label.
+ *
  * @internal
  */
 export class ContextSerdeTransformer implements ISerdeTransformer<
