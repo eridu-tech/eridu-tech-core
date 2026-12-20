@@ -27,6 +27,19 @@ import type {
 } from "@/utilities/_module-exports.js";
 
 /**
+ * Settings for creating an {@link ExecutionContext}.
+ *
+ * @group Derivables
+ * IMPORT_PATH: `"eridu-tech/execution-context"`
+ */
+export type ExecutionContextSettings = {
+    /**
+     * The adapter that stores context values for the current execution scope.
+     */
+    adapter: IExecutionContextAdapter<IContext>;
+};
+
+/**
  * Manages execution context values and provides a way to execute functions within a context.
  *
  * The ExecutionContext class serves as the main entry point for context management.
@@ -48,10 +61,10 @@ export class ExecutionContext implements IExecutionContext {
     /**
      * Creates a new ExecutionContext instance.
      *
-     * @param executionContextStorage - The adapter responsible for storing and managing context values
+     * @param settings - The settings used to create the execution context
      */
-    constructor(executionContextStorage: IExecutionContextAdapter<IContext>) {
-        this.#executionContextStorage = executionContextStorage;
+    constructor(settings: ExecutionContextSettings) {
+        this.#executionContextStorage = settings.adapter;
     }
 
     *keys(): Iterable<ContextToken> {
