@@ -23,7 +23,7 @@ import type { OneOrMore } from "@/utilities/_module-exports.js";
 export type SemaphoreSerdeTransformerSettings = {
     adapter: ISemaphoreAdapter;
     defaultRefreshTime: TimeSpan;
-    serializationId?: string;
+    serializationId: string;
 };
 
 /**
@@ -40,7 +40,7 @@ export class SemaphoreSerdeTransformer implements ISerdeTransformer<
     constructor(settings: SemaphoreSerdeTransformerSettings) {
         const { adapter, defaultRefreshTime, serializationId } = settings;
 
-        this.#serializationId = serializationId ?? "";
+        this.#serializationId = serializationId;
         this.#adapter = adapter;
         this.#defaultRefreshTime = defaultRefreshTime;
     }
