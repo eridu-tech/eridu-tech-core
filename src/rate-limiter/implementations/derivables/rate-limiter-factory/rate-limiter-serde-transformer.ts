@@ -23,7 +23,7 @@ export type RateLimiterSerdeTransformerSettings = {
     adapter: IRateLimiterAdapter;
     errorPolicy: ErrorPolicy;
     onlyError: boolean;
-    serializationId?: string;
+    serializationId: string;
 };
 
 /**
@@ -42,15 +42,13 @@ export class RateLimiterSerdeTransformer implements ISerdeTransformer<
         const { adapter, serializationId, errorPolicy, onlyError } = settings;
 
         this.#onlyError = onlyError;
-        this.#serializationId = serializationId ?? "";
+        this.#serializationId = serializationId;
         this.#adapter = adapter;
         this.#errorPolicy = errorPolicy;
     }
 
     get name(): OneOrMore<string> {
-        return ["rateLimiter", this.#serializationId].filter(
-            (str) => str !== "",
-        );
+        return ["rateLimiter", this.#serializationId];
     }
     isApplicable(value: unknown): value is IRateLimiter {
         if (!isInternalSerdeIdentifiable(value)) {

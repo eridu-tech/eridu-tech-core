@@ -25,7 +25,7 @@ export type FileSerdeTransformerSettings = {
     defaultCacheControl: string | null;
     defaultContentLanguage: string | null;
     fileStorageBase: IFileStorageBase;
-    serializationId?: string;
+    serializationId: string;
 };
 
 /**
@@ -53,7 +53,7 @@ export class FileSerdeTransformer implements ISerdeTransformer<
         } = settings;
 
         this.#fileStorageBase = fileStorageBase;
-        this.#serializationId = serializationId ?? "";
+        this.#serializationId = serializationId;
         this.#defaultCacheControl = defaultCacheControl;
         this.#defaultContentDisposition = defaultContentDisposition;
         this.#defaultContentEncoding = defaultContentEncoding;
@@ -61,7 +61,7 @@ export class FileSerdeTransformer implements ISerdeTransformer<
     }
 
     get name(): OneOrMore<string> {
-        return ["file", this.#serializationId].filter((str) => str !== "");
+        return ["file", this.#serializationId];
     }
 
     isApplicable(value: unknown): value is IFile {

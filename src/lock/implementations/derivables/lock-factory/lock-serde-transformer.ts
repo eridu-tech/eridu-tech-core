@@ -20,7 +20,7 @@ import type { OneOrMore } from "@/utilities/_module-exports.js";
 export type LockSerdeTransformerSettings = {
     adapter: ILockAdapter;
     defaultRefreshTime: TimeSpan;
-    serializationId?: string;
+    serializationId: string;
 };
 
 /**
@@ -37,13 +37,13 @@ export class LockSerdeTransformer implements ISerdeTransformer<
     constructor(settings: LockSerdeTransformerSettings) {
         const { adapter, defaultRefreshTime, serializationId } = settings;
 
-        this.#serializationId = serializationId ?? "";
+        this.#serializationId = serializationId;
         this.#adapter = adapter;
         this.#defaultRefreshTime = defaultRefreshTime;
     }
 
     get name(): OneOrMore<string> {
-        return ["lock", this.#serializationId].filter((str) => str !== "");
+        return ["lock", this.#serializationId];
     }
 
     isApplicable(value: unknown): value is ILock {
