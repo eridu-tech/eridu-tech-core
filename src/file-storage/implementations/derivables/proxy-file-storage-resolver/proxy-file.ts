@@ -54,10 +54,16 @@ export class ProxyFile<TAdapters extends string = string> implements IFile {
         return this.#file;
     }
 
+    /**
+     * @internal
+     */
     internalClassTag(): symbol {
         return FILE_CLASS_TAG;
     }
 
+    /**
+     * @internal
+     */
     internalSerializationId(): string {
         const file = this.#getFile();
         if (!isInternalSerdeIdentifiable(file)) {

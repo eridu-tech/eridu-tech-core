@@ -50,7 +50,7 @@ export type ISerializedRateLimiter = {
 /**
  * @internal
  */
-export const RATE_LIMITER_CLASS_TAG = Symbol("RateLimiter");
+export const RATE_LIMITER_CLASS_TAG = Symbol("Class:RateLimiter");
 
 /**
  * @internal
@@ -88,10 +88,16 @@ export class RateLimiter implements IRateLimiter, InternalSerdeIdentifiable {
         this.#adapter = adapter;
     }
 
+    /**
+     * @internal
+     */
     internalClassTag(): symbol {
         return RATE_LIMITER_CLASS_TAG;
     }
 
+    /**
+     * @internal
+     */
     internalSerializationId(): string {
         return this.#serializationId;
     }

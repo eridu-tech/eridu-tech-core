@@ -52,7 +52,7 @@ export type SemaphoreSettings = {
 /**
  * @internal
  */
-export const SEMAPHORE_CLASS_TAG = Symbol("Semaphore");
+export const SEMAPHORE_CLASS_TAG = Symbol("Class:Semaphore");
 
 /**
  * @internal
@@ -101,10 +101,16 @@ export class Semaphore implements ISemaphore, InternalSerdeIdentifiable {
         this.#defaultRefreshTime = defaultRefreshTime;
     }
 
+    /**
+     * @internal
+     */
     internalClassTag(): symbol {
         return SEMAPHORE_CLASS_TAG;
     }
 
+    /**
+     * @internal
+     */
     internalSerializationId(): string {
         return this.#serializationId;
     }

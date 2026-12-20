@@ -57,10 +57,16 @@ export class ProxyLock<TAdapters extends string = string> implements ILock {
         return this.#lock;
     }
 
+    /**
+     * @internal
+     */
     internalClassTag(): symbol {
         return LOCK_CLASS_TAG;
     }
 
+    /**
+     * @internal
+     */
     internalSerializationId(): string {
         const lock = this.#getLock();
         if (!isInternalSerdeIdentifiable(lock)) {

@@ -62,7 +62,7 @@ export type SharedLockSettings = {
 /**
  * @internal
  */
-export const SHARED_LOCK_CLASS_TAG = Symbol("SharedLock");
+export const SHARED_LOCK_CLASS_TAG = Symbol("Class:SharedLock");
 
 /**
  * @internal
@@ -111,10 +111,16 @@ export class SharedLock implements ISharedLock, InternalSerdeIdentifiable {
         this.#defaultRefreshTime = defaultRefreshTime;
     }
 
+    /**
+     * @internal
+     */
     internalClassTag(): symbol {
         return SHARED_LOCK_CLASS_TAG;
     }
 
+    /**
+     * @internal
+     */
     internalSerializationId(): string {
         return this.#serializationId;
     }

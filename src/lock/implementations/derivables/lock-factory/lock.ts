@@ -53,7 +53,7 @@ export type LockSettings = {
 /**
  * @internal
  */
-export const LOCK_CLASS_TAG = Symbol("Lock");
+export const LOCK_CLASS_TAG = Symbol("Class:Lock");
 
 /**
  * @internal
@@ -96,10 +96,16 @@ export class Lock implements ILock, InternalSerdeIdentifiable {
         this.#defaultRefreshTime = defaultRefreshTime;
     }
 
+    /**
+     * @internal
+     */
     internalClassTag(): symbol {
         return LOCK_CLASS_TAG;
     }
 
+    /**
+     * @internal
+     */
     internalSerializationId(): string {
         return this.#serializationId;
     }

@@ -54,10 +54,16 @@ export class ProxyCircuitBreaker<TAdapters extends string = string>
         return this.#circuitBreaker;
     }
 
+    /**
+     * @internal
+     */
     internalClassTag(): symbol {
         return CIRCUIT_BREAKER_CLASS_TAG;
     }
 
+    /**
+     * @internal
+     */
     internalSerializationId(): string {
         const circuitBreaker = this.#getCircuitBreaker();
         if (!isInternalSerdeIdentifiable(circuitBreaker)) {

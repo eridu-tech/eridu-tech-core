@@ -37,7 +37,7 @@ export type ISerializedFile = {
 /**
  * @internal
  */
-export const FILE_CLASS_TAG = Symbol("File");
+export const FILE_CLASS_TAG = Symbol("Class:File");
 
 /**
  * @internal
@@ -65,10 +65,16 @@ export class File implements IFile, InternalSerdeIdentifiable {
         this.#fileStorage = fileStorage;
     }
 
+    /**
+     * @internal
+     */
     internalClassTag(): symbol {
         return FILE_CLASS_TAG;
     }
 
+    /**
+     * @internal
+     */
     internalSerializationId(): string {
         return this.#serializationId;
     }

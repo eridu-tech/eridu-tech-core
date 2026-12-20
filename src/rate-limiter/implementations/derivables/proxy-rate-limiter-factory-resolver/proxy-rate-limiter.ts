@@ -51,10 +51,16 @@ export class ProxyRateLimiter<
         return this.#rateLimiter;
     }
 
+    /**
+     * @internal
+     */
     internalClassTag(): symbol {
         return RATE_LIMITER_CLASS_TAG;
     }
 
+    /**
+     * @internal
+     */
     internalSerializationId(): string {
         const rateLimiter = this.#getRateLimiter();
         if (!isInternalSerdeIdentifiable(rateLimiter)) {
