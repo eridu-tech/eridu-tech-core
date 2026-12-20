@@ -6,6 +6,7 @@ import { z } from "zod";
 import { LateRegistrationDiError } from "@/di/contracts/_module-exports.js";
 import { EagerContainerAdapter } from "@/di/implementations/adapters/eager-container-adapter/_module-exports.js";
 import { Container } from "@/di/implementations/derivables/_module-exports.js";
+import { eventToken } from "@/event-bus/contracts/event-bus.contract.js";
 import { MemoryEventBusAdapter } from "@/event-bus/implementations/adapters/memory-event-bus-adapter/_module-exports.js";
 import { EventBusResolver } from "@/event-bus/implementations/derivables/event-bus-resolver/event-bus-resolver.js";
 import { ProxyEventBusResolver } from "@/event-bus/implementations/derivables/proxy-event-bus-resolver/proxy-event-bus-resolver.js";
@@ -21,15 +22,14 @@ describe(
     { tags: ["Memory", "Derivables", "Implementations", "EventBus"] },
     () => {
         type Adapters = "adapter1" | "adapter2";
-        type Events = {
-            userCreated: {
-                userId: string;
-            };
+        type UserCreated = {
+            userId: string;
         };
+        const userCreatedToken = eventToken<UserCreated>("userCreated");
 
-        let eventBus: ProxyEventBusResolver<Adapters, Events>;
+        let eventBus: ProxyEventBusResolver<Adapters>;
         let container: Container;
-        let resolverToken: DiToken<EventBusResolver<Adapters, Events>>;
+        let resolverToken: DiToken<EventBusResolver<Adapters>>;
         let dispatch1: Mock<IEventBusAdapter["dispatch"]>;
         let dispatch2: Mock<IEventBusAdapter["dispatch"]>;
 
@@ -54,7 +54,7 @@ describe(
             resolverToken = container.registerFactory({
                 label: "eventBusResolver",
                 factory: () => {
-                    return new EventBusResolver<Adapters, Events>({
+                    return new EventBusResolver<Adapters>({
                         adapters: {
                             adapter1,
                             adapter2,
@@ -67,7 +67,7 @@ describe(
                 },
                 deps: {},
             });
-            eventBus = new ProxyEventBusResolver<Adapters, Events>({
+            eventBus = new ProxyEventBusResolver<Adapters>({
                 get: () => {
                     return container.resolveOrFail(resolverToken);
                 },
@@ -86,7 +86,7 @@ describe(
             await container.init();
 
             const event = { userId: "user-1" };
-            await eventBus.use().dispatch("userCreated", event);
+            await eventBus.use().dispatch(userCreatedToken, event);
 
             expect(dispatch1).toHaveBeenCalledExactlyOnceWith(
                 "userCreated",
@@ -98,7 +98,7 @@ describe(
             await container.init();
 
             const event = { userId: "user-1" };
-            await eventBus.use("adapter1").dispatch("userCreated", event);
+            await eventBus.use("adapter1").dispatch(userCreatedToken, event);
 
             expect(dispatch1).toHaveBeenCalledExactlyOnceWith(
                 "userCreated",
@@ -110,7 +110,7 @@ describe(
             await container.init();
 
             const event = { userId: "user-2" };
-            await eventBus.use("adapter2").dispatch("userCreated", event);
+            await eventBus.use("adapter2").dispatch(userCreatedToken, event);
 
             expect(dispatch2).toHaveBeenCalledExactlyOnceWith(
                 "userCreated",
@@ -120,41 +120,37 @@ describe(
         });
         test("Registers listeners before the application starts:", async () => {
             const listener = vi.fn();
-            await eventBus.addListener("userCreated", listener);
+            await eventBus.addListener(userCreatedToken, listener);
             await container.init();
 
             const event1 = { userId: "user-1" };
-            await eventBus.use("adapter1").dispatch("userCreated", event1);
+            await eventBus.use("adapter1").dispatch(userCreatedToken, event1);
 
-            expect(listener).toHaveBeenCalledExactlyOnceWith({
-                ...event1,
-                type: "userCreated",
-            });
+            expect(listener).toHaveBeenCalledExactlyOnceWith(event1);
 
             const event2 = { userId: "user-2" };
-            await eventBus.use("adapter2").dispatch("userCreated", event2);
+            await eventBus.use("adapter2").dispatch(userCreatedToken, event2);
 
             expect(listener).toHaveBeenCalledTimes(2);
-            expect(listener).toHaveBeenCalledWith({
-                ...event1,
-                type: "userCreated",
-            });
+            expect(listener).toHaveBeenNthCalledWith(1, event1);
+            expect(listener).toHaveBeenNthCalledWith(2, event2);
         });
         test("Throws when registering a listener after the application starts:", async () => {
             await container.init();
 
             await expect(
-                eventBus.addListener("userCreated", () => {}),
+                eventBus.addListener(userCreatedToken, () => {}),
             ).rejects.toThrow(LateRegistrationDiError);
         });
-        test("Validates dispatched events when a schema is applied:", async () => {
+        test("Validates dispatched events using the token schema:", async () => {
+            const schemaToken = {
+                ...userCreatedToken,
+                schema: z.object({ userId: z.string().min(5) }),
+            };
             await container.init();
-            const schemaEventBus = eventBus.withSchema({
-                userCreated: z.object({ userId: z.string().min(5) }),
-            });
 
             await expect(
-                schemaEventBus.use().dispatch("userCreated", { userId: "a" }),
+                eventBus.use().dispatch(schemaToken, { userId: "a" }),
             ).rejects.toThrow(ValidationError);
         });
     },

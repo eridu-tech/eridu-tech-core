@@ -3,7 +3,8 @@
  */
 
 import type {
-    BaseEventMap,
+    BaseEvent,
+    EventToken,
     IEventDispatcher,
 } from "@/event-bus/contracts/_module-exports.js";
 import type { ProxyEventBusResolverSettings } from "@/event-bus/implementations/derivables/proxy-event-bus-resolver/proxy-event-bus-resolver.js";
@@ -13,26 +14,23 @@ import type { ProxyEventBusResolverSettings } from "@/event-bus/implementations/
  */
 export class ProxyEventDispatcher<
     TAdapters extends string = string,
-    TEventMap extends BaseEventMap = BaseEventMap,
-> implements IEventDispatcher<TEventMap> {
-    readonly #settings: ProxyEventBusResolverSettings<TAdapters, TEventMap>;
+> implements IEventDispatcher {
+    readonly #settings: ProxyEventBusResolverSettings<TAdapters>;
     readonly #adapterName: TAdapters | undefined;
 
     constructor(
-        settings: ProxyEventBusResolverSettings<TAdapters, TEventMap>,
+        settings: ProxyEventBusResolverSettings<TAdapters>,
         adapterName: TAdapters | undefined,
     ) {
         this.#settings = settings;
         this.#adapterName = adapterName;
     }
 
-    async dispatch<TEventName extends keyof TEventMap>(
-        eventName: TEventName,
-        event: TEventMap[TEventName],
+    async dispatch<TEvent extends BaseEvent>(
+        token: EventToken<TEvent>,
+        event: TEvent,
     ): Promise<void> {
         const eventBusResolver = this.#settings.get();
-        await eventBusResolver
-            .use(this.#adapterName)
-            .dispatch(eventName, event);
+        await eventBusResolver.use(this.#adapterName).dispatch(token, event);
     }
 }
