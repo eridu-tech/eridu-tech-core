@@ -71,9 +71,7 @@ export class CircuitBreakerSerdeTransformer implements ISerdeTransformer<
     }
 
     get name(): OneOrMore<string> {
-        return ["circuitBreaker", this.#serializationId].filter(
-            (str) => str !== "",
-        );
+        return ["circuitBreaker", this.#serializationId];
     }
 
     isApplicable(value: unknown): value is ICircuitBreaker {

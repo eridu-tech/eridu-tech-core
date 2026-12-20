@@ -23,7 +23,7 @@ import type { OneOrMore } from "@/utilities/_module-exports.js";
 export type SharedLockSerdeTransformerSettings = {
     adapter: ISharedLockAdapter;
     defaultRefreshTime: TimeSpan;
-    serializationId?: string;
+    serializationId: string;
 };
 
 /**
@@ -40,15 +40,13 @@ export class SharedLockSerdeTransformer implements ISerdeTransformer<
     constructor(settings: SharedLockSerdeTransformerSettings) {
         const { adapter, defaultRefreshTime, serializationId } = settings;
 
-        this.#serializationId = serializationId ?? "";
+        this.#serializationId = serializationId;
         this.#adapter = adapter;
         this.#defaultRefreshTime = defaultRefreshTime;
     }
 
     get name(): OneOrMore<string> {
-        return ["shared-lock", this.#serializationId].filter(
-            (str) => str !== "",
-        );
+        return ["shared-lock", this.#serializationId];
     }
 
     isApplicable(value: unknown): value is ISharedLock {
