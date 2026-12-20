@@ -75,17 +75,11 @@ export class CircuitBreakerSerdeTransformer implements ISerdeTransformer<
     }
 
     isApplicable(value: unknown): value is ICircuitBreaker {
-        if (!isInternalSerdeIdentifiable(value)) {
-            return false;
-        }
-        if (value.internalClassTag() !== CIRCUIT_BREAKER_CLASS_TAG) {
-            return false;
-        }
-
-        const isSerlizationIdMathcing =
-            this.#serializationId === value.internalSerializationId();
-
-        return isSerlizationIdMathcing;
+        return (
+            isInternalSerdeIdentifiable(value) &&
+            value.internalClassTag() === CIRCUIT_BREAKER_CLASS_TAG &&
+            value.internalSerializationId() === this.#serializationId
+        );
     }
 
     deserialize(serializedValue: ISerializedCircuitBreaker): ICircuitBreaker {

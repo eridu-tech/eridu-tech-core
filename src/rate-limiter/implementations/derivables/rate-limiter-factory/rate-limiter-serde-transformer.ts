@@ -51,17 +51,11 @@ export class RateLimiterSerdeTransformer implements ISerdeTransformer<
         return ["rateLimiter", this.#serializationId];
     }
     isApplicable(value: unknown): value is IRateLimiter {
-        if (!isInternalSerdeIdentifiable(value)) {
-            return false;
-        }
-        if (value.internalClassTag() !== RATE_LIMITER_CLASS_TAG) {
-            return false;
-        }
-
-        const isSerlizationIdMathcing =
-            this.#serializationId === value.internalSerializationId();
-
-        return isSerlizationIdMathcing;
+        return (
+            isInternalSerdeIdentifiable(value) &&
+            value.internalClassTag() === RATE_LIMITER_CLASS_TAG &&
+            value.internalSerializationId() === this.#serializationId
+        );
     }
 
     deserialize(serializedValue: ISerializedRateLimiter): IRateLimiter {

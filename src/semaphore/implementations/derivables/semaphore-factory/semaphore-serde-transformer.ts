@@ -50,17 +50,11 @@ export class SemaphoreSerdeTransformer implements ISerdeTransformer<
     }
 
     isApplicable(value: unknown): value is ISemaphore {
-        if (!isInternalSerdeIdentifiable(value)) {
-            return false;
-        }
-        if (value.internalClassTag() !== SEMAPHORE_CLASS_TAG) {
-            return false;
-        }
-
-        const isSerlizationIdMathcing =
-            this.#serializationId === value.internalSerializationId();
-
-        return isSerlizationIdMathcing;
+        return (
+            isInternalSerdeIdentifiable(value) &&
+            value.internalClassTag() === SEMAPHORE_CLASS_TAG &&
+            value.internalSerializationId() === this.#serializationId
+        );
     }
 
     deserialize(serializedValue: ISerializedSemaphore): ISemaphore {

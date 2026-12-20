@@ -50,17 +50,11 @@ export class SharedLockSerdeTransformer implements ISerdeTransformer<
     }
 
     isApplicable(value: unknown): value is ISharedLock {
-        if (!isInternalSerdeIdentifiable(value)) {
-            return false;
-        }
-        if (value.internalClassTag() !== SHARED_LOCK_CLASS_TAG) {
-            return false;
-        }
-
-        const isSerlizationIdMathcing =
-            this.#serializationId === value.internalSerializationId();
-
-        return isSerlizationIdMathcing;
+        return (
+            isInternalSerdeIdentifiable(value) &&
+            value.internalClassTag() === SHARED_LOCK_CLASS_TAG &&
+            value.internalSerializationId() === this.#serializationId
+        );
     }
 
     deserialize(serializedValue: ISerializedSharedLock): ISharedLock {

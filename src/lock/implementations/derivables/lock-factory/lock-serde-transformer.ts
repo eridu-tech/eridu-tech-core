@@ -47,17 +47,11 @@ export class LockSerdeTransformer implements ISerdeTransformer<
     }
 
     isApplicable(value: unknown): value is ILock {
-        if (!isInternalSerdeIdentifiable(value)) {
-            return false;
-        }
-        if (value.internalClassTag() !== LOCK_CLASS_TAG) {
-            return false;
-        }
-
-        const isSerlizationIdMathcing =
-            this.#serializationId === value.internalSerializationId();
-
-        return isSerlizationIdMathcing;
+        return (
+            isInternalSerdeIdentifiable(value) &&
+            value.internalClassTag() === LOCK_CLASS_TAG &&
+            value.internalSerializationId() === this.#serializationId
+        );
     }
 
     deserialize(serializedValue: ISerializedLock): ILock {
