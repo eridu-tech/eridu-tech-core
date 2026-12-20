@@ -42,7 +42,7 @@ export type ISerializedSemaphore = {
 export type SemaphoreSettings = {
     slotId: string;
     limit: number;
-    serializationId?: string;
+    serializationId: string;
     adapter: ISemaphoreAdapter;
     key: string;
     ttl: TimeSpan | null;
@@ -94,7 +94,7 @@ export class Semaphore implements ISemaphore, InternalSerdeIdentifiable {
 
         this.#slotId = slotId;
         this.#internalLimit = limit;
-        this.#serializationId = serializationId ?? "";
+        this.#serializationId = serializationId;
         this.#adapter = adapter;
         this.#internalKey = key;
         this.#internalTtl = ttl;

@@ -42,7 +42,7 @@ export type ISerializedLock = {
  * @internal
  */
 export type LockSettings = {
-    serializationId?: string;
+    serializationId: string;
     adapter: ILockAdapter;
     key: string;
     lockId: string;
@@ -88,7 +88,7 @@ export class Lock implements ILock, InternalSerdeIdentifiable {
             defaultRefreshTime,
         } = settings;
 
-        this.#serializationId = serializationId ?? "";
+        this.#serializationId = serializationId;
         this.#adapter = adapter;
         this.#internalKey = key;
         this.#lockId = lockId;

@@ -18,7 +18,7 @@ import type { InternalSerdeIdentifiable } from "@/utilities/_module-exports.js";
  */
 export type FileSettings = {
     key: string;
-    serializationId?: string;
+    serializationId: string;
     fileStorage: IFileStorageBase;
     defaultContentDisposition: string | null;
     defaultContentEncoding: string | null;
@@ -61,7 +61,7 @@ export class File implements IFile, InternalSerdeIdentifiable {
         const { key, fileStorage, serializationId } = settings;
 
         this.#internalKey = key;
-        this.#serializationId = serializationId ?? "";
+        this.#serializationId = serializationId;
         this.#fileStorage = fileStorage;
     }
 
