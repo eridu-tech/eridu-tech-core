@@ -88,7 +88,7 @@ export class CircuitBreakerSerdeTransformer implements ISerdeTransformer<
         return isSerlizationIdMathcing;
     }
 
-    deserialize(serializedValue: ISerializedCircuitBreaker): CircuitBreaker {
+    deserialize(serializedValue: ISerializedCircuitBreaker): ICircuitBreaker {
         const { key } = serializedValue;
 
         return new CircuitBreaker({
@@ -103,7 +103,7 @@ export class CircuitBreakerSerdeTransformer implements ISerdeTransformer<
         });
     }
 
-    serialize(deserializedValue: CircuitBreaker): ISerializedCircuitBreaker {
+    serialize(deserializedValue: ICircuitBreaker): ISerializedCircuitBreaker {
         return CircuitBreaker.internalSerialize(deserializedValue);
     }
 }

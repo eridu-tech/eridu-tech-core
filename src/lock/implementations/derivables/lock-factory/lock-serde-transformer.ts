@@ -60,7 +60,7 @@ export class LockSerdeTransformer implements ISerdeTransformer<
         return isSerlizationIdMathcing;
     }
 
-    deserialize(serializedValue: ISerializedLock): Lock {
+    deserialize(serializedValue: ISerializedLock): ILock {
         const { key, ttlInMs, lockId } = serializedValue;
 
         return new Lock({
@@ -73,7 +73,7 @@ export class LockSerdeTransformer implements ISerdeTransformer<
         });
     }
 
-    serialize(deserializedValue: Lock): ISerializedLock {
+    serialize(deserializedValue: ILock): ISerializedLock {
         return Lock.internalSerialize(deserializedValue);
     }
 }

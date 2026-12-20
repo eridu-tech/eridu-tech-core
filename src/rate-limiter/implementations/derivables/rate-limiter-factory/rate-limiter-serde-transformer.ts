@@ -64,7 +64,7 @@ export class RateLimiterSerdeTransformer implements ISerdeTransformer<
         return isSerlizationIdMathcing;
     }
 
-    deserialize(serializedValue: ISerializedRateLimiter): RateLimiter {
+    deserialize(serializedValue: ISerializedRateLimiter): IRateLimiter {
         const { key, limit } = serializedValue;
 
         return new RateLimiter({
@@ -77,7 +77,7 @@ export class RateLimiterSerdeTransformer implements ISerdeTransformer<
         });
     }
 
-    serialize(deserializedValue: RateLimiter): ISerializedRateLimiter {
+    serialize(deserializedValue: IRateLimiter): ISerializedRateLimiter {
         return RateLimiter.internalSerialize(deserializedValue);
     }
 }

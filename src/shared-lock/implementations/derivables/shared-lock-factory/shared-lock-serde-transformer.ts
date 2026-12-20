@@ -63,7 +63,7 @@ export class SharedLockSerdeTransformer implements ISerdeTransformer<
         return isSerlizationIdMathcing;
     }
 
-    deserialize(serializedValue: ISerializedSharedLock): SharedLock {
+    deserialize(serializedValue: ISerializedSharedLock): ISharedLock {
         const { key, lockId, limit, ttlInMs } = serializedValue;
         return new SharedLock({
             lockId,
@@ -76,7 +76,7 @@ export class SharedLockSerdeTransformer implements ISerdeTransformer<
         });
     }
 
-    serialize(deserializedValue: SharedLock): ISerializedSharedLock {
+    serialize(deserializedValue: ISharedLock): ISerializedSharedLock {
         return SharedLock.internalSerialize(deserializedValue);
     }
 }

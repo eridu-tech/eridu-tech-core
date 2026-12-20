@@ -63,7 +63,7 @@ export class SemaphoreSerdeTransformer implements ISerdeTransformer<
         return isSerlizationIdMathcing;
     }
 
-    deserialize(serializedValue: ISerializedSemaphore): Semaphore {
+    deserialize(serializedValue: ISerializedSemaphore): ISemaphore {
         const { key, slotId, limit, ttlInMs } = serializedValue;
         return new Semaphore({
             slotId,
@@ -76,7 +76,7 @@ export class SemaphoreSerdeTransformer implements ISerdeTransformer<
         });
     }
 
-    serialize(deserializedValue: Semaphore): ISerializedSemaphore {
+    serialize(deserializedValue: ISemaphore): ISerializedSemaphore {
         return Semaphore.internalSerialize(deserializedValue);
     }
 }
