@@ -18,9 +18,9 @@ describe(
         const transport1 = new NoOpLogTransport();
         const transport2 = new NoOpLogTransport();
         const resolver = new LogResolver<Transports>({
-            executionContext: new ExecutionContext(
-                new AlsExecutionContextAdapter(),
-            ),
+            executionContext: new ExecutionContext({
+                adapter: new AlsExecutionContextAdapter(),
+            }),
             transports: {
                 transport1,
                 transport2,
@@ -30,9 +30,9 @@ describe(
         resolver.init();
 
         const multiTransportResolver = new LogResolver<Transports>({
-            executionContext: new ExecutionContext(
-                new AlsExecutionContextAdapter(),
-            ),
+            executionContext: new ExecutionContext({
+                adapter: new AlsExecutionContextAdapter(),
+            }),
             transports: {
                 transport1,
                 transport2,
@@ -42,9 +42,9 @@ describe(
         multiTransportResolver.init();
 
         const throwWhenAnyFailsResolver = new LogResolver<Transports>({
-            executionContext: new ExecutionContext(
-                new AlsExecutionContextAdapter(),
-            ),
+            executionContext: new ExecutionContext({
+                adapter: new AlsExecutionContextAdapter(),
+            }),
             transports: {
                 transport1,
                 transport2,
@@ -63,9 +63,9 @@ describe(
             test("Should throw DefaultAdapterNotDefinedError when called without arguments and no default transport is configured", () => {
                 const resolverWithoutDefaultTransport =
                     new LogResolver<Transports>({
-                        executionContext: new ExecutionContext(
-                            new AlsExecutionContextAdapter(),
-                        ),
+                        executionContext: new ExecutionContext({
+                            adapter: new AlsExecutionContextAdapter(),
+                        }),
                         transports: {
                             transport1,
                             transport2,

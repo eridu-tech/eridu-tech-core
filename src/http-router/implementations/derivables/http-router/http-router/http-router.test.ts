@@ -42,18 +42,18 @@ describe(
         beforeEach(() => {
             router = new HttpRouter({
                 router: defaultHttpRouterAdapter(),
-                executionContext: new ExecutionContext(
-                    new AlsExecutionContextAdapter(),
-                ),
+                executionContext: new ExecutionContext({
+                    adapter: new AlsExecutionContextAdapter(),
+                }),
             });
         });
         describe("constructor:", () => {
             test("Create a router with only the required router setting and dispatch requests using the default baseUrl of '/'", async () => {
                 const instance = new HttpRouter({
                     router: defaultHttpRouterAdapter(),
-                    executionContext: new ExecutionContext(
-                        new AlsExecutionContextAdapter(),
-                    ),
+                    executionContext: new ExecutionContext({
+                        adapter: new AlsExecutionContextAdapter(),
+                    }),
                 });
                 instance.endpoint({
                     url: "/hello",
@@ -72,9 +72,9 @@ describe(
                 const prefixed = new HttpRouter({
                     baseUrl: "/api",
                     router: defaultHttpRouterAdapter(),
-                    executionContext: new ExecutionContext(
-                        new AlsExecutionContextAdapter(),
-                    ),
+                    executionContext: new ExecutionContext({
+                        adapter: new AlsExecutionContextAdapter(),
+                    }),
                 });
                 prefixed.endpoint({
                     url: "/users",
@@ -97,9 +97,9 @@ describe(
                 const prefixed = new HttpRouter({
                     baseUrl: "/api",
                     router: defaultHttpRouterAdapter(),
-                    executionContext: new ExecutionContext(
-                        new AlsExecutionContextAdapter(),
-                    ),
+                    executionContext: new ExecutionContext({
+                        adapter: new AlsExecutionContextAdapter(),
+                    }),
                 });
                 prefixed.group("/v1", () => {
                     prefixed.endpoint({
@@ -120,9 +120,9 @@ describe(
                 const withSlashes = new HttpRouter({
                     baseUrl: "/api/",
                     router: defaultHttpRouterAdapter(),
-                    executionContext: new ExecutionContext(
-                        new AlsExecutionContextAdapter(),
-                    ),
+                    executionContext: new ExecutionContext({
+                        adapter: new AlsExecutionContextAdapter(),
+                    }),
                 });
                 withSlashes.endpoint({
                     url: "/users",
@@ -144,9 +144,9 @@ describe(
                         return next(incoming);
                     },
                     router: defaultHttpRouterAdapter(),
-                    executionContext: new ExecutionContext(
-                        new AlsExecutionContextAdapter(),
-                    ),
+                    executionContext: new ExecutionContext({
+                        adapter: new AlsExecutionContextAdapter(),
+                    }),
                 });
                 withMiddleware.endpoint({
                     url: "/watched",
@@ -179,9 +179,9 @@ describe(
                         },
                     ],
                     router: defaultHttpRouterAdapter(),
-                    executionContext: new ExecutionContext(
-                        new AlsExecutionContextAdapter(),
-                    ),
+                    executionContext: new ExecutionContext({
+                        adapter: new AlsExecutionContextAdapter(),
+                    }),
                 });
                 withMiddleware.endpoint({
                     url: "/ordered",
@@ -220,9 +220,9 @@ describe(
                 const withMiddleware = new HttpRouter({
                     middlewares: objectMiddleware,
                     router: defaultHttpRouterAdapter(),
-                    executionContext: new ExecutionContext(
-                        new AlsExecutionContextAdapter(),
-                    ),
+                    executionContext: new ExecutionContext({
+                        adapter: new AlsExecutionContextAdapter(),
+                    }),
                 });
                 withMiddleware.endpoint({
                     url: "/object",
@@ -245,9 +245,9 @@ describe(
                         return next(incoming);
                     },
                     router: defaultHttpRouterAdapter(),
-                    executionContext: new ExecutionContext(
-                        new AlsExecutionContextAdapter(),
-                    ),
+                    executionContext: new ExecutionContext({
+                        adapter: new AlsExecutionContextAdapter(),
+                    }),
                 });
 
                 const response = await withMiddleware.fetch(
@@ -265,9 +265,9 @@ describe(
                             new Response("blocked", { status: 403 }),
                         ),
                     router: defaultHttpRouterAdapter(),
-                    executionContext: new ExecutionContext(
-                        new AlsExecutionContextAdapter(),
-                    ),
+                    executionContext: new ExecutionContext({
+                        adapter: new AlsExecutionContextAdapter(),
+                    }),
                 });
                 withMiddleware.endpoint({
                     url: "/guarded",
@@ -294,9 +294,9 @@ describe(
                         return response;
                     },
                     router: defaultHttpRouterAdapter(),
-                    executionContext: new ExecutionContext(
-                        new AlsExecutionContextAdapter(),
-                    ),
+                    executionContext: new ExecutionContext({
+                        adapter: new AlsExecutionContextAdapter(),
+                    }),
                 });
                 withMiddleware.endpoint({
                     url: "/observed",
@@ -324,9 +324,9 @@ describe(
                         );
                     },
                     router: defaultHttpRouterAdapter(),
-                    executionContext: new ExecutionContext(
-                        new AlsExecutionContextAdapter(),
-                    ),
+                    executionContext: new ExecutionContext({
+                        adapter: new AlsExecutionContextAdapter(),
+                    }),
                 });
                 withMiddleware.endpoint({
                     url: "/rewritten",
@@ -352,9 +352,9 @@ describe(
                         throw new Error("middleware boom");
                     },
                     router: defaultHttpRouterAdapter(),
-                    executionContext: new ExecutionContext(
-                        new AlsExecutionContextAdapter(),
-                    ),
+                    executionContext: new ExecutionContext({
+                        adapter: new AlsExecutionContextAdapter(),
+                    }),
                 });
                 withMiddleware.endpoint({
                     url: "/x",
@@ -378,9 +378,9 @@ describe(
                         });
                     },
                     router: defaultHttpRouterAdapter(),
-                    executionContext: new ExecutionContext(
-                        new AlsExecutionContextAdapter(),
-                    ),
+                    executionContext: new ExecutionContext({
+                        adapter: new AlsExecutionContextAdapter(),
+                    }),
                 });
                 withMiddleware.endpoint({
                     url: "/x",
@@ -415,9 +415,9 @@ describe(
                         return next(incoming);
                     },
                     router: defaultHttpRouterAdapter(),
-                    executionContext: new ExecutionContext(
-                        new AlsExecutionContextAdapter(),
-                    ),
+                    executionContext: new ExecutionContext({
+                        adapter: new AlsExecutionContextAdapter(),
+                    }),
                 });
                 withMiddleware.endpoint({
                     url: "/shared",
@@ -1899,9 +1899,9 @@ describe(
             test("Return a 400 HttpError response when a required file is missing and accept the request when the field is optional", async () => {
                 const required = new HttpRouter({
                     router: defaultHttpRouterAdapter(),
-                    executionContext: new ExecutionContext(
-                        new AlsExecutionContextAdapter(),
-                    ),
+                    executionContext: new ExecutionContext({
+                        adapter: new AlsExecutionContextAdapter(),
+                    }),
                 });
                 required.endpoint({
                     url: "/required-file",
@@ -2007,9 +2007,9 @@ describe(
             test("Read the request body as text, bytes, ArrayBuffer, and Blob through the corresponding req readers", async () => {
                 const asText = new HttpRouter({
                     router: defaultHttpRouterAdapter(),
-                    executionContext: new ExecutionContext(
-                        new AlsExecutionContextAdapter(),
-                    ),
+                    executionContext: new ExecutionContext({
+                        adapter: new AlsExecutionContextAdapter(),
+                    }),
                 });
                 asText.endpoint({
                     url: "/read-text",
@@ -2019,9 +2019,9 @@ describe(
                 });
                 const asBytes = new HttpRouter({
                     router: defaultHttpRouterAdapter(),
-                    executionContext: new ExecutionContext(
-                        new AlsExecutionContextAdapter(),
-                    ),
+                    executionContext: new ExecutionContext({
+                        adapter: new AlsExecutionContextAdapter(),
+                    }),
                 });
                 asBytes.endpoint({
                     url: "/read-bytes",
@@ -2031,9 +2031,9 @@ describe(
                 });
                 const asArrayBuffer = new HttpRouter({
                     router: defaultHttpRouterAdapter(),
-                    executionContext: new ExecutionContext(
-                        new AlsExecutionContextAdapter(),
-                    ),
+                    executionContext: new ExecutionContext({
+                        adapter: new AlsExecutionContextAdapter(),
+                    }),
                 });
                 asArrayBuffer.endpoint({
                     url: "/read-array-buffer",
@@ -2235,9 +2235,9 @@ describe(
             test("Throw a 400 HttpError from getOrFail when the requested file index does not exist and return the first file from firstOrFail", async () => {
                 const getOrFail = new HttpRouter({
                     router: defaultHttpRouterAdapter(),
-                    executionContext: new ExecutionContext(
-                        new AlsExecutionContextAdapter(),
-                    ),
+                    executionContext: new ExecutionContext({
+                        adapter: new AlsExecutionContextAdapter(),
+                    }),
                 });
                 getOrFail.endpoint({
                     url: "/get-or-fail",
@@ -2711,9 +2711,9 @@ describe(
             test("Strip every Set-Cookie header with withoutCookies() and only the named cookie with withoutCookies(name)", async () => {
                 const named = new HttpRouter({
                     router: defaultHttpRouterAdapter(),
-                    executionContext: new ExecutionContext(
-                        new AlsExecutionContextAdapter(),
-                    ),
+                    executionContext: new ExecutionContext({
+                        adapter: new AlsExecutionContextAdapter(),
+                    }),
                 });
                 named.endpoint({
                     url: "/strip-named",
@@ -3155,9 +3155,9 @@ describe(
                 const instance = new HttpRouter({
                     baseUrl: "/api",
                     router: defaultHttpRouterAdapter(),
-                    executionContext: new ExecutionContext(
-                        new AlsExecutionContextAdapter(),
-                    ),
+                    executionContext: new ExecutionContext({
+                        adapter: new AlsExecutionContextAdapter(),
+                    }),
                 });
                 instance.group("/v1", () => {
                     instance.endpoint({
@@ -4014,9 +4014,9 @@ describe(
                     await import("hono/router/trie-router");
                 const instance = new HttpRouter({
                     router: new trieRouterModule.TrieRouter(),
-                    executionContext: new ExecutionContext(
-                        new AlsExecutionContextAdapter(),
-                    ),
+                    executionContext: new ExecutionContext({
+                        adapter: new AlsExecutionContextAdapter(),
+                    }),
                 });
                 instance.endpoint({
                     url: "/custom-router",
@@ -4037,9 +4037,9 @@ describe(
                 });
                 const instance = new HttpRouter({
                     router: defaultHttpRouterAdapter(),
-                    executionContext: new ExecutionContext(
-                        new AlsExecutionContextAdapter(),
-                    ),
+                    executionContext: new ExecutionContext({
+                        adapter: new AlsExecutionContextAdapter(),
+                    }),
                 });
                 instance.group("/admin", () => {
                     instance.use(middleware);

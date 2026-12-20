@@ -15,7 +15,9 @@ describe(
     () => {
         let context: ExecutionContext;
         beforeEach(() => {
-            context = new ExecutionContext(new AlsExecutionContextAdapter());
+            context = new ExecutionContext({
+                adapter: new AlsExecutionContextAdapter(),
+            });
         });
 
         describe("method: [Symbol.iterator]", () => {

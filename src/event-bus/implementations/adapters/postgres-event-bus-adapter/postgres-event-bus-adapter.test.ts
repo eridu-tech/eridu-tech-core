@@ -345,9 +345,9 @@ describe(
                             }),
                         }),
                     }),
-                    executionContext: new ExecutionContext(
-                        new AlsExecutionContextAdapter(),
-                    ),
+                    executionContext: new ExecutionContext({
+                        adapter: new AlsExecutionContextAdapter(),
+                    }),
                 });
                 trxAwareAdapter = new PostgresEventBusAdapter({
                     client,

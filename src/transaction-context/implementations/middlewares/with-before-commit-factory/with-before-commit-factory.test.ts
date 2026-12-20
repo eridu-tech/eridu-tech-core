@@ -77,9 +77,9 @@ describe(
             );
         });
         test("Should register the hook within a transaction started through the resolver's use method", async () => {
-            const executionContext = new ExecutionContext(
-                new AlsExecutionContextAdapter(),
-            );
+            const executionContext = new ExecutionContext({
+                adapter: new AlsExecutionContextAdapter(),
+            });
             const resolver = new TransactionContextResolver<"memory">({
                 adapters: { memory: new NoOpTransactionAdapter(null) },
                 defaultAdapter: "memory",

@@ -45,9 +45,9 @@ describe(
                 factory: () =>
                     new HttpRouter({
                         router: defaultHttpRouterAdapter(),
-                        executionContext: new ExecutionContext(
-                            new AlsExecutionContextAdapter(),
-                        ),
+                        executionContext: new ExecutionContext({
+                            adapter: new AlsExecutionContextAdapter(),
+                        }),
                     }),
                 deps: {},
             });
@@ -72,9 +72,9 @@ describe(
                 factory: () =>
                     new HttpRouter({
                         router: defaultHttpRouterAdapter(),
-                        executionContext: new ExecutionContext(
-                            new AlsExecutionContextAdapter(),
-                        ),
+                        executionContext: new ExecutionContext({
+                            adapter: new AlsExecutionContextAdapter(),
+                        }),
                     }),
                 deps: {},
             });
@@ -99,9 +99,9 @@ describe(
                 factory: () =>
                     new HttpRouter({
                         router: defaultHttpRouterAdapter(),
-                        executionContext: new ExecutionContext(
-                            new AlsExecutionContextAdapter(),
-                        ),
+                        executionContext: new ExecutionContext({
+                            adapter: new AlsExecutionContextAdapter(),
+                        }),
                     }),
                 deps: {},
             });
@@ -126,9 +126,9 @@ describe(
                 factory: () =>
                     new HttpRouter({
                         router: defaultHttpRouterAdapter(),
-                        executionContext: new ExecutionContext(
-                            new AlsExecutionContextAdapter(),
-                        ),
+                        executionContext: new ExecutionContext({
+                            adapter: new AlsExecutionContextAdapter(),
+                        }),
                     }),
                 deps: {},
             });
@@ -150,9 +150,9 @@ describe(
                 factory: () =>
                     new HttpRouter({
                         router: defaultHttpRouterAdapter(),
-                        executionContext: new ExecutionContext(
-                            new AlsExecutionContextAdapter(),
-                        ),
+                        executionContext: new ExecutionContext({
+                            adapter: new AlsExecutionContextAdapter(),
+                        }),
                     }),
                 deps: {},
             });
@@ -174,9 +174,9 @@ describe(
                 factory: () =>
                     new HttpRouter({
                         router: defaultHttpRouterAdapter(),
-                        executionContext: new ExecutionContext(
-                            new AlsExecutionContextAdapter(),
-                        ),
+                        executionContext: new ExecutionContext({
+                            adapter: new AlsExecutionContextAdapter(),
+                        }),
                     }),
                 deps: {},
             });
@@ -198,9 +198,9 @@ describe(
                 factory: () =>
                     new HttpRouter({
                         router: defaultHttpRouterAdapter(),
-                        executionContext: new ExecutionContext(
-                            new AlsExecutionContextAdapter(),
-                        ),
+                        executionContext: new ExecutionContext({
+                            adapter: new AlsExecutionContextAdapter(),
+                        }),
                     }),
                 deps: {},
             });

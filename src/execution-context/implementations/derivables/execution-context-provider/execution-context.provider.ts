@@ -54,7 +54,7 @@ export function executionContextProvider(
             executionContext: container.registerValue({
                 label: ExecutionContext.name,
                 enhance: settings.enhance,
-                value: new ExecutionContext(settings.adapter),
+                value: new ExecutionContext({ adapter: settings.adapter }),
             }),
         };
     };

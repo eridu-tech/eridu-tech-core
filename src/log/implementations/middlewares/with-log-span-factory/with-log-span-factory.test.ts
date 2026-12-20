@@ -17,9 +17,9 @@ describe(
         const transport = new NoOpLogTransport();
         const log = new Log({
             transport,
-            executionContext: new ExecutionContext(
-                new AlsExecutionContextAdapter(),
-            ),
+            executionContext: new ExecutionContext({
+                adapter: new AlsExecutionContextAdapter(),
+            }),
         });
         let logSpy: Mock<NoOpLogTransport["log"]>;
 

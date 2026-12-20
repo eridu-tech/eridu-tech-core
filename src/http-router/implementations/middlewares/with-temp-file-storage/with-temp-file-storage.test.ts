@@ -35,9 +35,9 @@ describe(
             let nextId = 0;
             router = new HttpRouter({
                 router: defaultHttpRouterAdapter(),
-                executionContext: new ExecutionContext(
-                    new AlsExecutionContextAdapter(),
-                ),
+                executionContext: new ExecutionContext({
+                    adapter: new AlsExecutionContextAdapter(),
+                }),
                 middlewares: withTempFileStorage({
                     adapter: new ToTempFileStorageAdapter(
                         new MemoryFileStorageAdapter(map),
@@ -218,9 +218,9 @@ describe(
         test("Should convert multipartSettings FileSize values into parser byte limits", async () => {
             const limitedRouter = new HttpRouter({
                 router: defaultHttpRouterAdapter(),
-                executionContext: new ExecutionContext(
-                    new AlsExecutionContextAdapter(),
-                ),
+                executionContext: new ExecutionContext({
+                    adapter: new AlsExecutionContextAdapter(),
+                }),
                 middlewares: withTempFileStorage({
                     adapter: new ToTempFileStorageAdapter(
                         new MemoryFileStorageAdapter(map),
@@ -255,9 +255,9 @@ describe(
         test("Should pass maxParts to the parser", async () => {
             const limitedRouter = new HttpRouter({
                 router: defaultHttpRouterAdapter(),
-                executionContext: new ExecutionContext(
-                    new AlsExecutionContextAdapter(),
-                ),
+                executionContext: new ExecutionContext({
+                    adapter: new AlsExecutionContextAdapter(),
+                }),
                 middlewares: withTempFileStorage({
                     adapter: new ToTempFileStorageAdapter(
                         new MemoryFileStorageAdapter(map),
@@ -357,9 +357,9 @@ describe(
             const errors: Array<unknown> = [];
             const capturingRouter = new HttpRouter({
                 router: defaultHttpRouterAdapter(),
-                executionContext: new ExecutionContext(
-                    new AlsExecutionContextAdapter(),
-                ),
+                executionContext: new ExecutionContext({
+                    adapter: new AlsExecutionContextAdapter(),
+                }),
                 middlewares: [
                     async (request, next) => {
                         try {

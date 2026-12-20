@@ -192,9 +192,9 @@ describe(
             let trxAdapter: MongdobRateLimiter;
             let trxCtx: TransactionContext<Db, ClientSession>;
             beforeEach(async () => {
-                const executionContext = new ExecutionContext(
-                    new AlsExecutionContextAdapter(),
-                );
+                const executionContext = new ExecutionContext({
+                    adapter: new AlsExecutionContextAdapter(),
+                });
                 trxCtx = new TransactionContext({
                     token: contextToken<ITransactionData<ClientSession>>(
                         "mongodb",

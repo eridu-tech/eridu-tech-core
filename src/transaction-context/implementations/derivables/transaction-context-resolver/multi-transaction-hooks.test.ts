@@ -53,9 +53,9 @@ describe(
                 .addColumn("name", "varchar(255)", (column) => column.notNull())
                 .execute();
 
-            const executionContext = new ExecutionContext(
-                new AlsExecutionContextAdapter(),
-            );
+            const executionContext = new ExecutionContext({
+                adapter: new AlsExecutionContextAdapter(),
+            });
             transactionContext1 = new TransactionContext<Kysely<Database>>({
                 token: contextToken<ITransactionData<Kysely<Database>>>(
                     "database1",
