@@ -2,6 +2,8 @@
  * @module Cache
  */
 
+import { z } from "zod";
+
 import {
     cacheToken,
     KeyNotFoundCacheError,
@@ -9,7 +11,6 @@ import {
 import { TimeSpan } from "@/time-span/implementations/_module-exports.js";
 import { delay, ValidationError } from "@/utilities/_module-exports.js";
 
-import type { StandardSchemaV1 } from "@standard-schema/spec";
 import type { TestAPI, SuiteAPI, ExpectStatic, beforeEach } from "vitest";
 
 import type { ICache } from "@/cache/contracts/_module-exports.js";
@@ -60,21 +61,6 @@ export function cacheTestSuite(settings: CacheTestSuiteSettings): void {
 
     async function delayWithBuffer(ttl: ITimeSpan): Promise<void> {
         await delay(TimeSpan.fromTimeSpan(ttl).addTimeSpan(delayBuffer));
-    }
-
-    function createSchema<TValue>(
-        check: (value: unknown) => boolean,
-    ): StandardSchemaV1<TValue> {
-        return {
-            "~standard": {
-                version: 1,
-                vendor: "test",
-                validate: (value) =>
-                    check(value)
-                        ? { value: value as TValue }
-                        : { issues: [{ message: "Invalid value" }] },
-            },
-        };
     }
 
     const TTL = TimeSpan.fromMilliseconds(50);
@@ -504,12 +490,8 @@ export function cacheTestSuite(settings: CacheTestSuiteSettings): void {
             });
         });
         describe("CacheToken schema validation", () => {
-            const numberSchema = createSchema<number>(
-                (value) => typeof value === "number",
-            );
-            const largeNumberSchema = createSchema<number>(
-                (value) => typeof value === "number" && value >= 100,
-            );
+            const numberSchema = z.number();
+            const largeNumberSchema = z.number().min(100);
 
             test("Should store and return values that pass validation", async () => {
                 const key = cacheToken<number>("a", numberSchema);

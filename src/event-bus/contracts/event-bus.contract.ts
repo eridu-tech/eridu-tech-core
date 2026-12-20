@@ -52,6 +52,7 @@ export type EventToken<TEvent extends BaseEvent = BaseEvent> = {
  *
  * @typeParam TEvent - The type of the event payload.
  * @param eventName - The event name.
+ * @param schema - Optional schema used to validate event data for `eventName`.
  * @returns A new {@link EventToken} for `eventName`.
  *
  * IMPORT_PATH: `"eridu-tech/event-bus/contracts"`
@@ -59,9 +60,11 @@ export type EventToken<TEvent extends BaseEvent = BaseEvent> = {
  */
 export function eventToken<TEvent extends BaseEvent>(
     eventName: string,
+    schema?: StandardSchemaV1<TEvent>,
 ): EventToken<TEvent> {
     return {
         eventName,
+        schema,
     };
 }
 

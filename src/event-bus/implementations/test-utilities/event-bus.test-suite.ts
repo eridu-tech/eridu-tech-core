@@ -3,10 +3,11 @@
  */
 
 import { vi } from "vitest";
+import { z } from "zod";
 
 import { eventToken } from "@/event-bus/contracts/event-bus.contract.js";
 import { TimeSpan } from "@/time-span/implementations/_module-exports.js";
-import { delay } from "@/utilities/_module-exports.js";
+import { delay, ValidationError } from "@/utilities/_module-exports.js";
 
 import type { TestAPI, SuiteAPI, ExpectStatic, beforeEach } from "vitest";
 
@@ -53,9 +54,20 @@ export function eventBusTestSuite(settings: EventBusTestSuiteSettings): void {
         d: number;
     };
 
+    const addSchema = z.object({
+        a: z.number().positive(),
+        b: z.number().positive(),
+    });
+    const failingAddSchema = z.object({
+        a: z.number().min(100),
+        b: z.number().min(100),
+    });
+
     const addToken: EventToken<AddEvent> = eventToken<AddEvent>("add");
     const subtractToken: EventToken<SubtractEvent> =
         eventToken<SubtractEvent>("subtract");
+    const addSchemaToken = eventToken("add", addSchema);
+    const failingAddSchemaToken = eventToken("add", failingAddSchema);
     const eventTokens = {
         add: addToken,
         subtract: subtractToken,
@@ -139,6 +151,30 @@ export function eventBusTestSuite(settings: EventBusTestSuiteSettings): void {
                 await delay(TTL);
 
                 expect(listener).toHaveBeenCalledTimes(0);
+            });
+            test("Should call listener when listener is added with a token schema and event passes validation", async () => {
+                const listener = vi.fn((_event: AddEvent) => {});
+                await eventBus.addListener(addSchemaToken, listener);
+
+                const event: AddEvent = { a: 1, b: 2 };
+                await eventBus.dispatch(addSchemaToken, event);
+                await delay(TTL);
+
+                expect(listener).toHaveBeenCalledTimes(1);
+                expect(listener).toHaveBeenCalledWith(event);
+                await eventBus.removeListener(addSchemaToken, listener);
+            });
+            test("Should reject with ValidationError and not call listener when dispatched event fails token schema", async () => {
+                const listener = vi.fn((_event: AddEvent) => {});
+                await eventBus.addListener(addSchemaToken, listener);
+
+                await expect(
+                    eventBus.dispatch(failingAddSchemaToken, { a: 1, b: 2 }),
+                ).rejects.toThrow(ValidationError);
+                await delay(TTL);
+
+                expect(listener).toHaveBeenCalledTimes(0);
+                await eventBus.removeListener(addSchemaToken, listener);
             });
         });
         describe("method: subscribe, dispatch", () => {
@@ -256,6 +292,36 @@ export function eventBusTestSuite(settings: EventBusTestSuiteSettings): void {
 
                 expect(listener).toHaveBeenCalledTimes(0);
             });
+            test("Should call listener when subscribed with a token schema and event passes validation", async () => {
+                const listener = vi.fn((_event: AddEvent) => {});
+                const unsubscribe = await eventBus.subscribe(
+                    addSchemaToken,
+                    listener,
+                );
+
+                const event: AddEvent = { a: 1, b: 2 };
+                await eventBus.dispatch(addSchemaToken, event);
+                await delay(TTL);
+
+                expect(listener).toHaveBeenCalledTimes(1);
+                expect(listener).toHaveBeenCalledWith(event);
+                await unsubscribe();
+            });
+            test("Should reject with ValidationError and not call listener when dispatched event fails token schema", async () => {
+                const listener = vi.fn((_event: AddEvent) => {});
+                const unsubscribe = await eventBus.subscribe(
+                    addSchemaToken,
+                    listener,
+                );
+
+                await expect(
+                    eventBus.dispatch(failingAddSchemaToken, { a: 1, b: 2 }),
+                ).rejects.toThrow(ValidationError);
+                await delay(TTL);
+
+                expect(listener).toHaveBeenCalledTimes(0);
+                await unsubscribe();
+            });
         });
         describe("method: subscribeOnce", () => {
             test("Should not call listener when listener is added and event is not triggered", async () => {
@@ -325,6 +391,30 @@ export function eventBusTestSuite(settings: EventBusTestSuiteSettings): void {
 
                 expect(listener).toHaveBeenCalledTimes(0);
             });
+            test("Should call listener once when subscribed once with a token schema and event passes validation", async () => {
+                const listener = vi.fn((_event: AddEvent) => {});
+                await eventBus.subscribeOnce(addSchemaToken, listener);
+
+                const event: AddEvent = { a: 1, b: 2 };
+                await eventBus.dispatch(addSchemaToken, event);
+                await eventBus.dispatch(addSchemaToken, event);
+                await delay(TTL);
+
+                expect(listener).toHaveBeenCalledOnce();
+                expect(listener).toHaveBeenCalledWith(event);
+            });
+            test("Should reject with ValidationError and not call listener when dispatched event fails token schema", async () => {
+                const listener = vi.fn((_event: AddEvent) => {});
+                await eventBus.subscribeOnce(addSchemaToken, listener);
+
+                await expect(
+                    eventBus.dispatch(failingAddSchemaToken, { a: 1, b: 2 }),
+                ).rejects.toThrow(ValidationError);
+                await delay(TTL);
+
+                expect(listener).toHaveBeenCalledTimes(0);
+                await eventBus.removeListener(addSchemaToken, listener);
+            });
         });
         describe("method: listenOnce", () => {
             test("Should not call listener when listener is added and event is not triggered", async () => {
@@ -363,6 +453,29 @@ export function eventBusTestSuite(settings: EventBusTestSuiteSettings): void {
 
                 expect(listener).toHaveBeenCalledTimes(0);
             });
+            test("Should call listener once when listened once with a token schema and event passes validation", async () => {
+                const listener = vi.fn((_event: AddEvent) => {});
+                await eventBus.listenOnce(addSchemaToken, listener);
+
+                const event: AddEvent = { a: 1, b: 2 };
+                await eventBus.dispatch(addSchemaToken, event);
+                await delay(TTL);
+
+                expect(listener).toHaveBeenCalledOnce();
+                expect(listener).toHaveBeenCalledWith(event);
+            });
+            test("Should reject with ValidationError and not call listener when dispatched event fails token schema", async () => {
+                const listener = vi.fn((_event: AddEvent) => {});
+                await eventBus.listenOnce(addSchemaToken, listener);
+
+                await expect(
+                    eventBus.dispatch(failingAddSchemaToken, { a: 1, b: 2 }),
+                ).rejects.toThrow(ValidationError);
+                await delay(TTL);
+
+                expect(listener).toHaveBeenCalledTimes(0);
+                await eventBus.removeListener(addSchemaToken, listener);
+            });
         });
         describe("method: asPromise", () => {
             test("Should not call onfulfilled handler when event is not triggered", () => {
@@ -385,6 +498,28 @@ export function eventBusTestSuite(settings: EventBusTestSuiteSettings): void {
 
                 expect(listener).toHaveBeenCalledTimes(1);
                 expect(listener).toHaveBeenCalledWith(event);
+            });
+            test("Should call onfulfilled when event is triggered for a token schema and event passes validation", async () => {
+                const listener = vi.fn((_event: AddEvent) => {});
+
+                void eventBus.asPromise(addSchemaToken).then(listener);
+                const event: AddEvent = { a: 1, b: 2 };
+                await eventBus.dispatch(addSchemaToken, event);
+                await delay(TTL);
+
+                expect(listener).toHaveBeenCalledTimes(1);
+                expect(listener).toHaveBeenCalledWith(event);
+            });
+            test("Should reject with ValidationError and not call onfulfilled when dispatched event fails token schema", async () => {
+                const listener = vi.fn((_event: AddEvent) => {});
+
+                void eventBus.asPromise(addSchemaToken).then(listener);
+                await expect(
+                    eventBus.dispatch(failingAddSchemaToken, { a: 1, b: 2 }),
+                ).rejects.toThrow(ValidationError);
+                await delay(TTL);
+
+                expect(listener).toHaveBeenCalledTimes(0);
             });
         });
     });
