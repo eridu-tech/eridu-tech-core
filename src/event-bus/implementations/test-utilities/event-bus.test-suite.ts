@@ -4,12 +4,16 @@
 
 import { vi } from "vitest";
 
+import { eventToken } from "@/event-bus/contracts/event-bus.contract.js";
 import { TimeSpan } from "@/time-span/implementations/_module-exports.js";
 import { delay } from "@/utilities/_module-exports.js";
 
 import type { TestAPI, SuiteAPI, ExpectStatic, beforeEach } from "vitest";
 
-import type { IEventBus } from "@/event-bus/contracts/_module-exports.js";
+import type {
+    EventToken,
+    IEventBus,
+} from "@/event-bus/contracts/_module-exports.js";
 import type { Promisable } from "@/utilities/_module-exports.js";
 
 /**
@@ -49,10 +53,15 @@ export function eventBusTestSuite(settings: EventBusTestSuiteSettings): void {
         d: number;
     };
 
-    let eventBus: IEventBus<{
-        add: AddEvent;
-        subtract: SubtractEvent;
-    }>;
+    const addToken: EventToken<AddEvent> = eventToken<AddEvent>("add");
+    const subtractToken: EventToken<SubtractEvent> =
+        eventToken<SubtractEvent>("subtract");
+    const eventTokens = {
+        add: addToken,
+        subtract: subtractToken,
+    };
+
+    let eventBus: IEventBus;
     describe("IEventBus tests:", () => {
         beforeEach_(async () => {
             eventBus = await createEventBus();
@@ -62,52 +71,49 @@ export function eventBusTestSuite(settings: EventBusTestSuiteSettings): void {
             test("Should not call listener when listener is added and event is not triggered", async () => {
                 const listener = vi.fn((_event: AddEvent) => {});
 
-                await eventBus.addListener("add", listener);
+                await eventBus.addListener(addToken, listener);
 
                 expect(listener).toHaveBeenCalledTimes(0);
-                await eventBus.removeListener("add", listener);
+                await eventBus.removeListener(addToken, listener);
             });
             test("Should call listener 2 times with AddEvent when listener is added and event is triggered 2 times", async () => {
                 const listener = vi.fn((_event: AddEvent) => {});
-                await eventBus.addListener("add", listener);
+                await eventBus.addListener(addToken, listener);
 
                 const event: AddEvent = {
                     a: 1,
                     b: 2,
                 };
-                await eventBus.dispatch("add", event);
-                await eventBus.dispatch("add", event);
+                await eventBus.dispatch(addToken, event);
+                await eventBus.dispatch(addToken, event);
                 await delay(TTL);
 
                 expect(listener).toHaveBeenCalledTimes(2);
-                expect(listener).toHaveBeenCalledWith({
-                    type: "add",
-                    ...event,
-                });
-                await eventBus.removeListener("add", listener);
+                expect(listener).toHaveBeenCalledWith(event);
+                await eventBus.removeListener(addToken, listener);
             });
             test("Should not call listener when listener is removed and event is triggered", async () => {
                 const listener = vi.fn((_event: AddEvent) => {});
-                await eventBus.addListener("add", listener);
+                await eventBus.addListener(addToken, listener);
 
-                await eventBus.removeListener("add", listener);
+                await eventBus.removeListener(addToken, listener);
                 const event: AddEvent = {
                     a: 1,
                     b: 2,
                 };
-                await eventBus.dispatch("add", event);
+                await eventBus.dispatch(addToken, event);
                 await delay(TTL);
 
                 expect(listener).toHaveBeenCalledTimes(0);
             });
             test("Should call listener for each dispatched event when subscribed to multiple events", async () => {
                 const listener = vi.fn(() => {});
-                await eventBus.addListener(["add", "subtract"], listener);
+                await eventBus.addListener(eventTokens, listener);
 
                 const addEvent: AddEvent = { a: 1, b: 2 };
                 const subtractEvent: SubtractEvent = { c: 3, d: 4 };
-                await eventBus.dispatch("add", addEvent);
-                await eventBus.dispatch("subtract", subtractEvent);
+                await eventBus.dispatch(addToken, addEvent);
+                await eventBus.dispatch(subtractToken, subtractEvent);
                 await delay(TTL);
 
                 expect(listener).toHaveBeenCalledTimes(2);
@@ -119,17 +125,17 @@ export function eventBusTestSuite(settings: EventBusTestSuiteSettings): void {
                     type: "subtract",
                     ...subtractEvent,
                 });
-                await eventBus.removeListener(["add", "subtract"], listener);
+                await eventBus.removeListener(eventTokens, listener);
             });
             test("Should not call listener for any event when removed from multiple events", async () => {
                 const listener = vi.fn(() => {});
-                await eventBus.addListener(["add", "subtract"], listener);
-                await eventBus.removeListener(["add", "subtract"], listener);
+                await eventBus.addListener(eventTokens, listener);
+                await eventBus.removeListener(eventTokens, listener);
 
                 const addEvent: AddEvent = { a: 1, b: 2 };
                 const subtractEvent: SubtractEvent = { c: 3, d: 4 };
-                await eventBus.dispatch("add", addEvent);
-                await eventBus.dispatch("subtract", subtractEvent);
+                await eventBus.dispatch(addToken, addEvent);
+                await eventBus.dispatch(subtractToken, subtractEvent);
                 await delay(TTL);
 
                 expect(listener).toHaveBeenCalledTimes(0);
@@ -139,54 +145,60 @@ export function eventBusTestSuite(settings: EventBusTestSuiteSettings): void {
             test("Should not call listener when listener is added and event is not triggered", async () => {
                 const listener = vi.fn((_event: AddEvent) => {});
 
-                const unsubscribe = await eventBus.subscribe("add", listener);
+                const unsubscribe = await eventBus.subscribe(
+                    addToken,
+                    listener,
+                );
                 expect(listener).toHaveBeenCalledTimes(0);
 
                 await unsubscribe();
             });
             test("Should call listener 2 times with AddEvent when listener is added and event is triggered 2 times", async () => {
                 const listener = vi.fn((_event: AddEvent) => {});
-                const unsubscribe = await eventBus.subscribe("add", listener);
+                const unsubscribe = await eventBus.subscribe(
+                    addToken,
+                    listener,
+                );
 
                 const event: AddEvent = {
                     a: 1,
                     b: 2,
                 };
-                await eventBus.dispatch("add", event);
-                await eventBus.dispatch("add", event);
+                await eventBus.dispatch(addToken, event);
+                await eventBus.dispatch(addToken, event);
                 await delay(TTL);
 
                 expect(listener).toHaveBeenCalledTimes(2);
-                expect(listener).toHaveBeenCalledWith({
-                    type: "add",
-                    ...event,
-                });
+                expect(listener).toHaveBeenCalledWith(event);
                 await unsubscribe();
             });
             test("Should not call listener when listener is removed by unsubscribe and event is triggered", async () => {
                 const listener = vi.fn((_event: AddEvent) => {});
-                const unsubscribe = await eventBus.subscribe("add", listener);
+                const unsubscribe = await eventBus.subscribe(
+                    addToken,
+                    listener,
+                );
                 await unsubscribe();
 
                 const event: AddEvent = {
                     a: 1,
                     b: 2,
                 };
-                await eventBus.dispatch("add", event);
+                await eventBus.dispatch(addToken, event);
                 await delay(TTL);
 
                 expect(listener).toHaveBeenCalledTimes(0);
             });
             test("Should not call listener when listener is removed by removeListener and event is triggered", async () => {
                 const listener = vi.fn((_event: AddEvent) => {});
-                await eventBus.subscribe("add", listener);
-                await eventBus.removeListener("add", listener);
+                await eventBus.subscribe(addToken, listener);
+                await eventBus.removeListener(addToken, listener);
 
                 const event: AddEvent = {
                     a: 1,
                     b: 2,
                 };
-                await eventBus.dispatch("add", event);
+                await eventBus.dispatch(addToken, event);
                 await delay(TTL);
 
                 expect(listener).toHaveBeenCalledTimes(0);
@@ -194,14 +206,14 @@ export function eventBusTestSuite(settings: EventBusTestSuiteSettings): void {
             test("Should call listener for each dispatched event when subscribed to multiple events", async () => {
                 const listener = vi.fn(() => {});
                 const unsubscribe = await eventBus.subscribe(
-                    ["add", "subtract"],
+                    eventTokens,
                     listener,
                 );
 
                 const addEvent: AddEvent = { a: 1, b: 2 };
                 const subtractEvent: SubtractEvent = { c: 3, d: 4 };
-                await eventBus.dispatch("add", addEvent);
-                await eventBus.dispatch("subtract", subtractEvent);
+                await eventBus.dispatch(addToken, addEvent);
+                await eventBus.dispatch(subtractToken, subtractEvent);
                 await delay(TTL);
 
                 expect(listener).toHaveBeenCalledTimes(2);
@@ -218,28 +230,28 @@ export function eventBusTestSuite(settings: EventBusTestSuiteSettings): void {
             test("Should not call listener for any event when unsubscribed from multiple events", async () => {
                 const listener = vi.fn(() => {});
                 const unsubscribe = await eventBus.subscribe(
-                    ["add", "subtract"],
+                    eventTokens,
                     listener,
                 );
                 await unsubscribe();
 
                 const addEvent: AddEvent = { a: 1, b: 2 };
                 const subtractEvent: SubtractEvent = { c: 3, d: 4 };
-                await eventBus.dispatch("add", addEvent);
-                await eventBus.dispatch("subtract", subtractEvent);
+                await eventBus.dispatch(addToken, addEvent);
+                await eventBus.dispatch(subtractToken, subtractEvent);
                 await delay(TTL);
 
                 expect(listener).toHaveBeenCalledTimes(0);
             });
             test("Should not call listener for any event when removed via removeListener from multiple events", async () => {
                 const listener = vi.fn(() => {});
-                await eventBus.subscribe(["add", "subtract"], listener);
-                await eventBus.removeListener(["add", "subtract"], listener);
+                await eventBus.subscribe(eventTokens, listener);
+                await eventBus.removeListener(eventTokens, listener);
 
                 const addEvent: AddEvent = { a: 1, b: 2 };
                 const subtractEvent: SubtractEvent = { c: 3, d: 4 };
-                await eventBus.dispatch("add", addEvent);
-                await eventBus.dispatch("subtract", subtractEvent);
+                await eventBus.dispatch(addToken, addEvent);
+                await eventBus.dispatch(subtractToken, subtractEvent);
                 await delay(TTL);
 
                 expect(listener).toHaveBeenCalledTimes(0);
@@ -249,20 +261,20 @@ export function eventBusTestSuite(settings: EventBusTestSuiteSettings): void {
             test("Should not call listener when listener is added and event is not triggered", async () => {
                 const listener = vi.fn((_event: AddEvent) => {});
 
-                await eventBus.subscribeOnce("add", listener);
+                await eventBus.subscribeOnce(addToken, listener);
 
                 expect(listener).toHaveBeenCalledTimes(0);
             });
             test("Should call listener once with AddEvent when listener is added and event is triggered 2 times", async () => {
                 const listener = vi.fn((_event: AddEvent) => {});
-                await eventBus.subscribeOnce("add", listener);
+                await eventBus.subscribeOnce(addToken, listener);
 
                 const event: AddEvent = {
                     a: 1,
                     b: 2,
                 };
-                await eventBus.dispatch("add", event);
-                await eventBus.dispatch("add", event);
+                await eventBus.dispatch(addToken, event);
+                await eventBus.dispatch(addToken, event);
                 await delay(TTL);
 
                 expect(listener).toHaveBeenCalledOnce();
@@ -270,14 +282,14 @@ export function eventBusTestSuite(settings: EventBusTestSuiteSettings): void {
             });
             test("Should only listen for event once", async () => {
                 const listener = vi.fn(() => {});
-                await eventBus.subscribeOnce("add", listener);
+                await eventBus.subscribeOnce(addToken, listener);
 
                 const event: AddEvent = {
                     a: 1,
                     b: 2,
                 };
-                await eventBus.dispatch("add", event);
-                await eventBus.dispatch("add", event);
+                await eventBus.dispatch(addToken, event);
+                await eventBus.dispatch(addToken, event);
                 await delay(TTL);
 
                 expect(listener).toHaveBeenCalledOnce();
@@ -285,7 +297,7 @@ export function eventBusTestSuite(settings: EventBusTestSuiteSettings): void {
             test("Should not call listener when listener is removed by unsubscribe function and event is triggered", async () => {
                 const listener = vi.fn((_event: AddEvent) => {});
                 const unsubscribe = await eventBus.subscribeOnce(
-                    "add",
+                    addToken,
                     listener,
                 );
                 await unsubscribe();
@@ -294,21 +306,21 @@ export function eventBusTestSuite(settings: EventBusTestSuiteSettings): void {
                     a: 1,
                     b: 2,
                 };
-                await eventBus.dispatch("add", event);
+                await eventBus.dispatch(addToken, event);
                 await delay(TTL);
 
                 expect(listener).toHaveBeenCalledTimes(0);
             });
             test("Should not call listener when listener is removed by removeListener method and event is triggered", async () => {
                 const listener = vi.fn((_event: AddEvent) => {});
-                await eventBus.subscribeOnce("add", listener);
-                await eventBus.removeListener("add", listener);
+                await eventBus.subscribeOnce(addToken, listener);
+                await eventBus.removeListener(addToken, listener);
 
                 const event: AddEvent = {
                     a: 1,
                     b: 2,
                 };
-                await eventBus.dispatch("add", event);
+                await eventBus.dispatch(addToken, event);
                 await delay(TTL);
 
                 expect(listener).toHaveBeenCalledTimes(0);
@@ -318,20 +330,20 @@ export function eventBusTestSuite(settings: EventBusTestSuiteSettings): void {
             test("Should not call listener when listener is added and event is not triggered", async () => {
                 const listener = vi.fn((_event: AddEvent) => {});
 
-                await eventBus.listenOnce("add", listener);
+                await eventBus.listenOnce(addToken, listener);
 
                 expect(listener).toHaveBeenCalledTimes(0);
             });
             test("Should call listener once with AddEvent when listener is added and event is triggered 2 times", async () => {
                 const listener = vi.fn((_event: AddEvent) => {});
-                await eventBus.listenOnce("add", listener);
+                await eventBus.listenOnce(addToken, listener);
 
                 const event: AddEvent = {
                     a: 1,
                     b: 2,
                 };
-                await eventBus.dispatch("add", event);
-                await eventBus.dispatch("add", event);
+                await eventBus.dispatch(addToken, event);
+                await eventBus.dispatch(addToken, event);
                 await delay(TTL);
 
                 expect(listener).toHaveBeenCalledOnce();
@@ -339,14 +351,14 @@ export function eventBusTestSuite(settings: EventBusTestSuiteSettings): void {
             });
             test("Should not call listener when listener is removed and event is triggered", async () => {
                 const listener = vi.fn((_event: AddEvent) => {});
-                await eventBus.listenOnce("add", listener);
-                await eventBus.removeListener("add", listener);
+                await eventBus.listenOnce(addToken, listener);
+                await eventBus.removeListener(addToken, listener);
 
                 const event: AddEvent = {
                     a: 1,
                     b: 2,
                 };
-                await eventBus.dispatch("add", event);
+                await eventBus.dispatch(addToken, event);
                 await delay(TTL);
 
                 expect(listener).toHaveBeenCalledTimes(0);
@@ -356,19 +368,19 @@ export function eventBusTestSuite(settings: EventBusTestSuiteSettings): void {
             test("Should not call onfulfilled handler when event is not triggered", () => {
                 const listener = vi.fn((_event: AddEvent) => {});
 
-                void eventBus.asPromise("add").then(listener);
+                void eventBus.asPromise(addToken).then(listener);
 
                 expect(listener).toHaveBeenCalledTimes(0);
             });
             test("Should call onfulfilled with AddEvent when event is triggered", async () => {
                 const listener = vi.fn((_event: AddEvent) => {});
 
-                void eventBus.asPromise("add").then(listener);
+                void eventBus.asPromise(addToken).then(listener);
                 const event: AddEvent = {
                     a: 1,
                     b: 2,
                 };
-                await eventBus.dispatch("add", event);
+                await eventBus.dispatch(addToken, event);
                 await delay(TTL);
 
                 expect(listener).toHaveBeenCalledTimes(1);

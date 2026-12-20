@@ -3,49 +3,27 @@
  */
 
 import { handleUnexpectedEventBusAdapterError } from "@/event-bus/implementations/derivables/event-bus/handle-unexpected-event-bus-adapter-error.js";
+import { isEventToken } from "@/event-bus/implementations/derivables/event-bus/is-event-token.js";
 import { ListenerStore } from "@/event-bus/implementations/derivables/event-bus/listener-store.js";
-import { withEventBusSchema } from "@/event-bus/implementations/derivables/event-bus/with-event-bus-schema.js";
-import { withListenerTracking } from "@/event-bus/implementations/plugins/_module-exports.js";
 import { withPlugin } from "@/middleware/implementations/_module-exports.js";
-import {
-    resolveInvocable,
-    resolveOneOrMore,
-} from "@/utilities/_module-exports.js";
+import { resolveInvocable, validate } from "@/utilities/_module-exports.js";
 
 import type {
-    IEventBus,
-    IEventBusAdapter,
-    IEventBusBase,
-    EventBusSchemaSettings,
-    EventMapSchema,
     BaseEvent,
-    BaseEventMap,
     EventListener,
     EventListenerFn,
+    Events,
+    EventToken,
+    IEventBus,
+    IEventBusAdapter,
+    InferEvents,
+    ToEventTokenDeps,
     Unsubscribe,
-    InferEvent,
 } from "@/event-bus/contracts/_module-exports.js";
-import type { OneOrArray, InvocableFn } from "@/utilities/_module-exports.js";
-
-/**
- * A helper function to create a typed {@link EventMapSchema}.
- * This provides type-safety when defining the schema map for your events.
- *
- * @param eventMapSchema - The event map schema to define.
- * @returns The same event map schema with proper type inference.
- *
- * IMPORT_PATH: `"eridu-tech/event-bus"`
- * @group Derivables
- */
-export function defineEventMapSchema<TEventMap extends BaseEventMap>(
-    eventMapSchema: EventMapSchema<TEventMap>,
-): EventMapSchema<TEventMap> {
-    return eventMapSchema;
-}
+import type { InvocableFn } from "@/utilities/_module-exports.js";
 
 /**
  * Configuration for the `EventBus` class.
- * Extends {@link EventBusSettingsBase | `EventBusSettingsBase`} with a required adapter.
  *
  * IMPORT_PATH: `"eridu-tech/event-bus"`
  * @group Derivables
@@ -57,7 +35,8 @@ export type EventBusSettings = {
     adapter: IEventBusAdapter;
 
     /**
-     * Thist settings is only used for testing, dont use it in your code !
+     * This setting is only used for testing; do not use it in your code.
+     *
      * @internal
      */
     _onUncaughtRejection?: (error: unknown) => void;
@@ -72,14 +51,12 @@ export type EventBusSettings = {
  * IMPORT_PATH: `"eridu-tech/event-bus"`
  * @group Derivables
  */
-export class EventBus<
-    TEventMap extends BaseEventMap = BaseEventMap,
-> implements IEventBus<TEventMap> {
+export class EventBus implements IEventBus {
     readonly #store = new ListenerStore();
     readonly #adapter: IEventBusAdapter;
 
     /**
-     * Thist instance variable is only used for testing!
+     * This instance variable is only used for testing.
      */
     readonly #onUncaughtRejection: InvocableFn<[error: unknown], void>;
 
@@ -107,204 +84,239 @@ export class EventBus<
         this.#onUncaughtRejection = _onUncaughtRejection;
     }
 
-    withSchema<TEventMap_ extends BaseEventMap>(
-        eventMapSchema: EventMapSchema<TEventMap_>,
-        settings: EventBusSchemaSettings = {},
-    ): IEventBusBase<TEventMap_> {
-        const { shouldValidateListeners = true } = settings;
-
-        const plugin = withEventBusSchema({
-            eventMapSchema,
-            shouldValidateListeners,
-        });
-        const newAdapter = withPlugin(this.#adapter, [
-            shouldValidateListeners ? withListenerTracking(plugin) : plugin,
-        ]);
-
-        return new EventBus<TEventMap_>({
-            adapter: newAdapter,
-            _onUncaughtRejection: this.#onUncaughtRejection,
-        });
+    async #validateEvent<TEvent extends BaseEvent>(
+        token: EventToken<TEvent>,
+        event: BaseEvent,
+    ): Promise<TEvent> {
+        if (token.schema === undefined) {
+            return event as TEvent;
+        }
+        return validate(token.schema, event as TEvent);
     }
 
-    #createWrappedListener<TEventName extends keyof TEventMap>(
-        eventName: TEventName,
-        listener: EventListener<InferEvent<TEventMap, TEventName>>,
-    ) {
-        return async (event: InferEvent<TEventMap, TEventName>) => {
+    #createListenerWrapper<TEvent extends BaseEvent>(
+        token: EventToken<TEvent>,
+        listener: EventListener<any>,
+        eventType?: string,
+    ): EventListenerFn<BaseEvent> {
+        return async (event: BaseEvent) => {
             try {
-                await resolveInvocable(listener)({
-                    ...event,
-                    type: eventName,
-                });
+                const validatedEvent = await this.#validateEvent(token, event);
+                let payload = validatedEvent;
+                if (eventType !== undefined) {
+                    payload = {
+                        ...validatedEvent,
+                        type: eventType,
+                    };
+                }
+                await resolveInvocable(listener)(payload);
             } catch (error: unknown) {
                 this.#onUncaughtRejection(error);
             }
         };
     }
 
-    async #addListener<TEventName extends keyof TEventMap>(
-        eventName: TEventName,
-        listener: EventListener<InferEvent<TEventMap, TEventName>>,
+    async #addListenerToToken<TEvent extends BaseEvent>(
+        token: EventToken<TEvent>,
+        listener: EventListener<any>,
+        eventType?: string,
     ): Promise<void> {
-        if (typeof eventName !== "string") {
-            throw new TypeError(
-                "Event name must be a string to add a listener.",
-            );
-        }
-        const resolvedListener = this.#store.getOrAdd(
+        const { eventName } = token;
+        const resolvedListener = this.#store.getOrAdd<BaseEvent>(
             eventName,
-            listener,
-            this.#createWrappedListener(eventName, listener),
+            listener as EventListener<BaseEvent>,
+            this.#createListenerWrapper(token, listener, eventType),
         );
         try {
-            await this.#adapter.addListener(
-                eventName,
-                resolvedListener as EventListenerFn<BaseEvent>,
-            );
+            await this.#adapter.addListener(eventName, resolvedListener);
         } catch (error: unknown) {
             this.#store.getAndRemove(eventName, listener);
             throw error;
         }
     }
 
-    async addListener<TEventName extends keyof TEventMap>(
-        eventNames: OneOrArray<TEventName>,
-        listener: EventListener<InferEvent<TEventMap, TEventName>>,
+    async #addListenerMany<TEvents extends Events>(
+        events: ToEventTokenDeps<TEvents>,
+        listener: EventListener<InferEvents<TEvents>>,
     ): Promise<void> {
-        for (const eventName of resolveOneOrMore<TEventName>(eventNames)) {
-            await this.#addListener(eventName, listener);
+        const entries = Object.entries(events as Record<string, EventToken>);
+        for (const [eventType, token] of entries) {
+            await this.#addListenerToToken(token, listener, eventType);
         }
     }
 
-    async #removeListener<TEventName extends keyof TEventMap>(
-        eventName: TEventName,
-        listener: EventListener<InferEvent<TEventMap, TEventName>>,
+    async addListener<TEvents extends Events>(
+        events: ToEventTokenDeps<TEvents>,
+        listener: EventListener<InferEvents<TEvents>>,
+    ): Promise<void>;
+    async addListener<TEvent extends BaseEvent>(
+        events: EventToken<TEvent>,
+        listener: EventListener<TEvent>,
+    ): Promise<void>;
+    async addListener(
+        events: EventToken | ToEventTokenDeps<Events>,
+        listener: EventListener<any>,
     ): Promise<void> {
-        if (typeof eventName !== "string") {
-            throw new TypeError(
-                "Event name must be a string to remove a listener.",
-            );
+        if (isEventToken(events)) {
+            await this.#addListenerToToken(events, listener);
+            return;
         }
-        const resolvedListener = this.#store.getAndRemove(eventName, listener);
+        await this.#addListenerMany(events, listener);
+    }
+
+    async #removeListenerFromToken<TEvent extends BaseEvent>(
+        token: EventToken<TEvent>,
+        listener: EventListener<any>,
+    ): Promise<void> {
+        const { eventName } = token;
+        const resolvedListener = this.#store.getAndRemove(
+            eventName,
+            listener as EventListener<BaseEvent>,
+        );
         if (resolvedListener === null) {
             return;
         }
         try {
-            await this.#adapter.removeListener(
-                eventName,
-                resolvedListener as EventListenerFn<BaseEvent>,
-            );
+            await this.#adapter.removeListener(eventName, resolvedListener);
         } catch (error: unknown) {
             this.#store.getOrAdd(eventName, listener, resolvedListener);
             throw error;
         }
     }
 
-    async removeListener<TEventName extends keyof TEventMap>(
-        eventNames: OneOrArray<TEventName>,
-        listener: EventListener<InferEvent<TEventMap, TEventName>>,
+    async #removeListenerMany<TEvents extends Events>(
+        events: ToEventTokenDeps<TEvents>,
+        listener: EventListener<InferEvents<TEvents>>,
     ): Promise<void> {
-        for (const eventName of resolveOneOrMore<TEventName>(eventNames)) {
-            await this.#removeListener(eventName, listener);
+        for (const token of Object.values(
+            events as Record<string, EventToken>,
+        )) {
+            await this.#removeListenerFromToken(token, listener);
         }
     }
 
-    async listenOnce<TEventName extends keyof TEventMap>(
-        eventName: TEventName,
-        listener: EventListener<InferEvent<TEventMap, TEventName>>,
+    async removeListener<TEvents extends Events>(
+        events: ToEventTokenDeps<TEvents>,
+        listener: EventListener<InferEvents<TEvents>>,
+    ): Promise<void>;
+    async removeListener<TEvent extends BaseEvent>(
+        events: EventToken<TEvent>,
+        listener: EventListener<TEvent>,
+    ): Promise<void>;
+    async removeListener(
+        events: EventToken | ToEventTokenDeps<Events>,
+        listener: EventListener<any>,
     ): Promise<void> {
-        if (typeof eventName !== "string") {
-            throw new TypeError(
-                "Event name must be a string to listen for a single event.",
-            );
+        if (isEventToken(events)) {
+            await this.#removeListenerFromToken(events, listener);
+            return;
         }
-        const wrappedListener = async (
-            event_: InferEvent<TEventMap, TEventName>,
+        await this.#removeListenerMany(events, listener);
+    }
+
+    async listenOnce<TEvent extends BaseEvent>(
+        event: EventToken<TEvent>,
+        listener: EventListener<TEvent>,
+    ): Promise<void> {
+        const eventName = event.eventName;
+        const wrappedListener: EventListenerFn<BaseEvent> = async (
+            eventData,
         ) => {
             try {
-                const resolvedListener = resolveInvocable(listener);
-                await resolvedListener(event_);
+                const validatedEvent = await this.#validateEvent(
+                    event,
+                    eventData,
+                );
+                await resolveInvocable(listener)(validatedEvent);
             } catch (error: unknown) {
                 this.#onUncaughtRejection(error);
             } finally {
-                await this.removeListener(eventName, listener);
+                await this.removeListener(event, listener);
             }
         };
 
-        const resolvedListener = this.#store.getOrAdd(
+        const resolvedListener = this.#store.getOrAdd<BaseEvent>(
             eventName,
-            listener,
+            listener as EventListener<BaseEvent>,
             wrappedListener,
         );
         try {
-            await this.#adapter.addListener(
-                eventName,
-                resolvedListener as EventListenerFn<BaseEvent>,
-            );
+            await this.#adapter.addListener(eventName, resolvedListener);
         } catch (error: unknown) {
             this.#store.getAndRemove(eventName, listener);
             throw error;
         }
     }
 
-    asPromise<TEventName extends keyof TEventMap>(
-        eventName: TEventName,
-    ): Promise<InferEvent<TEventMap, TEventName>> {
+    asPromise<TEvent extends BaseEvent>(
+        event: EventToken<TEvent>,
+    ): Promise<TEvent> {
         return new Promise((resolve, reject) => {
-            this.listenOnce(eventName, resolve)
+            this.listenOnce(event, resolve)
                 .then(() => {})
                 .catch(reject);
         });
     }
 
-    async subscribeOnce<TEventName extends keyof TEventMap>(
-        eventName: TEventName,
-        listener: EventListener<InferEvent<TEventMap, TEventName>>,
+    async subscribeOnce<TEvent extends BaseEvent>(
+        event: EventToken<TEvent>,
+        listener: EventListener<TEvent>,
     ): Promise<Unsubscribe> {
-        await this.listenOnce(eventName, listener);
-        const unsubscribe = async () => {
-            await this.removeListener(eventName, listener);
+        await this.listenOnce(event, listener);
+        return async () => {
+            await this.removeListener(event, listener);
         };
-        return unsubscribe;
     }
 
-    async #subscribe<TEventName extends keyof TEventMap>(
-        eventName: TEventName,
-        listener: EventListener<InferEvent<TEventMap, TEventName>>,
+    async #subscribeOne<TEvent extends BaseEvent>(
+        event: EventToken<TEvent>,
+        listener: EventListener<TEvent>,
     ): Promise<Unsubscribe> {
-        await this.addListener(eventName, listener);
-        const unsubscribe = async () => {
-            await this.removeListener(eventName, listener);
+        await this.#addListenerToToken(event, listener);
+        return async () => {
+            await this.#removeListenerFromToken(event, listener);
         };
-        return unsubscribe;
     }
 
-    async subscribe<TEventName extends keyof TEventMap>(
-        eventNames: OneOrArray<TEventName>,
-        listener: EventListener<InferEvent<TEventMap, TEventName>>,
+    async #subscribeMany<TEvents extends Events>(
+        events: ToEventTokenDeps<TEvents>,
+        listener: EventListener<InferEvents<TEvents>>,
     ): Promise<Unsubscribe> {
-        const unsubscribeArr: Array<Unsubscribe> = [];
-        for (const eventName of resolveOneOrMore<TEventName>(eventNames)) {
-            const unsubscribe = await this.#subscribe(eventName, listener);
-            unsubscribeArr.push(unsubscribe);
+        const entries = Object.entries(events as Record<string, EventToken>);
+        for (const [eventType, token] of entries) {
+            await this.#addListenerToToken(token, listener, eventType);
         }
         return async () => {
-            for (const unsubscribe of unsubscribeArr) {
-                await unsubscribe();
+            for (const [, token] of entries) {
+                await this.#removeListenerFromToken(token, listener);
             }
         };
     }
 
-    async dispatch<TEventName extends keyof TEventMap>(
-        eventName: TEventName,
-        event: TEventMap[TEventName],
-    ): Promise<void> {
-        if (typeof eventName !== "string") {
-            throw new TypeError(
-                "Event name must be a string to dispatch an event.",
-            );
+    async subscribe<TEvents extends Events>(
+        events: ToEventTokenDeps<TEvents>,
+        listener: EventListener<InferEvents<TEvents>>,
+    ): Promise<Unsubscribe>;
+    async subscribe<TEvent extends BaseEvent>(
+        events: EventToken<TEvent>,
+        listener: EventListener<TEvent>,
+    ): Promise<Unsubscribe>;
+    async subscribe(
+        events: EventToken | ToEventTokenDeps<Events>,
+        listener: EventListener<any>,
+    ): Promise<Unsubscribe> {
+        if (isEventToken(events)) {
+            return this.#subscribeOne(events, listener);
         }
-        await this.#adapter.dispatch(eventName, event);
+        return this.#subscribeMany(events, listener);
+    }
+
+    async dispatch<TEvent extends BaseEvent>(
+        token: EventToken<TEvent>,
+        event: TEvent,
+    ): Promise<void> {
+        const { eventName } = token;
+        const validatedEvent = await this.#validateEvent(token, event);
+        await this.#adapter.dispatch(eventName, validatedEvent);
     }
 }
