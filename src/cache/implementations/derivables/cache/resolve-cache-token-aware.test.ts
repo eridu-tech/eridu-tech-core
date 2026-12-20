@@ -14,7 +14,7 @@ describe(
             });
         });
         test("Should return the given CacheToken unchanged", () => {
-            const token = cacheToken("myKey", z.string());
+            const token = cacheToken("myKey", { schema: z.string() });
 
             expect(resolveCacheTokenAware(token)).toBe(token);
         });

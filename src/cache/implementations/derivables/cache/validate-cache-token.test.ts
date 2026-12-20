@@ -24,7 +24,7 @@ describe(
             const validateSpy = vi.spyOn(schema["~standard"], "validate");
 
             expect(
-                validateCacheToken(cacheToken("myKey", schema), "value"),
+                validateCacheToken(cacheToken("myKey", { schema }), "value"),
             ).toBe("VALUE");
             expect(validateSpy).toHaveBeenCalledExactlyOnceWith("value");
         });
@@ -32,7 +32,7 @@ describe(
             const schema = z.string().min(5);
 
             expect(() =>
-                validateCacheToken(cacheToken("myKey", schema), "abc"),
+                validateCacheToken(cacheToken("myKey", { schema }), "abc"),
             ).toThrow(ValidationError);
         });
         test("Should return null without validating when the value is null", () => {
@@ -40,7 +40,7 @@ describe(
             const validateSpy = vi.spyOn(schema["~standard"], "validate");
 
             expect(
-                validateCacheToken(cacheToken("myKey", schema), null),
+                validateCacheToken(cacheToken("myKey", { schema }), null),
             ).toBeNull();
             expect(validateSpy).not.toHaveBeenCalled();
         });

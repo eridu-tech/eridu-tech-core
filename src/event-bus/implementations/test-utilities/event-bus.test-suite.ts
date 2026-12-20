@@ -66,8 +66,10 @@ export function eventBusTestSuite(settings: EventBusTestSuiteSettings): void {
     const addToken: EventToken<AddEvent> = eventToken<AddEvent>("add");
     const subtractToken: EventToken<SubtractEvent> =
         eventToken<SubtractEvent>("subtract");
-    const addSchemaToken = eventToken("add", addSchema);
-    const failingAddSchemaToken = eventToken("add", failingAddSchema);
+    const addSchemaToken = eventToken("add", { schema: addSchema });
+    const failingAddSchemaToken = eventToken("add", {
+        schema: failingAddSchema,
+    });
     const eventTokens = {
         add: addToken,
         subtract: subtractToken,

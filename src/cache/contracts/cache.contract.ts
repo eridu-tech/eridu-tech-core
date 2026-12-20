@@ -37,6 +37,21 @@ export type CacheToken<TType = unknown> = {
 };
 
 /**
+ * Options for creating a {@link CacheToken}.
+ *
+ * @typeParam TType - The type of the value stored under the key.
+ *
+ * IMPORT_PATH: `"eridu-tech/cache/contracts"`
+ * @group Contracts
+ */
+export type CacheTokenSettings<TType> = {
+    /**
+     * Optional schema used to validate values returned for the key.
+     */
+    schema?: StandardSchemaV1<TType>;
+};
+
+/**
  * A cache key, given either as a plain string or as a {@link CacheToken}.
  *
  * @typeParam TType - The type of the value stored under the key.
@@ -51,7 +66,7 @@ export type CacheTokenAware<TType = unknown> = string | CacheToken<TType>;
  *
  * @typeParam TType - The type of the value stored under the key.
  * @param key - The cache key string.
- * @param schema - Optional schema used to validate values returned for this key.
+ * @param settings - Optional token settings.
  * @returns A new {@link CacheToken} for `key`.
  *
  * IMPORT_PATH: `"eridu-tech/cache/contracts"`
@@ -59,8 +74,9 @@ export type CacheTokenAware<TType = unknown> = string | CacheToken<TType>;
  */
 export function cacheToken<TType>(
     key: string,
-    schema?: StandardSchemaV1<TType>,
+    settings: CacheTokenSettings<TType> = {},
 ): CacheToken<TType> {
+    const { schema } = settings;
     return {
         cacheKey: key,
         schema,

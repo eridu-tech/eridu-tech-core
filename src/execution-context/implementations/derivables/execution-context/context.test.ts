@@ -238,6 +238,7 @@ describe(
                 const token: ContextToken<number> = {
                     contextKey: storageToken.contextKey,
                     schema,
+                    serializable: false,
                 };
                 context.put(storageToken, 1);
 
@@ -252,6 +253,7 @@ describe(
                 const token: ContextToken<string> = {
                     contextKey: storageToken.contextKey,
                     schema,
+                    serializable: false,
                 };
                 context.put(storageToken, "ada");
 
@@ -303,6 +305,7 @@ describe(
                 const token: ContextToken<number> = {
                     contextKey: storageToken.contextKey,
                     schema,
+                    serializable: false,
                 };
                 context.put(storageToken, 1);
 
@@ -342,6 +345,7 @@ describe(
                 const token: ContextToken<number> = {
                     contextKey: storageToken.contextKey,
                     schema,
+                    serializable: false,
                 };
                 context.put(storageToken, 1);
 
@@ -382,7 +386,9 @@ describe(
             });
 
             test("Should throw ValidationError when schema rejects the value", () => {
-                const token = contextToken<string>("name", z.string().min(5));
+                const token = contextToken<string>("name", {
+                    schema: z.string().min(5),
+                });
 
                 expect(() => {
                     context.add(token, "abc");
@@ -410,7 +416,9 @@ describe(
             });
 
             test("Should throw ValidationError when schema rejects the value", () => {
-                const token = contextToken<string>("name", z.string().min(5));
+                const token = contextToken<string>("name", {
+                    schema: z.string().min(5),
+                });
 
                 expect(() => {
                     context.put(token, "abc");
@@ -419,10 +427,11 @@ describe(
             });
 
             test("Should store the validated value", () => {
-                const token = contextToken<string>(
-                    "name",
-                    z.string().transform((value) => value.toUpperCase()),
-                );
+                const token = contextToken<string>("name", {
+                    schema: z
+                        .string()
+                        .transform((value) => value.toUpperCase()),
+                });
 
                 context.put(token, "ada");
 
@@ -534,7 +543,9 @@ describe(
             });
 
             test("Should throw ValidationError when schema rejects the incremented value", () => {
-                const token = contextToken<number>("count", z.number().max(10));
+                const token = contextToken<number>("count", {
+                    schema: z.number().max(10),
+                });
                 context.put(token, 10);
 
                 expect(() => {
@@ -648,7 +659,9 @@ describe(
             });
 
             test("Should throw ValidationError when schema rejects the decremented value", () => {
-                const token = contextToken<number>("count", z.number().min(0));
+                const token = contextToken<number>("count", {
+                    schema: z.number().min(0),
+                });
                 context.put(token, 0);
 
                 expect(() => {
@@ -684,10 +697,9 @@ describe(
             });
 
             test("Should throw ValidationError when schema rejects the array", () => {
-                const token = contextToken<Array<number>>(
-                    "items",
-                    z.array(z.number().max(5)),
-                );
+                const token = contextToken<Array<number>>("items", {
+                    schema: z.array(z.number().max(5)),
+                });
 
                 expect(() => {
                     context.putPush(token, 10);
@@ -714,7 +726,9 @@ describe(
             });
 
             test("Should throw ValidationError when schema rejects the new value", () => {
-                const token = contextToken<string>("name", z.string().min(5));
+                const token = contextToken<string>("name", {
+                    schema: z.string().min(5),
+                });
                 context.put(token, "valid");
 
                 expect(() => {
@@ -805,7 +819,9 @@ describe(
             });
 
             test("Should throw ValidationError when schema rejects the incremented value", () => {
-                const token = contextToken<number>("count", z.number().max(10));
+                const token = contextToken<number>("count", {
+                    schema: z.number().max(10),
+                });
                 context.put(token, 10);
 
                 expect(() => {
@@ -896,7 +912,9 @@ describe(
             });
 
             test("Should throw ValidationError when schema rejects the decremented value", () => {
-                const token = contextToken<number>("count", z.number().min(0));
+                const token = contextToken<number>("count", {
+                    schema: z.number().min(0),
+                });
                 context.put(token, 0);
 
                 expect(() => {
@@ -933,10 +951,9 @@ describe(
             });
 
             test("Should throw ValidationError when schema rejects the array", () => {
-                const token = contextToken<Array<number>>(
-                    "items",
-                    z.array(z.number().max(5)),
-                );
+                const token = contextToken<Array<number>>("items", {
+                    schema: z.array(z.number().max(5)),
+                });
                 context.put(token, [1]);
 
                 expect(() => {

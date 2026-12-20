@@ -25,8 +25,14 @@ import type {
  * @group Contracts
  */
 export type ContextToken<TType = unknown> = {
+    /**
+     * Unique symbol identifying the token.
+     */
     readonly contextKey: symbol;
 
+    /**
+     * Optional schema that validates the value on read and write.
+     */
     readonly schema?: StandardSchemaV1<TType>;
 
     /**
@@ -36,10 +42,26 @@ export type ContextToken<TType = unknown> = {
 };
 
 /**
+ * Options for creating a {@link ContextToken}.
+ *
+ * @typeParam TType - The type of the value stored under the token.
+ *
+ * IMPORT_PATH: `"eridu-tech/execution-context/contracts"`
+ * @group Contracts
+ */
+export type ContextTokenSettings<TType> = {
+    /**
+     * Optional schema that validates the value on read and write.
+     */
+    schema?: StandardSchemaV1<TType>;
+};
+
+/**
  * Creates a type-safe context token.
  *
  * @typeParam TType - The type of the value stored under the token.
  * @param id - A human-readable label, used in error messages.
+ * @param settings - Optional token settings.
  * @returns A new {@link ContextToken} for `TType`. Each call returns a distinct
  * token, so create it once and export it for reuse.
  *
@@ -48,8 +70,9 @@ export type ContextToken<TType = unknown> = {
  */
 export function contextToken<TType>(
     id: string,
-    schema?: StandardSchemaV1<TType>,
+    settings: ContextTokenSettings<TType> = {},
 ): ContextToken<TType> {
+    const { schema } = settings;
     return {
         contextKey: Symbol(id),
         schema,
