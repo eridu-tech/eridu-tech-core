@@ -62,14 +62,6 @@ export type ContextTokenSettings<TType> = {
      * Optional schema that validates the value on read and write.
      */
     schema?: StandardSchemaV1<TType>;
-
-    /**
-     * Whether the value stored under the token can be serialized (e.g. safe
-     * to persist or transfer across processes).
-     *
-     * @default false
-     */
-    serializable?: boolean;
 };
 
 /**
@@ -88,10 +80,10 @@ export function contextToken<TType>(
     id: string,
     settings: ContextTokenSettings<TType> = {},
 ): ContextToken<TType> {
-    const { schema, serializable = false } = settings;
+    const { schema } = settings;
     return {
         contextKey: Symbol(id),
-        serializable,
+        serializable: false,
         schema,
     };
 }

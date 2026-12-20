@@ -27,7 +27,7 @@ import type { InvocableFn } from "@/utilities/_module-exports.js";
  *
  * @group Contracts
  */
-export type IExecutionContextAdapter<TValue> = {
+export type IExecutionContextAdapter<TValue = unknown> = {
     /**
      * Retrieves the current execution context value.
      * Returns null if no context is set in the current execution scope.
