@@ -6,11 +6,7 @@ import { EventEmitter } from "eventemitter3";
 import { ObjectId } from "mongodb";
 
 import { NoOpExecutionContextAdapter } from "@/execution-context/implementations/adapters/no-op-execution-context-adapter/_module-exports.js";
-import {
-    ExecutionContext,
-    restoreContext,
-    serializeContext,
-} from "@/execution-context/implementations/derivables/_module-exports.js";
+import { ExecutionContext } from "@/execution-context/implementations/derivables/_module-exports.js";
 import {
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
     SuperJsonSerde,
@@ -37,11 +33,7 @@ import type {
     EventListenerFn,
     IEventBusAdapter,
 } from "@/event-bus/contracts/_module-exports.js";
-import type { EventWithContext } from "@/event-bus/implementations/adapters/_shared/_module.js";
-import type {
-    ContextEntry,
-    IExecutionContext,
-} from "@/execution-context/contracts/_module-exports.js";
+import type { IExecutionContext } from "@/execution-context/contracts/_module-exports.js";
 import type { ISerde } from "@/serde/contracts/_module-exports.js";
 import type { ITimeSpan } from "@/time-span/contracts/_module-exports.js";
 import type {
@@ -123,7 +115,6 @@ export type MongodbEventDocument = {
     _id: ObjectId;
     eventName: string;
     eventData: string;
-    context?: string;
     sendAt: Date;
 };
 
@@ -203,17 +194,10 @@ export class MongodbEventBusAdapter
         if (document.operationType !== "insert") {
             return;
         }
-        const { eventName, eventData, context } = document.fullDocument;
-        const eventWithContext: EventWithContext = {
-            event: this.#serde.deserialize<BaseEvent>(eventData),
-            context:
-                context === undefined
-                    ? []
-                    : this.#serde.deserialize<Array<ContextEntry>>(context),
-        };
-        restoreContext(eventWithContext.context, this.#executionContext, () => {
-            this.#eventEmitter.emit(eventName, eventWithContext.event);
-        });
+        this.#eventEmitter.emit(
+            document.fullDocument.eventName,
+            this.#serde.deserialize(document.fullDocument.eventData),
+        );
     };
 
     async #consume(
@@ -281,23 +265,13 @@ export class MongodbEventBusAdapter
         }
     }
 
-    async #dispatch(
-        eventName: string,
-        eventWithContext: EventWithContext,
-    ): Promise<void> {
+    async #dispatch(eventName: string, eventData: BaseEvent): Promise<void> {
         const insertResult = await this.#collection.insertOne(
             {
                 _id: new ObjectId(),
                 eventName,
-                eventData: this.#serde.serialize(eventWithContext.event),
+                eventData: this.#serde.serialize(eventData),
                 sendAt: new Date(),
-                ...(eventWithContext.context.length > 0
-                    ? {
-                          context: this.#serde.serialize(
-                              eventWithContext.context,
-                          ),
-                      }
-                    : {}),
             },
             {
                 session: this.#trxCtx.transaction ?? undefined,
@@ -311,17 +285,13 @@ export class MongodbEventBusAdapter
     }
 
     async dispatch(eventName: string, eventData: BaseEvent): Promise<void> {
-        const eventWithContext: EventWithContext = {
-            event: eventData,
-            context: serializeContext(this.#executionContext),
-        };
         // is in mongodb transaction join instead.
         if (this.#trxCtx.isInTransaction) {
-            await this.#dispatch(eventName, eventWithContext);
+            await this.#dispatch(eventName, eventData);
             return;
         }
         return this.#transactionHooks.afterCommit(async () => {
-            await this.#dispatch(eventName, eventWithContext);
+            await this.#dispatch(eventName, eventData);
         });
     }
 }
