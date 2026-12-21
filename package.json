@@ -820,7 +820,7 @@
         "tsx": "^4.23.5",
         "typedoc": "^0.28.20",
         "typedoc-plugin-merge-modules": "^7.0.0",
-        "typescript": "^6.0.3",
+        "typescript": "^7.1.2",
         "vitest": "^4.1.10",
         "webdav": "^5.12.0",
         "zod": "^4.4.3"
@@ -837,9 +837,28 @@
         "loglayer": "^9.4.0",
         "mongodb": "^7.10.1",
         "ssh2-sftp-client": "^13.0.1",
+        "typescript": ">=6.0.3",
         "webdav": "^5.12.0"
     },
     "peerDependenciesMeta": {
+        "@aws-sdk/client-s3": {
+            "optional": true
+        },
+        "@aws-sdk/s3-request-presigner": {
+            "optional": true
+        },
+        "@opentelemetry/api": {
+            "optional": true
+        },
+        "@types/ssh2-sftp-client": {
+            "optional": true
+        },
+        "basic-ftp": {
+            "optional": true
+        },
+        "hono": {
+            "optional": true
+        },
         "ioredis": {
             "optional": true
         },
@@ -852,28 +871,13 @@
         "mongodb": {
             "optional": true
         },
-        "hono": {
-            "optional": true
-        },
-        "@aws-sdk/client-s3": {
-            "optional": true
-        },
-        "@aws-sdk/s3-request-presigner": {
-            "optional": true
-        },
-        "webdav": {
-            "optional": true
-        },
-        "@types/ssh2-sftp-client": {
-            "optional": true
-        },
         "ssh2-sftp-client": {
             "optional": true
         },
-        "basic-ftp": {
+        "typescript": {
             "optional": true
         },
-        "@opentelemetry/api": {
+        "webdav": {
             "optional": true
         }
     },
