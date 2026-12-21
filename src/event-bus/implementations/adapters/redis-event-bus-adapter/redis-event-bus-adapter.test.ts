@@ -79,7 +79,7 @@ describe(
             beforeEach,
             expect,
             describe,
-            excludePreSubscriptionTests: true,
+            excludeEventsBeforeListenerTests: true,
         });
         eventBusAdapterExecutionContextTestSuite({
             executionContext,
