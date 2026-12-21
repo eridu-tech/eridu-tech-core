@@ -5,7 +5,11 @@
 import { EventEmitter } from "eventemitter3";
 
 import { NoOpExecutionContextAdapter } from "@/execution-context/implementations/adapters/no-op-execution-context-adapter/_module-exports.js";
-import { ExecutionContext } from "@/execution-context/implementations/derivables/_module-exports.js";
+import {
+    ExecutionContext,
+    restoreContext,
+    serializeContext,
+} from "@/execution-context/implementations/derivables/_module-exports.js";
 import {
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
     SuperJsonSerde,
@@ -21,6 +25,7 @@ import type {
     EventListenerFn,
     IEventBusAdapter,
 } from "@/event-bus/contracts/_module-exports.js";
+import type { EventWithContext } from "@/event-bus/implementations/adapters/_shared/_module.js";
 import type { IExecutionContext } from "@/execution-context/contracts/_module-exports.js";
 import type { ISerde } from "@/serde/contracts/_module-exports.js";
 import type { ITransactionHooks } from "@/transaction-context/contracts/_module-exports.js";
@@ -88,7 +93,7 @@ export type PostgresEventBusAdapterSettings = {
  */
 type PostgresEventBusMessage = {
     eventName: string;
-    eventData: BaseEvent;
+    eventData: EventWithContext;
 };
 
 /**
@@ -194,7 +199,10 @@ export class PostgresEventBusAdapter
                 "Postgres notification is not a valid event bus message",
             );
         }
-        this.#eventEmitter.emit(message.eventName, message.eventData);
+        const { event, context } = message.eventData;
+        restoreContext(context, this.#executionContext, () => {
+            this.#eventEmitter.emit(message.eventName, event);
+        });
     };
 
     async #open(): Promise<void> {
@@ -238,9 +246,12 @@ export class PostgresEventBusAdapter
             const channelName = await this.#getChannelName();
             await this.#client.query("SELECT pg_notify($1, $2)", [
                 channelName,
-                this.#serde.serialize({
+                this.#serde.serialize<PostgresEventBusMessage>({
                     eventName,
-                    eventData,
+                    eventData: {
+                        event: eventData,
+                        context: serializeContext(this.#executionContext),
+                    },
                 }),
             ]);
         });

@@ -33,6 +33,7 @@ import { delay } from "@/utilities/_module-exports.js";
 
 import type { StartedPostgreSqlContainer } from "@testcontainers/postgresql";
 
+import type { EventWithContext } from "@/event-bus/implementations/adapters/_shared/_module.js";
 import type { ITransactionData } from "@/transaction-context/implementations/derivables/_module-exports.js";
 
 const timeout = TimeSpan.fromMinutes(2);
@@ -140,7 +141,10 @@ describe(
                     defaultChannelName,
                     serde.serialize({
                         eventName: "event",
-                        eventData: { type: "event" },
+                        eventData: {
+                            event: { type: "event" },
+                            context: [],
+                        } satisfies EventWithContext,
                     }),
                 ]);
 
@@ -165,7 +169,10 @@ describe(
                     channelName,
                     serde.serialize({
                         eventName: "event",
-                        eventData: { type: "event" },
+                        eventData: {
+                            event: { type: "event" },
+                            context: [],
+                        } satisfies EventWithContext,
                     }),
                 ]);
 
@@ -188,7 +195,10 @@ describe(
                     otherChannelName,
                     serde.serialize({
                         eventName: "event",
-                        eventData: { type: "event" },
+                        eventData: {
+                            event: { type: "event" },
+                            context: [],
+                        } satisfies EventWithContext,
                     }),
                 ]);
 
@@ -225,7 +235,10 @@ describe(
                     serde.deserialize(notifications[0]?.payload ?? ""),
                 ).toEqual({
                     eventName: "event",
-                    eventData: { type: "event" },
+                    eventData: {
+                        event: { type: "event" },
+                        context: [],
+                    },
                 });
             });
 

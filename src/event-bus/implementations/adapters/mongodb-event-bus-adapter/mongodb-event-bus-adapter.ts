@@ -6,7 +6,11 @@ import { EventEmitter } from "eventemitter3";
 import { ObjectId } from "mongodb";
 
 import { NoOpExecutionContextAdapter } from "@/execution-context/implementations/adapters/no-op-execution-context-adapter/_module-exports.js";
-import { ExecutionContext } from "@/execution-context/implementations/derivables/_module-exports.js";
+import {
+    ExecutionContext,
+    restoreContext,
+    serializeContext,
+} from "@/execution-context/implementations/derivables/_module-exports.js";
 import {
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
     SuperJsonSerde,
@@ -33,6 +37,7 @@ import type {
     EventListenerFn,
     IEventBusAdapter,
 } from "@/event-bus/contracts/_module-exports.js";
+import type { EventWithContext } from "@/event-bus/implementations/adapters/_shared/_module.js";
 import type { IExecutionContext } from "@/execution-context/contracts/_module-exports.js";
 import type { ISerde } from "@/serde/contracts/_module-exports.js";
 import type { ITimeSpan } from "@/time-span/contracts/_module-exports.js";
@@ -194,10 +199,12 @@ export class MongodbEventBusAdapter
         if (document.operationType !== "insert") {
             return;
         }
-        this.#eventEmitter.emit(
-            document.fullDocument.eventName,
-            this.#serde.deserialize(document.fullDocument.eventData),
+        const { event, context } = this.#serde.deserialize<EventWithContext>(
+            document.fullDocument.eventData,
         );
+        restoreContext(context, this.#executionContext, () => {
+            this.#eventEmitter.emit(document.fullDocument.eventName, event);
+        });
     };
 
     async #consume(
@@ -266,11 +273,16 @@ export class MongodbEventBusAdapter
     }
 
     async #dispatch(eventName: string, eventData: BaseEvent): Promise<void> {
+        const eventWithContext: EventWithContext = {
+            context: serializeContext(this.#executionContext),
+            event: eventData,
+        };
         const insertResult = await this.#collection.insertOne(
             {
                 _id: new ObjectId(),
                 eventName,
-                eventData: this.#serde.serialize(eventData),
+                eventData:
+                    this.#serde.serialize<EventWithContext>(eventWithContext),
                 sendAt: new Date(),
             },
             {

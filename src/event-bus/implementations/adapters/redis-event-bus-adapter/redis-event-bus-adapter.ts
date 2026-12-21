@@ -6,7 +6,11 @@ import { EventEmitter } from "eventemitter3";
 import { Cluster, Redis } from "ioredis";
 
 import { NoOpExecutionContextAdapter } from "@/execution-context/implementations/adapters/no-op-execution-context-adapter/_module-exports.js";
-import { ExecutionContext } from "@/execution-context/implementations/derivables/_module-exports.js";
+import {
+    ExecutionContext,
+    restoreContext,
+    serializeContext,
+} from "@/execution-context/implementations/derivables/_module-exports.js";
 import {
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
     SuperJsonSerde,
@@ -19,6 +23,7 @@ import type {
     EventListenerFn,
     IEventBusAdapter,
 } from "@/event-bus/contracts/_module-exports.js";
+import type { EventWithContext } from "@/event-bus/implementations/adapters/_shared/_module.js";
 import type { IExecutionContext } from "@/execution-context/contracts/_module-exports.js";
 import type { ISerde } from "@/serde/contracts/_module-exports.js";
 import type { ITransactionHooks } from "@/transaction-context/contracts/_module-exports.js";
@@ -120,7 +125,11 @@ export class RedisEventBusAdapter
     }
 
     #redisListener = (channel: string, message: string): void => {
-        this.#eventEmitter.emit(channel, this.#serde.deserialize(message));
+        const { event, context } =
+            this.#serde.deserialize<EventWithContext>(message);
+        restoreContext(context, this.#executionContext, () => {
+            this.#eventEmitter.emit(channel, event);
+        });
     };
 
     async #redisSubscribe(eventName: string): Promise<void> {
@@ -203,7 +212,10 @@ export class RedisEventBusAdapter
         return this.#transactionHooks.afterCommit(async () => {
             await this.#redisPublish(
                 eventName,
-                this.#serde.serialize(eventData),
+                this.#serde.serialize<EventWithContext>({
+                    event: eventData,
+                    context: serializeContext(this.#executionContext),
+                }),
             );
         });
     }

@@ -34,6 +34,7 @@ import { delay } from "@/utilities/_module-exports.js";
 
 import type { ClientSession, Db } from "mongodb";
 
+import type { EventWithContext } from "@/event-bus/implementations/adapters/_shared/event-with-context.js";
 import type { ITransactionData } from "@/transaction-context/implementations/derivables/_module-exports.js";
 
 const timeout = TimeSpan.fromMinutes(2);
@@ -138,7 +139,10 @@ describe(
 
                 await database.collection(collectionName).insertOne({
                     eventName: "event",
-                    eventData: serde.serialize({ type: "event" }),
+                    eventData: serde.serialize<EventWithContext>({
+                        event: { type: "event" },
+                        context: [],
+                    }),
                 });
 
                 await delay(dispatchDelay);
@@ -152,7 +156,10 @@ describe(
 
                 await database.collection(`other_${randomUUID()}`).insertOne({
                     eventName: "event",
-                    eventData: serde.serialize({ type: "event" }),
+                    eventData: serde.serialize<EventWithContext>({
+                        event: { type: "event" },
+                        context: [],
+                    }),
                 });
 
                 await delay(dispatchDelay);
