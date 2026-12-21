@@ -2,7 +2,7 @@
  * @module Log
  */
 
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
+// oxlint-disable-next-line @typescript-eslint/no-unused-vars
 import type { UnableToLogError } from "@/log/contracts/log.errors.js";
 import type { Lazy } from "@/utilities/_module-exports.js";
 
@@ -19,15 +19,15 @@ export type LogMetadata = Partial<Record<string, unknown>>;
  * @group Contracts
  */
 export type LogExtraInfo = {
-    /**
-     * Grouping label for the entry, such as a module or subsystem name.
-     */
-    group?: string;
+  /**
+   * Grouping label for the entry, such as a module or subsystem name.
+   */
+  group?: string;
 
-    /**
-     * Metadata attached to this entry only, without opening a metadata scope.
-     */
-    metadata?: LogMetadata;
+  /**
+   * Metadata attached to this entry only, without opening a metadata scope.
+   */
+  metadata?: LogMetadata;
 };
 
 /**
@@ -38,10 +38,10 @@ export type LogExtraInfo = {
  * @group Contracts
  */
 export type FailureLogExtraInfo = LogExtraInfo & {
-    /**
-     * Error details to attach to the entry.
-     */
-    error?: unknown;
+  /**
+   * Error details to attach to the entry.
+   */
+  error?: unknown;
 };
 
 /**
@@ -53,11 +53,11 @@ export type FailureLogExtraInfo = LogExtraInfo & {
  * @group Contracts
  */
 export type RunLogSettings = LogExtraInfo & {
-    /**
-     * Name of the span that measures the invocation. When set, entries logged
-     * inside the invocation carry the elapsed time under this name.
-     */
-    span?: string;
+  /**
+   * Name of the span that measures the invocation. When set, entries logged
+   * inside the invocation carry the elapsed time under this name.
+   */
+  span?: string;
 };
 
 /**
@@ -74,102 +74,99 @@ export type RunLogSettings = LogExtraInfo & {
  * @group Contracts
  */
 export type ILog = {
-    /**
-     * Use it to log fine-grained diagnostic details.
-     *
-     * @param messages - Values to log, in the order passed.
-     * @param extraInfo - Optional group and metadata for this entry.
-     *
-     * @throws {UnableToLogError}
-     */
-    debug(messages: Array<unknown>, extraInfo?: LogExtraInfo): void;
+  /**
+   * Use it to log fine-grained diagnostic details.
+   *
+   * @param messages - Values to log, in the order passed.
+   * @param extraInfo - Optional group and metadata for this entry.
+   *
+   * @throws {UnableToLogError}
+   */
+  debug(messages: Array<unknown>, extraInfo?: LogExtraInfo): void;
 
-    /**
-     * Use it to log detailed progress information that is still meant for
-     * humans, sitting between `debug` and `info` in severity.
-     *
-     * @param messages - Values to log, in the order passed.
-     * @param extraInfo - Optional group and metadata for this entry.
-     *
-     * @throws {UnableToLogError}
-     */
-    verbose(messages: Array<unknown>, extraInfo?: LogExtraInfo): void;
+  /**
+   * Use it to log detailed progress information that is still meant for
+   * humans, sitting between `debug` and `info` in severity.
+   *
+   * @param messages - Values to log, in the order passed.
+   * @param extraInfo - Optional group and metadata for this entry.
+   *
+   * @throws {UnableToLogError}
+   */
+  verbose(messages: Array<unknown>, extraInfo?: LogExtraInfo): void;
 
-    /**
-     * Use it to log a regular application event.
-     *
-     * @param messages - Values to log, in the order passed.
-     * @param extraInfo - Optional group and metadata for this entry.
-     *
-     * @throws {UnableToLogError}
-     */
-    info(messages: Array<unknown>, extraInfo?: LogExtraInfo): void;
+  /**
+   * Use it to log a regular application event.
+   *
+   * @param messages - Values to log, in the order passed.
+   * @param extraInfo - Optional group and metadata for this entry.
+   *
+   * @throws {UnableToLogError}
+   */
+  info(messages: Array<unknown>, extraInfo?: LogExtraInfo): void;
 
-    /**
-     * Use it to log a recoverable problem that is worth investigating.
-     *
-     * @param messages - Values to log, in the order passed.
-     * @param extraInfo - Optional group, metadata, and error details for this
-     * entry.
-     *
-     * @throws {UnableToLogError}
-     */
-    warn(messages: Array<unknown>, extraInfo?: FailureLogExtraInfo): void;
+  /**
+   * Use it to log a recoverable problem that is worth investigating.
+   *
+   * @param messages - Values to log, in the order passed.
+   * @param extraInfo - Optional group, metadata, and error details for this
+   * entry.
+   *
+   * @throws {UnableToLogError}
+   */
+  warn(messages: Array<unknown>, extraInfo?: FailureLogExtraInfo): void;
 
-    /**
-     * Use it to log an error that was handled but made an operation fail.
-     *
-     * @param messages - Values to log, in the order passed.
-     * @param extraInfo - Optional group, metadata, and error details for this
-     * entry.
-     *
-     * @throws {UnableToLogError}
-     */
-    error(messages: Array<unknown>, extraInfo?: FailureLogExtraInfo): void;
+  /**
+   * Use it to log an error that was handled but made an operation fail.
+   *
+   * @param messages - Values to log, in the order passed.
+   * @param extraInfo - Optional group, metadata, and error details for this
+   * entry.
+   *
+   * @throws {UnableToLogError}
+   */
+  error(messages: Array<unknown>, extraInfo?: FailureLogExtraInfo): void;
 
-    /**
-     * Use it to log a critical failure the application cannot recover from.
-     *
-     * @param messages - Values to log, in the order passed.
-     * @param extraInfo - Optional group, metadata, and error details for this
-     * entry.
-     *
-     * @throws {UnableToLogError}
-     */
-    fatal(messages: Array<unknown>, extraInfo?: FailureLogExtraInfo): void;
+  /**
+   * Use it to log a critical failure the application cannot recover from.
+   *
+   * @param messages - Values to log, in the order passed.
+   * @param extraInfo - Optional group, metadata, and error details for this
+   * entry.
+   *
+   * @throws {UnableToLogError}
+   */
+  fatal(messages: Array<unknown>, extraInfo?: FailureLogExtraInfo): void;
 
-    /**
-     * Runs `invocable` inside a logging scope.
-     *
-     * Entries logged while it runs carry `settings.group` and
-     * `settings.metadata`, and `settings.span` measures their elapsed time.
-     * The scope ends when `invocable` returns.
-     *
-     * @param invocable - Work to run in the scope.
-     * @param settings - Optional group, metadata, and span name.
-     * @returns Whatever `invocable` returns.
-     */
-    run<TValue = void>(
-        invocable: Lazy<TValue>,
-        settings?: RunLogSettings,
-    ): TValue;
+  /**
+   * Runs `invocable` inside a logging scope.
+   *
+   * Entries logged while it runs carry `settings.group` and
+   * `settings.metadata`, and `settings.span` measures their elapsed time.
+   * The scope ends when `invocable` returns.
+   *
+   * @param invocable - Work to run in the scope.
+   * @param settings - Optional group, metadata, and span name.
+   * @returns Whatever `invocable` returns.
+   */
+  run<TValue = void>(invocable: Lazy<TValue>, settings?: RunLogSettings): TValue;
 
-    /**
-     * Merges `values` into the metadata of the current scope, without opening
-     * a new one. The result is not restored afterwards.
-     *
-     * Use `scopedMetadata` instead to scope the values to an invocation.
-     *
-     * @param values - Metadata entries to merge.
-     */
-    putMetadata(values: Partial<Record<string, unknown>>): void;
+  /**
+   * Merges `values` into the metadata of the current scope, without opening
+   * a new one. The result is not restored afterwards.
+   *
+   * Use `scopedMetadata` instead to scope the values to an invocation.
+   *
+   * @param values - Metadata entries to merge.
+   */
+  putMetadata(values: Partial<Record<string, unknown>>): void;
 
-    /**
-     * Merges a single `key`-`value` pair into the metadata of the current
-     * scope. Shorthand for `putMetadata({ [key]: value })`.
-     *
-     * @param key - Metadata name.
-     * @param value - Metadata value.
-     */
-    putMetadata(key: string, value: unknown): void;
+  /**
+   * Merges a single `key`-`value` pair into the metadata of the current
+   * scope. Shorthand for `putMetadata({ [key]: value })`.
+   *
+   * @param key - Metadata name.
+   * @param value - Metadata value.
+   */
+  putMetadata(key: string, value: unknown): void;
 };

@@ -2,7 +2,7 @@
  * @module Serde
  */
 
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
+// oxlint-disable-next-line @typescript-eslint/no-unused-vars
 import { UnableToDeserializeSerdeError } from "@/serde/contracts/serde.errors.js";
 
 /**
@@ -14,13 +14,13 @@ import { UnableToDeserializeSerdeError } from "@/serde/contracts/serde.errors.js
  * @group Contracts
  */
 export type IDeserializer<TSerializedValue = unknown> = {
-    /**
-     * Deserializes a serialized value.
-     *
-     * @typeParam TValue - The deserialized value type.
-     * @param serializedValue - The serialized value.
-     * @returns The deserialized value.
-     * @throws {UnableToDeserializeSerdeError} When deserialization fails.
-     */
-    deserialize<TValue>(serializedValue: TSerializedValue): TValue;
+  /**
+   * Deserializes a serialized value.
+   *
+   * @typeParam TValue - The deserialized value type.
+   * @param serializedValue - The serialized value.
+   * @returns The deserialized value.
+   * @throws {UnableToDeserializeSerdeError} When deserialization fails.
+   */
+  deserialize<TValue>(serializedValue: TSerializedValue): TValue;
 };
