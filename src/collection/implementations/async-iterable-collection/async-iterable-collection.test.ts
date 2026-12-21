@@ -1468,7 +1468,7 @@ describe(
           collection = new AsyncIterableCollection(arr1),
           arr2 = [1, 2, 3];
         const asyncIterable: AsyncIterable<number> = {
-          // eslint-disable-next-line @typescript-eslint/require-await
+          // oxlint-disable-next-line @typescript-eslint/require-await
           async *[Symbol.asyncIterator](): AsyncIterator<number> {
             yield* arr2;
           },
@@ -1490,7 +1490,7 @@ describe(
           collection = new AsyncIterableCollection(arr1),
           arr2 = [1, 2, 3];
         const asyncIterable: AsyncIterable<number> = {
-          // eslint-disable-next-line @typescript-eslint/require-await
+          // oxlint-disable-next-line @typescript-eslint/require-await
           async *[Symbol.asyncIterator](): AsyncIterator<number> {
             yield* arr2;
           },
@@ -1530,7 +1530,7 @@ describe(
           collection = new AsyncIterableCollection(arr1),
           arr2 = [1, 2, 3];
         const asyncIterable: AsyncIterable<number> = {
-          // eslint-disable-next-line @typescript-eslint/require-await
+          // oxlint-disable-next-line @typescript-eslint/require-await
           async *[Symbol.asyncIterator](): AsyncIterator<number> {
             yield* arr2;
           },
@@ -1570,7 +1570,7 @@ describe(
           collection = new AsyncIterableCollection(arr1),
           arr2 = [1, 2, 3];
         const asyncIterable: AsyncIterable<number> = {
-          // eslint-disable-next-line @typescript-eslint/require-await
+          // oxlint-disable-next-line @typescript-eslint/require-await
           async *[Symbol.asyncIterator](): AsyncIterator<number> {
             yield* arr2;
           },
@@ -1639,7 +1639,7 @@ describe(
           collection = new AsyncIterableCollection(arr1),
           arr2 = [1, 2, 3];
         const asyncIterable: AsyncIterable<number> = {
-          // eslint-disable-next-line @typescript-eslint/require-await
+          // oxlint-disable-next-line @typescript-eslint/require-await
           async *[Symbol.asyncIterator](): AsyncIterator<number> {
             yield* arr2;
           },

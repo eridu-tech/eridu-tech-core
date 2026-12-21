@@ -78,7 +78,7 @@ describe("function: withOnError", { tags: ["Memory", "Implementations", "Middlew
     const hook = vi.fn();
     const fn = use(
       (): Promise<string> =>
-        // eslint-disable-next-line @typescript-eslint/prefer-promise-reject-errors
+        // oxlint-disable-next-line @typescript-eslint/prefer-promise-reject-errors
         Promise.reject("failure"),
       withOnError<[], string>(hook),
     );

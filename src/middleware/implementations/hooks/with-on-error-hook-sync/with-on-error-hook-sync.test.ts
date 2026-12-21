@@ -102,7 +102,7 @@ describe("function: withOnErrorSync", { tags: ["Memory", "Implementations", "Mid
   test("Should pass and re-throw non-error thrown values", () => {
     const hook = vi.fn();
     const fn = use((): string => {
-      // eslint-disable-next-line @typescript-eslint/only-throw-error
+      // oxlint-disable-next-line @typescript-eslint/only-throw-error
       throw "failure";
     }, withOnErrorSync<[], string>(hook));
 

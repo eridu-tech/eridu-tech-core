@@ -120,9 +120,9 @@ describe("function: timeout", { tags: ["Memory", "Implementations", "Resilience"
           }) as ITimeSpan,
         }),
       );
-      // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
+      // oxlint-disable-next-line @typescript-eslint/no-unsafe-assignment
       const callArg = onTimeoutFn.mock.calls[0]?.[0];
-      // eslint-disable-next-line @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access
+      // oxlint-disable-next-line @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access
       expect(callArg.waitTime.toMilliseconds()).toBe(50);
     });
 

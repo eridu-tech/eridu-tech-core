@@ -1,4 +1,4 @@
-/* eslint-disable no-shadow */
+/* oxlint-disable no-shadow */
 import { beforeEach, describe, expect, test, vi } from "vite-plus/test";
 
 import { UnableToGetBytesFileError } from "@/file-storage/contracts/_module-exports.js";

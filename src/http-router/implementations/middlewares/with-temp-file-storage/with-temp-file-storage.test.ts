@@ -99,7 +99,7 @@ describe(
         url: "/upload",
         method: ["POST"],
         handler: async ({ req }) => {
-          // eslint-disable-next-line @typescript-eslint/no-deprecated -- the middleware replaces the multipart body parser
+          // oxlint-disable-next-line @typescript-eslint/no-deprecated -- the middleware replaces the multipart body parser
           const formData = await req.webReq.formData();
           return HttpRes.json({
             isParsedRequest: req.webReq instanceof ParsedMultipartRequest,

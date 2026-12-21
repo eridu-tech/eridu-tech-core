@@ -2,7 +2,7 @@
  * @module HttpRouter
  */
 
-/* eslint-disable @typescript-eslint/no-deprecated -- ParsedMultipartRequest overrides Request.formData; the Node deprecation about parsing multipart bodies does not apply here. */
+/* oxlint-disable @typescript-eslint/no-deprecated -- ParsedMultipartRequest overrides Request.formData; the Node deprecation about parsing multipart bodies does not apply here. */
 
 import { describe, expect, test, vi } from "vite-plus/test";
 

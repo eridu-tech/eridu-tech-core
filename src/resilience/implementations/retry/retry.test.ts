@@ -741,13 +741,13 @@ describe("function: retry", { tags: ["Memory", "Implementations", "Resilience"] 
           }) as ITimeSpan,
         }),
       );
-      // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
+      // oxlint-disable-next-line @typescript-eslint/no-unsafe-assignment
       const firstCall = onRetryDelay.mock.calls[0]?.[0];
-      // eslint-disable-next-line @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access
+      // oxlint-disable-next-line @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access
       expect(firstCall.waitTime.toMilliseconds()).toBe(100);
-      // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
+      // oxlint-disable-next-line @typescript-eslint/no-unsafe-assignment
       const secondCall = onRetryDelay.mock.calls[1]?.[0];
-      // eslint-disable-next-line @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access
+      // oxlint-disable-next-line @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access
       expect(secondCall.waitTime.toMilliseconds()).toBe(200);
     });
 

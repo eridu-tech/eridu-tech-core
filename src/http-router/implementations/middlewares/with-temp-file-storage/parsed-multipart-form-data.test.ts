@@ -30,7 +30,7 @@ describe(
       test("Should have FormData in its prototype chain", () => {
         const formData = new ParsedMultipartFormData([]);
 
-        // eslint-disable-next-line no-prototype-builtins
+        // oxlint-disable-next-line no-prototype-builtins
         expect(FormData.prototype.isPrototypeOf(formData)).toBe(true);
       });
 

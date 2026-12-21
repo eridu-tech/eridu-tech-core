@@ -13,7 +13,7 @@ import type { IInvocableObject } from "@/utilities/functions/invocable.js";
 describe("file: error-policy.ts", { tags: ["Utilities"] }, () => {
   describe("function: isErrorPolicyBoolSetting", () => {
     test("Should return false when given Class", () => {
-      // eslint-disable-next-line @typescript-eslint/no-extraneous-class
+      // oxlint-disable-next-line @typescript-eslint/no-extraneous-class
       class Test {}
       expect(isErrorPolicyBoolSetting(Test)).toBe(false);
     });

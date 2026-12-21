@@ -52,7 +52,7 @@ describe("function: keysOf", { tags: ["Utilities"] }, () => {
     expect(keysOf(new Child()).sort()).toEqual(["childMethod", "parentMethod"]);
   });
   test("Should collect static fields and skip Function.prototype members", () => {
-    // eslint-disable-next-line @typescript-eslint/no-extraneous-class
+    // oxlint-disable-next-line @typescript-eslint/no-extraneous-class
     class Test {
       static count = 1;
 

@@ -723,9 +723,9 @@ describe("function: retryInterval", { tags: ["Memory", "Implementations", "Resil
 
       await middleware({ args: [], next: nextFn, name: "" });
 
-      // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
+      // oxlint-disable-next-line @typescript-eslint/no-unsafe-assignment
       const callData = onRetryDelay.mock.calls[0]?.[0];
-      // eslint-disable-next-line @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access
+      // oxlint-disable-next-line @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access
       expect(callData.waitTime.toMilliseconds()).toBe(interval.toMilliseconds());
     });
 

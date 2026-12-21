@@ -256,7 +256,7 @@ describe(
         expect(tables).toContainEqual(
           expect.objectContaining<Partial<TableMetadata>>({
             name: tableNames.semaphore,
-            // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-argument
+            // oxlint-disable-next-line @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-argument
             columns: expect.arrayContaining<Partial<ColumnMetadata>>([
               expect.objectContaining<Partial<ColumnMetadata>>({
                 name: "key",

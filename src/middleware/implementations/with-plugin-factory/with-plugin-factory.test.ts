@@ -429,7 +429,7 @@ describe(
       const enhance = enhanceFactory(use);
       const withPlugin = withPluginFactory(enhance);
 
-      // eslint-disable-next-line @typescript-eslint/no-extraneous-class
+      // oxlint-disable-next-line @typescript-eslint/no-extraneous-class
       class Test {
         static #secret = "secret";
 
@@ -475,7 +475,7 @@ describe(
       const enhance = enhanceFactory(use);
       const withPlugin = withPluginFactory(enhance);
 
-      // eslint-disable-next-line @typescript-eslint/no-extraneous-class
+      // oxlint-disable-next-line @typescript-eslint/no-extraneous-class
       class Parent {
         static #secret = "secret";
 

@@ -2479,7 +2479,7 @@ describe(
           });
 
           // Bound function should see 200 from its captured context
-          // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
+          // oxlint-disable-next-line @typescript-eslint/no-unsafe-assignment
           const result = boundFn?.();
           expect(result).toBe(200);
         });

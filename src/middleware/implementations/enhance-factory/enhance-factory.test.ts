@@ -306,7 +306,7 @@ describe("function: enhanceFactory", { tags: ["Memory", "Implementations", "Midd
     const enhance = enhanceFactory(useFactory());
     const middleware = vi.fn<MiddlewareFn>(({ args, next }) => next(args));
 
-    // eslint-disable-next-line @typescript-eslint/no-extraneous-class
+    // oxlint-disable-next-line @typescript-eslint/no-extraneous-class
     class Test {
       static methodA(): string {
         return "a";
@@ -328,7 +328,7 @@ describe("function: enhanceFactory", { tags: ["Memory", "Implementations", "Midd
     const enhance = enhanceFactory(useFactory());
     const middleware = vi.fn<MiddlewareFn>(({ args, next }) => next(args));
 
-    // eslint-disable-next-line @typescript-eslint/no-extraneous-class
+    // oxlint-disable-next-line @typescript-eslint/no-extraneous-class
     class Test {
       static count = 1;
 
@@ -348,7 +348,7 @@ describe("function: enhanceFactory", { tags: ["Memory", "Implementations", "Midd
     const enhance = enhanceFactory(useFactory());
     const middleware = vi.fn<MiddlewareFn>(({ args, next }) => next(args));
 
-    // eslint-disable-next-line @typescript-eslint/no-extraneous-class
+    // oxlint-disable-next-line @typescript-eslint/no-extraneous-class
     class Test {
       static #secret = "secret";
 
@@ -371,7 +371,7 @@ describe("function: enhanceFactory", { tags: ["Memory", "Implementations", "Midd
     const enhance = enhanceFactory(useFactory());
     const middleware = vi.fn<MiddlewareFn>(({ args, next }) => next(args));
 
-    // eslint-disable-next-line @typescript-eslint/no-extraneous-class
+    // oxlint-disable-next-line @typescript-eslint/no-extraneous-class
     class Parent {
       static #secret = "secret";
 

@@ -7,7 +7,7 @@
  * documented to be destructured, and the router's route patterns are naturally typed
  * with array shorthand. Both are stylistic-only concerns in a test file.
  */
-/* eslint-disable @typescript-eslint/unbound-method, @typescript-eslint/array-type */
+/* oxlint-disable @typescript-eslint/unbound-method, @typescript-eslint/array-type */
 
 import { beforeEach, describe, expect, test, vi } from "vite-plus/test";
 import { z } from "zod";
