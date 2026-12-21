@@ -29,6 +29,11 @@ Replace the event-map event bus API with typed event tokens and inline token sch
 - Middleware `payload` callbacks return `TEvent | null`; returning `null` skips dispatch.
 - `use()` continues to select a specific adapter, and dispatch calls pass the event token directly.
 
+### Adapters
+
+- `MemoryEventBusAdapter`, `RedisEventBusAdapter`, `PostgresEventBusAdapter`, and `MongodbEventBusAdapter` accept an optional `executionContext` and carry serializable execution-context entries from `dispatch` to listener callbacks.
+- The context is serialized at dispatch time and restored before the listener runs, so propagation also works across servers through Redis, PostgreSQL, or MongoDB, provided both sides register the serializable context tokens with their serde (for example via `makeSerializableFactory`).
+
 ## Usage examples
 
 ### EventBus: single event listener
