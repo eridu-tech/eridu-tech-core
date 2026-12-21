@@ -4,6 +4,20 @@ export default defineConfig({
   staged: {
     "*": "sh .vite-hooks/auto-fix-staged.sh",
   },
+  pack: {
+    entry: ["src/**/*.ts", "!src/**/*.test.ts"],
+    root: "src",
+    outDir: "dist",
+    tsconfig: "./tsconfig.build.json",
+    unbundle: true,
+    dts: true,
+    format: ["esm", "cjs"],
+    fixedExtension: false,
+    sourcemap: true,
+    deps: {
+      neverBundle: true,
+    },
+  },
   fmt: {},
   lint: {
     plugins: ["oxc", "typescript", "unicorn"],
