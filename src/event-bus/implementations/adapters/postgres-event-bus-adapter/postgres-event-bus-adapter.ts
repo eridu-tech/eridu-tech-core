@@ -242,17 +242,19 @@ export class PostgresEventBusAdapter
     }
 
     dispatch(eventName: string, eventData: BaseEvent): Promise<void> {
+        const serializedMessage =
+            this.#serde.serialize<PostgresEventBusMessage>({
+                eventName,
+                eventData: {
+                    event: eventData,
+                    context: serializeContext(this.#executionContext),
+                },
+            });
         return this.#transactionHooks.afterCommit(async () => {
             const channelName = await this.#getChannelName();
             await this.#client.query("SELECT pg_notify($1, $2)", [
                 channelName,
-                this.#serde.serialize<PostgresEventBusMessage>({
-                    eventName,
-                    eventData: {
-                        event: eventData,
-                        context: serializeContext(this.#executionContext),
-                    },
-                }),
+                serializedMessage,
             ]);
         });
     }

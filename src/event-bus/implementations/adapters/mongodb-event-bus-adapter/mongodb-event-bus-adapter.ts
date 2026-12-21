@@ -272,17 +272,15 @@ export class MongodbEventBusAdapter
         }
     }
 
-    async #dispatch(eventName: string, eventData: BaseEvent): Promise<void> {
-        const eventWithContext: EventWithContext = {
-            context: serializeContext(this.#executionContext),
-            event: eventData,
-        };
+    async #dispatch(
+        eventName: string,
+        serializedMessage: string,
+    ): Promise<void> {
         const insertResult = await this.#collection.insertOne(
             {
                 _id: new ObjectId(),
                 eventName,
-                eventData:
-                    this.#serde.serialize<EventWithContext>(eventWithContext),
+                eventData: serializedMessage,
                 sendAt: new Date(),
             },
             {
@@ -297,13 +295,18 @@ export class MongodbEventBusAdapter
     }
 
     async dispatch(eventName: string, eventData: BaseEvent): Promise<void> {
+        const serializedMessage = this.#serde.serialize<EventWithContext>({
+            event: eventData,
+            context: serializeContext(this.#executionContext),
+        });
+
         // is in mongodb transaction join instead.
         if (this.#trxCtx.isInTransaction) {
-            await this.#dispatch(eventName, eventData);
+            await this.#dispatch(eventName, serializedMessage);
             return;
         }
         return this.#transactionHooks.afterCommit(async () => {
-            await this.#dispatch(eventName, eventData);
+            await this.#dispatch(eventName, serializedMessage);
         });
     }
 }

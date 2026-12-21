@@ -209,14 +209,12 @@ export class RedisEventBusAdapter
 
     dispatch(eventName: string, eventData: BaseEvent): Promise<void> {
         eventName = this.#shardingKey(eventName);
+        const serializedMessage = this.#serde.serialize<EventWithContext>({
+            event: eventData,
+            context: serializeContext(this.#executionContext),
+        });
         return this.#transactionHooks.afterCommit(async () => {
-            await this.#redisPublish(
-                eventName,
-                this.#serde.serialize<EventWithContext>({
-                    event: eventData,
-                    context: serializeContext(this.#executionContext),
-                }),
-            );
+            await this.#redisPublish(eventName, serializedMessage);
         });
     }
 
