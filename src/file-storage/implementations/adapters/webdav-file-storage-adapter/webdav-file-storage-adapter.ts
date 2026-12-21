@@ -5,12 +5,13 @@
 import { PassThrough, Readable, Writable } from "node:stream";
 import { pipeline } from "node:stream/promises";
 
-import etag from "etag";
+import { etag } from "etag";
 
 import { Base64UrlCodec } from "@/codec/implementations/base-64-url-codec/_module-exports.js";
 import { FsKeyPathMapper } from "@/file-storage/implementations/adapters/_shared/_module.js";
 import { UnexpectedError } from "@/utilities/errors.js";
 
+import type { StatsLike } from "etag";
 import type {
     BufferLike,
     FileStat,
@@ -150,7 +151,7 @@ export class WebdavFileStorageAdapter implements IFileStorageAdapter {
         return "data" in fileStat ? fileStat.data : fileStat;
     }
 
-    static #toStats(fileStat: FileStat): etag.StatsLike {
+    static #toStats(fileStat: FileStat): StatsLike<number> {
         if (!Number.isFinite(fileStat.size) || fileStat.size < 0) {
             throw UnexpectedError.create(
                 `WebDAV stat size is invalid: ${String(fileStat.size)}`,

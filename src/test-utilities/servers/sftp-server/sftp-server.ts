@@ -3,7 +3,7 @@ import { GenericContainer, Wait } from "testcontainers";
 import { TimeSpan } from "@/time-span/implementations/_module-exports.js";
 import { UnexpectedError } from "@/utilities/_module-exports.js";
 
-import type SftpClient from "ssh2-sftp-client";
+import type { SftpConnectConfig } from "ssh2-sftp-client";
 import type { StartedTestContainer } from "testcontainers";
 
 import type { ITestServer } from "@/test-utilities/servers/_shared.js";
@@ -50,7 +50,7 @@ export type SftpServerSettings = {
 /**
  * @internal
  */
-export class SftpServer implements ITestServer<SftpClient.ConnectOptions> {
+export class SftpServer implements ITestServer<SftpConnectConfig> {
     static readonly #SFTP_IMAGE = "atmoz/sftp";
     #startedContainer: StartedTestContainer | null = null;
     readonly #settings: Required<SftpServerSettings>;
@@ -113,7 +113,7 @@ export class SftpServer implements ITestServer<SftpClient.ConnectOptions> {
         return this.#startedContainer;
     }
 
-    getSettings(): SftpClient.ConnectOptions {
+    getSettings(): SftpConnectConfig {
         const container = this.#requireContainer();
         return {
             host: container.getHost(),

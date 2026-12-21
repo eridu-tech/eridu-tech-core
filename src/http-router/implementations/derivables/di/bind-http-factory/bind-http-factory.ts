@@ -40,7 +40,7 @@ export function bindHttpFactory(container: IContainer) {
             const controller = container.resolveOrFail(token);
             // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
             const handler = controller[
-                method as keyof TInstance
+                method as unknown as keyof TInstance
             ] as HttpHandler;
 
             if (!isInvocable(handler)) {
