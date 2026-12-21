@@ -111,9 +111,7 @@ export class EagerContainerAdapter implements IContainerAdapter {
         return args;
     }
 
-    #canInitialize(
-        factoryAdapter: RegisterFactoryAdapterSettings<unknown>,
-    ): boolean {
+    #canInitialize(factoryAdapter: RegisterFactoryAdapterSettings): boolean {
         const dependencyTokens = Object.values(factoryAdapter.deps);
 
         const serviceHaveNoArgs = dependencyTokens.length === 0;

@@ -50,7 +50,7 @@ export type CollectMultipartFieldsSettings = {
 /**
  * @internal
  */
-export type MultipartKeyValue = [name: string, value: string | LazyFile];
+export type MultipartKeyValue = [name: string, value: string | File];
 
 /**
  * @internal

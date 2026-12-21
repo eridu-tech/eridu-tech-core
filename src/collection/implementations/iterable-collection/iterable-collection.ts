@@ -135,6 +135,7 @@ export class IterableCollection<TInput = unknown> implements ICollection<TInput>
         return new IterableCollection<TInput_>(iterable);
     };
 
+    // oxlint-disable-next-line no-unused-private-class-members -- Oxlint does not detect reads through yield*.
     readonly #iterable: Iterable<TInput>;
 
     /**

@@ -44,7 +44,7 @@ export type OtelLogTransportSettings = {
  * @group Transports
  */
 export class OtelLogTransport implements ILogTransport {
-    static #logLayerLevels: Record<AllLogLevels, number> = {
+    static #logLayerLevels: Record<AllLogLevels, SeverityNumber> = {
         fatal: SeverityNumber.FATAL,
         error: SeverityNumber.ERROR,
         warn: SeverityNumber.WARN,

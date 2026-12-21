@@ -363,7 +363,7 @@ export class TransactionContext<
             adapter: this.#adapter,
             executionContext: this.#executionContext,
             token: this.#token,
-            registerHooks: this.#registerHooks,
+            registerHooks: (hookName, hookInputs) => this.#registerHooks(hookName, hookInputs),
         });
     }
 

@@ -12,6 +12,7 @@ import type { PredicateInvocable, ICollection } from "@/collection/contracts/_mo
 export class InsertBeforeIterable<TInput, TExtended> implements Iterable<TInput | TExtended> {
     #collection: ICollection<TInput>;
     #predicateFn: PredicateInvocable<TInput, ICollection<TInput>>;
+    // oxlint-disable-next-line no-unused-private-class-members -- Oxlint does not detect reads through yield*.
     #iterable: Iterable<TInput | TExtended>;
 
     constructor(

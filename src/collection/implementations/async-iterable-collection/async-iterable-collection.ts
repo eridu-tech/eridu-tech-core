@@ -119,6 +119,7 @@ export class AsyncIterableCollection<TInput = unknown> implements IAsyncCollecti
         return new AsyncIterableCollection<TInput_>(iterable);
     };
 
+    // oxlint-disable-next-line no-unused-private-class-members -- Oxlint does not detect reads through yield*.
     readonly #iterable: AsyncIterable<TInput>;
 
     /**

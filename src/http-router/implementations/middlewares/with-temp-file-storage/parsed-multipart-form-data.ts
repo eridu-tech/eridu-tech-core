@@ -17,12 +17,12 @@ export class ParsedMultipartFormData extends FormData {
         this.#multipartFields = multipartFields;
     }
 
-    static #toFormDataEntryValue(value: unknown, filename: string = "blob"): string | LazyFile {
+    static #toFormDataEntryValue(value: unknown, filename: string = "blob"): string | File {
         if (typeof value === "string") {
             return value;
         }
         if (value instanceof File) {
-            return value as LazyFile;
+            return value;
         }
         if (value instanceof Blob) {
             return new LazyFile(

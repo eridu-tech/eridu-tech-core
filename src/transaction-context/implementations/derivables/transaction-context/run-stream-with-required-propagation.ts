@@ -45,6 +45,7 @@ export class RunStreamWithRequiredPropagation<
     TTransactionClient,
     TValue,
 > implements AsyncIterable<TValue> {
+    // oxlint-disable-next-line no-unused-private-class-members -- Oxlint does not detect reads through yield*.
     readonly #iterable: AsyncIterable<TValue>;
     readonly #hooks: Pick<TransactionSettings, "afterStart" | "beforeStart">;
     readonly #transactionConnection: Pick<

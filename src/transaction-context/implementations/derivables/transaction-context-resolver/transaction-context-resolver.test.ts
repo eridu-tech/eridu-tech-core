@@ -13,6 +13,7 @@ import {
 } from "@/utilities/_module-exports.js";
 
 import type { Database as SqliteDatabase } from "better-sqlite3";
+import type { ITransactionContextBase } from "@/transaction-context/contracts/_module-exports.js";
 
 type Database = {
     person: {
@@ -109,7 +110,7 @@ describe(
             });
 
             test("Should use the default adapter when called without arguments", async () => {
-                const context = resolver.use() as TransactionContext<Kysely<Database>>;
+                const context = resolver.use() as ITransactionContextBase<Kysely<Database>>;
                 await context.run({
                     scope: async () => {
                         await context.current
@@ -128,7 +129,9 @@ describe(
             });
 
             test("Should use the explicitly selected adapter when called with its name", async () => {
-                const context = resolver.use("adapter2") as TransactionContext<Kysely<Database>>;
+                const context = resolver.use("adapter2") as ITransactionContextBase<
+                    Kysely<Database>
+                >;
                 await context.run({
                     scope: async () => {
                         await context.current
@@ -167,7 +170,7 @@ describe(
             test("Should call the hook once when the active transaction commits", async () => {
                 const beforeCommit = vi.fn((): Promise<void> => Promise.resolve());
 
-                await (resolver.use("adapter1") as TransactionContext<Kysely<Database>>).run({
+                await (resolver.use("adapter1") as ITransactionContextBase<Kysely<Database>>).run({
                     scope: async () => {
                         await resolver.beforeCommit(beforeCommit);
                     },
@@ -195,7 +198,9 @@ describe(
                 expect(afterCommit).not.toHaveBeenCalled();
             });
             test("Should call the hook once after the active transaction commits", async () => {
-                const context1 = resolver.use("adapter1") as TransactionContext<Kysely<Database>>;
+                const context1 = resolver.use("adapter1") as ITransactionContextBase<
+                    Kysely<Database>
+                >;
                 const afterCommit = vi.fn((): Promise<void> => Promise.resolve());
 
                 await context1.run({
@@ -214,8 +219,12 @@ describe(
                 ]);
             });
             test("Should call the hook once per active transaction", async () => {
-                const context1 = resolver.use("adapter1") as TransactionContext<Kysely<Database>>;
-                const context2 = resolver.use("adapter2") as TransactionContext<Kysely<Database>>;
+                const context1 = resolver.use("adapter1") as ITransactionContextBase<
+                    Kysely<Database>
+                >;
+                const context2 = resolver.use("adapter2") as ITransactionContextBase<
+                    Kysely<Database>
+                >;
                 const afterCommit = vi.fn((): Promise<void> => Promise.resolve());
 
                 await context1.run({
@@ -250,7 +259,9 @@ describe(
                 expect(beforeAbort).not.toHaveBeenCalled();
             });
             test("Should call the hook once when the active transaction aborts", async () => {
-                const context1 = resolver.use("adapter1") as TransactionContext<Kysely<Database>>;
+                const context1 = resolver.use("adapter1") as ITransactionContextBase<
+                    Kysely<Database>
+                >;
                 const beforeAbort = vi.fn((): Promise<void> => Promise.resolve());
 
                 await expect(
@@ -291,7 +302,9 @@ describe(
                 expect(afterAbort).not.toHaveBeenCalled();
             });
             test("Should call the hook once when the active transaction aborts", async () => {
-                const context1 = resolver.use("adapter1") as TransactionContext<Kysely<Database>>;
+                const context1 = resolver.use("adapter1") as ITransactionContextBase<
+                    Kysely<Database>
+                >;
                 const afterAbort = vi.fn((): Promise<void> => Promise.resolve());
 
                 await expect(
