@@ -3,27 +3,27 @@ import { Cache } from "eridu-tech/cache";
 import { z } from "zod";
 
 const userSchema = z.object({
-    name: z.string(),
-    email: z.string().email(),
-    age: z.number(),
+  name: z.string(),
+  email: z.string().email(),
+  age: z.number(),
 });
 
 const cache = new Cache({
-    adapter: new MemoryCacheAdapter(),
-    schema: userSchema,
+  adapter: new MemoryCacheAdapter(),
+  schema: userSchema,
 });
 
 await cache.put("user1", {
-    name: "John",
-    email: "john@example.com",
-    age: 30,
+  name: "John",
+  email: "john@example.com",
+  age: 30,
 });
 
 // Throws a ValidationError because the email is not valid
 await cache.put("user2", {
-    name: "Jane",
-    email: "not-an-email",
-    // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-    // @ts-ignore
-    age: "25",
+  name: "Jane",
+  email: "not-an-email",
+  // oxlint-disable-next-line @typescript-eslint/ban-ts-comment
+  // @ts-ignore
+  age: "25",
 });
