@@ -5,7 +5,11 @@
 import { EventEmitter } from "eventemitter3";
 
 import { NoOpExecutionContextAdapter } from "@/execution-context/implementations/adapters/no-op-execution-context-adapter/_module-exports.js";
-import { ExecutionContext } from "@/execution-context/implementations/derivables/_module-exports.js";
+import {
+    ExecutionContext,
+    restoreContext,
+    serializeContext,
+} from "@/execution-context/implementations/derivables/_module-exports.js";
 import { TransactionContext } from "@/transaction-context/implementations/derivables/_module-exports.js";
 
 import type {
@@ -96,8 +100,11 @@ export class MemoryEventBusAdapter implements IEventBusAdapter, IDeinitizable {
     }
 
     dispatch(eventName: string, eventData: BaseEvent): Promise<void> {
+        const context = serializeContext(this.#executionContext);
         return this.#transactionHooks.afterCommit(() => {
-            this.#eventEmitter.emit(eventName, eventData);
+            restoreContext(context, this.#executionContext, () => {
+                this.#eventEmitter.emit(eventName, eventData);
+            });
         });
     }
 }
