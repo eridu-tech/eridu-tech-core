@@ -106,11 +106,19 @@ export default tseslint.config(
     },
 
     // Turn off stylistic rules that conflict with Prettier, then run Prettier
-    // as a lint rule. Prettier picks up the repo root `.prettierrc.json`.
+    // as a lint rule.
     prettierConfig,
     {
         files: ["**/*.{js,jsx,mjs,cjs,ts,tsx,mts,cts}"],
         plugins: { prettier: prettierPlugin },
-        rules: { "prettier/prettier": "error" },
+        rules: {
+            "prettier/prettier": [
+                "error",
+                {
+                    tabWidth: 4,
+                    endOfLine: "auto",
+                },
+            ],
+        },
     },
 );
