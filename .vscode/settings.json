@@ -7,46 +7,68 @@
     "files.eol": "\n",
     "editor.tabSize": 4,
     "editor.detectIndentation": false,
+    "problems.decorations.enabled": true,
+    "problems.showCurrentInStatus": true,
 
-    // eslint options
-    "eslint.enable": true,
-    "eslint.lintTask.enable": true,
-    "eslint.format.enable": true,
-    "[typescript]": {
-        "editor.formatOnSave": false,
-        "editor.defaultFormatter": "dbaeumer.vscode-eslint"
+    // vite+ (oxc) options
+    "eslint.enable": false,
+    "prettier.enable": false,
+    "npm.scriptRunner": "vp",
+    "editor.defaultFormatter": "oxc.oxc-vscode",
+    "oxc.enable.oxlint": true,
+    "oxc.enable.oxfmt": true,
+    "oxc.lint.run": "onType",
+    "oxc.typeAware": true,
+    "oxc.suppressProgramErrors": false,
+    "oxc.lint.customization": {
+        "typescript/require-array-sort-compare": {
+            "severity": "error"
+        },
+        "unicorn/no-thenable": {
+            "severity": "error"
+        },
+        "unicorn/no-useless-spread": {
+            "severity": "error"
+        },
+        "vitest/require-mock-type-parameters": {
+            "severity": "error"
+        },
+        "vitest/require-to-throw-message": {
+            "severity": "error"
+        }
     },
-    "[typescriptreact]": {
-        "editor.formatOnSave": false,
-        "editor.defaultFormatter": "dbaeumer.vscode-eslint"
-    },
+    "oxc.disableNestedConfig": true,
+    "oxc.fmt.disableNestedConfig": true,
     "[javascript]": {
         "editor.formatOnSave": false,
-        "editor.defaultFormatter": "dbaeumer.vscode-eslint"
+        "editor.defaultFormatter": "oxc.oxc-vscode"
     },
     "[javascriptreact]": {
         "editor.formatOnSave": false,
-        "editor.defaultFormatter": "dbaeumer.vscode-eslint"
+        "editor.defaultFormatter": "oxc.oxc-vscode"
     },
-
-    // prettier options
-    "prettier.enable": true,
+    "[typescript]": {
+        "editor.formatOnSave": false,
+        "editor.defaultFormatter": "oxc.oxc-vscode"
+    },
+    "[typescriptreact]": {
+        "editor.formatOnSave": false,
+        "editor.defaultFormatter": "oxc.oxc-vscode"
+    },
     "[json]": {
         "editor.formatOnSave": false,
-        "editor.defaultFormatter": "esbenp.prettier-vscode"
+        "editor.defaultFormatter": "oxc.oxc-vscode"
     },
     "[jsonc]": {
         "editor.formatOnSave": false,
-        "editor.defaultFormatter": "esbenp.prettier-vscode"
+        "editor.defaultFormatter": "oxc.oxc-vscode"
     },
     "[yaml]": {
         "editor.formatOnSave": false,
-        "editor.defaultFormatter": "esbenp.prettier-vscode"
+        "editor.defaultFormatter": "oxc.oxc-vscode"
     },
-    "editor.defaultFormatter": "oxc.oxc-vscode",
-    "oxc.disableNestedConfig": true,
-    "oxc.fmt.disableNestedConfig": true,
     "editor.codeActionsOnSave": {
-        "source.fixAll.oxc": "explicit"
+        "source.format.oxc": "always",
+        "source.fixAll.oxc": "always"
     }
 }
