@@ -191,14 +191,6 @@ export default defineConfig({
           "typescript/unified-signatures": "error",
           "typescript/use-unknown-in-catch-callback-variable": "error",
           curly: "off",
-          "@vitest/padding-around-after-all-blocks": "off",
-          "@vitest/padding-around-after-each-blocks": "off",
-          "@vitest/padding-around-all": "off",
-          "@vitest/padding-around-before-all-blocks": "off",
-          "@vitest/padding-around-before-each-blocks": "off",
-          "@vitest/padding-around-describe-blocks": "off",
-          "@vitest/padding-around-expect-groups": "off",
-          "@vitest/padding-around-test-blocks": "off",
           "unicorn/empty-brace-spaces": "off",
           "unicorn/no-nested-ternary": "off",
           "unicorn/number-literal-case": "off",
@@ -212,16 +204,12 @@ export default defineConfig({
           "vitest/padding-around-test-blocks": "off",
           "arrow-body-style": "off",
           "prefer-arrow-callback": "off",
-          "prettier/prettier": "error",
         },
         plugins: ["vitest"],
-        jsPlugins: ["@vitest/eslint-plugin", "eslint-plugin-prettier"],
       },
       {
         files: ["src/**/*.ts", "vite.config.ts", "vitest.shims.ts", "scripts/**/*.ts"],
         rules: {
-          "sonarjs/cognitive-complexity": "error",
-          "sonarjs/cyclomatic-complexity": "error",
           "object-shorthand": ["error", "always"],
           "no-shadow": [
             "error",
@@ -242,8 +230,6 @@ export default defineConfig({
               preferInline: false,
             },
           ],
-          "typescript-enum/no-const-enum": "off",
-          "typescript-enum/no-enum": "off",
           "no-relative-import-paths/no-relative-import-paths": [
             "error",
             {
@@ -291,11 +277,7 @@ export default defineConfig({
           "typescript/explicit-module-boundary-types": "error",
           "typescript/no-unnecessary-type-parameters": "off",
         },
-        jsPlugins: [
-          "eslint-plugin-sonarjs",
-          "eslint-plugin-typescript-enum",
-          "eslint-plugin-no-relative-import-paths",
-        ],
+        jsPlugins: ["eslint-plugin-no-relative-import-paths"],
         plugins: ["import"],
       },
       {
