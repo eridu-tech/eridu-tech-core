@@ -17,7 +17,10 @@ import {
 
 import { PostgresEventBusAdapter } from "@/event-bus/implementations/adapters/postgres-event-bus-adapter/postgres-event-bus-adapter.js";
 import { withEventBusPrefix } from "@/event-bus/implementations/plugins/_module-exports.js";
-import { eventBusAdapterTestSuite } from "@/event-bus/implementations/test-utilities/_module-exports.js";
+import {
+    eventBusAdapterExecutionContextTestSuite,
+    eventBusAdapterTestSuite,
+} from "@/event-bus/implementations/test-utilities/_module-exports.js";
 import { contextToken } from "@/execution-context/contracts/_module-exports.js";
 import { AlsExecutionContextAdapter } from "@/execution-context/implementations/adapters/als-execution-context-adapter/_module-exports.js";
 import { ExecutionContext } from "@/execution-context/implementations/derivables/_module-exports.js";
@@ -43,6 +46,9 @@ describe(
         let extraClient: Client;
         let adapter: PostgresEventBusAdapter;
         const serde = new SuperJsonSerde();
+        const executionContext = new ExecutionContext({
+            adapter: new AlsExecutionContextAdapter(),
+        });
 
         beforeAll(async () => {
             startedContainer = await new PostgreSqlContainer(
@@ -70,6 +76,7 @@ describe(
                 new PostgresEventBusAdapter({
                     client,
                     serde,
+                    executionContext,
                 }),
                 withEventBusPrefix(randomUUID()),
             );
@@ -88,6 +95,15 @@ describe(
             beforeEach,
             expect,
             describe,
+        });
+        eventBusAdapterExecutionContextTestSuite({
+            executionContext,
+            createAdapter: () => adapter,
+            test,
+            beforeEach,
+            expect,
+            describe,
+            delayBuffer: dispatchDelay,
         });
 
         describe("constructor:", () => {

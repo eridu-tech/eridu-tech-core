@@ -5,7 +5,11 @@
 import { EventEmitter } from "eventemitter3";
 
 import { NoOpExecutionContextAdapter } from "@/execution-context/implementations/adapters/no-op-execution-context-adapter/_module-exports.js";
-import { ExecutionContext } from "@/execution-context/implementations/derivables/_module-exports.js";
+import {
+    ExecutionContext,
+    restoreContext,
+    serializeContext,
+} from "@/execution-context/implementations/derivables/_module-exports.js";
 import {
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
     SuperJsonSerde,
@@ -21,7 +25,11 @@ import type {
     EventListenerFn,
     IEventBusAdapter,
 } from "@/event-bus/contracts/_module-exports.js";
-import type { IExecutionContext } from "@/execution-context/contracts/_module-exports.js";
+import type { EventWithContext } from "@/event-bus/implementations/adapters/_shared/_module.js";
+import type {
+    ContextEntry,
+    IExecutionContext,
+} from "@/execution-context/contracts/_module-exports.js";
 import type { ISerde } from "@/serde/contracts/_module-exports.js";
 import type { ITransactionHooks } from "@/transaction-context/contracts/_module-exports.js";
 import type {
@@ -89,6 +97,7 @@ export type PostgresEventBusAdapterSettings = {
 type PostgresEventBusMessage = {
     eventName: string;
     eventData: BaseEvent;
+    context?: Array<ContextEntry>;
 };
 
 /**
@@ -124,14 +133,16 @@ export class PostgresEventBusAdapter
         if (typeof value !== "object" || value === null) {
             return false;
         }
-        const { eventName, eventData } = value as {
+        const { eventName, eventData, context } = value as {
             eventName?: unknown;
             eventData?: unknown;
+            context?: unknown;
         };
         return (
             typeof eventName === "string" &&
             typeof eventData === "object" &&
-            eventData !== null
+            eventData !== null &&
+            (context === undefined || Array.isArray(context))
         );
     }
 
@@ -194,7 +205,13 @@ export class PostgresEventBusAdapter
                 "Postgres notification is not a valid event bus message",
             );
         }
-        this.#eventEmitter.emit(message.eventName, message.eventData);
+        const eventWithContext: EventWithContext = {
+            event: message.eventData,
+            context: message.context ?? [],
+        };
+        restoreContext(eventWithContext.context, this.#executionContext, () => {
+            this.#eventEmitter.emit(message.eventName, eventWithContext.event);
+        });
     };
 
     async #open(): Promise<void> {
@@ -234,14 +251,22 @@ export class PostgresEventBusAdapter
     }
 
     dispatch(eventName: string, eventData: BaseEvent): Promise<void> {
+        const eventWithContext: EventWithContext = {
+            event: eventData,
+            context: serializeContext(this.#executionContext),
+        };
         return this.#transactionHooks.afterCommit(async () => {
             const channelName = await this.#getChannelName();
+            const message: PostgresEventBusMessage = {
+                eventName,
+                eventData: eventWithContext.event,
+                ...(eventWithContext.context.length > 0
+                    ? { context: eventWithContext.context }
+                    : {}),
+            };
             await this.#client.query("SELECT pg_notify($1, $2)", [
                 channelName,
-                this.#serde.serialize({
-                    eventName,
-                    eventData,
-                }),
+                this.#serde.serialize(message),
             ]);
         });
     }

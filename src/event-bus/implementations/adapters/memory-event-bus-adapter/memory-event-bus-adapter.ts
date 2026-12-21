@@ -5,7 +5,11 @@
 import { EventEmitter } from "eventemitter3";
 
 import { NoOpExecutionContextAdapter } from "@/execution-context/implementations/adapters/no-op-execution-context-adapter/_module-exports.js";
-import { ExecutionContext } from "@/execution-context/implementations/derivables/_module-exports.js";
+import {
+    ExecutionContext,
+    restoreContext,
+    serializeContext,
+} from "@/execution-context/implementations/derivables/_module-exports.js";
 import { TransactionContext } from "@/transaction-context/implementations/derivables/_module-exports.js";
 
 import type {
@@ -15,6 +19,7 @@ import type {
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
     IEventBus,
 } from "@/event-bus/contracts/_module-exports.js";
+import type { EventWithContext } from "@/event-bus/implementations/adapters/_shared/_module.js";
 import type { IExecutionContext } from "@/execution-context/contracts/_module-exports.js";
 import type { ITransactionHooks } from "@/transaction-context/contracts/_module-exports.js";
 import type { IDeinitizable } from "@/utilities/_module-exports.js";
@@ -57,6 +62,13 @@ export class MemoryEventBusAdapter implements IEventBusAdapter, IDeinitizable {
     readonly #eventEmitter: EventEmitter;
     readonly #transactionHooks: ITransactionHooks;
     readonly #executionContext: IExecutionContext;
+    readonly #wrappedListeners = new Map<
+        string,
+        Map<
+            EventListenerFn<BaseEvent>,
+            Array<EventListenerFn<EventWithContext>>
+        >
+    >();
 
     /**
      * You can also provide an {@link EventEmitter | `EventEmitter`} that will be used dispatching the events in memory.
@@ -77,6 +89,21 @@ export class MemoryEventBusAdapter implements IEventBusAdapter, IDeinitizable {
 
     deInit(): void {
         this.#eventEmitter.removeAllListeners();
+        this.#wrappedListeners.clear();
+    }
+
+    #wrapListener(
+        listener: EventListenerFn<BaseEvent>,
+    ): EventListenerFn<EventWithContext> {
+        return (eventWithContext) => {
+            restoreContext(
+                eventWithContext.context,
+                this.#executionContext,
+                () => {
+                    listener(eventWithContext.event);
+                },
+            );
+        };
     }
 
     addListener(

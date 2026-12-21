@@ -16,7 +16,10 @@ import {
 
 import { MongodbEventBusAdapter } from "@/event-bus/implementations/adapters/mongodb-event-bus-adapter/mongodb-event-bus-adapter.js";
 import { withEventBusPrefix } from "@/event-bus/implementations/plugins/_module-exports.js";
-import { eventBusAdapterTestSuite } from "@/event-bus/implementations/test-utilities/_module-exports.js";
+import {
+    eventBusAdapterExecutionContextTestSuite,
+    eventBusAdapterTestSuite,
+} from "@/event-bus/implementations/test-utilities/_module-exports.js";
 import { contextToken } from "@/execution-context/contracts/_module-exports.js";
 import { AlsExecutionContextAdapter } from "@/execution-context/implementations/adapters/als-execution-context-adapter/_module-exports.js";
 import { ExecutionContext } from "@/execution-context/implementations/derivables/_module-exports.js";
@@ -45,6 +48,9 @@ describe(
         let collectionName: string;
         let adapter: MongodbEventBusAdapter;
         const serde = new SuperJsonSerde();
+        const executionContext = new ExecutionContext({
+            adapter: new AlsExecutionContextAdapter(),
+        });
 
         beforeAll(async () => {
             await mongodbServer.init();
@@ -61,6 +67,7 @@ describe(
                     database,
                     serde,
                     collectionName,
+                    executionContext,
                 }),
                 withEventBusPrefix(randomUUID()),
             );
@@ -81,6 +88,15 @@ describe(
             expect,
             describe,
             excludePreSubscriptionTests: true,
+        });
+        eventBusAdapterExecutionContextTestSuite({
+            executionContext,
+            createAdapter: () => adapter,
+            test,
+            beforeEach,
+            expect,
+            describe,
+            delayBuffer: dispatchDelay,
         });
 
         describe("method: init", () => {

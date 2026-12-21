@@ -5,7 +5,10 @@ import { Kysely, SqliteDialect } from "kysely";
 import { describe, test, beforeEach, expect, vi, afterEach } from "vitest";
 
 import { MemoryEventBusAdapter } from "@/event-bus/implementations/adapters/memory-event-bus-adapter/memory-event-bus-adapter.js";
-import { eventBusAdapterTestSuite } from "@/event-bus/implementations/test-utilities/_module-exports.js";
+import {
+    eventBusAdapterExecutionContextTestSuite,
+    eventBusAdapterTestSuite,
+} from "@/event-bus/implementations/test-utilities/_module-exports.js";
 import { contextToken } from "@/execution-context/contracts/_module-exports.js";
 import { AlsExecutionContextAdapter } from "@/execution-context/implementations/adapters/als-execution-context-adapter/_module-exports.js";
 import { ExecutionContext } from "@/execution-context/implementations/derivables/_module-exports.js";
@@ -18,13 +21,25 @@ describe(
     "class: MemoryEventBusAdapter",
     { tags: ["Memory", "Adapters", "Implementations", "EventBus"] },
     () => {
+        const executionContext = new ExecutionContext({
+            adapter: new AlsExecutionContextAdapter(),
+        });
         let adapter: MemoryEventBusAdapter;
         beforeEach(() => {
             adapter = new MemoryEventBusAdapter({
                 eventEmitter: new EventEmitter(),
+                executionContext,
             });
         });
         eventBusAdapterTestSuite({
+            createAdapter: () => adapter,
+            test,
+            beforeEach,
+            expect,
+            describe,
+        });
+        eventBusAdapterExecutionContextTestSuite({
+            executionContext,
             createAdapter: () => adapter,
             test,
             beforeEach,
