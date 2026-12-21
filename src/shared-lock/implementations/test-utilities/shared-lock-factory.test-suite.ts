@@ -3279,7 +3279,7 @@ export function sharedLockFactoryTestSuite(settings: SharedLockFactoryTestSuiteS
         const state = await sharedLock.getState();
 
         expect(state).toEqual({
-          // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
+          // oxlint-disable-next-line @typescript-eslint/no-unsafe-assignment
           type: SHARED_LOCK_STATE.WRITER_ACQUIRED,
           remainingTime: ttl,
         } satisfies ISharedLockWriterAcquiredState);
