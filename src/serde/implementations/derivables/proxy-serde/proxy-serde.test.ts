@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, test, vi } from "vitest";
+import { beforeEach, describe, expect, test, vi } from "vite-plus/test";
 
 import { LateRegistrationDiError } from "@/di/contracts/_module-exports.js";
 import { EagerContainerAdapter } from "@/di/implementations/adapters/eager-container-adapter/_module-exports.js";
@@ -9,84 +9,75 @@ import { ProxySerde } from "@/serde/implementations/derivables/proxy-serde/_modu
 import type { ISerdeTransformer } from "@/serde/contracts/_module-exports.js";
 
 type SerializedMoney = {
-    version: "1";
-    amount: number;
+  version: "1";
+  amount: number;
 };
 
 const moneyTransformer: ISerdeTransformer<number, SerializedMoney> = {
-    name: "money",
-    isApplicable: (value): value is number => {
-        return typeof value === "number";
-    },
-    serialize: (value) => {
-        return { version: "1", amount: value };
-    },
-    deserialize: (serialized) => {
-        return serialized.amount;
-    },
+  name: "money",
+  isApplicable: (value): value is number => {
+    return typeof value === "number";
+  },
+  serialize: (value) => {
+    return { version: "1", amount: value };
+  },
+  deserialize: (serialized) => {
+    return serialized.amount;
+  },
 };
 
-describe(
-    "class: ProxySerde",
-    { tags: ["Memory", "Implementations", "Serde"] },
-    () => {
-        let serde: NoOpSerde<string>;
-        let scheduledListeners: Array<() => void | PromiseLike<void>>;
-        let proxy: ProxySerde<string>;
+describe("class: ProxySerde", { tags: ["Memory", "Implementations", "Serde"] }, () => {
+  let serde: NoOpSerde<string>;
+  let scheduledListeners: Array<() => void | PromiseLike<void>>;
+  let proxy: ProxySerde<string>;
 
-        beforeEach(() => {
-            serde = new NoOpSerde<string>();
-            scheduledListeners = [];
-            proxy = new ProxySerde<string>({
-                get: () => serde,
-                onAfterInit: (listener) => {
-                    scheduledListeners.push(listener);
-                },
-            });
+  beforeEach(() => {
+    serde = new NoOpSerde<string>();
+    scheduledListeners = [];
+    proxy = new ProxySerde<string>({
+      get: () => serde,
+      onAfterInit: (listener) => {
+        scheduledListeners.push(listener);
+      },
+    });
+  });
+
+  test("Should serialize and deserialize through the resolved serde", () => {
+    expect(proxy.serialize("value")).toBe("value");
+    expect(proxy.deserialize<string>("value")).toBe("value");
+  });
+
+  test("Should defer registerCustom until onAfterInit runs the listener", async () => {
+    const registerCustomSpy = vi.spyOn(serde, "registerCustom");
+
+    expect(proxy.registerCustom(moneyTransformer, "prefix")).toBe(proxy);
+    expect(registerCustomSpy).not.toHaveBeenCalled();
+    expect(scheduledListeners).toHaveLength(1);
+
+    await scheduledListeners[0]?.();
+
+    expect(registerCustomSpy).toHaveBeenCalledExactlyOnceWith(moneyTransformer, "prefix");
+  });
+
+  test("Throws when registering a serde transformer after the application starts", async () => {
+    const container = new Container({
+      adapter: new EagerContainerAdapter(),
+    });
+    const containerSerde = new NoOpSerde<string>();
+    const containerProxy = new ProxySerde<string>({
+      get: () => containerSerde,
+      onAfterInit: (listener) => {
+        container.onAfterInit(async () => {
+          await listener();
         });
+      },
+    });
+    await container.init();
 
-        test("Should serialize and deserialize through the resolved serde", () => {
-            expect(proxy.serialize("value")).toBe("value");
-            expect(proxy.deserialize<string>("value")).toBe("value");
-        });
+    expect(() => {
+      containerProxy.registerCustom(moneyTransformer);
+    }).toThrow(LateRegistrationDiError);
 
-        test("Should defer registerCustom until onAfterInit runs the listener", async () => {
-            const registerCustomSpy = vi.spyOn(serde, "registerCustom");
-
-            expect(proxy.registerCustom(moneyTransformer, "prefix")).toBe(
-                proxy,
-            );
-            expect(registerCustomSpy).not.toHaveBeenCalled();
-            expect(scheduledListeners).toHaveLength(1);
-
-            await scheduledListeners[0]?.();
-
-            expect(registerCustomSpy).toHaveBeenCalledExactlyOnceWith(
-                moneyTransformer,
-                "prefix",
-            );
-        });
-
-        test("Throws when registering a serde transformer after the application starts", async () => {
-            const container = new Container({
-                adapter: new EagerContainerAdapter(),
-            });
-            const containerSerde = new NoOpSerde<string>();
-            const containerProxy = new ProxySerde<string>({
-                get: () => containerSerde,
-                onAfterInit: (listener) => {
-                    container.onAfterInit(async () => {
-                        await listener();
-                    });
-                },
-            });
-            await container.init();
-
-            expect(() => {
-                containerProxy.registerCustom(moneyTransformer);
-            }).toThrow(LateRegistrationDiError);
-
-            await container.deInit();
-        });
-    },
-);
+    await container.deInit();
+  });
+});

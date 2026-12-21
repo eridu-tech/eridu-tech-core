@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, test, vi } from "vitest";
+import { beforeEach, describe, expect, test, vi } from "vite-plus/test";
 
 import { NoOpFileStorageAdapter } from "@/file-storage/implementations/adapters/no-op-file-storage-adapter/_module-exports.js";
 import { withFileStorageInferFileTypeOnRead } from "@/file-storage/implementations/plugins/with-file-storage-infer-file-type-on-read/with-file-storage-infer-file-type-on-read.js";
@@ -8,139 +8,112 @@ import { withPluginFactory } from "@/middleware/implementations/with-plugin-fact
 import { createStream } from "@/test-utilities/functions/_module.js";
 
 import type {
-    FileAdapterMetadata,
-    ISignedFileStorageAdapter,
+  FileAdapterMetadata,
+  ISignedFileStorageAdapter,
 } from "@/file-storage/contracts/_module-exports.js";
 
 describe(
-    "function: withFileStorageInferFileTypeOnRead",
-    { tags: ["Memory", "Plugins", "Implementations", "FileStorage"] },
-    () => {
-        const adapter = new NoOpFileStorageAdapter();
-        const withPlugin = withPluginFactory(enhanceFactory(useFactory()));
-        const metadata: FileAdapterMetadata = {
-            etag: "etag-123",
-            contentType: "application/json",
-            fileSizeInBytes: 1024,
-            updatedAt: new Date("2024-01-01T00:00:00.000Z"),
-        };
-        const zipBytes = new Uint8Array([
-            0x50, 0x4b, 0x03, 0x04, 0x00, 0x00, 0x00, 0x00,
-        ]);
-        const unknownBytes = new Uint8Array([1, 2, 3, 4, 5, 6, 7, 8]);
+  "function: withFileStorageInferFileTypeOnRead",
+  { tags: ["Memory", "Plugins", "Implementations", "FileStorage"] },
+  () => {
+    const adapter = new NoOpFileStorageAdapter();
+    const withPlugin = withPluginFactory(enhanceFactory(useFactory()));
+    const metadata: FileAdapterMetadata = {
+      etag: "etag-123",
+      contentType: "application/json",
+      fileSizeInBytes: 1024,
+      updatedAt: new Date("2024-01-01T00:00:00.000Z"),
+    };
+    const zipBytes = new Uint8Array([0x50, 0x4b, 0x03, 0x04, 0x00, 0x00, 0x00, 0x00]);
+    const unknownBytes = new Uint8Array([1, 2, 3, 4, 5, 6, 7, 8]);
 
-        beforeEach(() => {
-            vi.restoreAllMocks();
-            vi.clearAllMocks();
+    beforeEach(() => {
+      vi.restoreAllMocks();
+      vi.clearAllMocks();
+    });
+    describe("method: getMetaData", () => {
+      test("Should infer the content type from the file content when the metadata content type is null", async () => {
+        const spy = vi
+          .spyOn(adapter, "getMetaData")
+          .mockResolvedValue({ ...metadata, contentType: null });
+        const streamSpy = vi.spyOn(adapter, "getStream").mockResolvedValue(createStream(zipBytes));
+
+        const enhanced = withPlugin(adapter, withFileStorageInferFileTypeOnRead());
+
+        const result = await enhanced.getMetaData("myKey");
+
+        expect(spy).toHaveBeenCalledExactlyOnceWith<
+          Parameters<ISignedFileStorageAdapter["getMetaData"]>
+        >("myKey");
+        expect(streamSpy).toHaveBeenCalledWith("myKey");
+        expect(result).toEqual({
+          ...metadata,
+          contentType: "application/zip",
         });
-        describe("method: getMetaData", () => {
-            test("Should infer the content type from the file content when the metadata content type is null", async () => {
-                const spy = vi
-                    .spyOn(adapter, "getMetaData")
-                    .mockResolvedValue({ ...metadata, contentType: null });
-                const streamSpy = vi
-                    .spyOn(adapter, "getStream")
-                    .mockResolvedValue(createStream(zipBytes));
+      });
+      test("Should fall back to application/octet-stream when the metadata content type is null and the file type is unknown", async () => {
+        const spy = vi
+          .spyOn(adapter, "getMetaData")
+          .mockResolvedValue({ ...metadata, contentType: null });
+        const streamSpy = vi
+          .spyOn(adapter, "getStream")
+          .mockResolvedValue(createStream(unknownBytes));
 
-                const enhanced = withPlugin(
-                    adapter,
-                    withFileStorageInferFileTypeOnRead(),
-                );
+        const enhanced = withPlugin(adapter, withFileStorageInferFileTypeOnRead());
 
-                const result = await enhanced.getMetaData("myKey");
+        const result = await enhanced.getMetaData("myKey");
 
-                expect(spy).toHaveBeenCalledExactlyOnceWith<
-                    Parameters<ISignedFileStorageAdapter["getMetaData"]>
-                >("myKey");
-                expect(streamSpy).toHaveBeenCalledWith("myKey");
-                expect(result).toEqual({
-                    ...metadata,
-                    contentType: "application/zip",
-                });
-            });
-            test("Should fall back to application/octet-stream when the metadata content type is null and the file type is unknown", async () => {
-                const spy = vi
-                    .spyOn(adapter, "getMetaData")
-                    .mockResolvedValue({ ...metadata, contentType: null });
-                const streamSpy = vi
-                    .spyOn(adapter, "getStream")
-                    .mockResolvedValue(createStream(unknownBytes));
-
-                const enhanced = withPlugin(
-                    adapter,
-                    withFileStorageInferFileTypeOnRead(),
-                );
-
-                const result = await enhanced.getMetaData("myKey");
-
-                expect(spy).toHaveBeenCalledExactlyOnceWith<
-                    Parameters<ISignedFileStorageAdapter["getMetaData"]>
-                >("myKey");
-                expect(streamSpy).toHaveBeenCalledWith("myKey");
-                expect(result).toEqual({
-                    ...metadata,
-                    contentType: "application/octet-stream",
-                });
-            });
-            test("Should keep the metadata content type when the stream is null", async () => {
-                const spy = vi
-                    .spyOn(adapter, "getMetaData")
-                    .mockResolvedValue({ ...metadata, contentType: null });
-                const streamSpy = vi
-                    .spyOn(adapter, "getStream")
-                    .mockResolvedValue(null);
-
-                const enhanced = withPlugin(
-                    adapter,
-                    withFileStorageInferFileTypeOnRead(),
-                );
-
-                const result = await enhanced.getMetaData("myKey");
-
-                expect(spy).toHaveBeenCalledExactlyOnceWith<
-                    Parameters<ISignedFileStorageAdapter["getMetaData"]>
-                >("myKey");
-                expect(streamSpy).toHaveBeenCalledWith("myKey");
-                expect(result).toEqual({ ...metadata, contentType: null });
-            });
-            test("Should not read the stream when the metadata content type is not null", async () => {
-                const spy = vi
-                    .spyOn(adapter, "getMetaData")
-                    .mockResolvedValue(metadata);
-                const streamSpy = vi
-                    .spyOn(adapter, "getStream")
-                    .mockResolvedValue(null);
-
-                const enhanced = withPlugin(
-                    adapter,
-                    withFileStorageInferFileTypeOnRead(),
-                );
-
-                const result = await enhanced.getMetaData("myKey");
-
-                expect(spy).toHaveBeenCalledExactlyOnceWith<
-                    Parameters<ISignedFileStorageAdapter["getMetaData"]>
-                >("myKey");
-                expect(streamSpy).not.toHaveBeenCalled();
-                expect(result).toEqual(metadata);
-            });
-            test("Should return null when the adapter returns null", async () => {
-                const spy = vi
-                    .spyOn(adapter, "getMetaData")
-                    .mockResolvedValue(null);
-
-                const enhanced = withPlugin(
-                    adapter,
-                    withFileStorageInferFileTypeOnRead(),
-                );
-
-                const result = await enhanced.getMetaData("myKey");
-
-                expect(spy).toHaveBeenCalledExactlyOnceWith<
-                    Parameters<ISignedFileStorageAdapter["getMetaData"]>
-                >("myKey");
-                expect(result).toBeNull();
-            });
+        expect(spy).toHaveBeenCalledExactlyOnceWith<
+          Parameters<ISignedFileStorageAdapter["getMetaData"]>
+        >("myKey");
+        expect(streamSpy).toHaveBeenCalledWith("myKey");
+        expect(result).toEqual({
+          ...metadata,
+          contentType: "application/octet-stream",
         });
-    },
+      });
+      test("Should keep the metadata content type when the stream is null", async () => {
+        const spy = vi
+          .spyOn(adapter, "getMetaData")
+          .mockResolvedValue({ ...metadata, contentType: null });
+        const streamSpy = vi.spyOn(adapter, "getStream").mockResolvedValue(null);
+
+        const enhanced = withPlugin(adapter, withFileStorageInferFileTypeOnRead());
+
+        const result = await enhanced.getMetaData("myKey");
+
+        expect(spy).toHaveBeenCalledExactlyOnceWith<
+          Parameters<ISignedFileStorageAdapter["getMetaData"]>
+        >("myKey");
+        expect(streamSpy).toHaveBeenCalledWith("myKey");
+        expect(result).toEqual({ ...metadata, contentType: null });
+      });
+      test("Should not read the stream when the metadata content type is not null", async () => {
+        const spy = vi.spyOn(adapter, "getMetaData").mockResolvedValue(metadata);
+        const streamSpy = vi.spyOn(adapter, "getStream").mockResolvedValue(null);
+
+        const enhanced = withPlugin(adapter, withFileStorageInferFileTypeOnRead());
+
+        const result = await enhanced.getMetaData("myKey");
+
+        expect(spy).toHaveBeenCalledExactlyOnceWith<
+          Parameters<ISignedFileStorageAdapter["getMetaData"]>
+        >("myKey");
+        expect(streamSpy).not.toHaveBeenCalled();
+        expect(result).toEqual(metadata);
+      });
+      test("Should return null when the adapter returns null", async () => {
+        const spy = vi.spyOn(adapter, "getMetaData").mockResolvedValue(null);
+
+        const enhanced = withPlugin(adapter, withFileStorageInferFileTypeOnRead());
+
+        const result = await enhanced.getMetaData("myKey");
+
+        expect(spy).toHaveBeenCalledExactlyOnceWith<
+          Parameters<ISignedFileStorageAdapter["getMetaData"]>
+        >("myKey");
+        expect(result).toBeNull();
+      });
+    });
+  },
 );

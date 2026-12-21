@@ -1,11 +1,11 @@
 import { EventEmitter } from "node:events";
 
-import { describe, test, beforeEach, expect, vi } from "vitest";
+import { describe, test, beforeEach, expect, vi } from "vite-plus/test";
 import { z } from "zod";
 
 import {
-    UnableToAddListenerEventBusError,
-    UnableToDispatchEventBusError,
+  UnableToAddListenerEventBusError,
+  UnableToDispatchEventBusError,
 } from "@/event-bus/contracts/_module-exports.js";
 import { eventToken } from "@/event-bus/contracts/event-bus.contract.js";
 import { MemoryEventBusAdapter } from "@/event-bus/implementations/adapters/memory-event-bus-adapter/memory-event-bus-adapter.js";
@@ -15,101 +15,85 @@ import { eventBusTestSuite } from "@/event-bus/implementations/test-utilities/_m
 import { ValidationError } from "@/utilities/_module-exports.js";
 
 describe(
-    "class: EventBus",
-    { tags: ["Memory", "Derivables", "Implementations", "EventBus"] },
-    () => {
-        let eventEmitter: EventEmitter;
-        beforeEach(() => {
-            eventEmitter = new EventEmitter();
+  "class: EventBus",
+  { tags: ["Memory", "Derivables", "Implementations", "EventBus"] },
+  () => {
+    let eventEmitter: EventEmitter;
+    beforeEach(() => {
+      eventEmitter = new EventEmitter();
+    });
+    eventBusTestSuite({
+      test,
+      expect,
+      describe,
+      beforeEach,
+      createEventBus: () =>
+        new EventBus({
+          adapter: new MemoryEventBusAdapter({ eventEmitter }),
+        }),
+    });
+    describe("Unexpected adapter error handling:", () => {
+      test("Should reject with UnableToDispatchEventBusError when adapter dispatch fails", async () => {
+        const unexpectedError = new Error("Unexpected adapter error");
+        const adapter = new NoOpEventBusAdapter();
+        vi.spyOn(adapter, "dispatch").mockRejectedValue(unexpectedError);
+        const eventBus = new EventBus({ adapter });
+        const token = eventToken("my-event");
+
+        const promise = eventBus.dispatch(token, {});
+
+        await expect(promise).rejects.toThrow(UnableToDispatchEventBusError);
+        await expect(promise).rejects.toHaveProperty("cause", unexpectedError);
+      });
+      test("Should reject with UnableToAddListenerEventBusError when adapter addListener fails", async () => {
+        const unexpectedError = new Error("Unexpected adapter error");
+        const adapter = new NoOpEventBusAdapter();
+        vi.spyOn(adapter, "addListener").mockRejectedValue(unexpectedError);
+        const eventBus = new EventBus({ adapter });
+        const token = eventToken("my-event");
+
+        const promise = eventBus.addListener(token, () => {});
+
+        await expect(promise).rejects.toThrow(UnableToAddListenerEventBusError);
+        await expect(promise).rejects.toHaveProperty("cause", unexpectedError);
+      });
+    });
+
+    describe("token schema validation", () => {
+      type UserEvent = {
+        userId: string;
+      };
+      const passingSchema = z.object({
+        userId: z.string().min(3),
+      });
+      const failingSchema = z.object({
+        userId: z.string().min(100),
+      });
+      const passingToken = {
+        ...eventToken<UserEvent>("user.created"),
+        schema: passingSchema,
+      };
+      const failingToken = {
+        ...eventToken<UserEvent>("user.created"),
+        schema: failingSchema,
+      };
+
+      test("Should dispatch valid event data", async () => {
+        const eventBus = new EventBus({
+          adapter: new MemoryEventBusAdapter({ eventEmitter }),
         });
-        eventBusTestSuite({
-            test,
-            expect,
-            describe,
-            beforeEach,
-            createEventBus: () =>
-                new EventBus({
-                    adapter: new MemoryEventBusAdapter({ eventEmitter }),
-                }),
-        });
-        describe("Unexpected adapter error handling:", () => {
-            test("Should reject with UnableToDispatchEventBusError when adapter dispatch fails", async () => {
-                const unexpectedError = new Error("Unexpected adapter error");
-                const adapter = new NoOpEventBusAdapter();
-                vi.spyOn(adapter, "dispatch").mockRejectedValue(
-                    unexpectedError,
-                );
-                const eventBus = new EventBus({ adapter });
-                const token = eventToken("my-event");
 
-                const promise = eventBus.dispatch(token, {});
-
-                await expect(promise).rejects.toThrow(
-                    UnableToDispatchEventBusError,
-                );
-                await expect(promise).rejects.toHaveProperty(
-                    "cause",
-                    unexpectedError,
-                );
-            });
-            test("Should reject with UnableToAddListenerEventBusError when adapter addListener fails", async () => {
-                const unexpectedError = new Error("Unexpected adapter error");
-                const adapter = new NoOpEventBusAdapter();
-                vi.spyOn(adapter, "addListener").mockRejectedValue(
-                    unexpectedError,
-                );
-                const eventBus = new EventBus({ adapter });
-                const token = eventToken("my-event");
-
-                const promise = eventBus.addListener(token, () => {});
-
-                await expect(promise).rejects.toThrow(
-                    UnableToAddListenerEventBusError,
-                );
-                await expect(promise).rejects.toHaveProperty(
-                    "cause",
-                    unexpectedError,
-                );
-            });
+        await expect(eventBus.dispatch(passingToken, { userId: "123" })).resolves.toBeUndefined();
+      });
+      test("Should throw ValidationError when dispatch event data is invalid", async () => {
+        const eventBus = new EventBus({
+          adapter: new MemoryEventBusAdapter({ eventEmitter }),
         });
 
-        describe("token schema validation", () => {
-            type UserEvent = {
-                userId: string;
-            };
-            const passingSchema = z.object({
-                userId: z.string().min(3),
-            });
-            const failingSchema = z.object({
-                userId: z.string().min(100),
-            });
-            const passingToken = {
-                ...eventToken<UserEvent>("user.created"),
-                schema: passingSchema,
-            };
-            const failingToken = {
-                ...eventToken<UserEvent>("user.created"),
-                schema: failingSchema,
-            };
-
-            test("Should dispatch valid event data", async () => {
-                const eventBus = new EventBus({
-                    adapter: new MemoryEventBusAdapter({ eventEmitter }),
-                });
-
-                await expect(
-                    eventBus.dispatch(passingToken, { userId: "123" }),
-                ).resolves.toBeUndefined();
-            });
-            test("Should throw ValidationError when dispatch event data is invalid", async () => {
-                const eventBus = new EventBus({
-                    adapter: new MemoryEventBusAdapter({ eventEmitter }),
-                });
-
-                await expect(
-                    eventBus.dispatch(failingToken, { userId: "123" }),
-                ).rejects.toThrow(ValidationError);
-            });
-        });
-    },
+        await expect(eventBus.dispatch(failingToken, { userId: "123" })).rejects.toThrow(
+          ValidationError,
+        );
+      });
+    });
+  },
 );

@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, test, vi } from "vitest";
+import { beforeEach, describe, expect, test, vi } from "vite-plus/test";
 
 import { NoOpLockAdapter } from "@/lock/implementations/adapters/no-op-lock-adapter/_module-exports.js";
 import { withLockPrefix } from "@/lock/implementations/plugins/with-lock-prefix/with-lock-prefix.js";
@@ -9,87 +9,92 @@ import { withPluginFactory } from "@/middleware/implementations/with-plugin-fact
 import type { ILockAdapter } from "@/lock/contracts/_module-exports.js";
 
 describe(
-    "function: withLockPrefix",
-    { tags: ["Memory", "Plugins", "Implementations", "Lock"] },
-    () => {
-        const adapter = new NoOpLockAdapter();
-        const prefix = "test-prefix:";
-        const currentDate = new Date();
-        const withPlugin = withPluginFactory(enhanceFactory(useFactory()));
+  "function: withLockPrefix",
+  { tags: ["Memory", "Plugins", "Implementations", "Lock"] },
+  () => {
+    const adapter = new NoOpLockAdapter();
+    const prefix = "test-prefix:";
+    const currentDate = new Date();
+    const withPlugin = withPluginFactory(enhanceFactory(useFactory()));
 
-        beforeEach(() => {
-            vi.restoreAllMocks();
-            vi.clearAllMocks();
-        });
+    beforeEach(() => {
+      vi.restoreAllMocks();
+      vi.clearAllMocks();
+    });
 
-        describe("method: acquire", () => {
-            test("Should prefix the key", async () => {
-                const spy = vi.spyOn(adapter, "acquire");
+    describe("method: acquire", () => {
+      test("Should prefix the key", async () => {
+        const spy = vi.spyOn(adapter, "acquire");
 
-                const enhanced = withPlugin(adapter, withLockPrefix(prefix));
+        const enhanced = withPlugin(adapter, withLockPrefix(prefix));
 
-                await enhanced.acquire("myKey", "lockId", currentDate);
+        await enhanced.acquire("myKey", "lockId", currentDate);
 
-                expect(spy).toHaveBeenCalledExactlyOnceWith<
-                    Parameters<ILockAdapter["acquire"]>
-                >(`${prefix}myKey`, "lockId", currentDate);
-            });
-        });
+        expect(spy).toHaveBeenCalledExactlyOnceWith<Parameters<ILockAdapter["acquire"]>>(
+          `${prefix}myKey`,
+          "lockId",
+          currentDate,
+        );
+      });
+    });
 
-        describe("method: forceRelease", () => {
-            test("Should prefix the key", async () => {
-                const spy = vi.spyOn(adapter, "forceRelease");
+    describe("method: forceRelease", () => {
+      test("Should prefix the key", async () => {
+        const spy = vi.spyOn(adapter, "forceRelease");
 
-                const enhanced = withPlugin(adapter, withLockPrefix(prefix));
+        const enhanced = withPlugin(adapter, withLockPrefix(prefix));
 
-                await enhanced.forceRelease("myKey");
+        await enhanced.forceRelease("myKey");
 
-                expect(spy).toHaveBeenCalledExactlyOnceWith<
-                    Parameters<ILockAdapter["forceRelease"]>
-                >(`${prefix}myKey`);
-            });
-        });
+        expect(spy).toHaveBeenCalledExactlyOnceWith<Parameters<ILockAdapter["forceRelease"]>>(
+          `${prefix}myKey`,
+        );
+      });
+    });
 
-        describe("method: getState", () => {
-            test("Should prefix the key", async () => {
-                const spy = vi.spyOn(adapter, "getState");
+    describe("method: getState", () => {
+      test("Should prefix the key", async () => {
+        const spy = vi.spyOn(adapter, "getState");
 
-                const enhanced = withPlugin(adapter, withLockPrefix(prefix));
+        const enhanced = withPlugin(adapter, withLockPrefix(prefix));
 
-                await enhanced.getState("myKey");
+        await enhanced.getState("myKey");
 
-                expect(spy).toHaveBeenCalledExactlyOnceWith<
-                    Parameters<ILockAdapter["getState"]>
-                >(`${prefix}myKey`);
-            });
-        });
+        expect(spy).toHaveBeenCalledExactlyOnceWith<Parameters<ILockAdapter["getState"]>>(
+          `${prefix}myKey`,
+        );
+      });
+    });
 
-        describe("method: refresh", () => {
-            test("Should prefix the key", async () => {
-                const spy = vi.spyOn(adapter, "refresh");
+    describe("method: refresh", () => {
+      test("Should prefix the key", async () => {
+        const spy = vi.spyOn(adapter, "refresh");
 
-                const enhanced = withPlugin(adapter, withLockPrefix(prefix));
+        const enhanced = withPlugin(adapter, withLockPrefix(prefix));
 
-                await enhanced.refresh("myKey", "lockId", currentDate);
+        await enhanced.refresh("myKey", "lockId", currentDate);
 
-                expect(spy).toHaveBeenCalledExactlyOnceWith<
-                    Parameters<ILockAdapter["refresh"]>
-                >(`${prefix}myKey`, "lockId", currentDate);
-            });
-        });
+        expect(spy).toHaveBeenCalledExactlyOnceWith<Parameters<ILockAdapter["refresh"]>>(
+          `${prefix}myKey`,
+          "lockId",
+          currentDate,
+        );
+      });
+    });
 
-        describe("method: release", () => {
-            test("Should prefix the key", async () => {
-                const spy = vi.spyOn(adapter, "release");
+    describe("method: release", () => {
+      test("Should prefix the key", async () => {
+        const spy = vi.spyOn(adapter, "release");
 
-                const enhanced = withPlugin(adapter, withLockPrefix(prefix));
+        const enhanced = withPlugin(adapter, withLockPrefix(prefix));
 
-                await enhanced.release("myKey", "lockId");
+        await enhanced.release("myKey", "lockId");
 
-                expect(spy).toHaveBeenCalledExactlyOnceWith<
-                    Parameters<ILockAdapter["release"]>
-                >(`${prefix}myKey`, "lockId");
-            });
-        });
-    },
+        expect(spy).toHaveBeenCalledExactlyOnceWith<Parameters<ILockAdapter["release"]>>(
+          `${prefix}myKey`,
+          "lockId",
+        );
+      });
+    });
+  },
 );

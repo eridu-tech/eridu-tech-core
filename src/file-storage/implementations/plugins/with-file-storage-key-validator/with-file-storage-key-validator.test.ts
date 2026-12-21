@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, test, vi } from "vitest";
+import { beforeEach, describe, expect, test, vi } from "vite-plus/test";
 
 import { InvalidKeyFileError } from "@/file-storage/contracts/_module-exports.js";
 import { NoOpFileStorageAdapter } from "@/file-storage/implementations/adapters/no-op-file-storage-adapter/_module-exports.js";
@@ -6,467 +6,367 @@ import { withFileStorageKeyValidator } from "@/file-storage/implementations/plug
 import { enhanceFactory } from "@/middleware/implementations/enhance-factory/enhance-factory.js";
 import { useFactory } from "@/middleware/implementations/use-factory/_module.js";
 import { withPluginFactory } from "@/middleware/implementations/with-plugin-factory/_module.js";
-import {
-    createFileAdapterContent,
-    createStream,
-} from "@/test-utilities/functions/_module.js";
+import { createFileAdapterContent, createStream } from "@/test-utilities/functions/_module.js";
 
 import type {
-    ISignedFileStorageAdapter,
-    WritableFileAdapterContent,
+  ISignedFileStorageAdapter,
+  WritableFileAdapterContent,
 } from "@/file-storage/contracts/_module-exports.js";
 import type { InvocableFn } from "@/utilities/_module-exports.js";
 
 describe(
-    "function: withFileStorageKeyValidator",
-    { tags: ["Memory", "Plugins", "Implementations", "FileStorage"] },
-    () => {
-        const adapter = new NoOpFileStorageAdapter();
-        const withPlugin = withPluginFactory(enhanceFactory(useFactory()));
-        const succeedingKeyValidator = vi
-            .fn<InvocableFn<[key: string], string | null>>()
-            .mockReturnValue(null);
-        const failingKeyValidator = vi
-            .fn<InvocableFn<[key: string], string | null>>()
-            .mockReturnValue("The key is invalid");
+  "function: withFileStorageKeyValidator",
+  { tags: ["Memory", "Plugins", "Implementations", "FileStorage"] },
+  () => {
+    const adapter = new NoOpFileStorageAdapter();
+    const withPlugin = withPluginFactory(enhanceFactory(useFactory()));
+    const succeedingKeyValidator = vi
+      .fn<InvocableFn<[key: string], string | null>>()
+      .mockReturnValue(null);
+    const failingKeyValidator = vi
+      .fn<InvocableFn<[key: string], string | null>>()
+      .mockReturnValue("The key is invalid");
 
-        beforeEach(() => {
-            vi.restoreAllMocks();
-            vi.clearAllMocks();
+    beforeEach(() => {
+      vi.restoreAllMocks();
+      vi.clearAllMocks();
+    });
+    describe("method: getPublicUrl", () => {
+      test("Should accept a valid key", async () => {
+        const spy = vi.spyOn(adapter, "getPublicUrl");
+
+        const enhanced = withPlugin(adapter, withFileStorageKeyValidator(succeedingKeyValidator));
+
+        await enhanced.getPublicUrl("folder/file.txt");
+
+        expect(spy).toHaveBeenCalledExactlyOnceWith<
+          Parameters<ISignedFileStorageAdapter["getPublicUrl"]>
+        >("folder/file.txt");
+      });
+      test("Should throw on an invalid key", () => {
+        const spy = vi.spyOn(adapter, "getPublicUrl");
+
+        const enhanced = withPlugin(adapter, withFileStorageKeyValidator(failingKeyValidator));
+
+        expect(() => enhanced.getPublicUrl("../secret.txt")).toThrow(InvalidKeyFileError);
+        expect(spy).not.toHaveBeenCalled();
+      });
+    });
+    describe("method: getSignedDownloadUrl", () => {
+      test("Should accept a valid key", async () => {
+        const spy = vi.spyOn(adapter, "getSignedDownloadUrl");
+
+        const enhanced = withPlugin(adapter, withFileStorageKeyValidator(succeedingKeyValidator));
+
+        await enhanced.getSignedDownloadUrl("folder/file.txt", {
+          expirationInSeconds: 3600,
+          contentType: null,
+          contentDisposition: null,
         });
-        describe("method: getPublicUrl", () => {
-            test("Should accept a valid key", async () => {
-                const spy = vi.spyOn(adapter, "getPublicUrl");
 
-                const enhanced = withPlugin(
-                    adapter,
-                    withFileStorageKeyValidator(succeedingKeyValidator),
-                );
-
-                await enhanced.getPublicUrl("folder/file.txt");
-
-                expect(spy).toHaveBeenCalledExactlyOnceWith<
-                    Parameters<ISignedFileStorageAdapter["getPublicUrl"]>
-                >("folder/file.txt");
-            });
-            test("Should throw on an invalid key", () => {
-                const spy = vi.spyOn(adapter, "getPublicUrl");
-
-                const enhanced = withPlugin(
-                    adapter,
-                    withFileStorageKeyValidator(failingKeyValidator),
-                );
-
-                expect(() => enhanced.getPublicUrl("../secret.txt")).toThrow(
-                    InvalidKeyFileError,
-                );
-                expect(spy).not.toHaveBeenCalled();
-            });
+        expect(spy).toHaveBeenCalledExactlyOnceWith<
+          Parameters<ISignedFileStorageAdapter["getSignedDownloadUrl"]>
+        >("folder/file.txt", {
+          expirationInSeconds: 3600,
+          contentType: null,
+          contentDisposition: null,
         });
-        describe("method: getSignedDownloadUrl", () => {
-            test("Should accept a valid key", async () => {
-                const spy = vi.spyOn(adapter, "getSignedDownloadUrl");
+      });
+      test("Should throw on an invalid key", () => {
+        const spy = vi.spyOn(adapter, "getSignedDownloadUrl");
 
-                const enhanced = withPlugin(
-                    adapter,
-                    withFileStorageKeyValidator(succeedingKeyValidator),
-                );
+        const enhanced = withPlugin(adapter, withFileStorageKeyValidator(failingKeyValidator));
 
-                await enhanced.getSignedDownloadUrl("folder/file.txt", {
-                    expirationInSeconds: 3600,
-                    contentType: null,
-                    contentDisposition: null,
-                });
+        expect(() =>
+          enhanced.getSignedDownloadUrl("../secret.txt", {
+            expirationInSeconds: 3600,
+            contentType: null,
+            contentDisposition: null,
+          }),
+        ).toThrow(InvalidKeyFileError);
+        expect(spy).not.toHaveBeenCalled();
+      });
+    });
+    describe("method: getSignedUploadUrl", () => {
+      test("Should accept a valid key", async () => {
+        const spy = vi.spyOn(adapter, "getSignedUploadUrl");
 
-                expect(spy).toHaveBeenCalledExactlyOnceWith<
-                    Parameters<
-                        ISignedFileStorageAdapter["getSignedDownloadUrl"]
-                    >
-                >("folder/file.txt", {
-                    expirationInSeconds: 3600,
-                    contentType: null,
-                    contentDisposition: null,
-                });
-            });
-            test("Should throw on an invalid key", () => {
-                const spy = vi.spyOn(adapter, "getSignedDownloadUrl");
+        const enhanced = withPlugin(adapter, withFileStorageKeyValidator(succeedingKeyValidator));
 
-                const enhanced = withPlugin(
-                    adapter,
-                    withFileStorageKeyValidator(failingKeyValidator),
-                );
-
-                expect(() =>
-                    enhanced.getSignedDownloadUrl("../secret.txt", {
-                        expirationInSeconds: 3600,
-                        contentType: null,
-                        contentDisposition: null,
-                    }),
-                ).toThrow(InvalidKeyFileError);
-                expect(spy).not.toHaveBeenCalled();
-            });
+        await enhanced.getSignedUploadUrl("folder/file.txt", {
+          expirationInSeconds: 3600,
+          contentType: null,
         });
-        describe("method: getSignedUploadUrl", () => {
-            test("Should accept a valid key", async () => {
-                const spy = vi.spyOn(adapter, "getSignedUploadUrl");
 
-                const enhanced = withPlugin(
-                    adapter,
-                    withFileStorageKeyValidator(succeedingKeyValidator),
-                );
-
-                await enhanced.getSignedUploadUrl("folder/file.txt", {
-                    expirationInSeconds: 3600,
-                    contentType: null,
-                });
-
-                expect(spy).toHaveBeenCalledExactlyOnceWith<
-                    Parameters<ISignedFileStorageAdapter["getSignedUploadUrl"]>
-                >("folder/file.txt", {
-                    expirationInSeconds: 3600,
-                    contentType: null,
-                });
-            });
-            test("Should throw on an invalid key", () => {
-                const spy = vi.spyOn(adapter, "getSignedUploadUrl");
-
-                const enhanced = withPlugin(
-                    adapter,
-                    withFileStorageKeyValidator(failingKeyValidator),
-                );
-
-                expect(() =>
-                    enhanced.getSignedUploadUrl("../secret.txt", {
-                        expirationInSeconds: 3600,
-                        contentType: null,
-                    }),
-                ).toThrow(InvalidKeyFileError);
-                expect(spy).not.toHaveBeenCalled();
-            });
+        expect(spy).toHaveBeenCalledExactlyOnceWith<
+          Parameters<ISignedFileStorageAdapter["getSignedUploadUrl"]>
+        >("folder/file.txt", {
+          expirationInSeconds: 3600,
+          contentType: null,
         });
-        describe("method: exists", () => {
-            test("Should accept a valid key", async () => {
-                const spy = vi.spyOn(adapter, "exists");
+      });
+      test("Should throw on an invalid key", () => {
+        const spy = vi.spyOn(adapter, "getSignedUploadUrl");
 
-                const enhanced = withPlugin(
-                    adapter,
-                    withFileStorageKeyValidator(succeedingKeyValidator),
-                );
+        const enhanced = withPlugin(adapter, withFileStorageKeyValidator(failingKeyValidator));
 
-                await enhanced.exists("folder/file.txt");
+        expect(() =>
+          enhanced.getSignedUploadUrl("../secret.txt", {
+            expirationInSeconds: 3600,
+            contentType: null,
+          }),
+        ).toThrow(InvalidKeyFileError);
+        expect(spy).not.toHaveBeenCalled();
+      });
+    });
+    describe("method: exists", () => {
+      test("Should accept a valid key", async () => {
+        const spy = vi.spyOn(adapter, "exists");
 
-                expect(spy).toHaveBeenCalledExactlyOnceWith<
-                    Parameters<ISignedFileStorageAdapter["exists"]>
-                >("folder/file.txt");
-            });
-            test("Should throw on an invalid key", () => {
-                const spy = vi.spyOn(adapter, "exists");
+        const enhanced = withPlugin(adapter, withFileStorageKeyValidator(succeedingKeyValidator));
 
-                const enhanced = withPlugin(
-                    adapter,
-                    withFileStorageKeyValidator(failingKeyValidator),
-                );
+        await enhanced.exists("folder/file.txt");
 
-                expect(() => enhanced.exists("../secret.txt")).toThrow(
-                    InvalidKeyFileError,
-                );
-                expect(spy).not.toHaveBeenCalled();
-            });
+        expect(spy).toHaveBeenCalledExactlyOnceWith<
+          Parameters<ISignedFileStorageAdapter["exists"]>
+        >("folder/file.txt");
+      });
+      test("Should throw on an invalid key", () => {
+        const spy = vi.spyOn(adapter, "exists");
+
+        const enhanced = withPlugin(adapter, withFileStorageKeyValidator(failingKeyValidator));
+
+        expect(() => enhanced.exists("../secret.txt")).toThrow(InvalidKeyFileError);
+        expect(spy).not.toHaveBeenCalled();
+      });
+    });
+    describe("method: getStream", () => {
+      test("Should accept a valid key", async () => {
+        const spy = vi.spyOn(adapter, "getStream");
+
+        const enhanced = withPlugin(adapter, withFileStorageKeyValidator(succeedingKeyValidator));
+
+        await enhanced.getStream("folder/file.txt");
+
+        expect(spy).toHaveBeenCalledExactlyOnceWith<
+          Parameters<ISignedFileStorageAdapter["getStream"]>
+        >("folder/file.txt");
+      });
+      test("Should throw on an invalid key", () => {
+        const spy = vi.spyOn(adapter, "getStream");
+
+        const enhanced = withPlugin(adapter, withFileStorageKeyValidator(failingKeyValidator));
+
+        expect(() => enhanced.getStream("../secret.txt")).toThrow(InvalidKeyFileError);
+        expect(spy).not.toHaveBeenCalled();
+      });
+    });
+    describe("method: getBytes", () => {
+      test("Should accept a valid key", async () => {
+        const spy = vi.spyOn(adapter, "getBytes");
+
+        const enhanced = withPlugin(adapter, withFileStorageKeyValidator(succeedingKeyValidator));
+
+        await enhanced.getBytes("folder/file.txt");
+
+        expect(spy).toHaveBeenCalledExactlyOnceWith<
+          Parameters<ISignedFileStorageAdapter["getBytes"]>
+        >("folder/file.txt");
+      });
+      test("Should throw on an invalid key", () => {
+        const spy = vi.spyOn(adapter, "getBytes");
+
+        const enhanced = withPlugin(adapter, withFileStorageKeyValidator(failingKeyValidator));
+
+        expect(() => enhanced.getBytes("../secret.txt")).toThrow(InvalidKeyFileError);
+        expect(spy).not.toHaveBeenCalled();
+      });
+    });
+    describe("method: getMetaData", () => {
+      test("Should accept a valid key", async () => {
+        const spy = vi.spyOn(adapter, "getMetaData");
+
+        const enhanced = withPlugin(adapter, withFileStorageKeyValidator(succeedingKeyValidator));
+
+        await enhanced.getMetaData("folder/file.txt");
+
+        expect(spy).toHaveBeenCalledExactlyOnceWith<
+          Parameters<ISignedFileStorageAdapter["getMetaData"]>
+        >("folder/file.txt");
+      });
+      test("Should throw on an invalid key", () => {
+        const spy = vi.spyOn(adapter, "getMetaData");
+
+        const enhanced = withPlugin(adapter, withFileStorageKeyValidator(failingKeyValidator));
+
+        expect(() => enhanced.getMetaData("../secret.txt")).toThrow(InvalidKeyFileError);
+        expect(spy).not.toHaveBeenCalled();
+      });
+    });
+    describe("method: put", () => {
+      test("Should accept a valid key", async () => {
+        const spy = vi.spyOn(adapter, "put");
+
+        const content: WritableFileAdapterContent = createFileAdapterContent(new Uint8Array(), {
+          contentType: "text/plain",
         });
-        describe("method: getStream", () => {
-            test("Should accept a valid key", async () => {
-                const spy = vi.spyOn(adapter, "getStream");
+        const enhanced = withPlugin(adapter, withFileStorageKeyValidator(succeedingKeyValidator));
 
-                const enhanced = withPlugin(
-                    adapter,
-                    withFileStorageKeyValidator(succeedingKeyValidator),
-                );
+        await enhanced.put("folder/file.txt", content);
 
-                await enhanced.getStream("folder/file.txt");
+        expect(spy).toHaveBeenCalledExactlyOnceWith<Parameters<ISignedFileStorageAdapter["put"]>>(
+          "folder/file.txt",
+          content,
+        );
+      });
+      test("Should throw on an invalid key", () => {
+        const spy = vi.spyOn(adapter, "put");
 
-                expect(spy).toHaveBeenCalledExactlyOnceWith<
-                    Parameters<ISignedFileStorageAdapter["getStream"]>
-                >("folder/file.txt");
-            });
-            test("Should throw on an invalid key", () => {
-                const spy = vi.spyOn(adapter, "getStream");
-
-                const enhanced = withPlugin(
-                    adapter,
-                    withFileStorageKeyValidator(failingKeyValidator),
-                );
-
-                expect(() => enhanced.getStream("../secret.txt")).toThrow(
-                    InvalidKeyFileError,
-                );
-                expect(spy).not.toHaveBeenCalled();
-            });
+        const content: WritableFileAdapterContent = createFileAdapterContent(new Uint8Array(), {
+          contentType: "text/plain",
         });
-        describe("method: getBytes", () => {
-            test("Should accept a valid key", async () => {
-                const spy = vi.spyOn(adapter, "getBytes");
+        const enhanced = withPlugin(adapter, withFileStorageKeyValidator(failingKeyValidator));
 
-                const enhanced = withPlugin(
-                    adapter,
-                    withFileStorageKeyValidator(succeedingKeyValidator),
-                );
+        expect(() => enhanced.put("../secret.txt", content)).toThrow(InvalidKeyFileError);
+        expect(spy).not.toHaveBeenCalled();
+      });
+    });
+    describe("method: putStream", () => {
+      test("Should accept a valid key", async () => {
+        const spy = vi.spyOn(adapter, "putStream");
 
-                await enhanced.getBytes("folder/file.txt");
+        const enhanced = withPlugin(adapter, withFileStorageKeyValidator(succeedingKeyValidator));
 
-                expect(spy).toHaveBeenCalledExactlyOnceWith<
-                    Parameters<ISignedFileStorageAdapter["getBytes"]>
-                >("folder/file.txt");
-            });
-            test("Should throw on an invalid key", () => {
-                const spy = vi.spyOn(adapter, "getBytes");
-
-                const enhanced = withPlugin(
-                    adapter,
-                    withFileStorageKeyValidator(failingKeyValidator),
-                );
-
-                expect(() => enhanced.getBytes("../secret.txt")).toThrow(
-                    InvalidKeyFileError,
-                );
-                expect(spy).not.toHaveBeenCalled();
-            });
+        const stream3 = createStream();
+        await enhanced.putStream("folder/file.txt", {
+          data: stream3,
+          fileSizeInBytes: null,
+          contentType: "text/plain",
+          contentLanguage: null,
+          contentEncoding: null,
+          contentDisposition: null,
+          cacheControl: null,
         });
-        describe("method: getMetaData", () => {
-            test("Should accept a valid key", async () => {
-                const spy = vi.spyOn(adapter, "getMetaData");
 
-                const enhanced = withPlugin(
-                    adapter,
-                    withFileStorageKeyValidator(succeedingKeyValidator),
-                );
-
-                await enhanced.getMetaData("folder/file.txt");
-
-                expect(spy).toHaveBeenCalledExactlyOnceWith<
-                    Parameters<ISignedFileStorageAdapter["getMetaData"]>
-                >("folder/file.txt");
-            });
-            test("Should throw on an invalid key", () => {
-                const spy = vi.spyOn(adapter, "getMetaData");
-
-                const enhanced = withPlugin(
-                    adapter,
-                    withFileStorageKeyValidator(failingKeyValidator),
-                );
-
-                expect(() => enhanced.getMetaData("../secret.txt")).toThrow(
-                    InvalidKeyFileError,
-                );
-                expect(spy).not.toHaveBeenCalled();
-            });
+        expect(spy).toHaveBeenCalledExactlyOnceWith<
+          Parameters<ISignedFileStorageAdapter["putStream"]>
+        >("folder/file.txt", {
+          data: stream3,
+          fileSizeInBytes: null,
+          contentType: "text/plain",
+          contentLanguage: null,
+          contentEncoding: null,
+          contentDisposition: null,
+          cacheControl: null,
         });
-        describe("method: put", () => {
-            test("Should accept a valid key", async () => {
-                const spy = vi.spyOn(adapter, "put");
+      });
+      test("Should throw on an invalid key", () => {
+        const spy = vi.spyOn(adapter, "putStream");
 
-                const content: WritableFileAdapterContent =
-                    createFileAdapterContent(new Uint8Array(), {
-                        contentType: "text/plain",
-                    });
-                const enhanced = withPlugin(
-                    adapter,
-                    withFileStorageKeyValidator(succeedingKeyValidator),
-                );
+        const enhanced = withPlugin(adapter, withFileStorageKeyValidator(failingKeyValidator));
 
-                await enhanced.put("folder/file.txt", content);
+        const stream3 = createStream();
+        expect(() =>
+          enhanced.putStream("../secret.txt", {
+            data: stream3,
+            fileSizeInBytes: null,
+            contentType: "text/plain",
+            contentLanguage: null,
+            contentEncoding: null,
+            contentDisposition: null,
+            cacheControl: null,
+          }),
+        ).toThrow(InvalidKeyFileError);
+        expect(spy).not.toHaveBeenCalled();
+      });
+    });
+    describe("method: copy", () => {
+      test("Should accept valid keys", async () => {
+        const spy = vi.spyOn(adapter, "copy");
 
-                expect(spy).toHaveBeenCalledExactlyOnceWith<
-                    Parameters<ISignedFileStorageAdapter["put"]>
-                >("folder/file.txt", content);
-            });
-            test("Should throw on an invalid key", () => {
-                const spy = vi.spyOn(adapter, "put");
+        const enhanced = withPlugin(adapter, withFileStorageKeyValidator(succeedingKeyValidator));
 
-                const content: WritableFileAdapterContent =
-                    createFileAdapterContent(new Uint8Array(), {
-                        contentType: "text/plain",
-                    });
-                const enhanced = withPlugin(
-                    adapter,
-                    withFileStorageKeyValidator(failingKeyValidator),
-                );
+        await enhanced.copy("folder/src.txt", "folder/dest.txt");
 
-                expect(() => enhanced.put("../secret.txt", content)).toThrow(
-                    InvalidKeyFileError,
-                );
-                expect(spy).not.toHaveBeenCalled();
-            });
-        });
-        describe("method: putStream", () => {
-            test("Should accept a valid key", async () => {
-                const spy = vi.spyOn(adapter, "putStream");
+        expect(spy).toHaveBeenCalledExactlyOnceWith<Parameters<ISignedFileStorageAdapter["copy"]>>(
+          "folder/src.txt",
+          "folder/dest.txt",
+        );
+      });
+      test("Should throw on an invalid key", () => {
+        const spy = vi.spyOn(adapter, "copy");
 
-                const enhanced = withPlugin(
-                    adapter,
-                    withFileStorageKeyValidator(succeedingKeyValidator),
-                );
+        const enhanced = withPlugin(adapter, withFileStorageKeyValidator(failingKeyValidator));
 
-                const stream3 = createStream();
-                await enhanced.putStream("folder/file.txt", {
-                    data: stream3,
-                    fileSizeInBytes: null,
-                    contentType: "text/plain",
-                    contentLanguage: null,
-                    contentEncoding: null,
-                    contentDisposition: null,
-                    cacheControl: null,
-                });
+        expect(() => enhanced.copy("../src.txt", "folder/dest.txt")).toThrow(InvalidKeyFileError);
+        expect(spy).not.toHaveBeenCalled();
+      });
+    });
+    describe("method: move", () => {
+      test("Should accept valid keys", async () => {
+        const spy = vi.spyOn(adapter, "move");
 
-                expect(spy).toHaveBeenCalledExactlyOnceWith<
-                    Parameters<ISignedFileStorageAdapter["putStream"]>
-                >("folder/file.txt", {
-                    data: stream3,
-                    fileSizeInBytes: null,
-                    contentType: "text/plain",
-                    contentLanguage: null,
-                    contentEncoding: null,
-                    contentDisposition: null,
-                    cacheControl: null,
-                });
-            });
-            test("Should throw on an invalid key", () => {
-                const spy = vi.spyOn(adapter, "putStream");
+        const enhanced = withPlugin(adapter, withFileStorageKeyValidator(succeedingKeyValidator));
 
-                const enhanced = withPlugin(
-                    adapter,
-                    withFileStorageKeyValidator(failingKeyValidator),
-                );
+        await enhanced.move("folder/src.txt", "folder/dest.txt");
 
-                const stream3 = createStream();
-                expect(() =>
-                    enhanced.putStream("../secret.txt", {
-                        data: stream3,
-                        fileSizeInBytes: null,
-                        contentType: "text/plain",
-                        contentLanguage: null,
-                        contentEncoding: null,
-                        contentDisposition: null,
-                        cacheControl: null,
-                    }),
-                ).toThrow(InvalidKeyFileError);
-                expect(spy).not.toHaveBeenCalled();
-            });
-        });
-        describe("method: copy", () => {
-            test("Should accept valid keys", async () => {
-                const spy = vi.spyOn(adapter, "copy");
+        expect(spy).toHaveBeenCalledExactlyOnceWith<Parameters<ISignedFileStorageAdapter["move"]>>(
+          "folder/src.txt",
+          "folder/dest.txt",
+        );
+      });
+      test("Should throw on an invalid key", () => {
+        const spy = vi.spyOn(adapter, "move");
 
-                const enhanced = withPlugin(
-                    adapter,
-                    withFileStorageKeyValidator(succeedingKeyValidator),
-                );
+        const enhanced = withPlugin(adapter, withFileStorageKeyValidator(failingKeyValidator));
 
-                await enhanced.copy("folder/src.txt", "folder/dest.txt");
+        expect(() => enhanced.move("../src.txt", "folder/dest.txt")).toThrow(InvalidKeyFileError);
+        expect(spy).not.toHaveBeenCalled();
+      });
+    });
+    describe("method: removeMany", () => {
+      test("Should accept valid keys", async () => {
+        const spy = vi.spyOn(adapter, "removeMany");
 
-                expect(spy).toHaveBeenCalledExactlyOnceWith<
-                    Parameters<ISignedFileStorageAdapter["copy"]>
-                >("folder/src.txt", "folder/dest.txt");
-            });
-            test("Should throw on an invalid key", () => {
-                const spy = vi.spyOn(adapter, "copy");
+        const enhanced = withPlugin(adapter, withFileStorageKeyValidator(succeedingKeyValidator));
 
-                const enhanced = withPlugin(
-                    adapter,
-                    withFileStorageKeyValidator(failingKeyValidator),
-                );
+        await enhanced.removeMany(["folder/a.txt", "folder/b.txt"]);
 
-                expect(() =>
-                    enhanced.copy("../src.txt", "folder/dest.txt"),
-                ).toThrow(InvalidKeyFileError);
-                expect(spy).not.toHaveBeenCalled();
-            });
-        });
-        describe("method: move", () => {
-            test("Should accept valid keys", async () => {
-                const spy = vi.spyOn(adapter, "move");
+        expect(spy).toHaveBeenCalledExactlyOnceWith<
+          Parameters<ISignedFileStorageAdapter["removeMany"]>
+        >(["folder/a.txt", "folder/b.txt"]);
+      });
+      test("Should throw on an invalid key", () => {
+        const spy = vi.spyOn(adapter, "removeMany");
 
-                const enhanced = withPlugin(
-                    adapter,
-                    withFileStorageKeyValidator(succeedingKeyValidator),
-                );
+        const enhanced = withPlugin(adapter, withFileStorageKeyValidator(failingKeyValidator));
 
-                await enhanced.move("folder/src.txt", "folder/dest.txt");
+        expect(() => enhanced.removeMany(["folder/a.txt", "../b.txt"])).toThrow(
+          InvalidKeyFileError,
+        );
+        expect(spy).not.toHaveBeenCalled();
+      });
+    });
+    describe("method: removeByPrefix", () => {
+      test("Should accept a valid key", async () => {
+        const spy = vi.spyOn(adapter, "removeByPrefix");
 
-                expect(spy).toHaveBeenCalledExactlyOnceWith<
-                    Parameters<ISignedFileStorageAdapter["move"]>
-                >("folder/src.txt", "folder/dest.txt");
-            });
-            test("Should throw on an invalid key", () => {
-                const spy = vi.spyOn(adapter, "move");
+        const enhanced = withPlugin(adapter, withFileStorageKeyValidator(succeedingKeyValidator));
 
-                const enhanced = withPlugin(
-                    adapter,
-                    withFileStorageKeyValidator(failingKeyValidator),
-                );
+        await enhanced.removeByPrefix("folder/");
 
-                expect(() =>
-                    enhanced.move("../src.txt", "folder/dest.txt"),
-                ).toThrow(InvalidKeyFileError);
-                expect(spy).not.toHaveBeenCalled();
-            });
-        });
-        describe("method: removeMany", () => {
-            test("Should accept valid keys", async () => {
-                const spy = vi.spyOn(adapter, "removeMany");
+        expect(spy).toHaveBeenCalledExactlyOnceWith<
+          Parameters<ISignedFileStorageAdapter["removeByPrefix"]>
+        >("folder/");
+      });
+      test("Should throw on an invalid key", () => {
+        const spy = vi.spyOn(adapter, "removeByPrefix");
 
-                const enhanced = withPlugin(
-                    adapter,
-                    withFileStorageKeyValidator(succeedingKeyValidator),
-                );
+        const enhanced = withPlugin(adapter, withFileStorageKeyValidator(failingKeyValidator));
 
-                await enhanced.removeMany(["folder/a.txt", "folder/b.txt"]);
-
-                expect(spy).toHaveBeenCalledExactlyOnceWith<
-                    Parameters<ISignedFileStorageAdapter["removeMany"]>
-                >(["folder/a.txt", "folder/b.txt"]);
-            });
-            test("Should throw on an invalid key", () => {
-                const spy = vi.spyOn(adapter, "removeMany");
-
-                const enhanced = withPlugin(
-                    adapter,
-                    withFileStorageKeyValidator(failingKeyValidator),
-                );
-
-                expect(() =>
-                    enhanced.removeMany(["folder/a.txt", "../b.txt"]),
-                ).toThrow(InvalidKeyFileError);
-                expect(spy).not.toHaveBeenCalled();
-            });
-        });
-        describe("method: removeByPrefix", () => {
-            test("Should accept a valid key", async () => {
-                const spy = vi.spyOn(adapter, "removeByPrefix");
-
-                const enhanced = withPlugin(
-                    adapter,
-                    withFileStorageKeyValidator(succeedingKeyValidator),
-                );
-
-                await enhanced.removeByPrefix("folder/");
-
-                expect(spy).toHaveBeenCalledExactlyOnceWith<
-                    Parameters<ISignedFileStorageAdapter["removeByPrefix"]>
-                >("folder/");
-            });
-            test("Should throw on an invalid key", () => {
-                const spy = vi.spyOn(adapter, "removeByPrefix");
-
-                const enhanced = withPlugin(
-                    adapter,
-                    withFileStorageKeyValidator(failingKeyValidator),
-                );
-
-                expect(() => enhanced.removeByPrefix("../")).toThrow(
-                    InvalidKeyFileError,
-                );
-                expect(spy).not.toHaveBeenCalled();
-            });
-        });
-    },
+        expect(() => enhanced.removeByPrefix("../")).toThrow(InvalidKeyFileError);
+        expect(spy).not.toHaveBeenCalled();
+      });
+    });
+  },
 );

@@ -1,45 +1,45 @@
 import { Redis } from "ioredis";
-import { beforeEach, describe, expect, test } from "vitest";
+import { beforeEach, describe, expect, test } from "vite-plus/test";
 
 import { EagerContainerAdapter } from "@/di/implementations/adapters/eager-container-adapter/_module-exports.js";
 import { Container } from "@/di/implementations/derivables/_module-exports.js";
 import {
-    RedisRateLimiterAdapter,
-    redisRateLimiterProvider,
+  RedisRateLimiterAdapter,
+  redisRateLimiterProvider,
 } from "@/rate-limiter/implementations/adapters/redis-rate-limiter-adapter/_module-exports.js";
 
 describe(
-    "function: redisRateLimiterProvider",
-    { tags: ["Memory", "Implementations", "RateLimiter"] },
-    () => {
-        let container: Container;
+  "function: redisRateLimiterProvider",
+  { tags: ["Memory", "Implementations", "RateLimiter"] },
+  () => {
+    let container: Container;
 
-        beforeEach(() => {
-            container = new Container({
-                adapter: new EagerContainerAdapter(),
-            });
-        });
+    beforeEach(() => {
+      container = new Container({
+        adapter: new EagerContainerAdapter(),
+      });
+    });
 
-        test("Should register and resolve a Redis rate limiter adapter", async () => {
-            const client = new Redis({ lazyConnect: true });
-            const databaseToken = container.registerValue({
-                label: "redis",
-                value: client,
-            });
-            const { redisRateLimiter } = container.registerProvider(
-                redisRateLimiterProvider({
-                    database: databaseToken,
-                }),
-            );
+    test("Should register and resolve a Redis rate limiter adapter", async () => {
+      const client = new Redis({ lazyConnect: true });
+      const databaseToken = container.registerValue({
+        label: "redis",
+        value: client,
+      });
+      const { redisRateLimiter } = container.registerProvider(
+        redisRateLimiterProvider({
+          database: databaseToken,
+        }),
+      );
 
-            await container.init();
+      await container.init();
 
-            const adapter = container.resolveOrFail(redisRateLimiter);
+      const adapter = container.resolveOrFail(redisRateLimiter);
 
-            expect(adapter).toBeInstanceOf(RedisRateLimiterAdapter);
+      expect(adapter).toBeInstanceOf(RedisRateLimiterAdapter);
 
-            await container.deInit();
-            client.disconnect();
-        });
-    },
+      await container.deInit();
+      client.disconnect();
+    });
+  },
 );

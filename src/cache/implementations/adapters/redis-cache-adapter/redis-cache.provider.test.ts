@@ -1,51 +1,47 @@
 import { Redis } from "ioredis";
-import { beforeEach, describe, expect, test } from "vitest";
+import { beforeEach, describe, expect, test } from "vite-plus/test";
 
 import {
-    RedisCacheAdapter,
-    redisCacheProvider,
+  RedisCacheAdapter,
+  redisCacheProvider,
 } from "@/cache/implementations/adapters/redis-cache-adapter/_module-exports.js";
 import { EagerContainerAdapter } from "@/di/implementations/adapters/eager-container-adapter/_module-exports.js";
 import { Container } from "@/di/implementations/derivables/_module-exports.js";
 import { SuperJsonSerde } from "@/serde/implementations/adapters/super-json-serde/_module-exports.js";
 
-describe(
-    "function: redisCacheProvider",
-    { tags: ["Memory", "Implementations", "Cache"] },
-    () => {
-        let container: Container;
+describe("function: redisCacheProvider", { tags: ["Memory", "Implementations", "Cache"] }, () => {
+  let container: Container;
 
-        beforeEach(() => {
-            container = new Container({
-                adapter: new EagerContainerAdapter(),
-            });
-        });
+  beforeEach(() => {
+    container = new Container({
+      adapter: new EagerContainerAdapter(),
+    });
+  });
 
-        test("Should register and resolve a Redis cache adapter", async () => {
-            const client = new Redis({ lazyConnect: true });
-            const serdeToken = container.registerValue({
-                label: "serde",
-                value: new SuperJsonSerde(),
-            });
-            const databaseToken = container.registerValue({
-                label: "redis",
-                value: client,
-            });
-            const { redisCache } = container.registerProvider(
-                redisCacheProvider({
-                    database: databaseToken,
-                    serde: serdeToken,
-                }),
-            );
+  test("Should register and resolve a Redis cache adapter", async () => {
+    const client = new Redis({ lazyConnect: true });
+    const serdeToken = container.registerValue({
+      label: "serde",
+      value: new SuperJsonSerde(),
+    });
+    const databaseToken = container.registerValue({
+      label: "redis",
+      value: client,
+    });
+    const { redisCache } = container.registerProvider(
+      redisCacheProvider({
+        database: databaseToken,
+        serde: serdeToken,
+      }),
+    );
 
-            await container.init();
+    await container.init();
 
-            const adapter = container.resolveOrFail(redisCache);
+    const adapter = container.resolveOrFail(redisCache);
 
-            expect(adapter).toBeInstanceOf(RedisCacheAdapter);
+    expect(adapter).toBeInstanceOf(RedisCacheAdapter);
 
-            await container.deInit();
-            client.disconnect();
-        });
-    },
-);
+    await container.deInit();
+    client.disconnect();
+  });
+});
