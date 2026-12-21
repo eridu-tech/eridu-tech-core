@@ -36,7 +36,7 @@ export type MongodbTransactionAdapterSettings = {
     database: Db;
 
     /**
-     * The timeout applied when committing a transaction.
+     * The maximum time allowed for committing a transaction.
      */
     commitTimeout?: ITimeSpan;
 
@@ -91,9 +91,7 @@ export class MongodbTransaction implements ITransaction<ClientSession> {
      */
     async commit(): Promise<void> {
         try {
-            await this.client.commitTransaction({
-                timeoutMS: this.#mongodbSettings.commitTimeout?.[TO_MILLISECONDS](),
-            });
+            await this.client.commitTransaction();
         } finally {
             await this.client.endSession(this.#mongodbSettings.endSessionSettings);
         }
@@ -156,7 +154,14 @@ export class MongodbTransactionAdapter implements ITransactionAdapter<Db, Client
      */
     start(): Promise<ITransaction<ClientSession>> {
         const session = this.#rawClient.startSession(this.#mongodbSettings.startSessionSettings);
-        session.startTransaction(this.#mongodbSettings.startTransactionSettings);
+        const startTransactionSettings: TransactionOptions = {
+            ...this.#mongodbSettings.startTransactionSettings,
+        };
+        if (this.#mongodbSettings.commitTimeout !== undefined) {
+            startTransactionSettings.maxCommitTimeMS =
+                this.#mongodbSettings.commitTimeout[TO_MILLISECONDS]();
+        }
+        session.startTransaction(startTransactionSettings);
         return Promise.resolve(new MongodbTransaction(session, this.#mongodbSettings));
     }
 }

@@ -155,10 +155,13 @@ describe(
                 await transaction.commit();
 
                 expect(startSessionSpy).toHaveBeenCalledWith(startSessionSettings);
-                expect(startTransactionCalls).toEqual([startTransactionSettings]);
-                expect(commitTransactionSpy).toHaveBeenCalledWith({
-                    timeoutMS: commitTimeout.toMilliseconds(),
-                });
+                expect(startTransactionCalls).toEqual([
+                    {
+                        ...startTransactionSettings,
+                        maxCommitTimeMS: commitTimeout.toMilliseconds(),
+                    },
+                ]);
+                expect(commitTransactionSpy).toHaveBeenCalledWith();
                 expect(endSessionSpy).toHaveBeenCalledWith(endSessionSettings);
             });
             test("Should forward the abort timeout and end-session settings to the underlying MongoDB client", async () => {

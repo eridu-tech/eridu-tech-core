@@ -116,10 +116,15 @@ export class MongodbCacheAdapter<TType = unknown>
             {
                 unique: true,
             },
+            undefined,
         );
-        await this.#collection.createIndex("expiration", {
-            expireAfterSeconds: 0,
-        });
+        await this.#collection.createIndex(
+            "expiration",
+            {
+                expireAfterSeconds: 0,
+            },
+            undefined,
+        );
     }
 
     /**

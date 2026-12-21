@@ -1,4 +1,4 @@
-import EventEmitter from "node:events";
+import { EventEmitter } from "eventemitter3";
 
 import Sqlite from "better-sqlite3";
 import { Kysely, SqliteDialect } from "kysely";

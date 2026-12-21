@@ -182,9 +182,13 @@ export class MongodbEventBusAdapter
 
     async init(): Promise<void> {
         // MongoDB will remove event documents every minute once they're inserted.
-        await this.#collection.createIndex("sendAt", {
-            expireAfterSeconds: this.#expireAfterSeconds.toSeconds(),
-        });
+        await this.#collection.createIndex(
+            "sendAt",
+            {
+                expireAfterSeconds: this.#expireAfterSeconds.toSeconds(),
+            },
+            undefined,
+        );
     }
 
     #mongodbListener = (document: ChangeStreamDocument<MongodbEventDocument>): void => {

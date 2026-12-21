@@ -155,6 +155,7 @@ export class MongodbCircuitBreakerAdapter
             {
                 unique: true,
             },
+            undefined,
         );
     }
 
