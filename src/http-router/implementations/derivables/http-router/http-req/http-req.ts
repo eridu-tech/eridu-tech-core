@@ -1,4 +1,4 @@
-/* eslint-disable @typescript-eslint/no-unsafe-assignment */
+/* oxlint-disable @typescript-eslint/no-unsafe-assignment */
 /**
  * @module HttpRouter
  */
@@ -22,30 +22,30 @@ import type { StandardSchemaV1 } from "@standard-schema/spec";
 
 import type { IContext } from "@/execution-context/contracts/_module-exports.js";
 import type {
-    HttpMethod,
-    IHttpReq,
-    RawFormData,
-    MultiStringInputs,
-    StringInputs,
-    CoercibleStringInputs,
-    CoercibleMultiStringInputs,
-    FileInputs,
-    IHttpReqFiles,
+  HttpMethod,
+  IHttpReq,
+  RawFormData,
+  MultiStringInputs,
+  StringInputs,
+  CoercibleStringInputs,
+  CoercibleMultiStringInputs,
+  FileInputs,
+  IHttpReqFiles,
 } from "@/http-router/contracts/_module-exports.js";
 
 /**
  * @internal
  */
 export type FromWebReqSettings = {
-    /**
-     * @internal
-     */
-    internalRawParams?: StringInputs;
+  /**
+   * @internal
+   */
+  internalRawParams?: StringInputs;
 
-    /**
-     * @internal
-     */
-    internalContext?: IContext;
+  /**
+   * @internal
+   */
+  internalContext?: IContext;
 };
 
 /**
@@ -57,17 +57,17 @@ const CONTEXT_SYMBOL = Symbol("REQUEST_CONTEXT");
  * @internal
  */
 export function attachContext(request: Request, context: IContext): Request {
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
-    (request as any)[CONTEXT_SYMBOL] = context;
-    return request;
+  // oxlint-disable-next-line @typescript-eslint/no-unsafe-member-access
+  (request as any)[CONTEXT_SYMBOL] = context;
+  return request;
 }
 
 /**
  * @internal
  */
 export function readContext(request: Request): IContext | undefined {
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access, @typescript-eslint/no-unsafe-return, @typescript-eslint/no-unsafe-argument
-    return Context.copy((request as any)[CONTEXT_SYMBOL]);
+  // oxlint-disable-next-line @typescript-eslint/no-unsafe-member-access, @typescript-eslint/no-unsafe-return, @typescript-eslint/no-unsafe-argument
+  return Context.copy((request as any)[CONTEXT_SYMBOL]);
 }
 
 /**
@@ -82,217 +82,198 @@ export function readContext(request: Request): IContext | undefined {
  * @group Implementations
  */
 export class HttpReq implements IHttpReq {
-    /**
-     * Creates an `HttpReq` instance from a standard Web API `Request` object.
-     *
-     * @returns A new `IHttpReq` instance wrapping the request.
-     */
-    static fromWebReq(
-        request: Request,
-        /**
-         * @internal
-         */
-        settings: FromWebReqSettings = {},
-    ): IHttpReq {
-        const { internalRawParams = {}, internalContext = new Context() } =
-            settings;
-        return new HttpReq(request, internalContext, internalRawParams);
-    }
-
-    /**
-     * Starts building a request with synthetic data for testing.
-     *
-     * Unlike {@link HttpReq.fromWebReq}, this does not need a real Web API
-     * `Request`. It returns a {@link TestHttpReqBuilder} for the given URL,
-     * pre-set to `GET`; use its chainable methods to add the hostname, path
-     * parameters, search parameters, headers, cookies, and body, then call
-     * `build()` to get the `IHttpReq`.
-     *
-     * @param url - The request path (e.g. `"/users/:id"`).
-     * @returns A builder for the test request.
-     */
-    static test(url: string): TestHttpReqBuilder {
-        return TestHttpReqBuilder.create(url);
-    }
-
-    readonly #request: Request;
-    readonly #rawParamsData: StringInputs;
-    readonly #context: IContext;
-
+  /**
+   * Creates an `HttpReq` instance from a standard Web API `Request` object.
+   *
+   * @returns A new `IHttpReq` instance wrapping the request.
+   */
+  static fromWebReq(
+    request: Request,
     /**
      * @internal
      */
-    constructor(
-        request: Request,
-        context: IContext,
-        rawParamsData: StringInputs,
-    ) {
-        this.#request = request;
-        this.#rawParamsData = rawParamsData;
-        this.#context = context;
+    settings: FromWebReqSettings = {},
+  ): IHttpReq {
+    const { internalRawParams = {}, internalContext = new Context() } = settings;
+    return new HttpReq(request, internalContext, internalRawParams);
+  }
+
+  /**
+   * Starts building a request with synthetic data for testing.
+   *
+   * Unlike {@link HttpReq.fromWebReq}, this does not need a real Web API
+   * `Request`. It returns a {@link TestHttpReqBuilder} for the given URL,
+   * pre-set to `GET`; use its chainable methods to add the hostname, path
+   * parameters, search parameters, headers, cookies, and body, then call
+   * `build()` to get the `IHttpReq`.
+   *
+   * @param url - The request path (e.g. `"/users/:id"`).
+   * @returns A builder for the test request.
+   */
+  static test(url: string): TestHttpReqBuilder {
+    return TestHttpReqBuilder.create(url);
+  }
+
+  readonly #request: Request;
+  readonly #rawParamsData: StringInputs;
+  readonly #context: IContext;
+
+  /**
+   * @internal
+   */
+  constructor(request: Request, context: IContext, rawParamsData: StringInputs) {
+    this.#request = request;
+    this.#rawParamsData = rawParamsData;
+    this.#context = context;
+  }
+
+  async *[Symbol.asyncIterator](): AsyncIterator<unknown> {
+    if (this.#request.body) {
+      yield* this.#request.body;
     }
+  }
 
-    async *[Symbol.asyncIterator](): AsyncIterator<unknown> {
-        if (this.#request.body) {
-            yield* this.#request.body;
-        }
+  #text: Promise<string> | null = null;
+
+  text(): Promise<string> {
+    if (this.#text === null) {
+      this.#text = this.#request.text();
     }
+    return this.#text;
+  }
 
-    #text: Promise<string> | null = null;
+  get readableStream(): ReadableStream<unknown> | null {
+    return this.#request.body;
+  }
 
-    text(): Promise<string> {
-        if (this.#text === null) {
-            this.#text = this.#request.text();
-        }
-        return this.#text;
+  get signal(): AbortSignal {
+    return this.#request.signal;
+  }
+
+  get context(): IContext {
+    return this.#context;
+  }
+
+  cookies(): StringInputs;
+  cookies<TCookies extends CoercibleStringInputs>(
+    schema: StandardSchemaV1<StringInputs, TCookies>,
+  ): TCookies;
+  cookies(schema?: StandardSchemaV1<StringInputs, CoercibleStringInputs>): CoercibleStringInputs {
+    return getCookies(this.#request.headers.get("Cookie"), schema);
+  }
+
+  get method(): HttpMethod {
+    return this.#request.method;
+  }
+
+  get url(): string {
+    return this.#request.url;
+  }
+
+  #json: Promise<unknown> | null = null;
+
+  #ensureJson(): Promise<unknown> {
+    if (this.#json === null) {
+      this.#json = this.#request.json();
     }
+    return this.#json;
+  }
 
-    get readableStream(): ReadableStream<unknown> | null {
-        return this.#request.body;
+  async json<TJSon = unknown>(schema?: StandardSchemaV1<unknown, TJSon>): Promise<TJSon> {
+    return getJson(await this.#ensureJson(), schema);
+  }
+
+  #formData: Promise<FormData> | null = null;
+
+  async #ensureFormData(): Promise<FormData> {
+    if (this.#formData === null) {
+      // oxlint-disable-next-line @typescript-eslint/no-deprecated
+      this.#formData = this.#request.formData();
+      return this.#formData;
     }
+    return this.#formData;
+  }
 
-    get signal(): AbortSignal {
-        return this.#request.signal;
+  async formData(): Promise<RawFormData> {
+    return getRawFormData(await this.#ensureFormData());
+  }
+
+  fields(): Promise<MultiStringInputs>;
+  fields<TFields extends CoercibleMultiStringInputs>(
+    schema: StandardSchemaV1<MultiStringInputs, TFields>,
+  ): Promise<TFields>;
+  async fields(
+    schema?: StandardSchemaV1<MultiStringInputs, CoercibleMultiStringInputs>,
+  ): Promise<CoercibleMultiStringInputs> {
+    return getFields(await this.#ensureFormData(), schema);
+  }
+
+  async files<TFiles extends FileInputs>(
+    schema?: TFiles,
+  ): Promise<IHttpReqFiles<Extract<keyof TFiles, string>>> {
+    const fileCollections = removeUndefinedProperties(
+      getHttpFileCollections(await this.#ensureFormData()),
+    );
+    if (schema !== undefined) {
+      validateFiles(resolveFileInputs(schema), fileCollections);
     }
+    return new HttpReqFiles(fileCollections);
+  }
 
-    get context(): IContext {
-        return this.#context;
+  params(): StringInputs;
+  params<TParams extends CoercibleStringInputs>(
+    schema: StandardSchemaV1<StringInputs, TParams>,
+  ): TParams;
+  params(schema?: StandardSchemaV1<StringInputs, CoercibleStringInputs>): CoercibleStringInputs {
+    return getParams(this.#rawParamsData, schema);
+  }
+
+  searchParams(): MultiStringInputs;
+  searchParams<TSearchParams extends CoercibleMultiStringInputs>(
+    schema: StandardSchemaV1<MultiStringInputs, TSearchParams>,
+  ): TSearchParams;
+  searchParams(
+    schema?: StandardSchemaV1<MultiStringInputs, CoercibleMultiStringInputs>,
+  ): CoercibleStringInputs {
+    return getSearchParams(this.#request.url, schema);
+  }
+
+  headers(): StringInputs;
+  headers<THeaders extends CoercibleStringInputs>(
+    schema: StandardSchemaV1<StringInputs, THeaders>,
+  ): THeaders;
+  headers(schema?: StandardSchemaV1<StringInputs, CoercibleStringInputs>): CoercibleStringInputs {
+    return getHeaders(this.#request.headers, schema);
+  }
+
+  #arrayBuffer: Promise<ArrayBuffer> | null = null;
+
+  arrayBuffer(): Promise<ArrayBuffer> {
+    if (this.#arrayBuffer === null) {
+      this.#arrayBuffer = this.#request.arrayBuffer();
     }
+    return this.#arrayBuffer;
+  }
 
-    cookies(): StringInputs;
-    cookies<TCookies extends CoercibleStringInputs>(
-        schema: StandardSchemaV1<StringInputs, TCookies>,
-    ): TCookies;
-    cookies(
-        schema?: StandardSchemaV1<StringInputs, CoercibleStringInputs>,
-    ): CoercibleStringInputs {
-        return getCookies(this.#request.headers.get("Cookie"), schema);
+  #bytes: Promise<Uint8Array> | null = null;
+
+  bytes(): Promise<Uint8Array> {
+    if (this.#bytes === null) {
+      this.#bytes = this.#request.bytes();
     }
+    return this.#bytes;
+  }
 
-    get method(): HttpMethod {
-        return this.#request.method;
+  #blob: Promise<Blob> | null = null;
+
+  blob(): Promise<Blob> {
+    if (this.#blob === null) {
+      this.#blob = this.#request.blob();
     }
+    return this.#blob;
+  }
 
-    get url(): string {
-        return this.#request.url;
-    }
-
-    #json: Promise<unknown> | null = null;
-
-    #ensureJson(): Promise<unknown> {
-        if (this.#json === null) {
-            this.#json = this.#request.json();
-        }
-        return this.#json;
-    }
-
-    async json<TJSon = unknown>(
-        schema?: StandardSchemaV1<unknown, TJSon>,
-    ): Promise<TJSon> {
-        return getJson(await this.#ensureJson(), schema);
-    }
-
-    #formData: Promise<FormData> | null = null;
-
-    async #ensureFormData(): Promise<FormData> {
-        if (this.#formData === null) {
-            // eslint-disable-next-line @typescript-eslint/no-deprecated
-            this.#formData = this.#request.formData();
-            return this.#formData;
-        }
-        return this.#formData;
-    }
-
-    async formData(): Promise<RawFormData> {
-        return getRawFormData(await this.#ensureFormData());
-    }
-
-    fields(): Promise<MultiStringInputs>;
-    fields<TFields extends CoercibleMultiStringInputs>(
-        schema: StandardSchemaV1<MultiStringInputs, TFields>,
-    ): Promise<TFields>;
-    async fields(
-        schema?: StandardSchemaV1<
-            MultiStringInputs,
-            CoercibleMultiStringInputs
-        >,
-    ): Promise<CoercibleMultiStringInputs> {
-        return getFields(await this.#ensureFormData(), schema);
-    }
-
-    async files<TFiles extends FileInputs>(
-        schema?: TFiles,
-    ): Promise<IHttpReqFiles<Extract<keyof TFiles, string>>> {
-        const fileCollections = removeUndefinedProperties(
-            getHttpFileCollections(await this.#ensureFormData()),
-        );
-        if (schema !== undefined) {
-            validateFiles(resolveFileInputs(schema), fileCollections);
-        }
-        return new HttpReqFiles(fileCollections);
-    }
-
-    params(): StringInputs;
-    params<TParams extends CoercibleStringInputs>(
-        schema: StandardSchemaV1<StringInputs, TParams>,
-    ): TParams;
-    params(
-        schema?: StandardSchemaV1<StringInputs, CoercibleStringInputs>,
-    ): CoercibleStringInputs {
-        return getParams(this.#rawParamsData, schema);
-    }
-
-    searchParams(): MultiStringInputs;
-    searchParams<TSearchParams extends CoercibleMultiStringInputs>(
-        schema: StandardSchemaV1<MultiStringInputs, TSearchParams>,
-    ): TSearchParams;
-    searchParams(
-        schema?: StandardSchemaV1<
-            MultiStringInputs,
-            CoercibleMultiStringInputs
-        >,
-    ): CoercibleStringInputs {
-        return getSearchParams(this.#request.url, schema);
-    }
-
-    headers(): StringInputs;
-    headers<THeaders extends CoercibleStringInputs>(
-        schema: StandardSchemaV1<StringInputs, THeaders>,
-    ): THeaders;
-    headers(
-        schema?: StandardSchemaV1<StringInputs, CoercibleStringInputs>,
-    ): CoercibleStringInputs {
-        return getHeaders(this.#request.headers, schema);
-    }
-
-    #arrayBuffer: Promise<ArrayBuffer> | null = null;
-
-    arrayBuffer(): Promise<ArrayBuffer> {
-        if (this.#arrayBuffer === null) {
-            this.#arrayBuffer = this.#request.arrayBuffer();
-        }
-        return this.#arrayBuffer;
-    }
-
-    #bytes: Promise<Uint8Array> | null = null;
-
-    bytes(): Promise<Uint8Array> {
-        if (this.#bytes === null) {
-            this.#bytes = this.#request.bytes();
-        }
-        return this.#bytes;
-    }
-
-    #blob: Promise<Blob> | null = null;
-
-    blob(): Promise<Blob> {
-        if (this.#blob === null) {
-            this.#blob = this.#request.blob();
-        }
-        return this.#blob;
-    }
-
-    get webReq(): Request {
-        return attachContext(this.#request, this.context);
-    }
+  get webReq(): Request {
+    return attachContext(this.#request, this.context);
+  }
 }

@@ -21,8 +21,8 @@ import type { Invocable, Promisable } from "@/utilities/_module-exports.js";
  * @group Implementations
  */
 export type BeforeHook<TParameters extends Array<unknown> = Array<unknown>> =
-    // eslint-disable-next-line @typescript-eslint/no-invalid-void-type
-    Invocable<[args: TParameters], Promisable<TParameters | void>>;
+  // oxlint-disable-next-line @typescript-eslint/no-invalid-void-type
+  Invocable<[args: TParameters], Promisable<TParameters | void>>;
 
 /**
  * Middleware that runs a {@link BeforeHook} before the wrapped function.
@@ -42,10 +42,10 @@ export type BeforeHook<TParameters extends Array<unknown> = Array<unknown>> =
  * @group Implementations
  */
 export function withBeforeHook<TParameters extends Array<unknown>, TReturn>(
-    callback: BeforeHook<NoInfer<TParameters>>,
+  callback: BeforeHook<NoInfer<TParameters>>,
 ): MiddlewareFn<TParameters, Promise<TReturn>> {
-    return async ({ next, args }) => {
-        const newArgs = await callInvocable(callback, args);
-        return next(newArgs ?? args);
-    };
+  return async ({ next, args }) => {
+    const newArgs = await callInvocable(callback, args);
+    return next(newArgs ?? args);
+  };
 }

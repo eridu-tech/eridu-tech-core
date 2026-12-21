@@ -20,11 +20,9 @@ import type { Invocable } from "@/utilities/_module-exports.js";
  * IMPORT_PATH: `eridu-tech/middleware`
  * @group Implementations
  */
-export type BeforeHookSync<
-    TParameters extends Array<unknown> = Array<unknown>,
-> =
-    // eslint-disable-next-line @typescript-eslint/no-invalid-void-type
-    Invocable<[args: TParameters], TParameters | void>;
+export type BeforeHookSync<TParameters extends Array<unknown> = Array<unknown>> =
+  // oxlint-disable-next-line @typescript-eslint/no-invalid-void-type
+  Invocable<[args: TParameters], TParameters | void>;
 
 /**
  * Synchronous version of {@link withBeforeHook}.
@@ -44,10 +42,10 @@ export type BeforeHookSync<
  * @group Implementations
  */
 export function withBeforeHookSync<TParameters extends Array<unknown>, TReturn>(
-    callback: BeforeHookSync<NoInfer<TParameters>>,
+  callback: BeforeHookSync<NoInfer<TParameters>>,
 ): MiddlewareFn<TParameters, TReturn> {
-    return ({ next, args }) => {
-        const newArgs = callInvocable(callback, args);
-        return next(newArgs ?? args);
-    };
+  return ({ next, args }) => {
+    const newArgs = callInvocable(callback, args);
+    return next(newArgs ?? args);
+  };
 }

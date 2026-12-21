@@ -22,9 +22,9 @@ import type { Invocable, Promisable } from "@/utilities/_module-exports.js";
  * @group Implementations
  */
 export type AfterHook<
-    TParameters extends Array<unknown> = Array<unknown>,
-    TReturn = unknown,
-    // eslint-disable-next-line @typescript-eslint/no-invalid-void-type
+  TParameters extends Array<unknown> = Array<unknown>,
+  TReturn = unknown,
+  // oxlint-disable-next-line @typescript-eslint/no-invalid-void-type
 > = Invocable<[args: TParameters, result: TReturn], Promisable<TReturn | void>>;
 
 /**
@@ -45,12 +45,12 @@ export type AfterHook<
  * @group Implementations
  */
 export function withAfterHook<TParameters extends Array<unknown>, TReturn>(
-    callback: AfterHook<TParameters, NoInfer<TReturn>>,
+  callback: AfterHook<TParameters, NoInfer<TReturn>>,
 ): MiddlewareFn<TParameters, Promise<TReturn>> {
-    return async ({ next, args }) => {
-        const result = await next();
+  return async ({ next, args }) => {
+    const result = await next();
 
-        const newResult = await callInvocable(callback, args, result);
-        return newResult ?? result;
-    };
+    const newResult = await callInvocable(callback, args, result);
+    return newResult ?? result;
+  };
 }

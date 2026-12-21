@@ -3,11 +3,11 @@
  */
 
 import type {
-    ISharedLockAdapter,
-    ISharedLockAdapterState,
-    SharedLockAcquireSettings,
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    ISharedLockFactory,
+  ISharedLockAdapter,
+  ISharedLockAdapterState,
+  SharedLockAcquireSettings,
+  // oxlint-disable-next-line @typescript-eslint/no-unused-vars
+  ISharedLockFactory,
 } from "@/shared-lock/contracts/_module-exports.js";
 
 /**
@@ -17,43 +17,39 @@ import type {
  * @group Adapters
  */
 export class NoOpSharedLockAdapter implements ISharedLockAdapter {
-    acquireWriter(
-        _key: string,
-        _lockId: string,
-        _ttl: Date | null,
-    ): Promise<boolean> {
-        return Promise.resolve(true);
-    }
+  acquireWriter(_key: string, _lockId: string, _ttl: Date | null): Promise<boolean> {
+    return Promise.resolve(true);
+  }
 
-    releaseWriter(_key: string, _lockId: string): Promise<boolean> {
-        return Promise.resolve(true);
-    }
+  releaseWriter(_key: string, _lockId: string): Promise<boolean> {
+    return Promise.resolve(true);
+  }
 
-    refreshWriter(_key: string, _lockId: string, _ttl: Date): Promise<boolean> {
-        return Promise.resolve(true);
-    }
+  refreshWriter(_key: string, _lockId: string, _ttl: Date): Promise<boolean> {
+    return Promise.resolve(true);
+  }
 
-    acquireReader(_settings: SharedLockAcquireSettings): Promise<boolean> {
-        return Promise.resolve(true);
-    }
+  acquireReader(_settings: SharedLockAcquireSettings): Promise<boolean> {
+    return Promise.resolve(true);
+  }
 
-    releaseReader(_key: string, _lockId: string): Promise<boolean> {
-        return Promise.resolve(true);
-    }
+  releaseReader(_key: string, _lockId: string): Promise<boolean> {
+    return Promise.resolve(true);
+  }
 
-    refreshReader(_key: string, _lockId: string, _ttl: Date): Promise<boolean> {
-        return Promise.resolve(true);
-    }
+  refreshReader(_key: string, _lockId: string, _ttl: Date): Promise<boolean> {
+    return Promise.resolve(true);
+  }
 
-    forceRelease(_key: string): Promise<boolean> {
-        return Promise.resolve(true);
-    }
+  forceRelease(_key: string): Promise<boolean> {
+    return Promise.resolve(true);
+  }
 
-    getState(_key: string): Promise<ISharedLockAdapterState | null> {
-        return Promise.resolve(null);
-    }
+  getState(_key: string): Promise<ISharedLockAdapterState | null> {
+    return Promise.resolve(null);
+  }
 
-    removeByPrefix(_prefix: string): Promise<void> {
-        return Promise.resolve();
-    }
+  removeByPrefix(_prefix: string): Promise<void> {
+    return Promise.resolve();
+  }
 }

@@ -2,19 +2,12 @@
  * @module HttpRouter
  */
 
-import {
-    callInvocable,
-    isInvocable,
-    UnexpectedError,
-} from "@/utilities/_module-exports.js";
+import { callInvocable, isInvocable, UnexpectedError } from "@/utilities/_module-exports.js";
 
 import type { ConditionalPick } from "type-fest";
 
 import type { DiToken, IContainer } from "@/di/contracts/_module-exports.js";
-import type {
-    HttpHandlerFn,
-    HttpHandler,
-} from "@/http-router/contracts/_module-exports.js";
+import type { HttpHandlerFn, HttpHandler } from "@/http-router/contracts/_module-exports.js";
 
 /**
  * Creates a binder that turns a controller method into an {@link HttpHandlerFn}.
@@ -32,24 +25,20 @@ import type {
  * @group Implementations
  */
 export function bindHttpFactory(container: IContainer) {
-    return <TInstance extends object>(
-        token: DiToken<TInstance>,
-        method: keyof ConditionalPick<TInstance, HttpHandler>,
-    ): HttpHandlerFn => {
-        return async (...args) => {
-            const controller = container.resolveOrFail(token);
-            // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
-            const handler = controller[
-                method as unknown as keyof TInstance
-            ] as HttpHandler;
+  return <TInstance extends object>(
+    token: DiToken<TInstance>,
+    method: keyof ConditionalPick<TInstance, HttpHandler>,
+  ): HttpHandlerFn => {
+    return async (...args) => {
+      const controller = container.resolveOrFail(token);
+      // oxlint-disable-next-line @typescript-eslint/no-unsafe-assignment
+      const handler = controller[method as unknown as keyof TInstance] as HttpHandler;
 
-            if (!isInvocable(handler)) {
-                throw UnexpectedError.create(
-                    `Controller method "${String(method)}" is not invocable`,
-                );
-            }
+      if (!isInvocable(handler)) {
+        throw UnexpectedError.create(`Controller method "${String(method)}" is not invocable`);
+      }
 
-            return callInvocable(handler, ...args);
-        };
+      return callInvocable(handler, ...args);
     };
+  };
 }

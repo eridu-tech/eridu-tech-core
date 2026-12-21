@@ -10,10 +10,8 @@ import type { ParamIndexMap, Params } from "hono/router";
  *
  * @internal
  */
-export function isParamIndexMap(
-    map: Params | ParamIndexMap,
-): map is ParamIndexMap {
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
-    const [firstValue] = Object.values(map);
-    return firstValue !== undefined && typeof firstValue === "number";
+export function isParamIndexMap(map: Params | ParamIndexMap): map is ParamIndexMap {
+  // oxlint-disable-next-line @typescript-eslint/no-unsafe-assignment
+  const [firstValue] = Object.values(map);
+  return firstValue !== undefined && typeof firstValue === "number";
 }
