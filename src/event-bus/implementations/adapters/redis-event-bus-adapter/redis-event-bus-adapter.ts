@@ -5,6 +5,8 @@
 import { EventEmitter } from "eventemitter3";
 import { Cluster, Redis } from "ioredis";
 
+import { NoOpExecutionContextAdapter } from "@/execution-context/implementations/adapters/no-op-execution-context-adapter/_module-exports.js";
+import { ExecutionContext } from "@/execution-context/implementations/derivables/_module-exports.js";
 import {
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
     SuperJsonSerde,
@@ -17,6 +19,7 @@ import type {
     EventListenerFn,
     IEventBusAdapter,
 } from "@/event-bus/contracts/_module-exports.js";
+import type { IExecutionContext } from "@/execution-context/contracts/_module-exports.js";
 import type { ISerde } from "@/serde/contracts/_module-exports.js";
 import type { ITransactionHooks } from "@/transaction-context/contracts/_module-exports.js";
 import type { IAsyncDeinitizable } from "@/utilities/_module-exports.js";
@@ -56,6 +59,11 @@ export type RedisEventBusAdapterSettings = {
      * @default TransactionContext.noOp(null)
      */
     transactionHooks?: ITransactionHooks;
+
+    /**
+     * Execution context used to propagate values across dispatched events.
+     */
+    executionContext?: IExecutionContext;
 };
 
 /**
@@ -72,6 +80,7 @@ export class RedisEventBusAdapter
     readonly #listenerClient: Redis | Cluster;
     readonly #eventEmitter = new EventEmitter();
     readonly #transactionHooks: ITransactionHooks;
+    readonly #executionContext: IExecutionContext;
     readonly #useShardingKey: boolean;
     #isDeInitialized = false;
 
@@ -95,10 +104,14 @@ export class RedisEventBusAdapter
             serde,
             useShardingKey = true,
             transactionHooks = TransactionContext.noOp(null),
+            executionContext = new ExecutionContext({
+                adapter: new NoOpExecutionContextAdapter(),
+            }),
         } = settings;
 
         this.#useShardingKey = useShardingKey;
         this.#transactionHooks = transactionHooks;
+        this.#executionContext = executionContext;
         this.#dispatcherClient = client;
         this.#listenerClient = RedisEventBusAdapter.#duplicateClient(client);
         this.#serde = serde;

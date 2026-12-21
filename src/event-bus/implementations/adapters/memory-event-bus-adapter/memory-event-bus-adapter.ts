@@ -4,6 +4,8 @@
 
 import { EventEmitter } from "eventemitter3";
 
+import { NoOpExecutionContextAdapter } from "@/execution-context/implementations/adapters/no-op-execution-context-adapter/_module-exports.js";
+import { ExecutionContext } from "@/execution-context/implementations/derivables/_module-exports.js";
 import { TransactionContext } from "@/transaction-context/implementations/derivables/_module-exports.js";
 
 import type {
@@ -13,6 +15,7 @@ import type {
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
     IEventBus,
 } from "@/event-bus/contracts/_module-exports.js";
+import type { IExecutionContext } from "@/execution-context/contracts/_module-exports.js";
 import type { ITransactionHooks } from "@/transaction-context/contracts/_module-exports.js";
 import type { IDeinitizable } from "@/utilities/_module-exports.js";
 
@@ -37,6 +40,11 @@ export type MemoryEventBusAdapterSettings = {
      * @default TransactionContext.noOp(null)
      */
     transactionHooks?: ITransactionHooks;
+
+    /**
+     * Execution context used to propagate values across dispatched events.
+     */
+    executionContext?: IExecutionContext;
 };
 
 /**
@@ -48,6 +56,7 @@ export type MemoryEventBusAdapterSettings = {
 export class MemoryEventBusAdapter implements IEventBusAdapter, IDeinitizable {
     readonly #eventEmitter: EventEmitter;
     readonly #transactionHooks: ITransactionHooks;
+    readonly #executionContext: IExecutionContext;
 
     /**
      * You can also provide an {@link EventEmitter | `EventEmitter`} that will be used dispatching the events in memory.
@@ -56,10 +65,14 @@ export class MemoryEventBusAdapter implements IEventBusAdapter, IDeinitizable {
         const {
             eventEmitter = new EventEmitter(),
             transactionHooks = TransactionContext.noOp(null),
+            executionContext = new ExecutionContext({
+                adapter: new NoOpExecutionContextAdapter(),
+            }),
         } = settings;
 
         this.#transactionHooks = transactionHooks;
         this.#eventEmitter = eventEmitter;
+        this.#executionContext = executionContext;
     }
 
     deInit(): void {

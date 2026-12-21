@@ -4,6 +4,8 @@
 
 import { EventEmitter } from "eventemitter3";
 
+import { NoOpExecutionContextAdapter } from "@/execution-context/implementations/adapters/no-op-execution-context-adapter/_module-exports.js";
+import { ExecutionContext } from "@/execution-context/implementations/derivables/_module-exports.js";
 import {
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
     SuperJsonSerde,
@@ -19,6 +21,7 @@ import type {
     EventListenerFn,
     IEventBusAdapter,
 } from "@/event-bus/contracts/_module-exports.js";
+import type { IExecutionContext } from "@/execution-context/contracts/_module-exports.js";
 import type { ISerde } from "@/serde/contracts/_module-exports.js";
 import type { ITransactionHooks } from "@/transaction-context/contracts/_module-exports.js";
 import type {
@@ -73,6 +76,11 @@ export type PostgresEventBusAdapterSettings = {
      * @default TransactionContext.noOp(null)
      */
     transactionHooks?: ITransactionHooks;
+
+    /**
+     * Execution context used to propagate values across dispatched events.
+     */
+    executionContext?: IExecutionContext;
 };
 
 /**
@@ -98,6 +106,7 @@ export class PostgresEventBusAdapter
     readonly #client: Client;
     readonly #eventEmitter = new EventEmitter();
     readonly #transactionHooks: ITransactionHooks;
+    readonly #executionContext: IExecutionContext;
     readonly #hash: Invocable<[channelName: string], Promisable<string>>;
     readonly #configuredChannelName: string;
     /**
@@ -133,9 +142,13 @@ export class PostgresEventBusAdapter
             channelName = "eridu_tech_event_bus",
             hash = (value) => value,
             transactionHooks = TransactionContext.noOp(null),
+            executionContext = new ExecutionContext({
+                adapter: new NoOpExecutionContextAdapter(),
+            }),
         } = settings;
 
         this.#transactionHooks = transactionHooks;
+        this.#executionContext = executionContext;
         this.#hash = hash;
         this.#configuredChannelName = channelName;
         this.#client = client;
