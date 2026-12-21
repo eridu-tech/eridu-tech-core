@@ -4,26 +4,15 @@
 
 import { resolveInvocable } from "@/utilities/_module-exports.js";
 
-import type {
-    EventListener,
-    EventListenerFn,
-} from "@/event-bus/contracts/_module-exports.js";
+import type { EventListener, EventListenerFn } from "@/event-bus/contracts/_module-exports.js";
 
 /**
  * @internal
  */
 export class ListenerStore {
-    readonly #listenerMap: Map<
-        string,
-        Map<EventListener<any>, EventListenerFn<any>>
-    >;
+    readonly #listenerMap: Map<string, Map<EventListener<any>, EventListenerFn<any>>>;
 
-    constructor(
-        listenerMap = new Map<
-            string,
-            Map<EventListener<any>, EventListenerFn<any>>
-        >(),
-    ) {
+    constructor(listenerMap = new Map<string, Map<EventListener<any>, EventListenerFn<any>>>()) {
         this.#listenerMap = listenerMap;
     }
 

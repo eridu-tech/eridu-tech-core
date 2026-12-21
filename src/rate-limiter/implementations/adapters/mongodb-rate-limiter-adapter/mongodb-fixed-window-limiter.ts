@@ -4,10 +4,7 @@
 
 import escapeStringRegexp from "escape-string-regexp";
 
-import {
-    LIMITER_POLICIES,
-    RATE_LIMITER_STATE,
-} from "@/rate-limiter/contracts/_module-exports.js";
+import { LIMITER_POLICIES, RATE_LIMITER_STATE } from "@/rate-limiter/contracts/_module-exports.js";
 import { resolveFixedWindowAdapterState } from "@/rate-limiter/implementations/adapters/_shared/_module.js";
 import { resolveBackoffDelayExpression } from "@/rate-limiter/implementations/adapters/mongodb-rate-limiter-adapter/mongodb-backoff-delay-expression.js";
 import { UnexpectedError } from "@/utilities/_module-exports.js";
@@ -30,10 +27,7 @@ export class MongodbFixedWindowLimiter implements IRateLimiterAdapter {
     readonly #limiterPolicy: Required<SerializedFixedWindowLimiterSettings>;
     readonly #backoffPolicy: Required<SerializedBackoffSettingsEnum>;
     readonly #collection: Collection<MongodbRateLimiterEntryDocument>;
-    readonly #trxCtx: Pick<
-        ITransactionConnection<Db, ClientSession>,
-        "transaction"
-    >;
+    readonly #trxCtx: Pick<ITransactionConnection<Db, ClientSession>, "transaction">;
 
     constructor(
         limiterPolicy: Required<SerializedFixedWindowLimiterSettings>,
@@ -73,10 +67,7 @@ export class MongodbFixedWindowLimiter implements IRateLimiterAdapter {
                 {
                     $lt: [
                         {
-                            $subtract: [
-                                now,
-                                "$__tracked.metrics.lastAttemptAt",
-                            ],
+                            $subtract: [now, "$__tracked.metrics.lastAttemptAt"],
                         },
                         window,
                     ],
@@ -114,10 +105,7 @@ export class MongodbFixedWindowLimiter implements IRateLimiterAdapter {
                     __tracked: {
                         $cond: [
                             {
-                                $and: [
-                                    "$__isCurrent",
-                                    { $not: ["$__isAllowed"] },
-                                ],
+                                $and: ["$__isCurrent", { $not: ["$__isAllowed"] }],
                             },
                             {
                                 type: RATE_LIMITER_STATE.BLOCKED,
@@ -140,10 +128,7 @@ export class MongodbFixedWindowLimiter implements IRateLimiterAdapter {
                                                 $cond: [
                                                     "$__isCurrent",
                                                     {
-                                                        $ifNull: [
-                                                            "$data.state.metrics.attempt",
-                                                            0,
-                                                        ],
+                                                        $ifNull: ["$data.state.metrics.attempt", 0],
                                                     },
                                                     0,
                                                 ],
@@ -209,10 +194,7 @@ export class MongodbFixedWindowLimiter implements IRateLimiterAdapter {
                     expiration: {
                         $cond: [
                             {
-                                $eq: [
-                                    "$__result.type",
-                                    RATE_LIMITER_STATE.ALLOWED,
-                                ],
+                                $eq: ["$__result.type", RATE_LIMITER_STATE.ALLOWED],
                             },
                             { $add: [currentDate, window] },
                             {
@@ -258,19 +240,11 @@ export class MongodbFixedWindowLimiter implements IRateLimiterAdapter {
         return resolveFixedWindowAdapterState(data, document.expiration);
     }
 
-    async updateState(
-        key: string,
-        limit: number,
-    ): Promise<IRateLimiterAdapterState> {
+    async updateState(key: string, limit: number): Promise<IRateLimiterAdapterState> {
         const currentDate = new Date();
         const document = await this.#collection.findOneAndUpdate(
             { key },
-            this.#getUpdateStatePipeline(
-                key,
-                limit,
-                currentDate,
-                Math.random(),
-            ),
+            this.#getUpdateStatePipeline(key, limit, currentDate, Math.random()),
             {
                 upsert: true,
                 returnDocument: "after",

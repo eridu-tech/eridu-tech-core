@@ -80,23 +80,13 @@ export function resolveUpdateStateStage(settings: {
     whenClosed: Document;
     whenHalfOpened: Document;
 }): Document {
-    const {
-        backoffPolicy,
-        randomValue,
-        initialMetrics,
-        whenClosed,
-        whenHalfOpened,
-    } = settings;
+    const { backoffPolicy, randomValue, initialMetrics, whenClosed, whenHalfOpened } = settings;
     const isWaitTimeOver = {
         $lte: [
             {
                 $add: [
                     "$__state.startedAt",
-                    resolveBackoffDelayExpression(
-                        backoffPolicy,
-                        "$__state.attempt",
-                        randomValue,
-                    ),
+                    resolveBackoffDelayExpression(backoffPolicy, "$__state.attempt", randomValue),
                 ],
             },
             SERVER_NOW,
@@ -109,10 +99,7 @@ export function resolveUpdateStateStage(settings: {
                     branches: [
                         {
                             case: {
-                                $eq: [
-                                    "$__state.type",
-                                    CIRCUIT_BREAKER_STATE.CLOSED,
-                                ],
+                                $eq: ["$__state.type", CIRCUIT_BREAKER_STATE.CLOSED],
                             },
                             then: {
                                 $cond: [
@@ -128,10 +115,7 @@ export function resolveUpdateStateStage(settings: {
                         },
                         {
                             case: {
-                                $eq: [
-                                    "$__state.type",
-                                    CIRCUIT_BREAKER_STATE.OPEN,
-                                ],
+                                $eq: ["$__state.type", CIRCUIT_BREAKER_STATE.OPEN],
                             },
                             then: {
                                 $cond: [
@@ -147,10 +131,7 @@ export function resolveUpdateStateStage(settings: {
                         },
                         {
                             case: {
-                                $eq: [
-                                    "$__state.type",
-                                    CIRCUIT_BREAKER_STATE.HALF_OPEN,
-                                ],
+                                $eq: ["$__state.type", CIRCUIT_BREAKER_STATE.HALF_OPEN],
                             },
                             then: whenHalfOpened,
                         },
@@ -180,10 +161,7 @@ export function resolveTrackStateStage(settings: {
                     branches: [
                         {
                             case: {
-                                $eq: [
-                                    "$__state.type",
-                                    CIRCUIT_BREAKER_STATE.CLOSED,
-                                ],
+                                $eq: ["$__state.type", CIRCUIT_BREAKER_STATE.CLOSED],
                             },
                             then: {
                                 type: CIRCUIT_BREAKER_STATE.CLOSED,
@@ -192,10 +170,7 @@ export function resolveTrackStateStage(settings: {
                         },
                         {
                             case: {
-                                $eq: [
-                                    "$__state.type",
-                                    CIRCUIT_BREAKER_STATE.HALF_OPEN,
-                                ],
+                                $eq: ["$__state.type", CIRCUIT_BREAKER_STATE.HALF_OPEN],
                             },
                             then: {
                                 type: CIRCUIT_BREAKER_STATE.HALF_OPEN,

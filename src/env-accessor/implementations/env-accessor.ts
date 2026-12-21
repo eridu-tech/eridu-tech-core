@@ -4,24 +4,24 @@
 
 import { UninitializedEnvAccessorError } from "@/env-accessor/contracts/_module-exports.js";
 import {
-  resolveOneOrMore,
-  isInvocable,
-  callInvocable,
-  validate,
+    resolveOneOrMore,
+    isInvocable,
+    callInvocable,
+    validate,
 } from "@/utilities/_module-exports.js";
 
 import type { StandardSchemaV1 } from "@standard-schema/spec";
 
 import type {
-  BaseEnvConfig,
-  IEnvAccessor,
-  RawEnvConfig,
+    BaseEnvConfig,
+    IEnvAccessor,
+    RawEnvConfig,
 } from "@/env-accessor/contracts/_module-exports.js";
 import type {
-  UndefinedToNull,
-  OneOrMore,
-  AsyncLazyable,
-  AsyncLazy,
+    UndefinedToNull,
+    OneOrMore,
+    AsyncLazyable,
+    AsyncLazy,
 } from "@/utilities/_module-exports.js";
 
 /**
@@ -30,15 +30,15 @@ import type {
  * @template TEnvConfig The environment config type.
  */
 export type EnvAccessorSettings<TEnvConfig extends BaseEnvConfig = BaseEnvConfig> = {
-  /**
-   * The schema used to validate and type the environment config.
-   */
-  schema: StandardSchemaV1<Partial<Record<string, string>>, TEnvConfig>;
+    /**
+     * The schema used to validate and type the environment config.
+     */
+    schema: StandardSchemaV1<Partial<Record<string, string>>, TEnvConfig>;
 
-  /**
-   * One or more sources (sync/async/lazy) providing raw environment config values.
-   */
-  sources: OneOrMore<AsyncLazyable<RawEnvConfig>>;
+    /**
+     * One or more sources (sync/async/lazy) providing raw environment config values.
+     */
+    sources: OneOrMore<AsyncLazyable<RawEnvConfig>>;
 };
 
 /**
@@ -50,63 +50,63 @@ export type EnvAccessorSettings<TEnvConfig extends BaseEnvConfig = BaseEnvConfig
  * @group Implementations
  */
 export class EnvAccessor<TEnvConfig extends BaseEnvConfig> implements IEnvAccessor<TEnvConfig> {
-  #envConfig: TEnvConfig | null = null;
+    #envConfig: TEnvConfig | null = null;
 
-  readonly #schema: StandardSchemaV1<Partial<Record<string, string>>, TEnvConfig>;
+    readonly #schema: StandardSchemaV1<Partial<Record<string, string>>, TEnvConfig>;
 
-  readonly #sources: OneOrMore<AsyncLazyable<RawEnvConfig>>;
+    readonly #sources: OneOrMore<AsyncLazyable<RawEnvConfig>>;
 
-  constructor(settings: EnvAccessorSettings<TEnvConfig>) {
-    const { schema, sources } = settings;
-    this.#schema = schema;
-    this.#sources = sources;
-  }
+    constructor(settings: EnvAccessorSettings<TEnvConfig>) {
+        const { schema, sources } = settings;
+        this.#schema = schema;
+        this.#sources = sources;
+    }
 
-  /**
-   * Initialize the EnvAccessor by resolving all sources and validating the merged config.
-   *
-   * @returns Promise that resolves when initialization is complete.
-   */
-  async init(): Promise<void> {
-    const resolvedSource = resolveOneOrMore(this.#sources).map<AsyncLazy<RawEnvConfig>>(
-      (source) => {
-        if (isInvocable(source)) {
-          return source;
+    /**
+     * Initialize the EnvAccessor by resolving all sources and validating the merged config.
+     *
+     * @returns Promise that resolves when initialization is complete.
+     */
+    async init(): Promise<void> {
+        const resolvedSource = resolveOneOrMore(this.#sources).map<AsyncLazy<RawEnvConfig>>(
+            (source) => {
+                if (isInvocable(source)) {
+                    return source;
+                }
+                return () => source;
+            },
+        );
+
+        let mergedRawConfig: RawEnvConfig = {};
+        for (const source of resolvedSource) {
+            mergedRawConfig = {
+                ...mergedRawConfig,
+                ...(await callInvocable(source)),
+            };
         }
-        return () => source;
-      },
-    );
 
-    let mergedRawConfig: RawEnvConfig = {};
-    for (const source of resolvedSource) {
-      mergedRawConfig = {
-        ...mergedRawConfig,
-        ...(await callInvocable(source)),
-      };
+        this.#envConfig = await validate(this.#schema, mergedRawConfig);
     }
 
-    this.#envConfig = await validate(this.#schema, mergedRawConfig);
-  }
-
-  get<TField extends keyof TEnvConfig, TValue extends TEnvConfig[TField]>(
-    field: TField,
-  ): UndefinedToNull<TValue> {
-    if (this.#envConfig === null) {
-      throw UninitializedEnvAccessorError.create();
+    get<TField extends keyof TEnvConfig, TValue extends TEnvConfig[TField]>(
+        field: TField,
+    ): UndefinedToNull<TValue> {
+        if (this.#envConfig === null) {
+            throw UninitializedEnvAccessorError.create();
+        }
+        const value = this.#envConfig[field] ?? null;
+        return value as UndefinedToNull<TValue>;
     }
-    const value = this.#envConfig[field] ?? null;
-    return value as UndefinedToNull<TValue>;
-  }
 
-  getOr<TField extends keyof TEnvConfig, TValue extends TEnvConfig[TField]>(
-    field: TField,
-    defaultValue: NonNullable<TValue>,
-  ): NonNullable<TValue> {
-    const value = this.get(field);
-    if (value === null) {
-      return defaultValue;
+    getOr<TField extends keyof TEnvConfig, TValue extends TEnvConfig[TField]>(
+        field: TField,
+        defaultValue: NonNullable<TValue>,
+    ): NonNullable<TValue> {
+        const value = this.get(field);
+        if (value === null) {
+            return defaultValue;
+        }
+        // oxlint-disable-next-line @typescript-eslint/no-unsafe-return
+        return value as any;
     }
-    // oxlint-disable-next-line @typescript-eslint/no-unsafe-return
-    return value as any;
-  }
 }

@@ -1,7 +1,4 @@
-import type {
-    IAsyncInitizable,
-    IAsyncDeinitizable,
-} from "@/utilities/_module-exports.js";
+import type { IAsyncInitizable, IAsyncDeinitizable } from "@/utilities/_module-exports.js";
 
 /**
  * @internal

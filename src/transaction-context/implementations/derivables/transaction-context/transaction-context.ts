@@ -52,10 +52,7 @@ import type { AsyncLazy } from "@/utilities/_module-exports.js";
  * IMPORT_PATH: `"eridu-tech/transaction-context"`
  * @group Derivables
  */
-export type ITransactionContextSettings<
-    TClient = unknown,
-    TTransactionClient = TClient,
-> = {
+export type ITransactionContextSettings<TClient = unknown, TTransactionClient = TClient> = {
     /**
      * The context token under which the active transaction-scoped client is
      * stored in the execution context.
@@ -76,10 +73,9 @@ export type ITransactionContextSettings<
 /**
  * @internal
  */
-export type ITransactionData<TTransactionClient = unknown> =
-    TransactionHooks & {
-        client: TTransactionClient;
-    };
+export type ITransactionData<TTransactionClient = unknown> = TransactionHooks & {
+    client: TTransactionClient;
+};
 
 /**
  * A derivable {@link ITransactionContext} that runs invocables inside transaction scopes.
@@ -131,9 +127,7 @@ export class TransactionContext<
     ): ITransactionContext<TClient_, TTransactionClient_> {
         return new TransactionContext<TClient_, TTransactionClient_>({
             token: contextToken(""),
-            adapter: new NoOpTransactionAdapter<TClient_, TTransactionClient_>(
-                client,
-            ),
+            adapter: new NoOpTransactionAdapter<TClient_, TTransactionClient_>(client),
             executionContext: new ExecutionContext({
                 adapter: new NoOpExecutionContextAdapter(),
             }),
@@ -155,14 +149,10 @@ export class TransactionContext<
         );
     };
 
-    constructor(
-        settings: ITransactionContextSettings<TClient, TTransactionClient>,
-    ) {
+    constructor(settings: ITransactionContextSettings<TClient, TTransactionClient>) {
         const {
             adapter,
-            token = contextToken(
-                `TransactionContext.${getConstructorName(adapter)}`,
-            ),
+            token = contextToken(`TransactionContext.${getConstructorName(adapter)}`),
             executionContext,
         } = settings;
         this.#token = token;
@@ -225,10 +215,7 @@ export class TransactionContext<
         return this.#registerHook("beforeStart", asyncInvocable, settings);
     }
 
-    afterStart(
-        asyncInvocable: AsyncLazy<void>,
-        settings?: TransactionHookSettings,
-    ): Promise<void> {
+    afterStart(asyncInvocable: AsyncLazy<void>, settings?: TransactionHookSettings): Promise<void> {
         return this.#registerHook("afterStart", asyncInvocable, settings);
     }
 
@@ -253,10 +240,7 @@ export class TransactionContext<
         return this.#registerHook("beforeAbort", asyncInvocable, settings);
     }
 
-    afterAbort(
-        asyncInvocable: AsyncLazy<void>,
-        settings?: TransactionHookSettings,
-    ): Promise<void> {
+    afterAbort(asyncInvocable: AsyncLazy<void>, settings?: TransactionHookSettings): Promise<void> {
         return this.#registerHook("afterAbort", asyncInvocable, settings);
     }
 
@@ -320,9 +304,7 @@ export class TransactionContext<
         });
     }
 
-    #runWithNeverPropagation<TValue = void>(
-        asyncInvocable: AsyncLazy<TValue>,
-    ): Promise<TValue> {
+    #runWithNeverPropagation<TValue = void>(asyncInvocable: AsyncLazy<TValue>): Promise<TValue> {
         return this.#executionContext.run(async () => {
             if (this.isInTransaction) {
                 throw NeverPropagationError.create();
@@ -331,14 +313,8 @@ export class TransactionContext<
         });
     }
 
-    #internalRun<TValue = void>(
-        settings: TransactionRunSettings<TValue>,
-    ): Promise<TValue> {
-        const {
-            scope,
-            propagation = TRANSACTION_PROPAGATION.REQUIRED,
-            ...rest
-        } = settings;
+    #internalRun<TValue = void>(settings: TransactionRunSettings<TValue>): Promise<TValue> {
+        const { scope, propagation = TRANSACTION_PROPAGATION.REQUIRED, ...rest } = settings;
         if (propagation === TRANSACTION_PROPAGATION.MANDATORY) {
             return this.#runWithMandatoryPropagation(scope);
         } else if (propagation === TRANSACTION_PROPAGATION.NEVER) {
@@ -349,9 +325,7 @@ export class TransactionContext<
         return this.#runWithSupportsPropagation(scope);
     }
 
-    static #resolveHooks(
-        hooks: TransactionHooksInput,
-    ): Array<ITransactionHookObject> {
+    static #resolveHooks(hooks: TransactionHooksInput): Array<ITransactionHookObject> {
         return resolveOneOrMore(hooks).map<ITransactionHookObject>((item) => {
             if (isInvocable(item)) {
                 return {
@@ -367,19 +341,14 @@ export class TransactionContext<
         hookName: keyof TransactionHooks,
         hooks: TransactionHooksInput = [],
     ): Promise<void> {
-        for (const {
-            hook,
-            runIfNoTransaction,
-        } of TransactionContext.#resolveHooks(hooks)) {
+        for (const { hook, runIfNoTransaction } of TransactionContext.#resolveHooks(hooks)) {
             await this.#registerHook(hookName, hook, {
                 runIfNoTransaction,
             });
         }
     }
 
-    async run<TValue = void>(
-        settings: TransactionRunSettings<TValue>,
-    ): Promise<TValue> {
+    async run<TValue = void>(settings: TransactionRunSettings<TValue>): Promise<TValue> {
         return this.#internalRun(settings);
     }
 
@@ -410,9 +379,7 @@ export class TransactionContext<
         return new RunStreamWithMandatoryPropagation(iterable, this);
     }
 
-    #runStreamWithNeverPropagation<TValue>(
-        iterable: AsyncIterable<TValue>,
-    ): AsyncIterable<TValue> {
+    #runStreamWithNeverPropagation<TValue>(iterable: AsyncIterable<TValue>): AsyncIterable<TValue> {
         return new RunStreamWithNeverPropagation(iterable, this);
     }
 
@@ -431,13 +398,9 @@ export class TransactionContext<
         return this.#runStreamWithSupportsPropagation(iterable);
     }
 
-    runStream<TValue>(
-        settings: TransactionStreamSettings<TValue>,
-    ): ReadableStream<TValue> {
+    runStream<TValue>(settings: TransactionStreamSettings<TValue>): ReadableStream<TValue> {
         const { iterable, propagation, ...hooks } = settings;
 
-        return ReadableStream.from(
-            this.#internalRunStream(propagation, iterable, hooks),
-        );
+        return ReadableStream.from(this.#internalRunStream(propagation, iterable, hooks));
     }
 }

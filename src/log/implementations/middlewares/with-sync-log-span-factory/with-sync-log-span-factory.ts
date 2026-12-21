@@ -83,16 +83,17 @@ export type WithSyncLogSpanResolver<TTransports extends string = string> = {
 export function withSyncLogSpanFactory<TTransports extends string = string>(
     logResolver: SyncLogSpanResolver<TTransports>,
 ): WithSyncLogSpan & WithSyncLogSpanResolver<TTransports> {
-    const withSyncLogSpanResolver: WithSyncLogSpanResolver<TTransports>["use"] =
-        (transportName) => {
-            return (name) => {
-                return ({ next }) => {
-                    return logResolver.use(transportName).run(next, {
-                        span: name,
-                    });
-                };
+    const withSyncLogSpanResolver: WithSyncLogSpanResolver<TTransports>["use"] = (
+        transportName,
+    ) => {
+        return (name) => {
+            return ({ next }) => {
+                return logResolver.use(transportName).run(next, {
+                    span: name,
+                });
             };
         };
+    };
 
     const middleware = withSyncLogSpanResolver() as WithSyncLogSpan &
         WithSyncLogSpanResolver<TTransports>;

@@ -36,13 +36,9 @@ export function withCachePrefix(prefix: string): PluginFn<ICacheAdapter> {
         enhance(instance, "put", ({ args: [key, ...rest], next }) => {
             return next([withPrefix(key), ...rest]);
         });
-        enhance(
-            instance,
-            "removeByPrefix",
-            ({ args: [key, ...rest], next }) => {
-                return next([withPrefix(key), ...rest]);
-            },
-        );
+        enhance(instance, "removeByPrefix", ({ args: [key, ...rest], next }) => {
+            return next([withPrefix(key), ...rest]);
+        });
         enhance(instance, "removeMany", ({ args: [keys, ...rest], next }) => {
             return next([keys.map(withPrefix), ...rest]);
         });

@@ -10,16 +10,12 @@ import type { ICollection } from "@/collection/contracts/_module-exports.js";
 export class ChunkIterable<TInput> implements Iterable<ICollection<TInput>> {
     #collection: ICollection<TInput>;
     #chunkSize: number;
-    readonly #makeCollection: <TInput_>(
-        iterable: Iterable<TInput_>,
-    ) => ICollection<TInput_>;
+    readonly #makeCollection: <TInput_>(iterable: Iterable<TInput_>) => ICollection<TInput_>;
 
     constructor(
         collection: ICollection<TInput>,
         chunkSize: number,
-        makeCollection: <TInput_>(
-            iterable: Iterable<TInput_>,
-        ) => ICollection<TInput_>,
+        makeCollection: <TInput_>(iterable: Iterable<TInput_>) => ICollection<TInput_>,
     ) {
         this.#collection = collection;
         this.#chunkSize = chunkSize;

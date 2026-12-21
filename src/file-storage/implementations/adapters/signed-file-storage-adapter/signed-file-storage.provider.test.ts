@@ -8,39 +8,39 @@ import { signedFileStorageProvider } from "@/file-storage/implementations/adapte
 import { createFileAdapterContent, encode } from "@/test-utilities/functions/_module.js";
 
 describe(
-  "function: signedFileStorageProvider",
-  { tags: ["Memory", "Implementations", "FileStorage"] },
-  () => {
-    let container: Container;
+    "function: signedFileStorageProvider",
+    { tags: ["Memory", "Implementations", "FileStorage"] },
+    () => {
+        let container: Container;
 
-    beforeEach(() => {
-      container = new Container({
-        adapter: new EagerContainerAdapter(),
-      });
-    });
+        beforeEach(() => {
+            container = new Container({
+                adapter: new EagerContainerAdapter(),
+            });
+        });
 
-    test("Should register and resolve a signed file storage adapter", async () => {
-      const adapterToken = container.registerValue({
-        label: MemoryFileStorageAdapter.name,
-        value: new MemoryFileStorageAdapter(),
-      });
-      const { signedFileStorage } = container.registerProvider(
-        signedFileStorageProvider({
-          adapter: adapterToken,
-          urlAdapter: {},
-        }),
-      );
+        test("Should register and resolve a signed file storage adapter", async () => {
+            const adapterToken = container.registerValue({
+                label: MemoryFileStorageAdapter.name,
+                value: new MemoryFileStorageAdapter(),
+            });
+            const { signedFileStorage } = container.registerProvider(
+                signedFileStorageProvider({
+                    adapter: adapterToken,
+                    urlAdapter: {},
+                }),
+            );
 
-      await container.init();
+            await container.init();
 
-      const adapter = container.resolveOrFail(signedFileStorage);
-      await adapter.put("key", createFileAdapterContent(encode("content")));
+            const adapter = container.resolveOrFail(signedFileStorage);
+            await adapter.put("key", createFileAdapterContent(encode("content")));
 
-      expect(adapter).toBeInstanceOf(SignedFileStorageAdapter);
-      expect(await adapter.exists("key")).toBe(true);
-      expect(await adapter.getPublicUrl("key")).toBe("");
+            expect(adapter).toBeInstanceOf(SignedFileStorageAdapter);
+            expect(await adapter.exists("key")).toBe(true);
+            expect(await adapter.getPublicUrl("key")).toBe("");
 
-      await container.deInit();
-    });
-  },
+            await container.deInit();
+        });
+    },
 );

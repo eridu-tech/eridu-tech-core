@@ -109,9 +109,7 @@ export class EventBusResolver<TAdapters extends string = string>
         }
     }
 
-    use(
-        adapterName: TAdapters | undefined = this.#settings.defaultAdapter,
-    ): IEventDispatcher {
+    use(adapterName: TAdapters | undefined = this.#settings.defaultAdapter): IEventDispatcher {
         if (adapterName === undefined) {
             throw DefaultAdapterNotDefinedError.create(
                 EventBus.name,

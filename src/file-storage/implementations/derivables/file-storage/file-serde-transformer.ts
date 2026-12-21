@@ -8,10 +8,7 @@ import {
 } from "@/file-storage/implementations/derivables/file-storage/file.js";
 import { isInternalSerdeIdentifiable } from "@/utilities/_module-exports.js";
 
-import type {
-    IFile,
-    IFileStorageBase,
-} from "@/file-storage/contracts/_module-exports.js";
+import type { IFile, IFileStorageBase } from "@/file-storage/contracts/_module-exports.js";
 import type { ISerializedFile } from "@/file-storage/implementations/derivables/file-storage/file.js";
 import type { ISerdeTransformer } from "@/serde/contracts/_module-exports.js";
 import type { OneOrMore } from "@/utilities/_module-exports.js";
@@ -31,10 +28,7 @@ export type FileSerdeTransformerSettings = {
 /**
  * @internal
  */
-export class FileSerdeTransformer implements ISerdeTransformer<
-    IFile,
-    ISerializedFile
-> {
+export class FileSerdeTransformer implements ISerdeTransformer<IFile, ISerializedFile> {
     readonly #fileStorageBase: IFileStorageBase;
     readonly #serializationId: string;
     readonly #defaultContentDisposition: string | null;
@@ -72,8 +66,7 @@ export class FileSerdeTransformer implements ISerdeTransformer<
             return false;
         }
 
-        const isSerlizationIdMathcing =
-            this.#serializationId === value.internalSerializationId();
+        const isSerlizationIdMathcing = this.#serializationId === value.internalSerializationId();
 
         return isSerlizationIdMathcing;
     }

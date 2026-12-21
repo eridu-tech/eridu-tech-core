@@ -13,20 +13,20 @@ import type { withTempFileStorage } from "@/http-router/implementations/middlewa
  * @group Contracts
  */
 export type WritableTempFileAdapterContent = {
-  /**
-   * MIME type of the file, or `null` when unknown.
-   */
-  contentType: string | null;
+    /**
+     * MIME type of the file, or `null` when unknown.
+     */
+    contentType: string | null;
 
-  /**
-   * Size of the file in bytes.
-   */
-  fileSizeInBytes: number;
+    /**
+     * Size of the file in bytes.
+     */
+    fileSizeInBytes: number;
 
-  /**
-   * The file's byte stream.
-   */
-  data: FileAdapterStream;
+    /**
+     * The file's byte stream.
+     */
+    data: FileAdapterStream;
 };
 
 /**
@@ -39,34 +39,34 @@ export type WritableTempFileAdapterContent = {
  * @group Contracts
  */
 export type ITempFileStorageAdapter = {
-  /**
-   * Writes a file under `fileName`, consuming the content stream to the end.
-   *
-   * @param fileName - Storage key to write the file under.
-   * @param stream - The file's content, size, and MIME type.
-   * @returns A promise that resolves when the file is fully written.
-   */
-  putStream(fileName: string, stream: WritableTempFileAdapterContent): Promise<void>;
+    /**
+     * Writes a file under `fileName`, consuming the content stream to the end.
+     *
+     * @param fileName - Storage key to write the file under.
+     * @param stream - The file's content, size, and MIME type.
+     * @returns A promise that resolves when the file is fully written.
+     */
+    putStream(fileName: string, stream: WritableTempFileAdapterContent): Promise<void>;
 
-  /**
-   * Opens a stored file for reading.
-   *
-   * @param filename - A key previously passed to `putStream`.
-   * @returns The file's bytes, or `null` when no file exists under the key.
-   */
-  getStream(filename: string): Promise<FileAdapterStream | null>;
+    /**
+     * Opens a stored file for reading.
+     *
+     * @param filename - A key previously passed to `putStream`.
+     * @returns The file's bytes, or `null` when no file exists under the key.
+     */
+    getStream(filename: string): Promise<FileAdapterStream | null>;
 
-  /**
-   * Removes every temp file stored by this adapter.
-   *
-   * Handlers only write temp files, so call `clear()` on an interval to remove
-   * the ones that are no longer used, for example from the job scheduler of
-   * your choice or a `setInterval` timer.
-   *
-   * Files removed by `clear()` can no longer be read: readers throw
-   * `TempFileNotFoundHttpError`.
-   *
-   * @returns A promise that resolves when all files have been removed.
-   */
-  clear(): Promise<void>;
+    /**
+     * Removes every temp file stored by this adapter.
+     *
+     * Handlers only write temp files, so call `clear()` on an interval to remove
+     * the ones that are no longer used, for example from the job scheduler of
+     * your choice or a `setInterval` timer.
+     *
+     * Files removed by `clear()` can no longer be read: readers throw
+     * `TempFileNotFoundHttpError`.
+     *
+     * @returns A promise that resolves when all files have been removed.
+     */
+    clear(): Promise<void>;
 };

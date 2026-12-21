@@ -23,9 +23,7 @@ export type PostgresPoolExports = {
  * IMPORT_PATH: `"eridu-tech/infra/postgres-pool-provider"`
  * @group Implementations
  */
-export function postgresPoolProvider(
-    settings: PoolConfig,
-): ProviderFactory<PostgresPoolExports> {
+export function postgresPoolProvider(settings: PoolConfig): ProviderFactory<PostgresPoolExports> {
     return (container) => {
         return {
             postgresPool: container.registerValue({

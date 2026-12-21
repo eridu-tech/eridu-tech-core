@@ -19,10 +19,9 @@ import type { RedisSemaphoreAdapterSettings } from "@/semaphore/implementations/
  * IMPORT_PATH: `"eridu-tech/semaphore/redis-semaphore-adapter"`
  * @group Implementations
  */
-export type RedisSemaphoreProviderSettings =
-    EnhancerSetting<RedisSemaphoreAdapter> &
-        ToTokenDeps<Pick<RedisSemaphoreAdapterSettings, "database">> &
-        Omit<RedisSemaphoreAdapterSettings, "database">;
+export type RedisSemaphoreProviderSettings = EnhancerSetting<RedisSemaphoreAdapter> &
+    ToTokenDeps<Pick<RedisSemaphoreAdapterSettings, "database">> &
+    Omit<RedisSemaphoreAdapterSettings, "database">;
 
 /**
  * The tokens exposed by {@link redisSemaphoreProvider}.

@@ -17,11 +17,7 @@
  *
  * @internal
  */
-export function withPrefix(
-    prefix: string,
-    subPath: string,
-    ...rest: Array<string>
-): string {
+export function withPrefix(prefix: string, subPath: string, ...rest: Array<string>): string {
     const segments = [prefix, subPath, ...rest]
         .map((segment) => segment.replace(/^\/+|\/+$/g, ""))
         .filter((segment) => segment !== "");

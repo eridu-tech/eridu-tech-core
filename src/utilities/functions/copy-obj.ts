@@ -29,10 +29,7 @@ function forwardMethod(
     method: (...args: Array<unknown>) => unknown,
 ): (...args: Array<unknown>) => unknown {
     const forwarded = (...args: Array<unknown>): unknown => {
-        const own: unknown = Object.getOwnPropertyDescriptor(
-            instance,
-            key,
-        )?.value;
+        const own: unknown = Object.getOwnPropertyDescriptor(instance, key)?.value;
         if (typeof own === "function") {
             return Reflect.apply(own, instance, args);
         }
@@ -88,11 +85,7 @@ function createForwardedDescriptor(
     return {
         configurable: true,
         enumerable: descriptor.enumerable ?? false,
-        value: forwardMethod(
-            instance,
-            key,
-            value as (...args: Array<unknown>) => unknown,
-        ),
+        value: forwardMethod(instance, key, value as (...args: Array<unknown>) => unknown),
         writable: true,
     };
 }
@@ -101,12 +94,7 @@ function createForwardedDescriptor(
  * Forwards a direct member of the class prototype onto the copy, unless the
  * copy already declares the member itself.
  */
-function forwardMember(
-    instance: object,
-    copy: object,
-    proto: object,
-    key: PropertyKey,
-): void {
+function forwardMember(instance: object, copy: object, proto: object, key: PropertyKey): void {
     if (key === "constructor" || Object.hasOwn(copy, key)) {
         return;
     }
@@ -136,9 +124,7 @@ function copyOwnMember(
     if (descriptor === undefined) {
         return;
     }
-    const forwarded = shouldForward
-        ? createForwardedDescriptor(instance, key, descriptor)
-        : null;
+    const forwarded = shouldForward ? createForwardedDescriptor(instance, key, descriptor) : null;
     Object.defineProperty(copy, key, forwarded ?? descriptor);
 }
 
@@ -156,9 +142,7 @@ function copyOwnMember(
  *
  * @internal
  */
-export function copyObj<TInstance extends object>(
-    instance: TInstance,
-): TInstance {
+export function copyObj<TInstance extends object>(instance: TInstance): TInstance {
     const proto = Reflect.getPrototypeOf(instance);
     const forwardingProto = isClassPrototype(proto) ? proto : null;
     const copy = Object.create(proto) as TInstance;

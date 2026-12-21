@@ -21,9 +21,7 @@ import type { RouterEntry } from "@/http-router/implementations/derivables/http-
  *
  * @internal
  */
-export function createWinterTcRequestHandler(
-    router: Router<RouterEntry>,
-): WinterTcRequestHandler {
+export function createWinterTcRequestHandler(router: Router<RouterEntry>): WinterTcRequestHandler {
     return async (request) => {
         const routeResult = resolveRoute({
             router,

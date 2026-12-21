@@ -10,86 +10,86 @@ import { ToContextTokenEntriesIterable } from "@/execution-context/implementatio
 import type { ContextEntry, ContextToken } from "@/execution-context/contracts/_module-exports.js";
 
 describe(
-  "class: ToContextTokenEntriesIterable",
-  {
-    tags: ["Memory", "Derivables", "Implementations", "ExecutionContext"],
-  },
-  () => {
-    describe("method: [Symbol.iterator]", () => {
-      test("Should yield nothing when the source iterable is empty", () => {
-        const iterable = new ToContextTokenEntriesIterable([]);
+    "class: ToContextTokenEntriesIterable",
+    {
+        tags: ["Memory", "Derivables", "Implementations", "ExecutionContext"],
+    },
+    () => {
+        describe("method: [Symbol.iterator]", () => {
+            test("Should yield nothing when the source iterable is empty", () => {
+                const iterable = new ToContextTokenEntriesIterable([]);
 
-        expect([...iterable]).toEqual([]);
-      });
+                expect([...iterable]).toEqual([]);
+            });
 
-      test("Should key each entry by the context token id", () => {
-        const nameContextToken = contextToken<string>("name");
-        const ageContextToken = contextToken<number>("age");
-        const iterable = new ToContextTokenEntriesIterable<ContextToken, string | number>([
-          [nameContextToken, "Ada"],
-          [ageContextToken, 30],
-        ]);
+            test("Should key each entry by the context token id", () => {
+                const nameContextToken = contextToken<string>("name");
+                const ageContextToken = contextToken<number>("age");
+                const iterable = new ToContextTokenEntriesIterable<ContextToken, string | number>([
+                    [nameContextToken, "Ada"],
+                    [ageContextToken, 30],
+                ]);
 
-        expect([...iterable]).toEqual([
-          [nameContextToken.contextKey, [nameContextToken, "Ada"]],
-          [ageContextToken.contextKey, [ageContextToken, 30]],
-        ]);
-      });
+                expect([...iterable]).toEqual([
+                    [nameContextToken.contextKey, [nameContextToken, "Ada"]],
+                    [ageContextToken.contextKey, [ageContextToken, 30]],
+                ]);
+            });
 
-      test("Should preserve entry order and context token identity", () => {
-        const firstContextToken = contextToken<string>("first");
-        const secondContextToken = contextToken<string>("second");
-        const iterable = new ToContextTokenEntriesIterable([
-          [secondContextToken, "b"],
-          [firstContextToken, "a"],
-        ]);
-        const [firstEntry, secondEntry] = [...iterable];
+            test("Should preserve entry order and context token identity", () => {
+                const firstContextToken = contextToken<string>("first");
+                const secondContextToken = contextToken<string>("second");
+                const iterable = new ToContextTokenEntriesIterable([
+                    [secondContextToken, "b"],
+                    [firstContextToken, "a"],
+                ]);
+                const [firstEntry, secondEntry] = [...iterable];
 
-        expect(firstEntry?.[1][0]).toBe(secondContextToken);
-        expect(secondEntry?.[1][0]).toBe(firstContextToken);
-      });
+                expect(firstEntry?.[1][0]).toBe(secondContextToken);
+                expect(secondEntry?.[1][0]).toBe(firstContextToken);
+            });
 
-      test("Should keep falsy values", () => {
-        const zeroContextToken = contextToken<number>("zero");
-        const emptyContextToken = contextToken<string>("empty");
-        const iterable = new ToContextTokenEntriesIterable<ContextToken, number | string>([
-          [zeroContextToken, 0],
-          [emptyContextToken, ""],
-        ]);
+            test("Should keep falsy values", () => {
+                const zeroContextToken = contextToken<number>("zero");
+                const emptyContextToken = contextToken<string>("empty");
+                const iterable = new ToContextTokenEntriesIterable<ContextToken, number | string>([
+                    [zeroContextToken, 0],
+                    [emptyContextToken, ""],
+                ]);
 
-        expect([...iterable]).toEqual([
-          [zeroContextToken.contextKey, [zeroContextToken, 0]],
-          [emptyContextToken.contextKey, [emptyContextToken, ""]],
-        ]);
-      });
+                expect([...iterable]).toEqual([
+                    [zeroContextToken.contextKey, [zeroContextToken, 0]],
+                    [emptyContextToken.contextKey, [emptyContextToken, ""]],
+                ]);
+            });
 
-      test("Should yield duplicate entries for the same context token", () => {
-        const nameContextToken = contextToken<string>("name");
-        const iterable = new ToContextTokenEntriesIterable([
-          [nameContextToken, "first"],
-          [nameContextToken, "second"],
-        ]);
+            test("Should yield duplicate entries for the same context token", () => {
+                const nameContextToken = contextToken<string>("name");
+                const iterable = new ToContextTokenEntriesIterable([
+                    [nameContextToken, "first"],
+                    [nameContextToken, "second"],
+                ]);
 
-        expect([...iterable]).toEqual([
-          [nameContextToken.contextKey, [nameContextToken, "first"]],
-          [nameContextToken.contextKey, [nameContextToken, "second"]],
-        ]);
-      });
+                expect([...iterable]).toEqual([
+                    [nameContextToken.contextKey, [nameContextToken, "first"]],
+                    [nameContextToken.contextKey, [nameContextToken, "second"]],
+                ]);
+            });
 
-      test("Should not read the source iterable until iterated", () => {
-        let reads = 0;
-        const nameContextToken = contextToken<string>("name");
-        function* source(): IterableIterator<ContextEntry> {
-          reads++;
-          yield [nameContextToken, "Ada"];
-        }
+            test("Should not read the source iterable until iterated", () => {
+                let reads = 0;
+                const nameContextToken = contextToken<string>("name");
+                function* source(): IterableIterator<ContextEntry> {
+                    reads++;
+                    yield [nameContextToken, "Ada"];
+                }
 
-        const iterable = new ToContextTokenEntriesIterable(source());
-        expect(reads).toBe(0);
+                const iterable = new ToContextTokenEntriesIterable(source());
+                expect(reads).toBe(0);
 
-        expect([...iterable]).toHaveLength(1);
-        expect(reads).toBe(1);
-      });
-    });
-  },
+                expect([...iterable]).toHaveLength(1);
+                expect(reads).toBe(1);
+            });
+        });
+    },
 );

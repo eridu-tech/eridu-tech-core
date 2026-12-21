@@ -33,9 +33,7 @@ export type FtpExports = {
  * IMPORT_PATH: `"eridu-tech/infra/ftp-provider"`
  * @group Implementations
  */
-export function ftpProvider(
-    settings: FtpPoolSettings = {},
-): ProviderFactory<FtpExports> {
+export function ftpProvider(settings: FtpPoolSettings = {}): ProviderFactory<FtpExports> {
     return (container) => {
         return {
             ftp: container.registerValue({

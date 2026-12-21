@@ -23,9 +23,7 @@ export class MultiTransactionHooks implements ITransactionHooks {
     }
 
     get #isInTransaction(): boolean {
-        return this.#transactionContexts.some(
-            (trxCtx) => trxCtx.isInTransaction,
-        );
+        return this.#transactionContexts.some((trxCtx) => trxCtx.isInTransaction);
     }
 
     async #registerHook(
@@ -72,11 +70,7 @@ export class MultiTransactionHooks implements ITransactionHooks {
         asyncInvocable: AsyncLazy<void>,
         settings?: TransactionHookSettings,
     ): Promise<void> {
-        return this.#runOrRegisterHook(
-            "beforeCommit",
-            asyncInvocable,
-            settings,
-        );
+        return this.#runOrRegisterHook("beforeCommit", asyncInvocable, settings);
     }
 
     afterCommit(
@@ -93,10 +87,7 @@ export class MultiTransactionHooks implements ITransactionHooks {
         return this.#runOrRegisterHook("beforeAbort", asyncInvocable, settings);
     }
 
-    afterAbort(
-        asyncInvocable: AsyncLazy<void>,
-        settings?: TransactionHookSettings,
-    ): Promise<void> {
+    afterAbort(asyncInvocable: AsyncLazy<void>, settings?: TransactionHookSettings): Promise<void> {
         return this.#runOrRegisterHook("afterAbort", asyncInvocable, settings);
     }
 }

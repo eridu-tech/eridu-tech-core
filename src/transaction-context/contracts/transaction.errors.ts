@@ -63,10 +63,7 @@ export class NeverPropagationError extends Error {
  */
 export class StartTransactionError extends Error {
     static create(cause?: unknown): StartTransactionError {
-        return new StartTransactionError(
-            `Failed to start a transaction`,
-            cause,
-        );
+        return new StartTransactionError(`Failed to start a transaction`, cause);
     }
 
     /**
@@ -88,10 +85,7 @@ export class StartTransactionError extends Error {
  */
 export class CommitTransactionError extends Error {
     static create(cause?: unknown): CommitTransactionError {
-        return new CommitTransactionError(
-            `Failed to commit the transaction`,
-            cause,
-        );
+        return new CommitTransactionError(`Failed to commit the transaction`, cause);
     }
 
     /**
@@ -113,10 +107,7 @@ export class CommitTransactionError extends Error {
  */
 export class AbortTransactionError extends Error {
     static create(cause?: unknown): AbortTransactionError {
-        return new AbortTransactionError(
-            `Failed to abort the transaction`,
-            cause,
-        );
+        return new AbortTransactionError(`Failed to abort the transaction`, cause);
     }
 
     /**

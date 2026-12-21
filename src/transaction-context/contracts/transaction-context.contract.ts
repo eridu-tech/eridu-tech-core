@@ -17,38 +17,38 @@ import type { AsyncLazy, OneOrMore } from "@/utilities/_module-exports.js";
  * @group Contracts
  */
 export type ITransactionConnection<TClient, TTransactionClient = TClient> = {
-  /**
-   * The base client that operates outside of any transaction.
-   */
-  readonly client: TClient;
+    /**
+     * The base client that operates outside of any transaction.
+     */
+    readonly client: TClient;
 
-  /**
-   * Whether a transaction is currently active in this context.
-   */
-  readonly isInTransaction: boolean;
+    /**
+     * Whether a transaction is currently active in this context.
+     */
+    readonly isInTransaction: boolean;
 
-  /**
-   * The active transaction-scoped client, or `null` when no transaction is active.
-   */
-  readonly transaction: TTransactionClient | null;
+    /**
+     * The active transaction-scoped client, or `null` when no transaction is active.
+     */
+    readonly transaction: TTransactionClient | null;
 
-  /**
-   * The client to use for the current scope: the transaction-scoped client
-   * when a transaction is active, otherwise the base client.
-   */
-  readonly current: TClient | TTransactionClient;
+    /**
+     * The client to use for the current scope: the transaction-scoped client
+     * when a transaction is active, otherwise the base client.
+     */
+    readonly current: TClient | TTransactionClient;
 
-  /**
-   * Returns the active transaction-scoped client.
-   *
-   * Calling this method effectively opts the surrounding code into
-   * {@link TRANSACTION_PROPAGATION.MANDATORY | `MANDATORY`} transaction propagation: it
-   * assumes a transaction is already active and fails fast otherwise.
-   *
-   * @returns The active transaction-scoped client.
-   * @throws {MandatoryPropagationError} When no transaction is currently active.
-   */
-  getTransactionOrFail(): TTransactionClient;
+    /**
+     * Returns the active transaction-scoped client.
+     *
+     * Calling this method effectively opts the surrounding code into
+     * {@link TRANSACTION_PROPAGATION.MANDATORY | `MANDATORY`} transaction propagation: it
+     * assumes a transaction is already active and fails fast otherwise.
+     *
+     * @returns The active transaction-scoped client.
+     * @throws {MandatoryPropagationError} When no transaction is currently active.
+     */
+    getTransactionOrFail(): TTransactionClient;
 };
 
 /**
@@ -58,13 +58,13 @@ export type ITransactionConnection<TClient, TTransactionClient = TClient> = {
  * @group Contracts
  */
 export type TransactionHookSettings = {
-  /**
-   * Whether to invoke the hook immediately when the context is not in a transaction,
-   * instead of discarding it.
-   *
-   * @default true
-   */
-  runIfNoTransaction?: boolean;
+    /**
+     * Whether to invoke the hook immediately when the context is not in a transaction,
+     * instead of discarding it.
+     *
+     * @default true
+     */
+    runIfNoTransaction?: boolean;
 };
 
 /**
@@ -74,10 +74,10 @@ export type TransactionHookSettings = {
  * @group Contracts
  */
 export type ITransactionHookObject = TransactionHookSettings & {
-  /**
-   * The hook invocable.
-   */
-  hook: AsyncLazy<void>;
+    /**
+     * The hook invocable.
+     */
+    hook: AsyncLazy<void>;
 };
 
 /**
@@ -104,22 +104,22 @@ export type TransactionHooksInput = OneOrMore<TransactionHook>;
  * @group Contracts
  */
 export type TransactionSettings = {
-  /**
-   * Runs before the transaction starts.
-   */
-  beforeStart?: TransactionHooksInput;
+    /**
+     * Runs before the transaction starts.
+     */
+    beforeStart?: TransactionHooksInput;
 
-  /**
-   * Runs after the transaction starts.
-   */
-  afterStart?: TransactionHooksInput;
+    /**
+     * Runs after the transaction starts.
+     */
+    afterStart?: TransactionHooksInput;
 
-  /**
-   * How the operation relates to an existing transaction.
-   *
-   * @default TRANSACTION_PROPAGATION.REQUIRED
-   */
-  propagation?: TransactionPropagation;
+    /**
+     * How the operation relates to an existing transaction.
+     *
+     * @default TRANSACTION_PROPAGATION.REQUIRED
+     */
+    propagation?: TransactionPropagation;
 };
 
 /**
@@ -132,7 +132,7 @@ export type TransactionSettings = {
  * @group Contracts
  */
 export type TransactionRunSettings<TValue = unknown> = TransactionSettings & {
-  scope: AsyncLazy<TValue>;
+    scope: AsyncLazy<TValue>;
 };
 
 /**
@@ -145,7 +145,7 @@ export type TransactionRunSettings<TValue = unknown> = TransactionSettings & {
  * @group Contracts
  */
 export type TransactionStreamSettings<TValue = unknown> = TransactionSettings & {
-  iterable: AsyncIterable<TValue>;
+    iterable: AsyncIterable<TValue>;
 };
 
 /**
@@ -155,28 +155,28 @@ export type TransactionStreamSettings<TValue = unknown> = TransactionSettings & 
  * @group Contracts
  */
 export type ITransactionRunner = {
-  /**
-   * Runs the invocable with {@link TRANSACTION_PROPAGATION.REQUIRED | `REQUIRED`} propagation:
-   * reuses an active transaction, otherwise starts a new one.
-   *
-   * @returns A promise resolving with the invocable's result.
-   */
-  run<TValue = void>(settings: TransactionRunSettings<TValue>): Promise<TValue>;
+    /**
+     * Runs the invocable with {@link TRANSACTION_PROPAGATION.REQUIRED | `REQUIRED`} propagation:
+     * reuses an active transaction, otherwise starts a new one.
+     *
+     * @returns A promise resolving with the invocable's result.
+     */
+    run<TValue = void>(settings: TransactionRunSettings<TValue>): Promise<TValue>;
 
-  /**
-   * Wraps an async iterable with a transaction using
-   * {@link TRANSACTION_PROPAGATION.REQUIRED | `REQUIRED`} propagation: reuses an
-   * active transaction, otherwise starts a new one.
-   *
-   * The transaction starts when the stream is read. A transaction started here is
-   * committed when the stream completes and aborted when the stream fails.
-   *
-   * @param iterable - The async iterable to wrap with the transaction.
-   * @returns A readable stream of the wrapped iterable's values.
-   *
-   * @experimental
-   */
-  runStream<TValue>(settings: TransactionStreamSettings<TValue>): ReadableStream<TValue>;
+    /**
+     * Wraps an async iterable with a transaction using
+     * {@link TRANSACTION_PROPAGATION.REQUIRED | `REQUIRED`} propagation: reuses an
+     * active transaction, otherwise starts a new one.
+     *
+     * The transaction starts when the stream is read. A transaction started here is
+     * committed when the stream completes and aborted when the stream fails.
+     *
+     * @param iterable - The async iterable to wrap with the transaction.
+     * @returns A readable stream of the wrapped iterable's values.
+     *
+     * @experimental
+     */
+    runStream<TValue>(settings: TransactionStreamSettings<TValue>): ReadableStream<TValue>;
 };
 
 /**
@@ -190,8 +190,8 @@ export type ITransactionRunner = {
  * @group Contracts
  */
 export type ITransactionContextBase<
-  TClient = unknown,
-  TTransactionClient = TClient,
+    TClient = unknown,
+    TTransactionClient = TClient,
 > = ITransactionConnection<TClient, TTransactionClient> & ITransactionRunner;
 
 /**
@@ -206,57 +206,60 @@ export type ITransactionContextBase<
  * @group Contracts
  */
 export type ITransactionHooks = {
-  /**
-   * Registers an invocable to run before the active transaction commits.
-   *
-   * When no transaction is active, the invocable runs immediately if
-   * {@link TransactionHookSettings.runIfNoTransaction | `runIfNoTransaction`} is `true`;
-   * otherwise it is discarded.
-   *
-   * @param asyncInvocable - The invocable to run before the commit.
-   * @param settings - Controls behaviour when no transaction is active.
-   * @returns A promise that resolves once the invocable is registered or run.
-   */
-  beforeCommit(asyncInvocable: AsyncLazy<void>, settings?: TransactionHookSettings): Promise<void>;
+    /**
+     * Registers an invocable to run before the active transaction commits.
+     *
+     * When no transaction is active, the invocable runs immediately if
+     * {@link TransactionHookSettings.runIfNoTransaction | `runIfNoTransaction`} is `true`;
+     * otherwise it is discarded.
+     *
+     * @param asyncInvocable - The invocable to run before the commit.
+     * @param settings - Controls behaviour when no transaction is active.
+     * @returns A promise that resolves once the invocable is registered or run.
+     */
+    beforeCommit(
+        asyncInvocable: AsyncLazy<void>,
+        settings?: TransactionHookSettings,
+    ): Promise<void>;
 
-  /**
-   * Registers an invocable to run after the active transaction commits.
-   *
-   * When no transaction is active, the invocable runs immediately if
-   * {@link TransactionHookSettings.runIfNoTransaction | `runIfNoTransaction`} is `true`;
-   * otherwise it is discarded.
-   *
-   * @param asyncInvocable - The invocable to run after the commit.
-   * @param settings - Controls behaviour when no transaction is active.
-   * @returns A promise that resolves once the invocable is registered or run.
-   */
-  afterCommit(asyncInvocable: AsyncLazy<void>, settings?: TransactionHookSettings): Promise<void>;
+    /**
+     * Registers an invocable to run after the active transaction commits.
+     *
+     * When no transaction is active, the invocable runs immediately if
+     * {@link TransactionHookSettings.runIfNoTransaction | `runIfNoTransaction`} is `true`;
+     * otherwise it is discarded.
+     *
+     * @param asyncInvocable - The invocable to run after the commit.
+     * @param settings - Controls behaviour when no transaction is active.
+     * @returns A promise that resolves once the invocable is registered or run.
+     */
+    afterCommit(asyncInvocable: AsyncLazy<void>, settings?: TransactionHookSettings): Promise<void>;
 
-  /**
-   * Registers an invocable to run before the active transaction aborts.
-   *
-   * When no transaction is active, the invocable runs immediately if
-   * {@link TransactionHookSettings.runIfNoTransaction | `runIfNoTransaction`} is `true`;
-   * otherwise it is discarded.
-   *
-   * @param asyncInvocable - The invocable to run before the abort.
-   * @param settings - Controls behaviour when no transaction is active.
-   * @returns A promise that resolves once the invocable is registered or run.
-   */
-  beforeAbort(asyncInvocable: AsyncLazy<void>, settings?: TransactionHookSettings): Promise<void>;
+    /**
+     * Registers an invocable to run before the active transaction aborts.
+     *
+     * When no transaction is active, the invocable runs immediately if
+     * {@link TransactionHookSettings.runIfNoTransaction | `runIfNoTransaction`} is `true`;
+     * otherwise it is discarded.
+     *
+     * @param asyncInvocable - The invocable to run before the abort.
+     * @param settings - Controls behaviour when no transaction is active.
+     * @returns A promise that resolves once the invocable is registered or run.
+     */
+    beforeAbort(asyncInvocable: AsyncLazy<void>, settings?: TransactionHookSettings): Promise<void>;
 
-  /**
-   * Registers an invocable to run after the active transaction aborts.
-   *
-   * When no transaction is active, the invocable runs immediately if
-   * {@link TransactionHookSettings.runIfNoTransaction | `runIfNoTransaction`} is `true`;
-   * otherwise it is discarded.
-   *
-   * @param asyncInvocable - The invocable to run after the abort.
-   * @param settings - Controls behaviour when no transaction is active.
-   * @returns A promise that resolves once the invocable is registered or run.
-   */
-  afterAbort(asyncInvocable: AsyncLazy<void>, settings?: TransactionHookSettings): Promise<void>;
+    /**
+     * Registers an invocable to run after the active transaction aborts.
+     *
+     * When no transaction is active, the invocable runs immediately if
+     * {@link TransactionHookSettings.runIfNoTransaction | `runIfNoTransaction`} is `true`;
+     * otherwise it is discarded.
+     *
+     * @param asyncInvocable - The invocable to run after the abort.
+     * @param settings - Controls behaviour when no transaction is active.
+     * @returns A promise that resolves once the invocable is registered or run.
+     */
+    afterAbort(asyncInvocable: AsyncLazy<void>, settings?: TransactionHookSettings): Promise<void>;
 };
 
 /**
@@ -272,25 +275,25 @@ export type ITransactionHooks = {
  * @group Contracts
  */
 export const TRANSACTION_PROPAGATION = {
-  /**
-   * Uses the existing transaction if available, otherwise starts a new one.
-   */
-  REQUIRED: "REQUIRED",
+    /**
+     * Uses the existing transaction if available, otherwise starts a new one.
+     */
+    REQUIRED: "REQUIRED",
 
-  /**
-   * Uses the existing transaction if available, otherwise executes non-transactionally.
-   */
-  SUPPORTS: "SUPPORTS",
+    /**
+     * Uses the existing transaction if available, otherwise executes non-transactionally.
+     */
+    SUPPORTS: "SUPPORTS",
 
-  /**
-   * Requires an existing transaction, throwing an error if none exists.
-   */
-  MANDATORY: "MANDATORY",
+    /**
+     * Requires an existing transaction, throwing an error if none exists.
+     */
+    MANDATORY: "MANDATORY",
 
-  /**
-   * Must execute without a transaction, throwing an error if one exists.
-   */
-  NEVER: "NEVER",
+    /**
+     * Must execute without a transaction, throwing an error if one exists.
+     */
+    NEVER: "NEVER",
 } as const;
 
 /**
@@ -302,7 +305,7 @@ export const TRANSACTION_PROPAGATION = {
  * @group Contracts
  */
 export type TransactionPropagation =
-  (typeof TRANSACTION_PROPAGATION)[keyof typeof TRANSACTION_PROPAGATION];
+    (typeof TRANSACTION_PROPAGATION)[keyof typeof TRANSACTION_PROPAGATION];
 
 /**
  * A full transaction context. Extends {@link ITransactionContextBase} with the
@@ -315,8 +318,8 @@ export type TransactionPropagation =
  * @group Contracts
  */
 export type ITransactionContext<
-  TClient = unknown,
-  TTransactionClient = TClient,
+    TClient = unknown,
+    TTransactionClient = TClient,
 > = ITransactionContextBase<TClient, TTransactionClient> & ITransactionRunner & ITransactionHooks;
 
 /**
@@ -330,8 +333,8 @@ export type ITransactionContext<
  * @group Contracts
  */
 export type TransactionAware<TClient, TTransactionClient = TClient> =
-  | TClient
-  | ITransactionContext<TClient, TTransactionClient>;
+    | TClient
+    | ITransactionContext<TClient, TTransactionClient>;
 
 /**
  * Resolves a registered transaction adapter by name into an {@link ITransactionRunner}.
@@ -345,14 +348,14 @@ export type TransactionAware<TClient, TTransactionClient = TClient> =
  * @group Contracts
  */
 export type ITransactionContextResolver<TAdapters extends string = string> = ITransactionHooks & {
-  /**
-   * Returns the transaction runner bound to the given adapter, falling back to the default
-   * adapter when `adapterName` is omitted.
-   *
-   * @param adapterName - Name of the adapter to use. Defaults to the configured default adapter.
-   * @returns The {@link ITransactionRunner} bound to the resolved adapter.
-   * @throws {DefaultAdapterNotDefinedError} When no name is given and no default adapter is configured.
-   * @throws {UnregisteredAdapterError} When the given name is not registered.
-   */
-  use(adapterName?: TAdapters): ITransactionRunner;
+    /**
+     * Returns the transaction runner bound to the given adapter, falling back to the default
+     * adapter when `adapterName` is omitted.
+     *
+     * @param adapterName - Name of the adapter to use. Defaults to the configured default adapter.
+     * @returns The {@link ITransactionRunner} bound to the resolved adapter.
+     * @throws {DefaultAdapterNotDefinedError} When no name is given and no default adapter is configured.
+     * @throws {UnregisteredAdapterError} When the given name is not registered.
+     */
+    use(adapterName?: TAdapters): ITransactionRunner;
 };

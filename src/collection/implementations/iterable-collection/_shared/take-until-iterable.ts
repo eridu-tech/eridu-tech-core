@@ -4,10 +4,7 @@
 
 import { resolveInvocable } from "@/utilities/_module-exports.js";
 
-import type {
-    PredicateInvocable,
-    ICollection,
-} from "@/collection/contracts/_module-exports.js";
+import type { PredicateInvocable, ICollection } from "@/collection/contracts/_module-exports.js";
 
 /**
  * @internal
@@ -26,13 +23,7 @@ export class TakeUntilIterable<TInput> implements Iterable<TInput> {
 
     *[Symbol.iterator](): Iterator<TInput> {
         for (const [index, item] of this.#collection.entries()) {
-            if (
-                resolveInvocable(this.#predicateFn)(
-                    item,
-                    index,
-                    this.#collection,
-                )
-            ) {
+            if (resolveInvocable(this.#predicateFn)(item, index, this.#collection)) {
                 break;
             }
             yield item;

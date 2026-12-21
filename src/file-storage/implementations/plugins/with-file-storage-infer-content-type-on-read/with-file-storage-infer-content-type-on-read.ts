@@ -41,9 +41,7 @@ export function withFileStorageInferContentTypeOnRead(): PluginFn<IFileStorageAd
             return {
                 ...metadata,
                 contentType:
-                    metadata.contentType === null
-                        ? inferContentType(key)
-                        : metadata.contentType,
+                    metadata.contentType === null ? inferContentType(key) : metadata.contentType,
             };
         });
     };

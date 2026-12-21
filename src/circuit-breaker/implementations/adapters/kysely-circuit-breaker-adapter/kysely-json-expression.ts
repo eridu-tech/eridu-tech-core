@@ -33,13 +33,9 @@ export function resolveJsonTextExpression(
     isPostgres: boolean,
 ): RawBuilder<string | null> {
     if (isPostgres) {
-        return sql<
-            string | null
-        >`${sql.ref(column)} #>> ${sql.lit(toPostgresPath(path))}`;
+        return sql<string | null>`${sql.ref(column)} #>> ${sql.lit(toPostgresPath(path))}`;
     }
-    return sql<
-        string | null
-    >`json_extract(${sql.ref(column)}, ${sql.lit(toSqlitePath(path))})`;
+    return sql<string | null>`json_extract(${sql.ref(column)}, ${sql.lit(toSqlitePath(path))})`;
 }
 
 /**
@@ -57,9 +53,7 @@ export function resolveJsonNumberExpression(
             number | null
         >`(${sql.ref(column)} #>> ${sql.lit(toPostgresPath(path))})::numeric`;
     }
-    return sql<
-        number | null
-    >`json_extract(${sql.ref(column)}, ${sql.lit(toSqlitePath(path))})`;
+    return sql<number | null>`json_extract(${sql.ref(column)}, ${sql.lit(toSqlitePath(path))})`;
 }
 
 /**

@@ -3,10 +3,7 @@
  */
 
 import { FILE_CLASS_TAG } from "@/file-storage/implementations/derivables/file-storage/file.js";
-import {
-    isInternalSerdeIdentifiable,
-    UnexpectedError,
-} from "@/utilities/_module-exports.js";
+import { isInternalSerdeIdentifiable, UnexpectedError } from "@/utilities/_module-exports.js";
 
 import type {
     FileDownloadUrlSettings,
@@ -24,18 +21,12 @@ import type { ProxyFileStorageResolverSettings } from "@/file-storage/implementa
 export class ProxyFile<TAdapters extends string = string> implements IFile {
     #file: IFile | null = null;
 
-    readonly #settings: Pick<
-        Required<ProxyFileStorageResolverSettings<TAdapters>>,
-        "get"
-    >;
+    readonly #settings: Pick<Required<ProxyFileStorageResolverSettings<TAdapters>>, "get">;
     readonly #adapterName: TAdapters | undefined;
     readonly #resourceKey: string;
 
     constructor(
-        settings: Pick<
-            Required<ProxyFileStorageResolverSettings<TAdapters>>,
-            "get"
-        >,
+        settings: Pick<Required<ProxyFileStorageResolverSettings<TAdapters>>, "get">,
         adapterName: TAdapters | undefined,
         resourceKey: string,
     ) {
@@ -47,9 +38,7 @@ export class ProxyFile<TAdapters extends string = string> implements IFile {
     #getFile(): IFile {
         const fileStorageResolver = this.#settings.get();
         if (this.#file === null) {
-            this.#file = fileStorageResolver
-                .use(this.#adapterName)
-                .create(this.#resourceKey);
+            this.#file = fileStorageResolver.use(this.#adapterName).create(this.#resourceKey);
         }
         return this.#file;
     }
@@ -130,9 +119,7 @@ export class ProxyFile<TAdapters extends string = string> implements IFile {
         return this.#getFile().getPublicUrl();
     }
 
-    async getSignedDownloadUrl(
-        options?: FileDownloadUrlSettings,
-    ): Promise<string> {
+    async getSignedDownloadUrl(options?: FileDownloadUrlSettings): Promise<string> {
         return this.#getFile().getSignedDownloadUrl(options);
     }
 

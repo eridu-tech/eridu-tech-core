@@ -35,18 +35,12 @@ export type IEventBusListenableAdapter = {
     /**
      * The `addListener` method is used for adding {@link EventListenerFn | `EventListenerFn`} for certain `eventName`.
      */
-    addListener(
-        eventName: string,
-        listener: EventListenerFn<BaseEvent>,
-    ): Promise<void>;
+    addListener(eventName: string, listener: EventListenerFn<BaseEvent>): Promise<void>;
 
     /**
      * The `removeListener` method is used for removing {@link EventListenerFn | `EventListenerFn`} for certain `eventName`.
      */
-    removeListener(
-        eventName: string,
-        listener: EventListenerFn<BaseEvent>,
-    ): Promise<void>;
+    removeListener(eventName: string, listener: EventListenerFn<BaseEvent>): Promise<void>;
 };
 
 /**
@@ -56,5 +50,4 @@ export type IEventBusListenableAdapter = {
  * IMPORT_PATH: `"eridu-tech/event-bus/contracts"`
  * @group Contracts
  */
-export type IEventBusAdapter = IEventBusDispatcherAdapter &
-    IEventBusListenableAdapter;
+export type IEventBusAdapter = IEventBusDispatcherAdapter & IEventBusListenableAdapter;

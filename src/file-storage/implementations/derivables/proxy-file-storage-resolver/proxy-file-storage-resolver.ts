@@ -14,10 +14,7 @@ import type {
     WritableFileContent,
     WritableFileStream,
 } from "@/file-storage/contracts/_module-exports.js";
-import type {
-    OneOrMore,
-    ProxyResolverSettings,
-} from "@/utilities/_module-exports.js";
+import type { OneOrMore, ProxyResolverSettings } from "@/utilities/_module-exports.js";
 
 /**
  * Settings used to construct a {@link ProxyFileStorageResolver}.
@@ -27,9 +24,8 @@ import type {
  * IMPORT_PATH: `"eridu-tech/file-storage"`
  * @group Derivables
  */
-export type ProxyFileStorageResolverSettings<
-    TAdapters extends string = string,
-> = ProxyResolverSettings<IFileStorageResolver<TAdapters>>;
+export type ProxyFileStorageResolverSettings<TAdapters extends string = string> =
+    ProxyResolverSettings<IFileStorageResolver<TAdapters>>;
 
 /**
  * An {@link IFileStorageResolver} and {@link IFileStorage} that delegate to a
@@ -92,10 +88,7 @@ export class ProxyFileStorageResolver<
     getPublicUrl(key: string): Promise<string> {
         return this.use().getPublicUrl(key);
     }
-    getSignedDownloadUrl(
-        key: string,
-        settings?: FileDownloadUrlSettings,
-    ): Promise<string> {
+    getSignedDownloadUrl(key: string, settings?: FileDownloadUrlSettings): Promise<string> {
         return this.use().getSignedDownloadUrl(key, settings);
     }
     put(key: string, content: WritableFileContent): Promise<void> {
@@ -116,10 +109,7 @@ export class ProxyFileStorageResolver<
     moveOrFail(source: string, destination: string): Promise<void> {
         return this.use().moveOrFail(source, destination);
     }
-    getSignedUploadUrl(
-        key: string,
-        settings?: FileUploadUrlSettings,
-    ): Promise<string> {
+    getSignedUploadUrl(key: string, settings?: FileUploadUrlSettings): Promise<string> {
         return this.use().getSignedUploadUrl(key, settings);
     }
 

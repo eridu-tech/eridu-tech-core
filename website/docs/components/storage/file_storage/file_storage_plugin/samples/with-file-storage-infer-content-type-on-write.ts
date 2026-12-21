@@ -5,7 +5,4 @@ import { withFileStorageInferContentTypeOnWrite } from "eridu-tech/file-storage/
 const adapter = new MemoryFileStorageAdapter();
 
 // Apply the write content-type plugin to the adapter
-const contentTypeAdapter = withPlugin(
-    adapter,
-    withFileStorageInferContentTypeOnWrite(),
-);
+const contentTypeAdapter = withPlugin(adapter, withFileStorageInferContentTypeOnWrite());

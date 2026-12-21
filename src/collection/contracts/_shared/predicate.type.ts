@@ -15,46 +15,30 @@ export type PredicateFn<TInput, TCollection> = Invocable<
 /**
  * IMPORT_PATH: `"eridu-tech/collection/contracts"`
  */
-export type PredicateGuardFn<
-    TInput,
-    TCollection,
-    TOutput extends TInput = TInput,
-> = (item: TInput, index: number, collection: TCollection) => item is TOutput;
+export type PredicateGuardFn<TInput, TCollection, TOutput extends TInput = TInput> = (
+    item: TInput,
+    index: number,
+    collection: TCollection,
+) => item is TOutput;
 
 /**
  * IMPORT_PATH: `"eridu-tech/collection/contracts"`
  */
-export type PredicateGuardInvocableObject<
-    TInput,
-    TCollection,
-    TOutput extends TInput = TInput,
-> = {
-    invoke(
-        item: TInput,
-        index: number,
-        collection: TCollection,
-    ): item is TOutput;
+export type PredicateGuardInvocableObject<TInput, TCollection, TOutput extends TInput = TInput> = {
+    invoke(item: TInput, index: number, collection: TCollection): item is TOutput;
 };
 
 /**
  * IMPORT_PATH: `"eridu-tech/collection/contracts"`
  */
-export type PredicateGuardInvocable<
-    TInput,
-    TCollection,
-    TOutput extends TInput = TInput,
-> =
+export type PredicateGuardInvocable<TInput, TCollection, TOutput extends TInput = TInput> =
     | PredicateGuardFn<TInput, TCollection, TOutput>
     | PredicateGuardInvocableObject<TInput, TCollection, TOutput>;
 
 /**
  * IMPORT_PATH: `"eridu-tech/collection/contracts"`
  */
-export type PredicateInvocable<
-    TInput,
-    TCollection,
-    TOutput extends TInput = TInput,
-> =
+export type PredicateInvocable<TInput, TCollection, TOutput extends TInput = TInput> =
     | PredicateFn<TInput, TCollection>
     | PredicateGuardInvocable<TInput, TCollection, TOutput>;
 
@@ -69,10 +53,6 @@ export type AsyncPredicateInvocable<TInput, TCollection> = Invocable<
 /**
  * IMPORT_PATH: `"eridu-tech/collection/contracts"`
  */
-export type AsyncPredicate<
-    TInput,
-    TCollection,
-    TOutput extends TInput = TInput,
-> =
+export type AsyncPredicate<TInput, TCollection, TOutput extends TInput = TInput> =
     | AsyncPredicateInvocable<TInput, TCollection>
     | PredicateGuardInvocable<TInput, TCollection, TOutput>;

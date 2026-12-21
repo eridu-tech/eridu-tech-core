@@ -49,10 +49,7 @@ export type ITransaction<TClient> = {
  * IMPORT_PATH: `"eridu-tech/transaction-context/contracts"`
  * @group Contracts
  */
-export type ITransactionAdapter<
-    TClient = unknown,
-    TTransactionClient = TClient,
-> = {
+export type ITransactionAdapter<TClient = unknown, TTransactionClient = TClient> = {
     /**
      * The base client that operates outside of any transaction.
      */

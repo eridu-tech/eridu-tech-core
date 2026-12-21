@@ -3,9 +3,7 @@ import { Kysely } from "kysely";
 import { Tables, User } from "./tables";
 
 export class UserService {
-    constructor(
-        private readonly kysely: ITransactionConnection<Kysely<Tables>>,
-    ) {}
+    constructor(private readonly kysely: ITransactionConnection<Kysely<Tables>>) {}
 
     async get(userId: string): Promise<User | null> {
         const user = await this.kysely.current
@@ -17,9 +15,6 @@ export class UserService {
     }
 
     async delete(userId: string): Promise<void> {
-        await this.kysely.current
-            .deleteFrom("user")
-            .where("user.id", "=", userId)
-            .execute();
+        await this.kysely.current.deleteFrom("user").where("user.id", "=", userId).execute();
     }
 }

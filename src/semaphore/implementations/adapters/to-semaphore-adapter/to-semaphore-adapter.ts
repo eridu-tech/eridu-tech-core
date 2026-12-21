@@ -58,9 +58,7 @@ export class ToSemaphoreAdapter implements ISemaphoreAdapter {
     }
 
     async getState(key: string): Promise<ISemaphoreAdapterState | null> {
-        return ToSemaphoreAdapter.#toSemaphoreState(
-            await this.#adapter.getState(key),
-        );
+        return ToSemaphoreAdapter.#toSemaphoreState(await this.#adapter.getState(key));
     }
 
     removeByPrefix(prefix: string): Promise<void> {

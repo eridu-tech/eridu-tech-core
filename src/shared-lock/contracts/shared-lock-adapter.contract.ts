@@ -13,16 +13,16 @@ import type { ISharedLockFactory } from "@/shared-lock/contracts/shared-lock-fac
  * @group Contracts
  */
 export type IWriterLockAdapterState = {
-  /**
-   * The unique identifier of the entity that currently holds this writer lock.
-   */
-  owner: string;
+    /**
+     * The unique identifier of the entity that currently holds this writer lock.
+     */
+    owner: string;
 
-  /**
-   * The date and time when the writer lock expires and becomes available for others to acquire.
-   * null indicates an indefinite lock with no expiration.
-   */
-  expiration: Date | null;
+    /**
+     * The date and time when the writer lock expires and becomes available for others to acquire.
+     * null indicates an indefinite lock with no expiration.
+     */
+    expiration: Date | null;
 };
 
 /**
@@ -33,17 +33,17 @@ export type IWriterLockAdapterState = {
  * @group Contracts
  */
 export type IReaderSemaphoreAdapterState = {
-  /**
-   * Maximum number of concurrent reader slots available.
-   */
-  limit: number;
+    /**
+     * Maximum number of concurrent reader slots available.
+     */
+    limit: number;
 
-  /**
-   * A map of currently acquired reader slot IDs to their expiration dates.
-   * A null value indicates an indefinite slot with no expiration.
-   * Iteration order is not guaranteed and should not be relied upon.
-   */
-  acquiredSlots: Map<string, Date | null>;
+    /**
+     * A map of currently acquired reader slot IDs to their expiration dates.
+     * A null value indicates an indefinite slot with no expiration.
+     * Iteration order is not guaranteed and should not be relied upon.
+     */
+    acquiredSlots: Map<string, Date | null>;
 };
 
 /**
@@ -54,15 +54,15 @@ export type IReaderSemaphoreAdapterState = {
  * @group Contracts
  */
 export type ISharedLockAdapterState = {
-  /**
-   * The current state of the writer lock, or null if no writer lock exists or it has expired.
-   */
-  writer: IWriterLockAdapterState | null;
+    /**
+     * The current state of the writer lock, or null if no writer lock exists or it has expired.
+     */
+    writer: IWriterLockAdapterState | null;
 
-  /**
-   * The current state of the reader semaphore, or null if no reader semaphore exists or it has expired.
-   */
-  reader: IReaderSemaphoreAdapterState | null;
+    /**
+     * The current state of the reader semaphore, or null if no reader semaphore exists or it has expired.
+     */
+    reader: IReaderSemaphoreAdapterState | null;
 };
 
 /**
@@ -73,27 +73,27 @@ export type ISharedLockAdapterState = {
  * @group Contracts
  */
 export type SharedLockAcquireSettings = {
-  /**
-   * The unique identifier for this shared lock instance.
-   */
-  key: string;
+    /**
+     * The unique identifier for this shared lock instance.
+     */
+    key: string;
 
-  /**
-   * The unique identifier for the lock holder (typically a lock or slot ID).
-   * Used to track acquisition and prevent unauthorized release.
-   */
-  lockId: string;
+    /**
+     * The unique identifier for the lock holder (typically a lock or slot ID).
+     * Used to track acquisition and prevent unauthorized release.
+     */
+    lockId: string;
 
-  /**
-   * Maximum number of concurrent holders for this lock; for reader flows this limits concurrent readers.
-   */
-  limit: number;
+    /**
+     * Maximum number of concurrent holders for this lock; for reader flows this limits concurrent readers.
+     */
+    limit: number;
 
-  /**
-   * Expiration date for the acquired lock.
-   * `null` means the lock does not expire.
-   */
-  ttl: Date | null;
+    /**
+     * Expiration date for the acquired lock.
+     * `null` means the lock does not expire.
+     */
+    ttl: Date | null;
 };
 
 /**
@@ -105,97 +105,97 @@ export type SharedLockAcquireSettings = {
  * @group Contracts
  */
 export type ISharedLockAdapter = {
-  /**
-   * Attempts to acquire a writer lock for the specified key.
-   * Succeeds only if no non-expired writer lock exists and no non-expired reader slots are held.
-   *
-   * @param key - Unique identifier for the shared lock
-   * @param lockId - Unique identifier for this acquirer (becomes the owner)
-   * @param ttl - Expiration date for the lock, or null for an indefinite lock
-   *
-   * @returns Promise resolving to true if the writer lock was successfully acquired, false if already held by another owner
-   */
-  acquireWriter(key: string, lockId: string, ttl: Date | null): Promise<boolean>;
+    /**
+     * Attempts to acquire a writer lock for the specified key.
+     * Succeeds only if no non-expired writer lock exists and no non-expired reader slots are held.
+     *
+     * @param key - Unique identifier for the shared lock
+     * @param lockId - Unique identifier for this acquirer (becomes the owner)
+     * @param ttl - Expiration date for the lock, or null for an indefinite lock
+     *
+     * @returns Promise resolving to true if the writer lock was successfully acquired, false if already held by another owner
+     */
+    acquireWriter(key: string, lockId: string, ttl: Date | null): Promise<boolean>;
 
-  /**
-   * Releases a writer lock if owned by the specified lockId.
-   * Ownership verification prevents accidental release of locks held by others.
-   *
-   * @param key - Unique identifier for the shared lock
-   * @param lockId - Unique identifier of the lock owner
-   *
-   * @returns Promise resolving to true if the writer lock was successfully released, false if not owned by lockId or doesn't exist
-   */
-  releaseWriter(key: string, lockId: string): Promise<boolean>;
+    /**
+     * Releases a writer lock if owned by the specified lockId.
+     * Ownership verification prevents accidental release of locks held by others.
+     *
+     * @param key - Unique identifier for the shared lock
+     * @param lockId - Unique identifier of the lock owner
+     *
+     * @returns Promise resolving to true if the writer lock was successfully released, false if not owned by lockId or doesn't exist
+     */
+    releaseWriter(key: string, lockId: string): Promise<boolean>;
 
-  /**
-   * Refreshes (extends) the time-to-live of an existing writer lock.
-   * Only succeeds if all conditions are met: ownership matches, lock hasn't expired, and it's expirable.
-   *
-   * @param key - Unique identifier for the shared lock
-   * @param lockId - Unique identifier of the lock owner
-   * @param ttl - New expiration date to set
-   *
-   * @returns Promise resolving to true if refresh succeeded, false if the lock is unexpirable, expired, or not owned by lockId
-   */
-  refreshWriter(key: string, lockId: string, ttl: Date): Promise<boolean>;
+    /**
+     * Refreshes (extends) the time-to-live of an existing writer lock.
+     * Only succeeds if all conditions are met: ownership matches, lock hasn't expired, and it's expirable.
+     *
+     * @param key - Unique identifier for the shared lock
+     * @param lockId - Unique identifier of the lock owner
+     * @param ttl - New expiration date to set
+     *
+     * @returns Promise resolving to true if refresh succeeded, false if the lock is unexpirable, expired, or not owned by lockId
+     */
+    refreshWriter(key: string, lockId: string, ttl: Date): Promise<boolean>;
 
-  /**
-   * Attempts to acquire a reader slot in the shared lock.
-   * Succeeds only if no non-expired writer lock is held and the current number of acquired reader slots has not reached the limit.
-   *
-   * @param settings - Settings containing the context, key, lockId, limit, and ttl for the acquisition
-   *
-   * @returns Promise resolving to true if the reader slot was successfully acquired, false if the slot limit has been reached
-   */
-  acquireReader(settings: SharedLockAcquireSettings): Promise<boolean>;
+    /**
+     * Attempts to acquire a reader slot in the shared lock.
+     * Succeeds only if no non-expired writer lock is held and the current number of acquired reader slots has not reached the limit.
+     *
+     * @param settings - Settings containing the context, key, lockId, limit, and ttl for the acquisition
+     *
+     * @returns Promise resolving to true if the reader slot was successfully acquired, false if the slot limit has been reached
+     */
+    acquireReader(settings: SharedLockAcquireSettings): Promise<boolean>;
 
-  /**
-   * Releases a specific reader slot if it is currently acquired.
-   * Only the holder of the slot (identified by slotId) can release it.
-   *
-   * @param key - Unique identifier for the shared lock
-   * @param slotId - Unique identifier of the reader slot to release
-   *
-   * @returns Promise resolving to true if the reader slot was successfully released, false if the slot doesn't exist or is already released
-   */
-  releaseReader(key: string, slotId: string): Promise<boolean>;
+    /**
+     * Releases a specific reader slot if it is currently acquired.
+     * Only the holder of the slot (identified by slotId) can release it.
+     *
+     * @param key - Unique identifier for the shared lock
+     * @param slotId - Unique identifier of the reader slot to release
+     *
+     * @returns Promise resolving to true if the reader slot was successfully released, false if the slot doesn't exist or is already released
+     */
+    releaseReader(key: string, slotId: string): Promise<boolean>;
 
-  /**
-   * Refreshes (extends) the time-to-live of an existing reader slot.
-   * Only succeeds if all conditions are met: the slot exists, hasn't expired, and is expirable.
-   *
-   * @param key - Unique identifier for the shared lock
-   * @param slotId - Unique identifier of the reader slot to refresh
-   * @param ttl - New expiration date to set
-   *
-   * @returns Promise resolving to true if refresh succeeded, false if the slot is unexpirable, expired, or doesn't exist
-   */
-  refreshReader(key: string, slotId: string, ttl: Date): Promise<boolean>;
+    /**
+     * Refreshes (extends) the time-to-live of an existing reader slot.
+     * Only succeeds if all conditions are met: the slot exists, hasn't expired, and is expirable.
+     *
+     * @param key - Unique identifier for the shared lock
+     * @param slotId - Unique identifier of the reader slot to refresh
+     * @param ttl - New expiration date to set
+     *
+     * @returns Promise resolving to true if refresh succeeded, false if the slot is unexpirable, expired, or doesn't exist
+     */
+    refreshReader(key: string, slotId: string, ttl: Date): Promise<boolean>;
 
-  /**
-   * Forcibly releases both the writer lock and all reader slots regardless of ownership.
-   * Used for complete emergency cleanup of the shared lock.
-   *
-   * @param key - Unique identifier for the shared lock
-   *
-   * @returns Promise resolving to true if the shared lock existed and was fully released, false if the shared lock doesn't exist
-   */
-  forceRelease(key: string): Promise<boolean>;
+    /**
+     * Forcibly releases both the writer lock and all reader slots regardless of ownership.
+     * Used for complete emergency cleanup of the shared lock.
+     *
+     * @param key - Unique identifier for the shared lock
+     *
+     * @returns Promise resolving to true if the shared lock existed and was fully released, false if the shared lock doesn't exist
+     */
+    forceRelease(key: string): Promise<boolean>;
 
-  /**
-   * Retrieves the current state of a shared lock.
-   *
-   * @param key - Unique identifier for the shared lock
-   *
-   * @returns Promise resolving to the non-expired shared lock state if it exists; otherwise null for missing or expired shared locks
-   */
-  getState(key: string): Promise<ISharedLockAdapterState | null>;
+    /**
+     * Retrieves the current state of a shared lock.
+     *
+     * @param key - Unique identifier for the shared lock
+     *
+     * @returns Promise resolving to the non-expired shared lock state if it exists; otherwise null for missing or expired shared locks
+     */
+    getState(key: string): Promise<ISharedLockAdapterState | null>;
 
-  /**
-   * Removes every entry whose key starts with `prefix`.
-   *
-   * @param prefix - The key prefix to match.
-   */
-  removeByPrefix(prefix: string): Promise<void>;
+    /**
+     * Removes every entry whose key starts with `prefix`.
+     *
+     * @param prefix - The key prefix to match.
+     */
+    removeByPrefix(prefix: string): Promise<void>;
 };

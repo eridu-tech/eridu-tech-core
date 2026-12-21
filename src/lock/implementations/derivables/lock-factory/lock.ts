@@ -9,10 +9,7 @@ import {
     LOCK_STATE,
 } from "@/lock/contracts/_module-exports.js";
 import { TimeSpan } from "@/time-span/implementations/_module-exports.js";
-import {
-    OnStreamLifeCycle,
-    resolveLazyable,
-} from "@/utilities/_module-exports.js";
+import { OnStreamLifeCycle, resolveLazyable } from "@/utilities/_module-exports.js";
 
 import type {
     ILock,
@@ -23,10 +20,7 @@ import type {
     ILockUnavailableState,
 } from "@/lock/contracts/_module-exports.js";
 import type { ITimeSpan } from "@/time-span/contracts/_module-exports.js";
-import type {
-    AsyncLazy,
-    InternalSerdeIdentifiable,
-} from "@/utilities/_module-exports.js";
+import type { AsyncLazy, InternalSerdeIdentifiable } from "@/utilities/_module-exports.js";
 
 /**
  * @internal
@@ -79,14 +73,7 @@ export class Lock implements ILock, InternalSerdeIdentifiable {
     readonly #serializationId: string;
 
     constructor(settings: LockSettings) {
-        const {
-            adapter,
-            key,
-            lockId,
-            ttl,
-            serializationId,
-            defaultRefreshTime,
-        } = settings;
+        const { adapter, key, lockId, ttl, serializationId, defaultRefreshTime } = settings;
 
         this.#serializationId = serializationId;
         this.#adapter = adapter;
@@ -110,9 +97,7 @@ export class Lock implements ILock, InternalSerdeIdentifiable {
         return this.#serializationId;
     }
 
-    async runOrFail<TValue = void>(
-        asyncInvocable: AsyncLazy<TValue>,
-    ): Promise<TValue> {
+    async runOrFail<TValue = void>(asyncInvocable: AsyncLazy<TValue>): Promise<TValue> {
         await this.acquireOrFail();
         try {
             return await resolveLazyable(asyncInvocable);
@@ -157,10 +142,7 @@ export class Lock implements ILock, InternalSerdeIdentifiable {
     async releaseOrFail(): Promise<void> {
         const hasRelased = await this.release();
         if (!hasRelased) {
-            throw FailedReleaseLockError.create(
-                this.#internalKey,
-                this.#lockId,
-            );
+            throw FailedReleaseLockError.create(this.#internalKey, this.#lockId);
         }
     }
 
@@ -183,10 +165,7 @@ export class Lock implements ILock, InternalSerdeIdentifiable {
     async refreshOrFail(ttl?: ITimeSpan): Promise<void> {
         const hasRefreshed = await this.refresh(ttl);
         if (!hasRefreshed) {
-            throw FailedRefreshLockError.create(
-                this.#internalKey,
-                this.#lockId,
-            );
+            throw FailedRefreshLockError.create(this.#internalKey, this.#lockId);
         }
     }
 

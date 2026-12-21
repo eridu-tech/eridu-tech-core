@@ -39,9 +39,7 @@ export type GetOrAddCacheResolver<TAdapters extends string = string> = {
  * IMPORT_PATH: `"eridu-tech/cache/middlewares"`
  * @group Middlewares
  */
-export type WithCacheSettings<
-    TParameters extends Array<unknown> = Array<unknown>,
-> = {
+export type WithCacheSettings<TParameters extends Array<unknown> = Array<unknown>> = {
     /**
      * Time-to-live for the cached result. `null` means the entry never
      * expires; when omitted the cache default is used.
@@ -110,23 +108,18 @@ export type WitCacheResolver<TAdapters extends string = string> = {
 export function withCacheFactory<TAdapters extends string = string>(
     cache: GetOrAddCacheResolver<TAdapters>,
 ): WithCache & WitCacheResolver<TAdapters> {
-    const witCacheResolver: WitCacheResolver<TAdapters>["use"] = (
-        adapterName,
-    ) => {
+    const witCacheResolver: WitCacheResolver<TAdapters>["use"] = (adapterName) => {
         return (settings) => {
             const { key, ttl } = settings;
             return ({ next, args }) => {
-                return cache
-                    .use(adapterName)
-                    .getOrPut(callInvocable(key, args), next, {
-                        ttl,
-                    });
+                return cache.use(adapterName).getOrPut(callInvocable(key, args), next, {
+                    ttl,
+                });
             };
         };
     };
 
-    const middleware = witCacheResolver() as WithCache &
-        WitCacheResolver<TAdapters>;
+    const middleware = witCacheResolver() as WithCache & WitCacheResolver<TAdapters>;
     middleware.use = witCacheResolver;
     return middleware;
 }

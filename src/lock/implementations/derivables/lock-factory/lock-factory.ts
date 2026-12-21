@@ -25,11 +25,7 @@ import type {
 } from "@/lock/contracts/_module-exports.js";
 import type { ISerdeRegister } from "@/serde/contracts/_module-exports.js";
 import type { ITimeSpan } from "@/time-span/contracts/_module-exports.js";
-import type {
-    OneOrMore,
-    Invocable,
-    IInitizable,
-} from "@/utilities/_module-exports.js";
+import type { OneOrMore, Invocable, IInitizable } from "@/utilities/_module-exports.js";
 
 /**
  * Base configuration shared by all `LockFactory` variants.
@@ -140,21 +136,15 @@ export class LockFactory implements ILockFactory, IInitizable {
         this.#serde = serde;
         this.#defaultRefreshTime = TimeSpan.fromTimeSpan(defaultRefreshTime);
         this.#creatLockId = createLockId;
-        this.#defaultTtl =
-            defaultTtl === null ? null : TimeSpan.fromTimeSpan(defaultTtl);
-        this.#serializationId = resolveSerializationId(
-            serializationId,
-            adapter,
-        );
+        this.#defaultTtl = defaultTtl === null ? null : TimeSpan.fromTimeSpan(defaultTtl);
+        this.#serializationId = resolveSerializationId(serializationId, adapter);
 
         this.#adapter = withPlugin(
             {
-                acquire: (key, lockId, ttl) =>
-                    adapter.acquire(key, lockId, ttl),
+                acquire: (key, lockId, ttl) => adapter.acquire(key, lockId, ttl),
                 release: (key, lockId) => adapter.release(key, lockId),
                 forceRelease: (key) => adapter.forceRelease(key),
-                refresh: (key, lockId, ttl) =>
-                    adapter.refresh(key, lockId, ttl),
+                refresh: (key, lockId, ttl) => adapter.refresh(key, lockId, ttl),
                 getState: (key) => adapter.getState(key),
                 removeByPrefix: (prefix) => adapter.removeByPrefix(prefix),
             },
@@ -174,10 +164,7 @@ export class LockFactory implements ILockFactory, IInitizable {
     }
 
     create(key: string, settings: LockFactoryCreateSettings = {}): ILock {
-        const {
-            ttl = this.#defaultTtl,
-            lockId = callInvocable(this.#creatLockId),
-        } = settings;
+        const { ttl = this.#defaultTtl, lockId = callInvocable(this.#creatLockId) } = settings;
 
         return new Lock({
             adapter: this.#adapter,

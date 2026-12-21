@@ -10,17 +10,13 @@ import type { ICollection } from "@/collection/contracts/_module-exports.js";
 export class SplitIterable<TInput> implements Iterable<ICollection<TInput>> {
     #collection: ICollection<TInput>;
     #chunkAmount: number;
-    #makeCollection: <TInput_>(
-        iterable: Iterable<TInput_>,
-    ) => ICollection<TInput_>;
+    #makeCollection: <TInput_>(iterable: Iterable<TInput_>) => ICollection<TInput_>;
 
     constructor(
         collection: ICollection<TInput>,
         chunkAmount: number,
 
-        makeCollection: <TInput_>(
-            iterable: Iterable<TInput_>,
-        ) => ICollection<TInput_>,
+        makeCollection: <TInput_>(iterable: Iterable<TInput_>) => ICollection<TInput_>,
     ) {
         this.#collection = collection;
         this.#chunkAmount = chunkAmount;

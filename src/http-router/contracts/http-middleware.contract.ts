@@ -4,11 +4,7 @@
 
 import type { HttpHandlerArgs } from "@/http-router/contracts/http-handler.contract.js";
 import type { IHttpRes } from "@/http-router/contracts/http-res.contract.js";
-import type {
-    IInvocableObject,
-    InvocableFn,
-    Promisable,
-} from "@/utilities/_module-exports.js";
+import type { IInvocableObject, InvocableFn, Promisable } from "@/utilities/_module-exports.js";
 
 /**
  * The next function in the middleware chain.
@@ -54,10 +50,7 @@ export type IHttpMiddlewareObject = IInvocableObject<
  * IMPORT_PATH: `"eridu-tech/http-router/contracts"`
  * @group Contracts
  */
-export type HttpMiddlewareFn = InvocableFn<
-    [args: HttpMiddlewareArgs],
-    Promisable<IHttpRes>
->;
+export type HttpMiddlewareFn = InvocableFn<[args: HttpMiddlewareArgs], Promisable<IHttpRes>>;
 
 /**
  * A union of all middleware forms: a function or an invocable object.
@@ -80,8 +73,6 @@ export type HttpMiddleware = HttpMiddlewareFn | IHttpMiddlewareObject;
  * IMPORT_PATH: `"eridu-tech/http-router/contracts"`
  * @group Contracts
  */
-export function defineHttpMiddleware(
-    middleware: HttpMiddleware,
-): HttpMiddleware {
+export function defineHttpMiddleware(middleware: HttpMiddleware): HttpMiddleware {
     return middleware;
 }

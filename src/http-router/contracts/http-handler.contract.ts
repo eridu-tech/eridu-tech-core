@@ -4,11 +4,7 @@
 
 import type { IHttpReq } from "@/http-router/contracts/http-req.contract.js";
 import type { IHttpRes } from "@/http-router/contracts/http-res.contract.js";
-import type {
-    IInvocableObject,
-    InvocableFn,
-    Promisable,
-} from "@/utilities/_module-exports.js";
+import type { IInvocableObject, InvocableFn, Promisable } from "@/utilities/_module-exports.js";
 
 /**
  * The arguments passed to a request handler function or object.
@@ -31,10 +27,7 @@ export type HttpHandlerArgs = {
  * IMPORT_PATH: `"eridu-tech/http-router/contracts"`
  * @group Contracts
  */
-export type IHttpHandlerObject = IInvocableObject<
-    [args: HttpHandlerArgs],
-    Promisable<IHttpRes>
->;
+export type IHttpHandlerObject = IInvocableObject<[args: HttpHandlerArgs], Promisable<IHttpRes>>;
 
 /**
  * A function that handles an HTTP request.
@@ -43,10 +36,7 @@ export type IHttpHandlerObject = IInvocableObject<
  * IMPORT_PATH: `"eridu-tech/http-router/contracts"`
  * @group Contracts
  */
-export type HttpHandlerFn = InvocableFn<
-    [args: HttpHandlerArgs],
-    Promisable<IHttpRes>
->;
+export type HttpHandlerFn = InvocableFn<[args: HttpHandlerArgs], Promisable<IHttpRes>>;
 
 /**
  * A union of all handler forms: a function or an invocable object.

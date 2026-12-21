@@ -1,10 +1,7 @@
 /**
  * @module HttpRouter
  */
-import type {
-    HttpMiddleware,
-    IHttpEndpoint,
-} from "@/http-router/contracts/_module-exports.js";
+import type { HttpMiddleware, IHttpEndpoint } from "@/http-router/contracts/_module-exports.js";
 
 /**
  * IMPORT_PATH: `"eridu-tech/http-router"`

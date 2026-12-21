@@ -4,11 +4,7 @@
 
 import { EventBusResolver } from "@/event-bus/implementations/derivables/event-bus-resolver/_module.js";
 
-import type {
-    DiToken,
-    EnhancerSetting,
-    ProviderFactory,
-} from "@/di/contracts/_module-exports.js";
+import type { DiToken, EnhancerSetting, ProviderFactory } from "@/di/contracts/_module-exports.js";
 import type { IEventBusAdapter } from "@/event-bus/contracts/_module-exports.js";
 import type { EventBusResolverSettings } from "@/event-bus/implementations/derivables/event-bus-resolver/_module.js";
 
@@ -35,9 +31,9 @@ export type EventBusAdapterTokens<TAdapters extends string = string> = Partial<
  * IMPORT_PATH: `"eridu-tech/event-bus"`
  * @group Derivables
  */
-export type EventBusResolverProviderSettings<
-    TAdapters extends string = string,
-> = EnhancerSetting<EventBusResolver<TAdapters>> &
+export type EventBusResolverProviderSettings<TAdapters extends string = string> = EnhancerSetting<
+    EventBusResolver<TAdapters>
+> &
     Omit<EventBusResolverSettings<TAdapters>, "adapters"> & {
         /**
          * Named registry of event-bus adapter tokens.

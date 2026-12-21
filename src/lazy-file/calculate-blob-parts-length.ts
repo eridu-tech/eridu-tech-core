@@ -18,11 +18,8 @@ export function calculateBlobPartsLength(content: Array<BlobPart>): number {
         } else if (blobPart instanceof ArrayBuffer) {
             byteSize += new Uint8Array(blobPart).byteLength;
         } else {
-            byteSize += new Uint8Array(
-                blobPart.buffer,
-                blobPart.byteOffset,
-                blobPart.byteLength,
-            ).byteLength;
+            byteSize += new Uint8Array(blobPart.buffer, blobPart.byteOffset, blobPart.byteLength)
+                .byteLength;
         }
     }
     return byteSize;

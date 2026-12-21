@@ -19,9 +19,7 @@ import type { IRateLimiterAdapter } from "@/rate-limiter/contracts/_module-expor
  * IMPORT_PATH: `"eridu-tech/rate-limiter/plugins"`
  * @group Plugins
  */
-export function withRateLimiterPrefix(
-    prefix: string,
-): PluginFn<IRateLimiterAdapter> {
+export function withRateLimiterPrefix(prefix: string): PluginFn<IRateLimiterAdapter> {
     function withPrefix(key: string): string {
         return prefix + key;
     }
@@ -35,12 +33,8 @@ export function withRateLimiterPrefix(
         enhance(instance, "updateState", ({ args: [key, ...rest], next }) => {
             return next([withPrefix(key), ...rest]);
         });
-        enhance(
-            instance,
-            "removeByPrefix",
-            ({ args: [key, ...rest], next }) => {
-                return next([withPrefix(key), ...rest]);
-            },
-        );
+        enhance(instance, "removeByPrefix", ({ args: [key, ...rest], next }) => {
+            return next([withPrefix(key), ...rest]);
+        });
     };
 }

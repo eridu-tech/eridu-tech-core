@@ -3,15 +3,7 @@
  */
 
 import { createReadStream, createWriteStream, statSync } from "node:fs";
-import {
-    stat,
-    writeFile,
-    readFile,
-    copyFile,
-    mkdir,
-    rm,
-    readdir,
-} from "node:fs/promises";
+import { stat, writeFile, readFile, copyFile, mkdir, rm, readdir } from "node:fs/promises";
 import { join, normalize, relative } from "node:path";
 import { pipeline } from "node:stream/promises";
 import { fileURLToPath } from "node:url";
@@ -29,10 +21,7 @@ import type {
     WritableFileAdapterContent,
     WritableFileAdapterStream,
 } from "@/file-storage/contracts/_module-exports.js";
-import type {
-    IAsyncDeinitizable,
-    IAsyncInitizable,
-} from "@/utilities/_module-exports.js";
+import type { IAsyncDeinitizable, IAsyncInitizable } from "@/utilities/_module-exports.js";
 
 /**
  * Configuration for `FsFileStorageAdapter`.
@@ -180,9 +169,7 @@ export class FsFileStorageAdapter
     }
 
     #toDirectoryPath(key: string): string {
-        return normalize(
-            join(this.#location, this.#keyPathMapper.toDirectoryPath(key)),
-        );
+        return normalize(join(this.#location, this.#keyPathMapper.toDirectoryPath(key)));
     }
 
     async exists(key: string): Promise<boolean> {
@@ -236,10 +223,7 @@ export class FsFileStorageAdapter
         await writeFile(this.#toPath(key), content.data);
     }
 
-    async putStream(
-        key: string,
-        stream: WritableFileAdapterStream,
-    ): Promise<void> {
+    async putStream(key: string, stream: WritableFileAdapterStream): Promise<void> {
         await mkdir(this.#toDirectoryPath(key), {
             recursive: true,
         });
@@ -318,9 +302,7 @@ export class FsFileStorageAdapter
             return;
         }
 
-        for await (const path of new FsRecursiveFileWalker(
-            normalize(this.#location),
-        )) {
+        for await (const path of new FsRecursiveFileWalker(normalize(this.#location))) {
             if (!this.#pathStartsWithPrefix(path, prefix)) {
                 continue;
             }

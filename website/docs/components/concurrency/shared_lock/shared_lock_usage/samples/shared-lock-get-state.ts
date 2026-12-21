@@ -27,9 +27,7 @@ if (state.type === SHARED_LOCK_STATE.READER_UNACQUIRED) {
 }
 
 if (state.type === SHARED_LOCK_STATE.WRITER_UNAVAILABLE) {
-    console.log(
-        "The shared-lock is in writer mode and is acquired by different owner",
-    );
+    console.log("The shared-lock is in writer mode and is acquired by different owner");
 }
 
 if (state.type === SHARED_LOCK_STATE.WRITER_ACQUIRED) {

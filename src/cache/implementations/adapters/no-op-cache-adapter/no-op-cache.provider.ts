@@ -27,9 +27,7 @@ export type NoOpCacheExports<TType = unknown> = {
  * IMPORT_PATH: `"eridu-tech/cache/no-op-cache-adapter"`
  * @group Implementations
  */
-export function noOpCacheProvider<TType = unknown>(): ProviderFactory<
-    NoOpCacheExports<TType>
-> {
+export function noOpCacheProvider<TType = unknown>(): ProviderFactory<NoOpCacheExports<TType>> {
     return (container) => {
         return {
             noOpCache: container.registerValue({

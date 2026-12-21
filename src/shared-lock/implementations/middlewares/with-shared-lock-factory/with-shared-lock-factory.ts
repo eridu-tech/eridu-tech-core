@@ -7,10 +7,7 @@ import { v4 } from "uuid";
 import { callInvocable } from "@/utilities/_module-exports.js";
 
 import type { MiddlewareFn } from "@/middleware/contracts/_module-exports.js";
-import type {
-    ISharedLock,
-    ISharedLockFactory,
-} from "@/shared-lock/contracts/_module-exports.js";
+import type { ISharedLock, ISharedLockFactory } from "@/shared-lock/contracts/_module-exports.js";
 import type { ITimeSpan } from "@/time-span/contracts/_module-exports.js";
 import type { Invocable } from "@/utilities/_module-exports.js";
 
@@ -32,8 +29,7 @@ export const SHARED_LOCK_WHEN = {
  * @see {@link SHARED_LOCK_WHEN}
  * @group Middlewares
  */
-export type SharedLockWhenSetting =
-    (typeof SHARED_LOCK_WHEN)[keyof typeof SHARED_LOCK_WHEN];
+export type SharedLockWhenSetting = (typeof SHARED_LOCK_WHEN)[keyof typeof SHARED_LOCK_WHEN];
 
 /**
  * Minimal resolver contract required by {@link withSharedLockFactory}.
@@ -69,9 +65,7 @@ export type CreateSharedLockResolver<TAdapters extends string = string> = {
  * IMPORT_PATH: `"eridu-tech/shared-lock/middlewares"`
  * @group Middlewares
  */
-export type WithSharedLockFactorySettings<
-    TParameters extends Array<unknown> = Array<unknown>,
-> = {
+export type WithSharedLockFactorySettings<TParameters extends Array<unknown> = Array<unknown>> = {
     /**
      *  A function that produces the lock key from the wrapped
      * function's arguments. All consumers using the same key share the same
@@ -179,13 +173,10 @@ export type WithSharedLockResolver<TAdapters extends string = string> = {
 export function withSharedLockFactory<TAdapters extends string = string>(
     sharedLockFactoryResolver: CreateSharedLockResolver<TAdapters>,
 ): WithSharedLock & WithSharedLockResolver<TAdapters> {
-    const withSharedLockResolver: WithSharedLockResolver<TAdapters>["use"] = (
-        adapterName,
-    ) => {
+    const withSharedLockResolver: WithSharedLockResolver<TAdapters>["use"] = (adapterName) => {
         return (settings) => {
             const { key, lockId = () => v4(), when, ...rest } = settings;
-            const sharedLockFactory =
-                sharedLockFactoryResolver.use(adapterName);
+            const sharedLockFactory = sharedLockFactoryResolver.use(adapterName);
             return ({ next, args }) => {
                 if (when === SHARED_LOCK_WHEN.READER) {
                     return sharedLockFactory

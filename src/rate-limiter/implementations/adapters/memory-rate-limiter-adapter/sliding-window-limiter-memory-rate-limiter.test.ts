@@ -6,23 +6,23 @@ import { slidingWindowLimiterTestSuite } from "@/rate-limiter/implementations/te
 import type { IRateLimiterAdapter } from "@/rate-limiter/contracts/_module-exports.js";
 
 describe(
-  "sliding-window-limiter class: MemoryRateLimiterAdapter",
-  { tags: ["Memory", "Adapters", "Implementations", "RateLimiter"] },
-  () => {
-    let adapter: IRateLimiterAdapter;
-    beforeEach(() => {
-      adapter = new MemoryRateLimiterAdapter({
-        backoffPolicy: slidingWindowLimiterTestSuite.backoffPolicySettings,
-        rateLimiterPolicy: slidingWindowLimiterTestSuite.rateLimiterPolicySettings,
-      });
-    });
+    "sliding-window-limiter class: MemoryRateLimiterAdapter",
+    { tags: ["Memory", "Adapters", "Implementations", "RateLimiter"] },
+    () => {
+        let adapter: IRateLimiterAdapter;
+        beforeEach(() => {
+            adapter = new MemoryRateLimiterAdapter({
+                backoffPolicy: slidingWindowLimiterTestSuite.backoffPolicySettings,
+                rateLimiterPolicy: slidingWindowLimiterTestSuite.rateLimiterPolicySettings,
+            });
+        });
 
-    slidingWindowLimiterTestSuite({
-      createAdapter: () => adapter,
-      beforeEach,
-      describe,
-      expect,
-      test,
-    });
-  },
+        slidingWindowLimiterTestSuite({
+            createAdapter: () => adapter,
+            beforeEach,
+            describe,
+            expect,
+            test,
+        });
+    },
 );

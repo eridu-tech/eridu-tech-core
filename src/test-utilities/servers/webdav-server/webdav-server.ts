@@ -96,28 +96,19 @@ users:
     }
 
     async init(): Promise<void> {
-        this.#startedContainer = await new GenericContainer(
-            WebdavServer.#WEBDAV_IMAGE,
-        )
-            .withCopyContentToContainer([
-                { content: this.#getConfig(), target: "/config.yml" },
-            ])
+        this.#startedContainer = await new GenericContainer(WebdavServer.#WEBDAV_IMAGE)
+            .withCopyContentToContainer([{ content: this.#getConfig(), target: "/config.yml" }])
             .withEnvironment(this.#settings.env)
             .withTmpFs({ [this.#settings.DIRECTORY]: "rw" })
             .withExposedPorts(this.#settings.PORT)
             .withCommand(["-c", "/config.yml"])
             .withWaitStrategy(
                 Wait.forHttp("/", this.#settings.PORT)
-                    .withBasicCredentials(
-                        this.#settings.USER_NAME,
-                        this.#settings.USER_PASS,
-                    )
+                    .withBasicCredentials(this.#settings.USER_NAME, this.#settings.USER_PASS)
                     .forStatusCodeMatching((statusCode) => {
                         return statusCode >= 200 && statusCode < 300;
                     })
-                    .withStartupTimeout(
-                        this.#settings.startupTimeout.toMilliseconds(),
-                    ),
+                    .withStartupTimeout(this.#settings.startupTimeout.toMilliseconds()),
             )
             .start();
     }

@@ -30,8 +30,7 @@ import type {
  * IMPORT_PATH: `"eridu-tech/execution-context"`
  * @group Derivables
  */
-export type ProxyExecutionContextSettings =
-    ProxyResolverSettings<IExecutionContext>;
+export type ProxyExecutionContextSettings = ProxyResolverSettings<IExecutionContext>;
 
 /**
  * Execution context proxy that delegates to a context resolved via `get`.
@@ -109,10 +108,7 @@ export class ProxyExecutionContext implements IExecutionContext {
         return this.#resolve().get(token);
     }
 
-    getOr<TValue>(
-        token: ContextToken<TValue>,
-        defaultValue: Lazyable<TValue>,
-    ): TValue {
+    getOr<TValue>(token: ContextToken<TValue>, defaultValue: Lazyable<TValue>): TValue {
         return this.#resolve().getOr(token, defaultValue);
     }
 
@@ -128,24 +124,15 @@ export class ProxyExecutionContext implements IExecutionContext {
         this.#resolve().put(token, value);
     }
 
-    putIncrement(
-        token: ContextToken<number>,
-        settings?: PutIncrementSettings,
-    ): void {
+    putIncrement(token: ContextToken<number>, settings?: PutIncrementSettings): void {
         this.#resolve().putIncrement(token, settings);
     }
 
-    putDecrement(
-        token: ContextToken<number>,
-        settings?: PutDecrementSettings,
-    ): void {
+    putDecrement(token: ContextToken<number>, settings?: PutDecrementSettings): void {
         this.#resolve().putDecrement(token, settings);
     }
 
-    putPush<TValue>(
-        token: ContextToken<Array<TValue>>,
-        ...values: Array<NoInfer<TValue>>
-    ): void {
+    putPush<TValue>(token: ContextToken<Array<TValue>>, ...values: Array<NoInfer<TValue>>): void {
         this.#resolve().putPush(token, ...values);
     }
 
@@ -153,17 +140,11 @@ export class ProxyExecutionContext implements IExecutionContext {
         this.#resolve().update(token, value);
     }
 
-    updateIncrement(
-        token: ContextToken<number>,
-        settings?: IncrementSettings,
-    ): void {
+    updateIncrement(token: ContextToken<number>, settings?: IncrementSettings): void {
         this.#resolve().updateIncrement(token, settings);
     }
 
-    updateDecrement(
-        token: ContextToken<number>,
-        settings?: DecrementSettings,
-    ): void {
+    updateDecrement(token: ContextToken<number>, settings?: DecrementSettings): void {
         this.#resolve().updateDecrement(token, settings);
     }
 

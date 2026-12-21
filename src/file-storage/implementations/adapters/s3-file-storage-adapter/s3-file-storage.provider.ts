@@ -19,10 +19,9 @@ import type { S3FileStorageAdapterSettings } from "@/file-storage/implementation
  * IMPORT_PATH: `"eridu-tech/file-storage/s3-file-storage-adapter"`
  * @group Implementations
  */
-export type S3FileStorageProviderSettings =
-    EnhancerSetting<S3FileStorageAdapter> &
-        ToTokenDeps<Pick<S3FileStorageAdapterSettings, "client">> &
-        Omit<S3FileStorageAdapterSettings, "client">;
+export type S3FileStorageProviderSettings = EnhancerSetting<S3FileStorageAdapter> &
+    ToTokenDeps<Pick<S3FileStorageAdapterSettings, "client">> &
+    Omit<S3FileStorageAdapterSettings, "client">;
 
 /**
  * The tokens exposed by {@link s3FileStorageProvider}.

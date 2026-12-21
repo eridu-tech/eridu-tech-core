@@ -17,10 +17,7 @@ import type {
  * IMPORT_PATH: `"eridu-tech/transaction-context/middlewares"`
  * @group Middlewares
  */
-export type BeforeCommitTransactionHooks = Pick<
-    ITransactionHooks,
-    "beforeCommit"
->;
+export type BeforeCommitTransactionHooks = Pick<ITransactionHooks, "beforeCommit">;
 
 /**
  * Creates a middleware factory that runs the wrapped function before the active
@@ -40,9 +37,7 @@ export type BeforeCommitTransactionHooks = Pick<
  * IMPORT_PATH: `"eridu-tech/transaction-context/middlewares"`
  * @group Middlewares
  */
-export function withBeforeCommitFactory(
-    transactionContext: BeforeCommitTransactionHooks,
-) {
+export function withBeforeCommitFactory(transactionContext: BeforeCommitTransactionHooks) {
     return <TParameters extends Array<unknown>>(
         settings: TransactionHookSettings = {},
     ): MiddlewareFn<TParameters, Promise<void>> => {

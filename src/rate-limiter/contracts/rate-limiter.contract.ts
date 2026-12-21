@@ -16,23 +16,23 @@ import type { AsyncLazy } from "@/utilities/_module-exports.js";
  * @group Contracts
  */
 export type IRateLimiterStateMethods = {
-  /**
-   * Reads the current state without recording an attempt.
-   *
-   * @returns The current state: allowed, blocked or expired
-   * @throws {UnableToGetStateRateLimiterError} When the adapter fails unexpectedly
-   */
-  getState(): Promise<RateLimiterState>;
+    /**
+     * Reads the current state without recording an attempt.
+     *
+     * @returns The current state: allowed, blocked or expired
+     * @throws {UnableToGetStateRateLimiterError} When the adapter fails unexpectedly
+     */
+    getState(): Promise<RateLimiterState>;
 
-  /**
-   * Identifier of the quota this instance uses; instances sharing a key share the quota.
-   */
-  readonly key: string;
+    /**
+     * Identifier of the quota this instance uses; instances sharing a key share the quota.
+     */
+    readonly key: string;
 
-  /**
-   * Maximum attempts allowed per rate limiter window.
-   */
-  readonly limit: number;
+    /**
+     * Maximum attempts allowed per rate limiter window.
+     */
+    readonly limit: number;
 };
 
 /**
@@ -42,23 +42,23 @@ export type IRateLimiterStateMethods = {
  * @group Contracts
  */
 export type IRateLimiter = IRateLimiterStateMethods & {
-  /**
-   * Runs `asyncInvocable` when the rate limiter allows it.
-   * Depending on how the limiter was created, the attempt is recorded before running
-   * or only when the call throws.
-   *
-   * @template TValue - Value produced by `asyncInvocable`
-   * @param asyncInvocable - Work to run when the attempt is allowed
-   * @returns The value returned by `asyncInvocable`
-   * @throws {BlockedRateLimiterError} When the limit is reached
-   * @throws {UnableToUpdateStateRateLimiterError} When the adapter fails unexpectedly
-   */
-  runOrFail<TValue = void>(asyncInvocable: AsyncLazy<TValue>): Promise<TValue>;
+    /**
+     * Runs `asyncInvocable` when the rate limiter allows it.
+     * Depending on how the limiter was created, the attempt is recorded before running
+     * or only when the call throws.
+     *
+     * @template TValue - Value produced by `asyncInvocable`
+     * @param asyncInvocable - Work to run when the attempt is allowed
+     * @returns The value returned by `asyncInvocable`
+     * @throws {BlockedRateLimiterError} When the limit is reached
+     * @throws {UnableToUpdateStateRateLimiterError} When the adapter fails unexpectedly
+     */
+    runOrFail<TValue = void>(asyncInvocable: AsyncLazy<TValue>): Promise<TValue>;
 
-  /**
-   * Removes the stored state, giving the key a fresh quota.
-   *
-   * @throws {UnableToResetRateLimiterError} When the adapter fails unexpectedly
-   */
-  reset(): Promise<void>;
+    /**
+     * Removes the stored state, giving the key a fresh quota.
+     *
+     * @throws {UnableToResetRateLimiterError} When the adapter fails unexpectedly
+     */
+    reset(): Promise<void>;
 };

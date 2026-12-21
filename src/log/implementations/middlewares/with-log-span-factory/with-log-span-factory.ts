@@ -82,9 +82,7 @@ export type WithLogSpanResolver<TTransports extends string = string> = {
 export function withLogSpanFactory<TTransports extends string = string>(
     logResolver: LogSpanResolver<TTransports>,
 ): WithLogSpan & WithLogSpanResolver<TTransports> {
-    const withLogSpanResolver: WithLogSpanResolver<TTransports>["use"] = (
-        transportName,
-    ) => {
+    const withLogSpanResolver: WithLogSpanResolver<TTransports>["use"] = (transportName) => {
         return (name) => {
             return ({ next }) => {
                 return logResolver.use(transportName).run(next, {
@@ -94,8 +92,7 @@ export function withLogSpanFactory<TTransports extends string = string>(
         };
     };
 
-    const middleware = withLogSpanResolver() as WithLogSpan &
-        WithLogSpanResolver<TTransports>;
+    const middleware = withLogSpanResolver() as WithLogSpan & WithLogSpanResolver<TTransports>;
     middleware.use = withLogSpanResolver;
     return middleware;
 }

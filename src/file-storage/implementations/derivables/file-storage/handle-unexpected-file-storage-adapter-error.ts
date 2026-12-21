@@ -55,34 +55,20 @@ export function handleUnexpectedFileStorageAdapterError(): PluginFn<ISignedFileS
                 throw UnableToGetPublicUrlFileError.create(key, cause);
             }
         });
-        enhance(
-            instance,
-            "getSignedDownloadUrl",
-            async ({ args: [key], next }) => {
-                try {
-                    return await next();
-                } catch (cause) {
-                    throw UnableToGetSignedDownloadUrlFileError.create(
-                        key,
-                        cause,
-                    );
-                }
-            },
-        );
-        enhance(
-            instance,
-            "getSignedUploadUrl",
-            async ({ args: [key], next }) => {
-                try {
-                    return await next();
-                } catch (cause) {
-                    throw UnableToGetSignedUploadUrlFileError.create(
-                        key,
-                        cause,
-                    );
-                }
-            },
-        );
+        enhance(instance, "getSignedDownloadUrl", async ({ args: [key], next }) => {
+            try {
+                return await next();
+            } catch (cause) {
+                throw UnableToGetSignedDownloadUrlFileError.create(key, cause);
+            }
+        });
+        enhance(instance, "getSignedUploadUrl", async ({ args: [key], next }) => {
+            try {
+                return await next();
+            } catch (cause) {
+                throw UnableToGetSignedUploadUrlFileError.create(key, cause);
+            }
+        });
         enhance(instance, "exists", async ({ args: [key], next }) => {
             try {
                 return await next();
@@ -127,36 +113,20 @@ export function handleUnexpectedFileStorageAdapterError(): PluginFn<ISignedFileS
                 throw UnableToPutStreamFileError.create(key, cause);
             }
         });
-        enhance(
-            instance,
-            "copy",
-            async ({ args: [source, destination], next }) => {
-                try {
-                    return await next();
-                } catch (cause) {
-                    throw UnableToCopyFileError.create(
-                        source,
-                        destination,
-                        cause,
-                    );
-                }
-            },
-        );
-        enhance(
-            instance,
-            "move",
-            async ({ args: [source, destination], next }) => {
-                try {
-                    return await next();
-                } catch (cause) {
-                    throw UnableToMoveFileError.create(
-                        source,
-                        destination,
-                        cause,
-                    );
-                }
-            },
-        );
+        enhance(instance, "copy", async ({ args: [source, destination], next }) => {
+            try {
+                return await next();
+            } catch (cause) {
+                throw UnableToCopyFileError.create(source, destination, cause);
+            }
+        });
+        enhance(instance, "move", async ({ args: [source, destination], next }) => {
+            try {
+                return await next();
+            } catch (cause) {
+                throw UnableToMoveFileError.create(source, destination, cause);
+            }
+        });
         enhance(instance, "removeMany", async ({ args: [keys], next }) => {
             try {
                 await next();
@@ -165,17 +135,13 @@ export function handleUnexpectedFileStorageAdapterError(): PluginFn<ISignedFileS
                 throw UnableToRemoveManyFileError.create(keys, cause);
             }
         });
-        enhance(
-            instance,
-            "removeByPrefix",
-            async ({ args: [prefix], next }) => {
-                try {
-                    await next();
-                    return;
-                } catch (cause) {
-                    throw UnableToRemoveByPrefixFileError.create(prefix, cause);
-                }
-            },
-        );
+        enhance(instance, "removeByPrefix", async ({ args: [prefix], next }) => {
+            try {
+                await next();
+                return;
+            } catch (cause) {
+                throw UnableToRemoveByPrefixFileError.create(prefix, cause);
+            }
+        });
     };
 }

@@ -58,10 +58,7 @@ class KyselyTableNameTransformer extends OperationNodeTransformer {
         }
 
         const resolvedTableName = this.#tableNames[currentTableName];
-        if (
-            resolvedTableName === undefined ||
-            resolvedTableName === currentTableName
-        ) {
+        if (resolvedTableName === undefined || resolvedTableName === currentTableName) {
             return super.transformTable(node);
         }
 
@@ -98,9 +95,7 @@ export class WithKyselyTableName implements KyselyPlugin {
         return transformer.transformNode(args.node, args.queryId);
     }
 
-    transformResult(
-        args: PluginTransformResultArgs,
-    ): Promise<QueryResult<UnknownRow>> {
+    transformResult(args: PluginTransformResultArgs): Promise<QueryResult<UnknownRow>> {
         return Promise.resolve(args.result);
     }
 }

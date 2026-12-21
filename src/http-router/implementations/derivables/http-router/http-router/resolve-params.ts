@@ -18,10 +18,7 @@ export function resolveParams(
 ): StringInputs {
     if (paramsStash !== undefined && isParamIndexMap(paramMap)) {
         return Object.fromEntries(
-            Object.entries(paramMap).map(([name, index]) => [
-                name,
-                paramsStash[index],
-            ]),
+            Object.entries(paramMap).map(([name, index]) => [name, paramsStash[index]]),
         );
     }
     return paramMap as StringInputs;

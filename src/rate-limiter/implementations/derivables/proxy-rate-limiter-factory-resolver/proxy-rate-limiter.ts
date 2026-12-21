@@ -3,10 +3,7 @@
  */
 
 import { RATE_LIMITER_CLASS_TAG } from "@/rate-limiter/implementations/derivables/rate-limiter-factory/rate-limiter.js";
-import {
-    isInternalSerdeIdentifiable,
-    UnexpectedError,
-} from "@/utilities/_module-exports.js";
+import { isInternalSerdeIdentifiable, UnexpectedError } from "@/utilities/_module-exports.js";
 
 import type {
     IRateLimiter,
@@ -19,9 +16,7 @@ import type { AsyncLazy } from "@/utilities/_module-exports.js";
 /**
  * @internal
  */
-export class ProxyRateLimiter<
-    TAdapters extends string = string,
-> implements IRateLimiter {
+export class ProxyRateLimiter<TAdapters extends string = string> implements IRateLimiter {
     #rateLimiter: IRateLimiter | null = null;
 
     readonly #settings: ProxyRateLimiterFactoryResolverSettings<TAdapters>;
@@ -83,9 +78,7 @@ export class ProxyRateLimiter<
         return this.#getRateLimiter().getState();
     }
 
-    async runOrFail<TValue = void>(
-        asyncInvocable: AsyncLazy<TValue>,
-    ): Promise<TValue> {
+    async runOrFail<TValue = void>(asyncInvocable: AsyncLazy<TValue>): Promise<TValue> {
         return this.#getRateLimiter().runOrFail(asyncInvocable);
     }
 

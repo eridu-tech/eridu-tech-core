@@ -10,15 +10,14 @@ import { SuperJsonSerde } from "eridu-tech/serde/super-json-serde";
 type Adapters = "memory" | "redis";
 
 const serde = new SuperJsonSerde();
-const circuitBreakerFactoryResolver =
-    new CircuitBreakerFactoryResolver<Adapters>({
-        serde,
-        adapters: {
-            memory: memoryCircuitBreakerAdapter,
-            redis: redisCircuitBreakerAdapter,
-        },
-        defaultAdapter: "memory",
-    });
+const circuitBreakerFactoryResolver = new CircuitBreakerFactoryResolver<Adapters>({
+    serde,
+    adapters: {
+        memory: memoryCircuitBreakerAdapter,
+        redis: redisCircuitBreakerAdapter,
+    },
+    defaultAdapter: "memory",
+});
 
 circuitBreakerFactoryResolver.init();
 
@@ -27,11 +26,10 @@ container.registerValue({
     value: circuitBreakerFactoryResolver,
 });
 
-export const circuitBreakerFactory =
-    new ProxyCircuitBreakerFactoryResolver<Adapters>({
-        get: () => {
-            return container.resolveOrFail(CircuitBreakerFactoryResolver);
-        },
-    });
+export const circuitBreakerFactory = new ProxyCircuitBreakerFactoryResolver<Adapters>({
+    get: () => {
+        return container.resolveOrFail(CircuitBreakerFactoryResolver);
+    },
+});
 
 await container.init();

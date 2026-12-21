@@ -4,19 +4,19 @@ import { MemoryCircuitBreakerAdapter } from "@/circuit-breaker/implementations/a
 import { countBreakerTestSuite } from "@/circuit-breaker/implementations/test-utilities/_module-exports.js";
 
 describe(
-  "count-breaker class: MemoryCircuitBreakerAdapter",
-  { tags: ["Memory", "Adapters", "Implementations", "CircuitBreaker"] },
-  () => {
-    countBreakerTestSuite({
-      createAdapter: () =>
-        new MemoryCircuitBreakerAdapter({
-          backoffPolicy: countBreakerTestSuite.backoffPolicySettings,
-          circuitBreakerPolicy: countBreakerTestSuite.circuitBreakerPolicySettings,
-        }),
-      beforeEach,
-      describe,
-      expect,
-      test,
-    });
-  },
+    "count-breaker class: MemoryCircuitBreakerAdapter",
+    { tags: ["Memory", "Adapters", "Implementations", "CircuitBreaker"] },
+    () => {
+        countBreakerTestSuite({
+            createAdapter: () =>
+                new MemoryCircuitBreakerAdapter({
+                    backoffPolicy: countBreakerTestSuite.backoffPolicySettings,
+                    circuitBreakerPolicy: countBreakerTestSuite.circuitBreakerPolicySettings,
+                }),
+            beforeEach,
+            describe,
+            expect,
+            test,
+        });
+    },
 );

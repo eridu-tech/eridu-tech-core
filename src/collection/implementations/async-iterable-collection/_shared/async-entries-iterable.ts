@@ -9,9 +9,7 @@ import type { AsyncIterableValue } from "@/utilities/_module-exports.js";
 /**
  * @internal
  */
-export class AsyncEntriesIterable<TInput> implements AsyncIterable<
-    [number, TInput]
-> {
+export class AsyncEntriesIterable<TInput> implements AsyncIterable<[number, TInput]> {
     #iterable: AsyncIterableValue<TInput>;
 
     constructor(iterable: AsyncIterableValue<TInput>) {

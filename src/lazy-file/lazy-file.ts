@@ -15,11 +15,7 @@ import type { LazyableFileContent } from "@/lazy-file/types.js";
 export class LazyFile extends File {
     readonly #content: BlobContent;
 
-    constructor(
-        fileBits: LazyableFileContent,
-        fileName: string,
-        options?: FilePropertyBag,
-    ) {
+    constructor(fileBits: LazyableFileContent, fileName: string, options?: FilePropertyBag) {
         super([], fileName, options);
         this.#content = new BlobContent(
             resolveLazyableFileContent(fileBits),

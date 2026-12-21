@@ -4,33 +4,33 @@ import { HttpRes, HttpRouter, HttpReq, defaultHttpRouterAdapter } from "eridu-te
 import { describe, expect, test } from "vite-plus/test";
 
 describe("Multipart body", () => {
-  test("should send multipart form with file uploads", async () => {
-    const router = new HttpRouter({
-      router: defaultHttpRouterAdapter(),
-      executionContext: new ExecutionContext(new AlsExecutionContextAdapter()),
+    test("should send multipart form with file uploads", async () => {
+        const router = new HttpRouter({
+            router: defaultHttpRouterAdapter(),
+            executionContext: new ExecutionContext(new AlsExecutionContextAdapter()),
+        });
+
+        router.endpoint({
+            url: "/upload",
+            method: ["POST"],
+            handler: async ({ req }) => {
+                const files = await req.files();
+                const content = await files.getOrFail("avatar").firstOrFail().asText();
+                return HttpRes.json({ uploaded: content.length > 0 });
+            },
+        });
+
+        const httpReq = HttpReq.test("/upload")
+            .setMethod("POST")
+            .setFormData({
+                fields: { description: "my file" },
+                files: {
+                    avatar: new TextEncoder().encode("file content").buffer,
+                },
+            })
+            .build();
+
+        const response = await router.fetch(httpReq.webReq);
+        expect(response.status).toBe(200);
     });
-
-    router.endpoint({
-      url: "/upload",
-      method: ["POST"],
-      handler: async ({ req }) => {
-        const files = await req.files();
-        const content = await files.getOrFail("avatar").firstOrFail().asText();
-        return HttpRes.json({ uploaded: content.length > 0 });
-      },
-    });
-
-    const httpReq = HttpReq.test("/upload")
-      .setMethod("POST")
-      .setFormData({
-        fields: { description: "my file" },
-        files: {
-          avatar: new TextEncoder().encode("file content").buffer,
-        },
-      })
-      .build();
-
-    const response = await router.fetch(httpReq.webReq);
-    expect(response.status).toBe(200);
-  });
 });

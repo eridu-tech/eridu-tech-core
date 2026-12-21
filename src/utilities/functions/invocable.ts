@@ -9,37 +9,28 @@ import { isNullable } from "@/utilities/functions/is-nullable.js";
 /**
  * IMPORT_PATH: `"eridu-tech/utilities"`
  */
-export type InvocableFn<
-    TArgs extends Array<unknown> = Array<unknown>,
-    TReturn = unknown,
-> = (...args: TArgs) => TReturn;
+export type InvocableFn<TArgs extends Array<unknown> = Array<unknown>, TReturn = unknown> = (
+    ...args: TArgs
+) => TReturn;
 
 /**
  * IMPORT_PATH: `"eridu-tech/utilities"`
  */
-export type IInvocableObject<
-    TArgs extends Array<unknown> = Array<unknown>,
-    TReturn = unknown,
-> = {
+export type IInvocableObject<TArgs extends Array<unknown> = Array<unknown>, TReturn = unknown> = {
     invoke(...args: TArgs): TReturn;
 };
 
 /**
  * IMPORT_PATH: `"eridu-tech/utilities"`
  */
-export type Invocable<
-    TArgs extends Array<unknown> = Array<unknown>,
-    TReturn = unknown,
-> = InvocableFn<TArgs, TReturn> | IInvocableObject<TArgs, TReturn>;
+export type Invocable<TArgs extends Array<unknown> = Array<unknown>, TReturn = unknown> =
+    | InvocableFn<TArgs, TReturn>
+    | IInvocableObject<TArgs, TReturn>;
 
 /**
  * @internal
  */
-export function isInvocableObject<
-    TValue,
-    TParameters extends Array<unknown>,
-    TReturn,
->(
+export function isInvocableObject<TValue, TParameters extends Array<unknown>, TReturn>(
     invocable: TValue | Invocable<TParameters, TReturn>,
 ): invocable is IInvocableObject<TParameters, TReturn> {
     const invocable_ = invocable as Record<string, unknown>;
@@ -49,11 +40,7 @@ export function isInvocableObject<
 /**
  * @internal
  */
-export function isInvocableFn<
-    TValue,
-    TParameters extends Array<unknown>,
-    TReturn,
->(
+export function isInvocableFn<TValue, TParameters extends Array<unknown>, TReturn>(
     invocable: TValue | Invocable<TParameters, TReturn>,
 ): invocable is InvocableFn<TParameters, TReturn> {
     return typeof invocable === "function";
@@ -62,17 +49,10 @@ export function isInvocableFn<
 /**
  * @internal
  */
-export function isInvocable<
-    TValue,
-    TParameters extends Array<unknown>,
-    TReturn,
->(
+export function isInvocable<TValue, TParameters extends Array<unknown>, TReturn>(
     invocable: TValue | Invocable<TParameters, TReturn>,
 ): invocable is Invocable<TParameters, TReturn> {
-    return (
-        (isInvocableObject(invocable) || isInvocableFn(invocable)) &&
-        !isClass(invocable)
-    );
+    return (isInvocableObject(invocable) || isInvocableFn(invocable)) && !isClass(invocable);
 }
 
 /**

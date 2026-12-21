@@ -1,7 +1,4 @@
-import {
-    FileStorageResolver,
-    ProxyFileStorageResolver,
-} from "eridu-tech/file-storage";
+import { FileStorageResolver, ProxyFileStorageResolver } from "eridu-tech/file-storage";
 import { container } from "./container.js";
 import { fsFileStorageAdapter } from "./fs-file-storage-adapter.js";
 import { memoryFileStorageAdapter } from "./memory-file-storage-adapter.js";

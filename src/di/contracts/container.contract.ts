@@ -5,24 +5,24 @@
 // oxlint-disable-next-line @typescript-eslint/no-unused-vars
 import { ValidationDiError } from "@/di/contracts/container.errors.js";
 import {
-  // oxlint-disable-next-line @typescript-eslint/no-unused-vars
-  use,
-  // oxlint-disable-next-line @typescript-eslint/no-unused-vars
-  withPlugin,
+    // oxlint-disable-next-line @typescript-eslint/no-unused-vars
+    use,
+    // oxlint-disable-next-line @typescript-eslint/no-unused-vars
+    withPlugin,
 } from "@/middleware/implementations/_module-exports.js";
 
 // oxlint-disable-next-line @typescript-eslint/no-unused-vars
 import type { LateRegistrationDiError } from "@/di/contracts/container.errors.js";
 import type {
-  EmptyObj,
-  IAsyncDeinitizable,
-  IAsyncInitizable,
-  IInvocableObject,
-  Invocable,
-  InvocableFn,
-  Lazyable,
-  OneOrMore,
-  Promisable,
+    EmptyObj,
+    IAsyncDeinitizable,
+    IAsyncInitizable,
+    IInvocableObject,
+    Invocable,
+    InvocableFn,
+    Lazyable,
+    OneOrMore,
+    Promisable,
 } from "@/utilities/_module-exports.js";
 
 /**
@@ -37,22 +37,22 @@ import type {
  * @group Contracts
  */
 export type DiToken<TService = unknown> = {
-  /**
-   * The unique symbol that identifies the token.
-   */
-  readonly contextKey: symbol;
+    /**
+     * The unique symbol that identifies the token.
+     */
+    readonly contextKey: symbol;
 
-  /**
-   * Phantom type used only for inference; never set at runtime.
-   */
-  readonly _type?: TService;
+    /**
+     * Phantom type used only for inference; never set at runtime.
+     */
+    readonly _type?: TService;
 
-  /**
-   * Whether the token may resolve to `null`.
-   *
-   * Set to `true` by {@link optionalDiToken}.
-   */
-  readonly optional?: boolean;
+    /**
+     * Whether the token may resolve to `null`.
+     *
+     * Set to `true` by {@link optionalDiToken}.
+     */
+    readonly optional?: boolean;
 };
 
 /**
@@ -75,8 +75,8 @@ export type Deps = Partial<Record<string, unknown>>;
  * @group Contracts
  */
 export type ServiceFactoryFn<TService = unknown, TDeps extends Deps = Deps> = InvocableFn<
-  [deps: TDeps],
-  TService
+    [deps: TDeps],
+    TService
 >;
 
 /**
@@ -91,8 +91,8 @@ export type ServiceFactoryFn<TService = unknown, TDeps extends Deps = Deps> = In
  * @group Contracts
  */
 export type IServiceFactoryObject<TService = unknown, TDeps extends Deps = Deps> = IInvocableObject<
-  [deps: TDeps],
-  TService
+    [deps: TDeps],
+    TService
 >;
 
 /**
@@ -108,8 +108,8 @@ export type IServiceFactoryObject<TService = unknown, TDeps extends Deps = Deps>
  * @group Contracts
  */
 export type ServiceFactory<TService = unknown, TDeps extends Deps = Deps> =
-  | ServiceFactoryFn<TService, TDeps>
-  | IServiceFactoryObject<TService, TDeps>;
+    | ServiceFactoryFn<TService, TDeps>
+    | IServiceFactoryObject<TService, TDeps>;
 
 /**
  * Maps a dependency record to the tokens used to resolve each dependency.
@@ -120,7 +120,7 @@ export type ServiceFactory<TService = unknown, TDeps extends Deps = Deps> =
  * @group Contracts
  */
 export type ToTokenDeps<TDeps extends Deps = Deps> = {
-  [K in keyof TDeps]: DiToken<TDeps[K]>;
+    [K in keyof TDeps]: DiToken<TDeps[K]>;
 };
 
 /**
@@ -137,10 +137,10 @@ export type ToTokenDeps<TDeps extends Deps = Deps> = {
  * @group Contracts
  */
 export function optionalDiToken<TService>(token: DiToken<TService>): DiToken<TService | null> {
-  return {
-    ...token,
-    optional: true,
-  };
+    return {
+        ...token,
+        optional: true,
+    };
 }
 
 /**
@@ -154,10 +154,10 @@ export function optionalDiToken<TService>(token: DiToken<TService>): DiToken<TSe
  * @group Contracts
  */
 export function diToken<TService>(label: string): DiToken<TService> {
-  return {
-    contextKey: Symbol(label),
-    optional: false,
-  };
+    return {
+        contextKey: Symbol(label),
+        optional: false,
+    };
 }
 
 /**
@@ -172,8 +172,8 @@ export function diToken<TService>(label: string): DiToken<TService> {
  * @group Contracts
  */
 export type ServiceListener<TService = unknown> = Invocable<
-  [service: Awaited<TService>],
-  Promisable<void>
+    [service: Awaited<TService>],
+    Promisable<void>
 >;
 
 /**
@@ -185,15 +185,15 @@ export type ServiceListener<TService = unknown> = Invocable<
  * @group Contracts
  */
 export type ServiceListeners<TService = unknown> = {
-  /**
-   * Called after the container is initialized.
-   */
-  onAfterInit?: OneOrMore<ServiceListener<TService>>;
+    /**
+     * Called after the container is initialized.
+     */
+    onAfterInit?: OneOrMore<ServiceListener<TService>>;
 
-  /**
-   * Called before the container is deinitialized.
-   */
-  onBeforeDeInit?: OneOrMore<ServiceListener<TService>>;
+    /**
+     * Called before the container is deinitialized.
+     */
+    onBeforeDeInit?: OneOrMore<ServiceListener<TService>>;
 };
 
 /**
@@ -203,10 +203,10 @@ export type ServiceListeners<TService = unknown> = {
  * @group Contracts
  */
 export type ServiceLabel = {
-  /**
-   * Human-readable name for the service, used in error messages.
-   */
-  label: string;
+    /**
+     * Human-readable name for the service, used in error messages.
+     */
+    label: string;
 };
 
 /**
@@ -234,11 +234,11 @@ export type ServiceEnhancer<TService = unknown> = InvocableFn<[service: TService
  * @group Contracts
  */
 export type EnhancerSetting<TService = unknown> = {
-  /**
-   * Optionally transforms the service before it is stored, for example to
-   * wrap it with plugins or middleware.
-   */
-  enhance?: ServiceEnhancer<TService>;
+    /**
+     * Optionally transforms the service before it is stored, for example to
+     * wrap it with plugins or middleware.
+     */
+    enhance?: ServiceEnhancer<TService>;
 };
 
 /**
@@ -252,23 +252,23 @@ export type EnhancerSetting<TService = unknown> = {
  * @group Contracts
  */
 export type RegisterFactorySettingsBase<TService = unknown, TDeps extends Deps = Deps> = {
-  /**
-   * Tokens of the dependencies passed to the factory.
-   */
-  deps?: ToTokenDeps<TDeps>;
+    /**
+     * Tokens of the dependencies passed to the factory.
+     */
+    deps?: ToTokenDeps<TDeps>;
 
-  /**
-   * Creates the service instance.
-   */
-  factory: ServiceFactory<TService, TDeps>;
+    /**
+     * Creates the service instance.
+     */
+    factory: ServiceFactory<TService, TDeps>;
 
-  /**
-   * Optionally transforms the value before it is stored, for example to wrap it.
-   *
-   * Use {@link withPlugin | `withPlugin`} to apply plugins to the value, or
-   * {@link use | `use`} to wrap a single function with middleware.
-   */
-  enhance?: ServiceEnhancer<TService>;
+    /**
+     * Optionally transforms the value before it is stored, for example to wrap it.
+     *
+     * Use {@link withPlugin | `withPlugin`} to apply plugins to the value, or
+     * {@link use | `use`} to wrap a single function with middleware.
+     */
+    enhance?: ServiceEnhancer<TService>;
 };
 
 /**
@@ -284,8 +284,8 @@ export type RegisterFactorySettingsBase<TService = unknown, TDeps extends Deps =
  * @group Contracts
  */
 export type RegisterFactorySettings<TService = unknown, TDeps extends Deps = Deps> = ServiceLabel &
-  ServiceListeners<TService> &
-  RegisterFactorySettingsBase<TService, TDeps>;
+    ServiceListeners<TService> &
+    RegisterFactorySettingsBase<TService, TDeps>;
 
 /**
  * The value part of a registration: the pre-constructed service.
@@ -296,18 +296,18 @@ export type RegisterFactorySettings<TService = unknown, TDeps extends Deps = Dep
  * @group Contracts
  */
 export type RegisterValueSettingsBase<TService = unknown> = {
-  /**
-   * The value to register.
-   */
-  value: TService;
+    /**
+     * The value to register.
+     */
+    value: TService;
 
-  /**
-   * Optionally transforms the value before it is stored, for example to wrap it.
-   *
-   * Use {@link withPlugin | `withPlugin`} to apply plugins to the value, or
-   * {@link use | `use`} to wrap a single function with middleware.
-   */
-  enhance?: ServiceEnhancer<TService>;
+    /**
+     * Optionally transforms the value before it is stored, for example to wrap it.
+     *
+     * Use {@link withPlugin | `withPlugin`} to apply plugins to the value, or
+     * {@link use | `use`} to wrap a single function with middleware.
+     */
+    enhance?: ServiceEnhancer<TService>;
 };
 
 /**
@@ -321,8 +321,8 @@ export type RegisterValueSettingsBase<TService = unknown> = {
  * @group Contracts
  */
 export type RegisterValueSettings<TService = unknown> = ServiceLabel &
-  ServiceListeners<TService> &
-  RegisterValueSettingsBase<TService>;
+    ServiceListeners<TService> &
+    RegisterValueSettingsBase<TService>;
 
 /**
  * Registers services in a container.
@@ -336,49 +336,49 @@ export type RegisterValueSettings<TService = unknown> = ServiceLabel &
  * @group Contracts
  */
 export type IServiceRegister = {
-  /**
-   * Registers a factory-based service.
-   *
-   * @typeParam TService - The type the factory produces.
-   * @typeParam TDeps - The dependencies passed to the factory.
-   * @param settings - The registration settings.
-   * @returns The token for the registered service.
-   * @throws {ValidationDiError} When a validation error occurs; each
-   * implementation decides what it validates.
-   */
-  registerFactory<TService, TDeps extends Deps = EmptyObj>(
-    settings: RegisterFactorySettings<TService, TDeps>,
-  ): DiToken<TService>;
+    /**
+     * Registers a factory-based service.
+     *
+     * @typeParam TService - The type the factory produces.
+     * @typeParam TDeps - The dependencies passed to the factory.
+     * @param settings - The registration settings.
+     * @returns The token for the registered service.
+     * @throws {ValidationDiError} When a validation error occurs; each
+     * implementation decides what it validates.
+     */
+    registerFactory<TService, TDeps extends Deps = EmptyObj>(
+        settings: RegisterFactorySettings<TService, TDeps>,
+    ): DiToken<TService>;
 
-  /**
-   * Registers a pre-constructed value.
-   *
-   * @typeParam TService - The type of the value.
-   * @param settings - The registration settings.
-   * @returns The token for the registered service.
-   * @throws {ValidationDiError} When a validation error occurs; each
-   * implementation decides what it validates.
-   */
-  registerValue<TService>(settings: RegisterValueSettings<TService>): DiToken<TService>;
+    /**
+     * Registers a pre-constructed value.
+     *
+     * @typeParam TService - The type of the value.
+     * @param settings - The registration settings.
+     * @returns The token for the registered service.
+     * @throws {ValidationDiError} When a validation error occurs; each
+     * implementation decides what it validates.
+     */
+    registerValue<TService>(settings: RegisterValueSettings<TService>): DiToken<TService>;
 
-  /**
-   * Creates an alias token: a new token with `label` that resolves the same
-   * service instance as `service`.
-   *
-   * @typeParam TService - The type of the aliased service.
-   * @typeParam TAliasService - The type exposed through the alias token; it
-   * must extend `TService`.
-   * @param label - Human-readable name for the alias, used in error
-   * messages.
-   * @param service - The token of a registered service.
-   * @returns The new alias token.
-   * @throws {ValidationDiError} When a validation error occurs; each
-   * implementation decides what it validates.
-   */
-  alias<TService, TAliasService extends TService = TService>(
-    label: string,
-    service: DiToken<TService>,
-  ): DiToken<TAliasService>;
+    /**
+     * Creates an alias token: a new token with `label` that resolves the same
+     * service instance as `service`.
+     *
+     * @typeParam TService - The type of the aliased service.
+     * @typeParam TAliasService - The type exposed through the alias token; it
+     * must extend `TService`.
+     * @param label - Human-readable name for the alias, used in error
+     * messages.
+     * @param service - The token of a registered service.
+     * @returns The new alias token.
+     * @throws {ValidationDiError} When a validation error occurs; each
+     * implementation decides what it validates.
+     */
+    alias<TService, TAliasService extends TService = TService>(
+        label: string,
+        service: DiToken<TService>,
+    ): DiToken<TAliasService>;
 };
 
 /**
@@ -404,8 +404,8 @@ export type ProviderFactoryRegister = IServiceRegister & IProviderRegister & ICo
  * @group Contracts
  */
 export type ProviderFactoryFn<TOutputDeps extends Deps = Deps> = InvocableFn<
-  [register: ProviderFactoryRegister],
-  ToTokenDeps<TOutputDeps>
+    [register: ProviderFactoryRegister],
+    ToTokenDeps<TOutputDeps>
 >;
 
 /**
@@ -419,8 +419,8 @@ export type ProviderFactoryFn<TOutputDeps extends Deps = Deps> = InvocableFn<
  * @group Contracts
  */
 export type IProviderFactoryObject<TOutputDeps extends Deps = Deps> = IInvocableObject<
-  [register: ProviderFactoryRegister],
-  ToTokenDeps<TOutputDeps>
+    [register: ProviderFactoryRegister],
+    ToTokenDeps<TOutputDeps>
 >;
 
 /**
@@ -433,8 +433,8 @@ export type IProviderFactoryObject<TOutputDeps extends Deps = Deps> = IInvocable
  * @group Contracts
  */
 export type ProviderFactory<TOutputDeps extends Deps = Deps> =
-  | ProviderFactoryFn<TOutputDeps>
-  | IProviderFactoryObject<TOutputDeps>;
+    | ProviderFactoryFn<TOutputDeps>
+    | IProviderFactoryObject<TOutputDeps>;
 
 /**
  * Types a {@link ProviderFactory} and returns it unchanged.
@@ -451,9 +451,9 @@ export type ProviderFactory<TOutputDeps extends Deps = Deps> =
  * @group Contracts
  */
 export function defineProviderFactory<TOutputDeps extends Deps = Deps>(
-  factory: ProviderFactory<TOutputDeps>,
+    factory: ProviderFactory<TOutputDeps>,
 ): ProviderFactory<TOutputDeps> {
-  return factory;
+    return factory;
 }
 
 /**
@@ -467,16 +467,16 @@ export function defineProviderFactory<TOutputDeps extends Deps = Deps>(
  * @group Contracts
  */
 export type IProviderRegister = {
-  /**
-   * Registers the services of `provider` and returns their tokens.
-   *
-   * @typeParam TOutputDeps - The dependency record the provider exposes.
-   * @param provider - The provider factory to run.
-   * @returns The tokens of the services the provider registered.
-   */
-  registerProvider<TOutputDeps extends Deps>(
-    provider: ProviderFactory<TOutputDeps>,
-  ): ToTokenDeps<TOutputDeps>;
+    /**
+     * Registers the services of `provider` and returns their tokens.
+     *
+     * @typeParam TOutputDeps - The dependency record the provider exposes.
+     * @param provider - The provider factory to run.
+     * @returns The tokens of the services the provider registered.
+     */
+    registerProvider<TOutputDeps extends Deps>(
+        provider: ProviderFactory<TOutputDeps>,
+    ): ToTokenDeps<TOutputDeps>;
 };
 
 /**
@@ -488,10 +488,10 @@ export type IProviderRegister = {
  * @group Contracts
  */
 export type OverrideSettingsBase<TService = unknown> = {
-  /**
-   * Token of the service to override.
-   */
-  token: DiToken<TService>;
+    /**
+     * Token of the service to override.
+     */
+    token: DiToken<TService>;
 };
 
 /**
@@ -507,11 +507,11 @@ export type OverrideSettingsBase<TService = unknown> = {
  * @group Contracts
  */
 export type OverrideFactorySettings<
-  TService = unknown,
-  TDeps extends Deps = Deps,
+    TService = unknown,
+    TDeps extends Deps = Deps,
 > = OverrideSettingsBase<TService> &
-  ServiceListeners<TService> &
-  RegisterFactorySettingsBase<TService, TDeps>;
+    ServiceListeners<TService> &
+    RegisterFactorySettingsBase<TService, TDeps>;
 
 /**
  * Settings for replacing the value of an existing registration.
@@ -525,8 +525,8 @@ export type OverrideFactorySettings<
  * @group Contracts
  */
 export type OverrideValueSettings<TService = unknown> = OverrideSettingsBase<TService> &
-  ServiceListeners<TService> &
-  RegisterValueSettingsBase<TService>;
+    ServiceListeners<TService> &
+    RegisterValueSettingsBase<TService>;
 
 /**
  * Overrides existing registrations and forbids tokens, for tests.
@@ -539,38 +539,38 @@ export type OverrideValueSettings<TService = unknown> = OverrideSettingsBase<TSe
  * @group Contracts
  */
 export type IServiceOverrider = {
-  /**
-   * Marks the given tokens as forbidden: resolving one of them or creating
-   * a service that depends on one of them throws
-   * {@link ForbiddenDepDiError}.
-   *
-   * @typeParam TServices - The type of the forbidden services.
-   * @param tokens - The tokens to forbid.
-   */
-  forbid<TServices>(tokens: OneOrMore<DiToken<TServices>>): void;
+    /**
+     * Marks the given tokens as forbidden: resolving one of them or creating
+     * a service that depends on one of them throws
+     * {@link ForbiddenDepDiError}.
+     *
+     * @typeParam TServices - The type of the forbidden services.
+     * @param tokens - The tokens to forbid.
+     */
+    forbid<TServices>(tokens: OneOrMore<DiToken<TServices>>): void;
 
-  /**
-   * Replaces the factory of an existing registration.
-   *
-   * @typeParam TService - The type the factory produces.
-   * @typeParam TDeps - The dependencies passed to the factory.
-   * @param settings - The override settings.
-   * @throws {ValidationDiError} When a validation error occurs; each
-   * implementation decides what it validates.
-   */
-  overrideFactory<TService, TDeps extends Deps = EmptyObj>(
-    settings: OverrideFactorySettings<TService, TDeps>,
-  ): void;
+    /**
+     * Replaces the factory of an existing registration.
+     *
+     * @typeParam TService - The type the factory produces.
+     * @typeParam TDeps - The dependencies passed to the factory.
+     * @param settings - The override settings.
+     * @throws {ValidationDiError} When a validation error occurs; each
+     * implementation decides what it validates.
+     */
+    overrideFactory<TService, TDeps extends Deps = EmptyObj>(
+        settings: OverrideFactorySettings<TService, TDeps>,
+    ): void;
 
-  /**
-   * Replaces the value of an existing registration.
-   *
-   * @typeParam TService - The type of the value.
-   * @param settings - The override settings.
-   * @throws {ValidationDiError} When a validation error occurs; each
-   * implementation decides what it validates.
-   */
-  overrideValue<TService>(settings: OverrideValueSettings<TService>): void;
+    /**
+     * Replaces the value of an existing registration.
+     *
+     * @typeParam TService - The type of the value.
+     * @param settings - The override settings.
+     * @throws {ValidationDiError} When a validation error occurs; each
+     * implementation decides what it validates.
+     */
+    overrideValue<TService>(settings: OverrideValueSettings<TService>): void;
 };
 
 /**
@@ -583,15 +583,15 @@ export type IServiceOverrider = {
  * @group Contracts
  */
 export type IContainerFork = {
-  /**
-   * Creates an isolated child container that inherits the registrations and
-   * overrides of this container.
-   *
-   * @returns The forked child container.
-   * @throws {LateRegistrationDiError} When called after the container is
-   * initialized.
-   */
-  fork(): IContainer;
+    /**
+     * Creates an isolated child container that inherits the registrations and
+     * overrides of this container.
+     *
+     * @returns The forked child container.
+     * @throws {LateRegistrationDiError} When called after the container is
+     * initialized.
+     */
+    fork(): IContainer;
 };
 
 /**
@@ -603,50 +603,50 @@ export type IContainerFork = {
  * @group Contracts
  */
 export type IServiceResolver = {
-  /**
-   * Returns the service for `token`, or `null` if it is not registered.
-   *
-   * @typeParam TService - The type of the service.
-   * @param token - The service token.
-   * @throws {ValidationDiError} When a validation error occurs; each
-   * implementation decides what it validates.
-   */
-  resolve<TService>(token: DiToken<TService>): TService | null;
+    /**
+     * Returns the service for `token`, or `null` if it is not registered.
+     *
+     * @typeParam TService - The type of the service.
+     * @param token - The service token.
+     * @throws {ValidationDiError} When a validation error occurs; each
+     * implementation decides what it validates.
+     */
+    resolve<TService>(token: DiToken<TService>): TService | null;
 
-  /**
-   * Returns the service for `token`, or `defaultService` if it is not
-   * registered. The default may be a value or a lazy factory.
-   *
-   * @typeParam TService - The type of the service.
-   * @param token - The service token.
-   * @param defaultService - The value or lazy factory used as the fallback.
-   * @returns The registered service, or the resolved default.
-   * @throws {ValidationDiError} When a validation error occurs; each
-   * implementation decides what it validates.
-   */
-  resolveOr<TService>(token: DiToken<TService>, defaultService: Lazyable<TService>): TService;
+    /**
+     * Returns the service for `token`, or `defaultService` if it is not
+     * registered. The default may be a value or a lazy factory.
+     *
+     * @typeParam TService - The type of the service.
+     * @param token - The service token.
+     * @param defaultService - The value or lazy factory used as the fallback.
+     * @returns The registered service, or the resolved default.
+     * @throws {ValidationDiError} When a validation error occurs; each
+     * implementation decides what it validates.
+     */
+    resolveOr<TService>(token: DiToken<TService>, defaultService: Lazyable<TService>): TService;
 
-  /**
-   * Returns the service for `token`, throwing a
-   * {@link ServiceNotFoundDiError} if it is not registered.
-   *
-   * @typeParam TService - The type of the service.
-   * @param token - The service token.
-   * @throws {ServiceNotFoundDiError} When the service is not registered.
-   * @throws {ValidationDiError} When a validation error occurs; each
-   * implementation decides what it validates.
-   */
-  resolveOrFail<TService>(token: DiToken<TService>): TService;
+    /**
+     * Returns the service for `token`, throwing a
+     * {@link ServiceNotFoundDiError} if it is not registered.
+     *
+     * @typeParam TService - The type of the service.
+     * @param token - The service token.
+     * @throws {ServiceNotFoundDiError} When the service is not registered.
+     * @throws {ValidationDiError} When a validation error occurs; each
+     * implementation decides what it validates.
+     */
+    resolveOrFail<TService>(token: DiToken<TService>): TService;
 
-  /**
-   * Returns whether a service is registered for `token`.
-   *
-   * @typeParam TService - The type of the service.
-   * @param token - The service token.
-   * @throws {ValidationDiError} When a validation error occurs; each
-   * implementation decides what it validates.
-   */
-  has<TService>(token: DiToken<TService>): boolean;
+    /**
+     * Returns whether a service is registered for `token`.
+     *
+     * @typeParam TService - The type of the service.
+     * @param token - The service token.
+     * @throws {ValidationDiError} When a validation error occurs; each
+     * implementation decides what it validates.
+     */
+    has<TService>(token: DiToken<TService>): boolean;
 };
 
 /**
@@ -659,7 +659,7 @@ export type IServiceResolver = {
  * @group Contracts
  */
 export type AwaitedDeps<TDeps extends Deps = Deps> = {
-  [K in keyof TDeps]: Awaited<TDeps[K]>;
+    [K in keyof TDeps]: Awaited<TDeps[K]>;
 };
 
 /**
@@ -671,8 +671,8 @@ export type AwaitedDeps<TDeps extends Deps = Deps> = {
  * @group Contracts
  */
 export type IContainerListener<TDeps extends Deps = Deps> = Invocable<
-  [deps: AwaitedDeps<TDeps>],
-  Promisable<void>
+    [deps: AwaitedDeps<TDeps>],
+    Promisable<void>
 >;
 
 /**
@@ -685,47 +685,47 @@ export type IContainerListener<TDeps extends Deps = Deps> = Invocable<
  * @group Contracts
  */
 export type IContainerListeners = {
-  /**
-   * Registers listeners that run after the container is initialized.
-   *
-   * @throws {LateRegistrationDiError} When called after the container is
-   * initialized.
-   */
-  onAfterInit(listeners: OneOrMore<IContainerListener<EmptyObj>>): void;
+    /**
+     * Registers listeners that run after the container is initialized.
+     *
+     * @throws {LateRegistrationDiError} When called after the container is
+     * initialized.
+     */
+    onAfterInit(listeners: OneOrMore<IContainerListener<EmptyObj>>): void;
 
-  /**
-   * Registers listeners that run after initialization, receiving the
-   * services resolved from `deps`.
-   *
-   * @typeParam TDeps - The dependency record resolved for the listener.
-   * @throws {LateRegistrationDiError} When called after the container is
-   * initialized.
-   */
-  onAfterInit<TDeps extends Deps>(
-    deps: ToTokenDeps<TDeps>,
-    listeners: OneOrMore<IContainerListener<TDeps>>,
-  ): void;
+    /**
+     * Registers listeners that run after initialization, receiving the
+     * services resolved from `deps`.
+     *
+     * @typeParam TDeps - The dependency record resolved for the listener.
+     * @throws {LateRegistrationDiError} When called after the container is
+     * initialized.
+     */
+    onAfterInit<TDeps extends Deps>(
+        deps: ToTokenDeps<TDeps>,
+        listeners: OneOrMore<IContainerListener<TDeps>>,
+    ): void;
 
-  /**
-   * Registers listeners that run before the container is deinitialized.
-   *
-   * @throws {LateRegistrationDiError} When called after the container is
-   * initialized.
-   */
-  onBeforeDeInit(listeners: OneOrMore<IContainerListener<EmptyObj>>): void;
+    /**
+     * Registers listeners that run before the container is deinitialized.
+     *
+     * @throws {LateRegistrationDiError} When called after the container is
+     * initialized.
+     */
+    onBeforeDeInit(listeners: OneOrMore<IContainerListener<EmptyObj>>): void;
 
-  /**
-   * Registers listeners that run before de-initialization, receiving the
-   * services resolved from `deps`.
-   *
-   * @typeParam TDeps - The dependency record resolved for the listener.
-   * @throws {LateRegistrationDiError} When called after the container is
-   * initialized.
-   */
-  onBeforeDeInit<TDeps extends Deps>(
-    deps: ToTokenDeps<TDeps>,
-    listeners: OneOrMore<IContainerListener<TDeps>>,
-  ): void;
+    /**
+     * Registers listeners that run before de-initialization, receiving the
+     * services resolved from `deps`.
+     *
+     * @typeParam TDeps - The dependency record resolved for the listener.
+     * @throws {LateRegistrationDiError} When called after the container is
+     * initialized.
+     */
+    onBeforeDeInit<TDeps extends Deps>(
+        deps: ToTokenDeps<TDeps>,
+        listeners: OneOrMore<IContainerListener<TDeps>>,
+    ): void;
 };
 
 /**
@@ -740,10 +740,10 @@ export type IContainerListeners = {
  * @group Contracts
  */
 export type IContainer = IServiceResolver &
-  IServiceRegister &
-  IProviderRegister &
-  IServiceOverrider &
-  IContainerListeners &
-  IContainerFork &
-  IAsyncInitizable &
-  IAsyncDeinitizable;
+    IServiceRegister &
+    IProviderRegister &
+    IServiceOverrider &
+    IContainerListeners &
+    IContainerFork &
+    IAsyncInitizable &
+    IAsyncDeinitizable;

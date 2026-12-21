@@ -45,9 +45,7 @@ export type WebdavExports = {
  * IMPORT_PATH: `"eridu-tech/infra/webdav-provider"`
  * @group Implementations
  */
-export function webdavProvider(
-    settings: WebdavProviderSettings,
-): ProviderFactory<WebdavExports> {
+export function webdavProvider(settings: WebdavProviderSettings): ProviderFactory<WebdavExports> {
     const { url, options } = settings;
     return (container) => {
         return {

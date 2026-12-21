@@ -26,11 +26,7 @@ import type {
 } from "@/cache/contracts/_module-exports.js";
 import type { ILockFactory } from "@/lock/contracts/lock-factory.contract.js";
 import type { ITimeSpan } from "@/time-span/contracts/_module-exports.js";
-import type {
-    AsyncLazy,
-    AsyncLazyable,
-    OneOrMore,
-} from "@/utilities/_module-exports.js";
+import type { AsyncLazy, AsyncLazyable, OneOrMore } from "@/utilities/_module-exports.js";
 
 /**
  * Base settings shared by cache implementations.
@@ -118,12 +114,9 @@ export class Cache implements ICache {
         } = settings;
 
         this.#lockFactory = lockFactory;
-        this.#defaultTtl =
-            defaultTtl === null ? null : TimeSpan.fromTimeSpan(defaultTtl);
+        this.#defaultTtl = defaultTtl === null ? null : TimeSpan.fromTimeSpan(defaultTtl);
         this.#defaultLockTtl =
-            defaultLockTtl === null
-                ? null
-                : TimeSpan.fromTimeSpan(defaultLockTtl);
+            defaultLockTtl === null ? null : TimeSpan.fromTimeSpan(defaultLockTtl);
         this.#adapter = new RequiredCacheAdapter(
             withPlugin(adapter, handleUnexpectedCacheAdapterError()),
         );
@@ -154,14 +147,10 @@ export class Cache implements ICache {
         return value;
     }
 
-    async getAndRemove<TType>(
-        key: CacheTokenAware<TType>,
-    ): Promise<TType | null> {
+    async getAndRemove<TType>(key: CacheTokenAware<TType>): Promise<TType | null> {
         return validateCacheToken(
             key,
-            (await this.#adapter.getAndRemove(
-                cacheTokenToString(key),
-            )) as TType | null,
+            (await this.#adapter.getAndRemove(cacheTokenToString(key))) as TType | null,
         );
     }
 
@@ -171,8 +160,7 @@ export class Cache implements ICache {
     ): Promise<TType> {
         const value = await this.get(key);
         if (value === null) {
-            const simplifiedValueToAdd =
-                await resolveAsyncLazyable(defaultValue);
+            const simplifiedValueToAdd = await resolveAsyncLazyable(defaultValue);
             return simplifiedValueToAdd;
         }
         return value;
@@ -210,8 +198,7 @@ export class Cache implements ICache {
         defaultValue: AsyncLazyable<TType>,
         settings: GetOrPutSettings = {},
     ): Promise<TType> {
-        const { ttl = this.#defaultTtl, lockTtl = this.#defaultLockTtl } =
-            settings;
+        const { ttl = this.#defaultTtl, lockTtl = this.#defaultLockTtl } = settings;
 
         if (isInvocable(defaultValue)) {
             return this.getOrPutLazy(key, defaultValue, {
@@ -243,9 +230,7 @@ export class Cache implements ICache {
     }
 
     async removeMany(keys: OneOrMore<CacheTokenAware>): Promise<void> {
-        const keysArr = [...resolveOneOrMore(keys)].map((key) =>
-            cacheTokenToString(key),
-        );
+        const keysArr = [...resolveOneOrMore(keys)].map((key) => cacheTokenToString(key));
         if (keysArr.length === 0) {
             return;
         }

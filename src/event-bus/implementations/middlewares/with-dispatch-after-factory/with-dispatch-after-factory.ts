@@ -136,20 +136,19 @@ export type WithDispatchAfterResolver<TAdapters extends string = string> = {
 export function withDispatchAfterFactory<TAdapters extends string = string>(
     eventBusResolver: DispatchAfterResolver<TAdapters>,
 ): WithDispatchAfter & WithDispatchAfterResolver<TAdapters> {
-    const withDispatchAfterResolver: WithDispatchAfterResolver<TAdapters>["use"] =
-        (adapterName) => {
-            return (settings) => {
-                const { token, payload } = settings;
-                return withAfterHook((args, returnValue) => {
-                    const event = callInvocable(payload, { args, returnValue });
-                    if (event !== null) {
-                        void eventBusResolver
-                            .use(adapterName)
-                            .dispatch(token, event);
-                    }
-                });
-            };
+    const withDispatchAfterResolver: WithDispatchAfterResolver<TAdapters>["use"] = (
+        adapterName,
+    ) => {
+        return (settings) => {
+            const { token, payload } = settings;
+            return withAfterHook((args, returnValue) => {
+                const event = callInvocable(payload, { args, returnValue });
+                if (event !== null) {
+                    void eventBusResolver.use(adapterName).dispatch(token, event);
+                }
+            });
         };
+    };
 
     const middleware = withDispatchAfterResolver() as WithDispatchAfter &
         WithDispatchAfterResolver<TAdapters>;

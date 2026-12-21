@@ -1,9 +1,9 @@
 announcement:
-  label: Announcement
-  permalink: /announcement
-  description: Release and product announcements for eridu-tech
+    label: Announcement
+    permalink: /announcement
+    description: Release and product announcements for eridu-tech
 
 release:
-  label: Release
-  permalink: /release
-  description: New releases and updates to the eridu-tech ecosystem
+    label: Release
+    permalink: /release
+    description: New releases and updates to the eridu-tech ecosystem

@@ -2,10 +2,7 @@
  * @module TransactionContext
  */
 
-import {
-    withOnError,
-    withPlugin,
-} from "@/middleware/implementations/_module-exports.js";
+import { withOnError, withPlugin } from "@/middleware/implementations/_module-exports.js";
 import {
     AbortTransactionError,
     CommitTransactionError,
@@ -21,9 +18,7 @@ import type {
 /**
  * @internal
  */
-function withCatchTransactionErrors<TClient_>(): PluginFn<
-    ITransaction<TClient_>
-> {
+function withCatchTransactionErrors<TClient_>(): PluginFn<ITransaction<TClient_>> {
     return ({ enhance, instance }) => {
         enhance(instance, "abort", [
             withOnError((_, error) => {

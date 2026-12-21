@@ -4,17 +4,12 @@
 
 import { resolveInvocable } from "@/utilities/_module-exports.js";
 
-import type {
-    PredicateInvocable,
-    ICollection,
-} from "@/collection/contracts/_module-exports.js";
+import type { PredicateInvocable, ICollection } from "@/collection/contracts/_module-exports.js";
 
 /**
  * @internal
  */
-export class InsertAfterIterable<TInput, TExtended> implements Iterable<
-    TInput | TExtended
-> {
+export class InsertAfterIterable<TInput, TExtended> implements Iterable<TInput | TExtended> {
     #collection: ICollection<TInput>;
     #predicateFn: PredicateInvocable<TInput, ICollection<TInput>>;
     #iterable: Iterable<TInput | TExtended>;
@@ -33,14 +28,7 @@ export class InsertAfterIterable<TInput, TExtended> implements Iterable<
         let hasMatched = false;
         for (const [index, item] of this.#collection.entries()) {
             yield item;
-            if (
-                !hasMatched &&
-                resolveInvocable(this.#predicateFn)(
-                    item,
-                    index,
-                    this.#collection,
-                )
-            ) {
+            if (!hasMatched && resolveInvocable(this.#predicateFn)(item, index, this.#collection)) {
                 yield* this.#iterable;
                 hasMatched = true;
             }

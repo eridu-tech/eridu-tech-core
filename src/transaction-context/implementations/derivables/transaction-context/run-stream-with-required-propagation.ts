@@ -21,11 +21,7 @@ import type { InvocableFn } from "@/utilities/_module-exports.js";
 /**
  * @internal
  */
-export type RunStreamWithRequiredPropagationSettings<
-    TValue,
-    TClient,
-    TTransactionClient,
-> = {
+export type RunStreamWithRequiredPropagationSettings<TValue, TClient, TTransactionClient> = {
     iterable: AsyncIterable<TValue>;
     transactionConnection: Pick<
         ITransactionConnection<TClient, TTransactionClient>,
@@ -64,11 +60,7 @@ export class RunStreamWithRequiredPropagation<
     >;
 
     constructor(
-        settings: RunStreamWithRequiredPropagationSettings<
-            TValue,
-            TClient,
-            TTransactionClient
-        >,
+        settings: RunStreamWithRequiredPropagationSettings<TValue, TClient, TTransactionClient>,
     ) {
         const {
             iterable,

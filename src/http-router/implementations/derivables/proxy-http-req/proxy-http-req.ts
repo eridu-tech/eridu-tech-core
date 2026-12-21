@@ -14,10 +14,7 @@ import type {
     RawFormData,
 } from "@/http-router/contracts/_shared.js";
 import type { IHttpReqFiles } from "@/http-router/contracts/http-req-files.contract.js";
-import type {
-    HttpMethod,
-    IHttpReq,
-} from "@/http-router/contracts/http-req.contract.js";
+import type { HttpMethod, IHttpReq } from "@/http-router/contracts/http-req.contract.js";
 import type { ProxyResolverSettings } from "@/utilities/_module-exports.js";
 
 /**
@@ -72,18 +69,14 @@ export class ProxyHttpReq implements IHttpReq {
     cookies<TCookies extends CoercibleStringInputs>(
         schema: StandardSchemaV1<StringInputs, TCookies>,
     ): TCookies;
-    cookies(
-        schema?: StandardSchemaV1<StringInputs, CoercibleStringInputs>,
-    ): CoercibleStringInputs {
+    cookies(schema?: StandardSchemaV1<StringInputs, CoercibleStringInputs>): CoercibleStringInputs {
         if (schema === undefined) {
             return this.#settings.get().cookies();
         }
         return this.#settings.get().cookies(schema);
     }
 
-    json<TJSon = unknown>(
-        schema?: StandardSchemaV1<unknown, TJSon>,
-    ): Promise<TJSon> {
+    json<TJSon = unknown>(schema?: StandardSchemaV1<unknown, TJSon>): Promise<TJSon> {
         return this.#settings.get().json(schema);
     }
 
@@ -91,9 +84,7 @@ export class ProxyHttpReq implements IHttpReq {
     params<TParams extends CoercibleStringInputs>(
         schema: StandardSchemaV1<StringInputs, TParams>,
     ): TParams;
-    params(
-        schema?: StandardSchemaV1<StringInputs, CoercibleStringInputs>,
-    ): CoercibleStringInputs {
+    params(schema?: StandardSchemaV1<StringInputs, CoercibleStringInputs>): CoercibleStringInputs {
         if (schema === undefined) {
             return this.#settings.get().params();
         }
@@ -105,10 +96,7 @@ export class ProxyHttpReq implements IHttpReq {
         schema: StandardSchemaV1<MultiStringInputs, TSearchParams>,
     ): TSearchParams;
     searchParams(
-        schema?: StandardSchemaV1<
-            MultiStringInputs,
-            CoercibleMultiStringInputs
-        >,
+        schema?: StandardSchemaV1<MultiStringInputs, CoercibleMultiStringInputs>,
     ): CoercibleStringInputs {
         if (schema === undefined) {
             return this.#settings.get().searchParams();
@@ -120,9 +108,7 @@ export class ProxyHttpReq implements IHttpReq {
     headers<THeaders extends CoercibleStringInputs>(
         schema: StandardSchemaV1<StringInputs, THeaders>,
     ): THeaders;
-    headers(
-        schema?: StandardSchemaV1<StringInputs, CoercibleStringInputs>,
-    ): CoercibleStringInputs {
+    headers(schema?: StandardSchemaV1<StringInputs, CoercibleStringInputs>): CoercibleStringInputs {
         if (schema === undefined) {
             return this.#settings.get().headers();
         }
@@ -134,10 +120,7 @@ export class ProxyHttpReq implements IHttpReq {
         schema: StandardSchemaV1<MultiStringInputs, TFields>,
     ): Promise<TFields>;
     fields(
-        schema?: StandardSchemaV1<
-            MultiStringInputs,
-            CoercibleMultiStringInputs
-        >,
+        schema?: StandardSchemaV1<MultiStringInputs, CoercibleMultiStringInputs>,
     ): Promise<CoercibleMultiStringInputs> {
         if (schema === undefined) {
             return this.#settings.get().fields();

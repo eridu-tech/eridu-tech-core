@@ -69,8 +69,7 @@ export const SERDE_ERRORS = {
  * IMPORT_PATH: `"eridu-tech/serde/contracts"`
  * @group Errors
  */
-export type AllSerdeErrors =
-    UnableToSerializeSerdeError | UnableToDeserializeSerdeError;
+export type AllSerdeErrors = UnableToSerializeSerdeError | UnableToDeserializeSerdeError;
 
 /**
  * Checks whether a value is a serde error.

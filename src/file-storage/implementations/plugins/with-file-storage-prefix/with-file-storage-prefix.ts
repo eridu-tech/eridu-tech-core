@@ -32,20 +32,12 @@ export function withFileStoragePrefix(
         enhance(instance, "getPublicUrl", ({ args: [key, ...rest], next }) => {
             return next([withPrefix(key), ...rest]);
         });
-        enhance(
-            instance,
-            "getSignedDownloadUrl",
-            ({ args: [key, ...rest], next }) => {
-                return next([withPrefix(key), ...rest]);
-            },
-        );
-        enhance(
-            instance,
-            "getSignedUploadUrl",
-            ({ args: [key, ...rest], next }) => {
-                return next([withPrefix(key), ...rest]);
-            },
-        );
+        enhance(instance, "getSignedDownloadUrl", ({ args: [key, ...rest], next }) => {
+            return next([withPrefix(key), ...rest]);
+        });
+        enhance(instance, "getSignedUploadUrl", ({ args: [key, ...rest], next }) => {
+            return next([withPrefix(key), ...rest]);
+        });
         enhance(instance, "exists", ({ args: [key, ...rest], next }) => {
             return next([withPrefix(key), ...rest]);
         });
@@ -64,29 +56,17 @@ export function withFileStoragePrefix(
         enhance(instance, "putStream", ({ args: [key, ...rest], next }) => {
             return next([withPrefix(key), ...rest]);
         });
-        enhance(
-            instance,
-            "copy",
-            ({ args: [srcKey, destKey, ...rest], next }) => {
-                return next([withPrefix(srcKey), withPrefix(destKey), ...rest]);
-            },
-        );
-        enhance(
-            instance,
-            "move",
-            ({ args: [srcKey, destKey, ...rest], next }) => {
-                return next([withPrefix(srcKey), withPrefix(destKey), ...rest]);
-            },
-        );
+        enhance(instance, "copy", ({ args: [srcKey, destKey, ...rest], next }) => {
+            return next([withPrefix(srcKey), withPrefix(destKey), ...rest]);
+        });
+        enhance(instance, "move", ({ args: [srcKey, destKey, ...rest], next }) => {
+            return next([withPrefix(srcKey), withPrefix(destKey), ...rest]);
+        });
         enhance(instance, "removeMany", ({ args: [keys, ...rest], next }) => {
             return next([keys.map(withPrefix), ...rest]);
         });
-        enhance(
-            instance,
-            "removeByPrefix",
-            ({ args: [key, ...rest], next }) => {
-                return next([withPrefix(key), ...rest]);
-            },
-        );
+        enhance(instance, "removeByPrefix", ({ args: [key, ...rest], next }) => {
+            return next([withPrefix(key), ...rest]);
+        });
     };
 }

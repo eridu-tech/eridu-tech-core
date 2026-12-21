@@ -84,9 +84,7 @@ export class SharedLockFactoryResolver<TAdapters extends string = string>
         }
     }
 
-    use(
-        adapterName: TAdapters | undefined = this.#settings.defaultAdapter,
-    ): ISharedLockFactory {
+    use(adapterName: TAdapters | undefined = this.#settings.defaultAdapter): ISharedLockFactory {
         if (adapterName === undefined) {
             throw DefaultAdapterNotDefinedError.create(
                 SharedLockFactory.name,
@@ -103,10 +101,7 @@ export class SharedLockFactoryResolver<TAdapters extends string = string>
         return factory;
     }
 
-    create(
-        key: string,
-        settings: SharedLockFactoryCreateSettings,
-    ): ISharedLock {
+    create(key: string, settings: SharedLockFactoryCreateSettings): ISharedLock {
         return this.use().create(key, settings);
     }
 

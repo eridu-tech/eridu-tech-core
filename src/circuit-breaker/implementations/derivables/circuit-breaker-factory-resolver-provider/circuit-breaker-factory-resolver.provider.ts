@@ -6,11 +6,7 @@ import { CircuitBreakerFactoryResolver } from "@/circuit-breaker/implementations
 
 import type { ICircuitBreakerAdapter } from "@/circuit-breaker/contracts/_module-exports.js";
 import type { CircuitBreakerFactoryResolverSettings } from "@/circuit-breaker/implementations/derivables/circuit-breaker-factory-resolver/_module.js";
-import type {
-    DiToken,
-    EnhancerSetting,
-    ProviderFactory,
-} from "@/di/contracts/_module-exports.js";
+import type { DiToken, EnhancerSetting, ProviderFactory } from "@/di/contracts/_module-exports.js";
 
 /**
  * Named registry of circuit-breaker adapter tokens.
@@ -20,8 +16,9 @@ import type {
  * IMPORT_PATH: `"eridu-tech/circuit-breaker"`
  * @group Derivables
  */
-export type CircuitBreakerAdapterTokens<TAdapters extends string = string> =
-    Partial<Record<TAdapters, DiToken<ICircuitBreakerAdapter>>>;
+export type CircuitBreakerAdapterTokens<TAdapters extends string = string> = Partial<
+    Record<TAdapters, DiToken<ICircuitBreakerAdapter>>
+>;
 
 /**
  * Settings for {@link circuitBreakerFactoryResolverProvider}.
@@ -33,15 +30,14 @@ export type CircuitBreakerAdapterTokens<TAdapters extends string = string> =
  * IMPORT_PATH: `"eridu-tech/circuit-breaker"`
  * @group Derivables
  */
-export type CircuitBreakerFactoryResolverProviderSettings<
-    TAdapters extends string = string,
-> = EnhancerSetting<CircuitBreakerFactoryResolver<TAdapters>> &
-    Omit<CircuitBreakerFactoryResolverSettings<TAdapters>, "adapters"> & {
-        /**
-         * Named registry of circuit-breaker adapter tokens.
-         */
-        adapters: CircuitBreakerAdapterTokens<TAdapters>;
-    };
+export type CircuitBreakerFactoryResolverProviderSettings<TAdapters extends string = string> =
+    EnhancerSetting<CircuitBreakerFactoryResolver<TAdapters>> &
+        Omit<CircuitBreakerFactoryResolverSettings<TAdapters>, "adapters"> & {
+            /**
+             * Named registry of circuit-breaker adapter tokens.
+             */
+            adapters: CircuitBreakerAdapterTokens<TAdapters>;
+        };
 
 /**
  * The tokens exposed by {@link circuitBreakerFactoryResolverProvider}.
@@ -51,9 +47,7 @@ export type CircuitBreakerFactoryResolverProviderSettings<
  * IMPORT_PATH: `"eridu-tech/circuit-breaker"`
  * @group Derivables
  */
-export type CircuitBreakerFactoryResolverExports<
-    TAdapters extends string = string,
-> = {
+export type CircuitBreakerFactoryResolverExports<TAdapters extends string = string> = {
     circuitBreakerFactoryResolver: CircuitBreakerFactoryResolver<TAdapters>;
 };
 
@@ -72,9 +66,7 @@ export type CircuitBreakerFactoryResolverExports<
  * IMPORT_PATH: `"eridu-tech/circuit-breaker"`
  * @group Derivables
  */
-export function circuitBreakerFactoryResolverProvider<
-    TAdapters extends string = string,
->(
+export function circuitBreakerFactoryResolverProvider<TAdapters extends string = string>(
     settings: CircuitBreakerFactoryResolverProviderSettings<TAdapters>,
 ): ProviderFactory<CircuitBreakerFactoryResolverExports<TAdapters>> {
     const { adapters, enhance, ...rest } = settings;

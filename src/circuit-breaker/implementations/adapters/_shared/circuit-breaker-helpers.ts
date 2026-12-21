@@ -20,10 +20,9 @@ import type { SerializedSamplingBreakerSettings } from "@/circuit-breaker/implem
 /**
  * @internal
  */
-export type SerializedSamplingBreakerSettingsEnum =
-    SerializedSamplingBreakerSettings & {
-        type: (typeof BREAKER_POLICIES)["SAMPLING"];
-    };
+export type SerializedSamplingBreakerSettingsEnum = SerializedSamplingBreakerSettings & {
+    type: (typeof BREAKER_POLICIES)["SAMPLING"];
+};
 
 /**
  * @internal

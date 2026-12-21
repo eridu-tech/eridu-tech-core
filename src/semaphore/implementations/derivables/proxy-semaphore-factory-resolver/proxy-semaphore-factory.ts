@@ -15,12 +15,8 @@ import type { ProxySemaphoreFactoryResolverSettings } from "@/semaphore/implemen
 /**
  * @internal
  */
-export class ProxySemaphoreFactory<
-    TAdapters extends string = string,
-> implements ISemaphoreFactory {
-    readonly #settings: Required<
-        ProxySemaphoreFactoryResolverSettings<TAdapters>
-    >;
+export class ProxySemaphoreFactory<TAdapters extends string = string> implements ISemaphoreFactory {
+    readonly #settings: Required<ProxySemaphoreFactoryResolverSettings<TAdapters>>;
     readonly #adapterName: TAdapters | undefined;
 
     constructor(

@@ -5,10 +5,7 @@
 import { toFileStringValidator } from "@/http-router/implementations/derivables/http-router/http-req/to-file-string-validator.js";
 import { callInvocable } from "@/utilities/_module-exports.js";
 
-import type {
-    DynamicFileDef,
-    StaticFileDef,
-} from "@/http-router/contracts/_module-exports.js";
+import type { DynamicFileDef, StaticFileDef } from "@/http-router/contracts/_module-exports.js";
 
 /**
  * Converts a static file definition into a {@link DynamicFileDef} that
@@ -55,10 +52,7 @@ export function toDynamicFileDef(staticFileDef: StaticFileDef): DynamicFileDef {
         const nameValidator = toFileStringValidator(name);
         const contentTypeValidator = toFileStringValidator(contentType);
         for (const file of fileCollection) {
-            const nameValidationResult = callInvocable(
-                nameValidator,
-                file.name,
-            );
+            const nameValidationResult = callInvocable(nameValidator, file.name);
             if (nameValidationResult !== null) {
                 return nameValidationResult;
             }

@@ -16,83 +16,83 @@ import type { ICircuitBreakerAdapter } from "@/circuit-breaker/contracts/_module
 
 const timeout = TimeSpan.fromMinutes(2);
 describe(
-  "consecutive-breaker class: RedisCircuitBreakerAdapter",
-  { tags: ["Redis", "Adapters", "Implementations", "CircuitBreaker"] },
-  () => {
-    let client: Redis;
-    let startedContainer: StartedRedisContainer;
-    let adapter: ICircuitBreakerAdapter;
-    beforeAll(async () => {
-      startedContainer = await new RedisContainer("redis:7.4.2").start();
-      client = new Redis(startedContainer.getConnectionUrl(), {
-        lazyConnect: true,
-      });
-      await client.connect();
-    }, timeout.toMilliseconds());
-    beforeEach(() => {
-      const redisAdapter = new RedisCircuitBreakerAdapter({
-        database: client,
-        backoffPolicy: consecutiveBreakerTestSuite.backoffPolicySettings,
-        circuitBreakerPolicy: consecutiveBreakerTestSuite.circuitBreakerPolicySettings,
-      });
-      redisAdapter.init();
-      adapter = withPlugin(redisAdapter, withCircuitBreakerPrefix(randomUUID()));
-    });
-    afterAll(async () => {
-      await client.quit();
-      await startedContainer.stop();
-    }, timeout.toMilliseconds());
-
-    consecutiveBreakerTestSuite({
-      createAdapter: () => adapter,
-      beforeEach,
-      describe,
-      expect,
-      test,
-    });
-
-    describe("setting: useShardingKey", () => {
-      test("Should wrap the key in a hash tag by default", async () => {
-        const redisAdapter = new RedisCircuitBreakerAdapter({
-          database: client,
-          backoffPolicy: consecutiveBreakerTestSuite.backoffPolicySettings,
-          circuitBreakerPolicy: consecutiveBreakerTestSuite.circuitBreakerPolicySettings,
+    "consecutive-breaker class: RedisCircuitBreakerAdapter",
+    { tags: ["Redis", "Adapters", "Implementations", "CircuitBreaker"] },
+    () => {
+        let client: Redis;
+        let startedContainer: StartedRedisContainer;
+        let adapter: ICircuitBreakerAdapter;
+        beforeAll(async () => {
+            startedContainer = await new RedisContainer("redis:7.4.2").start();
+            client = new Redis(startedContainer.getConnectionUrl(), {
+                lazyConnect: true,
+            });
+            await client.connect();
+        }, timeout.toMilliseconds());
+        beforeEach(() => {
+            const redisAdapter = new RedisCircuitBreakerAdapter({
+                database: client,
+                backoffPolicy: consecutiveBreakerTestSuite.backoffPolicySettings,
+                circuitBreakerPolicy: consecutiveBreakerTestSuite.circuitBreakerPolicySettings,
+            });
+            redisAdapter.init();
+            adapter = withPlugin(redisAdapter, withCircuitBreakerPrefix(randomUUID()));
         });
-        redisAdapter.init();
+        afterAll(async () => {
+            await client.quit();
+            await startedContainer.stop();
+        }, timeout.toMilliseconds());
 
-        await redisAdapter.isolate("plain-breaker");
-
-        expect(await client.exists("{plain-breaker}")).toBe(1);
-        expect(await client.exists("plain-breaker")).toBe(0);
-      });
-
-      test("Should not wrap a key that already contains a hash tag", async () => {
-        const redisAdapter = new RedisCircuitBreakerAdapter({
-          database: client,
-          backoffPolicy: consecutiveBreakerTestSuite.backoffPolicySettings,
-          circuitBreakerPolicy: consecutiveBreakerTestSuite.circuitBreakerPolicySettings,
+        consecutiveBreakerTestSuite({
+            createAdapter: () => adapter,
+            beforeEach,
+            describe,
+            expect,
+            test,
         });
-        redisAdapter.init();
 
-        await redisAdapter.isolate("prefix{tagged-breaker}");
+        describe("setting: useShardingKey", () => {
+            test("Should wrap the key in a hash tag by default", async () => {
+                const redisAdapter = new RedisCircuitBreakerAdapter({
+                    database: client,
+                    backoffPolicy: consecutiveBreakerTestSuite.backoffPolicySettings,
+                    circuitBreakerPolicy: consecutiveBreakerTestSuite.circuitBreakerPolicySettings,
+                });
+                redisAdapter.init();
 
-        expect(await client.exists("prefix{tagged-breaker}")).toBe(1);
-        expect(await client.exists("{prefix{tagged-breaker}}")).toBe(0);
-      });
+                await redisAdapter.isolate("plain-breaker");
 
-      test("Should not wrap the key when it is disabled", async () => {
-        const redisAdapter = new RedisCircuitBreakerAdapter({
-          database: client,
-          useShardingKey: false,
-          backoffPolicy: consecutiveBreakerTestSuite.backoffPolicySettings,
-          circuitBreakerPolicy: consecutiveBreakerTestSuite.circuitBreakerPolicySettings,
+                expect(await client.exists("{plain-breaker}")).toBe(1);
+                expect(await client.exists("plain-breaker")).toBe(0);
+            });
+
+            test("Should not wrap a key that already contains a hash tag", async () => {
+                const redisAdapter = new RedisCircuitBreakerAdapter({
+                    database: client,
+                    backoffPolicy: consecutiveBreakerTestSuite.backoffPolicySettings,
+                    circuitBreakerPolicy: consecutiveBreakerTestSuite.circuitBreakerPolicySettings,
+                });
+                redisAdapter.init();
+
+                await redisAdapter.isolate("prefix{tagged-breaker}");
+
+                expect(await client.exists("prefix{tagged-breaker}")).toBe(1);
+                expect(await client.exists("{prefix{tagged-breaker}}")).toBe(0);
+            });
+
+            test("Should not wrap the key when it is disabled", async () => {
+                const redisAdapter = new RedisCircuitBreakerAdapter({
+                    database: client,
+                    useShardingKey: false,
+                    backoffPolicy: consecutiveBreakerTestSuite.backoffPolicySettings,
+                    circuitBreakerPolicy: consecutiveBreakerTestSuite.circuitBreakerPolicySettings,
+                });
+                redisAdapter.init();
+
+                await redisAdapter.isolate("plain-breaker-2");
+
+                expect(await client.exists("plain-breaker-2")).toBe(1);
+            });
         });
-        redisAdapter.init();
-
-        await redisAdapter.isolate("plain-breaker-2");
-
-        expect(await client.exists("plain-breaker-2")).toBe(1);
-      });
-    });
-  },
+    },
 );

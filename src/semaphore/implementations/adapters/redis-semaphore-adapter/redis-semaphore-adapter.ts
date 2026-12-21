@@ -193,10 +193,7 @@ export class RedisSemaphoreAdapter implements ISemaphoreAdapter, IInitizable {
     }
 
     #initForceReleaseAllCommand(): void {
-        if (
-            typeof this.#database.eridu_semaphore_force_release_all ===
-            "function"
-        ) {
+        if (typeof this.#database.eridu_semaphore_force_release_all === "function") {
             return;
         }
 
@@ -308,12 +305,11 @@ export class RedisSemaphoreAdapter implements ISemaphoreAdapter, IInitizable {
 
     async forceReleaseAll(key: string): Promise<boolean> {
         const { slotKey, limitKey } = this.#toRedisKeys(key);
-        const hasDeleted =
-            await this.#database.eridu_semaphore_force_release_all(
-                slotKey,
-                limitKey,
-                Date.now(),
-            );
+        const hasDeleted = await this.#database.eridu_semaphore_force_release_all(
+            slotKey,
+            limitKey,
+            Date.now(),
+        );
         return hasDeleted === 1;
     }
 
@@ -332,11 +328,7 @@ export class RedisSemaphoreAdapter implements ISemaphoreAdapter, IInitizable {
     async getState(key: string): Promise<ISemaphoreAdapterState | null> {
         const { slotKey, limitKey } = this.#toRedisKeys(key);
         const json = JSON.parse(
-            await this.#database.eridu_semaphore_get_state(
-                slotKey,
-                limitKey,
-                Date.now(),
-            ),
+            await this.#database.eridu_semaphore_get_state(slotKey, limitKey, Date.now()),
         ) as IRedisJsonSemaphoreState | null;
         if (json === null) {
             return null;
@@ -355,10 +347,6 @@ export class RedisSemaphoreAdapter implements ISemaphoreAdapter, IInitizable {
     }
 
     async removeByPrefix(prefix: string): Promise<void> {
-        await removeRedisKeysByPrefix(
-            this.#database,
-            prefix,
-            this.#useShardingKey,
-        );
+        await removeRedisKeysByPrefix(this.#database, prefix, this.#useShardingKey);
     }
 }

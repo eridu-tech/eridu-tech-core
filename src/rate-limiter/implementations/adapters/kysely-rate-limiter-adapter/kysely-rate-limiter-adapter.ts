@@ -83,11 +83,7 @@ export type KyselyRateLimiterAdapterSettings = {
  * @group Adapters
  */
 export class KyselyRateLimiterAdapter
-    implements
-        IRateLimiterAdapter,
-        IAsyncInitizable,
-        IAsyncDeinitizable,
-        IAsyncPrunable
+    implements IRateLimiterAdapter, IAsyncInitizable, IAsyncDeinitizable, IAsyncPrunable
 {
     readonly #adapter: IRateLimiterAdapter;
     readonly #trxCtx: Pick<
@@ -103,9 +99,7 @@ export class KyselyRateLimiterAdapter
             rateLimiterPolicy = { type: LIMITER_POLICIES.FIXED_WINDOW },
         } = settings;
         this.#trxCtx = resolveTransactionAware(database);
-        this.#isPostgres =
-            this.#trxCtx.client.getExecutor().adapter instanceof
-            PostgresAdapter;
+        this.#isPostgres = this.#trxCtx.client.getExecutor().adapter instanceof PostgresAdapter;
         this.#adapter = this.#selectLimiter(
             rateLimiterPolicy,
             serializeBackoffSettingsEnum(backoffPolicy),
@@ -150,12 +144,8 @@ export class KyselyRateLimiterAdapter
         await this.#trxCtx.client.schema
             .createTable("rateLimiter")
             .ifNotExists()
-            .addColumn("key", "varchar(255)", (col) =>
-                col.primaryKey().notNull(),
-            )
-            .addColumn("data", this.#isPostgres ? "jsonb" : "json", (col) =>
-                col.notNull(),
-            )
+            .addColumn("key", "varchar(255)", (col) => col.primaryKey().notNull())
+            .addColumn("data", this.#isPostgres ? "jsonb" : "json", (col) => col.notNull())
             .addColumn("expiration", "bigint")
             .execute();
 
@@ -172,15 +162,9 @@ export class KyselyRateLimiterAdapter
      * Note all rate-limiter data will be removed.
      */
     async deInit(): Promise<void> {
-        await this.#trxCtx.client.schema
-            .dropIndex("rateLimiter_expiration")
-            .ifExists()
-            .execute();
+        await this.#trxCtx.client.schema.dropIndex("rateLimiter_expiration").ifExists().execute();
 
-        await this.#trxCtx.client.schema
-            .dropTable("rateLimiter")
-            .ifExists()
-            .execute();
+        await this.#trxCtx.client.schema.dropTable("rateLimiter").ifExists().execute();
     }
 
     /**

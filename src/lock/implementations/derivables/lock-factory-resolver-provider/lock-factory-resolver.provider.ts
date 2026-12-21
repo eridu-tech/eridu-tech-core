@@ -4,11 +4,7 @@
 
 import { LockFactoryResolver } from "@/lock/implementations/derivables/lock-factory-resolver/_module.js";
 
-import type {
-    DiToken,
-    EnhancerSetting,
-    ProviderFactory,
-} from "@/di/contracts/_module-exports.js";
+import type { DiToken, EnhancerSetting, ProviderFactory } from "@/di/contracts/_module-exports.js";
 import type { ILockAdapter } from "@/lock/contracts/_module-exports.js";
 import type { LockFactoryResolverSettings } from "@/lock/implementations/derivables/lock-factory-resolver/_module.js";
 
@@ -34,15 +30,14 @@ export type LockAdapterTokens<TAdapters extends string = string> = Partial<
  * IMPORT_PATH: `"eridu-tech/lock"`
  * @group Derivables
  */
-export type LockFactoryResolverProviderSettings<
-    TAdapters extends string = string,
-> = EnhancerSetting<LockFactoryResolver<TAdapters>> &
-    Omit<LockFactoryResolverSettings<TAdapters>, "adapters"> & {
-        /**
-         * Named registry of lock adapter tokens.
-         */
-        adapters: LockAdapterTokens<TAdapters>;
-    };
+export type LockFactoryResolverProviderSettings<TAdapters extends string = string> =
+    EnhancerSetting<LockFactoryResolver<TAdapters>> &
+        Omit<LockFactoryResolverSettings<TAdapters>, "adapters"> & {
+            /**
+             * Named registry of lock adapter tokens.
+             */
+            adapters: LockAdapterTokens<TAdapters>;
+        };
 
 /**
  * The tokens exposed by {@link lockFactoryResolverProvider}.

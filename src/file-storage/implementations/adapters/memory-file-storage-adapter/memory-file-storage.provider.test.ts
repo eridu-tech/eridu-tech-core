@@ -7,31 +7,31 @@ import { memoryFileStorageProvider } from "@/file-storage/implementations/adapte
 import { createFileAdapterContent, encode } from "@/test-utilities/functions/_module.js";
 
 describe(
-  "function: memoryFileStorageProvider",
-  { tags: ["Memory", "Implementations", "FileStorage"] },
-  () => {
-    let container: Container;
+    "function: memoryFileStorageProvider",
+    { tags: ["Memory", "Implementations", "FileStorage"] },
+    () => {
+        let container: Container;
 
-    beforeEach(() => {
-      container = new Container({
-        adapter: new EagerContainerAdapter(),
-      });
-    });
+        beforeEach(() => {
+            container = new Container({
+                adapter: new EagerContainerAdapter(),
+            });
+        });
 
-    test("Should register and resolve a memory file storage adapter", async () => {
-      const { memoryFileStorage } = container.registerProvider(memoryFileStorageProvider());
+        test("Should register and resolve a memory file storage adapter", async () => {
+            const { memoryFileStorage } = container.registerProvider(memoryFileStorageProvider());
 
-      await container.init();
+            await container.init();
 
-      const adapter = container.resolveOrFail(memoryFileStorage);
-      await adapter.put("key", createFileAdapterContent(encode("content")));
+            const adapter = container.resolveOrFail(memoryFileStorage);
+            await adapter.put("key", createFileAdapterContent(encode("content")));
 
-      expect(adapter).toBeInstanceOf(MemoryFileStorageAdapter);
-      expect(await adapter.exists("key")).toBe(true);
+            expect(adapter).toBeInstanceOf(MemoryFileStorageAdapter);
+            expect(await adapter.exists("key")).toBe(true);
 
-      await container.deInit();
+            await container.deInit();
 
-      expect(await adapter.exists("key")).toBe(false);
-    });
-  },
+            expect(await adapter.exists("key")).toBe(false);
+        });
+    },
 );

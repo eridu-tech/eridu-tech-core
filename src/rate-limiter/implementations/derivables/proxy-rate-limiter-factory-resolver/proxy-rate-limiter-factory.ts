@@ -28,16 +28,8 @@ export class ProxyRateLimiterFactory<
         this.#adapterName = adapterName;
     }
 
-    create(
-        key: string,
-        settings: RateLimiterFactoryCreateSettings,
-    ): IRateLimiter {
-        return new ProxyRateLimiter(
-            this.#settings,
-            this.#adapterName,
-            key,
-            settings,
-        );
+    create(key: string, settings: RateLimiterFactoryCreateSettings): IRateLimiter {
+        return new ProxyRateLimiter(this.#settings, this.#adapterName, key, settings);
     }
 
     clear(): Promise<void> {

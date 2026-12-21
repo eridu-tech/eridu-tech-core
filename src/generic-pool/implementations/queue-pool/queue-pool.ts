@@ -6,10 +6,7 @@ import { UnableToAcquireError } from "@/generic-pool/contracts/_module-exports.j
 import { callInvocable } from "@/utilities/_module-exports.js";
 import { OnStreamLifeCycle } from "@/utilities/on-stream-life-cycle.js";
 
-import type {
-    IGenericPool,
-    IResourceFactory,
-} from "@/generic-pool/contracts/_module-exports.js";
+import type { IGenericPool, IResourceFactory } from "@/generic-pool/contracts/_module-exports.js";
 import type { Invocable, Promisable } from "@/utilities/_module-exports.js";
 
 /**
@@ -63,29 +60,17 @@ export class QueuePool<TClient> implements IGenericPool<TClient> {
     #resourceCount = 0;
     #isClosed = false;
 
-    static #validateSettings(
-        maxResources: number,
-        maxWaitSize: number | null,
-    ): void {
+    static #validateSettings(maxResources: number, maxWaitSize: number | null): void {
         if (!Number.isInteger(maxResources) || maxResources < 1) {
-            throw new TypeError(
-                "maxResources must be an integer larger than 0",
-            );
+            throw new TypeError("maxResources must be an integer larger than 0");
         }
-        if (
-            maxWaitSize !== null &&
-            (!Number.isInteger(maxWaitSize) || maxWaitSize < 0)
-        ) {
-            throw new TypeError(
-                "maxWaitSize must be a non-negative integer or null",
-            );
+        if (maxWaitSize !== null && (!Number.isInteger(maxWaitSize) || maxWaitSize < 0)) {
+            throw new TypeError("maxWaitSize must be a non-negative integer or null");
         }
     }
 
     static #createPoolClosedError(): UnableToAcquireError {
-        return UnableToAcquireError.create(
-            "Cannot acquire a client from a closed pool",
-        );
+        return UnableToAcquireError.create("Cannot acquire a client from a closed pool");
     }
 
     static #createWaitingCaller<TValue>(): WaitingCaller<TValue> {
@@ -106,10 +91,7 @@ export class QueuePool<TClient> implements IGenericPool<TClient> {
      * @throws {TypeError} When `maxResources` is not a positive integer.
      * @throws {TypeError} When `maxWaitSize` is neither `null` nor a non-negative integer.
      */
-    constructor(
-        resourceFactory: IResourceFactory<TClient>,
-        settings: QueuePoolSettings = {},
-    ) {
+    constructor(resourceFactory: IResourceFactory<TClient>, settings: QueuePoolSettings = {}) {
         this.#resourceFactory = resourceFactory;
         const { maxResources = 10, maxWaitSize = null } = settings;
 
@@ -168,23 +150,15 @@ export class QueuePool<TClient> implements IGenericPool<TClient> {
         }
 
         const idleClients = this.#idleClients.splice(0);
-        await Promise.all(
-            idleClients.map((client) => this.#destroyClient(client)),
-        );
+        await Promise.all(idleClients.map((client) => this.#destroyClient(client)));
     }
 
     #hasFreeCapacity(): boolean {
-        return (
-            this.#idleClients.length > 0 ||
-            this.#resourceCount < this.#maxResources
-        );
+        return this.#idleClients.length > 0 || this.#resourceCount < this.#maxResources;
     }
 
     #isWaitQueueFull(): boolean {
-        return (
-            this.#maxWaitSize !== null &&
-            this.#waitingCallers.length >= this.#maxWaitSize
-        );
+        return this.#maxWaitSize !== null && this.#waitingCallers.length >= this.#maxWaitSize;
     }
 
     /**
@@ -263,10 +237,7 @@ export class QueuePool<TClient> implements IGenericPool<TClient> {
      * resources that are still within the configured capacity.
      */
     #dispense(): void {
-        while (
-            this.#waitingCallers.length > 0 &&
-            this.#idleClients.length > 0
-        ) {
+        while (this.#waitingCallers.length > 0 && this.#idleClients.length > 0) {
             const client = this.#idleClients.shift();
             const caller = this.#waitingCallers.shift();
             if (client === undefined || caller === undefined) {
@@ -275,10 +246,7 @@ export class QueuePool<TClient> implements IGenericPool<TClient> {
             void this.#handOver(client, caller, false);
         }
 
-        while (
-            this.#waitingCallers.length > 0 &&
-            this.#resourceCount < this.#maxResources
-        ) {
+        while (this.#waitingCallers.length > 0 && this.#resourceCount < this.#maxResources) {
             const caller = this.#waitingCallers.shift();
             if (caller === undefined) {
                 return;
@@ -288,9 +256,7 @@ export class QueuePool<TClient> implements IGenericPool<TClient> {
         }
     }
 
-    async run<TReturn>(
-        fn: Invocable<[client: TClient], Promisable<TReturn>>,
-    ): Promise<TReturn> {
+    async run<TReturn>(fn: Invocable<[client: TClient], Promisable<TReturn>>): Promise<TReturn> {
         const client = await this.acquireOrFail();
         try {
             return await callInvocable(fn, client);
@@ -299,10 +265,7 @@ export class QueuePool<TClient> implements IGenericPool<TClient> {
         }
     }
 
-    runStream<TValue>(
-        stream: AsyncIterable<TValue>,
-        client: TClient,
-    ): ReadableStream<TValue> {
+    runStream<TValue>(stream: AsyncIterable<TValue>, client: TClient): ReadableStream<TValue> {
         return ReadableStream.from(
             new OnStreamLifeCycle({
                 stream,

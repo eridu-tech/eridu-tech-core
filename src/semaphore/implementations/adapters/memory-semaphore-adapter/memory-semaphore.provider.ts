@@ -4,10 +4,7 @@
 
 import { MemorySemaphoreAdapter } from "@/semaphore/implementations/adapters/memory-semaphore-adapter/memory-semaphore-adapter.js";
 
-import type {
-    EnhancerSetting,
-    ProviderFactory,
-} from "@/di/contracts/_module-exports.js";
+import type { EnhancerSetting, ProviderFactory } from "@/di/contracts/_module-exports.js";
 import type { ISemaphoreAdapterState } from "@/semaphore/contracts/_module-exports.js";
 
 /**
@@ -16,13 +13,12 @@ import type { ISemaphoreAdapterState } from "@/semaphore/contracts/_module-expor
  * IMPORT_PATH: `"eridu-tech/semaphore/memory-semaphore-adapter"`
  * @group Implementations
  */
-export type MemorySemaphoreProviderSettings =
-    EnhancerSetting<MemorySemaphoreAdapter> & {
-        /**
-         * The map used to store semaphore state.
-         */
-        map?: Map<string, ISemaphoreAdapterState>;
-    };
+export type MemorySemaphoreProviderSettings = EnhancerSetting<MemorySemaphoreAdapter> & {
+    /**
+     * The map used to store semaphore state.
+     */
+    map?: Map<string, ISemaphoreAdapterState>;
+};
 
 /**
  * The tokens exposed by {@link memorySemaphoreProvider}.

@@ -8,51 +8,53 @@ import { CountedStream } from "@/http-router/implementations/middlewares/with-te
 import { collectAsync, createStream, encode } from "@/test-utilities/functions/_module.js";
 
 describe("class: CountedStream", { tags: ["Middlewares", "Implementations", "HttpRouter"] }, () => {
-  test("Should be an instance of CountedStream", () => {
-    const counted = new CountedStream(createStream(encode("hello")));
+    test("Should be an instance of CountedStream", () => {
+        const counted = new CountedStream(createStream(encode("hello")));
 
-    expect(counted).toBeInstanceOf(CountedStream);
-  });
+        expect(counted).toBeInstanceOf(CountedStream);
+    });
 
-  test("Should report a byte length of zero before the stream is consumed", () => {
-    const counted = new CountedStream(createStream(encode("hello"), encode("world")));
+    test("Should report a byte length of zero before the stream is consumed", () => {
+        const counted = new CountedStream(createStream(encode("hello"), encode("world")));
 
-    expect(counted.byteLength).toBe(0);
-  });
+        expect(counted.byteLength).toBe(0);
+    });
 
-  test("Should yield the same chunks in the same order", async () => {
-    const first = encode("hello");
-    const second = encode("world");
-    const counted = new CountedStream(createStream(first, second));
+    test("Should yield the same chunks in the same order", async () => {
+        const first = encode("hello");
+        const second = encode("world");
+        const counted = new CountedStream(createStream(first, second));
 
-    const chunks = await collectAsync(counted);
+        const chunks = await collectAsync(counted);
 
-    expect(chunks).toEqual([first, second]);
-  });
+        expect(chunks).toEqual([first, second]);
+    });
 
-  test("Should count the bytes of every chunk once consumed", async () => {
-    const counted = new CountedStream(createStream(encode("hello"), encode(" "), encode("world")));
+    test("Should count the bytes of every chunk once consumed", async () => {
+        const counted = new CountedStream(
+            createStream(encode("hello"), encode(" "), encode("world")),
+        );
 
-    await collectAsync(counted);
+        await collectAsync(counted);
 
-    expect(counted.byteLength).toBe(11);
-  });
+        expect(counted.byteLength).toBe(11);
+    });
 
-  test("Should count only the consumed chunks when iteration stops early", async () => {
-    const counted = new CountedStream(createStream(encode("hello"), encode("world")));
+    test("Should count only the consumed chunks when iteration stops early", async () => {
+        const counted = new CountedStream(createStream(encode("hello"), encode("world")));
 
-    for await (const _chunk of counted) {
-      break;
-    }
+        for await (const _chunk of counted) {
+            break;
+        }
 
-    expect(counted.byteLength).toBe(5);
-  });
+        expect(counted.byteLength).toBe(5);
+    });
 
-  test("Should report a byte length of zero for an empty stream", async () => {
-    const counted = new CountedStream(createStream());
+    test("Should report a byte length of zero for an empty stream", async () => {
+        const counted = new CountedStream(createStream());
 
-    await collectAsync(counted);
+        await collectAsync(counted);
 
-    expect(counted.byteLength).toBe(0);
-  });
+        expect(counted.byteLength).toBe(0);
+    });
 });

@@ -88,10 +88,8 @@ export class LogLayerLogTransport implements ILogTransport {
     }
 
     log(data: LogData): void {
-        const { spans, loggedAt, metadata, error, level, messages, group } =
-            data;
-        const newSpans =
-            spans === undefined ? undefined : this.#spansToMilliseconds(spans);
+        const { spans, loggedAt, metadata, error, level, messages, group } = data;
+        const newSpans = spans === undefined ? undefined : this.#spansToMilliseconds(spans);
 
         const logData = {
             logLevel: LOG_LAYER_LEVELS[level],

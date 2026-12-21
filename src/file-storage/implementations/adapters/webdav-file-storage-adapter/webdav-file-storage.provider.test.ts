@@ -16,55 +16,55 @@ import type { WebDAVClient } from "webdav";
 const timeout = TimeSpan.fromMinutes(2);
 
 describe(
-  "function: webdavFileStorageProvider",
-  { tags: ["WebDAV", "Implementations", "FileStorage"] },
-  () => {
-    const server = new WebdavServer();
-    let client: WebDAVClient;
-    let container: Container;
+    "function: webdavFileStorageProvider",
+    { tags: ["WebDAV", "Implementations", "FileStorage"] },
+    () => {
+        const server = new WebdavServer();
+        let client: WebDAVClient;
+        let container: Container;
 
-    beforeAll(async () => {
-      await server.init();
-      const { url, username, password } = server.getSettings();
-      client = createClient(url, {
-        username,
-        password,
-      });
-    }, timeout.toMilliseconds());
+        beforeAll(async () => {
+            await server.init();
+            const { url, username, password } = server.getSettings();
+            client = createClient(url, {
+                username,
+                password,
+            });
+        }, timeout.toMilliseconds());
 
-    afterAll(async () => {
-      await server.deInit();
-    }, timeout.toMilliseconds());
+        afterAll(async () => {
+            await server.deInit();
+        }, timeout.toMilliseconds());
 
-    beforeEach(() => {
-      container = new Container({
-        adapter: new EagerContainerAdapter(),
-      });
-    });
-
-    test(
-      "Should register and resolve a WebDAV file storage adapter",
-      async () => {
-        const clientToken = container.registerValue({
-          label: "client",
-          value: client,
+        beforeEach(() => {
+            container = new Container({
+                adapter: new EagerContainerAdapter(),
+            });
         });
-        const { webdavFileStorage } = container.registerProvider(
-          webdavFileStorageProvider({ client: clientToken }),
+
+        test(
+            "Should register and resolve a WebDAV file storage adapter",
+            async () => {
+                const clientToken = container.registerValue({
+                    label: "client",
+                    value: client,
+                });
+                const { webdavFileStorage } = container.registerProvider(
+                    webdavFileStorageProvider({ client: clientToken }),
+                );
+
+                await container.init();
+
+                const adapter = container.resolveOrFail(webdavFileStorage);
+                const key = randomUUID();
+                await adapter.put(key, createFileAdapterContent(encode("content")));
+
+                expect(adapter).toBeInstanceOf(WebdavFileStorageAdapter);
+                expect(await adapter.exists(key)).toBe(true);
+
+                await container.deInit();
+            },
+            timeout.toMilliseconds(),
         );
-
-        await container.init();
-
-        const adapter = container.resolveOrFail(webdavFileStorage);
-        const key = randomUUID();
-        await adapter.put(key, createFileAdapterContent(encode("content")));
-
-        expect(adapter).toBeInstanceOf(WebdavFileStorageAdapter);
-        expect(await adapter.exists(key)).toBe(true);
-
-        await container.deInit();
-      },
-      timeout.toMilliseconds(),
-    );
-  },
+    },
 );

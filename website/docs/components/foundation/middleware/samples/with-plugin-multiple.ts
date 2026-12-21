@@ -11,8 +11,4 @@ const validationPlugin: PluginFn<UserService> = ({ enhance, instance }) => {
 };
 
 const service = new UserService();
-const enhancedService = withPlugin(service, [
-    loggingPlugin,
-    monitoringPlugin,
-    validationPlugin,
-]);
+const enhancedService = withPlugin(service, [loggingPlugin, monitoringPlugin, validationPlugin]);

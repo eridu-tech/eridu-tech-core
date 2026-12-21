@@ -99,10 +99,7 @@ export const defaultPublicUrlGenerator: S3FilePublicUrlGenerator = async ({
     client,
 }) => {
     if (client.config.endpoint === undefined) {
-        return new URL(
-            `/${key}`,
-            `https://${bucket}.s3.amazonaws.com`,
-        ).toString();
+        return new URL(`/${key}`, `https://${bucket}.s3.amazonaws.com`).toString();
     }
 
     const endpoint = await client.config.endpoint();
@@ -205,8 +202,7 @@ export class S3FileStorageAdapter
                 Bucket: this.#bucket,
                 Key: key,
                 ResponseContentType: settings.contentType ?? undefined,
-                ResponseContentDisposition:
-                    settings.contentDisposition ?? undefined,
+                ResponseContentDisposition: settings.contentDisposition ?? undefined,
             }),
             {
                 expiresIn: settings.expirationInSeconds,
@@ -299,19 +295,13 @@ export class S3FileStorageAdapter
                 throw UnexpectedError.create("response.ETag is undefined");
             }
             if (response.ContentType === undefined) {
-                throw UnexpectedError.create(
-                    "response.ContentType is undefined",
-                );
+                throw UnexpectedError.create("response.ContentType is undefined");
             }
             if (response.ContentLength === undefined) {
-                throw UnexpectedError.create(
-                    "response.ContentLength is undefined",
-                );
+                throw UnexpectedError.create("response.ContentLength is undefined");
             }
             if (response.LastModified === undefined) {
-                throw UnexpectedError.create(
-                    "response.LastModified is undefined",
-                );
+                throw UnexpectedError.create("response.LastModified is undefined");
             }
             return {
                 etag: response.ETag,
@@ -351,10 +341,7 @@ export class S3FileStorageAdapter
         );
     }
 
-    async putStream(
-        key: string,
-        stream: WritableFileAdapterStream,
-    ): Promise<void> {
+    async putStream(key: string, stream: WritableFileAdapterStream): Promise<void> {
         await this.#client.send(
             new PutObjectCommand({
                 ServerSideEncryption: this.#serverSideEncryption,
@@ -425,9 +412,7 @@ export class S3FileStorageAdapter
             return;
         }
         const keysToDelete =
-            listResponse.Contents?.map((item) => item.Key).filter(
-                (key) => key !== undefined,
-            ) ?? [];
+            listResponse.Contents?.map((item) => item.Key).filter((key) => key !== undefined) ?? [];
         await this.#removeMany(keysToDelete);
     }
 }

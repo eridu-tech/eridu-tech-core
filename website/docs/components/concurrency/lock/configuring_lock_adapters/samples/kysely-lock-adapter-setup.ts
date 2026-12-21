@@ -11,9 +11,7 @@ const executionContext = new ExecutionContext(new AlsExecutionContextAdapter());
 // `KyselyLockAdapter` is transaction aware: it runs every lock operation
 // through the `current` client of this context, which is the transaction-scoped
 // client while a transaction is active and the base client otherwise.
-export function createTransactionContext(
-    kysely: Kysely<any>,
-): ITransactionContext<Kysely<any>> {
+export function createTransactionContext(kysely: Kysely<any>): ITransactionContext<Kysely<any>> {
     return new TransactionContext<Kysely<any>>({
         token: contextToken("kysely"),
         adapter: new KyselyTransactionAdapter({

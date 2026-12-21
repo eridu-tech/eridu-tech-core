@@ -32,12 +32,8 @@ export class CountBreaker implements ICircuitBreakerPolicy<CountBreakerMetrics> 
     readonly #size: number;
 
     constructor(settings: CountBreakerSettings = {}) {
-        const {
-            failureThreshold,
-            successThreshold,
-            size,
-            minimumNumberOfCalls,
-        } = resolveCountBreakerSettings(settings);
+        const { failureThreshold, successThreshold, size, minimumNumberOfCalls } =
+            resolveCountBreakerSettings(settings);
 
         this.#failureThreshold = failureThreshold;
         this.#successThreshold = successThreshold;
@@ -75,10 +71,7 @@ export class CountBreaker implements ICircuitBreakerPolicy<CountBreakerMetrics> 
         return currentMetrics.samples.length <= this.#minimumNumberOfCalls;
     }
 
-    whenClosed(
-        currentMetrics: CountBreakerMetrics,
-        _currentDate: Date,
-    ): ClosedTransitions {
+    whenClosed(currentMetrics: CountBreakerMetrics, _currentDate: Date): ClosedTransitions {
         if (this.#isMinimumNotMet(currentMetrics)) {
             return CLOSED_TRANSITIONS.NONE;
         }
@@ -87,8 +80,7 @@ export class CountBreaker implements ICircuitBreakerPolicy<CountBreakerMetrics> 
             this.#failureThreshold * currentMetrics.samples.length,
         );
 
-        const hasFailed =
-            CountBreaker.#failureCount(currentMetrics) > allowedFailureCount;
+        const hasFailed = CountBreaker.#failureCount(currentMetrics) > allowedFailureCount;
         if (hasFailed) {
             return CLOSED_TRANSITIONS.TO_OPEN;
         }
@@ -96,10 +88,7 @@ export class CountBreaker implements ICircuitBreakerPolicy<CountBreakerMetrics> 
         return CLOSED_TRANSITIONS.NONE;
     }
 
-    whenHalfOpened(
-        currentMetrics: CountBreakerMetrics,
-        _currentDate: Date,
-    ): HalfOpenTransitions {
+    whenHalfOpened(currentMetrics: CountBreakerMetrics, _currentDate: Date): HalfOpenTransitions {
         if (this.#isMinimumNotMet(currentMetrics)) {
             return CLOSED_TRANSITIONS.NONE;
         }
@@ -107,8 +96,7 @@ export class CountBreaker implements ICircuitBreakerPolicy<CountBreakerMetrics> 
         const allowedSuccessCount = Math.ceil(
             this.#successThreshold * currentMetrics.samples.length,
         );
-        const hasSucceeded =
-            CountBreaker.#successCount(currentMetrics) >= allowedSuccessCount;
+        const hasSucceeded = CountBreaker.#successCount(currentMetrics) >= allowedSuccessCount;
         if (hasSucceeded) {
             return HALF_OPEN_TRANSITIONS.TO_CLOSED;
         }
@@ -142,24 +130,11 @@ export class CountBreaker implements ICircuitBreakerPolicy<CountBreakerMetrics> 
         return this.#track(true, currentState);
     }
 
-    isEqual(
-        metricsA: CountBreakerMetrics,
-        metricsB: CountBreakerMetrics,
-    ): boolean {
-        const failureCountA = metricsA.samples.filter(
-            (isSuccess) => !isSuccess,
-        ).length;
-        const failureCountB = metricsB.samples.filter(
-            (isSuccess) => !isSuccess,
-        ).length;
-        const successCountA = metricsA.samples.filter(
-            (isSuccess) => isSuccess,
-        ).length;
-        const successCountB = metricsB.samples.filter(
-            (isSuccess) => isSuccess,
-        ).length;
-        return (
-            failureCountA === failureCountB && successCountA === successCountB
-        );
+    isEqual(metricsA: CountBreakerMetrics, metricsB: CountBreakerMetrics): boolean {
+        const failureCountA = metricsA.samples.filter((isSuccess) => !isSuccess).length;
+        const failureCountB = metricsB.samples.filter((isSuccess) => !isSuccess).length;
+        const successCountA = metricsA.samples.filter((isSuccess) => isSuccess).length;
+        const successCountB = metricsB.samples.filter((isSuccess) => isSuccess).length;
+        return failureCountA === failureCountB && successCountA === successCountB;
     }
 }

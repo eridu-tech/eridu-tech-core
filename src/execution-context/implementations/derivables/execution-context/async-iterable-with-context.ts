@@ -19,9 +19,7 @@ function asyncIteratorWithContext<TValue>(
     const iteratorReturn = iterator.return?.bind(iterator);
     const iteratorThrow = iterator.throw?.bind(iterator);
     return {
-        next(
-            ...[value]: [] | [unknown]
-        ): Promise<IteratorResult<TValue, unknown>> {
+        next(...[value]: [] | [unknown]): Promise<IteratorResult<TValue, unknown>> {
             return executionContextStorage.run(context, () => {
                 return iteratorNext(value);
             });

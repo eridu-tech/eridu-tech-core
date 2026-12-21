@@ -1,7 +1,4 @@
-import {
-    type MiddlewareArgs,
-    type MiddlewareFn,
-} from "eridu-tech/middleware/contracts";
+import { type MiddlewareArgs, type MiddlewareFn } from "eridu-tech/middleware/contracts";
 
 const createCachingMiddleware = <T extends unknown[]>(
     cacheStore: Map<string, unknown> = new Map(),

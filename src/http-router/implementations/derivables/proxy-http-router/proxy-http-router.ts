@@ -11,10 +11,7 @@ import type {
     IHttpRouterBase,
     WinterTcRequestHandler,
 } from "@/http-router/contracts/_module-exports.js";
-import type {
-    Invocable,
-    ProxyResolverSettings,
-} from "@/utilities/_module-exports.js";
+import type { Invocable, ProxyResolverSettings } from "@/utilities/_module-exports.js";
 
 /**
  * Settings used to construct a {@link ProxyHttpRouter}.

@@ -56,20 +56,14 @@ function resolveBaseDelayExpression(
     }
     if (settings.type === BACKOFFS.LINEAR) {
         return {
-            $min: [
-                settings.maxDelay,
-                { $multiply: [settings.minDelay, attemptExpression] },
-            ],
+            $min: [settings.maxDelay, { $multiply: [settings.minDelay, attemptExpression] }],
         };
     }
     return {
         $min: [
             settings.maxDelay,
             {
-                $multiply: [
-                    settings.minDelay,
-                    { $pow: [attemptExpression, settings.degree] },
-                ],
+                $multiply: [settings.minDelay, { $pow: [attemptExpression, settings.degree] }],
             },
         ],
     };

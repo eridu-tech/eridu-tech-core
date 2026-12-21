@@ -21,8 +21,5 @@ import type { IEncoder } from "@/codec/contracts/encoder.contract.js";
  * IMPORT_PATH: `"eridu-tech/codec/contracts"`
  * @group Contracts
  */
-export type ICodec<TDecodedValue, TEncodedValue> = IEncoder<
-    TDecodedValue,
-    TEncodedValue
-> &
+export type ICodec<TDecodedValue, TEncodedValue> = IEncoder<TDecodedValue, TEncodedValue> &
     IDecoder<TDecodedValue, TEncodedValue>;

@@ -12,10 +12,7 @@ import type { InferInstance } from "@/utilities/_module-exports.js";
  */
 export class UnableToEncodeCodecError extends Error {
     static create(error: unknown): UnableToEncodeCodecError {
-        return new UnableToEncodeCodecError(
-            `Encoding error "${String(error)}" occurred`,
-            error,
-        );
+        return new UnableToEncodeCodecError(`Encoding error "${String(error)}" occurred`, error);
     }
 
     /**
@@ -37,10 +34,7 @@ export class UnableToEncodeCodecError extends Error {
  */
 export class UnableToDecodeCodecError extends Error {
     static create(error: unknown): UnableToDecodeCodecError {
-        return new UnableToDecodeCodecError(
-            `Decoding error "${String(error)}" occurred`,
-            error,
-        );
+        return new UnableToDecodeCodecError(`Decoding error "${String(error)}" occurred`, error);
     }
 
     /**
@@ -67,9 +61,7 @@ export const CODEC_ERRORS = {
  * IMPORT_PATH: `"eridu-tech/codec/contracts"`
  * @group Errors
  */
-export type AllCodecErrors = InferInstance<
-    (typeof CODEC_ERRORS)[keyof typeof CODEC_ERRORS]
->;
+export type AllCodecErrors = InferInstance<(typeof CODEC_ERRORS)[keyof typeof CODEC_ERRORS]>;
 
 /**
  * IMPORT_PATH: `"eridu-tech/codec/contracts"`

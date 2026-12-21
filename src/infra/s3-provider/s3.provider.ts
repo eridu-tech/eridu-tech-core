@@ -45,9 +45,7 @@ export type S3Exports = {
  * IMPORT_PATH: `"eridu-tech/infra/s3-provider"`
  * @group Implementations
  */
-export function s3Provider(
-    settings: S3ProviderSettings,
-): ProviderFactory<S3Exports> {
+export function s3Provider(settings: S3ProviderSettings): ProviderFactory<S3Exports> {
     const { destroyOnDeInit = false, ...clientSettings } = settings;
     return (container) => {
         return {

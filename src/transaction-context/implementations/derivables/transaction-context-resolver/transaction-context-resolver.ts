@@ -35,9 +35,7 @@ export type TransactionAdapters<TAdapters extends string = string> = Partial<
  * IMPORT_PATH: `"eridu-tech/transaction-context"`
  * @group Derivables
  */
-export type TransactionContextResolverSettings<
-    TAdapters extends string = string,
-> = {
+export type TransactionContextResolverSettings<TAdapters extends string = string> = {
     /**
      * Named registry of transaction adapters. Each key is an adapter alias and the corresponding value is the adapter instance.
      */
@@ -60,10 +58,7 @@ export type TransactionContextResolverSettings<
  * @group Derivables
  */
 export class TransactionContextResolver<TAdapters extends string = string>
-    implements
-        ITransactionHooks,
-        ITransactionContextResolver<TAdapters>,
-        IInitizable
+    implements ITransactionHooks, ITransactionContextResolver<TAdapters>, IInitizable
 {
     #hooks?: ITransactionHooks;
 
@@ -73,9 +68,7 @@ export class TransactionContextResolver<TAdapters extends string = string>
         this.#settings = settings;
     }
 
-    readonly #transactionContexts = {} as Partial<
-        Record<TAdapters, TransactionContext>
-    >;
+    readonly #transactionContexts = {} as Partial<Record<TAdapters, TransactionContext>>;
 
     init(): void {
         const { adapters, executionContext } = this.#settings;
@@ -91,11 +84,11 @@ export class TransactionContextResolver<TAdapters extends string = string>
             });
             this.#transactionContexts[adapterName] = transactionContext;
         }
-        const transactionContexts = Object.values(
-            this.#transactionContexts,
-        ).filter((transactionContext) => {
-            return transactionContext instanceof TransactionContext;
-        });
+        const transactionContexts = Object.values(this.#transactionContexts).filter(
+            (transactionContext) => {
+                return transactionContext instanceof TransactionContext;
+            },
+        );
         this.#hooks = new MultiTransactionHooks(transactionContexts);
     }
 

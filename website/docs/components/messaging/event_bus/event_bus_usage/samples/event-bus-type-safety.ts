@@ -2,37 +2,37 @@ import { MemoryEventBusAdapter } from "eridu-tech/event-bus/memory-event-bus-ada
 import { EventBus } from "eridu-tech/event-bus";
 
 type AddEvent = {
-  a: number;
-  b: number;
+    a: number;
+    b: number;
 };
 
 type EventMap = {
-  add: AddEvent;
+    add: AddEvent;
 };
 
 const eventBus = new EventBus<EventMap>({
-  adapter: new MemoryEventBusAdapter(),
+    adapter: new MemoryEventBusAdapter(),
 });
 
 // A typescript error will show up because the event name doesnt exist.
 // oxlint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore
 await eventBus.dispatch("addd", {
-  a: 2,
-  b: 2,
+    a: 2,
+    b: 2,
 });
 
 // A typescript error will show up because the event fields doesnt match
 await eventBus.dispatch("add", {
-  // oxlint-disable-next-line @typescript-eslint/ban-ts-comment
-  // @ts-ignore
-  nbr1: 1,
-  nbr2: 2,
+    // oxlint-disable-next-line @typescript-eslint/ban-ts-comment
+    // @ts-ignore
+    nbr1: 1,
+    nbr2: 2,
 });
 
 // A typescript error will show up because the event name doesnt exist.
 // oxlint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore
 await eventBus.addListener("addd", (event) => {
-  console.log(event);
+    console.log(event);
 });

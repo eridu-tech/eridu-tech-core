@@ -3,10 +3,7 @@ import { Kysely, SqliteDialect } from "kysely";
 import type { Database } from "better-sqlite3";
 import type { KyselyConfig, SqliteDialectConfig } from "kysely";
 
-import type {
-    DiToken,
-    ProviderFactory,
-} from "@/di/contracts/_module-exports.js";
+import type { DiToken, ProviderFactory } from "@/di/contracts/_module-exports.js";
 
 /**
  * Settings for {@link sqliteKysleyProvider}.

@@ -40,41 +40,27 @@ export function handleUnexpectedEventBusAdapterError(): PluginFn<IEventBusAdapte
                 throw UnableToDispatchEventBusError.create(eventName, cause);
             }
         });
-        enhance(
-            instance,
-            "addListener",
-            async ({ args: [eventName], next }) => {
-                try {
-                    await next();
-                    return;
-                } catch (cause) {
-                    if (cause instanceof ValidationError) {
-                        throw cause;
-                    }
-                    throw UnableToAddListenerEventBusError.create(
-                        eventName,
-                        cause,
-                    );
+        enhance(instance, "addListener", async ({ args: [eventName], next }) => {
+            try {
+                await next();
+                return;
+            } catch (cause) {
+                if (cause instanceof ValidationError) {
+                    throw cause;
                 }
-            },
-        );
-        enhance(
-            instance,
-            "removeListener",
-            async ({ args: [eventName], next }) => {
-                try {
-                    await next();
-                    return;
-                } catch (cause) {
-                    if (cause instanceof ValidationError) {
-                        throw cause;
-                    }
-                    throw UnableToRemoveListenerEventBusError.create(
-                        eventName,
-                        cause,
-                    );
+                throw UnableToAddListenerEventBusError.create(eventName, cause);
+            }
+        });
+        enhance(instance, "removeListener", async ({ args: [eventName], next }) => {
+            try {
+                await next();
+                return;
+            } catch (cause) {
+                if (cause instanceof ValidationError) {
+                    throw cause;
                 }
-            },
-        );
+                throw UnableToRemoveListenerEventBusError.create(eventName, cause);
+            }
+        });
     };
 }

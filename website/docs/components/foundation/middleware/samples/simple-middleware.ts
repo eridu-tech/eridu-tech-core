@@ -1,7 +1,4 @@
-import {
-    type MiddlewareArgs,
-    type MiddlewareFn,
-} from "eridu-tech/middleware/contracts";
+import { type MiddlewareArgs, type MiddlewareFn } from "eridu-tech/middleware/contracts";
 
 const createLoggingMiddleware = <TParameters extends Array<unknown>, TReturn>(
     prefix: string = "LOG",

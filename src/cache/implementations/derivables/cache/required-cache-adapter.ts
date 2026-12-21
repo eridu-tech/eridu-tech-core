@@ -13,9 +13,7 @@ import type { ICacheAdapter } from "@/cache/contracts/_module-exports.js";
  * @group Derivables
  * @internal
  */
-export class RequiredCacheAdapter<TType> implements Required<
-    ICacheAdapter<TType>
-> {
+export class RequiredCacheAdapter<TType> implements Required<ICacheAdapter<TType>> {
     readonly #adapter: ICacheAdapter<TType>;
 
     constructor(adapter: ICacheAdapter<TType>) {
@@ -38,11 +36,7 @@ export class RequiredCacheAdapter<TType> implements Required<
         return value;
     }
 
-    async getOrPut(
-        key: string,
-        valueToAdd: TType,
-        ttl: Date | null,
-    ): Promise<TType> {
+    async getOrPut(key: string, valueToAdd: TType, ttl: Date | null): Promise<TType> {
         if (this.#adapter.getOrPut !== undefined) {
             return this.#adapter.getOrPut(key, valueToAdd, ttl);
         }

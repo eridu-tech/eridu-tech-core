@@ -4,16 +4,16 @@ import { arrayLikeToIterable } from "@/utilities/functions/array-like-to-iterabl
 import { isIterable } from "@/utilities/functions/is-iterable.js";
 
 describe("function: arrayLikeToIterable", { tags: ["Utilities"] }, () => {
-  test("Should convert ArrayLike to Iterable", () => {
-    const arrayLike: ArrayLike<unknown> = {
-      0: "a",
-      1: "b",
-      2: "c",
-      length: 3,
-    };
+    test("Should convert ArrayLike to Iterable", () => {
+        const arrayLike: ArrayLike<unknown> = {
+            0: "a",
+            1: "b",
+            2: "c",
+            length: 3,
+        };
 
-    const result = isIterable(arrayLikeToIterable(arrayLike));
+        const result = isIterable(arrayLikeToIterable(arrayLike));
 
-    expect(result).toBe(true);
-  });
+        expect(result).toBe(true);
+    });
 });

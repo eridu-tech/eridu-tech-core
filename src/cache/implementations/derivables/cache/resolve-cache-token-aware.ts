@@ -2,10 +2,7 @@
  * @module Cache
  */
 
-import type {
-    CacheToken,
-    CacheTokenAware,
-} from "@/cache/contracts/_module-exports.js";
+import type { CacheToken, CacheTokenAware } from "@/cache/contracts/_module-exports.js";
 
 /**
  * Normalizes a string key to a `CacheToken` and returns token objects

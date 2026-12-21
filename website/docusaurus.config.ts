@@ -9,10 +9,7 @@ import docusaurusPluginLlmsTxt, {
     type PluginOptions,
 } from "@signalwire/docusaurus-plugin-llms-txt";
 import { ogGenerator } from "./utilities/og-generator.js";
-import {
-    PACKAGE_NAME,
-    PACKAGE_VERSION,
-} from "./utilities/package-json-data.js";
+import { PACKAGE_NAME, PACKAGE_VERSION } from "./utilities/package-json-data.js";
 import codeImport from "remark-code-import";
 import remarkCodeFileTitle from "./plugins/remark-code-file-title/index.js";
 import path from "path";
@@ -65,8 +62,7 @@ const webpackEsmTweaksPlugin: PluginModule = () => {
                 const previousExclude = rule.exclude;
                 rule.exclude = (modulePath: string): boolean =>
                     modulePath.startsWith(rawSamplesDir) ||
-                    (typeof previousExclude === "function" &&
-                        previousExclude(modulePath));
+                    (typeof previousExclude === "function" && previousExclude(modulePath));
             }
 
             return {
@@ -165,8 +161,7 @@ const config: Config = {
                     sidebarPath: "./sidebars.ts",
                     // Please change this to your repo.
                     // Remove this to remove the "edit this page" links.
-                    editUrl:
-                        "https://github.com/eridu-tech/eridu-tech-core/tree/main/website/",
+                    editUrl: "https://github.com/eridu-tech/eridu-tech-core/tree/main/website/",
                     remarkPlugins: [
                         [codeImport, { rootDir: path.resolve(__dirname) }],
                         remarkCodeFileTitle,
@@ -191,9 +186,7 @@ const config: Config = {
 
     themeConfig: {
         algolia:
-            process.env["ALGOLIA_ID"] &&
-            process.env["ALGOLIA_KEY"] &&
-            process.env["ALGOLIA_INDEX"]
+            process.env["ALGOLIA_ID"] && process.env["ALGOLIA_KEY"] && process.env["ALGOLIA_INDEX"]
                 ? {
                       appId: process.env["ALGOLIA_ID"],
                       apiKey: process.env["ALGOLIA_KEY"],

@@ -9,11 +9,7 @@ import type { BackoffPolicy } from "@/backoff-policies/contracts/_module.js";
 import type { AllRateLimiterState } from "@/rate-limiter/contracts/_module-exports.js";
 import type { InternalRateLimiterPolicy } from "@/rate-limiter/implementations/adapters/memory-rate-limiter-adapter/internal-rate-limiter-policy.js";
 import type { MemoryRateLimiterData } from "@/rate-limiter/implementations/adapters/memory-rate-limiter-adapter/simple-rate-limiter-storage.js";
-import type {
-    IDeinitizable,
-    InvocableFn,
-    IPrunable,
-} from "@/utilities/_module-exports.js";
+import type { IDeinitizable, InvocableFn, IPrunable } from "@/utilities/_module-exports.js";
 
 /**
  * @internal
@@ -46,12 +42,8 @@ export type AtomicUpdateArgs<TMetrics> = {
 /**
  * @internal
  */
-export class RateLimiterStorage<TMetrics = unknown>
-    implements IDeinitizable, IPrunable
-{
-    readonly #simpleStorage = new SimpleRateLimiterStorage<
-        AllRateLimiterState<TMetrics>
-    >();
+export class RateLimiterStorage<TMetrics = unknown> implements IDeinitizable, IPrunable {
+    readonly #simpleStorage = new SimpleRateLimiterStorage<AllRateLimiterState<TMetrics>>();
     readonly #rateLimiterPolicy: InternalRateLimiterPolicy<TMetrics>;
     readonly #backoffPolicy: BackoffPolicy;
 
@@ -82,9 +74,7 @@ export class RateLimiterStorage<TMetrics = unknown>
         return data.state;
     }
 
-    #toAdapterState(
-        state: AllRateLimiterState<TMetrics>,
-    ): IRateLimiterStorageState {
+    #toAdapterState(state: AllRateLimiterState<TMetrics>): IRateLimiterStorageState {
         const currentDate = new Date();
         return {
             success: state.type === RATE_LIMITER_STATE.ALLOWED,
@@ -120,9 +110,7 @@ export class RateLimiterStorage<TMetrics = unknown>
     }
 
     find(key: string): IRateLimiterStorageState | null {
-        const state = RateLimiterStorage.#resolveStorageData(
-            this.#simpleStorage.find(key),
-        );
+        const state = RateLimiterStorage.#resolveStorageData(this.#simpleStorage.find(key));
         if (state === null) {
             return null;
         }

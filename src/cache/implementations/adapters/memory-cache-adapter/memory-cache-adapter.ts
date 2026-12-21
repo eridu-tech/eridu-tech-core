@@ -3,10 +3,7 @@
  */
 
 import type { ICacheAdapter } from "@/cache/contracts/_module-exports.js";
-import type {
-    IAsyncDeinitizable,
-    IAsyncPrunable,
-} from "@/utilities/_module-exports.js";
+import type { IAsyncDeinitizable, IAsyncPrunable } from "@/utilities/_module-exports.js";
 
 /**
  * A cache entry stored in the memory adapter.

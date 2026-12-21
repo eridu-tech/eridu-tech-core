@@ -24,13 +24,11 @@ import type {
  *
  * @group Serde
  */
-export type ProxySerdeSettings<TSerializedValue = unknown> =
-    ProxyResolverSettings<IFlexibleSerde<TSerializedValue>> & {
-        onAfterInit: InvocableFn<
-            [listener: InvocableFn<[], Promisable<void>>],
-            void
-        >;
-    };
+export type ProxySerdeSettings<TSerializedValue = unknown> = ProxyResolverSettings<
+    IFlexibleSerde<TSerializedValue>
+> & {
+    onAfterInit: InvocableFn<[listener: InvocableFn<[], Promisable<void>>], void>;
+};
 
 /**
  * An {@link IFlexibleSerde} that delegates to a serde resolved through the
@@ -44,9 +42,7 @@ export type ProxySerdeSettings<TSerializedValue = unknown> =
  *
  * @group Serde
  */
-export class ProxySerde<
-    TSerializedValue = unknown,
-> implements IFlexibleSerde<TSerializedValue> {
+export class ProxySerde<TSerializedValue = unknown> implements IFlexibleSerde<TSerializedValue> {
     readonly #settings: ProxySerdeSettings<TSerializedValue>;
 
     constructor(settings: ProxySerdeSettings<TSerializedValue>) {
@@ -61,10 +57,7 @@ export class ProxySerde<
         return this.#settings.get().deserialize(serializedValue);
     }
 
-    registerCustom<
-        TCustomDeserialized,
-        TCustomSerialized extends SerializedValueBase,
-    >(
+    registerCustom<TCustomDeserialized, TCustomSerialized extends SerializedValueBase>(
         transformer: ISerdeTransformer<TCustomDeserialized, TCustomSerialized>,
         prefix?: OneOrMore<string>,
     ): this {

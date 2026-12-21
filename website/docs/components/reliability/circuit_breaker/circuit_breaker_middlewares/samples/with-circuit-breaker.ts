@@ -2,9 +2,7 @@ import { withCircuitBreakerFactory } from "eridu-tech/circuit-breaker/middleware
 import { use } from "eridu-tech/middleware";
 import { circuitBreakerFactoryResolver } from "./circuit-breaker.js";
 
-const withCircuitBreaker = withCircuitBreakerFactory(
-    circuitBreakerFactoryResolver,
-);
+const withCircuitBreaker = withCircuitBreakerFactory(circuitBreakerFactoryResolver);
 
 const callExternalApi = async (endpoint: string): Promise<unknown> => {
     const response = await fetch(`https://api.example.com/${endpoint}`);

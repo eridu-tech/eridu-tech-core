@@ -3,16 +3,16 @@
  */
 
 import {
-  CIRCUIT_BREAKER_STATE,
-  // oxlint-disable-next-line @typescript-eslint/no-unused-vars
+    CIRCUIT_BREAKER_STATE,
+    // oxlint-disable-next-line @typescript-eslint/no-unused-vars
 } from "@/circuit-breaker/contracts/_module-exports.js";
 
 import type {
-  // oxlint-disable-next-line @typescript-eslint/no-unused-vars
-  ICircuitBreakerFactory,
-  CircuitBreakerState,
-  CircuitBreakerStateTransition,
-  ICircuitBreakerAdapter,
+    // oxlint-disable-next-line @typescript-eslint/no-unused-vars
+    ICircuitBreakerFactory,
+    CircuitBreakerState,
+    CircuitBreakerStateTransition,
+    ICircuitBreakerAdapter,
 } from "@/circuit-breaker/contracts/_module-exports.js";
 
 /**
@@ -22,34 +22,34 @@ import type {
  * @group Adapters
  */
 export class NoOpCircuitBreakerAdapter implements ICircuitBreakerAdapter {
-  getState(_key: string): Promise<CircuitBreakerState> {
-    return Promise.resolve(CIRCUIT_BREAKER_STATE.CLOSED);
-  }
+    getState(_key: string): Promise<CircuitBreakerState> {
+        return Promise.resolve(CIRCUIT_BREAKER_STATE.CLOSED);
+    }
 
-  updateState(_key: string): Promise<CircuitBreakerStateTransition> {
-    return Promise.resolve({
-      from: CIRCUIT_BREAKER_STATE.CLOSED,
-      to: CIRCUIT_BREAKER_STATE.CLOSED,
-    } satisfies CircuitBreakerStateTransition);
-  }
+    updateState(_key: string): Promise<CircuitBreakerStateTransition> {
+        return Promise.resolve({
+            from: CIRCUIT_BREAKER_STATE.CLOSED,
+            to: CIRCUIT_BREAKER_STATE.CLOSED,
+        } satisfies CircuitBreakerStateTransition);
+    }
 
-  isolate(_key: string): Promise<void> {
-    return Promise.resolve();
-  }
+    isolate(_key: string): Promise<void> {
+        return Promise.resolve();
+    }
 
-  trackFailure(_key: string): Promise<void> {
-    return Promise.resolve();
-  }
+    trackFailure(_key: string): Promise<void> {
+        return Promise.resolve();
+    }
 
-  trackSuccess(_key: string): Promise<void> {
-    return Promise.resolve();
-  }
+    trackSuccess(_key: string): Promise<void> {
+        return Promise.resolve();
+    }
 
-  reset(_key: string): Promise<void> {
-    return Promise.resolve();
-  }
+    reset(_key: string): Promise<void> {
+        return Promise.resolve();
+    }
 
-  removeByPrefix(_prefix: string): Promise<void> {
-    return Promise.resolve();
-  }
+    removeByPrefix(_prefix: string): Promise<void> {
+        return Promise.resolve();
+    }
 }

@@ -3,14 +3,14 @@
  */
 
 import {
-  // oxlint-disable-next-line @typescript-eslint/no-unused-vars
-  NotFoundFileHttpError,
+    // oxlint-disable-next-line @typescript-eslint/no-unused-vars
+    NotFoundFileHttpError,
 } from "@/http-router/contracts/http.errors.js";
 
 import type { IHttpFileCollection } from "@/http-router/contracts/http-file-collection.contract.js";
 import type {
-  // oxlint-disable-next-line @typescript-eslint/no-unused-vars
-  IHttpReq,
+    // oxlint-disable-next-line @typescript-eslint/no-unused-vars
+    IHttpReq,
 } from "@/http-router/contracts/http-req.contract.js";
 
 /**
@@ -25,28 +25,28 @@ import type {
  * @group Contracts
  */
 export type IHttpReqFiles<TFields extends string = string> = Iterable<
-  [field: TFields, fileCollection: IHttpFileCollection]
+    [field: TFields, fileCollection: IHttpFileCollection]
 > & {
-  /**
-   * Returns the file collection of the given field, or `null` when the field
-   * has no uploaded files.
-   *
-   * @param field - The name of the file field.
-   */
-  get(field: TFields): IHttpFileCollection | null;
+    /**
+     * Returns the file collection of the given field, or `null` when the field
+     * has no uploaded files.
+     *
+     * @param field - The name of the file field.
+     */
+    get(field: TFields): IHttpFileCollection | null;
 
-  /**
-   * Returns the file collection of the given field.
-   *
-   * @param field - The name of the file field.
-   * @throws {NotFoundFileHttpError} when the field has no uploaded files.
-   */
-  getOrFail(field: TFields): IHttpFileCollection;
+    /**
+     * Returns the file collection of the given field.
+     *
+     * @param field - The name of the file field.
+     * @throws {NotFoundFileHttpError} when the field has no uploaded files.
+     */
+    getOrFail(field: TFields): IHttpFileCollection;
 
-  /**
-   * Whether the given field has uploaded files.
-   *
-   * @param field - The name of the file field.
-   */
-  has(field: TFields): boolean;
+    /**
+     * Whether the given field has uploaded files.
+     *
+     * @param field - The name of the file field.
+     */
+    has(field: TFields): boolean;
 };

@@ -2,10 +2,7 @@
  * @module Lock
  */
 
-import type {
-    ILockAdapter,
-    ILockAdapterState,
-} from "@/lock/contracts/_module-exports.js";
+import type { ILockAdapter, ILockAdapterState } from "@/lock/contracts/_module-exports.js";
 import type {
     ISharedLockAdapter,
     ISharedLockAdapterState,
@@ -46,9 +43,7 @@ export class ToLockAdapter implements ILockAdapter {
         return this.#adapter.refreshWriter(key, lockId, ttl);
     }
 
-    static #toLockState(
-        sharedLockState: ISharedLockAdapterState | null,
-    ): ILockAdapterState | null {
+    static #toLockState(sharedLockState: ISharedLockAdapterState | null): ILockAdapterState | null {
         return sharedLockState?.writer ?? null;
     }
 

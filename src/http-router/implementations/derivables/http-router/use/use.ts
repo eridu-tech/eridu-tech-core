@@ -5,10 +5,7 @@ import {
     attachContext,
     readContext,
 } from "@/http-router/implementations/derivables/http-router/http-req/http-req.js";
-import {
-    callInvocable,
-    resolveOneOrMore,
-} from "@/utilities/_module-exports.js";
+import { callInvocable, resolveOneOrMore } from "@/utilities/_module-exports.js";
 
 import type {
     WinterTcMiddleware,
@@ -68,11 +65,7 @@ export function use(
     for (const middleware of [...middlewareList].reverse()) {
         const next = handler;
         handler = (request) => {
-            return callInvocable(
-                middleware,
-                request,
-                withForwardedContext(request, next),
-            );
+            return callInvocable(middleware, request, withForwardedContext(request, next));
         };
     }
 

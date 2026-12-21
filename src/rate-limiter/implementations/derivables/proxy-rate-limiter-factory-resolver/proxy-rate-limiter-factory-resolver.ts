@@ -20,9 +20,8 @@ import type { ProxyResolverSettings } from "@/utilities/_module-exports.js";
  * IMPORT_PATH: `"eridu-tech/rate-limiter"`
  * @group Derivables
  */
-export type ProxyRateLimiterFactoryResolverSettings<
-    TAdapters extends string = string,
-> = ProxyResolverSettings<IRateLimiterFactoryResolver<TAdapters>>;
+export type ProxyRateLimiterFactoryResolverSettings<TAdapters extends string = string> =
+    ProxyResolverSettings<IRateLimiterFactoryResolver<TAdapters>>;
 
 /**
  * An {@link IRateLimiterFactoryResolver} and {@link IRateLimiterFactory} that
@@ -52,10 +51,7 @@ export class ProxyRateLimiterFactoryResolver<
         return new ProxyRateLimiterFactory(adapterName, this.#settings);
     }
 
-    create(
-        key: string,
-        settings: RateLimiterFactoryCreateSettings,
-    ): IRateLimiter {
+    create(key: string, settings: RateLimiterFactoryCreateSettings): IRateLimiter {
         return this.use().create(key, settings);
     }
 

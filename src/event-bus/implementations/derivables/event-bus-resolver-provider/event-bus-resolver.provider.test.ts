@@ -7,42 +7,42 @@ import { EventBusResolver } from "@/event-bus/implementations/derivables/event-b
 import { eventBusResolverProvider } from "@/event-bus/implementations/derivables/event-bus-resolver-provider/event-bus-resolver.provider.js";
 
 describe(
-  "function: eventBusResolverProvider",
-  { tags: ["Memory", "Derivables", "EventBus"] },
-  () => {
-    let container: Container;
+    "function: eventBusResolverProvider",
+    { tags: ["Memory", "Derivables", "EventBus"] },
+    () => {
+        let container: Container;
 
-    beforeEach(() => {
-      container = new Container({
-        adapter: new EagerContainerAdapter(),
-      });
-    });
+        beforeEach(() => {
+            container = new Container({
+                adapter: new EagerContainerAdapter(),
+            });
+        });
 
-    test("Should register and initialize a resolver from tokenized adapters", async () => {
-      const adapterToken = container.registerValue({
-        label: "primaryAdapter",
-        value: new NoOpEventBusAdapter(),
-      });
-      const { eventBusResolver } = container.registerProvider(
-        eventBusResolverProvider({
-          adapters: {
-            primary: adapterToken,
-          },
-          defaultAdapter: "primary",
-        }),
-      );
+        test("Should register and initialize a resolver from tokenized adapters", async () => {
+            const adapterToken = container.registerValue({
+                label: "primaryAdapter",
+                value: new NoOpEventBusAdapter(),
+            });
+            const { eventBusResolver } = container.registerProvider(
+                eventBusResolverProvider({
+                    adapters: {
+                        primary: adapterToken,
+                    },
+                    defaultAdapter: "primary",
+                }),
+            );
 
-      await container.init();
+            await container.init();
 
-      const resolver = container.resolveOrFail(eventBusResolver);
+            const resolver = container.resolveOrFail(eventBusResolver);
 
-      expect(resolver).toBeInstanceOf(EventBusResolver);
+            expect(resolver).toBeInstanceOf(EventBusResolver);
 
-      const dispatcher = resolver.use();
+            const dispatcher = resolver.use();
 
-      expect(dispatcher).toBeDefined();
+            expect(dispatcher).toBeDefined();
 
-      await container.deInit();
-    });
-  },
+            await container.deInit();
+        });
+    },
 );

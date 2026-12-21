@@ -3,10 +3,10 @@
  */
 
 import type {
-  ILockAdapter,
-  ILockAdapterState,
-  // oxlint-disable-next-line @typescript-eslint/no-unused-vars
-  ILockFactory,
+    ILockAdapter,
+    ILockAdapterState,
+    // oxlint-disable-next-line @typescript-eslint/no-unused-vars
+    ILockFactory,
 } from "@/lock/contracts/_module-exports.js";
 
 /**
@@ -16,27 +16,27 @@ import type {
  * @group Adapters
  */
 export class NoOpLockAdapter implements ILockAdapter {
-  acquire(_key: string, _lockId: string, _ttl: Date | null): Promise<boolean> {
-    return Promise.resolve(true);
-  }
+    acquire(_key: string, _lockId: string, _ttl: Date | null): Promise<boolean> {
+        return Promise.resolve(true);
+    }
 
-  release(_key: string, _lockId: string): Promise<boolean> {
-    return Promise.resolve(true);
-  }
+    release(_key: string, _lockId: string): Promise<boolean> {
+        return Promise.resolve(true);
+    }
 
-  forceRelease(_key: string): Promise<boolean> {
-    return Promise.resolve(true);
-  }
+    forceRelease(_key: string): Promise<boolean> {
+        return Promise.resolve(true);
+    }
 
-  refresh(_key: string, _lockId: string, _ttl: Date): Promise<boolean> {
-    return Promise.resolve(true);
-  }
+    refresh(_key: string, _lockId: string, _ttl: Date): Promise<boolean> {
+        return Promise.resolve(true);
+    }
 
-  getState(_key: string): Promise<ILockAdapterState | null> {
-    return Promise.resolve(null);
-  }
+    getState(_key: string): Promise<ILockAdapterState | null> {
+        return Promise.resolve(null);
+    }
 
-  removeByPrefix(_prefix: string): Promise<void> {
-    return Promise.resolve();
-  }
+    removeByPrefix(_prefix: string): Promise<void> {
+        return Promise.resolve();
+    }
 }

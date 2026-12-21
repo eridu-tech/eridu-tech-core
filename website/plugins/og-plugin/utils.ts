@@ -1,8 +1,5 @@
 export function generateImageFileName(routePath: string): string {
-    let filename =
-        routePath === "/"
-            ? "home"
-            : routePath.replace(/^\//, "").replace(/\//g, "-");
+    let filename = routePath === "/" ? "home" : routePath.replace(/^\//, "").replace(/\//g, "-");
 
     filename = filename.replace(/[^a-zA-Z0-9-_]/g, "");
 
@@ -19,7 +16,5 @@ export function generateTitleFromPath(pathname: string): string {
 
     if (!lastSegment) return "Page";
 
-    return lastSegment
-        .replace(/-/g, " ")
-        .replace(/\b\w/g, (l) => l.toUpperCase());
+    return lastSegment.replace(/-/g, " ").replace(/\b\w/g, (l) => l.toUpperCase());
 }

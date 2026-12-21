@@ -25,8 +25,7 @@ import type {
  * @group Implementations
  */
 export type SqliteTransactionBundleProviderSettings<TDatabase = any> =
-    SqliteKysleyProviderSettings &
-        Omit<KyselyTransactionProviderSettings<TDatabase>, "database">;
+    SqliteKysleyProviderSettings & Omit<KyselyTransactionProviderSettings<TDatabase>, "database">;
 
 /**
  * Tokens exposed by {@link sqliteTransactionBundleProvider}.
@@ -34,8 +33,8 @@ export type SqliteTransactionBundleProviderSettings<TDatabase = any> =
  * IMPORT_PATH: `"eridu-tech/transaction-context/sqlite-transaction-bundle-provider"`
  * @group Implementations
  */
-export type SqliteTransactionBundleExports<TDatabase = any> =
-    SqliteKysleyExports<TDatabase> & KyselyTransactionExports<TDatabase>;
+export type SqliteTransactionBundleExports<TDatabase = any> = SqliteKysleyExports<TDatabase> &
+    KyselyTransactionExports<TDatabase>;
 
 /**
  * Creates a provider factory that registers a SQLite-backed Kysely client and

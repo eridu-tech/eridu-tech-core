@@ -18,54 +18,54 @@ import type { IGenericPool } from "@/generic-pool/contracts/_module-exports.js";
 const timeout = TimeSpan.fromMinutes(2);
 
 describe(
-  "function: ftpFileStorageProvider",
-  { tags: ["FTP", "Implementations", "FileStorage"] },
-  () => {
-    const server = new FtpServer();
-    let pool: IGenericPool<Client>;
-    let container: Container;
+    "function: ftpFileStorageProvider",
+    { tags: ["FTP", "Implementations", "FileStorage"] },
+    () => {
+        const server = new FtpServer();
+        let pool: IGenericPool<Client>;
+        let container: Container;
 
-    beforeAll(async () => {
-      await server.init();
-      pool = ftpPool({
-        accessSettings: server.getSettings(),
-      });
-    }, timeout.toMilliseconds());
+        beforeAll(async () => {
+            await server.init();
+            pool = ftpPool({
+                accessSettings: server.getSettings(),
+            });
+        }, timeout.toMilliseconds());
 
-    afterAll(async () => {
-      await pool.close();
-      await server.deInit();
-    }, timeout.toMilliseconds());
+        afterAll(async () => {
+            await pool.close();
+            await server.deInit();
+        }, timeout.toMilliseconds());
 
-    beforeEach(() => {
-      container = new Container({
-        adapter: new EagerContainerAdapter(),
-      });
-    });
-
-    test(
-      "Should register and resolve a FTP file storage adapter",
-      async () => {
-        const poolToken = container.registerValue({
-          label: "pool",
-          value: pool,
+        beforeEach(() => {
+            container = new Container({
+                adapter: new EagerContainerAdapter(),
+            });
         });
-        const { ftpFileStorage } = container.registerProvider(
-          ftpFileStorageProvider({ pool: poolToken }),
+
+        test(
+            "Should register and resolve a FTP file storage adapter",
+            async () => {
+                const poolToken = container.registerValue({
+                    label: "pool",
+                    value: pool,
+                });
+                const { ftpFileStorage } = container.registerProvider(
+                    ftpFileStorageProvider({ pool: poolToken }),
+                );
+
+                await container.init();
+
+                const adapter = container.resolveOrFail(ftpFileStorage);
+                const key = randomUUID();
+                await adapter.put(key, createFileAdapterContent(encode("content")));
+
+                expect(adapter).toBeInstanceOf(FtpFileStorageAdapter);
+                expect(await adapter.exists(key)).toBe(true);
+
+                await container.deInit();
+            },
+            timeout.toMilliseconds(),
         );
-
-        await container.init();
-
-        const adapter = container.resolveOrFail(ftpFileStorage);
-        const key = randomUUID();
-        await adapter.put(key, createFileAdapterContent(encode("content")));
-
-        expect(adapter).toBeInstanceOf(FtpFileStorageAdapter);
-        expect(await adapter.exists(key)).toBe(true);
-
-        await container.deInit();
-      },
-      timeout.toMilliseconds(),
-    );
-  },
+    },
 );

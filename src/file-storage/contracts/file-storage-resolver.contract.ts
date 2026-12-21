@@ -19,17 +19,16 @@ import type { IFileStorage } from "@/file-storage/contracts/_module-exports.js";
  * IMPORT_PATH: `"eridu-tech/file-storage/contracts"`
  * @group Contracts
  */
-export type IFileStorageResolver<TAdapters extends string = string> =
-    IFileStorage & {
-        /**
-         * Retrieves a file storage adapter by name.
-         * If no adapter name is provided, uses the default registered adapter.
-         *
-         * @param adapterName - The name of the adapter to retrieve (optional). If not provided, uses the default adapter.
-         * @returns The requested file storage adapter
-         *
-         * @throws {UnregisteredAdapterError} If the specified adapter name is not registered
-         * @throws {DefaultAdapterNotDefinedError} If no adapter name is provided and no default adapter is defined
-         */
-        use(adapterName?: TAdapters): IFileStorage;
-    };
+export type IFileStorageResolver<TAdapters extends string = string> = IFileStorage & {
+    /**
+     * Retrieves a file storage adapter by name.
+     * If no adapter name is provided, uses the default registered adapter.
+     *
+     * @param adapterName - The name of the adapter to retrieve (optional). If not provided, uses the default adapter.
+     * @returns The requested file storage adapter
+     *
+     * @throws {UnregisteredAdapterError} If the specified adapter name is not registered
+     * @throws {DefaultAdapterNotDefinedError} If no adapter name is provided and no default adapter is defined
+     */
+    use(adapterName?: TAdapters): IFileStorage;
+};

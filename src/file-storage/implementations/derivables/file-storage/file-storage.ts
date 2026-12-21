@@ -8,11 +8,7 @@ import { File } from "@/file-storage/implementations/derivables/file-storage/fil
 import { handleUnexpectedFileStorageAdapterError } from "@/file-storage/implementations/derivables/file-storage/handle-unexpected-file-storage-adapter-error.js";
 import { withPlugin } from "@/middleware/implementations/_module-exports.js";
 import { NoOpSerde } from "@/serde/implementations/adapters/no-op-serde/_module-exports.js";
-import {
-    CORE,
-    resolveOneOrMore,
-    resolveSerializationId,
-} from "@/utilities/_module-exports.js";
+import { CORE, resolveOneOrMore, resolveSerializationId } from "@/utilities/_module-exports.js";
 
 import type {
     FileDownloadUrlSettings,
@@ -133,10 +129,7 @@ export class FileStorage implements IFileStorage, IInitizable {
         this.#defaultContentEncoding = defaultContentEncoding;
         this.#defaultCacheControl = defaultCacheControl;
         this.#defaultContentLanguage = defaultContentLanguage;
-        this.#adapter = withPlugin(
-            adapter,
-            handleUnexpectedFileStorageAdapterError(),
-        );
+        this.#adapter = withPlugin(adapter, handleUnexpectedFileStorageAdapterError());
         this.#fileStorageBase = new FileStorageBase({
             adapter: this.#adapter,
             defaultContentDisposition,
@@ -145,10 +138,7 @@ export class FileStorage implements IFileStorage, IInitizable {
             defaultContentLanguage,
         });
         this.#serde = serde;
-        this.#serializationId = resolveSerializationId(
-            serializationId,
-            adapter,
-        );
+        this.#serializationId = resolveSerializationId(serializationId, adapter);
     }
 
     init(): void {
@@ -217,10 +207,7 @@ export class FileStorage implements IFileStorage, IInitizable {
         return this.#fileStorageBase.getPublicUrl(key);
     }
 
-    getSignedDownloadUrl(
-        key: string,
-        setting?: FileDownloadUrlSettings,
-    ): Promise<string> {
+    getSignedDownloadUrl(key: string, setting?: FileDownloadUrlSettings): Promise<string> {
         return this.#fileStorageBase.getSignedDownloadUrl(key, setting);
     }
 
@@ -248,10 +235,7 @@ export class FileStorage implements IFileStorage, IInitizable {
         return this.#fileStorageBase.moveOrFail(source, destination);
     }
 
-    getSignedUploadUrl(
-        key: string,
-        setting?: FileUploadUrlSettings,
-    ): Promise<string> {
+    getSignedUploadUrl(key: string, setting?: FileUploadUrlSettings): Promise<string> {
         return this.#fileStorageBase.getSignedUploadUrl(key, setting);
     }
 

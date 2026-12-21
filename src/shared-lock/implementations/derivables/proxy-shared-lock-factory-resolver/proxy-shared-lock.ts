@@ -4,10 +4,7 @@
 
 import { SHARED_LOCK_CLASS_TAG } from "@/shared-lock/implementations/derivables/shared-lock-factory/shared-lock.js";
 import { TimeSpan } from "@/time-span/implementations/_module-exports.js";
-import {
-    isInternalSerdeIdentifiable,
-    UnexpectedError,
-} from "@/utilities/_module-exports.js";
+import { isInternalSerdeIdentifiable, UnexpectedError } from "@/utilities/_module-exports.js";
 
 import type {
     ISharedLock,
@@ -21,24 +18,16 @@ import type { AsyncLazy } from "@/utilities/_module-exports.js";
 /**
  * @internal
  */
-export class ProxySharedLock<
-    TAdapters extends string = string,
-> implements ISharedLock {
+export class ProxySharedLock<TAdapters extends string = string> implements ISharedLock {
     #sharedLock: ISharedLock | null = null;
 
-    readonly #settings: Pick<
-        Required<ProxySharedLockFactoryResolverSettings<TAdapters>>,
-        "get"
-    >;
+    readonly #settings: Pick<Required<ProxySharedLockFactoryResolverSettings<TAdapters>>, "get">;
     readonly #adapterName: TAdapters | undefined;
     readonly #resourceKey: string;
     readonly #createSettings: Required<SharedLockFactoryCreateSettings>;
 
     constructor(
-        settings: Pick<
-            Required<ProxySharedLockFactoryResolverSettings<TAdapters>>,
-            "get"
-        >,
+        settings: Pick<Required<ProxySharedLockFactoryResolverSettings<TAdapters>>, "get">,
         adapterName: TAdapters | undefined,
         resourceKey: string,
         createSettings: Required<SharedLockFactoryCreateSettings>,
@@ -101,15 +90,11 @@ export class ProxySharedLock<
         return this.#getSharedLock().getState();
     }
 
-    async runReaderOrFail<TValue = void>(
-        asyncInvocable: AsyncLazy<TValue>,
-    ): Promise<TValue> {
+    async runReaderOrFail<TValue = void>(asyncInvocable: AsyncLazy<TValue>): Promise<TValue> {
         return this.#getSharedLock().runReaderOrFail(asyncInvocable);
     }
 
-    runReaderStream<TValue>(
-        stream: AsyncIterable<TValue>,
-    ): ReadableStream<TValue> {
+    runReaderStream<TValue>(stream: AsyncIterable<TValue>): ReadableStream<TValue> {
         return this.#getSharedLock().runReaderStream(stream);
     }
 
@@ -137,15 +122,11 @@ export class ProxySharedLock<
         return this.#getSharedLock().refreshReaderOrFail(ttl);
     }
 
-    async runWriterOrFail<TValue = void>(
-        asyncInvocable: AsyncLazy<TValue>,
-    ): Promise<TValue> {
+    async runWriterOrFail<TValue = void>(asyncInvocable: AsyncLazy<TValue>): Promise<TValue> {
         return this.#getSharedLock().runWriterOrFail(asyncInvocable);
     }
 
-    runWriterStream<TValue>(
-        stream: AsyncIterable<TValue>,
-    ): ReadableStream<TValue> {
+    runWriterStream<TValue>(stream: AsyncIterable<TValue>): ReadableStream<TValue> {
         return this.#getSharedLock().runWriterStream(stream);
     }
 

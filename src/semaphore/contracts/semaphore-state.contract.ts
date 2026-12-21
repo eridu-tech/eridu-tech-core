@@ -44,8 +44,7 @@ export const SEMAPHORE_STATE = {
  * IMPORT_PATH: `"eridu-tech/semaphore/contracts"`
  * @group Contracts
  */
-export type SemaphoreStateLiterals =
-    (typeof SEMAPHORE_STATE)[keyof typeof SEMAPHORE_STATE];
+export type SemaphoreStateLiterals = (typeof SEMAPHORE_STATE)[keyof typeof SEMAPHORE_STATE];
 
 /**
  * Represents a semaphore where all slots have expired.

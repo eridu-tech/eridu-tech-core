@@ -19,10 +19,9 @@ import type { RedisRateLimiterAdapterSettings } from "@/rate-limiter/implementat
  * IMPORT_PATH: `"eridu-tech/rate-limiter/redis-rate-limiter-adapter"`
  * @group Implementations
  */
-export type RedisRateLimiterProviderSettings =
-    EnhancerSetting<RedisRateLimiterAdapter> &
-        ToTokenDeps<Pick<RedisRateLimiterAdapterSettings, "database">> &
-        Omit<RedisRateLimiterAdapterSettings, "database">;
+export type RedisRateLimiterProviderSettings = EnhancerSetting<RedisRateLimiterAdapter> &
+    ToTokenDeps<Pick<RedisRateLimiterAdapterSettings, "database">> &
+    Omit<RedisRateLimiterAdapterSettings, "database">;
 
 /**
  * The tokens exposed by {@link redisRateLimiterProvider}.

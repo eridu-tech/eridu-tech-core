@@ -19,10 +19,9 @@ import type { KyselySemaphoreAdapterSettings } from "@/semaphore/implementations
  * IMPORT_PATH: `"eridu-tech/semaphore/kysely-semaphore-adapter"`
  * @group Implementations
  */
-export type KyselySemaphoreProviderSettings =
-    EnhancerSetting<KyselySemaphoreAdapter> &
-        ToTokenDeps<Pick<KyselySemaphoreAdapterSettings, "database">> &
-        Omit<KyselySemaphoreAdapterSettings, "database">;
+export type KyselySemaphoreProviderSettings = EnhancerSetting<KyselySemaphoreAdapter> &
+    ToTokenDeps<Pick<KyselySemaphoreAdapterSettings, "database">> &
+    Omit<KyselySemaphoreAdapterSettings, "database">;
 
 /**
  * The tokens exposed by {@link kyselySemaphoreProvider}.

@@ -20,10 +20,7 @@ const sftpPool = new QueuePool<SftpClient>({
 const client = await sftpPool.acquireOrFail();
 
 // The client stays out of the pool until this stream is drained, stopped early or fails.
-const fileStream = sftpPool.runStream(
-    client.createReadStream("/uploads/report.pdf"),
-    client,
-);
+const fileStream = sftpPool.runStream(client.createReadStream("/uploads/report.pdf"), client);
 
 // `runStream` returns a ReadableStream, which can be read with `getReader()`
 // or, as here, iterated with `for await`.

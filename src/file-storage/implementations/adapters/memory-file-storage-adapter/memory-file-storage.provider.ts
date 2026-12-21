@@ -4,10 +4,7 @@
 
 import { MemoryFileStorageAdapter } from "@/file-storage/implementations/adapters/memory-file-storage-adapter/memory-file-storage-adapter.js";
 
-import type {
-    EnhancerSetting,
-    ProviderFactory,
-} from "@/di/contracts/_module-exports.js";
+import type { EnhancerSetting, ProviderFactory } from "@/di/contracts/_module-exports.js";
 import type { MemoryFile } from "@/file-storage/implementations/adapters/memory-file-storage-adapter/memory-file-storage-adapter.js";
 
 /**
@@ -16,13 +13,12 @@ import type { MemoryFile } from "@/file-storage/implementations/adapters/memory-
  * IMPORT_PATH: `"eridu-tech/file-storage/memory-file-storage-adapter"`
  * @group Implementations
  */
-export type MemoryFileStorageProviderSettings =
-    EnhancerSetting<MemoryFileStorageAdapter> & {
-        /**
-         * Map that stores the files. A new `Map` is used when it is omitted.
-         */
-        map?: Map<string, MemoryFile>;
-    };
+export type MemoryFileStorageProviderSettings = EnhancerSetting<MemoryFileStorageAdapter> & {
+    /**
+     * Map that stores the files. A new `Map` is used when it is omitted.
+     */
+    map?: Map<string, MemoryFile>;
+};
 
 /**
  * The tokens exposed by {@link memoryFileStorageProvider}.

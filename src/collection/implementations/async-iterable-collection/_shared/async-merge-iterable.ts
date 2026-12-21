@@ -2,10 +2,7 @@
  * @module Collection
  */
 
-import {
-    isIterable,
-    resolveAsyncIterableValue,
-} from "@/utilities/_module-exports.js";
+import { isIterable, resolveAsyncIterableValue } from "@/utilities/_module-exports.js";
 
 import type { AsyncIterableValue } from "@/utilities/_module-exports.js";
 
@@ -25,9 +22,7 @@ export class AsyncMergeIterable<TInput> implements AsyncIterable<TInput> {
                 yield* resolveAsyncIterableValue(iterable);
             }
         } else {
-            for await (const iterable of resolveAsyncIterableValue(
-                this.#iterables,
-            )) {
+            for await (const iterable of resolveAsyncIterableValue(this.#iterables)) {
                 yield* resolveAsyncIterableValue(iterable);
             }
         }

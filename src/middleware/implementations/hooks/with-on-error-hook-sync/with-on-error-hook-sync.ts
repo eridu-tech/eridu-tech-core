@@ -20,9 +20,10 @@ import type { Invocable } from "@/utilities/_module-exports.js";
  * IMPORT_PATH: `eridu-tech/middleware`
  * @group Implementations
  */
-export type OnErrorHookSync<
-    TParameters extends Array<unknown> = Array<unknown>,
-> = Invocable<[args: TParameters, error: unknown], void>;
+export type OnErrorHookSync<TParameters extends Array<unknown> = Array<unknown>> = Invocable<
+    [args: TParameters, error: unknown],
+    void
+>;
 
 /**
  * Synchronous version of {@link withOnError}.

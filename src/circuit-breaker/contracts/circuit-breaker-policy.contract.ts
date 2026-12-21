@@ -318,7 +318,10 @@ export type IsolatedState = {
  * @group Contracts
  */
 export type AllCircuitBreakerState<TMetrics = unknown> =
-    ClosedState<TMetrics> | HalfOpenState<TMetrics> | OpenState | IsolatedState;
+    | ClosedState<TMetrics>
+    | HalfOpenState<TMetrics>
+    | OpenState
+    | IsolatedState;
 
 /**
  * Stored state of the consecutive policy.

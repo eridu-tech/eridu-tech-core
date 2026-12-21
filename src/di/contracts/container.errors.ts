@@ -171,9 +171,7 @@ export const DI_ERRORS = {
  * IMPORT_PATH: `"eridu-tech/di/contracts"`
  * @group Errors
  */
-export type AllDiErrors = InferInstance<
-    (typeof DI_ERRORS)[keyof typeof DI_ERRORS]
->;
+export type AllDiErrors = InferInstance<(typeof DI_ERRORS)[keyof typeof DI_ERRORS]>;
 
 /**
  * Returns `true` when `value` is one of the DI errors.

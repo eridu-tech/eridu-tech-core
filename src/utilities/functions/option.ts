@@ -33,9 +33,7 @@ export type Option<TValue = unknown> = OptionSome<TValue> | OptionNone;
 /**
  * @internal
  */
-export function optionSome<TValue = unknown>(
-    value: TValue,
-): OptionSome<TValue> {
+export function optionSome<TValue = unknown>(value: TValue): OptionSome<TValue> {
     return {
         type: OPTION.SOME,
         value,

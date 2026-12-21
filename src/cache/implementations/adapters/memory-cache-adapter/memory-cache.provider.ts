@@ -5,10 +5,7 @@
 import { MemoryCacheAdapter } from "@/cache/implementations/adapters/memory-cache-adapter/memory-cache-adapter.js";
 
 import type { MemoryCacheEntryData } from "@/cache/implementations/adapters/memory-cache-adapter/memory-cache-adapter.js";
-import type {
-    EnhancerSetting,
-    ProviderFactory,
-} from "@/di/contracts/_module-exports.js";
+import type { EnhancerSetting, ProviderFactory } from "@/di/contracts/_module-exports.js";
 
 /**
  * Settings for {@link memoryCacheProvider}.

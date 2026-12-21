@@ -4,15 +4,15 @@
 import { vi } from "vite-plus/test";
 
 import {
-  FailedAcquireLockError,
-  FailedReleaseLockError,
-  FailedRefreshLockError,
-  LOCK_STATE,
+    FailedAcquireLockError,
+    FailedReleaseLockError,
+    FailedRefreshLockError,
+    LOCK_STATE,
 } from "@/lock/contracts/_module-exports.js";
 import {
-  collectAsync,
-  createIsTimeSpanEqualityTester,
-  createStream,
+    collectAsync,
+    createIsTimeSpanEqualityTester,
+    createStream,
 } from "@/test-utilities/functions/_module.js";
 import { TO_MILLISECONDS } from "@/time-span/contracts/_module-exports.js";
 import { TimeSpan } from "@/time-span/implementations/_module-exports.js";
@@ -21,10 +21,10 @@ import { delay } from "@/utilities/_module-exports.js";
 import type { TestAPI, SuiteAPI, ExpectStatic, beforeEach } from "vite-plus/test";
 
 import type {
-  ILockAcquiredState,
-  ILockExpiredState,
-  ILockFactory,
-  ILockUnavailableState,
+    ILockAcquiredState,
+    ILockExpiredState,
+    ILockFactory,
+    ILockUnavailableState,
 } from "@/lock/contracts/_module-exports.js";
 import type { ITimeSpan } from "@/time-span/contracts/_module-exports.js";
 import type { Promisable } from "@/utilities/_module-exports.js";
@@ -34,33 +34,33 @@ import type { Promisable } from "@/utilities/_module-exports.js";
  * @group Utilities
  */
 export type LockFactoryTestSuiteSettings = {
-  expect: ExpectStatic;
-  test: TestAPI;
-  describe: SuiteAPI;
-  beforeEach: typeof beforeEach;
-  createLockFactory: () => Promisable<{
-    lockFactory: ILockFactory;
-  }>;
+    expect: ExpectStatic;
+    test: TestAPI;
+    describe: SuiteAPI;
+    beforeEach: typeof beforeEach;
+    createLockFactory: () => Promisable<{
+        lockFactory: ILockFactory;
+    }>;
 
-  /**
-   * @default
-   * ```ts
-   * import { TimeSpan } from "eridu-tech/time-span";
-   *
-   * TimeSpan.fromMilliseconds(10)
-   * ```
-   */
-  delayBuffer?: ITimeSpan;
+    /**
+     * @default
+     * ```ts
+     * import { TimeSpan } from "eridu-tech/time-span";
+     *
+     * TimeSpan.fromMilliseconds(10)
+     * ```
+     */
+    delayBuffer?: ITimeSpan;
 
-  /**
-   * @default
-   * ```ts
-   * import { TimeSpan } from "eridu-tech/time-span";
-   *
-   * TimeSpan.fromMilliseconds(10)
-   * ```
-   */
-  timeSpanEqualityBuffer?: ITimeSpan;
+    /**
+     * @default
+     * ```ts
+     * import { TimeSpan } from "eridu-tech/time-span";
+     *
+     * TimeSpan.fromMilliseconds(10)
+     * ```
+     */
+    timeSpanEqualityBuffer?: ITimeSpan;
 };
 
 /**
@@ -70,1377 +70,1377 @@ export type LockFactoryTestSuiteSettings = {
  * @group Utilities
  */
 export function lockFactoryTestSuite(settings: LockFactoryTestSuiteSettings): void {
-  const {
-    expect,
-    test,
-    createLockFactory,
-    describe,
-    beforeEach: beforeEach_,
-    delayBuffer = TimeSpan.fromMilliseconds(10),
-    timeSpanEqualityBuffer = TimeSpan.fromMilliseconds(10),
-  } = settings;
+    const {
+        expect,
+        test,
+        createLockFactory,
+        describe,
+        beforeEach: beforeEach_,
+        delayBuffer = TimeSpan.fromMilliseconds(10),
+        timeSpanEqualityBuffer = TimeSpan.fromMilliseconds(10),
+    } = settings;
 
-  let lockFactory: ILockFactory;
+    let lockFactory: ILockFactory;
 
-  async function delayWithBuffer(ttl: ITimeSpan): Promise<void> {
-    await delay(TimeSpan.fromTimeSpan(ttl).addTimeSpan(delayBuffer));
-  }
+    async function delayWithBuffer(ttl: ITimeSpan): Promise<void> {
+        await delay(TimeSpan.fromTimeSpan(ttl).addTimeSpan(delayBuffer));
+    }
 
-  const RETURN_VALUE = "RETURN_VALUE";
-  describe("ILockFactory tests:", () => {
-    beforeEach_(async () => {
-      const { lockFactory: lockFactory_ } = await createLockFactory();
-      lockFactory = lockFactory_;
+    const RETURN_VALUE = "RETURN_VALUE";
+    describe("ILockFactory tests:", () => {
+        beforeEach_(async () => {
+            const { lockFactory: lockFactory_ } = await createLockFactory();
+            lockFactory = lockFactory_;
+        });
+        describe("method: runOrFail", () => {
+            test("Should call acquireOrFail method", async () => {
+                const key = "a";
+                const ttl = null;
+                const lock = lockFactory.create(key, {
+                    ttl,
+                });
+
+                const acquireSpy = vi.spyOn(lock, "acquireOrFail");
+
+                await lock.runOrFail(() => {
+                    return Promise.resolve(RETURN_VALUE);
+                });
+
+                expect(acquireSpy).toHaveBeenCalledTimes(1);
+            });
+            test("Should call acquireOrFail before release method", async () => {
+                const key = "a";
+                const ttl = null;
+                const lock = lockFactory.create(key, {
+                    ttl,
+                });
+
+                const acquireSpy = vi.spyOn(lock, "acquireOrFail");
+                const releaseSpy = vi.spyOn(lock, "release");
+
+                await lock.runOrFail(() => {
+                    return Promise.resolve(RETURN_VALUE);
+                });
+
+                expect(acquireSpy).toHaveBeenCalledBefore(releaseSpy);
+            });
+            test("Should call release method", async () => {
+                const key = "a";
+                const ttl = null;
+                const lock = lockFactory.create(key, {
+                    ttl,
+                });
+
+                const releaseSpy = vi.spyOn(lock, "release");
+
+                await lock.runOrFail(() => {
+                    return Promise.resolve(RETURN_VALUE);
+                });
+
+                expect(releaseSpy).toHaveBeenCalledTimes(1);
+            });
+            test("Should call release after acquireOrFail method", async () => {
+                const key = "a";
+                const ttl = null;
+                const lock = lockFactory.create(key, {
+                    ttl,
+                });
+
+                const releaseSpy = vi.spyOn(lock, "release");
+                const acquireSpy = vi.spyOn(lock, "acquireOrFail");
+
+                await lock.runOrFail(() => {
+                    return Promise.resolve(RETURN_VALUE);
+                });
+
+                expect(releaseSpy).toHaveBeenCalledAfter(acquireSpy);
+            });
+            test("Should call release when an error is thrown", async () => {
+                const key = "a";
+                const ttl = null;
+                const lock = lockFactory.create(key, {
+                    ttl,
+                });
+
+                const releaseSpy = vi.spyOn(lock, "release");
+
+                class UnexpectedError extends Error {}
+                try {
+                    await lock.runOrFail(() => {
+                        return Promise.reject(new UnexpectedError());
+                    });
+                } catch (error: unknown) {
+                    if (!(error instanceof UnexpectedError)) {
+                        throw error;
+                    }
+                }
+
+                expect(releaseSpy).toHaveBeenCalledTimes(1);
+            });
+            test("Should propagate thrown error", async () => {
+                const key = "a";
+                const ttl = null;
+                const lock = lockFactory.create(key, {
+                    ttl,
+                });
+
+                class UnexpectedErrorA extends Error {}
+
+                const error = lock.runOrFail(() => {
+                    return Promise.reject(new UnexpectedErrorA());
+                });
+
+                await expect(error).rejects.toThrow(UnexpectedErrorA);
+            });
+            test("Should call handler function when key doesnt exists", async () => {
+                const key = "a";
+                const ttl = null;
+
+                const handlerFn = vi.fn(() => {
+                    return Promise.resolve(RETURN_VALUE);
+                });
+                await lockFactory
+                    .create(key, {
+                        ttl,
+                    })
+                    .runOrFail(handlerFn);
+
+                expect(handlerFn).toHaveBeenCalledTimes(1);
+            });
+            test("Should call handler function when key is expired", async () => {
+                const key = "a";
+                const ttl = TimeSpan.fromMilliseconds(50);
+
+                await lockFactory.create(key, { ttl }).acquire();
+                await delayWithBuffer(ttl);
+
+                const handlerFn = vi.fn(() => {
+                    return Promise.resolve(RETURN_VALUE);
+                });
+                await lockFactory.create(key, { ttl }).runOrFail(handlerFn);
+
+                expect(handlerFn).toHaveBeenCalledTimes(1);
+            });
+            test("Should call handler function when key is unexpireable and acquired by same lock-id", async () => {
+                const key = "a";
+                const ttl = null;
+
+                const lock = lockFactory.create(key, { ttl });
+                await lock.acquire();
+                const handlerFn = vi.fn(() => {
+                    return Promise.resolve(RETURN_VALUE);
+                });
+                await lock.runOrFail(handlerFn);
+
+                expect(handlerFn).toHaveBeenCalledTimes(1);
+            });
+            test("Should call handler function when key is unexpired and acquired by same lock-id", async () => {
+                const key = "a";
+                const ttl = TimeSpan.fromMilliseconds(50);
+
+                const lock = lockFactory.create(key, {
+                    ttl,
+                });
+                await lock.acquire();
+                const handlerFn = vi.fn(() => {
+                    return Promise.resolve(RETURN_VALUE);
+                });
+                await lock.runOrFail(handlerFn);
+
+                expect(handlerFn).toHaveBeenCalledTimes(1);
+            });
+            test("Should not call handler function when key is unexpireable and acquired by different lock-id", async () => {
+                const key = "a";
+                const ttl = null;
+
+                await lockFactory.create(key, { ttl }).acquire();
+                const handlerFn = vi.fn(() => {
+                    return Promise.resolve(RETURN_VALUE);
+                });
+                try {
+                    await lockFactory.create(key, { ttl }).runOrFail(handlerFn);
+                } catch (error: unknown) {
+                    if (!(error instanceof FailedAcquireLockError)) {
+                        throw error;
+                    }
+                }
+
+                await delay(delayBuffer);
+                expect(handlerFn).not.toHaveBeenCalled();
+            });
+            test("Should not call handler function when key is unexpired and acquired by different lock-id", async () => {
+                const key = "a";
+                const ttl = TimeSpan.fromMilliseconds(50);
+
+                await lockFactory.create(key, { ttl }).acquire();
+                const handlerFn = vi.fn(() => {
+                    return Promise.resolve(RETURN_VALUE);
+                });
+                try {
+                    await lockFactory.create(key, { ttl }).runOrFail(handlerFn);
+                } catch (error: unknown) {
+                    if (!(error instanceof FailedAcquireLockError)) {
+                        throw error;
+                    }
+                }
+
+                await delay(delayBuffer);
+                expect(handlerFn).not.toHaveBeenCalled();
+            });
+            test("Should return value when key doesnt exists", async () => {
+                const key = "a";
+                const ttl = null;
+
+                const result = await lockFactory
+                    .create(key, {
+                        ttl,
+                    })
+                    .runOrFail(() => {
+                        return Promise.resolve(RETURN_VALUE);
+                    });
+
+                expect(result).toBe(RETURN_VALUE);
+            });
+            test("Should return value when key is expired", async () => {
+                const key = "a";
+                const ttl = TimeSpan.fromMilliseconds(50);
+
+                await lockFactory.create(key, { ttl }).acquire();
+                await delayWithBuffer(ttl);
+
+                const result = await lockFactory.create(key, { ttl }).runOrFail(() => {
+                    return Promise.resolve(RETURN_VALUE);
+                });
+
+                expect(result).toBe(RETURN_VALUE);
+            });
+            test("Should not throw error when key is unexpireable and acquired by same lock-id", async () => {
+                const key = "a";
+                const ttl = null;
+
+                const lock = lockFactory.create(key, { ttl });
+                await lock.acquire();
+                const result = await lock.runOrFail(() => {
+                    return Promise.resolve(RETURN_VALUE);
+                });
+
+                expect(result).toBe(RETURN_VALUE);
+            });
+            test("Should not throw error when key is unexpired and acquired by same lock-id", async () => {
+                const key = "a";
+                const ttl = TimeSpan.fromMilliseconds(50);
+
+                const lock = lockFactory.create(key, {
+                    ttl,
+                });
+                await lock.acquire();
+                const result = await lock.runOrFail(() => {
+                    return Promise.resolve(RETURN_VALUE);
+                });
+
+                expect(result).toBe(RETURN_VALUE);
+            });
+            test("Should throw FailedAcquireLockError when key is unexpireable and acquired by different lock-id", async () => {
+                const key = "a";
+                const ttl = null;
+
+                await lockFactory.create(key, { ttl }).acquire();
+                const result = lockFactory.create(key, { ttl }).runOrFail(() => {
+                    return Promise.resolve(RETURN_VALUE);
+                });
+
+                await expect(result).rejects.toThrow(FailedAcquireLockError);
+            });
+            test("Should throw FailedAcquireLockError when key is unexpired and acquired by different lock-id", async () => {
+                const key = "a";
+                const ttl = TimeSpan.fromMilliseconds(50);
+
+                await lockFactory.create(key, { ttl }).acquire();
+                const result = lockFactory.create(key, { ttl }).runOrFail(() => {
+                    return Promise.resolve(RETURN_VALUE);
+                });
+
+                await expect(result).rejects.toThrow(FailedAcquireLockError);
+            });
+        });
+        describe("method: runStream", () => {
+            const VALUES = ["a", "b", "c"];
+
+            class StreamError extends Error {}
+
+            test("Should yield every value of the stream", async () => {
+                const key = "a";
+                const ttl = null;
+
+                const result = await collectAsync(
+                    lockFactory.create(key, { ttl }).runStream(createStream(...VALUES)),
+                );
+
+                expect(result).toEqual(VALUES);
+            });
+            test("Should not call acquireOrFail before the stream is iterated", () => {
+                const key = "a";
+                const ttl = null;
+                const lock = lockFactory.create(key, { ttl });
+
+                const acquireSpy = vi.spyOn(lock, "acquireOrFail");
+
+                lock.runStream(createStream(...VALUES));
+
+                expect(acquireSpy).not.toHaveBeenCalled();
+            });
+            test("Should not call release when the stream is never iterated", () => {
+                const key = "a";
+                const ttl = null;
+                const lock = lockFactory.create(key, { ttl });
+
+                const releaseSpy = vi.spyOn(lock, "release");
+
+                lock.runStream(createStream(...VALUES));
+
+                expect(releaseSpy).not.toHaveBeenCalled();
+            });
+            test("Should call acquireOrFail method", async () => {
+                const key = "a";
+                const ttl = null;
+                const lock = lockFactory.create(key, { ttl });
+
+                const acquireSpy = vi.spyOn(lock, "acquireOrFail");
+
+                await collectAsync(lock.runStream(createStream(...VALUES)));
+
+                expect(acquireSpy).toHaveBeenCalledTimes(1);
+            });
+            test("Should call release method", async () => {
+                const key = "a";
+                const ttl = null;
+                const lock = lockFactory.create(key, { ttl });
+
+                const releaseSpy = vi.spyOn(lock, "release");
+
+                await collectAsync(lock.runStream(createStream(...VALUES)));
+
+                expect(releaseSpy).toHaveBeenCalledTimes(1);
+            });
+            test("Should call acquireOrFail before release method", async () => {
+                const key = "a";
+                const ttl = null;
+                const lock = lockFactory.create(key, { ttl });
+
+                const acquireSpy = vi.spyOn(lock, "acquireOrFail");
+                const releaseSpy = vi.spyOn(lock, "release");
+
+                await collectAsync(lock.runStream(createStream(...VALUES)));
+
+                expect(acquireSpy).toHaveBeenCalledBefore(releaseSpy);
+            });
+            test("Should call release after acquireOrFail method", async () => {
+                const key = "a";
+                const ttl = null;
+                const lock = lockFactory.create(key, { ttl });
+
+                const releaseSpy = vi.spyOn(lock, "release");
+                const acquireSpy = vi.spyOn(lock, "acquireOrFail");
+
+                await collectAsync(lock.runStream(createStream(...VALUES)));
+
+                expect(releaseSpy).toHaveBeenCalledAfter(acquireSpy);
+            });
+            test("Should call release when the consumer stops iterating early", async () => {
+                const key = "a";
+                const ttl = null;
+                const lock = lockFactory.create(key, { ttl });
+
+                const releaseSpy = vi.spyOn(lock, "release");
+
+                for await (const _value of lock.runStream(createStream(...VALUES))) {
+                    break;
+                }
+
+                expect(releaseSpy).toHaveBeenCalledTimes(1);
+            });
+            test("Should call release when the stream throws", async () => {
+                const key = "a";
+                const ttl = null;
+                const lock = lockFactory.create(key, { ttl });
+
+                const releaseSpy = vi.spyOn(lock, "release");
+
+                const stream: AsyncIterable<string> = {
+                    async *[Symbol.asyncIterator](): AsyncIterator<string> {
+                        yield await Promise.resolve("a");
+                        throw new StreamError();
+                    },
+                };
+
+                const consume = async () => {
+                    for await (const _value of lock.runStream(stream)) {
+                        // consume until the stream throws
+                    }
+                };
+
+                await expect(consume()).rejects.toThrow(StreamError);
+                expect(releaseSpy).toHaveBeenCalledTimes(1);
+            });
+            test("Should propagate thrown error", async () => {
+                const key = "a";
+                const ttl = null;
+                const lock = lockFactory.create(key, { ttl });
+
+                const stream: AsyncIterable<string> = {
+                    async *[Symbol.asyncIterator](): AsyncIterator<string> {
+                        yield await Promise.resolve("a");
+                        throw new StreamError();
+                    },
+                };
+
+                const consume = async () => {
+                    for await (const _value of lock.runStream(stream)) {
+                        // consume until the stream throws
+                    }
+                };
+
+                await expect(consume()).rejects.toThrow(StreamError);
+            });
+            test("Should call acquireOrFail when key is expired", async () => {
+                const key = "a";
+                const ttl = TimeSpan.fromMilliseconds(50);
+
+                await lockFactory.create(key, { ttl }).acquire();
+                await delayWithBuffer(ttl);
+
+                const lock = lockFactory.create(key, { ttl });
+                const acquireSpy = vi.spyOn(lock, "acquireOrFail");
+
+                await collectAsync(lock.runStream(createStream(...VALUES)));
+
+                expect(acquireSpy).toHaveBeenCalledTimes(1);
+            });
+            test("Should throw FailedAcquireLockError when key is unexpireable and acquired by different lock-id", async () => {
+                const key = "a";
+                const ttl = null;
+
+                await lockFactory.create(key, { ttl }).acquire();
+
+                const consume = async () => {
+                    for await (const _value of lockFactory
+                        .create(key, { ttl })
+                        .runStream(createStream(...VALUES))) {
+                        // the lock cannot be acquired
+                    }
+                };
+
+                await expect(consume()).rejects.toThrow(FailedAcquireLockError);
+            });
+            test("Should throw FailedAcquireLockError when key is unexpired and acquired by different lock-id", async () => {
+                const key = "a";
+                const ttl = TimeSpan.fromMilliseconds(50);
+
+                await lockFactory.create(key, { ttl }).acquire();
+
+                const consume = async () => {
+                    for await (const _value of lockFactory
+                        .create(key, { ttl })
+                        .runStream(createStream(...VALUES))) {
+                        // the lock cannot be acquired
+                    }
+                };
+
+                await expect(consume()).rejects.toThrow(FailedAcquireLockError);
+            });
+            test("Should not yield values when key is unexpireable and acquired by different lock-id", async () => {
+                const key = "a";
+                const ttl = null;
+
+                await lockFactory.create(key, { ttl }).acquire();
+                const result: Array<string> = [];
+                try {
+                    for await (const value of lockFactory
+                        .create(key, { ttl })
+                        .runStream(createStream(...VALUES))) {
+                        result.push(value);
+                    }
+                } catch (error: unknown) {
+                    if (!(error instanceof FailedAcquireLockError)) {
+                        throw error;
+                    }
+                }
+
+                expect(result).toEqual([]);
+            });
+        });
+        describe("method: acquire", () => {
+            test("Should return true when key doesnt exists", async () => {
+                const key = "a";
+                const ttl = null;
+
+                const result = await lockFactory
+                    .create(key, {
+                        ttl,
+                    })
+                    .acquire();
+
+                expect(result).toBe(true);
+            });
+            test("Should return true when key is expired", async () => {
+                const key = "a";
+                const ttl = TimeSpan.fromMilliseconds(50);
+
+                await lockFactory.create(key, { ttl }).acquire();
+                await delayWithBuffer(ttl);
+
+                const result = await lockFactory.create(key, { ttl }).acquire();
+                expect(result).toBe(true);
+            });
+            test("Should return true when key is unexpireable and acquired by same lock-id", async () => {
+                const key = "a";
+                const ttl = null;
+
+                const lock = lockFactory.create(key, { ttl });
+                await lock.acquire();
+                const result = await lock.acquire();
+
+                expect(result).toBe(true);
+            });
+            test("Should return true when key is unexpired and acquired by same lock-id", async () => {
+                const key = "a";
+                const ttl = TimeSpan.fromMilliseconds(50);
+
+                const lock = lockFactory.create(key, {
+                    ttl,
+                });
+                await lock.acquire();
+                const result = await lock.acquire();
+
+                expect(result).toBe(true);
+            });
+            test("Should return false when key is unexpireable and acquired by different lock-id", async () => {
+                const key = "a";
+                const ttl = null;
+
+                await lockFactory.create(key, { ttl }).acquire();
+                const result = await lockFactory.create(key, { ttl }).acquire();
+
+                expect(result).toBe(false);
+            });
+            test("Should return false when key is unexpired and acquired by different lock-id", async () => {
+                const key = "a";
+                const ttl = TimeSpan.fromMilliseconds(50);
+
+                await lockFactory.create(key, { ttl }).acquire();
+                const result = await lockFactory.create(key, { ttl }).acquire();
+
+                expect(result).toBe(false);
+            });
+        });
+        describe("method: acquireOrFail", () => {
+            test("Should not throw error when key doesnt exists", async () => {
+                const key = "a";
+                const ttl = null;
+
+                const result = lockFactory
+                    .create(key, {
+                        ttl,
+                    })
+                    .acquireOrFail();
+
+                await expect(result).resolves.toBeUndefined();
+            });
+            test("Should not throw error when key is expired", async () => {
+                const key = "a";
+                const ttl = TimeSpan.fromMilliseconds(50);
+
+                await lockFactory.create(key, { ttl }).acquireOrFail();
+                await delayWithBuffer(ttl);
+
+                const result = lockFactory.create(key, { ttl }).acquireOrFail();
+
+                await expect(result).resolves.toBeUndefined();
+            });
+            test("Should not throw error when key is unexpireable and acquired by same lock-id", async () => {
+                const key = "a";
+                const ttl = null;
+
+                const lock = lockFactory.create(key, { ttl });
+                await lock.acquireOrFail();
+                const result = lock.acquireOrFail();
+
+                await expect(result).resolves.toBeUndefined();
+            });
+            test("Should not throw error when key is unexpired and acquired by same lock-id", async () => {
+                const key = "a";
+                const ttl = TimeSpan.fromMilliseconds(50);
+
+                const lock = lockFactory.create(key, {
+                    ttl,
+                });
+                await lock.acquireOrFail();
+                const result = lock.acquireOrFail();
+
+                await expect(result).resolves.toBeUndefined();
+            });
+            test("Should throw FailedAcquireLockError when key is unexpireable and acquired by different lock-id", async () => {
+                const key = "a";
+                const ttl = null;
+
+                await lockFactory.create(key, { ttl }).acquireOrFail();
+                const result = lockFactory.create(key, { ttl }).acquireOrFail();
+
+                await expect(result).rejects.toThrow(FailedAcquireLockError);
+            });
+            test("Should throw FailedAcquireLockError when key is unexpired and acquired by different lock-id", async () => {
+                const key = "a";
+                const ttl = TimeSpan.fromMilliseconds(50);
+
+                await lockFactory.create(key, { ttl }).acquireOrFail();
+                const result = lockFactory.create(key, { ttl }).acquireOrFail();
+
+                await expect(result).rejects.toThrow(FailedAcquireLockError);
+            });
+        });
+        describe("method: release", () => {
+            test("Should return false when key doesnt exists", async () => {
+                const key = "a";
+                const ttl = null;
+
+                const result = await lockFactory
+                    .create(key, {
+                        ttl,
+                    })
+                    .release();
+
+                expect(result).toBe(false);
+            });
+            test("Should return false when key is unexpireable and released by different lock-id", async () => {
+                const key = "a";
+                const ttl = null;
+                await lockFactory.create(key, { ttl }).acquire();
+
+                const result = await lockFactory.create(key, { ttl }).release();
+
+                expect(result).toBe(false);
+            });
+            test("Should return false when key is unexpired and released by different lock-id", async () => {
+                const key = "a";
+                const ttl = TimeSpan.fromMilliseconds(50);
+                await lockFactory.create(key, { ttl }).acquire();
+
+                const result = await lockFactory.create(key, { ttl }).release();
+
+                expect(result).toBe(false);
+            });
+            test("Should return false when key is expired and released by different lock-id", async () => {
+                const key = "a";
+                const ttl = TimeSpan.fromMilliseconds(50);
+                await lockFactory.create(key, { ttl }).acquire();
+                await delayWithBuffer(ttl);
+
+                const result = await lockFactory.create(key, { ttl }).release();
+
+                expect(result).toBe(false);
+            });
+            test("Should return false when key is expired and released by same lock-id", async () => {
+                const key = "a";
+                const ttl = TimeSpan.fromMilliseconds(50);
+                const lock = lockFactory.create(key, { ttl });
+                await lock.acquire();
+                await delayWithBuffer(ttl);
+
+                const result = await lock.release();
+
+                expect(result).toBe(false);
+            });
+            test("Should return true when key is unexpireable and released by same lock-id", async () => {
+                const key = "a";
+                const ttl = null;
+                const lock = lockFactory.create(key, { ttl });
+                await lock.acquire();
+
+                const result = await lock.release();
+
+                expect(result).toBe(true);
+            });
+            test("Should return true when key is unexpired and released by same lock-id", async () => {
+                const key = "a";
+                const ttl = TimeSpan.fromMilliseconds(50);
+                const lock = lockFactory.create(key, { ttl });
+                await lock.acquire();
+
+                const result = await lock.release();
+
+                expect(result).toBe(true);
+            });
+            test("Should not be reacquirable when key is unexpireable and released by different lock-id", async () => {
+                const key = "a";
+                const ttl = null;
+                const lock1 = lockFactory.create(key, { ttl });
+                await lock1.acquire();
+
+                const lock2 = lockFactory.create(key, { ttl });
+                await lock2.release();
+                const result = await lock2.acquire();
+
+                expect(result).toBe(false);
+            });
+            test("Should not be reacquirable when key is unexpired and released by different lock-id", async () => {
+                const key = "a";
+                const ttl = TimeSpan.fromMilliseconds(50);
+                const lock1 = lockFactory.create(key, { ttl });
+                await lock1.acquire();
+
+                const lock2 = lockFactory.create(key, { ttl });
+                await lock2.release();
+                const result = await lock2.acquire();
+
+                expect(result).toBe(false);
+            });
+            test("Should be reacquirable when key is unexpireable and released by same lock-id", async () => {
+                const key = "a";
+                const ttl = null;
+                const lock1 = lockFactory.create(key, { ttl });
+                await lock1.acquire();
+                await lock1.release();
+
+                const lock2 = lockFactory.create(key, { ttl });
+                const result = await lock2.acquire();
+
+                expect(result).toBe(true);
+            });
+            test("Should be reacquirable when key is unexpired and released by same lock-id", async () => {
+                const key = "a";
+                const ttl = TimeSpan.fromMilliseconds(50);
+                const lock1 = lockFactory.create(key, { ttl });
+                await lock1.acquire();
+                await lock1.release();
+
+                const lock2 = lockFactory.create(key, { ttl });
+                const result = await lock2.acquire();
+
+                expect(result).toBe(true);
+            });
+        });
+        describe("method: releaseOrFail", () => {
+            test("Should throw FailedReleaseLockError when key doesnt exists", async () => {
+                const key = "a";
+                const ttl = null;
+
+                const result = lockFactory
+                    .create(key, {
+                        ttl,
+                    })
+                    .releaseOrFail();
+
+                await expect(result).rejects.toThrow(FailedReleaseLockError);
+            });
+            test("Should throw FailedReleaseLockError when key is unexpireable and released by different lock-id", async () => {
+                const key = "a";
+                const ttl = null;
+                await lockFactory.create(key, { ttl }).acquire();
+
+                const result = lockFactory.create(key, { ttl }).releaseOrFail();
+
+                await expect(result).rejects.toThrow(FailedReleaseLockError);
+            });
+            test("Should throw FailedReleaseLockError when key is unexpired and released by different lock-id", async () => {
+                const key = "a";
+                const ttl = TimeSpan.fromMilliseconds(50);
+                await lockFactory.create(key, { ttl }).acquire();
+
+                const result = lockFactory.create(key, { ttl }).releaseOrFail();
+
+                await expect(result).rejects.toThrow(FailedReleaseLockError);
+            });
+            test("Should throw FailedReleaseLockError when key is expired and released by different lock-id", async () => {
+                const key = "a";
+                const ttl = TimeSpan.fromMilliseconds(50);
+                await lockFactory.create(key, { ttl }).acquire();
+                await delayWithBuffer(ttl);
+
+                const result = lockFactory.create(key, { ttl }).releaseOrFail();
+
+                await expect(result).rejects.toThrow(FailedReleaseLockError);
+            });
+            test("Should throw FailedReleaseLockError when key is expired and released by same lock-id", async () => {
+                const key = "a";
+                const ttl = TimeSpan.fromMilliseconds(50);
+                const lock = lockFactory.create(key, { ttl });
+                await lock.acquire();
+                await delayWithBuffer(ttl);
+
+                const result = lock.releaseOrFail();
+
+                await expect(result).rejects.toThrow(FailedReleaseLockError);
+            });
+            test("Should not throw error when key is unexpireable and released by same lock-id", async () => {
+                const key = "a";
+                const ttl = null;
+                const lock = lockFactory.create(key, { ttl });
+                await lock.acquire();
+
+                const result = lock.releaseOrFail();
+
+                await expect(result).resolves.toBeUndefined();
+            });
+            test("Should not throw error when key is unexpired and released by same lock-id", async () => {
+                const key = "a";
+                const ttl = TimeSpan.fromMilliseconds(50);
+                const lock = lockFactory.create(key, { ttl });
+                await lock.acquire();
+
+                const result = lock.releaseOrFail();
+
+                await expect(result).resolves.toBeUndefined();
+            });
+            test("Should not be reacquirable when key is unexpireable and released by different lock-id", async () => {
+                const key = "a";
+                const ttl = null;
+                const lock1 = lockFactory.create(key, { ttl });
+                await lock1.acquire();
+
+                const lock2 = lockFactory.create(key, { ttl });
+                try {
+                    await lock2.releaseOrFail();
+                } catch (error: unknown) {
+                    if (!(error instanceof FailedReleaseLockError)) {
+                        throw error;
+                    }
+                }
+                const result = await lock2.acquire();
+
+                expect(result).toBe(false);
+            });
+            test("Should not be reacquirable when key is unexpired and released by different lock-id", async () => {
+                const key = "a";
+                const ttl = TimeSpan.fromMilliseconds(50);
+                const lock1 = lockFactory.create(key, { ttl });
+                await lock1.acquire();
+
+                const lock2 = lockFactory.create(key, { ttl });
+                try {
+                    await lock2.releaseOrFail();
+                } catch (error: unknown) {
+                    if (!(error instanceof FailedReleaseLockError)) {
+                        throw error;
+                    }
+                }
+                const result = await lock2.acquire();
+
+                expect(result).toBe(false);
+            });
+            test("Should be reacquirable when key is unexpireable and released by same lock-id", async () => {
+                const key = "a";
+                const ttl = null;
+                const lock1 = lockFactory.create(key, { ttl });
+                await lock1.acquire();
+                await lock1.releaseOrFail();
+
+                const lock2 = lockFactory.create(key, { ttl });
+                const result = await lock2.acquire();
+
+                expect(result).toBe(true);
+            });
+            test("Should be reacquirable when key is unexpired and released by same lock-id", async () => {
+                const key = "a";
+                const ttl = TimeSpan.fromMilliseconds(50);
+                const lock1 = lockFactory.create(key, { ttl });
+                await lock1.acquire();
+                await lock1.releaseOrFail();
+
+                const lock2 = lockFactory.create(key, { ttl });
+                const result = await lock2.acquire();
+
+                expect(result).toBe(true);
+            });
+        });
+        describe("method: forceRelease", () => {
+            test("Should return false when key doesnt exists", async () => {
+                const key = "a";
+                const ttl = null;
+
+                const result = await lockFactory
+                    .create(key, {
+                        ttl,
+                    })
+                    .forceRelease();
+
+                expect(result).toBe(false);
+            });
+            test("Should return false when key is expired", async () => {
+                const key = "a";
+                const ttl = TimeSpan.fromMilliseconds(50);
+
+                const lock = lockFactory.create(key, {
+                    ttl,
+                });
+                await lock.acquire();
+                await delayWithBuffer(ttl);
+
+                const result = await lock.forceRelease();
+                expect(result).toBe(false);
+            });
+            test("Should return true when key is unexpired", async () => {
+                const key = "a";
+                const ttl = TimeSpan.fromMilliseconds(50);
+
+                const lock = lockFactory.create(key, { ttl });
+                await lock.acquire();
+
+                const result = await lock.forceRelease();
+                expect(result).toBe(true);
+            });
+            test("Should return true when key is unexpireable", async () => {
+                const key = "a";
+                const ttl = null;
+
+                const lock = lockFactory.create(key, { ttl });
+                await lock.acquire();
+
+                const result = await lock.forceRelease();
+                expect(result).toBe(true);
+            });
+            test("Should be reacquirable when key is unexpired", async () => {
+                const key = "a";
+                const ttl = TimeSpan.fromMilliseconds(50);
+
+                const lock = lockFactory.create(key, { ttl });
+                await lock.acquire();
+                await lock.forceRelease();
+
+                const result = await lock.acquire();
+                expect(result).toBe(true);
+            });
+            test("Should be reacquirable when key is unexpireable", async () => {
+                const key = "a";
+                const ttl = null;
+
+                const lock = lockFactory.create(key, { ttl });
+                await lock.acquire();
+                await lock.forceRelease();
+
+                const result = await lock.acquire();
+                expect(result).toBe(true);
+            });
+        });
+        describe("method: refresh", () => {
+            test("Should return false when key doesnt exists", async () => {
+                const key = "a";
+                const ttl = null;
+
+                const newTtl = TimeSpan.fromMinutes(1);
+                const result = await lockFactory
+                    .create(key, {
+                        ttl,
+                    })
+                    .refresh(newTtl);
+
+                expect(result).toBe(false);
+            });
+            test("Should return false when key is unexpireable and refreshed by different lock-id", async () => {
+                const key = "a";
+                const ttl = null;
+                const lock1 = lockFactory.create(key, { ttl });
+                await lock1.acquire();
+
+                const newTtl = TimeSpan.fromMinutes(1);
+                const lock2 = lockFactory.create(key, { ttl });
+                const result = await lock2.refresh(newTtl);
+
+                expect(result).toBe(false);
+            });
+            test("Should return false when key is unexpired and refreshed by different lock-id", async () => {
+                const key = "a";
+                const ttl = TimeSpan.fromMilliseconds(50);
+                const lock1 = lockFactory.create(key, { ttl });
+                await lock1.acquire();
+
+                const newTtl = TimeSpan.fromMinutes(1);
+                const lock2 = lockFactory.create(key, { ttl });
+                const result = await lock2.refresh(newTtl);
+
+                expect(result).toBe(false);
+            });
+            test("Should return false when key is expired and refreshed by different lock-id", async () => {
+                const key = "a";
+                const ttl = TimeSpan.fromMilliseconds(50);
+                const lock1 = lockFactory.create(key, { ttl });
+                await lock1.acquire();
+                await delayWithBuffer(ttl);
+
+                const newTtl = TimeSpan.fromMinutes(1);
+                const lock2 = lockFactory.create(key, { ttl });
+                const result = await lock2.refresh(newTtl);
+
+                expect(result).toBe(false);
+            });
+            test("Should return false when key is expired and refreshed by same lock-id", async () => {
+                const key = "a";
+                const ttl = TimeSpan.fromMilliseconds(50);
+                const lock = lockFactory.create(key, {
+                    ttl,
+                });
+                await lock.acquire();
+                await delayWithBuffer(ttl);
+
+                const newTtl = TimeSpan.fromMinutes(1);
+                const result = await lock.refresh(newTtl);
+
+                expect(result).toBe(false);
+            });
+            test("Should return false when key is unexpireable and refreshed by same lock-id", async () => {
+                const key = "a";
+                const ttl = null;
+                const lock = lockFactory.create(key, { ttl });
+                await lock.acquire();
+
+                const newTtl = TimeSpan.fromMinutes(1);
+                const result = await lock.refresh(newTtl);
+
+                expect(result).toBe(false);
+            });
+            test("Should return true when key is unexpired and refreshed by same lock-id", async () => {
+                const key = "a";
+                const ttl = TimeSpan.fromMilliseconds(50);
+                const lock = lockFactory.create(key, { ttl });
+                await lock.acquire();
+
+                const newTtl = TimeSpan.fromMinutes(1);
+                const result = await lock.refresh(newTtl);
+
+                expect(result).toBe(true);
+            });
+            test("Should not update expiration when key is unexpireable and refreshed by same lock-id", async () => {
+                const key = "a";
+                const ttl = null;
+                const lock1 = lockFactory.create(key, { ttl });
+                await lock1.acquire();
+
+                const newTtl = TimeSpan.fromMilliseconds(50);
+                await lock1.refresh(newTtl);
+                await delayWithBuffer(newTtl);
+                const lock2 = lockFactory.create(key, { ttl });
+                const result = await lock2.acquire();
+
+                expect(result).toBe(false);
+            });
+            test("Should update expiration when key is unexpired and refreshed by same lock-id", async () => {
+                const key = "a";
+                const ttl = TimeSpan.fromMilliseconds(50);
+                const lock1 = lockFactory.create(key, { ttl });
+                await lock1.acquire();
+
+                const newTtl = TimeSpan.fromMilliseconds(100);
+                await lock1.refresh(newTtl);
+                await delayWithBuffer(newTtl.divide(2));
+
+                const lock2 = lockFactory.create(key, { ttl });
+                const result1 = await lock2.acquire();
+                expect(result1).toBe(false);
+
+                await delayWithBuffer(newTtl.divide(2));
+                const result2 = await lock2.acquire();
+                expect(result2).toBe(true);
+            });
+        });
+        describe("method: refreshOrFail", () => {
+            test("Should throw FailedRefreshLockError when key doesnt exists", async () => {
+                const key = "a";
+                const ttl = null;
+
+                const newTtl = TimeSpan.fromMinutes(1);
+                const result = lockFactory
+                    .create(key, {
+                        ttl,
+                    })
+                    .refreshOrFail(newTtl);
+
+                await expect(result).rejects.toThrow(FailedRefreshLockError);
+            });
+            test("Should throw FailedRefreshLockError when key is unexpireable and refreshed by different lock-id", async () => {
+                const key = "a";
+                const ttl = null;
+                const lock1 = lockFactory.create(key, { ttl });
+                await lock1.acquire();
+
+                const newTtl = TimeSpan.fromMinutes(1);
+                const lock2 = lockFactory.create(key, { ttl });
+                const result = lock2.refreshOrFail(newTtl);
+
+                await expect(result).rejects.toThrow(FailedRefreshLockError);
+            });
+            test("Should throw FailedRefreshLockError when key is unexpired and refreshed by different lock-id", async () => {
+                const key = "a";
+                const ttl = TimeSpan.fromMilliseconds(50);
+                const lock1 = lockFactory.create(key, { ttl });
+                await lock1.acquire();
+
+                const newTtl = TimeSpan.fromMinutes(1);
+                const lock2 = lockFactory.create(key, { ttl });
+                const result = lock2.refreshOrFail(newTtl);
+
+                await expect(result).rejects.toThrow(FailedRefreshLockError);
+            });
+            test("Should throw FailedRefreshLockError when key is expired and refreshed by different lock-id", async () => {
+                const key = "a";
+                const ttl = TimeSpan.fromMilliseconds(50);
+                const lock1 = lockFactory.create(key, { ttl });
+                await lock1.acquire();
+                await delayWithBuffer(ttl);
+
+                const newTtl = TimeSpan.fromMinutes(1);
+                const lock2 = lockFactory.create(key, { ttl });
+                const result = lock2.refreshOrFail(newTtl);
+
+                await expect(result).rejects.toThrow(FailedRefreshLockError);
+            });
+            test("Should throw FailedRefreshLockError when key is expired and refreshed by same lock-id", async () => {
+                const key = "a";
+                const ttl = TimeSpan.fromMilliseconds(50);
+                const lock = lockFactory.create(key, {
+                    ttl,
+                });
+                await lock.acquire();
+                await delayWithBuffer(ttl);
+
+                const newTtl = TimeSpan.fromMinutes(1);
+                const result = lock.refreshOrFail(newTtl);
+
+                await expect(result).rejects.toThrow(FailedRefreshLockError);
+            });
+            test("Should throw FailedRefreshLockError when key is unexpireable and refreshed by same lock-id", async () => {
+                const key = "a";
+                const ttl = null;
+                const lock = lockFactory.create(key, { ttl });
+                await lock.acquire();
+
+                const newTtl = TimeSpan.fromMinutes(1);
+                const result = lock.refreshOrFail(newTtl);
+
+                await expect(result).rejects.toThrow(FailedRefreshLockError);
+            });
+            test("Should not throw error when key is unexpired and refreshed by same lock-id", async () => {
+                const key = "a";
+                const ttl = TimeSpan.fromMilliseconds(50);
+                const lock = lockFactory.create(key, { ttl });
+                await lock.acquire();
+
+                const newTtl = TimeSpan.fromMinutes(1);
+                const result = lock.refreshOrFail(newTtl);
+
+                await expect(result).resolves.toBeUndefined();
+            });
+            test("Should not update expiration when key is unexpireable and refreshed by same lock-id", async () => {
+                const key = "a";
+                const ttl = null;
+                const lock1 = lockFactory.create(key, { ttl });
+                await lock1.acquire();
+
+                const newTtl = TimeSpan.fromMilliseconds(50);
+                try {
+                    await lock1.refreshOrFail(newTtl);
+                } catch (error: unknown) {
+                    if (!(error instanceof FailedRefreshLockError)) {
+                        throw error;
+                    }
+                }
+                await delayWithBuffer(newTtl);
+                const lock2 = lockFactory.create(key, { ttl });
+                const result = await lock2.acquire();
+
+                expect(result).toBe(false);
+            });
+            test("Should update expiration when key is unexpired and refreshed by same lock-id", async () => {
+                const key = "a";
+                const ttl = TimeSpan.fromMilliseconds(50);
+                const lock1 = lockFactory.create(key, { ttl });
+                await lock1.acquire();
+
+                const newTtl = TimeSpan.fromMilliseconds(100);
+                await lock1.refreshOrFail(newTtl);
+                await delayWithBuffer(newTtl.divide(2));
+
+                const lock2 = lockFactory.create(key, { ttl });
+                const result1 = await lock2.acquire();
+                expect(result1).toBe(false);
+
+                await delayWithBuffer(newTtl.divide(2));
+                const result2 = await lock2.acquire();
+                expect(result2).toBe(true);
+            });
+        });
+        describe("method: id", () => {
+            test("Should return lock id of ILock instance", () => {
+                const key = "a";
+                const lockId = "1";
+
+                const lock = lockFactory.create(key, {
+                    lockId,
+                });
+
+                expect(lock.id).toBe(lockId);
+            });
+            test("Should return lock id of ILock instance implicitly", () => {
+                const key = "a";
+                const ttl = null;
+
+                const lock = lockFactory.create(key, {
+                    ttl,
+                });
+
+                expect(lock.id).toBeTypeOf("string");
+                expect(lock.id.length).toBeGreaterThan(0);
+            });
+        });
+        describe("method: ttl", () => {
+            test("Should return null when given null ttl", () => {
+                const key = "a";
+                const ttl = null;
+
+                const lock = lockFactory.create(key, {
+                    ttl,
+                });
+
+                expect(lock.ttl).toBeNull();
+            });
+            test("Should return TimeSpan when given TimeSpan", () => {
+                const key = "a";
+                const ttl = TimeSpan.fromMilliseconds(100);
+
+                const lock = lockFactory.create(key, {
+                    ttl,
+                });
+
+                expect(lock.ttl).toBeInstanceOf(TimeSpan);
+                expect(lock.ttl?.[TO_MILLISECONDS]()).toBe(ttl.toMilliseconds());
+            });
+        });
+        describe("method: getState", () => {
+            test("Should return ILockExpiredState when key doesnt exists", async () => {
+                const key = "a";
+                const ttl = TimeSpan.fromMilliseconds(50);
+
+                const lock = lockFactory.create(key, {
+                    ttl,
+                });
+
+                const result = await lock.getState();
+
+                expect(result).toEqual({
+                    type: LOCK_STATE.EXPIRED,
+                } satisfies ILockExpiredState);
+            });
+            test("Should return ILockExpiredState when key is expired", async () => {
+                const key = "a";
+                const ttl = TimeSpan.fromMilliseconds(50);
+
+                const lock = lockFactory.create(key, {
+                    ttl,
+                });
+                await lock.acquire();
+                await delayWithBuffer(ttl);
+
+                const result = await lock.getState();
+
+                expect(result).toEqual({
+                    type: LOCK_STATE.EXPIRED,
+                } satisfies ILockExpiredState);
+            });
+            test("Should return ILockExpiredState when key is released with forceRelease method", async () => {
+                const key = "a";
+
+                const ttl1 = null;
+                const lock1 = lockFactory.create(key, {
+                    ttl: ttl1,
+                });
+                await lock1.acquire();
+
+                const ttl2 = null;
+                const lock2 = lockFactory.create(key, {
+                    ttl: ttl2,
+                });
+                await lock2.acquire();
+
+                await lock2.forceRelease();
+
+                const result = await lock1.getState();
+
+                expect(result).toEqual({
+                    type: LOCK_STATE.EXPIRED,
+                } satisfies ILockExpiredState);
+            });
+            test("Should return ILockExpiredState when key is released with release method", async () => {
+                const key = "a";
+
+                const ttl1 = null;
+                const lock1 = lockFactory.create(key, {
+                    ttl: ttl1,
+                });
+                await lock1.acquire();
+
+                const ttl2 = null;
+                const lock2 = lockFactory.create(key, {
+                    ttl: ttl2,
+                });
+                await lock2.acquire();
+
+                await lock1.release();
+                await lock2.release();
+
+                const result = await lock2.getState();
+
+                expect(result).toEqual({
+                    type: LOCK_STATE.EXPIRED,
+                } satisfies ILockExpiredState);
+            });
+            test("Should return ILockAcquiredState when key is unexpireable", async () => {
+                const key = "a";
+                const ttl = null;
+                const lock = lockFactory.create(key, {
+                    ttl,
+                });
+                await lock.acquire();
+
+                const state = await lock.getState();
+
+                expect(state).toEqual({
+                    type: LOCK_STATE.ACQUIRED,
+                    remainingTime: ttl,
+                } satisfies ILockAcquiredState);
+            });
+            test("Should return ILockAcquiredState when key is unexpired", async () => {
+                expect.addEqualityTesters([createIsTimeSpanEqualityTester(timeSpanEqualityBuffer)]);
+
+                const key = "a";
+                const ttl = TimeSpan.fromMilliseconds(50);
+                const lock = lockFactory.create(key, {
+                    ttl,
+                });
+                await lock.acquire();
+
+                const state = await lock.getState();
+
+                expect(state).toEqual({
+                    type: LOCK_STATE.ACQUIRED,
+                    remainingTime: ttl,
+                } satisfies ILockAcquiredState);
+            });
+            test("Should return ILockUnavailableState when key is acquired by different lock-id", async () => {
+                const key = "a";
+                const ttl = null;
+                const lock1 = lockFactory.create(key, {
+                    ttl,
+                });
+                await lock1.acquire();
+
+                const lock2 = lockFactory.create(key, {
+                    ttl,
+                });
+                const state = await lock2.getState();
+
+                expect(state).toEqual({
+                    type: LOCK_STATE.UNAVAILABLE,
+                    owner: lock1.id,
+                } satisfies ILockUnavailableState);
+            });
+        });
     });
-    describe("method: runOrFail", () => {
-      test("Should call acquireOrFail method", async () => {
-        const key = "a";
-        const ttl = null;
-        const lock = lockFactory.create(key, {
-          ttl,
-        });
-
-        const acquireSpy = vi.spyOn(lock, "acquireOrFail");
-
-        await lock.runOrFail(() => {
-          return Promise.resolve(RETURN_VALUE);
-        });
-
-        expect(acquireSpy).toHaveBeenCalledTimes(1);
-      });
-      test("Should call acquireOrFail before release method", async () => {
-        const key = "a";
-        const ttl = null;
-        const lock = lockFactory.create(key, {
-          ttl,
-        });
-
-        const acquireSpy = vi.spyOn(lock, "acquireOrFail");
-        const releaseSpy = vi.spyOn(lock, "release");
-
-        await lock.runOrFail(() => {
-          return Promise.resolve(RETURN_VALUE);
-        });
-
-        expect(acquireSpy).toHaveBeenCalledBefore(releaseSpy);
-      });
-      test("Should call release method", async () => {
-        const key = "a";
-        const ttl = null;
-        const lock = lockFactory.create(key, {
-          ttl,
-        });
-
-        const releaseSpy = vi.spyOn(lock, "release");
-
-        await lock.runOrFail(() => {
-          return Promise.resolve(RETURN_VALUE);
-        });
-
-        expect(releaseSpy).toHaveBeenCalledTimes(1);
-      });
-      test("Should call release after acquireOrFail method", async () => {
-        const key = "a";
-        const ttl = null;
-        const lock = lockFactory.create(key, {
-          ttl,
-        });
-
-        const releaseSpy = vi.spyOn(lock, "release");
-        const acquireSpy = vi.spyOn(lock, "acquireOrFail");
-
-        await lock.runOrFail(() => {
-          return Promise.resolve(RETURN_VALUE);
-        });
-
-        expect(releaseSpy).toHaveBeenCalledAfter(acquireSpy);
-      });
-      test("Should call release when an error is thrown", async () => {
-        const key = "a";
-        const ttl = null;
-        const lock = lockFactory.create(key, {
-          ttl,
-        });
-
-        const releaseSpy = vi.spyOn(lock, "release");
-
-        class UnexpectedError extends Error {}
-        try {
-          await lock.runOrFail(() => {
-            return Promise.reject(new UnexpectedError());
-          });
-        } catch (error: unknown) {
-          if (!(error instanceof UnexpectedError)) {
-            throw error;
-          }
-        }
-
-        expect(releaseSpy).toHaveBeenCalledTimes(1);
-      });
-      test("Should propagate thrown error", async () => {
-        const key = "a";
-        const ttl = null;
-        const lock = lockFactory.create(key, {
-          ttl,
-        });
-
-        class UnexpectedErrorA extends Error {}
-
-        const error = lock.runOrFail(() => {
-          return Promise.reject(new UnexpectedErrorA());
-        });
-
-        await expect(error).rejects.toThrow(UnexpectedErrorA);
-      });
-      test("Should call handler function when key doesnt exists", async () => {
-        const key = "a";
-        const ttl = null;
-
-        const handlerFn = vi.fn(() => {
-          return Promise.resolve(RETURN_VALUE);
-        });
-        await lockFactory
-          .create(key, {
-            ttl,
-          })
-          .runOrFail(handlerFn);
-
-        expect(handlerFn).toHaveBeenCalledTimes(1);
-      });
-      test("Should call handler function when key is expired", async () => {
-        const key = "a";
-        const ttl = TimeSpan.fromMilliseconds(50);
-
-        await lockFactory.create(key, { ttl }).acquire();
-        await delayWithBuffer(ttl);
-
-        const handlerFn = vi.fn(() => {
-          return Promise.resolve(RETURN_VALUE);
-        });
-        await lockFactory.create(key, { ttl }).runOrFail(handlerFn);
-
-        expect(handlerFn).toHaveBeenCalledTimes(1);
-      });
-      test("Should call handler function when key is unexpireable and acquired by same lock-id", async () => {
-        const key = "a";
-        const ttl = null;
-
-        const lock = lockFactory.create(key, { ttl });
-        await lock.acquire();
-        const handlerFn = vi.fn(() => {
-          return Promise.resolve(RETURN_VALUE);
-        });
-        await lock.runOrFail(handlerFn);
-
-        expect(handlerFn).toHaveBeenCalledTimes(1);
-      });
-      test("Should call handler function when key is unexpired and acquired by same lock-id", async () => {
-        const key = "a";
-        const ttl = TimeSpan.fromMilliseconds(50);
-
-        const lock = lockFactory.create(key, {
-          ttl,
-        });
-        await lock.acquire();
-        const handlerFn = vi.fn(() => {
-          return Promise.resolve(RETURN_VALUE);
-        });
-        await lock.runOrFail(handlerFn);
-
-        expect(handlerFn).toHaveBeenCalledTimes(1);
-      });
-      test("Should not call handler function when key is unexpireable and acquired by different lock-id", async () => {
-        const key = "a";
-        const ttl = null;
-
-        await lockFactory.create(key, { ttl }).acquire();
-        const handlerFn = vi.fn(() => {
-          return Promise.resolve(RETURN_VALUE);
-        });
-        try {
-          await lockFactory.create(key, { ttl }).runOrFail(handlerFn);
-        } catch (error: unknown) {
-          if (!(error instanceof FailedAcquireLockError)) {
-            throw error;
-          }
-        }
-
-        await delay(delayBuffer);
-        expect(handlerFn).not.toHaveBeenCalled();
-      });
-      test("Should not call handler function when key is unexpired and acquired by different lock-id", async () => {
-        const key = "a";
-        const ttl = TimeSpan.fromMilliseconds(50);
-
-        await lockFactory.create(key, { ttl }).acquire();
-        const handlerFn = vi.fn(() => {
-          return Promise.resolve(RETURN_VALUE);
-        });
-        try {
-          await lockFactory.create(key, { ttl }).runOrFail(handlerFn);
-        } catch (error: unknown) {
-          if (!(error instanceof FailedAcquireLockError)) {
-            throw error;
-          }
-        }
-
-        await delay(delayBuffer);
-        expect(handlerFn).not.toHaveBeenCalled();
-      });
-      test("Should return value when key doesnt exists", async () => {
-        const key = "a";
-        const ttl = null;
-
-        const result = await lockFactory
-          .create(key, {
-            ttl,
-          })
-          .runOrFail(() => {
-            return Promise.resolve(RETURN_VALUE);
-          });
-
-        expect(result).toBe(RETURN_VALUE);
-      });
-      test("Should return value when key is expired", async () => {
-        const key = "a";
-        const ttl = TimeSpan.fromMilliseconds(50);
-
-        await lockFactory.create(key, { ttl }).acquire();
-        await delayWithBuffer(ttl);
-
-        const result = await lockFactory.create(key, { ttl }).runOrFail(() => {
-          return Promise.resolve(RETURN_VALUE);
-        });
-
-        expect(result).toBe(RETURN_VALUE);
-      });
-      test("Should not throw error when key is unexpireable and acquired by same lock-id", async () => {
-        const key = "a";
-        const ttl = null;
-
-        const lock = lockFactory.create(key, { ttl });
-        await lock.acquire();
-        const result = await lock.runOrFail(() => {
-          return Promise.resolve(RETURN_VALUE);
-        });
-
-        expect(result).toBe(RETURN_VALUE);
-      });
-      test("Should not throw error when key is unexpired and acquired by same lock-id", async () => {
-        const key = "a";
-        const ttl = TimeSpan.fromMilliseconds(50);
-
-        const lock = lockFactory.create(key, {
-          ttl,
-        });
-        await lock.acquire();
-        const result = await lock.runOrFail(() => {
-          return Promise.resolve(RETURN_VALUE);
-        });
-
-        expect(result).toBe(RETURN_VALUE);
-      });
-      test("Should throw FailedAcquireLockError when key is unexpireable and acquired by different lock-id", async () => {
-        const key = "a";
-        const ttl = null;
-
-        await lockFactory.create(key, { ttl }).acquire();
-        const result = lockFactory.create(key, { ttl }).runOrFail(() => {
-          return Promise.resolve(RETURN_VALUE);
-        });
-
-        await expect(result).rejects.toThrow(FailedAcquireLockError);
-      });
-      test("Should throw FailedAcquireLockError when key is unexpired and acquired by different lock-id", async () => {
-        const key = "a";
-        const ttl = TimeSpan.fromMilliseconds(50);
-
-        await lockFactory.create(key, { ttl }).acquire();
-        const result = lockFactory.create(key, { ttl }).runOrFail(() => {
-          return Promise.resolve(RETURN_VALUE);
-        });
-
-        await expect(result).rejects.toThrow(FailedAcquireLockError);
-      });
-    });
-    describe("method: runStream", () => {
-      const VALUES = ["a", "b", "c"];
-
-      class StreamError extends Error {}
-
-      test("Should yield every value of the stream", async () => {
-        const key = "a";
-        const ttl = null;
-
-        const result = await collectAsync(
-          lockFactory.create(key, { ttl }).runStream(createStream(...VALUES)),
-        );
-
-        expect(result).toEqual(VALUES);
-      });
-      test("Should not call acquireOrFail before the stream is iterated", () => {
-        const key = "a";
-        const ttl = null;
-        const lock = lockFactory.create(key, { ttl });
-
-        const acquireSpy = vi.spyOn(lock, "acquireOrFail");
-
-        lock.runStream(createStream(...VALUES));
-
-        expect(acquireSpy).not.toHaveBeenCalled();
-      });
-      test("Should not call release when the stream is never iterated", () => {
-        const key = "a";
-        const ttl = null;
-        const lock = lockFactory.create(key, { ttl });
-
-        const releaseSpy = vi.spyOn(lock, "release");
-
-        lock.runStream(createStream(...VALUES));
-
-        expect(releaseSpy).not.toHaveBeenCalled();
-      });
-      test("Should call acquireOrFail method", async () => {
-        const key = "a";
-        const ttl = null;
-        const lock = lockFactory.create(key, { ttl });
-
-        const acquireSpy = vi.spyOn(lock, "acquireOrFail");
-
-        await collectAsync(lock.runStream(createStream(...VALUES)));
-
-        expect(acquireSpy).toHaveBeenCalledTimes(1);
-      });
-      test("Should call release method", async () => {
-        const key = "a";
-        const ttl = null;
-        const lock = lockFactory.create(key, { ttl });
-
-        const releaseSpy = vi.spyOn(lock, "release");
-
-        await collectAsync(lock.runStream(createStream(...VALUES)));
-
-        expect(releaseSpy).toHaveBeenCalledTimes(1);
-      });
-      test("Should call acquireOrFail before release method", async () => {
-        const key = "a";
-        const ttl = null;
-        const lock = lockFactory.create(key, { ttl });
-
-        const acquireSpy = vi.spyOn(lock, "acquireOrFail");
-        const releaseSpy = vi.spyOn(lock, "release");
-
-        await collectAsync(lock.runStream(createStream(...VALUES)));
-
-        expect(acquireSpy).toHaveBeenCalledBefore(releaseSpy);
-      });
-      test("Should call release after acquireOrFail method", async () => {
-        const key = "a";
-        const ttl = null;
-        const lock = lockFactory.create(key, { ttl });
-
-        const releaseSpy = vi.spyOn(lock, "release");
-        const acquireSpy = vi.spyOn(lock, "acquireOrFail");
-
-        await collectAsync(lock.runStream(createStream(...VALUES)));
-
-        expect(releaseSpy).toHaveBeenCalledAfter(acquireSpy);
-      });
-      test("Should call release when the consumer stops iterating early", async () => {
-        const key = "a";
-        const ttl = null;
-        const lock = lockFactory.create(key, { ttl });
-
-        const releaseSpy = vi.spyOn(lock, "release");
-
-        for await (const _value of lock.runStream(createStream(...VALUES))) {
-          break;
-        }
-
-        expect(releaseSpy).toHaveBeenCalledTimes(1);
-      });
-      test("Should call release when the stream throws", async () => {
-        const key = "a";
-        const ttl = null;
-        const lock = lockFactory.create(key, { ttl });
-
-        const releaseSpy = vi.spyOn(lock, "release");
-
-        const stream: AsyncIterable<string> = {
-          async *[Symbol.asyncIterator](): AsyncIterator<string> {
-            yield await Promise.resolve("a");
-            throw new StreamError();
-          },
-        };
-
-        const consume = async () => {
-          for await (const _value of lock.runStream(stream)) {
-            // consume until the stream throws
-          }
-        };
-
-        await expect(consume()).rejects.toThrow(StreamError);
-        expect(releaseSpy).toHaveBeenCalledTimes(1);
-      });
-      test("Should propagate thrown error", async () => {
-        const key = "a";
-        const ttl = null;
-        const lock = lockFactory.create(key, { ttl });
-
-        const stream: AsyncIterable<string> = {
-          async *[Symbol.asyncIterator](): AsyncIterator<string> {
-            yield await Promise.resolve("a");
-            throw new StreamError();
-          },
-        };
-
-        const consume = async () => {
-          for await (const _value of lock.runStream(stream)) {
-            // consume until the stream throws
-          }
-        };
-
-        await expect(consume()).rejects.toThrow(StreamError);
-      });
-      test("Should call acquireOrFail when key is expired", async () => {
-        const key = "a";
-        const ttl = TimeSpan.fromMilliseconds(50);
-
-        await lockFactory.create(key, { ttl }).acquire();
-        await delayWithBuffer(ttl);
-
-        const lock = lockFactory.create(key, { ttl });
-        const acquireSpy = vi.spyOn(lock, "acquireOrFail");
-
-        await collectAsync(lock.runStream(createStream(...VALUES)));
-
-        expect(acquireSpy).toHaveBeenCalledTimes(1);
-      });
-      test("Should throw FailedAcquireLockError when key is unexpireable and acquired by different lock-id", async () => {
-        const key = "a";
-        const ttl = null;
-
-        await lockFactory.create(key, { ttl }).acquire();
-
-        const consume = async () => {
-          for await (const _value of lockFactory
-            .create(key, { ttl })
-            .runStream(createStream(...VALUES))) {
-            // the lock cannot be acquired
-          }
-        };
-
-        await expect(consume()).rejects.toThrow(FailedAcquireLockError);
-      });
-      test("Should throw FailedAcquireLockError when key is unexpired and acquired by different lock-id", async () => {
-        const key = "a";
-        const ttl = TimeSpan.fromMilliseconds(50);
-
-        await lockFactory.create(key, { ttl }).acquire();
-
-        const consume = async () => {
-          for await (const _value of lockFactory
-            .create(key, { ttl })
-            .runStream(createStream(...VALUES))) {
-            // the lock cannot be acquired
-          }
-        };
-
-        await expect(consume()).rejects.toThrow(FailedAcquireLockError);
-      });
-      test("Should not yield values when key is unexpireable and acquired by different lock-id", async () => {
-        const key = "a";
-        const ttl = null;
-
-        await lockFactory.create(key, { ttl }).acquire();
-        const result: Array<string> = [];
-        try {
-          for await (const value of lockFactory
-            .create(key, { ttl })
-            .runStream(createStream(...VALUES))) {
-            result.push(value);
-          }
-        } catch (error: unknown) {
-          if (!(error instanceof FailedAcquireLockError)) {
-            throw error;
-          }
-        }
-
-        expect(result).toEqual([]);
-      });
-    });
-    describe("method: acquire", () => {
-      test("Should return true when key doesnt exists", async () => {
-        const key = "a";
-        const ttl = null;
-
-        const result = await lockFactory
-          .create(key, {
-            ttl,
-          })
-          .acquire();
-
-        expect(result).toBe(true);
-      });
-      test("Should return true when key is expired", async () => {
-        const key = "a";
-        const ttl = TimeSpan.fromMilliseconds(50);
-
-        await lockFactory.create(key, { ttl }).acquire();
-        await delayWithBuffer(ttl);
-
-        const result = await lockFactory.create(key, { ttl }).acquire();
-        expect(result).toBe(true);
-      });
-      test("Should return true when key is unexpireable and acquired by same lock-id", async () => {
-        const key = "a";
-        const ttl = null;
-
-        const lock = lockFactory.create(key, { ttl });
-        await lock.acquire();
-        const result = await lock.acquire();
-
-        expect(result).toBe(true);
-      });
-      test("Should return true when key is unexpired and acquired by same lock-id", async () => {
-        const key = "a";
-        const ttl = TimeSpan.fromMilliseconds(50);
-
-        const lock = lockFactory.create(key, {
-          ttl,
-        });
-        await lock.acquire();
-        const result = await lock.acquire();
-
-        expect(result).toBe(true);
-      });
-      test("Should return false when key is unexpireable and acquired by different lock-id", async () => {
-        const key = "a";
-        const ttl = null;
-
-        await lockFactory.create(key, { ttl }).acquire();
-        const result = await lockFactory.create(key, { ttl }).acquire();
-
-        expect(result).toBe(false);
-      });
-      test("Should return false when key is unexpired and acquired by different lock-id", async () => {
-        const key = "a";
-        const ttl = TimeSpan.fromMilliseconds(50);
-
-        await lockFactory.create(key, { ttl }).acquire();
-        const result = await lockFactory.create(key, { ttl }).acquire();
-
-        expect(result).toBe(false);
-      });
-    });
-    describe("method: acquireOrFail", () => {
-      test("Should not throw error when key doesnt exists", async () => {
-        const key = "a";
-        const ttl = null;
-
-        const result = lockFactory
-          .create(key, {
-            ttl,
-          })
-          .acquireOrFail();
-
-        await expect(result).resolves.toBeUndefined();
-      });
-      test("Should not throw error when key is expired", async () => {
-        const key = "a";
-        const ttl = TimeSpan.fromMilliseconds(50);
-
-        await lockFactory.create(key, { ttl }).acquireOrFail();
-        await delayWithBuffer(ttl);
-
-        const result = lockFactory.create(key, { ttl }).acquireOrFail();
-
-        await expect(result).resolves.toBeUndefined();
-      });
-      test("Should not throw error when key is unexpireable and acquired by same lock-id", async () => {
-        const key = "a";
-        const ttl = null;
-
-        const lock = lockFactory.create(key, { ttl });
-        await lock.acquireOrFail();
-        const result = lock.acquireOrFail();
-
-        await expect(result).resolves.toBeUndefined();
-      });
-      test("Should not throw error when key is unexpired and acquired by same lock-id", async () => {
-        const key = "a";
-        const ttl = TimeSpan.fromMilliseconds(50);
-
-        const lock = lockFactory.create(key, {
-          ttl,
-        });
-        await lock.acquireOrFail();
-        const result = lock.acquireOrFail();
-
-        await expect(result).resolves.toBeUndefined();
-      });
-      test("Should throw FailedAcquireLockError when key is unexpireable and acquired by different lock-id", async () => {
-        const key = "a";
-        const ttl = null;
-
-        await lockFactory.create(key, { ttl }).acquireOrFail();
-        const result = lockFactory.create(key, { ttl }).acquireOrFail();
-
-        await expect(result).rejects.toThrow(FailedAcquireLockError);
-      });
-      test("Should throw FailedAcquireLockError when key is unexpired and acquired by different lock-id", async () => {
-        const key = "a";
-        const ttl = TimeSpan.fromMilliseconds(50);
-
-        await lockFactory.create(key, { ttl }).acquireOrFail();
-        const result = lockFactory.create(key, { ttl }).acquireOrFail();
-
-        await expect(result).rejects.toThrow(FailedAcquireLockError);
-      });
-    });
-    describe("method: release", () => {
-      test("Should return false when key doesnt exists", async () => {
-        const key = "a";
-        const ttl = null;
-
-        const result = await lockFactory
-          .create(key, {
-            ttl,
-          })
-          .release();
-
-        expect(result).toBe(false);
-      });
-      test("Should return false when key is unexpireable and released by different lock-id", async () => {
-        const key = "a";
-        const ttl = null;
-        await lockFactory.create(key, { ttl }).acquire();
-
-        const result = await lockFactory.create(key, { ttl }).release();
-
-        expect(result).toBe(false);
-      });
-      test("Should return false when key is unexpired and released by different lock-id", async () => {
-        const key = "a";
-        const ttl = TimeSpan.fromMilliseconds(50);
-        await lockFactory.create(key, { ttl }).acquire();
-
-        const result = await lockFactory.create(key, { ttl }).release();
-
-        expect(result).toBe(false);
-      });
-      test("Should return false when key is expired and released by different lock-id", async () => {
-        const key = "a";
-        const ttl = TimeSpan.fromMilliseconds(50);
-        await lockFactory.create(key, { ttl }).acquire();
-        await delayWithBuffer(ttl);
-
-        const result = await lockFactory.create(key, { ttl }).release();
-
-        expect(result).toBe(false);
-      });
-      test("Should return false when key is expired and released by same lock-id", async () => {
-        const key = "a";
-        const ttl = TimeSpan.fromMilliseconds(50);
-        const lock = lockFactory.create(key, { ttl });
-        await lock.acquire();
-        await delayWithBuffer(ttl);
-
-        const result = await lock.release();
-
-        expect(result).toBe(false);
-      });
-      test("Should return true when key is unexpireable and released by same lock-id", async () => {
-        const key = "a";
-        const ttl = null;
-        const lock = lockFactory.create(key, { ttl });
-        await lock.acquire();
-
-        const result = await lock.release();
-
-        expect(result).toBe(true);
-      });
-      test("Should return true when key is unexpired and released by same lock-id", async () => {
-        const key = "a";
-        const ttl = TimeSpan.fromMilliseconds(50);
-        const lock = lockFactory.create(key, { ttl });
-        await lock.acquire();
-
-        const result = await lock.release();
-
-        expect(result).toBe(true);
-      });
-      test("Should not be reacquirable when key is unexpireable and released by different lock-id", async () => {
-        const key = "a";
-        const ttl = null;
-        const lock1 = lockFactory.create(key, { ttl });
-        await lock1.acquire();
-
-        const lock2 = lockFactory.create(key, { ttl });
-        await lock2.release();
-        const result = await lock2.acquire();
-
-        expect(result).toBe(false);
-      });
-      test("Should not be reacquirable when key is unexpired and released by different lock-id", async () => {
-        const key = "a";
-        const ttl = TimeSpan.fromMilliseconds(50);
-        const lock1 = lockFactory.create(key, { ttl });
-        await lock1.acquire();
-
-        const lock2 = lockFactory.create(key, { ttl });
-        await lock2.release();
-        const result = await lock2.acquire();
-
-        expect(result).toBe(false);
-      });
-      test("Should be reacquirable when key is unexpireable and released by same lock-id", async () => {
-        const key = "a";
-        const ttl = null;
-        const lock1 = lockFactory.create(key, { ttl });
-        await lock1.acquire();
-        await lock1.release();
-
-        const lock2 = lockFactory.create(key, { ttl });
-        const result = await lock2.acquire();
-
-        expect(result).toBe(true);
-      });
-      test("Should be reacquirable when key is unexpired and released by same lock-id", async () => {
-        const key = "a";
-        const ttl = TimeSpan.fromMilliseconds(50);
-        const lock1 = lockFactory.create(key, { ttl });
-        await lock1.acquire();
-        await lock1.release();
-
-        const lock2 = lockFactory.create(key, { ttl });
-        const result = await lock2.acquire();
-
-        expect(result).toBe(true);
-      });
-    });
-    describe("method: releaseOrFail", () => {
-      test("Should throw FailedReleaseLockError when key doesnt exists", async () => {
-        const key = "a";
-        const ttl = null;
-
-        const result = lockFactory
-          .create(key, {
-            ttl,
-          })
-          .releaseOrFail();
-
-        await expect(result).rejects.toThrow(FailedReleaseLockError);
-      });
-      test("Should throw FailedReleaseLockError when key is unexpireable and released by different lock-id", async () => {
-        const key = "a";
-        const ttl = null;
-        await lockFactory.create(key, { ttl }).acquire();
-
-        const result = lockFactory.create(key, { ttl }).releaseOrFail();
-
-        await expect(result).rejects.toThrow(FailedReleaseLockError);
-      });
-      test("Should throw FailedReleaseLockError when key is unexpired and released by different lock-id", async () => {
-        const key = "a";
-        const ttl = TimeSpan.fromMilliseconds(50);
-        await lockFactory.create(key, { ttl }).acquire();
-
-        const result = lockFactory.create(key, { ttl }).releaseOrFail();
-
-        await expect(result).rejects.toThrow(FailedReleaseLockError);
-      });
-      test("Should throw FailedReleaseLockError when key is expired and released by different lock-id", async () => {
-        const key = "a";
-        const ttl = TimeSpan.fromMilliseconds(50);
-        await lockFactory.create(key, { ttl }).acquire();
-        await delayWithBuffer(ttl);
-
-        const result = lockFactory.create(key, { ttl }).releaseOrFail();
-
-        await expect(result).rejects.toThrow(FailedReleaseLockError);
-      });
-      test("Should throw FailedReleaseLockError when key is expired and released by same lock-id", async () => {
-        const key = "a";
-        const ttl = TimeSpan.fromMilliseconds(50);
-        const lock = lockFactory.create(key, { ttl });
-        await lock.acquire();
-        await delayWithBuffer(ttl);
-
-        const result = lock.releaseOrFail();
-
-        await expect(result).rejects.toThrow(FailedReleaseLockError);
-      });
-      test("Should not throw error when key is unexpireable and released by same lock-id", async () => {
-        const key = "a";
-        const ttl = null;
-        const lock = lockFactory.create(key, { ttl });
-        await lock.acquire();
-
-        const result = lock.releaseOrFail();
-
-        await expect(result).resolves.toBeUndefined();
-      });
-      test("Should not throw error when key is unexpired and released by same lock-id", async () => {
-        const key = "a";
-        const ttl = TimeSpan.fromMilliseconds(50);
-        const lock = lockFactory.create(key, { ttl });
-        await lock.acquire();
-
-        const result = lock.releaseOrFail();
-
-        await expect(result).resolves.toBeUndefined();
-      });
-      test("Should not be reacquirable when key is unexpireable and released by different lock-id", async () => {
-        const key = "a";
-        const ttl = null;
-        const lock1 = lockFactory.create(key, { ttl });
-        await lock1.acquire();
-
-        const lock2 = lockFactory.create(key, { ttl });
-        try {
-          await lock2.releaseOrFail();
-        } catch (error: unknown) {
-          if (!(error instanceof FailedReleaseLockError)) {
-            throw error;
-          }
-        }
-        const result = await lock2.acquire();
-
-        expect(result).toBe(false);
-      });
-      test("Should not be reacquirable when key is unexpired and released by different lock-id", async () => {
-        const key = "a";
-        const ttl = TimeSpan.fromMilliseconds(50);
-        const lock1 = lockFactory.create(key, { ttl });
-        await lock1.acquire();
-
-        const lock2 = lockFactory.create(key, { ttl });
-        try {
-          await lock2.releaseOrFail();
-        } catch (error: unknown) {
-          if (!(error instanceof FailedReleaseLockError)) {
-            throw error;
-          }
-        }
-        const result = await lock2.acquire();
-
-        expect(result).toBe(false);
-      });
-      test("Should be reacquirable when key is unexpireable and released by same lock-id", async () => {
-        const key = "a";
-        const ttl = null;
-        const lock1 = lockFactory.create(key, { ttl });
-        await lock1.acquire();
-        await lock1.releaseOrFail();
-
-        const lock2 = lockFactory.create(key, { ttl });
-        const result = await lock2.acquire();
-
-        expect(result).toBe(true);
-      });
-      test("Should be reacquirable when key is unexpired and released by same lock-id", async () => {
-        const key = "a";
-        const ttl = TimeSpan.fromMilliseconds(50);
-        const lock1 = lockFactory.create(key, { ttl });
-        await lock1.acquire();
-        await lock1.releaseOrFail();
-
-        const lock2 = lockFactory.create(key, { ttl });
-        const result = await lock2.acquire();
-
-        expect(result).toBe(true);
-      });
-    });
-    describe("method: forceRelease", () => {
-      test("Should return false when key doesnt exists", async () => {
-        const key = "a";
-        const ttl = null;
-
-        const result = await lockFactory
-          .create(key, {
-            ttl,
-          })
-          .forceRelease();
-
-        expect(result).toBe(false);
-      });
-      test("Should return false when key is expired", async () => {
-        const key = "a";
-        const ttl = TimeSpan.fromMilliseconds(50);
-
-        const lock = lockFactory.create(key, {
-          ttl,
-        });
-        await lock.acquire();
-        await delayWithBuffer(ttl);
-
-        const result = await lock.forceRelease();
-        expect(result).toBe(false);
-      });
-      test("Should return true when key is unexpired", async () => {
-        const key = "a";
-        const ttl = TimeSpan.fromMilliseconds(50);
-
-        const lock = lockFactory.create(key, { ttl });
-        await lock.acquire();
-
-        const result = await lock.forceRelease();
-        expect(result).toBe(true);
-      });
-      test("Should return true when key is unexpireable", async () => {
-        const key = "a";
-        const ttl = null;
-
-        const lock = lockFactory.create(key, { ttl });
-        await lock.acquire();
-
-        const result = await lock.forceRelease();
-        expect(result).toBe(true);
-      });
-      test("Should be reacquirable when key is unexpired", async () => {
-        const key = "a";
-        const ttl = TimeSpan.fromMilliseconds(50);
-
-        const lock = lockFactory.create(key, { ttl });
-        await lock.acquire();
-        await lock.forceRelease();
-
-        const result = await lock.acquire();
-        expect(result).toBe(true);
-      });
-      test("Should be reacquirable when key is unexpireable", async () => {
-        const key = "a";
-        const ttl = null;
-
-        const lock = lockFactory.create(key, { ttl });
-        await lock.acquire();
-        await lock.forceRelease();
-
-        const result = await lock.acquire();
-        expect(result).toBe(true);
-      });
-    });
-    describe("method: refresh", () => {
-      test("Should return false when key doesnt exists", async () => {
-        const key = "a";
-        const ttl = null;
-
-        const newTtl = TimeSpan.fromMinutes(1);
-        const result = await lockFactory
-          .create(key, {
-            ttl,
-          })
-          .refresh(newTtl);
-
-        expect(result).toBe(false);
-      });
-      test("Should return false when key is unexpireable and refreshed by different lock-id", async () => {
-        const key = "a";
-        const ttl = null;
-        const lock1 = lockFactory.create(key, { ttl });
-        await lock1.acquire();
-
-        const newTtl = TimeSpan.fromMinutes(1);
-        const lock2 = lockFactory.create(key, { ttl });
-        const result = await lock2.refresh(newTtl);
-
-        expect(result).toBe(false);
-      });
-      test("Should return false when key is unexpired and refreshed by different lock-id", async () => {
-        const key = "a";
-        const ttl = TimeSpan.fromMilliseconds(50);
-        const lock1 = lockFactory.create(key, { ttl });
-        await lock1.acquire();
-
-        const newTtl = TimeSpan.fromMinutes(1);
-        const lock2 = lockFactory.create(key, { ttl });
-        const result = await lock2.refresh(newTtl);
-
-        expect(result).toBe(false);
-      });
-      test("Should return false when key is expired and refreshed by different lock-id", async () => {
-        const key = "a";
-        const ttl = TimeSpan.fromMilliseconds(50);
-        const lock1 = lockFactory.create(key, { ttl });
-        await lock1.acquire();
-        await delayWithBuffer(ttl);
-
-        const newTtl = TimeSpan.fromMinutes(1);
-        const lock2 = lockFactory.create(key, { ttl });
-        const result = await lock2.refresh(newTtl);
-
-        expect(result).toBe(false);
-      });
-      test("Should return false when key is expired and refreshed by same lock-id", async () => {
-        const key = "a";
-        const ttl = TimeSpan.fromMilliseconds(50);
-        const lock = lockFactory.create(key, {
-          ttl,
-        });
-        await lock.acquire();
-        await delayWithBuffer(ttl);
-
-        const newTtl = TimeSpan.fromMinutes(1);
-        const result = await lock.refresh(newTtl);
-
-        expect(result).toBe(false);
-      });
-      test("Should return false when key is unexpireable and refreshed by same lock-id", async () => {
-        const key = "a";
-        const ttl = null;
-        const lock = lockFactory.create(key, { ttl });
-        await lock.acquire();
-
-        const newTtl = TimeSpan.fromMinutes(1);
-        const result = await lock.refresh(newTtl);
-
-        expect(result).toBe(false);
-      });
-      test("Should return true when key is unexpired and refreshed by same lock-id", async () => {
-        const key = "a";
-        const ttl = TimeSpan.fromMilliseconds(50);
-        const lock = lockFactory.create(key, { ttl });
-        await lock.acquire();
-
-        const newTtl = TimeSpan.fromMinutes(1);
-        const result = await lock.refresh(newTtl);
-
-        expect(result).toBe(true);
-      });
-      test("Should not update expiration when key is unexpireable and refreshed by same lock-id", async () => {
-        const key = "a";
-        const ttl = null;
-        const lock1 = lockFactory.create(key, { ttl });
-        await lock1.acquire();
-
-        const newTtl = TimeSpan.fromMilliseconds(50);
-        await lock1.refresh(newTtl);
-        await delayWithBuffer(newTtl);
-        const lock2 = lockFactory.create(key, { ttl });
-        const result = await lock2.acquire();
-
-        expect(result).toBe(false);
-      });
-      test("Should update expiration when key is unexpired and refreshed by same lock-id", async () => {
-        const key = "a";
-        const ttl = TimeSpan.fromMilliseconds(50);
-        const lock1 = lockFactory.create(key, { ttl });
-        await lock1.acquire();
-
-        const newTtl = TimeSpan.fromMilliseconds(100);
-        await lock1.refresh(newTtl);
-        await delayWithBuffer(newTtl.divide(2));
-
-        const lock2 = lockFactory.create(key, { ttl });
-        const result1 = await lock2.acquire();
-        expect(result1).toBe(false);
-
-        await delayWithBuffer(newTtl.divide(2));
-        const result2 = await lock2.acquire();
-        expect(result2).toBe(true);
-      });
-    });
-    describe("method: refreshOrFail", () => {
-      test("Should throw FailedRefreshLockError when key doesnt exists", async () => {
-        const key = "a";
-        const ttl = null;
-
-        const newTtl = TimeSpan.fromMinutes(1);
-        const result = lockFactory
-          .create(key, {
-            ttl,
-          })
-          .refreshOrFail(newTtl);
-
-        await expect(result).rejects.toThrow(FailedRefreshLockError);
-      });
-      test("Should throw FailedRefreshLockError when key is unexpireable and refreshed by different lock-id", async () => {
-        const key = "a";
-        const ttl = null;
-        const lock1 = lockFactory.create(key, { ttl });
-        await lock1.acquire();
-
-        const newTtl = TimeSpan.fromMinutes(1);
-        const lock2 = lockFactory.create(key, { ttl });
-        const result = lock2.refreshOrFail(newTtl);
-
-        await expect(result).rejects.toThrow(FailedRefreshLockError);
-      });
-      test("Should throw FailedRefreshLockError when key is unexpired and refreshed by different lock-id", async () => {
-        const key = "a";
-        const ttl = TimeSpan.fromMilliseconds(50);
-        const lock1 = lockFactory.create(key, { ttl });
-        await lock1.acquire();
-
-        const newTtl = TimeSpan.fromMinutes(1);
-        const lock2 = lockFactory.create(key, { ttl });
-        const result = lock2.refreshOrFail(newTtl);
-
-        await expect(result).rejects.toThrow(FailedRefreshLockError);
-      });
-      test("Should throw FailedRefreshLockError when key is expired and refreshed by different lock-id", async () => {
-        const key = "a";
-        const ttl = TimeSpan.fromMilliseconds(50);
-        const lock1 = lockFactory.create(key, { ttl });
-        await lock1.acquire();
-        await delayWithBuffer(ttl);
-
-        const newTtl = TimeSpan.fromMinutes(1);
-        const lock2 = lockFactory.create(key, { ttl });
-        const result = lock2.refreshOrFail(newTtl);
-
-        await expect(result).rejects.toThrow(FailedRefreshLockError);
-      });
-      test("Should throw FailedRefreshLockError when key is expired and refreshed by same lock-id", async () => {
-        const key = "a";
-        const ttl = TimeSpan.fromMilliseconds(50);
-        const lock = lockFactory.create(key, {
-          ttl,
-        });
-        await lock.acquire();
-        await delayWithBuffer(ttl);
-
-        const newTtl = TimeSpan.fromMinutes(1);
-        const result = lock.refreshOrFail(newTtl);
-
-        await expect(result).rejects.toThrow(FailedRefreshLockError);
-      });
-      test("Should throw FailedRefreshLockError when key is unexpireable and refreshed by same lock-id", async () => {
-        const key = "a";
-        const ttl = null;
-        const lock = lockFactory.create(key, { ttl });
-        await lock.acquire();
-
-        const newTtl = TimeSpan.fromMinutes(1);
-        const result = lock.refreshOrFail(newTtl);
-
-        await expect(result).rejects.toThrow(FailedRefreshLockError);
-      });
-      test("Should not throw error when key is unexpired and refreshed by same lock-id", async () => {
-        const key = "a";
-        const ttl = TimeSpan.fromMilliseconds(50);
-        const lock = lockFactory.create(key, { ttl });
-        await lock.acquire();
-
-        const newTtl = TimeSpan.fromMinutes(1);
-        const result = lock.refreshOrFail(newTtl);
-
-        await expect(result).resolves.toBeUndefined();
-      });
-      test("Should not update expiration when key is unexpireable and refreshed by same lock-id", async () => {
-        const key = "a";
-        const ttl = null;
-        const lock1 = lockFactory.create(key, { ttl });
-        await lock1.acquire();
-
-        const newTtl = TimeSpan.fromMilliseconds(50);
-        try {
-          await lock1.refreshOrFail(newTtl);
-        } catch (error: unknown) {
-          if (!(error instanceof FailedRefreshLockError)) {
-            throw error;
-          }
-        }
-        await delayWithBuffer(newTtl);
-        const lock2 = lockFactory.create(key, { ttl });
-        const result = await lock2.acquire();
-
-        expect(result).toBe(false);
-      });
-      test("Should update expiration when key is unexpired and refreshed by same lock-id", async () => {
-        const key = "a";
-        const ttl = TimeSpan.fromMilliseconds(50);
-        const lock1 = lockFactory.create(key, { ttl });
-        await lock1.acquire();
-
-        const newTtl = TimeSpan.fromMilliseconds(100);
-        await lock1.refreshOrFail(newTtl);
-        await delayWithBuffer(newTtl.divide(2));
-
-        const lock2 = lockFactory.create(key, { ttl });
-        const result1 = await lock2.acquire();
-        expect(result1).toBe(false);
-
-        await delayWithBuffer(newTtl.divide(2));
-        const result2 = await lock2.acquire();
-        expect(result2).toBe(true);
-      });
-    });
-    describe("method: id", () => {
-      test("Should return lock id of ILock instance", () => {
-        const key = "a";
-        const lockId = "1";
-
-        const lock = lockFactory.create(key, {
-          lockId,
-        });
-
-        expect(lock.id).toBe(lockId);
-      });
-      test("Should return lock id of ILock instance implicitly", () => {
-        const key = "a";
-        const ttl = null;
-
-        const lock = lockFactory.create(key, {
-          ttl,
-        });
-
-        expect(lock.id).toBeTypeOf("string");
-        expect(lock.id.length).toBeGreaterThan(0);
-      });
-    });
-    describe("method: ttl", () => {
-      test("Should return null when given null ttl", () => {
-        const key = "a";
-        const ttl = null;
-
-        const lock = lockFactory.create(key, {
-          ttl,
-        });
-
-        expect(lock.ttl).toBeNull();
-      });
-      test("Should return TimeSpan when given TimeSpan", () => {
-        const key = "a";
-        const ttl = TimeSpan.fromMilliseconds(100);
-
-        const lock = lockFactory.create(key, {
-          ttl,
-        });
-
-        expect(lock.ttl).toBeInstanceOf(TimeSpan);
-        expect(lock.ttl?.[TO_MILLISECONDS]()).toBe(ttl.toMilliseconds());
-      });
-    });
-    describe("method: getState", () => {
-      test("Should return ILockExpiredState when key doesnt exists", async () => {
-        const key = "a";
-        const ttl = TimeSpan.fromMilliseconds(50);
-
-        const lock = lockFactory.create(key, {
-          ttl,
-        });
-
-        const result = await lock.getState();
-
-        expect(result).toEqual({
-          type: LOCK_STATE.EXPIRED,
-        } satisfies ILockExpiredState);
-      });
-      test("Should return ILockExpiredState when key is expired", async () => {
-        const key = "a";
-        const ttl = TimeSpan.fromMilliseconds(50);
-
-        const lock = lockFactory.create(key, {
-          ttl,
-        });
-        await lock.acquire();
-        await delayWithBuffer(ttl);
-
-        const result = await lock.getState();
-
-        expect(result).toEqual({
-          type: LOCK_STATE.EXPIRED,
-        } satisfies ILockExpiredState);
-      });
-      test("Should return ILockExpiredState when key is released with forceRelease method", async () => {
-        const key = "a";
-
-        const ttl1 = null;
-        const lock1 = lockFactory.create(key, {
-          ttl: ttl1,
-        });
-        await lock1.acquire();
-
-        const ttl2 = null;
-        const lock2 = lockFactory.create(key, {
-          ttl: ttl2,
-        });
-        await lock2.acquire();
-
-        await lock2.forceRelease();
-
-        const result = await lock1.getState();
-
-        expect(result).toEqual({
-          type: LOCK_STATE.EXPIRED,
-        } satisfies ILockExpiredState);
-      });
-      test("Should return ILockExpiredState when key is released with release method", async () => {
-        const key = "a";
-
-        const ttl1 = null;
-        const lock1 = lockFactory.create(key, {
-          ttl: ttl1,
-        });
-        await lock1.acquire();
-
-        const ttl2 = null;
-        const lock2 = lockFactory.create(key, {
-          ttl: ttl2,
-        });
-        await lock2.acquire();
-
-        await lock1.release();
-        await lock2.release();
-
-        const result = await lock2.getState();
-
-        expect(result).toEqual({
-          type: LOCK_STATE.EXPIRED,
-        } satisfies ILockExpiredState);
-      });
-      test("Should return ILockAcquiredState when key is unexpireable", async () => {
-        const key = "a";
-        const ttl = null;
-        const lock = lockFactory.create(key, {
-          ttl,
-        });
-        await lock.acquire();
-
-        const state = await lock.getState();
-
-        expect(state).toEqual({
-          type: LOCK_STATE.ACQUIRED,
-          remainingTime: ttl,
-        } satisfies ILockAcquiredState);
-      });
-      test("Should return ILockAcquiredState when key is unexpired", async () => {
-        expect.addEqualityTesters([createIsTimeSpanEqualityTester(timeSpanEqualityBuffer)]);
-
-        const key = "a";
-        const ttl = TimeSpan.fromMilliseconds(50);
-        const lock = lockFactory.create(key, {
-          ttl,
-        });
-        await lock.acquire();
-
-        const state = await lock.getState();
-
-        expect(state).toEqual({
-          type: LOCK_STATE.ACQUIRED,
-          remainingTime: ttl,
-        } satisfies ILockAcquiredState);
-      });
-      test("Should return ILockUnavailableState when key is acquired by different lock-id", async () => {
-        const key = "a";
-        const ttl = null;
-        const lock1 = lockFactory.create(key, {
-          ttl,
-        });
-        await lock1.acquire();
-
-        const lock2 = lockFactory.create(key, {
-          ttl,
-        });
-        const state = await lock2.getState();
-
-        expect(state).toEqual({
-          type: LOCK_STATE.UNAVAILABLE,
-          owner: lock1.id,
-        } satisfies ILockUnavailableState);
-      });
-    });
-  });
 }

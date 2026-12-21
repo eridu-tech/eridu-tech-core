@@ -134,7 +134,7 @@ You can also pass the file-size of the stream which used for optimizations by so
 ```
 
 :::info
-It is best practice to pass file-size whenever possible because of the optimizations.  
+It is best practice to pass file-size whenever possible because of the optimizations.
 :::
 
 ### Retrieving files

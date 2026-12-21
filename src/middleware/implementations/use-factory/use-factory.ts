@@ -15,11 +15,7 @@ import type {
     NextFn,
     Use,
 } from "@/middleware/contracts/_module-exports.js";
-import type {
-    InvocableFn,
-    OneOrMore,
-    Invocable,
-} from "@/utilities/_module-exports.js";
+import type { InvocableFn, OneOrMore, Invocable } from "@/utilities/_module-exports.js";
 
 /**
  * @internal
@@ -77,10 +73,7 @@ export function useFactory(): Use {
         middlewares: OneOrMore<Middleware<TParameters, TReturn>>,
     ): InvocableFn<TParameters, TReturn> {
         let func = resolveInvocable(invocable);
-        for (const middleware of resolveMiddlewares(
-            middlewares,
-            DEFAULT_PRIORITY,
-        ).reverse()) {
+        for (const middleware of resolveMiddlewares(middlewares, DEFAULT_PRIORITY).reverse()) {
             const prevFunc = func;
             func = (...args_: TParameters): TReturn => {
                 const next: NextFn<TParameters, TReturn> = (args = args_) => {
@@ -114,10 +107,7 @@ export function useFactory(): Use {
     ): InvocableFn<TParameters, TReturn>;
     function use<TParameters extends Array<unknown>, TReturn>(
         middlewares: OneOrMore<Middleware<TParameters, TReturn>>,
-    ): InvocableFn<
-        [invocable: Invocable<TParameters, TReturn>],
-        InvocableFn<TParameters, TReturn>
-    >;
+    ): InvocableFn<[invocable: Invocable<TParameters, TReturn>], InvocableFn<TParameters, TReturn>>;
     function use<TParameters extends Array<unknown>, TReturn>(
         invocableOrMiddlewares:
             | Invocable<TParameters, TReturn>
@@ -133,17 +123,12 @@ export function useFactory(): Use {
             return (invocable_: Invocable<TParameters, TReturn>) => {
                 return internalUse(
                     invocable_,
-                    invocableOrMiddlewares as OneOrMore<
-                        Middleware<TParameters, TReturn>
-                    >,
+                    invocableOrMiddlewares as OneOrMore<Middleware<TParameters, TReturn>>,
                 );
             };
         }
 
-        return internalUse(
-            invocableOrMiddlewares as Invocable<TParameters, TReturn>,
-            middlewares,
-        );
+        return internalUse(invocableOrMiddlewares as Invocable<TParameters, TReturn>, middlewares);
     }
 
     return use;

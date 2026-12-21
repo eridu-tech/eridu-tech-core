@@ -4,18 +4,18 @@
 
 import { RateLimiterFactory } from "@/rate-limiter/implementations/derivables/rate-limiter-factory/_module.js";
 import {
-  // oxlint-disable-next-line @typescript-eslint/no-unused-vars
-  UnregisteredAdapterError,
-  // oxlint-disable-next-line @typescript-eslint/no-unused-vars
-  DefaultAdapterNotDefinedError,
+    // oxlint-disable-next-line @typescript-eslint/no-unused-vars
+    UnregisteredAdapterError,
+    // oxlint-disable-next-line @typescript-eslint/no-unused-vars
+    DefaultAdapterNotDefinedError,
 } from "@/utilities/_module-exports.js";
 
 import type {
-  IRateLimiterFactoryResolver,
-  IRateLimiterFactory,
-  IRateLimiterAdapter,
-  IRateLimiter,
-  RateLimiterFactoryCreateSettings,
+    IRateLimiterFactoryResolver,
+    IRateLimiterFactory,
+    IRateLimiterAdapter,
+    IRateLimiter,
+    RateLimiterFactoryCreateSettings,
 } from "@/rate-limiter/contracts/_module-exports.js";
 import type { RateLimiterFactorySettingsBase } from "@/rate-limiter/implementations/derivables/rate-limiter-factory/_module.js";
 import type { IInitizable } from "@/utilities/_module-exports.js";
@@ -28,7 +28,7 @@ import type { IInitizable } from "@/utilities/_module-exports.js";
  * @group Derivables
  */
 export type RateLimiterAdapters<TAdapters extends string> = Partial<
-  Record<TAdapters, IRateLimiterAdapter>
+    Record<TAdapters, IRateLimiterAdapter>
 >;
 
 /**
@@ -39,17 +39,17 @@ export type RateLimiterAdapters<TAdapters extends string> = Partial<
  * @group Derivables
  */
 export type RateLimiterFactoryResolverSettings<TAdapters extends string> =
-  RateLimiterFactorySettingsBase & {
-    /**
-     * Named registry of rate-limiter adapters. Each key is an adapter alias and the corresponding value is the adapter instance.
-     */
-    adapters: RateLimiterAdapters<TAdapters>;
+    RateLimiterFactorySettingsBase & {
+        /**
+         * Named registry of rate-limiter adapters. Each key is an adapter alias and the corresponding value is the adapter instance.
+         */
+        adapters: RateLimiterAdapters<TAdapters>;
 
-    /**
-     * The alias of the adapter to use when none is explicitly specified. Must be a key in the `adapters` map.
-     */
-    defaultAdapter?: NoInfer<TAdapters>;
-  };
+        /**
+         * The alias of the adapter to use when none is explicitly specified. Must be a key in the `adapters` map.
+         */
+        defaultAdapter?: NoInfer<TAdapters>;
+    };
 
 /**
  * Resolves named rate-limiter adapters to factories.
@@ -59,52 +59,55 @@ export type RateLimiterFactoryResolverSettings<TAdapters extends string> =
  * @group Derivables
  */
 export class RateLimiterFactoryResolver<TAdapters extends string = string>
-  implements IRateLimiterFactoryResolver<TAdapters>, IInitizable
+    implements IRateLimiterFactoryResolver<TAdapters>, IInitizable
 {
-  readonly #settings: RateLimiterFactoryResolverSettings<TAdapters>;
+    readonly #settings: RateLimiterFactoryResolverSettings<TAdapters>;
 
-  constructor(settings: RateLimiterFactoryResolverSettings<TAdapters>) {
-    this.#settings = settings;
-  }
-
-  readonly #factories = {} as Partial<Record<TAdapters, RateLimiterFactory>>;
-
-  init(): void {
-    const { adapters, ...rest } = this.#settings;
-    for (const adapterName in adapters) {
-      const adapter = this.#settings.adapters[adapterName];
-      if (adapter === undefined) {
-        continue;
-      }
-      const factory = new RateLimiterFactory({
-        ...rest,
-        adapter,
-        serializationId: adapterName,
-      });
-      factory.init();
-      this.#factories[adapterName] = factory;
+    constructor(settings: RateLimiterFactoryResolverSettings<TAdapters>) {
+        this.#settings = settings;
     }
-  }
 
-  use(adapterName: TAdapters | undefined = this.#settings.defaultAdapter): IRateLimiterFactory {
-    if (adapterName === undefined) {
-      throw DefaultAdapterNotDefinedError.create(
-        RateLimiterFactoryResolver.name,
-        Object.keys(this.#settings.adapters),
-      );
+    readonly #factories = {} as Partial<Record<TAdapters, RateLimiterFactory>>;
+
+    init(): void {
+        const { adapters, ...rest } = this.#settings;
+        for (const adapterName in adapters) {
+            const adapter = this.#settings.adapters[adapterName];
+            if (adapter === undefined) {
+                continue;
+            }
+            const factory = new RateLimiterFactory({
+                ...rest,
+                adapter,
+                serializationId: adapterName,
+            });
+            factory.init();
+            this.#factories[adapterName] = factory;
+        }
     }
-    const factory = this.#factories[adapterName];
-    if (factory === undefined) {
-      throw UnregisteredAdapterError.create(adapterName, Object.keys(this.#settings.adapters));
+
+    use(adapterName: TAdapters | undefined = this.#settings.defaultAdapter): IRateLimiterFactory {
+        if (adapterName === undefined) {
+            throw DefaultAdapterNotDefinedError.create(
+                RateLimiterFactoryResolver.name,
+                Object.keys(this.#settings.adapters),
+            );
+        }
+        const factory = this.#factories[adapterName];
+        if (factory === undefined) {
+            throw UnregisteredAdapterError.create(
+                adapterName,
+                Object.keys(this.#settings.adapters),
+            );
+        }
+        return factory;
     }
-    return factory;
-  }
 
-  create(key: string, settings: RateLimiterFactoryCreateSettings): IRateLimiter {
-    return this.use().create(key, settings);
-  }
+    create(key: string, settings: RateLimiterFactoryCreateSettings): IRateLimiter {
+        return this.use().create(key, settings);
+    }
 
-  clear(): Promise<void> {
-    return this.use().clear();
-  }
+    clear(): Promise<void> {
+        return this.use().clear();
+    }
 }

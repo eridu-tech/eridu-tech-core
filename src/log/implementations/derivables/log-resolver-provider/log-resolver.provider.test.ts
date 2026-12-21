@@ -11,44 +11,44 @@ import { NoOpLogTransport } from "@/log/implementations/transports/no-op-log-tra
 import type { IContext } from "@/execution-context/contracts/_module-exports.js";
 
 describe("function: logResolverProvider", { tags: ["Memory", "Derivables", "Log"] }, () => {
-  let container: Container;
+    let container: Container;
 
-  beforeEach(() => {
-    container = new Container({
-      adapter: new EagerContainerAdapter(),
+    beforeEach(() => {
+        container = new Container({
+            adapter: new EagerContainerAdapter(),
+        });
     });
-  });
 
-  test("Should register and initialize a resolver from tokenized transports", async () => {
-    const { executionContext } = container.registerProvider(
-      executionContextProvider({
-        adapter: new NoOpExecutionContextAdapter<IContext>(),
-      }),
-    );
-    const transportToken = container.registerValue({
-      label: "primaryTransport",
-      value: new NoOpLogTransport(),
+    test("Should register and initialize a resolver from tokenized transports", async () => {
+        const { executionContext } = container.registerProvider(
+            executionContextProvider({
+                adapter: new NoOpExecutionContextAdapter<IContext>(),
+            }),
+        );
+        const transportToken = container.registerValue({
+            label: "primaryTransport",
+            value: new NoOpLogTransport(),
+        });
+        const { logResolver } = container.registerProvider(
+            logResolverProvider({
+                transports: {
+                    primary: transportToken,
+                },
+                executionContext,
+                defaultTransport: "primary",
+            }),
+        );
+
+        await container.init();
+
+        const resolver = container.resolveOrFail(logResolver);
+
+        expect(resolver).toBeInstanceOf(LogResolver);
+
+        const log = resolver.use();
+
+        expect(log).toBeDefined();
+
+        await container.deInit();
     });
-    const { logResolver } = container.registerProvider(
-      logResolverProvider({
-        transports: {
-          primary: transportToken,
-        },
-        executionContext,
-        defaultTransport: "primary",
-      }),
-    );
-
-    await container.init();
-
-    const resolver = container.resolveOrFail(logResolver);
-
-    expect(resolver).toBeInstanceOf(LogResolver);
-
-    const log = resolver.use();
-
-    expect(log).toBeDefined();
-
-    await container.deInit();
-  });
 });

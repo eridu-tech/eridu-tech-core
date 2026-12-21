@@ -8,8 +8,6 @@ class MyIterable implements Iterable<number> {
     }
 }
 
-const fromIterable: ListCollection<number> = new ListCollection(
-    new MyIterable(),
-);
+const fromIterable: ListCollection<number> = new ListCollection(new MyIterable());
 // Logs [1, 2, 3]
 console.log(fromIterable.toArray());

@@ -23,9 +23,7 @@ export type RedisExports = {
  * IMPORT_PATH: `"eridu-tech/infra/redis-provider"`
  * @group Implementations
  */
-export function redisProvider(
-    settings: RedisOptions = {},
-): ProviderFactory<RedisExports> {
+export function redisProvider(settings: RedisOptions = {}): ProviderFactory<RedisExports> {
     return (container) => {
         return {
             redis: container.registerValue({

@@ -10,7 +10,4 @@ const loadUser = async (userId: string): Promise<string> => `user-${userId}`;
 const wrappedLoadUser = use(loadUser, withLogSpan("user.load"));
 
 // Wrap with a span using a specific transport (`no-op`)
-const wrappedLoadUserSilently = use(
-    loadUser,
-    withLogSpan.use("no-op")("user.load"),
-);
+const wrappedLoadUserSilently = use(loadUser, withLogSpan.use("no-op")("user.load"));

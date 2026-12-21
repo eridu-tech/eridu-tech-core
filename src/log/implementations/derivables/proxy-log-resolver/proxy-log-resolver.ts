@@ -11,10 +11,7 @@ import type {
     LogExtraInfo,
     RunLogSettings,
 } from "@/log/contracts/_module-exports.js";
-import type {
-    Lazy,
-    ProxyResolverSettings,
-} from "@/utilities/_module-exports.js";
+import type { Lazy, ProxyResolverSettings } from "@/utilities/_module-exports.js";
 
 /**
  * Settings used to construct a {@link ProxyLogResolver}.
@@ -24,8 +21,9 @@ import type {
  * IMPORT_PATH: `"eridu-tech/log"`
  * @group Derivables
  */
-export type ProxyLogResolverSettings<TTransports extends string = string> =
-    ProxyResolverSettings<ILogResolver<TTransports>>;
+export type ProxyLogResolverSettings<TTransports extends string = string> = ProxyResolverSettings<
+    ILogResolver<TTransports>
+>;
 
 /**
  * An {@link ILogResolver} and {@link ILog} that delegate to a log resolver
@@ -78,19 +76,13 @@ export class ProxyLogResolver<
         this.use().fatal(messages, extraInfo);
     }
 
-    run<TValue = void>(
-        invocable: Lazy<TValue>,
-        settings?: RunLogSettings,
-    ): TValue {
+    run<TValue = void>(invocable: Lazy<TValue>, settings?: RunLogSettings): TValue {
         return this.use().run(invocable, settings);
     }
 
     putMetadata(values: Partial<Record<string, unknown>>): void;
     putMetadata(key: string, value: unknown): void;
-    putMetadata(
-        keyOrValue: string | Partial<Record<string, unknown>>,
-        value?: unknown,
-    ): void {
+    putMetadata(keyOrValue: string | Partial<Record<string, unknown>>, value?: unknown): void {
         if (typeof keyOrValue === "string") {
             this.use().putMetadata(keyOrValue, value);
             return;

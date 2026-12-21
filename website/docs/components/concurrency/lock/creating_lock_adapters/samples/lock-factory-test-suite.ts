@@ -5,16 +5,16 @@ import { MemoryLockAdapter } from "eridu-tech/lock/memory-lock-adapter";
 import { SuperJsonSerde } from "eridu-tech/serde/super-json-serde";
 
 describe("class: MyLockFactory", () => {
-  lockFactoryTestSuite({
-    createLockFactory: () => ({
-      lockFactory: new LockFactory({
-        adapter: new MemoryLockAdapter(),
-      }),
-      serde: new SuperJsonSerde(),
-    }),
-    test,
-    beforeEach,
-    expect,
-    describe,
-  });
+    lockFactoryTestSuite({
+        createLockFactory: () => ({
+            lockFactory: new LockFactory({
+                adapter: new MemoryLockAdapter(),
+            }),
+            serde: new SuperJsonSerde(),
+        }),
+        test,
+        beforeEach,
+        expect,
+        describe,
+    });
 });

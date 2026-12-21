@@ -3,10 +3,7 @@
  */
 import { sql } from "kysely";
 
-import {
-    LIMITER_POLICIES,
-    RATE_LIMITER_STATE,
-} from "@/rate-limiter/contracts/_module-exports.js";
+import { LIMITER_POLICIES, RATE_LIMITER_STATE } from "@/rate-limiter/contracts/_module-exports.js";
 import {
     resolveSlidingWindowAdapterState,
     resolveSlidingWindowStart,
@@ -47,19 +44,13 @@ type LimiterStateExpression = {
 export class KyselySlidingWindowLimiter implements IRateLimiterAdapter {
     readonly #rateLimiterPolicy: Required<SerializedSlidingWindowLimiterSettings>;
     readonly #backoffPolicy: Required<SerializedBackoffSettingsEnum>;
-    readonly #trxCtx: Pick<
-        ITransactionConnection<Kysely<KyselyRateLimiterTables>>,
-        "current"
-    >;
+    readonly #trxCtx: Pick<ITransactionConnection<Kysely<KyselyRateLimiterTables>>, "current">;
     readonly #isPostgres: boolean;
 
     constructor(
         rateLimiterPolicy: Required<SerializedSlidingWindowLimiterSettings>,
         backoffPolicy: Required<SerializedBackoffSettingsEnum>,
-        trxCtx: Pick<
-            ITransactionConnection<Kysely<KyselyRateLimiterTables>>,
-            "current"
-        >,
+        trxCtx: Pick<ITransactionConnection<Kysely<KyselyRateLimiterTables>>, "current">,
         isPostgres: boolean,
     ) {
         this.#rateLimiterPolicy = rateLimiterPolicy;
@@ -96,10 +87,7 @@ export class KyselySlidingWindowLimiter implements IRateLimiterAdapter {
         );
     }
 
-    static #resolveData(
-        state: RawBuilder<unknown>,
-        isPostgres: boolean,
-    ): RawBuilder<string> {
+    static #resolveData(state: RawBuilder<unknown>, isPostgres: boolean): RawBuilder<string> {
         return resolveJsonObjectExpression(
             [
                 ["type", sql.lit(LIMITER_POLICIES.SLIDING_WINDOW)],
@@ -109,10 +97,7 @@ export class KyselySlidingWindowLimiter implements IRateLimiterAdapter {
         );
     }
 
-    #resolveDelay(
-        attempt: RawBuilder<number>,
-        randomValue: number,
-    ): RawBuilder<number> {
+    #resolveDelay(attempt: RawBuilder<number>, randomValue: number): RawBuilder<number> {
         return resolveBackoffDelayExpression(
             this.#backoffPolicy,
             attempt,
@@ -125,11 +110,7 @@ export class KyselySlidingWindowLimiter implements IRateLimiterAdapter {
      * State written when no row exists yet, mirroring `track` + `whenAllowed`
      * applied to the initial metrics.
      */
-    #resolveFreshState(
-        limit: number,
-        now: number,
-        randomValue: number,
-    ): LimiterStateExpression {
+    #resolveFreshState(limit: number, now: number, randomValue: number): LimiterStateExpression {
         const isPostgres = this.#isPostgres;
         const { window, margin } = this.#rateLimiterPolicy;
         const windowStart = resolveSlidingWindowStart(new Date(now), window);
@@ -164,9 +145,7 @@ export class KyselySlidingWindowLimiter implements IRateLimiterAdapter {
                 isPostgres,
             ),
             expiration: resolveIntegerExpression(
-                sql<number>`${resolveNumberLiteral(
-                    windowStart + window * 2 + margin,
-                )}`,
+                sql<number>`${resolveNumberLiteral(windowStart + window * 2 + margin)}`,
                 isPostgres,
             ),
         };
@@ -178,11 +157,7 @@ export class KyselySlidingWindowLimiter implements IRateLimiterAdapter {
      * exactly "keep the previous and the current window", so the updated metrics
      * only ever contains those two keys.
      */
-    #resolveNextState(
-        limit: number,
-        now: number,
-        randomValue: number,
-    ): LimiterStateExpression {
+    #resolveNextState(limit: number, now: number, randomValue: number): LimiterStateExpression {
         const isPostgres = this.#isPostgres;
         const { window, margin } = this.#rateLimiterPolicy;
         const windowStart = resolveSlidingWindowStart(new Date(now), window);
@@ -192,21 +167,13 @@ export class KyselySlidingWindowLimiter implements IRateLimiterAdapter {
         const expirationColumn = "rateLimiter.expiration";
 
         const type = resolveJsonTextExpression(column, ["type"], isPostgres);
-        const stateType = resolveJsonTextExpression(
-            column,
-            ["state", "type"],
-            isPostgres,
-        );
+        const stateType = resolveJsonTextExpression(column, ["state", "type"], isPostgres);
         const blockedAttempt = resolveJsonNumberExpression(
             column,
             ["state", "attempt"],
             isPostgres,
         );
-        const startedAt = resolveJsonNumberExpression(
-            column,
-            ["state", "startedAt"],
-            isPostgres,
-        );
+        const startedAt = resolveJsonNumberExpression(column, ["state", "startedAt"], isPostgres);
         const currentCount = resolveJsonNumberExpression(
             column,
             ["state", "metrics", String(windowStart)],
@@ -221,9 +188,7 @@ export class KyselySlidingWindowLimiter implements IRateLimiterAdapter {
         const isCurrent = sql<boolean>`(${type} = ${sql.lit(
             LIMITER_POLICIES.SLIDING_WINDOW,
         )} and ${sql.ref(expirationColumn)} > ${resolveNumberLiteral(now)})`;
-        const isAllowed = sql<boolean>`(${stateType} = ${sql.lit(
-            RATE_LIMITER_STATE.ALLOWED,
-        )})`;
+        const isAllowed = sql<boolean>`(${stateType} = ${sql.lit(RATE_LIMITER_STATE.ALLOWED)})`;
         const trackedIsBlocked = sql<boolean>`(${isCurrent} and not ${isAllowed})`;
         const trackedIsAllowed = sql<boolean>`(not ${trackedIsBlocked})`;
         const storedCurrent = sql<number>`(case when ${isCurrent} then coalesce(${currentCount}, 0) else 0 end)`;
@@ -317,10 +282,7 @@ export class KyselySlidingWindowLimiter implements IRateLimiterAdapter {
         );
     }
 
-    async updateState(
-        key: string,
-        limit: number,
-    ): Promise<IRateLimiterAdapterState> {
+    async updateState(key: string, limit: number): Promise<IRateLimiterAdapterState> {
         const currentDate = new Date();
         const now = currentDate.getTime();
         const randomValue = Math.random();

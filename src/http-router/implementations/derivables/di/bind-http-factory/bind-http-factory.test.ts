@@ -7,49 +7,49 @@ import { ExecutionContext } from "@/execution-context/implementations/derivables
 import { HttpRes } from "@/http-router/implementations/derivables/_module-exports.js";
 import { bindHttpFactory } from "@/http-router/implementations/derivables/di/bind-http-factory/bind-http-factory.js";
 import {
-  HttpRouter,
-  defaultHttpRouterAdapter,
+    HttpRouter,
+    defaultHttpRouterAdapter,
 } from "@/http-router/implementations/derivables/http-router/http-router/_module.js";
 
 import type { HttpHandlerFn } from "@/http-router/contracts/_module-exports.js";
 
 describe(
-  "function: bindHttpFactory",
-  { tags: ["Memory", "Derivables", "Implementations", "HttpRouter"] },
-  () => {
-    test("Should resolve the controller from the container and invoke the bound method", async () => {
-      const container = new Container({
-        adapter: new EagerContainerAdapter(),
-      });
+    "function: bindHttpFactory",
+    { tags: ["Memory", "Derivables", "Implementations", "HttpRouter"] },
+    () => {
+        test("Should resolve the controller from the container and invoke the bound method", async () => {
+            const container = new Container({
+                adapter: new EagerContainerAdapter(),
+            });
 
-      class UsersController {
-        getUser: HttpHandlerFn = () => {
-          return HttpRes.text("Hi from UsersController");
-        };
-      }
-      const token = container.registerValue({
-        label: "usersController",
-        value: new UsersController(),
-      });
+            class UsersController {
+                getUser: HttpHandlerFn = () => {
+                    return HttpRes.text("Hi from UsersController");
+                };
+            }
+            const token = container.registerValue({
+                label: "usersController",
+                value: new UsersController(),
+            });
 
-      await container.init();
+            await container.init();
 
-      const router = new HttpRouter({
-        router: defaultHttpRouterAdapter(),
-        executionContext: new ExecutionContext({
-          adapter: new AlsExecutionContextAdapter(),
-        }),
-      });
-      router.endpoint({
-        method: ["GET"],
-        url: "/users/:id",
-        handler: bindHttpFactory(container)(token, "getUser"),
-      });
+            const router = new HttpRouter({
+                router: defaultHttpRouterAdapter(),
+                executionContext: new ExecutionContext({
+                    adapter: new AlsExecutionContextAdapter(),
+                }),
+            });
+            router.endpoint({
+                method: ["GET"],
+                url: "/users/:id",
+                handler: bindHttpFactory(container)(token, "getUser"),
+            });
 
-      const response = await router.fetch(new Request("https://example.com/users/42"));
+            const response = await router.fetch(new Request("https://example.com/users/42"));
 
-      expect(response.status).toBe(200);
-      expect(await response.text()).toBe("Hi from UsersController");
-    });
-  },
+            expect(response.status).toBe(200);
+            expect(await response.text()).toBe("Hi from UsersController");
+        });
+    },
 );

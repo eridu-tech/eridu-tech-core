@@ -5,10 +5,7 @@ await transactionContext.run({
         // Returns the transaction-scoped client, or throws when no transaction is active
         const trx = transactionContext.getTransactionOrFail();
 
-        await trx
-            .insertInto("users")
-            .values({ id: "1", name: "Jose" })
-            .execute();
+        await trx.insertInto("users").values({ id: "1", name: "Jose" }).execute();
     },
 });
 

@@ -71,11 +71,7 @@ export class WebdavFileStorageAdapter implements IFileStorageAdapter {
     readonly #keyPathMapper: FsKeyPathMapper;
 
     constructor(settings: WebdavFileStorageAdapterSettings) {
-        const {
-            client,
-            codec = new Base64UrlCodec(),
-            delimiter = "/",
-        } = settings;
+        const { client, codec = new Base64UrlCodec(), delimiter = "/" } = settings;
         this.#client = client;
         this.#keyPathMapper = new FsKeyPathMapper(delimiter, codec);
     }
@@ -126,10 +122,7 @@ export class WebdavFileStorageAdapter implements IFileStorageAdapter {
     }
 
     static #isFileNotFoundError(error: unknown): boolean {
-        return (
-            error instanceof Error &&
-            error.message === "Invalid response: 404 Not Found"
-        );
+        return error instanceof Error && error.message === "Invalid response: 404 Not Found";
     }
 
     async getBytes(key: string): Promise<Uint8Array | null> {
@@ -145,29 +138,20 @@ export class WebdavFileStorageAdapter implements IFileStorageAdapter {
         }
     }
 
-    static #resolveWebdavStat(
-        fileStat: FileStat | ResponseDataDetailed<FileStat>,
-    ): FileStat {
+    static #resolveWebdavStat(fileStat: FileStat | ResponseDataDetailed<FileStat>): FileStat {
         return "data" in fileStat ? fileStat.data : fileStat;
     }
 
     static #toStats(fileStat: FileStat): StatsLike<number> {
         if (!Number.isFinite(fileStat.size) || fileStat.size < 0) {
-            throw UnexpectedError.create(
-                `WebDAV stat size is invalid: ${String(fileStat.size)}`,
-            );
+            throw UnexpectedError.create(`WebDAV stat size is invalid: ${String(fileStat.size)}`);
         }
-        if (
-            typeof fileStat.lastmod !== "string" ||
-            fileStat.lastmod.length === 0
-        ) {
+        if (typeof fileStat.lastmod !== "string" || fileStat.lastmod.length === 0) {
             throw UnexpectedError.create("WebDAV stat lastmod is missing");
         }
         const mtime = new Date(fileStat.lastmod);
         if (Number.isNaN(mtime.getTime())) {
-            throw UnexpectedError.create(
-                `WebDAV stat lastmod is invalid: ${fileStat.lastmod}`,
-            );
+            throw UnexpectedError.create(`WebDAV stat lastmod is invalid: ${fileStat.lastmod}`);
         }
 
         return {
@@ -191,8 +175,7 @@ export class WebdavFileStorageAdapter implements IFileStorageAdapter {
         try {
             const path = this.#keyPathMapper.toPath(key);
             const webdavStat = await this.#client.stat(path);
-            const resolvedWebdavStat =
-                WebdavFileStorageAdapter.#resolveWebdavStat(webdavStat);
+            const resolvedWebdavStat = WebdavFileStorageAdapter.#resolveWebdavStat(webdavStat);
             return WebdavFileStorageAdapter.#toFileMetadata(resolvedWebdavStat);
         } catch (error: unknown) {
             if (WebdavFileStorageAdapter.#isFileNotFoundError(error)) {
@@ -234,10 +217,7 @@ export class WebdavFileStorageAdapter implements IFileStorageAdapter {
         return writable;
     }
 
-    async putStream(
-        key: string,
-        stream: WritableFileAdapterStream,
-    ): Promise<void> {
+    async putStream(key: string, stream: WritableFileAdapterStream): Promise<void> {
         const path = this.#keyPathMapper.toPath(key);
         const directory = this.#keyPathMapper.toDirectoryPath(key);
 
@@ -276,8 +256,7 @@ export class WebdavFileStorageAdapter implements IFileStorageAdapter {
         try {
             const sourcePath = this.#keyPathMapper.toPath(source);
             const destinationPath = this.#keyPathMapper.toPath(destination);
-            const destinationDirectory =
-                this.#keyPathMapper.toDirectoryPath(destination);
+            const destinationDirectory = this.#keyPathMapper.toDirectoryPath(destination);
 
             await this.#client.createDirectory(destinationDirectory, {
                 recursive: true,
@@ -328,12 +307,7 @@ export class WebdavFileStorageAdapter implements IFileStorageAdapter {
         });
         const files = items.filter((item) => item.type === "file");
         for (const file of files) {
-            if (
-                !this.#keyPathMapper
-                    .fromPath(file.filename)
-                    .slice(1)
-                    .startsWith(prefix)
-            ) {
+            if (!this.#keyPathMapper.fromPath(file.filename).slice(1).startsWith(prefix)) {
                 continue;
             }
 

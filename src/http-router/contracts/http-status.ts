@@ -37,8 +37,7 @@ export type HttpSuccessStatus =
  * IMPORT_PATH: `"eridu-tech/http-router/contracts"`
  * @group Contracts
  */
-export type HttpRedirectStatus =
-    "300" | "301" | "302" | "303" | "304" | "305" | "307" | "308";
+export type HttpRedirectStatus = "300" | "301" | "302" | "303" | "304" | "305" | "307" | "308";
 
 /**
  * HTTP client error status codes (4xx).

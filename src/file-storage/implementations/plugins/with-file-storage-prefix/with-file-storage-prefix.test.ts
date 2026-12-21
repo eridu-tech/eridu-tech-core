@@ -8,227 +8,227 @@ import { withPluginFactory } from "@/middleware/implementations/with-plugin-fact
 import { createFileAdapterContent, createStream } from "@/test-utilities/functions/_module.js";
 
 import type {
-  ISignedFileStorageAdapter,
-  WritableFileAdapterContent,
+    ISignedFileStorageAdapter,
+    WritableFileAdapterContent,
 } from "@/file-storage/contracts/_module-exports.js";
 
 describe(
-  "function: withFileStoragePrefix",
-  { tags: ["Memory", "Plugins", "Implementations", "FileStorage"] },
-  () => {
-    const adapter = new NoOpFileStorageAdapter();
-    const prefix = "test-prefix:";
-    const withPlugin = withPluginFactory(enhanceFactory(useFactory()));
+    "function: withFileStoragePrefix",
+    { tags: ["Memory", "Plugins", "Implementations", "FileStorage"] },
+    () => {
+        const adapter = new NoOpFileStorageAdapter();
+        const prefix = "test-prefix:";
+        const withPlugin = withPluginFactory(enhanceFactory(useFactory()));
 
-    beforeEach(() => {
-      vi.restoreAllMocks();
-      vi.clearAllMocks();
-    });
-    describe("method: getPublicUrl", () => {
-      test("Should prefix the key", async () => {
-        const spy = vi.spyOn(adapter, "getPublicUrl");
-
-        const enhanced = withPlugin(adapter, withFileStoragePrefix(prefix));
-
-        await enhanced.getPublicUrl("myKey");
-
-        expect(spy).toHaveBeenCalledExactlyOnceWith<
-          Parameters<ISignedFileStorageAdapter["getPublicUrl"]>
-        >(`${prefix}myKey`);
-      });
-    });
-    describe("method: getSignedDownloadUrl", () => {
-      test("Should prefix the key", async () => {
-        const spy = vi.spyOn(adapter, "getSignedDownloadUrl");
-
-        const enhanced = withPlugin(adapter, withFileStoragePrefix(prefix));
-
-        await enhanced.getSignedDownloadUrl("myKey", {
-          expirationInSeconds: 3600,
-          contentType: null,
-          contentDisposition: null,
+        beforeEach(() => {
+            vi.restoreAllMocks();
+            vi.clearAllMocks();
         });
+        describe("method: getPublicUrl", () => {
+            test("Should prefix the key", async () => {
+                const spy = vi.spyOn(adapter, "getPublicUrl");
 
-        expect(spy).toHaveBeenCalledExactlyOnceWith<
-          Parameters<ISignedFileStorageAdapter["getSignedDownloadUrl"]>
-        >(`${prefix}myKey`, {
-          expirationInSeconds: 3600,
-          contentType: null,
-          contentDisposition: null,
+                const enhanced = withPlugin(adapter, withFileStoragePrefix(prefix));
+
+                await enhanced.getPublicUrl("myKey");
+
+                expect(spy).toHaveBeenCalledExactlyOnceWith<
+                    Parameters<ISignedFileStorageAdapter["getPublicUrl"]>
+                >(`${prefix}myKey`);
+            });
         });
-      });
-    });
-    describe("method: getSignedUploadUrl", () => {
-      test("Should prefix the key", async () => {
-        const spy = vi.spyOn(adapter, "getSignedUploadUrl");
+        describe("method: getSignedDownloadUrl", () => {
+            test("Should prefix the key", async () => {
+                const spy = vi.spyOn(adapter, "getSignedDownloadUrl");
 
-        const enhanced = withPlugin(adapter, withFileStoragePrefix(prefix));
+                const enhanced = withPlugin(adapter, withFileStoragePrefix(prefix));
 
-        await enhanced.getSignedUploadUrl("myKey", {
-          expirationInSeconds: 3600,
-          contentType: null,
+                await enhanced.getSignedDownloadUrl("myKey", {
+                    expirationInSeconds: 3600,
+                    contentType: null,
+                    contentDisposition: null,
+                });
+
+                expect(spy).toHaveBeenCalledExactlyOnceWith<
+                    Parameters<ISignedFileStorageAdapter["getSignedDownloadUrl"]>
+                >(`${prefix}myKey`, {
+                    expirationInSeconds: 3600,
+                    contentType: null,
+                    contentDisposition: null,
+                });
+            });
         });
+        describe("method: getSignedUploadUrl", () => {
+            test("Should prefix the key", async () => {
+                const spy = vi.spyOn(adapter, "getSignedUploadUrl");
 
-        expect(spy).toHaveBeenCalledExactlyOnceWith<
-          Parameters<ISignedFileStorageAdapter["getSignedUploadUrl"]>
-        >(`${prefix}myKey`, {
-          expirationInSeconds: 3600,
-          contentType: null,
+                const enhanced = withPlugin(adapter, withFileStoragePrefix(prefix));
+
+                await enhanced.getSignedUploadUrl("myKey", {
+                    expirationInSeconds: 3600,
+                    contentType: null,
+                });
+
+                expect(spy).toHaveBeenCalledExactlyOnceWith<
+                    Parameters<ISignedFileStorageAdapter["getSignedUploadUrl"]>
+                >(`${prefix}myKey`, {
+                    expirationInSeconds: 3600,
+                    contentType: null,
+                });
+            });
         });
-      });
-    });
-    describe("method: exists", () => {
-      test("Should prefix the key", async () => {
-        const spy = vi.spyOn(adapter, "exists");
+        describe("method: exists", () => {
+            test("Should prefix the key", async () => {
+                const spy = vi.spyOn(adapter, "exists");
 
-        const enhanced = withPlugin(adapter, withFileStoragePrefix(prefix));
+                const enhanced = withPlugin(adapter, withFileStoragePrefix(prefix));
 
-        await enhanced.exists("myKey");
+                await enhanced.exists("myKey");
 
-        expect(spy).toHaveBeenCalledExactlyOnceWith<
-          Parameters<ISignedFileStorageAdapter["exists"]>
-        >(`${prefix}myKey`);
-      });
-    });
-    describe("method: getStream", () => {
-      test("Should prefix the key", async () => {
-        const spy = vi.spyOn(adapter, "getStream");
-
-        const enhanced = withPlugin(adapter, withFileStoragePrefix(prefix));
-
-        await enhanced.getStream("myKey");
-
-        expect(spy).toHaveBeenCalledExactlyOnceWith<
-          Parameters<ISignedFileStorageAdapter["getStream"]>
-        >(`${prefix}myKey`);
-      });
-    });
-    describe("method: getBytes", () => {
-      test("Should prefix the key", async () => {
-        const spy = vi.spyOn(adapter, "getBytes");
-
-        const enhanced = withPlugin(adapter, withFileStoragePrefix(prefix));
-
-        await enhanced.getBytes("myKey");
-
-        expect(spy).toHaveBeenCalledExactlyOnceWith<
-          Parameters<ISignedFileStorageAdapter["getBytes"]>
-        >(`${prefix}myKey`);
-      });
-    });
-    describe("method: getMetaData", () => {
-      test("Should prefix the key", async () => {
-        const spy = vi.spyOn(adapter, "getMetaData");
-
-        const enhanced = withPlugin(adapter, withFileStoragePrefix(prefix));
-
-        await enhanced.getMetaData("myKey");
-
-        expect(spy).toHaveBeenCalledExactlyOnceWith<
-          Parameters<ISignedFileStorageAdapter["getMetaData"]>
-        >(`${prefix}myKey`);
-      });
-    });
-    describe("method: put", () => {
-      test("Should prefix the key", async () => {
-        const spy = vi.spyOn(adapter, "put");
-
-        const content: WritableFileAdapterContent = createFileAdapterContent(new Uint8Array(), {
-          contentType: "text/plain",
+                expect(spy).toHaveBeenCalledExactlyOnceWith<
+                    Parameters<ISignedFileStorageAdapter["exists"]>
+                >(`${prefix}myKey`);
+            });
         });
-        const enhanced = withPlugin(adapter, withFileStoragePrefix(prefix));
+        describe("method: getStream", () => {
+            test("Should prefix the key", async () => {
+                const spy = vi.spyOn(adapter, "getStream");
 
-        await enhanced.put("myKey", content);
+                const enhanced = withPlugin(adapter, withFileStoragePrefix(prefix));
 
-        expect(spy).toHaveBeenCalledExactlyOnceWith<Parameters<ISignedFileStorageAdapter["put"]>>(
-          `${prefix}myKey`,
-          content,
-        );
-      });
-    });
-    describe("method: putStream", () => {
-      test("Should prefix the key", async () => {
-        const spy = vi.spyOn(adapter, "putStream");
+                await enhanced.getStream("myKey");
 
-        const enhanced = withPlugin(adapter, withFileStoragePrefix(prefix));
-
-        const stream3 = createStream();
-        await enhanced.putStream("myKey", {
-          data: stream3,
-          fileSizeInBytes: null,
-          contentType: "text/plain",
-          contentLanguage: null,
-          contentEncoding: null,
-          contentDisposition: null,
-          cacheControl: null,
+                expect(spy).toHaveBeenCalledExactlyOnceWith<
+                    Parameters<ISignedFileStorageAdapter["getStream"]>
+                >(`${prefix}myKey`);
+            });
         });
+        describe("method: getBytes", () => {
+            test("Should prefix the key", async () => {
+                const spy = vi.spyOn(adapter, "getBytes");
 
-        expect(spy).toHaveBeenCalledExactlyOnceWith<
-          Parameters<ISignedFileStorageAdapter["putStream"]>
-        >(`${prefix}myKey`, {
-          data: stream3,
-          fileSizeInBytes: null,
-          contentType: "text/plain",
-          contentLanguage: null,
-          contentEncoding: null,
-          contentDisposition: null,
-          cacheControl: null,
+                const enhanced = withPlugin(adapter, withFileStoragePrefix(prefix));
+
+                await enhanced.getBytes("myKey");
+
+                expect(spy).toHaveBeenCalledExactlyOnceWith<
+                    Parameters<ISignedFileStorageAdapter["getBytes"]>
+                >(`${prefix}myKey`);
+            });
         });
-      });
-    });
-    describe("method: copy", () => {
-      test("Should prefix the key", async () => {
-        const spy = vi.spyOn(adapter, "copy");
+        describe("method: getMetaData", () => {
+            test("Should prefix the key", async () => {
+                const spy = vi.spyOn(adapter, "getMetaData");
 
-        const enhanced = withPlugin(adapter, withFileStoragePrefix(prefix));
+                const enhanced = withPlugin(adapter, withFileStoragePrefix(prefix));
 
-        await enhanced.copy("sourceKey", "destKey");
+                await enhanced.getMetaData("myKey");
 
-        expect(spy).toHaveBeenCalledExactlyOnceWith<Parameters<ISignedFileStorageAdapter["copy"]>>(
-          `${prefix}sourceKey`,
-          `${prefix}destKey`,
-        );
-      });
-    });
-    describe("method: move", () => {
-      test("Should prefix the key", async () => {
-        const spy = vi.spyOn(adapter, "move");
+                expect(spy).toHaveBeenCalledExactlyOnceWith<
+                    Parameters<ISignedFileStorageAdapter["getMetaData"]>
+                >(`${prefix}myKey`);
+            });
+        });
+        describe("method: put", () => {
+            test("Should prefix the key", async () => {
+                const spy = vi.spyOn(adapter, "put");
 
-        const enhanced = withPlugin(adapter, withFileStoragePrefix(prefix));
+                const content: WritableFileAdapterContent = createFileAdapterContent(
+                    new Uint8Array(),
+                    {
+                        contentType: "text/plain",
+                    },
+                );
+                const enhanced = withPlugin(adapter, withFileStoragePrefix(prefix));
 
-        await enhanced.move("sourceKey", "destKey");
+                await enhanced.put("myKey", content);
 
-        expect(spy).toHaveBeenCalledExactlyOnceWith<Parameters<ISignedFileStorageAdapter["move"]>>(
-          `${prefix}sourceKey`,
-          `${prefix}destKey`,
-        );
-      });
-    });
-    describe("method: removeMany", () => {
-      test("Should prefix the key", async () => {
-        const spy = vi.spyOn(adapter, "removeMany");
+                expect(spy).toHaveBeenCalledExactlyOnceWith<
+                    Parameters<ISignedFileStorageAdapter["put"]>
+                >(`${prefix}myKey`, content);
+            });
+        });
+        describe("method: putStream", () => {
+            test("Should prefix the key", async () => {
+                const spy = vi.spyOn(adapter, "putStream");
 
-        const enhanced = withPlugin(adapter, withFileStoragePrefix(prefix));
+                const enhanced = withPlugin(adapter, withFileStoragePrefix(prefix));
 
-        await enhanced.removeMany(["key1", "key2"]);
+                const stream3 = createStream();
+                await enhanced.putStream("myKey", {
+                    data: stream3,
+                    fileSizeInBytes: null,
+                    contentType: "text/plain",
+                    contentLanguage: null,
+                    contentEncoding: null,
+                    contentDisposition: null,
+                    cacheControl: null,
+                });
 
-        expect(spy).toHaveBeenCalledExactlyOnceWith<
-          Parameters<ISignedFileStorageAdapter["removeMany"]>
-        >([`${prefix}key1`, `${prefix}key2`]);
-      });
-    });
-    describe("method: removeByPrefix", () => {
-      test("Should prefix the key", async () => {
-        const spy = vi.spyOn(adapter, "removeByPrefix");
+                expect(spy).toHaveBeenCalledExactlyOnceWith<
+                    Parameters<ISignedFileStorageAdapter["putStream"]>
+                >(`${prefix}myKey`, {
+                    data: stream3,
+                    fileSizeInBytes: null,
+                    contentType: "text/plain",
+                    contentLanguage: null,
+                    contentEncoding: null,
+                    contentDisposition: null,
+                    cacheControl: null,
+                });
+            });
+        });
+        describe("method: copy", () => {
+            test("Should prefix the key", async () => {
+                const spy = vi.spyOn(adapter, "copy");
 
-        const enhanced = withPlugin(adapter, withFileStoragePrefix(prefix));
+                const enhanced = withPlugin(adapter, withFileStoragePrefix(prefix));
 
-        await enhanced.removeByPrefix("myKey");
+                await enhanced.copy("sourceKey", "destKey");
 
-        expect(spy).toHaveBeenCalledExactlyOnceWith<
-          Parameters<ISignedFileStorageAdapter["removeByPrefix"]>
-        >(`${prefix}myKey`);
-      });
-    });
-  },
+                expect(spy).toHaveBeenCalledExactlyOnceWith<
+                    Parameters<ISignedFileStorageAdapter["copy"]>
+                >(`${prefix}sourceKey`, `${prefix}destKey`);
+            });
+        });
+        describe("method: move", () => {
+            test("Should prefix the key", async () => {
+                const spy = vi.spyOn(adapter, "move");
+
+                const enhanced = withPlugin(adapter, withFileStoragePrefix(prefix));
+
+                await enhanced.move("sourceKey", "destKey");
+
+                expect(spy).toHaveBeenCalledExactlyOnceWith<
+                    Parameters<ISignedFileStorageAdapter["move"]>
+                >(`${prefix}sourceKey`, `${prefix}destKey`);
+            });
+        });
+        describe("method: removeMany", () => {
+            test("Should prefix the key", async () => {
+                const spy = vi.spyOn(adapter, "removeMany");
+
+                const enhanced = withPlugin(adapter, withFileStoragePrefix(prefix));
+
+                await enhanced.removeMany(["key1", "key2"]);
+
+                expect(spy).toHaveBeenCalledExactlyOnceWith<
+                    Parameters<ISignedFileStorageAdapter["removeMany"]>
+                >([`${prefix}key1`, `${prefix}key2`]);
+            });
+        });
+        describe("method: removeByPrefix", () => {
+            test("Should prefix the key", async () => {
+                const spy = vi.spyOn(adapter, "removeByPrefix");
+
+                const enhanced = withPlugin(adapter, withFileStoragePrefix(prefix));
+
+                await enhanced.removeByPrefix("myKey");
+
+                expect(spy).toHaveBeenCalledExactlyOnceWith<
+                    Parameters<ISignedFileStorageAdapter["removeByPrefix"]>
+                >(`${prefix}myKey`);
+            });
+        });
+    },
 );

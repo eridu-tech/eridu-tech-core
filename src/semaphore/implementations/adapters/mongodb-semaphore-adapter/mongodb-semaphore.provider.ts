@@ -19,10 +19,9 @@ import type { MongodbSemaphoreAdapterSettings } from "@/semaphore/implementation
  * IMPORT_PATH: `"eridu-tech/semaphore/mongodb-semaphore-adapter"`
  * @group Implementations
  */
-export type MongodbSemaphoreProviderSettings =
-    EnhancerSetting<MongodbSemaphoreAdapter> &
-        ToTokenDeps<Pick<MongodbSemaphoreAdapterSettings, "database">> &
-        Omit<MongodbSemaphoreAdapterSettings, "database">;
+export type MongodbSemaphoreProviderSettings = EnhancerSetting<MongodbSemaphoreAdapter> &
+    ToTokenDeps<Pick<MongodbSemaphoreAdapterSettings, "database">> &
+    Omit<MongodbSemaphoreAdapterSettings, "database">;
 
 /**
  * The tokens exposed by {@link mongodbSemaphoreProvider}.

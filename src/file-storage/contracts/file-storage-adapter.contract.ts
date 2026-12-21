@@ -108,10 +108,7 @@ export type IFileUrlAdapter = {
      * @returns The signed upload URL (must always return a valid URL)
      * @throws Error if signed URL generation fails
      */
-    getSignedUploadUrl(
-        key: string,
-        settings: FileAdapterSignedUploadUrlSettings,
-    ): Promise<string>;
+    getSignedUploadUrl(key: string, settings: FileAdapterSignedUploadUrlSettings): Promise<string>;
 };
 
 /**

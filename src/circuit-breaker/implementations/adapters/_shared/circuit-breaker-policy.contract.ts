@@ -20,8 +20,7 @@ export const CLOSED_TRANSITIONS = {
 /**
  * @internal
  */
-export type ClosedTransitions =
-    (typeof CLOSED_TRANSITIONS)[keyof typeof CLOSED_TRANSITIONS];
+export type ClosedTransitions = (typeof CLOSED_TRANSITIONS)[keyof typeof CLOSED_TRANSITIONS];
 
 /**
  * Enumerated state transitions when the circuit breaker is in HALF_OPEN state.
@@ -71,10 +70,7 @@ export type ICircuitBreakerPolicy<TMetrics = unknown> = {
 
     whenClosed(currentMetrics: TMetrics, currentDate: Date): ClosedTransitions;
 
-    whenHalfOpened(
-        currentMetrics: TMetrics,
-        currentDate: Date,
-    ): HalfOpenTransitions;
+    whenHalfOpened(currentMetrics: TMetrics, currentDate: Date): HalfOpenTransitions;
 
     trackFailure(
         currentState: CircuitBreakerTrackState<TMetrics>,

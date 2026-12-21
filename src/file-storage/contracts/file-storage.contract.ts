@@ -146,10 +146,7 @@ export type IReadableFileStorage = {
      * @throws Error if the file is not found
      * @throws {UnableToGetSignedDownloadUrlFileError} If the file storage adapter fails with an unexpected error while generating the signed download URL
      */
-    getSignedDownloadUrl(
-        key: string,
-        settings?: FileDownloadUrlSettings,
-    ): Promise<string>;
+    getSignedDownloadUrl(key: string, settings?: FileDownloadUrlSettings): Promise<string>;
 };
 
 /**
@@ -192,10 +189,7 @@ export type IWritableFileStorage = {
     /**
      * @throws {UnableToGetSignedUploadUrlFileError} If the file storage adapter fails with an unexpected error while generating the signed upload URL
      */
-    getSignedUploadUrl(
-        key: string,
-        settings?: FileUploadUrlSettings,
-    ): Promise<string>;
+    getSignedUploadUrl(key: string, settings?: FileUploadUrlSettings): Promise<string>;
 
     /**
      * @throws {UnableToRemoveByPrefixFileError} If the file storage adapter fails with an unexpected error while removing the files

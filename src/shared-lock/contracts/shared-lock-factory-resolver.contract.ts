@@ -10,13 +10,12 @@ import type { ISharedLockFactory } from "@/shared-lock/contracts/shared-lock-fac
  * IMPORT_PATH: `"eridu-tech/shared-lock/contracts"`
  * @group Contracts
  */
-export type ISharedLockFactoryResolver<TAdapters extends string = string> =
-    ISharedLockFactory & {
-        /**
-         * The `use` method will throw an error if you provide it unregisted adapter.
-         * If no default adapter is defined an error will be thrown by `use` method.
-         * @throws {UnregisteredAdapterError}
-         * @throws {DefaultAdapterNotDefinedError}
-         */
-        use(adapterName?: TAdapters): ISharedLockFactory;
-    };
+export type ISharedLockFactoryResolver<TAdapters extends string = string> = ISharedLockFactory & {
+    /**
+     * The `use` method will throw an error if you provide it unregisted adapter.
+     * If no default adapter is defined an error will be thrown by `use` method.
+     * @throws {UnregisteredAdapterError}
+     * @throws {DefaultAdapterNotDefinedError}
+     */
+    use(adapterName?: TAdapters): ISharedLockFactory;
+};

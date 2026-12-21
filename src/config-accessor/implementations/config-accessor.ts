@@ -6,10 +6,10 @@ import { validateSync, UnexpectedError } from "@/utilities/_module-exports.js";
 import type { StandardSchemaV1 } from "@standard-schema/spec";
 
 import type {
-  BaseConfig,
-  IConfigAccessor,
-  RestrictedPaths,
-  PathValue,
+    BaseConfig,
+    IConfigAccessor,
+    RestrictedPaths,
+    PathValue,
 } from "@/config-accessor/contracts/_module-exports.js";
 
 /**
@@ -19,27 +19,27 @@ import type {
  * @group Implementations
  */
 export type ConfigAccessorSettings<
-  TOutputConfig extends BaseConfig = BaseConfig,
-  TInputConfig = TOutputConfig,
+    TOutputConfig extends BaseConfig = BaseConfig,
+    TInputConfig = TOutputConfig,
 > = {
-  /**
-   * The configuration object to be accessed.
-   * This is the raw config that will be used directly or validated against the schema if provided.
-   */
-  config: TInputConfig;
+    /**
+     * The configuration object to be accessed.
+     * This is the raw config that will be used directly or validated against the schema if provided.
+     */
+    config: TInputConfig;
 
-  /**
-   * The optional schema used to validate and type the config.
-   */
-  schema?: StandardSchemaV1<TInputConfig, TOutputConfig>;
+    /**
+     * The optional schema used to validate and type the config.
+     */
+    schema?: StandardSchemaV1<TInputConfig, TOutputConfig>;
 };
 
 /**
  * @internal
  */
 type PathSegments = {
-  root: string;
-  nested?: string;
+    root: string;
+    nested?: string;
 };
 
 /**
@@ -52,77 +52,79 @@ type PathSegments = {
  * @group Implementations
  */
 export class ConfigAccessor<
-  TInputConfig extends BaseConfig,
-  TOutputConfig extends BaseConfig = TInputConfig,
+    TInputConfig extends BaseConfig,
+    TOutputConfig extends BaseConfig = TInputConfig,
 > implements IConfigAccessor<TOutputConfig> {
-  readonly #configObject: TOutputConfig;
+    readonly #configObject: TOutputConfig;
 
-  constructor(settings: ConfigAccessorSettings<TOutputConfig, TInputConfig>) {
-    const { config: configObject, schema } = settings;
+    constructor(settings: ConfigAccessorSettings<TOutputConfig, TInputConfig>) {
+        const { config: configObject, schema } = settings;
 
-    if (schema !== undefined) {
-      this.#configObject = validateSync(schema, configObject);
-    } else {
-      // oxlint-disable-next-line @typescript-eslint/no-unsafe-assignment
-      this.#configObject = configObject as any;
-    }
-  }
-
-  #extractPathSegments(path: string): PathSegments {
-    const path_ = path;
-    const [root, nested, ...rest] = path_.split(".");
-    if (rest.length > 0) {
-      throw UnexpectedError.create("Config path supports at most one nested path segment.");
-    }
-    if (root === undefined) {
-      throw UnexpectedError.create(
-        "BUG: Config path must specify a field name (received undefined). This is an internal error and should be reported.",
-      );
-    }
-    return {
-      root,
-      nested,
-    };
-  }
-
-  get<TPath extends RestrictedPaths<TOutputConfig>>(path: TPath): PathValue<TOutputConfig, TPath> {
-    const { root: field, nested: nestedField } = this.#extractPathSegments(path);
-
-    const configObject_: BaseConfig = this.#configObject;
-
-    if (
-      // Is array
-      Array.isArray(configObject_[field]) &&
-      // Nested field exists
-      nestedField !== undefined
-    ) {
-      const nestedValue = configObject_[field][Number(nestedField)] ?? null;
-      return nestedValue as PathValue<TOutputConfig, TPath>;
+        if (schema !== undefined) {
+            this.#configObject = validateSync(schema, configObject);
+        } else {
+            // oxlint-disable-next-line @typescript-eslint/no-unsafe-assignment
+            this.#configObject = configObject as any;
+        }
     }
 
-    if (
-      // Is object
-      typeof configObject_[field] === "object" &&
-      !Array.isArray(configObject_[field]) &&
-      // Nested field exists
-      nestedField !== undefined
-    ) {
-      const nestedValue = configObject_[field][nestedField] ?? null;
-      return nestedValue as PathValue<TOutputConfig, TPath>;
+    #extractPathSegments(path: string): PathSegments {
+        const path_ = path;
+        const [root, nested, ...rest] = path_.split(".");
+        if (rest.length > 0) {
+            throw UnexpectedError.create("Config path supports at most one nested path segment.");
+        }
+        if (root === undefined) {
+            throw UnexpectedError.create(
+                "BUG: Config path must specify a field name (received undefined). This is an internal error and should be reported.",
+            );
+        }
+        return {
+            root,
+            nested,
+        };
     }
 
-    const rootValue = configObject_[field] ?? null;
-    return rootValue as PathValue<TOutputConfig, TPath>;
-  }
+    get<TPath extends RestrictedPaths<TOutputConfig>>(
+        path: TPath,
+    ): PathValue<TOutputConfig, TPath> {
+        const { root: field, nested: nestedField } = this.#extractPathSegments(path);
 
-  getOr<TPath extends RestrictedPaths<TOutputConfig>>(
-    path: TPath,
-    defaultValue: NonNullable<PathValue<TOutputConfig, TPath>>,
-  ): NonNullable<PathValue<TOutputConfig, TPath>> {
-    const value = this.get(path);
-    if (value === null) {
-      return defaultValue;
+        const configObject_: BaseConfig = this.#configObject;
+
+        if (
+            // Is array
+            Array.isArray(configObject_[field]) &&
+            // Nested field exists
+            nestedField !== undefined
+        ) {
+            const nestedValue = configObject_[field][Number(nestedField)] ?? null;
+            return nestedValue as PathValue<TOutputConfig, TPath>;
+        }
+
+        if (
+            // Is object
+            typeof configObject_[field] === "object" &&
+            !Array.isArray(configObject_[field]) &&
+            // Nested field exists
+            nestedField !== undefined
+        ) {
+            const nestedValue = configObject_[field][nestedField] ?? null;
+            return nestedValue as PathValue<TOutputConfig, TPath>;
+        }
+
+        const rootValue = configObject_[field] ?? null;
+        return rootValue as PathValue<TOutputConfig, TPath>;
     }
-    return value as NonNullable<PathValue<TOutputConfig, TPath>>;
-  }
+
+    getOr<TPath extends RestrictedPaths<TOutputConfig>>(
+        path: TPath,
+        defaultValue: NonNullable<PathValue<TOutputConfig, TPath>>,
+    ): NonNullable<PathValue<TOutputConfig, TPath>> {
+        const value = this.get(path);
+        if (value === null) {
+            return defaultValue;
+        }
+        return value as NonNullable<PathValue<TOutputConfig, TPath>>;
+    }
 }

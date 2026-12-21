@@ -10,10 +10,10 @@ class Greeter {
 const greeter = new Greeter();
 
 // Example middleware that logs calls
-export function loggingMiddleware<
-    TParameters extends Array<unknown>,
-    TReturn,
->(): MiddlewareFn<TParameters, TReturn> {
+export function loggingMiddleware<TParameters extends Array<unknown>, TReturn>(): MiddlewareFn<
+    TParameters,
+    TReturn
+> {
     return ({ args, next }) => {
         console.log("Calling greet with:", args);
         const result = next(args);

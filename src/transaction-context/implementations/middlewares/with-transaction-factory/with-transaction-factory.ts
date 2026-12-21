@@ -106,9 +106,7 @@ export type WithTransactionResolver<TAdapters extends string = string> = {
 export function withTransactionFactory<TAdapters extends string = string>(
     transactionResolver: RunTransactionResolver<TAdapters>,
 ): WithTransaction & WithTransactionResolver<TAdapters> {
-    const withTransactionResolver: WithTransactionResolver<TAdapters>["use"] = (
-        adapterName,
-    ) => {
+    const withTransactionResolver: WithTransactionResolver<TAdapters>["use"] = (adapterName) => {
         return (settings = {}) => {
             const { propagation = TRANSACTION_PROPAGATION.REQUIRED } = settings;
             return ({ next }) => {

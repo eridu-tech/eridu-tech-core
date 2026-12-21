@@ -17,9 +17,7 @@ import type { AllRateLimiterErrors } from "@/rate-limiter/contracts/_module-expo
  */
 function toHttpError(rateLimiterError: AllRateLimiterErrors): HttpError {
     if (rateLimiterError instanceof BlockedRateLimiterError) {
-        const retryAfter = Math.ceil(
-            rateLimiterError.state.retryAfter.toMilliseconds() / 1000,
-        );
+        const retryAfter = Math.ceil(rateLimiterError.state.retryAfter.toMilliseconds() / 1000);
         return HttpError.create({
             status: "429",
             message: "Too many requests",
@@ -39,10 +37,7 @@ function toHttpError(rateLimiterError: AllRateLimiterErrors): HttpError {
         });
     }
 
-    throw UnexpectedError.create(
-        "Unhandled rate limiter error type",
-        rateLimiterError,
-    );
+    throw UnexpectedError.create("Unhandled rate limiter error type", rateLimiterError);
 }
 
 /**

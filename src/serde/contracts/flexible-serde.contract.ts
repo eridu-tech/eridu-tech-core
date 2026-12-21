@@ -27,10 +27,7 @@ export type SerializedValueBase = {
  * IMPORT_PATH: `"eridu-tech/serde/contracts"`
  * @group Contracts
  */
-export type ISerdeTransformer<
-    TDeserializedValue,
-    TSerializedValue extends SerializedValueBase,
-> = {
+export type ISerdeTransformer<TDeserializedValue, TSerializedValue extends SerializedValueBase> = {
     /**
      * Name(s) identifying this transformer.
      */
@@ -71,10 +68,7 @@ export interface ISerdeRegister {
      * @param prefix - Optional name prefix(es) for the transformer.
      * @returns This instance for chaining.
      */
-    registerCustom<
-        TCustomDeserialized,
-        TCustomSerialized extends SerializedValueBase,
-    >(
+    registerCustom<TCustomDeserialized, TCustomSerialized extends SerializedValueBase>(
         transformer: ISerdeTransformer<TCustomDeserialized, TCustomSerialized>,
         prefix?: OneOrMore<string>,
     ): this;
@@ -88,5 +82,4 @@ export interface ISerdeRegister {
  * IMPORT_PATH: `"eridu-tech/serde/contracts"`
  * @group Contracts
  */
-export type IFlexibleSerde<TSerializedValue = unknown> =
-    ISerde<TSerializedValue> & ISerdeRegister;
+export type IFlexibleSerde<TSerializedValue = unknown> = ISerde<TSerializedValue> & ISerdeRegister;

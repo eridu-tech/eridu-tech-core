@@ -8,10 +8,7 @@ import { containsRedisClusterHashTag } from "@/utilities/_module-exports.js";
 
 import type { Cluster, Result, Redis } from "ioredis";
 
-import type {
-    ILockAdapter,
-    ILockAdapterState,
-} from "@/lock/contracts/_module-exports.js";
+import type { ILockAdapter, ILockAdapterState } from "@/lock/contracts/_module-exports.js";
 import type { IInitizable } from "@/utilities/_module-exports.js";
 
 /**
@@ -60,10 +57,7 @@ declare module "ioredis" {
          * @param currentDate As unix timestamp in miliseconds
          */
         // eslint-disable-next-line @typescript-eslint/naming-convention
-        eridu_lock_force_release(
-            key: string,
-            currentDate: number,
-        ): Result<1 | 0, Context>;
+        eridu_lock_force_release(key: string, currentDate: number): Result<1 | 0, Context>;
 
         /**
          * @param key
@@ -85,10 +79,7 @@ declare module "ioredis" {
          * @returns {string} {@link IRedisJsonLockState | `IRedisJsonLockState`} or `null` as json string.
          */
         // eslint-disable-next-line @typescript-eslint/naming-convention
-        eridu_lock_get_state(
-            key: string,
-            currentDate: number,
-        ): Result<string, Context>;
+        eridu_lock_get_state(key: string, currentDate: number): Result<string, Context>;
     }
 }
 
@@ -250,11 +241,7 @@ export class RedisLockAdapter implements ILockAdapter, IInitizable {
         return key;
     }
 
-    async acquire(
-        key: string,
-        lockId: string,
-        ttl: Date | null,
-    ): Promise<boolean> {
+    async acquire(key: string, lockId: string, ttl: Date | null): Promise<boolean> {
         const result = await this.#database.eridu_lock_acquire(
             this.#shardingKey(key),
             lockId,
@@ -293,28 +280,18 @@ export class RedisLockAdapter implements ILockAdapter, IInitizable {
 
     async getState(key: string): Promise<ILockAdapterState | null> {
         const json = JSON.parse(
-            await this.#database.eridu_lock_get_state(
-                this.#shardingKey(key),
-                Date.now(),
-            ),
+            await this.#database.eridu_lock_get_state(this.#shardingKey(key), Date.now()),
         ) as IRedisJsonLockState | null;
         if (json === null) {
             return null;
         }
         return {
             owner: json.owner,
-            expiration:
-                json.expiration === undefined
-                    ? null
-                    : new Date(json.expiration),
+            expiration: json.expiration === undefined ? null : new Date(json.expiration),
         };
     }
 
     async removeByPrefix(prefix: string): Promise<void> {
-        await removeRedisKeysByPrefix(
-            this.#database,
-            prefix,
-            this.#useShardingKey,
-        );
+        await removeRedisKeysByPrefix(this.#database, prefix, this.#useShardingKey);
     }
 }

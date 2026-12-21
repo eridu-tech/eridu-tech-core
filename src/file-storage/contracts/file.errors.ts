@@ -12,11 +12,7 @@ import type { InferInstance } from "@/utilities/_module-exports.js";
  */
 export class KeyNotFoundFileError extends Error {
     static create(key: string, cause?: unknown): KeyNotFoundFileError {
-        return new KeyNotFoundFileError(
-            key,
-            `Key "${key}" is not found`,
-            cause,
-        );
+        return new KeyNotFoundFileError(key, `Key "${key}" is not found`, cause);
     }
 
     /**
@@ -41,11 +37,7 @@ export class KeyNotFoundFileError extends Error {
  * @group Errors
  */
 export class InvalidKeyFileError extends Error {
-    static create(
-        key: string,
-        message: string,
-        cause?: unknown,
-    ): InvalidKeyFileError {
+    static create(key: string, message: string, cause?: unknown): InvalidKeyFileError {
         return new InvalidKeyFileError(key, message, cause);
     }
 
@@ -103,10 +95,7 @@ export class UnableToGetPublicUrlFileError extends Error {
  * @group Errors
  */
 export class UnableToGetSignedDownloadUrlFileError extends Error {
-    static create(
-        key: string,
-        cause?: unknown,
-    ): UnableToGetSignedDownloadUrlFileError {
+    static create(key: string, cause?: unknown): UnableToGetSignedDownloadUrlFileError {
         return new UnableToGetSignedDownloadUrlFileError(
             key,
             `Unable to get signed download url of file with key "${key}"`,
@@ -137,10 +126,7 @@ export class UnableToGetSignedDownloadUrlFileError extends Error {
  * @group Errors
  */
 export class UnableToGetSignedUploadUrlFileError extends Error {
-    static create(
-        key: string,
-        cause?: unknown,
-    ): UnableToGetSignedUploadUrlFileError {
+    static create(key: string, cause?: unknown): UnableToGetSignedUploadUrlFileError {
         return new UnableToGetSignedUploadUrlFileError(
             key,
             `Unable to get signed upload url of file with key "${key}"`,
@@ -296,11 +282,7 @@ export class UnableToGetMetaDataFileError extends Error {
  */
 export class UnableToPutFileError extends Error {
     static create(key: string, cause?: unknown): UnableToPutFileError {
-        return new UnableToPutFileError(
-            key,
-            `Unable to put file with key "${key}"`,
-            cause,
-        );
+        return new UnableToPutFileError(key, `Unable to put file with key "${key}"`, cause);
     }
 
     /**
@@ -357,11 +339,7 @@ export class UnableToPutStreamFileError extends Error {
  * @group Errors
  */
 export class UnableToCopyFileError extends Error {
-    static create(
-        source: string,
-        destination: string,
-        cause?: unknown,
-    ): UnableToCopyFileError {
+    static create(source: string, destination: string, cause?: unknown): UnableToCopyFileError {
         return new UnableToCopyFileError(
             source,
             destination,
@@ -394,11 +372,7 @@ export class UnableToCopyFileError extends Error {
  * @group Errors
  */
 export class UnableToMoveFileError extends Error {
-    static create(
-        source: string,
-        destination: string,
-        cause?: unknown,
-    ): UnableToMoveFileError {
+    static create(source: string, destination: string, cause?: unknown): UnableToMoveFileError {
         return new UnableToMoveFileError(
             source,
             destination,
@@ -431,10 +405,7 @@ export class UnableToMoveFileError extends Error {
  * @group Errors
  */
 export class UnableToRemoveManyFileError extends Error {
-    static create(
-        keys: Array<string>,
-        cause?: unknown,
-    ): UnableToRemoveManyFileError {
+    static create(keys: Array<string>, cause?: unknown): UnableToRemoveManyFileError {
         return new UnableToRemoveManyFileError(
             keys,
             `Unable to remove files with keys "${keys.join(", ")}"`,
@@ -465,10 +436,7 @@ export class UnableToRemoveManyFileError extends Error {
  * @group Errors
  */
 export class UnableToRemoveByPrefixFileError extends Error {
-    static create(
-        prefix: string,
-        cause?: unknown,
-    ): UnableToRemoveByPrefixFileError {
+    static create(prefix: string, cause?: unknown): UnableToRemoveByPrefixFileError {
         return new UnableToRemoveByPrefixFileError(
             prefix,
             `Unable to remove files with prefix "${prefix}"`,
@@ -523,9 +491,7 @@ export type AllUnableFileErrors = InferInstance<
  * IMPORT_PATH: `"eridu-tech/file-storage/contracts"`
  * @group Errors
  */
-export function isUnableToFileError(
-    value: unknown,
-): value is AllUnableFileErrors {
+export function isUnableToFileError(value: unknown): value is AllUnableFileErrors {
     for (const errorClass of Object.values(UNABLE_FILE_STORAGE_ERRORS)) {
         if (value instanceof errorClass) {
             return true;

@@ -11,76 +11,76 @@ import type { Mock } from "vite-plus/test";
 import type { ICacheResolver, ICache, ICacheAdapter } from "@/cache/contracts/_module-exports.js";
 
 describe("class: ProxyCacheResolver", { tags: ["Derivables", "Implementations", "Cache"] }, () => {
-  type Adapters = "adapter1" | "adapter2";
-  let cache: ICacheResolver<Adapters> & ICache;
-  let container: Container;
-  let get1: Mock<ICacheAdapter["get"]>;
-  let get2: Mock<ICacheAdapter["get"]>;
+    type Adapters = "adapter1" | "adapter2";
+    let cache: ICacheResolver<Adapters> & ICache;
+    let container: Container;
+    let get1: Mock<ICacheAdapter["get"]>;
+    let get2: Mock<ICacheAdapter["get"]>;
 
-  beforeEach(async () => {
-    vi.restoreAllMocks();
-    vi.clearAllMocks();
+    beforeEach(async () => {
+        vi.restoreAllMocks();
+        vi.clearAllMocks();
 
-    container = new Container({
-      adapter: new EagerContainerAdapter(),
-    });
-
-    const adapter1 = new NoOpCacheAdapter();
-    get1 = vi.spyOn(adapter1, "get");
-
-    const adapter2 = new NoOpCacheAdapter();
-    get2 = vi.spyOn(adapter2, "get");
-
-    const token = container.registerFactory({
-      label: "cacheResolver",
-      factory: () => {
-        return new CacheResolver<Adapters>({
-          adapters: {
-            adapter1,
-            adapter2,
-          },
-          defaultAdapter: "adapter1",
+        container = new Container({
+            adapter: new EagerContainerAdapter(),
         });
-      },
-      onAfterInit: (factory) => {
-        factory.init();
-      },
-      deps: {},
+
+        const adapter1 = new NoOpCacheAdapter();
+        get1 = vi.spyOn(adapter1, "get");
+
+        const adapter2 = new NoOpCacheAdapter();
+        get2 = vi.spyOn(adapter2, "get");
+
+        const token = container.registerFactory({
+            label: "cacheResolver",
+            factory: () => {
+                return new CacheResolver<Adapters>({
+                    adapters: {
+                        adapter1,
+                        adapter2,
+                    },
+                    defaultAdapter: "adapter1",
+                });
+            },
+            onAfterInit: (factory) => {
+                factory.init();
+            },
+            deps: {},
+        });
+        cache = new ProxyCacheResolver<Adapters>({
+            get: () => {
+                return container.resolveOrFail(token);
+            },
+        });
+
+        await container.init();
     });
-    cache = new ProxyCacheResolver<Adapters>({
-      get: () => {
-        return container.resolveOrFail(token);
-      },
+
+    test("Default adapter:", async () => {
+        const key = "a";
+        await cache.get(key);
+
+        const args: Parameters<ICacheAdapter["get"]> = [key];
+
+        expect(get1).toHaveBeenCalledExactlyOnceWith(...args);
+        expect(get2).not.toHaveBeenCalled();
     });
+    test("Adapter 1:", async () => {
+        const key = "a";
+        await cache.use("adapter1").get(key);
 
-    await container.init();
-  });
+        const args: Parameters<ICacheAdapter["get"]> = [key];
 
-  test("Default adapter:", async () => {
-    const key = "a";
-    await cache.get(key);
+        expect(get1).toHaveBeenCalledExactlyOnceWith(...args);
+        expect(get2).not.toHaveBeenCalled();
+    });
+    test("Adapter 2:", async () => {
+        const key = "a";
+        await cache.use("adapter2").get(key);
 
-    const args: Parameters<ICacheAdapter["get"]> = [key];
+        const args: Parameters<ICacheAdapter["get"]> = [key];
 
-    expect(get1).toHaveBeenCalledExactlyOnceWith(...args);
-    expect(get2).not.toHaveBeenCalled();
-  });
-  test("Adapter 1:", async () => {
-    const key = "a";
-    await cache.use("adapter1").get(key);
-
-    const args: Parameters<ICacheAdapter["get"]> = [key];
-
-    expect(get1).toHaveBeenCalledExactlyOnceWith(...args);
-    expect(get2).not.toHaveBeenCalled();
-  });
-  test("Adapter 2:", async () => {
-    const key = "a";
-    await cache.use("adapter2").get(key);
-
-    const args: Parameters<ICacheAdapter["get"]> = [key];
-
-    expect(get2).toHaveBeenCalledExactlyOnceWith(...args);
-    expect(get1).not.toHaveBeenCalled();
-  });
+        expect(get2).toHaveBeenCalledExactlyOnceWith(...args);
+        expect(get1).not.toHaveBeenCalled();
+    });
 });

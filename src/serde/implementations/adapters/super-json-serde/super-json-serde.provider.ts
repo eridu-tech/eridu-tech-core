@@ -4,10 +4,7 @@
 
 import { SuperJsonSerde } from "@/serde/implementations/adapters/super-json-serde/super-json-serde.js";
 
-import type {
-    EnhancerSetting,
-    ProviderFactory,
-} from "@/di/contracts/_module-exports.js";
+import type { EnhancerSetting, ProviderFactory } from "@/di/contracts/_module-exports.js";
 
 /**
  * Settings for {@link superJsonSerdeProvider}.

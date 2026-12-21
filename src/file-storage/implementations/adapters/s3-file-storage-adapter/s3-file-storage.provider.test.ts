@@ -16,55 +16,55 @@ const timeout = TimeSpan.fromMinutes(2);
 const BUCKET = "files";
 
 describe(
-  "function: s3FileStorageProvider",
-  { tags: ["S3", "Implementations", "FileStorage"] },
-  () => {
-    const server = new S3Server({ BUCKET });
-    let client: S3Client;
-    let container: Container;
+    "function: s3FileStorageProvider",
+    { tags: ["S3", "Implementations", "FileStorage"] },
+    () => {
+        const server = new S3Server({ BUCKET });
+        let client: S3Client;
+        let container: Container;
 
-    beforeAll(async () => {
-      await server.init();
-      client = new S3Client(server.getSettings());
-    }, timeout.toMilliseconds());
+        beforeAll(async () => {
+            await server.init();
+            client = new S3Client(server.getSettings());
+        }, timeout.toMilliseconds());
 
-    afterAll(async () => {
-      client.destroy();
-      await server.deInit();
-    }, timeout.toMilliseconds());
+        afterAll(async () => {
+            client.destroy();
+            await server.deInit();
+        }, timeout.toMilliseconds());
 
-    beforeEach(() => {
-      container = new Container({
-        adapter: new EagerContainerAdapter(),
-      });
-    });
-
-    test(
-      "Should register and resolve a S3 file storage adapter",
-      async () => {
-        const clientToken = container.registerValue({
-          label: S3Client.name,
-          value: client,
+        beforeEach(() => {
+            container = new Container({
+                adapter: new EagerContainerAdapter(),
+            });
         });
-        const { s3FileStorage } = container.registerProvider(
-          s3FileStorageProvider({
-            client: clientToken,
-            bucket: BUCKET,
-          }),
+
+        test(
+            "Should register and resolve a S3 file storage adapter",
+            async () => {
+                const clientToken = container.registerValue({
+                    label: S3Client.name,
+                    value: client,
+                });
+                const { s3FileStorage } = container.registerProvider(
+                    s3FileStorageProvider({
+                        client: clientToken,
+                        bucket: BUCKET,
+                    }),
+                );
+
+                await container.init();
+
+                const adapter = container.resolveOrFail(s3FileStorage);
+                const key = randomUUID();
+                await adapter.put(key, createFileAdapterContent(encode("content")));
+
+                expect(adapter).toBeInstanceOf(S3FileStorageAdapter);
+                expect(await adapter.exists(key)).toBe(true);
+
+                await container.deInit();
+            },
+            timeout.toMilliseconds(),
         );
-
-        await container.init();
-
-        const adapter = container.resolveOrFail(s3FileStorage);
-        const key = randomUUID();
-        await adapter.put(key, createFileAdapterContent(encode("content")));
-
-        expect(adapter).toBeInstanceOf(S3FileStorageAdapter);
-        expect(await adapter.exists(key)).toBe(true);
-
-        await container.deInit();
-      },
-      timeout.toMilliseconds(),
-    );
-  },
+    },
 );

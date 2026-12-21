@@ -35,9 +35,7 @@ export function httpBundleProvider(
     settings: HttpRouterProviderSettings,
 ): ProviderFactory<HttpBundleExports> {
     return (container) => {
-        const { httpRouter } = container.registerProvider(
-            httpRouterProvider(settings),
-        );
+        const { httpRouter } = container.registerProvider(httpRouterProvider(settings));
         const { httpReq } = container.registerProvider(
             httpReqProvider({
                 executionContext: settings.executionContext,

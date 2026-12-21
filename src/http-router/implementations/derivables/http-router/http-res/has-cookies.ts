@@ -12,9 +12,7 @@ import { isSetCookieHeader } from "@/http-router/implementations/derivables/http
  * @internal
  */
 export function hasCookies(headers: Headers, name?: string): boolean {
-    const cookies = [...headers].filter(([headerName]) =>
-        isSetCookieHeader(headerName),
-    );
+    const cookies = [...headers].filter(([headerName]) => isSetCookieHeader(headerName));
 
     if (name === undefined) {
         return cookies.length !== 0;
@@ -24,7 +22,5 @@ export function hasCookies(headers: Headers, name?: string): boolean {
         throw new TypeError("Cookie name must be a string.");
     }
 
-    return cookies.some(([_headerName, headerValue]) =>
-        isCookieMatching(headerValue, name),
-    );
+    return cookies.some(([_headerName, headerValue]) => isCookieMatching(headerValue, name));
 }

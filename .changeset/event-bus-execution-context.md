@@ -153,9 +153,7 @@ import { withDispatchAfterFactory } from "eridu-tech/event-bus/middlewares";
 import { MemoryEventBusAdapter } from "eridu-tech/event-bus/memory-event-bus-adapter";
 import { use } from "eridu-tech/middleware";
 
-const userCreated = eventToken<{ userId: string; name: string }>(
-    "user.created",
-);
+const userCreated = eventToken<{ userId: string; name: string }>("user.created");
 const eventBusResolver = new EventBusResolver({
     adapters: { memory: new MemoryEventBusAdapter() },
     defaultAdapter: "memory",

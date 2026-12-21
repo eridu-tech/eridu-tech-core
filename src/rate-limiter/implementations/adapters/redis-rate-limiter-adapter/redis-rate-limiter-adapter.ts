@@ -109,9 +109,7 @@ export type RedisRateLimiterAdapterSettings = {
  * IMPORT_PATH: `"eridu-tech/rate-limiter/redis-rate-limiter-adapter"`
  * @group Adapters
  */
-export class RedisRateLimiterAdapter
-    implements IRateLimiterAdapter, IInitizable
-{
+export class RedisRateLimiterAdapter implements IRateLimiterAdapter, IInitizable {
     readonly #backoff: Required<BackoffSettingsEnum>;
 
     readonly #policy: Required<RateLimiterPolicySettingsEnum>;
@@ -168,9 +166,7 @@ export class RedisRateLimiterAdapter
     }
 
     #initUpdateStateCommmand(): void {
-        if (
-            typeof this.#database.eridu_rate_limiter_update_state === "function"
-        ) {
+        if (typeof this.#database.eridu_rate_limiter_update_state === "function") {
             return;
         }
 
@@ -210,9 +206,7 @@ export class RedisRateLimiterAdapter
         const json = await this.#database.eridu_rate_limiter_get_state(
             this.#shardingKey(key),
             JSON.stringify(serializeBackoffSettingsEnum(this.#backoff)),
-            JSON.stringify(
-                serializeRateLimiterPolicySettingsEnum(this.#policy),
-            ),
+            JSON.stringify(serializeRateLimiterPolicySettingsEnum(this.#policy)),
             Date.now(),
         );
         const state = JSON.parse(json) as IRedisJsonRateLimiterState | null;
@@ -226,17 +220,12 @@ export class RedisRateLimiterAdapter
         };
     }
 
-    async updateState(
-        key: string,
-        limit: number,
-    ): Promise<IRateLimiterAdapterState> {
+    async updateState(key: string, limit: number): Promise<IRateLimiterAdapterState> {
         const json = await this.#database.eridu_rate_limiter_update_state(
             this.#shardingKey(key),
             limit,
             JSON.stringify(serializeBackoffSettingsEnum(this.#backoff)),
-            JSON.stringify(
-                serializeRateLimiterPolicySettingsEnum(this.#policy),
-            ),
+            JSON.stringify(serializeRateLimiterPolicySettingsEnum(this.#policy)),
             Date.now(),
         );
         const state = JSON.parse(json) as IRedisJsonRateLimiterState;
@@ -252,10 +241,6 @@ export class RedisRateLimiterAdapter
     }
 
     async removeByPrefix(prefix: string): Promise<void> {
-        await removeRedisKeysByPrefix(
-            this.#database,
-            prefix,
-            this.#useShardingKey,
-        );
+        await removeRedisKeysByPrefix(this.#database, prefix, this.#useShardingKey);
     }
 }

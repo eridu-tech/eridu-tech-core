@@ -20,11 +20,7 @@ import type {
     PutDecrementSettings,
     PutIncrementSettings,
 } from "@/execution-context/contracts/_module-exports.js";
-import type {
-    Invocable,
-    InvocableFn,
-    Lazyable,
-} from "@/utilities/_module-exports.js";
+import type { Invocable, InvocableFn, Lazyable } from "@/utilities/_module-exports.js";
 
 /**
  * Settings for creating an {@link ExecutionContext}.
@@ -98,10 +94,7 @@ export class ExecutionContext implements IExecutionContext {
         return this.#current.get(token);
     }
 
-    getOr<TValue>(
-        token: ContextToken<TValue>,
-        defaultValue: Lazyable<TValue>,
-    ): TValue {
+    getOr<TValue>(token: ContextToken<TValue>, defaultValue: Lazyable<TValue>): TValue {
         return this.#current.getOr(token, defaultValue);
     }
 
@@ -117,24 +110,15 @@ export class ExecutionContext implements IExecutionContext {
         this.#current.put(token, value);
     }
 
-    putIncrement(
-        token: ContextToken<number>,
-        settings?: PutIncrementSettings,
-    ): void {
+    putIncrement(token: ContextToken<number>, settings?: PutIncrementSettings): void {
         this.#current.putIncrement(token, settings);
     }
 
-    putDecrement(
-        token: ContextToken<number>,
-        settings?: PutDecrementSettings,
-    ): void {
+    putDecrement(token: ContextToken<number>, settings?: PutDecrementSettings): void {
         this.#current.putDecrement(token, settings);
     }
 
-    putPush<TValue>(
-        token: ContextToken<Array<TValue>>,
-        ...values: Array<NoInfer<TValue>>
-    ): void {
+    putPush<TValue>(token: ContextToken<Array<TValue>>, ...values: Array<NoInfer<TValue>>): void {
         this.#current.putPush(token, ...values);
     }
 
@@ -142,17 +126,11 @@ export class ExecutionContext implements IExecutionContext {
         this.#current.update(token, value);
     }
 
-    updateIncrement(
-        token: ContextToken<number>,
-        settings?: IncrementSettings,
-    ): void {
+    updateIncrement(token: ContextToken<number>, settings?: IncrementSettings): void {
         this.#current.updateIncrement(token, settings);
     }
 
-    updateDecrement(
-        token: ContextToken<number>,
-        settings?: DecrementSettings,
-    ): void {
+    updateDecrement(token: ContextToken<number>, settings?: DecrementSettings): void {
         this.#current.updateDecrement(token, settings);
     }
 
@@ -208,11 +186,7 @@ export class ExecutionContext implements IExecutionContext {
                 this.#executionContextStorage,
             );
         }
-        return new IterableWithContext(
-            iterable,
-            this.#snapshot(),
-            this.#executionContextStorage,
-        );
+        return new IterableWithContext(iterable, this.#snapshot(), this.#executionContextStorage);
     }
 
     bind<TArgs extends Array<unknown>, TReturn>(

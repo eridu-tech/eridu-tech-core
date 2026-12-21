@@ -33,9 +33,7 @@ export type HttpResCacheControl = StrIntellisense<
  * IMPORT_PATH: `"eridu-tech/http-router/contracts"`
  * @group Contracts
  */
-export type HttpResContentDisposition = StrIntellisense<
-    "inline" | "attachment"
->;
+export type HttpResContentDisposition = StrIntellisense<"inline" | "attachment">;
 
 /**
  * `Content-Encoding` header values for HTTP responses.
@@ -156,7 +154,11 @@ export type HttpTextSubtype =
  * @group Contracts
  */
 export type HttpMultipartSubtype =
-    "form-data" | "mixed" | "alternative" | "related" | "byte-ranges";
+    | "form-data"
+    | "mixed"
+    | "alternative"
+    | "related"
+    | "byte-ranges";
 
 /**
  * Well-known `image/*` media type subtypes.
@@ -183,8 +185,7 @@ export type HttpImageSubtype =
  * IMPORT_PATH: `"eridu-tech/http-router/contracts"`
  * @group Contracts
  */
-export type HttpAudioSubtype =
-    "mpeg" | "ogg" | "wav" | "webm" | "aac" | "flac" | "mp4";
+export type HttpAudioSubtype = "mpeg" | "ogg" | "wav" | "webm" | "aac" | "flac" | "mp4";
 
 /**
  * Well-known `video/*` media type subtypes.
@@ -192,8 +193,7 @@ export type HttpAudioSubtype =
  * IMPORT_PATH: `"eridu-tech/http-router/contracts"`
  * @group Contracts
  */
-export type HttpVideoSubtype =
-    "mp4" | "webm" | "ogg" | "x-msvideo" | "mpeg" | "quicktime";
+export type HttpVideoSubtype = "mp4" | "webm" | "ogg" | "x-msvideo" | "mpeg" | "quicktime";
 
 /**
  * Well-known `font/*` media type subtypes.

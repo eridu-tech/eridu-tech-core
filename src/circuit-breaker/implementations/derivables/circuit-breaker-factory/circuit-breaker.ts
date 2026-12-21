@@ -59,15 +59,11 @@ export const CIRCUIT_BREAKER_CLASS_TAG = Symbol("Class:CircuitBreaker");
 /**
  * @internal
  */
-export class CircuitBreaker
-    implements ICircuitBreaker, InternalSerdeIdentifiable
-{
+export class CircuitBreaker implements ICircuitBreaker, InternalSerdeIdentifiable {
     /**
      * @internal
      */
-    static internalSerialize(
-        deserializedValue: ICircuitBreaker,
-    ): ISerializedCircuitBreaker {
+    static internalSerialize(deserializedValue: ICircuitBreaker): ISerializedCircuitBreaker {
         return {
             version: "1",
             key: deserializedValue.key,
@@ -129,10 +125,7 @@ export class CircuitBreaker
 
     async #trackFailure(): Promise<void> {
         if (this.#enableAsyncTracking) {
-            callInvocable(
-                this.#waitUntil,
-                this.#adapter.trackFailure(this.#internalKey),
-            );
+            callInvocable(this.#waitUntil, this.#adapter.trackFailure(this.#internalKey));
             return;
         }
         await this.#adapter.trackFailure(this.#internalKey);
@@ -140,25 +133,17 @@ export class CircuitBreaker
 
     async #trackSuccess(): Promise<void> {
         if (this.#enableAsyncTracking) {
-            callInvocable(
-                this.#waitUntil,
-                this.#adapter.trackSuccess(this.#internalKey),
-            );
+            callInvocable(this.#waitUntil, this.#adapter.trackSuccess(this.#internalKey));
             return;
         }
         await this.#adapter.trackSuccess(this.#internalKey);
     }
 
-    async #trackErrorWrapper<TValue = void>(
-        fn: InvocableFn<[], Promise<TValue>>,
-    ): Promise<TValue> {
+    async #trackErrorWrapper<TValue = void>(fn: InvocableFn<[], Promise<TValue>>): Promise<TValue> {
         try {
             return await fn();
         } catch (error: unknown) {
-            const isErrorMatching = await callErrorPolicyOnThrow(
-                this.#errorPolicy,
-                error,
-            );
+            const isErrorMatching = await callErrorPolicyOnThrow(this.#errorPolicy, error);
             const shouldRecordError =
                 this.#trigger === CIRCUIT_BREAKER_TRIGGER.BOTH ||
                 this.#trigger === CIRCUIT_BREAKER_TRIGGER.ONLY_ERROR;
@@ -210,16 +195,13 @@ export class CircuitBreaker
         if (isInOpenState) {
             throw OpenCircuitBreakerError.create(this.#internalKey);
         }
-        const isIsolatedState =
-            transition.to === CIRCUIT_BREAKER_STATE.ISOLATED;
+        const isIsolatedState = transition.to === CIRCUIT_BREAKER_STATE.ISOLATED;
         if (isIsolatedState) {
             throw IsolatedCircuitBreakerError.create(this.#internalKey);
         }
     }
 
-    async runOrFail<TValue = void>(
-        asyncInvocable: AsyncLazy<TValue>,
-    ): Promise<TValue> {
+    async runOrFail<TValue = void>(asyncInvocable: AsyncLazy<TValue>): Promise<TValue> {
         await this.#guard();
 
         return await this.#trackErrorWrapper(async () => {

@@ -43,10 +43,7 @@ await eventBus.dispatch("sending-rate-limiter-over-network", {
 });
 
 // The other servers will recieve the serialized rateLimiter and automattically deserialize it.
-await eventBus.addListener(
-    "sending-rate-limiter-over-network",
-    ({ rateLimiter }) => {
-        // The rateLimiter is deserialized and can be used
-        console.log("RATE_LIMITER:", rateLimiter);
-    },
-);
+await eventBus.addListener("sending-rate-limiter-over-network", ({ rateLimiter }) => {
+    // The rateLimiter is deserialized and can be used
+    console.log("RATE_LIMITER:", rateLimiter);
+});

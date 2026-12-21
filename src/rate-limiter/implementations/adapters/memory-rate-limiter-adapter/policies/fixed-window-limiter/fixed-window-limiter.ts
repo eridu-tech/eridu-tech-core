@@ -34,25 +34,17 @@ export class FixedWindowLimiter implements IRateLimiterPolicy<FixedWindowLimiter
         limit: number,
         currentDate: Date,
     ): boolean {
-        const timeSinceLastAttempt =
-            currentDate.getTime() - currentMetrics.lastAttemptAt;
+        const timeSinceLastAttempt = currentDate.getTime() - currentMetrics.lastAttemptAt;
         return (
-            timeSinceLastAttempt < this.#window.toMilliseconds() &&
-            currentMetrics.attempt > limit
+            timeSinceLastAttempt < this.#window.toMilliseconds() && currentMetrics.attempt > limit
         );
     }
 
-    getExpiration(
-        currentMetrics: FixedWindowLimiterMetrics,
-        _currentDate: Date,
-    ): Date {
+    getExpiration(currentMetrics: FixedWindowLimiterMetrics, _currentDate: Date): Date {
         return this.#window.toEndDate(new Date(currentMetrics.lastAttemptAt));
     }
 
-    getAttempts(
-        currentMetrics: FixedWindowLimiterMetrics,
-        _currentDate: Date,
-    ): number {
+    getAttempts(currentMetrics: FixedWindowLimiterMetrics, _currentDate: Date): number {
         return currentMetrics.attempt;
     }
 

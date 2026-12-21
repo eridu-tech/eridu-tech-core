@@ -35,10 +35,7 @@ export class Context implements IContext {
     static copy(iterable: Iterable<ContextEntry> = []): IContext {
         return new Context(
             new ContextTokenMap<Option>(
-                Array.from(iterable, ([token, value]) => [
-                    token,
-                    optionSome(value),
-                ]),
+                Array.from(iterable, ([token, value]) => [token, optionSome(value)]),
             ),
         );
     }
@@ -131,10 +128,7 @@ export class Context implements IContext {
         return validateSync(token.schema, item.value);
     }
 
-    getOr<TValue>(
-        token: ContextToken<TValue>,
-        defaultValue: Lazyable<TValue>,
-    ): TValue {
+    getOr<TValue>(token: ContextToken<TValue>, defaultValue: Lazyable<TValue>): TValue {
         const value = this.get(token);
         if (value === null) {
             return resolveLazyable(defaultValue);
@@ -164,44 +158,29 @@ export class Context implements IContext {
         this.#map.set(token, optionSome(value));
     }
 
-    putIncrement(
-        token: ContextToken<number>,
-        settings: PutIncrementSettings = {},
-    ): void {
+    putIncrement(token: ContextToken<number>, settings: PutIncrementSettings = {}): void {
         const { nbr = 1, max = null, initialValue = 0 } = settings;
         const value = this.get(token);
         if (value === null) {
-            this.add(
-                token,
-                max === null ? initialValue : Math.min(initialValue, max),
-            );
+            this.add(token, max === null ? initialValue : Math.min(initialValue, max));
             return;
         }
         const newValue = value + nbr;
         this.update(token, max === null ? newValue : Math.min(newValue, max));
     }
 
-    putDecrement(
-        token: ContextToken<number>,
-        settings: PutDecrementSettings = {},
-    ): void {
+    putDecrement(token: ContextToken<number>, settings: PutDecrementSettings = {}): void {
         const { nbr = 1, min = null, initialValue = 0 } = settings;
         const value = this.get(token);
         if (value === null) {
-            this.add(
-                token,
-                min === null ? initialValue : Math.max(initialValue, min),
-            );
+            this.add(token, min === null ? initialValue : Math.max(initialValue, min));
             return;
         }
         const newValue = value - nbr;
         this.update(token, min === null ? newValue : Math.max(newValue, min));
     }
 
-    putPush<TValue>(
-        token: ContextToken<Array<TValue>>,
-        ...values: Array<NoInfer<TValue>>
-    ): void {
+    putPush<TValue>(token: ContextToken<Array<TValue>>, ...values: Array<NoInfer<TValue>>): void {
         const prevArr = this.get(token);
         if (prevArr === null) {
             this.add(token, values);
@@ -216,10 +195,7 @@ export class Context implements IContext {
         }
     }
 
-    updateIncrement(
-        token: ContextToken<number>,
-        settings: IncrementSettings = {},
-    ): void {
+    updateIncrement(token: ContextToken<number>, settings: IncrementSettings = {}): void {
         const { nbr = 1, max = null } = settings;
         const value = this.get(token);
         if (value === null) {
@@ -229,10 +205,7 @@ export class Context implements IContext {
         this.update(token, max === null ? newValue : Math.min(newValue, max));
     }
 
-    updateDecrement(
-        token: ContextToken<number>,
-        settings: DecrementSettings = {},
-    ): void {
+    updateDecrement(token: ContextToken<number>, settings: DecrementSettings = {}): void {
         const { nbr = 1, min = null } = settings;
         const value = this.get(token);
         if (value === null) {
@@ -261,10 +234,7 @@ export class Context implements IContext {
         this.#map.clear();
     }
 
-    when(
-        condition: Lazyable<boolean>,
-        ...invocables: Array<WhenInvocable>
-    ): void {
+    when(condition: Lazyable<boolean>, ...invocables: Array<WhenInvocable>): void {
         if (resolveLazyable(condition)) {
             for (const invocable of invocables) {
                 callInvocable(invocable, this);

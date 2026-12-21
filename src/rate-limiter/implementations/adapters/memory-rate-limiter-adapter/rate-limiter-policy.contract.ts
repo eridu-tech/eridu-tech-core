@@ -34,11 +34,7 @@ export type IRateLimiterPolicy<TMetrics = unknown> = {
      * @param currentDate Current date/time for window boundary checks
      * @returns true if request should be blocked, false if allowed
      */
-    shouldBlock(
-        currentMetrics: TMetrics,
-        limit: number,
-        currentDate: Date,
-    ): boolean;
+    shouldBlock(currentMetrics: TMetrics, limit: number, currentDate: Date): boolean;
 
     /**
      * Calculates the expiration date for the current metrics.

@@ -24,25 +24,24 @@ import type { ITransactionHooks } from "@/transaction-context/contracts/_module-
  * IMPORT_PATH: `"eridu-tech/event-bus/postgres-event-bus-adapter"`
  * @group Implementations
  */
-export type PostgresEventBusProviderSettings =
-    EnhancerSetting<PostgresEventBusAdapter> &
-        ToTokenDeps<Pick<PostgresEventBusAdapterSettings, "client" | "serde">> &
-        Omit<
-            PostgresEventBusAdapterSettings,
-            "client" | "serde" | "executionContext" | "transactionHooks"
-        > & {
-            /**
-             * Optional token of the execution context used to propagate values
-             * across dispatched events.
-             */
-            executionContext?: DiToken<IExecutionContext>;
+export type PostgresEventBusProviderSettings = EnhancerSetting<PostgresEventBusAdapter> &
+    ToTokenDeps<Pick<PostgresEventBusAdapterSettings, "client" | "serde">> &
+    Omit<
+        PostgresEventBusAdapterSettings,
+        "client" | "serde" | "executionContext" | "transactionHooks"
+    > & {
+        /**
+         * Optional token of the execution context used to propagate values
+         * across dispatched events.
+         */
+        executionContext?: DiToken<IExecutionContext>;
 
-            /**
-             * Optional token of the transaction hooks that dispatches events
-             * after the active transaction commits.
-             */
-            transactionContext?: DiToken<ITransactionHooks>;
-        };
+        /**
+         * Optional token of the transaction hooks that dispatches events
+         * after the active transaction commits.
+         */
+        transactionContext?: DiToken<ITransactionHooks>;
+    };
 
 /**
  * @internal
@@ -79,14 +78,7 @@ export type PostgresEventBusExports = {
 export function postgresEventBusProvider(
     settings: PostgresEventBusProviderSettings,
 ): ProviderFactory<PostgresEventBusExports> {
-    const {
-        client,
-        serde,
-        executionContext,
-        transactionContext,
-        enhance,
-        ...rest
-    } = settings;
+    const { client, serde, executionContext, transactionContext, enhance, ...rest } = settings;
     const providerDeps: ToTokenDeps<PostgresEventBusProviderDeps> = {
         client,
         serde,
@@ -110,12 +102,10 @@ export function postgresEventBusProvider(
                         serde: deps.serde,
                     };
                     if (deps.executionContext != null) {
-                        adapterSettings.executionContext =
-                            deps.executionContext;
+                        adapterSettings.executionContext = deps.executionContext;
                     }
                     if (deps.transactionContext != null) {
-                        adapterSettings.transactionHooks =
-                            deps.transactionContext;
+                        adapterSettings.transactionHooks = deps.transactionContext;
                     }
                     return new PostgresEventBusAdapter(adapterSettings);
                 },

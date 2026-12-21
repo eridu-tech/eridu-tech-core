@@ -113,10 +113,7 @@ export class MongodbSamplingBreaker implements ICircuitBreakerAdapter {
     readonly #circuitBreakerPolicy: Required<SerializedSamplingBreakerSettingsEnum>;
     readonly #backoffPolicy: Required<SerializedBackoffSettingsEnum>;
     readonly #collection: Collection<MongodbCircuitBreakerEntryDocument>;
-    readonly #trxCtx: Pick<
-        ITransactionConnection<Db, ClientSession>,
-        "transaction"
-    >;
+    readonly #trxCtx: Pick<ITransactionConnection<Db, ClientSession>, "transaction">;
 
     constructor(
         circuitBreakerPolicy: Required<SerializedSamplingBreakerSettingsEnum>,
@@ -139,8 +136,7 @@ export class MongodbSamplingBreaker implements ICircuitBreakerAdapter {
     }
 
     #getUpdateStatePipeline(key: string, randomValue: number): Array<Document> {
-        const { failureThreshold, successThreshold } =
-            this.#circuitBreakerPolicy;
+        const { failureThreshold, successThreshold } = this.#circuitBreakerPolicy;
         const minimumNumberOfCalls = this.#getMinimumNumberOfCalls();
         return [
             ...resolveStoredStateStages({
@@ -148,9 +144,7 @@ export class MongodbSamplingBreaker implements ICircuitBreakerAdapter {
                 policyType: MongodbSamplingBreaker.#POLICY,
                 initialMetrics: this.#initialMetrics,
             }),
-            ...MongodbSamplingBreaker.#resolveCountingStages(
-                "$__state.metrics.samples",
-            ),
+            ...MongodbSamplingBreaker.#resolveCountingStages("$__state.metrics.samples"),
             resolveUpdateStateStage({
                 backoffPolicy: this.#backoffPolicy,
                 randomValue,
@@ -163,10 +157,7 @@ export class MongodbSamplingBreaker implements ICircuitBreakerAdapter {
                                 "$__totalFailures",
                                 {
                                     $ceil: {
-                                        $multiply: [
-                                            failureThreshold,
-                                            "$__total",
-                                        ],
+                                        $multiply: [failureThreshold, "$__total"],
                                     },
                                 },
                             ],
@@ -184,10 +175,7 @@ export class MongodbSamplingBreaker implements ICircuitBreakerAdapter {
                                         "$__totalSuccesses",
                                         {
                                             $ceil: {
-                                                $multiply: [
-                                                    successThreshold,
-                                                    "$__total",
-                                                ],
+                                                $multiply: [successThreshold, "$__total"],
                                             },
                                         },
                                     ],
@@ -244,10 +232,7 @@ export class MongodbSamplingBreaker implements ICircuitBreakerAdapter {
                             cond: {
                                 $gte: [
                                     {
-                                        $add: [
-                                            "$$sample.startedAt",
-                                            sampleTimeSpan,
-                                        ],
+                                        $add: ["$$sample.startedAt", sampleTimeSpan],
                                     },
                                     "$__windowStart",
                                 ],
@@ -273,10 +258,7 @@ export class MongodbSamplingBreaker implements ICircuitBreakerAdapter {
                             {
                                 $lte: [
                                     {
-                                        $add: [
-                                            "$__lastSample.startedAt",
-                                            sampleTimeSpan,
-                                        ],
+                                        $add: ["$__lastSample.startedAt", sampleTimeSpan],
                                     },
                                     SERVER_NOW,
                                 ],
@@ -305,10 +287,7 @@ export class MongodbSamplingBreaker implements ICircuitBreakerAdapter {
                             {
                                 $map: {
                                     input: {
-                                        $range: [
-                                            0,
-                                            { $size: "$__keptSamples" },
-                                        ],
+                                        $range: [0, { $size: "$__keptSamples" }],
                                     },
                                     as: "index",
                                     in: {
@@ -327,16 +306,10 @@ export class MongodbSamplingBreaker implements ICircuitBreakerAdapter {
                                                 ],
                                             },
                                             {
-                                                $mergeObjects: [
-                                                    "$__lastSample",
-                                                    increment,
-                                                ],
+                                                $mergeObjects: ["$__lastSample", increment],
                                             },
                                             {
-                                                $arrayElemAt: [
-                                                    "$__keptSamples",
-                                                    "$$index",
-                                                ],
+                                                $arrayElemAt: ["$__keptSamples", "$$index"],
                                             },
                                         ],
                                     },
@@ -360,10 +333,7 @@ export class MongodbSamplingBreaker implements ICircuitBreakerAdapter {
             { key },
             { session: this.#trxCtx.transaction ?? undefined },
         );
-        if (
-            document === null ||
-            document.data.type !== MongodbSamplingBreaker.#POLICY
-        ) {
+        if (document === null || document.data.type !== MongodbSamplingBreaker.#POLICY) {
             return CIRCUIT_BREAKER_STATE.CLOSED;
         }
         return document.data.state.type;
@@ -414,25 +384,17 @@ export class MongodbSamplingBreaker implements ICircuitBreakerAdapter {
     }
 
     async trackFailure(key: string): Promise<void> {
-        await this.#collection.updateOne(
-            { key },
-            this.#getTrackPipeline(key, false),
-            {
-                upsert: true,
-                session: this.#trxCtx.transaction ?? undefined,
-            },
-        );
+        await this.#collection.updateOne({ key }, this.#getTrackPipeline(key, false), {
+            upsert: true,
+            session: this.#trxCtx.transaction ?? undefined,
+        });
     }
 
     async trackSuccess(key: string): Promise<void> {
-        await this.#collection.updateOne(
-            { key },
-            this.#getTrackPipeline(key, true),
-            {
-                upsert: true,
-                session: this.#trxCtx.transaction ?? undefined,
-            },
-        );
+        await this.#collection.updateOne({ key }, this.#getTrackPipeline(key, true), {
+            upsert: true,
+            session: this.#trxCtx.transaction ?? undefined,
+        });
     }
 
     async reset(key: string): Promise<void> {

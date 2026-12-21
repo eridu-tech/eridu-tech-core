@@ -5,9 +5,7 @@
 /**
  * @internal
  */
-export class ZipIterable<TInput, TExtended> implements Iterable<
-    [TInput, TExtended]
-> {
+export class ZipIterable<TInput, TExtended> implements Iterable<[TInput, TExtended]> {
     #iterableA: Iterable<TInput>;
     #iterableB: Iterable<TExtended>;
 

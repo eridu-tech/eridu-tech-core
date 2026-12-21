@@ -25,20 +25,22 @@ import type { HttpHandlerFn, HttpHandler } from "@/http-router/contracts/_module
  * @group Implementations
  */
 export function bindHttpFactory(container: IContainer) {
-  return <TInstance extends object>(
-    token: DiToken<TInstance>,
-    method: keyof ConditionalPick<TInstance, HttpHandler>,
-  ): HttpHandlerFn => {
-    return async (...args) => {
-      const controller = container.resolveOrFail(token);
-      // oxlint-disable-next-line @typescript-eslint/no-unsafe-assignment
-      const handler = controller[method as unknown as keyof TInstance] as HttpHandler;
+    return <TInstance extends object>(
+        token: DiToken<TInstance>,
+        method: keyof ConditionalPick<TInstance, HttpHandler>,
+    ): HttpHandlerFn => {
+        return async (...args) => {
+            const controller = container.resolveOrFail(token);
+            // oxlint-disable-next-line @typescript-eslint/no-unsafe-assignment
+            const handler = controller[method as unknown as keyof TInstance] as HttpHandler;
 
-      if (!isInvocable(handler)) {
-        throw UnexpectedError.create(`Controller method "${String(method)}" is not invocable`);
-      }
+            if (!isInvocable(handler)) {
+                throw UnexpectedError.create(
+                    `Controller method "${String(method)}" is not invocable`,
+                );
+            }
 
-      return callInvocable(handler, ...args);
+            return callInvocable(handler, ...args);
+        };
     };
-  };
 }

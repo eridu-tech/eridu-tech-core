@@ -3,11 +3,11 @@ import { sharedLockAdapterTestSuite } from "eridu-tech/shared-lock/test-utilitie
 import { MemorySharedLockAdapter } from "eridu-tech/shared-lock/memory-shared-lock-adapter";
 
 describe("class: MySharedLockAdapter", () => {
-  sharedLockAdapterTestSuite({
-    createAdapter: () => new MemorySharedLockAdapter(),
-    test,
-    beforeEach,
-    expect,
-    describe,
-  });
+    sharedLockAdapterTestSuite({
+        createAdapter: () => new MemorySharedLockAdapter(),
+        test,
+        beforeEach,
+        expect,
+        describe,
+    });
 });

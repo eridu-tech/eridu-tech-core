@@ -19,9 +19,7 @@ import type { ISemaphoreAdapter } from "@/semaphore/contracts/_module-exports.js
  * IMPORT_PATH: `"eridu-tech/semaphore/plugins"`
  * @group Plugins
  */
-export function withSemaphorePrefix(
-    prefix: string,
-): PluginFn<ISemaphoreAdapter> {
+export function withSemaphorePrefix(prefix: string): PluginFn<ISemaphoreAdapter> {
     function withPrefix(key: string): string {
         return prefix + key;
     }
@@ -34,13 +32,9 @@ export function withSemaphorePrefix(
                 },
             ]);
         });
-        enhance(
-            instance,
-            "forceReleaseAll",
-            ({ args: [key, ...rest], next }) => {
-                return next([withPrefix(key), ...rest]);
-            },
-        );
+        enhance(instance, "forceReleaseAll", ({ args: [key, ...rest], next }) => {
+            return next([withPrefix(key), ...rest]);
+        });
         enhance(instance, "getState", ({ args: [key, ...rest], next }) => {
             return next([withPrefix(key), ...rest]);
         });
@@ -50,12 +44,8 @@ export function withSemaphorePrefix(
         enhance(instance, "release", ({ args: [key, ...rest], next }) => {
             return next([withPrefix(key), ...rest]);
         });
-        enhance(
-            instance,
-            "removeByPrefix",
-            ({ args: [key, ...rest], next }) => {
-                return next([withPrefix(key), ...rest]);
-            },
-        );
+        enhance(instance, "removeByPrefix", ({ args: [key, ...rest], next }) => {
+            return next([withPrefix(key), ...rest]);
+        });
     };
 }

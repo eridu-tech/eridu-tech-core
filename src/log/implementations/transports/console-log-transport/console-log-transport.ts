@@ -57,8 +57,7 @@ export class ConsoleLogTransport implements ILogTransport {
 
     log(data: LogData): void {
         const { spans, loggedAt, metadata, error, ...rest } = data;
-        const newSpans =
-            spans === undefined ? undefined : this.#spansToMilliseconds(spans);
+        const newSpans = spans === undefined ? undefined : this.#spansToMilliseconds(spans);
 
         const newData = {
             ...rest,

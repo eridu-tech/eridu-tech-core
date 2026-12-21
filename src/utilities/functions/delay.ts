@@ -11,28 +11,28 @@ import type { ITimeSpan } from "@/time-span/contracts/_module-exports.js";
  * @group Utilities
  */
 export async function delay(
-  time: ITimeSpan,
-  signal: AbortSignal = new AbortController().signal,
+    time: ITimeSpan,
+    signal: AbortSignal = new AbortController().signal,
 ): Promise<void> {
-  await new Promise<void>((resolve, reject) => {
-    if (signal.aborted) {
-      // oxlint-disable-next-line @typescript-eslint/prefer-promise-reject-errors
-      reject(signal.reason);
-      return;
-    }
+    await new Promise<void>((resolve, reject) => {
+        if (signal.aborted) {
+            // oxlint-disable-next-line @typescript-eslint/prefer-promise-reject-errors
+            reject(signal.reason);
+            return;
+        }
 
-    const timeoutId = setTimeout(() => {
-      signal.removeEventListener("abort", onAbort);
-      resolve();
-    }, TimeSpan.fromTimeSpan(time).toMilliseconds());
+        const timeoutId = setTimeout(() => {
+            signal.removeEventListener("abort", onAbort);
+            resolve();
+        }, TimeSpan.fromTimeSpan(time).toMilliseconds());
 
-    function onAbort(): void {
-      clearTimeout(timeoutId);
-      // oxlint-disable-next-line @typescript-eslint/prefer-promise-reject-errors
-      reject(signal.reason);
-    }
-    signal.addEventListener("abort", onAbort, {
-      once: true,
+        function onAbort(): void {
+            clearTimeout(timeoutId);
+            // oxlint-disable-next-line @typescript-eslint/prefer-promise-reject-errors
+            reject(signal.reason);
+        }
+        signal.addEventListener("abort", onAbort, {
+            once: true,
+        });
     });
-  });
 }

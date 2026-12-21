@@ -2,10 +2,7 @@
  * @module Utilities
  */
 
-import {
-    isInvocable,
-    resolveInvocable,
-} from "@/utilities/functions/invocable.js";
+import { isInvocable, resolveInvocable } from "@/utilities/functions/invocable.js";
 
 import type { Invocable } from "@/utilities/functions/invocable.js";
 import type { Promisable } from "@/utilities/types/promisable.type.js";
@@ -33,18 +30,14 @@ export type AsyncLazyable<TValue> = TValue | AsyncLazy<TValue>;
 /**
  * @internal
  */
-export function isLazy<TValue>(
-    lazyable: Lazyable<TValue>,
-): lazyable is Lazy<TValue> {
+export function isLazy<TValue>(lazyable: Lazyable<TValue>): lazyable is Lazy<TValue> {
     return isInvocable(lazyable);
 }
 
 /**
  * @internal
  */
-export function isPromiseLike<TValue>(
-    value: unknown,
-): value is PromiseLike<TValue> {
+export function isPromiseLike<TValue>(value: unknown): value is PromiseLike<TValue> {
     return (
         typeof value === "object" &&
         value !== null &&

@@ -20,8 +20,6 @@ export class TakeIterable<TInput> implements Iterable<TInput> {
         if (this.#limit < 0) {
             this.#limit = this.#collection.size() + this.#limit;
         }
-        yield* this.#collection.takeWhile(
-            (_item, index) => index < this.#limit,
-        );
+        yield* this.#collection.takeWhile((_item, index) => index < this.#limit);
     }
 }

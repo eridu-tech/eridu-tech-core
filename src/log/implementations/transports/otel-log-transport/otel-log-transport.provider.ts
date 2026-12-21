@@ -4,10 +4,7 @@
 
 import { OtelLogTransport } from "@/log/implementations/transports/otel-log-transport/otel-log-transport.js";
 
-import type {
-    EnhancerSetting,
-    ProviderFactory,
-} from "@/di/contracts/_module-exports.js";
+import type { EnhancerSetting, ProviderFactory } from "@/di/contracts/_module-exports.js";
 import type { OtelLogTransportSettings } from "@/log/implementations/transports/otel-log-transport/otel-log-transport.js";
 
 /**
@@ -16,8 +13,8 @@ import type { OtelLogTransportSettings } from "@/log/implementations/transports/
  * IMPORT_PATH: `"eridu-tech/log/otel-log-transport"`
  * @group Transports
  */
-export type OtelLogTransportProviderSettings =
-    EnhancerSetting<OtelLogTransport> & OtelLogTransportSettings;
+export type OtelLogTransportProviderSettings = EnhancerSetting<OtelLogTransport> &
+    OtelLogTransportSettings;
 
 /**
  * The tokens exposed by {@link otelLogTransportProvider}.

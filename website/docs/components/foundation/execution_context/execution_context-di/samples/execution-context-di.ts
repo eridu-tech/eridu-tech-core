@@ -1,15 +1,11 @@
 import { genericToken, LIFETIME } from "eridu-tech/di/contracts";
-import {
-    ExecutionContext,
-    ProxyExecutionContext,
-} from "eridu-tech/execution-context";
+import { ExecutionContext, ProxyExecutionContext } from "eridu-tech/execution-context";
 import { AlsExecutionContextAdapter } from "eridu-tech/execution-context/als-execution-context-adapter";
 import { container } from "./container.js";
 
 import type { IExecutionContext } from "eridu-tech/execution-context/contracts";
 
-const executionContextToken =
-    genericToken<IExecutionContext>("executionContext");
+const executionContextToken = genericToken<IExecutionContext>("executionContext");
 
 container.registerFactory({
     token: executionContextToken,

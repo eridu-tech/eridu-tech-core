@@ -18,9 +18,7 @@ import type { ProxySharedLockFactoryResolverSettings } from "@/shared-lock/imple
 export class ProxySharedLockFactory<
     TAdapters extends string = string,
 > implements ISharedLockFactory {
-    readonly #settings: Required<
-        ProxySharedLockFactoryResolverSettings<TAdapters>
-    >;
+    readonly #settings: Required<ProxySharedLockFactoryResolverSettings<TAdapters>>;
     readonly #adapterName: TAdapters | undefined;
 
     constructor(
@@ -31,10 +29,7 @@ export class ProxySharedLockFactory<
         this.#adapterName = adapterName;
     }
 
-    create(
-        key: string,
-        settings: SharedLockFactoryCreateSettings,
-    ): ISharedLock {
+    create(key: string, settings: SharedLockFactoryCreateSettings): ISharedLock {
         const {
             lockId = callInvocable(this.#settings.createLockId),
             ttl = this.#settings.defaultTtl,

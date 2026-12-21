@@ -23,10 +23,7 @@ export class FsKeyPathMapper {
     toPath(key: string): string {
         return key
             .split(this.#delimiter)
-            .map(
-                (segment) =>
-                    `${FsKeyPathMapper.#pathDirPrefix}${this.#codec.encode(segment)}`,
-            )
+            .map((segment) => `${FsKeyPathMapper.#pathDirPrefix}${this.#codec.encode(segment)}`)
             .map((segment, index, { length }) => {
                 const isLast = index === length - 1;
                 if (isLast) {
@@ -48,19 +45,14 @@ export class FsKeyPathMapper {
             .split(this.#delimiter)
             .map((segment) => {
                 if (segment.startsWith(FsKeyPathMapper.#pathDirPrefix)) {
-                    return this.#codec.decode(
-                        segment.slice(FsKeyPathMapper.#pathDirPrefix.length),
-                    );
+                    return this.#codec.decode(segment.slice(FsKeyPathMapper.#pathDirPrefix.length));
                 }
 
                 return segment;
             })
             .filter(
                 (segment) =>
-                    ![
-                        FsKeyPathMapper.#nestedDir,
-                        FsKeyPathMapper.#keysDir,
-                    ].includes(segment),
+                    ![FsKeyPathMapper.#nestedDir, FsKeyPathMapper.#keysDir].includes(segment),
             )
             .join(this.#delimiter);
     }

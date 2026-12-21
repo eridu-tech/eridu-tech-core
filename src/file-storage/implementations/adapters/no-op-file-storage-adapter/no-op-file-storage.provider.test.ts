@@ -6,29 +6,29 @@ import { NoOpFileStorageAdapter } from "@/file-storage/implementations/adapters/
 import { noOpFileStorageProvider } from "@/file-storage/implementations/adapters/no-op-file-storage-adapter/no-op-file-storage.provider.js";
 
 describe(
-  "function: noOpFileStorageProvider",
-  { tags: ["Memory", "Implementations", "FileStorage"] },
-  () => {
-    let container: Container;
+    "function: noOpFileStorageProvider",
+    { tags: ["Memory", "Implementations", "FileStorage"] },
+    () => {
+        let container: Container;
 
-    beforeEach(() => {
-      container = new Container({
-        adapter: new EagerContainerAdapter(),
-      });
-    });
+        beforeEach(() => {
+            container = new Container({
+                adapter: new EagerContainerAdapter(),
+            });
+        });
 
-    test("Should register and resolve a no-op file storage adapter", async () => {
-      const { noOpFileStorage } = container.registerProvider(noOpFileStorageProvider());
+        test("Should register and resolve a no-op file storage adapter", async () => {
+            const { noOpFileStorage } = container.registerProvider(noOpFileStorageProvider());
 
-      await container.init();
+            await container.init();
 
-      const adapter = container.resolveOrFail(noOpFileStorage);
+            const adapter = container.resolveOrFail(noOpFileStorage);
 
-      expect(adapter).toBeInstanceOf(NoOpFileStorageAdapter);
-      expect(await adapter.exists("key")).toBe(false);
-      expect(await adapter.getPublicUrl("key")).toBe("");
+            expect(adapter).toBeInstanceOf(NoOpFileStorageAdapter);
+            expect(await adapter.exists("key")).toBe(false);
+            expect(await adapter.getPublicUrl("key")).toBe("");
 
-      await container.deInit();
-    });
-  },
+            await container.deInit();
+        });
+    },
 );

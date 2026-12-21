@@ -8,260 +8,264 @@ import { withPluginFactory } from "@/middleware/implementations/with-plugin-fact
 import { createFileAdapterContent, createStream } from "@/test-utilities/functions/_module.js";
 
 import type {
-  ISignedFileStorageAdapter,
-  WritableFileAdapterContent,
+    ISignedFileStorageAdapter,
+    WritableFileAdapterContent,
 } from "@/file-storage/contracts/_module-exports.js";
 
 describe(
-  "function: withFileStorageInferContentTypeOnWrite",
-  { tags: ["Memory", "Plugins", "Implementations", "FileStorage"] },
-  () => {
-    const adapter = new NoOpFileStorageAdapter();
-    const withPlugin = withPluginFactory(enhanceFactory(useFactory()));
+    "function: withFileStorageInferContentTypeOnWrite",
+    { tags: ["Memory", "Plugins", "Implementations", "FileStorage"] },
+    () => {
+        const adapter = new NoOpFileStorageAdapter();
+        const withPlugin = withPluginFactory(enhanceFactory(useFactory()));
 
-    beforeEach(() => {
-      vi.restoreAllMocks();
-      vi.clearAllMocks();
-    });
-    describe("method: getSignedDownloadUrl", () => {
-      test("Should infer the content type from the file key extension", async () => {
-        const spy = vi.spyOn(adapter, "getSignedDownloadUrl");
-
-        const enhanced = withPlugin(adapter, withFileStorageInferContentTypeOnWrite());
-
-        await enhanced.getSignedDownloadUrl("folder/file.txt", {
-          expirationInSeconds: 3600,
-          contentType: "application/octet-stream",
-          contentDisposition: null,
+        beforeEach(() => {
+            vi.restoreAllMocks();
+            vi.clearAllMocks();
         });
+        describe("method: getSignedDownloadUrl", () => {
+            test("Should infer the content type from the file key extension", async () => {
+                const spy = vi.spyOn(adapter, "getSignedDownloadUrl");
 
-        expect(spy).toHaveBeenCalledExactlyOnceWith<
-          Parameters<ISignedFileStorageAdapter["getSignedDownloadUrl"]>
-        >("folder/file.txt", {
-          expirationInSeconds: 3600,
-          contentType: "text/plain",
-          contentDisposition: null,
+                const enhanced = withPlugin(adapter, withFileStorageInferContentTypeOnWrite());
+
+                await enhanced.getSignedDownloadUrl("folder/file.txt", {
+                    expirationInSeconds: 3600,
+                    contentType: "application/octet-stream",
+                    contentDisposition: null,
+                });
+
+                expect(spy).toHaveBeenCalledExactlyOnceWith<
+                    Parameters<ISignedFileStorageAdapter["getSignedDownloadUrl"]>
+                >("folder/file.txt", {
+                    expirationInSeconds: 3600,
+                    contentType: "text/plain",
+                    contentDisposition: null,
+                });
+            });
+            test("Should keep a null content type", async () => {
+                const spy = vi.spyOn(adapter, "getSignedDownloadUrl");
+
+                const enhanced = withPlugin(adapter, withFileStorageInferContentTypeOnWrite());
+
+                await enhanced.getSignedDownloadUrl("folder/file.txt", {
+                    expirationInSeconds: 3600,
+                    contentType: null,
+                    contentDisposition: null,
+                });
+
+                expect(spy).toHaveBeenCalledExactlyOnceWith<
+                    Parameters<ISignedFileStorageAdapter["getSignedDownloadUrl"]>
+                >("folder/file.txt", {
+                    expirationInSeconds: 3600,
+                    contentType: null,
+                    contentDisposition: null,
+                });
+            });
+            test("Should keep the provided content type when the extension is unknown", async () => {
+                const spy = vi.spyOn(adapter, "getSignedDownloadUrl");
+
+                const enhanced = withPlugin(adapter, withFileStorageInferContentTypeOnWrite());
+
+                await enhanced.getSignedDownloadUrl("folder/file.unknownExtension", {
+                    expirationInSeconds: 3600,
+                    contentType: "application/octet-stream",
+                    contentDisposition: null,
+                });
+
+                expect(spy).toHaveBeenCalledExactlyOnceWith<
+                    Parameters<ISignedFileStorageAdapter["getSignedDownloadUrl"]>
+                >("folder/file.unknownExtension", {
+                    expirationInSeconds: 3600,
+                    contentType: "application/octet-stream",
+                    contentDisposition: null,
+                });
+            });
+            test("Should not infer the content type when inference is disabled", async () => {
+                const spy = vi.spyOn(adapter, "getSignedDownloadUrl");
+
+                const enhanced = withPlugin(
+                    adapter,
+                    withFileStorageInferContentTypeOnWrite({
+                        inferSignedDownloadUrl: false,
+                    }),
+                );
+
+                await enhanced.getSignedDownloadUrl("folder/file.txt", {
+                    expirationInSeconds: 3600,
+                    contentType: "application/octet-stream",
+                    contentDisposition: null,
+                });
+
+                expect(spy).toHaveBeenCalledExactlyOnceWith<
+                    Parameters<ISignedFileStorageAdapter["getSignedDownloadUrl"]>
+                >("folder/file.txt", {
+                    expirationInSeconds: 3600,
+                    contentType: "application/octet-stream",
+                    contentDisposition: null,
+                });
+            });
         });
-      });
-      test("Should keep a null content type", async () => {
-        const spy = vi.spyOn(adapter, "getSignedDownloadUrl");
+        describe("method: getSignedUploadUrl", () => {
+            test("Should infer the content type from the file key extension", async () => {
+                const spy = vi.spyOn(adapter, "getSignedUploadUrl");
 
-        const enhanced = withPlugin(adapter, withFileStorageInferContentTypeOnWrite());
+                const enhanced = withPlugin(adapter, withFileStorageInferContentTypeOnWrite());
 
-        await enhanced.getSignedDownloadUrl("folder/file.txt", {
-          expirationInSeconds: 3600,
-          contentType: null,
-          contentDisposition: null,
+                await enhanced.getSignedUploadUrl("folder/file.txt", {
+                    expirationInSeconds: 3600,
+                    contentType: "application/octet-stream",
+                });
+
+                expect(spy).toHaveBeenCalledExactlyOnceWith<
+                    Parameters<ISignedFileStorageAdapter["getSignedUploadUrl"]>
+                >("folder/file.txt", {
+                    expirationInSeconds: 3600,
+                    contentType: "text/plain",
+                });
+            });
+            test("Should keep a null content type", async () => {
+                const spy = vi.spyOn(adapter, "getSignedUploadUrl");
+
+                const enhanced = withPlugin(adapter, withFileStorageInferContentTypeOnWrite());
+
+                await enhanced.getSignedUploadUrl("folder/file.txt", {
+                    expirationInSeconds: 3600,
+                    contentType: null,
+                });
+
+                expect(spy).toHaveBeenCalledExactlyOnceWith<
+                    Parameters<ISignedFileStorageAdapter["getSignedUploadUrl"]>
+                >("folder/file.txt", {
+                    expirationInSeconds: 3600,
+                    contentType: null,
+                });
+            });
+            test("Should keep the provided content type when the extension is unknown", async () => {
+                const spy = vi.spyOn(adapter, "getSignedUploadUrl");
+
+                const enhanced = withPlugin(adapter, withFileStorageInferContentTypeOnWrite());
+
+                await enhanced.getSignedUploadUrl("folder/file.unknownExtension", {
+                    expirationInSeconds: 3600,
+                    contentType: "application/octet-stream",
+                });
+
+                expect(spy).toHaveBeenCalledExactlyOnceWith<
+                    Parameters<ISignedFileStorageAdapter["getSignedUploadUrl"]>
+                >("folder/file.unknownExtension", {
+                    expirationInSeconds: 3600,
+                    contentType: "application/octet-stream",
+                });
+            });
+            test("Should not infer the content type when inference is disabled", async () => {
+                const spy = vi.spyOn(adapter, "getSignedUploadUrl");
+
+                const enhanced = withPlugin(
+                    adapter,
+                    withFileStorageInferContentTypeOnWrite({
+                        inferSignedUploadUrl: false,
+                    }),
+                );
+
+                await enhanced.getSignedUploadUrl("folder/file.txt", {
+                    expirationInSeconds: 3600,
+                    contentType: "application/octet-stream",
+                });
+
+                expect(spy).toHaveBeenCalledExactlyOnceWith<
+                    Parameters<ISignedFileStorageAdapter["getSignedUploadUrl"]>
+                >("folder/file.txt", {
+                    expirationInSeconds: 3600,
+                    contentType: "application/octet-stream",
+                });
+            });
         });
+        describe("method: put", () => {
+            test("Should infer the content type from the file key extension", async () => {
+                const spy = vi.spyOn(adapter, "put");
 
-        expect(spy).toHaveBeenCalledExactlyOnceWith<
-          Parameters<ISignedFileStorageAdapter["getSignedDownloadUrl"]>
-        >("folder/file.txt", {
-          expirationInSeconds: 3600,
-          contentType: null,
-          contentDisposition: null,
+                const content: WritableFileAdapterContent = createFileAdapterContent(
+                    new Uint8Array(),
+                    {
+                        contentType: "application/octet-stream",
+                    },
+                );
+                const enhanced = withPlugin(adapter, withFileStorageInferContentTypeOnWrite());
+
+                await enhanced.put("folder/file.txt", content);
+
+                expect(spy).toHaveBeenCalledExactlyOnceWith<
+                    Parameters<ISignedFileStorageAdapter["put"]>
+                >("folder/file.txt", {
+                    ...content,
+                    contentType: "text/plain",
+                });
+            });
+            test("Should keep the provided content type when the extension is unknown", async () => {
+                const spy = vi.spyOn(adapter, "put");
+
+                const content: WritableFileAdapterContent = createFileAdapterContent(
+                    new Uint8Array(),
+                    {
+                        contentType: "application/octet-stream",
+                    },
+                );
+                const enhanced = withPlugin(adapter, withFileStorageInferContentTypeOnWrite());
+
+                await enhanced.put("folder/file.unknownExtension", content);
+
+                expect(spy).toHaveBeenCalledExactlyOnceWith<
+                    Parameters<ISignedFileStorageAdapter["put"]>
+                >("folder/file.unknownExtension", content);
+            });
         });
-      });
-      test("Should keep the provided content type when the extension is unknown", async () => {
-        const spy = vi.spyOn(adapter, "getSignedDownloadUrl");
+        describe("method: putStream", () => {
+            test("Should infer the content type from the file key extension", async () => {
+                const spy = vi.spyOn(adapter, "putStream");
 
-        const enhanced = withPlugin(adapter, withFileStorageInferContentTypeOnWrite());
+                const enhanced = withPlugin(adapter, withFileStorageInferContentTypeOnWrite());
 
-        await enhanced.getSignedDownloadUrl("folder/file.unknownExtension", {
-          expirationInSeconds: 3600,
-          contentType: "application/octet-stream",
-          contentDisposition: null,
+                const stream = createStream();
+                const content = {
+                    data: stream,
+                    fileSizeInBytes: null,
+                    contentType: "application/octet-stream",
+                    contentLanguage: null,
+                    contentEncoding: null,
+                    contentDisposition: null,
+                    cacheControl: null,
+                };
+                await enhanced.putStream("folder/file.txt", content);
+
+                expect(spy).toHaveBeenCalledExactlyOnceWith<
+                    Parameters<ISignedFileStorageAdapter["putStream"]>
+                >("folder/file.txt", {
+                    ...content,
+                    contentType: "text/plain",
+                });
+            });
+            test("Should keep the provided content type when the extension is unknown", async () => {
+                const spy = vi.spyOn(adapter, "putStream");
+
+                const enhanced = withPlugin(adapter, withFileStorageInferContentTypeOnWrite());
+
+                const stream = createStream();
+                const content = {
+                    data: stream,
+                    fileSizeInBytes: null,
+                    contentType: "application/octet-stream",
+                    contentLanguage: null,
+                    contentEncoding: null,
+                    contentDisposition: null,
+                    cacheControl: null,
+                };
+                await enhanced.putStream("folder/file.unknownExtension", content);
+
+                expect(spy).toHaveBeenCalledExactlyOnceWith<
+                    Parameters<ISignedFileStorageAdapter["putStream"]>
+                >("folder/file.unknownExtension", content);
+            });
         });
-
-        expect(spy).toHaveBeenCalledExactlyOnceWith<
-          Parameters<ISignedFileStorageAdapter["getSignedDownloadUrl"]>
-        >("folder/file.unknownExtension", {
-          expirationInSeconds: 3600,
-          contentType: "application/octet-stream",
-          contentDisposition: null,
-        });
-      });
-      test("Should not infer the content type when inference is disabled", async () => {
-        const spy = vi.spyOn(adapter, "getSignedDownloadUrl");
-
-        const enhanced = withPlugin(
-          adapter,
-          withFileStorageInferContentTypeOnWrite({
-            inferSignedDownloadUrl: false,
-          }),
-        );
-
-        await enhanced.getSignedDownloadUrl("folder/file.txt", {
-          expirationInSeconds: 3600,
-          contentType: "application/octet-stream",
-          contentDisposition: null,
-        });
-
-        expect(spy).toHaveBeenCalledExactlyOnceWith<
-          Parameters<ISignedFileStorageAdapter["getSignedDownloadUrl"]>
-        >("folder/file.txt", {
-          expirationInSeconds: 3600,
-          contentType: "application/octet-stream",
-          contentDisposition: null,
-        });
-      });
-    });
-    describe("method: getSignedUploadUrl", () => {
-      test("Should infer the content type from the file key extension", async () => {
-        const spy = vi.spyOn(adapter, "getSignedUploadUrl");
-
-        const enhanced = withPlugin(adapter, withFileStorageInferContentTypeOnWrite());
-
-        await enhanced.getSignedUploadUrl("folder/file.txt", {
-          expirationInSeconds: 3600,
-          contentType: "application/octet-stream",
-        });
-
-        expect(spy).toHaveBeenCalledExactlyOnceWith<
-          Parameters<ISignedFileStorageAdapter["getSignedUploadUrl"]>
-        >("folder/file.txt", {
-          expirationInSeconds: 3600,
-          contentType: "text/plain",
-        });
-      });
-      test("Should keep a null content type", async () => {
-        const spy = vi.spyOn(adapter, "getSignedUploadUrl");
-
-        const enhanced = withPlugin(adapter, withFileStorageInferContentTypeOnWrite());
-
-        await enhanced.getSignedUploadUrl("folder/file.txt", {
-          expirationInSeconds: 3600,
-          contentType: null,
-        });
-
-        expect(spy).toHaveBeenCalledExactlyOnceWith<
-          Parameters<ISignedFileStorageAdapter["getSignedUploadUrl"]>
-        >("folder/file.txt", {
-          expirationInSeconds: 3600,
-          contentType: null,
-        });
-      });
-      test("Should keep the provided content type when the extension is unknown", async () => {
-        const spy = vi.spyOn(adapter, "getSignedUploadUrl");
-
-        const enhanced = withPlugin(adapter, withFileStorageInferContentTypeOnWrite());
-
-        await enhanced.getSignedUploadUrl("folder/file.unknownExtension", {
-          expirationInSeconds: 3600,
-          contentType: "application/octet-stream",
-        });
-
-        expect(spy).toHaveBeenCalledExactlyOnceWith<
-          Parameters<ISignedFileStorageAdapter["getSignedUploadUrl"]>
-        >("folder/file.unknownExtension", {
-          expirationInSeconds: 3600,
-          contentType: "application/octet-stream",
-        });
-      });
-      test("Should not infer the content type when inference is disabled", async () => {
-        const spy = vi.spyOn(adapter, "getSignedUploadUrl");
-
-        const enhanced = withPlugin(
-          adapter,
-          withFileStorageInferContentTypeOnWrite({
-            inferSignedUploadUrl: false,
-          }),
-        );
-
-        await enhanced.getSignedUploadUrl("folder/file.txt", {
-          expirationInSeconds: 3600,
-          contentType: "application/octet-stream",
-        });
-
-        expect(spy).toHaveBeenCalledExactlyOnceWith<
-          Parameters<ISignedFileStorageAdapter["getSignedUploadUrl"]>
-        >("folder/file.txt", {
-          expirationInSeconds: 3600,
-          contentType: "application/octet-stream",
-        });
-      });
-    });
-    describe("method: put", () => {
-      test("Should infer the content type from the file key extension", async () => {
-        const spy = vi.spyOn(adapter, "put");
-
-        const content: WritableFileAdapterContent = createFileAdapterContent(new Uint8Array(), {
-          contentType: "application/octet-stream",
-        });
-        const enhanced = withPlugin(adapter, withFileStorageInferContentTypeOnWrite());
-
-        await enhanced.put("folder/file.txt", content);
-
-        expect(spy).toHaveBeenCalledExactlyOnceWith<Parameters<ISignedFileStorageAdapter["put"]>>(
-          "folder/file.txt",
-          {
-            ...content,
-            contentType: "text/plain",
-          },
-        );
-      });
-      test("Should keep the provided content type when the extension is unknown", async () => {
-        const spy = vi.spyOn(adapter, "put");
-
-        const content: WritableFileAdapterContent = createFileAdapterContent(new Uint8Array(), {
-          contentType: "application/octet-stream",
-        });
-        const enhanced = withPlugin(adapter, withFileStorageInferContentTypeOnWrite());
-
-        await enhanced.put("folder/file.unknownExtension", content);
-
-        expect(spy).toHaveBeenCalledExactlyOnceWith<Parameters<ISignedFileStorageAdapter["put"]>>(
-          "folder/file.unknownExtension",
-          content,
-        );
-      });
-    });
-    describe("method: putStream", () => {
-      test("Should infer the content type from the file key extension", async () => {
-        const spy = vi.spyOn(adapter, "putStream");
-
-        const enhanced = withPlugin(adapter, withFileStorageInferContentTypeOnWrite());
-
-        const stream = createStream();
-        const content = {
-          data: stream,
-          fileSizeInBytes: null,
-          contentType: "application/octet-stream",
-          contentLanguage: null,
-          contentEncoding: null,
-          contentDisposition: null,
-          cacheControl: null,
-        };
-        await enhanced.putStream("folder/file.txt", content);
-
-        expect(spy).toHaveBeenCalledExactlyOnceWith<
-          Parameters<ISignedFileStorageAdapter["putStream"]>
-        >("folder/file.txt", {
-          ...content,
-          contentType: "text/plain",
-        });
-      });
-      test("Should keep the provided content type when the extension is unknown", async () => {
-        const spy = vi.spyOn(adapter, "putStream");
-
-        const enhanced = withPlugin(adapter, withFileStorageInferContentTypeOnWrite());
-
-        const stream = createStream();
-        const content = {
-          data: stream,
-          fileSizeInBytes: null,
-          contentType: "application/octet-stream",
-          contentLanguage: null,
-          contentEncoding: null,
-          contentDisposition: null,
-          cacheControl: null,
-        };
-        await enhanced.putStream("folder/file.unknownExtension", content);
-
-        expect(spy).toHaveBeenCalledExactlyOnceWith<
-          Parameters<ISignedFileStorageAdapter["putStream"]>
-        >("folder/file.unknownExtension", content);
-      });
-    });
-  },
+    },
 );

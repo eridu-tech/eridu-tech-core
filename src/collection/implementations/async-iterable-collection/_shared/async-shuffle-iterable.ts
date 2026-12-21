@@ -11,10 +11,7 @@ export class AsyncShuffleIterable<TInput> implements AsyncIterable<TInput> {
     #collection: IAsyncCollection<TInput>;
     readonly #mathRandom: () => number;
 
-    constructor(
-        collection: IAsyncCollection<TInput>,
-        mathRandom: () => number,
-    ) {
+    constructor(collection: IAsyncCollection<TInput>, mathRandom: () => number) {
         this.#collection = collection;
         this.#mathRandom = mathRandom;
     }

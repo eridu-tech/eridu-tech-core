@@ -13,9 +13,7 @@ export type InternalSerdeIdentifiable = {
 /**
  * @internal
  */
-export function isInternalSerdeIdentifiable(
-    value: unknown,
-): value is InternalSerdeIdentifiable {
+export function isInternalSerdeIdentifiable(value: unknown): value is InternalSerdeIdentifiable {
     return (
         typeof value === "object" &&
         value !== null &&

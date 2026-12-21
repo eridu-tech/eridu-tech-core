@@ -7,42 +7,42 @@ import { EagerContainerAdapter } from "@/di/implementations/adapters/eager-conta
 import { Container } from "@/di/implementations/derivables/_module-exports.js";
 
 describe(
-  "function: circuitBreakerFactoryResolverProvider",
-  { tags: ["Memory", "Derivables", "CircuitBreaker"] },
-  () => {
-    let container: Container;
+    "function: circuitBreakerFactoryResolverProvider",
+    { tags: ["Memory", "Derivables", "CircuitBreaker"] },
+    () => {
+        let container: Container;
 
-    beforeEach(() => {
-      container = new Container({
-        adapter: new EagerContainerAdapter(),
-      });
-    });
+        beforeEach(() => {
+            container = new Container({
+                adapter: new EagerContainerAdapter(),
+            });
+        });
 
-    test("Should register and initialize a resolver from tokenized adapters", async () => {
-      const adapterToken = container.registerValue({
-        label: "primaryAdapter",
-        value: new NoOpCircuitBreakerAdapter(),
-      });
-      const { circuitBreakerFactoryResolver } = container.registerProvider(
-        circuitBreakerFactoryResolverProvider({
-          adapters: {
-            primary: adapterToken,
-          },
-          defaultAdapter: "primary",
-        }),
-      );
+        test("Should register and initialize a resolver from tokenized adapters", async () => {
+            const adapterToken = container.registerValue({
+                label: "primaryAdapter",
+                value: new NoOpCircuitBreakerAdapter(),
+            });
+            const { circuitBreakerFactoryResolver } = container.registerProvider(
+                circuitBreakerFactoryResolverProvider({
+                    adapters: {
+                        primary: adapterToken,
+                    },
+                    defaultAdapter: "primary",
+                }),
+            );
 
-      await container.init();
+            await container.init();
 
-      const resolver = container.resolveOrFail(circuitBreakerFactoryResolver);
+            const resolver = container.resolveOrFail(circuitBreakerFactoryResolver);
 
-      expect(resolver).toBeInstanceOf(CircuitBreakerFactoryResolver);
+            expect(resolver).toBeInstanceOf(CircuitBreakerFactoryResolver);
 
-      const factory = resolver.use();
+            const factory = resolver.use();
 
-      expect(factory).toBeDefined();
+            expect(factory).toBeDefined();
 
-      await container.deInit();
-    });
-  },
+            await container.deInit();
+        });
+    },
 );

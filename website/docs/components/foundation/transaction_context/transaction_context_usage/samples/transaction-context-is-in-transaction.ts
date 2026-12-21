@@ -1,10 +1,7 @@
 import { transactionContext } from "./transaction-context-initial-config.js";
 
 async function createUser(userId: string): Promise<void> {
-    await transactionContext.current
-        .insertInto("users")
-        .values({ id: userId })
-        .execute();
+    await transactionContext.current.insertInto("users").values({ id: userId }).execute();
 }
 
 async function notify(userId: string): Promise<void> {

@@ -10,9 +10,7 @@ function availableAdaptersHint(availableAdapters: Array<string>): string {
     if (availableAdapters.length === 0) {
         return " No adapters are registered.";
     }
-    return ` Available adapters: ${availableAdapters
-        .map((adapter) => `"${adapter}"`)
-        .join(", ")}.`;
+    return ` Available adapters: ${availableAdapters.map((adapter) => `"${adapter}"`).join(", ")}.`;
 }
 
 /**

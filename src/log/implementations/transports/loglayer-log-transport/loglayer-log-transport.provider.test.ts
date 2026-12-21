@@ -4,48 +4,48 @@ import { EagerContainerAdapter } from "@/di/implementations/adapters/eager-conta
 import { Container } from "@/di/implementations/derivables/_module-exports.js";
 import { LOG_LEVEL } from "@/log/contracts/_module-exports.js";
 import {
-  LogLayerLogTransport,
-  loglayerLogTransportProvider,
+    LogLayerLogTransport,
+    loglayerLogTransportProvider,
 } from "@/log/implementations/transports/loglayer-log-transport/_module-exports.js";
 
 import type { LogLayer } from "loglayer";
 
 describe(
-  "function: loglayerLogTransportProvider",
-  { tags: ["Memory", "Implementations", "Log"] },
-  () => {
-    let container: Container;
+    "function: loglayerLogTransportProvider",
+    { tags: ["Memory", "Implementations", "Log"] },
+    () => {
+        let container: Container;
 
-    beforeEach(() => {
-      container = new Container({
-        adapter: new EagerContainerAdapter(),
-      });
-    });
+        beforeEach(() => {
+            container = new Container({
+                adapter: new EagerContainerAdapter(),
+            });
+        });
 
-    test("Should register and resolve a LogLayer log transport", async () => {
-      const raw = vi.fn();
-      const log = { raw } as unknown as LogLayer;
-      const logToken = container.registerValue({
-        label: "log",
-        value: log,
-      });
-      const { loglayerLogTransport } = container.registerProvider(
-        loglayerLogTransportProvider({ log: logToken }),
-      );
+        test("Should register and resolve a LogLayer log transport", async () => {
+            const raw = vi.fn();
+            const log = { raw } as unknown as LogLayer;
+            const logToken = container.registerValue({
+                label: "log",
+                value: log,
+            });
+            const { loglayerLogTransport } = container.registerProvider(
+                loglayerLogTransportProvider({ log: logToken }),
+            );
 
-      await container.init();
+            await container.init();
 
-      const transport = container.resolveOrFail(loglayerLogTransport);
-      transport.log({
-        level: LOG_LEVEL.INFO,
-        loggedAt: Date.now(),
-        messages: ["hello"],
-      });
+            const transport = container.resolveOrFail(loglayerLogTransport);
+            transport.log({
+                level: LOG_LEVEL.INFO,
+                loggedAt: Date.now(),
+                messages: ["hello"],
+            });
 
-      expect(transport).toBeInstanceOf(LogLayerLogTransport);
-      expect(raw).toHaveBeenCalledTimes(1);
+            expect(transport).toBeInstanceOf(LogLayerLogTransport);
+            expect(raw).toHaveBeenCalledTimes(1);
 
-      await container.deInit();
-    });
-  },
+            await container.deInit();
+        });
+    },
 );

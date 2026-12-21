@@ -101,5 +101,4 @@ export type ILockAcquiredState = {
  * IMPORT_PATH: `"eridu-tech/lock/contracts"`
  * @group Contracts
  */
-export type ILockState =
-    ILockUnavailableState | ILockAcquiredState | ILockExpiredState;
+export type ILockState = ILockUnavailableState | ILockAcquiredState | ILockExpiredState;

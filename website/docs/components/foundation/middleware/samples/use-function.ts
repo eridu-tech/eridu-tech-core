@@ -1,8 +1,5 @@
 import { use } from "eridu-tech/middleware";
-import {
-    type MiddlewareArgs,
-    type MiddlewareFn,
-} from "eridu-tech/middleware/contracts";
+import { type MiddlewareArgs, type MiddlewareFn } from "eridu-tech/middleware/contracts";
 
 const originalFn = (name: string, age: number): string => {
     return `${name} is ${age} years old`;

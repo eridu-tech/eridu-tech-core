@@ -4,10 +4,7 @@
 
 import { ExecutionContext } from "@/execution-context/implementations/derivables/execution-context/execution-context.js";
 
-import type {
-    EnhancerSetting,
-    ProviderFactory,
-} from "@/di/contracts/_module-exports.js";
+import type { EnhancerSetting, ProviderFactory } from "@/di/contracts/_module-exports.js";
 import type {
     IContext,
     IExecutionContextAdapter,
@@ -19,13 +16,12 @@ import type {
  * IMPORT_PATH: `"eridu-tech/execution-context"`
  * @group Derivables
  */
-export type ExecutionContextProviderSettings =
-    EnhancerSetting<ExecutionContext> & {
-        /**
-         * Adapter that stores and manages context values.
-         */
-        adapter: IExecutionContextAdapter<IContext>;
-    };
+export type ExecutionContextProviderSettings = EnhancerSetting<ExecutionContext> & {
+    /**
+     * Adapter that stores and manages context values.
+     */
+    adapter: IExecutionContextAdapter<IContext>;
+};
 
 /**
  * Tokens exposed by {@link executionContextProvider}.

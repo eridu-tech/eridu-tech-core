@@ -1,11 +1,7 @@
 import { ExecutionContext } from "eridu-tech/execution-context";
 import { AlsExecutionContextAdapter } from "eridu-tech/execution-context/als-execution-context-adapter";
 // src/index.ts
-import {
-    HttpRes,
-    HttpRouter,
-    defaultHttpRouterAdapter,
-} from "eridu-tech/http-router";
+import { HttpRes, HttpRouter, defaultHttpRouterAdapter } from "eridu-tech/http-router";
 import { serve } from "@hono/node-server";
 
 const router = new HttpRouter({
@@ -20,12 +16,7 @@ router.endpoint({
     handler: (args) => {
         const { name } = args.req.params();
         return HttpRes.text(
-            [
-                `METHOD: ${args.req.method},`,
-                "Hello from Next.js",
-                name ?? "",
-                "!",
-            ]
+            [`METHOD: ${args.req.method},`, "Hello from Next.js", name ?? "", "!"]
                 .filter((str) => str !== "")
                 .join(" ")
                 .trim(),

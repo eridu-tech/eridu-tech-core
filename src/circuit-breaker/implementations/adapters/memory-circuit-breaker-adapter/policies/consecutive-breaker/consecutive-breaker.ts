@@ -31,8 +31,7 @@ export class ConsecutiveBreaker implements ICircuitBreakerPolicy<ConsecutiveBrea
     readonly #successThreshold: number;
 
     constructor(settings: ConsecutiveBreakerSettings = {}) {
-        const { failureThreshold, successThreshold } =
-            resolveConsecutiveBreakerSettings(settings);
+        const { failureThreshold, successThreshold } = resolveConsecutiveBreakerSettings(settings);
         this.#failureThreshold = failureThreshold;
         this.#successThreshold = successThreshold;
     }
@@ -44,10 +43,7 @@ export class ConsecutiveBreaker implements ICircuitBreakerPolicy<ConsecutiveBrea
         };
     }
 
-    whenClosed(
-        currentMetrics: ConsecutiveBreakerMetrics,
-        _currentDate: Date,
-    ): ClosedTransitions {
+    whenClosed(currentMetrics: ConsecutiveBreakerMetrics, _currentDate: Date): ClosedTransitions {
         const hasFailed = currentMetrics.failureCount >= this.#failureThreshold;
         if (hasFailed) {
             return CLOSED_TRANSITIONS.TO_OPEN;
@@ -63,8 +59,7 @@ export class ConsecutiveBreaker implements ICircuitBreakerPolicy<ConsecutiveBrea
         if (hasFailed) {
             return HALF_OPEN_TRANSITIONS.TO_OPEN;
         }
-        const hasSucceeded =
-            currentMetrics.successCount >= this.#successThreshold;
+        const hasSucceeded = currentMetrics.successCount >= this.#successThreshold;
         if (hasSucceeded) {
             return HALF_OPEN_TRANSITIONS.TO_CLOSED;
         }
@@ -95,10 +90,7 @@ export class ConsecutiveBreaker implements ICircuitBreakerPolicy<ConsecutiveBrea
         };
     }
 
-    isEqual(
-        metricsA: ConsecutiveBreakerMetrics,
-        metricsB: ConsecutiveBreakerMetrics,
-    ): boolean {
+    isEqual(metricsA: ConsecutiveBreakerMetrics, metricsB: ConsecutiveBreakerMetrics): boolean {
         return (
             metricsA.failureCount === metricsB.failureCount &&
             metricsA.successCount === metricsB.successCount

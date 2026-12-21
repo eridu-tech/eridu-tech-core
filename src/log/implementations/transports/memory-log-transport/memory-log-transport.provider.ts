@@ -4,10 +4,7 @@
 
 import { MemoryLogTransport } from "@/log/implementations/transports/memory-log-transport/memory-log-transport.js";
 
-import type {
-    EnhancerSetting,
-    ProviderFactory,
-} from "@/di/contracts/_module-exports.js";
+import type { EnhancerSetting, ProviderFactory } from "@/di/contracts/_module-exports.js";
 
 /**
  * Settings for {@link memoryLogTransportProvider}.
@@ -15,8 +12,7 @@ import type {
  * IMPORT_PATH: `"eridu-tech/log/memory-log-transport"`
  * @group Transports
  */
-export type MemoryLogTransportProviderSettings =
-    EnhancerSetting<MemoryLogTransport>;
+export type MemoryLogTransportProviderSettings = EnhancerSetting<MemoryLogTransport>;
 
 /**
  * The tokens exposed by {@link memoryLogTransportProvider}.

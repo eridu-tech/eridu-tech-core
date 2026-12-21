@@ -51,8 +51,7 @@ export const SHARED_LOCK_STATE = {
  * IMPORT_PATH: `"eridu-tech/shared-lock/contracts"`
  * @group Contracts
  */
-export type SharedLockState =
-    (typeof SHARED_LOCK_STATE)[keyof typeof SHARED_LOCK_STATE];
+export type SharedLockState = (typeof SHARED_LOCK_STATE)[keyof typeof SHARED_LOCK_STATE];
 
 /**
  * IMPORT_PATH: `"eridu-tech/shared-lock/contracts"`
@@ -86,7 +85,8 @@ export type ISharedLockWriterAcquiredState = {
  * @group Contracts
  */
 export type ISharedLockWriterState =
-    ISharedLockWriterUnavailableState | ISharedLockWriterAcquiredState;
+    | ISharedLockWriterUnavailableState
+    | ISharedLockWriterAcquiredState;
 
 /**
  * IMPORT_PATH: `"eridu-tech/shared-lock/contracts"`
@@ -137,4 +137,6 @@ export type ISharedLockReaderState =
  * @group Contracts
  */
 export type ISharedLockState =
-    ISharedLockExpiredState | ISharedLockWriterState | ISharedLockReaderState;
+    | ISharedLockExpiredState
+    | ISharedLockWriterState
+    | ISharedLockReaderState;

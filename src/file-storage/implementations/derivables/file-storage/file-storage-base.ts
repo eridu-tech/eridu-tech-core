@@ -161,9 +161,7 @@ export class FileStorageBase implements IFileStorageBase {
         return arrayBuffer;
     }
 
-    async getReadableStream(
-        key: string,
-    ): Promise<ReadableStream<Uint8Array> | null> {
+    async getReadableStream(key: string): Promise<ReadableStream<Uint8Array> | null> {
         const stream = await this.#adapter.getStream(key);
         if (stream === null) {
             return null;
@@ -171,9 +169,7 @@ export class FileStorageBase implements IFileStorageBase {
         return ReadableStream.from(stream);
     }
 
-    async getReadableStreamOrFail(
-        key: string,
-    ): Promise<ReadableStream<Uint8Array>> {
+    async getReadableStreamOrFail(key: string): Promise<ReadableStream<Uint8Array>> {
         const stream = await this.getReadableStream(key);
         if (stream === null) {
             throw KeyNotFoundFileError.create(key);
@@ -211,8 +207,7 @@ export class FileStorageBase implements IFileStorageBase {
     }
 
     async put(key: string, content: WritableFileContent): Promise<void> {
-        const { data, contentType = FileStorageBase.#DEFAULT_CONTENT_TYPE } =
-            content;
+        const { data, contentType = FileStorageBase.#DEFAULT_CONTENT_TYPE } = content;
         const resolvedData = resolveFileContent(data);
         await this.#adapter.put(key, {
             data: resolvedData,
@@ -272,10 +267,7 @@ export class FileStorageBase implements IFileStorageBase {
         return await this.#adapter.getPublicUrl(key);
     }
 
-    async getSignedUploadUrl(
-        key: string,
-        settings: FileUploadUrlSettings = {},
-    ): Promise<string> {
+    async getSignedUploadUrl(key: string, settings: FileUploadUrlSettings = {}): Promise<string> {
         const {
             ttl = TimeSpan.fromMinutes(10),
             contentType = FileStorageBase.#DEFAULT_CONTENT_TYPE,

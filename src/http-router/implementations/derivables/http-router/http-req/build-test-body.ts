@@ -11,14 +11,14 @@ import type { OneOrArray } from "@/utilities/_module-exports.js";
 
 /** @internal */
 export type TestReqJsonBody = {
-  type: "application/json";
-  data: unknown;
+    type: "application/json";
+    data: unknown;
 };
 
 /** @internal */
 export type TestReqUrlEncodedBody = {
-  type: "application/x-www-form-urlencoded";
-  data: StringInputs;
+    type: "application/x-www-form-urlencoded";
+    data: StringInputs;
 };
 
 /** @internal */
@@ -26,22 +26,22 @@ export type TestReqMultipartFormData = Partial<Record<string, OneOrArray<string 
 
 /** @internal */
 export type TestReqMultipartFormDataBody = {
-  type: "multipart/form-data";
-  data: TestReqMultipartFormData;
+    type: "multipart/form-data";
+    data: TestReqMultipartFormData;
 };
 
 /** @internal */
 export type TestReqCustom = {
-  type: "custom";
-  data: unknown;
+    type: "custom";
+    data: unknown;
 };
 
 /** @internal */
 export type TestReqBody =
-  | TestReqJsonBody
-  | TestReqUrlEncodedBody
-  | TestReqMultipartFormDataBody
-  | TestReqCustom;
+    | TestReqJsonBody
+    | TestReqUrlEncodedBody
+    | TestReqMultipartFormDataBody
+    | TestReqCustom;
 
 /**
  * Builds the test request body for the given content type and sets the
@@ -50,20 +50,20 @@ export type TestReqBody =
  * @internal
  */
 export function buildTestBody(finalHeaders: Headers, body: TestReqBody | undefined): any {
-  let finalBody: any;
-  if (body?.type === "application/json") {
-    return buildJsonTestBody(finalHeaders, body);
-  }
-  if (body?.type === "application/x-www-form-urlencoded") {
-    return buildUrlEncodedTestBody(finalHeaders, body);
-  }
-  if (body?.type === "multipart/form-data") {
-    return buildMultipartFormDataTestBody(finalHeaders, body);
-  }
-  if (body?.type === "custom") {
-    // oxlint-disable-next-line @typescript-eslint/no-unsafe-assignment
-    finalBody = body.data as any;
-  }
+    let finalBody: any;
+    if (body?.type === "application/json") {
+        return buildJsonTestBody(finalHeaders, body);
+    }
+    if (body?.type === "application/x-www-form-urlencoded") {
+        return buildUrlEncodedTestBody(finalHeaders, body);
+    }
+    if (body?.type === "multipart/form-data") {
+        return buildMultipartFormDataTestBody(finalHeaders, body);
+    }
+    if (body?.type === "custom") {
+        // oxlint-disable-next-line @typescript-eslint/no-unsafe-assignment
+        finalBody = body.data as any;
+    }
 
-  return finalBody;
+    return finalBody;
 }

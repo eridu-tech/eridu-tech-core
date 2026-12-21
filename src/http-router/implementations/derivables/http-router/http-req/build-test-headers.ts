@@ -13,17 +13,12 @@ import type { StringInputs } from "@/http-router/contracts/_module-exports.js";
  *
  * @internal
  */
-export function buildTestHeaders(
-    headers: StringInputs,
-    cookies: StringInputs,
-): Headers {
+export function buildTestHeaders(headers: StringInputs, cookies: StringInputs): Headers {
     const finalHeaders = new Headers(
-        [...Object.entries(headers)].filter(
-            (pair): pair is [string, string] => {
-                const [_key, value] = pair;
-                return value !== undefined;
-            },
-        ),
+        Object.entries(headers).filter((pair): pair is [string, string] => {
+            const [_key, value] = pair;
+            return value !== undefined;
+        }),
     );
 
     const cookiesFromHeaders = deserializeCookies(finalHeaders.get("Cookie"));

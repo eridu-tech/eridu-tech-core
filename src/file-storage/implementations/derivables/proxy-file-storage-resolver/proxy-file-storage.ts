@@ -19,9 +19,7 @@ import type { OneOrMore } from "@/utilities/_module-exports.js";
 /**
  * @internal
  */
-export class ProxyFileStorage<
-    TAdapters extends string = string,
-> implements IFileStorage {
+export class ProxyFileStorage<TAdapters extends string = string> implements IFileStorage {
     readonly #settings: ProxyFileStorageResolverSettings<TAdapters>;
     readonly #adapterName: TAdapters | undefined;
 
@@ -94,10 +92,7 @@ export class ProxyFileStorage<
         return this.#getFileStorage().getPublicUrl(key);
     }
 
-    getSignedDownloadUrl(
-        key: string,
-        options?: FileDownloadUrlSettings,
-    ): Promise<string> {
+    getSignedDownloadUrl(key: string, options?: FileDownloadUrlSettings): Promise<string> {
         return this.#getFileStorage().getSignedDownloadUrl(key, options);
     }
 
@@ -125,10 +120,7 @@ export class ProxyFileStorage<
         return this.#getFileStorage().moveOrFail(source, destination);
     }
 
-    getSignedUploadUrl(
-        key: string,
-        options?: FileUploadUrlSettings,
-    ): Promise<string> {
+    getSignedUploadUrl(key: string, options?: FileUploadUrlSettings): Promise<string> {
         return this.#getFileStorage().getSignedUploadUrl(key, options);
     }
 

@@ -5,7 +5,4 @@ import { withFileStorageInferFileTypeOnRead } from "eridu-tech/file-storage/plug
 const adapter = new MemoryFileStorageAdapter();
 
 // Apply the read file-type plugin to the adapter
-const fileTypeAdapter = withPlugin(
-    adapter,
-    withFileStorageInferFileTypeOnRead(),
-);
+const fileTypeAdapter = withPlugin(adapter, withFileStorageInferFileTypeOnRead());

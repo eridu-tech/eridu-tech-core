@@ -97,9 +97,7 @@ function getLogoDataUri(): string {
         ];
         const logoPath = candidates.find((p) => fs.existsSync(p));
         if (!logoPath) {
-            throw new Error(
-                "OG generator: could not locate static/img/logo.svg",
-            );
+            throw new Error("OG generator: could not locate static/img/logo.svg");
         }
         const svg = fs.readFileSync(logoPath, "utf8");
         cachedLogoDataUri = `data:image/svg+xml;base64,${Buffer.from(svg).toString("base64")}`;
@@ -176,8 +174,7 @@ export function backgroundLayers(): ReturnType<typeof h>[] {
                 left: 0,
                 width: "100%",
                 height: "100%",
-                background:
-                    "linear-gradient(135deg, #07130d 0%, #0d2216 48%, #133320 100%)",
+                background: "linear-gradient(135deg, #07130d 0%, #0d2216 48%, #133320 100%)",
             },
         }),
         h("div", {

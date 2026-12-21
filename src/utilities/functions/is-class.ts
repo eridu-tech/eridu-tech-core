@@ -13,5 +13,5 @@ import type { AnyClass } from "@/utilities/types/_module.js";
  * @internal
  */
 export function isClass(value: unknown): value is AnyClass {
-  return (value as any)?.prototype?.constructor?.toString().startsWith("class");
+    return (value as any)?.prototype?.constructor?.toString().startsWith("class");
 }

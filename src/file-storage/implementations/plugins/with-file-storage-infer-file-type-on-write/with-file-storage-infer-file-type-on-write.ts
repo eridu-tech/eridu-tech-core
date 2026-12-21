@@ -24,9 +24,7 @@ import type { PluginFn } from "@/middleware/contracts/_module-exports.js";
  * @group Plugins
  */
 export function withFileStorageInferFileTypeOnWrite(): PluginFn<IFileStorageAdapter> {
-    async function inferContentTypeFromBuffer(
-        data: Uint8Array,
-    ): Promise<string> {
+    async function inferContentTypeFromBuffer(data: Uint8Array): Promise<string> {
         const result = await fileTypeFromBuffer(data);
         if (result === undefined) {
             return "application/octet-stream";
@@ -34,9 +32,7 @@ export function withFileStorageInferFileTypeOnWrite(): PluginFn<IFileStorageAdap
         return result.mime;
     }
 
-    async function inferContentTypeFromStream(
-        data: AsyncIterable<Uint8Array>,
-    ): Promise<{
+    async function inferContentTypeFromStream(data: AsyncIterable<Uint8Array>): Promise<{
         contentType: string;
         data: AsyncIterable<Uint8Array>;
     }> {
@@ -54,32 +50,24 @@ export function withFileStorageInferFileTypeOnWrite(): PluginFn<IFileStorageAdap
     }
 
     return ({ enhance, instance }) => {
-        enhance(
-            instance,
-            "put",
-            async ({ args: [key, { data, ...restContent }], next }) => {
-                return next([
-                    key,
-                    {
-                        data,
-                        ...restContent,
-                        contentType: await inferContentTypeFromBuffer(data),
-                    },
-                ]);
-            },
-        );
-        enhance(
-            instance,
-            "putStream",
-            async ({ args: [key, { data, ...restContent }], next }) => {
-                return next([
-                    key,
-                    {
-                        ...restContent,
-                        ...(await inferContentTypeFromStream(data)),
-                    },
-                ]);
-            },
-        );
+        enhance(instance, "put", async ({ args: [key, { data, ...restContent }], next }) => {
+            return next([
+                key,
+                {
+                    data,
+                    ...restContent,
+                    contentType: await inferContentTypeFromBuffer(data),
+                },
+            ]);
+        });
+        enhance(instance, "putStream", async ({ args: [key, { data, ...restContent }], next }) => {
+            return next([
+                key,
+                {
+                    ...restContent,
+                    ...(await inferContentTypeFromStream(data)),
+                },
+            ]);
+        });
     };
 }

@@ -48,10 +48,7 @@ export class SftpFactory implements IResourceFactory<SftpClient> {
     }
 
     async create(): Promise<SftpClient> {
-        const client = new SftpClient(
-            this.#settings.name,
-            this.#settings.callbacks,
-        );
+        const client = new SftpClient(this.#settings.name, this.#settings.callbacks);
         await client.connect(this.#settings.connectionSettings ?? {});
         return client;
     }

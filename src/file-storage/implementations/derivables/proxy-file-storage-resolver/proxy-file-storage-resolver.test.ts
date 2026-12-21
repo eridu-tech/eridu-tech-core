@@ -13,108 +13,108 @@ import { SuperJsonSerde } from "@/serde/implementations/adapters/super-json-serd
 import type { Mock } from "vite-plus/test";
 
 import type {
-  IFileStorage,
-  IFileStorageResolver,
-  ISignedFileStorageAdapter,
+    IFileStorage,
+    IFileStorageResolver,
+    ISignedFileStorageAdapter,
 } from "@/file-storage/contracts/_module-exports.js";
 import type { IFlexibleSerde } from "@/serde/contracts/_module-exports.js";
 
 describe(
-  "class: ProxyFileStorageResolver",
-  { tags: ["Memory", "Derivables", "Implementations", "FileStorage"] },
-  () => {
-    type Adapters = "adapter1" | "adapter2";
-    let fileStorage: IFileStorageResolver<Adapters> & IFileStorage;
-    let container: Container;
-    let exists1: Mock<ISignedFileStorageAdapter["exists"]>;
-    let exists2: Mock<ISignedFileStorageAdapter["exists"]>;
-    let serde: IFlexibleSerde;
+    "class: ProxyFileStorageResolver",
+    { tags: ["Memory", "Derivables", "Implementations", "FileStorage"] },
+    () => {
+        type Adapters = "adapter1" | "adapter2";
+        let fileStorage: IFileStorageResolver<Adapters> & IFileStorage;
+        let container: Container;
+        let exists1: Mock<ISignedFileStorageAdapter["exists"]>;
+        let exists2: Mock<ISignedFileStorageAdapter["exists"]>;
+        let serde: IFlexibleSerde;
 
-    beforeEach(async () => {
-      vi.restoreAllMocks();
-      vi.clearAllMocks();
+        beforeEach(async () => {
+            vi.restoreAllMocks();
+            vi.clearAllMocks();
 
-      const adapter1 = new MemoryFileStorageAdapter();
-      exists1 = vi.spyOn(adapter1, "exists");
+            const adapter1 = new MemoryFileStorageAdapter();
+            exists1 = vi.spyOn(adapter1, "exists");
 
-      const adapter2 = new MemoryFileStorageAdapter();
-      exists2 = vi.spyOn(adapter2, "exists");
+            const adapter2 = new MemoryFileStorageAdapter();
+            exists2 = vi.spyOn(adapter2, "exists");
 
-      container = new Container({
-        adapter: new EagerContainerAdapter(),
-      });
-      serde = new SuperJsonSerde();
-      const token = container.registerFactory({
-        label: "fileStorageResolver",
-        factory: () => {
-          return new FileStorageResolver<Adapters>({
-            adapters: {
-              adapter1: new SignedFileStorageAdapter({
-                adapter: adapter1,
-                urlAdapter: new NoOpFileUrlAdapter(),
-              }),
-              adapter2: new SignedFileStorageAdapter({
-                adapter: adapter2,
-                urlAdapter: new NoOpFileUrlAdapter(),
-              }),
+            container = new Container({
+                adapter: new EagerContainerAdapter(),
+            });
+            serde = new SuperJsonSerde();
+            const token = container.registerFactory({
+                label: "fileStorageResolver",
+                factory: () => {
+                    return new FileStorageResolver<Adapters>({
+                        adapters: {
+                            adapter1: new SignedFileStorageAdapter({
+                                adapter: adapter1,
+                                urlAdapter: new NoOpFileUrlAdapter(),
+                            }),
+                            adapter2: new SignedFileStorageAdapter({
+                                adapter: adapter2,
+                                urlAdapter: new NoOpFileUrlAdapter(),
+                            }),
+                        },
+                        defaultAdapter: "adapter1",
+                        serde,
+                    });
+                },
+                onAfterInit: (factory) => {
+                    factory.init();
+                },
+                deps: {},
+            });
+            fileStorage = new ProxyFileStorageResolver<Adapters>({
+                get: () => {
+                    return container.resolveOrFail(token);
+                },
+            });
+
+            await container.init();
+        });
+
+        test("Default adapter:", async () => {
+            const key = "a";
+            await fileStorage.create(key).exists();
+
+            const args: Parameters<ISignedFileStorageAdapter["exists"]> = [key];
+
+            expect(exists1).toHaveBeenCalledExactlyOnceWith(...args);
+            expect(exists2).not.toHaveBeenCalled();
+        });
+        test("Adapter 1:", async () => {
+            const key = "a";
+            await fileStorage.use("adapter1").create(key).exists();
+
+            const args: Parameters<ISignedFileStorageAdapter["exists"]> = [key];
+
+            expect(exists1).toHaveBeenCalledExactlyOnceWith(...args);
+            expect(exists2).not.toHaveBeenCalled();
+        });
+        test("Adapter 2:", async () => {
+            const key = "a";
+            await fileStorage.use("adapter2").create(key).exists();
+
+            const args: Parameters<ISignedFileStorageAdapter["exists"]> = [key];
+
+            expect(exists2).toHaveBeenCalledExactlyOnceWith(...args);
+            expect(exists1).not.toHaveBeenCalled();
+        });
+
+        fileStorageSerdeTestSuite({
+            createFileStorage: () => {
+                return {
+                    fileStorage,
+                    serde,
+                };
             },
-            defaultAdapter: "adapter1",
-            serde,
-          });
-        },
-        onAfterInit: (factory) => {
-          factory.init();
-        },
-        deps: {},
-      });
-      fileStorage = new ProxyFileStorageResolver<Adapters>({
-        get: () => {
-          return container.resolveOrFail(token);
-        },
-      });
-
-      await container.init();
-    });
-
-    test("Default adapter:", async () => {
-      const key = "a";
-      await fileStorage.create(key).exists();
-
-      const args: Parameters<ISignedFileStorageAdapter["exists"]> = [key];
-
-      expect(exists1).toHaveBeenCalledExactlyOnceWith(...args);
-      expect(exists2).not.toHaveBeenCalled();
-    });
-    test("Adapter 1:", async () => {
-      const key = "a";
-      await fileStorage.use("adapter1").create(key).exists();
-
-      const args: Parameters<ISignedFileStorageAdapter["exists"]> = [key];
-
-      expect(exists1).toHaveBeenCalledExactlyOnceWith(...args);
-      expect(exists2).not.toHaveBeenCalled();
-    });
-    test("Adapter 2:", async () => {
-      const key = "a";
-      await fileStorage.use("adapter2").create(key).exists();
-
-      const args: Parameters<ISignedFileStorageAdapter["exists"]> = [key];
-
-      expect(exists2).toHaveBeenCalledExactlyOnceWith(...args);
-      expect(exists1).not.toHaveBeenCalled();
-    });
-
-    fileStorageSerdeTestSuite({
-      createFileStorage: () => {
-        return {
-          fileStorage,
-          serde,
-        };
-      },
-      beforeEach,
-      describe,
-      expect,
-      test,
-    });
-  },
+            beforeEach,
+            describe,
+            expect,
+            test,
+        });
+    },
 );

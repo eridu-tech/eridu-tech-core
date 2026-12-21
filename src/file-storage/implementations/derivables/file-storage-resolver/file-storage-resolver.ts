@@ -88,9 +88,7 @@ export class FileStorageResolver<TAdapters extends string = string>
         }
     }
 
-    use(
-        adapterName: TAdapters | undefined = this.#settings.defaultAdapter,
-    ): IFileStorage {
+    use(adapterName: TAdapters | undefined = this.#settings.defaultAdapter): IFileStorage {
         if (adapterName === undefined) {
             throw DefaultAdapterNotDefinedError.create(
                 FileStorage.name,
@@ -146,10 +144,7 @@ export class FileStorageResolver<TAdapters extends string = string>
     getPublicUrl(key: string): Promise<string> {
         return this.use().getPublicUrl(key);
     }
-    getSignedDownloadUrl(
-        key: string,
-        settings?: FileDownloadUrlSettings,
-    ): Promise<string> {
+    getSignedDownloadUrl(key: string, settings?: FileDownloadUrlSettings): Promise<string> {
         return this.use().getSignedDownloadUrl(key, settings);
     }
     put(key: string, content: WritableFileContent): Promise<void> {
@@ -170,10 +165,7 @@ export class FileStorageResolver<TAdapters extends string = string>
     moveOrFail(source: string, destination: string): Promise<void> {
         return this.use().moveOrFail(source, destination);
     }
-    getSignedUploadUrl(
-        key: string,
-        settings?: FileUploadUrlSettings,
-    ): Promise<string> {
+    getSignedUploadUrl(key: string, settings?: FileUploadUrlSettings): Promise<string> {
         return this.use().getSignedUploadUrl(key, settings);
     }
     create(key: string): IFile {

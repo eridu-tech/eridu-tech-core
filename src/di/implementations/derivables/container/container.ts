@@ -33,11 +33,7 @@ import type {
     ServiceEnhancer,
     ProviderFactory,
 } from "@/di/contracts/_module-exports.js";
-import type {
-    EmptyObj,
-    Lazyable,
-    OneOrMore,
-} from "@/utilities/_module-exports.js";
+import type { EmptyObj, Lazyable, OneOrMore } from "@/utilities/_module-exports.js";
 
 /**
  * Settings for creating a {@link Container}.
@@ -96,10 +92,7 @@ export class Container implements IContainer {
         return this.#adapter.resolve(token);
     }
 
-    resolveOr<TService>(
-        token: DiToken<TService>,
-        defaultService: Lazyable<TService>,
-    ): TService {
+    resolveOr<TService>(token: DiToken<TService>, defaultService: Lazyable<TService>): TService {
         const service = this.resolve(token);
         if (service === null) {
             return resolveLazyable(defaultService);
@@ -119,9 +112,7 @@ export class Container implements IContainer {
         return this.resolve(token) !== null;
     }
 
-    async #getDeps<TDeps extends Deps>(
-        deps: ToTokenDeps<TDeps>,
-    ): Promise<AwaitedDeps<TDeps>> {
+    async #getDeps<TDeps extends Deps>(deps: ToTokenDeps<TDeps>): Promise<AwaitedDeps<TDeps>> {
         const depRec = deps as Partial<Record<string, DiToken>>;
         const pendingDeps = Object.entries(depRec)
             .filter((item): item is [string, DiToken] => {
@@ -151,9 +142,7 @@ export class Container implements IContainer {
                 return [key, value] as const;
             });
 
-        return Object.fromEntries(
-            await Promise.all(pendingDeps),
-        ) as AwaitedDeps<TDeps>;
+        return Object.fromEntries(await Promise.all(pendingDeps)) as AwaitedDeps<TDeps>;
     }
 
     #hasAtLeastOneForbiddenDeps(deps: ToTokenDeps): boolean {
@@ -165,9 +154,7 @@ export class Container implements IContainer {
         return false;
     }
 
-    async #callListeners(
-        listeners: Set<ContainerListenerEntry>,
-    ): Promise<void> {
+    async #callListeners(listeners: Set<ContainerListenerEntry>): Promise<void> {
         for (const { deps, listener } of listeners) {
             if (this.#hasAtLeastOneForbiddenDeps(deps)) {
                 continue;
@@ -237,10 +224,7 @@ export class Container implements IContainer {
             this.#onBeforeDeInit(deps as ToTokenDeps<TDeps>, listeners);
             return;
         }
-        this.#onBeforeDeInit(
-            {},
-            deps as OneOrMore<IContainerListener<EmptyObj>>,
-        );
+        this.#onBeforeDeInit({}, deps as OneOrMore<IContainerListener<EmptyObj>>);
     }
 
     #registerServiceListener<TService>(
@@ -301,9 +285,7 @@ export class Container implements IContainer {
         return token;
     }
 
-    registerValue<TService>(
-        settings: RegisterValueSettings<TService>,
-    ): DiToken<TService> {
+    registerValue<TService>(settings: RegisterValueSettings<TService>): DiToken<TService> {
         const { label, value, onAfterInit, onBeforeDeInit } = settings;
         return this.registerFactory({
             label,

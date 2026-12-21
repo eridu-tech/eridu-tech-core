@@ -4,10 +4,7 @@
 
 import { isIterable } from "@/utilities/_module-exports.js";
 
-import type {
-    CrossJoinResult,
-    ICollection,
-} from "@/collection/contracts/_module-exports.js";
+import type { CrossJoinResult, ICollection } from "@/collection/contracts/_module-exports.js";
 
 /**
  * @internal
@@ -17,16 +14,12 @@ export class CrossJoinIterable<TInput, TExtended = TInput> implements Iterable<
 > {
     readonly #collection: ICollection<TInput>;
     readonly #iterable: Iterable<TExtended>;
-    readonly #makeCollection: <TInput_>(
-        iterable_: Iterable<TInput_>,
-    ) => ICollection<TInput_>;
+    readonly #makeCollection: <TInput_>(iterable_: Iterable<TInput_>) => ICollection<TInput_>;
 
     constructor(
         collection: ICollection<TInput>,
         iterable: Iterable<TExtended>,
-        makeCollection: <TInput_>(
-            iterable_: Iterable<TInput_>,
-        ) => ICollection<TInput_>,
+        makeCollection: <TInput_>(iterable_: Iterable<TInput_>) => ICollection<TInput_>,
     ) {
         this.#collection = collection;
         this.#iterable = iterable;
@@ -47,10 +40,7 @@ export class CrossJoinIterable<TInput, TExtended = TInput> implements Iterable<
                 } else {
                     collection = collection.append([itemB]);
                 }
-                yield collection.toArray() as CrossJoinResult<
-                    TInput,
-                    TExtended
-                >;
+                yield collection.toArray() as CrossJoinResult<TInput, TExtended>;
             }
         }
     }

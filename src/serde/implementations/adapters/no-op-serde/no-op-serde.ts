@@ -3,9 +3,9 @@
  */
 
 import type {
-  IFlexibleSerde,
-  ISerdeTransformer,
-  SerializedValueBase,
+    IFlexibleSerde,
+    ISerdeTransformer,
+    SerializedValueBase,
 } from "@/serde/contracts/_module-exports.js";
 import type { OneOrMore } from "@/utilities/_module-exports.js";
 
@@ -17,20 +17,20 @@ import type { OneOrMore } from "@/utilities/_module-exports.js";
  * @group Serde
  */
 export class NoOpSerde<TSerializedValue> implements IFlexibleSerde<TSerializedValue> {
-  serialize<TValue>(value: TValue): TSerializedValue {
-    // oxlint-disable-next-line @typescript-eslint/no-unsafe-return
-    return value as any;
-  }
+    serialize<TValue>(value: TValue): TSerializedValue {
+        // oxlint-disable-next-line @typescript-eslint/no-unsafe-return
+        return value as any;
+    }
 
-  deserialize<TValue>(serializedValue: TSerializedValue): TValue {
-    // oxlint-disable-next-line @typescript-eslint/no-unsafe-return
-    return serializedValue as any;
-  }
+    deserialize<TValue>(serializedValue: TSerializedValue): TValue {
+        // oxlint-disable-next-line @typescript-eslint/no-unsafe-return
+        return serializedValue as any;
+    }
 
-  registerCustom<TCustomDeserialized, TCustomSerialized extends SerializedValueBase>(
-    _transformer: ISerdeTransformer<TCustomDeserialized, TCustomSerialized>,
-    _prefix?: OneOrMore<string>,
-  ): this {
-    return this;
-  }
+    registerCustom<TCustomDeserialized, TCustomSerialized extends SerializedValueBase>(
+        _transformer: ISerdeTransformer<TCustomDeserialized, TCustomSerialized>,
+        _prefix?: OneOrMore<string>,
+    ): this {
+        return this;
+    }
 }

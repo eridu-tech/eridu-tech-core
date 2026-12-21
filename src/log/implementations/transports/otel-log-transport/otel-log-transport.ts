@@ -79,8 +79,7 @@ export class OtelLogTransport implements ILogTransport {
 
     log(data: LogData): void {
         const { spans, metadata, error, level, messages, group } = data;
-        const newSpans =
-            spans === undefined ? undefined : this.#spansToMilliseconds(spans);
+        const newSpans = spans === undefined ? undefined : this.#spansToMilliseconds(spans);
 
         this.#otelLogger.emit({
             severityNumber: OtelLogTransport.#getSeverityNumber(level),

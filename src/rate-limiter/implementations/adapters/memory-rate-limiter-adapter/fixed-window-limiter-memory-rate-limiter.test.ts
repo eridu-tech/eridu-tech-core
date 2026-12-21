@@ -6,23 +6,23 @@ import { fixedWindowLimiterTestSuite } from "@/rate-limiter/implementations/test
 import type { IRateLimiterAdapter } from "@/rate-limiter/contracts/_module-exports.js";
 
 describe(
-  "fixed-window-limiter class: MemoryRateLimiterAdapter",
-  { tags: ["Memory", "Adapters", "Implementations", "RateLimiter"] },
-  () => {
-    let adapter: IRateLimiterAdapter;
-    beforeEach(() => {
-      adapter = new MemoryRateLimiterAdapter({
-        backoffPolicy: fixedWindowLimiterTestSuite.backoffPolicySettings,
-        rateLimiterPolicy: fixedWindowLimiterTestSuite.rateLimiterPolicySettings,
-      });
-    });
+    "fixed-window-limiter class: MemoryRateLimiterAdapter",
+    { tags: ["Memory", "Adapters", "Implementations", "RateLimiter"] },
+    () => {
+        let adapter: IRateLimiterAdapter;
+        beforeEach(() => {
+            adapter = new MemoryRateLimiterAdapter({
+                backoffPolicy: fixedWindowLimiterTestSuite.backoffPolicySettings,
+                rateLimiterPolicy: fixedWindowLimiterTestSuite.rateLimiterPolicySettings,
+            });
+        });
 
-    fixedWindowLimiterTestSuite({
-      createAdapter: () => adapter,
-      beforeEach,
-      describe,
-      expect,
-      test,
-    });
-  },
+        fixedWindowLimiterTestSuite({
+            createAdapter: () => adapter,
+            beforeEach,
+            describe,
+            expect,
+            test,
+        });
+    },
 );

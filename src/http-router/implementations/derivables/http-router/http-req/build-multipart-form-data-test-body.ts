@@ -38,10 +38,7 @@ export function buildMultipartFormDataTestBody(
 /**
  * @internal
  */
-function toFormDataValue(
-    fieldName: string,
-    value: string | ArrayBuffer,
-): string | File {
+function toFormDataValue(fieldName: string, value: string | ArrayBuffer): string | File {
     if (typeof value === "string") {
         return value;
     }

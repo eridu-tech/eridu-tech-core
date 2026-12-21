@@ -15,26 +15,24 @@ import type { Invocable } from "@/utilities/_module-exports.js";
  * IMPORT_PATH: `"eridu-tech/resilience"`
  * @group Middlewares
  */
-export type OnTimeoutData<TParameters extends Array<unknown> = Array<unknown>> =
-    {
-        waitTime: TimeSpan;
-        args: TParameters;
-    };
+export type OnTimeoutData<TParameters extends Array<unknown> = Array<unknown>> = {
+    waitTime: TimeSpan;
+    args: TParameters;
+};
 
 /**
  * IMPORT_PATH: `"eridu-tech/resilience"`
  * @group Middlewares
  */
-export type OnTimeout<TParameters extends Array<unknown> = Array<unknown>> =
-    Invocable<[data: OnTimeoutData<TParameters>]>;
+export type OnTimeout<TParameters extends Array<unknown> = Array<unknown>> = Invocable<
+    [data: OnTimeoutData<TParameters>]
+>;
 
 /**
  * IMPORT_PATH: `"eridu-tech/resilience"`
  * @group Middlewares
  */
-export type TimeoutCallbacks<
-    TParameters extends Array<unknown> = Array<unknown>,
-> = {
+export type TimeoutCallbacks<TParameters extends Array<unknown> = Array<unknown>> = {
     /**
      * Callback {@link Invocable | `Invocable`} that will be called before the timeout occurs.
      */
@@ -48,21 +46,20 @@ export type TimeoutCallbacks<
  * IMPORT_PATH: `"eridu-tech/resilience"`
  * @group Middlewares
  */
-export type TimeoutSettings<
-    TParameters extends Array<unknown> = Array<unknown>,
-> = TimeoutCallbacks<TParameters> & {
-    /**
-     * The maximum time to wait before automatically aborting the executing function.
-     *
-     * @default
-     * ```ts
-     * import { TimeSpan } from "eridu-tech/time-span";
-     *
-     * TimeSpan.fromSeconds(2)
-     * ```
-     */
-    waitTime?: ITimeSpan;
-};
+export type TimeoutSettings<TParameters extends Array<unknown> = Array<unknown>> =
+    TimeoutCallbacks<TParameters> & {
+        /**
+         * The maximum time to wait before automatically aborting the executing function.
+         *
+         * @default
+         * ```ts
+         * import { TimeSpan } from "eridu-tech/time-span";
+         *
+         * TimeSpan.fromSeconds(2)
+         * ```
+         */
+        waitTime?: ITimeSpan;
+    };
 
 /**
  * The `timeout` middleware automatically cancels functions after a specified time period, throwing an error when aborted.
@@ -74,12 +71,9 @@ export type TimeoutSettings<
 export function timeout<TParameters extends Array<unknown>, TReturn>(
     settings: NoInfer<TimeoutSettings<TParameters>> = {},
 ): MiddlewareFn<TParameters, Promise<TReturn>> {
-    const { waitTime = TimeSpan.fromSeconds(2), onTimeout = () => {} } =
-        settings;
+    const { waitTime = TimeSpan.fromSeconds(2), onTimeout = () => {} } = settings;
     return async ({ args, next }) => {
-        const timeoutError = TimeoutResilienceError.create(
-            TimeSpan.fromTimeSpan(waitTime),
-        );
+        const timeoutError = TimeoutResilienceError.create(TimeSpan.fromTimeSpan(waitTime));
         try {
             let timeoutId = null as ReturnType<typeof setTimeout> | null;
             try {
@@ -95,10 +89,7 @@ export function timeout<TParameters extends Array<unknown>, TReturn>(
                 }
             }
         } catch (error: unknown) {
-            if (
-                error instanceof TimeoutResilienceError &&
-                error === timeoutError
-            ) {
+            if (error instanceof TimeoutResilienceError && error === timeoutError) {
                 try {
                     await callInvocable(onTimeout, {
                         args,

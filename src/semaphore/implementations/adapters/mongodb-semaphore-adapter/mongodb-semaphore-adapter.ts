@@ -7,14 +7,7 @@ import escapeStringRegexp from "escape-string-regexp";
 import { TimeSpan } from "@/time-span/implementations/_module-exports.js";
 import { resolveTransactionAware } from "@/transaction-context/implementations/derivables/_module-exports.js";
 
-import type {
-    Document,
-    Collection,
-    CollectionOptions,
-    Db,
-    ObjectId,
-    ClientSession,
-} from "mongodb";
+import type { Document, Collection, CollectionOptions, Db, ObjectId, ClientSession } from "mongodb";
 
 import type {
     ISemaphoreAdapter,
@@ -25,10 +18,7 @@ import type {
     ITransactionConnection,
     TransactionAware,
 } from "@/transaction-context/contracts/_module-exports.js";
-import type {
-    IAsyncDeinitizable,
-    IAsyncInitizable,
-} from "@/utilities/_module-exports.js";
+import type { IAsyncDeinitizable, IAsyncInitizable } from "@/utilities/_module-exports.js";
 
 /**
  * IMPORT_PATH: `"eridu-tech/semaphore/mongodb-semaphore-adapter"`
@@ -90,23 +80,13 @@ export class MongodbSemaphoreAdapter
     static #isSlotNotExpired = (slot: MongodbSemaphoreSlotEntryDocument) =>
         slot.expiration === null || slot.expiration > new Date();
 
-    readonly #trxCtx: Pick<
-        ITransactionConnection<Db, ClientSession>,
-        "client" | "transaction"
-    >;
+    readonly #trxCtx: Pick<ITransactionConnection<Db, ClientSession>, "client" | "transaction">;
     readonly #collection: Collection<MongodbSemaphoreEntryDocument>;
 
     constructor(settings: MongodbSemaphoreAdapterSettings) {
-        const {
-            collectionName = "semaphore",
-            collectionSettings,
-            database,
-        } = settings;
+        const { collectionName = "semaphore", collectionSettings, database } = settings;
         this.#trxCtx = resolveTransactionAware(database);
-        this.#collection = this.#trxCtx.client.collection(
-            collectionName,
-            collectionSettings,
-        );
+        this.#collection = this.#trxCtx.client.collection(collectionName, collectionSettings);
     }
 
     async init(): Promise<void> {
@@ -280,10 +260,7 @@ export class MongodbSemaphoreAdapter
                             $cond: {
                                 // We check if the limit is not reached and slotId does not exist
                                 if: {
-                                    $and: [
-                                        hasNotReachedLimitQuery,
-                                        hasAlreadyAcquiredSlotQuery,
-                                    ],
+                                    $and: [hasNotReachedLimitQuery, hasAlreadyAcquiredSlotQuery],
                                 },
                                 // If the limit is not reached and slot id does not exist we append the slot
                                 then: {
@@ -329,9 +306,7 @@ export class MongodbSemaphoreAdapter
             return false;
         }
 
-        const hasAlreadyAcquiredSlot = unexpiredSlots.some(
-            (slot) => slot.id === slotId,
-        );
+        const hasAlreadyAcquiredSlot = unexpiredSlots.some((slot) => slot.id === slotId);
         if (hasAlreadyAcquiredSlot) {
             return true;
         }
@@ -374,9 +349,7 @@ export class MongodbSemaphoreAdapter
         }
 
         const hasSlot = semaphoreData.slots.some(
-            (slot) =>
-                slot.id === slotId &&
-                MongodbSemaphoreAdapter.#isSlotNotExpired(slot),
+            (slot) => slot.id === slotId && MongodbSemaphoreAdapter.#isSlotNotExpired(slot),
         );
         if (hasSlot) {
             return true;

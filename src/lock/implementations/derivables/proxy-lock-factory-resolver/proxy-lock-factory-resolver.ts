@@ -28,9 +28,10 @@ import type { ProxyResolverSettings } from "@/utilities/_module-exports.js";
  * IMPORT_PATH: `"eridu-tech/lock"`
  * @group Derivables
  */
-export type ProxyLockFactoryResolverSettings<
-    TAdapters extends string = string,
-> = Pick<LockFactorySettingsBase, "defaultTtl" | "createLockId"> &
+export type ProxyLockFactoryResolverSettings<TAdapters extends string = string> = Pick<
+    LockFactorySettingsBase,
+    "defaultTtl" | "createLockId"
+> &
     ProxyResolverSettings<ILockFactoryResolver<TAdapters>>;
 
 /**
@@ -53,11 +54,7 @@ export class ProxyLockFactoryResolver<
     readonly #settings: Required<ProxyLockFactoryResolverSettings<TAdapters>>;
 
     constructor(settings: ProxyLockFactoryResolverSettings) {
-        const {
-            get,
-            createLockId = () => v4(),
-            defaultTtl = TimeSpan.fromMinutes(5),
-        } = settings;
+        const { get, createLockId = () => v4(), defaultTtl = TimeSpan.fromMinutes(5) } = settings;
 
         this.#settings = {
             get,

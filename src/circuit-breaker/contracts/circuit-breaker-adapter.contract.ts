@@ -14,15 +14,15 @@ import type { CircuitBreakerState } from "@/circuit-breaker/contracts/circuit-br
  * @group Contracts
  */
 export type CircuitBreakerStateTransition = {
-  /**
-   * The previous circuit breaker state before the transition.
-   */
-  from: CircuitBreakerState;
+    /**
+     * The previous circuit breaker state before the transition.
+     */
+    from: CircuitBreakerState;
 
-  /**
-   * The new circuit breaker state after the transition.
-   */
-  to: CircuitBreakerState;
+    /**
+     * The new circuit breaker state after the transition.
+     */
+    to: CircuitBreakerState;
 };
 
 /**
@@ -34,71 +34,71 @@ export type CircuitBreakerStateTransition = {
  * @group Contracts
  */
 export type ICircuitBreakerAdapter = {
-  /**
-   * Retrieves the current operational state of a circuit breaker.
-   *
-   * @param key - Unique identifier for the circuit breaker instance
-   *
-   * @returns Promise resolving to one of: CLOSED (normal operation), OPEN (rejecting calls),
-   *          HALF_OPEN (testing recovery), or ISOLATED (manually blocked)
-   */
-  getState(key: string): Promise<CircuitBreakerState>;
+    /**
+     * Retrieves the current operational state of a circuit breaker.
+     *
+     * @param key - Unique identifier for the circuit breaker instance
+     *
+     * @returns Promise resolving to one of: CLOSED (normal operation), OPEN (rejecting calls),
+     *          HALF_OPEN (testing recovery), or ISOLATED (manually blocked)
+     */
+    getState(key: string): Promise<CircuitBreakerState>;
 
-  /**
-   * Evaluates the circuit breaker's policy and transitions to a new state if necessary.
-   * Consults the policy to determine if enough time has passed or metrics have changed to warrant a state change.
-   *
-   * @param key - Unique identifier for the circuit breaker instance
-   *
-   * @returns Promise resolving to the transition details (from and to states)
-   */
-  updateState(key: string): Promise<CircuitBreakerStateTransition>;
+    /**
+     * Evaluates the circuit breaker's policy and transitions to a new state if necessary.
+     * Consults the policy to determine if enough time has passed or metrics have changed to warrant a state change.
+     *
+     * @param key - Unique identifier for the circuit breaker instance
+     *
+     * @returns Promise resolving to the transition details (from and to states)
+     */
+    updateState(key: string): Promise<CircuitBreakerStateTransition>;
 
-  /**
-   * Manually forces the circuit breaker into an ISOLATED state.
-   * In isolated state, all calls are rejected regardless of the underlying service status.
-   * Must be manually reset to restore normal operation.
-   *
-   * @param key - Unique identifier for the circuit breaker instance
-   *
-   * @returns Promise that resolves when isolation is applied
-   */
-  isolate(key: string): Promise<void>;
+    /**
+     * Manually forces the circuit breaker into an ISOLATED state.
+     * In isolated state, all calls are rejected regardless of the underlying service status.
+     * Must be manually reset to restore normal operation.
+     *
+     * @param key - Unique identifier for the circuit breaker instance
+     *
+     * @returns Promise that resolves when isolation is applied
+     */
+    isolate(key: string): Promise<void>;
 
-  /**
-   * Records a failure event in the circuit breaker's metrics.
-   * Used by the policy to accumulate failure counts and determine if the circuit should open.
-   *
-   * @param key - Unique identifier for the circuit breaker instance
-   *
-   * @returns Promise that resolves when the failure is recorded
-   */
-  trackFailure(key: string): Promise<void>;
+    /**
+     * Records a failure event in the circuit breaker's metrics.
+     * Used by the policy to accumulate failure counts and determine if the circuit should open.
+     *
+     * @param key - Unique identifier for the circuit breaker instance
+     *
+     * @returns Promise that resolves when the failure is recorded
+     */
+    trackFailure(key: string): Promise<void>;
 
-  /**
-   * Records a successful call in the circuit breaker's metrics.
-   * Used by the policy to reset failure counts or validate recovery during HALF_OPEN state.
-   *
-   * @param key - Unique identifier for the circuit breaker instance
-   *
-   * @returns Promise that resolves when the success is recorded
-   */
-  trackSuccess(key: string): Promise<void>;
+    /**
+     * Records a successful call in the circuit breaker's metrics.
+     * Used by the policy to reset failure counts or validate recovery during HALF_OPEN state.
+     *
+     * @param key - Unique identifier for the circuit breaker instance
+     *
+     * @returns Promise that resolves when the success is recorded
+     */
+    trackSuccess(key: string): Promise<void>;
 
-  /**
-   * Resets the circuit breaker to its initial state, discarding all accumulated metrics and history.
-   * Useful for recovery from stuck states or when the underlying service has been repaired.
-   *
-   * @param key - Unique identifier for the circuit breaker instance
-   *
-   * @returns Promise that resolves when the reset is complete
-   */
-  reset(key: string): Promise<void>;
+    /**
+     * Resets the circuit breaker to its initial state, discarding all accumulated metrics and history.
+     * Useful for recovery from stuck states or when the underlying service has been repaired.
+     *
+     * @param key - Unique identifier for the circuit breaker instance
+     *
+     * @returns Promise that resolves when the reset is complete
+     */
+    reset(key: string): Promise<void>;
 
-  /**
-   * Removes every entry whose key starts with `prefix`.
-   *
-   * @param prefix - The key prefix to match.
-   */
-  removeByPrefix(prefix: string): Promise<void>;
+    /**
+     * Removes every entry whose key starts with `prefix`.
+     *
+     * @param prefix - The key prefix to match.
+     */
+    removeByPrefix(prefix: string): Promise<void>;
 };

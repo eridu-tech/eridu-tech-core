@@ -86,10 +86,7 @@ export type FileValidationResult = string | null;
  * IMPORT_PATH: `"eridu-tech/http-router/contracts"`
  * @group Contracts
  */
-export type FileStringValidator = Invocable<
-    [value: string],
-    FileValidationResult
->;
+export type FileStringValidator = Invocable<[value: string], FileValidationResult>;
 
 /**
  * Static definition for validating an uploaded file's metadata.
@@ -167,10 +164,7 @@ export type StaticFileDef = {
  * IMPORT_PATH: `"eridu-tech/http-router/contracts"`
  * @group Contracts
  */
-export type DynamicFileDef = Invocable<
-    [file: IHttpFileCollection | null],
-    FileValidationResult
->;
+export type DynamicFileDef = Invocable<[file: IHttpFileCollection | null], FileValidationResult>;
 
 /**
  * Union of {@link StaticFileDef} and {@link DynamicFileDef}.
@@ -204,6 +198,4 @@ export type FileInputs = Partial<Record<string, FileDef>>;
  * IMPORT_PATH: `"eridu-tech/http-router/contracts"`
  * @group Contracts
  */
-export type RawFormData = Partial<
-    Record<string, OneOrArray<string | IHttpFile>>
->;
+export type RawFormData = Partial<Record<string, OneOrArray<string | IHttpFile>>>;

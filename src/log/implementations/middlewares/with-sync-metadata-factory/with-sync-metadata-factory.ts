@@ -38,9 +38,7 @@ export type SyncMetadataResolver<TTransports extends string = string> = {
  * IMPORT_PATH: `"eridu-tech/log/middlewares"`
  * @group Middlewares
  */
-export type WithSyncMetadataSettings<
-    TParameters extends Array<unknown> = Array<unknown>,
-> = {
+export type WithSyncMetadataSettings<TParameters extends Array<unknown> = Array<unknown>> = {
     /**
      * Name logged as the `class` metadata entry.
      */
@@ -65,10 +63,7 @@ export type WithSyncMetadataSettings<
      * () => ({})
      * ```
      */
-    metadata?: Invocable<
-        [args: MetadataSettings<TParameters>],
-        Partial<Record<string, unknown>>
-    >;
+    metadata?: Invocable<[args: MetadataSettings<TParameters>], Partial<Record<string, unknown>>>;
 };
 
 /**
@@ -133,31 +128,32 @@ export type WithSyncMetadataResolver<TTransports extends string = string> = {
 export function withSyncMetadataFactory<TTransports extends string = string>(
     logResolver: SyncMetadataResolver<TTransports>,
 ): WithSyncMetadata & WithSyncMetadataResolver<TTransports> {
-    const withSyncMetadataResolver: WithSyncMetadataResolver<TTransports>["use"] =
-        (transportName) => {
-            return (settings = {}) => {
-                const {
-                    getCurrentFilePath = () => fileURLToPath(import.meta.url),
-                    metadata = () => ({}),
-                    className,
-                } = settings;
+    const withSyncMetadataResolver: WithSyncMetadataResolver<TTransports>["use"] = (
+        transportName,
+    ) => {
+        return (settings = {}) => {
+            const {
+                getCurrentFilePath = () => fileURLToPath(import.meta.url),
+                metadata = () => ({}),
+                className,
+            } = settings;
 
-                return ({ next, name, args }) => {
-                    const log = logResolver.use(transportName);
-                    return log.run(next, {
-                        metadata: {
-                            ...callInvocable(metadata, {
-                                args,
-                                functionName: name,
-                            }),
-                            filePath: callInvocable(getCurrentFilePath),
-                            class: className,
-                            function: name,
-                        },
-                    });
-                };
+            return ({ next, name, args }) => {
+                const log = logResolver.use(transportName);
+                return log.run(next, {
+                    metadata: {
+                        ...callInvocable(metadata, {
+                            args,
+                            functionName: name,
+                        }),
+                        filePath: callInvocable(getCurrentFilePath),
+                        class: className,
+                        function: name,
+                    },
+                });
             };
         };
+    };
 
     const middleware = withSyncMetadataResolver() as WithSyncMetadata &
         WithSyncMetadataResolver<TTransports>;

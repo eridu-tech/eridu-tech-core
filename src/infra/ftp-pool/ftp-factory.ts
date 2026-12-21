@@ -53,10 +53,7 @@ export type FtpFactorySettings = FtpFactorySettingsBase & {
      * }
      * ```
      */
-    clientFactory?: Invocable<
-        [settings: FtpFactorySettingsBase],
-        Promisable<Client>
-    >;
+    clientFactory?: Invocable<[settings: FtpFactorySettingsBase], Promisable<Client>>;
 };
 
 /**
@@ -76,19 +73,14 @@ export class FtpFactory implements IResourceFactory<Client> {
         this.#settings = settings;
     }
 
-    static #defaultClientFactory = async (
-        settings: FtpFactorySettingsBase,
-    ): Promise<Client> => {
+    static #defaultClientFactory = async (settings: FtpFactorySettingsBase): Promise<Client> => {
         const client = new Client(settings.timeout, settings.clientSettings);
         await client.access(settings.accessSettings);
         return client;
     };
 
     async create(): Promise<Client> {
-        const {
-            clientFactory = FtpFactory.#defaultClientFactory,
-            ...settings
-        } = this.#settings;
+        const { clientFactory = FtpFactory.#defaultClientFactory, ...settings } = this.#settings;
         return callInvocable(clientFactory, settings);
     }
 

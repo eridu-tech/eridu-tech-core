@@ -68,10 +68,7 @@ function withTransactionHooks<TClient_>(
 /**
  * @internal
  */
-export function withTransactionHooksAdapter<
-    TClient_,
-    TTransactionClient_ = TClient_,
->(
+export function withTransactionHooksAdapter<TClient_, TTransactionClient_ = TClient_>(
     getHooks: GetTransactionHooks,
 ): PluginFn<ITransactionAdapter<TClient_, TTransactionClient_>> {
     return ({ enhance, instance }) => {

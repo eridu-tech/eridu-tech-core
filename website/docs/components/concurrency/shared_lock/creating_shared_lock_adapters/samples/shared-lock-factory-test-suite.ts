@@ -5,16 +5,16 @@ import { MemorySharedLockAdapter } from "eridu-tech/shared-lock/memory-shared-lo
 import { SuperJsonSerde } from "eridu-tech/serde/super-json-serde";
 
 describe("class: SharedLockFactory", () => {
-  sharedLockFactoryTestSuite({
-    createSharedLockFactory: () => ({
-      sharedLockFactory: new SharedLockFactory({
-        adapter: new MemorySharedLockAdapter(),
-      }),
-      serde: new SuperJsonSerde(),
-    }),
-    test,
-    beforeEach,
-    expect,
-    describe,
-  });
+    sharedLockFactoryTestSuite({
+        createSharedLockFactory: () => ({
+            sharedLockFactory: new SharedLockFactory({
+                adapter: new MemorySharedLockAdapter(),
+            }),
+            serde: new SuperJsonSerde(),
+        }),
+        test,
+        beforeEach,
+        expect,
+        describe,
+    });
 });

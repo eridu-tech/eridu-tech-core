@@ -28,9 +28,7 @@ export type FileKeyValidator = Invocable<[key: string], string | null>;
  * @group Plugins
  */
 export function defaultKeyValidator(key: string): string | null {
-    const hasFileTraversel = key
-        .split(/[\\/]/u)
-        .some((segment) => segment === "..");
+    const hasFileTraversel = key.split(/[\\/]/u).some((segment) => segment === "..");
     if (hasFileTraversel) {
         return `The key cannot contain "../"`;
     }

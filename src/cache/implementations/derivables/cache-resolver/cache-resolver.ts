@@ -17,11 +17,7 @@ import type {
 } from "@/cache/contracts/_module-exports.js";
 import type { CacheSettingsBase } from "@/cache/implementations/derivables/cache/_module.js";
 import type { ITimeSpan } from "@/time-span/contracts/_module-exports.js";
-import type {
-    AsyncLazyable,
-    IInitizable,
-    OneOrMore,
-} from "@/utilities/_module-exports.js";
+import type { AsyncLazyable, IInitizable, OneOrMore } from "@/utilities/_module-exports.js";
 
 /**
  * Named registry of cache adapters.
@@ -32,10 +28,9 @@ import type {
  * IMPORT_PATH: `"eridu-tech/cache"`
  * @group Derivables
  */
-export type CacheAdapters<
-    TAdapters extends string = string,
-    TType = unknown,
-> = Partial<Record<TAdapters, ICacheAdapter<TType>>>;
+export type CacheAdapters<TAdapters extends string = string, TType = unknown> = Partial<
+    Record<TAdapters, ICacheAdapter<TType>>
+>;
 
 /**
  * Settings for `CacheResolver`.
@@ -99,9 +94,7 @@ export class CacheResolver<TAdapters extends string = string, TType = unknown>
         }
     }
 
-    use(
-        adapterName: TAdapters | undefined = this.#settings.defaultAdapter,
-    ): ICache {
+    use(adapterName: TAdapters | undefined = this.#settings.defaultAdapter): ICache {
         if (adapterName === undefined) {
             throw DefaultAdapterNotDefinedError.create(
                 Cache.name,

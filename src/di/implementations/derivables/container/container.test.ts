@@ -9,15 +9,15 @@ import { Container } from "@/di/implementations/derivables/_module-exports.js";
 import { containerTestSuite } from "@/di/implementations/test-utilities/_module-exports.js";
 
 describe("class: Container", { tags: ["Memory", "Derivables", "Di"] }, () => {
-  containerTestSuite({
-    createContainer: () => {
-      return new Container({
-        adapter: new EagerContainerAdapter(),
-      });
-    },
-    test,
-    beforeEach,
-    expect,
-    describe,
-  });
+    containerTestSuite({
+        createContainer: () => {
+            return new Container({
+                adapter: new EagerContainerAdapter(),
+            });
+        },
+        test,
+        beforeEach,
+        expect,
+        describe,
+    });
 });

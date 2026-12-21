@@ -16,83 +16,83 @@ import type { IRateLimiterAdapter } from "@/rate-limiter/contracts/_module-expor
 
 const timeout = TimeSpan.fromMinutes(2);
 describe(
-  "sliding-window-limiter class: RedisRateLimiterAdapter",
-  { tags: ["Redis", "Adapters", "Implementations", "RateLimiter"] },
-  () => {
-    let client: Redis;
-    let startedContainer: StartedRedisContainer;
-    let adapter: IRateLimiterAdapter;
-    beforeAll(async () => {
-      startedContainer = await new RedisContainer("redis:7.4.2").start();
-      client = new Redis(startedContainer.getConnectionUrl(), {
-        lazyConnect: true,
-      });
-      await client.connect();
-    }, timeout.toMilliseconds());
-    beforeEach(() => {
-      const redisAdapter = new RedisRateLimiterAdapter({
-        database: client,
-        backoffPolicy: slidingWindowLimiterTestSuite.backoffPolicySettings,
-        rateLimiterPolicy: slidingWindowLimiterTestSuite.rateLimiterPolicySettings,
-      });
-      redisAdapter.init();
-      adapter = withPlugin(redisAdapter, withRateLimiterPrefix(randomUUID()));
-    });
-    afterAll(async () => {
-      await client.quit();
-      await startedContainer.stop();
-    }, timeout.toMilliseconds());
-
-    slidingWindowLimiterTestSuite({
-      createAdapter: () => adapter,
-      beforeEach,
-      describe,
-      expect,
-      test,
-    });
-
-    describe("setting: useShardingKey", () => {
-      test("Should wrap the key in a hash tag by default", async () => {
-        const redisAdapter = new RedisRateLimiterAdapter({
-          database: client,
-          backoffPolicy: slidingWindowLimiterTestSuite.backoffPolicySettings,
-          rateLimiterPolicy: slidingWindowLimiterTestSuite.rateLimiterPolicySettings,
+    "sliding-window-limiter class: RedisRateLimiterAdapter",
+    { tags: ["Redis", "Adapters", "Implementations", "RateLimiter"] },
+    () => {
+        let client: Redis;
+        let startedContainer: StartedRedisContainer;
+        let adapter: IRateLimiterAdapter;
+        beforeAll(async () => {
+            startedContainer = await new RedisContainer("redis:7.4.2").start();
+            client = new Redis(startedContainer.getConnectionUrl(), {
+                lazyConnect: true,
+            });
+            await client.connect();
+        }, timeout.toMilliseconds());
+        beforeEach(() => {
+            const redisAdapter = new RedisRateLimiterAdapter({
+                database: client,
+                backoffPolicy: slidingWindowLimiterTestSuite.backoffPolicySettings,
+                rateLimiterPolicy: slidingWindowLimiterTestSuite.rateLimiterPolicySettings,
+            });
+            redisAdapter.init();
+            adapter = withPlugin(redisAdapter, withRateLimiterPrefix(randomUUID()));
         });
-        redisAdapter.init();
+        afterAll(async () => {
+            await client.quit();
+            await startedContainer.stop();
+        }, timeout.toMilliseconds());
 
-        await redisAdapter.updateState("plain-limiter", 1);
-
-        expect(await client.exists("{plain-limiter}")).toBe(1);
-        expect(await client.exists("plain-limiter")).toBe(0);
-      });
-
-      test("Should not wrap a key that already contains a hash tag", async () => {
-        const redisAdapter = new RedisRateLimiterAdapter({
-          database: client,
-          backoffPolicy: slidingWindowLimiterTestSuite.backoffPolicySettings,
-          rateLimiterPolicy: slidingWindowLimiterTestSuite.rateLimiterPolicySettings,
+        slidingWindowLimiterTestSuite({
+            createAdapter: () => adapter,
+            beforeEach,
+            describe,
+            expect,
+            test,
         });
-        redisAdapter.init();
 
-        await redisAdapter.updateState("prefix{tagged-limiter}", 1);
+        describe("setting: useShardingKey", () => {
+            test("Should wrap the key in a hash tag by default", async () => {
+                const redisAdapter = new RedisRateLimiterAdapter({
+                    database: client,
+                    backoffPolicy: slidingWindowLimiterTestSuite.backoffPolicySettings,
+                    rateLimiterPolicy: slidingWindowLimiterTestSuite.rateLimiterPolicySettings,
+                });
+                redisAdapter.init();
 
-        expect(await client.exists("prefix{tagged-limiter}")).toBe(1);
-        expect(await client.exists("{prefix{tagged-limiter}}")).toBe(0);
-      });
+                await redisAdapter.updateState("plain-limiter", 1);
 
-      test("Should not wrap the key when it is disabled", async () => {
-        const redisAdapter = new RedisRateLimiterAdapter({
-          database: client,
-          useShardingKey: false,
-          backoffPolicy: slidingWindowLimiterTestSuite.backoffPolicySettings,
-          rateLimiterPolicy: slidingWindowLimiterTestSuite.rateLimiterPolicySettings,
+                expect(await client.exists("{plain-limiter}")).toBe(1);
+                expect(await client.exists("plain-limiter")).toBe(0);
+            });
+
+            test("Should not wrap a key that already contains a hash tag", async () => {
+                const redisAdapter = new RedisRateLimiterAdapter({
+                    database: client,
+                    backoffPolicy: slidingWindowLimiterTestSuite.backoffPolicySettings,
+                    rateLimiterPolicy: slidingWindowLimiterTestSuite.rateLimiterPolicySettings,
+                });
+                redisAdapter.init();
+
+                await redisAdapter.updateState("prefix{tagged-limiter}", 1);
+
+                expect(await client.exists("prefix{tagged-limiter}")).toBe(1);
+                expect(await client.exists("{prefix{tagged-limiter}}")).toBe(0);
+            });
+
+            test("Should not wrap the key when it is disabled", async () => {
+                const redisAdapter = new RedisRateLimiterAdapter({
+                    database: client,
+                    useShardingKey: false,
+                    backoffPolicy: slidingWindowLimiterTestSuite.backoffPolicySettings,
+                    rateLimiterPolicy: slidingWindowLimiterTestSuite.rateLimiterPolicySettings,
+                });
+                redisAdapter.init();
+
+                await redisAdapter.updateState("plain-limiter-2", 1);
+
+                expect(await client.exists("plain-limiter-2")).toBe(1);
+            });
         });
-        redisAdapter.init();
-
-        await redisAdapter.updateState("plain-limiter-2", 1);
-
-        expect(await client.exists("plain-limiter-2")).toBe(1);
-      });
-    });
-  },
+    },
 );

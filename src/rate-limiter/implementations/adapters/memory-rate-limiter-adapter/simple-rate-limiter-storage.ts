@@ -15,9 +15,7 @@ export type MemoryRateLimiterData<TType = unknown> = {
 /**
  * @internal
  */
-export class SimpleRateLimiterStorage<TType>
-    implements IDeinitizable, IPrunable
-{
+export class SimpleRateLimiterStorage<TType> implements IDeinitizable, IPrunable {
     readonly #map: Map<string, MemoryRateLimiterData<TType>>;
 
     constructor(map = new Map<string, MemoryRateLimiterData<TType>>()) {

@@ -91,10 +91,7 @@ export class ComposedLog implements ILog {
         });
     }
 
-    run<TValue = void>(
-        invocable: Lazy<TValue>,
-        settings?: RunLogSettings,
-    ): TValue {
+    run<TValue = void>(invocable: Lazy<TValue>, settings?: RunLogSettings): TValue {
         for (const log of this.#logs) {
             const tempInvocable = invocable;
             invocable = () => log.run(tempInvocable, settings);

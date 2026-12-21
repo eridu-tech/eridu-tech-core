@@ -19,10 +19,9 @@ import type {
  * IMPORT_PATH: `"eridu-tech/circuit-breaker/mongodb-circuit-breaker-adapter"`
  * @group Implementations
  */
-export type MongodbCircuitBreakerProviderSettings =
-    EnhancerSetting<MongodbCircuitBreakerAdapter> &
-        ToTokenDeps<Pick<MongodbCircuitBreakerAdapterSettings, "database">> &
-        Omit<MongodbCircuitBreakerAdapterSettings, "database">;
+export type MongodbCircuitBreakerProviderSettings = EnhancerSetting<MongodbCircuitBreakerAdapter> &
+    ToTokenDeps<Pick<MongodbCircuitBreakerAdapterSettings, "database">> &
+    Omit<MongodbCircuitBreakerAdapterSettings, "database">;
 
 /**
  * The tokens exposed by {@link mongodbCircuitBreakerProvider}.

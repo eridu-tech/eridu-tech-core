@@ -18,54 +18,54 @@ import type { IGenericPool } from "@/generic-pool/contracts/_module-exports.js";
 const timeout = TimeSpan.fromMinutes(2);
 
 describe(
-  "function: sftpFileStorageProvider",
-  { tags: ["SFTP", "Implementations", "FileStorage"] },
-  () => {
-    const server = new SftpServer();
-    let pool: IGenericPool<SftpClient>;
-    let container: Container;
+    "function: sftpFileStorageProvider",
+    { tags: ["SFTP", "Implementations", "FileStorage"] },
+    () => {
+        const server = new SftpServer();
+        let pool: IGenericPool<SftpClient>;
+        let container: Container;
 
-    beforeAll(async () => {
-      await server.init();
-      pool = sftpPool({
-        connectionSettings: server.getSettings(),
-      });
-    }, timeout.toMilliseconds());
+        beforeAll(async () => {
+            await server.init();
+            pool = sftpPool({
+                connectionSettings: server.getSettings(),
+            });
+        }, timeout.toMilliseconds());
 
-    afterAll(async () => {
-      await pool.close();
-      await server.deInit();
-    }, timeout.toMilliseconds());
+        afterAll(async () => {
+            await pool.close();
+            await server.deInit();
+        }, timeout.toMilliseconds());
 
-    beforeEach(() => {
-      container = new Container({
-        adapter: new EagerContainerAdapter(),
-      });
-    });
-
-    test(
-      "Should register and resolve a SFTP file storage adapter",
-      async () => {
-        const poolToken = container.registerValue({
-          label: "pool",
-          value: pool,
+        beforeEach(() => {
+            container = new Container({
+                adapter: new EagerContainerAdapter(),
+            });
         });
-        const { sftpFileStorage } = container.registerProvider(
-          sftpFileStorageProvider({ pool: poolToken }),
+
+        test(
+            "Should register and resolve a SFTP file storage adapter",
+            async () => {
+                const poolToken = container.registerValue({
+                    label: "pool",
+                    value: pool,
+                });
+                const { sftpFileStorage } = container.registerProvider(
+                    sftpFileStorageProvider({ pool: poolToken }),
+                );
+
+                await container.init();
+
+                const adapter = container.resolveOrFail(sftpFileStorage);
+                const key = randomUUID();
+                await adapter.put(key, createFileAdapterContent(encode("content")));
+
+                expect(adapter).toBeInstanceOf(SftpFileStorageAdapter);
+                expect(await adapter.exists(key)).toBe(true);
+
+                await container.deInit();
+            },
+            timeout.toMilliseconds(),
         );
-
-        await container.init();
-
-        const adapter = container.resolveOrFail(sftpFileStorage);
-        const key = randomUUID();
-        await adapter.put(key, createFileAdapterContent(encode("content")));
-
-        expect(adapter).toBeInstanceOf(SftpFileStorageAdapter);
-        expect(await adapter.exists(key)).toBe(true);
-
-        await container.deInit();
-      },
-      timeout.toMilliseconds(),
-    );
-  },
+    },
 );

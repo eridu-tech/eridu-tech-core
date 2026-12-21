@@ -4,11 +4,7 @@
 
 import { FileStorageResolver } from "@/file-storage/implementations/derivables/file-storage-resolver/_module.js";
 
-import type {
-    DiToken,
-    EnhancerSetting,
-    ProviderFactory,
-} from "@/di/contracts/_module-exports.js";
+import type { DiToken, EnhancerSetting, ProviderFactory } from "@/di/contracts/_module-exports.js";
 import type { ISignedFileStorageAdapter } from "@/file-storage/contracts/_module-exports.js";
 import type { FileStorageResolverSettings } from "@/file-storage/implementations/derivables/file-storage-resolver/_module.js";
 
@@ -20,8 +16,9 @@ import type { FileStorageResolverSettings } from "@/file-storage/implementations
  * IMPORT_PATH: `"eridu-tech/file-storage"`
  * @group Derivables
  */
-export type FileStorageAdapterTokens<TAdapters extends string = string> =
-    Partial<Record<TAdapters, DiToken<ISignedFileStorageAdapter>>>;
+export type FileStorageAdapterTokens<TAdapters extends string = string> = Partial<
+    Record<TAdapters, DiToken<ISignedFileStorageAdapter>>
+>;
 
 /**
  * Settings for {@link fileStorageResolverProvider}.
@@ -33,15 +30,14 @@ export type FileStorageAdapterTokens<TAdapters extends string = string> =
  * IMPORT_PATH: `"eridu-tech/file-storage"`
  * @group Derivables
  */
-export type FileStorageResolverProviderSettings<
-    TAdapters extends string = string,
-> = EnhancerSetting<FileStorageResolver<TAdapters>> &
-    Omit<FileStorageResolverSettings<TAdapters>, "adapters"> & {
-        /**
-         * Named registry of file-storage adapter tokens.
-         */
-        adapters: FileStorageAdapterTokens<TAdapters>;
-    };
+export type FileStorageResolverProviderSettings<TAdapters extends string = string> =
+    EnhancerSetting<FileStorageResolver<TAdapters>> &
+        Omit<FileStorageResolverSettings<TAdapters>, "adapters"> & {
+            /**
+             * Named registry of file-storage adapter tokens.
+             */
+            adapters: FileStorageAdapterTokens<TAdapters>;
+        };
 
 /**
  * The tokens exposed by {@link fileStorageResolverProvider}.

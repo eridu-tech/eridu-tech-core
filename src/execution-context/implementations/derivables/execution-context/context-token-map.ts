@@ -11,15 +11,11 @@ import type { ContextToken } from "@/execution-context/contracts/_module-exports
  *
  * @internal
  */
-export class ContextTokenMap<TValue> implements Iterable<
-    [ContextToken, TValue]
-> {
+export class ContextTokenMap<TValue> implements Iterable<[ContextToken, TValue]> {
     readonly #map: Map<symbol, [ContextToken, TValue]>;
 
     constructor(iterable: Iterable<[ContextToken, TValue]> = []) {
-        this.#map = new Map(
-            new ToContextTokenEntriesIterable<ContextToken, TValue>(iterable),
-        );
+        this.#map = new Map(new ToContextTokenEntriesIterable<ContextToken, TValue>(iterable));
     }
 
     *[Symbol.iterator](): Iterator<[ContextToken, TValue]> {

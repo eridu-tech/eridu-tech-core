@@ -9,10 +9,7 @@ import type { TestReqJsonBody } from "@/http-router/implementations/derivables/h
  *
  * @internal
  */
-export function buildJsonTestBody(
-    finalHeaders: Headers,
-    body: TestReqJsonBody,
-): string {
+export function buildJsonTestBody(finalHeaders: Headers, body: TestReqJsonBody): string {
     finalHeaders.set("Content-Type", "application/json");
     return JSON.stringify(body.data);
 }

@@ -54,4 +54,4 @@ jobs:
 
             - name: Trigger Vercel Deployment
               run: |
-                curl -X POST "${{ secrets.VERCEL_DEPLOY_HOOK }}"
+                  curl -X POST "${{ secrets.VERCEL_DEPLOY_HOOK }}"

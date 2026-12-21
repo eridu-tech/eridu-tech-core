@@ -19,11 +19,7 @@ import type {
     RunLogSettings,
 } from "@/log/contracts/_module-exports.js";
 import type { LogSettingsBase } from "@/log/implementations/derivables/log/_module.js";
-import type {
-    IInitizable,
-    Lazy,
-    OneOrMore,
-} from "@/utilities/_module-exports.js";
+import type { IInitizable, Lazy, OneOrMore } from "@/utilities/_module-exports.js";
 
 /**
  * Named registry of log transports. Each key is a transport alias and the
@@ -44,24 +40,23 @@ export type LogTransports<TTransports extends string = string> = Partial<
  * IMPORT_PATH: `"eridu-tech/log"`
  * @group Derivables
  */
-export type LogResolverSettings<TTransports extends string = string> =
-    LogSettingsBase & {
-        /**
-         * Named registry of log transports.
-         */
-        transports: LogTransports<TTransports>;
+export type LogResolverSettings<TTransports extends string = string> = LogSettingsBase & {
+    /**
+     * Named registry of log transports.
+     */
+    transports: LogTransports<TTransports>;
 
-        /**
-         * The alias to use when none is explicitly specified. Must be a key in
-         * the `transports` map.
-         */
-        defaultTransport?: NoInfer<OneOrMore<TTransports>>;
+    /**
+     * The alias to use when none is explicitly specified. Must be a key in
+     * the `transports` map.
+     */
+    defaultTransport?: NoInfer<OneOrMore<TTransports>>;
 
-        /**
-         * @default true
-         */
-        throwWhenAllFail?: boolean;
-    };
+    /**
+     * @default true
+     */
+    throwWhenAllFail?: boolean;
+};
 
 /**
  * Creates a log for each registered transport alias.
@@ -97,8 +92,7 @@ export class LogResolver<TTransports extends string = string>
     }
 
     use(
-        transportNames: OneOrMore<TTransports> | undefined = this.#settings
-            .defaultTransport,
+        transportNames: OneOrMore<TTransports> | undefined = this.#settings.defaultTransport,
     ): ILog {
         if (transportNames === undefined) {
             throw DefaultAdapterNotDefinedError.create(
@@ -118,10 +112,7 @@ export class LogResolver<TTransports extends string = string>
             }
             return log;
         });
-        const composedLog = new ComposedLog(
-            logs,
-            this.#settings.throwWhenAllFail ?? true,
-        );
+        const composedLog = new ComposedLog(logs, this.#settings.throwWhenAllFail ?? true);
 
         return composedLog;
     }
@@ -150,19 +141,13 @@ export class LogResolver<TTransports extends string = string>
         this.use().fatal(messages, extraInfo);
     }
 
-    run<TValue = void>(
-        invocable: Lazy<TValue>,
-        settings?: RunLogSettings,
-    ): TValue {
+    run<TValue = void>(invocable: Lazy<TValue>, settings?: RunLogSettings): TValue {
         return this.use().run(invocable, settings);
     }
 
     putMetadata(values: Partial<Record<string, unknown>>): void;
     putMetadata(key: string, value: unknown): void;
-    putMetadata(
-        keyOrValue: string | Partial<Record<string, unknown>>,
-        value?: unknown,
-    ): void {
+    putMetadata(keyOrValue: string | Partial<Record<string, unknown>>, value?: unknown): void {
         if (typeof keyOrValue === "string") {
             this.use().putMetadata(keyOrValue, value);
             return;

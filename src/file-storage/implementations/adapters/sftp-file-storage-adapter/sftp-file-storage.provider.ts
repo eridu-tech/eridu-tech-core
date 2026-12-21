@@ -19,10 +19,9 @@ import type { SftpFileStorageAdapterSettings } from "@/file-storage/implementati
  * IMPORT_PATH: `"eridu-tech/file-storage/sftp-file-storage-adapter"`
  * @group Implementations
  */
-export type SftpFileStorageProviderSettings =
-    EnhancerSetting<SftpFileStorageAdapter> &
-        ToTokenDeps<Pick<SftpFileStorageAdapterSettings, "pool">> &
-        Omit<SftpFileStorageAdapterSettings, "pool">;
+export type SftpFileStorageProviderSettings = EnhancerSetting<SftpFileStorageAdapter> &
+    ToTokenDeps<Pick<SftpFileStorageAdapterSettings, "pool">> &
+    Omit<SftpFileStorageAdapterSettings, "pool">;
 
 /**
  * The tokens exposed by {@link sftpFileStorageProvider}.

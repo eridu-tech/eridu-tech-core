@@ -113,12 +113,7 @@ export class HttpRouter implements IHttpRouter {
      * @param settings - Configuration options for the router.
      */
     constructor(settings: HttpRouterSettings) {
-        const {
-            router,
-            middlewares = [],
-            baseUrl = "/",
-            executionContext,
-        } = settings;
+        const { router, middlewares = [], baseUrl = "/", executionContext } = settings;
 
         this.#router = router;
         this.#middlewares = middlewares;
@@ -149,9 +144,7 @@ export class HttpRouter implements IHttpRouter {
      *   `WinterTcRequestHandler` (`(request: Request) => Promise<Response>`).
      * @returns An `HttpHandlerFn` suitable for use in `router.endpoint()`.
      */
-    static fromWinterTcHandler(
-        winterTcHandler: WinterTcRequestHandler,
-    ): HttpHandlerFn {
+    static fromWinterTcHandler(winterTcHandler: WinterTcRequestHandler): HttpHandlerFn {
         return async ({ req }) => {
             const response = await winterTcHandler(req.webReq);
             return HttpRes.fromWebRes(response);

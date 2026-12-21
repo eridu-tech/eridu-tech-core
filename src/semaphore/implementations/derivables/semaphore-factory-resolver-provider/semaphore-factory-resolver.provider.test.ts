@@ -7,42 +7,42 @@ import { SemaphoreFactoryResolver } from "@/semaphore/implementations/derivables
 import { semaphoreFactoryResolverProvider } from "@/semaphore/implementations/derivables/semaphore-factory-resolver-provider/semaphore-factory-resolver.provider.js";
 
 describe(
-  "function: semaphoreFactoryResolverProvider",
-  { tags: ["Memory", "Derivables", "Semaphore"] },
-  () => {
-    let container: Container;
+    "function: semaphoreFactoryResolverProvider",
+    { tags: ["Memory", "Derivables", "Semaphore"] },
+    () => {
+        let container: Container;
 
-    beforeEach(() => {
-      container = new Container({
-        adapter: new EagerContainerAdapter(),
-      });
-    });
+        beforeEach(() => {
+            container = new Container({
+                adapter: new EagerContainerAdapter(),
+            });
+        });
 
-    test("Should register and initialize a resolver from tokenized adapters", async () => {
-      const adapterToken = container.registerValue({
-        label: "primaryAdapter",
-        value: new NoOpSemaphoreAdapter(),
-      });
-      const { semaphoreFactoryResolver } = container.registerProvider(
-        semaphoreFactoryResolverProvider({
-          adapters: {
-            primary: adapterToken,
-          },
-          defaultAdapter: "primary",
-        }),
-      );
+        test("Should register and initialize a resolver from tokenized adapters", async () => {
+            const adapterToken = container.registerValue({
+                label: "primaryAdapter",
+                value: new NoOpSemaphoreAdapter(),
+            });
+            const { semaphoreFactoryResolver } = container.registerProvider(
+                semaphoreFactoryResolverProvider({
+                    adapters: {
+                        primary: adapterToken,
+                    },
+                    defaultAdapter: "primary",
+                }),
+            );
 
-      await container.init();
+            await container.init();
 
-      const resolver = container.resolveOrFail(semaphoreFactoryResolver);
+            const resolver = container.resolveOrFail(semaphoreFactoryResolver);
 
-      expect(resolver).toBeInstanceOf(SemaphoreFactoryResolver);
+            expect(resolver).toBeInstanceOf(SemaphoreFactoryResolver);
 
-      const factory = resolver.use();
+            const factory = resolver.use();
 
-      expect(factory).toBeDefined();
+            expect(factory).toBeDefined();
 
-      await container.deInit();
-    });
-  },
+            await container.deInit();
+        });
+    },
 );

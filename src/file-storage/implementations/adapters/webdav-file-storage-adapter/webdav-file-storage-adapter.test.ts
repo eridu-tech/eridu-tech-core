@@ -18,105 +18,105 @@ import type { FileAdapterMetadata } from "@/file-storage/contracts/_module-expor
 const timeout = TimeSpan.fromMinutes(2);
 
 describe(
-  "class: WebdavFileStorageAdapter",
-  { tags: ["WebDAV", "Adapters", "Implementations", "FileStorage"] },
-  () => {
-    let client: WebDAVClient;
-    let adapter_: WebdavFileStorageAdapter;
-    const webdavServer = new WebdavServer();
-    beforeAll(async () => {
-      await webdavServer.init();
-      const { url, username, password } = webdavServer.getSettings();
-      client = createClient(url, {
-        username,
-        password,
-      });
-    }, timeout.toMilliseconds());
-    beforeEach(() => {
-      adapter_ = withPlugin(
-        new WebdavFileStorageAdapter({ client }),
-        withFileStoragePrefix(randomUUID()),
-      );
-    });
-    afterAll(async () => {
-      await webdavServer.deInit();
-    }, timeout.toMilliseconds());
-    fileStorageAdapterTestSuite({
-      createAdapter: () => adapter_,
-      test,
-      beforeEach,
-      expect,
-      describe,
-      enableGetMetaData: false,
-    });
-    describe("method: getMetadata", () => {
-      test("Should return null when key does not exists", async () => {
-        const noneExistingKey = "a";
+    "class: WebdavFileStorageAdapter",
+    { tags: ["WebDAV", "Adapters", "Implementations", "FileStorage"] },
+    () => {
+        let client: WebDAVClient;
+        let adapter_: WebdavFileStorageAdapter;
+        const webdavServer = new WebdavServer();
+        beforeAll(async () => {
+            await webdavServer.init();
+            const { url, username, password } = webdavServer.getSettings();
+            client = createClient(url, {
+                username,
+                password,
+            });
+        }, timeout.toMilliseconds());
+        beforeEach(() => {
+            adapter_ = withPlugin(
+                new WebdavFileStorageAdapter({ client }),
+                withFileStoragePrefix(randomUUID()),
+            );
+        });
+        afterAll(async () => {
+            await webdavServer.deInit();
+        }, timeout.toMilliseconds());
+        fileStorageAdapterTestSuite({
+            createAdapter: () => adapter_,
+            test,
+            beforeEach,
+            expect,
+            describe,
+            enableGetMetaData: false,
+        });
+        describe("method: getMetadata", () => {
+            test("Should return null when key does not exists", async () => {
+                const noneExistingKey = "a";
 
-        const result = await adapter_.getMetaData(noneExistingKey);
+                const result = await adapter_.getMetaData(noneExistingKey);
 
-        expect(result).toBeNull();
-      });
-      test("Should return content-type null when file name contains json extension", async () => {
-        const key = "a.json";
+                expect(result).toBeNull();
+            });
+            test("Should return content-type null when file name contains json extension", async () => {
+                const key = "a.json";
 
-        const data = encode("CONTENT");
-        const contentType = "application/json";
-        await adapter_.put(
-          key,
-          createFileAdapterContent(data, {
-            contentType,
-          }),
-        );
-        const result = await adapter_.getMetaData(key);
+                const data = encode("CONTENT");
+                const contentType = "application/json";
+                await adapter_.put(
+                    key,
+                    createFileAdapterContent(data, {
+                        contentType,
+                    }),
+                );
+                const result = await adapter_.getMetaData(key);
 
-        expect(result).toEqual({
-          etag: expect.any(String) as string,
-          contentType: null,
-          fileSizeInBytes: data.byteLength,
-          updatedAt: expect.any(Date) as Date,
-        } satisfies FileAdapterMetadata);
-      });
-      test("Should return content-type null when file name contains txt extension", async () => {
-        const key = "a.txt";
+                expect(result).toEqual({
+                    etag: expect.any(String) as string,
+                    contentType: null,
+                    fileSizeInBytes: data.byteLength,
+                    updatedAt: expect.any(Date) as Date,
+                } satisfies FileAdapterMetadata);
+            });
+            test("Should return content-type null when file name contains txt extension", async () => {
+                const key = "a.txt";
 
-        const data = encode("CONTENT");
-        const contentType = "application/json";
-        await adapter_.put(
-          key,
-          createFileAdapterContent(data, {
-            contentType,
-          }),
-        );
-        const result = await adapter_.getMetaData(key);
+                const data = encode("CONTENT");
+                const contentType = "application/json";
+                await adapter_.put(
+                    key,
+                    createFileAdapterContent(data, {
+                        contentType,
+                    }),
+                );
+                const result = await adapter_.getMetaData(key);
 
-        expect(result).toEqual({
-          etag: expect.any(String) as string,
-          contentType: null,
-          fileSizeInBytes: data.byteLength,
-          updatedAt: expect.any(Date) as Date,
-        } satisfies FileAdapterMetadata);
-      });
-      test("Should return content-type null when file name contains unknown extension", async () => {
-        const key = "a.unknown";
+                expect(result).toEqual({
+                    etag: expect.any(String) as string,
+                    contentType: null,
+                    fileSizeInBytes: data.byteLength,
+                    updatedAt: expect.any(Date) as Date,
+                } satisfies FileAdapterMetadata);
+            });
+            test("Should return content-type null when file name contains unknown extension", async () => {
+                const key = "a.unknown";
 
-        const data = encode("CONTENT");
-        const contentType = "application/json";
-        await adapter_.put(
-          key,
-          createFileAdapterContent(data, {
-            contentType,
-          }),
-        );
-        const result = await adapter_.getMetaData(key);
+                const data = encode("CONTENT");
+                const contentType = "application/json";
+                await adapter_.put(
+                    key,
+                    createFileAdapterContent(data, {
+                        contentType,
+                    }),
+                );
+                const result = await adapter_.getMetaData(key);
 
-        expect(result).toEqual({
-          etag: expect.any(String) as string,
-          contentType: null,
-          fileSizeInBytes: data.byteLength,
-          updatedAt: expect.any(Date) as Date,
-        } satisfies FileAdapterMetadata);
-      });
-    });
-  },
+                expect(result).toEqual({
+                    etag: expect.any(String) as string,
+                    contentType: null,
+                    fileSizeInBytes: data.byteLength,
+                    updatedAt: expect.any(Date) as Date,
+                } satisfies FileAdapterMetadata);
+            });
+        });
+    },
 );

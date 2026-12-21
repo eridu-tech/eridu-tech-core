@@ -8,12 +8,7 @@ const allComponents = [
     ...new Set(
         Object.keys(packageJson.exports)
             .map(
-                (path) =>
-                    path
-                        .split("/")
-                        .filter(
-                            (segment) => segment !== "." && segment !== "",
-                        )[0],
+                (path) => path.split("/").filter((segment) => segment !== "." && segment !== "")[0],
             )
             .filter((value) => value !== undefined)
             .map((component) => component.toLowerCase()),

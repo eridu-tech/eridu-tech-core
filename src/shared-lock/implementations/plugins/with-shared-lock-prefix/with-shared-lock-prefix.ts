@@ -19,9 +19,7 @@ import type { ISharedLockAdapter } from "@/shared-lock/contracts/_module-exports
  * IMPORT_PATH: `"eridu-tech/shared-lock/plugins"`
  * @group Plugins
  */
-export function withSharedLockPrefix(
-    prefix: string,
-): PluginFn<ISharedLockAdapter> {
+export function withSharedLockPrefix(prefix: string): PluginFn<ISharedLockAdapter> {
     function withPrefix(key: string): string {
         return prefix + key;
     }
@@ -43,30 +41,22 @@ export function withSharedLockPrefix(
             return next([withPrefix(key), ...rest]);
         });
 
-        enhance(
-            instance,
-            "acquireReader",
-            ({ args: [{ key, ...rest }], next }) => {
-                return next([
-                    {
-                        key: withPrefix(key),
-                        ...rest,
-                    },
-                ]);
-            },
-        );
+        enhance(instance, "acquireReader", ({ args: [{ key, ...rest }], next }) => {
+            return next([
+                {
+                    key: withPrefix(key),
+                    ...rest,
+                },
+            ]);
+        });
         enhance(instance, "refreshReader", ({ args: [key, ...rest], next }) => {
             return next([withPrefix(key), ...rest]);
         });
         enhance(instance, "releaseReader", ({ args: [key, ...rest], next }) => {
             return next([withPrefix(key), ...rest]);
         });
-        enhance(
-            instance,
-            "removeByPrefix",
-            ({ args: [key, ...rest], next }) => {
-                return next([withPrefix(key), ...rest]);
-            },
-        );
+        enhance(instance, "removeByPrefix", ({ args: [key, ...rest], next }) => {
+            return next([withPrefix(key), ...rest]);
+        });
     };
 }

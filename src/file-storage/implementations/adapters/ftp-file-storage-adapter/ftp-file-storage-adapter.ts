@@ -11,10 +11,7 @@ import { etag } from "etag";
 
 import { Base64UrlCodec } from "@/codec/implementations/base-64-url-codec/_module-exports.js";
 import { FsKeyPathMapper } from "@/file-storage/implementations/adapters/_shared/_module.js";
-import {
-    OnStreamLifeCycle,
-    UnexpectedError,
-} from "@/utilities/_module-exports.js";
+import { OnStreamLifeCycle, UnexpectedError } from "@/utilities/_module-exports.js";
 
 import type { Client } from "basic-ftp";
 import type { StatsLike } from "etag";
@@ -217,10 +214,7 @@ export class FtpFileStorageAdapter implements IFileStorageAdapter {
 
     #toPath(key: string): string {
         return this.#normalize(
-            this.#join(
-                this.#resolve("/", this.#location),
-                this.#keyPathMapper.toPath(key),
-            ),
+            this.#join(this.#resolve("/", this.#location), this.#keyPathMapper.toPath(key)),
         );
     }
 
@@ -238,8 +232,7 @@ export class FtpFileStorageAdapter implements IFileStorageAdapter {
             await client.size(path);
             return true;
         } catch (error: unknown) {
-            const isNotFoundError =
-                error instanceof FTPError && error.code === 550;
+            const isNotFoundError = error instanceof FTPError && error.code === 550;
 
             if (isNotFoundError) {
                 return false;
@@ -315,8 +308,7 @@ export class FtpFileStorageAdapter implements IFileStorageAdapter {
 
                 return new Uint8Array(Buffer.concat(chunks));
             } catch (error: unknown) {
-                const isNotFoundError =
-                    error instanceof FTPError && error.code === 550;
+                const isNotFoundError = error instanceof FTPError && error.code === 550;
                 if (isNotFoundError) {
                     return null;
                 }
@@ -334,14 +326,9 @@ export class FtpFileStorageAdapter implements IFileStorageAdapter {
         return error instanceof Error && error.name === "AbortError";
     }
 
-    static #toStats(
-        fileSizeInBytes: number,
-        updatedAt: Date,
-    ): StatsLike<number> {
+    static #toStats(fileSizeInBytes: number, updatedAt: Date): StatsLike<number> {
         if (!Number.isFinite(fileSizeInBytes) || fileSizeInBytes < 0) {
-            throw UnexpectedError.create(
-                `SFTP stat size is invalid: ${String(fileSizeInBytes)}`,
-            );
+            throw UnexpectedError.create(`SFTP stat size is invalid: ${String(fileSizeInBytes)}`);
         }
 
         return {
@@ -367,14 +354,10 @@ export class FtpFileStorageAdapter implements IFileStorageAdapter {
                 const path = this.#toPath(key);
                 const fileSizeInBytes = await client.size(path);
                 const updatedAt = await client.lastMod(path);
-                const stats = FtpFileStorageAdapter.#toStats(
-                    fileSizeInBytes,
-                    updatedAt,
-                );
+                const stats = FtpFileStorageAdapter.#toStats(fileSizeInBytes, updatedAt);
                 return FtpFileStorageAdapter.#toFileMetadata(stats);
             } catch (error: unknown) {
-                const isFileNotFoundError =
-                    error instanceof FTPError && error.code === 550;
+                const isFileNotFoundError = error instanceof FTPError && error.code === 550;
                 if (isFileNotFoundError) {
                     return null;
                 }
@@ -388,25 +371,16 @@ export class FtpFileStorageAdapter implements IFileStorageAdapter {
             const path = this.#toPath(key);
             const directoryPath = this.#toDirectoryPath(key);
             await client.ensureDir(directoryPath);
-            await client.uploadFrom(
-                Readable.from(Buffer.from(content.data)),
-                path,
-            );
+            await client.uploadFrom(Readable.from(Buffer.from(content.data)), path);
         });
     }
 
-    async putStream(
-        key: string,
-        stream: WritableFileAdapterStream,
-    ): Promise<void> {
+    async putStream(key: string, stream: WritableFileAdapterStream): Promise<void> {
         await this.#pool.run(async (client) => {
             const path = this.#toPath(key);
             const directoryPath = this.#toDirectoryPath(key);
             await client.ensureDir(directoryPath);
-            await client.uploadFrom(
-                Readable.from(new ToBufferStream(stream.data)),
-                path,
-            );
+            await client.uploadFrom(Readable.from(new ToBufferStream(stream.data)), path);
         });
     }
 
@@ -430,8 +404,7 @@ export class FtpFileStorageAdapter implements IFileStorageAdapter {
         try {
             await Promise.all([downloadPromise, uploadPromise]);
         } catch (error: unknown) {
-            const isNotFoundError =
-                error instanceof FTPError && error.code === 550;
+            const isNotFoundError = error instanceof FTPError && error.code === 550;
             if (isNotFoundError) {
                 return false;
             }
@@ -455,8 +428,7 @@ export class FtpFileStorageAdapter implements IFileStorageAdapter {
             try {
                 await client.remove(path);
             } catch (error: unknown) {
-                const isFileNotFound =
-                    error instanceof FTPError && error.code === 550;
+                const isFileNotFound = error instanceof FTPError && error.code === 550;
                 if (isFileNotFound) {
                     continue;
                 }
@@ -510,8 +482,7 @@ export class FtpFileStorageAdapter implements IFileStorageAdapter {
                     await client.remove(path);
                 } catch (error: unknown) {
                     const isFileNotFound =
-                        error instanceof Error &&
-                        error.message.startsWith("delete: No such file");
+                        error instanceof Error && error.message.startsWith("delete: No such file");
                     if (isFileNotFound) {
                         continue;
                     }

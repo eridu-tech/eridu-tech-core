@@ -1,8 +1,5 @@
 import { use } from "eridu-tech/middleware";
-import {
-    type MiddlewareArgs,
-    type MiddlewareFn,
-} from "eridu-tech/middleware/contracts";
+import { type MiddlewareArgs, type MiddlewareFn } from "eridu-tech/middleware/contracts";
 
 const originalFn = (name: string, age: number): string => {
     return `${name} is ${age} years old`;
@@ -19,10 +16,7 @@ const createLoggingMiddleware = (): MiddlewareFn<[string, number], string> => {
 
 const loggingMiddleware = createLoggingMiddleware();
 
-const createValidationMiddleware = (): MiddlewareFn<
-    [string, number],
-    string
-> => {
+const createValidationMiddleware = (): MiddlewareFn<[string, number], string> => {
     return ({ args, next }: MiddlewareArgs<[string, number], string>) => {
         const [name, age] = args;
         if (age < 0) throw new Error("Age cannot be negative");
@@ -40,8 +34,4 @@ const createAuthMiddleware = (): MiddlewareFn<[string, number], string> => {
 const validationMiddleware = createValidationMiddleware();
 const authMiddleware = createAuthMiddleware();
 
-const wrappedFn = use(originalFn, [
-    loggingMiddleware,
-    validationMiddleware,
-    authMiddleware,
-]);
+const wrappedFn = use(originalFn, [loggingMiddleware, validationMiddleware, authMiddleware]);

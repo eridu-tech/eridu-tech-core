@@ -55,8 +55,7 @@ export type WithFileStorageInferContentTypeOnWriteSettings = {
 export function withFileStorageInferContentTypeOnWrite(
     settings: WithFileStorageInferContentTypeOnWriteSettings = {},
 ): PluginFn<Partial<IFileUrlAdapter> & IFileStorageAdapter> {
-    const { inferSignedDownloadUrl = true, inferSignedUploadUrl = true } =
-        settings;
+    const { inferSignedDownloadUrl = true, inferSignedUploadUrl = true } = settings;
 
     function inferContentType(key: string): string {
         const inferredContentType = lookup(key);
@@ -74,10 +73,7 @@ export function withFileStorageInferContentTypeOnWrite(
                     return next([
                         key,
                         {
-                            contentType:
-                                contentType === null
-                                    ? null
-                                    : inferContentType(key),
+                            contentType: contentType === null ? null : inferContentType(key),
                             ...restSettings,
                         },
                     ]);
@@ -92,41 +88,30 @@ export function withFileStorageInferContentTypeOnWrite(
                     return next([
                         key,
                         {
-                            contentType:
-                                contentType === null
-                                    ? null
-                                    : inferContentType(key),
+                            contentType: contentType === null ? null : inferContentType(key),
                             ...restSettings,
                         },
                     ]);
                 },
             );
         }
-        enhance(
-            instance,
-            "put",
-            ({ args: [key, { ...restContent }], next }) => {
-                return next([
-                    key,
-                    {
-                        ...restContent,
-                        contentType: inferContentType(key),
-                    },
-                ]);
-            },
-        );
-        enhance(
-            instance,
-            "putStream",
-            ({ args: [key, { ...restContent }], next }) => {
-                return next([
-                    key,
-                    {
-                        ...restContent,
-                        contentType: inferContentType(key),
-                    },
-                ]);
-            },
-        );
+        enhance(instance, "put", ({ args: [key, { ...restContent }], next }) => {
+            return next([
+                key,
+                {
+                    ...restContent,
+                    contentType: inferContentType(key),
+                },
+            ]);
+        });
+        enhance(instance, "putStream", ({ args: [key, { ...restContent }], next }) => {
+            return next([
+                key,
+                {
+                    ...restContent,
+                    contentType: inferContentType(key),
+                },
+            ]);
+        });
     };
 }

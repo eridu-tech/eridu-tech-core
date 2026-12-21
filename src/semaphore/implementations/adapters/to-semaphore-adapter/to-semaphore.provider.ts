@@ -4,11 +4,7 @@
 
 import { ToSemaphoreAdapter } from "@/semaphore/implementations/adapters/to-semaphore-adapter/to-semaphore-adapter.js";
 
-import type {
-    DiToken,
-    EnhancerSetting,
-    ProviderFactory,
-} from "@/di/contracts/_module-exports.js";
+import type { DiToken, EnhancerSetting, ProviderFactory } from "@/di/contracts/_module-exports.js";
 import type { ISharedLockAdapter } from "@/shared-lock/contracts/_module-exports.js";
 
 /**
@@ -19,10 +15,9 @@ import type { ISharedLockAdapter } from "@/shared-lock/contracts/_module-exports
  * IMPORT_PATH: `"eridu-tech/semaphore/to-semaphore-adapter"`
  * @group Implementations
  */
-export type ToSemaphoreProviderSettings =
-    EnhancerSetting<ToSemaphoreAdapter> & {
-        sharedLockAdapter: DiToken<ISharedLockAdapter>;
-    };
+export type ToSemaphoreProviderSettings = EnhancerSetting<ToSemaphoreAdapter> & {
+    sharedLockAdapter: DiToken<ISharedLockAdapter>;
+};
 
 /**
  * The tokens exposed by {@link toSemaphoreProvider}.

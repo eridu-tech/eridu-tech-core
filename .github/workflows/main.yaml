@@ -1,106 +1,106 @@
 on: pull_request
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+    group: ${{ github.workflow }}-${{ github.ref }}
+    cancel-in-progress: true
 
 jobs:
-  check:
-    name: Checking
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
+    check:
+        name: Checking
+        runs-on: ubuntu-latest
+        steps:
+            - name: Checkout
+              uses: actions/checkout@v4
 
-      - name: Install Node js
-        uses: actions/setup-node@v5
-        with:
-          node-version: "24"
+            - name: Install Node js
+              uses: actions/setup-node@v5
+              with:
+                  node-version: "24"
 
-      - name: Clear node-gyp cache
-        run: rm -rf ~/.cache/node-gyp
+            - name: Clear node-gyp cache
+              run: rm -rf ~/.cache/node-gyp
 
-      - name: Install Dependencies
-        run: npm ci
+            - name: Install Dependencies
+              run: npm ci
 
-      - name: Checking
-        run: vp check
+            - name: Checking
+              run: vp check
 
-  package_json_exports_check:
-    name: Package json exports check
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
+    package_json_exports_check:
+        name: Package json exports check
+        runs-on: ubuntu-latest
+        steps:
+            - name: Checkout
+              uses: actions/checkout@v4
 
-      - name: Install Node js
-        uses: actions/setup-node@v5
-        with:
-          node-version: "24"
+            - name: Install Node js
+              uses: actions/setup-node@v5
+              with:
+                  node-version: "24"
 
-      - name: Clear node-gyp cache
-        run: rm -rf ~/.cache/node-gyp
+            - name: Clear node-gyp cache
+              run: rm -rf ~/.cache/node-gyp
 
-      - name: Install Dependencies
-        run: npm ci
+            - name: Install Dependencies
+              run: npm ci
 
-      - name: Checking
-        run: npm run package-json-exports-check
+            - name: Checking
+              run: npm run package-json-exports-check
 
-  module_exports_files_check:
-    name: Module exports files check
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
+    module_exports_files_check:
+        name: Module exports files check
+        runs-on: ubuntu-latest
+        steps:
+            - name: Checkout
+              uses: actions/checkout@v4
 
-      - name: Install Node js
-        uses: actions/setup-node@v5
-        with:
-          node-version: "24"
+            - name: Install Node js
+              uses: actions/setup-node@v5
+              with:
+                  node-version: "24"
 
-      - name: Clear node-gyp cache
-        run: rm -rf ~/.cache/node-gyp
+            - name: Clear node-gyp cache
+              run: rm -rf ~/.cache/node-gyp
 
-      - name: Install Dependencies
-        run: npm ci
+            - name: Install Dependencies
+              run: npm ci
 
-      - name: Checking
-        run: npm run module-exports-files-check
+            - name: Checking
+              run: npm run module-exports-files-check
 
-  test:
-    name: Testing (${{ matrix.tag }})
-    runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        tag:
-          - "Memory"
-          - "FileStorage and Adapters"
-          - "Postgres"
-          - "Mongodb"
-          - "Redis"
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
+    test:
+        name: Testing (${{ matrix.tag }})
+        runs-on: ubuntu-latest
+        strategy:
+            fail-fast: false
+            matrix:
+                tag:
+                    - "Memory"
+                    - "FileStorage and Adapters"
+                    - "Postgres"
+                    - "Mongodb"
+                    - "Redis"
+        steps:
+            - name: Checkout
+              uses: actions/checkout@v4
+              with:
+                  fetch-depth: 0
 
-      - name: Fetch Base Branch
-        run: git fetch origin ${{ github.base_ref }}:${{ github.base_ref }}
+            - name: Fetch Base Branch
+              run: git fetch origin ${{ github.base_ref }}:${{ github.base_ref }}
 
-      - name: Install Node js
-        uses: actions/setup-node@v5
-        with:
-          node-version: "24"
+            - name: Install Node js
+              uses: actions/setup-node@v5
+              with:
+                  node-version: "24"
 
-      - name: Clear node-gyp cache
-        run: rm -rf ~/.cache/node-gyp
+            - name: Clear node-gyp cache
+              run: rm -rf ~/.cache/node-gyp
 
-      - name: Install Dependencies
-        run: npm ci
+            - name: Install Dependencies
+              run: npm ci
 
-      - name: Testing
-        env:
-          TAGS_FILTER: ${{ matrix.tag }}
-        run: vp test --tags-filter="$TAGS_FILTER"
+            - name: Testing
+              env:
+                  TAGS_FILTER: ${{ matrix.tag }}
+              run: vp test --tags-filter="$TAGS_FILTER"

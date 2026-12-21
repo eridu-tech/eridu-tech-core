@@ -10,16 +10,12 @@ import type { ICollection } from "@/collection/contracts/_module-exports.js";
 export class RepeatIterable<TInput> implements Iterable<TInput> {
     #collection: ICollection<TInput>;
     #amount: number;
-    #makeCollection: <TInput_>(
-        iterable: Iterable<TInput_>,
-    ) => ICollection<TInput_>;
+    #makeCollection: <TInput_>(iterable: Iterable<TInput_>) => ICollection<TInput_>;
 
     constructor(
         collection: ICollection<TInput>,
         amount: number,
-        makeCollection: <TInput_>(
-            iterable: Iterable<TInput_>,
-        ) => ICollection<TInput_>,
+        makeCollection: <TInput_>(iterable: Iterable<TInput_>) => ICollection<TInput_>,
     ) {
         this.#collection = collection;
         this.#amount = amount;

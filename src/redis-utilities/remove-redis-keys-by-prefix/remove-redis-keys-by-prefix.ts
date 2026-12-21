@@ -4,10 +4,7 @@
 
 import { Cluster } from "ioredis";
 
-import {
-    UnexpectedError,
-    containsRedisClusterHashTag,
-} from "@/utilities/_module-exports.js";
+import { UnexpectedError, containsRedisClusterHashTag } from "@/utilities/_module-exports.js";
 
 import type { Redis } from "ioredis";
 
@@ -48,9 +45,7 @@ async function deleteKeys(database: Redis, keys: Array<string>): Promise<void> {
     }
     const results = await pipeline.exec();
     if (results === null) {
-        throw UnexpectedError.create(
-            "Redis delete pipeline returned no results",
-        );
+        throw UnexpectedError.create("Redis delete pipeline returned no results");
     }
 
     // Pipeline errors are returned per command instead of rejecting.
@@ -68,15 +63,11 @@ async function deleteKeys(database: Redis, keys: Array<string>): Promise<void> {
  */
 function toScanKeys(batch: unknown): Array<string> {
     if (!Array.isArray(batch)) {
-        throw UnexpectedError.create(
-            "Redis scan stream yielded a batch that is not an array",
-        );
+        throw UnexpectedError.create("Redis scan stream yielded a batch that is not an array");
     }
     return batch.map((element) => {
         if (typeof element !== "string") {
-            throw UnexpectedError.create(
-                "Redis scan stream yielded a key that is not a string",
-            );
+            throw UnexpectedError.create("Redis scan stream yielded a key that is not a string");
         }
         return element;
     });
@@ -90,10 +81,7 @@ function toScanKeys(batch: unknown): Array<string> {
  *
  * @internal
  */
-async function removeMatchingKeys(
-    database: Redis,
-    prefix: string,
-): Promise<void> {
+async function removeMatchingKeys(database: Redis, prefix: string): Promise<void> {
     // Escape glob characters in the literal prefix.
     for await (const elements of database.scanStream({
         match: `${escapeRedisChars(prefix)}*`,

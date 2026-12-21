@@ -16,10 +16,7 @@ export const transactionContext = new TransactionContext<Kysely<any>>({
 async function createUser(userId: string): Promise<void> {
     // `current` is the transaction-scoped client when a transaction is active,
     // otherwise the base client
-    await transactionContext.current
-        .insertInto("users")
-        .values({ id: userId })
-        .execute();
+    await transactionContext.current.insertInto("users").values({ id: userId }).execute();
 }
 
 // No transaction is active, so `current` is the base client

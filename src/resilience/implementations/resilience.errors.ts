@@ -36,10 +36,7 @@ export class TimeoutResilienceError extends Error {
  * @group Errors
  */
 export class RetryResilienceError extends AggregateError {
-    static create(
-        allErrors: Array<unknown>,
-        maxAttempts: number,
-    ): RetryResilienceError {
+    static create(allErrors: Array<unknown>, maxAttempts: number): RetryResilienceError {
         return new RetryResilienceError(
             allErrors,
             maxAttempts,
@@ -123,9 +120,7 @@ export type AllResilienceErrors =
  * IMPORT_PATH: `"eridu-tech/resilience"`
  * @group Errors
  */
-export function isResilienceError(
-    value: unknown,
-): value is AllResilienceErrors {
+export function isResilienceError(value: unknown): value is AllResilienceErrors {
     for (const errorClass of Object.values(RESILIENCE_ERRORS)) {
         if (value instanceof errorClass) {
             return true;

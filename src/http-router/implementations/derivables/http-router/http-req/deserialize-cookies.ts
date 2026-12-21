@@ -23,9 +23,7 @@ export function deserializeCookies(cookieHeader: string | null): StringInputs {
                 const [name, ...rest] = item.split("=");
                 const value = rest.join("=");
                 if (name === undefined) {
-                    throw new TypeError(
-                        "Failed to parse Cookie header: missing cookie name.",
-                    );
+                    throw new TypeError("Failed to parse Cookie header: missing cookie name.");
                 }
                 if (rest.length === 0) {
                     throw new TypeError(

@@ -3,18 +3,18 @@
  */
 
 import {
-  createFileAdapterContent,
-  createFileStreamAdapter,
-  encode,
-  isUint8ByteArrayEqualityTester,
-  resolveStream,
+    createFileAdapterContent,
+    createFileStreamAdapter,
+    encode,
+    isUint8ByteArrayEqualityTester,
+    resolveStream,
 } from "@/test-utilities/functions/_module.js";
 
 import type { beforeEach, ExpectStatic, SuiteAPI, TestAPI } from "vite-plus/test";
 
 import type {
-  FileAdapterMetadata,
-  IFileStorageAdapter,
+    FileAdapterMetadata,
+    IFileStorageAdapter,
 } from "@/file-storage/contracts/_module-exports.js";
 import type { Promisable } from "@/utilities/_module-exports.js";
 
@@ -23,15 +23,15 @@ import type { Promisable } from "@/utilities/_module-exports.js";
  * @group TestUtilities
  */
 export type FileStorageAdapterTestSuiteSettings = {
-  expect: ExpectStatic;
-  test: TestAPI;
-  describe: SuiteAPI;
-  beforeEach: typeof beforeEach;
-  createAdapter: () => Promisable<IFileStorageAdapter>;
-  /**
-   * @default true
-   */
-  enableGetMetaData?: boolean;
+    expect: ExpectStatic;
+    test: TestAPI;
+    describe: SuiteAPI;
+    beforeEach: typeof beforeEach;
+    createAdapter: () => Promisable<IFileStorageAdapter>;
+    /**
+     * @default true
+     */
+    enableGetMetaData?: boolean;
 };
 
 /**
@@ -41,1054 +41,1078 @@ export type FileStorageAdapterTestSuiteSettings = {
  * @group TestUtilities
  */
 export function fileStorageAdapterTestSuite(settings: FileStorageAdapterTestSuiteSettings): void {
-  const {
-    expect,
-    test,
-    createAdapter,
-    describe,
-    beforeEach: beforeEach_,
-    enableGetMetaData = true,
-  } = settings;
-  let adapter: IFileStorageAdapter;
-  beforeEach_(async () => {
-    adapter = await createAdapter();
-  });
-
-  describe("IFileStorageAdapter tests:", () => {
-    expect.addEqualityTesters([isUint8ByteArrayEqualityTester]);
-
-    describe("method: exists", () => {
-      test("Should return false when key does not exists", async () => {
-        const noneExistingKey = "a";
-
-        const result = await adapter.exists(noneExistingKey);
-
-        expect(result).toBe(false);
-      });
-      test("Should return true when key exists", async () => {
-        const key = "a";
-
-        const data = encode("CONTENT");
-        const contentType = "application/octet-stream";
-        await adapter.put(
-          key,
-          createFileAdapterContent(data, {
-            contentType,
-          }),
-        );
-        const result = await adapter.exists(key);
-
-        expect(result).toBe(true);
-      });
-      test("Should return true for both the keys root and root/nested", async () => {
-        const parentKey = "root";
-        const nestedKey = "root/nested";
-
-        const parentData = encode("PARENT_CONTENT");
-        const nestedData = encode("NESTED_CONTENT");
-        const contentType = "application/octet-stream";
-        await adapter.put(
-          parentKey,
-          createFileAdapterContent(parentData, {
-            contentType,
-          }),
-        );
-        await adapter.put(
-          nestedKey,
-          createFileAdapterContent(nestedData, {
-            contentType,
-          }),
-        );
-
-        const result = [await adapter.exists(parentKey), await adapter.exists(nestedKey)];
-        expect(result).toEqual([true, true]);
-      });
+    const {
+        expect,
+        test,
+        createAdapter,
+        describe,
+        beforeEach: beforeEach_,
+        enableGetMetaData = true,
+    } = settings;
+    let adapter: IFileStorageAdapter;
+    beforeEach_(async () => {
+        adapter = await createAdapter();
     });
-    describe("method: getStream", () => {
-      test("Should return null when key does not exists", async () => {
-        const noneExistingKey = "a";
 
-        const result = await adapter.getStream(noneExistingKey);
+    describe("IFileStorageAdapter tests:", () => {
+        expect.addEqualityTesters([isUint8ByteArrayEqualityTester]);
 
-        expect(result).toBeNull();
-      });
-      test("Should return AsyncIterable<Uint8Array> when key exists", async () => {
-        const key = "a";
+        describe("method: exists", () => {
+            test("Should return false when key does not exists", async () => {
+                const noneExistingKey = "a";
 
-        const data = encode("CONTENT");
-        const contentType = "application/octet-stream";
-        await adapter.put(
-          key,
-          createFileAdapterContent(data, {
-            contentType,
-          }),
-        );
-        const result = await resolveStream(await adapter.getStream(key));
+                const result = await adapter.exists(noneExistingKey);
 
-        expect(result).toEqual(data);
-      });
-      test("Should return the content of both the keys root and root/nested", async () => {
-        const parentKey = "root";
-        const nestedKey = "root/nested";
+                expect(result).toBe(false);
+            });
+            test("Should return true when key exists", async () => {
+                const key = "a";
 
-        const parentData = encode("PARENT_CONTENT");
-        const nestedData = encode("NESTED_CONTENT");
-        const contentType = "application/octet-stream";
-        await adapter.put(
-          parentKey,
-          createFileAdapterContent(parentData, {
-            contentType,
-          }),
-        );
-        await adapter.put(
-          nestedKey,
-          createFileAdapterContent(nestedData, {
-            contentType,
-          }),
-        );
+                const data = encode("CONTENT");
+                const contentType = "application/octet-stream";
+                await adapter.put(
+                    key,
+                    createFileAdapterContent(data, {
+                        contentType,
+                    }),
+                );
+                const result = await adapter.exists(key);
 
-        const result = [
-          await resolveStream(await adapter.getStream(parentKey)),
-          await resolveStream(await adapter.getStream(nestedKey)),
-        ];
-        expect(result).toEqual([parentData, nestedData]);
-      });
-    });
-    describe("method: getBytes", () => {
-      test("Should return null when key does not exists", async () => {
-        const noneExistingKey = "a";
+                expect(result).toBe(true);
+            });
+            test("Should return true for both the keys root and root/nested", async () => {
+                const parentKey = "root";
+                const nestedKey = "root/nested";
 
-        const result = await adapter.getBytes(noneExistingKey);
+                const parentData = encode("PARENT_CONTENT");
+                const nestedData = encode("NESTED_CONTENT");
+                const contentType = "application/octet-stream";
+                await adapter.put(
+                    parentKey,
+                    createFileAdapterContent(parentData, {
+                        contentType,
+                    }),
+                );
+                await adapter.put(
+                    nestedKey,
+                    createFileAdapterContent(nestedData, {
+                        contentType,
+                    }),
+                );
 
-        expect(result).toBeNull();
-      });
-      test("Should return Uint8Array when key exists", async () => {
-        const key = "a";
-
-        const data = encode("CONTENT");
-        const contentType = "application/octet-stream";
-        await adapter.put(
-          key,
-          createFileAdapterContent(data, {
-            contentType,
-          }),
-        );
-        const result = await adapter.getBytes(key);
-
-        expect(result).toEqual(data);
-      });
-      test("Should return the bytes of both the keys root and root/nested", async () => {
-        const parentKey = "root";
-        const nestedKey = "root/nested";
-
-        const parentData = encode("PARENT_CONTENT");
-        const nestedData = encode("NESTED_CONTENT");
-        const contentType = "application/octet-stream";
-        await adapter.put(
-          parentKey,
-          createFileAdapterContent(parentData, {
-            contentType,
-          }),
-        );
-        await adapter.put(
-          nestedKey,
-          createFileAdapterContent(nestedData, {
-            contentType,
-          }),
-        );
-
-        const result = [await adapter.getBytes(parentKey), await adapter.getBytes(nestedKey)];
-        expect(result).toEqual([parentData, nestedData]);
-      });
-    });
-    describe.skipIf(!enableGetMetaData)("method: getMetaData", () => {
-      test("Should return null when key does not exists", async () => {
-        const noneExistingKey = "a";
-
-        const result = await adapter.getMetaData(noneExistingKey);
-
-        expect(result).toBeNull();
-      });
-      test("Should return initial metadata with a null updatedAt after add method", async () => {
-        const key = "a.txt";
-
-        const data = encode("CONTENT");
-        const contentType = "text/plain";
-        await adapter.put(
-          key,
-          createFileAdapterContent(data, {
-            contentType,
-          }),
-        );
-        const result = await adapter.getMetaData(key);
-
-        expect(result).toEqual({
-          etag: expect.any(String) as string,
-          contentType,
-          fileSizeInBytes: data.byteLength,
-          updatedAt: expect.any(Date) as Date,
-        } satisfies FileAdapterMetadata);
-      });
-      test("Should return initial metadata with a null updatedAt after put method", async () => {
-        const key = "a.txt";
-
-        const data = encode("CONTENT");
-        const contentType = "text/plain";
-        await adapter.put(
-          key,
-          createFileAdapterContent(data, {
-            contentType,
-          }),
-        );
-        const result = await adapter.getMetaData(key);
-
-        expect(result).toEqual({
-          etag: expect.any(String) as string,
-          contentType,
-          fileSizeInBytes: data.byteLength,
-          updatedAt: expect.any(Date) as Date,
-        } satisfies FileAdapterMetadata);
-      });
-      test("Should return metadata with a valid updatedAt after add method followed by update method", async () => {
-        const key = "a.txt";
-
-        const data = encode("CONTENT");
-        const contentType = "text/plain";
-        await adapter.put(
-          key,
-          createFileAdapterContent(data, {
-            contentType,
-          }),
-        );
-
-        const newContentType = "application/octet-stream";
-        const newData = encode("CONTENT");
-        await adapter.put(
-          key,
-          createFileAdapterContent(newData, {
-            contentType: newContentType,
-          }),
-        );
-        const result = await adapter.getMetaData(key);
-
-        expect(result).toEqual({
-          etag: expect.any(String) as string,
-          contentType: newContentType,
-          fileSizeInBytes: data.byteLength,
-          updatedAt: expect.any(Date) as Date,
-        } satisfies FileAdapterMetadata);
-      });
-      test("Should return metadata with a valid updatedAt after put method followed by update method", async () => {
-        const key = "a.txt";
-
-        const data = encode("CONTENT");
-        const contentType = "text/plain";
-        await adapter.put(
-          key,
-          createFileAdapterContent(data, {
-            contentType,
-          }),
-        );
-
-        const newContentType = "application/octet-stream";
-        const newData = encode("CONTENT");
-        await adapter.put(
-          key,
-          createFileAdapterContent(newData, {
-            contentType: newContentType,
-          }),
-        );
-        const result = await adapter.getMetaData(key);
-
-        expect(result).toEqual({
-          etag: expect.any(String) as string,
-          contentType: newContentType,
-          fileSizeInBytes: data.byteLength,
-          updatedAt: expect.any(Date) as Date,
-        } satisfies FileAdapterMetadata);
-      });
-      test("Should return metadata with a valid updatedAt after put overwrites an existing file", async () => {
-        const key = "a.txt";
-
-        const data = encode("CONTENT");
-        const contentType = "text/plain";
-        await adapter.put(
-          key,
-          createFileAdapterContent(data, {
-            contentType,
-          }),
-        );
-
-        const newContentType = "application/octet-stream";
-        const newData = encode("CONTENT");
-        await adapter.put(
-          key,
-          createFileAdapterContent(newData, {
-            contentType: newContentType,
-          }),
-        );
-        const result = await adapter.getMetaData(key);
-
-        expect(result).toEqual({
-          etag: expect.any(String) as string,
-          contentType: newContentType,
-          fileSizeInBytes: data.byteLength,
-          updatedAt: expect.any(Date) as Date,
-        } satisfies FileAdapterMetadata);
-      });
-      test("Should return initial metadata with a null updatedAt after putStream method", async () => {
-        const key = "a.txt";
-
-        const data = encode("CONTENT");
-        const contentType = "text/plain";
-        await adapter.putStream(key, createFileStreamAdapter(data, { contentType }));
-        const result = await adapter.getMetaData(key);
-
-        expect(result).toEqual({
-          etag: expect.any(String) as string,
-          contentType,
-          fileSizeInBytes: data.byteLength,
-          updatedAt: expect.any(Date) as Date,
-        } satisfies FileAdapterMetadata);
-      });
-      test("Should return initial metadata with a null updatedAt after putStream method", async () => {
-        const key = "a.txt";
-
-        const data = encode("CONTENT");
-        const contentType = "text/plain";
-        await adapter.putStream(key, createFileStreamAdapter(data, { contentType }));
-        const result = await adapter.getMetaData(key);
-
-        expect(result).toEqual({
-          etag: expect.any(String) as string,
-          contentType,
-          fileSizeInBytes: data.byteLength,
-          updatedAt: expect.any(Date) as Date,
-        } satisfies FileAdapterMetadata);
-      });
-      test("Should return metadata with a valid updatedAt after putStream method followed by putStream method", async () => {
-        const key = "a.txt";
-
-        const data = encode("CONTENT");
-        const contentType = "text/plain";
-        await adapter.putStream(key, createFileStreamAdapter(data, { contentType }));
-
-        const newContentType = "application/octet-stream";
-        const newData = encode("CONTENT");
-        await adapter.putStream(
-          key,
-          createFileStreamAdapter(newData, {
-            contentType: newContentType,
-          }),
-        );
-        const result = await adapter.getMetaData(key);
-
-        expect(result).toEqual({
-          etag: expect.any(String) as string,
-          contentType: newContentType,
-          fileSizeInBytes: data.byteLength,
-          updatedAt: expect.any(Date) as Date,
-        } satisfies FileAdapterMetadata);
-      });
-      test("Should return metadata with a valid updatedAt after putStream method followed by putStream method", async () => {
-        const key = "a.txt";
-
-        const data = encode("CONTENT");
-        const contentType = "text/plain";
-        await adapter.putStream(key, createFileStreamAdapter(data, { contentType }));
-
-        const newContentType = "application/octet-stream";
-        const newData = encode("CONTENT");
-        await adapter.putStream(
-          key,
-          createFileStreamAdapter(newData, {
-            contentType: newContentType,
-          }),
-        );
-        const result = await adapter.getMetaData(key);
-
-        expect(result).toEqual({
-          etag: expect.any(String) as string,
-          contentType: newContentType,
-          fileSizeInBytes: data.byteLength,
-          updatedAt: expect.any(Date) as Date,
-        } satisfies FileAdapterMetadata);
-      });
-      test("Should return metadata with a valid updatedAt after putStream overwrites an existing file", async () => {
-        const key = "a.txt";
-
-        const data = encode("CONTENT");
-        const contentType = "text/plain";
-        await adapter.putStream(key, createFileStreamAdapter(data, { contentType }));
-
-        const newContentType = "application/octet-stream";
-        const newData = encode("CONTENT");
-        await adapter.putStream(
-          key,
-          createFileStreamAdapter(newData, {
-            contentType: newContentType,
-          }),
-        );
-        const result = await adapter.getMetaData(key);
-
-        expect(result).toEqual({
-          etag: expect.any(String) as string,
-          contentType: newContentType,
-          fileSizeInBytes: data.byteLength,
-          updatedAt: expect.any(Date) as Date,
-        } satisfies FileAdapterMetadata);
-      });
-      test("Should return metadata for both the keys root and root/nested", async () => {
-        const parentKey = "root";
-        const nestedKey = "root/nested";
-
-        const parentData = encode("PARENT_CONTENT");
-        const nestedData = encode("NESTED_CONTENT");
-        const contentType = "text/plain";
-        await adapter.put(
-          parentKey,
-          createFileAdapterContent(parentData, {
-            contentType,
-          }),
-        );
-        await adapter.put(
-          nestedKey,
-          createFileAdapterContent(nestedData, {
-            contentType,
-          }),
-        );
-
-        const result = [await adapter.getMetaData(parentKey), await adapter.getMetaData(nestedKey)];
-        expect(result[0]).not.toBeNull();
-        expect(result[1]).not.toBeNull();
-      });
-    });
-    describe("method: put", () => {
-      test("Should persist data when key doesnt exist", async () => {
-        const key = "a";
-
-        const data = encode("CONTENT");
-        const contentType = "application/octet-stream";
-        await adapter.put(
-          key,
-          createFileAdapterContent(data, {
-            contentType,
-          }),
-        );
-
-        const result = await adapter.getBytes(key);
-        expect(result).toEqual(data);
-      });
-      test("Should persist data when key exist", async () => {
-        const key = "a";
-
-        const data = encode("CONTENT");
-        const contentType = "application/octet-stream";
-        await adapter.put(
-          key,
-          createFileAdapterContent(data, {
-            contentType,
-          }),
-        );
-
-        const newData = encode("CONTENT");
-        await adapter.put(key, {
-          data: newData,
-          cacheControl: null,
-          contentDisposition: null,
-          contentEncoding: null,
-          contentLanguage: null,
-          contentType,
-          fileSizeInBytes: data.length,
+                const result = [await adapter.exists(parentKey), await adapter.exists(nestedKey)];
+                expect(result).toEqual([true, true]);
+            });
         });
+        describe("method: getStream", () => {
+            test("Should return null when key does not exists", async () => {
+                const noneExistingKey = "a";
 
-        const result = await adapter.getBytes(key);
-        expect(result).toEqual(newData);
-      });
-      test("Should persist data for both the keys root and root/nested", async () => {
-        const parentKey = "root";
-        const nestedKey = "root/nested";
+                const result = await adapter.getStream(noneExistingKey);
 
-        const parentData = encode("PARENT_CONTENT");
-        const nestedData = encode("NESTED_CONTENT");
-        const contentType = "application/octet-stream";
-        await adapter.put(
-          parentKey,
-          createFileAdapterContent(parentData, {
-            contentType,
-          }),
-        );
-        await adapter.put(
-          nestedKey,
-          createFileAdapterContent(nestedData, {
-            contentType,
-          }),
-        );
+                expect(result).toBeNull();
+            });
+            test("Should return AsyncIterable<Uint8Array> when key exists", async () => {
+                const key = "a";
 
-        const result = [await adapter.getBytes(parentKey), await adapter.getBytes(nestedKey)];
-        expect(result).toEqual([parentData, nestedData]);
-      });
+                const data = encode("CONTENT");
+                const contentType = "application/octet-stream";
+                await adapter.put(
+                    key,
+                    createFileAdapterContent(data, {
+                        contentType,
+                    }),
+                );
+                const result = await resolveStream(await adapter.getStream(key));
+
+                expect(result).toEqual(data);
+            });
+            test("Should return the content of both the keys root and root/nested", async () => {
+                const parentKey = "root";
+                const nestedKey = "root/nested";
+
+                const parentData = encode("PARENT_CONTENT");
+                const nestedData = encode("NESTED_CONTENT");
+                const contentType = "application/octet-stream";
+                await adapter.put(
+                    parentKey,
+                    createFileAdapterContent(parentData, {
+                        contentType,
+                    }),
+                );
+                await adapter.put(
+                    nestedKey,
+                    createFileAdapterContent(nestedData, {
+                        contentType,
+                    }),
+                );
+
+                const result = [
+                    await resolveStream(await adapter.getStream(parentKey)),
+                    await resolveStream(await adapter.getStream(nestedKey)),
+                ];
+                expect(result).toEqual([parentData, nestedData]);
+            });
+        });
+        describe("method: getBytes", () => {
+            test("Should return null when key does not exists", async () => {
+                const noneExistingKey = "a";
+
+                const result = await adapter.getBytes(noneExistingKey);
+
+                expect(result).toBeNull();
+            });
+            test("Should return Uint8Array when key exists", async () => {
+                const key = "a";
+
+                const data = encode("CONTENT");
+                const contentType = "application/octet-stream";
+                await adapter.put(
+                    key,
+                    createFileAdapterContent(data, {
+                        contentType,
+                    }),
+                );
+                const result = await adapter.getBytes(key);
+
+                expect(result).toEqual(data);
+            });
+            test("Should return the bytes of both the keys root and root/nested", async () => {
+                const parentKey = "root";
+                const nestedKey = "root/nested";
+
+                const parentData = encode("PARENT_CONTENT");
+                const nestedData = encode("NESTED_CONTENT");
+                const contentType = "application/octet-stream";
+                await adapter.put(
+                    parentKey,
+                    createFileAdapterContent(parentData, {
+                        contentType,
+                    }),
+                );
+                await adapter.put(
+                    nestedKey,
+                    createFileAdapterContent(nestedData, {
+                        contentType,
+                    }),
+                );
+
+                const result = [
+                    await adapter.getBytes(parentKey),
+                    await adapter.getBytes(nestedKey),
+                ];
+                expect(result).toEqual([parentData, nestedData]);
+            });
+        });
+        describe.skipIf(!enableGetMetaData)("method: getMetaData", () => {
+            test("Should return null when key does not exists", async () => {
+                const noneExistingKey = "a";
+
+                const result = await adapter.getMetaData(noneExistingKey);
+
+                expect(result).toBeNull();
+            });
+            test("Should return initial metadata with a null updatedAt after add method", async () => {
+                const key = "a.txt";
+
+                const data = encode("CONTENT");
+                const contentType = "text/plain";
+                await adapter.put(
+                    key,
+                    createFileAdapterContent(data, {
+                        contentType,
+                    }),
+                );
+                const result = await adapter.getMetaData(key);
+
+                expect(result).toEqual({
+                    etag: expect.any(String) as string,
+                    contentType,
+                    fileSizeInBytes: data.byteLength,
+                    updatedAt: expect.any(Date) as Date,
+                } satisfies FileAdapterMetadata);
+            });
+            test("Should return initial metadata with a null updatedAt after put method", async () => {
+                const key = "a.txt";
+
+                const data = encode("CONTENT");
+                const contentType = "text/plain";
+                await adapter.put(
+                    key,
+                    createFileAdapterContent(data, {
+                        contentType,
+                    }),
+                );
+                const result = await adapter.getMetaData(key);
+
+                expect(result).toEqual({
+                    etag: expect.any(String) as string,
+                    contentType,
+                    fileSizeInBytes: data.byteLength,
+                    updatedAt: expect.any(Date) as Date,
+                } satisfies FileAdapterMetadata);
+            });
+            test("Should return metadata with a valid updatedAt after add method followed by update method", async () => {
+                const key = "a.txt";
+
+                const data = encode("CONTENT");
+                const contentType = "text/plain";
+                await adapter.put(
+                    key,
+                    createFileAdapterContent(data, {
+                        contentType,
+                    }),
+                );
+
+                const newContentType = "application/octet-stream";
+                const newData = encode("CONTENT");
+                await adapter.put(
+                    key,
+                    createFileAdapterContent(newData, {
+                        contentType: newContentType,
+                    }),
+                );
+                const result = await adapter.getMetaData(key);
+
+                expect(result).toEqual({
+                    etag: expect.any(String) as string,
+                    contentType: newContentType,
+                    fileSizeInBytes: data.byteLength,
+                    updatedAt: expect.any(Date) as Date,
+                } satisfies FileAdapterMetadata);
+            });
+            test("Should return metadata with a valid updatedAt after put method followed by update method", async () => {
+                const key = "a.txt";
+
+                const data = encode("CONTENT");
+                const contentType = "text/plain";
+                await adapter.put(
+                    key,
+                    createFileAdapterContent(data, {
+                        contentType,
+                    }),
+                );
+
+                const newContentType = "application/octet-stream";
+                const newData = encode("CONTENT");
+                await adapter.put(
+                    key,
+                    createFileAdapterContent(newData, {
+                        contentType: newContentType,
+                    }),
+                );
+                const result = await adapter.getMetaData(key);
+
+                expect(result).toEqual({
+                    etag: expect.any(String) as string,
+                    contentType: newContentType,
+                    fileSizeInBytes: data.byteLength,
+                    updatedAt: expect.any(Date) as Date,
+                } satisfies FileAdapterMetadata);
+            });
+            test("Should return metadata with a valid updatedAt after put overwrites an existing file", async () => {
+                const key = "a.txt";
+
+                const data = encode("CONTENT");
+                const contentType = "text/plain";
+                await adapter.put(
+                    key,
+                    createFileAdapterContent(data, {
+                        contentType,
+                    }),
+                );
+
+                const newContentType = "application/octet-stream";
+                const newData = encode("CONTENT");
+                await adapter.put(
+                    key,
+                    createFileAdapterContent(newData, {
+                        contentType: newContentType,
+                    }),
+                );
+                const result = await adapter.getMetaData(key);
+
+                expect(result).toEqual({
+                    etag: expect.any(String) as string,
+                    contentType: newContentType,
+                    fileSizeInBytes: data.byteLength,
+                    updatedAt: expect.any(Date) as Date,
+                } satisfies FileAdapterMetadata);
+            });
+            test("Should return initial metadata with a null updatedAt after putStream method", async () => {
+                const key = "a.txt";
+
+                const data = encode("CONTENT");
+                const contentType = "text/plain";
+                await adapter.putStream(key, createFileStreamAdapter(data, { contentType }));
+                const result = await adapter.getMetaData(key);
+
+                expect(result).toEqual({
+                    etag: expect.any(String) as string,
+                    contentType,
+                    fileSizeInBytes: data.byteLength,
+                    updatedAt: expect.any(Date) as Date,
+                } satisfies FileAdapterMetadata);
+            });
+            test("Should return initial metadata with a null updatedAt after putStream method", async () => {
+                const key = "a.txt";
+
+                const data = encode("CONTENT");
+                const contentType = "text/plain";
+                await adapter.putStream(key, createFileStreamAdapter(data, { contentType }));
+                const result = await adapter.getMetaData(key);
+
+                expect(result).toEqual({
+                    etag: expect.any(String) as string,
+                    contentType,
+                    fileSizeInBytes: data.byteLength,
+                    updatedAt: expect.any(Date) as Date,
+                } satisfies FileAdapterMetadata);
+            });
+            test("Should return metadata with a valid updatedAt after putStream method followed by putStream method", async () => {
+                const key = "a.txt";
+
+                const data = encode("CONTENT");
+                const contentType = "text/plain";
+                await adapter.putStream(key, createFileStreamAdapter(data, { contentType }));
+
+                const newContentType = "application/octet-stream";
+                const newData = encode("CONTENT");
+                await adapter.putStream(
+                    key,
+                    createFileStreamAdapter(newData, {
+                        contentType: newContentType,
+                    }),
+                );
+                const result = await adapter.getMetaData(key);
+
+                expect(result).toEqual({
+                    etag: expect.any(String) as string,
+                    contentType: newContentType,
+                    fileSizeInBytes: data.byteLength,
+                    updatedAt: expect.any(Date) as Date,
+                } satisfies FileAdapterMetadata);
+            });
+            test("Should return metadata with a valid updatedAt after putStream method followed by putStream method", async () => {
+                const key = "a.txt";
+
+                const data = encode("CONTENT");
+                const contentType = "text/plain";
+                await adapter.putStream(key, createFileStreamAdapter(data, { contentType }));
+
+                const newContentType = "application/octet-stream";
+                const newData = encode("CONTENT");
+                await adapter.putStream(
+                    key,
+                    createFileStreamAdapter(newData, {
+                        contentType: newContentType,
+                    }),
+                );
+                const result = await adapter.getMetaData(key);
+
+                expect(result).toEqual({
+                    etag: expect.any(String) as string,
+                    contentType: newContentType,
+                    fileSizeInBytes: data.byteLength,
+                    updatedAt: expect.any(Date) as Date,
+                } satisfies FileAdapterMetadata);
+            });
+            test("Should return metadata with a valid updatedAt after putStream overwrites an existing file", async () => {
+                const key = "a.txt";
+
+                const data = encode("CONTENT");
+                const contentType = "text/plain";
+                await adapter.putStream(key, createFileStreamAdapter(data, { contentType }));
+
+                const newContentType = "application/octet-stream";
+                const newData = encode("CONTENT");
+                await adapter.putStream(
+                    key,
+                    createFileStreamAdapter(newData, {
+                        contentType: newContentType,
+                    }),
+                );
+                const result = await adapter.getMetaData(key);
+
+                expect(result).toEqual({
+                    etag: expect.any(String) as string,
+                    contentType: newContentType,
+                    fileSizeInBytes: data.byteLength,
+                    updatedAt: expect.any(Date) as Date,
+                } satisfies FileAdapterMetadata);
+            });
+            test("Should return metadata for both the keys root and root/nested", async () => {
+                const parentKey = "root";
+                const nestedKey = "root/nested";
+
+                const parentData = encode("PARENT_CONTENT");
+                const nestedData = encode("NESTED_CONTENT");
+                const contentType = "text/plain";
+                await adapter.put(
+                    parentKey,
+                    createFileAdapterContent(parentData, {
+                        contentType,
+                    }),
+                );
+                await adapter.put(
+                    nestedKey,
+                    createFileAdapterContent(nestedData, {
+                        contentType,
+                    }),
+                );
+
+                const result = [
+                    await adapter.getMetaData(parentKey),
+                    await adapter.getMetaData(nestedKey),
+                ];
+                expect(result[0]).not.toBeNull();
+                expect(result[1]).not.toBeNull();
+            });
+        });
+        describe("method: put", () => {
+            test("Should persist data when key doesnt exist", async () => {
+                const key = "a";
+
+                const data = encode("CONTENT");
+                const contentType = "application/octet-stream";
+                await adapter.put(
+                    key,
+                    createFileAdapterContent(data, {
+                        contentType,
+                    }),
+                );
+
+                const result = await adapter.getBytes(key);
+                expect(result).toEqual(data);
+            });
+            test("Should persist data when key exist", async () => {
+                const key = "a";
+
+                const data = encode("CONTENT");
+                const contentType = "application/octet-stream";
+                await adapter.put(
+                    key,
+                    createFileAdapterContent(data, {
+                        contentType,
+                    }),
+                );
+
+                const newData = encode("CONTENT");
+                await adapter.put(key, {
+                    data: newData,
+                    cacheControl: null,
+                    contentDisposition: null,
+                    contentEncoding: null,
+                    contentLanguage: null,
+                    contentType,
+                    fileSizeInBytes: data.length,
+                });
+
+                const result = await adapter.getBytes(key);
+                expect(result).toEqual(newData);
+            });
+            test("Should persist data for both the keys root and root/nested", async () => {
+                const parentKey = "root";
+                const nestedKey = "root/nested";
+
+                const parentData = encode("PARENT_CONTENT");
+                const nestedData = encode("NESTED_CONTENT");
+                const contentType = "application/octet-stream";
+                await adapter.put(
+                    parentKey,
+                    createFileAdapterContent(parentData, {
+                        contentType,
+                    }),
+                );
+                await adapter.put(
+                    nestedKey,
+                    createFileAdapterContent(nestedData, {
+                        contentType,
+                    }),
+                );
+
+                const result = [
+                    await adapter.getBytes(parentKey),
+                    await adapter.getBytes(nestedKey),
+                ];
+                expect(result).toEqual([parentData, nestedData]);
+            });
+        });
+        describe("method: putStream", () => {
+            test("Should persist data when key doesnt exist", async () => {
+                const key = "a";
+
+                const data = encode("CONTENT");
+                const contentType = "application/octet-stream";
+                await adapter.putStream(key, createFileStreamAdapter(data, { contentType }));
+
+                const result = await adapter.getBytes(key);
+                expect(result).toEqual(data);
+            });
+            test("Should persist data when key exist", async () => {
+                const key = "a";
+
+                const data = encode("CONTENT");
+                const contentType = "application/octet-stream";
+                await adapter.put(
+                    key,
+                    createFileAdapterContent(data, {
+                        contentType,
+                    }),
+                );
+
+                const newData = encode("CONTENT");
+                await adapter.putStream(
+                    key,
+                    createFileStreamAdapter(newData, {
+                        contentType,
+                        fileSizeInBytes: data.length,
+                    }),
+                );
+
+                const result = await adapter.getBytes(key);
+                expect(result).toEqual(newData);
+            });
+            test("Should persist streamed data for both the keys root and root/nested", async () => {
+                const parentKey = "root";
+                const nestedKey = "root/nested";
+
+                const parentData = encode("PARENT_CONTENT");
+                const nestedData = encode("NESTED_CONTENT");
+                const contentType = "application/octet-stream";
+                await adapter.putStream(
+                    parentKey,
+                    createFileStreamAdapter(parentData, {
+                        contentType,
+                    }),
+                );
+                await adapter.putStream(
+                    nestedKey,
+                    createFileStreamAdapter(nestedData, {
+                        contentType,
+                    }),
+                );
+
+                const result = [
+                    await adapter.getBytes(parentKey),
+                    await adapter.getBytes(nestedKey),
+                ];
+                expect(result).toEqual([parentData, nestedData]);
+            });
+        });
+        describe("method: copy", () => {
+            test("Should return false when source does not exists and destination does not exists", async () => {
+                const noneExistingSource = "a";
+                const noneExistingDestination = "c";
+
+                const result = await adapter.copy(noneExistingSource, noneExistingDestination);
+
+                expect(result).toBe(false);
+            });
+            test("Should return false when source does not exists and destination exists", async () => {
+                const noneExistingSource = "a";
+
+                const destination = "c";
+                const data = encode("CONTENT");
+                const contentType = "application/octet-stream";
+                await adapter.put(
+                    destination,
+                    createFileAdapterContent(data, {
+                        contentType,
+                    }),
+                );
+
+                const result = await adapter.copy(noneExistingSource, destination);
+
+                expect(result).toBe(false);
+            });
+            test("Should return true when source exists and destination exists", async () => {
+                const source = "a";
+                const sourceData = encode("CONTENT");
+                const contentType = "application/octet-stream";
+                await adapter.put(
+                    source,
+                    createFileAdapterContent(sourceData, {
+                        contentType,
+                    }),
+                );
+
+                const destination = "c";
+                const destinationData = encode("CONTENT");
+                await adapter.put(
+                    destination,
+                    createFileAdapterContent(destinationData, {
+                        contentType,
+                    }),
+                );
+
+                const result = await adapter.copy(source, destination);
+
+                expect(result).toBe(true);
+            });
+            test("Should persist when source exists and destination exists", async () => {
+                const source = "a";
+                const sourceData = encode("CONTENT");
+                const contentType = "application/octet-stream";
+                await adapter.put(
+                    source,
+                    createFileAdapterContent(sourceData, {
+                        contentType,
+                    }),
+                );
+
+                const destination = "c";
+                const destinationData = encode("CONTENT");
+                await adapter.put(
+                    destination,
+                    createFileAdapterContent(destinationData, {
+                        contentType,
+                    }),
+                );
+
+                await adapter.copy(source, destination);
+
+                const result = await adapter.getBytes(destination);
+                expect(result).toEqual(sourceData);
+            });
+            test("Should return true when source exists and destination does not exists", async () => {
+                const source = "a";
+                const sourceData = encode("CONTENT");
+                const contentType = "application/octet-stream";
+                await adapter.put(
+                    source,
+                    createFileAdapterContent(sourceData, {
+                        contentType,
+                    }),
+                );
+
+                const destination = "c";
+                const result = await adapter.copy(source, destination);
+
+                expect(result).toBe(true);
+            });
+            test("Should persist data when source exists and destination does not exists", async () => {
+                const source = "a";
+                const sourceData = encode("CONTENT");
+                const contentType = "application/octet-stream";
+                await adapter.put(
+                    source,
+                    createFileAdapterContent(sourceData, {
+                        contentType,
+                    }),
+                );
+
+                const destination = "c";
+                await adapter.copy(source, destination);
+
+                const result = await adapter.getBytes(destination);
+                expect(result).toEqual(sourceData);
+            });
+            test("Should copy data from the key root to the key root/nested", async () => {
+                const parentKey = "root";
+                const nestedKey = "root/nested";
+
+                const data = encode("CONTENT");
+                const contentType = "application/octet-stream";
+                await adapter.put(
+                    parentKey,
+                    createFileAdapterContent(data, {
+                        contentType,
+                    }),
+                );
+
+                const result = await adapter.copy(parentKey, nestedKey);
+
+                expect(result).toBe(true);
+                const storedData = [
+                    await adapter.getBytes(parentKey),
+                    await adapter.getBytes(nestedKey),
+                ];
+                expect(storedData).toEqual([data, data]);
+            });
+        });
+        describe("method: move", () => {
+            test("Should return false when source does not exists and destination does not exists", async () => {
+                const noneExistingSource = "a";
+                const noneExistingDestination = "c";
+
+                const result = await adapter.move(noneExistingSource, noneExistingDestination);
+
+                expect(result).toBe(false);
+            });
+            test("Should return false when source does not exists and destination exists", async () => {
+                const noneExistingSource = "a";
+
+                const destination = "c";
+                const data = encode("CONTENT");
+                const contentType = "application/octet-stream";
+                await adapter.put(
+                    destination,
+                    createFileAdapterContent(data, {
+                        contentType,
+                    }),
+                );
+
+                const result = await adapter.move(noneExistingSource, destination);
+
+                expect(result).toBe(false);
+            });
+            test("Should return true when source exists and destination exists", async () => {
+                const source = "a";
+                const sourceData = encode("CONTENT");
+                const contentType = "application/octet-stream";
+                await adapter.put(
+                    source,
+                    createFileAdapterContent(sourceData, {
+                        contentType,
+                    }),
+                );
+
+                const destination = "c";
+                const destinationData = encode("CONTENT");
+                await adapter.put(
+                    destination,
+                    createFileAdapterContent(destinationData, {
+                        contentType,
+                    }),
+                );
+
+                const result = await adapter.move(source, destination);
+
+                expect(result).toBe(true);
+            });
+            test("Should persist when source exists and destination exists", async () => {
+                const source = "a";
+                const sourceData = encode("CONTENT");
+                const contentType = "application/octet-stream";
+                await adapter.put(
+                    source,
+                    createFileAdapterContent(sourceData, {
+                        contentType,
+                    }),
+                );
+
+                const destination = "c";
+                const destinationData = encode("CONTENT");
+                await adapter.put(
+                    destination,
+                    createFileAdapterContent(destinationData, {
+                        contentType,
+                    }),
+                );
+
+                await adapter.move(source, destination);
+
+                const result = await adapter.getBytes(destination);
+                expect(result).toEqual(sourceData);
+            });
+            test("Should remove source when source exists and destination exists", async () => {
+                const source = "a";
+                const sourceData = encode("CONTENT");
+                const contentType = "application/octet-stream";
+                await adapter.put(
+                    source,
+                    createFileAdapterContent(sourceData, {
+                        contentType,
+                    }),
+                );
+
+                const destination = "c";
+                const destinationData = encode("CONTENT");
+                await adapter.put(
+                    destination,
+                    createFileAdapterContent(destinationData, {
+                        contentType,
+                    }),
+                );
+
+                await adapter.move(source, destination);
+
+                const result = await adapter.getBytes(source);
+                expect(result).toBeNull();
+            });
+            test("Should return true when source exists and destination does not exists", async () => {
+                const source = "a";
+                const sourceData = encode("CONTENT");
+                const contentType = "application/octet-stream";
+                await adapter.put(
+                    source,
+                    createFileAdapterContent(sourceData, {
+                        contentType,
+                    }),
+                );
+
+                const destination = "c";
+                const result = await adapter.move(source, destination);
+
+                expect(result).toBe(true);
+            });
+            test("Should persist data when source exists and destination does not exists", async () => {
+                const source = "a";
+                const sourceData = encode("CONTENT");
+                const contentType = "application/octet-stream";
+                await adapter.put(
+                    source,
+                    createFileAdapterContent(sourceData, {
+                        contentType,
+                    }),
+                );
+
+                const destination = "c";
+                await adapter.move(source, destination);
+
+                const result = await adapter.getBytes(destination);
+                expect(result).toEqual(sourceData);
+            });
+            test("Should remove source when source exists and destination does not exists", async () => {
+                const source = "a";
+                const sourceData = encode("CONTENT");
+                const contentType = "application/octet-stream";
+                await adapter.put(
+                    source,
+                    createFileAdapterContent(sourceData, {
+                        contentType,
+                    }),
+                );
+
+                const destination = "c";
+                await adapter.move(source, destination);
+
+                const result = await adapter.getBytes(source);
+                expect(result).toBeNull();
+            });
+            test("Should move data from the key root to the key root/nested", async () => {
+                const parentKey = "root";
+                const nestedKey = "root/nested";
+
+                const data = encode("CONTENT");
+                const contentType = "application/octet-stream";
+                await adapter.put(
+                    parentKey,
+                    createFileAdapterContent(data, {
+                        contentType,
+                    }),
+                );
+
+                const result = await adapter.move(parentKey, nestedKey);
+
+                expect(result).toBe(true);
+                const storedData = [
+                    await adapter.getBytes(parentKey),
+                    await adapter.getBytes(nestedKey),
+                ];
+                expect(storedData).toEqual([null, data]);
+            });
+        });
+        describe("method: removeMany", () => {
+            test("Should persist removal of the keys that exists", async () => {
+                const data1 = encode("CONTENT_A");
+                const contentType = "application/octet-stream";
+                await adapter.put(
+                    "a",
+                    createFileAdapterContent(data1, {
+                        contentType,
+                    }),
+                );
+
+                const data2 = encode("CONTENT_B");
+                await adapter.put(
+                    "b",
+                    createFileAdapterContent(data2, {
+                        contentType,
+                    }),
+                );
+
+                const data3 = encode("CONTENT_C");
+                await adapter.put(
+                    "c",
+                    createFileAdapterContent(data3, {
+                        contentType,
+                    }),
+                );
+
+                await adapter.removeMany(["a", "b"]);
+
+                const result = [
+                    await adapter.getBytes("a"),
+                    await adapter.getBytes("b"),
+                    await adapter.getBytes("c"),
+                ];
+                expect(result).toEqual([null, null, data3]);
+            });
+            test("Should remove both the keys root and root/nested", async () => {
+                const parentKey = "root";
+                const nestedKey = "root/nested";
+
+                const parentData = encode("PARENT_CONTENT");
+                const nestedData = encode("NESTED_CONTENT");
+                const contentType = "application/octet-stream";
+                await adapter.put(
+                    parentKey,
+                    createFileAdapterContent(parentData, {
+                        contentType,
+                    }),
+                );
+                await adapter.put(
+                    nestedKey,
+                    createFileAdapterContent(nestedData, {
+                        contentType,
+                    }),
+                );
+
+                await adapter.removeMany([parentKey, nestedKey]);
+
+                const result = [
+                    await adapter.getBytes(parentKey),
+                    await adapter.getBytes(nestedKey),
+                ];
+                expect(result).toEqual([null, null]);
+            });
+        });
+        describe("method: removeByPrefix", () => {
+            test(`Should remove all keys when prefix is ""`, async () => {
+                const dataA = encode("CONTENT_A");
+                const contentType = "application/octet-stream";
+                await adapter.put(
+                    "file-storage/a",
+                    createFileAdapterContent(dataA, {
+                        contentType,
+                    }),
+                );
+
+                const dataB = encode("CONTENT_B");
+                await adapter.put(
+                    "file-storage/b",
+                    createFileAdapterContent(dataB, {
+                        contentType,
+                    }),
+                );
+
+                const dataC = encode("CONTENT_C");
+                await adapter.put(
+                    "c",
+                    createFileAdapterContent(dataC, {
+                        contentType,
+                    }),
+                );
+
+                await adapter.removeByPrefix("");
+
+                const result = [
+                    await adapter.getBytes("file-storage/a"),
+                    await adapter.getBytes("file-storage/b"),
+                    await adapter.getBytes("c"),
+                ];
+                expect(result).toEqual([null, null, null]);
+            });
+            test(`Should remove all keys that start with prefix "file-storage"`, async () => {
+                const dataA = encode("CONTENT_A");
+                const contentType = "application/octet-stream";
+                await adapter.put(
+                    "file-storage/a",
+                    createFileAdapterContent(dataA, {
+                        contentType,
+                    }),
+                );
+
+                const dataB = encode("CONTENT_B");
+                await adapter.put(
+                    "file-storage/b",
+                    createFileAdapterContent(dataB, {
+                        contentType,
+                    }),
+                );
+
+                const dataC = encode("CONTENT_C");
+                await adapter.put(
+                    "c",
+                    createFileAdapterContent(dataC, {
+                        contentType,
+                    }),
+                );
+
+                await adapter.removeByPrefix("file-storage");
+
+                const result = [
+                    await adapter.getBytes("file-storage/a"),
+                    await adapter.getBytes("file-storage/b"),
+                    await adapter.getBytes("c"),
+                ];
+                expect(result).toEqual([null, null, dataC]);
+            });
+            test("Should remove both the keys root and root/nested when they match the prefix root", async () => {
+                const parentKey = "root";
+                const nestedKey = "root/nested";
+
+                const parentData = encode("PARENT_CONTENT");
+                const nestedData = encode("NESTED_CONTENT");
+                const contentType = "application/octet-stream";
+                await adapter.put(
+                    parentKey,
+                    createFileAdapterContent(parentData, {
+                        contentType,
+                    }),
+                );
+                await adapter.put(
+                    nestedKey,
+                    createFileAdapterContent(nestedData, {
+                        contentType,
+                    }),
+                );
+
+                await adapter.removeByPrefix(parentKey);
+
+                const result = [
+                    await adapter.getBytes(parentKey),
+                    await adapter.getBytes(nestedKey),
+                ];
+                expect(result).toEqual([null, null]);
+            });
+            test("Should remove the keys root, root-a/b and root/b but keep the key b when given the prefix root", async () => {
+                const contentType = "application/octet-stream";
+
+                const dataRoot = encode("CONTENT_ROOT");
+                await adapter.put(
+                    "root",
+                    createFileAdapterContent(dataRoot, {
+                        contentType,
+                    }),
+                );
+
+                const dataRootDash = encode("CONTENT_ROOT_A");
+                await adapter.put(
+                    "root-a/b",
+                    createFileAdapterContent(dataRootDash, {
+                        contentType,
+                    }),
+                );
+
+                const dataRootSlash = encode("CONTENT_ROOT_B");
+                await adapter.put(
+                    "root/b",
+                    createFileAdapterContent(dataRootSlash, {
+                        contentType,
+                    }),
+                );
+
+                const dataB = encode("CONTENT_B");
+                await adapter.put(
+                    "b",
+                    createFileAdapterContent(dataB, {
+                        contentType,
+                    }),
+                );
+
+                await adapter.removeByPrefix("root");
+
+                const result = [
+                    await adapter.getBytes("root"),
+                    await adapter.getBytes("root-a/b"),
+                    await adapter.getBytes("root/b"),
+                    await adapter.getBytes("b"),
+                ];
+                expect(result).toEqual([null, null, null, dataB]);
+            });
+        });
     });
-    describe("method: putStream", () => {
-      test("Should persist data when key doesnt exist", async () => {
-        const key = "a";
-
-        const data = encode("CONTENT");
-        const contentType = "application/octet-stream";
-        await adapter.putStream(key, createFileStreamAdapter(data, { contentType }));
-
-        const result = await adapter.getBytes(key);
-        expect(result).toEqual(data);
-      });
-      test("Should persist data when key exist", async () => {
-        const key = "a";
-
-        const data = encode("CONTENT");
-        const contentType = "application/octet-stream";
-        await adapter.put(
-          key,
-          createFileAdapterContent(data, {
-            contentType,
-          }),
-        );
-
-        const newData = encode("CONTENT");
-        await adapter.putStream(
-          key,
-          createFileStreamAdapter(newData, {
-            contentType,
-            fileSizeInBytes: data.length,
-          }),
-        );
-
-        const result = await adapter.getBytes(key);
-        expect(result).toEqual(newData);
-      });
-      test("Should persist streamed data for both the keys root and root/nested", async () => {
-        const parentKey = "root";
-        const nestedKey = "root/nested";
-
-        const parentData = encode("PARENT_CONTENT");
-        const nestedData = encode("NESTED_CONTENT");
-        const contentType = "application/octet-stream";
-        await adapter.putStream(
-          parentKey,
-          createFileStreamAdapter(parentData, {
-            contentType,
-          }),
-        );
-        await adapter.putStream(
-          nestedKey,
-          createFileStreamAdapter(nestedData, {
-            contentType,
-          }),
-        );
-
-        const result = [await adapter.getBytes(parentKey), await adapter.getBytes(nestedKey)];
-        expect(result).toEqual([parentData, nestedData]);
-      });
-    });
-    describe("method: copy", () => {
-      test("Should return false when source does not exists and destination does not exists", async () => {
-        const noneExistingSource = "a";
-        const noneExistingDestination = "c";
-
-        const result = await adapter.copy(noneExistingSource, noneExistingDestination);
-
-        expect(result).toBe(false);
-      });
-      test("Should return false when source does not exists and destination exists", async () => {
-        const noneExistingSource = "a";
-
-        const destination = "c";
-        const data = encode("CONTENT");
-        const contentType = "application/octet-stream";
-        await adapter.put(
-          destination,
-          createFileAdapterContent(data, {
-            contentType,
-          }),
-        );
-
-        const result = await adapter.copy(noneExistingSource, destination);
-
-        expect(result).toBe(false);
-      });
-      test("Should return true when source exists and destination exists", async () => {
-        const source = "a";
-        const sourceData = encode("CONTENT");
-        const contentType = "application/octet-stream";
-        await adapter.put(
-          source,
-          createFileAdapterContent(sourceData, {
-            contentType,
-          }),
-        );
-
-        const destination = "c";
-        const destinationData = encode("CONTENT");
-        await adapter.put(
-          destination,
-          createFileAdapterContent(destinationData, {
-            contentType,
-          }),
-        );
-
-        const result = await adapter.copy(source, destination);
-
-        expect(result).toBe(true);
-      });
-      test("Should persist when source exists and destination exists", async () => {
-        const source = "a";
-        const sourceData = encode("CONTENT");
-        const contentType = "application/octet-stream";
-        await adapter.put(
-          source,
-          createFileAdapterContent(sourceData, {
-            contentType,
-          }),
-        );
-
-        const destination = "c";
-        const destinationData = encode("CONTENT");
-        await adapter.put(
-          destination,
-          createFileAdapterContent(destinationData, {
-            contentType,
-          }),
-        );
-
-        await adapter.copy(source, destination);
-
-        const result = await adapter.getBytes(destination);
-        expect(result).toEqual(sourceData);
-      });
-      test("Should return true when source exists and destination does not exists", async () => {
-        const source = "a";
-        const sourceData = encode("CONTENT");
-        const contentType = "application/octet-stream";
-        await adapter.put(
-          source,
-          createFileAdapterContent(sourceData, {
-            contentType,
-          }),
-        );
-
-        const destination = "c";
-        const result = await adapter.copy(source, destination);
-
-        expect(result).toBe(true);
-      });
-      test("Should persist data when source exists and destination does not exists", async () => {
-        const source = "a";
-        const sourceData = encode("CONTENT");
-        const contentType = "application/octet-stream";
-        await adapter.put(
-          source,
-          createFileAdapterContent(sourceData, {
-            contentType,
-          }),
-        );
-
-        const destination = "c";
-        await adapter.copy(source, destination);
-
-        const result = await adapter.getBytes(destination);
-        expect(result).toEqual(sourceData);
-      });
-      test("Should copy data from the key root to the key root/nested", async () => {
-        const parentKey = "root";
-        const nestedKey = "root/nested";
-
-        const data = encode("CONTENT");
-        const contentType = "application/octet-stream";
-        await adapter.put(
-          parentKey,
-          createFileAdapterContent(data, {
-            contentType,
-          }),
-        );
-
-        const result = await adapter.copy(parentKey, nestedKey);
-
-        expect(result).toBe(true);
-        const storedData = [await adapter.getBytes(parentKey), await adapter.getBytes(nestedKey)];
-        expect(storedData).toEqual([data, data]);
-      });
-    });
-    describe("method: move", () => {
-      test("Should return false when source does not exists and destination does not exists", async () => {
-        const noneExistingSource = "a";
-        const noneExistingDestination = "c";
-
-        const result = await adapter.move(noneExistingSource, noneExistingDestination);
-
-        expect(result).toBe(false);
-      });
-      test("Should return false when source does not exists and destination exists", async () => {
-        const noneExistingSource = "a";
-
-        const destination = "c";
-        const data = encode("CONTENT");
-        const contentType = "application/octet-stream";
-        await adapter.put(
-          destination,
-          createFileAdapterContent(data, {
-            contentType,
-          }),
-        );
-
-        const result = await adapter.move(noneExistingSource, destination);
-
-        expect(result).toBe(false);
-      });
-      test("Should return true when source exists and destination exists", async () => {
-        const source = "a";
-        const sourceData = encode("CONTENT");
-        const contentType = "application/octet-stream";
-        await adapter.put(
-          source,
-          createFileAdapterContent(sourceData, {
-            contentType,
-          }),
-        );
-
-        const destination = "c";
-        const destinationData = encode("CONTENT");
-        await adapter.put(
-          destination,
-          createFileAdapterContent(destinationData, {
-            contentType,
-          }),
-        );
-
-        const result = await adapter.move(source, destination);
-
-        expect(result).toBe(true);
-      });
-      test("Should persist when source exists and destination exists", async () => {
-        const source = "a";
-        const sourceData = encode("CONTENT");
-        const contentType = "application/octet-stream";
-        await adapter.put(
-          source,
-          createFileAdapterContent(sourceData, {
-            contentType,
-          }),
-        );
-
-        const destination = "c";
-        const destinationData = encode("CONTENT");
-        await adapter.put(
-          destination,
-          createFileAdapterContent(destinationData, {
-            contentType,
-          }),
-        );
-
-        await adapter.move(source, destination);
-
-        const result = await adapter.getBytes(destination);
-        expect(result).toEqual(sourceData);
-      });
-      test("Should remove source when source exists and destination exists", async () => {
-        const source = "a";
-        const sourceData = encode("CONTENT");
-        const contentType = "application/octet-stream";
-        await adapter.put(
-          source,
-          createFileAdapterContent(sourceData, {
-            contentType,
-          }),
-        );
-
-        const destination = "c";
-        const destinationData = encode("CONTENT");
-        await adapter.put(
-          destination,
-          createFileAdapterContent(destinationData, {
-            contentType,
-          }),
-        );
-
-        await adapter.move(source, destination);
-
-        const result = await adapter.getBytes(source);
-        expect(result).toBeNull();
-      });
-      test("Should return true when source exists and destination does not exists", async () => {
-        const source = "a";
-        const sourceData = encode("CONTENT");
-        const contentType = "application/octet-stream";
-        await adapter.put(
-          source,
-          createFileAdapterContent(sourceData, {
-            contentType,
-          }),
-        );
-
-        const destination = "c";
-        const result = await adapter.move(source, destination);
-
-        expect(result).toBe(true);
-      });
-      test("Should persist data when source exists and destination does not exists", async () => {
-        const source = "a";
-        const sourceData = encode("CONTENT");
-        const contentType = "application/octet-stream";
-        await adapter.put(
-          source,
-          createFileAdapterContent(sourceData, {
-            contentType,
-          }),
-        );
-
-        const destination = "c";
-        await adapter.move(source, destination);
-
-        const result = await adapter.getBytes(destination);
-        expect(result).toEqual(sourceData);
-      });
-      test("Should remove source when source exists and destination does not exists", async () => {
-        const source = "a";
-        const sourceData = encode("CONTENT");
-        const contentType = "application/octet-stream";
-        await adapter.put(
-          source,
-          createFileAdapterContent(sourceData, {
-            contentType,
-          }),
-        );
-
-        const destination = "c";
-        await adapter.move(source, destination);
-
-        const result = await adapter.getBytes(source);
-        expect(result).toBeNull();
-      });
-      test("Should move data from the key root to the key root/nested", async () => {
-        const parentKey = "root";
-        const nestedKey = "root/nested";
-
-        const data = encode("CONTENT");
-        const contentType = "application/octet-stream";
-        await adapter.put(
-          parentKey,
-          createFileAdapterContent(data, {
-            contentType,
-          }),
-        );
-
-        const result = await adapter.move(parentKey, nestedKey);
-
-        expect(result).toBe(true);
-        const storedData = [await adapter.getBytes(parentKey), await adapter.getBytes(nestedKey)];
-        expect(storedData).toEqual([null, data]);
-      });
-    });
-    describe("method: removeMany", () => {
-      test("Should persist removal of the keys that exists", async () => {
-        const data1 = encode("CONTENT_A");
-        const contentType = "application/octet-stream";
-        await adapter.put(
-          "a",
-          createFileAdapterContent(data1, {
-            contentType,
-          }),
-        );
-
-        const data2 = encode("CONTENT_B");
-        await adapter.put(
-          "b",
-          createFileAdapterContent(data2, {
-            contentType,
-          }),
-        );
-
-        const data3 = encode("CONTENT_C");
-        await adapter.put(
-          "c",
-          createFileAdapterContent(data3, {
-            contentType,
-          }),
-        );
-
-        await adapter.removeMany(["a", "b"]);
-
-        const result = [
-          await adapter.getBytes("a"),
-          await adapter.getBytes("b"),
-          await adapter.getBytes("c"),
-        ];
-        expect(result).toEqual([null, null, data3]);
-      });
-      test("Should remove both the keys root and root/nested", async () => {
-        const parentKey = "root";
-        const nestedKey = "root/nested";
-
-        const parentData = encode("PARENT_CONTENT");
-        const nestedData = encode("NESTED_CONTENT");
-        const contentType = "application/octet-stream";
-        await adapter.put(
-          parentKey,
-          createFileAdapterContent(parentData, {
-            contentType,
-          }),
-        );
-        await adapter.put(
-          nestedKey,
-          createFileAdapterContent(nestedData, {
-            contentType,
-          }),
-        );
-
-        await adapter.removeMany([parentKey, nestedKey]);
-
-        const result = [await adapter.getBytes(parentKey), await adapter.getBytes(nestedKey)];
-        expect(result).toEqual([null, null]);
-      });
-    });
-    describe("method: removeByPrefix", () => {
-      test(`Should remove all keys when prefix is ""`, async () => {
-        const dataA = encode("CONTENT_A");
-        const contentType = "application/octet-stream";
-        await adapter.put(
-          "file-storage/a",
-          createFileAdapterContent(dataA, {
-            contentType,
-          }),
-        );
-
-        const dataB = encode("CONTENT_B");
-        await adapter.put(
-          "file-storage/b",
-          createFileAdapterContent(dataB, {
-            contentType,
-          }),
-        );
-
-        const dataC = encode("CONTENT_C");
-        await adapter.put(
-          "c",
-          createFileAdapterContent(dataC, {
-            contentType,
-          }),
-        );
-
-        await adapter.removeByPrefix("");
-
-        const result = [
-          await adapter.getBytes("file-storage/a"),
-          await adapter.getBytes("file-storage/b"),
-          await adapter.getBytes("c"),
-        ];
-        expect(result).toEqual([null, null, null]);
-      });
-      test(`Should remove all keys that start with prefix "file-storage"`, async () => {
-        const dataA = encode("CONTENT_A");
-        const contentType = "application/octet-stream";
-        await adapter.put(
-          "file-storage/a",
-          createFileAdapterContent(dataA, {
-            contentType,
-          }),
-        );
-
-        const dataB = encode("CONTENT_B");
-        await adapter.put(
-          "file-storage/b",
-          createFileAdapterContent(dataB, {
-            contentType,
-          }),
-        );
-
-        const dataC = encode("CONTENT_C");
-        await adapter.put(
-          "c",
-          createFileAdapterContent(dataC, {
-            contentType,
-          }),
-        );
-
-        await adapter.removeByPrefix("file-storage");
-
-        const result = [
-          await adapter.getBytes("file-storage/a"),
-          await adapter.getBytes("file-storage/b"),
-          await adapter.getBytes("c"),
-        ];
-        expect(result).toEqual([null, null, dataC]);
-      });
-      test("Should remove both the keys root and root/nested when they match the prefix root", async () => {
-        const parentKey = "root";
-        const nestedKey = "root/nested";
-
-        const parentData = encode("PARENT_CONTENT");
-        const nestedData = encode("NESTED_CONTENT");
-        const contentType = "application/octet-stream";
-        await adapter.put(
-          parentKey,
-          createFileAdapterContent(parentData, {
-            contentType,
-          }),
-        );
-        await adapter.put(
-          nestedKey,
-          createFileAdapterContent(nestedData, {
-            contentType,
-          }),
-        );
-
-        await adapter.removeByPrefix(parentKey);
-
-        const result = [await adapter.getBytes(parentKey), await adapter.getBytes(nestedKey)];
-        expect(result).toEqual([null, null]);
-      });
-      test("Should remove the keys root, root-a/b and root/b but keep the key b when given the prefix root", async () => {
-        const contentType = "application/octet-stream";
-
-        const dataRoot = encode("CONTENT_ROOT");
-        await adapter.put(
-          "root",
-          createFileAdapterContent(dataRoot, {
-            contentType,
-          }),
-        );
-
-        const dataRootDash = encode("CONTENT_ROOT_A");
-        await adapter.put(
-          "root-a/b",
-          createFileAdapterContent(dataRootDash, {
-            contentType,
-          }),
-        );
-
-        const dataRootSlash = encode("CONTENT_ROOT_B");
-        await adapter.put(
-          "root/b",
-          createFileAdapterContent(dataRootSlash, {
-            contentType,
-          }),
-        );
-
-        const dataB = encode("CONTENT_B");
-        await adapter.put(
-          "b",
-          createFileAdapterContent(dataB, {
-            contentType,
-          }),
-        );
-
-        await adapter.removeByPrefix("root");
-
-        const result = [
-          await adapter.getBytes("root"),
-          await adapter.getBytes("root-a/b"),
-          await adapter.getBytes("root/b"),
-          await adapter.getBytes("b"),
-        ];
-        expect(result).toEqual([null, null, null, dataB]);
-      });
-    });
-  });
 }

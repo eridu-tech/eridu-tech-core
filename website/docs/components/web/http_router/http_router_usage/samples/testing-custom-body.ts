@@ -4,24 +4,24 @@ import { HttpRes, HttpRouter, HttpReq, defaultHttpRouterAdapter } from "eridu-te
 import { describe, expect, test } from "vite-plus/test";
 
 describe("Custom body", () => {
-  test("should build and send the request", async () => {
-    const router = new HttpRouter({
-      router: defaultHttpRouterAdapter(),
-      executionContext: new ExecutionContext(new AlsExecutionContextAdapter()),
+    test("should build and send the request", async () => {
+        const router = new HttpRouter({
+            router: defaultHttpRouterAdapter(),
+            executionContext: new ExecutionContext(new AlsExecutionContextAdapter()),
+        });
+
+        router.endpoint({
+            url: "/raw",
+            method: ["POST"],
+            handler: async ({ req }) => HttpRes.text(await req.text()),
+        });
+
+        const httpReq = HttpReq.test("/raw")
+            .setMethod("POST")
+            .setBody(new Blob(["raw data"]))
+            .build();
+
+        const response = await router.fetch(httpReq.webReq);
+        expect(response.status).toBe(200);
     });
-
-    router.endpoint({
-      url: "/raw",
-      method: ["POST"],
-      handler: async ({ req }) => HttpRes.text(await req.text()),
-    });
-
-    const httpReq = HttpReq.test("/raw")
-      .setMethod("POST")
-      .setBody(new Blob(["raw data"]))
-      .build();
-
-    const response = await router.fetch(httpReq.webReq);
-    expect(response.status).toBe(200);
-  });
 });

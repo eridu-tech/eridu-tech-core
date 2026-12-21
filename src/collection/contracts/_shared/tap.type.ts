@@ -12,7 +12,4 @@ export type Tap<TCollection> = Invocable<[collection: TCollection], void>;
 /**
  * IMPORT_PATH: `"eridu-tech/collection/contracts"`
  */
-export type AsyncTap<TCollection> = Invocable<
-    [collection: TCollection],
-    Promisable<void>
->;
+export type AsyncTap<TCollection> = Invocable<[collection: TCollection], Promisable<void>>;

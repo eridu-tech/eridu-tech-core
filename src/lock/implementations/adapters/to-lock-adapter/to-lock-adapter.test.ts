@@ -5,15 +5,15 @@ import { lockAdapterTestSuite } from "@/lock/implementations/test-utilities/_mod
 import { MemorySharedLockAdapter } from "@/shared-lock/implementations/adapters/memory-shared-lock-adapter/_module-exports.js";
 
 describe(
-  "class: ToLockAdapter",
-  { tags: ["Memory", "Adapters", "Implementations", "Lock"] },
-  () => {
-    lockAdapterTestSuite({
-      createAdapter: () => new ToLockAdapter(new MemorySharedLockAdapter()),
-      test,
-      beforeEach,
-      expect,
-      describe,
-    });
-  },
+    "class: ToLockAdapter",
+    { tags: ["Memory", "Adapters", "Implementations", "Lock"] },
+    () => {
+        lockAdapterTestSuite({
+            createAdapter: () => new ToLockAdapter(new MemorySharedLockAdapter()),
+            test,
+            beforeEach,
+            expect,
+            describe,
+        });
+    },
 );

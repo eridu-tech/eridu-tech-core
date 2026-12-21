@@ -27,9 +27,9 @@ export type NoOpSerdeExports<TSerializedValue = unknown> = {
  * IMPORT_PATH: `"eridu-tech/serde/no-op-serde"`
  * @group Serde
  */
-export function noOpSerdeProvider<
-    TSerializedValue = unknown,
->(): ProviderFactory<NoOpSerdeExports<TSerializedValue>> {
+export function noOpSerdeProvider<TSerializedValue = unknown>(): ProviderFactory<
+    NoOpSerdeExports<TSerializedValue>
+> {
     return (container) => {
         return {
             noOpSerde: container.registerValue({

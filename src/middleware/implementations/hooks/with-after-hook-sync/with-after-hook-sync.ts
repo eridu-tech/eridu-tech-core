@@ -22,9 +22,9 @@ import type { Invocable } from "@/utilities/_module-exports.js";
  * @group Implementations
  */
 export type AfterHookSync<
-  TParameters extends Array<unknown> = Array<unknown>,
-  TReturn = unknown,
-  // oxlint-disable-next-line @typescript-eslint/no-invalid-void-type
+    TParameters extends Array<unknown> = Array<unknown>,
+    TReturn = unknown,
+    // oxlint-disable-next-line @typescript-eslint/no-invalid-void-type
 > = Invocable<[args: TParameters, result: TReturn], TReturn | void>;
 
 /**
@@ -45,11 +45,11 @@ export type AfterHookSync<
  * @group Implementations
  */
 export function withAfterHookSync<TParameters extends Array<unknown>, TReturn>(
-  callback: AfterHookSync<TParameters, NoInfer<TReturn>>,
+    callback: AfterHookSync<TParameters, NoInfer<TReturn>>,
 ): MiddlewareFn<TParameters, TReturn> {
-  return ({ next, args }) => {
-    const result = next();
-    const newResult = callInvocable(callback, args, result);
-    return newResult ?? result;
-  };
+    return ({ next, args }) => {
+        const result = next();
+        const newResult = callInvocable(callback, args, result);
+        return newResult ?? result;
+    };
 }

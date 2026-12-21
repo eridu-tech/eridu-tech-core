@@ -2,10 +2,7 @@
  * @module Lock
  */
 
-import {
-    Lock,
-    LOCK_CLASS_TAG,
-} from "@/lock/implementations/derivables/lock-factory/lock.js";
+import { Lock, LOCK_CLASS_TAG } from "@/lock/implementations/derivables/lock-factory/lock.js";
 import { TimeSpan } from "@/time-span/implementations/_module-exports.js";
 import { isInternalSerdeIdentifiable } from "@/utilities/_module-exports.js";
 
@@ -26,10 +23,7 @@ export type LockSerdeTransformerSettings = {
 /**
  * @internal
  */
-export class LockSerdeTransformer implements ISerdeTransformer<
-    ILock,
-    ISerializedLock
-> {
+export class LockSerdeTransformer implements ISerdeTransformer<ILock, ISerializedLock> {
     readonly #adapter: ILockAdapter;
     readonly #defaultRefreshTime: TimeSpan;
     readonly #serializationId: string;

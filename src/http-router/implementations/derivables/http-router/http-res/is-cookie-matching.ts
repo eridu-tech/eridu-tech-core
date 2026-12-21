@@ -8,15 +8,10 @@
  *
  * @internal
  */
-export function isCookieMatching(
-    headerValue: string,
-    cookieName: string,
-): boolean {
+export function isCookieMatching(headerValue: string, cookieName: string): boolean {
     const equalityCharIndex = headerValue.indexOf("=");
     if (equalityCharIndex === -1) {
-        throw new TypeError(
-            "Invalid Set-Cookie header: missing '=' delimiter.",
-        );
+        throw new TypeError("Invalid Set-Cookie header: missing '=' delimiter.");
     }
     const extractedCookieName = headerValue.slice(0, equalityCharIndex).trim();
     return extractedCookieName === cookieName;

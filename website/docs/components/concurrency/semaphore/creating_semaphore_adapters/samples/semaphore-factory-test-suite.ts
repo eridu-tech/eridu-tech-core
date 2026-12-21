@@ -5,16 +5,16 @@ import { MemorySemaphoreAdapter } from "eridu-tech/semaphore/memory-semaphore-ad
 import { SuperJsonSerde } from "eridu-tech/serde/super-json-serde";
 
 describe("class: MySemaphoreFactory", () => {
-  semaphoreFactoryTestSuite({
-    createSemaphoreFactory: () => ({
-      semaphoreFactory: new SemaphoreFactory({
-        adapter: new MemorySemaphoreAdapter(),
-      }),
-      serde: new SuperJsonSerde(),
-    }),
-    test,
-    beforeEach,
-    expect,
-    describe,
-  });
+    semaphoreFactoryTestSuite({
+        createSemaphoreFactory: () => ({
+            semaphoreFactory: new SemaphoreFactory({
+                adapter: new MemorySemaphoreAdapter(),
+            }),
+            serde: new SuperJsonSerde(),
+        }),
+        test,
+        beforeEach,
+        expect,
+        describe,
+    });
 });
