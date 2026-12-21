@@ -27,9 +27,9 @@ describe(
                 const logSpy = vi.spyOn(transport, "log");
                 const log = new Log({
                     transport,
-                    executionContext: new ExecutionContext(
-                        new AlsExecutionContextAdapter(),
-                    ),
+                    executionContext: new ExecutionContext({
+                        adapter: new AlsExecutionContextAdapter(),
+                    }),
                 });
 
                 log.debug(["a"]);
@@ -57,9 +57,9 @@ describe(
                 const logSpy = vi.spyOn(transport, "log");
                 const log = new Log({
                     transport,
-                    executionContext: new ExecutionContext(
-                        new AlsExecutionContextAdapter(),
-                    ),
+                    executionContext: new ExecutionContext({
+                        adapter: new AlsExecutionContextAdapter(),
+                    }),
                 });
 
                 log.info(["entry"]);
@@ -79,9 +79,9 @@ describe(
                     const logSpy = vi.spyOn(transport, "log");
                     const log = new Log({
                         transport,
-                        executionContext: new ExecutionContext(
-                            new AlsExecutionContextAdapter(),
-                        ),
+                        executionContext: new ExecutionContext({
+                            adapter: new AlsExecutionContextAdapter(),
+                        }),
                     });
 
                     log.run(
@@ -103,9 +103,9 @@ describe(
                     const logSpy = vi.spyOn(transport, "log");
                     const log = new Log({
                         transport,
-                        executionContext: new ExecutionContext(
-                            new AlsExecutionContextAdapter(),
-                        ),
+                        executionContext: new ExecutionContext({
+                            adapter: new AlsExecutionContextAdapter(),
+                        }),
                     });
 
                     log.run(() => {}, { span: "db" });
@@ -120,9 +120,9 @@ describe(
                     const logSpy = vi.spyOn(transport, "log");
                     const log = new Log({
                         transport,
-                        executionContext: new ExecutionContext(
-                            new AlsExecutionContextAdapter(),
-                        ),
+                        executionContext: new ExecutionContext({
+                            adapter: new AlsExecutionContextAdapter(),
+                        }),
                     });
 
                     log.run(
@@ -148,9 +148,9 @@ describe(
                     const logSpy = vi.spyOn(transport, "log");
                     const log = new Log({
                         transport,
-                        executionContext: new ExecutionContext(
-                            new AlsExecutionContextAdapter(),
-                        ),
+                        executionContext: new ExecutionContext({
+                            adapter: new AlsExecutionContextAdapter(),
+                        }),
                     });
 
                     await log.run(
@@ -168,9 +168,9 @@ describe(
                 });
 
                 test("Should keep concurrent spans isolated", async () => {
-                    const executionContext = new ExecutionContext(
-                        new AlsExecutionContextAdapter(),
-                    );
+                    const executionContext = new ExecutionContext({
+                        adapter: new AlsExecutionContextAdapter(),
+                    });
                     const transport = new NoOpLogTransport();
                     const logSpy = vi.spyOn(transport, "log");
                     const log = new Log({ transport, executionContext });
@@ -220,9 +220,9 @@ describe(
                     const logSpy = vi.spyOn(transport, "log");
                     const log = new Log({
                         transport,
-                        executionContext: new ExecutionContext(
-                            new AlsExecutionContextAdapter(),
-                        ),
+                        executionContext: new ExecutionContext({
+                            adapter: new AlsExecutionContextAdapter(),
+                        }),
                     });
 
                     log.run(
@@ -241,9 +241,9 @@ describe(
                     const logSpy = vi.spyOn(transport, "log");
                     const log = new Log({
                         transport,
-                        executionContext: new ExecutionContext(
-                            new AlsExecutionContextAdapter(),
-                        ),
+                        executionContext: new ExecutionContext({
+                            adapter: new AlsExecutionContextAdapter(),
+                        }),
                     });
 
                     log.run(() => {}, { metadata: { requestId: "r1" } });
@@ -258,9 +258,9 @@ describe(
                     const logSpy = vi.spyOn(transport, "log");
                     const log = new Log({
                         transport,
-                        executionContext: new ExecutionContext(
-                            new AlsExecutionContextAdapter(),
-                        ),
+                        executionContext: new ExecutionContext({
+                            adapter: new AlsExecutionContextAdapter(),
+                        }),
                     });
 
                     log.run(
@@ -288,9 +288,9 @@ describe(
                     const logSpy = vi.spyOn(transport, "log");
                     const log = new Log({
                         transport,
-                        executionContext: new ExecutionContext(
-                            new AlsExecutionContextAdapter(),
-                        ),
+                        executionContext: new ExecutionContext({
+                            adapter: new AlsExecutionContextAdapter(),
+                        }),
                     });
 
                     log.run(
@@ -316,9 +316,9 @@ describe(
                     const logSpy = vi.spyOn(transport, "log");
                     const log = new Log({
                         transport,
-                        executionContext: new ExecutionContext(
-                            new AlsExecutionContextAdapter(),
-                        ),
+                        executionContext: new ExecutionContext({
+                            adapter: new AlsExecutionContextAdapter(),
+                        }),
                     });
 
                     log.run(
@@ -337,9 +337,9 @@ describe(
                     const logSpy = vi.spyOn(transport, "log");
                     const log = new Log({
                         transport,
-                        executionContext: new ExecutionContext(
-                            new AlsExecutionContextAdapter(),
-                        ),
+                        executionContext: new ExecutionContext({
+                            adapter: new AlsExecutionContextAdapter(),
+                        }),
                     });
 
                     log.run(() => {}, { group: "auth" });
@@ -354,9 +354,9 @@ describe(
                     const logSpy = vi.spyOn(transport, "log");
                     const log = new Log({
                         transport,
-                        executionContext: new ExecutionContext(
-                            new AlsExecutionContextAdapter(),
-                        ),
+                        executionContext: new ExecutionContext({
+                            adapter: new AlsExecutionContextAdapter(),
+                        }),
                     });
 
                     log.run(
@@ -385,9 +385,9 @@ describe(
                 const logSpy = vi.spyOn(transport, "log");
                 const log = new Log({
                     transport,
-                    executionContext: new ExecutionContext(
-                        new AlsExecutionContextAdapter(),
-                    ),
+                    executionContext: new ExecutionContext({
+                        adapter: new AlsExecutionContextAdapter(),
+                    }),
                 });
 
                 log.run(
@@ -411,9 +411,9 @@ describe(
                 const transport = new NoOpLogTransport();
                 const log = new Log({
                     transport,
-                    executionContext: new ExecutionContext(
-                        new AlsExecutionContextAdapter(),
-                    ),
+                    executionContext: new ExecutionContext({
+                        adapter: new AlsExecutionContextAdapter(),
+                    }),
                 });
 
                 const result = log.run(
@@ -430,9 +430,9 @@ describe(
                 const transport = new NoOpLogTransport();
                 const log = new Log({
                     transport,
-                    executionContext: new ExecutionContext(
-                        new AlsExecutionContextAdapter(),
-                    ),
+                    executionContext: new ExecutionContext({
+                        adapter: new AlsExecutionContextAdapter(),
+                    }),
                 });
 
                 const result = await log.run(() => {
@@ -446,9 +446,9 @@ describe(
                 const transport = new NoOpLogTransport();
                 const log = new Log({
                     transport,
-                    executionContext: new ExecutionContext(
-                        new AlsExecutionContextAdapter(),
-                    ),
+                    executionContext: new ExecutionContext({
+                        adapter: new AlsExecutionContextAdapter(),
+                    }),
                 });
                 const error = new Error("failed");
 
@@ -463,9 +463,9 @@ describe(
                 const transport = new NoOpLogTransport();
                 const log = new Log({
                     transport,
-                    executionContext: new ExecutionContext(
-                        new AlsExecutionContextAdapter(),
-                    ),
+                    executionContext: new ExecutionContext({
+                        adapter: new AlsExecutionContextAdapter(),
+                    }),
                 });
                 const error = new Error("failed");
 
@@ -481,9 +481,9 @@ describe(
             test("Should merge the values into the current scope", () => {
                 const transport = new NoOpLogTransport();
                 const logSpy = vi.spyOn(transport, "log");
-                const executionContext = new ExecutionContext(
-                    new AlsExecutionContextAdapter(),
-                );
+                const executionContext = new ExecutionContext({
+                    adapter: new AlsExecutionContextAdapter(),
+                });
                 const log = new Log({ transport, executionContext });
 
                 executionContext.run(() => {
@@ -498,9 +498,9 @@ describe(
             test("Should not restore the values after the scope ends", () => {
                 const transport = new NoOpLogTransport();
                 const logSpy = vi.spyOn(transport, "log");
-                const executionContext = new ExecutionContext(
-                    new AlsExecutionContextAdapter(),
-                );
+                const executionContext = new ExecutionContext({
+                    adapter: new AlsExecutionContextAdapter(),
+                });
                 const log = new Log({ transport, executionContext });
 
                 executionContext.run(() => {
@@ -517,9 +517,9 @@ describe(
             test("Should merge a single key-value pair into the current scope", () => {
                 const transport = new NoOpLogTransport();
                 const logSpy = vi.spyOn(transport, "log");
-                const executionContext = new ExecutionContext(
-                    new AlsExecutionContextAdapter(),
-                );
+                const executionContext = new ExecutionContext({
+                    adapter: new AlsExecutionContextAdapter(),
+                });
                 const log = new Log({ transport, executionContext });
 
                 executionContext.run(() => {
@@ -534,9 +534,9 @@ describe(
             test("Should override an existing key with a single key-value pair", () => {
                 const transport = new NoOpLogTransport();
                 const logSpy = vi.spyOn(transport, "log");
-                const executionContext = new ExecutionContext(
-                    new AlsExecutionContextAdapter(),
-                );
+                const executionContext = new ExecutionContext({
+                    adapter: new AlsExecutionContextAdapter(),
+                });
                 const log = new Log({ transport, executionContext });
 
                 executionContext.run(() => {
@@ -554,9 +554,9 @@ describe(
                 const logSpy = vi.spyOn(transport, "log");
                 const log = new Log({
                     transport,
-                    executionContext: new ExecutionContext(
-                        new AlsExecutionContextAdapter(),
-                    ),
+                    executionContext: new ExecutionContext({
+                        adapter: new AlsExecutionContextAdapter(),
+                    }),
                 });
 
                 log.run(
@@ -578,9 +578,9 @@ describe(
                 const logSpy = vi.spyOn(transport, "log");
                 const log = new Log({
                     transport,
-                    executionContext: new ExecutionContext(
-                        new AlsExecutionContextAdapter(),
-                    ),
+                    executionContext: new ExecutionContext({
+                        adapter: new AlsExecutionContextAdapter(),
+                    }),
                 });
 
                 log.info(["signed in"], {
@@ -598,9 +598,9 @@ describe(
                 const logSpy = vi.spyOn(transport, "log");
                 const log = new Log({
                     transport,
-                    executionContext: new ExecutionContext(
-                        new AlsExecutionContextAdapter(),
-                    ),
+                    executionContext: new ExecutionContext({
+                        adapter: new AlsExecutionContextAdapter(),
+                    }),
                 });
 
                 log.run(
@@ -622,9 +622,9 @@ describe(
                 const logSpy = vi.spyOn(transport, "log");
                 const log = new Log({
                     transport,
-                    executionContext: new ExecutionContext(
-                        new AlsExecutionContextAdapter(),
-                    ),
+                    executionContext: new ExecutionContext({
+                        adapter: new AlsExecutionContextAdapter(),
+                    }),
                 });
 
                 log.run(
@@ -643,9 +643,9 @@ describe(
                 const logSpy = vi.spyOn(transport, "log");
                 const log = new Log({
                     transport,
-                    executionContext: new ExecutionContext(
-                        new AlsExecutionContextAdapter(),
-                    ),
+                    executionContext: new ExecutionContext({
+                        adapter: new AlsExecutionContextAdapter(),
+                    }),
                 });
                 const error = new Error("card_declined");
 
@@ -667,9 +667,9 @@ describe(
                 const logSpy = vi.spyOn(transport, "log");
                 const log = new Log({
                     transport,
-                    executionContext: new ExecutionContext(
-                        new AlsExecutionContextAdapter(),
-                    ),
+                    executionContext: new ExecutionContext({
+                        adapter: new AlsExecutionContextAdapter(),
+                    }),
                 });
 
                 log.info(["plain"]);
@@ -687,9 +687,9 @@ describe(
                 const logSpy = vi.spyOn(transport, "log");
                 const log = new Log({
                     transport,
-                    executionContext: new ExecutionContext(
-                        new AlsExecutionContextAdapter(),
-                    ),
+                    executionContext: new ExecutionContext({
+                        adapter: new AlsExecutionContextAdapter(),
+                    }),
                 });
 
                 log.run(
@@ -708,9 +708,9 @@ describe(
 
         describe("custom tokens", () => {
             test("Should keep logs with different metadata tokens isolated", () => {
-                const executionContext = new ExecutionContext(
-                    new AlsExecutionContextAdapter(),
-                );
+                const executionContext = new ExecutionContext({
+                    adapter: new AlsExecutionContextAdapter(),
+                });
                 const transport = new NoOpLogTransport();
                 const logSpy = vi.spyOn(transport, "log");
                 const first = new Log({

@@ -28,8 +28,8 @@ export function resolveTransactionAware<TClient, TTransactionClient = TClient>(
         adapter: new NoOpTransactionAdapter<TClient, TTransactionClient>(
             transactionAware,
         ),
-        executionContext: new ExecutionContext(
-            new NoOpExecutionContextAdapter(),
-        ),
+        executionContext: new ExecutionContext({
+            adapter: new NoOpExecutionContextAdapter(),
+        }),
     });
 }

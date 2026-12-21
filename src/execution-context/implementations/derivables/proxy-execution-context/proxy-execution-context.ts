@@ -23,10 +23,9 @@ import type {
 } from "@/utilities/_module-exports.js";
 
 /**
- * Settings used to construct a {@link ProxyExecutionContext}.
+ * Settings for {@link ProxyExecutionContext}.
  *
- * `get` is invoked to obtain the underlying execution context on every
- * operation.
+ * `get` resolves the underlying execution context on every operation.
  *
  * IMPORT_PATH: `"eridu-tech/execution-context"`
  * @group Derivables
@@ -35,13 +34,9 @@ export type ProxyExecutionContextSettings =
     ProxyResolverSettings<IExecutionContext>;
 
 /**
- * An {@link IExecutionContext} that delegates to an execution context
- * resolved through the `get` callback.
+ * Execution context proxy that delegates to a context resolved via `get`.
  *
- * This class can be used as a container proxy.
- *
- * Mutation methods return an {@link IContext} that reuses the same
- * resolution, so chained mutations apply to one execution context.
+ * Useful as a container-provided execution context.
  *
  * IMPORT_PATH: `"eridu-tech/execution-context"`
  * @group Derivables
@@ -181,6 +176,10 @@ export class ProxyExecutionContext implements IExecutionContext {
 
     remove<TValue>(token: ContextToken<TValue>): void {
         this.#resolve().remove(token);
+    }
+
+    clear(): void {
+        this.#resolve().clear();
     }
 
     when(

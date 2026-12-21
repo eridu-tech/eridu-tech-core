@@ -47,20 +47,14 @@ export class LockSerdeTransformer implements ISerdeTransformer<
     }
 
     isApplicable(value: unknown): value is ILock {
-        if (!isInternalSerdeIdentifiable(value)) {
-            return false;
-        }
-        if (value.internalClassTag() !== LOCK_CLASS_TAG) {
-            return false;
-        }
-
-        const isSerlizationIdMathcing =
-            this.#serializationId === value.internalSerializationId();
-
-        return isSerlizationIdMathcing;
+        return (
+            isInternalSerdeIdentifiable(value) &&
+            value.internalClassTag() === LOCK_CLASS_TAG &&
+            value.internalSerializationId() === this.#serializationId
+        );
     }
 
-    deserialize(serializedValue: ISerializedLock): Lock {
+    deserialize(serializedValue: ISerializedLock): ILock {
         const { key, ttlInMs, lockId } = serializedValue;
 
         return new Lock({
@@ -73,7 +67,7 @@ export class LockSerdeTransformer implements ISerdeTransformer<
         });
     }
 
-    serialize(deserializedValue: Lock): ISerializedLock {
+    serialize(deserializedValue: ILock): ISerializedLock {
         return Lock.internalSerialize(deserializedValue);
     }
 }

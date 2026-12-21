@@ -44,6 +44,8 @@ function asyncIteratorWithContext<TValue>(
 }
 
 /**
+ * Wraps an async iterable so each iteration step runs with the captured context.
+ *
  * @internal
  */
 export class AsyncIterableWithContext<TValue> implements AsyncIterable<TValue> {

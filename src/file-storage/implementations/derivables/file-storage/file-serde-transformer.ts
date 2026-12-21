@@ -78,7 +78,7 @@ export class FileSerdeTransformer implements ISerdeTransformer<
         return isSerlizationIdMathcing;
     }
 
-    deserialize(serializedValue: ISerializedFile): File {
+    deserialize(serializedValue: ISerializedFile): IFile {
         const { key } = serializedValue;
 
         return new File({
@@ -92,7 +92,7 @@ export class FileSerdeTransformer implements ISerdeTransformer<
         });
     }
 
-    serialize(deserializedValue: File): ISerializedFile {
+    serialize(deserializedValue: IFile): ISerializedFile {
         return File.internalSerialize(deserializedValue);
     }
 }

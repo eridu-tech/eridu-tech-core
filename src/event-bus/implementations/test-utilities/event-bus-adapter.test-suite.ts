@@ -34,7 +34,7 @@ export type EventBusAdapterTestSuiteSettings = {
      *
      * @default false
      */
-    excludePreSubscriptionTests?: boolean;
+    excludeEventsBeforeListenerTests?: boolean;
 };
 
 /**
@@ -51,7 +51,7 @@ export function eventBusAdapterTestSuite(
         test,
         createAdapter,
         beforeEach: beforeEach_,
-        excludePreSubscriptionTests: skipPreSubscriptionTests = false,
+        excludeEventsBeforeListenerTests = false,
     } = settings;
 
     let adapter: IEventBusAdapter;
@@ -366,7 +366,7 @@ export function eventBusAdapterTestSuite(
                     adapter.dispatch("event", { type: "event" }),
                 ).resolves.toBeUndefined();
             });
-            test.skipIf(skipPreSubscriptionTests)(
+            test.skipIf(excludeEventsBeforeListenerTests)(
                 "Should not deliver events dispatched before a listener is added",
                 async () => {
                     const handlerFn = vi.fn((_event: BaseEvent) => {});
@@ -378,7 +378,7 @@ export function eventBusAdapterTestSuite(
                     expect(handlerFn).not.toHaveBeenCalled();
                 },
             );
-            test.skipIf(skipPreSubscriptionTests)(
+            test.skipIf(excludeEventsBeforeListenerTests)(
                 "Should not deliver events dispatched before a listener is added, even when listener already exists",
                 async () => {
                     const handlerFn1 = vi.fn((_event: BaseEvent) => {});

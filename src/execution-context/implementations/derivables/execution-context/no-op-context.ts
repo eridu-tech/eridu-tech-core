@@ -19,6 +19,8 @@ import type {
 import type { Lazyable } from "@/utilities/_module-exports.js";
 
 /**
+ * Empty context implementation that ignores all writes.
+ *
  * @internal
  */
 export class NoOpContext implements IContext {
@@ -120,6 +122,10 @@ export class NoOpContext implements IContext {
     }
 
     remove<TValue>(_token: ContextToken<TValue>): void {
+        return;
+    }
+
+    clear(): void {
         return;
     }
 

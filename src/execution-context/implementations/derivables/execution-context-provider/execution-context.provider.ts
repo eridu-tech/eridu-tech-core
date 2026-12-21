@@ -22,13 +22,13 @@ import type {
 export type ExecutionContextProviderSettings =
     EnhancerSetting<ExecutionContext> & {
         /**
-         * The adapter that stores and manages context values.
+         * Adapter that stores and manages context values.
          */
         adapter: IExecutionContextAdapter<IContext>;
     };
 
 /**
- * The tokens exposed by {@link executionContextProvider}.
+ * Tokens exposed by {@link executionContextProvider}.
  *
  * IMPORT_PATH: `"eridu-tech/execution-context"`
  * @group Derivables
@@ -40,7 +40,7 @@ export type ExecutionContextExports = {
 /**
  * Creates a provider factory that registers an {@link ExecutionContext}.
  *
- * @param settings - The execution context provider settings.
+ * @param settings - Provider settings.
  * @returns A provider factory exposing the `executionContext` token.
  *
  * IMPORT_PATH: `"eridu-tech/execution-context"`
@@ -54,7 +54,7 @@ export function executionContextProvider(
             executionContext: container.registerValue({
                 label: ExecutionContext.name,
                 enhance: settings.enhance,
-                value: new ExecutionContext(settings.adapter),
+                value: new ExecutionContext({ adapter: settings.adapter }),
             }),
         };
     };

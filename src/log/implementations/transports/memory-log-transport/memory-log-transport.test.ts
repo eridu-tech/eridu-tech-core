@@ -84,9 +84,9 @@ describe(
             const transport = new MemoryLogTransport();
             const log = new Log({
                 transport,
-                executionContext: new ExecutionContext(
-                    new AlsExecutionContextAdapter(),
-                ),
+                executionContext: new ExecutionContext({
+                    adapter: new AlsExecutionContextAdapter(),
+                }),
             });
 
             log.info(["hello"]);

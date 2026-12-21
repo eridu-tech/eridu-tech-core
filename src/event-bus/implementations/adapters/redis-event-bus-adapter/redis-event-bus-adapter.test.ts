@@ -17,7 +17,10 @@ import {
 
 import { RedisEventBusAdapter } from "@/event-bus/implementations/adapters/redis-event-bus-adapter/redis-event-bus-adapter.js";
 import { withEventBusPrefix } from "@/event-bus/implementations/plugins/_module-exports.js";
-import { eventBusAdapterTestSuite } from "@/event-bus/implementations/test-utilities/_module-exports.js";
+import {
+    eventBusAdapterExecutionContextTestSuite,
+    eventBusAdapterTestSuite,
+} from "@/event-bus/implementations/test-utilities/_module-exports.js";
 import { contextToken } from "@/execution-context/contracts/_module-exports.js";
 import { AlsExecutionContextAdapter } from "@/execution-context/implementations/adapters/als-execution-context-adapter/_module-exports.js";
 import { ExecutionContext } from "@/execution-context/implementations/derivables/_module-exports.js";
@@ -43,6 +46,9 @@ describe(
         let startedContainer: StartedRedisContainer;
         let adapter: RedisEventBusAdapter;
         const serde = new SuperJsonSerde();
+        const executionContext = new ExecutionContext({
+            adapter: new AlsExecutionContextAdapter(),
+        });
         beforeAll(async () => {
             startedContainer = await new RedisContainer("redis:7.2").start();
             client = new Redis(startedContainer.getConnectionUrl(), {
@@ -55,6 +61,7 @@ describe(
                 new RedisEventBusAdapter({
                     client,
                     serde,
+                    executionContext,
                 }),
                 withEventBusPrefix(randomUUID()),
             );
@@ -72,7 +79,17 @@ describe(
             beforeEach,
             expect,
             describe,
-            excludePreSubscriptionTests: true,
+            excludeEventsBeforeListenerTests: true,
+        });
+        eventBusAdapterExecutionContextTestSuite({
+            executionContext,
+            serde,
+            createAdapter: () => adapter,
+            test,
+            beforeEach,
+            expect,
+            describe,
+            delayBuffer: dispatchDelay,
         });
 
         describe("method: addListener, dispatch", () => {
@@ -245,9 +262,9 @@ describe(
                             }),
                         }),
                     }),
-                    executionContext: new ExecutionContext(
-                        new AlsExecutionContextAdapter(),
-                    ),
+                    executionContext: new ExecutionContext({
+                        adapter: new AlsExecutionContextAdapter(),
+                    }),
                 });
                 trxAwareAdapter = new RedisEventBusAdapter({
                     client,

@@ -36,9 +36,9 @@ describe(
             beforeEach(() => {
                 router = new HttpRouter({
                     router: defaultHttpRouterAdapter(),
-                    executionContext: new ExecutionContext(
-                        new AlsExecutionContextAdapter(),
-                    ),
+                    executionContext: new ExecutionContext({
+                        adapter: new AlsExecutionContextAdapter(),
+                    }),
                 });
                 router.use(withHttpRateLimiterError());
             });

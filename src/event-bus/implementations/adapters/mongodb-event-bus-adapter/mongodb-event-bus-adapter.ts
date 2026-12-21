@@ -5,6 +5,12 @@
 import { EventEmitter } from "eventemitter3";
 import { ObjectId } from "mongodb";
 
+import { NoOpExecutionContextAdapter } from "@/execution-context/implementations/adapters/no-op-execution-context-adapter/_module-exports.js";
+import {
+    ExecutionContext,
+    restoreContext,
+    serializeContext,
+} from "@/execution-context/implementations/derivables/_module-exports.js";
 import {
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
     SuperJsonSerde,
@@ -31,6 +37,8 @@ import type {
     EventListenerFn,
     IEventBusAdapter,
 } from "@/event-bus/contracts/_module-exports.js";
+import type { EventWithContext } from "@/event-bus/implementations/adapters/_shared/_module.js";
+import type { IExecutionContext } from "@/execution-context/contracts/_module-exports.js";
 import type { ISerde } from "@/serde/contracts/_module-exports.js";
 import type { ITimeSpan } from "@/time-span/contracts/_module-exports.js";
 import type {
@@ -97,6 +105,11 @@ export type MongodbEventBusAdapterSettings = {
      * @default TransactionContext.noOp(null)
      */
     transactionHooks?: ITransactionHooks;
+
+    /**
+     * Execution context used to propagate values across dispatched events.
+     */
+    executionContext?: IExecutionContext;
 };
 
 /**
@@ -131,6 +144,7 @@ export class MongodbEventBusAdapter
     readonly #collection: Collection<MongodbEventDocument>;
     readonly #eventEmitter = new EventEmitter();
     readonly #transactionHooks: ITransactionHooks;
+    readonly #executionContext: IExecutionContext;
     readonly #changeStreamSettings: ChangeStreamOptions | undefined;
     #changeStream: ChangeStream<MongodbEventDocument> | null = null;
     readonly #expireAfterSeconds: TimeSpan;
@@ -145,11 +159,15 @@ export class MongodbEventBusAdapter
             collectionSettings,
             changeStreamSettings,
             transactionHooks = TransactionContext.noOp(null),
+            executionContext = new ExecutionContext({
+                adapter: new NoOpExecutionContextAdapter(),
+            }),
         } = settings;
 
         this.#changeStreamSettings = changeStreamSettings;
         this.#trxCtx = resolveTransactionAware(database);
         this.#transactionHooks = transactionHooks;
+        this.#executionContext = executionContext;
         this.#collection = this.#trxCtx.client.collection(
             collectionName,
             collectionSettings,
@@ -181,10 +199,12 @@ export class MongodbEventBusAdapter
         if (document.operationType !== "insert") {
             return;
         }
-        this.#eventEmitter.emit(
-            document.fullDocument.eventName,
-            this.#serde.deserialize(document.fullDocument.eventData),
+        const { event, context } = this.#serde.deserialize<EventWithContext>(
+            document.fullDocument.eventData,
         );
+        restoreContext(context, this.#executionContext, () => {
+            this.#eventEmitter.emit(document.fullDocument.eventName, event);
+        });
     };
 
     async #consume(
@@ -252,12 +272,15 @@ export class MongodbEventBusAdapter
         }
     }
 
-    async #dispatch(eventName: string, eventData: BaseEvent): Promise<void> {
+    async #dispatch(
+        eventName: string,
+        serializedMessage: string,
+    ): Promise<void> {
         const insertResult = await this.#collection.insertOne(
             {
                 _id: new ObjectId(),
                 eventName,
-                eventData: this.#serde.serialize(eventData),
+                eventData: serializedMessage,
                 sendAt: new Date(),
             },
             {
@@ -272,13 +295,18 @@ export class MongodbEventBusAdapter
     }
 
     async dispatch(eventName: string, eventData: BaseEvent): Promise<void> {
+        const serializedMessage = this.#serde.serialize<EventWithContext>({
+            event: eventData,
+            context: serializeContext(this.#executionContext),
+        });
+
         // is in mongodb transaction join instead.
         if (this.#trxCtx.isInTransaction) {
-            await this.#dispatch(eventName, eventData);
+            await this.#dispatch(eventName, serializedMessage);
             return;
         }
         return this.#transactionHooks.afterCommit(async () => {
-            await this.#dispatch(eventName, eventData);
+            await this.#dispatch(eventName, serializedMessage);
         });
     }
 }

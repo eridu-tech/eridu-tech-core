@@ -51,9 +51,9 @@ describe(
                     "transaction",
                 ),
                 adapter: new KyselyTransactionAdapter({ database: kysely }),
-                executionContext: new ExecutionContext(
-                    new AlsExecutionContextAdapter(),
-                ),
+                executionContext: new ExecutionContext({
+                    adapter: new AlsExecutionContextAdapter(),
+                }),
             });
         });
 

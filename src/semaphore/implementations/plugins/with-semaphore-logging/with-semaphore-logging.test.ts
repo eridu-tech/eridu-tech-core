@@ -22,9 +22,9 @@ describe(
             test("Should attach the group, the adapter class name, the arguments and the result", async () => {
                 class TestAdapter extends NoOpSemaphoreAdapter {}
                 const adapter = new TestAdapter();
-                const executionContext = new ExecutionContext(
-                    new AlsExecutionContextAdapter(),
-                );
+                const executionContext = new ExecutionContext({
+                    adapter: new AlsExecutionContextAdapter(),
+                });
                 const transport = new NoOpLogTransport();
                 const logSpy = vi.spyOn(transport, "log");
                 const log = new Log({ transport, executionContext });
@@ -46,9 +46,9 @@ describe(
             test("Should attach the error without metadata when the call fails", async () => {
                 class TestAdapter extends NoOpSemaphoreAdapter {}
                 const adapter = new TestAdapter();
-                const executionContext = new ExecutionContext(
-                    new AlsExecutionContextAdapter(),
-                );
+                const executionContext = new ExecutionContext({
+                    adapter: new AlsExecutionContextAdapter(),
+                });
                 const transport = new NoOpLogTransport();
                 const logSpy = vi.spyOn(transport, "log");
                 const error = new Error("release failed");
@@ -73,9 +73,9 @@ describe(
                 const adapter = new NoOpSemaphoreAdapter();
                 const log = new Log({
                     transport: new NoOpLogTransport(),
-                    executionContext: new ExecutionContext(
-                        new AlsExecutionContextAdapter(),
-                    ),
+                    executionContext: new ExecutionContext({
+                        adapter: new AlsExecutionContextAdapter(),
+                    }),
                 });
                 const debugSpy = vi.spyOn(log, "debug");
                 const settings = {
@@ -105,9 +105,9 @@ describe(
                 const adapter = new NoOpSemaphoreAdapter();
                 const log = new Log({
                     transport: new NoOpLogTransport(),
-                    executionContext: new ExecutionContext(
-                        new AlsExecutionContextAdapter(),
-                    ),
+                    executionContext: new ExecutionContext({
+                        adapter: new AlsExecutionContextAdapter(),
+                    }),
                 });
                 const debugSpy = vi.spyOn(log, "debug");
                 const errorSpy = vi.spyOn(log, "error");
@@ -136,9 +136,9 @@ describe(
                 const adapter = new NoOpSemaphoreAdapter();
                 const log = new Log({
                     transport: new NoOpLogTransport(),
-                    executionContext: new ExecutionContext(
-                        new AlsExecutionContextAdapter(),
-                    ),
+                    executionContext: new ExecutionContext({
+                        adapter: new AlsExecutionContextAdapter(),
+                    }),
                 });
                 const debugSpy = vi.spyOn(log, "debug");
                 const enhanced = withPlugin(adapter, withSemaphoreLogging(log));
@@ -162,9 +162,9 @@ describe(
                 const adapter = new NoOpSemaphoreAdapter();
                 const log = new Log({
                     transport: new NoOpLogTransport(),
-                    executionContext: new ExecutionContext(
-                        new AlsExecutionContextAdapter(),
-                    ),
+                    executionContext: new ExecutionContext({
+                        adapter: new AlsExecutionContextAdapter(),
+                    }),
                 });
                 const debugSpy = vi.spyOn(log, "debug");
                 const errorSpy = vi.spyOn(log, "error");
@@ -191,9 +191,9 @@ describe(
                 const adapter = new NoOpSemaphoreAdapter();
                 const log = new Log({
                     transport: new NoOpLogTransport(),
-                    executionContext: new ExecutionContext(
-                        new AlsExecutionContextAdapter(),
-                    ),
+                    executionContext: new ExecutionContext({
+                        adapter: new AlsExecutionContextAdapter(),
+                    }),
                 });
                 const debugSpy = vi.spyOn(log, "debug");
                 const enhanced = withPlugin(adapter, withSemaphoreLogging(log));
@@ -220,9 +220,9 @@ describe(
                 const adapter = new NoOpSemaphoreAdapter();
                 const log = new Log({
                     transport: new NoOpLogTransport(),
-                    executionContext: new ExecutionContext(
-                        new AlsExecutionContextAdapter(),
-                    ),
+                    executionContext: new ExecutionContext({
+                        adapter: new AlsExecutionContextAdapter(),
+                    }),
                 });
                 const debugSpy = vi.spyOn(log, "debug");
                 const errorSpy = vi.spyOn(log, "error");
@@ -245,9 +245,9 @@ describe(
                 const adapter = new NoOpSemaphoreAdapter();
                 const log = new Log({
                     transport: new NoOpLogTransport(),
-                    executionContext: new ExecutionContext(
-                        new AlsExecutionContextAdapter(),
-                    ),
+                    executionContext: new ExecutionContext({
+                        adapter: new AlsExecutionContextAdapter(),
+                    }),
                 });
                 const debugSpy = vi.spyOn(log, "debug");
                 const enhanced = withPlugin(adapter, withSemaphoreLogging(log));
@@ -273,9 +273,9 @@ describe(
                 const adapter = new NoOpSemaphoreAdapter();
                 const log = new Log({
                     transport: new NoOpLogTransport(),
-                    executionContext: new ExecutionContext(
-                        new AlsExecutionContextAdapter(),
-                    ),
+                    executionContext: new ExecutionContext({
+                        adapter: new AlsExecutionContextAdapter(),
+                    }),
                 });
                 const debugSpy = vi.spyOn(log, "debug");
                 const errorSpy = vi.spyOn(log, "error");
@@ -300,9 +300,9 @@ describe(
                 const adapter = new NoOpSemaphoreAdapter();
                 const log = new Log({
                     transport: new NoOpLogTransport(),
-                    executionContext: new ExecutionContext(
-                        new AlsExecutionContextAdapter(),
-                    ),
+                    executionContext: new ExecutionContext({
+                        adapter: new AlsExecutionContextAdapter(),
+                    }),
                 });
                 const debugSpy = vi.spyOn(log, "debug");
                 const enhanced = withPlugin(adapter, withSemaphoreLogging(log));
@@ -327,9 +327,9 @@ describe(
                 const adapter = new NoOpSemaphoreAdapter();
                 const log = new Log({
                     transport: new NoOpLogTransport(),
-                    executionContext: new ExecutionContext(
-                        new AlsExecutionContextAdapter(),
-                    ),
+                    executionContext: new ExecutionContext({
+                        adapter: new AlsExecutionContextAdapter(),
+                    }),
                 });
                 const debugSpy = vi.spyOn(log, "debug");
                 const errorSpy = vi.spyOn(log, "error");

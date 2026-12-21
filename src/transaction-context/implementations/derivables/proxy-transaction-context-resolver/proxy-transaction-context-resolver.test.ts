@@ -26,9 +26,9 @@ describe(
             vi.restoreAllMocks();
             vi.clearAllMocks();
 
-            const executionContext = new ExecutionContext(
-                new AlsExecutionContextAdapter(),
-            );
+            const executionContext = new ExecutionContext({
+                adapter: new AlsExecutionContextAdapter(),
+            });
             container = new Container({
                 adapter: new EagerContainerAdapter(),
             });

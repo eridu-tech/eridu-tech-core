@@ -286,9 +286,9 @@ describe(
             let trxAdapter: KyselySharedLockAdapter;
 
             beforeEach(async () => {
-                const executionContext = new ExecutionContext(
-                    new AlsExecutionContextAdapter(),
-                );
+                const executionContext = new ExecutionContext({
+                    adapter: new AlsExecutionContextAdapter(),
+                });
                 trxCtx = new TransactionContext<Kysely<KyselySharedLockTables>>(
                     {
                         token: contextToken<

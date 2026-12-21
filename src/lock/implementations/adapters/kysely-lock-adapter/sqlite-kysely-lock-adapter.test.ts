@@ -183,9 +183,9 @@ describe(
             let trxCtx: ITransactionContext<Kysely<KyselyLockTables>>;
             beforeEach(async () => {
                 trxCtx = new TransactionContext({
-                    executionContext: new ExecutionContext(
-                        new AlsExecutionContextAdapter(),
-                    ),
+                    executionContext: new ExecutionContext({
+                        adapter: new AlsExecutionContextAdapter(),
+                    }),
                     adapter: new KyselyTransactionAdapter({
                         database,
                     }),

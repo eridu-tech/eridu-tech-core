@@ -63,9 +63,9 @@ describe(
                         database: kysely2,
                     }),
                 },
-                executionContext: new ExecutionContext(
-                    new AlsExecutionContextAdapter(),
-                ),
+                executionContext: new ExecutionContext({
+                    adapter: new AlsExecutionContextAdapter(),
+                }),
                 defaultAdapter: "adapter1",
             });
             resolver.init();
@@ -88,9 +88,9 @@ describe(
                                 database: kysely2,
                             }),
                         },
-                        executionContext: new ExecutionContext(
-                            new AlsExecutionContextAdapter(),
-                        ),
+                        executionContext: new ExecutionContext({
+                            adapter: new AlsExecutionContextAdapter(),
+                        }),
                     });
 
                 expect(() => {

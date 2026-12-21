@@ -59,10 +59,16 @@ export class ProxySharedLock<
         return this.#sharedLock;
     }
 
+    /**
+     * @internal
+     */
     internalClassTag(): symbol {
         return SHARED_LOCK_CLASS_TAG;
     }
 
+    /**
+     * @internal
+     */
     internalSerializationId(): string {
         const sharedLock = this.#getSharedLock();
         if (!isInternalSerdeIdentifiable(sharedLock)) {

@@ -16,7 +16,10 @@ import {
 
 import { MongodbEventBusAdapter } from "@/event-bus/implementations/adapters/mongodb-event-bus-adapter/mongodb-event-bus-adapter.js";
 import { withEventBusPrefix } from "@/event-bus/implementations/plugins/_module-exports.js";
-import { eventBusAdapterTestSuite } from "@/event-bus/implementations/test-utilities/_module-exports.js";
+import {
+    eventBusAdapterExecutionContextTestSuite,
+    eventBusAdapterTestSuite,
+} from "@/event-bus/implementations/test-utilities/_module-exports.js";
 import { contextToken } from "@/execution-context/contracts/_module-exports.js";
 import { AlsExecutionContextAdapter } from "@/execution-context/implementations/adapters/als-execution-context-adapter/_module-exports.js";
 import { ExecutionContext } from "@/execution-context/implementations/derivables/_module-exports.js";
@@ -31,6 +34,7 @@ import { delay } from "@/utilities/_module-exports.js";
 
 import type { ClientSession, Db } from "mongodb";
 
+import type { EventWithContext } from "@/event-bus/implementations/adapters/_shared/event-with-context.js";
 import type { ITransactionData } from "@/transaction-context/implementations/derivables/_module-exports.js";
 
 const timeout = TimeSpan.fromMinutes(2);
@@ -45,6 +49,9 @@ describe(
         let collectionName: string;
         let adapter: MongodbEventBusAdapter;
         const serde = new SuperJsonSerde();
+        const executionContext = new ExecutionContext({
+            adapter: new AlsExecutionContextAdapter(),
+        });
 
         beforeAll(async () => {
             await mongodbServer.init();
@@ -61,6 +68,7 @@ describe(
                     database,
                     serde,
                     collectionName,
+                    executionContext,
                 }),
                 withEventBusPrefix(randomUUID()),
             );
@@ -80,7 +88,17 @@ describe(
             beforeEach,
             expect,
             describe,
-            excludePreSubscriptionTests: true,
+            excludeEventsBeforeListenerTests: true,
+        });
+        eventBusAdapterExecutionContextTestSuite({
+            executionContext,
+            serde,
+            createAdapter: () => adapter,
+            test,
+            beforeEach,
+            expect,
+            describe,
+            delayBuffer: dispatchDelay,
         });
 
         describe("method: init", () => {
@@ -121,7 +139,10 @@ describe(
 
                 await database.collection(collectionName).insertOne({
                     eventName: "event",
-                    eventData: serde.serialize({ type: "event" }),
+                    eventData: serde.serialize<EventWithContext>({
+                        event: { type: "event" },
+                        context: [],
+                    }),
                 });
 
                 await delay(dispatchDelay);
@@ -135,7 +156,10 @@ describe(
 
                 await database.collection(`other_${randomUUID()}`).insertOne({
                     eventName: "event",
-                    eventData: serde.serialize({ type: "event" }),
+                    eventData: serde.serialize<EventWithContext>({
+                        event: { type: "event" },
+                        context: [],
+                    }),
                 });
 
                 await delay(dispatchDelay);
@@ -202,9 +226,9 @@ describe(
                             client,
                             database,
                         }),
-                        executionContext: new ExecutionContext(
-                            new AlsExecutionContextAdapter(),
-                        ),
+                        executionContext: new ExecutionContext({
+                            adapter: new AlsExecutionContextAdapter(),
+                        }),
                     });
                     trxAdapter = new MongodbEventBusAdapter({
                         database: transactionContext,
@@ -286,9 +310,9 @@ describe(
                                 }),
                             }),
                         }),
-                        executionContext: new ExecutionContext(
-                            new AlsExecutionContextAdapter(),
-                        ),
+                        executionContext: new ExecutionContext({
+                            adapter: new AlsExecutionContextAdapter(),
+                        }),
                     });
                     trxAwareAdapter = new MongodbEventBusAdapter({
                         database,

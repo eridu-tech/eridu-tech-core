@@ -35,7 +35,7 @@ export type RateLimiterSettings = {
     key: string;
     errorPolicy: ErrorPolicy;
     onlyError: boolean;
-    serializationId?: string;
+    serializationId: string;
 };
 
 /**
@@ -50,7 +50,7 @@ export type ISerializedRateLimiter = {
 /**
  * @internal
  */
-export const RATE_LIMITER_CLASS_TAG = Symbol("RateLimiter");
+export const RATE_LIMITER_CLASS_TAG = Symbol("Class:RateLimiter");
 
 /**
  * @internal
@@ -80,7 +80,7 @@ export class RateLimiter implements IRateLimiter, InternalSerdeIdentifiable {
         const { limit, key, errorPolicy, onlyError, adapter, serializationId } =
             settings;
 
-        this.#serializationId = serializationId ?? "";
+        this.#serializationId = serializationId;
         this.#limit = limit;
         this.#internalKey = key;
         this.#errorPolicy = errorPolicy;
@@ -88,10 +88,16 @@ export class RateLimiter implements IRateLimiter, InternalSerdeIdentifiable {
         this.#adapter = adapter;
     }
 
+    /**
+     * @internal
+     */
     internalClassTag(): symbol {
         return RATE_LIMITER_CLASS_TAG;
     }
 
+    /**
+     * @internal
+     */
     internalSerializationId(): string {
         return this.#serializationId;
     }

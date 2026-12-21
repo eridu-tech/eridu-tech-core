@@ -136,6 +136,26 @@ export function containerAdapterTestSuite(
 
                 expect(adapter.resolve(a)).toBe(2);
             });
+            test("Should pass the registered service to an optional dependency registered under the original token", () => {
+                const a = diToken<number>("a");
+                const b = diToken<number>("b");
+                const optionalB = optionalDiToken(b);
+                adapter.registerFactory({
+                    token: b,
+                    deps: {},
+                    factory: () => 2,
+                });
+                adapter.registerFactory({
+                    token: a,
+                    deps: { b: optionalB },
+                    factory: (deps) => deps.b,
+                });
+                adapter.init?.();
+
+                expect(adapter.resolve(a)).toBe(2);
+                expect(adapter.resolve(b)).toBe(2);
+                expect(adapter.resolve(optionalB)).toBe(2);
+            });
             test("Should pass null to an optional dependency that is not registered", () => {
                 const a = diToken<{ b: number | null }>("a");
                 const b = optionalDiToken(diToken<number>("b"));

@@ -26,9 +26,9 @@ describe(
                     memory: new NoOpTransactionAdapter<null, null>(null),
                 },
                 defaultAdapter: "memory",
-                executionContext: new ExecutionContext(
-                    new NoOpExecutionContextAdapter(),
-                ),
+                executionContext: new ExecutionContext({
+                    adapter: new NoOpExecutionContextAdapter(),
+                }),
             });
         transactionContextResolver.init();
 

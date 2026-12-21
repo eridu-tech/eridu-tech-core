@@ -5,21 +5,16 @@
 import type { ContextToken } from "@/execution-context/contracts/execution-context.contract.js";
 
 /**
+ * Error thrown when a context value is not found (e.g. by `getOrFail()`).
+ *
  * IMPORT_PATH: `"eridu-tech/execution-context/contracts"`
- *
- * Error thrown when attempting to access a context value that does not exist.
- *
- * This error is thrown by methods like `getOrFail()` when a context token
- * is not found in the current execution context. Use this error to detect
- * missing context values and handle them appropriately.
  */
 export class NotFoundExecutionContextError extends Error {
     /**
-     * Factory method to create a new NotFoundExecutionContextError.
+     * Creates an error for the missing token.
      *
-     * @param token - The ID of the context token that was not found
-     * @param cause - Optional underlying error that caused this error
-     * @returns A new NotFoundExecutionContextError instance
+     * @param token - The missing token.
+     * @param cause - Optional underlying error.
      */
     static create(
         token: ContextToken,
@@ -32,15 +27,8 @@ export class NotFoundExecutionContextError extends Error {
     }
 
     /**
-     * Constructs a new NotFoundExecutionContextError.
+     * Use {@link create} instead of calling the constructor directly.
      *
-     * Note: Do not instantiate `NotFoundExecutionContextError` directly via the constructor.
-     * Use the static `create()` factory method instead.
-     * The constructor remains public only to maintain compatibility with errorPolicy types
-     * and prevent type errors.
-     *
-     * @param message - The error message
-     * @param cause - Optional underlying error that caused this error
      * @internal
      */
     constructor(message: string, cause?: unknown) {

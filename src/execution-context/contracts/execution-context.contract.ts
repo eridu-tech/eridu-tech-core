@@ -13,11 +13,11 @@ import type {
 } from "@/utilities/_module-exports.js";
 
 /**
- * A typed key used to store and retrieve a value in an execution context.
+ * A typed key for storing and retrieving a value in an execution context.
  *
- * Tokens are compared by identity, so a token must be created once with
- * {@link contextToken} and reused — two tokens with the same description
- * still address different values.
+ * Tokens are compared by symbol identity. Create each token once with
+ * {@link contextToken} and reuse it. Use `makeSerializableFactory` to mark
+ * a token as serializable.
  *
  * @typeParam TType - The type of the value stored under the token.
  *
@@ -31,9 +31,16 @@ export type ContextToken<TType = unknown> = {
     readonly contextKey: symbol;
 
     /**
-     * Optional schema that validates the value on read and write.
+     * Optional schema that validates values on read and write.
      */
     readonly schema?: StandardSchemaV1<TType>;
+
+    /**
+     * Whether this token and its value can be serialized.
+     *
+     * @default false
+     */
+    readonly serializable: boolean;
 
     /**
      * Phantom type used only for inference; never set at runtime.
@@ -51,19 +58,19 @@ export type ContextToken<TType = unknown> = {
  */
 export type ContextTokenSettings<TType> = {
     /**
-     * Optional schema that validates the value on read and write.
+     * Optional schema that validates values on read and write.
      */
     schema?: StandardSchemaV1<TType>;
 };
 
 /**
- * Creates a type-safe context token.
+ * Creates a type-safe, non-serializable context token.
  *
  * @typeParam TType - The type of the value stored under the token.
- * @param id - A human-readable label, used in error messages.
+ * @param id - A human-readable label used in error messages.
  * @param settings - Optional token settings.
- * @returns A new {@link ContextToken} for `TType`. Each call returns a distinct
- * token, so create it once and export it for reuse.
+ * @returns A new {@link ContextToken} for `TType`. Each call creates a distinct
+ * token, so create it once and reuse it.
  *
  * IMPORT_PATH: `"eridu-tech/execution-context/contracts"`
  * @group Contracts
@@ -75,86 +82,81 @@ export function contextToken<TType>(
     const { schema } = settings;
     return {
         contextKey: Symbol(id),
+        serializable: false,
         schema,
     };
 }
 
 /**
- * Configuration for incrementing a numeric context value.
- * Used when updating an existing context value.
+ * Settings for incrementing a numeric context value.
  *
  * IMPORT_PATH: `"eridu-tech/execution-context/contracts"`
  * @group Contracts
  */
 export type IncrementSettings = {
     /**
-     * The amount to increment by
+     * Amount to add.
      * @default 1
      */
     nbr?: number;
 
     /**
-     * Maximum value cap. If set and the result would exceed this, the value is capped at max.
-     * @default null (no maximum)
+     * Maximum value cap; null means no maximum.
+     * @default null
      */
     max?: number | null;
 };
 
 /**
- * Configuration for putting (creating or overwriting) and incrementing a numeric context value.
- * Extends IncrementSettings to allow specifying an initial value if the key doesn't exist.
+ * Settings for putting and incrementing a numeric context value.
  *
  * IMPORT_PATH: `"eridu-tech/execution-context/contracts"`
  * @group Contracts
  */
 export type PutIncrementSettings = IncrementSettings & {
     /**
-     * The initial value to use if the key doesn't exist yet, before incrementing.
+     * Value used when the token is missing, before incrementing.
      * @default 0
      */
     initialValue?: number;
 };
 
 /**
- *
- * Configuration for decrementing a numeric context value.
- * Used when updating an existing context value.
+ * Settings for decrementing a numeric context value.
  *
  * IMPORT_PATH: `"eridu-tech/execution-context/contracts"`
  * @group Contracts
  */
 export type DecrementSettings = {
     /**
-     * The amount to decrement by
+     * Amount to subtract.
      * @default 1
      */
     nbr?: number;
 
     /**
-     * Minimum value floor. If set and the result would be below this, the value is floored at min.
-     * @default null (no minimum)
+     * Minimum value floor; null means no minimum.
+     * @default null
      */
     min?: number | null;
 };
 
 /**
- *
- * Configuration for putting (creating or overwriting) and decrementing a numeric context value.
- * Extends DecrementSettings to allow specifying an initial value if the key doesn't exist.
+ * Settings for putting and decrementing a numeric context value.
  *
  * IMPORT_PATH: `"eridu-tech/execution-context/contracts"`
  * @group Contracts
  */
 export type PutDecrementSettings = DecrementSettings & {
     /**
-     * The initial value to use if the key doesn't exist yet, before decrementing.
+     * Value used when the token is missing, before decrementing.
      * @default 0
      */
     initialValue?: number;
 };
 
 /**
- * A token and the value stored under it, as yielded when iterating a context.
+ * A `[token, value]` pair yielded when iterating a context.
  *
  * IMPORT_PATH: `"eridu-tech/execution-context/contracts"`
  * @group Contracts
@@ -162,9 +164,9 @@ export type PutDecrementSettings = DecrementSettings & {
 export type ContextEntry = [token: ContextToken, value: unknown];
 
 /**
- * Predicate used by `contains()` to test array items against a condition.
+ * Predicate used by `contains()` to test an array item.
  *
- * @typeParam TValue - The type of the array item.
+ * @typeParam TValue - The array item type.
  *
  * IMPORT_PATH: `"eridu-tech/execution-context/contracts"`
  * @group Contracts
@@ -175,24 +177,21 @@ export type ContainsPredicate<TValue> = Invocable<
 >;
 
 /**
+ * Read-only view of execution context values.
  *
- * Read-only contract for accessing execution context values.
- *
- * This contract provides methods to retrieve values stored in the execution context.
- * It does not allow modifications, making it suitable for passing as a read-only view
- * of the context to functions that should only inspect values, not modify them.
+ * Iterable over stored `[token, value]` entries.
  *
  * IMPORT_PATH: `"eridu-tech/execution-context/contracts"`
  * @group Contracts
  */
 export type IReadableContext = Iterable<ContextEntry> & {
     /**
-     * Checks if an array context value contains a specific item or matches a predicate.
+     * Checks whether the array stored under `token` contains `matchValue`
+     * or matches the predicate.
      *
-     * @template TValue - The item type in the array
-     * @param token - Token representing an array in the context
-     * @param matchValue - Either the exact value to find, or a predicate function to test items
-     * @returns true if the array contains the value or matches the predicate, false otherwise
+     * @param token - Token for the array value.
+     * @param matchValue - Value to find or predicate to match.
+     * @throws {ValidationError} When the schema rejects the value.
      */
     contains<TValue>(
         token: ContextToken<Array<TValue>>,
@@ -200,43 +199,25 @@ export type IReadableContext = Iterable<ContextEntry> & {
     ): boolean;
 
     /**
-     * Checks if a context value exists (is present in the context).
-     *
-     * @template TValue - The type of the value
-     * @param token - Token representing the value to check
-     * @returns true if the value exists, false otherwise
+     * Returns `true` when `token` has a value.
      */
     exists<TValue>(token: ContextToken<TValue>): boolean;
 
     /**
-     * Checks if a context value is missing (not present in the context).
-     *
-     * @template TValue - The type of the value
-     * @param token - Token representing the value to check
-     * @returns true if the value is missing, false if it exists
+     * Returns `true` when `token` has no value.
      */
     missing<TValue>(token: ContextToken<TValue>): boolean;
 
     /**
-     * Retrieves a context value, or null if not found.
+     * Gets the value for `token`, or `null` when missing.
      *
-     * @template TValue - The type of the value
-     * @param token - Token representing the value to retrieve
-     * @returns The context value, or null if not found
      * @throws {ValidationError} When the schema rejects the value.
      */
     get<TValue>(token: ContextToken<TValue>): TValue | null;
 
     /**
-     * Retrieves a context value with a fallback default value.
+     * Gets the value for `token`, or resolves `defaultValue` when missing.
      *
-     * Returns the stored value if it exists, otherwise returns the provided default.
-     * The default value can be a direct value or a lazily-evaluated function.
-     *
-     * @template TValue - The type of the value
-     * @param token - Token representing the value to retrieve
-     * @param defaultValue - The default value to return if not found (can be a function)
-     * @returns The context value, or the default value if not found
      * @throws {ValidationError} When the schema rejects the value.
      */
     getOr<TValue>(
@@ -245,93 +226,59 @@ export type IReadableContext = Iterable<ContextEntry> & {
     ): TValue;
 
     /**
-     * Retrieves a context value, throwing an error if not found.
+     * Gets the value for `token`, throwing when missing.
      *
-     * Use this when you expect the value to be present and want to fail fast
-     * if it's missing.
-     *
-     * @template TValue - The type of the value
-     * @param token - Token representing the value to retrieve
-     * @returns The context value
-     * @throws {NotFoundExecutionContextError} if the value is not found in the context
+     * @throws {NotFoundExecutionContextError} When the value is missing.
      * @throws {ValidationError} When the schema rejects the value.
      */
     getOrFail<TValue>(token: ContextToken<TValue>): TValue;
 
     /**
-     * Iterates over the tokens of the stored entries, skipping missing values.
-     *
-     * @returns An iterable of context tokens
+     * Iterates over stored tokens.
      */
     keys(): Iterable<ContextToken>;
 
     /**
-     * Iterates over the stored values, skipping missing values.
-     *
-     * @returns An iterable of context values
+     * Iterates over stored values.
      */
     values(): Iterable<unknown>;
 };
 
 /**
+ * Callback invoked by `when()` with the current context.
+ *
  * IMPORT_PATH: `"eridu-tech/execution-context/contracts"`
  * @group Contracts
  */
 export type WhenInvocable = Invocable<[context: IContext], IContext>;
 
 /**
+ * Write-only contract for mutating execution context values.
  *
- * Write-only contract for changing execution context values.
- *
- * Holds the mutating operations: `add`, `put`, `update`, and `remove`, plus
- * helpers for numeric increments/decrements, array pushes, and conditional
- * changes via `when()`. It offers no read access — combine it with
- * {@link IReadableContext} through {@link IContext} to read and write.
- *
- * Every method returns {@link IContext}, so calls can be chained.
+ * Methods mutate the active context in place and return `void`.
  *
  * IMPORT_PATH: `"eridu-tech/execution-context/contracts"`
  * @group Contracts
  */
 export type IWritableContext = {
     /**
-     * Adds a value to the context only if it doesn't already exist.
+     * Sets `value` only if `token` is not already set.
      *
-     * If the token already has a value, this operation is a no-op.
-     * Useful for initializing context values that should only be set once.
-     *
-     * @template TValue - The type of the value
-     * @param token - Token representing the context key
-     * @param value - The value to add
-     * @returns This context instance for method chaining
      * @throws {ValidationError} When the schema rejects the value.
      */
     add<TValue>(token: ContextToken<TValue>, value: NoInfer<TValue>): void;
 
     /**
-     * Puts a value into the context, creating or overwriting any existing value.
+     * Sets `value`, overwriting any existing value.
      *
-     * This is the primary way to set or update a context value.
-     * It always succeeds regardless of whether the key existed before.
-     *
-     * @template TValue - The type of the value
-     * @param token - Token representing the context key
-     * @param value - The value to store
-     * @returns This context instance for method chaining
      * @throws {ValidationError} When the schema rejects the value.
      */
     put<TValue>(token: ContextToken<TValue>, value: NoInfer<TValue>): void;
 
     /**
-     * Puts a numeric value in the context and increments it.
+     * Increments a numeric value, initializing it with `initialValue` (default `0`)
+     * when missing. Respects `max`.
      *
-     * If the key doesn't exist, initializes it with the specified initialValue,
-     * then increments it. If it exists, increments the current value.
-     * Respects the optional max cap.
-     *
-     * @param token - Token representing a numeric value in the context
-     * @param settings - Configuration for initialization and increment behavior
-     * @returns This context instance for method chaining
      * @throws {ValidationError} When the schema rejects the value.
      */
     putIncrement(
@@ -340,15 +287,9 @@ export type IWritableContext = {
     ): void;
 
     /**
-     * Puts a numeric value in the context and decrements it.
+     * Decrements a numeric value, initializing it with `initialValue` (default `0`)
+     * when missing. Respects `min`.
      *
-     * If the key doesn't exist, initializes it with the specified initialValue,
-     * then decrements it. If it exists, decrements the current value.
-     * Respects the optional min floor.
-     *
-     * @param token - Token representing a numeric value in the context
-     * @param settings - Configuration for initialization and decrement behavior
-     * @returns This context instance for method chaining
      * @throws {ValidationError} When the schema rejects the value.
      */
     putDecrement(
@@ -357,46 +298,25 @@ export type IWritableContext = {
     ): void;
 
     /**
-     * Puts an array into the context and pushes values to it.
+     * Pushes values onto an array value, creating it when missing.
      *
-     * If the key doesn't exist, creates a new array with the provided values.
-     * If it exists, appends the provided values to the existing array.
-     * Enables accumulating arrays in the context.
-     *
-     * @template TValue - The item type in the array
-     * @param token - Token representing an array in the context
-     * @param values - The values to push to the array
-     * @returns This context instance for method chaining
      * @throws {ValidationError} When the schema rejects the value.
      */
     putPush<TValue>(
         token: ContextToken<Array<TValue>>,
-        ...values: NoInfer<Array<TValue>>
+        ...values: Array<NoInfer<TValue>>
     ): void;
 
     /**
-     * Updates an existing context value only if it already exists.
+     * Sets `value` only if `token` already exists.
      *
-     * If the token doesn't have a value, this operation is a no-op.
-     * Useful for safely updating values that should already be present.
-     *
-     * @template TValue - The type of the value
-     * @param token - Token representing the context key
-     * @param value - The new value
-     * @returns This context instance for method chaining
      * @throws {ValidationError} When the schema rejects the value.
      */
     update<TValue>(token: ContextToken<TValue>, value: NoInfer<TValue>): void;
 
     /**
-     * Updates an existing numeric value in the context by incrementing it.
+     * Increments a numeric value if it exists. Respects `max`.
      *
-     * Only increments if the value already exists.
-     * Respects the optional max cap.
-     *
-     * @param token - Token representing a numeric value in the context
-     * @param settings - Configuration for increment behavior
-     * @returns This context instance for method chaining
      * @throws {ValidationError} When the schema rejects the value.
      */
     updateIncrement(
@@ -405,14 +325,8 @@ export type IWritableContext = {
     ): void;
 
     /**
-     * Updates an existing numeric value in the context by decrementing it.
+     * Decrements a numeric value if it exists. Respects `min`.
      *
-     * Only decrements if the value already exists.
-     * Respects the optional min floor.
-     *
-     * @param token - Token representing a numeric value in the context
-     * @param settings - Configuration for decrement behavior
-     * @returns This context instance for method chaining
      * @throws {ValidationError} When the schema rejects the value.
      */
     updateDecrement(
@@ -421,15 +335,8 @@ export type IWritableContext = {
     ): void;
 
     /**
-     * Updates an existing array in the context by pushing values to it.
+     * Pushes values onto an existing array value.
      *
-     * Only appends to the array if it already exists.
-     * If the value doesn't exist, this operation is a no-op.
-     *
-     * @template TValue - The item type in the array
-     * @param token - Token representing an array in the context
-     * @param values - The values to push to the array
-     * @returns This context instance for method chaining
      * @throws {ValidationError} When the schema rejects the value.
      */
     updatePush<TValue>(
@@ -438,27 +345,17 @@ export type IWritableContext = {
     ): void;
 
     /**
-     * Removes a value from the context.
-     *
-     * After removal, the token will be missing from the context.
-     * Subsequent get() calls will return null.
-     *
-     * @template TValue - The type of the value
-     * @param token - Token representing the context key to remove
-     * @returns This context instance for method chaining
+     * Removes the value for `token`.
      */
     remove<TValue>(token: ContextToken<TValue>): void;
 
     /**
-     * Conditionally applies one or more operations to the context.
-     *
-     * If the condition evaluates to true, executes all provided invocable functions
-     * with this context. The condition can be a direct boolean or a lazy-evaluated function.
-     * Useful for conditional context modifications.
-     *
-     * @param condition - Boolean condition or function that returns a condition
-     * @param invocables - Functions to execute if condition is true, each receives this context
-     * @returns This context instance for method chaining
+     * Removes all values from the current context scope.
+     */
+    clear(): void;
+
+    /**
+     * Runs `invocables` with the current context when `condition` is true.
      */
     when(
         condition: Lazyable<boolean>,
@@ -467,13 +364,8 @@ export type IWritableContext = {
 };
 
 /**
- *
- * Read-write contract for managing execution context values.
- *
- * This contract extends IReadableContext and adds methods for storing, updating, and removing
- * values from the execution context. All methods return IContext to enable method chaining.
- * It supports various operations: basic put/update/remove, numeric increment/decrement,
- * array push, and conditional operations.
+ * Read/write execution context contract: {@link IReadableContext} plus
+ * {@link IWritableContext}.
  *
  * IMPORT_PATH: `"eridu-tech/execution-context/contracts"`
  * @group Contracts
@@ -481,70 +373,36 @@ export type IWritableContext = {
 export type IContext = IReadableContext & IWritableContext;
 
 /**
- *
- * Base contract for execution context operations.
- *
- * Provides methods for executing code within an execution context,
- * ensuring context values are accessible during execution.
+ * Contract for running code within an execution context.
  *
  * IMPORT_PATH: `"eridu-tech/execution-context/contracts"`
  * @group Contracts
  */
 export type IExecutionContextBase = {
     /**
-     * Checks whether the execution context is currently active.
-     *
-     * @returns `true` when inside a scope, otherwise `false`
+     * Returns `true` when a context is active in the current scope.
      */
     isInScope(): boolean;
 
     /**
-     * Executes a function within this execution context.
-     *
-     * The function runs with this context active, making all stored context values
-     * accessible to the function and any functions it calls.
-     *
-     * @template TValue - The return type of the function
-     * @param invocable - The function to execute within this context
-     * @returns The return value of the executed function
+     * Runs `invocable` with the current context active and returns its result.
      */
     run<TValue>(invocable: Invocable<[], TValue>): TValue;
 
     /**
-     * Wraps an async iterable so every iteration runs inside this execution context.
-     *
-     * Lets the iterable's source read context values while it is being iterated.
-     *
-     * @template TValue - The item type of the iterable
-     * @param iterable - The async iterable to run inside this context
-     * @returns An async iterable yielding the same values with the context active
+     * Wraps an async iterable so each iteration step runs with the current context.
      */
     runStream<TValue>(iterable: AsyncIterable<TValue>): AsyncIterable<TValue>;
 
     /**
-     * Wraps an iterable so every iteration runs inside this execution context.
-     *
-     * Lets the iterable's source read context values while it is being iterated.
-     *
-     * @template TValue - The item type of the iterable
-     * @param iterable - The iterable to run inside this context
-     * @returns An iterable yielding the same values with the context active
+     * Wraps an iterable so each iteration step runs with the current context.
      *
      * @experimental
      */
     runStream<TValue>(iterable: Iterable<TValue>): Iterable<TValue>;
 
     /**
-     * Binds a function to this execution context.
-     *
-     * Returns a new function that, when called, executes the original function
-     * within this context. Useful for passing context-bound functions to
-     * callbacks, event handlers, or async operations.
-     *
-     * @template TArgs - The argument types of the function
-     * @template TReturn - The return type of the function
-     * @param fn - The function to bind to this context
-     * @returns A new function that accepts the same arguments and runs within this context
+     * Returns a function bound to the current context snapshot.
      */
     bind<TArgs extends Array<unknown>, TReturn>(
         fn: Invocable<[...args: TArgs], TReturn>,
@@ -552,12 +410,8 @@ export type IExecutionContextBase = {
 };
 
 /**
- *
- * Complete execution context contract combining execution capabilities with context management.
- *
- * Combines IExecutionContextBase (for running code with context) and IContext (for reading/writing values).
- * This is the primary contract for working with execution contexts in most scenarios.
- * It allows you to manage context values and execute code within that context.
+ * Full execution context contract combining {@link IExecutionContextBase} and
+ * {@link IContext}.
  *
  * IMPORT_PATH: `"eridu-tech/execution-context/contracts"`
  * @group Contracts

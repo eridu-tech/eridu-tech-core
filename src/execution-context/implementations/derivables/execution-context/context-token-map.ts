@@ -7,6 +7,8 @@ import { ToContextTokenEntriesIterable } from "@/execution-context/implementatio
 import type { ContextToken } from "@/execution-context/contracts/_module-exports.js";
 
 /**
+ * Map-like store keyed by token identity, preserving each token with its value.
+ *
  * @internal
  */
 export class ContextTokenMap<TValue> implements Iterable<

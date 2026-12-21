@@ -27,6 +27,8 @@ import type {
 import type { Lazyable, Option } from "@/utilities/_module-exports.js";
 
 /**
+ * Mutable in-memory implementation of {@link IContext}.
+ *
  * @internal
  */
 export class Context implements IContext {
@@ -253,6 +255,10 @@ export class Context implements IContext {
 
     remove<TValue>(token: ContextToken<TValue>): void {
         this.#map.remove(token);
+    }
+
+    clear(): void {
+        this.#map.clear();
     }
 
     when(

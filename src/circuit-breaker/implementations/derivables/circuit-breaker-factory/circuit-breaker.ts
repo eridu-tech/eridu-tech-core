@@ -54,7 +54,7 @@ export type ISerializedCircuitBreaker = {
 /**
  * @internal
  */
-export const CIRCUIT_BREAKER_CLASS_TAG = Symbol("CircuitBreaker");
+export const CIRCUIT_BREAKER_CLASS_TAG = Symbol("Class:CircuitBreaker");
 
 /**
  * @internal
@@ -105,10 +105,16 @@ export class CircuitBreaker
         this.#serializationId = serializationId;
     }
 
+    /**
+     * @internal
+     */
     internalClassTag(): symbol {
         return CIRCUIT_BREAKER_CLASS_TAG;
     }
 
+    /**
+     * @internal
+     */
     internalSerializationId(): string {
         return this.#serializationId;
     }

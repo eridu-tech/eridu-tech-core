@@ -27,17 +27,27 @@ import type {
 } from "@/utilities/_module-exports.js";
 
 /**
- * Manages execution context values and provides a way to execute functions within a context.
+ * Settings for creating an {@link ExecutionContext}.
  *
- * The ExecutionContext class serves as the main entry point for context management.
- * It delegates all operations to an underlying context adapter that handles the actual
- * storage and lifecycle of context values. This allows different adapter implementations
- * (e.g., AsyncLocalStorage for Node.js) to manage context differently.
+ * @group Derivables
+ * IMPORT_PATH: `"eridu-tech/execution-context"`
+ */
+export type ExecutionContextSettings = {
+    /**
+     * The adapter that stores context values for the current execution scope.
+     */
+    adapter: IExecutionContextAdapter<IContext>;
+};
+
+/**
+ * Adapter-backed implementation of {@link IExecutionContext}.
  *
- * Provides methods to:
- * - Get, set, update, and remove context values using context tokens
- * - Execute functions within a specific context
- * - Bind functions to capture and preserve context across async boundaries
+ * Delegates storage and access to the configured
+ * {@link IExecutionContextAdapter} (e.g. `AsyncLocalStorage` in Node.js).
+ * Outside an active `run()` scope it behaves as an empty context.
+ *
+ * Provides read/write access to values via {@link ContextToken}s, iteration
+ * over entries, and helpers to run or bind functions to the current context.
  *
  * @group Derivables
  * IMPORT_PATH: `"eridu-tech/execution-context"`
@@ -45,13 +55,8 @@ import type {
 export class ExecutionContext implements IExecutionContext {
     readonly #executionContextStorage: IExecutionContextAdapter<IContext>;
 
-    /**
-     * Creates a new ExecutionContext instance.
-     *
-     * @param executionContextStorage - The adapter responsible for storing and managing context values
-     */
-    constructor(executionContextStorage: IExecutionContextAdapter<IContext>) {
-        this.#executionContextStorage = executionContextStorage;
+    constructor(settings: ExecutionContextSettings) {
+        this.#executionContextStorage = settings.adapter;
     }
 
     *keys(): Iterable<ContextToken> {
@@ -160,6 +165,10 @@ export class ExecutionContext implements IExecutionContext {
 
     remove<TValue>(token: ContextToken<TValue>): void {
         this.#current.remove(token);
+    }
+
+    clear(): void {
+        this.#current.clear();
     }
 
     when(

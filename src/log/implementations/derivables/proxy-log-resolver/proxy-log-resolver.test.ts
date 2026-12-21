@@ -27,9 +27,9 @@ describe(
         let proxyLogResolver: ProxyLogResolver<Transports>;
 
         beforeEach(async () => {
-            executionContext = new ExecutionContext(
-                new AlsExecutionContextAdapter(),
-            );
+            executionContext = new ExecutionContext({
+                adapter: new AlsExecutionContextAdapter(),
+            });
             transport1 = new NoOpLogTransport();
             transport2 = new NoOpLogTransport();
 

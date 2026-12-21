@@ -59,10 +59,16 @@ export class ProxySemaphore<
         return this.#semaphore;
     }
 
+    /**
+     * @internal
+     */
     internalClassTag(): symbol {
         return SEMAPHORE_CLASS_TAG;
     }
 
+    /**
+     * @internal
+     */
     internalSerializationId(): string {
         const semaphore = this.#getSemaphore();
         if (!isInternalSerdeIdentifiable(semaphore)) {

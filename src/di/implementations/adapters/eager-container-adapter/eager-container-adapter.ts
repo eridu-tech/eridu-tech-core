@@ -154,6 +154,9 @@ export class EagerContainerAdapter implements IContainerAdapter {
         const factoryTokens = new Set(
             this.#factoryAdapterSettingsRegistry.keys(),
         );
+        const factoryContextKeys = new Set(
+            [...factoryTokens].map((token) => token.contextKey),
+        );
         const dependencyTokens = new Set<DiToken>();
 
         for (const token of factoryTokens) {
@@ -165,7 +168,9 @@ export class EagerContainerAdapter implements IContainerAdapter {
         }
 
         const missingNoneOptionalTokens = [...dependencyTokens].filter(
-            (token) => !(token.optional ?? false) && !factoryTokens.has(token),
+            (token) =>
+                !(token.optional ?? false) &&
+                !factoryContextKeys.has(token.contextKey),
         );
 
         const missingFactories =
@@ -189,6 +194,9 @@ export class EagerContainerAdapter implements IContainerAdapter {
         const factoryTokens = new Set(
             this.#factoryAdapterSettingsRegistry.keys(),
         );
+        const factoryContextKeys = new Set(
+            [...factoryTokens].map((token) => token.contextKey),
+        );
         const dependencyTokens = new Set<DiToken>();
 
         for (const token of factoryTokens) {
@@ -201,7 +209,9 @@ export class EagerContainerAdapter implements IContainerAdapter {
 
         const allTokens = new Set([...dependencyTokens, ...factoryTokens]);
         const missingOptionalTokens = [...allTokens].filter(
-            (token) => (token.optional ?? false) && !factoryTokens.has(token),
+            (token) =>
+                (token.optional ?? false) &&
+                !factoryContextKeys.has(token.contextKey),
         );
 
         const DEFAULT_VALUE_FOR_MISSING_OPTIONAL_NODE = null;

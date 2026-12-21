@@ -134,9 +134,9 @@ export class TransactionContext<
             adapter: new NoOpTransactionAdapter<TClient_, TTransactionClient_>(
                 client,
             ),
-            executionContext: new ExecutionContext(
-                new NoOpExecutionContextAdapter(),
-            ),
+            executionContext: new ExecutionContext({
+                adapter: new NoOpExecutionContextAdapter(),
+            }),
         });
     }
 

@@ -32,9 +32,9 @@ describe(
             let proxy: ProxyHttpReq;
 
             beforeEach(() => {
-                executionContext = new ExecutionContext(
-                    new AlsExecutionContextAdapter(),
-                );
+                executionContext = new ExecutionContext({
+                    adapter: new AlsExecutionContextAdapter(),
+                });
                 proxy = new ProxyHttpReq({
                     get: () => {
                         return executionContext.getOrFail(CURRENT_REQ);
@@ -274,9 +274,9 @@ describe(
             let executionContext: ExecutionContext;
 
             beforeEach(async () => {
-                executionContext = new ExecutionContext(
-                    new AlsExecutionContextAdapter(),
-                );
+                executionContext = new ExecutionContext({
+                    adapter: new AlsExecutionContextAdapter(),
+                });
                 container = new Container({
                     adapter: new EagerContainerAdapter(),
                 });

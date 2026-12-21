@@ -15,7 +15,9 @@ describe(
     () => {
         let context: ExecutionContext;
         beforeEach(() => {
-            context = new ExecutionContext(new AlsExecutionContextAdapter());
+            context = new ExecutionContext({
+                adapter: new AlsExecutionContextAdapter(),
+            });
         });
 
         describe("method: [Symbol.iterator]", () => {
@@ -871,6 +873,31 @@ describe(
                 });
 
                 expect(result).toBe(false);
+            });
+        });
+
+        describe("method: clear", () => {
+            test("Should remove all tokens in the current scope", () => {
+                const nameToken = contextToken<string>("name");
+                const ageToken = contextToken<number>("age");
+
+                const result = context.run(() => {
+                    context.put(nameToken, "Ada");
+                    context.put(ageToken, 30);
+                    context.clear();
+                    return {
+                        name: context.exists(nameToken),
+                        age: context.exists(ageToken),
+                    };
+                });
+
+                expect(result).toEqual({ name: false, age: false });
+            });
+
+            test("Is no-op outside a run context", () => {
+                expect(() => {
+                    context.clear();
+                }).not.toThrow();
             });
         });
 

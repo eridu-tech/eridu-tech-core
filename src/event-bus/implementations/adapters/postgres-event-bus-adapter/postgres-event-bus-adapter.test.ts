@@ -17,7 +17,10 @@ import {
 
 import { PostgresEventBusAdapter } from "@/event-bus/implementations/adapters/postgres-event-bus-adapter/postgres-event-bus-adapter.js";
 import { withEventBusPrefix } from "@/event-bus/implementations/plugins/_module-exports.js";
-import { eventBusAdapterTestSuite } from "@/event-bus/implementations/test-utilities/_module-exports.js";
+import {
+    eventBusAdapterExecutionContextTestSuite,
+    eventBusAdapterTestSuite,
+} from "@/event-bus/implementations/test-utilities/_module-exports.js";
 import { contextToken } from "@/execution-context/contracts/_module-exports.js";
 import { AlsExecutionContextAdapter } from "@/execution-context/implementations/adapters/als-execution-context-adapter/_module-exports.js";
 import { ExecutionContext } from "@/execution-context/implementations/derivables/_module-exports.js";
@@ -30,6 +33,7 @@ import { delay } from "@/utilities/_module-exports.js";
 
 import type { StartedPostgreSqlContainer } from "@testcontainers/postgresql";
 
+import type { EventWithContext } from "@/event-bus/implementations/adapters/_shared/_module.js";
 import type { ITransactionData } from "@/transaction-context/implementations/derivables/_module-exports.js";
 
 const timeout = TimeSpan.fromMinutes(2);
@@ -43,6 +47,9 @@ describe(
         let extraClient: Client;
         let adapter: PostgresEventBusAdapter;
         const serde = new SuperJsonSerde();
+        const executionContext = new ExecutionContext({
+            adapter: new AlsExecutionContextAdapter(),
+        });
 
         beforeAll(async () => {
             startedContainer = await new PostgreSqlContainer(
@@ -70,6 +77,7 @@ describe(
                 new PostgresEventBusAdapter({
                     client,
                     serde,
+                    executionContext,
                 }),
                 withEventBusPrefix(randomUUID()),
             );
@@ -88,6 +96,16 @@ describe(
             beforeEach,
             expect,
             describe,
+        });
+        eventBusAdapterExecutionContextTestSuite({
+            executionContext,
+            serde,
+            createAdapter: () => adapter,
+            test,
+            beforeEach,
+            expect,
+            describe,
+            delayBuffer: dispatchDelay,
         });
 
         describe("constructor:", () => {
@@ -123,7 +141,10 @@ describe(
                     defaultChannelName,
                     serde.serialize({
                         eventName: "event",
-                        eventData: { type: "event" },
+                        eventData: {
+                            event: { type: "event" },
+                            context: [],
+                        } satisfies EventWithContext,
                     }),
                 ]);
 
@@ -148,7 +169,10 @@ describe(
                     channelName,
                     serde.serialize({
                         eventName: "event",
-                        eventData: { type: "event" },
+                        eventData: {
+                            event: { type: "event" },
+                            context: [],
+                        } satisfies EventWithContext,
                     }),
                 ]);
 
@@ -171,7 +195,10 @@ describe(
                     otherChannelName,
                     serde.serialize({
                         eventName: "event",
-                        eventData: { type: "event" },
+                        eventData: {
+                            event: { type: "event" },
+                            context: [],
+                        } satisfies EventWithContext,
                     }),
                 ]);
 
@@ -208,7 +235,10 @@ describe(
                     serde.deserialize(notifications[0]?.payload ?? ""),
                 ).toEqual({
                     eventName: "event",
-                    eventData: { type: "event" },
+                    eventData: {
+                        event: { type: "event" },
+                        context: [],
+                    },
                 });
             });
 
@@ -345,9 +375,9 @@ describe(
                             }),
                         }),
                     }),
-                    executionContext: new ExecutionContext(
-                        new AlsExecutionContextAdapter(),
-                    ),
+                    executionContext: new ExecutionContext({
+                        adapter: new AlsExecutionContextAdapter(),
+                    }),
                 });
                 trxAwareAdapter = new PostgresEventBusAdapter({
                     client,

@@ -30,9 +30,9 @@ describe(
             executionContextToken = container.registerFactory({
                 label: "executionContext",
                 factory: () => {
-                    return new ExecutionContext(
-                        new AlsExecutionContextAdapter(),
-                    );
+                    return new ExecutionContext({
+                        adapter: new AlsExecutionContextAdapter(),
+                    });
                 },
                 deps: {},
             });
