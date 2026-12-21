@@ -1684,15 +1684,13 @@
   },
   "scripts": {
     "module-exports-files-check": "vpx --tsconfig ./tsconfig.json scripts/module-exports-files-check.ts",
-    "package-json-exports-check": "npm run build && npx publint",
-    "build": "vp pack",
-    "docs": "npx typedoc",
-    "release": "npm run build && npx changeset publish",
-    "commit": "npx git-cz",
-    "code-stats:source": "npx sloc ./src -e \"\\.test(-suite)?\\.ts$\"",
-    "code-stats:tests": "npx sloc ./src -i \"\\.test(-suite)?\\.ts$\"",
-    "code-quality:report": "npx ast-metrics analyze ./src",
-    "code-quality:lint": "npx ast-metrics lint ./src",
+    "package-json-exports-check": "vp pack && publint",
+    "docs": "typedoc",
+    "commit": "git-cz",
+    "code-stats:source": "sloc ./src -e \"\\.test(-suite)?\\.ts$\"",
+    "code-stats:tests": "sloc ./src -i \"\\.test(-suite)?\\.ts$\"",
+    "code-quality:report": "ast-metrics analyze ./src",
+    "code-quality:lint": "ast-metrics lint ./src",
     "prepare": "vp config"
   },
   "dependencies": {

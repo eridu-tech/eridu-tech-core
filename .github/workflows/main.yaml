@@ -24,7 +24,7 @@ jobs:
         run: npm ci
 
       - name: Checking
-        run: npx vp check
+        run: vp check
 
   package_json_exports_check:
     name: Package json exports check
@@ -103,4 +103,4 @@ jobs:
       - name: Testing
         env:
           TAGS_FILTER: ${{ matrix.tag }}
-        run: npx vp test --tags-filter="$TAGS_FILTER"
+        run: vp test --tags-filter="$TAGS_FILTER"
