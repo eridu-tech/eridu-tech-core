@@ -257,6 +257,10 @@ export class Context implements IContext {
         this.#map.remove(token);
     }
 
+    clear(): void {
+        this.#map.clear();
+    }
+
     when(
         condition: Lazyable<boolean>,
         ...invocables: Array<WhenInvocable>

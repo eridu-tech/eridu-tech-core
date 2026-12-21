@@ -125,6 +125,10 @@ export class NoOpContext implements IContext {
         return;
     }
 
+    clear(): void {
+        return;
+    }
+
     when(
         _condition: Lazyable<boolean>,
         ..._invocables: Array<WhenInvocable>

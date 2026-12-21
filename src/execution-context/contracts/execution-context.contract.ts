@@ -350,6 +350,11 @@ export type IWritableContext = {
     remove<TValue>(token: ContextToken<TValue>): void;
 
     /**
+     * Removes all values from the current context scope.
+     */
+    clear(): void;
+
+    /**
      * Runs `invocables` with the current context when `condition` is true.
      */
     when(

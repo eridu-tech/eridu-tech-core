@@ -178,6 +178,10 @@ export class ProxyExecutionContext implements IExecutionContext {
         this.#resolve().remove(token);
     }
 
+    clear(): void {
+        this.#resolve().clear();
+    }
+
     when(
         condition: Lazyable<boolean>,
         ...invocables: Array<Invocable<[context: IContext], IContext>>

@@ -978,6 +978,27 @@ describe(
             });
         });
 
+        describe("method: clear", () => {
+            test("Should remove all tokens", () => {
+                const token1 = contextToken<string>("key1");
+                const token2 = contextToken<string>("key2");
+                context.put(token1, "value1");
+                context.put(token2, "value2");
+
+                context.clear();
+
+                expect(context.exists(token1)).toBe(false);
+                expect(context.exists(token2)).toBe(false);
+                expect([...context]).toEqual([]);
+            });
+
+            test("Should not throw when already empty", () => {
+                expect(() => {
+                    context.clear();
+                }).not.toThrow();
+            });
+        });
+
         describe("method: when", () => {
             test("Should invoke functions when condition is true", () => {
                 const invocable = vi.fn(() => context);

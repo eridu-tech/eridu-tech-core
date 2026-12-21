@@ -167,6 +167,10 @@ export class ExecutionContext implements IExecutionContext {
         this.#current.remove(token);
     }
 
+    clear(): void {
+        this.#current.clear();
+    }
+
     when(
         condition: Lazyable<boolean>,
         ...invocables: Array<Invocable<[context: IContext], IContext>>
