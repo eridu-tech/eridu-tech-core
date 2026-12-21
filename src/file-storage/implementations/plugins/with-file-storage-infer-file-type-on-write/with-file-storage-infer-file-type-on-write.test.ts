@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, test, vi } from "vitest";
+import { beforeEach, describe, expect, test, vi } from "vite-plus/test";
 
 import { NoOpFileStorageAdapter } from "@/file-storage/implementations/adapters/no-op-file-storage-adapter/_module-exports.js";
 import { withFileStorageInferFileTypeOnWrite } from "@/file-storage/implementations/plugins/with-file-storage-infer-file-type-on-write/with-file-storage-infer-file-type-on-write.js";
@@ -22,9 +22,7 @@ describe(
     () => {
         const adapter = new NoOpFileStorageAdapter();
         const withPlugin = withPluginFactory(enhanceFactory(useFactory()));
-        const zipBytes = new Uint8Array([
-            0x50, 0x4b, 0x03, 0x04, 0x00, 0x00, 0x00, 0x00,
-        ]);
+        const zipBytes = new Uint8Array([0x50, 0x4b, 0x03, 0x04, 0x00, 0x00, 0x00, 0x00]);
         const unknownBytes = new Uint8Array([1, 2, 3, 4, 5, 6, 7, 8]);
 
         beforeEach(() => {
@@ -35,14 +33,10 @@ describe(
             test("Should infer the content type from the file content", async () => {
                 const spy = vi.spyOn(adapter, "put");
 
-                const content: WritableFileAdapterContent =
-                    createFileAdapterContent(zipBytes, {
-                        contentType: "application/octet-stream",
-                    });
-                const enhanced = withPlugin(
-                    adapter,
-                    withFileStorageInferFileTypeOnWrite(),
-                );
+                const content: WritableFileAdapterContent = createFileAdapterContent(zipBytes, {
+                    contentType: "application/octet-stream",
+                });
+                const enhanced = withPlugin(adapter, withFileStorageInferFileTypeOnWrite());
 
                 await enhanced.put("myKey", content);
 
@@ -53,14 +47,10 @@ describe(
             test("Should keep the provided content type when the file type is unknown", async () => {
                 const spy = vi.spyOn(adapter, "put");
 
-                const content: WritableFileAdapterContent =
-                    createFileAdapterContent(unknownBytes, {
-                        contentType: "application/octet-stream",
-                    });
-                const enhanced = withPlugin(
-                    adapter,
-                    withFileStorageInferFileTypeOnWrite(),
-                );
+                const content: WritableFileAdapterContent = createFileAdapterContent(unknownBytes, {
+                    contentType: "application/octet-stream",
+                });
+                const enhanced = withPlugin(adapter, withFileStorageInferFileTypeOnWrite());
 
                 await enhanced.put("myKey", content);
 
@@ -73,10 +63,7 @@ describe(
             test("Should infer the content type from the file content", async () => {
                 const spy = vi.spyOn(adapter, "putStream");
 
-                const enhanced = withPlugin(
-                    adapter,
-                    withFileStorageInferFileTypeOnWrite(),
-                );
+                const enhanced = withPlugin(adapter, withFileStorageInferFileTypeOnWrite());
 
                 const content = createFileStreamAdapter(zipBytes, {
                     contentType: "application/octet-stream",
@@ -92,10 +79,7 @@ describe(
             test("Should keep the provided content type when the file type is unknown", async () => {
                 const spy = vi.spyOn(adapter, "putStream");
 
-                const enhanced = withPlugin(
-                    adapter,
-                    withFileStorageInferFileTypeOnWrite(),
-                );
+                const enhanced = withPlugin(adapter, withFileStorageInferFileTypeOnWrite());
 
                 const content = createFileStreamAdapter(unknownBytes, {
                     contentType: "application/octet-stream",
@@ -109,9 +93,7 @@ describe(
                 });
                 const forwardedData = spy.mock.calls[0]?.[1]?.data;
                 const forwardedBytes =
-                    forwardedData === undefined
-                        ? null
-                        : await resolveStream(forwardedData);
+                    forwardedData === undefined ? null : await resolveStream(forwardedData);
 
                 expect(forwardedBytes).toEqual(unknownBytes);
             });

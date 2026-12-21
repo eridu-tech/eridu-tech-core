@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, test, vi } from "vitest";
+import { beforeEach, describe, expect, test, vi } from "vite-plus/test";
 
 import { MemoryEventBusAdapter } from "@/event-bus/implementations/adapters/memory-event-bus-adapter/_module-exports.js";
 import { withListenerTracking } from "@/event-bus/implementations/plugins/with-listener-tracking/with-listener-tracking.js";
@@ -25,10 +25,7 @@ describe(
                 // No-op plugin that does not wrap anything
             };
 
-            const enhancedAdapter = withPlugin(
-                adapter,
-                withListenerTracking(passthroughPlugin),
-            );
+            const enhancedAdapter = withPlugin(adapter, withListenerTracking(passthroughPlugin));
 
             const listener = vi.fn();
             const payload = { value: 42 };
@@ -44,10 +41,7 @@ describe(
         test("Should pass through removeListener unchanged for a listener that was never added", async () => {
             const passthroughPlugin: PluginFn<IEventBusAdapter> = () => {};
 
-            const enhancedAdapter = withPlugin(
-                adapter,
-                withListenerTracking(passthroughPlugin),
-            );
+            const enhancedAdapter = withPlugin(adapter, withListenerTracking(passthroughPlugin));
 
             const listener = vi.fn();
 
@@ -59,10 +53,7 @@ describe(
         test("Should independently track multiple distinct listeners for the same event", async () => {
             const passthroughPlugin: PluginFn<IEventBusAdapter> = () => {};
 
-            const enhancedAdapter = withPlugin(
-                adapter,
-                withListenerTracking(passthroughPlugin),
-            );
+            const enhancedAdapter = withPlugin(adapter, withListenerTracking(passthroughPlugin));
 
             const listenerA = vi.fn();
             const listenerB = vi.fn();
@@ -84,10 +75,7 @@ describe(
         test("Should allow the same listener to be reused across multiple events", async () => {
             const passthroughPlugin: PluginFn<IEventBusAdapter> = () => {};
 
-            const enhancedAdapter = withPlugin(
-                adapter,
-                withListenerTracking(passthroughPlugin),
-            );
+            const enhancedAdapter = withPlugin(adapter, withListenerTracking(passthroughPlugin));
 
             const listener = vi.fn();
 
@@ -150,10 +138,7 @@ describe(
         test("Should be safe to call removeListener multiple times on the same listener", async () => {
             const passthroughPlugin: PluginFn<IEventBusAdapter> = () => {};
 
-            const enhancedAdapter = withPlugin(
-                adapter,
-                withListenerTracking(passthroughPlugin),
-            );
+            const enhancedAdapter = withPlugin(adapter, withListenerTracking(passthroughPlugin));
 
             const listener = vi.fn();
             const payload = { id: 1 };

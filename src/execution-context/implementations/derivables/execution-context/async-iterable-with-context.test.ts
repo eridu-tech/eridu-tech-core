@@ -2,7 +2,7 @@
  * @module ExecutionContext
  */
 
-import { describe, expect, test } from "vitest";
+import { describe, expect, test } from "vite-plus/test";
 
 import { AlsExecutionContextAdapter } from "@/execution-context/implementations/adapters/als-execution-context-adapter/als-execution-context-adapter.js";
 import { AsyncIterableWithContext } from "@/execution-context/implementations/derivables/execution-context/async-iterable-with-context.js";
@@ -53,12 +53,14 @@ describe(
                 storage,
             );
 
-            await expect(
-                iterable[Symbol.asyncIterator]().next(),
-            ).resolves.toEqual({ done: false, value: 1 });
-            await expect(
-                iterable[Symbol.asyncIterator]().next(),
-            ).resolves.toEqual({ done: false, value: 1 });
+            await expect(iterable[Symbol.asyncIterator]().next()).resolves.toEqual({
+                done: false,
+                value: 1,
+            });
+            await expect(iterable[Symbol.asyncIterator]().next()).resolves.toEqual({
+                done: false,
+                value: 1,
+            });
         });
 
         test("Should make the context active while advancing the source iterator", async () => {
@@ -76,11 +78,7 @@ describe(
                     };
                 },
             };
-            const iterable = new AsyncIterableWithContext(
-                source,
-                context,
-                storage,
-            );
+            const iterable = new AsyncIterableWithContext(source, context, storage);
 
             await iterable[Symbol.asyncIterator]().next();
 
@@ -108,11 +106,7 @@ describe(
                     };
                 },
             };
-            const iterable = new AsyncIterableWithContext(
-                source,
-                context,
-                storage,
-            );
+            const iterable = new AsyncIterableWithContext(source, context, storage);
 
             await iterable[Symbol.asyncIterator]().return?.();
 
@@ -140,11 +134,7 @@ describe(
                     };
                 },
             };
-            const iterable = new AsyncIterableWithContext(
-                source,
-                context,
-                storage,
-            );
+            const iterable = new AsyncIterableWithContext(source, context, storage);
 
             await iterable[Symbol.asyncIterator]().throw?.(new Error("boom"));
 
@@ -182,11 +172,9 @@ describe(
                     };
                 },
             };
-            const iterator = new AsyncIterableWithContext(
-                source,
-                new Context(),
-                storage,
-            )[Symbol.asyncIterator]();
+            const iterator = new AsyncIterableWithContext(source, new Context(), storage)[
+                Symbol.asyncIterator
+            ]();
 
             await iterator.next();
             await iterator.next("sent");
@@ -208,11 +196,9 @@ describe(
                     };
                 },
             };
-            const iterator = new AsyncIterableWithContext(
-                source,
-                new Context(),
-                storage,
-            )[Symbol.asyncIterator]();
+            const iterator = new AsyncIterableWithContext(source, new Context(), storage)[
+                Symbol.asyncIterator
+            ]();
 
             expect("return" in iterator).toBe(false);
         });
@@ -231,11 +217,9 @@ describe(
                     };
                 },
             };
-            const iterator = new AsyncIterableWithContext(
-                source,
-                new Context(),
-                storage,
-            )[Symbol.asyncIterator]();
+            const iterator = new AsyncIterableWithContext(source, new Context(), storage)[
+                Symbol.asyncIterator
+            ]();
 
             expect("throw" in iterator).toBe(false);
         });

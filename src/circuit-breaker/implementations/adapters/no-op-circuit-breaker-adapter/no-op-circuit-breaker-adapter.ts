@@ -4,11 +4,11 @@
 
 import {
     CIRCUIT_BREAKER_STATE,
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    // oxlint-disable-next-line @typescript-eslint/no-unused-vars
 } from "@/circuit-breaker/contracts/_module-exports.js";
 
 import type {
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    // oxlint-disable-next-line @typescript-eslint/no-unused-vars
     ICircuitBreakerFactory,
     CircuitBreakerState,
     CircuitBreakerStateTransition,

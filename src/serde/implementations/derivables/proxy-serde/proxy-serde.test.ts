@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, test, vi } from "vitest";
+import { beforeEach, describe, expect, test, vi } from "vite-plus/test";
 
 import { LateRegistrationDiError } from "@/di/contracts/_module-exports.js";
 import { EagerContainerAdapter } from "@/di/implementations/adapters/eager-container-adapter/_module-exports.js";
@@ -26,67 +26,58 @@ const moneyTransformer: ISerdeTransformer<number, SerializedMoney> = {
     },
 };
 
-describe(
-    "class: ProxySerde",
-    { tags: ["Memory", "Implementations", "Serde"] },
-    () => {
-        let serde: NoOpSerde<string>;
-        let scheduledListeners: Array<() => void | PromiseLike<void>>;
-        let proxy: ProxySerde<string>;
+describe("class: ProxySerde", { tags: ["Memory", "Implementations", "Serde"] }, () => {
+    let serde: NoOpSerde<string>;
+    let scheduledListeners: Array<() => void | PromiseLike<void>>;
+    let proxy: ProxySerde<string>;
 
-        beforeEach(() => {
-            serde = new NoOpSerde<string>();
-            scheduledListeners = [];
-            proxy = new ProxySerde<string>({
-                get: () => serde,
-                onAfterInit: (listener) => {
-                    scheduledListeners.push(listener);
-                },
-            });
+    beforeEach(() => {
+        serde = new NoOpSerde<string>();
+        scheduledListeners = [];
+        proxy = new ProxySerde<string>({
+            get: () => serde,
+            onAfterInit: (listener) => {
+                scheduledListeners.push(listener);
+            },
         });
+    });
 
-        test("Should serialize and deserialize through the resolved serde", () => {
-            expect(proxy.serialize("value")).toBe("value");
-            expect(proxy.deserialize<string>("value")).toBe("value");
+    test("Should serialize and deserialize through the resolved serde", () => {
+        expect(proxy.serialize("value")).toBe("value");
+        expect(proxy.deserialize<string>("value")).toBe("value");
+    });
+
+    test("Should defer registerCustom until onAfterInit runs the listener", async () => {
+        const registerCustomSpy = vi.spyOn(serde, "registerCustom");
+
+        expect(proxy.registerCustom(moneyTransformer, "prefix")).toBe(proxy);
+        expect(registerCustomSpy).not.toHaveBeenCalled();
+        expect(scheduledListeners).toHaveLength(1);
+
+        await scheduledListeners[0]?.();
+
+        expect(registerCustomSpy).toHaveBeenCalledExactlyOnceWith(moneyTransformer, "prefix");
+    });
+
+    test("Throws when registering a serde transformer after the application starts", async () => {
+        const container = new Container({
+            adapter: new EagerContainerAdapter(),
         });
-
-        test("Should defer registerCustom until onAfterInit runs the listener", async () => {
-            const registerCustomSpy = vi.spyOn(serde, "registerCustom");
-
-            expect(proxy.registerCustom(moneyTransformer, "prefix")).toBe(
-                proxy,
-            );
-            expect(registerCustomSpy).not.toHaveBeenCalled();
-            expect(scheduledListeners).toHaveLength(1);
-
-            await scheduledListeners[0]?.();
-
-            expect(registerCustomSpy).toHaveBeenCalledExactlyOnceWith(
-                moneyTransformer,
-                "prefix",
-            );
+        const containerSerde = new NoOpSerde<string>();
+        const containerProxy = new ProxySerde<string>({
+            get: () => containerSerde,
+            onAfterInit: (listener) => {
+                container.onAfterInit(async () => {
+                    await listener();
+                });
+            },
         });
+        await container.init();
 
-        test("Throws when registering a serde transformer after the application starts", async () => {
-            const container = new Container({
-                adapter: new EagerContainerAdapter(),
-            });
-            const containerSerde = new NoOpSerde<string>();
-            const containerProxy = new ProxySerde<string>({
-                get: () => containerSerde,
-                onAfterInit: (listener) => {
-                    container.onAfterInit(async () => {
-                        await listener();
-                    });
-                },
-            });
-            await container.init();
+        expect(() => {
+            containerProxy.registerCustom(moneyTransformer);
+        }).toThrow(LateRegistrationDiError);
 
-            expect(() => {
-                containerProxy.registerCustom(moneyTransformer);
-            }).toThrow(LateRegistrationDiError);
-
-            await container.deInit();
-        });
-    },
-);
+        await container.deInit();
+    });
+});

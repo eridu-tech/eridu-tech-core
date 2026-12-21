@@ -44,7 +44,7 @@ export type OtelLogTransportSettings = {
  * @group Transports
  */
 export class OtelLogTransport implements ILogTransport {
-    static #logLayerLevels: Record<AllLogLevels, number> = {
+    static #logLayerLevels: Record<AllLogLevels, SeverityNumber> = {
         fatal: SeverityNumber.FATAL,
         error: SeverityNumber.ERROR,
         warn: SeverityNumber.WARN,
@@ -79,8 +79,7 @@ export class OtelLogTransport implements ILogTransport {
 
     log(data: LogData): void {
         const { spans, metadata, error, level, messages, group } = data;
-        const newSpans =
-            spans === undefined ? undefined : this.#spansToMilliseconds(spans);
+        const newSpans = spans === undefined ? undefined : this.#spansToMilliseconds(spans);
 
         this.#otelLogger.emit({
             severityNumber: OtelLogTransport.#getSeverityNumber(level),

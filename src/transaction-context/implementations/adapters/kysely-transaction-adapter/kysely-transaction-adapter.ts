@@ -2,12 +2,7 @@
  * @module TransactionContext
  */
 
-import type {
-    AccessMode,
-    ControlledTransaction,
-    IsolationLevel,
-    Kysely,
-} from "kysely";
+import type { AccessMode, ControlledTransaction, IsolationLevel, Kysely } from "kysely";
 
 import type {
     ITransaction,
@@ -80,9 +75,9 @@ export type KyselyTransactionAdapterSettings<TDatabase = any> = {
  *
  * @group Adapters
  */
-export class KyselyTransactionAdapter<
-    TDatabase = any,
-> implements ITransactionAdapter<Kysely<TDatabase>> {
+export class KyselyTransactionAdapter<TDatabase = any> implements ITransactionAdapter<
+    Kysely<TDatabase>
+> {
     /**
      * The base Kysely client that operates outside of any transaction.
      */
@@ -96,11 +91,7 @@ export class KyselyTransactionAdapter<
      * @param settings - The settings used to configure the adapter.
      */
     constructor(settings: KyselyTransactionAdapterSettings<TDatabase>) {
-        const {
-            database,
-            accessMode = "read write",
-            isolationLevel = "serializable",
-        } = settings;
+        const { database, accessMode = "read write", isolationLevel = "serializable" } = settings;
         this.client = database;
         this.#accessMode = accessMode;
         this.#isolationLevel = isolationLevel;

@@ -2,7 +2,7 @@
  * @module DI
  */
 
-import { describe, expect, test } from "vitest";
+import { describe, expect, test } from "vite-plus/test";
 
 import { diToken } from "@/di/contracts/_module-exports.js";
 import { DiTokenMap } from "@/di/implementations/adapters/eager-container-adapter/_shared/di-token-map.js";

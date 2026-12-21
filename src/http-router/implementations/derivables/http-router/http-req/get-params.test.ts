@@ -1,4 +1,4 @@
-import { describe, expect, test } from "vitest";
+import { describe, expect, test } from "vite-plus/test";
 import { z } from "zod";
 
 import { getParams } from "@/http-router/implementations/derivables/http-router/http-req/get-params.js";
@@ -17,33 +17,25 @@ describe(
         });
 
         test("Should validate the params with the schema", () => {
-            expect(
-                getParams({ id: "42" }, z.object({ id: z.string() })),
-            ).toEqual({ id: "42" });
+            expect(getParams({ id: "42" }, z.object({ id: z.string() }))).toEqual({ id: "42" });
         });
 
         test("Should coerce params with the schema", () => {
             expect(
-                getParams(
-                    { id: "42" },
-                    z.object({ id: z.string().transform((v) => Number(v)) }),
-                ),
+                getParams({ id: "42" }, z.object({ id: z.string().transform((v) => Number(v)) })),
             ).toEqual({ id: 42 });
         });
 
         test("Should strip params rejected by the schema", () => {
-            expect(
-                getParams(
-                    { id: "42", extra: "x" },
-                    z.object({ id: z.string() }),
-                ),
-            ).toEqual({ id: "42" });
+            expect(getParams({ id: "42", extra: "x" }, z.object({ id: z.string() }))).toEqual({
+                id: "42",
+            });
         });
 
         test("Should throw ValidationError when validation fails", () => {
-            expect(() =>
-                getParams({ id: "1" }, z.object({ id: z.string().min(5) })),
-            ).toThrow(ValidationError);
+            expect(() => getParams({ id: "1" }, z.object({ id: z.string().min(5) }))).toThrow(
+                ValidationError,
+            );
         });
     },
 );

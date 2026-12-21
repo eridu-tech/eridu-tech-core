@@ -2,7 +2,7 @@
  * @module Log
  */
 
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
+// oxlint-disable-next-line @typescript-eslint/no-unused-vars
 import type { UnableToLogError } from "@/log/contracts/log.errors.js";
 import type { Lazy } from "@/utilities/_module-exports.js";
 
@@ -149,10 +149,7 @@ export type ILog = {
      * @param settings - Optional group, metadata, and span name.
      * @returns Whatever `invocable` returns.
      */
-    run<TValue = void>(
-        invocable: Lazy<TValue>,
-        settings?: RunLogSettings,
-    ): TValue;
+    run<TValue = void>(invocable: Lazy<TValue>, settings?: RunLogSettings): TValue;
 
     /**
      * Merges `values` into the metadata of the current scope, without opening

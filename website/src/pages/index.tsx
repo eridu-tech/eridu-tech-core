@@ -79,10 +79,7 @@ function StatsBar() {
                     <StatItem value="45" label="Adapters" />
                     <StatItem value="16" label="Adapter plugins" />
                     <StatItem value="6" label="AOP-style Middlewares" />
-                    <StatItem
-                        value="4,640+"
-                        label="Integration & conformance tests"
-                    />
+                    <StatItem value="4,640+" label="Integration & conformance tests" />
                 </div>
             </div>
         </div>
@@ -96,10 +93,9 @@ function FeatureSection({ items }: { items: FeatureItemProps[] }) {
                 <div className="margin-bottom--xl">
                     <h2 className="daiso-section-title">Why eridu-tech?</h2>
                     <p className="daiso-section-subtitle">
-                        An embeddable, composable TypeScript framework designed
-                        for modern fullstack applications. Eridu gives you the
-                        backend primitives and application infrastructure you
-                        need while letting your existing frontend framework
+                        An embeddable, composable TypeScript framework designed for modern fullstack
+                        applications. Eridu gives you the backend primitives and application
+                        infrastructure you need while letting your existing frontend framework
                         remain in control.
                     </p>
                 </div>
@@ -122,10 +118,9 @@ function WhoIsThisFor() {
                 <div className="margin-bottom--xl">
                     <h2 className="daiso-section-title">Who is this for?</h2>
                     <p className="daiso-section-subtitle">
-                        eridu-tech is built primarily for fullstack and backend
-                        TypeScript developers who want a composable backend
-                        framework that can live inside the fullstack framework
-                        they already use.
+                        eridu-tech is built primarily for fullstack and backend TypeScript
+                        developers who want a composable backend framework that can live inside the
+                        fullstack framework they already use.
                     </p>
                 </div>
                 <div
@@ -152,8 +147,7 @@ function WhoIsThisFor() {
                             <ul className="daiso-who-list">
                                 {Object.values(PERFECT_FOR).map((item, i) => (
                                     <li key={i}>
-                                        <strong>{item.title}</strong>{" "}
-                                        {item.description}
+                                        <strong>{item.title}</strong> {item.description}
                                     </li>
                                 ))}
                             </ul>
@@ -176,8 +170,7 @@ function WhoIsThisFor() {
                             <ul className="daiso-who-list">
                                 {Object.values(NOT_IDEAL_FOR).map((item, i) => (
                                     <li key={i}>
-                                        <strong>{item.title}</strong>{" "}
-                                        {item.description}
+                                        <strong>{item.title}</strong> {item.description}
                                     </li>
                                 ))}
                             </ul>
@@ -196,36 +189,18 @@ function ComponentSection() {
         <section className="padding-vert--xl daiso-section-alt">
             <div className="container">
                 <div className="margin-bottom--xl">
-                    <h2 className="daiso-section-title">
-                        Officially Maintained Components
-                    </h2>
+                    <h2 className="daiso-section-title">Officially Maintained Components</h2>
                     <p className="daiso-section-subtitle">
-                        A growing collection of officially maintained
-                        components. Every component ships with multiple built-in
-                        adapters: swap infrastructure without changing a single
-                        line of business logic.
+                        A growing collection of officially maintained components. Every component
+                        ships with multiple built-in adapters: swap infrastructure without changing
+                        a single line of business logic.
                     </p>
                 </div>
-                <AvailableCategory
-                    label="Foundation"
-                    items={FOUNDATION_EXISTING_ITEMS}
-                />
-                <AvailableCategory
-                    label="Storage"
-                    items={STORAGE_EXISTING_ITEMS}
-                />
-                <AvailableCategory
-                    label="Resilience"
-                    items={RELIABILITY_EXISTING_ITEMS}
-                />
-                <AvailableCategory
-                    label="Concurrency"
-                    items={CONCURRENCY_EXISTING_ITEMS}
-                />
-                <AvailableCategory
-                    label="Messaging"
-                    items={MESSAGING_EXISTING_ITEMS}
-                />
+                <AvailableCategory label="Foundation" items={FOUNDATION_EXISTING_ITEMS} />
+                <AvailableCategory label="Storage" items={STORAGE_EXISTING_ITEMS} />
+                <AvailableCategory label="Resilience" items={RELIABILITY_EXISTING_ITEMS} />
+                <AvailableCategory label="Concurrency" items={CONCURRENCY_EXISTING_ITEMS} />
+                <AvailableCategory label="Messaging" items={MESSAGING_EXISTING_ITEMS} />
                 <AvailableCategory label="Web" items={WEB_EXISTING_ITEMS} />
                 <div className="text--center margin-top--lg">
                     <Link
@@ -253,23 +228,14 @@ function GitHubStarBanner() {
     return (
         <section className="daiso-star-banner padding-vert--lg">
             <div className="container text--center">
-                <Star
-                    size="2rem"
-                    className="daiso-star-icon"
-                    strokeWidth={1.5}
-                />
-                <h2 className="daiso-star-title">
-                    Find this library useful? Give it a ⭐
-                </h2>
+                <Star size="2rem" className="daiso-star-icon" strokeWidth={1.5} />
+                <h2 className="daiso-star-title">Find this library useful? Give it a ⭐</h2>
                 <p className="daiso-star-subtitle">
-                    If you see potential in eridu-tech, starring the repo on
-                    GitHub helps others discover it and motivates continued
-                    development. It takes one click and means a lot.
+                    If you see potential in eridu-tech, starring the repo on GitHub helps others
+                    discover it and motivates continued development. It takes one click and means a
+                    lot.
                 </p>
-                <Link
-                    className="button button--primary button--lg"
-                    href={GITHUB_REPO_URL}
-                >
+                <Link className="button button--primary button--lg" href={GITHUB_REPO_URL}>
                     <Star
                         size="1rem"
                         style={{
@@ -331,20 +297,15 @@ function UpcomingSection() {
         <section className="padding-vert--xl daiso-section-alt">
             <div className="container">
                 <div className="margin-bottom--xl">
-                    <h2 className="daiso-section-title">
-                        🔮 Upcoming Components
-                    </h2>
+                    <h2 className="daiso-section-title">🔮 Upcoming Components</h2>
                     <p className="daiso-section-subtitle">
-                        Components currently in design or development, not yet
-                        available in any release.
+                        Components currently in design or development, not yet available in any
+                        release.
                     </p>
                 </div>
                 <PlannedCardGrid items={UPCOMING_ITEMS} />
                 <div className="text--center margin-top--lg">
-                    <Link
-                        className="button button--outline button--secondary"
-                        to="/roadmap"
-                    >
+                    <Link className="button button--outline button--secondary" to="/roadmap">
                         View full roadmap{" "}
                         <ArrowRight
                             size="1rem"
@@ -370,9 +331,7 @@ function FrameworkComparison() {
         <section className="padding-vert--xl">
             <div className="container">
                 <div className="daiso-section-header daiso-section-header--split">
-                    <h2 className="daiso-section-title">
-                        How eridu-tech compares
-                    </h2>
+                    <h2 className="daiso-section-title">How eridu-tech compares</h2>
                     <div className="daiso-segmented-control">
                         {comparisons.map((comp, i) => (
                             <button
@@ -405,25 +364,19 @@ function FrameworkComparison() {
                                 {comparisons[activeIndex].name}
                             </div>
                             <ul>
-                                {comparisons[activeIndex].instead.map(
-                                    (point, i) => (
-                                        <li key={i}>{point}</li>
-                                    ),
-                                )}
+                                {comparisons[activeIndex].instead.map((point, i) => (
+                                    <li key={i}>{point}</li>
+                                ))}
                             </ul>
                         </div>
                     </div>
                     <div className="col col--6">
                         <div className="daiso-comp-daiso">
-                            <div className="daiso-comp-label-daiso">
-                                eridu-tech
-                            </div>
+                            <div className="daiso-comp-label-daiso">eridu-tech</div>
                             <ul>
-                                {comparisons[activeIndex].eriduTech.map(
-                                    (point, i) => (
-                                        <li key={i}>{point}</li>
-                                    ),
-                                )}
+                                {comparisons[activeIndex].eriduTech.map((point, i) => (
+                                    <li key={i}>{point}</li>
+                                ))}
                             </ul>
                         </div>
                     </div>
@@ -442,10 +395,7 @@ function Header() {
                 <h1 className="daiso-hero-title">{HERO_TITLE}</h1>
                 <p className="daiso-hero-subtitle">{HERO_SUBTITLE}</p>
                 <div className="daiso-hero-ctas">
-                    <Link
-                        className="button button--primary button--lg"
-                        to="./docs/getting_started"
-                    >
+                    <Link className="button button--primary button--lg" to="./docs/getting_started">
                         Get started{" "}
                         <ArrowRight
                             size="1rem"
@@ -478,9 +428,7 @@ function CodeTabsSection() {
             <div className="container">
                 <div className="daiso-code-tabs-header">
                     <h2 className="daiso-section-title">{CODE_TABS_TITLE}</h2>
-                    <p className="daiso-section-subtitle">
-                        {CODE_TABS_SUBTITLE}
-                    </p>
+                    <p className="daiso-section-subtitle">{CODE_TABS_SUBTITLE}</p>
                 </div>
                 <div className="daiso-code-tabs-panel">
                     <div
@@ -510,10 +458,7 @@ function CodeTabsSection() {
                     </div>
                 </div>
                 <div className="daiso-code-tabs-actions">
-                    <Link
-                        className="button button--primary button--lg"
-                        to="./docs/getting_started"
-                    >
+                    <Link className="button button--primary button--lg" to="./docs/getting_started">
                         Get started{" "}
                         <ArrowRight
                             size="1rem"

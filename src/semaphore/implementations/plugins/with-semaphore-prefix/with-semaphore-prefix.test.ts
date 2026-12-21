@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, test, vi } from "vitest";
+import { beforeEach, describe, expect, test, vi } from "vite-plus/test";
 
 import { enhanceFactory } from "@/middleware/implementations/enhance-factory/enhance-factory.js";
 import { useFactory } from "@/middleware/implementations/use-factory/_module.js";
@@ -26,10 +26,7 @@ describe(
             test("Should prefix the key", async () => {
                 const spy = vi.spyOn(adapter, "acquire");
 
-                const enhanced = withPlugin(
-                    adapter,
-                    withSemaphorePrefix(prefix),
-                );
+                const enhanced = withPlugin(adapter, withSemaphorePrefix(prefix));
 
                 await enhanced.acquire({
                     key: "myKey",
@@ -53,10 +50,7 @@ describe(
             test("Should prefix the key", async () => {
                 const spy = vi.spyOn(adapter, "forceReleaseAll");
 
-                const enhanced = withPlugin(
-                    adapter,
-                    withSemaphorePrefix(prefix),
-                );
+                const enhanced = withPlugin(adapter, withSemaphorePrefix(prefix));
 
                 await enhanced.forceReleaseAll("myKey");
 
@@ -70,10 +64,7 @@ describe(
             test("Should prefix the key", async () => {
                 const spy = vi.spyOn(adapter, "getState");
 
-                const enhanced = withPlugin(
-                    adapter,
-                    withSemaphorePrefix(prefix),
-                );
+                const enhanced = withPlugin(adapter, withSemaphorePrefix(prefix));
 
                 await enhanced.getState("myKey");
 
@@ -87,10 +78,7 @@ describe(
             test("Should prefix the key", async () => {
                 const spy = vi.spyOn(adapter, "refresh");
 
-                const enhanced = withPlugin(
-                    adapter,
-                    withSemaphorePrefix(prefix),
-                );
+                const enhanced = withPlugin(adapter, withSemaphorePrefix(prefix));
 
                 await enhanced.refresh("myKey", "slot1", currentDate);
 
@@ -104,10 +92,7 @@ describe(
             test("Should prefix the key", async () => {
                 const spy = vi.spyOn(adapter, "release");
 
-                const enhanced = withPlugin(
-                    adapter,
-                    withSemaphorePrefix(prefix),
-                );
+                const enhanced = withPlugin(adapter, withSemaphorePrefix(prefix));
 
                 await enhanced.release("myKey", "slot1");
 

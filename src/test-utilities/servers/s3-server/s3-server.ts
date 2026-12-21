@@ -146,16 +146,9 @@ index = "index.html"
                 GARAGE_DEFAULT_BUCKET: this.#settings.BUCKET,
             })
             .withExposedPorts(this.#settings.S3_PORT, this.#settings.WEB_PORT)
-            .withCommand([
-                "/garage",
-                "server",
-                "--single-node",
-                "--default-bucket",
-            ])
+            .withCommand(["/garage", "server", "--single-node", "--default-bucket"])
             .withWaitStrategy(
-                Wait.forLogMessage(
-                    "S3 API server listening on",
-                ).withStartupTimeout(
+                Wait.forLogMessage("S3 API server listening on").withStartupTimeout(
                     this.#settings.startupTimeout.toMilliseconds(),
                 ),
             )
@@ -168,9 +161,7 @@ index = "index.html"
 
     #requireContainer(): StartedTestContainer {
         if (this.#startedContainer === null) {
-            throw UnexpectedError.create(
-                "S3Server.init() must be called before using the server",
-            );
+            throw UnexpectedError.create("S3Server.init() must be called before using the server");
         }
         return this.#startedContainer;
     }

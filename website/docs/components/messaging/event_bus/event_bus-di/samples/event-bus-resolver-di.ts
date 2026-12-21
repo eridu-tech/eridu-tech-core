@@ -11,8 +11,7 @@ type EventMap = {
     };
 };
 
-const resolverToken =
-    genericToken<EventBusResolver<Adapters, EventMap>>("eventBusResolver");
+const resolverToken = genericToken<EventBusResolver<Adapters, EventMap>>("eventBusResolver");
 container.registerFactory({
     token: resolverToken,
     factory: () =>

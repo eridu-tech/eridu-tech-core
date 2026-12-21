@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, test } from "vitest";
+import { beforeEach, describe, expect, test } from "vite-plus/test";
 
 import { ToSemaphoreAdapter } from "@/semaphore/implementations/adapters/to-semaphore-adapter/to-semaphore-adapter.js";
 import { semaphoreAdapterTestSuite } from "@/semaphore/implementations/test-utilities/_module-exports.js";
@@ -9,8 +9,7 @@ describe(
     { tags: ["Memory", "Adapters", "Implementations", "Lock"] },
     () => {
         semaphoreAdapterTestSuite({
-            createAdapter: () =>
-                new ToSemaphoreAdapter(new MemorySharedLockAdapter()),
+            createAdapter: () => new ToSemaphoreAdapter(new MemorySharedLockAdapter()),
             test,
             beforeEach,
             expect,

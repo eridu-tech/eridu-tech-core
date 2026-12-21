@@ -7,13 +7,7 @@ import escapeStringRegexp from "escape-string-regexp";
 import { MongodbCacheAdapterSerde } from "@/cache/implementations/adapters/mongodb-cache-adapter/mongodb-cache-adapter-serde.js";
 import { resolveTransactionAware } from "@/transaction-context/implementations/derivables/_module-exports.js";
 
-import type {
-    ObjectId,
-    Collection,
-    CollectionOptions,
-    Db,
-    ClientSession,
-} from "mongodb";
+import type { ObjectId, Collection, CollectionOptions, Db, ClientSession } from "mongodb";
 
 import type { ICacheAdapter } from "@/cache/contracts/_module-exports.js";
 import type { ISerde } from "@/serde/contracts/_module-exports.js";
@@ -21,10 +15,7 @@ import type {
     ITransactionConnection,
     TransactionAware,
 } from "@/transaction-context/contracts/_module-exports.js";
-import type {
-    IAsyncDeinitizable,
-    IAsyncInitizable,
-} from "@/utilities/_module-exports.js";
+import type { IAsyncDeinitizable, IAsyncInitizable } from "@/utilities/_module-exports.js";
 
 /**
  * Configuration for `MongodbCacheAdapter`.
@@ -100,27 +91,16 @@ export type MongodbCacheEntryDocument = {
 export class MongodbCacheAdapter<TType = unknown>
     implements ICacheAdapter<TType>, IAsyncInitizable, IAsyncDeinitizable
 {
-    readonly #trxCtx: Pick<
-        ITransactionConnection<Db, ClientSession>,
-        "client" | "transaction"
-    >;
+    readonly #trxCtx: Pick<ITransactionConnection<Db, ClientSession>, "client" | "transaction">;
     readonly #serde: ISerde<string | number>;
     readonly #collection: Collection<MongodbCacheEntryDocument>;
 
     constructor(settings: MongodbCacheAdapterSettings) {
-        const {
-            collectionName = "cache",
-            collectionSettings,
-            database,
-            serde,
-        } = settings;
+        const { collectionName = "cache", collectionSettings, database, serde } = settings;
 
         this.#trxCtx = resolveTransactionAware(database);
 
-        this.#collection = this.#trxCtx.client.collection(
-            collectionName,
-            collectionSettings,
-        );
+        this.#collection = this.#trxCtx.client.collection(collectionName, collectionSettings);
         this.#serde = new MongodbCacheAdapterSerde(serde);
     }
 
@@ -136,10 +116,15 @@ export class MongodbCacheAdapter<TType = unknown>
             {
                 unique: true,
             },
+            undefined,
         );
-        await this.#collection.createIndex("expiration", {
-            expireAfterSeconds: 0,
-        });
+        await this.#collection.createIndex(
+            "expiration",
+            {
+                expireAfterSeconds: 0,
+            },
+            undefined,
+        );
     }
 
     /**
@@ -168,10 +153,7 @@ export class MongodbCacheAdapter<TType = unknown>
         if (document === null) {
             return null;
         }
-        if (
-            document.expiration !== null &&
-            document.expiration.getTime() <= Date.now()
-        ) {
+        if (document.expiration !== null && document.expiration.getTime() <= Date.now()) {
             return null;
         }
         return this.#serde.deserialize(document.value);
@@ -195,27 +177,17 @@ export class MongodbCacheAdapter<TType = unknown>
         if (document === null) {
             return null;
         }
-        if (
-            document.expiration !== null &&
-            document.expiration.getTime() <= Date.now()
-        ) {
+        if (document.expiration !== null && document.expiration.getTime() <= Date.now()) {
             return null;
         }
         return this.#serde.deserialize(document.value);
     }
 
-    async getOrPut(
-        key: string,
-        valueToAdd: TType,
-        ttl: Date | null,
-    ): Promise<TType> {
+    async getOrPut(key: string, valueToAdd: TType, ttl: Date | null): Promise<TType> {
         const serializedValue = this.#serde.serialize(valueToAdd);
         const now = new Date();
         const isExpiredQuery = {
-            $and: [
-                { $ne: ["$expiration", null] },
-                { $lte: ["$expiration", now] },
-            ],
+            $and: [{ $ne: ["$expiration", null] }, { $lte: ["$expiration", now] }],
         };
 
         const document = await this.#collection.findOneAndUpdate(
@@ -256,10 +228,7 @@ export class MongodbCacheAdapter<TType = unknown>
         if (document === null) {
             return valueToAdd;
         }
-        if (
-            document.expiration !== null &&
-            document.expiration.getTime() <= now.getTime()
-        ) {
+        if (document.expiration !== null && document.expiration.getTime() <= now.getTime()) {
             return valueToAdd;
         }
         return this.#serde.deserialize(document.value);

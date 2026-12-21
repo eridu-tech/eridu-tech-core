@@ -4,16 +4,9 @@
 
 import { TO_MILLISECONDS } from "@/time-span/contracts/_module-exports.js";
 import { TimeSpan } from "@/time-span/implementations/_module-exports.js";
-import {
-    callInvocable,
-    isInvocable,
-    withJitter,
-} from "@/utilities/_module-exports.js";
+import { callInvocable, isInvocable, withJitter } from "@/utilities/_module-exports.js";
 
-import type {
-    BackoffPolicy,
-    DynamicBackoffPolicy,
-} from "@/backoff-policies/contracts/_module.js";
+import type { BackoffPolicy, DynamicBackoffPolicy } from "@/backoff-policies/contracts/_module.js";
 import type { ITimeSpan } from "@/time-span/contracts/_module-exports.js";
 
 /**
@@ -86,9 +79,7 @@ export function resolvePolynomialBackoffSettings(
         throw new TypeError("'minDelay' must be positive");
     }
     if (!(maxDelay[TO_MILLISECONDS]() >= minDelay[TO_MILLISECONDS]())) {
-        throw new TypeError(
-            "'maxDelay' must be greater than or equal to 'minDelay'",
-        );
+        throw new TypeError("'maxDelay' must be greater than or equal to 'minDelay'");
     }
     if (!(degree > 0)) {
         throw new TypeError("'degree' must be positive");

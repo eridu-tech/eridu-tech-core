@@ -2,10 +2,7 @@ import { transactionContext } from "./transaction-context-initial-config.js";
 
 async function createUser(userId: string): Promise<void> {
     // Joins the active transaction when there is one, otherwise uses the base client
-    await transactionContext.current
-        .insertInto("users")
-        .values({ id: userId })
-        .execute();
+    await transactionContext.current.insertInto("users").values({ id: userId }).execute();
 }
 
 // No transaction is active, so the base client is used

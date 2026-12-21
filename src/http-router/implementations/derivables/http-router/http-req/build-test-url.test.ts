@@ -1,4 +1,4 @@
-import { describe, expect, test } from "vitest";
+import { describe, expect, test } from "vite-plus/test";
 
 import { buildTestUrl } from "@/http-router/implementations/derivables/http-router/http-req/build-test-url.js";
 
@@ -13,15 +13,15 @@ describe(
         });
 
         test("Should keep an absolute URL", () => {
-            expect(
-                buildTestUrl("https://test.local", "https://other.com/x", {}),
-            ).toBe("https://other.com/x");
+            expect(buildTestUrl("https://test.local", "https://other.com/x", {})).toBe(
+                "https://other.com/x",
+            );
         });
 
         test("Should append a single search parameter", () => {
-            expect(
-                buildTestUrl("https://test.local", "/users", { page: "1" }),
-            ).toBe("https://test.local/users?page=1");
+            expect(buildTestUrl("https://test.local", "/users", { page: "1" })).toBe(
+                "https://test.local/users?page=1",
+            );
         });
 
         test("Should append array values as repeated parameters", () => {
@@ -42,15 +42,15 @@ describe(
         });
 
         test("Should not add a query string when there are no search parameters", () => {
-            expect(
-                buildTestUrl("https://test.local", "/users", { a: undefined }),
-            ).toBe("https://test.local/users");
+            expect(buildTestUrl("https://test.local", "/users", { a: undefined })).toBe(
+                "https://test.local/users",
+            );
         });
 
         test("Should encode search parameter values", () => {
-            expect(
-                buildTestUrl("https://test.local", "/search", { q: "a b" }),
-            ).toBe("https://test.local/search?q=a+b");
+            expect(buildTestUrl("https://test.local", "/search", { q: "a b" })).toBe(
+                "https://test.local/search?q=a+b",
+            );
         });
     },
 );

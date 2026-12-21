@@ -15,12 +15,10 @@ export function buildUrlEncodedTestBody(
     body: TestReqUrlEncodedBody,
 ): string {
     const searchParams = new URLSearchParams(
-        [...Object.entries(body.data)].filter(
-            (entry): entry is [string, string] => {
-                const [_key, value] = entry;
-                return value !== undefined;
-            },
-        ),
+        Object.entries(body.data).filter((entry): entry is [string, string] => {
+            const [_key, value] = entry;
+            return value !== undefined;
+        }),
     );
     finalHeaders.set("Content-Type", "application/x-www-form-urlencoded");
     return String(searchParams);

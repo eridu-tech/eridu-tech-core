@@ -22,9 +22,7 @@ import type { IRateLimiterAdapter } from "@/rate-limiter/contracts/_module-expor
  * IMPORT_PATH: `"eridu-tech/rate-limiter/plugins"`
  * @group Plugins
  */
-export function withRateLimiterLogging(
-    log: ILog,
-): PluginFn<IRateLimiterAdapter> {
+export function withRateLimiterLogging(log: ILog): PluginFn<IRateLimiterAdapter> {
     return ({ enhance, instance, className: adapterName }) => {
         enhance(instance, "getState", [
             async ({ args: [key], next }) => {

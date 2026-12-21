@@ -27,9 +27,7 @@ export type ErrorPolicyBoolSetting = {
 /**
  * @internal
  */
-export function isErrorPolicyBoolSetting(
-    value: unknown,
-): value is ErrorPolicyBoolSetting {
+export function isErrorPolicyBoolSetting(value: unknown): value is ErrorPolicyBoolSetting {
     return (
         typeof value === "object" &&
         value !== null &&

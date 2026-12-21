@@ -1,4 +1,4 @@
-import { describe, expect, test } from "vitest";
+import { describe, expect, test } from "vite-plus/test";
 
 import { serializeCookiePut } from "@/http-router/implementations/derivables/http-router/http-res/serialize-cookie-put.js";
 
@@ -7,15 +7,11 @@ describe(
     { tags: ["Memory", "Derivables", "Implementations", "HttpRouter"] },
     () => {
         test("Should serialize with the default settings", () => {
-            expect(serializeCookiePut("session", "abc123")).toBe(
-                "session=abc123; SameSite=Lax",
-            );
+            expect(serializeCookiePut("session", "abc123")).toBe("session=abc123; SameSite=Lax");
         });
 
         test("Should serialize an empty value", () => {
-            expect(serializeCookiePut("session", "")).toBe(
-                "session=; SameSite=Lax",
-            );
+            expect(serializeCookiePut("session", "")).toBe("session=; SameSite=Lax");
         });
 
         test("Should serialize all provided settings", () => {
@@ -41,9 +37,7 @@ describe(
                 serializeCookiePut("session", "abc123", {
                     expires: new Date("2024-01-01T00:00:00.000Z"),
                 }),
-            ).toBe(
-                "session=abc123; Expires=Mon, 01 Jan 2024 00:00:00 GMT; SameSite=Lax",
-            );
+            ).toBe("session=abc123; Expires=Mon, 01 Jan 2024 00:00:00 GMT; SameSite=Lax");
         });
     },
 );

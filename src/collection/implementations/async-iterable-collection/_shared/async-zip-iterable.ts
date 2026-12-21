@@ -9,28 +9,19 @@ import type { AsyncIterableValue } from "@/utilities/_module-exports.js";
 /**
  * @internal
  */
-export class AsyncZipIterable<TInput, TExtended> implements AsyncIterable<
-    [TInput, TExtended]
-> {
+export class AsyncZipIterable<TInput, TExtended> implements AsyncIterable<[TInput, TExtended]> {
     #iterableA: AsyncIterableValue<TInput>;
     #iterableB: AsyncIterableValue<TExtended>;
 
-    constructor(
-        iterableA: AsyncIterableValue<TInput>,
-        iterableB: AsyncIterableValue<TExtended>,
-    ) {
+    constructor(iterableA: AsyncIterableValue<TInput>, iterableB: AsyncIterableValue<TExtended>) {
         this.#iterableA = iterableA;
         this.#iterableB = iterableB;
     }
 
     async *[Symbol.asyncIterator](): AsyncIterator<[TInput, TExtended]> {
-        const iteratorA = resolveAsyncIterableValue(this.#iterableA)[
-            Symbol.asyncIterator
-        ]();
+        const iteratorA = resolveAsyncIterableValue(this.#iterableA)[Symbol.asyncIterator]();
 
-        const iteratorB = resolveAsyncIterableValue(this.#iterableB)[
-            Symbol.asyncIterator
-        ]();
+        const iteratorB = resolveAsyncIterableValue(this.#iterableB)[Symbol.asyncIterator]();
 
         // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
         while (true) {

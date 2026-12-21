@@ -42,8 +42,7 @@ function validateSuccessThreshold(successThreshold: number): void {
 export function resolveConsecutiveBreakerSettings(
     settings: ConsecutiveBreakerSettings,
 ): Required<ConsecutiveBreakerSettings> {
-    const { failureThreshold = 5, successThreshold = failureThreshold } =
-        settings;
+    const { failureThreshold = 5, successThreshold = failureThreshold } = settings;
     validateFailureThreshold(failureThreshold);
     validateSuccessThreshold(successThreshold);
     return {

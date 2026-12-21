@@ -1,5 +1,5 @@
 import { MongoClient } from "mongodb";
-import { afterAll, beforeAll, describe, expect, test } from "vitest";
+import { afterAll, beforeAll, describe, expect, test } from "vite-plus/test";
 
 import { MongodbServer } from "@/test-utilities/servers/mongodb-server/mongodb-server.js";
 import { TimeSpan } from "@/time-span/implementations/_module-exports.js";

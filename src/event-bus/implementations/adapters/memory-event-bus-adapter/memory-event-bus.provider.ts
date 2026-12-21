@@ -24,24 +24,20 @@ import type { ITransactionHooks } from "@/transaction-context/contracts/_module-
  * IMPORT_PATH: `"eridu-tech/event-bus/memory-event-bus-adapter"`
  * @group Implementations
  */
-export type MemoryEventBusProviderSettings =
-    EnhancerSetting<MemoryEventBusAdapter> &
-        Omit<
-            MemoryEventBusAdapterSettings,
-            "executionContext" | "transactionHooks"
-        > & {
-            /**
-             * Optional token of the execution context used to propagate values
-             * across dispatched events.
-             */
-            executionContext?: DiToken<IExecutionContext>;
+export type MemoryEventBusProviderSettings = EnhancerSetting<MemoryEventBusAdapter> &
+    Omit<MemoryEventBusAdapterSettings, "executionContext" | "transactionHooks"> & {
+        /**
+         * Optional token of the execution context used to propagate values
+         * across dispatched events.
+         */
+        executionContext?: DiToken<IExecutionContext>;
 
-            /**
-             * Optional token of the transaction hooks that dispatches events
-             * after the active transaction commits.
-             */
-            transactionContext?: DiToken<ITransactionHooks>;
-        };
+        /**
+         * Optional token of the transaction hooks that dispatches events
+         * after the active transaction commits.
+         */
+        transactionContext?: DiToken<ITransactionHooks>;
+    };
 
 /**
  * @internal
@@ -94,12 +90,10 @@ export function memoryEventBusProvider(
                         ...rest,
                     };
                     if (deps.executionContext != null) {
-                        adapterSettings.executionContext =
-                            deps.executionContext;
+                        adapterSettings.executionContext = deps.executionContext;
                     }
                     if (deps.transactionContext != null) {
-                        adapterSettings.transactionHooks =
-                            deps.transactionContext;
+                        adapterSettings.transactionHooks = deps.transactionContext;
                     }
                     return new MemoryEventBusAdapter(adapterSettings);
                 },

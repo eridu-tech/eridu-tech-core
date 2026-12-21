@@ -12,10 +12,7 @@ export class ValidateIterable<TInput, TOutput> implements Iterable<TOutput> {
     readonly #iterable: Iterable<TInput>;
     readonly #schema: StandardSchemaV1<TInput, TOutput>;
 
-    constructor(
-        iterable: Iterable<TInput>,
-        schema: StandardSchemaV1<TInput, TOutput>,
-    ) {
+    constructor(iterable: Iterable<TInput>, schema: StandardSchemaV1<TInput, TOutput>) {
         this.#iterable = iterable;
         this.#schema = schema;
     }

@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, test } from "vitest";
+import { afterEach, beforeEach, describe, expect, test } from "vite-plus/test";
 
 import { EagerContainerAdapter } from "@/di/implementations/adapters/eager-container-adapter/_module-exports.js";
 import { Container } from "@/di/implementations/derivables/_module-exports.js";
@@ -12,10 +12,7 @@ import {
     httpRouterProvider,
 } from "@/http-router/implementations/derivables/_module-exports.js";
 
-import type {
-    IHttpReq,
-    IHttpRouter,
-} from "@/http-router/contracts/_module-exports.js";
+import type { IHttpReq, IHttpRouter } from "@/http-router/contracts/_module-exports.js";
 
 describe(
     "function: httpReqProvider",
@@ -29,12 +26,11 @@ describe(
             container = new Container({
                 adapter: new EagerContainerAdapter(),
             });
-            const { executionContext: executionContextToken } =
-                container.registerProvider(
-                    executionContextProvider({
-                        adapter: new AlsExecutionContextAdapter(),
-                    }),
-                );
+            const { executionContext: executionContextToken } = container.registerProvider(
+                executionContextProvider({
+                    adapter: new AlsExecutionContextAdapter(),
+                }),
+            );
             const { httpRouter: httpRouterToken } = container.registerProvider(
                 httpRouterProvider({
                     router: defaultHttpRouterAdapter(),
@@ -68,8 +64,7 @@ describe(
                     HttpRes.json({
                         url: httpReq.url,
                         method: httpReq.method,
-                        storedRequestIsCurrentRequest:
-                            httpReq.webReq === req.webReq,
+                        storedRequestIsCurrentRequest: httpReq.webReq === req.webReq,
                     }),
             });
 
@@ -120,9 +115,7 @@ describe(
                     }),
             });
 
-            const first = await httpRouter.fetch(
-                new Request("https://example.com/echo?first=1"),
-            );
+            const first = await httpRouter.fetch(new Request("https://example.com/echo?first=1"));
             const second = await httpRouter.fetch(
                 new Request("https://example.com/echo?second=2", {
                     method: "POST",

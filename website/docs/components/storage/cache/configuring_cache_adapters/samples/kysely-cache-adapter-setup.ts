@@ -13,9 +13,7 @@ const executionContext = new ExecutionContext(new AlsExecutionContextAdapter());
 
 // Optional: pass a transaction context as `database` to make the adapter join
 // the ambient transaction. A plain `Kysely` instance works too.
-export function createTransactionContext(
-    kysely: Kysely<any>,
-): ITransactionContext<Kysely<any>> {
+export function createTransactionContext(kysely: Kysely<any>): ITransactionContext<Kysely<any>> {
     return new TransactionContext<Kysely<any>>({
         token: contextToken("kysely"),
         adapter: new KyselyTransactionAdapter({

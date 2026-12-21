@@ -4,7 +4,7 @@
 import { TimeSpan } from "@/time-span/implementations/_module-exports.js";
 import { delay } from "@/utilities/_module-exports.js";
 
-import type { TestAPI, SuiteAPI, ExpectStatic, beforeEach } from "vitest";
+import type { TestAPI, SuiteAPI, ExpectStatic, beforeEach } from "vite-plus/test";
 
 import type { ISemaphoreAdapter } from "@/semaphore/contracts/_module-exports.js";
 import type { ITimeSpan } from "@/time-span/contracts/_module-exports.js";
@@ -38,9 +38,7 @@ export type SemaphoreAdapterTestSuiteSettings = {
  * IMPORT_PATH: `"eridu-tech/semaphore/test-utilities"`
  * @group Utilities
  */
-export function semaphoreAdapterTestSuite(
-    settings: SemaphoreAdapterTestSuiteSettings,
-): void {
+export function semaphoreAdapterTestSuite(settings: SemaphoreAdapterTestSuiteSettings): void {
     const {
         expect,
         test,
@@ -705,11 +703,7 @@ export function semaphoreAdapterTestSuite(
 
                 const newTtl = TimeSpan.fromMilliseconds(100);
                 const noneExistingKey = "c";
-                const result = await adapter.refresh(
-                    noneExistingKey,
-                    slotId,
-                    newTtl.toEndDate(),
-                );
+                const result = await adapter.refresh(noneExistingKey, slotId, newTtl.toEndDate());
 
                 expect(result).toBe(false);
             });
@@ -728,11 +722,7 @@ export function semaphoreAdapterTestSuite(
 
                 const noneExistingSlotId = "c";
                 const newTtl = TimeSpan.fromMilliseconds(100);
-                const result = await adapter.refresh(
-                    key,
-                    noneExistingSlotId,
-                    newTtl.toEndDate(),
-                );
+                const result = await adapter.refresh(key, noneExistingSlotId, newTtl.toEndDate());
 
                 expect(result).toBe(false);
             });
@@ -752,11 +742,7 @@ export function semaphoreAdapterTestSuite(
                 await delayWithBuffer(ttl);
 
                 const newTtl = TimeSpan.fromMilliseconds(100);
-                const result = await adapter.refresh(
-                    key,
-                    slotId,
-                    newTtl.toEndDate(currentDate),
-                );
+                const result = await adapter.refresh(key, slotId, newTtl.toEndDate(currentDate));
 
                 expect(result).toBe(false);
             });
@@ -773,11 +759,7 @@ export function semaphoreAdapterTestSuite(
                     limit,
                 });
                 const newTtl = TimeSpan.fromMilliseconds(100);
-                const result = await adapter.refresh(
-                    key,
-                    slotId,
-                    newTtl.toEndDate(),
-                );
+                const result = await adapter.refresh(key, slotId, newTtl.toEndDate());
 
                 expect(result).toBe(false);
             });
@@ -795,11 +777,7 @@ export function semaphoreAdapterTestSuite(
                     limit,
                 });
                 const newTtl = TimeSpan.fromMilliseconds(100);
-                const result = await adapter.refresh(
-                    key,
-                    slotId,
-                    newTtl.toEndDate(currentDate),
-                );
+                const result = await adapter.refresh(key, slotId, newTtl.toEndDate(currentDate));
 
                 expect(result).toBe(true);
             });
@@ -862,11 +840,7 @@ export function semaphoreAdapterTestSuite(
                 });
 
                 const newTtl = TimeSpan.fromMilliseconds(100);
-                await adapter.refresh(
-                    key,
-                    slotId2,
-                    newTtl.toEndDate(currentDate),
-                );
+                await adapter.refresh(key, slotId2, newTtl.toEndDate(currentDate));
                 await delayWithBuffer(newTtl.divide(2));
 
                 const slotId3 = "3";
@@ -1030,9 +1004,7 @@ export function semaphoreAdapterTestSuite(
 
                 expect({
                     ...state,
-                    acquiredSlots: Object.fromEntries(
-                        state?.acquiredSlots ?? [],
-                    ),
+                    acquiredSlots: Object.fromEntries(state?.acquiredSlots ?? []),
                 }).toEqual({
                     limit,
                     acquiredSlots: {
@@ -1059,9 +1031,7 @@ export function semaphoreAdapterTestSuite(
 
                 expect({
                     ...state,
-                    acquiredSlots: Object.fromEntries(
-                        state?.acquiredSlots ?? [],
-                    ),
+                    acquiredSlots: Object.fromEntries(state?.acquiredSlots ?? []),
                 }).toEqual({
                     limit,
                     acquiredSlots: {

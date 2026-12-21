@@ -53,10 +53,7 @@ export class KyselySamplingBreaker implements ICircuitBreakerAdapter {
     static readonly #POLICY = BREAKER_POLICIES.SAMPLING;
     static readonly #COLUMN = "circuitBreaker.data";
 
-    static #resolveSamples(
-        samples: RawBuilder<unknown>,
-        isPostgres: boolean,
-    ): RawBuilder<string> {
+    static #resolveSamples(samples: RawBuilder<unknown>, isPostgres: boolean): RawBuilder<string> {
         return resolveJsonObjectExpression([["samples", samples]], isPostgres);
     }
 
@@ -67,10 +64,7 @@ export class KyselySamplingBreaker implements ICircuitBreakerAdapter {
         return resolveJsonObjectExpression(
             [
                 ["type", sql.lit(CIRCUIT_BREAKER_STATE.CLOSED)],
-                [
-                    "metrics",
-                    KyselySamplingBreaker.#resolveSamples(samples, isPostgres),
-                ],
+                ["metrics", KyselySamplingBreaker.#resolveSamples(samples, isPostgres)],
             ],
             isPostgres,
         );
@@ -85,10 +79,7 @@ export class KyselySamplingBreaker implements ICircuitBreakerAdapter {
             [
                 ["type", sql.lit(CIRCUIT_BREAKER_STATE.HALF_OPEN)],
                 ["attempt", attempt],
-                [
-                    "metrics",
-                    KyselySamplingBreaker.#resolveSamples(samples, isPostgres),
-                ],
+                ["metrics", KyselySamplingBreaker.#resolveSamples(samples, isPostgres)],
             ],
             isPostgres,
         );
@@ -116,10 +107,7 @@ export class KyselySamplingBreaker implements ICircuitBreakerAdapter {
         );
     }
 
-    static #resolveData(
-        state: RawBuilder<unknown>,
-        isPostgres: boolean,
-    ): RawBuilder<string> {
+    static #resolveData(state: RawBuilder<unknown>, isPostgres: boolean): RawBuilder<string> {
         return resolveJsonObjectExpression(
             [
                 ["type", sql.lit(KyselySamplingBreaker.#POLICY)],
@@ -131,19 +119,13 @@ export class KyselySamplingBreaker implements ICircuitBreakerAdapter {
 
     readonly #circuitBreakerPolicy: Required<SerializedSamplingBreakerSettingsEnum>;
     readonly #backoffPolicy: Required<SerializedBackoffSettingsEnum>;
-    readonly #trxCtx: Pick<
-        ITransactionConnection<Kysely<KyselyCircuitBreakerTables>>,
-        "current"
-    >;
+    readonly #trxCtx: Pick<ITransactionConnection<Kysely<KyselyCircuitBreakerTables>>, "current">;
     readonly #isPostgres: boolean;
 
     constructor(
         circuitBreakerPolicy: Required<SerializedSamplingBreakerSettingsEnum>,
         backoffPolicy: Required<SerializedBackoffSettingsEnum>,
-        trxCtx: Pick<
-            ITransactionConnection<Kysely<KyselyCircuitBreakerTables>>,
-            "current"
-        >,
+        trxCtx: Pick<ITransactionConnection<Kysely<KyselyCircuitBreakerTables>>, "current">,
         isPostgres: boolean,
     ) {
         this.#circuitBreakerPolicy = circuitBreakerPolicy;
@@ -169,10 +151,7 @@ export class KyselySamplingBreaker implements ICircuitBreakerAdapter {
 
     #resolveEmptyData(): RawBuilder<string> {
         return KyselySamplingBreaker.#resolveData(
-            KyselySamplingBreaker.#resolveClosedState(
-                this.#getEmptySamples(),
-                this.#isPostgres,
-            ),
+            KyselySamplingBreaker.#resolveClosedState(this.#getEmptySamples(), this.#isPostgres),
             this.#isPostgres,
         );
     }
@@ -216,11 +195,7 @@ export class KyselySamplingBreaker implements ICircuitBreakerAdapter {
         const isPostgres = this.#isPostgres;
         const column = KyselySamplingBreaker.#COLUMN;
         const type = resolveJsonTextExpression(column, ["type"], isPostgres);
-        const stateType = resolveJsonTextExpression(
-            column,
-            ["state", "type"],
-            isPostgres,
-        );
+        const stateType = resolveJsonTextExpression(column, ["state", "type"], isPostgres);
         return {
             isCurrent: sql<boolean>`(${type} = ${sql.lit(
                 KyselySamplingBreaker.#POLICY,
@@ -231,16 +206,8 @@ export class KyselySamplingBreaker implements ICircuitBreakerAdapter {
                 ["state", "metrics", "samples"],
                 isPostgres,
             ),
-            attempt: resolveJsonNumberExpression(
-                column,
-                ["state", "attempt"],
-                isPostgres,
-            ),
-            startedAt: resolveJsonNumberExpression(
-                column,
-                ["state", "startedAt"],
-                isPostgres,
-            ),
+            attempt: resolveJsonNumberExpression(column, ["state", "attempt"], isPostgres),
+            startedAt: resolveJsonNumberExpression(column, ["state", "startedAt"], isPostgres),
         };
     }
 
@@ -252,22 +219,12 @@ export class KyselySamplingBreaker implements ICircuitBreakerAdapter {
         randomValue: number,
     ): { data: RawBuilder<string>; lastTransitionFrom: RawBuilder<string> } {
         const isPostgres = this.#isPostgres;
-        const { isCurrent, stateType, samples, attempt, startedAt } =
-            this.#resolveColumns();
-        const { failureThreshold, successThreshold } =
-            this.#circuitBreakerPolicy;
+        const { isCurrent, stateType, samples, attempt, startedAt } = this.#resolveColumns();
+        const { failureThreshold, successThreshold } = this.#circuitBreakerPolicy;
         const nowLiteral = resolveNumberLiteral(now);
         const minimumNumberOfCalls = this.#getMinimumNumberOfCalls();
-        const totalFailures = resolveSamplesSumExpression(
-            samples,
-            "failures",
-            isPostgres,
-        );
-        const totalSuccesses = resolveSamplesSumExpression(
-            samples,
-            "successes",
-            isPostgres,
-        );
+        const totalFailures = resolveSamplesSumExpression(samples, "failures", isPostgres);
+        const totalSuccesses = resolveSamplesSumExpression(samples, "successes", isPostgres);
         const total = sql<number>`(${totalFailures} + ${totalSuccesses})`;
         const attemptExpression = resolveIntegerExpression(
             sql<number>`coalesce(${attempt}, 0)`,
@@ -290,10 +247,7 @@ export class KyselySamplingBreaker implements ICircuitBreakerAdapter {
             resolveNumberLiteral(1),
             nowLiteral,
             isPostgres,
-        )} else ${KyselySamplingBreaker.#resolveClosedState(
-            samples,
-            isPostgres,
-        )} end)`;
+        )} else ${KyselySamplingBreaker.#resolveClosedState(samples, isPostgres)} end)`;
         const openTransition = sql`(case when ${isWaitTimeOver} then ${KyselySamplingBreaker.#resolveHalfOpenState(
             attemptExpression,
             this.#getEmptySamples(),
@@ -317,10 +271,7 @@ export class KyselySamplingBreaker implements ICircuitBreakerAdapter {
             this.#getEmptySamples(),
             isPostgres,
         )} else ${KyselySamplingBreaker.#resolveOpenState(
-            resolveIntegerExpression(
-                sql<number>`${attemptExpression} + 1`,
-                isPostgres,
-            ),
+            resolveIntegerExpression(sql<number>`${attemptExpression} + 1`, isPostgres),
             nowLiteral,
             isPostgres,
         )} end)`;
@@ -352,8 +303,7 @@ export class KyselySamplingBreaker implements ICircuitBreakerAdapter {
         lastTransitionFrom: RawBuilder<string>;
     } {
         const isPostgres = this.#isPostgres;
-        const { isCurrent, stateType, samples, attempt, startedAt } =
-            this.#resolveColumns();
+        const { isCurrent, stateType, samples, attempt, startedAt } = this.#resolveColumns();
         const { timeSpan, sampleTimeSpan } = this.#circuitBreakerPolicy;
         const now = Date.now();
         const keptSamples = resolveSamplesFilterExpression(
@@ -361,10 +311,7 @@ export class KyselySamplingBreaker implements ICircuitBreakerAdapter {
             { windowStart: now - timeSpan, sampleTimeSpan },
             isPostgres,
         );
-        const lastStartedAt = resolveLastSampleStartedAtExpression(
-            keptSamples,
-            isPostgres,
-        );
+        const lastStartedAt = resolveLastSampleStartedAtExpression(keptSamples, isPostgres);
         const hasSampleEnded = sql<boolean>`(${lastStartedAt} is null or ${lastStartedAt} + ${resolveNumberLiteral(
             sampleTimeSpan,
         )} <= ${resolveNumberLiteral(now)})`;
@@ -379,27 +326,15 @@ export class KyselySamplingBreaker implements ICircuitBreakerAdapter {
             newSample,
             isPostgres,
         )} else ${incrementedSamples} end)`;
-        const closedTracked = KyselySamplingBreaker.#resolveClosedState(
-            tracked,
-            isPostgres,
-        );
+        const closedTracked = KyselySamplingBreaker.#resolveClosedState(tracked, isPostgres);
         const halfOpenTracked = KyselySamplingBreaker.#resolveHalfOpenState(
-            resolveIntegerExpression(
-                sql<number>`coalesce(${attempt}, 0)`,
-                isPostgres,
-            ),
+            resolveIntegerExpression(sql<number>`coalesce(${attempt}, 0)`, isPostgres),
             tracked,
             isPostgres,
         );
         const open = KyselySamplingBreaker.#resolveOpenState(
-            resolveIntegerExpression(
-                sql<number>`coalesce(${attempt}, 0)`,
-                isPostgres,
-            ),
-            resolveIntegerExpression(
-                sql<number>`coalesce(${startedAt}, 0)`,
-                isPostgres,
-            ),
+            resolveIntegerExpression(sql<number>`coalesce(${attempt}, 0)`, isPostgres),
+            resolveIntegerExpression(sql<number>`coalesce(${startedAt}, 0)`, isPostgres),
             isPostgres,
         );
         const state = sql`(case when not ${isCurrent} then ${closedTracked} when ${stateType} = ${sql.lit(
@@ -408,9 +343,7 @@ export class KyselySamplingBreaker implements ICircuitBreakerAdapter {
             CIRCUIT_BREAKER_STATE.HALF_OPEN,
         )} then ${halfOpenTracked} when ${stateType} = ${sql.lit(
             CIRCUIT_BREAKER_STATE.OPEN,
-        )} then ${open} else ${KyselySamplingBreaker.#resolveIsolatedState(
-            isPostgres,
-        )} end)`;
+        )} then ${open} else ${KyselySamplingBreaker.#resolveIsolatedState(isPostgres)} end)`;
         return {
             data: KyselySamplingBreaker.#resolveData(state, isPostgres),
             lastTransitionFrom: sql<string>`(case when ${isCurrent} then ${stateType} else ${sql.lit(
@@ -450,10 +383,7 @@ export class KyselySamplingBreaker implements ICircuitBreakerAdapter {
                     lastTransitionFrom: next.lastTransitionFrom,
                 }),
             )
-            .returning([
-                "circuitBreaker.data",
-                "circuitBreaker.lastTransitionFrom",
-            ])
+            .returning(["circuitBreaker.data", "circuitBreaker.lastTransitionFrom"])
             .executeTakeFirstOrThrow();
         const data = parseCircuitBreakerData(row.data);
         if (data.type !== KyselySamplingBreaker.#POLICY) {
@@ -462,8 +392,7 @@ export class KyselySamplingBreaker implements ICircuitBreakerAdapter {
             );
         }
         return {
-            from: (row.lastTransitionFrom ??
-                CIRCUIT_BREAKER_STATE.CLOSED) as CircuitBreakerState,
+            from: (row.lastTransitionFrom ?? CIRCUIT_BREAKER_STATE.CLOSED) as CircuitBreakerState,
             to: data.state.type,
         };
     }

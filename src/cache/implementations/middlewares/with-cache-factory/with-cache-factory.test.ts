@@ -1,10 +1,7 @@
-import { beforeEach, describe, expect, test, vi } from "vitest";
+import { beforeEach, describe, expect, test, vi } from "vite-plus/test";
 
 import { NoOpCacheAdapter } from "@/cache/implementations/adapters/no-op-cache-adapter/_module-exports.js";
-import {
-    Cache,
-    CacheResolver,
-} from "@/cache/implementations/derivables/_module-exports.js";
+import { Cache, CacheResolver } from "@/cache/implementations/derivables/_module-exports.js";
 import { withCacheFactory } from "@/cache/implementations/middlewares/with-cache-factory/with-cache-factory.js";
 import { use } from "@/middleware/implementations/_module-exports.js";
 import { TimeSpan } from "@/time-span/implementations/_module-exports.js";
@@ -40,11 +37,7 @@ describe(
                 }),
             )(key);
 
-            expect(spy).toHaveBeenCalledExactlyOnceWith(
-                key,
-                expect.any(Function),
-                { ttl },
-            );
+            expect(spy).toHaveBeenCalledExactlyOnceWith(key, expect.any(Function), { ttl });
         });
 
         test("Should cache using the selected adapter", async () => {

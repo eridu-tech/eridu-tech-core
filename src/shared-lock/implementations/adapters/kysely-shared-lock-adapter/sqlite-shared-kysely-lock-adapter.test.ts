@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 
 import Sqlite from "better-sqlite3";
 import { Kysely, SqliteDialect } from "kysely";
-import { afterEach, beforeEach, describe, expect, test } from "vitest";
+import { afterEach, beforeEach, describe, expect, test } from "vite-plus/test";
 
 import { contextToken } from "@/execution-context/contracts/_module-exports.js";
 import { AlsExecutionContextAdapter } from "@/execution-context/implementations/adapters/als-execution-context-adapter/_module-exports.js";
@@ -49,9 +49,7 @@ describe(
             client.close();
         });
 
-        async function getExpiration(
-            key: string,
-        ): Promise<number | null | undefined> {
+        async function getExpiration(key: string): Promise<number | null | undefined> {
             const sharedLock = await database
                 .selectFrom("sharedLock")
                 .where("sharedLock.key", "=", key)
@@ -165,11 +163,7 @@ describe(
             test("Should update expiration when the writer is refreshed", async () => {
                 await adapter.init();
 
-                await adapter.acquireWriter(
-                    "a",
-                    "1",
-                    new Date(Date.now() + 60000),
-                );
+                await adapter.acquireWriter("a", "1", new Date(Date.now() + 60000));
                 const expiration = Date.now() + 120000;
 
                 await adapter.refreshWriter("a", "1", new Date(expiration));
@@ -179,15 +173,9 @@ describe(
             test("Should remove the row when the writer is released", async () => {
                 await adapter.init();
 
-                await adapter.acquireWriter(
-                    "a",
-                    "1",
-                    new Date(Date.now() + 60000),
-                );
+                await adapter.acquireWriter("a", "1", new Date(Date.now() + 60000));
 
-                await expect(adapter.releaseWriter("a", "1")).resolves.toBe(
-                    true,
-                );
+                await expect(adapter.releaseWriter("a", "1")).resolves.toBe(true);
                 await expect(getExpiration("a")).resolves.toBeUndefined();
             });
         });
@@ -254,9 +242,7 @@ describe(
                     ttl: new Date(longestExpiration),
                 });
 
-                await expect(getExpiration("a")).resolves.toBe(
-                    longestExpiration,
-                );
+                await expect(getExpiration("a")).resolves.toBe(longestExpiration);
             });
             test("Should set expiration to before current date when all slots are removed", async () => {
                 await adapter.init();
@@ -289,15 +275,11 @@ describe(
                 const executionContext = new ExecutionContext({
                     adapter: new AlsExecutionContextAdapter(),
                 });
-                trxCtx = new TransactionContext<Kysely<KyselySharedLockTables>>(
-                    {
-                        token: contextToken<
-                            ITransactionData<Kysely<KyselySharedLockTables>>
-                        >("kysely"),
-                        adapter: new KyselyTransactionAdapter({ database }),
-                        executionContext,
-                    },
-                );
+                trxCtx = new TransactionContext<Kysely<KyselySharedLockTables>>({
+                    token: contextToken<ITransactionData<Kysely<KyselySharedLockTables>>>("kysely"),
+                    adapter: new KyselyTransactionAdapter({ database }),
+                    executionContext,
+                });
                 trxAdapter = new KyselySharedLockAdapter({
                     database: trxCtx,
                 });
@@ -325,10 +307,7 @@ describe(
                     }),
                 ).rejects.toThrow("Transaction failure");
 
-                const rows = await trxCtx.client
-                    .selectFrom("sharedLock")
-                    .selectAll()
-                    .execute();
+                const rows = await trxCtx.client.selectFrom("sharedLock").selectAll().execute();
 
                 expect(rows.length).toBe(0);
             });
@@ -351,10 +330,7 @@ describe(
                     },
                 });
 
-                const rows = await trxCtx.client
-                    .selectFrom("sharedLock")
-                    .selectAll()
-                    .execute();
+                const rows = await trxCtx.client.selectFrom("sharedLock").selectAll().execute();
 
                 expect(rows.length).toBe(2);
             });
@@ -368,10 +344,8 @@ describe(
                 expect(tables).toContainEqual(
                     expect.objectContaining<Partial<TableMetadata>>({
                         name: tableNames.sharedLock,
-                        // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-argument
-                        columns: expect.arrayContaining<
-                            Partial<ColumnMetadata>
-                        >([
+                        // oxlint-disable-next-line @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-argument
+                        columns: expect.arrayContaining<Partial<ColumnMetadata>>([
                             expect.objectContaining<Partial<ColumnMetadata>>({
                                 name: "key",
                                 dataType: "varchar(255)",

@@ -24,8 +24,6 @@ export class ParsedMultipartRequest extends Request {
     }
 
     override formData = async (): Promise<FormData> => {
-        return Promise.resolve(
-            new ParsedMultipartFormData(this.#multipartFields),
-        );
+        return Promise.resolve(new ParsedMultipartFormData(this.#multipartFields));
     };
 }

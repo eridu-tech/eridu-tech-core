@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, test, vi } from "vitest";
+import { beforeEach, describe, expect, test, vi } from "vite-plus/test";
 
 import {
     UnableToCopyFileError,
@@ -129,10 +129,7 @@ describe(
         for (const { method, args, expected, errorName } of cases) {
             describe(`method: ${method}`, () => {
                 test("Should return adapter result when adapter succeeds", async () => {
-                    const enhanced = withPlugin(
-                        adapter,
-                        handleUnexpectedFileStorageAdapterError(),
-                    );
+                    const enhanced = withPlugin(adapter, handleUnexpectedFileStorageAdapterError());
                     const fn = (
                         enhanced[method] as unknown as (
                             ...callArgs: Array<unknown>
@@ -142,22 +139,15 @@ describe(
                     await expect(fn(...args)).resolves.toBe(expected);
                 });
                 test("Should throw the matching error when adapter rejects", async () => {
-                    vi.spyOn(adapter, method).mockRejectedValue(
-                        unexpectedError,
-                    );
-                    const enhanced = withPlugin(
-                        adapter,
-                        handleUnexpectedFileStorageAdapterError(),
-                    );
+                    vi.spyOn(adapter, method).mockRejectedValue(unexpectedError);
+                    const enhanced = withPlugin(adapter, handleUnexpectedFileStorageAdapterError());
                     const fn = (
                         enhanced[method] as unknown as (
                             ...callArgs: Array<unknown>
                         ) => Promise<unknown>
                     ).bind(enhanced);
 
-                    const error = await fn(...args).catch(
-                        (error_: unknown) => error_,
-                    );
+                    const error = await fn(...args).catch((error_: unknown) => error_);
 
                     expect((error as Error).name).toBe(errorName);
                     expect((error as Error).cause).toBe(unexpectedError);
@@ -169,14 +159,9 @@ describe(
             vi.spyOn(adapter, "getBytes").mockImplementation(() => {
                 throw unexpectedError;
             });
-            const enhanced = withPlugin(
-                adapter,
-                handleUnexpectedFileStorageAdapterError(),
-            );
+            const enhanced = withPlugin(adapter, handleUnexpectedFileStorageAdapterError());
             const fn = (
-                enhanced["getBytes"] as unknown as (
-                    ...callArgs: Array<unknown>
-                ) => Promise<unknown>
+                enhanced["getBytes"] as unknown as (...callArgs: Array<unknown>) => Promise<unknown>
             ).bind(enhanced);
 
             const error = await fn(key).catch((error_: unknown) => error_);

@@ -6,7 +6,7 @@ import {
     SqliteQueryCompiler,
 } from "kysely";
 import { MongoClient } from "mongodb";
-import { describe, expect, test } from "vitest";
+import { describe, expect, test } from "vite-plus/test";
 
 import { isTransactionContext } from "@/transaction-context/implementations/derivables/transaction-context/is-transaction-context.js";
 import { callInvocable } from "@/utilities/_module-exports.js";
@@ -27,8 +27,7 @@ describe(
                 dialect: {
                     createAdapter: () => new SqliteAdapter(),
                     createDriver: () => new DummyDriver(),
-                    createIntrospector: (database) =>
-                        new SqliteIntrospector(database),
+                    createIntrospector: (database) => new SqliteIntrospector(database),
                     createQueryCompiler: () => new SqliteQueryCompiler(),
                 },
             });
@@ -42,28 +41,27 @@ describe(
             expect(isTransactionContext(database)).toBe(false);
         });
         test("Should return true for an ITransactionContext instance", () => {
-            const transactionContext: ITransactionContext<EmptyObj, EmptyObj> =
-                {
-                    client: {},
-                    isInTransaction: false,
-                    transaction: null,
-                    current: {},
-                    getTransactionOrFail: () => ({}),
-                    run: async <TValue = void>(
-                        settings: TransactionRunSettings<TValue>,
-                    ): Promise<TValue> => {
-                        return callInvocable(settings.scope);
-                    },
-                    runStream: <TValue>(
-                        _settings: TransactionStreamSettings<TValue>,
-                    ): ReadableStream<TValue> => {
-                        return new ReadableStream<TValue>();
-                    },
-                    beforeCommit: async (_asyncInvocable, _settings) => {},
-                    afterCommit: async (_asyncInvocable, _settings) => {},
-                    beforeAbort: async (_asyncInvocable, _settings) => {},
-                    afterAbort: async (_asyncInvocable, _settings) => {},
-                };
+            const transactionContext: ITransactionContext<EmptyObj, EmptyObj> = {
+                client: {},
+                isInTransaction: false,
+                transaction: null,
+                current: {},
+                getTransactionOrFail: () => ({}),
+                run: async <TValue = void>(
+                    settings: TransactionRunSettings<TValue>,
+                ): Promise<TValue> => {
+                    return callInvocable(settings.scope);
+                },
+                runStream: <TValue>(
+                    _settings: TransactionStreamSettings<TValue>,
+                ): ReadableStream<TValue> => {
+                    return new ReadableStream<TValue>();
+                },
+                beforeCommit: async (_asyncInvocable, _settings) => {},
+                afterCommit: async (_asyncInvocable, _settings) => {},
+                beforeAbort: async (_asyncInvocable, _settings) => {},
+                afterAbort: async (_asyncInvocable, _settings) => {},
+            };
 
             expect(isTransactionContext(transactionContext)).toBe(true);
         });

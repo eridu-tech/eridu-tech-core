@@ -2,24 +2,17 @@
  * @module Collection
  */
 
-import {
-    resolveAsyncIterableValue,
-    resolveInvocable,
-} from "@/utilities/_module-exports.js";
+import { resolveAsyncIterableValue, resolveInvocable } from "@/utilities/_module-exports.js";
 
-import type {
-    AsyncPredicate,
-    IAsyncCollection,
-} from "@/collection/contracts/_module-exports.js";
+import type { AsyncPredicate, IAsyncCollection } from "@/collection/contracts/_module-exports.js";
 import type { AsyncIterableValue } from "@/utilities/_module-exports.js";
 
 /**
  * @internal
  */
-export class AsyncInsertAfterIterable<
-    TInput,
-    TExtended,
-> implements AsyncIterable<TInput | TExtended> {
+export class AsyncInsertAfterIterable<TInput, TExtended> implements AsyncIterable<
+    TInput | TExtended
+> {
     #collection: IAsyncCollection<TInput>;
     #predicateFn: AsyncPredicate<TInput, IAsyncCollection<TInput>>;
     #iterable: AsyncIterableValue<TInput | TExtended>;
@@ -41,11 +34,7 @@ export class AsyncInsertAfterIterable<
             yield item;
             if (
                 !hasMatched &&
-                (await resolveInvocable(this.#predicateFn)(
-                    item,
-                    index,
-                    this.#collection,
-                ))
+                (await resolveInvocable(this.#predicateFn)(item, index, this.#collection))
             ) {
                 yield* resolveAsyncIterableValue(this.#iterable);
                 hasMatched = true;

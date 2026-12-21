@@ -2,7 +2,7 @@
  * @module DI
  */
 
-import { vi } from "vitest";
+import { vi } from "vite-plus/test";
 
 import {
     diToken,
@@ -10,7 +10,7 @@ import {
     ServiceNotFoundDiError,
 } from "@/di/contracts/_module-exports.js";
 
-import type { TestAPI, SuiteAPI, ExpectStatic, beforeEach } from "vitest";
+import type { TestAPI, SuiteAPI, ExpectStatic, beforeEach } from "vite-plus/test";
 
 import type { IContainer } from "@/di/contracts/_module-exports.js";
 import type { Promisable } from "@/utilities/_module-exports.js";
@@ -36,13 +36,7 @@ export type ContainerTestSuiteSettings = {
  * @internal
  */
 export function containerTestSuite(settings: ContainerTestSuiteSettings): void {
-    const {
-        expect,
-        test,
-        describe,
-        beforeEach: beforeEach_,
-        createContainer,
-    } = settings;
+    const { expect, test, describe, beforeEach: beforeEach_, createContainer } = settings;
 
     let container: IContainer;
 
@@ -411,9 +405,7 @@ export function containerTestSuite(settings: ContainerTestSuiteSettings): void {
             test("Should return null for an unregistered token", async () => {
                 await container.init();
 
-                expect(
-                    container.resolve(diToken<number>("missing")),
-                ).toBeNull();
+                expect(container.resolve(diToken<number>("missing"))).toBeNull();
             });
             test("Should return null after deInit", async () => {
                 const token = container.registerValue({
@@ -440,17 +432,13 @@ export function containerTestSuite(settings: ContainerTestSuiteSettings): void {
             test("Should return the default value when the token is not registered", async () => {
                 await container.init();
 
-                expect(container.resolveOr(diToken<number>("missing"), 2)).toBe(
-                    2,
-                );
+                expect(container.resolveOr(diToken<number>("missing"), 2)).toBe(2);
             });
             test("Should call the lazy default", async () => {
                 const lazy = vi.fn(() => 2);
                 await container.init();
 
-                expect(
-                    container.resolveOr(diToken<number>("missing"), lazy),
-                ).toBe(2);
+                expect(container.resolveOr(diToken<number>("missing"), lazy)).toBe(2);
                 expect(lazy).toHaveBeenCalledOnce();
             });
         });
@@ -459,9 +447,9 @@ export function containerTestSuite(settings: ContainerTestSuiteSettings): void {
             test("Should throw a ServiceNotFoundDiError for an unregistered token", async () => {
                 await container.init();
 
-                expect(() =>
-                    container.resolveOrFail(diToken<number>("missing")),
-                ).toThrow(ServiceNotFoundDiError);
+                expect(() => container.resolveOrFail(diToken<number>("missing"))).toThrow(
+                    ServiceNotFoundDiError,
+                );
             });
             test("Should return the registered service", async () => {
                 const token = container.registerValue({

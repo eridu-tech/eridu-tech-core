@@ -31,9 +31,7 @@ export type BuildHandlerChainSettings = {
  *
  * @internal
  */
-export async function buildHandlerChain(
-    settings: BuildHandlerChainSettings,
-): Promise<IHttpRes> {
+export async function buildHandlerChain(settings: BuildHandlerChainSettings): Promise<IHttpRes> {
     const { request, endpointMatch, middlewareMatches } = settings;
 
     const endpoint = endpointMatch[0].endpoint;

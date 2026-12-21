@@ -1,4 +1,4 @@
-import { describe, expect, test, vi } from "vitest";
+import { describe, expect, test, vi } from "vite-plus/test";
 
 import { copyObj } from "@/utilities/functions/copy-obj.js";
 
@@ -31,9 +31,7 @@ describe("function: copyObj", { tags: ["Utilities"] }, () => {
         const copiedInstance = copyObj(instance);
 
         expect(copiedInstance).not.toBe(instance);
-        expect(copiedInstance.getGreeting()).toBe(
-            "Hi, I'm Alice and I'm 30 years old.",
-        );
+        expect(copiedInstance.getGreeting()).toBe("Hi, I'm Alice and I'm 30 years old.");
     });
     test("Should keep prototype intact when called on class instances by checking instanceof", () => {
         class Animal {

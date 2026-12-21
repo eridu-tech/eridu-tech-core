@@ -4,17 +4,12 @@
 
 import { isAsyncIterable, isIterable } from "@/utilities/_module-exports.js";
 
-import type {
-    AsyncCollapse,
-    IAsyncCollection,
-} from "@/collection/contracts/_module-exports.js";
+import type { AsyncCollapse, IAsyncCollection } from "@/collection/contracts/_module-exports.js";
 
 /**
  * @internal
  */
-export class AsyncCollapseIterable<TInput> implements AsyncIterable<
-    AsyncCollapse<TInput>
-> {
+export class AsyncCollapseIterable<TInput> implements AsyncIterable<AsyncCollapse<TInput>> {
     #collection: IAsyncCollection<TInput>;
 
     constructor(collection: IAsyncCollection<TInput>) {
@@ -24,7 +19,7 @@ export class AsyncCollapseIterable<TInput> implements AsyncIterable<
     async *[Symbol.asyncIterator](): AsyncIterator<AsyncCollapse<TInput>> {
         for await (const item of this.#collection) {
             if (isIterable<TInput>(item) || isAsyncIterable<TInput>(item)) {
-                // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                // oxlint-disable-next-line @typescript-eslint/no-explicit-any
                 yield* item as any;
             } else {
                 yield item as AsyncCollapse<TInput>;

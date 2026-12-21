@@ -1,4 +1,4 @@
-import { describe, expect, test } from "vitest";
+import { describe, expect, test } from "vite-plus/test";
 
 import { SlidingWindowLimiter } from "@/rate-limiter/implementations/adapters/memory-rate-limiter-adapter/policies/sliding-window-limiter/sliding-window-limiter.js";
 import { TimeSpan } from "@/time-span/implementations/time-span.js";
@@ -16,8 +16,7 @@ describe(
                 const currentDate = new Date("2025-12-24T00:00:00.000Z");
                 const defaultWindowMs = 1_000;
                 const expectedKey =
-                    Math.floor(currentDate.getTime() / defaultWindowMs) *
-                    defaultWindowMs;
+                    Math.floor(currentDate.getTime() / defaultWindowMs) * defaultWindowMs;
                 const metrics = limiter.initialMetrics(currentDate);
 
                 expect(metrics).toEqual({
@@ -33,8 +32,7 @@ describe(
 
                 const currentDate = new Date("2025-12-24T00:00:00.000Z");
                 const windowMs = window.toMilliseconds();
-                const expectedKey =
-                    Math.floor(currentDate.getTime() / windowMs) * windowMs;
+                const expectedKey = Math.floor(currentDate.getTime() / windowMs) * windowMs;
                 const metrics = limiter.initialMetrics(currentDate);
 
                 expect(metrics).toEqual({
@@ -49,8 +47,7 @@ describe(
                 const windowMs = window.toMilliseconds();
                 const baseDate = new Date("2025-12-24T00:00:00.000Z");
                 const currentDate = new Date(baseDate.getTime() + 30_000);
-                const expectedKey =
-                    Math.floor(currentDate.getTime() / windowMs) * windowMs;
+                const expectedKey = Math.floor(currentDate.getTime() / windowMs) * windowMs;
                 const metrics = limiter.initialMetrics(currentDate);
 
                 expect(metrics).toEqual({
@@ -229,8 +226,7 @@ describe(
                 const windowMs = window.toMilliseconds();
                 const baseTime = new Date("2025-12-24T00:00:00.000Z").getTime();
                 const currentDate = new Date(baseTime + 30_000);
-                const currentWindowStart =
-                    Math.floor(currentDate.getTime() / windowMs) * windowMs;
+                const currentWindowStart = Math.floor(currentDate.getTime() / windowMs) * windowMs;
                 const expiration = limiter.getExpiration({}, currentDate);
 
                 const expectedExpiration = new Date(
@@ -247,8 +243,7 @@ describe(
                 const defaultMarginMs = windowMs / 4;
                 const baseTime = new Date("2025-12-24T00:00:00.000Z").getTime();
                 const currentDate = new Date(baseTime);
-                const currentWindowStart =
-                    Math.floor(currentDate.getTime() / windowMs) * windowMs;
+                const currentWindowStart = Math.floor(currentDate.getTime() / windowMs) * windowMs;
                 const expiration = limiter.getExpiration({}, currentDate);
 
                 const expectedExpiration = new Date(
@@ -319,15 +314,9 @@ describe(
                 };
 
                 // Early in window (25%): weighted previous = Math.floor(0.75 * 10) = 7, total = 9
-                const earlyAttempts = limiter.getAttempts(
-                    metrics,
-                    new Date(baseTime + 15_000),
-                );
+                const earlyAttempts = limiter.getAttempts(metrics, new Date(baseTime + 15_000));
                 // Late in window (75%): weighted previous = Math.floor(0.25 * 10) = 2, total = 4
-                const lateAttempts = limiter.getAttempts(
-                    metrics,
-                    new Date(baseTime + 45_000),
-                );
+                const lateAttempts = limiter.getAttempts(metrics, new Date(baseTime + 45_000));
 
                 expect(earlyAttempts).toBe(9);
                 expect(lateAttempts).toBe(4);

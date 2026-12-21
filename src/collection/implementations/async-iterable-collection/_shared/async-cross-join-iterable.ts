@@ -8,10 +8,7 @@ import {
     isIterable,
 } from "@/utilities/_module-exports.js";
 
-import type {
-    IAsyncCollection,
-    CrossJoinResult,
-} from "@/collection/contracts/_module-exports.js";
+import type { IAsyncCollection, CrossJoinResult } from "@/collection/contracts/_module-exports.js";
 import type { AsyncIterableValue } from "@/utilities/_module-exports.js";
 
 /**
@@ -22,9 +19,7 @@ export class AsyncCrossJoinIterable<TInput, TExtended> implements AsyncIterable<
 > {
     #collection: IAsyncCollection<TInput>;
     #iterable: AsyncIterableValue<TExtended>;
-    #makeCollection: <TInput_>(
-        iterable_: AsyncIterableValue<TInput_>,
-    ) => IAsyncCollection<TInput_>;
+    #makeCollection: <TInput_>(iterable_: AsyncIterableValue<TInput_>) => IAsyncCollection<TInput_>;
 
     constructor(
         collection: IAsyncCollection<TInput>,
@@ -38,13 +33,9 @@ export class AsyncCrossJoinIterable<TInput, TExtended> implements AsyncIterable<
         this.#makeCollection = makeCollection;
     }
 
-    async *[Symbol.asyncIterator](): AsyncIterator<
-        CrossJoinResult<TInput, TExtended>
-    > {
+    async *[Symbol.asyncIterator](): AsyncIterator<CrossJoinResult<TInput, TExtended>> {
         for await (const itemA of this.#collection) {
-            for await (const itemB of resolveAsyncIterableValue(
-                this.#iterable,
-            )) {
+            for await (const itemB of resolveAsyncIterableValue(this.#iterable)) {
                 let collection = this.#makeCollection<TInput | TExtended>([]);
                 if (
                     isIterable<TInput | TExtended>(itemA) ||
@@ -62,10 +53,7 @@ export class AsyncCrossJoinIterable<TInput, TExtended> implements AsyncIterable<
                 } else {
                     collection = collection.append([itemB]);
                 }
-                yield (await collection.toArray()) as CrossJoinResult<
-                    TInput,
-                    TExtended
-                >;
+                yield (await collection.toArray()) as CrossJoinResult<TInput, TExtended>;
             }
         }
     }

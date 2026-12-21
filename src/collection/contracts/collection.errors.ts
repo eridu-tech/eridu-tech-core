@@ -34,10 +34,7 @@ export class ItemNotFoundCollectionError extends Error {
  */
 export class MultipleItemsFoundCollectionError extends Error {
     static create(cause?: unknown): MultipleItemsFoundCollectionError {
-        return new MultipleItemsFoundCollectionError(
-            "Multiple items were found",
-            cause,
-        );
+        return new MultipleItemsFoundCollectionError("Multiple items were found", cause);
     }
 
     /**
@@ -98,9 +95,7 @@ export type AllCollectionErrors = InferInstance<
  * IMPORT_PATH: `"eridu-tech/collection/contracts"`
  * @group Errors
  */
-export function isCollectionError(
-    value: unknown,
-): value is AllCollectionErrors {
+export function isCollectionError(value: unknown): value is AllCollectionErrors {
     for (const errorClass of Object.values(COLLECTION_ERRORS)) {
         if (value instanceof errorClass) {
             return true;

@@ -22,9 +22,7 @@ export type TestReqUrlEncodedBody = {
 };
 
 /** @internal */
-export type TestReqMultipartFormData = Partial<
-    Record<string, OneOrArray<string | ArrayBuffer>>
->;
+export type TestReqMultipartFormData = Partial<Record<string, OneOrArray<string | ArrayBuffer>>>;
 
 /** @internal */
 export type TestReqMultipartFormDataBody = {
@@ -51,10 +49,7 @@ export type TestReqBody =
  *
  * @internal
  */
-export function buildTestBody(
-    finalHeaders: Headers,
-    body: TestReqBody | undefined,
-): any {
+export function buildTestBody(finalHeaders: Headers, body: TestReqBody | undefined): any {
     let finalBody: any;
     if (body?.type === "application/json") {
         return buildJsonTestBody(finalHeaders, body);
@@ -66,7 +61,7 @@ export function buildTestBody(
         return buildMultipartFormDataTestBody(finalHeaders, body);
     }
     if (body?.type === "custom") {
-        // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
+        // oxlint-disable-next-line @typescript-eslint/no-unsafe-assignment
         finalBody = body.data as any;
     }
 

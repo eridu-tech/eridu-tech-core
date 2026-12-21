@@ -18,11 +18,11 @@ import type {
     EnsureRecord,
 } from "@/collection/contracts/_shared/_module.js";
 import type {
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    // oxlint-disable-next-line @typescript-eslint/no-unused-vars
     ItemNotFoundCollectionError,
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    // oxlint-disable-next-line @typescript-eslint/no-unused-vars
     MultipleItemsFoundCollectionError,
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    // oxlint-disable-next-line @typescript-eslint/no-unused-vars
     EmptyCollectionError,
 } from "@/collection/contracts/collection.errors.js";
 import type { IterableValue, Lazyable } from "@/utilities/_module-exports.js";
@@ -39,10 +39,7 @@ import type { IterableValue, Lazyable } from "@/utilities/_module-exports.js";
  */
 export type Collapse<TValue> = TValue extends string
     ? string
-    : TValue extends
-            | Array<infer TItem>
-            | IterableValue<infer TItem>
-            | ICollection<infer TItem>
+    : TValue extends Array<infer TItem> | IterableValue<infer TItem> | ICollection<infer TItem>
       ? TItem
       : TValue;
 
@@ -100,9 +97,7 @@ export interface ICollection<TInput = unknown> extends Iterable<TInput> {
      * The `validate` method filters all items that matches the `schema` and transforms them afterwards.
      * The `schema` can be any [standard schema](https://standardschema.dev/) compliant object.
      */
-    validate<TOutput>(
-        schema: StandardSchemaV1<TInput, TOutput>,
-    ): ICollection<TOutput>;
+    validate<TOutput>(schema: StandardSchemaV1<TInput, TOutput>): ICollection<TOutput>;
 
     /**
      * The `reject` method filters the collection using `predicateFn`, keeping only those items that not pass `predicateFn`.
@@ -115,9 +110,7 @@ export interface ICollection<TInput = unknown> extends Iterable<TInput> {
      * The `map` method iterates through the collection and passes each item to `mapFn`.
      * The `mapFn` is free to modify the item and return it, thus forming a new collection of modified items.
      */
-    map<TOutput>(
-        mapFn: Map<TInput, ICollection<TInput>, TOutput>,
-    ): ICollection<TOutput>;
+    map<TOutput>(mapFn: Map<TInput, ICollection<TInput>, TOutput>): ICollection<TOutput>;
 
     /**
      * The `reduce` method executes ` reduceFn ` function on each item of the array, passing in the return value from the calculation on the preceding item.
@@ -126,7 +119,7 @@ export interface ICollection<TInput = unknown> extends Iterable<TInput> {
     reduce(reduceFn: Reduce<TInput, ICollection<TInput>, TInput>): TInput;
     reduce(
         reduceFn: Reduce<TInput, ICollection<TInput>, TInput>,
-        // eslint-disable-next-line @typescript-eslint/unified-signatures
+        // oxlint-disable-next-line @typescript-eslint/unified-signatures
         initialValue: TInput,
     ): TInput;
     reduce<TOutput>(
@@ -169,11 +162,7 @@ export interface ICollection<TInput = unknown> extends Iterable<TInput> {
      * The `change` method changes only the items that passes `predicateFn` using `mapFn`.
      */
     change<TFilterOutput extends TInput, TMapOutput>(
-        predicateFn: PredicateInvocable<
-            TInput,
-            ICollection<TInput>,
-            TFilterOutput
-        >,
+        predicateFn: PredicateInvocable<TInput, ICollection<TInput>, TFilterOutput>,
         mapFn: Map<TFilterOutput, ICollection<TInput>, TMapOutput>,
     ): ICollection<TInput | TFilterOutput | TMapOutput>;
 
@@ -193,10 +182,7 @@ export interface ICollection<TInput = unknown> extends Iterable<TInput> {
     /**
      * The `getOr` method returns the item by index. If the item is not found null will returned.
      */
-    getOr<TExtended = TInput>(
-        index: number,
-        defaultValue: Lazyable<TExtended>,
-    ): TInput | TExtended;
+    getOr<TExtended = TInput>(index: number, defaultValue: Lazyable<TExtended>): TInput | TExtended;
 
     /**
      * The `getOrFail` method returns the item by index. If the item is not found an error will be thrown.
@@ -254,9 +240,7 @@ export interface ICollection<TInput = unknown> extends Iterable<TInput> {
      * If the collection is empty an error will also be thrown.
      * @throws {EmptyCollectionError}
      */
-    percentage(
-        predicateFn: PredicateInvocable<TInput, ICollection<TInput>>,
-    ): number;
+    percentage(predicateFn: PredicateInvocable<TInput, ICollection<TInput>>): number;
 
     /**
      * The `some` method determines whether at least one item in the collection matches `predicateFn`.
@@ -280,16 +264,12 @@ export interface ICollection<TInput = unknown> extends Iterable<TInput> {
     /**
      * The `takeUntil` method takes items until `predicateFn` returns true.
      */
-    takeUntil(
-        predicateFn: PredicateInvocable<TInput, ICollection<TInput>>,
-    ): ICollection<TInput>;
+    takeUntil(predicateFn: PredicateInvocable<TInput, ICollection<TInput>>): ICollection<TInput>;
 
     /**
      * The `takeWhile` method takes items until `predicateFn` returns false.
      */
-    takeWhile(
-        predicateFn: PredicateInvocable<TInput, ICollection<TInput>>,
-    ): ICollection<TInput>;
+    takeWhile(predicateFn: PredicateInvocable<TInput, ICollection<TInput>>): ICollection<TInput>;
 
     /**
      * The `skip` method skips the first `offset` items.
@@ -299,16 +279,12 @@ export interface ICollection<TInput = unknown> extends Iterable<TInput> {
     /**
      * The `skipUntil` method skips items until `predicateFn` returns true.
      */
-    skipUntil(
-        predicateFn: PredicateInvocable<TInput, ICollection<TInput>>,
-    ): ICollection<TInput>;
+    skipUntil(predicateFn: PredicateInvocable<TInput, ICollection<TInput>>): ICollection<TInput>;
 
     /**
      * The `skipWhile` method skips items until `predicateFn` returns false.
      */
-    skipWhile(
-        predicateFn: PredicateInvocable<TInput, ICollection<TInput>>,
-    ): ICollection<TInput>;
+    skipWhile(predicateFn: PredicateInvocable<TInput, ICollection<TInput>>): ICollection<TInput>;
 
     /**
      * The `when` method will execute `callback` when `condition` evaluates to true.
@@ -344,9 +320,7 @@ export interface ICollection<TInput = unknown> extends Iterable<TInput> {
      * The `pipe` method passes the orignal collection to `callback` and returns the result from `callback`.
      * This method is useful when you want compose multiple smaller functions.
      */
-    pipe<TOutput = TInput>(
-        callback: Transform<ICollection<TInput>, TOutput>,
-    ): TOutput;
+    pipe<TOutput = TInput>(callback: Transform<ICollection<TInput>, TOutput>): TOutput;
 
     /**
      * The `tap` method passes a copy of the original collection to `callback`, allowing you to do something with the items while not affecting the original collection.
@@ -487,9 +461,7 @@ export interface ICollection<TInput = unknown> extends Iterable<TInput> {
      * The `zip` method merges together the values of `iterable` with the values of the collection at their corresponding index.
      * The returned collection has size of the shortest collection.
      */
-    zip<TExtended>(
-        iterable: IterableValue<TExtended>,
-    ): ICollection<[TInput, TExtended]>;
+    zip<TExtended>(iterable: IterableValue<TExtended>): ICollection<[TInput, TExtended]>;
 
     /**
      * The `sort` method sorts the collection. You can provide a `comparator` function.
@@ -564,9 +536,7 @@ export interface ICollection<TInput = unknown> extends Iterable<TInput> {
      * The `before` method returns the item that comes before the first item that matches `predicateFn`.
      * If the `predicateFn` does not match or matches the first item then null is returned.
      */
-    before(
-        predicateFn: PredicateInvocable<TInput, ICollection<TInput>>,
-    ): TInput | null;
+    before(predicateFn: PredicateInvocable<TInput, ICollection<TInput>>): TInput | null;
 
     /**
      * The `beforeOr` method returns the item that comes before the first item that matches `predicateFn`.
@@ -582,17 +552,13 @@ export interface ICollection<TInput = unknown> extends Iterable<TInput> {
      * If the collection is empty or the `predicateFn` does not match or matches the first item then an error is thrown.
      * @throws {ItemNotFoundCollectionError}
      */
-    beforeOrFail(
-        predicateFn: PredicateInvocable<TInput, ICollection<TInput>>,
-    ): TInput;
+    beforeOrFail(predicateFn: PredicateInvocable<TInput, ICollection<TInput>>): TInput;
 
     /**
      * The `after` method returns the item that comes after the first item that matches `predicateFn`.
      * If the collection is empty or the `predicateFn` does not match or matches the last item then null is returned.
      */
-    after(
-        predicateFn: PredicateInvocable<TInput, ICollection<TInput>>,
-    ): TInput | null;
+    after(predicateFn: PredicateInvocable<TInput, ICollection<TInput>>): TInput | null;
 
     /**
      * The `afterOr` method returns the item that comes after the first item that matches `predicateFn`.
@@ -608,9 +574,7 @@ export interface ICollection<TInput = unknown> extends Iterable<TInput> {
      * If the collection is empty or the `predicateFn` does not match or matches the last item then an error is thrown.
      * @throws {ItemNotFoundCollectionError}
      */
-    afterOrFail(
-        predicateFn: PredicateInvocable<TInput, ICollection<TInput>>,
-    ): TInput;
+    afterOrFail(predicateFn: PredicateInvocable<TInput, ICollection<TInput>>): TInput;
 
     /**
      * The `sole` method returns the first item in the collection that passes `predicateFn`, but only if `predicateFn` matches exactly one item.
@@ -650,16 +614,12 @@ export interface ICollection<TInput = unknown> extends Iterable<TInput> {
     /**
      * The `searchFirst` return the index of the first item that matches `predicateFn`.
      */
-    searchFirst(
-        predicateFn: PredicateInvocable<TInput, ICollection<TInput>>,
-    ): number;
+    searchFirst(predicateFn: PredicateInvocable<TInput, ICollection<TInput>>): number;
 
     /**
      * The `searchLast` return the index of the last item that matches `predicateFn`.
      */
-    searchLast(
-        predicateFn: PredicateInvocable<TInput, ICollection<TInput>>,
-    ): number;
+    searchLast(predicateFn: PredicateInvocable<TInput, ICollection<TInput>>): number;
 
     /**
      * The `forEach` method iterates through all items in the collection.

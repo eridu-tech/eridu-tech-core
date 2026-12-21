@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, test, vi } from "vitest";
+import { afterEach, describe, expect, test, vi } from "vite-plus/test";
 
 import { TimeSpan } from "@/time-span/implementations/time-span.js";
 import { delay } from "@/utilities/functions/delay.js";
@@ -37,19 +37,14 @@ describe("function: delay", { tags: ["Utilities"] }, () => {
         const reason = new Error("stopped");
         controller.abort(reason);
 
-        await expect(
-            delay(TimeSpan.fromMilliseconds(100), controller.signal),
-        ).rejects.toBe(reason);
+        await expect(delay(TimeSpan.fromMilliseconds(100), controller.signal)).rejects.toBe(reason);
     });
     test("Should reject with the abort reason when aborted while waiting", async () => {
         vi.useFakeTimers();
         const controller = new AbortController();
         const reason = new Error("stopped");
 
-        const promise = delay(
-            TimeSpan.fromMilliseconds(1000),
-            controller.signal,
-        );
+        const promise = delay(TimeSpan.fromMilliseconds(1000), controller.signal);
         await vi.advanceTimersByTimeAsync(10);
         controller.abort(reason);
 
@@ -59,10 +54,7 @@ describe("function: delay", { tags: ["Utilities"] }, () => {
         vi.useFakeTimers();
         const controller = new AbortController();
 
-        const promise = delay(
-            TimeSpan.fromMilliseconds(1000),
-            controller.signal,
-        );
+        const promise = delay(TimeSpan.fromMilliseconds(1000), controller.signal);
         controller.abort(new Error("stopped"));
 
         await expect(promise).rejects.toThrow("stopped");
@@ -73,10 +65,10 @@ describe("function: delay", { tags: ["Utilities"] }, () => {
         const controller = new AbortController();
         const onResolve = vi.fn();
 
-        const promise = delay(
-            TimeSpan.fromMilliseconds(1000),
-            controller.signal,
-        ).then(onResolve, () => {});
+        const promise = delay(TimeSpan.fromMilliseconds(1000), controller.signal).then(
+            onResolve,
+            () => {},
+        );
         controller.abort(new Error("stopped"));
         await vi.advanceTimersByTimeAsync(1000);
         await promise;

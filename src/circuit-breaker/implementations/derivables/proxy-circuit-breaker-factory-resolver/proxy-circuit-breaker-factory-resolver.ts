@@ -20,9 +20,8 @@ import type { ProxyResolverSettings } from "@/utilities/_module-exports.js";
  * IMPORT_PATH: `"eridu-tech/circuit-breaker"`
  * @group Derivables
  */
-export type ProxyCircuitBreakerFactoryResolverSettings<
-    TAdapters extends string = string,
-> = ProxyResolverSettings<ICircuitBreakerFactoryResolver<TAdapters>>;
+export type ProxyCircuitBreakerFactoryResolverSettings<TAdapters extends string = string> =
+    ProxyResolverSettings<ICircuitBreakerFactoryResolver<TAdapters>>;
 
 /**
  * An {@link ICircuitBreakerFactoryResolver} and {@link ICircuitBreakerFactory}
@@ -44,9 +43,7 @@ export class ProxyCircuitBreakerFactoryResolver<
 > implements ICircuitBreakerFactoryResolver<TAdapters> {
     readonly #settings: ProxyCircuitBreakerFactoryResolverSettings<TAdapters>;
 
-    constructor(
-        settings: ProxyCircuitBreakerFactoryResolverSettings<TAdapters>,
-    ) {
+    constructor(settings: ProxyCircuitBreakerFactoryResolverSettings<TAdapters>) {
         this.#settings = settings;
     }
 
@@ -54,10 +51,7 @@ export class ProxyCircuitBreakerFactoryResolver<
         return new ProxyCircuitBreakerFactory(adapterName, this.#settings);
     }
 
-    create(
-        key: string,
-        settings?: CircuitBreakerFactoryCreateSettings,
-    ): ICircuitBreaker {
+    create(key: string, settings?: CircuitBreakerFactoryCreateSettings): ICircuitBreaker {
         return this.use().create(key, settings);
     }
 

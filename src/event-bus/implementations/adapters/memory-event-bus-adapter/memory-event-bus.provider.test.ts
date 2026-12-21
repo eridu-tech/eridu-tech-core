@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, test, vi } from "vitest";
+import { beforeEach, describe, expect, test, vi } from "vite-plus/test";
 
 import { diToken } from "@/di/contracts/_module-exports.js";
 import { EagerContainerAdapter } from "@/di/implementations/adapters/eager-container-adapter/_module-exports.js";
@@ -32,9 +32,7 @@ describe(
         });
 
         test("Should register and resolve a memory event bus adapter", async () => {
-            const { memoryEventBus } = container.registerProvider(
-                memoryEventBusProvider(),
-            );
+            const { memoryEventBus } = container.registerProvider(memoryEventBusProvider());
 
             await container.init();
 
@@ -73,21 +71,17 @@ describe(
             await container.init();
 
             const adapter = container.resolveOrFail(memoryEventBus);
-            const serializableToken = makeSerializableFactory(
-                new SuperJsonSerde(),
-            )(contextToken<string>("eventBusProviderTest"));
+            const serializableToken = makeSerializableFactory(new SuperJsonSerde())(
+                contextToken<string>("eventBusProviderTest"),
+            );
             const nonSerializableToken = contextToken<string>(
                 "eventBusProviderNonSerializableTest",
             );
             const observedSerializable = new Array<string | null>();
             const observedNonSerializable = new Array<string | null>();
             await adapter.addListener("event", () => {
-                observedSerializable.push(
-                    executionContext.get(serializableToken),
-                );
-                observedNonSerializable.push(
-                    executionContext.get(nonSerializableToken),
-                );
+                observedSerializable.push(executionContext.get(serializableToken));
+                observedNonSerializable.push(executionContext.get(nonSerializableToken));
             });
             await executionContext.run(() => {
                 executionContext.put(serializableToken, "value");
@@ -103,10 +97,8 @@ describe(
         });
 
         test("Should allow unregistered optional context tokens", async () => {
-            const executionContextToken =
-                diToken<IExecutionContext>("executionContext");
-            const transactionContextToken =
-                diToken<ITransactionHooks>("transactionContext");
+            const executionContextToken = diToken<IExecutionContext>("executionContext");
+            const transactionContextToken = diToken<ITransactionHooks>("transactionContext");
             const { memoryEventBus } = container.registerProvider(
                 memoryEventBusProvider({
                     executionContext: executionContextToken,

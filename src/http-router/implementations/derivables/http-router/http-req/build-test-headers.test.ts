@@ -1,4 +1,4 @@
-import { describe, expect, test } from "vitest";
+import { describe, expect, test } from "vite-plus/test";
 
 import { buildTestHeaders } from "@/http-router/implementations/derivables/http-router/http-req/build-test-headers.js";
 
@@ -12,10 +12,7 @@ describe(
         });
 
         test("Should skip undefined header values", () => {
-            const headers = buildTestHeaders(
-                { "X-A": "1", "X-B": undefined },
-                {},
-            );
+            const headers = buildTestHeaders({ "X-A": "1", "X-B": undefined }, {});
 
             expect(headers.get("x-a")).toBe("1");
             expect(headers.has("x-b")).toBe(false);
@@ -32,10 +29,7 @@ describe(
         });
 
         test("Should let the cookies argument override header cookies", () => {
-            const headers = buildTestHeaders(
-                { Cookie: "a=1; b=2" },
-                { b: "3", c: "4" },
-            );
+            const headers = buildTestHeaders({ Cookie: "a=1; b=2" }, { b: "3", c: "4" });
             expect(headers.get("cookie")).toBe("a=1; b=3; c=4");
         });
 

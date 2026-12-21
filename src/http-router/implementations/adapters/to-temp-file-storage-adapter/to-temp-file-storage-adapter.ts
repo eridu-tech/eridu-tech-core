@@ -28,10 +28,7 @@ export class ToTempFileStorageAdapter implements ITempFileStorageAdapter {
         this.#adapter = adapter;
     }
 
-    async putStream(
-        fileName: string,
-        stream: WritableTempFileAdapterContent,
-    ): Promise<void> {
+    async putStream(fileName: string, stream: WritableTempFileAdapterContent): Promise<void> {
         await this.#adapter.putStream(fileName, {
             data: stream.data,
             contentType: stream.contentType ?? "application/octet-stream",

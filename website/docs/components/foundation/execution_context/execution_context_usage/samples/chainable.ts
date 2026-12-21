@@ -5,6 +5,4 @@ type User = { id: string; name: string };
 const userToken = contextToken<User>("user");
 const requestIdToken = contextToken<string>("requestId");
 
-executionContext
-    .put(userToken, { id: "123", name: "Alice" })
-    .put(requestIdToken, "req-456");
+executionContext.put(userToken, { id: "123", name: "Alice" }).put(requestIdToken, "req-456");

@@ -24,7 +24,7 @@ import type { Invocable, Promisable } from "@/utilities/_module-exports.js";
 export type AfterHook<
     TParameters extends Array<unknown> = Array<unknown>,
     TReturn = unknown,
-    // eslint-disable-next-line @typescript-eslint/no-invalid-void-type
+    // oxlint-disable-next-line @typescript-eslint/no-invalid-void-type
 > = Invocable<[args: TParameters, result: TReturn], Promisable<TReturn | void>>;
 
 /**

@@ -8,10 +8,7 @@ import { callInvocable } from "@/utilities/_module-exports.js";
 
 import type { Client } from "basic-ftp";
 
-import type {
-    IGenericPool,
-    IResourceFactory,
-} from "@/generic-pool/contracts/_module-exports.js";
+import type { IGenericPool, IResourceFactory } from "@/generic-pool/contracts/_module-exports.js";
 import type { FtpFactorySettings } from "@/infra/ftp-pool/ftp-factory.js";
 import type { Invocable } from "@/utilities/_module-exports.js";
 
@@ -35,10 +32,7 @@ export type FtpPoolSettings = FtpFactorySettings & {
      * (resourceFactory) => new QueuePool(resourceFactory)
      * ```
      */
-    poolFactory?: Invocable<
-        [resourceFactory: IResourceFactory<Client>],
-        IGenericPool<Client>
-    >;
+    poolFactory?: Invocable<[resourceFactory: IResourceFactory<Client>], IGenericPool<Client>>;
 };
 
 /**
@@ -51,9 +45,6 @@ export type FtpPoolSettings = FtpFactorySettings & {
  * @group Implementations
  */
 export function ftpPool(settings: FtpPoolSettings): IGenericPool<Client> {
-    const {
-        poolFactory = (resourceFactory) => new QueuePool(resourceFactory),
-        ...rest
-    } = settings;
+    const { poolFactory = (resourceFactory) => new QueuePool(resourceFactory), ...rest } = settings;
     return callInvocable(poolFactory, new FtpFactory(rest));
 }

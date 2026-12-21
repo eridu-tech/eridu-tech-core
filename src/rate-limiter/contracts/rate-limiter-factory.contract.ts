@@ -2,7 +2,7 @@
  * @module RateLimiter
  */
 
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
+// oxlint-disable-next-line @typescript-eslint/no-unused-vars
 import { BlockedRateLimiterError } from "@/rate-limiter/contracts/rate-limiter.errors.js";
 
 import type { IRateLimiter } from "@/rate-limiter/contracts/rate-limiter.contract.js";
@@ -42,10 +42,7 @@ export type IRateLimiterFactory = {
      * @param settings - Limit and error policy for this instance
      * @returns A rate limiter bound to `key`
      */
-    create(
-        key: string,
-        settings: RateLimiterFactoryCreateSettings,
-    ): IRateLimiter;
+    create(key: string, settings: RateLimiterFactoryCreateSettings): IRateLimiter;
 
     /**
      * Removes every rate limiter entry.

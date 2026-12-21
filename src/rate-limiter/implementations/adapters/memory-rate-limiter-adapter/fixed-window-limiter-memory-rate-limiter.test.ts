@@ -1,4 +1,4 @@
-﻿import { beforeEach, describe, expect, test } from "vitest";
+﻿import { beforeEach, describe, expect, test } from "vite-plus/test";
 
 import { MemoryRateLimiterAdapter } from "@/rate-limiter/implementations/adapters/memory-rate-limiter-adapter/memory-rate-limiter-adapter.js";
 import { fixedWindowLimiterTestSuite } from "@/rate-limiter/implementations/test-utilities/_module-exports.js";
@@ -12,10 +12,8 @@ describe(
         let adapter: IRateLimiterAdapter;
         beforeEach(() => {
             adapter = new MemoryRateLimiterAdapter({
-                backoffPolicy:
-                    fixedWindowLimiterTestSuite.backoffPolicySettings,
-                rateLimiterPolicy:
-                    fixedWindowLimiterTestSuite.rateLimiterPolicySettings,
+                backoffPolicy: fixedWindowLimiterTestSuite.backoffPolicySettings,
+                rateLimiterPolicy: fixedWindowLimiterTestSuite.rateLimiterPolicySettings,
             });
         });
 

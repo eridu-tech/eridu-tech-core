@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 
 import Sqlite from "better-sqlite3";
 import { Kysely, SqliteDialect } from "kysely";
-import { afterEach, beforeEach, describe, expect, test } from "vitest";
+import { afterEach, beforeEach, describe, expect, test } from "vite-plus/test";
 
 import { AlsExecutionContextAdapter } from "@/execution-context/implementations/adapters/als-execution-context-adapter/_module-exports.js";
 import { ExecutionContext } from "@/execution-context/implementations/derivables/_module-exports.js";
@@ -21,9 +21,7 @@ import type {
 } from "@/semaphore/implementations/adapters/kysely-semaphore-adapter/_module-exports.js";
 import type { ITransactionContext } from "@/transaction-context/contracts/_module-exports.js";
 
-function toSlots(
-    slots: Array<KyselySemaphoreSlotEntry> | string,
-): Array<KyselySemaphoreSlotEntry> {
+function toSlots(slots: Array<KyselySemaphoreSlotEntry> | string): Array<KyselySemaphoreSlotEntry> {
     if (typeof slots === "string") {
         return JSON.parse(slots) as Array<KyselySemaphoreSlotEntry>;
     }
@@ -56,9 +54,7 @@ describe(
             client.close();
         });
 
-        async function getExpiration(
-            key: string,
-        ): Promise<number | null | undefined> {
+        async function getExpiration(key: string): Promise<number | null | undefined> {
             const semaphore = await database
                 .selectFrom("semaphore")
                 .where("semaphore.key", "=", key)
@@ -211,9 +207,7 @@ describe(
                     ttl: new Date(longestExpiration),
                 });
 
-                await expect(getExpiration("a")).resolves.toBe(
-                    longestExpiration,
-                );
+                await expect(getExpiration("a")).resolves.toBe(longestExpiration);
             });
             test("Should update expiration when the slot is refreshed", async () => {
                 await adapter.init();
@@ -262,10 +256,8 @@ describe(
                 expect(tables).toContainEqual(
                     expect.objectContaining<Partial<TableMetadata>>({
                         name: tableNames.semaphore,
-                        // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-argument
-                        columns: expect.arrayContaining<
-                            Partial<ColumnMetadata>
-                        >([
+                        // oxlint-disable-next-line @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-argument
+                        columns: expect.arrayContaining<Partial<ColumnMetadata>>([
                             expect.objectContaining<Partial<ColumnMetadata>>({
                                 name: "key",
                                 dataType: "varchar(255)",
@@ -401,9 +393,7 @@ describe(
 
                 expect(semaphoreRows.length).toBe(2);
                 expect(
-                    semaphoreRows.flatMap((row) =>
-                        toSlots(row.slots).map((slot) => slot.id),
-                    ),
+                    semaphoreRows.flatMap((row) => toSlots(row.slots).map((slot) => slot.id)),
                 ).toEqual(["1", "2"]);
             });
         });

@@ -2,15 +2,12 @@ import { randomUUID } from "node:crypto";
 
 import Sqlite from "better-sqlite3";
 import { Kysely, SqliteDialect } from "kysely";
-import { afterEach, beforeEach, describe, expect, test } from "vitest";
+import { afterEach, beforeEach, describe, expect, test } from "vite-plus/test";
 
 import { BACKOFFS } from "@/backoff-policies/implementations/_module-exports.js";
 import { AlsExecutionContextAdapter } from "@/execution-context/implementations/adapters/als-execution-context-adapter/_module-exports.js";
 import { ExecutionContext } from "@/execution-context/implementations/derivables/_module-exports.js";
-import {
-    LIMITER_POLICIES,
-    RATE_LIMITER_STATE,
-} from "@/rate-limiter/contracts/_module-exports.js";
+import { LIMITER_POLICIES, RATE_LIMITER_STATE } from "@/rate-limiter/contracts/_module-exports.js";
 import { KyselyRateLimiterAdapter } from "@/rate-limiter/implementations/adapters/kysely-rate-limiter-adapter/_module-exports.js";
 import { parseRateLimiterData } from "@/rate-limiter/implementations/adapters/kysely-rate-limiter-adapter/kysely-rate-limiter-tables.js";
 import { fixedWindowLimiterTestSuite } from "@/rate-limiter/implementations/test-utilities/_module-exports.js";
@@ -77,10 +74,8 @@ describe(
         beforeEach(() => {
             adapter = new KyselyRateLimiterAdapter({
                 database,
-                backoffPolicy:
-                    fixedWindowLimiterTestSuite.backoffPolicySettings,
-                rateLimiterPolicy:
-                    fixedWindowLimiterTestSuite.rateLimiterPolicySettings,
+                backoffPolicy: fixedWindowLimiterTestSuite.backoffPolicySettings,
+                rateLimiterPolicy: fixedWindowLimiterTestSuite.rateLimiterPolicySettings,
             });
         });
 
@@ -104,10 +99,8 @@ describe(
                 expect(tables).toContainEqual(
                     expect.objectContaining<Partial<TableMetadata>>({
                         name: tableNames.rateLimiter,
-                        // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-argument
-                        columns: expect.arrayContaining<
-                            Partial<ColumnMetadata>
-                        >([
+                        // oxlint-disable-next-line @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-argument
+                        columns: expect.arrayContaining<Partial<ColumnMetadata>>([
                             expect.objectContaining<Partial<ColumnMetadata>>({
                                 name: "key",
                                 dataType: "varchar(255)",
@@ -239,9 +232,7 @@ describe(
                 const row = await resolveStoredRow(key);
                 const { data } = row;
                 if (data.type !== LIMITER_POLICIES.FIXED_WINDOW) {
-                    throw new Error(
-                        "Expected a stored fixed-window rate limiter row",
-                    );
+                    throw new Error("Expected a stored fixed-window rate limiter row");
                 }
                 if (data.state.type !== RATE_LIMITER_STATE.ALLOWED) {
                     throw new Error("Expected an allowed rate limiter state");
@@ -249,9 +240,7 @@ describe(
 
                 expect(state.success).toBe(true);
                 expect(state.resetTime.getTime()).toBe(row.expiration);
-                expect(row.expiration).toBe(
-                    data.state.metrics.lastAttemptAt + windowMs,
-                );
+                expect(row.expiration).toBe(data.state.metrics.lastAttemptAt + windowMs);
             });
             test("Should set expiration to now plus backoff when the attempt is blocked", async () => {
                 await adapter.init();
@@ -268,9 +257,7 @@ describe(
                 expect(state.resetTime.getTime()).toBe(row.expiration);
                 expect(row.data.type).toBe(LIMITER_POLICIES.FIXED_WINDOW);
                 expect(row.data.state.type).toBe(RATE_LIMITER_STATE.BLOCKED);
-                expect(row.expiration).toBeGreaterThanOrEqual(
-                    before + backoffMs,
-                );
+                expect(row.expiration).toBeGreaterThanOrEqual(before + backoffMs);
                 expect(row.expiration).toBeLessThanOrEqual(after + backoffMs);
             });
         });
@@ -304,12 +291,8 @@ describe(
                     attempt: 1,
                     resetTime: expect.any(Date) as Date,
                 });
-                expect(state1.resetTime.getTime()).toBeGreaterThanOrEqual(
-                    before1 + 30,
-                );
-                expect(state1.resetTime.getTime()).toBeLessThanOrEqual(
-                    after1 + 30,
-                );
+                expect(state1.resetTime.getTime()).toBeGreaterThanOrEqual(before1 + 30);
+                expect(state1.resetTime.getTime()).toBeLessThanOrEqual(after1 + 30);
 
                 const before2 = Date.now();
                 const state2 = await exponentialAdapter.updateState(key, 1);
@@ -320,12 +303,8 @@ describe(
                     attempt: 2,
                     resetTime: expect.any(Date) as Date,
                 });
-                expect(state2.resetTime.getTime()).toBeGreaterThanOrEqual(
-                    before2 + 90,
-                );
-                expect(state2.resetTime.getTime()).toBeLessThanOrEqual(
-                    after2 + 90,
-                );
+                expect(state2.resetTime.getTime()).toBeGreaterThanOrEqual(before2 + 90);
+                expect(state2.resetTime.getTime()).toBeLessThanOrEqual(after2 + 90);
             });
         });
 
@@ -343,10 +322,8 @@ describe(
                 });
                 trxAdapter = new KyselyRateLimiterAdapter({
                     database: trxCtx,
-                    backoffPolicy:
-                        fixedWindowLimiterTestSuite.backoffPolicySettings,
-                    rateLimiterPolicy:
-                        fixedWindowLimiterTestSuite.rateLimiterPolicySettings,
+                    backoffPolicy: fixedWindowLimiterTestSuite.backoffPolicySettings,
+                    rateLimiterPolicy: fixedWindowLimiterTestSuite.rateLimiterPolicySettings,
                 });
                 await trxAdapter.init();
             });

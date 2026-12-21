@@ -3,11 +3,7 @@
  */
 
 import type { Enhance } from "@/middleware/contracts/enhance.contract.js";
-import type {
-    InvocableFn,
-    IInvocableObject,
-    OneOrMore,
-} from "@/utilities/_module-exports.js";
+import type { InvocableFn, IInvocableObject, OneOrMore } from "@/utilities/_module-exports.js";
 
 /**
  * Arguments passed to every plugin.
@@ -53,10 +49,7 @@ export type PluginFn<TInstance> = InvocableFn<PluginArgs<TInstance>, void>;
  * IMPORT_PATH: `eridu-tech/middleware/contracts`
  * @group Contracts
  */
-export type IPluginObject<TInstance> = IInvocableObject<
-    PluginArgs<TInstance>,
-    void
->;
+export type IPluginObject<TInstance> = IInvocableObject<PluginArgs<TInstance>, void>;
 
 /**
  * A plugin, as a function ({@link PluginFn}) or an object ({@link IPluginObject}).

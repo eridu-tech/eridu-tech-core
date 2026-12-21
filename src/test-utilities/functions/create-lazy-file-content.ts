@@ -13,10 +13,7 @@ export function createLazyFileContent(
         typeof chunk === "string" ? encode(chunk) : chunk,
     );
     return {
-        byteLength: encodedChunks.reduce(
-            (total, chunk) => total + chunk.byteLength,
-            0,
-        ),
+        byteLength: encodedChunks.reduce((total, chunk) => total + chunk.byteLength, 0),
         stream: createStream(...encodedChunks),
     };
 }

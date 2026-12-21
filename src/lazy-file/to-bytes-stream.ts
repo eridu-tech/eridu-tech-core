@@ -25,11 +25,7 @@ export class ToBytesStream implements AsyncIterable<Uint8Array<ArrayBuffer>> {
             } else if (blobPart instanceof ArrayBuffer) {
                 yield new Uint8Array(blobPart);
             } else {
-                yield new Uint8Array(
-                    blobPart.buffer,
-                    blobPart.byteOffset,
-                    blobPart.byteLength,
-                );
+                yield new Uint8Array(blobPart.buffer, blobPart.byteOffset, blobPart.byteLength);
             }
         }
     }

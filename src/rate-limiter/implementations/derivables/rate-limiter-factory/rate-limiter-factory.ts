@@ -7,11 +7,7 @@ import { handleUnexpectedRateLimiterAdapterError } from "@/rate-limiter/implemen
 import { RateLimiterSerdeTransformer } from "@/rate-limiter/implementations/derivables/rate-limiter-factory/rate-limiter-serde-transformer.js";
 import { RateLimiter } from "@/rate-limiter/implementations/derivables/rate-limiter-factory/rate-limiter.js";
 import { NoOpSerde } from "@/serde/implementations/adapters/no-op-serde/_module-exports.js";
-import {
-    CORE,
-    resolveOneOrMore,
-    resolveSerializationId,
-} from "@/utilities/_module-exports.js";
+import { CORE, resolveOneOrMore, resolveSerializationId } from "@/utilities/_module-exports.js";
 
 import type {
     IRateLimiter,
@@ -20,11 +16,7 @@ import type {
     RateLimiterFactoryCreateSettings,
 } from "@/rate-limiter/contracts/_module-exports.js";
 import type { ISerdeRegister } from "@/serde/contracts/_module-exports.js";
-import type {
-    ErrorPolicy,
-    IInitizable,
-    OneOrMore,
-} from "@/utilities/_module-exports.js";
+import type { ErrorPolicy, IInitizable, OneOrMore } from "@/utilities/_module-exports.js";
 
 /**
  * Base configuration shared by all `RateLimiterFactory` variants.
@@ -111,10 +103,7 @@ export class RateLimiterFactory implements IRateLimiterFactory, IInitizable {
             serializationId,
         } = settings;
 
-        this.#serializationId = resolveSerializationId(
-            serializationId,
-            adapter,
-        );
+        this.#serializationId = resolveSerializationId(serializationId, adapter);
         this.#adapter = withPlugin(
             {
                 getState: (key) => adapter.getState(key),
@@ -141,10 +130,7 @@ export class RateLimiterFactory implements IRateLimiterFactory, IInitizable {
         }
     }
 
-    create(
-        key: string,
-        settings: RateLimiterFactoryCreateSettings,
-    ): IRateLimiter {
+    create(key: string, settings: RateLimiterFactoryCreateSettings): IRateLimiter {
         const {
             errorPolicy = this.#defaultErrorPolicy,
             onlyError = this.#onlyError,

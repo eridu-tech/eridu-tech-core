@@ -35,10 +35,7 @@ export class NoOpPool<TClient> implements IGenericPool<TClient> {
         this.#settings = settings;
     }
 
-    runStream<TValue>(
-        stream: AsyncIterable<TValue>,
-        _client: TClient,
-    ): ReadableStream<TValue> {
+    runStream<TValue>(stream: AsyncIterable<TValue>, _client: TClient): ReadableStream<TValue> {
         return ReadableStream.from(stream);
     }
 
@@ -50,9 +47,7 @@ export class NoOpPool<TClient> implements IGenericPool<TClient> {
         return Promise.resolve();
     }
 
-    async run<TReturn>(
-        fn: Invocable<[client: TClient], Promisable<TReturn>>,
-    ): Promise<TReturn> {
+    async run<TReturn>(fn: Invocable<[client: TClient], Promisable<TReturn>>): Promise<TReturn> {
         return callInvocable(fn, this.#settings.client);
     }
 

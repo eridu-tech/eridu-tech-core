@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, test, vi } from "vitest";
+import { beforeEach, describe, expect, test, vi } from "vite-plus/test";
 
 import {
     BREAKER_POLICIES,
@@ -57,28 +57,22 @@ describe(
             describe("method: runOrFail", () => {
                 describe("CIRCUIT_BREAKER_TRIGGER.BOTH:", () => {
                     test("Should call ICircuitBreakerAdapter.trackFailure when the function throws an error", async () => {
-                        vi.spyOn(adapter, "updateState").mockImplementation(
-                            () =>
-                                Promise.resolve({
-                                    from: CIRCUIT_BREAKER_STATE.CLOSED,
-                                    to: CIRCUIT_BREAKER_STATE.CLOSED,
-                                }),
+                        vi.spyOn(adapter, "updateState").mockImplementation(() =>
+                            Promise.resolve({
+                                from: CIRCUIT_BREAKER_STATE.CLOSED,
+                                to: CIRCUIT_BREAKER_STATE.CLOSED,
+                            }),
                         );
                         const trackFailureSpy = vi
                             .spyOn(adapter, "trackFailure")
                             .mockImplementation(() => Promise.resolve());
 
-                        const circuitBreaker = circuitBreakerFactory.create(
-                            KEY,
-                            {
-                                trigger: CIRCUIT_BREAKER_TRIGGER.BOTH,
-                            },
-                        );
+                        const circuitBreaker = circuitBreakerFactory.create(KEY, {
+                            trigger: CIRCUIT_BREAKER_TRIGGER.BOTH,
+                        });
                         try {
                             await circuitBreaker.runOrFail(() => {
-                                return Promise.reject(
-                                    new UnexpectedErrorA("UNEXPECTED ERROR"),
-                                );
+                                return Promise.reject(new UnexpectedErrorA("UNEXPECTED ERROR"));
                             });
                         } catch (error: unknown) {
                             if (!(error instanceof UnexpectedErrorA)) {
@@ -89,23 +83,19 @@ describe(
                         expect(trackFailureSpy).toHaveBeenCalledOnce();
                     });
                     test("Should call ICircuitBreakerAdapter.trackFailure when the function exceedes the CircuitBreakerFactorySettings.slowCallTime", async () => {
-                        vi.spyOn(adapter, "updateState").mockImplementation(
-                            () =>
-                                Promise.resolve({
-                                    from: CIRCUIT_BREAKER_STATE.CLOSED,
-                                    to: CIRCUIT_BREAKER_STATE.CLOSED,
-                                }),
+                        vi.spyOn(adapter, "updateState").mockImplementation(() =>
+                            Promise.resolve({
+                                from: CIRCUIT_BREAKER_STATE.CLOSED,
+                                to: CIRCUIT_BREAKER_STATE.CLOSED,
+                            }),
                         );
                         const trackFailureSpy = vi
                             .spyOn(adapter, "trackFailure")
                             .mockImplementation(() => Promise.resolve());
 
-                        const circuitBreaker = circuitBreakerFactory.create(
-                            KEY,
-                            {
-                                trigger: CIRCUIT_BREAKER_TRIGGER.BOTH,
-                            },
-                        );
+                        const circuitBreaker = circuitBreakerFactory.create(KEY, {
+                            trigger: CIRCUIT_BREAKER_TRIGGER.BOTH,
+                        });
                         await circuitBreaker.runOrFail(async () => {
                             await delay(slowCallTime.addMilliseconds(10));
                         });
@@ -113,47 +103,39 @@ describe(
                         expect(trackFailureSpy).toHaveBeenCalledOnce();
                     });
                     test("Should call ICircuitBreakerAdapter.trackSuccess when the function does not throw an error and does not exceed the CircuitBreakerFactorySettings.slowCallTime", async () => {
-                        vi.spyOn(adapter, "updateState").mockImplementation(
-                            () =>
-                                Promise.resolve({
-                                    from: CIRCUIT_BREAKER_STATE.CLOSED,
-                                    to: CIRCUIT_BREAKER_STATE.CLOSED,
-                                }),
+                        vi.spyOn(adapter, "updateState").mockImplementation(() =>
+                            Promise.resolve({
+                                from: CIRCUIT_BREAKER_STATE.CLOSED,
+                                to: CIRCUIT_BREAKER_STATE.CLOSED,
+                            }),
                         );
                         const trackSuccessSpy = vi
                             .spyOn(adapter, "trackSuccess")
                             .mockImplementation(() => Promise.resolve());
 
-                        const circuitBreaker = circuitBreakerFactory.create(
-                            KEY,
-                            {
-                                trigger: CIRCUIT_BREAKER_TRIGGER.BOTH,
-                            },
-                        );
+                        const circuitBreaker = circuitBreakerFactory.create(KEY, {
+                            trigger: CIRCUIT_BREAKER_TRIGGER.BOTH,
+                        });
                         await circuitBreaker.runOrFail(async () => {});
 
                         expect(trackSuccessSpy).toHaveBeenCalledOnce();
                     });
                     test("Should not call ICircuitBreakerAdapter.trackFailure when given error doesnt match the error policy", async () => {
-                        vi.spyOn(adapter, "updateState").mockImplementation(
-                            () =>
-                                Promise.resolve({
-                                    from: CIRCUIT_BREAKER_STATE.CLOSED,
-                                    to: CIRCUIT_BREAKER_STATE.CLOSED,
-                                }),
+                        vi.spyOn(adapter, "updateState").mockImplementation(() =>
+                            Promise.resolve({
+                                from: CIRCUIT_BREAKER_STATE.CLOSED,
+                                to: CIRCUIT_BREAKER_STATE.CLOSED,
+                            }),
                         );
 
                         const trackFailureSpy = vi
                             .spyOn(adapter, "trackFailure")
                             .mockImplementation(() => Promise.resolve());
 
-                        const circuitBreaker = circuitBreakerFactory.create(
-                            KEY,
-                            {
-                                trigger: CIRCUIT_BREAKER_TRIGGER.BOTH,
-                                errorPolicy: UnexpectedErrorA,
-                            },
-                        );
+                        const circuitBreaker = circuitBreakerFactory.create(KEY, {
+                            trigger: CIRCUIT_BREAKER_TRIGGER.BOTH,
+                            errorPolicy: UnexpectedErrorA,
+                        });
                         try {
                             await circuitBreaker.runOrFail(() => {
                                 return Promise.reject(new UnexpectedErrorB());
@@ -167,84 +149,62 @@ describe(
                         expect(trackFailureSpy).not.toHaveBeenCalled();
                     });
                     test("Should throw OpenCircuitBreakerError when in OpenedState", async () => {
-                        vi.spyOn(adapter, "updateState").mockImplementation(
-                            () =>
-                                Promise.resolve({
-                                    from: CIRCUIT_BREAKER_STATE.CLOSED,
-                                    to: CIRCUIT_BREAKER_STATE.OPEN,
-                                }),
+                        vi.spyOn(adapter, "updateState").mockImplementation(() =>
+                            Promise.resolve({
+                                from: CIRCUIT_BREAKER_STATE.CLOSED,
+                                to: CIRCUIT_BREAKER_STATE.OPEN,
+                            }),
                         );
-                        vi.spyOn(adapter, "trackFailure").mockImplementation(
-                            () => Promise.resolve(),
+                        vi.spyOn(adapter, "trackFailure").mockImplementation(() =>
+                            Promise.resolve(),
                         );
 
-                        const circuitBreaker = circuitBreakerFactory.create(
-                            KEY,
-                            {
-                                trigger: CIRCUIT_BREAKER_TRIGGER.BOTH,
-                            },
-                        );
-                        const promise = circuitBreaker.runOrFail(() => {
-                            return Promise.reject(
-                                new UnexpectedErrorA("UNEXPECTED ERROR"),
-                            );
+                        const circuitBreaker = circuitBreakerFactory.create(KEY, {
+                            trigger: CIRCUIT_BREAKER_TRIGGER.BOTH,
                         });
-                        await expect(promise).rejects.toThrow(
-                            OpenCircuitBreakerError,
-                        );
+                        const promise = circuitBreaker.runOrFail(() => {
+                            return Promise.reject(new UnexpectedErrorA("UNEXPECTED ERROR"));
+                        });
+                        await expect(promise).rejects.toThrow(OpenCircuitBreakerError);
                     });
                     test("Should throw IsolatedCircuitBreakerError when in IsolatedState", async () => {
-                        vi.spyOn(adapter, "updateState").mockImplementation(
-                            () =>
-                                Promise.resolve({
-                                    from: CIRCUIT_BREAKER_STATE.CLOSED,
-                                    to: CIRCUIT_BREAKER_STATE.ISOLATED,
-                                }),
+                        vi.spyOn(adapter, "updateState").mockImplementation(() =>
+                            Promise.resolve({
+                                from: CIRCUIT_BREAKER_STATE.CLOSED,
+                                to: CIRCUIT_BREAKER_STATE.ISOLATED,
+                            }),
                         );
-                        vi.spyOn(adapter, "trackFailure").mockImplementation(
-                            () => Promise.resolve(),
+                        vi.spyOn(adapter, "trackFailure").mockImplementation(() =>
+                            Promise.resolve(),
                         );
 
-                        const circuitBreaker = circuitBreakerFactory.create(
-                            KEY,
-                            {
-                                trigger: CIRCUIT_BREAKER_TRIGGER.BOTH,
-                            },
-                        );
-                        const promise = circuitBreaker.runOrFail(() => {
-                            return Promise.reject(
-                                new UnexpectedErrorA("UNEXPECTED ERROR"),
-                            );
+                        const circuitBreaker = circuitBreakerFactory.create(KEY, {
+                            trigger: CIRCUIT_BREAKER_TRIGGER.BOTH,
                         });
-                        await expect(promise).rejects.toThrow(
-                            IsolatedCircuitBreakerError,
-                        );
+                        const promise = circuitBreaker.runOrFail(() => {
+                            return Promise.reject(new UnexpectedErrorA("UNEXPECTED ERROR"));
+                        });
+                        await expect(promise).rejects.toThrow(IsolatedCircuitBreakerError);
                     });
                 });
                 describe("CIRCUIT_BREAKER_TRIGGER.ONLY_ERROR:", () => {
                     test("Should call ICircuitBreakerAdapter.trackFailure when the function throws an error", async () => {
-                        vi.spyOn(adapter, "updateState").mockImplementation(
-                            () =>
-                                Promise.resolve({
-                                    from: CIRCUIT_BREAKER_STATE.CLOSED,
-                                    to: CIRCUIT_BREAKER_STATE.CLOSED,
-                                }),
+                        vi.spyOn(adapter, "updateState").mockImplementation(() =>
+                            Promise.resolve({
+                                from: CIRCUIT_BREAKER_STATE.CLOSED,
+                                to: CIRCUIT_BREAKER_STATE.CLOSED,
+                            }),
                         );
                         const trackFailureSpy = vi
                             .spyOn(adapter, "trackFailure")
                             .mockImplementation(() => Promise.resolve());
 
-                        const circuitBreaker = circuitBreakerFactory.create(
-                            KEY,
-                            {
-                                trigger: CIRCUIT_BREAKER_TRIGGER.ONLY_ERROR,
-                            },
-                        );
+                        const circuitBreaker = circuitBreakerFactory.create(KEY, {
+                            trigger: CIRCUIT_BREAKER_TRIGGER.ONLY_ERROR,
+                        });
                         try {
                             await circuitBreaker.runOrFail(() => {
-                                return Promise.reject(
-                                    new UnexpectedErrorA("UNEXPECTED ERROR"),
-                                );
+                                return Promise.reject(new UnexpectedErrorA("UNEXPECTED ERROR"));
                             });
                         } catch (error: unknown) {
                             if (!(error instanceof UnexpectedErrorA)) {
@@ -255,26 +215,22 @@ describe(
                         expect(trackFailureSpy).toHaveBeenCalledOnce();
                     });
                     test("Should not call ICircuitBreakerAdapter.trackFailure when the function exceedes the CircuitBreakerFactorySettings.slowCallTime", async () => {
-                        vi.spyOn(adapter, "updateState").mockImplementation(
-                            () =>
-                                Promise.resolve({
-                                    from: CIRCUIT_BREAKER_STATE.CLOSED,
-                                    to: CIRCUIT_BREAKER_STATE.CLOSED,
-                                }),
+                        vi.spyOn(adapter, "updateState").mockImplementation(() =>
+                            Promise.resolve({
+                                from: CIRCUIT_BREAKER_STATE.CLOSED,
+                                to: CIRCUIT_BREAKER_STATE.CLOSED,
+                            }),
                         );
-                        vi.spyOn(adapter, "trackSuccess").mockImplementation(
-                            () => Promise.resolve(),
+                        vi.spyOn(adapter, "trackSuccess").mockImplementation(() =>
+                            Promise.resolve(),
                         );
                         const trackFailureSpy = vi
                             .spyOn(adapter, "trackFailure")
                             .mockImplementation(() => Promise.resolve());
 
-                        const circuitBreaker = circuitBreakerFactory.create(
-                            KEY,
-                            {
-                                trigger: CIRCUIT_BREAKER_TRIGGER.ONLY_ERROR,
-                            },
-                        );
+                        const circuitBreaker = circuitBreakerFactory.create(KEY, {
+                            trigger: CIRCUIT_BREAKER_TRIGGER.ONLY_ERROR,
+                        });
                         await circuitBreaker.runOrFail(async () => {
                             await delay(slowCallTime.addMilliseconds(10));
                         });
@@ -282,26 +238,22 @@ describe(
                         expect(trackFailureSpy).not.toHaveBeenCalled();
                     });
                     test("Should call ICircuitBreakerAdapter.trackSuccess when the function exceedes the CircuitBreakerFactorySettings.slowCallTime", async () => {
-                        vi.spyOn(adapter, "updateState").mockImplementation(
-                            () =>
-                                Promise.resolve({
-                                    from: CIRCUIT_BREAKER_STATE.CLOSED,
-                                    to: CIRCUIT_BREAKER_STATE.CLOSED,
-                                }),
+                        vi.spyOn(adapter, "updateState").mockImplementation(() =>
+                            Promise.resolve({
+                                from: CIRCUIT_BREAKER_STATE.CLOSED,
+                                to: CIRCUIT_BREAKER_STATE.CLOSED,
+                            }),
                         );
-                        vi.spyOn(adapter, "trackSuccess").mockImplementation(
-                            () => Promise.resolve(),
+                        vi.spyOn(adapter, "trackSuccess").mockImplementation(() =>
+                            Promise.resolve(),
                         );
                         const trackSuccessSpy = vi
                             .spyOn(adapter, "trackSuccess")
                             .mockImplementation(() => Promise.resolve());
 
-                        const circuitBreaker = circuitBreakerFactory.create(
-                            KEY,
-                            {
-                                trigger: CIRCUIT_BREAKER_TRIGGER.ONLY_ERROR,
-                            },
-                        );
+                        const circuitBreaker = circuitBreakerFactory.create(KEY, {
+                            trigger: CIRCUIT_BREAKER_TRIGGER.ONLY_ERROR,
+                        });
                         await circuitBreaker.runOrFail(async () => {
                             await delay(slowCallTime.addMilliseconds(10));
                         });
@@ -309,47 +261,39 @@ describe(
                         expect(trackSuccessSpy).toHaveBeenCalled();
                     });
                     test("Should call ICircuitBreakerAdapter.trackSuccess when the function does not throw an error", async () => {
-                        vi.spyOn(adapter, "updateState").mockImplementation(
-                            () =>
-                                Promise.resolve({
-                                    from: CIRCUIT_BREAKER_STATE.CLOSED,
-                                    to: CIRCUIT_BREAKER_STATE.CLOSED,
-                                }),
+                        vi.spyOn(adapter, "updateState").mockImplementation(() =>
+                            Promise.resolve({
+                                from: CIRCUIT_BREAKER_STATE.CLOSED,
+                                to: CIRCUIT_BREAKER_STATE.CLOSED,
+                            }),
                         );
                         const trackSuccessSpy = vi
                             .spyOn(adapter, "trackSuccess")
                             .mockImplementation(() => Promise.resolve());
 
-                        const circuitBreaker = circuitBreakerFactory.create(
-                            KEY,
-                            {
-                                trigger: CIRCUIT_BREAKER_TRIGGER.ONLY_ERROR,
-                            },
-                        );
+                        const circuitBreaker = circuitBreakerFactory.create(KEY, {
+                            trigger: CIRCUIT_BREAKER_TRIGGER.ONLY_ERROR,
+                        });
                         await circuitBreaker.runOrFail(async () => {});
 
                         expect(trackSuccessSpy).toHaveBeenCalledOnce();
                     });
                     test("Should not call ICircuitBreakerAdapter.trackFailure when given error doesnt match the error policy", async () => {
-                        vi.spyOn(adapter, "updateState").mockImplementation(
-                            () =>
-                                Promise.resolve({
-                                    from: CIRCUIT_BREAKER_STATE.CLOSED,
-                                    to: CIRCUIT_BREAKER_STATE.CLOSED,
-                                }),
+                        vi.spyOn(adapter, "updateState").mockImplementation(() =>
+                            Promise.resolve({
+                                from: CIRCUIT_BREAKER_STATE.CLOSED,
+                                to: CIRCUIT_BREAKER_STATE.CLOSED,
+                            }),
                         );
 
                         const trackFailureSpy = vi
                             .spyOn(adapter, "trackFailure")
                             .mockImplementation(() => Promise.resolve());
 
-                        const circuitBreaker = circuitBreakerFactory.create(
-                            KEY,
-                            {
-                                trigger: CIRCUIT_BREAKER_TRIGGER.ONLY_ERROR,
-                                errorPolicy: UnexpectedErrorA,
-                            },
-                        );
+                        const circuitBreaker = circuitBreakerFactory.create(KEY, {
+                            trigger: CIRCUIT_BREAKER_TRIGGER.ONLY_ERROR,
+                            errorPolicy: UnexpectedErrorA,
+                        });
                         try {
                             await circuitBreaker.runOrFail(() => {
                                 return Promise.reject(new UnexpectedErrorB());
@@ -363,84 +307,62 @@ describe(
                         expect(trackFailureSpy).not.toHaveBeenCalled();
                     });
                     test("Should throw OpenCircuitBreakerError when in OpenedState", async () => {
-                        vi.spyOn(adapter, "updateState").mockImplementation(
-                            () =>
-                                Promise.resolve({
-                                    from: CIRCUIT_BREAKER_STATE.CLOSED,
-                                    to: CIRCUIT_BREAKER_STATE.OPEN,
-                                }),
+                        vi.spyOn(adapter, "updateState").mockImplementation(() =>
+                            Promise.resolve({
+                                from: CIRCUIT_BREAKER_STATE.CLOSED,
+                                to: CIRCUIT_BREAKER_STATE.OPEN,
+                            }),
                         );
-                        vi.spyOn(adapter, "trackFailure").mockImplementation(
-                            () => Promise.resolve(),
+                        vi.spyOn(adapter, "trackFailure").mockImplementation(() =>
+                            Promise.resolve(),
                         );
 
-                        const circuitBreaker = circuitBreakerFactory.create(
-                            KEY,
-                            {
-                                trigger: CIRCUIT_BREAKER_TRIGGER.ONLY_ERROR,
-                            },
-                        );
-                        const promise = circuitBreaker.runOrFail(() => {
-                            return Promise.reject(
-                                new UnexpectedErrorA("UNEXPECTED ERROR"),
-                            );
+                        const circuitBreaker = circuitBreakerFactory.create(KEY, {
+                            trigger: CIRCUIT_BREAKER_TRIGGER.ONLY_ERROR,
                         });
-                        await expect(promise).rejects.toThrow(
-                            OpenCircuitBreakerError,
-                        );
+                        const promise = circuitBreaker.runOrFail(() => {
+                            return Promise.reject(new UnexpectedErrorA("UNEXPECTED ERROR"));
+                        });
+                        await expect(promise).rejects.toThrow(OpenCircuitBreakerError);
                     });
                     test("Should throw IsolatedCircuitBreakerError when in IsolatedState", async () => {
-                        vi.spyOn(adapter, "updateState").mockImplementation(
-                            () =>
-                                Promise.resolve({
-                                    from: CIRCUIT_BREAKER_STATE.CLOSED,
-                                    to: CIRCUIT_BREAKER_STATE.ISOLATED,
-                                }),
+                        vi.spyOn(adapter, "updateState").mockImplementation(() =>
+                            Promise.resolve({
+                                from: CIRCUIT_BREAKER_STATE.CLOSED,
+                                to: CIRCUIT_BREAKER_STATE.ISOLATED,
+                            }),
                         );
-                        vi.spyOn(adapter, "trackFailure").mockImplementation(
-                            () => Promise.resolve(),
+                        vi.spyOn(adapter, "trackFailure").mockImplementation(() =>
+                            Promise.resolve(),
                         );
 
-                        const circuitBreaker = circuitBreakerFactory.create(
-                            KEY,
-                            {
-                                trigger: CIRCUIT_BREAKER_TRIGGER.ONLY_ERROR,
-                            },
-                        );
-                        const promise = circuitBreaker.runOrFail(() => {
-                            return Promise.reject(
-                                new UnexpectedErrorA("UNEXPECTED ERROR"),
-                            );
+                        const circuitBreaker = circuitBreakerFactory.create(KEY, {
+                            trigger: CIRCUIT_BREAKER_TRIGGER.ONLY_ERROR,
                         });
-                        await expect(promise).rejects.toThrow(
-                            IsolatedCircuitBreakerError,
-                        );
+                        const promise = circuitBreaker.runOrFail(() => {
+                            return Promise.reject(new UnexpectedErrorA("UNEXPECTED ERROR"));
+                        });
+                        await expect(promise).rejects.toThrow(IsolatedCircuitBreakerError);
                     });
                 });
                 describe("CIRCUIT_BREAKER_TRIGGER.ONLY_SLOW_CALL:", () => {
                     test("Should not call ICircuitBreakerAdapter.trackFailure when the function throws an error", async () => {
-                        vi.spyOn(adapter, "updateState").mockImplementation(
-                            () =>
-                                Promise.resolve({
-                                    from: CIRCUIT_BREAKER_STATE.CLOSED,
-                                    to: CIRCUIT_BREAKER_STATE.CLOSED,
-                                }),
+                        vi.spyOn(adapter, "updateState").mockImplementation(() =>
+                            Promise.resolve({
+                                from: CIRCUIT_BREAKER_STATE.CLOSED,
+                                to: CIRCUIT_BREAKER_STATE.CLOSED,
+                            }),
                         );
                         const trackFailureSpy = vi
                             .spyOn(adapter, "trackFailure")
                             .mockImplementation(() => Promise.resolve());
 
-                        const circuitBreaker = circuitBreakerFactory.create(
-                            KEY,
-                            {
-                                trigger: CIRCUIT_BREAKER_TRIGGER.ONLY_SLOW_CALL,
-                            },
-                        );
+                        const circuitBreaker = circuitBreakerFactory.create(KEY, {
+                            trigger: CIRCUIT_BREAKER_TRIGGER.ONLY_SLOW_CALL,
+                        });
                         try {
                             await circuitBreaker.runOrFail(() => {
-                                return Promise.reject(
-                                    new UnexpectedErrorA("UNEXPECTED ERROR"),
-                                );
+                                return Promise.reject(new UnexpectedErrorA("UNEXPECTED ERROR"));
                             });
                         } catch (error: unknown) {
                             if (!(error instanceof UnexpectedErrorA)) {
@@ -451,23 +373,19 @@ describe(
                         expect(trackFailureSpy).not.toHaveBeenCalled();
                     });
                     test("Should call ICircuitBreakerAdapter.trackFailure when the function exceedes the CircuitBreakerFactorySettings.slowCallTime", async () => {
-                        vi.spyOn(adapter, "updateState").mockImplementation(
-                            () =>
-                                Promise.resolve({
-                                    from: CIRCUIT_BREAKER_STATE.CLOSED,
-                                    to: CIRCUIT_BREAKER_STATE.CLOSED,
-                                }),
+                        vi.spyOn(adapter, "updateState").mockImplementation(() =>
+                            Promise.resolve({
+                                from: CIRCUIT_BREAKER_STATE.CLOSED,
+                                to: CIRCUIT_BREAKER_STATE.CLOSED,
+                            }),
                         );
                         const trackFailureSpy = vi
                             .spyOn(adapter, "trackFailure")
                             .mockImplementation(() => Promise.resolve());
 
-                        const circuitBreaker = circuitBreakerFactory.create(
-                            KEY,
-                            {
-                                trigger: CIRCUIT_BREAKER_TRIGGER.ONLY_SLOW_CALL,
-                            },
-                        );
+                        const circuitBreaker = circuitBreakerFactory.create(KEY, {
+                            trigger: CIRCUIT_BREAKER_TRIGGER.ONLY_SLOW_CALL,
+                        });
                         await circuitBreaker.runOrFail(async () => {
                             await delay(slowCallTime.addMilliseconds(10));
                         });
@@ -475,47 +393,39 @@ describe(
                         expect(trackFailureSpy).toHaveBeenCalledOnce();
                     });
                     test("Should call ICircuitBreakerAdapter.trackSuccess when does not exceed the CircuitBreakerFactorySettings.slowCallTime", async () => {
-                        vi.spyOn(adapter, "updateState").mockImplementation(
-                            () =>
-                                Promise.resolve({
-                                    from: CIRCUIT_BREAKER_STATE.CLOSED,
-                                    to: CIRCUIT_BREAKER_STATE.CLOSED,
-                                }),
+                        vi.spyOn(adapter, "updateState").mockImplementation(() =>
+                            Promise.resolve({
+                                from: CIRCUIT_BREAKER_STATE.CLOSED,
+                                to: CIRCUIT_BREAKER_STATE.CLOSED,
+                            }),
                         );
                         const trackSuccessSpy = vi
                             .spyOn(adapter, "trackSuccess")
                             .mockImplementation(() => Promise.resolve());
 
-                        const circuitBreaker = circuitBreakerFactory.create(
-                            KEY,
-                            {
-                                trigger: CIRCUIT_BREAKER_TRIGGER.ONLY_SLOW_CALL,
-                            },
-                        );
+                        const circuitBreaker = circuitBreakerFactory.create(KEY, {
+                            trigger: CIRCUIT_BREAKER_TRIGGER.ONLY_SLOW_CALL,
+                        });
                         await circuitBreaker.runOrFail(async () => {});
 
                         expect(trackSuccessSpy).toHaveBeenCalledOnce();
                     });
                     test("Should not call ICircuitBreakerAdapter.trackFailure when given error doesnt match the error policy", async () => {
-                        vi.spyOn(adapter, "updateState").mockImplementation(
-                            () =>
-                                Promise.resolve({
-                                    from: CIRCUIT_BREAKER_STATE.CLOSED,
-                                    to: CIRCUIT_BREAKER_STATE.CLOSED,
-                                }),
+                        vi.spyOn(adapter, "updateState").mockImplementation(() =>
+                            Promise.resolve({
+                                from: CIRCUIT_BREAKER_STATE.CLOSED,
+                                to: CIRCUIT_BREAKER_STATE.CLOSED,
+                            }),
                         );
 
                         const trackFailureSpy = vi
                             .spyOn(adapter, "trackFailure")
                             .mockImplementation(() => Promise.resolve());
 
-                        const circuitBreaker = circuitBreakerFactory.create(
-                            KEY,
-                            {
-                                trigger: CIRCUIT_BREAKER_TRIGGER.ONLY_SLOW_CALL,
-                                errorPolicy: UnexpectedErrorA,
-                            },
-                        );
+                        const circuitBreaker = circuitBreakerFactory.create(KEY, {
+                            trigger: CIRCUIT_BREAKER_TRIGGER.ONLY_SLOW_CALL,
+                            errorPolicy: UnexpectedErrorA,
+                        });
                         try {
                             await circuitBreaker.runOrFail(() => {
                                 return Promise.reject(new UnexpectedErrorB());
@@ -529,58 +439,42 @@ describe(
                         expect(trackFailureSpy).not.toHaveBeenCalled();
                     });
                     test("Should throw OpenCircuitBreakerError when in OpenedState", async () => {
-                        vi.spyOn(adapter, "updateState").mockImplementation(
-                            () =>
-                                Promise.resolve({
-                                    from: CIRCUIT_BREAKER_STATE.CLOSED,
-                                    to: CIRCUIT_BREAKER_STATE.OPEN,
-                                }),
+                        vi.spyOn(adapter, "updateState").mockImplementation(() =>
+                            Promise.resolve({
+                                from: CIRCUIT_BREAKER_STATE.CLOSED,
+                                to: CIRCUIT_BREAKER_STATE.OPEN,
+                            }),
                         );
-                        vi.spyOn(adapter, "trackFailure").mockImplementation(
-                            () => Promise.resolve(),
+                        vi.spyOn(adapter, "trackFailure").mockImplementation(() =>
+                            Promise.resolve(),
                         );
 
-                        const circuitBreaker = circuitBreakerFactory.create(
-                            KEY,
-                            {
-                                trigger: CIRCUIT_BREAKER_TRIGGER.ONLY_SLOW_CALL,
-                            },
-                        );
-                        const promise = circuitBreaker.runOrFail(() => {
-                            return Promise.reject(
-                                new UnexpectedErrorA("UNEXPECTED ERROR"),
-                            );
+                        const circuitBreaker = circuitBreakerFactory.create(KEY, {
+                            trigger: CIRCUIT_BREAKER_TRIGGER.ONLY_SLOW_CALL,
                         });
-                        await expect(promise).rejects.toThrow(
-                            OpenCircuitBreakerError,
-                        );
+                        const promise = circuitBreaker.runOrFail(() => {
+                            return Promise.reject(new UnexpectedErrorA("UNEXPECTED ERROR"));
+                        });
+                        await expect(promise).rejects.toThrow(OpenCircuitBreakerError);
                     });
                     test("Should throw IsolatedCircuitBreakerError when in IsolatedState", async () => {
-                        vi.spyOn(adapter, "updateState").mockImplementation(
-                            () =>
-                                Promise.resolve({
-                                    from: CIRCUIT_BREAKER_STATE.CLOSED,
-                                    to: CIRCUIT_BREAKER_STATE.ISOLATED,
-                                }),
+                        vi.spyOn(adapter, "updateState").mockImplementation(() =>
+                            Promise.resolve({
+                                from: CIRCUIT_BREAKER_STATE.CLOSED,
+                                to: CIRCUIT_BREAKER_STATE.ISOLATED,
+                            }),
                         );
-                        vi.spyOn(adapter, "trackFailure").mockImplementation(
-                            () => Promise.resolve(),
+                        vi.spyOn(adapter, "trackFailure").mockImplementation(() =>
+                            Promise.resolve(),
                         );
 
-                        const circuitBreaker = circuitBreakerFactory.create(
-                            KEY,
-                            {
-                                trigger: CIRCUIT_BREAKER_TRIGGER.ONLY_SLOW_CALL,
-                            },
-                        );
-                        const promise = circuitBreaker.runOrFail(() => {
-                            return Promise.reject(
-                                new UnexpectedErrorA("UNEXPECTED ERROR"),
-                            );
+                        const circuitBreaker = circuitBreakerFactory.create(KEY, {
+                            trigger: CIRCUIT_BREAKER_TRIGGER.ONLY_SLOW_CALL,
                         });
-                        await expect(promise).rejects.toThrow(
-                            IsolatedCircuitBreakerError,
-                        );
+                        const promise = circuitBreaker.runOrFail(() => {
+                            return Promise.reject(new UnexpectedErrorA("UNEXPECTED ERROR"));
+                        });
+                        await expect(promise).rejects.toThrow(IsolatedCircuitBreakerError);
                     });
                 });
             });
@@ -623,9 +517,7 @@ describe(
                     getState(key: string): Promise<CircuitBreakerState> {
                         return this.#adapter_.getState(key);
                     }
-                    updateState(
-                        key: string,
-                    ): Promise<CircuitBreakerStateTransition> {
+                    updateState(key: string): Promise<CircuitBreakerStateTransition> {
                         return this.#adapter_.updateState(key);
                     }
                     isolate(key: string): Promise<void> {
@@ -667,9 +559,7 @@ describe(
 
                 try {
                     await circuitBreaker1.runOrFail(() => {
-                        return Promise.reject(
-                            new UnexpectedErrorA("Unexpected error"),
-                        );
+                        return Promise.reject(new UnexpectedErrorA("Unexpected error"));
                     });
                 } catch (error: unknown) {
                     if (!(error instanceof UnexpectedErrorA)) {
@@ -687,10 +577,9 @@ describe(
                 circuitBreakerFactory2.init();
                 const circuitBreaker2 = circuitBreakerFactory2.create(key);
 
-                const deserializedCircuitBreaker2 =
-                    serde.deserialize<ICircuitBreaker>(
-                        serde.serialize(circuitBreaker2),
-                    );
+                const deserializedCircuitBreaker2 = serde.deserialize<ICircuitBreaker>(
+                    serde.serialize(circuitBreaker2),
+                );
                 const handler = vi.fn();
                 await deserializedCircuitBreaker2.runOrFail(handler);
                 expect(handler).toHaveBeenCalledOnce();
@@ -717,9 +606,7 @@ describe(
 
                 try {
                     await circuitBreaker1.runOrFail(() => {
-                        return Promise.reject(
-                            new UnexpectedErrorA("Unexpected error"),
-                        );
+                        return Promise.reject(new UnexpectedErrorA("Unexpected error"));
                     });
                 } catch (error: unknown) {
                     if (!(error instanceof UnexpectedErrorA)) {
@@ -738,10 +625,9 @@ describe(
                 circuitBreakerFactory2.init();
                 const circuitBreaker2 = circuitBreakerFactory2.create(key);
 
-                const deserializedCircuitBreaker2 =
-                    serde.deserialize<ICircuitBreaker>(
-                        serde.serialize(circuitBreaker2),
-                    );
+                const deserializedCircuitBreaker2 = serde.deserialize<ICircuitBreaker>(
+                    serde.serialize(circuitBreaker2),
+                );
                 const handler = vi.fn();
                 await deserializedCircuitBreaker2.runOrFail(handler);
                 expect(handler).toHaveBeenCalledOnce();
@@ -757,36 +643,28 @@ describe(
 
             test("Should preserve the key of a wrapped circuit breaker", async () => {
                 const circuitBreaker = circuitBreakerFactory.create(KEY);
-                const wrappedCircuitBreaker = withPlugin(
-                    circuitBreaker,
-                    createPlugin(),
+                const wrappedCircuitBreaker = withPlugin(circuitBreaker, createPlugin());
+
+                const deserializedCircuitBreaker = suiteSerde.deserialize<ICircuitBreaker>(
+                    suiteSerde.serialize(wrappedCircuitBreaker),
                 );
 
-                const deserializedCircuitBreaker =
-                    suiteSerde.deserialize<ICircuitBreaker>(
-                        suiteSerde.serialize(wrappedCircuitBreaker),
-                    );
-
                 expect(deserializedCircuitBreaker.key).toBe(KEY);
-                await expect(
-                    deserializedCircuitBreaker.getState(),
-                ).resolves.toBe(CIRCUIT_BREAKER_STATE.CLOSED);
+                await expect(deserializedCircuitBreaker.getState()).resolves.toBe(
+                    CIRCUIT_BREAKER_STATE.CLOSED,
+                );
             });
             test("Should serialize a wrapped circuit breaker with an enhanced method and keep it operational", async () => {
                 const circuitBreaker = circuitBreakerFactory.create(KEY);
-                const wrappedCircuitBreaker = withPlugin(
-                    circuitBreaker,
-                    createPlugin(),
-                );
+                const wrappedCircuitBreaker = withPlugin(circuitBreaker, createPlugin());
 
                 const handler = vi.fn();
                 await wrappedCircuitBreaker.runOrFail(handler);
                 expect(handler).toHaveBeenCalledOnce();
 
-                const deserializedCircuitBreaker =
-                    suiteSerde.deserialize<ICircuitBreaker>(
-                        suiteSerde.serialize(wrappedCircuitBreaker),
-                    );
+                const deserializedCircuitBreaker = suiteSerde.deserialize<ICircuitBreaker>(
+                    suiteSerde.serialize(wrappedCircuitBreaker),
+                );
                 const deserializedHandler = vi.fn();
                 await deserializedCircuitBreaker.runOrFail(deserializedHandler);
                 expect(deserializedHandler).toHaveBeenCalledOnce();
@@ -801,15 +679,11 @@ describe(
                 customCircuitBreakerFactory.init();
 
                 const circuitBreaker = customCircuitBreakerFactory.create(KEY);
-                const wrappedCircuitBreaker = withPlugin(
-                    circuitBreaker,
-                    createPlugin(),
-                );
+                const wrappedCircuitBreaker = withPlugin(circuitBreaker, createPlugin());
 
-                const deserializedCircuitBreaker =
-                    suiteSerde.deserialize<ICircuitBreaker>(
-                        suiteSerde.serialize(wrappedCircuitBreaker),
-                    );
+                const deserializedCircuitBreaker = suiteSerde.deserialize<ICircuitBreaker>(
+                    suiteSerde.serialize(wrappedCircuitBreaker),
+                );
 
                 expect(deserializedCircuitBreaker.key).toBe(KEY);
             });
@@ -825,72 +699,40 @@ describe(
                         getState: vi.fn().mockRejectedValue(unexpectedError),
                         updateState: vi.fn().mockRejectedValue(unexpectedError),
                         isolate: vi.fn().mockRejectedValue(unexpectedError),
-                        trackFailure: vi
-                            .fn()
-                            .mockRejectedValue(unexpectedError),
-                        trackSuccess: vi
-                            .fn()
-                            .mockRejectedValue(unexpectedError),
+                        trackFailure: vi.fn().mockRejectedValue(unexpectedError),
+                        trackSuccess: vi.fn().mockRejectedValue(unexpectedError),
                         reset: vi.fn().mockRejectedValue(unexpectedError),
-                        removeByPrefix: vi
-                            .fn()
-                            .mockRejectedValue(unexpectedError),
+                        removeByPrefix: vi.fn().mockRejectedValue(unexpectedError),
                     },
                 });
                 failingCircuitBreakerFactory.init();
             });
 
             test("Should reject with UnableToGetStateCircuitBreakerError when adapter getState fails", async () => {
-                const promise = failingCircuitBreakerFactory
-                    .create("a")
-                    .getState();
+                const promise = failingCircuitBreakerFactory.create("a").getState();
 
-                await expect(promise).rejects.toThrow(
-                    UnableToGetStateCircuitBreakerError,
-                );
-                await expect(promise).rejects.toHaveProperty(
-                    "cause",
-                    unexpectedError,
-                );
+                await expect(promise).rejects.toThrow(UnableToGetStateCircuitBreakerError);
+                await expect(promise).rejects.toHaveProperty("cause", unexpectedError);
             });
             test("Should reject with UnableToUpdateStateCircuitBreakerError when adapter updateState fails", async () => {
                 const promise = failingCircuitBreakerFactory
                     .create("a")
                     .runOrFail(() => Promise.resolve());
 
-                await expect(promise).rejects.toThrow(
-                    UnableToUpdateStateCircuitBreakerError,
-                );
-                await expect(promise).rejects.toHaveProperty(
-                    "cause",
-                    unexpectedError,
-                );
+                await expect(promise).rejects.toThrow(UnableToUpdateStateCircuitBreakerError);
+                await expect(promise).rejects.toHaveProperty("cause", unexpectedError);
             });
             test("Should reject with UnableToIsolateCircuitBreakerError when adapter isolate fails", async () => {
-                const promise = failingCircuitBreakerFactory
-                    .create("a")
-                    .isolate();
+                const promise = failingCircuitBreakerFactory.create("a").isolate();
 
-                await expect(promise).rejects.toThrow(
-                    UnableToIsolateCircuitBreakerError,
-                );
-                await expect(promise).rejects.toHaveProperty(
-                    "cause",
-                    unexpectedError,
-                );
+                await expect(promise).rejects.toThrow(UnableToIsolateCircuitBreakerError);
+                await expect(promise).rejects.toHaveProperty("cause", unexpectedError);
             });
             test("Should reject with UnableToResetCircuitBreakerError when adapter reset fails", async () => {
-                const promise = failingCircuitBreakerFactory
-                    .create("a")
-                    .reset();
+                const promise = failingCircuitBreakerFactory.create("a").reset();
 
-                await expect(promise).rejects.toThrow(
-                    UnableToResetCircuitBreakerError,
-                );
-                await expect(promise).rejects.toHaveProperty(
-                    "cause",
-                    unexpectedError,
-                );
+                await expect(promise).rejects.toThrow(UnableToResetCircuitBreakerError);
+                await expect(promise).rejects.toHaveProperty("cause", unexpectedError);
             });
         });
     },

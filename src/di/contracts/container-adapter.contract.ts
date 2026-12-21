@@ -2,7 +2,7 @@
  * @module DI
  */
 
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
+// oxlint-disable-next-line @typescript-eslint/no-unused-vars
 import { ValidationDiError } from "@/di/contracts/container.errors.js";
 
 import type {
@@ -11,10 +11,7 @@ import type {
     ServiceFactory,
     ToTokenDeps,
 } from "@/di/contracts/container.contract.js";
-import type {
-    IDeinitizable,
-    IInitizable,
-} from "@/utilities/_module-exports.js";
+import type { IDeinitizable, IInitizable } from "@/utilities/_module-exports.js";
 
 /**
  * Resolves services from the container.
@@ -44,10 +41,7 @@ export type IServiceResolverAdapter = {
  * IMPORT_PATH: `"eridu-tech/di/contracts"`
  * @group Contracts
  */
-export type RegisterFactoryAdapterSettings<
-    TService = unknown,
-    TDeps extends Deps = Deps,
-> = {
+export type RegisterFactoryAdapterSettings<TService = unknown, TDeps extends Deps = Deps> = {
     /**
      * The service token.
      */

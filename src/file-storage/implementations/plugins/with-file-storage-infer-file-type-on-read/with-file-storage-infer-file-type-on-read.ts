@@ -45,9 +45,7 @@ export function withFileStorageInferFileTypeOnRead(): PluginFn<IFileStorageAdapt
             if (stream === null) {
                 return metadata;
             }
-            const result = await fileTypeFromStream(
-                ReadableStream.from(stream),
-            );
+            const result = await fileTypeFromStream(ReadableStream.from(stream));
             if (result === undefined) {
                 return {
                     ...metadata,

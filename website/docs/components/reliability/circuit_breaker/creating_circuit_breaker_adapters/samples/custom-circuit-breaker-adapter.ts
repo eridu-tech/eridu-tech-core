@@ -9,9 +9,7 @@ export class MyCircuitBreakerAdapter implements ICircuitBreakerAdapter {
     private readonly states = new Map<string, CircuitBreakerState>();
 
     getState(key: string): Promise<CircuitBreakerState> {
-        return Promise.resolve(
-            this.states.get(key) ?? CIRCUIT_BREAKER_STATE.CLOSED,
-        );
+        return Promise.resolve(this.states.get(key) ?? CIRCUIT_BREAKER_STATE.CLOSED);
     }
 
     updateState(key: string): Promise<CircuitBreakerStateTransition> {

@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, test } from "vitest";
+import { beforeEach, describe, expect, test } from "vite-plus/test";
 
 import { EagerContainerAdapter } from "@/di/implementations/adapters/eager-container-adapter/_module-exports.js";
 import { Container } from "@/di/implementations/derivables/_module-exports.js";
@@ -20,18 +20,14 @@ describe(
         });
 
         test("Should register and resolve a no-op shared lock adapter", async () => {
-            const { noOpSharedLock } = container.registerProvider(
-                noOpSharedLockProvider(),
-            );
+            const { noOpSharedLock } = container.registerProvider(noOpSharedLockProvider());
 
             await container.init();
 
             const adapter = container.resolveOrFail(noOpSharedLock);
 
             expect(adapter).toBeInstanceOf(NoOpSharedLockAdapter);
-            expect(await adapter.acquireWriter("key", "lockId", null)).toBe(
-                true,
-            );
+            expect(await adapter.acquireWriter("key", "lockId", null)).toBe(true);
 
             await container.deInit();
         });

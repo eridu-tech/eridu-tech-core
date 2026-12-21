@@ -2,14 +2,7 @@ import { randomUUID } from "node:crypto";
 
 import { RedisContainer } from "@testcontainers/redis";
 import { Redis } from "ioredis";
-import {
-    afterAll,
-    beforeAll,
-    beforeEach,
-    describe,
-    expect,
-    test,
-} from "vitest";
+import { afterAll, beforeAll, beforeEach, describe, expect, test } from "vite-plus/test";
 
 import { withPlugin } from "@/middleware/implementations/_module-exports.js";
 import { RedisRateLimiterAdapter } from "@/rate-limiter/implementations/adapters/redis-rate-limiter-adapter/redis-rate-limiter-adapter.js";
@@ -39,16 +32,11 @@ describe(
         beforeEach(() => {
             const redisAdapter = new RedisRateLimiterAdapter({
                 database: client,
-                backoffPolicy:
-                    slidingWindowLimiterTestSuite.backoffPolicySettings,
-                rateLimiterPolicy:
-                    slidingWindowLimiterTestSuite.rateLimiterPolicySettings,
+                backoffPolicy: slidingWindowLimiterTestSuite.backoffPolicySettings,
+                rateLimiterPolicy: slidingWindowLimiterTestSuite.rateLimiterPolicySettings,
             });
             redisAdapter.init();
-            adapter = withPlugin(
-                redisAdapter,
-                withRateLimiterPrefix(randomUUID()),
-            );
+            adapter = withPlugin(redisAdapter, withRateLimiterPrefix(randomUUID()));
         });
         afterAll(async () => {
             await client.quit();
@@ -67,10 +55,8 @@ describe(
             test("Should wrap the key in a hash tag by default", async () => {
                 const redisAdapter = new RedisRateLimiterAdapter({
                     database: client,
-                    backoffPolicy:
-                        slidingWindowLimiterTestSuite.backoffPolicySettings,
-                    rateLimiterPolicy:
-                        slidingWindowLimiterTestSuite.rateLimiterPolicySettings,
+                    backoffPolicy: slidingWindowLimiterTestSuite.backoffPolicySettings,
+                    rateLimiterPolicy: slidingWindowLimiterTestSuite.rateLimiterPolicySettings,
                 });
                 redisAdapter.init();
 
@@ -83,10 +69,8 @@ describe(
             test("Should not wrap a key that already contains a hash tag", async () => {
                 const redisAdapter = new RedisRateLimiterAdapter({
                     database: client,
-                    backoffPolicy:
-                        slidingWindowLimiterTestSuite.backoffPolicySettings,
-                    rateLimiterPolicy:
-                        slidingWindowLimiterTestSuite.rateLimiterPolicySettings,
+                    backoffPolicy: slidingWindowLimiterTestSuite.backoffPolicySettings,
+                    rateLimiterPolicy: slidingWindowLimiterTestSuite.rateLimiterPolicySettings,
                 });
                 redisAdapter.init();
 
@@ -100,10 +84,8 @@ describe(
                 const redisAdapter = new RedisRateLimiterAdapter({
                     database: client,
                     useShardingKey: false,
-                    backoffPolicy:
-                        slidingWindowLimiterTestSuite.backoffPolicySettings,
-                    rateLimiterPolicy:
-                        slidingWindowLimiterTestSuite.rateLimiterPolicySettings,
+                    backoffPolicy: slidingWindowLimiterTestSuite.backoffPolicySettings,
+                    rateLimiterPolicy: slidingWindowLimiterTestSuite.rateLimiterPolicySettings,
                 });
                 redisAdapter.init();
 

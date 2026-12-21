@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, test } from "vitest";
+import { beforeEach, describe, expect, test } from "vite-plus/test";
 
 import { ToLockAdapter } from "@/lock/implementations/adapters/to-lock-adapter/to-lock-adapter.js";
 import { lockAdapterTestSuite } from "@/lock/implementations/test-utilities/_module-exports.js";
@@ -9,8 +9,7 @@ describe(
     { tags: ["Memory", "Adapters", "Implementations", "Lock"] },
     () => {
         lockAdapterTestSuite({
-            createAdapter: () =>
-                new ToLockAdapter(new MemorySharedLockAdapter()),
+            createAdapter: () => new ToLockAdapter(new MemorySharedLockAdapter()),
             test,
             beforeEach,
             expect,

@@ -10,7 +10,4 @@ const parseConfig = (raw: string): string => raw.trim();
 const wrappedParseConfig = use(parseConfig, withSyncLogSpan("config.parse"));
 
 // Wrap with a span using a specific transport (`no-op`)
-const wrappedParseConfigSilently = use(
-    parseConfig,
-    withSyncLogSpan.use("no-op")("config.parse"),
-);
+const wrappedParseConfigSilently = use(parseConfig, withSyncLogSpan.use("no-op")("config.parse"));

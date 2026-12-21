@@ -4,9 +4,9 @@
 
 import { CircuitBreakerFactory } from "@/circuit-breaker/implementations/derivables/circuit-breaker-factory/_module.js";
 import {
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    // oxlint-disable-next-line @typescript-eslint/no-unused-vars
     UnregisteredAdapterError,
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    // oxlint-disable-next-line @typescript-eslint/no-unused-vars
     DefaultAdapterNotDefinedError,
 } from "@/utilities/_module-exports.js";
 
@@ -67,9 +67,7 @@ export class CircuitBreakerFactoryResolver<TAdapters extends string = string>
         this.#settings = settings;
     }
 
-    readonly #factories = {} as Partial<
-        Record<TAdapters, CircuitBreakerFactory>
-    >;
+    readonly #factories = {} as Partial<Record<TAdapters, CircuitBreakerFactory>>;
 
     init(): void {
         const { adapters, ...rest } = this.#settings;
@@ -107,10 +105,7 @@ export class CircuitBreakerFactoryResolver<TAdapters extends string = string>
         return factory;
     }
 
-    create(
-        key: string,
-        settings?: CircuitBreakerFactoryCreateSettings,
-    ): ICircuitBreaker {
+    create(key: string, settings?: CircuitBreakerFactoryCreateSettings): ICircuitBreaker {
         return this.use().create(key, settings);
     }
 

@@ -67,10 +67,7 @@ export class IsolatedCircuitBreakerError extends Error {
  * @group Errors
  */
 export class UnableToGetStateCircuitBreakerError extends Error {
-    static create(
-        key: string,
-        cause?: unknown,
-    ): UnableToGetStateCircuitBreakerError {
+    static create(key: string, cause?: unknown): UnableToGetStateCircuitBreakerError {
         return new UnableToGetStateCircuitBreakerError(
             key,
             `Unable to get state of circuit breaker with key "${key}"`,
@@ -101,10 +98,7 @@ export class UnableToGetStateCircuitBreakerError extends Error {
  * @group Errors
  */
 export class UnableToUpdateStateCircuitBreakerError extends Error {
-    static create(
-        key: string,
-        cause?: unknown,
-    ): UnableToUpdateStateCircuitBreakerError {
+    static create(key: string, cause?: unknown): UnableToUpdateStateCircuitBreakerError {
         return new UnableToUpdateStateCircuitBreakerError(
             key,
             `Unable to update state of circuit breaker with key "${key}"`,
@@ -135,10 +129,7 @@ export class UnableToUpdateStateCircuitBreakerError extends Error {
  * @group Errors
  */
 export class UnableToIsolateCircuitBreakerError extends Error {
-    static create(
-        key: string,
-        cause?: unknown,
-    ): UnableToIsolateCircuitBreakerError {
+    static create(key: string, cause?: unknown): UnableToIsolateCircuitBreakerError {
         return new UnableToIsolateCircuitBreakerError(
             key,
             `Unable to isolate circuit breaker with key "${key}"`,
@@ -169,10 +160,7 @@ export class UnableToIsolateCircuitBreakerError extends Error {
  * @group Errors
  */
 export class UnableToTrackFailureCircuitBreakerError extends Error {
-    static create(
-        key: string,
-        cause?: unknown,
-    ): UnableToTrackFailureCircuitBreakerError {
+    static create(key: string, cause?: unknown): UnableToTrackFailureCircuitBreakerError {
         return new UnableToTrackFailureCircuitBreakerError(
             key,
             `Unable to track failure of circuit breaker with key "${key}"`,
@@ -203,10 +191,7 @@ export class UnableToTrackFailureCircuitBreakerError extends Error {
  * @group Errors
  */
 export class UnableToTrackSuccessCircuitBreakerError extends Error {
-    static create(
-        key: string,
-        cause?: unknown,
-    ): UnableToTrackSuccessCircuitBreakerError {
+    static create(key: string, cause?: unknown): UnableToTrackSuccessCircuitBreakerError {
         return new UnableToTrackSuccessCircuitBreakerError(
             key,
             `Unable to track success of circuit breaker with key "${key}"`,
@@ -237,10 +222,7 @@ export class UnableToTrackSuccessCircuitBreakerError extends Error {
  * @group Errors
  */
 export class UnableToResetCircuitBreakerError extends Error {
-    static create(
-        key: string,
-        cause?: unknown,
-    ): UnableToResetCircuitBreakerError {
+    static create(key: string, cause?: unknown): UnableToResetCircuitBreakerError {
         return new UnableToResetCircuitBreakerError(
             key,
             `Unable to reset circuit breaker with key "${key}"`,
@@ -321,9 +303,7 @@ export type AllCircuitBreakerErrors = InferInstance<
  * IMPORT_PATH: `"eridu-tech/circuit-breaker/contracts"`
  * @group Errors
  */
-export function isCircuitBreakerError(
-    value: unknown,
-): value is AllCircuitBreakerErrors {
+export function isCircuitBreakerError(value: unknown): value is AllCircuitBreakerErrors {
     for (const errorClass of Object.values(CIRCUIT_BREAKER_ERRORS)) {
         if (value instanceof errorClass) {
             return true;

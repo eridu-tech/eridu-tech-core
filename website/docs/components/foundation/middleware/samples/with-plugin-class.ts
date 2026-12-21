@@ -1,8 +1,5 @@
 import { withPlugin } from "eridu-tech/middleware";
-import {
-    type MiddlewareFn,
-    type PluginFn,
-} from "eridu-tech/middleware/contracts";
+import { type MiddlewareFn, type PluginFn } from "eridu-tech/middleware/contracts";
 
 export class UserService {
     async getUser(id: string): Promise<{ name: string }> {
@@ -14,10 +11,10 @@ export class UserService {
     }
 }
 
-function withPerformanceLogging<
-    TParameters extends Array<unknown>,
-    TReturn,
->(): MiddlewareFn<TParameters, Promise<TReturn>> {
+function withPerformanceLogging<TParameters extends Array<unknown>, TReturn>(): MiddlewareFn<
+    TParameters,
+    Promise<TReturn>
+> {
     return async ({ args, next, name }) => {
         const start = performance.now();
         const returnValue = await next(args);

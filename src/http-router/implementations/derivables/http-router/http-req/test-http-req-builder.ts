@@ -129,9 +129,7 @@ export class TestHttpReqBuilder {
      */
     removeParams(...names: Array<string>): TestHttpReqBuilder {
         const params = Object.fromEntries(
-            Object.entries(this.#settings.params ?? {}).filter(
-                ([key]) => !names.includes(key),
-            ),
+            Object.entries(this.#settings.params ?? {}).filter(([key]) => !names.includes(key)),
         );
         return new TestHttpReqBuilder({
             ...this.#settings,
@@ -165,10 +163,7 @@ export class TestHttpReqBuilder {
     /**
      * Adds a single search parameter.
      */
-    addSearchParam(
-        name: string,
-        value: OneOrArray<string>,
-    ): TestHttpReqBuilder {
+    addSearchParam(name: string, value: OneOrArray<string>): TestHttpReqBuilder {
         return this.addSearchParams({
             [name]: value,
         });
@@ -226,9 +221,7 @@ export class TestHttpReqBuilder {
      */
     removeHeaders(...names: Array<string>): TestHttpReqBuilder {
         const headers = Object.fromEntries(
-            Object.entries(this.#settings.headers ?? {}).filter(
-                ([key]) => !names.includes(key),
-            ),
+            Object.entries(this.#settings.headers ?? {}).filter(([key]) => !names.includes(key)),
         );
         return new TestHttpReqBuilder({
             ...this.#settings,
@@ -273,9 +266,7 @@ export class TestHttpReqBuilder {
      */
     removeCookies(...names: Array<string>): TestHttpReqBuilder {
         const cookies = Object.fromEntries(
-            Object.entries(this.#settings.cookies ?? {}).filter(
-                ([key]) => !names.includes(key),
-            ),
+            Object.entries(this.#settings.cookies ?? {}).filter(([key]) => !names.includes(key)),
         );
         return new TestHttpReqBuilder({
             ...this.#settings,
@@ -344,9 +335,7 @@ export class TestHttpReqBuilder {
      * Applies `updateFn` to a copy of the current context and stores the
      * returned context. The original context is never mutated.
      */
-    updateContext(
-        updateFn: InvocableFn<[context: IContext], IContext>,
-    ): TestHttpReqBuilder {
+    updateContext(updateFn: InvocableFn<[context: IContext], IContext>): TestHttpReqBuilder {
         const context = this.#settings.context ?? new Context();
         return new TestHttpReqBuilder({
             ...this.#settings,
@@ -374,12 +363,12 @@ export class TestHttpReqBuilder {
 
         const finalHeaders = buildTestHeaders(headers, cookies);
 
-        // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
+        // oxlint-disable-next-line @typescript-eslint/no-unsafe-assignment
         const finalBody = buildTestBody(finalHeaders, body);
 
         const request = new Request(finalUrl, {
             headers: finalHeaders,
-            // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
+            // oxlint-disable-next-line @typescript-eslint/no-unsafe-assignment
             body: finalBody,
             method,
         });

@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, test, vi } from "vitest";
+import { beforeEach, describe, expect, test, vi } from "vite-plus/test";
 
 import { AlsExecutionContextAdapter } from "@/execution-context/implementations/adapters/als-execution-context-adapter/_module-exports.js";
 import { ExecutionContext } from "@/execution-context/implementations/derivables/_module-exports.js";
@@ -8,7 +8,7 @@ import { withSyncLoggingFactory } from "@/log/implementations/middlewares/with-s
 import { NoOpLogTransport } from "@/log/implementations/transports/no-op-log-transport/_module-exports.js";
 import { use } from "@/middleware/implementations/_module-exports.js";
 
-import type { Mock } from "vitest";
+import type { Mock } from "vite-plus/test";
 
 describe(
     "function: withSyncLoggingFactory",
@@ -40,9 +40,7 @@ describe(
 
             fn();
 
-            expect(logResolver.use).toHaveBeenCalledExactlyOnceWith(
-                "secondary",
-            );
+            expect(logResolver.use).toHaveBeenCalledExactlyOnceWith("secondary");
             expect(logSpy).toHaveBeenCalledTimes(3);
         });
 
@@ -51,10 +49,7 @@ describe(
                 function handler(first: number, second: number): number {
                     return first + second;
                 },
-                withSyncLoggingFactory({ use: () => log })<
-                    [number, number],
-                    number
-                >(),
+                withSyncLoggingFactory({ use: () => log })<[number, number], number>(),
             );
 
             fn(1, 2);
@@ -88,10 +83,7 @@ describe(
                 function handler(first: string, second: string): string {
                     return first + second;
                 },
-                withSyncLoggingFactory({ use: () => log })<
-                    [string, string],
-                    string
-                >(),
+                withSyncLoggingFactory({ use: () => log })<[string, string], string>(),
             );
 
             fn("Ada", "Lovelace");
@@ -109,10 +101,7 @@ describe(
                 function handler(first: number, second: number): number {
                     return first + second;
                 },
-                withSyncLoggingFactory({ use: () => log })<
-                    [number, number],
-                    number
-                >({
+                withSyncLoggingFactory({ use: () => log })<[number, number], number>({
                     className: "MathService",
                 }),
             );
@@ -152,24 +141,17 @@ describe(
 
         test("Should pass the original arguments to the wrapped function", () => {
             const wrappedFn = vi.fn(
-                (firstName: string, lastName: string): string =>
-                    `${firstName} ${lastName}`,
+                (firstName: string, lastName: string): string => `${firstName} ${lastName}`,
             );
 
             const fn = use(
                 wrappedFn,
-                withSyncLoggingFactory({ use: () => log })<
-                    [string, string],
-                    string
-                >(),
+                withSyncLoggingFactory({ use: () => log })<[string, string], string>(),
             );
 
             fn("Ada", "Lovelace");
 
-            expect(wrappedFn).toHaveBeenCalledExactlyOnceWith(
-                "Ada",
-                "Lovelace",
-            );
+            expect(wrappedFn).toHaveBeenCalledExactlyOnceWith("Ada", "Lovelace");
         });
 
         test("Should log the error at the error level by default and rethrow", () => {
@@ -230,9 +212,7 @@ describe(
 
             expect(() => fn()).toThrow("boom");
 
-            const messages = logSpy.mock.calls.map(
-                ([data]) => data.messages[0],
-            );
+            const messages = logSpy.mock.calls.map(([data]) => data.messages[0]);
             expect(messages).toStrictEqual(["function:", "args:", "error:"]);
         });
 
@@ -249,11 +229,7 @@ describe(
             fn();
 
             const levels = logSpy.mock.calls.map(([data]) => data.level);
-            expect(levels).toStrictEqual([
-                LOG_LEVEL.VERBOSE,
-                LOG_LEVEL.VERBOSE,
-                LOG_LEVEL.VERBOSE,
-            ]);
+            expect(levels).toStrictEqual([LOG_LEVEL.VERBOSE, LOG_LEVEL.VERBOSE, LOG_LEVEL.VERBOSE]);
         });
     },
 );

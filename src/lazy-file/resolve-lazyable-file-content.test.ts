@@ -2,7 +2,7 @@
  * @module LazyFile
  */
 
-import { describe, expect, test } from "vitest";
+import { describe, expect, test } from "vite-plus/test";
 
 import { resolveLazyableFileContent } from "@/lazy-file/resolve-lazyable-file-content.js";
 import { collectAsync } from "@/test-utilities/functions/_module.js";
@@ -18,9 +18,7 @@ describe(
         test("Should return lazy file content unchanged", async () => {
             const content: LazyFileContent = {
                 stream: {
-                    async *[Symbol.asyncIterator](): AsyncIterator<
-                        Uint8Array<ArrayBuffer>
-                    > {
+                    async *[Symbol.asyncIterator](): AsyncIterator<Uint8Array<ArrayBuffer>> {
                         yield Promise.resolve(new Uint8Array([0x01]));
                     },
                 },
@@ -42,10 +40,7 @@ describe(
             expect(result.byteLength).toBe(3);
             const chunks = await collectAsync(result.stream);
 
-            expect(chunks.map((chunk) => Array.from(chunk))).toEqual([
-                [0x61, 0x62],
-                [0x63],
-            ]);
+            expect(chunks.map((chunk) => Array.from(chunk))).toEqual([[0x61, 0x62], [0x63]]);
         });
 
         test("Should yield no chunks when the array is empty", async () => {

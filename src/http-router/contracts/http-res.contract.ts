@@ -206,9 +206,7 @@ export type IHttpRes = {
      *
      * @param content - The response body content.
      */
-    setBody(
-        content: string | ArrayBuffer | Uint8Array | AsyncIterable<unknown>,
-    ): IHttpRes;
+    setBody(content: string | ArrayBuffer | Uint8Array | AsyncIterable<unknown>): IHttpRes;
 
     /**
      * Sets a `Set-Cookie` header for the given cookie, updating an existing
@@ -218,11 +216,7 @@ export type IHttpRes = {
      * @param value - The cookie value.
      * @param settings - Optional cookie attributes (expires, httpOnly, etc.).
      */
-    putCookie(
-        name: string,
-        value: string,
-        settings?: CookieSetSettings,
-    ): IHttpRes;
+    putCookie(name: string, value: string, settings?: CookieSetSettings): IHttpRes;
 
     /**
      * Expires the cookie with the given name by emitting `Set-Cookie` with

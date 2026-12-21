@@ -1,12 +1,5 @@
 import { MongoClient } from "mongodb";
-import {
-    afterAll,
-    beforeAll,
-    beforeEach,
-    describe,
-    expect,
-    test,
-} from "vitest";
+import { afterAll, beforeAll, beforeEach, describe, expect, test } from "vite-plus/test";
 
 import { EagerContainerAdapter } from "@/di/implementations/adapters/eager-container-adapter/_module-exports.js";
 import { Container } from "@/di/implementations/derivables/_module-exports.js";
@@ -19,56 +12,52 @@ import { TimeSpan } from "@/time-span/implementations/_module-exports.js";
 
 const timeout = TimeSpan.fromMinutes(2);
 
-describe(
-    "function: mongodbLockProvider",
-    { tags: ["Mongodb", "Implementations", "Lock"] },
-    () => {
-        const server = new MongodbServer();
-        let client: MongoClient;
-        let container: Container;
+describe("function: mongodbLockProvider", { tags: ["Mongodb", "Implementations", "Lock"] }, () => {
+    const server = new MongodbServer();
+    let client: MongoClient;
+    let container: Container;
 
-        beforeAll(async () => {
-            await server.init();
-            client = new MongoClient(server.getSettings().url, {
-                directConnection: true,
-            });
-            await client.connect();
-        }, timeout.toMilliseconds());
-
-        afterAll(async () => {
-            await client.close();
-            await server.deInit();
-        }, timeout.toMilliseconds());
-
-        beforeEach(() => {
-            container = new Container({
-                adapter: new EagerContainerAdapter(),
-            });
+    beforeAll(async () => {
+        await server.init();
+        client = new MongoClient(server.getSettings().url, {
+            directConnection: true,
         });
+        await client.connect();
+    }, timeout.toMilliseconds());
 
-        test(
-            "Should register and resolve a MongoDB lock adapter",
-            async () => {
-                const databaseToken = container.registerValue({
-                    label: "mongodb",
-                    value: client.db("test"),
-                });
-                const { mongodbLock } = container.registerProvider(
-                    mongodbLockProvider({
-                        database: databaseToken,
-                    }),
-                );
+    afterAll(async () => {
+        await client.close();
+        await server.deInit();
+    }, timeout.toMilliseconds());
 
-                await container.init();
+    beforeEach(() => {
+        container = new Container({
+            adapter: new EagerContainerAdapter(),
+        });
+    });
 
-                const adapter = container.resolveOrFail(mongodbLock);
+    test(
+        "Should register and resolve a MongoDB lock adapter",
+        async () => {
+            const databaseToken = container.registerValue({
+                label: "mongodb",
+                value: client.db("test"),
+            });
+            const { mongodbLock } = container.registerProvider(
+                mongodbLockProvider({
+                    database: databaseToken,
+                }),
+            );
 
-                expect(adapter).toBeInstanceOf(MongodbLockAdapter);
-                expect(await adapter.acquire("key", "lockId", null)).toBe(true);
+            await container.init();
 
-                await container.deInit();
-            },
-            timeout.toMilliseconds(),
-        );
-    },
-);
+            const adapter = container.resolveOrFail(mongodbLock);
+
+            expect(adapter).toBeInstanceOf(MongodbLockAdapter);
+            expect(await adapter.acquire("key", "lockId", null)).toBe(true);
+
+            await container.deInit();
+        },
+        timeout.toMilliseconds(),
+    );
+});

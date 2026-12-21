@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, test, vi } from "vitest";
+import { beforeEach, describe, expect, test, vi } from "vite-plus/test";
 
 import { NoOpEventBusAdapter } from "@/event-bus/implementations/adapters/no-op-event-bus-adapter/_module-exports.js";
 import { withEventBusLogging } from "@/event-bus/implementations/plugins/with-event-bus-logging/with-event-bus-logging.js";
@@ -27,8 +27,7 @@ describe(
                 });
                 const transport = new NoOpLogTransport();
                 const logSpy = vi.spyOn(transport, "log");
-                const listener: EventListenerFn<Record<string, unknown>> =
-                    vi.fn();
+                const listener: EventListenerFn<Record<string, unknown>> = vi.fn();
                 const log = new Log({ transport, executionContext });
                 const enhanced = withPlugin(adapter, withEventBusLogging(log));
 
@@ -79,9 +78,7 @@ describe(
                 const log = new Log({ transport, executionContext });
                 const enhanced = withPlugin(adapter, withEventBusLogging(log));
 
-                await expect(
-                    enhanced.dispatch("myEvent", { id: 1 }),
-                ).rejects.toThrow(error);
+                await expect(enhanced.dispatch("myEvent", { id: 1 })).rejects.toThrow(error);
 
                 const entry = logSpy.mock.calls[0]?.[0];
                 expect(entry?.level).toEqual("error");
@@ -101,22 +98,18 @@ describe(
                     }),
                 });
                 const debugSpy = vi.spyOn(log, "debug");
-                const listener: EventListenerFn<Record<string, unknown>> =
-                    vi.fn();
+                const listener: EventListenerFn<Record<string, unknown>> = vi.fn();
                 const enhanced = withPlugin(adapter, withEventBusLogging(log));
 
                 await enhanced.addListener("myEvent", listener);
 
-                expect(debugSpy).toHaveBeenCalledExactlyOnceWith(
-                    ["addListener succeeded"],
-                    {
-                        group: "[EventBus]",
-                        metadata: {
-                            adapter: "NoOpEventBusAdapter",
-                            eventName: "myEvent",
-                        },
+                expect(debugSpy).toHaveBeenCalledExactlyOnceWith(["addListener succeeded"], {
+                    group: "[EventBus]",
+                    metadata: {
+                        adapter: "NoOpEventBusAdapter",
+                        eventName: "myEvent",
                     },
-                );
+                });
             });
 
             test("Should log an error entry and rethrow when the call fails", async () => {
@@ -129,21 +122,15 @@ describe(
                 });
                 const debugSpy = vi.spyOn(log, "debug");
                 const errorSpy = vi.spyOn(log, "error");
-                const listener: EventListenerFn<Record<string, unknown>> =
-                    vi.fn();
+                const listener: EventListenerFn<Record<string, unknown>> = vi.fn();
                 const error = new Error("addListener failed");
                 vi.spyOn(adapter, "addListener").mockRejectedValueOnce(error);
                 const enhanced = withPlugin(adapter, withEventBusLogging(log));
 
-                await expect(
-                    enhanced.addListener("myEvent", listener),
-                ).rejects.toThrow(error);
+                await expect(enhanced.addListener("myEvent", listener)).rejects.toThrow(error);
 
                 expect(debugSpy).not.toHaveBeenCalled();
-                expect(errorSpy).toHaveBeenCalledExactlyOnceWith(
-                    ["addListener failed"],
-                    { error },
-                );
+                expect(errorSpy).toHaveBeenCalledExactlyOnceWith(["addListener failed"], { error });
             });
         });
 
@@ -161,17 +148,14 @@ describe(
 
                 await enhanced.dispatch("myEvent", { id: 1 });
 
-                expect(debugSpy).toHaveBeenCalledExactlyOnceWith(
-                    ["dispatch succeeded"],
-                    {
-                        group: "[EventBus]",
-                        metadata: {
-                            adapter: "NoOpEventBusAdapter",
-                            eventName: "myEvent",
-                            event: { id: 1 },
-                        },
+                expect(debugSpy).toHaveBeenCalledExactlyOnceWith(["dispatch succeeded"], {
+                    group: "[EventBus]",
+                    metadata: {
+                        adapter: "NoOpEventBusAdapter",
+                        eventName: "myEvent",
+                        event: { id: 1 },
                     },
-                );
+                });
             });
 
             test("Should log an error entry and rethrow when the call fails", async () => {
@@ -188,15 +172,10 @@ describe(
                 vi.spyOn(adapter, "dispatch").mockRejectedValueOnce(error);
                 const enhanced = withPlugin(adapter, withEventBusLogging(log));
 
-                await expect(
-                    enhanced.dispatch("myEvent", { id: 1 }),
-                ).rejects.toThrow(error);
+                await expect(enhanced.dispatch("myEvent", { id: 1 })).rejects.toThrow(error);
 
                 expect(debugSpy).not.toHaveBeenCalled();
-                expect(errorSpy).toHaveBeenCalledExactlyOnceWith(
-                    ["dispatch failed"],
-                    { error },
-                );
+                expect(errorSpy).toHaveBeenCalledExactlyOnceWith(["dispatch failed"], { error });
             });
         });
 
@@ -210,22 +189,18 @@ describe(
                     }),
                 });
                 const debugSpy = vi.spyOn(log, "debug");
-                const listener: EventListenerFn<Record<string, unknown>> =
-                    vi.fn();
+                const listener: EventListenerFn<Record<string, unknown>> = vi.fn();
                 const enhanced = withPlugin(adapter, withEventBusLogging(log));
 
                 await enhanced.removeListener("myEvent", listener);
 
-                expect(debugSpy).toHaveBeenCalledExactlyOnceWith(
-                    ["removeListener succeeded"],
-                    {
-                        group: "[EventBus]",
-                        metadata: {
-                            adapter: "NoOpEventBusAdapter",
-                            eventName: "myEvent",
-                        },
+                expect(debugSpy).toHaveBeenCalledExactlyOnceWith(["removeListener succeeded"], {
+                    group: "[EventBus]",
+                    metadata: {
+                        adapter: "NoOpEventBusAdapter",
+                        eventName: "myEvent",
                     },
-                );
+                });
             });
 
             test("Should log an error entry and rethrow when the call fails", async () => {
@@ -238,23 +213,17 @@ describe(
                 });
                 const debugSpy = vi.spyOn(log, "debug");
                 const errorSpy = vi.spyOn(log, "error");
-                const listener: EventListenerFn<Record<string, unknown>> =
-                    vi.fn();
+                const listener: EventListenerFn<Record<string, unknown>> = vi.fn();
                 const error = new Error("removeListener failed");
-                vi.spyOn(adapter, "removeListener").mockRejectedValueOnce(
-                    error,
-                );
+                vi.spyOn(adapter, "removeListener").mockRejectedValueOnce(error);
                 const enhanced = withPlugin(adapter, withEventBusLogging(log));
 
-                await expect(
-                    enhanced.removeListener("myEvent", listener),
-                ).rejects.toThrow(error);
+                await expect(enhanced.removeListener("myEvent", listener)).rejects.toThrow(error);
 
                 expect(debugSpy).not.toHaveBeenCalled();
-                expect(errorSpy).toHaveBeenCalledExactlyOnceWith(
-                    ["removeListener failed"],
-                    { error },
-                );
+                expect(errorSpy).toHaveBeenCalledExactlyOnceWith(["removeListener failed"], {
+                    error,
+                });
             });
         });
     },

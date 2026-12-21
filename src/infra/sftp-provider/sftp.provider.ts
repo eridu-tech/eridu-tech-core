@@ -33,9 +33,7 @@ export type SftpExports = {
  * IMPORT_PATH: `"eridu-tech/infra/sftp-provider"`
  * @group Implementations
  */
-export function sftpProvider(
-    settings: SftpPoolSettings = {},
-): ProviderFactory<SftpExports> {
+export function sftpProvider(settings: SftpPoolSettings = {}): ProviderFactory<SftpExports> {
     return (container) => {
         return {
             sftp: container.registerValue({

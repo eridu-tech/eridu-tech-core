@@ -6,10 +6,7 @@ import { ListenerStore } from "@/event-bus/implementations/derivables/event-bus/
 import { callInvocable } from "@/utilities/_module-exports.js";
 
 import type { IEventBusAdapter } from "@/event-bus/contracts/_module-exports.js";
-import type {
-    Plugin,
-    PluginFn,
-} from "@/middleware/contracts/_module-exports.js";
+import type { Plugin, PluginFn } from "@/middleware/contracts/_module-exports.js";
 
 /**
  * Wraps a plugin with automatic listener-reference tracking.
@@ -30,40 +27,25 @@ import type {
  * IMPORT_PATH: `"eridu-tech/event-bus/plugins"`
  * @group Plugins
  */
-export function withListenerTracking(
-    plugin: Plugin<IEventBusAdapter>,
-): PluginFn<IEventBusAdapter> {
+export function withListenerTracking(plugin: Plugin<IEventBusAdapter>): PluginFn<IEventBusAdapter> {
     const listenerStore = new ListenerStore(new Map());
 
     return ({ enhance, instance: adapter, className }) => {
         callInvocable(plugin, { enhance, instance: adapter, className });
 
-        enhance(
-            adapter,
-            "addListener",
-            async ({ args: [eventName, listener], next }) => {
-                const wrappedListener = listenerStore.getOrAdd(
-                    eventName,
-                    listener,
-                    (event) => listener(event),
-                );
-                return next([eventName, wrappedListener]);
-            },
-        );
+        enhance(adapter, "addListener", async ({ args: [eventName, listener], next }) => {
+            const wrappedListener = listenerStore.getOrAdd(eventName, listener, (event) =>
+                listener(event),
+            );
+            return next([eventName, wrappedListener]);
+        });
 
-        enhance(
-            adapter,
-            "removeListener",
-            async ({ args: [eventName, listener], next }) => {
-                const wrappedListener = listenerStore.getAndRemove(
-                    eventName,
-                    listener,
-                );
-                if (wrappedListener) {
-                    return next([eventName, wrappedListener]);
-                }
-                return next([eventName, listener]);
-            },
-        );
+        enhance(adapter, "removeListener", async ({ args: [eventName, listener], next }) => {
+            const wrappedListener = listenerStore.getAndRemove(eventName, listener);
+            if (wrappedListener) {
+                return next([eventName, wrappedListener]);
+            }
+            return next([eventName, listener]);
+        });
     };
 }

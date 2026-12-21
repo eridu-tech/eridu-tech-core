@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, test, vi } from "vitest";
+import { beforeEach, describe, expect, test, vi } from "vite-plus/test";
 
 import { NoOpCacheAdapter } from "@/cache/implementations/adapters/no-op-cache-adapter/_module-exports.js";
 import { withCacheJitter } from "@/cache/implementations/plugins/with-cache-jitter/with-cache-jitter.js";
@@ -10,11 +10,7 @@ import { TimeSpan } from "@/time-span/implementations/_module-exports.js";
 import type { ICacheAdapter } from "@/cache/contracts/_module-exports.js";
 
 class NoOpCacheAdapterWithGetOrAdd extends NoOpCacheAdapter<string> {
-    override getOrPut(
-        _key: string,
-        valueToAdd: string,
-        _ttl: Date | null,
-    ): Promise<string> {
+    override getOrPut(_key: string, valueToAdd: string, _ttl: Date | null): Promise<string> {
         return Promise.resolve(valueToAdd);
     }
 }
@@ -50,9 +46,11 @@ describe(
 
                 await enhanced.put("myKey", "value", ttl);
 
-                expect(spy).toHaveBeenCalledExactlyOnceWith<
-                    Parameters<ICacheAdapter["put"]>
-                >("myKey", "value", new Date(expectedMs));
+                expect(spy).toHaveBeenCalledExactlyOnceWith<Parameters<ICacheAdapter["put"]>>(
+                    "myKey",
+                    "value",
+                    new Date(expectedMs),
+                );
             });
             test("Should not apply jitter when TTL is null", async () => {
                 const spy = vi.spyOn(adapter, "put");
@@ -65,9 +63,11 @@ describe(
 
                 await enhanced.put("myKey", "value", null);
 
-                expect(spy).toHaveBeenCalledWith<
-                    Parameters<ICacheAdapter["put"]>
-                >("myKey", "value", null);
+                expect(spy).toHaveBeenCalledWith<Parameters<ICacheAdapter["put"]>>(
+                    "myKey",
+                    "value",
+                    null,
+                );
                 expect(mathRandom).not.toHaveBeenCalled();
             });
         });
@@ -105,9 +105,11 @@ describe(
 
                 await enhanced.getOrPut("myKey", "value", null);
 
-                expect(spy).toHaveBeenCalledWith<
-                    Parameters<Required<ICacheAdapter>["getOrPut"]>
-                >("myKey", "value", null);
+                expect(spy).toHaveBeenCalledWith<Parameters<Required<ICacheAdapter>["getOrPut"]>>(
+                    "myKey",
+                    "value",
+                    null,
+                );
                 expect(mathRandom).not.toHaveBeenCalled();
             });
         });

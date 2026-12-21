@@ -6,26 +6,14 @@ import escapeStringRegexp from "escape-string-regexp";
 
 import { resolveTransactionAware } from "@/transaction-context/implementations/derivables/_module-exports.js";
 
-import type {
-    ClientSession,
-    Collection,
-    CollectionOptions,
-    Db,
-    ObjectId,
-} from "mongodb";
+import type { ClientSession, Collection, CollectionOptions, Db, ObjectId } from "mongodb";
 
-import type {
-    ILockAdapter,
-    ILockAdapterState,
-} from "@/lock/contracts/_module-exports.js";
+import type { ILockAdapter, ILockAdapterState } from "@/lock/contracts/_module-exports.js";
 import type {
     ITransactionConnection,
     TransactionAware,
 } from "@/transaction-context/contracts/_module-exports.js";
-import type {
-    IAsyncDeinitizable,
-    IAsyncInitizable,
-} from "@/utilities/_module-exports.js";
+import type { IAsyncDeinitizable, IAsyncInitizable } from "@/utilities/_module-exports.js";
 
 /**
  * Configuration for `MongodbLockAdapter`.
@@ -71,26 +59,14 @@ export type MongodbLockEntryDocument = {
  * IMPORT_PATH: `"eridu-tech/lock/mongodb-lock-adapter"`
  * @group Adapters
  */
-export class MongodbLockAdapter
-    implements ILockAdapter, IAsyncDeinitizable, IAsyncInitizable
-{
-    readonly #trxCtx: Pick<
-        ITransactionConnection<Db, ClientSession>,
-        "client" | "transaction"
-    >;
+export class MongodbLockAdapter implements ILockAdapter, IAsyncDeinitizable, IAsyncInitizable {
+    readonly #trxCtx: Pick<ITransactionConnection<Db, ClientSession>, "client" | "transaction">;
     readonly #collection: Collection<MongodbLockEntryDocument>;
 
     constructor(settings: MongodbLockAdapterSettings) {
-        const {
-            collectionName = "lock",
-            collectionSettings,
-            database,
-        } = settings;
+        const { collectionName = "lock", collectionSettings, database } = settings;
         this.#trxCtx = resolveTransactionAware(database);
-        this.#collection = this.#trxCtx.client.collection(
-            collectionName,
-            collectionSettings,
-        );
+        this.#collection = this.#trxCtx.client.collection(collectionName, collectionSettings);
     }
 
     /**
@@ -105,10 +81,15 @@ export class MongodbLockAdapter
             {
                 unique: true,
             },
+            undefined,
         );
-        await this.#collection.createIndex("expiration", {
-            expireAfterSeconds: 0,
-        });
+        await this.#collection.createIndex(
+            "expiration",
+            {
+                expireAfterSeconds: 0,
+            },
+            undefined,
+        );
     }
 
     /**
@@ -119,11 +100,7 @@ export class MongodbLockAdapter
         await this.#collection.drop();
     }
 
-    async acquire(
-        key: string,
-        lockId: string,
-        ttl: Date | null,
-    ): Promise<boolean> {
+    async acquire(key: string, lockId: string, ttl: Date | null): Promise<boolean> {
         const expiration = ttl ?? null;
         const isExpiredQuery = {
             $and: [

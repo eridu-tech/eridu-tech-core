@@ -13,10 +13,7 @@ const createUser = async (userId: string, name: string): Promise<string> => {
 const createUserInTransaction = use(createUser, withTransaction());
 
 // Uses the `secondary` adapter
-const createUserOnSecondary = use(
-    createUser,
-    withTransaction.use("secondary")(),
-);
+const createUserOnSecondary = use(createUser, withTransaction.use("secondary")());
 
 await createUserInTransaction("1", "Jose");
 await createUserOnSecondary("2", "Mina");

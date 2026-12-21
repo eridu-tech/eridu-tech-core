@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, test, vi } from "vitest";
+import { beforeEach, describe, expect, test, vi } from "vite-plus/test";
 
 import { MemoryCacheAdapter } from "@/cache/implementations/adapters/memory-cache-adapter/_module-exports.js";
 import { RequiredCacheAdapter } from "@/cache/implementations/derivables/cache/_module.js";
@@ -36,8 +36,7 @@ describe(
         });
         describe("adapter with native getAndRemove and getOrPut", () => {
             cacheAdapterTestSuite({
-                createAdapter: () =>
-                    new RequiredCacheAdapter(new MemoryCacheAdapter()),
+                createAdapter: () => new RequiredCacheAdapter(new MemoryCacheAdapter()),
                 includeGetAndRemove: true,
                 includeGetOrPut: true,
                 test,
@@ -52,9 +51,7 @@ describe(
                 const required = new RequiredCacheAdapter(adapter);
                 await adapter.put("myKey", "value", null);
 
-                await expect(required.getAndRemove("myKey")).resolves.toBe(
-                    "value",
-                );
+                await expect(required.getAndRemove("myKey")).resolves.toBe("value");
                 expect(spy).toHaveBeenCalledExactlyOnceWith("myKey");
             });
             test("Should delegate to the adapter native getOrPut", async () => {
@@ -62,21 +59,14 @@ describe(
                 const spy = vi.spyOn(adapter, "getOrPut");
                 const required = new RequiredCacheAdapter(adapter);
 
-                await expect(
-                    required.getOrPut("myKey", "value", null),
-                ).resolves.toBe("value");
-                expect(spy).toHaveBeenCalledExactlyOnceWith(
-                    "myKey",
-                    "value",
-                    null,
-                );
+                await expect(required.getOrPut("myKey", "value", null)).resolves.toBe("value");
+                expect(spy).toHaveBeenCalledExactlyOnceWith("myKey", "value", null);
             });
         });
 
         describe("adapter without native getAndRemove and getOrPut", () => {
             cacheAdapterTestSuite({
-                createAdapter: () =>
-                    new RequiredCacheAdapter(new MinimalCacheAdapter()),
+                createAdapter: () => new RequiredCacheAdapter(new MinimalCacheAdapter()),
                 includeGetAndRemove: true,
                 includeGetOrPut: true,
                 test,
@@ -91,9 +81,7 @@ describe(
                 const required = new RequiredCacheAdapter(adapter);
                 await adapter.put("myKey", "value", null);
 
-                await expect(required.getAndRemove("myKey")).resolves.toBe(
-                    "value",
-                );
+                await expect(required.getAndRemove("myKey")).resolves.toBe("value");
                 expect(getSpy).toHaveBeenCalledWith("myKey");
                 expect(removeManySpy).toHaveBeenCalledWith(["myKey"]);
                 await expect(required.get("myKey")).resolves.toBeNull();
@@ -103,9 +91,7 @@ describe(
                 const removeManySpy = vi.spyOn(adapter, "removeMany");
                 const required = new RequiredCacheAdapter(adapter);
 
-                await expect(
-                    required.getAndRemove("myKey"),
-                ).resolves.toBeNull();
+                await expect(required.getAndRemove("myKey")).resolves.toBeNull();
                 expect(removeManySpy).not.toHaveBeenCalled();
             });
             test("Should fall back to get and put in getOrPut", async () => {
@@ -113,9 +99,7 @@ describe(
                 const putSpy = vi.spyOn(adapter, "put");
                 const required = new RequiredCacheAdapter(adapter);
 
-                await expect(
-                    required.getOrPut("myKey", "value", null),
-                ).resolves.toBe("value");
+                await expect(required.getOrPut("myKey", "value", null)).resolves.toBe("value");
                 expect(putSpy).toHaveBeenCalledWith("myKey", "value", null);
                 await expect(required.get("myKey")).resolves.toBe("value");
             });
@@ -124,9 +108,7 @@ describe(
                 const required = new RequiredCacheAdapter(adapter);
                 await adapter.put("myKey", "existing", null);
 
-                await expect(
-                    required.getOrPut("myKey", "value", null),
-                ).resolves.toBe("existing");
+                await expect(required.getOrPut("myKey", "value", null)).resolves.toBe("existing");
                 await expect(required.get("myKey")).resolves.toBe("existing");
             });
         });

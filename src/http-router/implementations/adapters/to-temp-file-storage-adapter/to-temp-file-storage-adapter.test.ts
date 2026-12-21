@@ -2,7 +2,7 @@
  * @module HttpRouter
  */
 
-import { beforeEach, describe, expect, test } from "vitest";
+import { beforeEach, describe, expect, test } from "vite-plus/test";
 
 import { MemoryFileStorageAdapter } from "@/file-storage/implementations/adapters/memory-file-storage-adapter/_module-exports.js";
 import { ToTempFileStorageAdapter } from "@/http-router/implementations/adapters/to-temp-file-storage-adapter/_module-exports.js";
@@ -26,9 +26,7 @@ describe(
 
         beforeEach(() => {
             map = new Map();
-            adapter = new ToTempFileStorageAdapter(
-                new MemoryFileStorageAdapter(map),
-            );
+            adapter = new ToTempFileStorageAdapter(new MemoryFileStorageAdapter(map));
         });
 
         test("Should be an instance of ToTempFileStorageAdapter", () => {
@@ -44,9 +42,7 @@ describe(
                 });
 
                 expect(map.get("file.txt")?.data.toString()).toBe("hello");
-                expect(map.get("file.txt")?.metadata.contentType).toBe(
-                    "text/plain",
-                );
+                expect(map.get("file.txt")?.metadata.contentType).toBe("text/plain");
             });
 
             test("Should write multiple chunks", async () => {
@@ -66,9 +62,7 @@ describe(
                     data: createStream(encode("hello")),
                 });
 
-                expect(map.get("file.txt")?.metadata.contentType).toBe(
-                    "application/octet-stream",
-                );
+                expect(map.get("file.txt")?.metadata.contentType).toBe("application/octet-stream");
             });
         });
 
@@ -80,9 +74,7 @@ describe(
                     data: createStream(encode("hello")),
                 });
 
-                const bytes = await resolveStream(
-                    await adapter.getStream("file.txt"),
-                );
+                const bytes = await resolveStream(await adapter.getStream("file.txt"));
 
                 expect(bytes).toEqual(encode("hello"));
             });
@@ -108,9 +100,7 @@ describe(
                 await adapter.clear();
 
                 expect(map.size).toBe(0);
-                await expect(
-                    adapter.getStream("first.txt"),
-                ).resolves.toBeNull();
+                await expect(adapter.getStream("first.txt")).resolves.toBeNull();
             });
 
             test("Should resolve when the storage is already empty", async () => {

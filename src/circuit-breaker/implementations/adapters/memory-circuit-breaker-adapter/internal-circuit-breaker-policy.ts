@@ -38,9 +38,7 @@ export class InternalCircuitBreakerPolicy<TMetrics = unknown> {
     }
 
     #isMetricsEqual(metricsA: TMetrics, metricsB: TMetrics): boolean {
-        return (
-            this.#circuitBreakerPolicy.isEqual?.(metricsA, metricsB) ?? false
-        );
+        return this.#circuitBreakerPolicy.isEqual?.(metricsA, metricsB) ?? false;
     }
 
     #isClosedStateEqual(
@@ -64,10 +62,7 @@ export class InternalCircuitBreakerPolicy<TMetrics = unknown> {
             stateA.type === CIRCUIT_BREAKER_STATE.OPEN &&
             stateB.type === CIRCUIT_BREAKER_STATE.OPEN
         ) {
-            return (
-                stateA.attempt === stateB.attempt &&
-                stateA.startedAt === stateB.startedAt
-            );
+            return stateA.attempt === stateB.attempt && stateA.startedAt === stateB.startedAt;
         }
         return false;
     }
@@ -187,13 +182,10 @@ export class InternalCircuitBreakerPolicy<TMetrics = unknown> {
         currentState: ClosedState<TMetrics>,
         currentDate: Date,
     ): ClosedState<TMetrics> {
-        const newMetrics = this.#circuitBreakerPolicy.trackSuccess(
-            currentState,
-            {
-                currentDate: new Date(currentDate),
-                initialMetrics: this.#circuitBreakerPolicy.initialMetrics(),
-            },
-        );
+        const newMetrics = this.#circuitBreakerPolicy.trackSuccess(currentState, {
+            currentDate: new Date(currentDate),
+            initialMetrics: this.#circuitBreakerPolicy.initialMetrics(),
+        });
         return {
             ...currentState,
             metrics: newMetrics,
@@ -204,13 +196,10 @@ export class InternalCircuitBreakerPolicy<TMetrics = unknown> {
         currentState: ClosedState<TMetrics>,
         currentDate: Date,
     ): ClosedState<TMetrics> {
-        const newMetrics = this.#circuitBreakerPolicy.trackFailure(
-            currentState,
-            {
-                currentDate: new Date(currentDate),
-                initialMetrics: this.#circuitBreakerPolicy.initialMetrics(),
-            },
-        );
+        const newMetrics = this.#circuitBreakerPolicy.trackFailure(currentState, {
+            currentDate: new Date(currentDate),
+            initialMetrics: this.#circuitBreakerPolicy.initialMetrics(),
+        });
         return {
             ...currentState,
             metrics: newMetrics,
@@ -221,13 +210,10 @@ export class InternalCircuitBreakerPolicy<TMetrics = unknown> {
         currentState: HalfOpenState<TMetrics>,
         currentDate: Date,
     ): HalfOpenState<TMetrics> {
-        const newMetrics = this.#circuitBreakerPolicy.trackSuccess(
-            currentState,
-            {
-                currentDate: new Date(currentDate),
-                initialMetrics: this.#circuitBreakerPolicy.initialMetrics(),
-            },
-        );
+        const newMetrics = this.#circuitBreakerPolicy.trackSuccess(currentState, {
+            currentDate: new Date(currentDate),
+            initialMetrics: this.#circuitBreakerPolicy.initialMetrics(),
+        });
         return {
             ...currentState,
             metrics: newMetrics,
@@ -238,13 +224,10 @@ export class InternalCircuitBreakerPolicy<TMetrics = unknown> {
         currentState: HalfOpenState<TMetrics>,
         currentDate: Date,
     ): HalfOpenState<TMetrics> {
-        const newMetrics = this.#circuitBreakerPolicy.trackFailure(
-            currentState,
-            {
-                currentDate: new Date(currentDate),
-                initialMetrics: this.#circuitBreakerPolicy.initialMetrics(),
-            },
-        );
+        const newMetrics = this.#circuitBreakerPolicy.trackFailure(currentState, {
+            currentDate: new Date(currentDate),
+            initialMetrics: this.#circuitBreakerPolicy.initialMetrics(),
+        });
         return {
             ...currentState,
             metrics: newMetrics,

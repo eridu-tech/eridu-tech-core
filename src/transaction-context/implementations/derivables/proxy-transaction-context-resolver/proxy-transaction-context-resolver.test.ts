@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, test, vi } from "vitest";
+import { beforeEach, describe, expect, test, vi } from "vite-plus/test";
 
 import { EagerContainerAdapter } from "@/di/implementations/adapters/eager-container-adapter/_module-exports.js";
 import { Container } from "@/di/implementations/derivables/_module-exports.js";
@@ -8,7 +8,7 @@ import { NoOpTransactionAdapter } from "@/transaction-context/implementations/ad
 import { ProxyTransactionContextResolver } from "@/transaction-context/implementations/derivables/proxy-transaction-context-resolver/proxy-transaction-context-resolver.js";
 import { TransactionContextResolver } from "@/transaction-context/implementations/derivables/transaction-context-resolver/transaction-context-resolver.js";
 
-import type { Mock } from "vitest";
+import type { Mock } from "vite-plus/test";
 
 import type { ITransactionAdapter } from "@/transaction-context/contracts/_module-exports.js";
 
@@ -73,17 +73,13 @@ describe(
             expect(start2).not.toHaveBeenCalled();
         });
         test("Adapter 1:", async () => {
-            await transactionContext
-                .use("adapter1")
-                .run({ scope: async () => {} });
+            await transactionContext.use("adapter1").run({ scope: async () => {} });
 
             expect(start1).toHaveBeenCalledExactlyOnceWith();
             expect(start2).not.toHaveBeenCalled();
         });
         test("Adapter 2:", async () => {
-            await transactionContext
-                .use("adapter2")
-                .run({ scope: async () => {} });
+            await transactionContext.use("adapter2").run({ scope: async () => {} });
 
             expect(start2).toHaveBeenCalledExactlyOnceWith();
             expect(start1).not.toHaveBeenCalled();

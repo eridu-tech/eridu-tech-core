@@ -10,7 +10,7 @@ import {
 import { TimeSpan } from "@/time-span/implementations/_module-exports.js";
 import { delay } from "@/utilities/_module-exports.js";
 
-import type { TestAPI, SuiteAPI, ExpectStatic, beforeEach } from "vitest";
+import type { TestAPI, SuiteAPI, ExpectStatic, beforeEach } from "vite-plus/test";
 
 import type { ConstantBackoffSettingsEnum } from "@/backoff-policies/implementations/_module-exports.js";
 import type {
@@ -67,9 +67,7 @@ const backoffPolicySettings: Required<ConstantBackoffSettingsEnum> = {
  * IMPORT_PATH: `"eridu-tech/circuit-breaker/test-utilities"`
  * @group TestUtilities
  */
-export function countBreakerTestSuite(
-    settings: CountBreakerTestSuiteSettings,
-): void {
+export function countBreakerTestSuite(settings: CountBreakerTestSuiteSettings): void {
     const {
         expect,
         test,
@@ -91,9 +89,7 @@ export function countBreakerTestSuite(
 
         const KEY = "a";
         async function delayWithBuffer(timeSpan: ITimeSpan): Promise<void> {
-            await delay(
-                TimeSpan.fromTimeSpan(timeSpan).addTimeSpan(delayBuffer),
-            );
+            await delay(TimeSpan.fromTimeSpan(timeSpan).addTimeSpan(delayBuffer));
         }
 
         describe("method: getState", () => {
@@ -970,15 +966,9 @@ export function countBreakerTestSuite(
 
                 await adapter.removeByPrefix("cache");
 
-                expect(await adapter.getState("cache/a")).toBe(
-                    CIRCUIT_BREAKER_STATE.CLOSED,
-                );
-                expect(await adapter.getState("cache/b")).toBe(
-                    CIRCUIT_BREAKER_STATE.CLOSED,
-                );
-                expect(await adapter.getState("c")).toBe(
-                    CIRCUIT_BREAKER_STATE.ISOLATED,
-                );
+                expect(await adapter.getState("cache/a")).toBe(CIRCUIT_BREAKER_STATE.CLOSED);
+                expect(await adapter.getState("cache/b")).toBe(CIRCUIT_BREAKER_STATE.CLOSED);
+                expect(await adapter.getState("c")).toBe(CIRCUIT_BREAKER_STATE.ISOLATED);
             });
             test("Should remove all keys when prefix is empty string", async () => {
                 await adapter.isolate("cache/a");
@@ -987,20 +977,13 @@ export function countBreakerTestSuite(
 
                 await adapter.removeByPrefix("");
 
-                expect(await adapter.getState("cache/a")).toBe(
-                    CIRCUIT_BREAKER_STATE.CLOSED,
-                );
-                expect(await adapter.getState("cache/b")).toBe(
-                    CIRCUIT_BREAKER_STATE.CLOSED,
-                );
-                expect(await adapter.getState("c")).toBe(
-                    CIRCUIT_BREAKER_STATE.CLOSED,
-                );
+                expect(await adapter.getState("cache/a")).toBe(CIRCUIT_BREAKER_STATE.CLOSED);
+                expect(await adapter.getState("cache/b")).toBe(CIRCUIT_BREAKER_STATE.CLOSED);
+                expect(await adapter.getState("c")).toBe(CIRCUIT_BREAKER_STATE.CLOSED);
             });
         });
     });
 }
 
-countBreakerTestSuite.circuitBreakerPolicySettings =
-    circuitBreakerPolicySettings;
+countBreakerTestSuite.circuitBreakerPolicySettings = circuitBreakerPolicySettings;
 countBreakerTestSuite.backoffPolicySettings = backoffPolicySettings;

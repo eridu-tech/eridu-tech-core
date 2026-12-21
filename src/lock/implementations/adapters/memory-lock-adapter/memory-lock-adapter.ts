@@ -3,15 +3,12 @@
  */
 
 import type {
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    // oxlint-disable-next-line @typescript-eslint/no-unused-vars
     ILockFactory,
     ILockAdapter,
     ILockAdapterState,
 } from "@/lock/contracts/_module-exports.js";
-import type {
-    IAsyncDeinitizable,
-    IAsyncPrunable,
-} from "@/utilities/_module-exports.js";
+import type { IAsyncDeinitizable, IAsyncPrunable } from "@/utilities/_module-exports.js";
 
 /**
  * Note the `MemoryLockAdapter` is limited to single process usage and cannot be shared across multiple servers or different processes.
@@ -20,9 +17,7 @@ import type {
  * IMPORT_PATH: `"eridu-tech/lock/memory-lock-adapter"`
  * @group Adapters
  */
-export class MemoryLockAdapter
-    implements ILockAdapter, IAsyncDeinitizable, IAsyncPrunable
-{
+export class MemoryLockAdapter implements ILockAdapter, IAsyncDeinitizable, IAsyncPrunable {
     readonly #map: Map<string, ILockAdapterState>;
 
     /**

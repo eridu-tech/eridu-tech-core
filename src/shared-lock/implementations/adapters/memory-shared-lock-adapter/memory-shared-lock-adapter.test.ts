@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, test } from "vitest";
+import { beforeEach, describe, expect, test } from "vite-plus/test";
 
 import { MemorySharedLockAdapter } from "@/shared-lock/implementations/adapters/memory-shared-lock-adapter/_module-exports.js";
 import { sharedLockAdapterTestSuite } from "@/shared-lock/implementations/test-utilities/_module-exports.js";
@@ -177,12 +177,8 @@ describe(
                 await adapter.removeAllExpired();
 
                 const entry = map.get("a");
-                expect(entry?.readerSemaphore?.slots.has("expired")).toBe(
-                    false,
-                );
-                expect(entry?.readerSemaphore?.slots.has("unexpireable")).toBe(
-                    true,
-                );
+                expect(entry?.readerSemaphore?.slots.has("expired")).toBe(false);
+                expect(entry?.readerSemaphore?.slots.has("unexpireable")).toBe(true);
             });
             test("Should do nothing when map is empty", async () => {
                 const map = new Map<string, MemorySharedLockData>();

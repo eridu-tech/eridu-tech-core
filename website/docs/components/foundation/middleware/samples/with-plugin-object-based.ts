@@ -18,10 +18,10 @@ class MetricsPlugin implements IPluginObject<UserService> {
     constructor(private readonly metricsClient: MetricsClient) {}
 
     invoke({ enhance, instance }: PluginArgs<UserService>[0]): void {
-        const metricsMiddleware: MiddlewareFn<
-            [string],
-            Promise<{ name: string }>
-        > = async ({ args, next }) => {
+        const metricsMiddleware: MiddlewareFn<[string], Promise<{ name: string }>> = async ({
+            args,
+            next,
+        }) => {
             const start = performance.now();
             const result = await next(args);
             const duration = performance.now() - start;

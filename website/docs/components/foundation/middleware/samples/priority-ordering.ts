@@ -1,8 +1,5 @@
 import { use } from "eridu-tech/middleware";
-import {
-    type IMiddlewareObject,
-    type MiddlewareArgs,
-} from "eridu-tech/middleware/contracts";
+import { type IMiddlewareObject, type MiddlewareArgs } from "eridu-tech/middleware/contracts";
 
 const createPriorityMiddleware = (
     name: string,

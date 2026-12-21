@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { Readable } from "node:stream";
 
 import { Client } from "basic-ftp";
-import { afterAll, beforeAll, describe, expect, test } from "vitest";
+import { afterAll, beforeAll, describe, expect, test } from "vite-plus/test";
 
 import { FtpServer } from "@/test-utilities/servers/ftp-server/fpt-server.js";
 import { TimeSpan } from "@/time-span/implementations/_module-exports.js";

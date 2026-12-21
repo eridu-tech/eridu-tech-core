@@ -1,4 +1,4 @@
-import { describe, expect, test } from "vitest";
+import { describe, expect, test } from "vite-plus/test";
 
 import { FileSize } from "@/file-size/implementations/_module-exports.js";
 import { HttpFileCollection } from "@/http-router/implementations/derivables/http-router/http-req/http-file-collection.js";
@@ -19,9 +19,7 @@ describe(
         test("Should return an error message when a required field has no uploaded files", () => {
             const def = toDynamicFileDef({});
 
-            expect(callInvocable(def, null)).toBe(
-                "A required file is missing.",
-            );
+            expect(callInvocable(def, null)).toBe("A required file is missing.");
         });
 
         test("Should return an error message when fewer files than the minimum are uploaded", () => {
@@ -31,9 +29,7 @@ describe(
                 callInvocable(
                     def,
                     new HttpFileCollection("docs", [
-                        new HttpFile(
-                            new File(["hello"], "a", { type: "text/plain" }),
-                        ),
+                        new HttpFile(new File(["hello"], "a", { type: "text/plain" })),
                     ]),
                 ),
             ).toBe("Expected at least 2 file(s), but received 1.");
@@ -42,9 +38,7 @@ describe(
         test("Should use a minimum of zero when the field is optional", () => {
             const def = toDynamicFileDef({ optional: true });
 
-            expect(
-                callInvocable(def, new HttpFileCollection("docs", [])),
-            ).toBeNull();
+            expect(callInvocable(def, new HttpFileCollection("docs", []))).toBeNull();
         });
 
         test("Should return an error message when more files than the maximum are uploaded", () => {
@@ -54,12 +48,8 @@ describe(
                 callInvocable(
                     def,
                     new HttpFileCollection("docs", [
-                        new HttpFile(
-                            new File(["hello"], "a", { type: "text/plain" }),
-                        ),
-                        new HttpFile(
-                            new File(["hello"], "b", { type: "text/plain" }),
-                        ),
+                        new HttpFile(new File(["hello"], "a", { type: "text/plain" })),
+                        new HttpFile(new File(["hello"], "b", { type: "text/plain" })),
                     ]),
                 ),
             ).toBe("Expected at most 1 file(s), but received 2.");
@@ -75,9 +65,7 @@ describe(
                 callInvocable(
                     def,
                     new HttpFileCollection("docs", [
-                        new HttpFile(
-                            new File(["hello"], "docs", { type: "text/plain" }),
-                        ),
+                        new HttpFile(new File(["hello"], "docs", { type: "text/plain" })),
                     ]),
                 ),
             ).toBeNull();
@@ -143,9 +131,7 @@ describe(
                 callInvocable(
                     def,
                     new HttpFileCollection("docs", [
-                        new HttpFile(
-                            new File(["hello"], "docs", { type: "text/plain" }),
-                        ),
+                        new HttpFile(new File(["hello"], "docs", { type: "text/plain" })),
                     ]),
                 ),
             ).toBe('File "docs" exceeds the maximum allowed size.');

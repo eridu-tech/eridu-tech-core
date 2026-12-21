@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, test, vi } from "vitest";
+import { beforeEach, describe, expect, test, vi } from "vite-plus/test";
 
 import { eventToken } from "@/event-bus/contracts/event-bus.contract.js";
 import { NoOpEventBusAdapter } from "@/event-bus/implementations/adapters/no-op-event-bus-adapter/_module-exports.js";
@@ -20,8 +20,7 @@ describe(
             use: vi.fn((_adapter?: "primary" | "secondary") => eventDispatcher),
         };
         const userCreatedToken = eventToken<{ userId: string }>("user.created");
-        const withDispatchOnError =
-            withDispatchOnErrorFactory(eventBusResolver);
+        const withDispatchOnError = withDispatchOnErrorFactory(eventBusResolver);
 
         beforeEach(() => {
             vi.restoreAllMocks();
@@ -102,18 +101,12 @@ describe(
         test("Should resolve an invocable payload with the wrapped function's arguments and error", async () => {
             const dispatch = vi.spyOn(adapter, "dispatch");
             const payload = vi.fn(
-                (
-                    settings: WithDispatchOnErrorPayloadSettings<
-                        [userId: string]
-                    >,
-                ) => ({
+                (settings: WithDispatchOnErrorPayloadSettings<[userId: string]>) => ({
                     userId: settings.args[0],
                 }),
             );
             const error = new Error("fail");
-            const innerFn = vi.fn((_userId: string): Promise<null> =>
-                Promise.reject(error),
-            );
+            const innerFn = vi.fn((_userId: string): Promise<null> => Promise.reject(error));
             const wrapped = use(
                 innerFn,
                 withDispatchOnError({
@@ -135,18 +128,12 @@ describe(
         test("Should resolve an invocable object payload with the wrapped function's arguments and error", async () => {
             const dispatch = vi.spyOn(adapter, "dispatch");
             const payloadInvoke = vi.fn(
-                (
-                    settings: WithDispatchOnErrorPayloadSettings<
-                        [userId: string]
-                    >,
-                ) => ({
+                (settings: WithDispatchOnErrorPayloadSettings<[userId: string]>) => ({
                     userId: settings.args[0],
                 }),
             );
             const error = new Error("fail");
-            const innerFn = vi.fn((_userId: string): Promise<null> =>
-                Promise.reject(error),
-            );
+            const innerFn = vi.fn((_userId: string): Promise<null> => Promise.reject(error));
             const wrapped = use(
                 innerFn,
                 withDispatchOnError({
@@ -168,20 +155,14 @@ describe(
         test("Should call the payload invocable on every error", async () => {
             const dispatch = vi.spyOn(adapter, "dispatch");
             const payload = vi.fn(
-                (
-                    settings: WithDispatchOnErrorPayloadSettings<
-                        [userId: string]
-                    >,
-                ) => ({
+                (settings: WithDispatchOnErrorPayloadSettings<[userId: string]>) => ({
                     userId: settings.args[0],
                 }),
             );
             const firstError = new Error("first failure");
             const secondError = new Error("second failure");
             const innerFn = vi
-                .fn((_userId: string): Promise<null> =>
-                    Promise.reject(secondError),
-                )
+                .fn((_userId: string): Promise<null> => Promise.reject(secondError))
                 .mockImplementationOnce((_userId: string): Promise<null> =>
                     Promise.reject(firstError),
                 );
@@ -215,11 +196,7 @@ describe(
         test("Should re-throw the error without dispatching when the payload resolves to null", async () => {
             const dispatch = vi.spyOn(adapter, "dispatch");
             const payload = vi.fn(
-                (
-                    _settings: WithDispatchOnErrorPayloadSettings<
-                        [userId: string]
-                    >,
-                ): null => null,
+                (_settings: WithDispatchOnErrorPayloadSettings<[userId: string]>): null => null,
             );
             const innerFn = vi.fn((_userId: string): Promise<string> => {
                 throw new Error("boom");
@@ -249,9 +226,7 @@ describe(
 
             await expect(wrapped()).rejects.toThrow("boom");
 
-            expect(eventBusResolver.use).toHaveBeenCalledExactlyOnceWith(
-                undefined,
-            );
+            expect(eventBusResolver.use).toHaveBeenCalledExactlyOnceWith(undefined);
         });
         test("Should dispatch using the selected event bus adapter", async () => {
             const dispatch = vi.spyOn(adapter, "dispatch");
@@ -265,9 +240,7 @@ describe(
 
             await expect(wrapped()).rejects.toThrow("boom");
 
-            expect(eventBusResolver.use).toHaveBeenCalledExactlyOnceWith(
-                "secondary",
-            );
+            expect(eventBusResolver.use).toHaveBeenCalledExactlyOnceWith("secondary");
             expect(dispatch).toHaveBeenCalledExactlyOnceWith("user.created", {
                 userId: "42",
             });

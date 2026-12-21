@@ -108,33 +108,34 @@ export type WithSyncLoggingResolver<TTransports extends string = string> = {
 export function withSyncLoggingFactory<TTransports extends string = string>(
     logResolver: SyncLoggingResolver<TTransports>,
 ): WithSyncLogging & WithSyncLoggingResolver<TTransports> {
-    const withSyncLoggingResolver: WithSyncLoggingResolver<TTransports>["use"] =
-        (transportName) => {
-            return (settings = {}) => {
-                const { useFatalLevel = false, className } = settings;
+    const withSyncLoggingResolver: WithSyncLoggingResolver<TTransports>["use"] = (
+        transportName,
+    ) => {
+        return (settings = {}) => {
+            const { useFatalLevel = false, className } = settings;
 
-                return ({ next, args, name }) => {
-                    const log = logResolver.use(transportName);
-                    try {
-                        if (className !== undefined) {
-                            log.verbose(["class:", className]);
-                        }
-                        log.verbose(["function:", name]);
-                        log.verbose(["args:", args.join(", ")]);
-                        const result = next();
-                        log.verbose(["return:", result]);
-                        return result;
-                    } catch (error: unknown) {
-                        if (useFatalLevel) {
-                            log.fatal(["fatal:"], { error });
-                        } else {
-                            log.error(["error:"], { error });
-                        }
-                        throw error;
+            return ({ next, args, name }) => {
+                const log = logResolver.use(transportName);
+                try {
+                    if (className !== undefined) {
+                        log.verbose(["class:", className]);
                     }
-                };
+                    log.verbose(["function:", name]);
+                    log.verbose(["args:", args.join(", ")]);
+                    const result = next();
+                    log.verbose(["return:", result]);
+                    return result;
+                } catch (error: unknown) {
+                    if (useFatalLevel) {
+                        log.fatal(["fatal:"], { error });
+                    } else {
+                        log.error(["error:"], { error });
+                    }
+                    throw error;
+                }
             };
         };
+    };
 
     const middleware = withSyncLoggingResolver() as WithSyncLogging &
         WithSyncLoggingResolver<TTransports>;

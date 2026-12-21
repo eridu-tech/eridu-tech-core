@@ -1,10 +1,6 @@
-import { describe, expect, test } from "vitest";
+import { describe, expect, test } from "vite-plus/test";
 
-import {
-    OPTION,
-    optionNone,
-    optionSome,
-} from "@/utilities/functions/option.js";
+import { OPTION, optionNone, optionSome } from "@/utilities/functions/option.js";
 
 describe("file: option.ts", { tags: ["Utilities"] }, () => {
     describe("constant: OPTION", () => {

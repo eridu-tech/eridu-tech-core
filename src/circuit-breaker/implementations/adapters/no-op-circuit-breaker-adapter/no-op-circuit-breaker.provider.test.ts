@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, test } from "vitest";
+import { beforeEach, describe, expect, test } from "vite-plus/test";
 
 import { CIRCUIT_BREAKER_STATE } from "@/circuit-breaker/contracts/_module-exports.js";
 import {
@@ -21,18 +21,14 @@ describe(
         });
 
         test("Should register and resolve a no-op circuit breaker adapter", async () => {
-            const { noOpCircuitBreaker } = container.registerProvider(
-                noOpCircuitBreakerProvider(),
-            );
+            const { noOpCircuitBreaker } = container.registerProvider(noOpCircuitBreakerProvider());
 
             await container.init();
 
             const adapter = container.resolveOrFail(noOpCircuitBreaker);
 
             expect(adapter).toBeInstanceOf(NoOpCircuitBreakerAdapter);
-            expect(await adapter.getState("key")).toBe(
-                CIRCUIT_BREAKER_STATE.CLOSED,
-            );
+            expect(await adapter.getState("key")).toBe(CIRCUIT_BREAKER_STATE.CLOSED);
 
             await container.deInit();
         });

@@ -6,21 +6,9 @@ import escapeStringRegexp from "escape-string-regexp";
 
 import { TimeSpan } from "@/time-span/implementations/_module-exports.js";
 import { resolveTransactionAware } from "@/transaction-context/implementations/derivables/_module-exports.js";
-import {
-    OPTION,
-    optionNone,
-    optionSome,
-    UnexpectedError,
-} from "@/utilities/_module-exports.js";
+import { OPTION, optionNone, optionSome, UnexpectedError } from "@/utilities/_module-exports.js";
 
-import type {
-    ClientSession,
-    Collection,
-    CollectionOptions,
-    Db,
-    Document,
-    ObjectId,
-} from "mongodb";
+import type { ClientSession, Collection, CollectionOptions, Db, Document, ObjectId } from "mongodb";
 
 import type {
     ISharedLockAdapter,
@@ -31,11 +19,7 @@ import type {
     ITransactionConnection,
     TransactionAware,
 } from "@/transaction-context/contracts/_module-exports.js";
-import type {
-    IAsyncDeinitizable,
-    IAsyncInitizable,
-    Option,
-} from "@/utilities/_module-exports.js";
+import type { IAsyncDeinitizable, IAsyncInitizable, Option } from "@/utilities/_module-exports.js";
 
 /**
  * Configuration for `MongodbSharedLockAdapter`.
@@ -112,27 +96,16 @@ export type MongodbSharedLockEntryDocument = {
 export class MongodbSharedLockAdapter
     implements ISharedLockAdapter, IAsyncDeinitizable, IAsyncInitizable
 {
-    static #isSlotNotExpired = (
-        slot: MongodbReaderSemaphoreSlotEntryDocument,
-    ) => slot.expiration === null || slot.expiration > new Date();
+    static #isSlotNotExpired = (slot: MongodbReaderSemaphoreSlotEntryDocument) =>
+        slot.expiration === null || slot.expiration > new Date();
 
-    readonly #trxCtx: Pick<
-        ITransactionConnection<Db, ClientSession>,
-        "client" | "transaction"
-    >;
+    readonly #trxCtx: Pick<ITransactionConnection<Db, ClientSession>, "client" | "transaction">;
     readonly #collection: Collection<MongodbSharedLockEntryDocument>;
 
     constructor(settings: MongodbSharedLockAdapterSettings) {
-        const {
-            collectionName = "sharedLock",
-            collectionSettings,
-            database,
-        } = settings;
+        const { collectionName = "sharedLock", collectionSettings, database } = settings;
         this.#trxCtx = resolveTransactionAware(database);
-        this.#collection = this.#trxCtx.client.collection(
-            collectionName,
-            collectionSettings,
-        );
+        this.#collection = this.#trxCtx.client.collection(collectionName, collectionSettings);
     }
 
     /**
@@ -147,10 +120,15 @@ export class MongodbSharedLockAdapter
             {
                 unique: true,
             },
+            undefined,
         );
-        await this.#collection.createIndex("expiration", {
-            expireAfterSeconds: 0,
-        });
+        await this.#collection.createIndex(
+            "expiration",
+            {
+                expireAfterSeconds: 0,
+            },
+            undefined,
+        );
     }
 
     /**
@@ -246,11 +224,7 @@ export class MongodbSharedLockAdapter
         ];
     }
 
-    async acquireWriter(
-        key: string,
-        lockId: string,
-        ttl: Date | null,
-    ): Promise<boolean> {
+    async acquireWriter(key: string, lockId: string, ttl: Date | null): Promise<boolean> {
         const expiration = ttl ?? null;
         const isExpiredQuery = {
             $and: [
@@ -402,11 +376,7 @@ export class MongodbSharedLockAdapter
         return isNotExpired && isCurrentOwner;
     }
 
-    async refreshWriter(
-        key: string,
-        lockId: string,
-        ttl: Date,
-    ): Promise<boolean> {
+    async refreshWriter(key: string, lockId: string, ttl: Date): Promise<boolean> {
         const now = new Date();
 
         const lockData = await this.#collection.findOneAndUpdate(
@@ -562,10 +532,7 @@ export class MongodbSharedLockAdapter
                             $cond: {
                                 // We check if the limit is not reached and slot id does not exist
                                 if: {
-                                    $and: [
-                                        hasNotReachedLimitQuery,
-                                        hasAlreadyAcquiredSlotQuery,
-                                    ],
+                                    $and: [hasNotReachedLimitQuery, hasAlreadyAcquiredSlotQuery],
                                 },
                                 // If the limit is not reached and slot id does not exist we append the slot
                                 then: {
@@ -621,9 +588,7 @@ export class MongodbSharedLockAdapter
             return false;
         }
 
-        const hasAlreadyAcquiredSlot = unexpiredSlots.some(
-            (slot) => slot.id === lockId,
-        );
+        const hasAlreadyAcquiredSlot = unexpiredSlots.some((slot) => slot.id === lockId);
         if (hasAlreadyAcquiredSlot) {
             return true;
         }
@@ -683,9 +648,7 @@ export class MongodbSharedLockAdapter
         }
 
         const hasSlot = readerSemaphore.slots.some(
-            (slot) =>
-                slot.id === slotId &&
-                MongodbSharedLockAdapter.#isSlotNotExpired(slot),
+            (slot) => slot.id === slotId && MongodbSharedLockAdapter.#isSlotNotExpired(slot),
         );
         if (hasSlot) {
             return true;
@@ -694,11 +657,7 @@ export class MongodbSharedLockAdapter
         return false;
     }
 
-    async refreshReader(
-        key: string,
-        slotId: string,
-        ttl: Date,
-    ): Promise<boolean> {
+    async refreshReader(key: string, slotId: string, ttl: Date): Promise<boolean> {
         const isExpireableQuery = {
             $ne: ["$$slot.expiration", null],
         };
@@ -861,19 +820,13 @@ export class MongodbSharedLockAdapter
         ) {
             return optionSome(null);
         }
-        if (
-            writer === null &&
-            reader !== null &&
-            unexpiredSlots !== undefined
-        ) {
+        if (writer === null && reader !== null && unexpiredSlots !== undefined) {
             return optionSome({
                 writer: null,
                 reader: {
                     limit: reader.limit,
                     acquiredSlots: new Map(
-                        unexpiredSlots.map(
-                            (slot) => [slot.id, slot.expiration] as const,
-                        ),
+                        unexpiredSlots.map((slot) => [slot.id, slot.expiration] as const),
                     ),
                 },
             });
@@ -899,18 +852,12 @@ export class MongodbSharedLockAdapter
 
         const { writer, reader } = sharedLock;
 
-        const writerState = MongodbSharedLockAdapter.#extractWriterState(
-            reader,
-            writer,
-        );
+        const writerState = MongodbSharedLockAdapter.#extractWriterState(reader, writer);
         if (writerState.type === OPTION.SOME) {
             return writerState.value;
         }
 
-        const readerState = MongodbSharedLockAdapter.#extractReaderState(
-            reader,
-            writer,
-        );
+        const readerState = MongodbSharedLockAdapter.#extractReaderState(reader, writer);
         if (readerState.type === OPTION.SOME) {
             return readerState.value;
         }

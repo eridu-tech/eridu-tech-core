@@ -4,10 +4,7 @@ import { isBinaryData } from "@/test-utilities/functions/is-binary-data.js";
 /**
  * @internal
  */
-export function isBytesArrayEqualityTester(
-    a: unknown,
-    b: unknown,
-): boolean | undefined {
+export function isBytesArrayEqualityTester(a: unknown, b: unknown): boolean | undefined {
     if (!isBinaryData(a)) {
         return;
     }

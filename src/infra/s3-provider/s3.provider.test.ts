@@ -8,7 +8,7 @@ import {
     expect,
     test,
     vi,
-} from "vitest";
+} from "vite-plus/test";
 
 import { EagerContainerAdapter } from "@/di/implementations/adapters/eager-container-adapter/_module-exports.js";
 import { Container } from "@/di/implementations/derivables/_module-exports.js";
@@ -43,9 +43,7 @@ describe("function: s3Provider", { tags: ["S3", "Implementations"] }, () => {
     test(
         "Should resolve an S3 client",
         async () => {
-            const { s3 } = container.registerProvider(
-                s3Provider(server.getSettings()),
-            );
+            const { s3 } = container.registerProvider(s3Provider(server.getSettings()));
 
             await container.init();
 
@@ -62,9 +60,7 @@ describe("function: s3Provider", { tags: ["S3", "Implementations"] }, () => {
         "Should not destroy the S3 client before deinit by default",
         async () => {
             const destroySpy = vi.spyOn(S3Client.prototype, "destroy");
-            const { s3 } = container.registerProvider(
-                s3Provider(server.getSettings()),
-            );
+            const { s3 } = container.registerProvider(s3Provider(server.getSettings()));
 
             await container.init();
             container.resolveOrFail(s3);

@@ -1,4 +1,4 @@
-import "vitest";
+import "vite-plus/test";
 
 type Infra =
     | "Postgres"

@@ -13,13 +13,7 @@ const wrappedParseConfig = use(
     withSyncMetadata({
         className: "ConfigService",
         getCurrentFilePath: () => fileURLToPath(import.meta.url),
-        metadata: ({
-            functionName,
-            args,
-        }: {
-            functionName: string;
-            args: [string];
-        }) => ({
+        metadata: ({ functionName, args }: { functionName: string; args: [string] }) => ({
             functionName,
             rawLength: args[0].length,
         }),

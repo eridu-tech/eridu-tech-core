@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, test } from "vitest";
+import { beforeEach, describe, expect, test } from "vite-plus/test";
 
 import { NoOpCircuitBreakerAdapter } from "@/circuit-breaker/implementations/adapters/no-op-circuit-breaker-adapter/_module-exports.js";
 import { CircuitBreakerFactoryResolver } from "@/circuit-breaker/implementations/derivables/circuit-breaker-factory-resolver/_module.js";
@@ -23,21 +23,18 @@ describe(
                 label: "primaryAdapter",
                 value: new NoOpCircuitBreakerAdapter(),
             });
-            const { circuitBreakerFactoryResolver } =
-                container.registerProvider(
-                    circuitBreakerFactoryResolverProvider({
-                        adapters: {
-                            primary: adapterToken,
-                        },
-                        defaultAdapter: "primary",
-                    }),
-                );
+            const { circuitBreakerFactoryResolver } = container.registerProvider(
+                circuitBreakerFactoryResolverProvider({
+                    adapters: {
+                        primary: adapterToken,
+                    },
+                    defaultAdapter: "primary",
+                }),
+            );
 
             await container.init();
 
-            const resolver = container.resolveOrFail(
-                circuitBreakerFactoryResolver,
-            );
+            const resolver = container.resolveOrFail(circuitBreakerFactoryResolver);
 
             expect(resolver).toBeInstanceOf(CircuitBreakerFactoryResolver);
 

@@ -1,4 +1,4 @@
-/* eslint-disable @typescript-eslint/prefer-return-this-type */
+/* oxlint-disable @typescript-eslint/prefer-return-this-type */
 /**
  * @module HttpRouter
  */
@@ -26,8 +26,7 @@ import type { Invocable } from "@/utilities/_module-exports.js";
  * @internal
  */
 export class CtxAwareHttpRouterBase implements IHttpRouterBase {
-    static readonly #HTTP_ROUTER_GROUP =
-        contextToken<HttpRouterBase>("HTTP_ROUTER_GROUP");
+    static readonly #HTTP_ROUTER_GROUP = contextToken<HttpRouterBase>("HTTP_ROUTER_GROUP");
 
     readonly #executionContext: IExecutionContext;
     readonly #base: HttpRouterBase;
@@ -38,10 +37,7 @@ export class CtxAwareHttpRouterBase implements IHttpRouterBase {
     }
 
     #current(): HttpRouterBase {
-        return this.#executionContext.getOr(
-            CtxAwareHttpRouterBase.#HTTP_ROUTER_GROUP,
-            this.#base,
-        );
+        return this.#executionContext.getOr(CtxAwareHttpRouterBase.#HTTP_ROUTER_GROUP, this.#base);
     }
 
     use(middleware: HttpMiddleware): IHttpRouterBase {
@@ -56,10 +52,7 @@ export class CtxAwareHttpRouterBase implements IHttpRouterBase {
 
     #runInScope(scoped: HttpRouterBase, group: Invocable<[], void>): void {
         this.#executionContext.run(() => {
-            this.#executionContext.put(
-                CtxAwareHttpRouterBase.#HTTP_ROUTER_GROUP,
-                scoped,
-            );
+            this.#executionContext.put(CtxAwareHttpRouterBase.#HTTP_ROUTER_GROUP, scoped);
             callInvocable(group);
         });
     }

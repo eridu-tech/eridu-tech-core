@@ -62,8 +62,8 @@ export const CODE_TABS_TITLE = "Everything fits together";
 
 export const CODE_TABS_SUBTITLE = (
     <>
-        See how routing, controllers, services, dependency injection, and
-        middleware compose into one application model
+        See how routing, controllers, services, dependency injection, and middleware compose into
+        one application model
     </>
 );
 
@@ -81,9 +81,8 @@ const EXISTING_FOUNDATION_RECORD = {
         maturity: 90,
         description: (
             <>
-                Composable middleware pipeline with before/after hooks and error
-                handling, the foundation for every component&apos;s plugin
-                system.
+                Composable middleware pipeline with before/after hooks and error handling, the
+                foundation for every component&apos;s plugin system.
             </>
         ),
     } satisfies ComponentItemProps,
@@ -95,8 +94,8 @@ const EXISTING_FOUNDATION_RECORD = {
         maturity: 90,
         description: (
             <>
-                A lightweight, type-safe dependency injection container for
-                wiring application components without tight coupling.
+                A lightweight, type-safe dependency injection container for wiring application
+                components without tight coupling.
             </>
         ),
     } satisfies ComponentItemProps,
@@ -108,9 +107,8 @@ const EXISTING_FOUNDATION_RECORD = {
         maturity: 80,
         description: (
             <>
-                Serialize and deserialize data with a built-in SuperJSON adapter
-                and custom serializers, the backbone for all data interchange
-                across the ecosystem.
+                Serialize and deserialize data with a built-in SuperJSON adapter and custom
+                serializers, the backbone for all data interchange across the ecosystem.
             </>
         ),
     } satisfies ComponentItemProps,
@@ -122,9 +120,8 @@ const EXISTING_FOUNDATION_RECORD = {
         maturity: 90,
         description: (
             <>
-                Type-safe, composable context propagation for request IDs, user
-                info, and tracing metadata across async boundaries, without
-                manual context passing.
+                Type-safe, composable context propagation for request IDs, user info, and tracing
+                metadata across async boundaries, without manual context passing.
             </>
         ),
     } satisfies ComponentItemProps,
@@ -136,8 +133,8 @@ const EXISTING_FOUNDATION_RECORD = {
         maturity: 90,
         description: (
             <>
-                Standardized type-safe access to domain configuration variables,
-                with optional schema validation and full TypeScript inference.
+                Standardized type-safe access to domain configuration variables, with optional
+                schema validation and full TypeScript inference.
             </>
         ),
     } satisfies ComponentItemProps,
@@ -149,8 +146,8 @@ const EXISTING_FOUNDATION_RECORD = {
         maturity: 90,
         description: (
             <>
-                Type-safe environment variable access from multiple sync/async
-                sources with parsing, defaults, and validation.
+                Type-safe environment variable access from multiple sync/async sources with parsing,
+                defaults, and validation.
             </>
         ),
     } satisfies ComponentItemProps,
@@ -162,9 +159,8 @@ const EXISTING_FOUNDATION_RECORD = {
         maturity: 90,
         description: (
             <>
-                Coordinate database transactions across components with support
-                for the after-commit pattern, joining existing transactions, and
-                pluggable adapters (Kysely, MongoDB).
+                Coordinate database transactions across components with support for the after-commit
+                pattern, joining existing transactions, and pluggable adapters (Kysely, MongoDB).
             </>
         ),
     } satisfies ComponentItemProps,
@@ -180,8 +176,8 @@ const EXISTING_STORAGE_RECORD = {
         maturity: 90,
         description: (
             <>
-                Caching with pluggable stores (in-memory, Redis, etc.), TTL
-                policies, and stampede protection.
+                Caching with pluggable stores (in-memory, Redis, etc.), TTL policies, and stampede
+                protection.
             </>
         ),
     } satisfies ComponentItemProps,
@@ -193,9 +189,8 @@ const EXISTING_STORAGE_RECORD = {
         maturity: 90,
         description: (
             <>
-                Abstract file storage with adapters for local disk,
-                S3-compatible, and other backends, upload, stream, and serve
-                with one API.
+                Abstract file storage with adapters for local disk, S3-compatible, and other
+                backends, upload, stream, and serve with one API.
             </>
         ),
     } satisfies ComponentItemProps,
@@ -211,8 +206,8 @@ const EXISTING_RELIABILITY_RECORD = {
         maturity: 90,
         description: (
             <>
-                Prevent cascading failures with configurable thresholds,
-                half-open recovery, and custom fallback strategies.
+                Prevent cascading failures with configurable thresholds, half-open recovery, and
+                custom fallback strategies.
             </>
         ),
     } satisfies ComponentItemProps,
@@ -224,9 +219,8 @@ const EXISTING_RELIABILITY_RECORD = {
         maturity: 90,
         description: (
             <>
-                Throttle request rates with configurable limits, sliding
-                windows, and pluggable backends, protect your services from
-                overload.
+                Throttle request rates with configurable limits, sliding windows, and pluggable
+                backends, protect your services from overload.
             </>
         ),
     } satisfies ComponentItemProps,
@@ -236,12 +230,7 @@ const EXISTING_RELIABILITY_RECORD = {
         title: <>Resilience</>,
         link: "/docs/components/reliability/resilience",
         maturity: 90,
-        description: (
-            <>
-                Timeout, fallback, retry, with configurable policies and
-                backoffs.
-            </>
-        ),
+        description: <>Timeout, fallback, retry, with configurable policies and backoffs.</>,
     } satisfies ComponentItemProps,
 };
 
@@ -255,8 +244,8 @@ const EXISTING_CONCURRENCY_RECORD = {
         maturity: 90,
         description: (
             <>
-                Distributed lock primitives with lease management, blocking and
-                non-blocking acquisition, and automatic release.
+                Distributed lock primitives with lease management, blocking and non-blocking
+                acquisition, and automatic release.
             </>
         ),
     } satisfies ComponentItemProps,
@@ -268,8 +257,8 @@ const EXISTING_CONCURRENCY_RECORD = {
         maturity: 90,
         description: (
             <>
-                Read-write distributed locks for coordinating concurrent access
-                with shared and exclusive modes.
+                Read-write distributed locks for coordinating concurrent access with shared and
+                exclusive modes.
             </>
         ),
     } satisfies ComponentItemProps,
@@ -280,10 +269,7 @@ const EXISTING_CONCURRENCY_RECORD = {
         link: "/docs/components/concurrency/semaphore/semaphore_usage",
         maturity: 90,
         description: (
-            <>
-                Rate-limit concurrent access to shared resources with dynamic
-                permit allocation.
-            </>
+            <>Rate-limit concurrent access to shared resources with dynamic permit allocation.</>
         ),
     } satisfies ComponentItemProps,
 };
@@ -298,9 +284,8 @@ const EXISTING_MESSAGING_RECORD = {
         maturity: 90,
         description: (
             <>
-                Pub/sub event bus for dispatching and listening to events with
-                pluggable transport backends, independent of underlying
-                technology.
+                Pub/sub event bus for dispatching and listening to events with pluggable transport
+                backends, independent of underlying technology.
             </>
         ),
     } satisfies ComponentItemProps,
@@ -316,8 +301,8 @@ const EXISTING_OBSERVABILITY_RECORD = {
         maturity: 85,
         description: (
             <>
-                Leveled logging with execution-scoped spans and metadata,
-                pluggable transports, composable middlewares, and a DI proxy.
+                Leveled logging with execution-scoped spans and metadata, pluggable transports,
+                composable middlewares, and a DI proxy.
             </>
         ),
     } satisfies ComponentItemProps,
@@ -333,9 +318,8 @@ const EXISTING_WEB_RECORD = {
         maturity: 90,
         description: (
             <>
-                Framework-agnostic HTTP router built on the Hono router engine,
-                implements the Winter TC fetch standard with middleware chains
-                and typed path parameters.
+                Framework-agnostic HTTP router built on the Hono router engine, implements the
+                Winter TC fetch standard with middleware chains and typed path parameters.
             </>
         ),
     } satisfies ComponentItemProps,
@@ -351,8 +335,8 @@ const EXISTING_UTILITIES_RECORD = {
         maturity: 90,
         description: (
             <>
-                Type-safe collection utilities with powerful query, transform,
-                and pagination primitives.
+                Type-safe collection utilities with powerful query, transform, and pagination
+                primitives.
             </>
         ),
     } satisfies ComponentItemProps,
@@ -364,9 +348,8 @@ const EXISTING_UTILITIES_RECORD = {
         maturity: 90,
         description: (
             <>
-                Define, manipulate, and compare durations with a typed,
-                immutable API, integrates easily with time libraries like Luxon
-                and Dayjs.
+                Define, manipulate, and compare durations with a typed, immutable API, integrates
+                easily with time libraries like Luxon and Dayjs.
             </>
         ),
     } satisfies ComponentItemProps,
@@ -378,8 +361,8 @@ const EXISTING_UTILITIES_RECORD = {
         maturity: 90,
         description: (
             <>
-                Define, manipulate, and compare file sizes with a typed API,
-                from bytes to gigabytes, with easy unit conversion.
+                Define, manipulate, and compare file sizes with a typed API, from bytes to
+                gigabytes, with easy unit conversion.
             </>
         ),
     } satisfies ComponentItemProps,
@@ -391,9 +374,9 @@ const EXISTING_UTILITIES_RECORD = {
         maturity: 90,
         description: (
             <>
-                Reuses expensive clients such as FTP and SFTP connections,
-                borrowing and releasing pooled resources with QueuePool or
-                sharing an already exclusive client with NoOpPool.
+                Reuses expensive clients such as FTP and SFTP connections, borrowing and releasing
+                pooled resources with QueuePool or sharing an already exclusive client with
+                NoOpPool.
             </>
         ),
     } satisfies ComponentItemProps,
@@ -405,8 +388,8 @@ const EXISTING_UTILITIES_RECORD = {
         maturity: 90,
         description: (
             <>
-                Predefined retry backoff policies, constant and exponential,
-                with configurable delay and jitter.
+                Predefined retry backoff policies, constant and exponential, with configurable delay
+                and jitter.
             </>
         ),
     } satisfies ComponentItemProps,
@@ -418,9 +401,8 @@ const EXISTING_UTILITIES_RECORD = {
         maturity: 90,
         description: (
             <>
-                Decide which errors are handled by resilience middlewares like
-                retry and fallback, using a predicate function or one or more
-                error classes.
+                Decide which errors are handled by resilience middlewares like retry and fallback,
+                using a predicate function or one or more error classes.
             </>
         ),
     } satisfies ComponentItemProps,
@@ -432,9 +414,8 @@ const EXISTING_UTILITIES_RECORD = {
         maturity: 90,
         description: (
             <>
-                A callable entity, either a plain function or an object exposing
-                an invoke method, so functions and class-based services flow
-                through one shared contract.
+                A callable entity, either a plain function or an object exposing an invoke method,
+                so functions and class-based services flow through one shared contract.
             </>
         ),
     } satisfies ComponentItemProps,
@@ -446,9 +427,8 @@ const EXISTING_UTILITIES_RECORD = {
         maturity: 80,
         description: (
             <>
-                Encode and decode data with a unified, type-safe interface that
-                includes a built-in Base64 codec and lets you build custom
-                codecs for any protocol.
+                Encode and decode data with a unified, type-safe interface that includes a built-in
+                Base64 codec and lets you build custom codecs for any protocol.
             </>
         ),
     } satisfies ComponentItemProps,
@@ -460,8 +440,8 @@ const EXISTING_UTILITIES_RECORD = {
         maturity: 80,
         description: (
             <>
-                Wrap sensitive values so string conversion is redacted, with
-                explicit access and an optional serialization transformer.
+                Wrap sensitive values so string conversion is redacted, with explicit access and an
+                optional serialization transformer.
             </>
         ),
     } satisfies ComponentItemProps,
@@ -473,8 +453,8 @@ const EXISTING_UTILITIES_RECORD = {
         maturity: 80,
         description: (
             <>
-                Lazy Blob and File implementations that read their content on
-                demand from arrays, async iterables, or streamed sources.
+                Lazy Blob and File implementations that read their content on demand from arrays,
+                async iterables, or streamed sources.
             </>
         ),
     } satisfies ComponentItemProps,
@@ -488,10 +468,9 @@ const UPCOMING_FOUNDATION_RUNTIME_RECORD = {
         title: <>CLI Command</>,
         description: (
             <>
-                A unified API for defining and executing CLI commands with a
-                transport adapter architecture. Run commands locally via child
-                processes, remotely over SSH or HTTP, inside Docker containers,
-                or through custom transports, all from the same command
+                A unified API for defining and executing CLI commands with a transport adapter
+                architecture. Run commands locally via child processes, remotely over SSH or HTTP,
+                inside Docker containers, or through custom transports, all from the same command
                 definition.
             </>
         ),
@@ -502,9 +481,9 @@ const UPCOMING_FOUNDATION_RUNTIME_RECORD = {
         title: <>Structured concurrency</>,
         description: (
             <>
-                Run async tasks in structured scopes where child tasks are tied
-                to their parent&apos;s lifetime, with automatic cancellation,
-                error propagation, and resource cleanup.
+                Run async tasks in structured scopes where child tasks are tied to their
+                parent&apos;s lifetime, with automatic cancellation, error propagation, and resource
+                cleanup.
             </>
         ),
     } satisfies ComponentItemProps,
@@ -514,8 +493,8 @@ const UPCOMING_FOUNDATION_RUNTIME_RECORD = {
         title: <>Promise Queue</>,
         description: (
             <>
-                A configurable promise queue to control the number of
-                concurrently executing promises and prevent resource exhaustion.
+                A configurable promise queue to control the number of concurrently executing
+                promises and prevent resource exhaustion.
             </>
         ),
     } satisfies ComponentItemProps,
@@ -525,10 +504,9 @@ const UPCOMING_FOUNDATION_RUNTIME_RECORD = {
         title: <>Logging & Observability</>,
         description: (
             <>
-                Support for observability, logging, metrics, and tracing, with a
-                pluggable adapter system. Pre-built adapters for{" "}
-                <a href="https://opentelemetry.io/">OpenTelemetry</a> and a
-                local adapter that saves logs, traces, and metrics to disk.
+                Support for observability, logging, metrics, and tracing, with a pluggable adapter
+                system. Pre-built adapters for <a href="https://opentelemetry.io/">OpenTelemetry</a>{" "}
+                and a local adapter that saves logs, traces, and metrics to disk.
             </>
         ),
     } satisfies ComponentItemProps,
@@ -538,10 +516,9 @@ const UPCOMING_FOUNDATION_RUNTIME_RECORD = {
         title: <>Introspection</>,
         description: (
             <>
-                Inspect the actual runtime state of any component through
-                pre-built CLI commands, view registered handlers, active jobs,
-                queue depth, lock holders, and more without digging into logs or
-                metrics.
+                Inspect the actual runtime state of any component through pre-built CLI commands,
+                view registered handlers, active jobs, queue depth, lock holders, and more without
+                digging into logs or metrics.
             </>
         ),
     } satisfies ComponentItemProps,
@@ -555,9 +532,8 @@ const UPCOMING_RELIABILITY_MESSAGING_RECORD = {
         title: <>Job Scheduler</>,
         description: (
             <>
-                Schedule work with full flexibility, immediate dispatch, delayed
-                execution, and recurring jobs. Uses Transaction Context for
-                reliable execution.
+                Schedule work with full flexibility, immediate dispatch, delayed execution, and
+                recurring jobs. Uses Transaction Context for reliable execution.
             </>
         ),
     } satisfies ComponentItemProps,
@@ -567,10 +543,9 @@ const UPCOMING_RELIABILITY_MESSAGING_RECORD = {
         title: <>Notifications</>,
         description: (
             <>
-                Send notifications through multiple channels, synchronous
-                dispatching, immediate enqueueing, delayed enqueueing, and
-                recurring messages. Planned adapters include Slack, Discord,
-                email, SMS, and WebSocket (browser push). Relies on Transaction
+                Send notifications through multiple channels, synchronous dispatching, immediate
+                enqueueing, delayed enqueueing, and recurring messages. Planned adapters include
+                Slack, Discord, email, SMS, and WebSocket (browser push). Relies on Transaction
                 Context and Scheduler.
             </>
         ),
@@ -581,9 +556,8 @@ const UPCOMING_RELIABILITY_MESSAGING_RECORD = {
         title: <>Request Reply</>,
         description: (
             <>
-                A request-reply messaging pattern for sending a message and
-                awaiting a typed response. Supports timeouts, retries, and
-                pluggable transport backends.
+                A request-reply messaging pattern for sending a message and awaiting a typed
+                response. Supports timeouts, retries, and pluggable transport backends.
             </>
         ),
     } satisfies ComponentItemProps,
@@ -593,9 +567,8 @@ const UPCOMING_RELIABILITY_MESSAGING_RECORD = {
         title: <>Message Queue</>,
         description: (
             <>
-                A message queue abstraction with pluggable backends (in-memory,
-                Redis, SQS, RabbitMQ) for reliable async communication between
-                services.
+                A message queue abstraction with pluggable backends (in-memory, Redis, SQS,
+                RabbitMQ) for reliable async communication between services.
             </>
         ),
     } satisfies ComponentItemProps,
@@ -605,8 +578,8 @@ const UPCOMING_RELIABILITY_MESSAGING_RECORD = {
         title: <>Idempotent Cache</>,
         description: (
             <>
-                Built-in idempotency support for the Job Scheduler and Event Bus
-                to prevent duplicate job execution and event processing.
+                Built-in idempotency support for the Job Scheduler and Event Bus to prevent
+                duplicate job execution and event processing.
             </>
         ),
     } satisfies ComponentItemProps,
@@ -616,9 +589,8 @@ const UPCOMING_RELIABILITY_MESSAGING_RECORD = {
         title: <>Outbox Pattern</>,
         description: (
             <>
-                The transactional outbox pattern to reliably publish messages
-                and events as part of a database transaction. Works with
-                Transaction Context.
+                The transactional outbox pattern to reliably publish messages and events as part of
+                a database transaction. Works with Transaction Context.
             </>
         ),
     } satisfies ComponentItemProps,
@@ -628,9 +600,8 @@ const UPCOMING_RELIABILITY_MESSAGING_RECORD = {
         title: <>Inbox Pattern</>,
         description: (
             <>
-                The transactional inbox pattern to reliably process incoming
-                messages and events with deduplication. Works with Transaction
-                Context.
+                The transactional inbox pattern to reliably process incoming messages and events
+                with deduplication. Works with Transaction Context.
             </>
         ),
     } satisfies ComponentItemProps,
@@ -644,10 +615,9 @@ const UPCOMING_SECURITY_RECORD = {
         title: <>Authentication</>,
         description: (
             <>
-                First-class support for username/password, email verification,
-                OAuth, and WebAuthn, with a{" "}
-                <a href="https://www.better-auth.com/">Better Auth</a>{" "}
-                integration for batteries-included setups. Requires Sessions.
+                First-class support for username/password, email verification, OAuth, and WebAuthn,
+                with a <a href="https://www.better-auth.com/">Better Auth</a> integration for
+                batteries-included setups. Requires Sessions.
             </>
         ),
     } satisfies ComponentItemProps,
@@ -657,8 +627,8 @@ const UPCOMING_SECURITY_RECORD = {
         title: <>Session Management</>,
         description: (
             <>
-                Manage user sessions securely with a pluggable, adapter-driven
-                API. Required by Authentication.
+                Manage user sessions securely with a pluggable, adapter-driven API. Required by
+                Authentication.
             </>
         ),
     } satisfies ComponentItemProps,
@@ -668,8 +638,8 @@ const UPCOMING_SECURITY_RECORD = {
         title: <>Authorization Gates</>,
         description: (
             <>
-                Gate primitives for fine-grained, policy-based access control.
-                Works alongside Authentication.
+                Gate primitives for fine-grained, policy-based access control. Works alongside
+                Authentication.
             </>
         ),
     } satisfies ComponentItemProps,
@@ -679,9 +649,8 @@ const UPCOMING_SECURITY_RECORD = {
         title: <>Apache Casbin Integration</>,
         description: (
             <>
-                Integration with <a href="https://casbin.org/">Casbin</a> for
-                advanced authorization using attribute-based, role-based, and
-                relationship-based access control models.
+                Integration with <a href="https://casbin.org/">Casbin</a> for advanced authorization
+                using attribute-based, role-based, and relationship-based access control models.
             </>
         ),
     } satisfies ComponentItemProps,
@@ -695,10 +664,9 @@ const UPCOMING_INTEGRATIONS_RECORD = {
         title: <>Text Search</>,
         description: (
             <>
-                A pluggable text search abstraction with adapter support for
-                Elasticsearch, SQL databases, and MongoDB. Integrates with
-                MikroORM and other ORMs to automatically synchronise your data
-                with search indexes, synchronously or asynchronously.
+                A pluggable text search abstraction with adapter support for Elasticsearch, SQL
+                databases, and MongoDB. Integrates with MikroORM and other ORMs to automatically
+                synchronise your data with search indexes, synchronously or asynchronously.
             </>
         ),
     } satisfies ComponentItemProps,
@@ -708,9 +676,8 @@ const UPCOMING_INTEGRATIONS_RECORD = {
         title: <>OpenAPI</>,
         description: (
             <>
-                First-class OpenAPI support, define your API schema alongside
-                your handlers and get spec generation, validation, and
-                documentation out of the box.
+                First-class OpenAPI support, define your API schema alongside your handlers and get
+                spec generation, validation, and documentation out of the box.
             </>
         ),
     } satisfies ComponentItemProps,
@@ -720,11 +687,10 @@ const UPCOMING_INTEGRATIONS_RECORD = {
         title: <>SQL Integration</>,
         description: (
             <>
-                Pluggable SQL database adapters for Drizzle, Kysely, MikroORM,
-                TypeORM, Sequelize, Knex, Prisma (SQL) and raw drivers. Internal
-                SQL adapters abstract the database layer while using Kysely as a
-                raw SQL query string builder, write queries once, run against
-                any supported ORM or raw driver.
+                Pluggable SQL database adapters for Drizzle, Kysely, MikroORM, TypeORM, Sequelize,
+                Knex, Prisma (SQL) and raw drivers. Internal SQL adapters abstract the database
+                layer while using Kysely as a raw SQL query string builder, write queries once, run
+                against any supported ORM or raw driver.
             </>
         ),
     } satisfies ComponentItemProps,
@@ -734,11 +700,10 @@ const UPCOMING_INTEGRATIONS_RECORD = {
         title: <>Mongoose and Native MongoDB Integration</>,
         description: (
             <>
-                Native and performant MongoDB-backed implementations of every
-                Eridu-tech component, rate limiters, circuit breakers, event
-                bus, message queues, job schedulers, request-reply, transaction
-                context, and cache, all using MongoDB as the persistence layer.
-                No additional dependencies required.
+                Native and performant MongoDB-backed implementations of every Eridu-tech component,
+                rate limiters, circuit breakers, event bus, message queues, job schedulers,
+                request-reply, transaction context, and cache, all using MongoDB as the persistence
+                layer. No additional dependencies required.
             </>
         ),
     } satisfies ComponentItemProps,
@@ -748,12 +713,11 @@ const UPCOMING_INTEGRATIONS_RECORD = {
         title: <>PostgreSQL Native Integration</>,
         description: (
             <>
-                Native and performant PostgreSQL-backed implementations of every
-                Eridu-tech component, rate limiters, circuit breakers, locks,
-                semaphores, shared locks, event bus, message queues, job
-                schedulers, request-reply, transaction context, and cache, all
-                using PostgreSQL as the persistence layer via Kysely. No
-                additional dependencies required.
+                Native and performant PostgreSQL-backed implementations of every Eridu-tech
+                component, rate limiters, circuit breakers, locks, semaphores, shared locks, event
+                bus, message queues, job schedulers, request-reply, transaction context, and cache,
+                all using PostgreSQL as the persistence layer via Kysely. No additional dependencies
+                required.
             </>
         ),
     } satisfies ComponentItemProps,
@@ -763,10 +727,9 @@ const UPCOMING_INTEGRATIONS_RECORD = {
         title: <>SSH Deployment</>,
         description: (
             <>
-                Deploy and manage Eridu-tech applications on any VPS or
-                bare-metal server via SSH. Push builds, manage processes,
-                configure environment, and run health checks, all from a single
-                CLI command, no Docker or orchestration required.
+                Deploy and manage Eridu-tech applications on any VPS or bare-metal server via SSH.
+                Push builds, manage processes, configure environment, and run health checks, all
+                from a single CLI command, no Docker or orchestration required.
             </>
         ),
     } satisfies ComponentItemProps,
@@ -776,10 +739,9 @@ const UPCOMING_INTEGRATIONS_RECORD = {
         title: <>Image Manipulator</>,
         description: (
             <>
-                A pluggable image manipulation component with adapter support
-                for resize, crop, rotate, format conversion, and optimization,
-                process images locally via Sharp or delegate to cloud services
-                like Cloudinary and Imgix.
+                A pluggable image manipulation component with adapter support for resize, crop,
+                rotate, format conversion, and optimization, process images locally via Sharp or
+                delegate to cloud services like Cloudinary and Imgix.
             </>
         ),
     } satisfies ComponentItemProps,
@@ -789,10 +751,9 @@ const UPCOMING_INTEGRATIONS_RECORD = {
         title: <>Process Manager</>,
         description: (
             <>
-                Fork, monitor, and manage worker processes with automatic
-                restart, health checks, log management, and graceful shutdown.
-                Supports cluster mode and zero-downtime reload for Node.js
-                applications.
+                Fork, monitor, and manage worker processes with automatic restart, health checks,
+                log management, and graceful shutdown. Supports cluster mode and zero-downtime
+                reload for Node.js applications.
             </>
         ),
     } satisfies ComponentItemProps,
@@ -806,9 +767,8 @@ const UPCOMING_DEV_TOOLING_RECORD = {
         title: <>DI Autodiscovery Vite Plugin</>,
         description: (
             <>
-                A Vite plugin that automatically discovers and registers DI
-                container modules, no manual import wiring required for new
-                components or services.
+                A Vite plugin that automatically discovers and registers DI container modules, no
+                manual import wiring required for new components or services.
             </>
         ),
     } satisfies ComponentItemProps,
@@ -818,8 +778,8 @@ const UPCOMING_DEV_TOOLING_RECORD = {
         title: <>Event Autodiscovery Vite Plugin</>,
         description: (
             <>
-                A Vite plugin that automatically discovers and registers event
-                bus handlers and listeners.
+                A Vite plugin that automatically discovers and registers event bus handlers and
+                listeners.
             </>
         ),
     } satisfies ComponentItemProps,
@@ -828,10 +788,7 @@ const UPCOMING_DEV_TOOLING_RECORD = {
         icon: <Clock size="1.5rem" strokeWidth={1.5} />,
         title: <>Job Scheduler Autodiscovery Vite Plugin</>,
         description: (
-            <>
-                A Vite plugin that automatically discovers and registers
-                scheduled job definitions.
-            </>
+            <>A Vite plugin that automatically discovers and registers scheduled job definitions.</>
         ),
     } satisfies ComponentItemProps,
     REQUEST_REPLY_AUTODISCOVERY_VITE_PLUGIN: {
@@ -839,10 +796,7 @@ const UPCOMING_DEV_TOOLING_RECORD = {
         icon: <Reply size="1.5rem" strokeWidth={1.5} />,
         title: <>Request Reply Autodiscovery Vite Plugin</>,
         description: (
-            <>
-                A Vite plugin that automatically discovers and registers
-                request-reply endpoints.
-            </>
+            <>A Vite plugin that automatically discovers and registers request-reply endpoints.</>
         ),
     } satisfies ComponentItemProps,
     MESSAGE_QUEUE_AUTODISCOVERY_VITE_PLUGIN: {
@@ -851,8 +805,8 @@ const UPCOMING_DEV_TOOLING_RECORD = {
         title: <>Message Queue Autodiscovery Vite Plugin</>,
         description: (
             <>
-                A Vite plugin that automatically discovers and registers message
-                queue consumers and handlers.
+                A Vite plugin that automatically discovers and registers message queue consumers and
+                handlers.
             </>
         ),
     } satisfies ComponentItemProps,
@@ -861,10 +815,7 @@ const UPCOMING_DEV_TOOLING_RECORD = {
         icon: <Terminal size="1.5rem" strokeWidth={1.5} />,
         title: <>CLI Command Autodiscovery Vite Plugin</>,
         description: (
-            <>
-                A Vite plugin that automatically discovers and registers CLI
-                command definitions.
-            </>
+            <>A Vite plugin that automatically discovers and registers CLI command definitions.</>
         ),
     } satisfies ComponentItemProps,
     SCAFFOLDING_CLI: {
@@ -873,11 +824,10 @@ const UPCOMING_DEV_TOOLING_RECORD = {
         title: <>Scaffolding CLI</>,
         description: (
             <>
-                Predefined CLI commands to scaffold Eridu-tech projects and
-                components. Initialize a new Eridu-tech project from scratch or
-                add individual components (DI, Cache, Scheduler, Auth, etc.) to
-                an existing project, with sensible defaults, config files, and
-                boilerplate code generated automatically.
+                Predefined CLI commands to scaffold Eridu-tech projects and components. Initialize a
+                new Eridu-tech project from scratch or add individual components (DI, Cache,
+                Scheduler, Auth, etc.) to an existing project, with sensible defaults, config files,
+                and boilerplate code generated automatically.
             </>
         ),
     } satisfies ComponentItemProps,
@@ -928,17 +878,11 @@ export const CONCURRENCY_EXISTING_ITEMS: ComponentItemProps[] = [
     COMPONENT_RECORD.SEMAPHORE,
 ];
 
-export const MESSAGING_EXISTING_ITEMS: ComponentItemProps[] = [
-    COMPONENT_RECORD.EVENT_BUS,
-];
+export const MESSAGING_EXISTING_ITEMS: ComponentItemProps[] = [COMPONENT_RECORD.EVENT_BUS];
 
-export const WEB_EXISTING_ITEMS: ComponentItemProps[] = [
-    COMPONENT_RECORD.HTTP_ROUTER,
-];
+export const WEB_EXISTING_ITEMS: ComponentItemProps[] = [COMPONENT_RECORD.HTTP_ROUTER];
 
-export const OBSERVABILITY_EXISTING_ITEMS: ComponentItemProps[] = [
-    COMPONENT_RECORD.LOGGER,
-];
+export const OBSERVABILITY_EXISTING_ITEMS: ComponentItemProps[] = [COMPONENT_RECORD.LOGGER];
 
 export const UTILITIES_EXISTING_ITEMS: ComponentItemProps[] = [
     COMPONENT_RECORD.COLLECTION,
@@ -977,9 +921,7 @@ export const STORAGE_MIDDLEWARE_ITEMS: ComponentItemProps[] = [
         name: "withInvalidationFactory",
         title: <>withInvalidationFactory</>,
         link: "/docs/components/storage/cache/cache_middlewares/#with_invalidation_factory_middleware",
-        description: (
-            <>Invalidates a cache entry after the wrapped function runs.</>
-        ),
+        description: <>Invalidates a cache entry after the wrapped function runs.</>,
     },
 ];
 
@@ -1000,19 +942,13 @@ export const RELIABILITY_MIDDLEWARE_ITEMS: ComponentItemProps[] = [
         name: "fallback",
         title: <>fallback</>,
         link: "/docs/components/reliability/resilience/#fallback",
-        description: (
-            <>Returns a fallback value when the wrapped function fails.</>
-        ),
+        description: <>Returns a fallback value when the wrapped function fails.</>,
     },
     {
         name: "retry",
         title: <>retry</>,
         link: "/docs/components/reliability/resilience/#retry",
-        description: (
-            <>
-                Retries the wrapped function up to a maximum number of attempts.
-            </>
-        ),
+        description: <>Retries the wrapped function up to a maximum number of attempts.</>,
     },
     {
         name: "retryInterval",
@@ -1020,8 +956,8 @@ export const RELIABILITY_MIDDLEWARE_ITEMS: ComponentItemProps[] = [
         link: "/docs/components/reliability/resilience/#retry_by_interval",
         description: (
             <>
-                Retries the wrapped function at a fixed interval until it
-                succeeds or the time budget is exhausted.
+                Retries the wrapped function at a fixed interval until it succeeds or the time
+                budget is exhausted.
             </>
         ),
     },
@@ -1029,12 +965,7 @@ export const RELIABILITY_MIDDLEWARE_ITEMS: ComponentItemProps[] = [
         name: "timeout",
         title: <>timeout</>,
         link: "/docs/components/reliability/resilience/#timeout",
-        description: (
-            <>
-                Rejects the wrapped function if it does not complete within a
-                duration.
-            </>
-        ),
+        description: <>Rejects the wrapped function if it does not complete within a duration.</>,
     },
 ];
 
@@ -1055,9 +986,7 @@ export const CONCURRENCY_MIDDLEWARE_ITEMS: ComponentItemProps[] = [
         name: "withSharedLockFactory",
         title: <>withSharedLockFactory</>,
         link: "/docs/components/concurrency/shared_lock/shared_lock_middlewares/#with_shared_lock_factory_middleware",
-        description: (
-            <>Wraps function calls with a shared (reader-writer) lock.</>
-        ),
+        description: <>Wraps function calls with a shared (reader-writer) lock.</>,
     },
 ];
 
@@ -1072,9 +1001,7 @@ export const MESSAGING_MIDDLEWARE_ITEMS: ComponentItemProps[] = [
         name: "withDispatchAfterFactory",
         title: <>withDispatchAfterFactory</>,
         link: "/docs/components/messaging/event_bus/event_bus_middlewares/#with_dispatch_after_factory_middleware",
-        description: (
-            <>Dispatches an event after the wrapped function resolves.</>
-        ),
+        description: <>Dispatches an event after the wrapped function resolves.</>,
     },
     {
         name: "withDispatchOnErrorFactory",
@@ -1095,17 +1022,13 @@ export const OBSERVABILITY_MIDDLEWARE_ITEMS: ComponentItemProps[] = [
         name: "withSyncLogSpanFactory",
         title: <>withSyncLogSpanFactory</>,
         link: "/docs/components/observability/logger/logger_middlewares/#with_sync_log_span_factory_middleware",
-        description: (
-            <>Runs the synchronous wrapped function inside a named span.</>
-        ),
+        description: <>Runs the synchronous wrapped function inside a named span.</>,
     },
     {
         name: "withLoggingFactory",
         title: <>withLoggingFactory</>,
         link: "/docs/components/observability/logger/logger_middlewares/#with_logging_factory_middleware",
-        description: (
-            <>Logs the class name, function name, arguments and return value.</>
-        ),
+        description: <>Logs the class name, function name, arguments and return value.</>,
     },
     {
         name: "withSyncLoggingFactory",
@@ -1113,8 +1036,8 @@ export const OBSERVABILITY_MIDDLEWARE_ITEMS: ComponentItemProps[] = [
         link: "/docs/components/observability/logger/logger_middlewares/#with_sync_logging_factory_middleware",
         description: (
             <>
-                Logs the synchronous function&apos;s class name, function name,
-                arguments and return value.
+                Logs the synchronous function&apos;s class name, function name, arguments and return
+                value.
             </>
         ),
     },
@@ -1122,20 +1045,13 @@ export const OBSERVABILITY_MIDDLEWARE_ITEMS: ComponentItemProps[] = [
         name: "withMetadataFactory",
         title: <>withMetadataFactory</>,
         link: "/docs/components/observability/logger/logger_middlewares/#with_metadata_factory_middleware",
-        description: (
-            <>Scopes filePath, class and function metadata to the call.</>
-        ),
+        description: <>Scopes filePath, class and function metadata to the call.</>,
     },
     {
         name: "withSyncMetadataFactory",
         title: <>withSyncMetadataFactory</>,
         link: "/docs/components/observability/logger/logger_middlewares/#with_sync_metadata_factory_middleware",
-        description: (
-            <>
-                Scopes filePath, class and function metadata to the synchronous
-                call.
-            </>
-        ),
+        description: <>Scopes filePath, class and function metadata to the synchronous call.</>,
     },
 ];
 
@@ -1215,10 +1131,9 @@ export const FEATURE_ITEMS = {
         title: <>Embeddable by design</>,
         description: (
             <>
-                Use Eridu inside the framework you already know. Embed it into
-                Next.js, TanStack Start, Nuxt, or other fullstack frameworks
-                without taking over your application&apos;s routing, rendering,
-                or deployment model.
+                Use Eridu inside the framework you already know. Embed it into Next.js, TanStack
+                Start, Nuxt, or other fullstack frameworks without taking over your
+                application&apos;s routing, rendering, or deployment model.
             </>
         ),
     } satisfies FeatureItemProps,
@@ -1228,11 +1143,10 @@ export const FEATURE_ITEMS = {
         title: <>Compose only what you need</>,
         description: (
             <>
-                Eridu is built from independent, composable capabilities. Add
-                HTTP routing, dependency injection, cache, storage, events,
-                queues, CLI, serialization, transactions, and more as your
-                application needs them, without adopting an all-or-nothing
-                framework runtime.
+                Eridu is built from independent, composable capabilities. Add HTTP routing,
+                dependency injection, cache, storage, events, queues, CLI, serialization,
+                transactions, and more as your application needs them, without adopting an
+                all-or-nothing framework runtime.
             </>
         ),
     } satisfies FeatureItemProps,
@@ -1242,10 +1156,9 @@ export const FEATURE_ITEMS = {
         title: <>Own and customize your code</>,
         description: (
             <>
-                Inspired by the shadcn approach, Eridu is designed to let you
-                build with code you control. Scaffold the capabilities you need
-                into your application, customize them freely, and extend them
-                without being locked into opaque framework internals.
+                Inspired by the shadcn approach, Eridu is designed to let you build with code you
+                control. Scaffold the capabilities you need into your application, customize them
+                freely, and extend them without being locked into opaque framework internals.
             </>
         ),
     } satisfies FeatureItemProps,
@@ -1255,10 +1168,9 @@ export const FEATURE_ITEMS = {
         title: <>Switch infrastructure without rewriting business logic</>,
         description: (
             <>
-                Adapters keep your application decoupled from infrastructure
-                vendors. Use Redis today and switch to another implementation
-                tomorrow without rewriting the business logic built on top of
-                it.
+                Adapters keep your application decoupled from infrastructure vendors. Use Redis
+                today and switch to another implementation tomorrow without rewriting the business
+                logic built on top of it.
             </>
         ),
     } satisfies FeatureItemProps,
@@ -1268,10 +1180,9 @@ export const FEATURE_ITEMS = {
         title: <>Small runtime footprint</>,
         description: (
             <>
-                Because capabilities are independently composable, you
-                don&apos;t need to carry an entire framework runtime when you
-                only use a few parts of Eridu. Optional drivers and integrations
-                are added only when your application actually needs them.
+                Because capabilities are independently composable, you don&apos;t need to carry an
+                entire framework runtime when you only use a few parts of Eridu. Optional drivers
+                and integrations are added only when your application actually needs them.
             </>
         ),
     } satisfies FeatureItemProps,
@@ -1281,10 +1192,9 @@ export const FEATURE_ITEMS = {
         title: <>Batteries included</>,
         description: (
             <>
-                Eridu provides a broad set of production-ready capabilities and
-                integrations so you don&apos;t have to assemble your backend
-                infrastructure from unrelated libraries. Start with a cohesive
-                foundation and add more as your application grows.
+                Eridu provides a broad set of production-ready capabilities and integrations so you
+                don&apos;t have to assemble your backend infrastructure from unrelated libraries.
+                Start with a cohesive foundation and add more as your application grows.
             </>
         ),
     } satisfies FeatureItemProps,
@@ -1296,10 +1206,9 @@ export const PERFECT_FOR = {
         title: <>Fullstack TypeScript applications:</>,
         description: (
             <>
-                Build complete applications with a frontend and backend in the
-                same project, while using Eridu for DI, HTTP, cache, storage,
-                events, queues, CLI, transactions, serialization, and other
-                backend capabilities.
+                Build complete applications with a frontend and backend in the same project, while
+                using Eridu for DI, HTTP, cache, storage, events, queues, CLI, transactions,
+                serialization, and other backend capabilities.
             </>
         ),
     } satisfies WhoIsThisForItem,
@@ -1308,9 +1217,9 @@ export const PERFECT_FOR = {
         title: <>Developers who want framework flexibility:</>,
         description: (
             <>
-                Use Eridu without being locked into a specific frontend or
-                fullstack framework. Its boundaries are designed to integrate
-                with different routers, runtimes, and execution environments.
+                Use Eridu without being locked into a specific frontend or fullstack framework. Its
+                boundaries are designed to integrate with different routers, runtimes, and execution
+                environments.
             </>
         ),
     } satisfies WhoIsThisForItem,
@@ -1319,9 +1228,8 @@ export const PERFECT_FOR = {
         title: <>Composable architectures:</>,
         description: (
             <>
-                Add only the capabilities your application needs and combine
-                them into a single coherent foundation instead of adopting an
-                all-or-nothing backend stack.
+                Add only the capabilities your application needs and combine them into a single
+                coherent foundation instead of adopting an all-or-nothing backend stack.
             </>
         ),
     } satisfies WhoIsThisForItem,
@@ -1330,10 +1238,9 @@ export const PERFECT_FOR = {
         title: <>Framework-style development without framework lock-in:</>,
         description: (
             <>
-                Get conventions for controllers, DI, routing, middleware,
-                validation, events, queues, scheduling, and infrastructure
-                adapters while keeping ownership of your application code and
-                composition.
+                Get conventions for controllers, DI, routing, middleware, validation, events,
+                queues, scheduling, and infrastructure adapters while keeping ownership of your
+                application code and composition.
             </>
         ),
     } satisfies WhoIsThisForItem,
@@ -1342,9 +1249,8 @@ export const PERFECT_FOR = {
         title: <>Shadcn-style ownership:</>,
         description: (
             <>
-                Scaffold capabilities into your project, customize them to fit
-                your application, and extend the generated code instead of
-                depending on opaque framework internals.
+                Scaffold capabilities into your project, customize them to fit your application, and
+                extend the generated code instead of depending on opaque framework internals.
             </>
         ),
     } satisfies WhoIsThisForItem,
@@ -1353,9 +1259,9 @@ export const PERFECT_FOR = {
         title: <>Modular monoliths:</>,
         description: (
             <>
-                Build multiple application domains and vertical slices on top of
-                a shared DI container and infrastructure foundation while
-                keeping modules independently composable.
+                Build multiple application domains and vertical slices on top of a shared DI
+                container and infrastructure foundation while keeping modules independently
+                composable.
             </>
         ),
     } satisfies WhoIsThisForItem,
@@ -1367,8 +1273,8 @@ export const NOT_IDEAL_FOR = {
         title: <>Frontend-only applications:</>,
         description: (
             <>
-                eridu-tech is focused on server-side and fullstack applications
-                rather than browser-only applications.
+                eridu-tech is focused on server-side and fullstack applications rather than
+                browser-only applications.
             </>
         ),
     } satisfies WhoIsThisForItem,
@@ -1377,11 +1283,9 @@ export const NOT_IDEAL_FOR = {
         title: <>Microservices as the primary architecture:</>,
         description: (
             <>
-                Eridu is particularly well suited to modular monoliths and
-                cohesive applications where infrastructure and domain modules
-                can share a runtime and common abstractions. Individual Eridu
-                capabilities can still be used in distributed systems and
-                services.
+                Eridu is particularly well suited to modular monoliths and cohesive applications
+                where infrastructure and domain modules can share a runtime and common abstractions.
+                Individual Eridu capabilities can still be used in distributed systems and services.
             </>
         ),
     } satisfies WhoIsThisForItem,
@@ -1390,9 +1294,8 @@ export const NOT_IDEAL_FOR = {
         title: <>Projects tightly coupled to one vendor:</>,
         description: (
             <>
-                If your application intentionally depends on provider-specific
-                APIs and features, Eridu&apos;s abstraction and adapter model
-                may provide little benefit.
+                If your application intentionally depends on provider-specific APIs and features,
+                Eridu&apos;s abstraction and adapter model may provide little benefit.
             </>
         ),
     } satisfies WhoIsThisForItem,
@@ -1401,10 +1304,9 @@ export const NOT_IDEAL_FOR = {
         title: <>Applications requiring provider-specific capabilities:</>,
         description: (
             <>
-                Generic abstractions may not expose every feature of a
-                particular database, cloud platform, or infrastructure provider.
-                In those cases, using the provider&apos;s native SDK directly
-                may be more appropriate.
+                Generic abstractions may not expose every feature of a particular database, cloud
+                platform, or infrastructure provider. In those cases, using the provider&apos;s
+                native SDK directly may be more appropriate.
             </>
         ),
     } satisfies WhoIsThisForItem,
@@ -1413,9 +1315,8 @@ export const NOT_IDEAL_FOR = {
         title: <>Very small scripts:</>,
         description: (
             <>
-                If you only need a single Redis call, file upload, or cache
-                operation, introducing a framework-level abstraction may be
-                unnecessary.
+                If you only need a single Redis call, file upload, or cache operation, introducing a
+                framework-level abstraction may be unnecessary.
             </>
         ),
     } satisfies WhoIsThisForItem,
@@ -1424,9 +1325,8 @@ export const NOT_IDEAL_FOR = {
         title: <>Pure JavaScript projects prioritizing minimal abstraction:</>,
         description: (
             <>
-                eridu-tech is designed primarily for TypeScript and makes
-                extensive use of its type system, generics, and inference for
-                the best developer experience.
+                eridu-tech is designed primarily for TypeScript and makes extensive use of its type
+                system, generics, and inference for the best developer experience.
             </>
         ),
     } satisfies WhoIsThisForItem,
@@ -1677,8 +1577,7 @@ export { COMPONENT_CODE_TABS } from "./home-tabs.js";
 export const COMPARISONS = {
     NESTJS: {
         name: "NestJS",
-        heading:
-            "An application-owning backend framework vs an embeddable, composable framework.",
+        heading: "An application-owning backend framework vs an embeddable, composable framework.",
         instead: [
             "Built around a Nest application and module graph with controllers, providers, and dependency injection.",
             "Decorators and framework modules are central to the application model.",
@@ -1741,8 +1640,7 @@ export const COMPARISONS = {
 
     FULLSTACK_FRAMEWORKS: {
         name: "Next.js, Nuxt, etc.",
-        heading:
-            "A web-focused fullstack framework vs an embeddable backend framework.",
+        heading: "A web-focused fullstack framework vs an embeddable backend framework.",
         instead: [
             "Provide frontend application architecture together with routing, rendering, and server-side capabilities.",
             "Define their own server routes, server functions, middleware, and application boundaries.",
@@ -1761,8 +1659,7 @@ export const COMPARISONS = {
 
     COMPOSING_YOUR_OWN_STACK: {
         name: "Composing your own stack",
-        heading:
-            "Hand-picked libraries vs a consistent, composable framework you can own.",
+        heading: "Hand-picked libraries vs a consistent, composable framework you can own.",
         instead: [
             "Maximum freedom: choose individual libraries and infrastructure for every concern.",
             "Ideal when you only need one or two focused primitives or provider-specific features.",

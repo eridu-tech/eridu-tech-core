@@ -1,4 +1,4 @@
-import { describe, expect, test } from "vitest";
+import { describe, expect, test } from "vite-plus/test";
 
 import { keysOf } from "@/utilities/functions/keys-of.js";
 
@@ -15,12 +15,7 @@ describe("function: keysOf", { tags: ["Utilities"] }, () => {
             },
         };
 
-        expect(keysOf(objectLiteral)).toEqual([
-            "count",
-            "label",
-            "methodA",
-            "methodB",
-        ]);
+        expect(keysOf(objectLiteral)).toEqual(["count", "label", "methodA", "methodB"]);
     });
     test("Should collect own fields, accessors and inherited methods while skipping the constructor", () => {
         class Test {
@@ -39,12 +34,7 @@ describe("function: keysOf", { tags: ["Utilities"] }, () => {
             }
         }
 
-        expect(keysOf(new Test())).toEqual([
-            "count",
-            "description",
-            "methodA",
-            "methodB",
-        ]);
+        expect(keysOf(new Test())).toEqual(["count", "description", "methodA", "methodB"]);
     });
     test("Should collect fields inherited from a parent class", () => {
         class Parent {
@@ -59,13 +49,10 @@ describe("function: keysOf", { tags: ["Utilities"] }, () => {
             }
         }
 
-        expect(keysOf(new Child()).sort()).toEqual([
-            "childMethod",
-            "parentMethod",
-        ]);
+        expect(keysOf(new Child()).sort()).toEqual(["childMethod", "parentMethod"]);
     });
     test("Should collect static fields and skip Function.prototype members", () => {
-        // eslint-disable-next-line @typescript-eslint/no-extraneous-class
+        // oxlint-disable-next-line @typescript-eslint/no-extraneous-class
         class Test {
             static count = 1;
 
@@ -113,12 +100,7 @@ describe("function: keysOf", { tags: ["Utilities"] }, () => {
         const instance = new Test();
 
         expect(keysOf(instance)).toEqual(["instanceMethod"]);
-        expect(keysOf(Test).sort()).toEqual([
-            "length",
-            "name",
-            "prototype",
-            "staticMethod",
-        ]);
+        expect(keysOf(Test).sort()).toEqual(["length", "name", "prototype", "staticMethod"]);
     });
     test("Should collect symbol and numeric field keys", () => {
         const fieldKey = Symbol("fieldKey");
@@ -179,12 +161,7 @@ describe("function: keysOf", { tags: ["Utilities"] }, () => {
             }
         }
 
-        expect(keysOf(new Test())).toEqual([
-            "value",
-            "readable",
-            "writable",
-            "method",
-        ]);
+        expect(keysOf(new Test())).toEqual(["value", "readable", "writable", "method"]);
         expect(keysOf(new Test(), true)).toEqual(["value", "method"]);
     });
     test("Should omit an own accessor that shadows an inherited method when excludeAccessors is true", () => {

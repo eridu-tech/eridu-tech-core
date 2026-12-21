@@ -1,6 +1,6 @@
 import Sqlite from "better-sqlite3";
 import { Kysely, SqliteDialect } from "kysely";
-import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vite-plus/test";
 
 import { AlsExecutionContextAdapter } from "@/execution-context/implementations/adapters/als-execution-context-adapter/_module-exports.js";
 import { ExecutionContext } from "@/execution-context/implementations/derivables/_module-exports.js";
@@ -13,6 +13,7 @@ import {
 } from "@/utilities/_module-exports.js";
 
 import type { Database as SqliteDatabase } from "better-sqlite3";
+import type { ITransactionContextBase } from "@/transaction-context/contracts/_module-exports.js";
 
 type Database = {
     person: {
@@ -78,20 +79,19 @@ describe(
 
         describe("Method: use", () => {
             test("Should throw DefaultAdapterNotDefinedError when called without arguments and no default adapter is configured", () => {
-                const resolverWithoutDefaultAdapter =
-                    new TransactionContextResolver<Adapters>({
-                        adapters: {
-                            adapter1: new KyselyTransactionAdapter({
-                                database: kysely1,
-                            }),
-                            adapter2: new KyselyTransactionAdapter({
-                                database: kysely2,
-                            }),
-                        },
-                        executionContext: new ExecutionContext({
-                            adapter: new AlsExecutionContextAdapter(),
+                const resolverWithoutDefaultAdapter = new TransactionContextResolver<Adapters>({
+                    adapters: {
+                        adapter1: new KyselyTransactionAdapter({
+                            database: kysely1,
                         }),
-                    });
+                        adapter2: new KyselyTransactionAdapter({
+                            database: kysely2,
+                        }),
+                    },
+                    executionContext: new ExecutionContext({
+                        adapter: new AlsExecutionContextAdapter(),
+                    }),
+                });
 
                 expect(() => {
                     resolverWithoutDefaultAdapter.use();
@@ -105,18 +105,12 @@ describe(
             });
 
             test("Should return the transaction context of the registered adapter when called with its name", () => {
-                expect(resolver.use("adapter1")).toBeInstanceOf(
-                    TransactionContext,
-                );
-                expect(resolver.use("adapter2")).not.toBe(
-                    resolver.use("adapter1"),
-                );
+                expect(resolver.use("adapter1")).toBeInstanceOf(TransactionContext);
+                expect(resolver.use("adapter2")).not.toBe(resolver.use("adapter1"));
             });
 
             test("Should use the default adapter when called without arguments", async () => {
-                const context = resolver.use() as TransactionContext<
-                    Kysely<Database>
-                >;
+                const context = resolver.use() as ITransactionContextBase<Kysely<Database>>;
                 await context.run({
                     scope: async () => {
                         await context.current
@@ -126,16 +120,16 @@ describe(
                     },
                 });
 
-                await expect(
-                    kysely1.selectFrom("person").selectAll().execute(),
-                ).resolves.toEqual([{ id: 1, name: "eridu" }]);
-                await expect(
-                    kysely2.selectFrom("person").selectAll().execute(),
-                ).resolves.toEqual([]);
+                await expect(kysely1.selectFrom("person").selectAll().execute()).resolves.toEqual([
+                    { id: 1, name: "eridu" },
+                ]);
+                await expect(kysely2.selectFrom("person").selectAll().execute()).resolves.toEqual(
+                    [],
+                );
             });
 
             test("Should use the explicitly selected adapter when called with its name", async () => {
-                const context = resolver.use("adapter2") as TransactionContext<
+                const context = resolver.use("adapter2") as ITransactionContextBase<
                     Kysely<Database>
                 >;
                 await context.run({
@@ -147,29 +141,25 @@ describe(
                     },
                 });
 
-                await expect(
-                    kysely2.selectFrom("person").selectAll().execute(),
-                ).resolves.toEqual([{ id: 1, name: "eridu" }]);
-                await expect(
-                    kysely1.selectFrom("person").selectAll().execute(),
-                ).resolves.toEqual([]);
+                await expect(kysely2.selectFrom("person").selectAll().execute()).resolves.toEqual([
+                    { id: 1, name: "eridu" },
+                ]);
+                await expect(kysely1.selectFrom("person").selectAll().execute()).resolves.toEqual(
+                    [],
+                );
             });
         });
 
         describe("Method: beforeCommit", () => {
             test("Should call the hook immediately when no transaction is active", async () => {
-                const beforeCommit = vi.fn((): Promise<void> =>
-                    Promise.resolve(),
-                );
+                const beforeCommit = vi.fn((): Promise<void> => Promise.resolve());
 
                 await resolver.beforeCommit(beforeCommit);
 
                 expect(beforeCommit).toHaveBeenCalledOnce();
             });
             test("Should not call the hook when runIfNoTransaction is false and no transaction is active", async () => {
-                const beforeCommit = vi.fn((): Promise<void> =>
-                    Promise.resolve(),
-                );
+                const beforeCommit = vi.fn((): Promise<void> => Promise.resolve());
 
                 await resolver.beforeCommit(beforeCommit, {
                     runIfNoTransaction: false,
@@ -178,15 +168,9 @@ describe(
                 expect(beforeCommit).not.toHaveBeenCalled();
             });
             test("Should call the hook once when the active transaction commits", async () => {
-                const beforeCommit = vi.fn((): Promise<void> =>
-                    Promise.resolve(),
-                );
+                const beforeCommit = vi.fn((): Promise<void> => Promise.resolve());
 
-                await (
-                    resolver.use("adapter1") as TransactionContext<
-                        Kysely<Database>
-                    >
-                ).run({
+                await (resolver.use("adapter1") as ITransactionContextBase<Kysely<Database>>).run({
                     scope: async () => {
                         await resolver.beforeCommit(beforeCommit);
                     },
@@ -198,18 +182,14 @@ describe(
 
         describe("Method: afterCommit", () => {
             test("Should call the hook immediately when no transaction is active", async () => {
-                const afterCommit = vi.fn((): Promise<void> =>
-                    Promise.resolve(),
-                );
+                const afterCommit = vi.fn((): Promise<void> => Promise.resolve());
 
                 await resolver.afterCommit(afterCommit);
 
                 expect(afterCommit).toHaveBeenCalledOnce();
             });
             test("Should not call the hook when runIfNoTransaction is false and no transaction is active", async () => {
-                const afterCommit = vi.fn((): Promise<void> =>
-                    Promise.resolve(),
-                );
+                const afterCommit = vi.fn((): Promise<void> => Promise.resolve());
 
                 await resolver.afterCommit(afterCommit, {
                     runIfNoTransaction: false,
@@ -218,12 +198,10 @@ describe(
                 expect(afterCommit).not.toHaveBeenCalled();
             });
             test("Should call the hook once after the active transaction commits", async () => {
-                const context1 = resolver.use("adapter1") as TransactionContext<
+                const context1 = resolver.use("adapter1") as ITransactionContextBase<
                     Kysely<Database>
                 >;
-                const afterCommit = vi.fn((): Promise<void> =>
-                    Promise.resolve(),
-                );
+                const afterCommit = vi.fn((): Promise<void> => Promise.resolve());
 
                 await context1.run({
                     scope: async () => {
@@ -236,20 +214,18 @@ describe(
                 });
 
                 expect(afterCommit).toHaveBeenCalledOnce();
-                await expect(
-                    kysely1.selectFrom("person").selectAll().execute(),
-                ).resolves.toEqual([{ id: 1, name: "eridu" }]);
+                await expect(kysely1.selectFrom("person").selectAll().execute()).resolves.toEqual([
+                    { id: 1, name: "eridu" },
+                ]);
             });
             test("Should call the hook once per active transaction", async () => {
-                const context1 = resolver.use("adapter1") as TransactionContext<
+                const context1 = resolver.use("adapter1") as ITransactionContextBase<
                     Kysely<Database>
                 >;
-                const context2 = resolver.use("adapter2") as TransactionContext<
+                const context2 = resolver.use("adapter2") as ITransactionContextBase<
                     Kysely<Database>
                 >;
-                const afterCommit = vi.fn((): Promise<void> =>
-                    Promise.resolve(),
-                );
+                const afterCommit = vi.fn((): Promise<void> => Promise.resolve());
 
                 await context1.run({
                     scope: async () => {
@@ -267,18 +243,14 @@ describe(
 
         describe("Method: beforeAbort", () => {
             test("Should call the hook immediately when no transaction is active", async () => {
-                const beforeAbort = vi.fn((): Promise<void> =>
-                    Promise.resolve(),
-                );
+                const beforeAbort = vi.fn((): Promise<void> => Promise.resolve());
 
                 await resolver.beforeAbort(beforeAbort);
 
                 expect(beforeAbort).toHaveBeenCalledOnce();
             });
             test("Should not call the hook when runIfNoTransaction is false and no transaction is active", async () => {
-                const beforeAbort = vi.fn((): Promise<void> =>
-                    Promise.resolve(),
-                );
+                const beforeAbort = vi.fn((): Promise<void> => Promise.resolve());
 
                 await resolver.beforeAbort(beforeAbort, {
                     runIfNoTransaction: false,
@@ -287,12 +259,10 @@ describe(
                 expect(beforeAbort).not.toHaveBeenCalled();
             });
             test("Should call the hook once when the active transaction aborts", async () => {
-                const context1 = resolver.use("adapter1") as TransactionContext<
+                const context1 = resolver.use("adapter1") as ITransactionContextBase<
                     Kysely<Database>
                 >;
-                const beforeAbort = vi.fn((): Promise<void> =>
-                    Promise.resolve(),
-                );
+                const beforeAbort = vi.fn((): Promise<void> => Promise.resolve());
 
                 await expect(
                     context1.run({
@@ -308,26 +278,22 @@ describe(
                 ).rejects.toThrow("abort transaction");
 
                 expect(beforeAbort).toHaveBeenCalledOnce();
-                await expect(
-                    kysely1.selectFrom("person").selectAll().execute(),
-                ).resolves.toEqual([]);
+                await expect(kysely1.selectFrom("person").selectAll().execute()).resolves.toEqual(
+                    [],
+                );
             });
         });
 
         describe("Method: afterAbort", () => {
             test("Should call the hook immediately when no transaction is active", async () => {
-                const afterAbort = vi.fn((): Promise<void> =>
-                    Promise.resolve(),
-                );
+                const afterAbort = vi.fn((): Promise<void> => Promise.resolve());
 
                 await resolver.afterAbort(afterAbort);
 
                 expect(afterAbort).toHaveBeenCalledOnce();
             });
             test("Should not call the hook when runIfNoTransaction is false and no transaction is active", async () => {
-                const afterAbort = vi.fn((): Promise<void> =>
-                    Promise.resolve(),
-                );
+                const afterAbort = vi.fn((): Promise<void> => Promise.resolve());
 
                 await resolver.afterAbort(afterAbort, {
                     runIfNoTransaction: false,
@@ -336,12 +302,10 @@ describe(
                 expect(afterAbort).not.toHaveBeenCalled();
             });
             test("Should call the hook once when the active transaction aborts", async () => {
-                const context1 = resolver.use("adapter1") as TransactionContext<
+                const context1 = resolver.use("adapter1") as ITransactionContextBase<
                     Kysely<Database>
                 >;
-                const afterAbort = vi.fn((): Promise<void> =>
-                    Promise.resolve(),
-                );
+                const afterAbort = vi.fn((): Promise<void> => Promise.resolve());
 
                 await expect(
                     context1.run({

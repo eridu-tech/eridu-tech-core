@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, test, vi } from "vitest";
+import { beforeEach, describe, expect, test, vi } from "vite-plus/test";
 
 import { NoOpCircuitBreakerAdapter } from "@/circuit-breaker/implementations/adapters/no-op-circuit-breaker-adapter/_module-exports.js";
 import { withCircuitBreakerPrefix } from "@/circuit-breaker/implementations/plugins/with-circuit-breaker-prefix/with-circuit-breaker-prefix.js";
@@ -25,10 +25,7 @@ describe(
             test("Should prefix the key", async () => {
                 const spy = vi.spyOn(adapter, "getState");
 
-                const enhanced = withPlugin(
-                    adapter,
-                    withCircuitBreakerPrefix(prefix),
-                );
+                const enhanced = withPlugin(adapter, withCircuitBreakerPrefix(prefix));
 
                 await enhanced.getState("myKey");
 
@@ -41,10 +38,7 @@ describe(
             test("Should prefix the key", async () => {
                 const spy = vi.spyOn(adapter, "isolate");
 
-                const enhanced = withPlugin(
-                    adapter,
-                    withCircuitBreakerPrefix(prefix),
-                );
+                const enhanced = withPlugin(adapter, withCircuitBreakerPrefix(prefix));
 
                 await enhanced.isolate("myKey");
 
@@ -57,10 +51,7 @@ describe(
             test("Should prefix the key", async () => {
                 const spy = vi.spyOn(adapter, "reset");
 
-                const enhanced = withPlugin(
-                    adapter,
-                    withCircuitBreakerPrefix(prefix),
-                );
+                const enhanced = withPlugin(adapter, withCircuitBreakerPrefix(prefix));
 
                 await enhanced.reset("myKey");
 
@@ -73,10 +64,7 @@ describe(
             test("Should prefix the key", async () => {
                 const spy = vi.spyOn(adapter, "trackFailure");
 
-                const enhanced = withPlugin(
-                    adapter,
-                    withCircuitBreakerPrefix(prefix),
-                );
+                const enhanced = withPlugin(adapter, withCircuitBreakerPrefix(prefix));
 
                 await enhanced.trackFailure("myKey");
 
@@ -89,10 +77,7 @@ describe(
             test("Should prefix the key", async () => {
                 const spy = vi.spyOn(adapter, "trackSuccess");
 
-                const enhanced = withPlugin(
-                    adapter,
-                    withCircuitBreakerPrefix(prefix),
-                );
+                const enhanced = withPlugin(adapter, withCircuitBreakerPrefix(prefix));
 
                 await enhanced.trackSuccess("myKey");
 
@@ -105,10 +90,7 @@ describe(
             test("Should prefix the key", async () => {
                 const spy = vi.spyOn(adapter, "updateState");
 
-                const enhanced = withPlugin(
-                    adapter,
-                    withCircuitBreakerPrefix(prefix),
-                );
+                const enhanced = withPlugin(adapter, withCircuitBreakerPrefix(prefix));
 
                 await enhanced.updateState("myKey");
 

@@ -12,7 +12,7 @@ import {
     serializeContext,
 } from "@/execution-context/implementations/derivables/_module-exports.js";
 import {
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    // oxlint-disable-next-line @typescript-eslint/no-unused-vars
     SuperJsonSerde,
 } from "@/serde/implementations/adapters/super-json-serde/_module-exports.js";
 import { TimeSpan } from "@/time-span/implementations/_module-exports.js";
@@ -46,10 +46,7 @@ import type {
     ITransactionHooks,
     TransactionAware,
 } from "@/transaction-context/contracts/_module-exports.js";
-import type {
-    IAsyncDeinitizable,
-    IAsyncInitizable,
-} from "@/utilities/_module-exports.js";
+import type { IAsyncDeinitizable, IAsyncInitizable } from "@/utilities/_module-exports.js";
 
 /**
  * Configuration for `MongodbEventBusAdapter`.
@@ -168,10 +165,7 @@ export class MongodbEventBusAdapter
         this.#trxCtx = resolveTransactionAware(database);
         this.#transactionHooks = transactionHooks;
         this.#executionContext = executionContext;
-        this.#collection = this.#trxCtx.client.collection(
-            collectionName,
-            collectionSettings,
-        );
+        this.#collection = this.#trxCtx.client.collection(collectionName, collectionSettings);
         this.#serde = serde;
         this.#expireAfterSeconds = TimeSpan.fromTimeSpan(expireAfterSeconds);
     }
@@ -188,14 +182,16 @@ export class MongodbEventBusAdapter
 
     async init(): Promise<void> {
         // MongoDB will remove event documents every minute once they're inserted.
-        await this.#collection.createIndex("sendAt", {
-            expireAfterSeconds: this.#expireAfterSeconds.toSeconds(),
-        });
+        await this.#collection.createIndex(
+            "sendAt",
+            {
+                expireAfterSeconds: this.#expireAfterSeconds.toSeconds(),
+            },
+            undefined,
+        );
     }
 
-    #mongodbListener = (
-        document: ChangeStreamDocument<MongodbEventDocument>,
-    ): void => {
+    #mongodbListener = (document: ChangeStreamDocument<MongodbEventDocument>): void => {
         if (document.operationType !== "insert") {
             return;
         }
@@ -207,9 +203,7 @@ export class MongodbEventBusAdapter
         });
     };
 
-    async #consume(
-        first: ChangeStreamDocument<MongodbEventDocument> | null,
-    ): Promise<void> {
+    async #consume(first: ChangeStreamDocument<MongodbEventDocument> | null): Promise<void> {
         if (first !== null) {
             this.#mongodbListener(first);
         }
@@ -246,10 +240,7 @@ export class MongodbEventBusAdapter
         this.#consumePromise = this.#consume(initialDocument).catch(() => {});
     }
 
-    async addListener(
-        eventName: string,
-        listener: EventListenerFn<BaseEvent>,
-    ): Promise<void> {
+    async addListener(eventName: string, listener: EventListenerFn<BaseEvent>): Promise<void> {
         if (this.#totalListenerCount() === 0 && this.#consumePromise === null) {
             await this.#open();
         }
@@ -257,25 +248,15 @@ export class MongodbEventBusAdapter
         this.#eventEmitter.on(eventName, listener);
     }
 
-    async removeListener(
-        eventName: string,
-        listener: EventListenerFn<BaseEvent>,
-    ): Promise<void> {
+    async removeListener(eventName: string, listener: EventListenerFn<BaseEvent>): Promise<void> {
         this.#eventEmitter.off(eventName, listener);
 
-        if (
-            this.#totalListenerCount() === 0 &&
-            this.#changeStream &&
-            !this.#changeStream.closed
-        ) {
+        if (this.#totalListenerCount() === 0 && this.#changeStream && !this.#changeStream.closed) {
             await this.#close();
         }
     }
 
-    async #dispatch(
-        eventName: string,
-        serializedMessage: string,
-    ): Promise<void> {
+    async #dispatch(eventName: string, serializedMessage: string): Promise<void> {
         const insertResult = await this.#collection.insertOne(
             {
                 _id: new ObjectId(),
@@ -288,9 +269,7 @@ export class MongodbEventBusAdapter
             },
         );
         if (!insertResult.acknowledged) {
-            throw UnexpectedError.create(
-                "Mongodb insertion was not acknowledged",
-            );
+            throw UnexpectedError.create("Mongodb insertion was not acknowledged");
         }
     }
 

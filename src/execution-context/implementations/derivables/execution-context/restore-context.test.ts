@@ -1,4 +1,4 @@
-import { describe, expect, test } from "vitest";
+import { describe, expect, test } from "vite-plus/test";
 
 import { contextToken } from "@/execution-context/contracts/_module-exports.js";
 import { AlsExecutionContextAdapter } from "@/execution-context/implementations/adapters/als-execution-context-adapter/als-execution-context-adapter.js";
@@ -17,9 +17,7 @@ describe(
             const executionContext = new ExecutionContext({
                 adapter: new AlsExecutionContextAdapter(),
             });
-            const makeSerializable = makeSerializableFactory(
-                new SuperJsonSerde(),
-            );
+            const makeSerializable = makeSerializableFactory(new SuperJsonSerde());
             const nameToken = makeSerializable(contextToken<string>("name"));
             const countToken = makeSerializable(contextToken<number>("count"));
 
@@ -42,9 +40,7 @@ describe(
             const executionContext = new ExecutionContext({
                 adapter: new AlsExecutionContextAdapter(),
             });
-            const makeSerializable = makeSerializableFactory(
-                new SuperJsonSerde(),
-            );
+            const makeSerializable = makeSerializableFactory(new SuperJsonSerde());
             const nameToken = makeSerializable(contextToken<string>("name"));
 
             restoreContext([[nameToken, "Ada"]], executionContext, () => {
@@ -58,12 +54,8 @@ describe(
             const executionContext = new ExecutionContext({
                 adapter: new AlsExecutionContextAdapter(),
             });
-            const makeSerializable = makeSerializableFactory(
-                new SuperJsonSerde(),
-            );
-            const serializableToken = makeSerializable(
-                contextToken<string>("serializable"),
-            );
+            const makeSerializable = makeSerializableFactory(new SuperJsonSerde());
+            const serializableToken = makeSerializable(contextToken<string>("serializable"));
             const localToken = contextToken<string>("local");
 
             executionContext.run(() => {

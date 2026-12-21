@@ -13,7 +13,7 @@ import type {
 export function isTransactionContext<TClient, TTransactionClient = TClient>(
     transactionAware: TransactionAware<TClient, TTransactionClient>,
 ): transactionAware is ITransactionContext<TClient, TTransactionClient> {
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
+    // oxlint-disable-next-line @typescript-eslint/no-unsafe-assignment
     const transactionAware_ = transactionAware as any;
     return (
         typeof transactionAware_ === "object" &&

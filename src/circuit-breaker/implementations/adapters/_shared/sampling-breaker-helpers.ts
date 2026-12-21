@@ -82,13 +82,8 @@ export type SerializedSamplingBreakerSettings = {
 export function serializeSamplingBreakerSettings(
     settings: SamplingBreakerSettings,
 ): Required<SerializedSamplingBreakerSettings> {
-    const {
-        failureThreshold,
-        successThreshold,
-        timeSpan,
-        sampleTimeSpan,
-        minimumRps,
-    } = resolveSamplingBreakerSettings(settings);
+    const { failureThreshold, successThreshold, timeSpan, sampleTimeSpan, minimumRps } =
+        resolveSamplingBreakerSettings(settings);
     return {
         failureThreshold,
         successThreshold,

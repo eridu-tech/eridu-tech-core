@@ -5,9 +5,7 @@
 import type { StandardSchemaV1 } from "@standard-schema/spec";
 
 export class ValidationError extends Error {
-    static create(
-        issues: ReadonlyArray<StandardSchemaV1.Issue>,
-    ): ValidationError {
+    static create(issues: ReadonlyArray<StandardSchemaV1.Issue>): ValidationError {
         return new ValidationError(`A validation error occurred:`, issues);
     }
 

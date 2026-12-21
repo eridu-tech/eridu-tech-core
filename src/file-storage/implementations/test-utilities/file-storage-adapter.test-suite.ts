@@ -10,7 +10,7 @@ import {
     resolveStream,
 } from "@/test-utilities/functions/_module.js";
 
-import type { beforeEach, ExpectStatic, SuiteAPI, TestAPI } from "vitest";
+import type { beforeEach, ExpectStatic, SuiteAPI, TestAPI } from "vite-plus/test";
 
 import type {
     FileAdapterMetadata,
@@ -40,9 +40,7 @@ export type FileStorageAdapterTestSuiteSettings = {
  * IMPORT_PATH: `"eridu-tech/file-storage/test-utilities"`
  * @group TestUtilities
  */
-export function fileStorageAdapterTestSuite(
-    settings: FileStorageAdapterTestSuiteSettings,
-): void {
+export function fileStorageAdapterTestSuite(settings: FileStorageAdapterTestSuiteSettings): void {
     const {
         expect,
         test,
@@ -102,10 +100,7 @@ export function fileStorageAdapterTestSuite(
                     }),
                 );
 
-                const result = [
-                    await adapter.exists(parentKey),
-                    await adapter.exists(nestedKey),
-                ];
+                const result = [await adapter.exists(parentKey), await adapter.exists(nestedKey)];
                 expect(result).toEqual([true, true]);
             });
         });
@@ -128,9 +123,7 @@ export function fileStorageAdapterTestSuite(
                         contentType,
                     }),
                 );
-                const result = await resolveStream(
-                    await adapter.getStream(key),
-                );
+                const result = await resolveStream(await adapter.getStream(key));
 
                 expect(result).toEqual(data);
             });
@@ -351,10 +344,7 @@ export function fileStorageAdapterTestSuite(
 
                 const data = encode("CONTENT");
                 const contentType = "text/plain";
-                await adapter.putStream(
-                    key,
-                    createFileStreamAdapter(data, { contentType }),
-                );
+                await adapter.putStream(key, createFileStreamAdapter(data, { contentType }));
                 const result = await adapter.getMetaData(key);
 
                 expect(result).toEqual({
@@ -369,10 +359,7 @@ export function fileStorageAdapterTestSuite(
 
                 const data = encode("CONTENT");
                 const contentType = "text/plain";
-                await adapter.putStream(
-                    key,
-                    createFileStreamAdapter(data, { contentType }),
-                );
+                await adapter.putStream(key, createFileStreamAdapter(data, { contentType }));
                 const result = await adapter.getMetaData(key);
 
                 expect(result).toEqual({
@@ -387,10 +374,7 @@ export function fileStorageAdapterTestSuite(
 
                 const data = encode("CONTENT");
                 const contentType = "text/plain";
-                await adapter.putStream(
-                    key,
-                    createFileStreamAdapter(data, { contentType }),
-                );
+                await adapter.putStream(key, createFileStreamAdapter(data, { contentType }));
 
                 const newContentType = "application/octet-stream";
                 const newData = encode("CONTENT");
@@ -414,10 +398,7 @@ export function fileStorageAdapterTestSuite(
 
                 const data = encode("CONTENT");
                 const contentType = "text/plain";
-                await adapter.putStream(
-                    key,
-                    createFileStreamAdapter(data, { contentType }),
-                );
+                await adapter.putStream(key, createFileStreamAdapter(data, { contentType }));
 
                 const newContentType = "application/octet-stream";
                 const newData = encode("CONTENT");
@@ -441,10 +422,7 @@ export function fileStorageAdapterTestSuite(
 
                 const data = encode("CONTENT");
                 const contentType = "text/plain";
-                await adapter.putStream(
-                    key,
-                    createFileStreamAdapter(data, { contentType }),
-                );
+                await adapter.putStream(key, createFileStreamAdapter(data, { contentType }));
 
                 const newContentType = "application/octet-stream";
                 const newData = encode("CONTENT");
@@ -566,10 +544,7 @@ export function fileStorageAdapterTestSuite(
 
                 const data = encode("CONTENT");
                 const contentType = "application/octet-stream";
-                await adapter.putStream(
-                    key,
-                    createFileStreamAdapter(data, { contentType }),
-                );
+                await adapter.putStream(key, createFileStreamAdapter(data, { contentType }));
 
                 const result = await adapter.getBytes(key);
                 expect(result).toEqual(data);
@@ -630,10 +605,7 @@ export function fileStorageAdapterTestSuite(
                 const noneExistingSource = "a";
                 const noneExistingDestination = "c";
 
-                const result = await adapter.copy(
-                    noneExistingSource,
-                    noneExistingDestination,
-                );
+                const result = await adapter.copy(noneExistingSource, noneExistingDestination);
 
                 expect(result).toBe(false);
             });
@@ -650,10 +622,7 @@ export function fileStorageAdapterTestSuite(
                     }),
                 );
 
-                const result = await adapter.copy(
-                    noneExistingSource,
-                    destination,
-                );
+                const result = await adapter.copy(noneExistingSource, destination);
 
                 expect(result).toBe(false);
             });
@@ -767,10 +736,7 @@ export function fileStorageAdapterTestSuite(
                 const noneExistingSource = "a";
                 const noneExistingDestination = "c";
 
-                const result = await adapter.move(
-                    noneExistingSource,
-                    noneExistingDestination,
-                );
+                const result = await adapter.move(noneExistingSource, noneExistingDestination);
 
                 expect(result).toBe(false);
             });
@@ -787,10 +753,7 @@ export function fileStorageAdapterTestSuite(
                     }),
                 );
 
-                const result = await adapter.move(
-                    noneExistingSource,
-                    destination,
-                );
+                const result = await adapter.move(noneExistingSource, destination);
 
                 expect(result).toBe(false);
             });

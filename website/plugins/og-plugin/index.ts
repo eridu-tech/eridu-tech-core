@@ -96,9 +96,7 @@ async function extractMetadataFromHtml(
         const descriptionMatch = htmlContent.match(
             /<meta[^>]*name="description"[^>]*content="([^"]*)"[^>]*>/i,
         );
-        const description = descriptionMatch
-            ? decodeHtmlEntities(descriptionMatch[1].trim())
-            : "";
+        const description = descriptionMatch ? decodeHtmlEntities(descriptionMatch[1].trim()) : "";
 
         // Generate og:image URL
         const imageFileName = generateImageFileName(routePath);
@@ -120,10 +118,7 @@ async function extractMetadataFromHtml(
             // Add new og:image tags - insert before </head>
             const headCloseRegex = /<\/head>/i;
             if (headCloseRegex.test(htmlContent)) {
-                htmlContent = htmlContent.replace(
-                    headCloseRegex,
-                    `    ${ogImageTags}\n  </head>`,
-                );
+                htmlContent = htmlContent.replace(headCloseRegex, `    ${ogImageTags}\n  </head>`);
             }
         }
 
@@ -167,8 +162,7 @@ export default function previewImageGeneratorPlugin(
     options: PluginOptions,
 ): Plugin<void> {
     const { outDir, siteConfig } = context;
-    const { ogGenerator = defaultOgGenerator, assetsDir = "og-assets" } =
-        options;
+    const { ogGenerator = defaultOgGenerator, assetsDir = "og-assets" } = options;
 
     return {
         name: "preview-image-generator",
@@ -206,16 +200,11 @@ export default function previewImageGeneratorPlugin(
                         assetsDir,
                     });
                 } catch (error) {
-                    console.error(
-                        `Error generating preview image for ${routePath}:`,
-                        error,
-                    );
+                    console.error(`Error generating preview image for ${routePath}:`, error);
                 }
             }
 
-            console.log(
-                `✅ Generated ${props.routesPaths.length} preview images`,
-            );
+            console.log(`✅ Generated ${props.routesPaths.length} preview images`);
         },
     };
 }

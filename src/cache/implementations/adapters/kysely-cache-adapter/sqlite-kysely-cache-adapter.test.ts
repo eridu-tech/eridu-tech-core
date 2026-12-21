@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 
 import Sqlite from "better-sqlite3";
 import { Kysely, SqliteDialect } from "kysely";
-import { afterEach, beforeEach, describe, expect, test } from "vitest";
+import { afterEach, beforeEach, describe, expect, test } from "vite-plus/test";
 
 import { KyselyCacheAdapter } from "@/cache/implementations/adapters/kysely-cache-adapter/_module-exports.js";
 import { cacheAdapterTestSuite } from "@/cache/implementations/test-utilities/_module-exports.js";
@@ -124,10 +124,8 @@ describe(
                 expect(tables).toContainEqual(
                     expect.objectContaining<Partial<TableMetadata>>({
                         name: tableNames.cache,
-                        // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-argument
-                        columns: expect.arrayContaining<
-                            Partial<ColumnMetadata>
-                        >([
+                        // oxlint-disable-next-line @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-argument
+                        columns: expect.arrayContaining<Partial<ColumnMetadata>>([
                             expect.objectContaining<Partial<ColumnMetadata>>({
                                 name: "key",
                                 dataType: "varchar(255)",
@@ -217,10 +215,7 @@ describe(
                     /* EMPTY */
                 }
 
-                const rows = await trxCtx.client
-                    .selectFrom("cache")
-                    .select("cache.key")
-                    .execute();
+                const rows = await trxCtx.client.selectFrom("cache").select("cache.key").execute();
 
                 expect(rows.length).toBe(0);
             });
@@ -232,10 +227,7 @@ describe(
                     },
                 });
 
-                const rows = await trxCtx.client
-                    .selectFrom("cache")
-                    .select("cache.key")
-                    .execute();
+                const rows = await trxCtx.client.selectFrom("cache").select("cache.key").execute();
 
                 expect(rows.length).toBe(2);
             });

@@ -25,15 +25,9 @@ export class RateLimiterStateManager<TMetrics = unknown> {
 
     updateState =
         (limit: number, currentDate: Date) =>
-        (
-            currentState: AllRateLimiterState<TMetrics>,
-        ): AllRateLimiterState<TMetrics> => {
+        (currentState: AllRateLimiterState<TMetrics>): AllRateLimiterState<TMetrics> => {
             if (currentState.type === RATE_LIMITER_STATE.ALLOWED) {
-                return this.#rateLimiterPolicy.whenAllowed(
-                    currentState,
-                    limit,
-                    currentDate,
-                );
+                return this.#rateLimiterPolicy.whenAllowed(currentState, limit, currentDate);
             }
             return this.#rateLimiterPolicy.whenBlocked(currentState, {
                 currentDate,
@@ -43,14 +37,9 @@ export class RateLimiterStateManager<TMetrics = unknown> {
 
     track =
         (currentDate: Date) =>
-        (
-            currentState: AllRateLimiterState<TMetrics>,
-        ): AllRateLimiterState<TMetrics> => {
+        (currentState: AllRateLimiterState<TMetrics>): AllRateLimiterState<TMetrics> => {
             if (currentState.type === RATE_LIMITER_STATE.ALLOWED) {
-                return this.#rateLimiterPolicy.trackWhenAllowed(
-                    currentState,
-                    currentDate,
-                );
+                return this.#rateLimiterPolicy.trackWhenAllowed(currentState, currentDate);
             }
 
             return this.#rateLimiterPolicy.trackWhenBlocked(currentState);

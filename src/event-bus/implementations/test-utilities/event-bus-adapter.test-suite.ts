@@ -2,17 +2,14 @@
  * @module EventBus
  */
 
-import { describe, vi } from "vitest";
+import { describe, vi } from "vite-plus/test";
 
 import { TimeSpan } from "@/time-span/implementations/_module-exports.js";
 import { delay } from "@/utilities/_module-exports.js";
 
-import type { TestAPI, SuiteAPI, ExpectStatic, beforeEach } from "vitest";
+import type { TestAPI, SuiteAPI, ExpectStatic, beforeEach } from "vite-plus/test";
 
-import type {
-    BaseEvent,
-    IEventBusAdapter,
-} from "@/event-bus/contracts/_module-exports.js";
+import type { BaseEvent, IEventBusAdapter } from "@/event-bus/contracts/_module-exports.js";
 import type { Promisable } from "@/utilities/_module-exports.js";
 
 /**
@@ -43,9 +40,7 @@ export type EventBusAdapterTestSuiteSettings = {
  * IMPORT_PATH: `"eridu-tech/event-bus/test-utilities"`
  * @group TestUtilities
  */
-export function eventBusAdapterTestSuite(
-    settings: EventBusAdapterTestSuiteSettings,
-): void {
+export function eventBusAdapterTestSuite(settings: EventBusAdapterTestSuiteSettings): void {
     const {
         expect,
         test,
@@ -207,16 +202,12 @@ export function eventBusAdapterTestSuite(
                 await adapter.addListener("event", handlerFn);
                 await adapter.removeListener("event", handlerFn);
 
-                await expect(
-                    adapter.removeListener("event", handlerFn),
-                ).resolves.toBeUndefined();
+                await expect(adapter.removeListener("event", handlerFn)).resolves.toBeUndefined();
             });
             test("Should not throw when removing a listener that was never added", async () => {
                 const handlerFn = vi.fn((_event: BaseEvent) => {});
 
-                await expect(
-                    adapter.removeListener("event", handlerFn),
-                ).resolves.toBeUndefined();
+                await expect(adapter.removeListener("event", handlerFn)).resolves.toBeUndefined();
             });
             test("Should call every listener when more than ten listeners are added for the same event", async () => {
                 const handlerFns = Array.from({ length: 11 }, () =>
@@ -362,9 +353,7 @@ export function eventBusAdapterTestSuite(
 
         describe("dispatch:", () => {
             test("Should resolve when dispatching an event that has no listeners", async () => {
-                await expect(
-                    adapter.dispatch("event", { type: "event" }),
-                ).resolves.toBeUndefined();
+                await expect(adapter.dispatch("event", { type: "event" })).resolves.toBeUndefined();
             });
             test.skipIf(excludeEventsBeforeListenerTests)(
                 "Should not deliver events dispatched before a listener is added",
@@ -417,9 +406,7 @@ export function eventBusAdapterTestSuite(
 
                 await delay(dispatchDelay);
                 expect(handlerFn).toHaveBeenCalledTimes(events.length);
-                expect(handlerFn.mock.calls.map(([event]) => event)).toEqual(
-                    events,
-                );
+                expect(handlerFn.mock.calls.map(([event]) => event)).toEqual(events);
             });
             test("Should deliver all concurrently dispatched events", async () => {
                 const handlerFn = vi.fn((_event: BaseEvent) => {});
@@ -428,9 +415,7 @@ export function eventBusAdapterTestSuite(
                 }));
 
                 await adapter.addListener("event", handlerFn);
-                await Promise.all(
-                    events.map((event) => adapter.dispatch("event", event)),
-                );
+                await Promise.all(events.map((event) => adapter.dispatch("event", event)));
 
                 await delay(dispatchDelay);
                 expect(handlerFn).toHaveBeenCalledTimes(events.length);

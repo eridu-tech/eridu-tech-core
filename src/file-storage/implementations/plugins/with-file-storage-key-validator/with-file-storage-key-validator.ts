@@ -44,20 +44,12 @@ export function withFileStorageKeyValidator(
         enhance(instance, "getPublicUrl", ({ args: [key, ...rest], next }) => {
             return next([handleKey(key), ...rest]);
         });
-        enhance(
-            instance,
-            "getSignedDownloadUrl",
-            ({ args: [key, ...rest], next }) => {
-                return next([handleKey(key), ...rest]);
-            },
-        );
-        enhance(
-            instance,
-            "getSignedUploadUrl",
-            ({ args: [key, ...rest], next }) => {
-                return next([handleKey(key), ...rest]);
-            },
-        );
+        enhance(instance, "getSignedDownloadUrl", ({ args: [key, ...rest], next }) => {
+            return next([handleKey(key), ...rest]);
+        });
+        enhance(instance, "getSignedUploadUrl", ({ args: [key, ...rest], next }) => {
+            return next([handleKey(key), ...rest]);
+        });
         enhance(instance, "exists", ({ args: [key, ...rest], next }) => {
             return next([handleKey(key), ...rest]);
         });
@@ -76,29 +68,17 @@ export function withFileStorageKeyValidator(
         enhance(instance, "putStream", ({ args: [key, ...rest], next }) => {
             return next([handleKey(key), ...rest]);
         });
-        enhance(
-            instance,
-            "copy",
-            ({ args: [srcKey, destKey, ...rest], next }) => {
-                return next([handleKey(srcKey), handleKey(destKey), ...rest]);
-            },
-        );
-        enhance(
-            instance,
-            "move",
-            ({ args: [srcKey, destKey, ...rest], next }) => {
-                return next([handleKey(srcKey), handleKey(destKey), ...rest]);
-            },
-        );
+        enhance(instance, "copy", ({ args: [srcKey, destKey, ...rest], next }) => {
+            return next([handleKey(srcKey), handleKey(destKey), ...rest]);
+        });
+        enhance(instance, "move", ({ args: [srcKey, destKey, ...rest], next }) => {
+            return next([handleKey(srcKey), handleKey(destKey), ...rest]);
+        });
         enhance(instance, "removeMany", ({ args: [keys, ...rest], next }) => {
             return next([keys.map(handleKey), ...rest]);
         });
-        enhance(
-            instance,
-            "removeByPrefix",
-            ({ args: [key, ...rest], next }) => {
-                return next([handleKey(key), ...rest]);
-            },
-        );
+        enhance(instance, "removeByPrefix", ({ args: [key, ...rest], next }) => {
+            return next([handleKey(key), ...rest]);
+        });
     };
 }

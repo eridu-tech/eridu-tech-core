@@ -1,4 +1,4 @@
-import { describe, expect, test } from "vitest";
+import { describe, expect, test } from "vite-plus/test";
 
 import { contextToken } from "@/execution-context/contracts/_module-exports.js";
 import { Context } from "@/execution-context/implementations/derivables/execution-context/context.js";
@@ -20,14 +20,10 @@ describe(
 
         test("Should return only serializable entries in iteration order", () => {
             const context = new Context();
-            const makeSerializable = makeSerializableFactory(
-                new SuperJsonSerde(),
-            );
+            const makeSerializable = makeSerializableFactory(new SuperJsonSerde());
             const firstToken = makeSerializable(contextToken<string>("first"));
             const nonSerializableToken = contextToken<string>("local");
-            const secondToken = makeSerializable(
-                contextToken<number>("second"),
-            );
+            const secondToken = makeSerializable(contextToken<number>("second"));
             context.put(firstToken, "value");
             context.put(nonSerializableToken, "local-value");
             context.put(secondToken, 2);
@@ -40,9 +36,7 @@ describe(
 
         test("Should keep serializable entries with falsy values", () => {
             const context = new Context();
-            const makeSerializable = makeSerializableFactory(
-                new SuperJsonSerde(),
-            );
+            const makeSerializable = makeSerializableFactory(new SuperJsonSerde());
             const emptyToken = makeSerializable(contextToken<string>("empty"));
             const zeroToken = makeSerializable(contextToken<number>("zero"));
             const falseToken = makeSerializable(contextToken<boolean>("false"));

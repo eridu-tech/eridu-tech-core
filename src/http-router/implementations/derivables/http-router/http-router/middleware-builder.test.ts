@@ -2,7 +2,7 @@
  * @module HttpRouter
  */
 
-import { describe, expect, test, vi } from "vitest";
+import { describe, expect, test, vi } from "vite-plus/test";
 
 import { MiddlewareBuilder } from "@/http-router/implementations/derivables/http-router/http-router/middleware-builder.js";
 

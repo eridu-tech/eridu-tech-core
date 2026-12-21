@@ -2,11 +2,11 @@
  * @module RateLimiter
  */
 
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
+// oxlint-disable-next-line @typescript-eslint/no-unused-vars
 import { BlockedRateLimiterError } from "@/rate-limiter/contracts/rate-limiter.errors.js";
 
 import type { RateLimiterState } from "@/rate-limiter/contracts/_module-exports.js";
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
+// oxlint-disable-next-line @typescript-eslint/no-unused-vars
 import type { AsyncLazy } from "@/utilities/_module-exports.js";
 
 /**
@@ -53,9 +53,7 @@ export type IRateLimiter = IRateLimiterStateMethods & {
      * @throws {BlockedRateLimiterError} When the limit is reached
      * @throws {UnableToUpdateStateRateLimiterError} When the adapter fails unexpectedly
      */
-    runOrFail<TValue = void>(
-        asyncInvocable: AsyncLazy<TValue>,
-    ): Promise<TValue>;
+    runOrFail<TValue = void>(asyncInvocable: AsyncLazy<TValue>): Promise<TValue>;
 
     /**
      * Removes the stored state, giving the key a fresh quota.

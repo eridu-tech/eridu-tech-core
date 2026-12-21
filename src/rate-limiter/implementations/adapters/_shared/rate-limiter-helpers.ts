@@ -19,18 +19,16 @@ import type { SerializedSlidingWindowLimiterSettings } from "@/rate-limiter/impl
 /**
  * @internal
  */
-export type SerializedFixedWindowLimiterSettingsEnum =
-    SerializedFixedWindowLimiterSettings & {
-        type: (typeof LIMITER_POLICIES)["FIXED_WINDOW"];
-    };
+export type SerializedFixedWindowLimiterSettingsEnum = SerializedFixedWindowLimiterSettings & {
+    type: (typeof LIMITER_POLICIES)["FIXED_WINDOW"];
+};
 
 /**
  * @internal
  */
-export type SerializedSlidingWindowLimiterSettingsEnum =
-    SerializedSlidingWindowLimiterSettings & {
-        type: (typeof LIMITER_POLICIES)["SLIDING_WINDOW"];
-    };
+export type SerializedSlidingWindowLimiterSettingsEnum = SerializedSlidingWindowLimiterSettings & {
+    type: (typeof LIMITER_POLICIES)["SLIDING_WINDOW"];
+};
 
 /**
  * @internal

@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, test, vi } from "vitest";
+import { beforeEach, describe, expect, test, vi } from "vite-plus/test";
 
 import { NoOpFileStorageAdapter } from "@/file-storage/implementations/adapters/no-op-file-storage-adapter/_module-exports.js";
 import { withFileStorageInferFileTypeOnRead } from "@/file-storage/implementations/plugins/with-file-storage-infer-file-type-on-read/with-file-storage-infer-file-type-on-read.js";
@@ -24,9 +24,7 @@ describe(
             fileSizeInBytes: 1024,
             updatedAt: new Date("2024-01-01T00:00:00.000Z"),
         };
-        const zipBytes = new Uint8Array([
-            0x50, 0x4b, 0x03, 0x04, 0x00, 0x00, 0x00, 0x00,
-        ]);
+        const zipBytes = new Uint8Array([0x50, 0x4b, 0x03, 0x04, 0x00, 0x00, 0x00, 0x00]);
         const unknownBytes = new Uint8Array([1, 2, 3, 4, 5, 6, 7, 8]);
 
         beforeEach(() => {
@@ -42,10 +40,7 @@ describe(
                     .spyOn(adapter, "getStream")
                     .mockResolvedValue(createStream(zipBytes));
 
-                const enhanced = withPlugin(
-                    adapter,
-                    withFileStorageInferFileTypeOnRead(),
-                );
+                const enhanced = withPlugin(adapter, withFileStorageInferFileTypeOnRead());
 
                 const result = await enhanced.getMetaData("myKey");
 
@@ -66,10 +61,7 @@ describe(
                     .spyOn(adapter, "getStream")
                     .mockResolvedValue(createStream(unknownBytes));
 
-                const enhanced = withPlugin(
-                    adapter,
-                    withFileStorageInferFileTypeOnRead(),
-                );
+                const enhanced = withPlugin(adapter, withFileStorageInferFileTypeOnRead());
 
                 const result = await enhanced.getMetaData("myKey");
 
@@ -86,14 +78,9 @@ describe(
                 const spy = vi
                     .spyOn(adapter, "getMetaData")
                     .mockResolvedValue({ ...metadata, contentType: null });
-                const streamSpy = vi
-                    .spyOn(adapter, "getStream")
-                    .mockResolvedValue(null);
+                const streamSpy = vi.spyOn(adapter, "getStream").mockResolvedValue(null);
 
-                const enhanced = withPlugin(
-                    adapter,
-                    withFileStorageInferFileTypeOnRead(),
-                );
+                const enhanced = withPlugin(adapter, withFileStorageInferFileTypeOnRead());
 
                 const result = await enhanced.getMetaData("myKey");
 
@@ -104,17 +91,10 @@ describe(
                 expect(result).toEqual({ ...metadata, contentType: null });
             });
             test("Should not read the stream when the metadata content type is not null", async () => {
-                const spy = vi
-                    .spyOn(adapter, "getMetaData")
-                    .mockResolvedValue(metadata);
-                const streamSpy = vi
-                    .spyOn(adapter, "getStream")
-                    .mockResolvedValue(null);
+                const spy = vi.spyOn(adapter, "getMetaData").mockResolvedValue(metadata);
+                const streamSpy = vi.spyOn(adapter, "getStream").mockResolvedValue(null);
 
-                const enhanced = withPlugin(
-                    adapter,
-                    withFileStorageInferFileTypeOnRead(),
-                );
+                const enhanced = withPlugin(adapter, withFileStorageInferFileTypeOnRead());
 
                 const result = await enhanced.getMetaData("myKey");
 
@@ -125,14 +105,9 @@ describe(
                 expect(result).toEqual(metadata);
             });
             test("Should return null when the adapter returns null", async () => {
-                const spy = vi
-                    .spyOn(adapter, "getMetaData")
-                    .mockResolvedValue(null);
+                const spy = vi.spyOn(adapter, "getMetaData").mockResolvedValue(null);
 
-                const enhanced = withPlugin(
-                    adapter,
-                    withFileStorageInferFileTypeOnRead(),
-                );
+                const enhanced = withPlugin(adapter, withFileStorageInferFileTypeOnRead());
 
                 const result = await enhanced.getMetaData("myKey");
 

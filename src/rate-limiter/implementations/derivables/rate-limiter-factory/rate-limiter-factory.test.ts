@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, test, vi } from "vitest";
+import { beforeEach, describe, expect, test, vi } from "vite-plus/test";
 
 import { withPlugin } from "@/middleware/implementations/_module-exports.js";
 import {
@@ -103,8 +103,8 @@ describe(
                             attempt: 1,
                             resetTime: TimeSpan.fromMilliseconds(1).toEndDate(),
                         };
-                        vi.spyOn(adapter, "updateState").mockImplementation(
-                            () => Promise.resolve(state),
+                        vi.spyOn(adapter, "updateState").mockImplementation(() =>
+                            Promise.resolve(state),
                         );
                         const getStateSpy = vi
                             .spyOn(adapter, "getState")
@@ -129,8 +129,8 @@ describe(
                             attempt: 1,
                             resetTime: TimeSpan.fromMilliseconds(1).toEndDate(),
                         };
-                        vi.spyOn(adapter, "updateState").mockImplementation(
-                            () => Promise.resolve(state),
+                        vi.spyOn(adapter, "updateState").mockImplementation(() =>
+                            Promise.resolve(state),
                         );
                         const getStateSpy = vi
                             .spyOn(adapter, "getState")
@@ -151,8 +151,8 @@ describe(
                             attempt: 1,
                             resetTime: TimeSpan.fromMinutes(5).toEndDate(),
                         };
-                        vi.spyOn(adapter, "updateState").mockImplementation(
-                            () => Promise.resolve(state),
+                        vi.spyOn(adapter, "updateState").mockImplementation(() =>
+                            Promise.resolve(state),
                         );
                         vi.spyOn(adapter, "getState").mockImplementation(() =>
                             Promise.resolve(state),
@@ -163,13 +163,9 @@ describe(
                             onlyError: true,
                         });
                         const promise = rateLimiter.runOrFail(() => {
-                            return Promise.reject(
-                                new UnexpectedErrorA("UNEXPECTED ERROR"),
-                            );
+                            return Promise.reject(new UnexpectedErrorA("UNEXPECTED ERROR"));
                         });
-                        await expect(promise).rejects.toThrow(
-                            BlockedRateLimiterError,
-                        );
+                        await expect(promise).rejects.toThrow(BlockedRateLimiterError);
                     });
                 });
                 describe("onlyError = false", () => {
@@ -227,8 +223,8 @@ describe(
                             attempt: 1,
                             resetTime: TimeSpan.fromMilliseconds(1).toEndDate(),
                         };
-                        vi.spyOn(adapter, "updateState").mockImplementation(
-                            () => Promise.resolve(state),
+                        vi.spyOn(adapter, "updateState").mockImplementation(() =>
+                            Promise.resolve(state),
                         );
                         const getStateSpy = vi
                             .spyOn(adapter, "getState")
@@ -253,8 +249,8 @@ describe(
                             attempt: 1,
                             resetTime: TimeSpan.fromMilliseconds(1).toEndDate(),
                         };
-                        vi.spyOn(adapter, "updateState").mockImplementation(
-                            () => Promise.resolve(state),
+                        vi.spyOn(adapter, "updateState").mockImplementation(() =>
+                            Promise.resolve(state),
                         );
                         const getStateSpy = vi
                             .spyOn(adapter, "getState")
@@ -275,8 +271,8 @@ describe(
                             attempt: 1,
                             resetTime: TimeSpan.fromMinutes(5).toEndDate(),
                         };
-                        vi.spyOn(adapter, "updateState").mockImplementation(
-                            () => Promise.resolve(state),
+                        vi.spyOn(adapter, "updateState").mockImplementation(() =>
+                            Promise.resolve(state),
                         );
 
                         const rateLimiter = rateLimiterFactory.create(KEY, {
@@ -284,13 +280,9 @@ describe(
                             onlyError: false,
                         });
                         const promise = rateLimiter.runOrFail(() => {
-                            return Promise.reject(
-                                new UnexpectedErrorA("UNEXPECTED ERROR"),
-                            );
+                            return Promise.reject(new UnexpectedErrorA("UNEXPECTED ERROR"));
                         });
-                        await expect(promise).rejects.toThrow(
-                            BlockedRateLimiterError,
-                        );
+                        await expect(promise).rejects.toThrow(BlockedRateLimiterError);
                     });
                 });
             });
@@ -324,9 +316,7 @@ describe(
                     expect(getStateSpy).toHaveBeenCalledOnce();
                 });
                 test("Should return RateLimiterExpiredState when IRateLimiterAdapter.getState returns null", async () => {
-                    vi.spyOn(adapter, "getState").mockImplementation(() =>
-                        Promise.resolve(null),
-                    );
+                    vi.spyOn(adapter, "getState").mockImplementation(() => Promise.resolve(null));
 
                     const rateLimiter = rateLimiterFactory.create(KEY, {
                         limit: 10,
@@ -401,16 +391,11 @@ describe(
                         this.#adapter_ = adapter_;
                     }
 
-                    getState(
-                        key: string,
-                    ): Promise<IRateLimiterAdapterState | null> {
+                    getState(key: string): Promise<IRateLimiterAdapterState | null> {
                         return this.#adapter_.getState(key);
                     }
 
-                    updateState(
-                        key: string,
-                        limit: number,
-                    ): Promise<IRateLimiterAdapterState> {
+                    updateState(key: string, limit: number): Promise<IRateLimiterAdapterState> {
                         return this.#adapter_.updateState(key, limit);
                     }
 
@@ -427,9 +412,7 @@ describe(
                 const key = "a";
 
                 const rateLimiterFactory1 = new RateLimiterFactory({
-                    adapter: new WrapperRateLimiterAdapter(
-                        new MemoryRateLimiterAdapter(),
-                    ),
+                    adapter: new WrapperRateLimiterAdapter(new MemoryRateLimiterAdapter()),
                     serde,
                 });
                 rateLimiterFactory1.init();
@@ -439,9 +422,7 @@ describe(
 
                 try {
                     await rateLimiter1.runOrFail(() => {
-                        return Promise.reject(
-                            new UnexpectedErrorA("Unexpected error"),
-                        );
+                        return Promise.reject(new UnexpectedErrorA("Unexpected error"));
                     });
                 } catch (error: unknown) {
                     if (!(error instanceof UnexpectedErrorA)) {
@@ -458,10 +439,9 @@ describe(
                     limit: 1,
                 });
 
-                const deserializedRateLimiter2 =
-                    serde.deserialize<IRateLimiter>(
-                        serde.serialize(rateLimiter2),
-                    );
+                const deserializedRateLimiter2 = serde.deserialize<IRateLimiter>(
+                    serde.serialize(rateLimiter2),
+                );
                 const handler = vi.fn();
                 await deserializedRateLimiter2.runOrFail(handler);
                 expect(handler).toHaveBeenCalledOnce();
@@ -482,9 +462,7 @@ describe(
 
                 try {
                     await rateLimiter1.runOrFail(() => {
-                        return Promise.reject(
-                            new UnexpectedErrorA("Unexpected error"),
-                        );
+                        return Promise.reject(new UnexpectedErrorA("Unexpected error"));
                     });
                 } catch (error: unknown) {
                     if (!(error instanceof UnexpectedErrorA)) {
@@ -502,10 +480,9 @@ describe(
                     limit: 1,
                 });
 
-                const deserializedRateLimiter2 =
-                    serde.deserialize<IRateLimiter>(
-                        serde.serialize(rateLimiter2),
-                    );
+                const deserializedRateLimiter2 = serde.deserialize<IRateLimiter>(
+                    serde.serialize(rateLimiter2),
+                );
                 const handler = vi.fn();
                 await deserializedRateLimiter2.runOrFail(handler);
                 expect(handler).toHaveBeenCalledOnce();
@@ -524,21 +501,15 @@ describe(
                 const rateLimiter = rateLimiterFactory.create(KEY, {
                     limit: LIMIT,
                 });
-                const wrappedRateLimiter = withPlugin(
-                    rateLimiter,
-                    createPlugin(),
-                );
+                const wrappedRateLimiter = withPlugin(rateLimiter, createPlugin());
 
-                const deserializedRateLimiter =
-                    suiteSerde.deserialize<IRateLimiter>(
-                        suiteSerde.serialize(wrappedRateLimiter),
-                    );
+                const deserializedRateLimiter = suiteSerde.deserialize<IRateLimiter>(
+                    suiteSerde.serialize(wrappedRateLimiter),
+                );
 
                 expect(deserializedRateLimiter.key).toBe(KEY);
                 expect(deserializedRateLimiter.limit).toBe(LIMIT);
-                await expect(
-                    deserializedRateLimiter.getState(),
-                ).resolves.toMatchObject({
+                await expect(deserializedRateLimiter.getState()).resolves.toMatchObject({
                     type: RATE_LIMITER_STATE.ALLOWED,
                 });
             });
@@ -546,19 +517,15 @@ describe(
                 const rateLimiter = rateLimiterFactory.create(KEY, {
                     limit: LIMIT,
                 });
-                const wrappedRateLimiter = withPlugin(
-                    rateLimiter,
-                    createPlugin(),
-                );
+                const wrappedRateLimiter = withPlugin(rateLimiter, createPlugin());
 
                 const handler = vi.fn();
                 await wrappedRateLimiter.runOrFail(handler);
                 expect(handler).toHaveBeenCalledOnce();
 
-                const deserializedRateLimiter =
-                    suiteSerde.deserialize<IRateLimiter>(
-                        suiteSerde.serialize(wrappedRateLimiter),
-                    );
+                const deserializedRateLimiter = suiteSerde.deserialize<IRateLimiter>(
+                    suiteSerde.serialize(wrappedRateLimiter),
+                );
                 const deserializedHandler = vi.fn();
                 await deserializedRateLimiter.runOrFail(deserializedHandler);
                 expect(deserializedHandler).toHaveBeenCalledOnce();
@@ -574,15 +541,11 @@ describe(
                 const rateLimiter = customRateLimiterFactory.create(KEY, {
                     limit: LIMIT,
                 });
-                const wrappedRateLimiter = withPlugin(
-                    rateLimiter,
-                    createPlugin(),
-                );
+                const wrappedRateLimiter = withPlugin(rateLimiter, createPlugin());
 
-                const deserializedRateLimiter =
-                    suiteSerde.deserialize<IRateLimiter>(
-                        suiteSerde.serialize(wrappedRateLimiter),
-                    );
+                const deserializedRateLimiter = suiteSerde.deserialize<IRateLimiter>(
+                    suiteSerde.serialize(wrappedRateLimiter),
+                );
 
                 expect(deserializedRateLimiter.key).toBe(KEY);
                 expect(deserializedRateLimiter.limit).toBe(LIMIT);
@@ -599,52 +562,31 @@ describe(
                         getState: vi.fn().mockRejectedValue(unexpectedError),
                         updateState: vi.fn().mockRejectedValue(unexpectedError),
                         reset: vi.fn().mockRejectedValue(unexpectedError),
-                        removeByPrefix: vi
-                            .fn()
-                            .mockRejectedValue(unexpectedError),
+                        removeByPrefix: vi.fn().mockRejectedValue(unexpectedError),
                     },
                 });
                 failingRateLimiterFactory.init();
             });
 
             test("Should reject with UnableToGetStateRateLimiterError when adapter getState fails", async () => {
-                const promise = failingRateLimiterFactory
-                    .create("a", { limit: 1 })
-                    .getState();
+                const promise = failingRateLimiterFactory.create("a", { limit: 1 }).getState();
 
-                await expect(promise).rejects.toThrow(
-                    UnableToGetStateRateLimiterError,
-                );
-                await expect(promise).rejects.toHaveProperty(
-                    "cause",
-                    unexpectedError,
-                );
+                await expect(promise).rejects.toThrow(UnableToGetStateRateLimiterError);
+                await expect(promise).rejects.toHaveProperty("cause", unexpectedError);
             });
             test("Should reject with UnableToUpdateStateRateLimiterError when adapter updateState fails", async () => {
                 const promise = failingRateLimiterFactory
                     .create("a", { limit: 1 })
                     .runOrFail(() => Promise.resolve());
 
-                await expect(promise).rejects.toThrow(
-                    UnableToUpdateStateRateLimiterError,
-                );
-                await expect(promise).rejects.toHaveProperty(
-                    "cause",
-                    unexpectedError,
-                );
+                await expect(promise).rejects.toThrow(UnableToUpdateStateRateLimiterError);
+                await expect(promise).rejects.toHaveProperty("cause", unexpectedError);
             });
             test("Should reject with UnableToResetRateLimiterError when adapter reset fails", async () => {
-                const promise = failingRateLimiterFactory
-                    .create("a", { limit: 1 })
-                    .reset();
+                const promise = failingRateLimiterFactory.create("a", { limit: 1 }).reset();
 
-                await expect(promise).rejects.toThrow(
-                    UnableToResetRateLimiterError,
-                );
-                await expect(promise).rejects.toHaveProperty(
-                    "cause",
-                    unexpectedError,
-                );
+                await expect(promise).rejects.toThrow(UnableToResetRateLimiterError);
+                await expect(promise).rejects.toHaveProperty("cause", unexpectedError);
             });
         });
     },

@@ -5,9 +5,7 @@
 /**
  * @internal
  */
-export function arrayLikeToIterable<TItem>(
-    arrayLike: ArrayLike<TItem>,
-): Iterable<TItem> {
+export function arrayLikeToIterable<TItem>(arrayLike: ArrayLike<TItem>): Iterable<TItem> {
     return {
         *[Symbol.iterator](): Iterator<TItem> {
             for (let i = 0; i < arrayLike.length; i++) {

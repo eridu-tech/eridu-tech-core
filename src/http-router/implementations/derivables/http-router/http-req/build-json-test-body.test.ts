@@ -1,4 +1,4 @@
-import { describe, expect, test } from "vitest";
+import { describe, expect, test } from "vite-plus/test";
 
 import { buildJsonTestBody } from "@/http-router/implementations/derivables/http-router/http-req/build-json-test-body.js";
 

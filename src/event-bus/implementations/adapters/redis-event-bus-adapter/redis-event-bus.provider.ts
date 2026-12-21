@@ -24,25 +24,24 @@ import type { ITransactionHooks } from "@/transaction-context/contracts/_module-
  * IMPORT_PATH: `"eridu-tech/event-bus/redis-event-bus-adapter"`
  * @group Implementations
  */
-export type RedisEventBusProviderSettings =
-    EnhancerSetting<RedisEventBusAdapter> &
-        ToTokenDeps<Pick<RedisEventBusAdapterSettings, "client" | "serde">> &
-        Omit<
-            RedisEventBusAdapterSettings,
-            "client" | "serde" | "executionContext" | "transactionHooks"
-        > & {
-            /**
-             * Optional token of the execution context used to propagate values
-             * across dispatched events.
-             */
-            executionContext?: DiToken<IExecutionContext>;
+export type RedisEventBusProviderSettings = EnhancerSetting<RedisEventBusAdapter> &
+    ToTokenDeps<Pick<RedisEventBusAdapterSettings, "client" | "serde">> &
+    Omit<
+        RedisEventBusAdapterSettings,
+        "client" | "serde" | "executionContext" | "transactionHooks"
+    > & {
+        /**
+         * Optional token of the execution context used to propagate values
+         * across dispatched events.
+         */
+        executionContext?: DiToken<IExecutionContext>;
 
-            /**
-             * Optional token of the transaction hooks that dispatches events
-             * after the active transaction commits.
-             */
-            transactionContext?: DiToken<ITransactionHooks>;
-        };
+        /**
+         * Optional token of the transaction hooks that dispatches events
+         * after the active transaction commits.
+         */
+        transactionContext?: DiToken<ITransactionHooks>;
+    };
 
 /**
  * @internal
@@ -79,14 +78,7 @@ export type RedisEventBusExports = {
 export function redisEventBusProvider(
     settings: RedisEventBusProviderSettings,
 ): ProviderFactory<RedisEventBusExports> {
-    const {
-        client,
-        serde,
-        executionContext,
-        transactionContext,
-        enhance,
-        ...rest
-    } = settings;
+    const { client, serde, executionContext, transactionContext, enhance, ...rest } = settings;
     const providerDeps: ToTokenDeps<RedisEventBusProviderDeps> = {
         client,
         serde,
@@ -110,12 +102,10 @@ export function redisEventBusProvider(
                         serde: deps.serde,
                     };
                     if (deps.executionContext != null) {
-                        adapterSettings.executionContext =
-                            deps.executionContext;
+                        adapterSettings.executionContext = deps.executionContext;
                     }
                     if (deps.transactionContext != null) {
-                        adapterSettings.transactionHooks =
-                            deps.transactionContext;
+                        adapterSettings.transactionHooks = deps.transactionContext;
                     }
                     return new RedisEventBusAdapter(adapterSettings);
                 },

@@ -1,11 +1,7 @@
-import { describe, expect, test } from "vitest";
+import { describe, expect, test } from "vite-plus/test";
 import { z } from "zod";
 
-import {
-    ValidationError,
-    validate,
-    validateSync,
-} from "@/utilities/functions/validate.js";
+import { ValidationError, validate, validateSync } from "@/utilities/functions/validate.js";
 
 import type { StandardSchemaV1 } from "@standard-schema/spec";
 
@@ -35,18 +31,14 @@ function createAsyncSchema<TValue>(
 
 describe("class: ValidationError", { tags: ["Utilities"] }, () => {
     test("Should expose the issues", () => {
-        const issues: ReadonlyArray<StandardSchemaV1.Issue> = [
-            { message: "invalid" },
-        ];
+        const issues: ReadonlyArray<StandardSchemaV1.Issue> = [{ message: "invalid" }];
 
         const error = ValidationError.create(issues);
 
         expect(error.issues).toStrictEqual(issues);
     });
     test("Should use a fixed message", () => {
-        expect(ValidationError.create([]).message).toBe(
-            "A validation error occurred:",
-        );
+        expect(ValidationError.create([]).message).toBe("A validation error occurred:");
     });
     test("Should set the error name", () => {
         expect(ValidationError.create([]).name).toBe("ValidationError");
@@ -102,9 +94,7 @@ describe("file: validate.ts", () => {
             const schema = z.object({ name: z.string() });
             const invalidInput = { name: 1 } as unknown as { name: string };
 
-            const error = await validate(schema, invalidInput).catch(
-                (caught: unknown) => caught,
-            );
+            const error = await validate(schema, invalidInput).catch((caught: unknown) => caught);
 
             expect(error).toBeInstanceOf(ValidationError);
             expect((error as ValidationError).issues.length).toBeGreaterThan(0);
@@ -115,9 +105,7 @@ describe("file: validate.ts", () => {
             });
 
             await expect(validate(schema, "input")).rejects.toThrow(
-                new ValidationError("A validation error occurred:", [
-                    { message: "custom" },
-                ]),
+                new ValidationError("A validation error occurred:", [{ message: "custom" }]),
             );
         });
     });
@@ -157,9 +145,7 @@ describe("file: validate.ts", () => {
             }
 
             expect(error).toBeInstanceOf(ValidationError);
-            expect((error as ValidationError).issues).toStrictEqual([
-                { message: "custom" },
-            ]);
+            expect((error as ValidationError).issues).toStrictEqual([{ message: "custom" }]);
         });
         test("Should throw a TypeError when the schema is async", () => {
             const schema = createAsyncSchema({ value: 42 });

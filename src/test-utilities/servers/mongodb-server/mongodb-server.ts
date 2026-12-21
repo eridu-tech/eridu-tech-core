@@ -45,10 +45,7 @@ export class MongodbServer implements ITestServer<MongodbServerConnectionSetting
     readonly #settings: Required<MongodbServerSettings>;
 
     constructor(settings: MongodbServerSettings = {}) {
-        const {
-            IMAGE = "mongo:6.0",
-            startupTimeout = TimeSpan.fromMinutes(2),
-        } = settings;
+        const { IMAGE = "mongo:6.0", startupTimeout = TimeSpan.fromMinutes(2) } = settings;
 
         this.#settings = {
             IMAGE,
@@ -86,14 +83,10 @@ export class MongodbServer implements ITestServer<MongodbServerConnectionSetting
             // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition, no-constant-condition
             while (true) {
                 const res = await admin.command({ hello: 1 });
-                const isPrimary = Boolean(
-                    res["isWritablePrimary"] ?? res["ismaster"],
-                );
+                const isPrimary = Boolean(res["isWritablePrimary"] ?? res["ismaster"]);
                 if (isPrimary) break;
                 if (Date.now() >= deadline) {
-                    throw new Error(
-                        "Timed out waiting for MongoDB replica set primary",
-                    );
+                    throw new Error("Timed out waiting for MongoDB replica set primary");
                 }
                 await new Promise((resolve) => setTimeout(resolve, 100));
             }
@@ -103,14 +96,9 @@ export class MongodbServer implements ITestServer<MongodbServerConnectionSetting
     }
 
     async init(): Promise<void> {
-        const container = await new MongoDBContainer(
-            this.#settings.IMAGE,
-        ).start();
+        const container = await new MongoDBContainer(this.#settings.IMAGE).start();
         try {
-            await MongodbServer.#initReplicaSet(
-                container,
-                this.#settings.startupTimeout,
-            );
+            await MongodbServer.#initReplicaSet(container, this.#settings.startupTimeout);
         } catch (error) {
             await container.stop();
             throw error;

@@ -1,4 +1,4 @@
-import { describe, expect, test } from "vitest";
+import { describe, expect, test } from "vite-plus/test";
 
 import { buildTestBody } from "@/http-router/implementations/derivables/http-router/http-req/build-test-body.js";
 
@@ -36,9 +36,7 @@ describe(
             });
 
             expect(result).toBe("a=1&b=2");
-            expect(headers.get("content-type")).toBe(
-                "application/x-www-form-urlencoded",
-            );
+            expect(headers.get("content-type")).toBe("application/x-www-form-urlencoded");
         });
 
         test("Should build a multipart form data body", () => {

@@ -21,10 +21,7 @@ declare module "ioredis" {
          * @returns The serialized cache value or `null` when the entry is missing or expired.
          */
         // eslint-disable-next-line @typescript-eslint/naming-convention
-        eridu_cache_get(
-            key: string,
-            currentDate: number,
-        ): Result<string | null, Context>;
+        eridu_cache_get(key: string, currentDate: number): Result<string | null, Context>;
 
         /**
          * @param key - The cache key.
@@ -107,9 +104,7 @@ export type RedisCacheAdapterSettings = {
  * IMPORT_PATH: `"eridu-tech/cache/redis-cache-adapter"`
  * @group Adapters
  */
-export class RedisCacheAdapter<TType = unknown>
-    implements ICacheAdapter<TType>, IInitizable
-{
+export class RedisCacheAdapter<TType = unknown> implements ICacheAdapter<TType>, IInitizable {
     readonly #serde: ISerde<string>;
     readonly #database: Redis | Cluster;
     readonly #useShardingKey: boolean;
@@ -219,10 +214,7 @@ export class RedisCacheAdapter<TType = unknown>
     }
 
     async get(key: string): Promise<TType | null> {
-        const value = await this.#database.eridu_cache_get(
-            this.#shardingKey(key),
-            Date.now(),
-        );
+        const value = await this.#database.eridu_cache_get(this.#shardingKey(key), Date.now());
         if (value === null) {
             return null;
         }
@@ -240,11 +232,7 @@ export class RedisCacheAdapter<TType = unknown>
         return this.#serde.deserialize(value);
     }
 
-    async getOrPut(
-        key: string,
-        valueToAdd: TType,
-        ttl: Date | null,
-    ): Promise<TType> {
+    async getOrPut(key: string, valueToAdd: TType, ttl: Date | null): Promise<TType> {
         const value = await this.#database.eridu_cache_get_or_add(
             this.#shardingKey(key),
             this.#serde.serialize(valueToAdd),
@@ -271,10 +259,6 @@ export class RedisCacheAdapter<TType = unknown>
     }
 
     async removeByPrefix(prefix: string): Promise<void> {
-        await removeRedisKeysByPrefix(
-            this.#database,
-            prefix,
-            this.#useShardingKey,
-        );
+        await removeRedisKeysByPrefix(this.#database, prefix, this.#useShardingKey);
     }
 }

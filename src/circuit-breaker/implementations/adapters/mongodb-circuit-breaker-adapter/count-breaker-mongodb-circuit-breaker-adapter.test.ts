@@ -1,14 +1,7 @@
 import { randomUUID } from "node:crypto";
 
 import { MongoClient } from "mongodb";
-import {
-    afterAll,
-    beforeAll,
-    beforeEach,
-    describe,
-    expect,
-    test,
-} from "vitest";
+import { afterAll, beforeAll, beforeEach, describe, expect, test } from "vite-plus/test";
 
 import {
     BREAKER_POLICIES,
@@ -58,8 +51,7 @@ describe(
                 database,
                 collectionName,
                 backoffPolicy: countBreakerTestSuite.backoffPolicySettings,
-                circuitBreakerPolicy:
-                    countBreakerTestSuite.circuitBreakerPolicySettings,
+                circuitBreakerPolicy: countBreakerTestSuite.circuitBreakerPolicySettings,
             });
         });
 
@@ -78,9 +70,7 @@ describe(
             test("Should store a single document per key", async () => {
                 await adapter.init();
                 const collection =
-                    database.collection<MongodbCircuitBreakerEntryDocument>(
-                        collectionName,
-                    );
+                    database.collection<MongodbCircuitBreakerEntryDocument>(collectionName);
                 const key = "a";
 
                 await adapter.trackFailure(key);
@@ -95,9 +85,7 @@ describe(
             test("Should keep the metrics of the tracked calls", async () => {
                 await adapter.init();
                 const collection =
-                    database.collection<MongodbCircuitBreakerEntryDocument>(
-                        collectionName,
-                    );
+                    database.collection<MongodbCircuitBreakerEntryDocument>(collectionName);
                 const key = "a";
 
                 await adapter.trackFailure(key);
@@ -110,9 +98,7 @@ describe(
                     doc.data.type !== BREAKER_POLICIES.COUNT ||
                     doc.data.state.type !== CIRCUIT_BREAKER_STATE.CLOSED
                 ) {
-                    throw new Error(
-                        "Expected a stored closed count breaker state",
-                    );
+                    throw new Error("Expected a stored closed count breaker state");
                 }
 
                 expect(doc.data.state.metrics).toEqual({
@@ -165,9 +151,7 @@ describe(
                     adapter: new AlsExecutionContextAdapter(),
                 });
                 trxCtx = new TransactionContext({
-                    token: contextToken<ITransactionData<ClientSession>>(
-                        "mongodb",
-                    ),
+                    token: contextToken<ITransactionData<ClientSession>>("mongodb"),
                     adapter: new MongodbTransactionAdapter({
                         database,
                         client,
@@ -178,8 +162,7 @@ describe(
                     database: trxCtx,
                     collectionName,
                     backoffPolicy: countBreakerTestSuite.backoffPolicySettings,
-                    circuitBreakerPolicy:
-                        countBreakerTestSuite.circuitBreakerPolicySettings,
+                    circuitBreakerPolicy: countBreakerTestSuite.circuitBreakerPolicySettings,
                 });
                 await trxAdapter.init();
             });

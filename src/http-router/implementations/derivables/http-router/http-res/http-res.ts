@@ -84,38 +84,24 @@ export class HttpRes implements IHttpRes {
         return HttpRes.create().setBody(content).setContentType("text/html");
     }
 
-    static json<TData>(
-        content: TData,
-        schema?: StandardSchemaV1<unknown, TData>,
-    ): IHttpRes {
+    static json<TData>(content: TData, schema?: StandardSchemaV1<unknown, TData>): IHttpRes {
         const res = HttpRes.create();
         if (schema !== undefined) {
             content = validateSync(schema, content);
         }
-        return res
-            .setBody(JSON.stringify(content))
-            .setContentType("application/json");
+        return res.setBody(JSON.stringify(content)).setContentType("application/json");
     }
 
     static notFound(): IHttpRes {
-        return HttpRes.create()
-            .setBody("Not found")
-            .setContentType("text/html")
-            .setStatus(404);
+        return HttpRes.create().setBody("Not found").setContentType("text/html").setStatus(404);
     }
 
     static redirect(url: string): IHttpRes {
-        return HttpRes.create()
-            .setStatus(302)
-            .setLocation(url)
-            .setContentType("text/plain");
+        return HttpRes.create().setStatus(302).setLocation(url).setContentType("text/plain");
     }
 
     static permanentRedirect(url: string): IHttpRes {
-        return HttpRes.create()
-            .setStatus(301)
-            .setLocation(url)
-            .setContentType("text/plain");
+        return HttpRes.create().setStatus(301).setLocation(url).setContentType("text/plain");
     }
 
     #headers: Headers;
@@ -124,12 +110,7 @@ export class HttpRes implements IHttpRes {
     #body: string | ArrayBuffer | Uint8Array | AsyncIterable<unknown> | null;
 
     private constructor(settings: IHttpResSettings = {}) {
-        const {
-            headers = new Headers(),
-            status = null,
-            statusText = null,
-            body = null,
-        } = settings;
+        const { headers = new Headers(), status = null, statusText = null, body = null } = settings;
 
         this.#headers = headers;
         this.#status = status;
@@ -200,18 +181,12 @@ export class HttpRes implements IHttpRes {
         return this;
     }
 
-    setBody(
-        content: string | ArrayBuffer | Uint8Array | AsyncIterable<Uint8Array>,
-    ): IHttpRes {
+    setBody(content: string | ArrayBuffer | Uint8Array | AsyncIterable<Uint8Array>): IHttpRes {
         this.#body = content;
         return this;
     }
 
-    putCookie(
-        name: string,
-        value: string,
-        settings: CookieSetSettings = {},
-    ): IHttpRes {
+    putCookie(name: string, value: string, settings: CookieSetSettings = {}): IHttpRes {
         putCookie(this.#headers, name, value, settings);
         return this;
     }

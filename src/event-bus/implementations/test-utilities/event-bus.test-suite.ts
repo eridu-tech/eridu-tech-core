@@ -2,14 +2,14 @@
  * @module EventBus
  */
 
-import { vi } from "vitest";
+import { vi } from "vite-plus/test";
 import { z } from "zod";
 
 import { eventToken } from "@/event-bus/contracts/event-bus.contract.js";
 import { TimeSpan } from "@/time-span/implementations/_module-exports.js";
 import { delay, ValidationError } from "@/utilities/_module-exports.js";
 
-import type { TestAPI, SuiteAPI, ExpectStatic, beforeEach } from "vitest";
+import type { TestAPI, SuiteAPI, ExpectStatic, beforeEach } from "vite-plus/test";
 
 import type { IEventBus } from "@/event-bus/contracts/_module-exports.js";
 import type { Promisable } from "@/utilities/_module-exports.js";
@@ -33,13 +33,7 @@ export type EventBusTestSuiteSettings = {
  * @group TestUtilities
  */
 export function eventBusTestSuite(settings: EventBusTestSuiteSettings): void {
-    const {
-        expect,
-        test,
-        describe,
-        createEventBus,
-        beforeEach: beforeEach_,
-    } = settings;
+    const { expect, test, describe, createEventBus, beforeEach: beforeEach_ } = settings;
 
     const TTL = TimeSpan.fromMilliseconds(50);
     type AddEvent = {
@@ -179,20 +173,14 @@ export function eventBusTestSuite(settings: EventBusTestSuiteSettings): void {
             test("Should not call listener when listener is added and event is not triggered", async () => {
                 const listener = vi.fn((_event: AddEvent) => {});
 
-                const unsubscribe = await eventBus.subscribe(
-                    addToken,
-                    listener,
-                );
+                const unsubscribe = await eventBus.subscribe(addToken, listener);
                 expect(listener).toHaveBeenCalledTimes(0);
 
                 await unsubscribe();
             });
             test("Should call listener 2 times with AddEvent when listener is added and event is triggered 2 times", async () => {
                 const listener = vi.fn((_event: AddEvent) => {});
-                const unsubscribe = await eventBus.subscribe(
-                    addToken,
-                    listener,
-                );
+                const unsubscribe = await eventBus.subscribe(addToken, listener);
 
                 const event: AddEvent = {
                     a: 1,
@@ -208,10 +196,7 @@ export function eventBusTestSuite(settings: EventBusTestSuiteSettings): void {
             });
             test("Should not call listener when listener is removed by unsubscribe and event is triggered", async () => {
                 const listener = vi.fn((_event: AddEvent) => {});
-                const unsubscribe = await eventBus.subscribe(
-                    addToken,
-                    listener,
-                );
+                const unsubscribe = await eventBus.subscribe(addToken, listener);
                 await unsubscribe();
 
                 const event: AddEvent = {
@@ -239,10 +224,7 @@ export function eventBusTestSuite(settings: EventBusTestSuiteSettings): void {
             });
             test("Should call listener for each dispatched event when subscribed to multiple events", async () => {
                 const listener = vi.fn(() => {});
-                const unsubscribe = await eventBus.subscribe(
-                    eventTokens,
-                    listener,
-                );
+                const unsubscribe = await eventBus.subscribe(eventTokens, listener);
 
                 const addEvent: AddEvent = { a: 1, b: 2 };
                 const subtractEvent: SubtractEvent = { c: 3, d: 4 };
@@ -263,10 +245,7 @@ export function eventBusTestSuite(settings: EventBusTestSuiteSettings): void {
             });
             test("Should not call listener for any event when unsubscribed from multiple events", async () => {
                 const listener = vi.fn(() => {});
-                const unsubscribe = await eventBus.subscribe(
-                    eventTokens,
-                    listener,
-                );
+                const unsubscribe = await eventBus.subscribe(eventTokens, listener);
                 await unsubscribe();
 
                 const addEvent: AddEvent = { a: 1, b: 2 };
@@ -292,10 +271,7 @@ export function eventBusTestSuite(settings: EventBusTestSuiteSettings): void {
             });
             test("Should call listener when subscribed with a token schema and event passes validation", async () => {
                 const listener = vi.fn((_event: AddEvent) => {});
-                const unsubscribe = await eventBus.subscribe(
-                    addSchemaToken,
-                    listener,
-                );
+                const unsubscribe = await eventBus.subscribe(addSchemaToken, listener);
 
                 const event: AddEvent = { a: 1, b: 2 };
                 await eventBus.dispatch(addSchemaToken, event);
@@ -307,10 +283,7 @@ export function eventBusTestSuite(settings: EventBusTestSuiteSettings): void {
             });
             test("Should reject with ValidationError and not call listener when dispatched event fails token schema", async () => {
                 const listener = vi.fn((_event: AddEvent) => {});
-                const unsubscribe = await eventBus.subscribe(
-                    addSchemaToken,
-                    listener,
-                );
+                const unsubscribe = await eventBus.subscribe(addSchemaToken, listener);
 
                 await expect(
                     eventBus.dispatch(failingAddSchemaToken, { a: 1, b: 2 }),
@@ -360,10 +333,7 @@ export function eventBusTestSuite(settings: EventBusTestSuiteSettings): void {
             });
             test("Should not call listener when listener is removed by unsubscribe function and event is triggered", async () => {
                 const listener = vi.fn((_event: AddEvent) => {});
-                const unsubscribe = await eventBus.subscribeOnce(
-                    addToken,
-                    listener,
-                );
+                const unsubscribe = await eventBus.subscribeOnce(addToken, listener);
                 await unsubscribe();
 
                 const event: AddEvent = {

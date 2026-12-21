@@ -4,12 +4,9 @@
 import { TimeSpan } from "@/time-span/implementations/_module-exports.js";
 import { delay } from "@/utilities/_module-exports.js";
 
-import type { TestAPI, SuiteAPI, ExpectStatic, beforeEach } from "vitest";
+import type { TestAPI, SuiteAPI, ExpectStatic, beforeEach } from "vite-plus/test";
 
-import type {
-    ILockAdapter,
-    ILockAdapterState,
-} from "@/lock/contracts/_module-exports.js";
+import type { ILockAdapter, ILockAdapterState } from "@/lock/contracts/_module-exports.js";
 import type { ITimeSpan } from "@/time-span/contracts/_module-exports.js";
 import type { Promisable } from "@/utilities/_module-exports.js";
 
@@ -41,9 +38,7 @@ export type LockAdapterTestSuiteSettings = {
  * IMPORT_PATH: `"eridu-tech/lock/test-utilities"`
  * @group Utilities
  */
-export function lockAdapterTestSuite(
-    settings: LockAdapterTestSuiteSettings,
-): void {
+export function lockAdapterTestSuite(settings: LockAdapterTestSuiteSettings): void {
     const {
         expect,
         test,
@@ -100,11 +95,7 @@ export function lockAdapterTestSuite(
                 const currentDate = new Date();
 
                 await adapter.acquire(key, lockId, ttl.toEndDate(currentDate));
-                const result = await adapter.acquire(
-                    key,
-                    lockId,
-                    ttl.toEndDate(currentDate),
-                );
+                const result = await adapter.acquire(key, lockId, ttl.toEndDate(currentDate));
 
                 expect(result).toBe(true);
             });
@@ -127,11 +118,7 @@ export function lockAdapterTestSuite(
 
                 await adapter.acquire(key, lockId1, ttl.toEndDate(currentDate));
                 const lockId2 = "c";
-                const result = await adapter.acquire(
-                    key,
-                    lockId2,
-                    ttl.toEndDate(currentDate),
-                );
+                const result = await adapter.acquire(key, lockId2, ttl.toEndDate(currentDate));
 
                 expect(result).toBe(false);
             });
@@ -232,11 +219,7 @@ export function lockAdapterTestSuite(
 
                 const lockId2 = "c";
                 await adapter.release(key, lockId2);
-                const result = await adapter.acquire(
-                    key,
-                    lockId2,
-                    ttl.toEndDate(currentDate),
-                );
+                const result = await adapter.acquire(key, lockId2, ttl.toEndDate(currentDate));
 
                 expect(result).toBe(false);
             });
@@ -262,11 +245,7 @@ export function lockAdapterTestSuite(
                 await adapter.release(key, lockId1);
 
                 const lockId2 = "c";
-                const result = await adapter.acquire(
-                    key,
-                    lockId2,
-                    ttl.toEndDate(currentDate),
-                );
+                const result = await adapter.acquire(key, lockId2, ttl.toEndDate(currentDate));
 
                 expect(result).toBe(true);
             });
@@ -346,11 +325,7 @@ export function lockAdapterTestSuite(
                 const lockId = "b";
 
                 const newTtl = TimeSpan.fromMinutes(1);
-                const result = await adapter.refresh(
-                    key,
-                    lockId,
-                    newTtl.toEndDate(),
-                );
+                const result = await adapter.refresh(key, lockId, newTtl.toEndDate());
 
                 expect(result).toBe(false);
             });
@@ -362,11 +337,7 @@ export function lockAdapterTestSuite(
 
                 const newTtl = TimeSpan.fromMinutes(1);
                 const lockId2 = "c";
-                const result = await adapter.refresh(
-                    key,
-                    lockId2,
-                    newTtl.toEndDate(),
-                );
+                const result = await adapter.refresh(key, lockId2, newTtl.toEndDate());
 
                 expect(result).toBe(false);
             });
@@ -380,11 +351,7 @@ export function lockAdapterTestSuite(
 
                 const newTtl = TimeSpan.fromMinutes(1);
                 const lockId2 = "c";
-                const result = await adapter.refresh(
-                    key,
-                    lockId2,
-                    newTtl.toEndDate(currentDate),
-                );
+                const result = await adapter.refresh(key, lockId2, newTtl.toEndDate(currentDate));
 
                 expect(result).toBe(false);
             });
@@ -399,11 +366,7 @@ export function lockAdapterTestSuite(
 
                 const newTtl = TimeSpan.fromMinutes(1);
                 const lockId2 = "c";
-                const result = await adapter.refresh(
-                    key,
-                    lockId2,
-                    newTtl.toEndDate(currentDate),
-                );
+                const result = await adapter.refresh(key, lockId2, newTtl.toEndDate(currentDate));
 
                 expect(result).toBe(false);
             });
@@ -417,11 +380,7 @@ export function lockAdapterTestSuite(
                 await delayWithBuffer(ttl);
 
                 const newTtl = TimeSpan.fromMinutes(1);
-                const result = await adapter.refresh(
-                    key,
-                    lockId,
-                    newTtl.toEndDate(currentDate),
-                );
+                const result = await adapter.refresh(key, lockId, newTtl.toEndDate(currentDate));
 
                 expect(result).toBe(false);
             });
@@ -432,11 +391,7 @@ export function lockAdapterTestSuite(
                 await adapter.acquire(key, lockId, ttl);
 
                 const newTtl = TimeSpan.fromMinutes(1);
-                const result = await adapter.refresh(
-                    key,
-                    lockId,
-                    newTtl.toEndDate(),
-                );
+                const result = await adapter.refresh(key, lockId, newTtl.toEndDate());
 
                 expect(result).toBe(false);
             });
@@ -449,11 +404,7 @@ export function lockAdapterTestSuite(
                 await adapter.acquire(key, lockId, ttl.toEndDate(currentDate));
 
                 const newTtl = TimeSpan.fromMinutes(1);
-                const result = await adapter.refresh(
-                    key,
-                    lockId,
-                    newTtl.toEndDate(currentDate),
-                );
+                const result = await adapter.refresh(key, lockId, newTtl.toEndDate(currentDate));
 
                 expect(result).toBe(true);
             });
@@ -480,27 +431,15 @@ export function lockAdapterTestSuite(
                 await adapter.acquire(key, lockId1, ttl.toEndDate(currentDate));
 
                 const newTtl = TimeSpan.fromMilliseconds(100);
-                await adapter.refresh(
-                    key,
-                    lockId1,
-                    newTtl.toEndDate(currentDate),
-                );
+                await adapter.refresh(key, lockId1, newTtl.toEndDate(currentDate));
                 await delayWithBuffer(newTtl.divide(2));
 
                 const lockId2 = "c";
-                const result1 = await adapter.acquire(
-                    key,
-                    lockId2,
-                    ttl.toEndDate(currentDate),
-                );
+                const result1 = await adapter.acquire(key, lockId2, ttl.toEndDate(currentDate));
                 expect(result1).toBe(false);
 
                 await delayWithBuffer(newTtl.divide(2));
-                const result2 = await adapter.acquire(
-                    key,
-                    lockId2,
-                    ttl.toEndDate(),
-                );
+                const result2 = await adapter.acquire(key, lockId2, ttl.toEndDate());
                 expect(result2).toBe(true);
             });
             test("Should not update expiration when key is unexpired and refreshed by different lock-id", async () => {
@@ -514,14 +453,9 @@ export function lockAdapterTestSuite(
                 await adapter.acquire(key, lockId1, originalExpiration);
 
                 const lockId2 = "c";
-                const newExpiration =
-                    TimeSpan.fromSeconds(10).toEndDate(currentDate);
+                const newExpiration = TimeSpan.fromSeconds(10).toEndDate(currentDate);
 
-                const result = await adapter.refresh(
-                    key,
-                    lockId2,
-                    newExpiration,
-                );
+                const result = await adapter.refresh(key, lockId2, newExpiration);
 
                 expect(result).toBe(false);
 
@@ -529,9 +463,7 @@ export function lockAdapterTestSuite(
 
                 expect(state).not.toBeNull();
                 expect(state?.owner).toBe(lockId1);
-                expect(state?.expiration?.getTime()).toBe(
-                    originalExpiration.getTime(),
-                );
+                expect(state?.expiration?.getTime()).toBe(originalExpiration.getTime());
             });
         });
         describe("method: getState", () => {

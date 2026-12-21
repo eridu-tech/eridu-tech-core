@@ -1,4 +1,4 @@
-import { describe, expect, test } from "vitest";
+import { describe, expect, test } from "vite-plus/test";
 
 import {
     isAsyncLazy,
@@ -7,10 +7,7 @@ import {
     resolveLazyable,
 } from "@/utilities/functions/lazy.js";
 
-import type {
-    IInvocableObject,
-    InvocableFn,
-} from "@/utilities/functions/_module.js";
+import type { IInvocableObject, InvocableFn } from "@/utilities/functions/_module.js";
 import type { Promisable } from "@/utilities/types/_module.js";
 
 describe("file: lazy.ts", { tags: ["Utilities"] }, () => {
@@ -82,10 +79,7 @@ describe("file: lazy.ts", { tags: ["Utilities"] }, () => {
         });
         test("Should return value when given InvocableFn", async () => {
             const str = "TEXT";
-            const factory: InvocableFn<
-                [],
-                Promisable<string>
-            > = function (): string {
+            const factory: InvocableFn<[], Promisable<string>> = function (): string {
                 return str;
             };
             expect(await resolveAsyncLazyable(factory)).toBe(str);

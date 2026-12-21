@@ -2,7 +2,7 @@
  * @module HttpRouter
  */
 
-import { beforeEach, describe, expect, test } from "vitest";
+import { beforeEach, describe, expect, test } from "vite-plus/test";
 import { z } from "zod";
 
 import { EagerContainerAdapter } from "@/di/implementations/adapters/eager-container-adapter/_module-exports.js";
@@ -66,10 +66,7 @@ describe(
             });
             test("Should resolve the request again on every access:", () => {
                 const first = executionContext.run(() => {
-                    executionContext.put(
-                        CURRENT_REQ,
-                        HttpReq.test("/first").build(),
-                    );
+                    executionContext.put(CURRENT_REQ, HttpReq.test("/first").build());
                     return proxy.url;
                 });
                 const second = executionContext.run(() => {
@@ -127,15 +124,9 @@ describe(
 
                     return {
                         params: proxy.params(z.object({ id: z.string() })),
-                        searchParams: proxy.searchParams(
-                            z.object({ page: z.string() }),
-                        ),
-                        cookies: proxy.cookies(
-                            z.object({ session: z.string() }),
-                        ),
-                        headers: proxy.headers(
-                            z.object({ "x-request-id": z.string() }),
-                        ),
+                        searchParams: proxy.searchParams(z.object({ page: z.string() })),
+                        cookies: proxy.cookies(z.object({ session: z.string() })),
+                        headers: proxy.headers(z.object({ "x-request-id": z.string() })),
                         json: await proxy.json(z.object({ name: z.string() })),
                     };
                 });
@@ -152,37 +143,25 @@ describe(
                 const result = await executionContext.run(async () => {
                     executionContext.put(
                         CURRENT_REQ,
-                        HttpReq.test("/text")
-                            .setMethod("POST")
-                            .setBody("hello")
-                            .build(),
+                        HttpReq.test("/text").setMethod("POST").setBody("hello").build(),
                     );
                     const text = await proxy.text();
 
                     executionContext.put(
                         CURRENT_REQ,
-                        HttpReq.test("/bytes")
-                            .setMethod("POST")
-                            .setBody("hello")
-                            .build(),
+                        HttpReq.test("/bytes").setMethod("POST").setBody("hello").build(),
                     );
                     const bytes = await proxy.bytes();
 
                     executionContext.put(
                         CURRENT_REQ,
-                        HttpReq.test("/array-buffer")
-                            .setMethod("POST")
-                            .setBody("hello")
-                            .build(),
+                        HttpReq.test("/array-buffer").setMethod("POST").setBody("hello").build(),
                     );
                     const arrayBuffer = await proxy.arrayBuffer();
 
                     executionContext.put(
                         CURRENT_REQ,
-                        HttpReq.test("/blob")
-                            .setMethod("POST")
-                            .setBody("hello")
-                            .build(),
+                        HttpReq.test("/blob").setMethod("POST").setBody("hello").build(),
                     );
                     const blob = await proxy.blob();
 
@@ -191,11 +170,7 @@ describe(
 
                 expect(result.text).toBe("hello");
                 expect(new TextDecoder().decode(result.bytes)).toBe("hello");
-                expect(
-                    new TextDecoder().decode(
-                        new Uint8Array(result.arrayBuffer),
-                    ),
-                ).toBe("hello");
+                expect(new TextDecoder().decode(new Uint8Array(result.arrayBuffer))).toBe("hello");
                 expect(await result.blob.text()).toBe("hello");
             });
             test("Should delegate form data, fields, and files:", async () => {
@@ -232,9 +207,8 @@ describe(
                     executionContext.put(CURRENT_REQ, req);
 
                     return new TextDecoder().decode(
-                        (await resolveStream(
-                            proxy as AsyncIterable<Uint8Array>,
-                        )) ?? new Uint8Array(0),
+                        (await resolveStream(proxy as AsyncIterable<Uint8Array>)) ??
+                            new Uint8Array(0),
                     );
                 });
 
@@ -292,8 +266,7 @@ describe(
                     },
                     factory: ({ executionContextProxy }) =>
                         new ProxyHttpReq({
-                            get: () =>
-                                executionContextProxy.getOrFail(CURRENT_REQ),
+                            get: () => executionContextProxy.getOrFail(CURRENT_REQ),
                         }),
                 });
                 await container.init();
@@ -303,10 +276,7 @@ describe(
                 const first = executionContext.run(() => {
                     executionContext.put(
                         CURRENT_REQ,
-                        HttpReq.test("/first")
-                            .setMethod("POST")
-                            .setParams({ id: "1" })
-                            .build(),
+                        HttpReq.test("/first").setMethod("POST").setParams({ id: "1" }).build(),
                     );
                     const req = container.resolveOrFail(reqToken);
                     return {
@@ -349,9 +319,7 @@ describe(
                 const result = executionContext.run(() => {
                     executionContext.put(
                         CURRENT_REQ,
-                        HttpReq.test("/lazy")
-                            .addCookie("session", "abc")
-                            .build(),
+                        HttpReq.test("/lazy").addCookie("session", "abc").build(),
                     );
 
                     return {

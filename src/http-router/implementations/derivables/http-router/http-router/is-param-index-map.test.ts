@@ -1,4 +1,4 @@
-import { describe, expect, test } from "vitest";
+import { describe, expect, test } from "vite-plus/test";
 
 import { isParamIndexMap } from "@/http-router/implementations/derivables/http-router/http-router/is-param-index-map.js";
 

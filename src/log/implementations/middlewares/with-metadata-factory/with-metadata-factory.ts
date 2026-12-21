@@ -38,9 +38,7 @@ export type MetadataResolver<TTransports extends string = string> = {
  * IMPORT_PATH: `"eridu-tech/log/middlewares"`
  * @group Middlewares
  */
-export type MetadataSettings<
-    TParameters extends Array<unknown> = Array<unknown>,
-> = {
+export type MetadataSettings<TParameters extends Array<unknown> = Array<unknown>> = {
     /**
      * Name of the wrapped function.
      */
@@ -58,9 +56,7 @@ export type MetadataSettings<
  * IMPORT_PATH: `"eridu-tech/log/middlewares"`
  * @group Middlewares
  */
-export type WithMetadataSettings<
-    TParameters extends Array<unknown> = Array<unknown>,
-> = {
+export type WithMetadataSettings<TParameters extends Array<unknown> = Array<unknown>> = {
     /**
      * Logged as the `class` metadata entry.
      */
@@ -85,10 +81,7 @@ export type WithMetadataSettings<
      * () => ({})
      * ```
      */
-    metadata?: Invocable<
-        [args: MetadataSettings<TParameters>],
-        Partial<Record<string, unknown>>
-    >;
+    metadata?: Invocable<[args: MetadataSettings<TParameters>], Partial<Record<string, unknown>>>;
 };
 
 /**
@@ -151,9 +144,7 @@ export type WithMetadataResolver<TTransports extends string = string> = {
 export function withMetadataFactory<TTransports extends string = string>(
     logResolver: MetadataResolver<TTransports>,
 ): WithMetadata & WithMetadataResolver<TTransports> {
-    const withMetadataResolver: WithMetadataResolver<TTransports>["use"] = (
-        transportName,
-    ) => {
+    const withMetadataResolver: WithMetadataResolver<TTransports>["use"] = (transportName) => {
         return (settings = {}) => {
             const {
                 getCurrentFilePath = () => fileURLToPath(import.meta.url),
@@ -177,8 +168,7 @@ export function withMetadataFactory<TTransports extends string = string>(
         };
     };
 
-    const middleware = withMetadataResolver() as WithMetadata &
-        WithMetadataResolver<TTransports>;
+    const middleware = withMetadataResolver() as WithMetadata & WithMetadataResolver<TTransports>;
     middleware.use = withMetadataResolver;
     return middleware;
 }

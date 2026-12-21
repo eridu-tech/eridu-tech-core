@@ -1,6 +1,6 @@
 import Sqlite from "better-sqlite3";
 import { Kysely, SqliteDialect } from "kysely";
-import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vite-plus/test";
 
 import { KyselyTransactionAdapter } from "@/transaction-context/implementations/adapters/kysely-transaction-adapter/kysely-transaction-adapter.js";
 
@@ -60,10 +60,7 @@ describe(
                     .execute();
                 await transaction.commit();
 
-                const persons = await kysely
-                    .selectFrom("person")
-                    .selectAll()
-                    .execute();
+                const persons = await kysely.selectFrom("person").selectAll().execute();
 
                 expect(persons).toEqual([{ id: 1, name: "eridu" }]);
             });
@@ -80,10 +77,7 @@ describe(
                     .execute();
                 await transaction.abort();
 
-                const persons = await kysely
-                    .selectFrom("person")
-                    .selectAll()
-                    .execute();
+                const persons = await kysely.selectFrom("person").selectAll().execute();
 
                 expect(persons).toEqual([]);
             });

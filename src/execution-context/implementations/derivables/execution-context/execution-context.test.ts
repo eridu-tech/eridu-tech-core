@@ -1,4 +1,4 @@
-import { describe, test, expect, beforeEach, vi } from "vitest";
+import { describe, test, expect, beforeEach, vi } from "vite-plus/test";
 
 import { contextToken } from "@/execution-context/contracts/_module-exports.js";
 import { NotFoundExecutionContextError } from "@/execution-context/contracts/execution-context.errors.js";
@@ -1212,23 +1212,21 @@ describe(
                 test("Should not leak stream mutations into the captured scope", () => {
                     const token = contextToken<number>("counter");
 
-                    const { stream, valueBeforeStreamRuns } = context.run(
-                        () => {
-                            context.put(token, 1);
-                            const captured = context.runStream(
-                                (function* () {
-                                    context.update(token, 2);
-                                    yield context.get(token);
-                                })(),
-                            );
-                            const currentValue = context.get(token);
-                            context.update(token, 5);
-                            return {
-                                stream: captured,
-                                valueBeforeStreamRuns: currentValue,
-                            };
-                        },
-                    );
+                    const { stream, valueBeforeStreamRuns } = context.run(() => {
+                        context.put(token, 1);
+                        const captured = context.runStream(
+                            (function* () {
+                                context.update(token, 2);
+                                yield context.get(token);
+                            })(),
+                        );
+                        const currentValue = context.get(token);
+                        context.update(token, 5);
+                        return {
+                            stream: captured,
+                            valueBeforeStreamRuns: currentValue,
+                        };
+                    });
 
                     expect(valueBeforeStreamRuns).toBe(1);
                     expect([...stream]).toEqual([2]);
@@ -1499,9 +1497,7 @@ describe(
                 test("Should propagate the run context to an async stream across await boundaries", async () => {
                     const token = contextToken<number>("counter");
                     const asyncIterable: AsyncIterable<number | null> = {
-                        async *[Symbol.asyncIterator](): AsyncIterator<
-                            number | null
-                        > {
+                        async *[Symbol.asyncIterator](): AsyncIterator<number | null> {
                             yield Promise.resolve(context.get(token));
                             await Promise.resolve();
                             yield Promise.resolve(context.get(token));
@@ -1512,9 +1508,7 @@ describe(
                         context.put(token, 5);
 
                         const values: Array<number | null> = [];
-                        for await (const value of context.runStream(
-                            asyncIterable,
-                        )) {
+                        for await (const value of context.runStream(asyncIterable)) {
                             values.push(value);
                         }
                         return values;
@@ -1526,9 +1520,7 @@ describe(
                 test("Should keep the captured context when the stream is consumed after run returns", async () => {
                     const token = contextToken<number>("counter");
                     const asyncIterable: AsyncIterable<number | null> = {
-                        async *[Symbol.asyncIterator](): AsyncIterator<
-                            number | null
-                        > {
+                        async *[Symbol.asyncIterator](): AsyncIterator<number | null> {
                             yield Promise.resolve(context.get(token));
                         },
                     };
@@ -1550,9 +1542,7 @@ describe(
                 test("Should isolate modifications of a nested async run from the stream context", async () => {
                     const token = contextToken<number>("counter");
                     const asyncIterable: AsyncIterable<number | null> = {
-                        async *[Symbol.asyncIterator](): AsyncIterator<
-                            number | null
-                        > {
+                        async *[Symbol.asyncIterator](): AsyncIterator<number | null> {
                             yield Promise.resolve(context.get(token));
                             await context.run(async () => {
                                 context.update(token, 10);
@@ -1566,9 +1556,7 @@ describe(
                     await context.run(async () => {
                         context.put(token, 2);
 
-                        for await (const value of context.runStream(
-                            asyncIterable,
-                        )) {
+                        for await (const value of context.runStream(asyncIterable)) {
                             values.push(value);
                         }
                     });
@@ -1579,9 +1567,7 @@ describe(
                 test("Should propagate the nested run context to an inner async stream", async () => {
                     const token = contextToken<number>("counter");
                     const innerIterable: AsyncIterable<number | null> = {
-                        async *[Symbol.asyncIterator](): AsyncIterator<
-                            number | null
-                        > {
+                        async *[Symbol.asyncIterator](): AsyncIterator<number | null> {
                             yield Promise.resolve(context.get(token));
                         },
                     };
@@ -1592,9 +1578,7 @@ describe(
                                 context.put(token, 10);
 
                                 const values: Array<number | null> = [];
-                                for await (const value of context.runStream(
-                                    innerIterable,
-                                )) {
+                                for await (const value of context.runStream(innerIterable)) {
                                     values.push(value);
                                 }
                                 return values;
@@ -1607,24 +1591,18 @@ describe(
                     await context.run(async () => {
                         context.put(token, 1);
 
-                        for await (const value of context.runStream(
-                            outerIterable,
-                        )) {
+                        for await (const value of context.runStream(outerIterable)) {
                             values.push(value);
                         }
                     });
 
-                    expect(values).toEqual([
-                        { before: 1, inner: [10], after: 1 },
-                    ]);
+                    expect(values).toEqual([{ before: 1, inner: [10], after: 1 }]);
                 });
 
                 test("Should not leak values from a nested async run into the root stream", async () => {
                     const token = contextToken<number>("counter");
                     const asyncIterable: AsyncIterable<number | null> = {
-                        async *[Symbol.asyncIterator](): AsyncIterator<
-                            number | null
-                        > {
+                        async *[Symbol.asyncIterator](): AsyncIterator<number | null> {
                             await context.run(async () => {
                                 context.put(token, 3);
                                 await Promise.resolve();
@@ -1634,9 +1612,7 @@ describe(
                     };
 
                     const values: Array<number | null> = [];
-                    for await (const value of context.runStream(
-                        asyncIterable,
-                    )) {
+                    for await (const value of context.runStream(asyncIterable)) {
                         values.push(value);
                     }
 
@@ -1646,23 +1622,17 @@ describe(
                 test("Should propagate the nested run context to an inner stream of a root stream", async () => {
                     const token = contextToken<number>("counter");
                     const innerIterable: AsyncIterable<number | null> = {
-                        async *[Symbol.asyncIterator](): AsyncIterator<
-                            number | null
-                        > {
+                        async *[Symbol.asyncIterator](): AsyncIterator<number | null> {
                             yield Promise.resolve(context.get(token));
                         },
                     };
                     const outerIterable: AsyncIterable<Array<number | null>> = {
-                        async *[Symbol.asyncIterator](): AsyncIterator<
-                            Array<number | null>
-                        > {
+                        async *[Symbol.asyncIterator](): AsyncIterator<Array<number | null>> {
                             yield await context.run(async () => {
                                 context.put(token, 4);
 
                                 const values: Array<number | null> = [];
-                                for await (const value of context.runStream(
-                                    innerIterable,
-                                )) {
+                                for await (const value of context.runStream(innerIterable)) {
                                     values.push(value);
                                 }
                                 return values;
@@ -1671,9 +1641,7 @@ describe(
                     };
 
                     const values: Array<Array<number | null>> = [];
-                    for await (const value of context.runStream(
-                        outerIterable,
-                    )) {
+                    for await (const value of context.runStream(outerIterable)) {
                         values.push(value);
                     }
 
@@ -1698,9 +1666,7 @@ describe(
                     };
 
                     const values: Array<number> = [];
-                    for await (const value of context.runStream(
-                        asyncIterable,
-                    )) {
+                    for await (const value of context.runStream(asyncIterable)) {
                         values.push(value);
                         consumerInScope.push(context.isInScope());
                     }
@@ -1728,9 +1694,7 @@ describe(
                     };
 
                     const values: Array<number> = [];
-                    for await (const value of context.runStream(
-                        asyncIterable,
-                    )) {
+                    for await (const value of context.runStream(asyncIterable)) {
                         values.push(value);
                     }
 
@@ -1742,9 +1706,7 @@ describe(
                 test("Should propagate the captured context across macrotask boundaries", async () => {
                     const token = contextToken<number>("counter");
                     const asyncIterable: AsyncIterable<number | null> = {
-                        async *[Symbol.asyncIterator](): AsyncIterator<
-                            number | null
-                        > {
+                        async *[Symbol.asyncIterator](): AsyncIterator<number | null> {
                             await new Promise((resolve) => {
                                 setTimeout(resolve, 0);
                             });
@@ -1826,9 +1788,7 @@ describe(
                 test("Should use the ambient context when an async stream is iterated inside another run", async () => {
                     const token = contextToken<number>("counter");
                     const asyncIterable: AsyncIterable<number | null> = {
-                        async *[Symbol.asyncIterator](): AsyncIterator<
-                            number | null
-                        > {
+                        async *[Symbol.asyncIterator](): AsyncIterator<number | null> {
                             yield Promise.resolve(context.get(token));
                         },
                     };
@@ -1853,9 +1813,7 @@ describe(
                 test("Should use the ambient context when an async stream is iterated inside another stream", async () => {
                     const token = contextToken<number>("counter");
                     const innerIterable: AsyncIterable<number | null> = {
-                        async *[Symbol.asyncIterator](): AsyncIterator<
-                            number | null
-                        > {
+                        async *[Symbol.asyncIterator](): AsyncIterator<number | null> {
                             yield Promise.resolve(context.get(token));
                         },
                     };
@@ -1864,9 +1822,7 @@ describe(
                         return context.runStream(innerIterable);
                     });
                     const outerIterable: AsyncIterable<Array<number | null>> = {
-                        async *[Symbol.asyncIterator](): AsyncIterator<
-                            Array<number | null>
-                        > {
+                        async *[Symbol.asyncIterator](): AsyncIterator<Array<number | null>> {
                             const values: Array<number | null> = [];
                             for await (const value of innerStream) {
                                 values.push(value);
@@ -1891,10 +1847,7 @@ describe(
 
         describe("method: contains (extended)", () => {
             test("Should work with different types in contains", () => {
-                const token =
-                    contextToken<Array<{ id: number; name: string }>>(
-                        "objects",
-                    );
+                const token = contextToken<Array<{ id: number; name: string }>>("objects");
 
                 const result = context.run(() => {
                     context.put(token, [
@@ -2150,22 +2103,18 @@ describe(
 
             test("Should support complex workflows", () => {
                 const userCountToken = contextToken<number>("userCount");
-                const activeUsersToken =
-                    contextToken<Array<string>>("activeUsers");
+                const activeUsersToken = contextToken<Array<string>>("activeUsers");
                 const maxUsersToken = contextToken<number>("maxUsers");
 
                 const result = context.run(() => {
                     context.put(maxUsersToken, 100);
                     context.put(userCountToken, 0);
                     context.put(activeUsersToken, []);
-                    context.when(
-                        context.getOrFail(maxUsersToken) > 0,
-                        (ctx) => {
-                            ctx.putIncrement(userCountToken);
-                            ctx.putPush(activeUsersToken, "user1");
-                            return ctx;
-                        },
-                    );
+                    context.when(context.getOrFail(maxUsersToken) > 0, (ctx) => {
+                        ctx.putIncrement(userCountToken);
+                        ctx.putPush(activeUsersToken, "user1");
+                        return ctx;
+                    });
                     context.when(
                         () => context.getOrFail(userCountToken) < 10,
                         (ctx) => {
@@ -2530,7 +2479,7 @@ describe(
                     });
 
                     // Bound function should see 200 from its captured context
-                    // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
+                    // oxlint-disable-next-line @typescript-eslint/no-unsafe-assignment
                     const result = boundFn?.();
                     expect(result).toBe(200);
                 });
@@ -2552,9 +2501,7 @@ describe(
 
                         context.run(() => {
                             context.put(token, 20);
-                            results.push(
-                                context.bind(() => context.get(token)),
-                            );
+                            results.push(context.bind(() => context.get(token)));
                         });
                     });
 
@@ -2565,10 +2512,7 @@ describe(
                 test("Captures proper snapshot in deeply nested contexts", () => {
                     const token = contextToken<number>("value");
 
-                    let capturedBound = null as InvocableFn<
-                        [],
-                        number | null
-                    > | null;
+                    let capturedBound = null as InvocableFn<[], number | null> | null;
 
                     context.run(() => {
                         context.put(token, 1);
@@ -2719,9 +2663,7 @@ describe(
                             } catch (e) {
                                 return {
                                     inherited,
-                                    threwForMissing:
-                                        e instanceof
-                                        NotFoundExecutionContextError,
+                                    threwForMissing: e instanceof NotFoundExecutionContextError,
                                 };
                             }
                         });
@@ -2840,10 +2782,7 @@ describe(
 
                         const nested = context.run(() => {
                             // Nested run inherits parent's array
-                            const hasGreaterThan1 = context.contains(
-                                token,
-                                (x) => x > 1,
-                            );
+                            const hasGreaterThan1 = context.contains(token, (x) => x > 1);
                             // But modifications don't leak back
                             context.updatePush(token, 4, 5);
                             return {

@@ -4,7 +4,7 @@
 
 import type {
     ICacheAdapter,
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    // oxlint-disable-next-line @typescript-eslint/no-unused-vars
     ICache,
 } from "@/cache/contracts/_module-exports.js";
 
@@ -28,11 +28,7 @@ export class NoOpCacheAdapter<TType = unknown> implements ICacheAdapter<TType> {
         return Promise.resolve(null);
     }
 
-    getOrPut(
-        _key: string,
-        valueToAdd: TType,
-        _ttl: Date | null,
-    ): Promise<TType> {
+    getOrPut(_key: string, valueToAdd: TType, _ttl: Date | null): Promise<TType> {
         return Promise.resolve(valueToAdd);
     }
 

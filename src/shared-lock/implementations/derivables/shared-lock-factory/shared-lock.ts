@@ -29,11 +29,7 @@ import type {
     ISharedLockState,
 } from "@/shared-lock/contracts/_module-exports.js";
 import type { ITimeSpan } from "@/time-span/contracts/_module-exports.js";
-import type {
-    AsyncLazy,
-    InternalSerdeIdentifiable,
-    Option,
-} from "@/utilities/_module-exports.js";
+import type { AsyncLazy, InternalSerdeIdentifiable, Option } from "@/utilities/_module-exports.js";
 
 /**
  * @internal
@@ -71,9 +67,7 @@ export class SharedLock implements ISharedLock, InternalSerdeIdentifiable {
     /**
      * @internal
      */
-    static internalSerialize(
-        deserializedValue: ISharedLock,
-    ): ISerializedSharedLock {
+    static internalSerialize(deserializedValue: ISharedLock): ISerializedSharedLock {
         return {
             version: "1",
             key: deserializedValue.key,
@@ -92,15 +86,7 @@ export class SharedLock implements ISharedLock, InternalSerdeIdentifiable {
     readonly #internalLimit: number;
 
     constructor(settings: SharedLockSettings) {
-        const {
-            adapter,
-            lockId,
-            ttl,
-            serializationId,
-            defaultRefreshTime,
-            limit,
-            key,
-        } = settings;
+        const { adapter, lockId, ttl, serializationId, defaultRefreshTime, limit, key } = settings;
 
         this.#internalKey = key;
         this.#internalLimit = limit;
@@ -125,9 +111,7 @@ export class SharedLock implements ISharedLock, InternalSerdeIdentifiable {
         return this.#serializationId;
     }
 
-    async runReaderOrFail<TValue = void>(
-        asyncInvocable: AsyncLazy<TValue>,
-    ): Promise<TValue> {
+    async runReaderOrFail<TValue = void>(asyncInvocable: AsyncLazy<TValue>): Promise<TValue> {
         await this.acquireReaderOrFail();
         try {
             return await resolveLazyable(asyncInvocable);
@@ -136,9 +120,7 @@ export class SharedLock implements ISharedLock, InternalSerdeIdentifiable {
         }
     }
 
-    runReaderStream<TValue>(
-        stream: AsyncIterable<TValue>,
-    ): ReadableStream<TValue> {
+    runReaderStream<TValue>(stream: AsyncIterable<TValue>): ReadableStream<TValue> {
         return ReadableStream.from(
             new OnStreamLifeCycle({
                 stream,
@@ -169,25 +151,17 @@ export class SharedLock implements ISharedLock, InternalSerdeIdentifiable {
     }
 
     async releaseReader(): Promise<boolean> {
-        return await this.#adapter.releaseReader(
-            this.#internalKey,
-            this.#lockId,
-        );
+        return await this.#adapter.releaseReader(this.#internalKey, this.#lockId);
     }
 
     async releaseReaderOrFail(): Promise<void> {
         const hasReleased = await this.releaseReader();
         if (!hasReleased) {
-            throw FailedReleaseReaderSemaphoreError.create(
-                this.#internalKey,
-                this.#lockId,
-            );
+            throw FailedReleaseReaderSemaphoreError.create(this.#internalKey, this.#lockId);
         }
     }
 
-    async refreshReader(
-        ttl: ITimeSpan = this.#defaultRefreshTime,
-    ): Promise<boolean> {
+    async refreshReader(ttl: ITimeSpan = this.#defaultRefreshTime): Promise<boolean> {
         const hasRefreshed = await this.#adapter.refreshReader(
             this.#internalKey,
             this.#lockId,
@@ -202,16 +176,11 @@ export class SharedLock implements ISharedLock, InternalSerdeIdentifiable {
     async refreshReaderOrFail(ttl?: ITimeSpan): Promise<void> {
         const hasRefreshed = await this.refreshReader(ttl);
         if (!hasRefreshed) {
-            throw FailedRefreshReaderSemaphoreError.create(
-                this.#internalKey,
-                this.#lockId,
-            );
+            throw FailedRefreshReaderSemaphoreError.create(this.#internalKey, this.#lockId);
         }
     }
 
-    async runWriterOrFail<TValue = void>(
-        asyncInvocable: AsyncLazy<TValue>,
-    ): Promise<TValue> {
+    async runWriterOrFail<TValue = void>(asyncInvocable: AsyncLazy<TValue>): Promise<TValue> {
         await this.acquireWriterOrFail();
         try {
             return await resolveLazyable(asyncInvocable);
@@ -220,9 +189,7 @@ export class SharedLock implements ISharedLock, InternalSerdeIdentifiable {
         }
     }
 
-    runWriterStream<TValue>(
-        stream: AsyncIterable<TValue>,
-    ): ReadableStream<TValue> {
+    runWriterStream<TValue>(stream: AsyncIterable<TValue>): ReadableStream<TValue> {
         return ReadableStream.from(
             new OnStreamLifeCycle({
                 stream,
@@ -252,25 +219,17 @@ export class SharedLock implements ISharedLock, InternalSerdeIdentifiable {
     }
 
     async releaseWriter(): Promise<boolean> {
-        return await this.#adapter.releaseWriter(
-            this.#internalKey,
-            this.#lockId,
-        );
+        return await this.#adapter.releaseWriter(this.#internalKey, this.#lockId);
     }
 
     async releaseWriterOrFail(): Promise<void> {
         const hasRelased = await this.releaseWriter();
         if (!hasRelased) {
-            throw FailedReleaseWriterLockError.create(
-                this.#internalKey,
-                this.#lockId,
-            );
+            throw FailedReleaseWriterLockError.create(this.#internalKey, this.#lockId);
         }
     }
 
-    async refreshWriter(
-        ttl: ITimeSpan = this.#defaultRefreshTime,
-    ): Promise<boolean> {
+    async refreshWriter(ttl: ITimeSpan = this.#defaultRefreshTime): Promise<boolean> {
         const hasRefreshed = await this.#adapter.refreshWriter(
             this.#internalKey,
             this.#lockId,
@@ -285,10 +244,7 @@ export class SharedLock implements ISharedLock, InternalSerdeIdentifiable {
     async refreshWriterOrFail(ttl?: ITimeSpan): Promise<void> {
         const hasRefreshed = await this.refreshWriter(ttl);
         if (!hasRefreshed) {
-            throw FailedRefreshWriterLockError.create(
-                this.#internalKey,
-                this.#lockId,
-            );
+            throw FailedRefreshWriterLockError.create(this.#internalKey, this.#lockId);
         }
     }
 
@@ -312,9 +268,7 @@ export class SharedLock implements ISharedLock, InternalSerdeIdentifiable {
         return await this.#adapter.forceRelease(this.#internalKey);
     }
 
-    #extractWriterState(
-        state: ISharedLockAdapterState,
-    ): Option<ISharedLockState> {
+    #extractWriterState(state: ISharedLockAdapterState): Option<ISharedLockState> {
         if (state.writer && state.writer.owner === this.#lockId) {
             return optionSome({
                 type: SHARED_LOCK_STATE.WRITER_ACQUIRED,
@@ -338,13 +292,8 @@ export class SharedLock implements ISharedLock, InternalSerdeIdentifiable {
         return optionNone();
     }
 
-    #extractReaderState(
-        state: ISharedLockAdapterState,
-    ): Option<ISharedLockState> {
-        if (
-            state.reader !== null &&
-            state.reader.acquiredSlots.size >= state.reader.limit
-        ) {
+    #extractReaderState(state: ISharedLockAdapterState): Option<ISharedLockState> {
+        if (state.reader !== null && state.reader.acquiredSlots.size >= state.reader.limit) {
             return optionSome({
                 type: SHARED_LOCK_STATE.READER_LIMIT_REACHED,
                 limit: state.reader.limit,
@@ -357,8 +306,7 @@ export class SharedLock implements ISharedLock, InternalSerdeIdentifiable {
             return optionSome({
                 type: SHARED_LOCK_STATE.READER_UNACQUIRED,
                 limit: state.reader.limit,
-                freeSlotsCount:
-                    state.reader.limit - state.reader.acquiredSlots.size,
+                freeSlotsCount: state.reader.limit - state.reader.acquiredSlots.size,
                 acquiredSlotsCount: state.reader.acquiredSlots.size,
                 acquiredSlots: [...state.reader.acquiredSlots.keys()],
             });
@@ -369,8 +317,7 @@ export class SharedLock implements ISharedLock, InternalSerdeIdentifiable {
                 type: SHARED_LOCK_STATE.READER_ACQUIRED,
                 acquiredSlots: [...state.reader.acquiredSlots.keys()],
                 acquiredSlotsCount: state.reader.acquiredSlots.size,
-                freeSlotsCount:
-                    state.reader.limit - state.reader.acquiredSlots.size,
+                freeSlotsCount: state.reader.limit - state.reader.acquiredSlots.size,
                 limit: state.reader.limit,
                 remainingTime:
                     slotExpiration === null

@@ -1,10 +1,6 @@
 import { ExecutionContext } from "eridu-tech/execution-context";
 import { AlsExecutionContextAdapter } from "eridu-tech/execution-context/als-execution-context-adapter";
-import {
-    HttpRes,
-    HttpRouter,
-    defaultHttpRouterAdapter,
-} from "eridu-tech/http-router";
+import { HttpRes, HttpRouter, defaultHttpRouterAdapter } from "eridu-tech/http-router";
 import { createFileRoute } from "@tanstack/react-router";
 
 const router = new HttpRouter({
@@ -19,12 +15,7 @@ router.endpoint({
     handler: (args) => {
         const { name } = args.req.params();
         return HttpRes.text(
-            [
-                `METHOD: ${args.req.method},`,
-                "Hello from Next.js",
-                name ?? "",
-                "!",
-            ]
+            [`METHOD: ${args.req.method},`, "Hello from Next.js", name ?? "", "!"]
                 .filter((str) => str !== "")
                 .join(" ")
                 .trim(),
@@ -35,10 +26,10 @@ router.endpoint({
 const handler = async ({ request }: { request: Request }) => {
     return router.fetch(request);
 };
-// eslint-disable-next-line @typescript-eslint/ban-ts-comment
+// oxlint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore
 export const Route = createFileRoute("/api/$")({
-    // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+    // oxlint-disable-next-line @typescript-eslint/ban-ts-comment
     // @ts-ignore
     server: {
         handlers: {

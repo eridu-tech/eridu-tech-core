@@ -4,10 +4,7 @@
 
 import { MemoryLockAdapter } from "@/lock/implementations/adapters/memory-lock-adapter/memory-lock-adapter.js";
 
-import type {
-    EnhancerSetting,
-    ProviderFactory,
-} from "@/di/contracts/_module-exports.js";
+import type { EnhancerSetting, ProviderFactory } from "@/di/contracts/_module-exports.js";
 import type { ILockAdapterState } from "@/lock/contracts/_module-exports.js";
 
 /**

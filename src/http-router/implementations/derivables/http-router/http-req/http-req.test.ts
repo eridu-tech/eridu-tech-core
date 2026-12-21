@@ -2,7 +2,7 @@
  * @module HttpRouter
  */
 
-import { describe, expect, test, vi } from "vitest";
+import { describe, expect, test, vi } from "vite-plus/test";
 import { z } from "zod";
 
 import { contextToken } from "@/execution-context/contracts/_module-exports.js";
@@ -67,15 +67,11 @@ describe(
                 expect(httpReq.url).toContain("https://custom.test/api/data");
             });
             test("Should include path params", () => {
-                const httpReq = HttpReq.test("/users/:id")
-                    .setParams({ id: "42" })
-                    .build();
+                const httpReq = HttpReq.test("/users/:id").setParams({ id: "42" }).build();
                 expect(httpReq.params()).toEqual({ id: "42" });
             });
             test("Should include search params as single values", () => {
-                const httpReq = HttpReq.test("/search")
-                    .setSearchParams({ q: "hello" })
-                    .build();
+                const httpReq = HttpReq.test("/search").setSearchParams({ q: "hello" }).build();
                 expect(httpReq.searchParams()).toEqual({ q: "hello" });
             });
             test("Should include search params as array values", () => {
@@ -86,15 +82,11 @@ describe(
                 expect(sp["tags"]).toEqual(["a", "b"]);
             });
             test("Should include headers", () => {
-                const httpReq = HttpReq.test("/test")
-                    .setHeaders({ "x-custom": "myvalue" })
-                    .build();
+                const httpReq = HttpReq.test("/test").setHeaders({ "x-custom": "myvalue" }).build();
                 expect(httpReq.headers()["x-custom"]).toBe("myvalue");
             });
             test("Should include cookies", () => {
-                const httpReq = HttpReq.test("/test")
-                    .setCookies({ session: "abc123" })
-                    .build();
+                const httpReq = HttpReq.test("/test").setCookies({ session: "abc123" }).build();
                 expect(httpReq.cookies()).toEqual({ session: "abc123" });
             });
             test("Should handle JSON body", async () => {
@@ -157,10 +149,7 @@ describe(
                 expect(httpReq.webReq).toBeInstanceOf(Request);
             });
             test("Should use POST method when a body is provided", () => {
-                const httpReq = HttpReq.test("/test")
-                    .setMethod("POST")
-                    .setJson({})
-                    .build();
+                const httpReq = HttpReq.test("/test").setMethod("POST").setJson({}).build();
                 expect(httpReq.method).toBe("POST");
             });
             test("Should preserve the context when the web request is dispatched through a router", async () => {
@@ -233,10 +222,7 @@ describe(
                     })
                     .build();
 
-                const wrapRequest: WinterTcMiddlewareFn = async (
-                    incoming,
-                    next,
-                ) => {
+                const wrapRequest: WinterTcMiddlewareFn = async (incoming, next) => {
                     return await next(new Request(incoming));
                 };
                 const middleware = vi.fn<HttpMiddlewareFn>(async ({ next }) => {
@@ -271,10 +257,7 @@ describe(
                     })
                     .build();
 
-                const wrapRequest: WinterTcMiddlewareFn = async (
-                    incoming,
-                    next,
-                ) => {
+                const wrapRequest: WinterTcMiddlewareFn = async (incoming, next) => {
                     return await next(new Request(incoming));
                 };
                 const handler = vi.fn<HttpHandlerFn>(() => HttpRes.text("ok"));
@@ -306,10 +289,7 @@ describe(
                     })
                     .build();
 
-                const wrapRequest: WinterTcMiddlewareFn = async (
-                    incoming,
-                    next,
-                ) => {
+                const wrapRequest: WinterTcMiddlewareFn = async (incoming, next) => {
                     return await next(
                         new Request(incoming.url, {
                             method: incoming.method,
@@ -349,10 +329,7 @@ describe(
                     })
                     .build();
 
-                const wrapRequest: WinterTcMiddlewareFn = async (
-                    incoming,
-                    next,
-                ) => {
+                const wrapRequest: WinterTcMiddlewareFn = async (incoming, next) => {
                     return await next(
                         new Request(incoming.url, {
                             method: incoming.method,
@@ -459,9 +436,7 @@ describe(
                     body: JSON.stringify({ key: "value" }),
                 });
                 const httpReq = HttpReq.fromWebReq(request);
-                const result = httpReq.json(
-                    z.object({ key: z.string().min(10) }),
-                );
+                const result = httpReq.json(z.object({ key: z.string().min(10) }));
                 await expect(result).rejects.toThrow(ValidationError);
             });
             test("Should reuse the parsed JSON when called multiple times", async () => {
@@ -488,9 +463,7 @@ describe(
                 const httpReq = HttpReq.fromWebReq(request);
 
                 const first = await httpReq.json(z.object({ key: z.string() }));
-                const second = await httpReq.json(
-                    z.object({ key: z.string() }),
-                );
+                const second = await httpReq.json(z.object({ key: z.string() }));
 
                 expect(jsonSpy).toHaveBeenCalledTimes(1);
                 expect(first).toEqual({ key: "value" });
@@ -534,9 +507,7 @@ describe(
                     },
                 });
                 const httpReq = HttpReq.fromWebReq(request);
-                const fields = await httpReq.fields(
-                    z.object({ name: z.string() }),
-                );
+                const fields = await httpReq.fields(z.object({ name: z.string() }));
                 expect(fields).toEqual({ name: "John" });
             });
             test("Should throw ValidationError when validation fails", async () => {
@@ -549,9 +520,7 @@ describe(
                     },
                 });
                 const httpReq = HttpReq.fromWebReq(request);
-                const result = httpReq.fields(
-                    z.object({ name: z.string().min(10) }),
-                );
+                const result = httpReq.fields(z.object({ name: z.string().min(10) }));
                 await expect(result).rejects.toThrow(ValidationError);
             });
         });
@@ -691,12 +660,10 @@ describe(
                         body: formData,
                     }),
                 );
-                await expect(
-                    httpReq.files({ avatar: { name: /\.jpg$/ } }),
-                ).rejects.toThrow(ValidationFileHttpError);
-                await expect(
-                    httpReq.files({ avatar: { name: /\.jpg$/ } }),
-                ).rejects.toThrow(
+                await expect(httpReq.files({ avatar: { name: /\.jpg$/ } })).rejects.toThrow(
+                    ValidationFileHttpError,
+                );
+                await expect(httpReq.files({ avatar: { name: /\.jpg$/ } })).rejects.toThrow(
                     expect.objectContaining({
                         results: { avatar: expect.any(String) as string },
                     }),
@@ -743,12 +710,10 @@ describe(
                         body: formData,
                     }),
                 );
-                await expect(
-                    httpReq.files({ avatar: { min: 2 } }),
-                ).rejects.toThrow(ValidationFileHttpError);
-                await expect(
-                    httpReq.files({ avatar: { min: 2 } }),
-                ).rejects.toThrow(
+                await expect(httpReq.files({ avatar: { min: 2 } })).rejects.toThrow(
+                    ValidationFileHttpError,
+                );
+                await expect(httpReq.files({ avatar: { min: 2 } })).rejects.toThrow(
                     expect.objectContaining({
                         results: { avatar: expect.any(String) as string },
                     }),
@@ -793,12 +758,10 @@ describe(
                         body: formData,
                     }),
                 );
-                await expect(
-                    httpReq.files({ avatar: { max: 1 } }),
-                ).rejects.toThrow(ValidationFileHttpError);
-                await expect(
-                    httpReq.files({ avatar: { max: 1 } }),
-                ).rejects.toThrow(
+                await expect(httpReq.files({ avatar: { max: 1 } })).rejects.toThrow(
+                    ValidationFileHttpError,
+                );
+                await expect(httpReq.files({ avatar: { max: 1 } })).rejects.toThrow(
                     expect.objectContaining({
                         results: { avatar: expect.any(String) as string },
                     }),
@@ -872,12 +835,10 @@ describe(
                         body: formData,
                     }),
                 );
-                await expect(
-                    httpReq.files({ avatar: () => "Invalid file" }),
-                ).rejects.toThrow(ValidationFileHttpError);
-                await expect(
-                    httpReq.files({ avatar: () => "Invalid file" }),
-                ).rejects.toThrow(
+                await expect(httpReq.files({ avatar: () => "Invalid file" })).rejects.toThrow(
+                    ValidationFileHttpError,
+                );
+                await expect(httpReq.files({ avatar: () => "Invalid file" })).rejects.toThrow(
                     expect.objectContaining({
                         results: { avatar: expect.any(String) as string },
                     }),
@@ -906,8 +867,7 @@ describe(
                 );
                 const files = await httpReq.files({
                     avatar: { name: /\.png$/ },
-                    docs: (collection) =>
-                        collection?.size() === 1 ? null : "Expected one file",
+                    docs: (collection) => (collection?.size() === 1 ? null : "Expected one file"),
                 });
                 expect(files.getOrFail("avatar").size()).toBe(1);
                 expect(files.getOrFail("docs").size()).toBe(1);
@@ -957,25 +917,21 @@ describe(
                 const httpReq = HttpReq.fromWebReq(request, {
                     internalRawParams: { id: "42" },
                 });
-                expect(() =>
-                    httpReq.params(z.object({ id: z.string().min(5) })),
-                ).toThrow(ValidationError);
+                expect(() => httpReq.params(z.object({ id: z.string().min(5) }))).toThrow(
+                    ValidationError,
+                );
             });
         });
         describe("method: searchParams", () => {
             test("Should parse query parameters from the URL", () => {
-                const request = new Request(
-                    "https://example.com/search?q=hello&page=1",
-                );
+                const request = new Request("https://example.com/search?q=hello&page=1");
                 const httpReq = HttpReq.fromWebReq(request);
                 const sp = httpReq.searchParams();
                 expect(sp["q"]).toBe("hello");
                 expect(sp["page"]).toBe("1");
             });
             test("Should return array for repeated query parameters", () => {
-                const request = new Request(
-                    "https://example.com/search?tag=a&tag=b",
-                );
+                const request = new Request("https://example.com/search?tag=a&tag=b");
                 const httpReq = HttpReq.fromWebReq(request);
                 const sp = httpReq.searchParams();
                 expect(Array.isArray(sp["tag"])).toBe(true);
@@ -987,23 +943,17 @@ describe(
                 expect(httpReq.searchParams()).toEqual({});
             });
             test("Should validate query parameters against a schema", () => {
-                const request = new Request(
-                    "https://example.com/search?q=hello",
-                );
+                const request = new Request("https://example.com/search?q=hello");
                 const httpReq = HttpReq.fromWebReq(request);
-                const params = httpReq.searchParams(
-                    z.object({ q: z.string() }),
-                );
+                const params = httpReq.searchParams(z.object({ q: z.string() }));
                 expect(params).toEqual({ q: "hello" });
             });
             test("Should throw ValidationError when validation fails", () => {
-                const request = new Request(
-                    "https://example.com/search?q=hello",
-                );
+                const request = new Request("https://example.com/search?q=hello");
                 const httpReq = HttpReq.fromWebReq(request);
-                expect(() =>
-                    httpReq.searchParams(z.object({ q: z.string().min(10) })),
-                ).toThrow(ValidationError);
+                expect(() => httpReq.searchParams(z.object({ q: z.string().min(10) }))).toThrow(
+                    ValidationError,
+                );
             });
         });
         describe("method: headers", () => {
@@ -1020,9 +970,7 @@ describe(
                     headers: { "x-custom": "myvalue" },
                 });
                 const httpReq = HttpReq.fromWebReq(request);
-                const headers = httpReq.headers(
-                    z.object({ "x-custom": z.string() }),
-                );
+                const headers = httpReq.headers(z.object({ "x-custom": z.string() }));
                 expect(headers).toEqual({ "x-custom": "myvalue" });
             });
             test("Should throw ValidationError when validation fails", () => {
@@ -1030,11 +978,9 @@ describe(
                     headers: { "x-custom": "myvalue" },
                 });
                 const httpReq = HttpReq.fromWebReq(request);
-                expect(() =>
-                    httpReq.headers(
-                        z.object({ "x-custom": z.string().min(10) }),
-                    ),
-                ).toThrow(ValidationError);
+                expect(() => httpReq.headers(z.object({ "x-custom": z.string().min(10) }))).toThrow(
+                    ValidationError,
+                );
             });
         });
         describe("method: cookies", () => {
@@ -1058,9 +1004,7 @@ describe(
                     headers: { Cookie: "session=abc123" },
                 });
                 const httpReq = HttpReq.fromWebReq(request);
-                const cookies = httpReq.cookies(
-                    z.object({ session: z.string() }),
-                );
+                const cookies = httpReq.cookies(z.object({ session: z.string() }));
                 expect(cookies).toEqual({ session: "abc123" });
             });
             test("Should throw ValidationError when validation fails", () => {
@@ -1068,9 +1012,9 @@ describe(
                     headers: { Cookie: "session=abc123" },
                 });
                 const httpReq = HttpReq.fromWebReq(request);
-                expect(() =>
-                    httpReq.cookies(z.object({ session: z.string().min(10) })),
-                ).toThrow(ValidationError);
+                expect(() => httpReq.cookies(z.object({ session: z.string().min(10) }))).toThrow(
+                    ValidationError,
+                );
             });
         });
         describe("method: text", () => {
@@ -1199,9 +1143,8 @@ describe(
                 const httpReq = HttpReq.fromWebReq(request);
 
                 const collected = new TextDecoder().decode(
-                    (await resolveStream(
-                        httpReq as AsyncIterable<Uint8Array>,
-                    )) ?? new Uint8Array(0),
+                    (await resolveStream(httpReq as AsyncIterable<Uint8Array>)) ??
+                        new Uint8Array(0),
                 );
                 expect(collected).toBe("stream content");
             });

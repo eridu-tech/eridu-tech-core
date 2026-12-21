@@ -17,10 +17,7 @@ import type {
     InferEvents,
     ToEventTokenDeps,
 } from "@/event-bus/contracts/_module-exports.js";
-import type {
-    InvocableFn,
-    ProxyResolverSettings,
-} from "@/utilities/_module-exports.js";
+import type { InvocableFn, ProxyResolverSettings } from "@/utilities/_module-exports.js";
 
 /**
  * Settings used to construct a {@link ProxyEventBusResolver}.
@@ -30,10 +27,7 @@ import type {
  */
 export type ProxyEventBusResolverSettings<TAdapters extends string = string> =
     ProxyResolverSettings<IEventBusResolver<TAdapters>> & {
-        onAfterInit: InvocableFn<
-            [listener: InvocableFn<[], Promisable<void>>],
-            void
-        >;
+        onAfterInit: InvocableFn<[listener: InvocableFn<[], Promisable<void>>], void>;
     };
 
 /**

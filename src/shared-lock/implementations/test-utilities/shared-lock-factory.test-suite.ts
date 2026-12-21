@@ -1,7 +1,7 @@
 /**
  * @module SharedLock
  */
-import { vi } from "vitest";
+import { vi } from "vite-plus/test";
 
 import {
     FailedAcquireWriterLockError,
@@ -20,7 +20,7 @@ import {
 import { TimeSpan } from "@/time-span/implementations/_module-exports.js";
 import { delay } from "@/utilities/_module-exports.js";
 
-import type { TestAPI, SuiteAPI, ExpectStatic, beforeEach } from "vitest";
+import type { TestAPI, SuiteAPI, ExpectStatic, beforeEach } from "vite-plus/test";
 
 import type { ISerde } from "@/serde/contracts/_module-exports.js";
 import type {
@@ -92,9 +92,7 @@ export type SharedLockFactoryTestSuiteSettings = {
  * IMPORT_PATH: `"eridu-tech/shared-lock/test-utilities"`
  * @group Utilities
  */
-export function sharedLockFactoryTestSuite(
-    settings: SharedLockFactoryTestSuiteSettings,
-): void {
+export function sharedLockFactoryTestSuite(settings: SharedLockFactoryTestSuiteSettings): void {
     const {
         expect,
         test,
@@ -117,8 +115,7 @@ export function sharedLockFactoryTestSuite(
 
     describe("ISharedLockFactory tests:", () => {
         beforeEach_(async () => {
-            const { sharedLockFactory: sharedLockFactory_ } =
-                await createSharedLockFactory();
+            const { sharedLockFactory: sharedLockFactory_ } = await createSharedLockFactory();
             sharedLockFactory = sharedLockFactory_;
         });
 
@@ -459,9 +456,7 @@ export function sharedLockFactoryTestSuite(
                         return Promise.resolve(RETURN_VALUE);
                     });
 
-                await expect(result).rejects.toThrow(
-                    FailedAcquireWriterLockError,
-                );
+                await expect(result).rejects.toThrow(FailedAcquireWriterLockError);
             });
             test("Should throw FailedAcquireWriterLockError when key is unexpired and acquired by different shared-lock-id", async () => {
                 const key = "a";
@@ -483,9 +478,7 @@ export function sharedLockFactoryTestSuite(
                         return Promise.resolve(RETURN_VALUE);
                     });
 
-                await expect(result).rejects.toThrow(
-                    FailedAcquireWriterLockError,
-                );
+                await expect(result).rejects.toThrow(FailedAcquireWriterLockError);
             });
         });
         describe("method: runWriterStream", () => {
@@ -547,9 +540,7 @@ export function sharedLockFactoryTestSuite(
 
                 const acquireSpy = vi.spyOn(sharedLock, "acquireWriterOrFail");
 
-                await collectAsync(
-                    sharedLock.runWriterStream(createStream(...VALUES)),
-                );
+                await collectAsync(sharedLock.runWriterStream(createStream(...VALUES)));
 
                 expect(acquireSpy).toHaveBeenCalledTimes(1);
             });
@@ -564,9 +555,7 @@ export function sharedLockFactoryTestSuite(
 
                 const releaseSpy = vi.spyOn(sharedLock, "releaseWriter");
 
-                await collectAsync(
-                    sharedLock.runWriterStream(createStream(...VALUES)),
-                );
+                await collectAsync(sharedLock.runWriterStream(createStream(...VALUES)));
 
                 expect(releaseSpy).toHaveBeenCalledTimes(1);
             });
@@ -582,9 +571,7 @@ export function sharedLockFactoryTestSuite(
                 const acquireSpy = vi.spyOn(sharedLock, "acquireWriterOrFail");
                 const releaseSpy = vi.spyOn(sharedLock, "releaseWriter");
 
-                await collectAsync(
-                    sharedLock.runWriterStream(createStream(...VALUES)),
-                );
+                await collectAsync(sharedLock.runWriterStream(createStream(...VALUES)));
 
                 expect(acquireSpy).toHaveBeenCalledBefore(releaseSpy);
             });
@@ -600,9 +587,7 @@ export function sharedLockFactoryTestSuite(
                 const releaseSpy = vi.spyOn(sharedLock, "releaseWriter");
                 const acquireSpy = vi.spyOn(sharedLock, "acquireWriterOrFail");
 
-                await collectAsync(
-                    sharedLock.runWriterStream(createStream(...VALUES)),
-                );
+                await collectAsync(sharedLock.runWriterStream(createStream(...VALUES)));
 
                 expect(releaseSpy).toHaveBeenCalledAfter(acquireSpy);
             });
@@ -617,9 +602,7 @@ export function sharedLockFactoryTestSuite(
 
                 const releaseSpy = vi.spyOn(sharedLock, "releaseWriter");
 
-                for await (const _value of sharedLock.runWriterStream(
-                    createStream(...VALUES),
-                )) {
+                for await (const _value of sharedLock.runWriterStream(createStream(...VALUES))) {
                     break;
                 }
 
@@ -644,9 +627,7 @@ export function sharedLockFactoryTestSuite(
                 };
 
                 const consume = async () => {
-                    for await (const _value of sharedLock.runWriterStream(
-                        stream,
-                    )) {
+                    for await (const _value of sharedLock.runWriterStream(stream)) {
                         // consume until the stream throws
                     }
                 };
@@ -671,9 +652,7 @@ export function sharedLockFactoryTestSuite(
                 };
 
                 const consume = async () => {
-                    for await (const _value of sharedLock.runWriterStream(
-                        stream,
-                    )) {
+                    for await (const _value of sharedLock.runWriterStream(stream)) {
                         // consume until the stream throws
                     }
                 };
@@ -685,9 +664,7 @@ export function sharedLockFactoryTestSuite(
                 const ttl = TimeSpan.fromMilliseconds(50);
                 const limit = 4;
 
-                await sharedLockFactory
-                    .create(key, { ttl, limit })
-                    .acquireWriter();
+                await sharedLockFactory.create(key, { ttl, limit }).acquireWriter();
                 await delayWithBuffer(ttl);
 
                 const sharedLock = sharedLockFactory.create(key, {
@@ -696,9 +673,7 @@ export function sharedLockFactoryTestSuite(
                 });
                 const acquireSpy = vi.spyOn(sharedLock, "acquireWriterOrFail");
 
-                await collectAsync(
-                    sharedLock.runWriterStream(createStream(...VALUES)),
-                );
+                await collectAsync(sharedLock.runWriterStream(createStream(...VALUES)));
 
                 expect(acquireSpy).toHaveBeenCalledTimes(1);
             });
@@ -707,9 +682,7 @@ export function sharedLockFactoryTestSuite(
                 const ttl = null;
                 const limit = 4;
 
-                await sharedLockFactory
-                    .create(key, { ttl, limit })
-                    .acquireWriter();
+                await sharedLockFactory.create(key, { ttl, limit }).acquireWriter();
 
                 const consume = async () => {
                     for await (const _value of sharedLockFactory
@@ -719,18 +692,14 @@ export function sharedLockFactoryTestSuite(
                     }
                 };
 
-                await expect(consume()).rejects.toThrow(
-                    FailedAcquireWriterLockError,
-                );
+                await expect(consume()).rejects.toThrow(FailedAcquireWriterLockError);
             });
             test("Should throw FailedAcquireWriterLockError when key is unexpired and acquired by different shared-lock-id", async () => {
                 const key = "a";
                 const ttl = TimeSpan.fromMilliseconds(50);
                 const limit = 4;
 
-                await sharedLockFactory
-                    .create(key, { ttl, limit })
-                    .acquireWriter();
+                await sharedLockFactory.create(key, { ttl, limit }).acquireWriter();
 
                 const consume = async () => {
                     for await (const _value of sharedLockFactory
@@ -740,18 +709,14 @@ export function sharedLockFactoryTestSuite(
                     }
                 };
 
-                await expect(consume()).rejects.toThrow(
-                    FailedAcquireWriterLockError,
-                );
+                await expect(consume()).rejects.toThrow(FailedAcquireWriterLockError);
             });
             test("Should not yield values when key is acquired by different shared-lock-id", async () => {
                 const key = "a";
                 const ttl = null;
                 const limit = 4;
 
-                await sharedLockFactory
-                    .create(key, { ttl, limit })
-                    .acquireWriter();
+                await sharedLockFactory.create(key, { ttl, limit }).acquireWriter();
                 const result: Array<string> = [];
                 try {
                     for await (const value of sharedLockFactory
@@ -978,9 +943,7 @@ export function sharedLockFactoryTestSuite(
                 });
                 const result = sharedLock2.acquireWriterOrFail();
 
-                await expect(result).rejects.toThrow(
-                    FailedAcquireWriterLockError,
-                );
+                await expect(result).rejects.toThrow(FailedAcquireWriterLockError);
             });
             test("Should throw FailedAcquireWriterLockError when key is unexpired and acquired by different shared-lock-id", async () => {
                 const key = "a";
@@ -999,9 +962,7 @@ export function sharedLockFactoryTestSuite(
                 });
                 const result = sharedLock2.acquireWriterOrFail();
 
-                await expect(result).rejects.toThrow(
-                    FailedAcquireWriterLockError,
-                );
+                await expect(result).rejects.toThrow(FailedAcquireWriterLockError);
             });
             test("Should throw FailedAcquireWriterLockError when key is acquired as reader", async () => {
                 const key = "a";
@@ -1015,9 +976,7 @@ export function sharedLockFactoryTestSuite(
                 await sharedLock.acquireReader();
 
                 const result = sharedLock.acquireWriterOrFail();
-                await expect(result).rejects.toThrow(
-                    FailedAcquireWriterLockError,
-                );
+                await expect(result).rejects.toThrow(FailedAcquireWriterLockError);
             });
             test("Should not update state when key is acquired as reader", async () => {
                 const key = "a";
@@ -1298,9 +1257,7 @@ export function sharedLockFactoryTestSuite(
                 });
                 const result = sharedLock.releaseWriterOrFail();
 
-                await expect(result).rejects.toThrow(
-                    FailedReleaseWriterLockError,
-                );
+                await expect(result).rejects.toThrow(FailedReleaseWriterLockError);
             });
             test("Should throw FailedReleaseWriterLockError when key is unexpireable and released by different shared-lock-id", async () => {
                 const key = "a";
@@ -1319,9 +1276,7 @@ export function sharedLockFactoryTestSuite(
                 });
                 const result = sharedLock2.releaseWriterOrFail();
 
-                await expect(result).rejects.toThrow(
-                    FailedReleaseWriterLockError,
-                );
+                await expect(result).rejects.toThrow(FailedReleaseWriterLockError);
             });
             test("Should throw FailedReleaseWriterLockError when key is unexpired and released by different shared-lock-id", async () => {
                 const key = "a";
@@ -1340,9 +1295,7 @@ export function sharedLockFactoryTestSuite(
                 });
                 const result = sharedLock2.releaseWriterOrFail();
 
-                await expect(result).rejects.toThrow(
-                    FailedReleaseWriterLockError,
-                );
+                await expect(result).rejects.toThrow(FailedReleaseWriterLockError);
             });
             test("Should throw FailedReleaseWriterLockError when key is expired and released by different shared-lock-id", async () => {
                 const key = "a";
@@ -1362,9 +1315,7 @@ export function sharedLockFactoryTestSuite(
                 });
                 const result = sharedLock2.releaseWriterOrFail();
 
-                await expect(result).rejects.toThrow(
-                    FailedReleaseWriterLockError,
-                );
+                await expect(result).rejects.toThrow(FailedReleaseWriterLockError);
             });
             test("Should throw FailedReleaseWriterLockError when key is expired and released by same shared-lock-id", async () => {
                 const key = "a";
@@ -1380,9 +1331,7 @@ export function sharedLockFactoryTestSuite(
 
                 const result = sharedLock.releaseWriterOrFail();
 
-                await expect(result).rejects.toThrow(
-                    FailedReleaseWriterLockError,
-                );
+                await expect(result).rejects.toThrow(FailedReleaseWriterLockError);
             });
             test("Should not throw error when key is unexpireable and released by same shared-lock-id", async () => {
                 const key = "a";
@@ -1517,9 +1466,7 @@ export function sharedLockFactoryTestSuite(
 
                 const result = sharedLock.releaseWriterOrFail();
 
-                await expect(result).rejects.toThrow(
-                    FailedReleaseWriterLockError,
-                );
+                await expect(result).rejects.toThrow(FailedReleaseWriterLockError);
             });
             test("Should not update state when key is acquired as reader", async () => {
                 const key = "a";
@@ -1781,9 +1728,7 @@ export function sharedLockFactoryTestSuite(
                 const newTtl = TimeSpan.fromMinutes(1);
                 const result = sharedLock.refreshWriterOrFail(newTtl);
 
-                await expect(result).rejects.toThrow(
-                    FailedRefreshWriterLockError,
-                );
+                await expect(result).rejects.toThrow(FailedRefreshWriterLockError);
             });
             test("Should throw FailedRefreshWriterLockError when key is unexpireable and refreshed by different shared-lock-id", async () => {
                 const key = "a";
@@ -1803,9 +1748,7 @@ export function sharedLockFactoryTestSuite(
                 });
                 const result = sharedLock2.refreshWriterOrFail(newTtl);
 
-                await expect(result).rejects.toThrow(
-                    FailedRefreshWriterLockError,
-                );
+                await expect(result).rejects.toThrow(FailedRefreshWriterLockError);
             });
             test("Should throw FailedRefreshWriterLockError when key is unexpired and refreshed by different shared-lock-id", async () => {
                 const key = "a";
@@ -1825,9 +1768,7 @@ export function sharedLockFactoryTestSuite(
                 });
                 const result = sharedLock2.refreshWriterOrFail(newTtl);
 
-                await expect(result).rejects.toThrow(
-                    FailedRefreshWriterLockError,
-                );
+                await expect(result).rejects.toThrow(FailedRefreshWriterLockError);
             });
             test("Should throw FailedRefreshWriterLockError when key is expired and refreshed by different shared-lock-id", async () => {
                 const key = "a";
@@ -1848,9 +1789,7 @@ export function sharedLockFactoryTestSuite(
                 });
                 const result = sharedLock2.refreshWriterOrFail(newTtl);
 
-                await expect(result).rejects.toThrow(
-                    FailedRefreshWriterLockError,
-                );
+                await expect(result).rejects.toThrow(FailedRefreshWriterLockError);
             });
             test("Should throw FailedRefreshWriterLockError when key is expired and refreshed by same shared-lock-id", async () => {
                 const key = "a";
@@ -1867,9 +1806,7 @@ export function sharedLockFactoryTestSuite(
                 const newTtl = TimeSpan.fromMinutes(1);
                 const result = sharedLock.refreshWriterOrFail(newTtl);
 
-                await expect(result).rejects.toThrow(
-                    FailedRefreshWriterLockError,
-                );
+                await expect(result).rejects.toThrow(FailedRefreshWriterLockError);
             });
             test("Should throw FailedRefreshWriterLockError when key is unexpireable and refreshed by same shared-lock-id", async () => {
                 const key = "a";
@@ -1885,9 +1822,7 @@ export function sharedLockFactoryTestSuite(
                 const newTtl = TimeSpan.fromMinutes(1);
                 const result = sharedLock.refreshWriterOrFail(newTtl);
 
-                await expect(result).rejects.toThrow(
-                    FailedRefreshWriterLockError,
-                );
+                await expect(result).rejects.toThrow(FailedRefreshWriterLockError);
             });
             test("Should not throw error when key is unexpired and refreshed by same shared-lock-id", async () => {
                 const key = "a";
@@ -1980,9 +1915,7 @@ export function sharedLockFactoryTestSuite(
                 const newTtl = TimeSpan.fromSeconds(20);
                 const result = sharedLock.refreshWriterOrFail(newTtl);
 
-                await expect(result).rejects.toThrow(
-                    FailedRefreshWriterLockError,
-                );
+                await expect(result).rejects.toThrow(FailedRefreshWriterLockError);
             });
             test("Should not update state when key is acquired as reader", async () => {
                 const key = "a";
@@ -2026,10 +1959,7 @@ export function sharedLockFactoryTestSuite(
                     limit,
                 });
 
-                const acquireReaderOrFailSpy = vi.spyOn(
-                    sharedLock,
-                    "acquireReaderOrFail",
-                );
+                const acquireReaderOrFailSpy = vi.spyOn(sharedLock, "acquireReaderOrFail");
 
                 await sharedLock.runReaderOrFail(() => {
                     return Promise.resolve(RETURN_VALUE);
@@ -2046,19 +1976,14 @@ export function sharedLockFactoryTestSuite(
                     limit,
                 });
 
-                const acquireReaderOrFailSpy = vi.spyOn(
-                    sharedLock,
-                    "acquireReaderOrFail",
-                );
+                const acquireReaderOrFailSpy = vi.spyOn(sharedLock, "acquireReaderOrFail");
                 const releaseSpy = vi.spyOn(sharedLock, "releaseReader");
 
                 await sharedLock.runReaderOrFail(() => {
                     return Promise.resolve(RETURN_VALUE);
                 });
 
-                expect(acquireReaderOrFailSpy).toHaveBeenCalledBefore(
-                    releaseSpy,
-                );
+                expect(acquireReaderOrFailSpy).toHaveBeenCalledBefore(releaseSpy);
             });
             test("Should call release method", async () => {
                 const key = "a";
@@ -2087,18 +2012,13 @@ export function sharedLockFactoryTestSuite(
                 });
 
                 const releaseSpy = vi.spyOn(sharedLock, "releaseReader");
-                const acquireReaderOrFailSpy = vi.spyOn(
-                    sharedLock,
-                    "acquireReaderOrFail",
-                );
+                const acquireReaderOrFailSpy = vi.spyOn(sharedLock, "acquireReaderOrFail");
 
                 await sharedLock.runReaderOrFail(() => {
                     return Promise.resolve(RETURN_VALUE);
                 });
 
-                expect(releaseSpy).toHaveBeenCalledAfter(
-                    acquireReaderOrFailSpy,
-                );
+                expect(releaseSpy).toHaveBeenCalledAfter(acquireReaderOrFailSpy);
             });
             test("Should call release when an error is thrown", async () => {
                 const key = "a";
@@ -2342,9 +2262,7 @@ export function sharedLockFactoryTestSuite(
                     return Promise.resolve(RETURN_VALUE);
                 });
 
-                await expect(result).rejects.toThrow(
-                    LimitReachedReaderSemaphoreError,
-                );
+                await expect(result).rejects.toThrow(LimitReachedReaderSemaphoreError);
             });
             test("Should throw LimitReachedReaderSemaphoreError when shared-lock-slot is unexpired", async () => {
                 const key = "a";
@@ -2360,9 +2278,7 @@ export function sharedLockFactoryTestSuite(
                     return Promise.resolve(RETURN_VALUE);
                 });
 
-                await expect(result).rejects.toThrow(
-                    LimitReachedReaderSemaphoreError,
-                );
+                await expect(result).rejects.toThrow(LimitReachedReaderSemaphoreError);
             });
             test("Should throw LimitReachedReaderSemaphoreError when shared-lock-slot is unexpireable", async () => {
                 const key = "a";
@@ -2384,9 +2300,7 @@ export function sharedLockFactoryTestSuite(
                         return Promise.resolve(RETURN_VALUE);
                     });
 
-                await expect(result).rejects.toThrow(
-                    LimitReachedReaderSemaphoreError,
-                );
+                await expect(result).rejects.toThrow(LimitReachedReaderSemaphoreError);
             });
             test("Should throw LimitReachedReaderSemaphoreError when shared-lock-slot is unexpired", async () => {
                 const key = "a";
@@ -2408,9 +2322,7 @@ export function sharedLockFactoryTestSuite(
                         return Promise.resolve(RETURN_VALUE);
                     });
 
-                await expect(result).rejects.toThrow(
-                    LimitReachedReaderSemaphoreError,
-                );
+                await expect(result).rejects.toThrow(LimitReachedReaderSemaphoreError);
             });
         });
         describe("method: runReaderStream", () => {
@@ -2472,9 +2384,7 @@ export function sharedLockFactoryTestSuite(
 
                 const acquireSpy = vi.spyOn(sharedLock, "acquireReaderOrFail");
 
-                await collectAsync(
-                    sharedLock.runReaderStream(createStream(...VALUES)),
-                );
+                await collectAsync(sharedLock.runReaderStream(createStream(...VALUES)));
 
                 expect(acquireSpy).toHaveBeenCalledTimes(1);
             });
@@ -2489,9 +2399,7 @@ export function sharedLockFactoryTestSuite(
 
                 const releaseSpy = vi.spyOn(sharedLock, "releaseReader");
 
-                await collectAsync(
-                    sharedLock.runReaderStream(createStream(...VALUES)),
-                );
+                await collectAsync(sharedLock.runReaderStream(createStream(...VALUES)));
 
                 expect(releaseSpy).toHaveBeenCalledTimes(1);
             });
@@ -2507,9 +2415,7 @@ export function sharedLockFactoryTestSuite(
                 const acquireSpy = vi.spyOn(sharedLock, "acquireReaderOrFail");
                 const releaseSpy = vi.spyOn(sharedLock, "releaseReader");
 
-                await collectAsync(
-                    sharedLock.runReaderStream(createStream(...VALUES)),
-                );
+                await collectAsync(sharedLock.runReaderStream(createStream(...VALUES)));
 
                 expect(acquireSpy).toHaveBeenCalledBefore(releaseSpy);
             });
@@ -2525,9 +2431,7 @@ export function sharedLockFactoryTestSuite(
                 const releaseSpy = vi.spyOn(sharedLock, "releaseReader");
                 const acquireSpy = vi.spyOn(sharedLock, "acquireReaderOrFail");
 
-                await collectAsync(
-                    sharedLock.runReaderStream(createStream(...VALUES)),
-                );
+                await collectAsync(sharedLock.runReaderStream(createStream(...VALUES)));
 
                 expect(releaseSpy).toHaveBeenCalledAfter(acquireSpy);
             });
@@ -2542,9 +2446,7 @@ export function sharedLockFactoryTestSuite(
 
                 const releaseSpy = vi.spyOn(sharedLock, "releaseReader");
 
-                for await (const _value of sharedLock.runReaderStream(
-                    createStream(...VALUES),
-                )) {
+                for await (const _value of sharedLock.runReaderStream(createStream(...VALUES))) {
                     break;
                 }
 
@@ -2569,9 +2471,7 @@ export function sharedLockFactoryTestSuite(
                 };
 
                 const consume = async () => {
-                    for await (const _value of sharedLock.runReaderStream(
-                        stream,
-                    )) {
+                    for await (const _value of sharedLock.runReaderStream(stream)) {
                         // consume until the stream throws
                     }
                 };
@@ -2596,9 +2496,7 @@ export function sharedLockFactoryTestSuite(
                 };
 
                 const consume = async () => {
-                    for await (const _value of sharedLock.runReaderStream(
-                        stream,
-                    )) {
+                    for await (const _value of sharedLock.runReaderStream(stream)) {
                         // consume until the stream throws
                     }
                 };
@@ -2610,9 +2508,7 @@ export function sharedLockFactoryTestSuite(
                 const ttl = TimeSpan.fromMilliseconds(50);
                 const limit = 2;
 
-                await sharedLockFactory
-                    .create(key, { ttl, limit })
-                    .acquireReader();
+                await sharedLockFactory.create(key, { ttl, limit }).acquireReader();
                 await delayWithBuffer(ttl);
 
                 const sharedLock = sharedLockFactory.create(key, {
@@ -2621,9 +2517,7 @@ export function sharedLockFactoryTestSuite(
                 });
                 const acquireSpy = vi.spyOn(sharedLock, "acquireReaderOrFail");
 
-                await collectAsync(
-                    sharedLock.runReaderStream(createStream(...VALUES)),
-                );
+                await collectAsync(sharedLock.runReaderStream(createStream(...VALUES)));
 
                 expect(acquireSpy).toHaveBeenCalledTimes(1);
             });
@@ -2646,9 +2540,7 @@ export function sharedLockFactoryTestSuite(
                     }
                 };
 
-                await expect(consume()).rejects.toThrow(
-                    LimitReachedReaderSemaphoreError,
-                );
+                await expect(consume()).rejects.toThrow(LimitReachedReaderSemaphoreError);
             });
             test("Should throw LimitReachedReaderSemaphoreError when shared-lock-slot is unexpired", async () => {
                 const key = "a";
@@ -2669,18 +2561,14 @@ export function sharedLockFactoryTestSuite(
                     }
                 };
 
-                await expect(consume()).rejects.toThrow(
-                    LimitReachedReaderSemaphoreError,
-                );
+                await expect(consume()).rejects.toThrow(LimitReachedReaderSemaphoreError);
             });
             test("Should not yield values when reader slots are exhausted", async () => {
                 const key = "a";
                 const ttl = null;
                 const limit = 1;
 
-                await sharedLockFactory
-                    .create(key, { ttl, limit })
-                    .acquireReader();
+                await sharedLockFactory.create(key, { ttl, limit }).acquireReader();
                 const result: Array<string> = [];
                 try {
                     for await (const value of sharedLockFactory
@@ -2887,9 +2775,7 @@ export function sharedLockFactoryTestSuite(
 
                 const result1 = await sharedLock2.getState();
                 expect(result1).toEqual(
-                    expect.objectContaining<
-                        Partial<ISharedLockReaderLimitReachedState>
-                    >({
+                    expect.objectContaining<Partial<ISharedLockReaderLimitReachedState>>({
                         type: SHARED_LOCK_STATE.READER_LIMIT_REACHED,
                         limit,
                     }),
@@ -3010,9 +2896,7 @@ export function sharedLockFactoryTestSuite(
                 });
                 const result = sharedLock3.acquireReaderOrFail();
 
-                await expect(result).rejects.toThrow(
-                    LimitReachedReaderSemaphoreError,
-                );
+                await expect(result).rejects.toThrow(LimitReachedReaderSemaphoreError);
             });
             test("Should not throw errror when one shared-lock-slot is expired", async () => {
                 const key = "a";
@@ -3130,9 +3014,7 @@ export function sharedLockFactoryTestSuite(
 
                 const result1 = await sharedLock2.getState();
                 expect(result1).toEqual(
-                    expect.objectContaining<
-                        Partial<ISharedLockReaderLimitReachedState>
-                    >({
+                    expect.objectContaining<Partial<ISharedLockReaderLimitReachedState>>({
                         type: SHARED_LOCK_STATE.READER_LIMIT_REACHED,
                         limit,
                     }),
@@ -3143,9 +3025,7 @@ export function sharedLockFactoryTestSuite(
                     limit,
                 });
                 const result2 = sharedLock3.acquireReaderOrFail();
-                await expect(result2).rejects.toThrow(
-                    LimitReachedReaderSemaphoreError,
-                );
+                await expect(result2).rejects.toThrow(LimitReachedReaderSemaphoreError);
             });
             test("Should throw LimitReachedReaderSemaphoreError when key is acquired as writer", async () => {
                 const key = "a";
@@ -3160,9 +3040,7 @@ export function sharedLockFactoryTestSuite(
 
                 const result = sharedLock1.acquireReaderOrFail();
 
-                await expect(result).rejects.toThrow(
-                    LimitReachedReaderSemaphoreError,
-                );
+                await expect(result).rejects.toThrow(LimitReachedReaderSemaphoreError);
             });
             test("Should not update state when key is acquired as writer", async () => {
                 const key = "a";
@@ -3310,9 +3188,7 @@ export function sharedLockFactoryTestSuite(
 
                 const result1 = await sharedLock3.getState();
                 expect(result1).toEqual(
-                    expect.objectContaining<
-                        Partial<ISharedLockReaderAcquiredState>
-                    >({
+                    expect.objectContaining<Partial<ISharedLockReaderAcquiredState>>({
                         type: SHARED_LOCK_STATE.READER_ACQUIRED,
                         limit: newLimit,
                     }),
@@ -3358,9 +3234,7 @@ export function sharedLockFactoryTestSuite(
 
                 const result1 = await sharedLock2.getState();
                 expect(result1).toEqual(
-                    expect.objectContaining<
-                        Partial<ISharedLockReaderAcquiredState>
-                    >({
+                    expect.objectContaining<Partial<ISharedLockReaderAcquiredState>>({
                         type: SHARED_LOCK_STATE.READER_ACQUIRED,
                         acquiredSlotsCount: 1,
                     }),
@@ -3413,7 +3287,7 @@ export function sharedLockFactoryTestSuite(
                 const state = await sharedLock.getState();
 
                 expect(state).toEqual({
-                    // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
+                    // oxlint-disable-next-line @typescript-eslint/no-unsafe-assignment
                     type: SHARED_LOCK_STATE.WRITER_ACQUIRED,
                     remainingTime: ttl,
                 } satisfies ISharedLockWriterAcquiredState);
@@ -3438,9 +3312,7 @@ export function sharedLockFactoryTestSuite(
                 });
                 const result = sharedLock2.releaseReaderOrFail();
 
-                await expect(result).rejects.toThrow(
-                    FailedReleaseReaderSemaphoreError,
-                );
+                await expect(result).rejects.toThrow(FailedReleaseReaderSemaphoreError);
             });
             test("Should throw FailedReleaseReaderSemaphoreError when shared-lock-slot doesnt exists", async () => {
                 const key = "a";
@@ -3461,9 +3333,7 @@ export function sharedLockFactoryTestSuite(
                 });
                 const result = sharedLock2.releaseReaderOrFail();
 
-                await expect(result).rejects.toThrow(
-                    FailedReleaseReaderSemaphoreError,
-                );
+                await expect(result).rejects.toThrow(FailedReleaseReaderSemaphoreError);
             });
             test("Should throw FailedReleaseReaderSemaphoreError when shared-lock-slot is expired", async () => {
                 const key = "a";
@@ -3483,9 +3353,7 @@ export function sharedLockFactoryTestSuite(
                 });
                 const result = sharedLock2.releaseReaderOrFail();
 
-                await expect(result).rejects.toThrow(
-                    FailedReleaseReaderSemaphoreError,
-                );
+                await expect(result).rejects.toThrow(FailedReleaseReaderSemaphoreError);
             });
             test("Should throw FailedReleaseReaderSemaphoreError when shared-lock-slot exists, is expired", async () => {
                 const key = "a";
@@ -3500,9 +3368,7 @@ export function sharedLockFactoryTestSuite(
                 await delayWithBuffer(ttl);
                 const result = sharedLock.releaseReaderOrFail();
 
-                await expect(result).rejects.toThrow(
-                    FailedReleaseReaderSemaphoreError,
-                );
+                await expect(result).rejects.toThrow(FailedReleaseReaderSemaphoreError);
             });
             test("Should not throw error when shared-lock-slot exists and is unexpired", async () => {
                 const key = "a";
@@ -3561,9 +3427,7 @@ export function sharedLockFactoryTestSuite(
 
                 const result1 = await sharedLock3.getState();
                 expect(result1).toEqual(
-                    expect.objectContaining<
-                        Partial<ISharedLockReaderAcquiredState>
-                    >({
+                    expect.objectContaining<Partial<ISharedLockReaderAcquiredState>>({
                         type: SHARED_LOCK_STATE.READER_ACQUIRED,
                         limit: newLimit,
                     }),
@@ -3609,9 +3473,7 @@ export function sharedLockFactoryTestSuite(
 
                 const result1 = await sharedLock2.getState();
                 expect(result1).toEqual(
-                    expect.objectContaining<
-                        Partial<ISharedLockReaderAcquiredState>
-                    >({
+                    expect.objectContaining<Partial<ISharedLockReaderAcquiredState>>({
                         type: SHARED_LOCK_STATE.READER_ACQUIRED,
                         acquiredSlotsCount: 1,
                     }),
@@ -3646,9 +3508,7 @@ export function sharedLockFactoryTestSuite(
 
                 const result = sharedLock.releaseReaderOrFail();
 
-                await expect(result).rejects.toThrow(
-                    FailedReleaseReaderSemaphoreError,
-                );
+                await expect(result).rejects.toThrow(FailedReleaseReaderSemaphoreError);
             });
             test("Should not update state when key is acquired as writer", async () => {
                 const key = "a";
@@ -3890,9 +3750,7 @@ export function sharedLockFactoryTestSuite(
                 });
                 const result = sharedLock2.refreshReaderOrFail(newTtl);
 
-                await expect(result).rejects.toThrow(
-                    FailedRefreshReaderSemaphoreError,
-                );
+                await expect(result).rejects.toThrow(FailedRefreshReaderSemaphoreError);
             });
             test("Should throw FailedRefreshReaderSemaphoreError when shared-lock-slot doesnt exists", async () => {
                 const key = "a";
@@ -3914,9 +3772,7 @@ export function sharedLockFactoryTestSuite(
                 const newTtl = TimeSpan.fromMilliseconds(100);
                 const result = sharedLock2.refreshReaderOrFail(newTtl);
 
-                await expect(result).rejects.toThrow(
-                    FailedRefreshReaderSemaphoreError,
-                );
+                await expect(result).rejects.toThrow(FailedRefreshReaderSemaphoreError);
             });
             test("Should throw FailedRefreshReaderSemaphoreError when shared-lock-slot is expired", async () => {
                 const key = "a";
@@ -3933,9 +3789,7 @@ export function sharedLockFactoryTestSuite(
                 const newTtl = TimeSpan.fromMilliseconds(100);
                 const result = sharedLock.refreshReaderOrFail(newTtl);
 
-                await expect(result).rejects.toThrow(
-                    FailedRefreshReaderSemaphoreError,
-                );
+                await expect(result).rejects.toThrow(FailedRefreshReaderSemaphoreError);
             });
             test("Should throw FailedRefreshReaderSemaphoreError when shared-lock-slot exists, is expired", async () => {
                 const key = "a";
@@ -3952,9 +3806,7 @@ export function sharedLockFactoryTestSuite(
                 const newTtl = TimeSpan.fromMilliseconds(100);
                 const result = sharedLock.refreshReaderOrFail(newTtl);
 
-                await expect(result).rejects.toThrow(
-                    FailedRefreshReaderSemaphoreError,
-                );
+                await expect(result).rejects.toThrow(FailedRefreshReaderSemaphoreError);
             });
             test("Should throw FailedRefreshReaderSemaphoreError when shared-lock-slot exists and is unexpireable", async () => {
                 const key = "a";
@@ -3970,9 +3822,7 @@ export function sharedLockFactoryTestSuite(
                 const newTtl = TimeSpan.fromMilliseconds(100);
                 const result = sharedLock.refreshReaderOrFail(newTtl);
 
-                await expect(result).rejects.toThrow(
-                    FailedRefreshReaderSemaphoreError,
-                );
+                await expect(result).rejects.toThrow(FailedRefreshReaderSemaphoreError);
             });
             test("Should not throw error when shared-lock-slot exists and is unexpired", async () => {
                 const key = "a";
@@ -4073,9 +3923,7 @@ export function sharedLockFactoryTestSuite(
                 const newTtl = TimeSpan.fromSeconds(20);
                 const result = sharedLock.refreshReaderOrFail(newTtl);
 
-                await expect(result).rejects.toThrow(
-                    FailedRefreshReaderSemaphoreError,
-                );
+                await expect(result).rejects.toThrow(FailedRefreshReaderSemaphoreError);
             });
             test("Should not update state when key is acquired as writer", async () => {
                 const key = "a";
@@ -4302,9 +4150,7 @@ export function sharedLockFactoryTestSuite(
 
                 const result1 = await sharedLock3.getState();
                 expect(result1).toEqual(
-                    expect.objectContaining<
-                        Partial<ISharedLockReaderAcquiredState>
-                    >({
+                    expect.objectContaining<Partial<ISharedLockReaderAcquiredState>>({
                         type: SHARED_LOCK_STATE.READER_ACQUIRED,
                         limit: newLimit,
                     }),
@@ -4463,9 +4309,7 @@ export function sharedLockFactoryTestSuite(
                 } satisfies ISharedLockWriterAcquiredState);
             });
             test("Should return ISharedLockWriterAcquiredState when writer is unexpired", async () => {
-                expect.addEqualityTesters([
-                    createIsTimeSpanEqualityTester(timeSpanEqualityBuffer),
-                ]);
+                expect.addEqualityTesters([createIsTimeSpanEqualityTester(timeSpanEqualityBuffer)]);
 
                 const key = "a";
                 const ttl = TimeSpan.fromMilliseconds(50);
@@ -4658,9 +4502,7 @@ export function sharedLockFactoryTestSuite(
                 } satisfies ISharedLockReaderUnacquiredState);
             });
             test("Should return ISharedLockReaderAcquiredState when reader shared-lock-slot is unexpired", async () => {
-                expect.addEqualityTesters([
-                    createIsTimeSpanEqualityTester(timeSpanEqualityBuffer),
-                ]);
+                expect.addEqualityTesters([createIsTimeSpanEqualityTester(timeSpanEqualityBuffer)]);
 
                 const key = "a";
                 const limit = 3;

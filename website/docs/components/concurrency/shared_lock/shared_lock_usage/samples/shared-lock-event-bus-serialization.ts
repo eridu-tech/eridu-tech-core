@@ -41,10 +41,7 @@ await eventBus.dispatch("sending-shared-lock-over-network", {
 });
 
 // The other servers will recieve the serialized shared-lock and automattically deserialize it.
-await eventBus.addListener(
-    "sending-shared-lock-over-network",
-    ({ sharedLock }) => {
-        // The shared-lock is deserialized and can be used
-        console.log("SHARED_LOCK:", sharedLock);
-    },
-);
+await eventBus.addListener("sending-shared-lock-over-network", ({ sharedLock }) => {
+    // The shared-lock is deserialized and can be used
+    console.log("SHARED_LOCK:", sharedLock);
+});

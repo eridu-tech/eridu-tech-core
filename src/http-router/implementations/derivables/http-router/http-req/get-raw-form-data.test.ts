@@ -1,4 +1,4 @@
-import { describe, expect, test } from "vitest";
+import { describe, expect, test } from "vite-plus/test";
 
 import { getRawFormData } from "@/http-router/implementations/derivables/http-router/http-req/get-raw-form-data.js";
 import { HttpFile } from "@/http-router/implementations/derivables/http-router/http-req/http-file.js";
@@ -43,10 +43,7 @@ describe(
 
             const rawFormData = getRawFormData(formData);
 
-            expect(rawFormData["field"]).toEqual([
-                "text",
-                expect.any(HttpFile),
-            ]);
+            expect(rawFormData["field"]).toEqual(["text", expect.any(HttpFile)]);
         });
 
         test("Should collect every field", () => {
@@ -54,10 +51,7 @@ describe(
             formData.set("name", "Ada");
             formData.set("doc", new File(["hello"], "hello.txt"));
 
-            expect(Object.keys(getRawFormData(formData))).toEqual([
-                "name",
-                "doc",
-            ]);
+            expect(Object.keys(getRawFormData(formData))).toEqual(["name", "doc"]);
         });
     },
 );

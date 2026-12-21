@@ -11,7 +11,7 @@ import {
     serializeContext,
 } from "@/execution-context/implementations/derivables/_module-exports.js";
 import {
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    // oxlint-disable-next-line @typescript-eslint/no-unused-vars
     SuperJsonSerde,
 } from "@/serde/implementations/adapters/super-json-serde/_module-exports.js";
 import { TransactionContext } from "@/transaction-context/implementations/derivables/_module-exports.js";
@@ -29,11 +29,7 @@ import type { EventWithContext } from "@/event-bus/implementations/adapters/_sha
 import type { IExecutionContext } from "@/execution-context/contracts/_module-exports.js";
 import type { ISerde } from "@/serde/contracts/_module-exports.js";
 import type { ITransactionHooks } from "@/transaction-context/contracts/_module-exports.js";
-import type {
-    IAsyncDeinitizable,
-    Invocable,
-    Promisable,
-} from "@/utilities/_module-exports.js";
+import type { IAsyncDeinitizable, Invocable, Promisable } from "@/utilities/_module-exports.js";
 
 /**
  * Configuration for `PostgresEventBusAdapter`.
@@ -104,9 +100,7 @@ type PostgresEventBusMessage = {
  * IMPORT_PATH: `"eridu-tech/event-bus/postgres-event-bus-adapter"`
  * @group Adapters
  */
-export class PostgresEventBusAdapter
-    implements IEventBusAdapter, IAsyncDeinitizable
-{
+export class PostgresEventBusAdapter implements IEventBusAdapter, IAsyncDeinitizable {
     readonly #serde: ISerde<string>;
     readonly #client: Client;
     readonly #eventEmitter = new EventEmitter();
@@ -123,9 +117,7 @@ export class PostgresEventBusAdapter
     };
     #isDeInitialized = false;
 
-    static #isPostgresEventBusMessage(
-        value: unknown,
-    ): value is PostgresEventBusMessage {
+    static #isPostgresEventBusMessage(value: unknown): value is PostgresEventBusMessage {
         if (typeof value !== "object" || value === null) {
             return false;
         }
@@ -133,11 +125,7 @@ export class PostgresEventBusAdapter
             eventName?: unknown;
             eventData?: unknown;
         };
-        return (
-            typeof eventName === "string" &&
-            typeof eventData === "object" &&
-            eventData !== null
-        );
+        return typeof eventName === "string" && typeof eventData === "object" && eventData !== null;
     }
 
     constructor(settings: PostgresEventBusAdapterSettings) {
@@ -165,10 +153,7 @@ export class PostgresEventBusAdapter
     #getChannelName(): Promise<string> {
         if (this.#channel.namePromise === null) {
             this.#channel.namePromise = (async (): Promise<string> => {
-                const channelName = await callInvocable(
-                    this.#hash,
-                    this.#configuredChannelName,
-                );
+                const channelName = await callInvocable(this.#hash, this.#configuredChannelName);
                 this.#channel.name = channelName;
                 return channelName;
             })();
@@ -189,15 +174,11 @@ export class PostgresEventBusAdapter
             return;
         }
         if (notification.payload === undefined) {
-            throw UnexpectedError.create(
-                "Postgres notification is missing a payload",
-            );
+            throw UnexpectedError.create("Postgres notification is missing a payload");
         }
         const message = this.#serde.deserialize<unknown>(notification.payload);
         if (!PostgresEventBusAdapter.#isPostgresEventBusMessage(message)) {
-            throw UnexpectedError.create(
-                "Postgres notification is not a valid event bus message",
-            );
+            throw UnexpectedError.create("Postgres notification is not a valid event bus message");
         }
         const { event, context } = message.eventData;
         restoreContext(context, this.#executionContext, () => {
@@ -207,15 +188,10 @@ export class PostgresEventBusAdapter
 
     async #open(): Promise<void> {
         const channelName = await this.#getChannelName();
-        await this.#client.query(
-            `LISTEN ${this.#client.escapeIdentifier(channelName)}`,
-        );
+        await this.#client.query(`LISTEN ${this.#client.escapeIdentifier(channelName)}`);
     }
 
-    async addListener(
-        eventName: string,
-        listener: EventListenerFn<BaseEvent>,
-    ): Promise<void> {
+    async addListener(eventName: string, listener: EventListenerFn<BaseEvent>): Promise<void> {
         if (this.#totalListenerCount() === 0) {
             await this.#open();
         }
@@ -225,15 +201,10 @@ export class PostgresEventBusAdapter
 
     async #close(): Promise<void> {
         const channelName = await this.#getChannelName();
-        await this.#client.query(
-            `UNLISTEN ${this.#client.escapeIdentifier(channelName)}`,
-        );
+        await this.#client.query(`UNLISTEN ${this.#client.escapeIdentifier(channelName)}`);
     }
 
-    async removeListener(
-        eventName: string,
-        listener: EventListenerFn<BaseEvent>,
-    ): Promise<void> {
+    async removeListener(eventName: string, listener: EventListenerFn<BaseEvent>): Promise<void> {
         this.#eventEmitter.off(eventName, listener);
 
         if (this.#totalListenerCount() === 0) {
@@ -242,20 +213,16 @@ export class PostgresEventBusAdapter
     }
 
     dispatch(eventName: string, eventData: BaseEvent): Promise<void> {
-        const serializedMessage =
-            this.#serde.serialize<PostgresEventBusMessage>({
-                eventName,
-                eventData: {
-                    event: eventData,
-                    context: serializeContext(this.#executionContext),
-                },
-            });
+        const serializedMessage = this.#serde.serialize<PostgresEventBusMessage>({
+            eventName,
+            eventData: {
+                event: eventData,
+                context: serializeContext(this.#executionContext),
+            },
+        });
         return this.#transactionHooks.afterCommit(async () => {
             const channelName = await this.#getChannelName();
-            await this.#client.query("SELECT pg_notify($1, $2)", [
-                channelName,
-                serializedMessage,
-            ]);
+            await this.#client.query("SELECT pg_notify($1, $2)", [channelName, serializedMessage]);
         });
     }
 

@@ -10,6 +10,4 @@ const sendNotification = async (userId: string): Promise<void> => {
 
 const sendNotificationWithHook = use(sendNotification, withAfterAbort());
 
-await transactionContextResolver
-    .use("primary")
-    .run({ scope: () => sendNotificationWithHook("1") });
+await transactionContextResolver.use("primary").run({ scope: () => sendNotificationWithHook("1") });

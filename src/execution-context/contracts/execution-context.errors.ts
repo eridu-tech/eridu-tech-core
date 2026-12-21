@@ -16,10 +16,7 @@ export class NotFoundExecutionContextError extends Error {
      * @param token - The missing token.
      * @param cause - Optional underlying error.
      */
-    static create(
-        token: ContextToken,
-        cause?: unknown,
-    ): NotFoundExecutionContextError {
+    static create(token: ContextToken, cause?: unknown): NotFoundExecutionContextError {
         return new NotFoundExecutionContextError(
             `Execution context token "${String(token.contextKey)}" was not found`,
             cause,

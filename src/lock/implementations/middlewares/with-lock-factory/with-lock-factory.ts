@@ -31,9 +31,7 @@ export type CreateLockResolver<TAdapters extends string = string> = {
      * @returns The resolved factory, limited to `create`.
      */
     use(adapterName?: TAdapters): {
-        create(
-            ...args: Parameters<ILockFactory["create"]>
-        ): Pick<ILock, "runOrFail">;
+        create(...args: Parameters<ILockFactory["create"]>): Pick<ILock, "runOrFail">;
     };
 };
 
@@ -45,9 +43,7 @@ export type CreateLockResolver<TAdapters extends string = string> = {
  * IMPORT_PATH: `"eridu-tech/lock/middlewares"`
  * @group Middlewares
  */
-export type WithLockSettings<
-    TParameters extends Array<unknown> = Array<unknown>,
-> = {
+export type WithLockSettings<TParameters extends Array<unknown> = Array<unknown>> = {
     /**
      *  A function that produces the lock key from the wrapped
      * function's arguments. The lock is acquired on this key, ensuring mutual
@@ -133,9 +129,7 @@ export type WithLockResolver<TAdapters extends string = string> = {
 export function withLockFactory<TAdapters extends string = string>(
     lockFactoryResolver: CreateLockResolver<TAdapters>,
 ): WithLock & WithLockResolver<TAdapters> {
-    const withLockResolver: WithLockResolver<TAdapters>["use"] = (
-        adapterName,
-    ) => {
+    const withLockResolver: WithLockResolver<TAdapters>["use"] = (adapterName) => {
         return (settings) => {
             const { key, lockId = () => v4(), ...rest } = settings;
             return ({ next, args }) => {
@@ -150,8 +144,7 @@ export function withLockFactory<TAdapters extends string = string>(
         };
     };
 
-    const middleware = withLockResolver() as WithLock &
-        WithLockResolver<TAdapters>;
+    const middleware = withLockResolver() as WithLock & WithLockResolver<TAdapters>;
     middleware.use = withLockResolver;
     return middleware;
 }

@@ -4,7 +4,7 @@
 import { TimeSpan } from "@/time-span/implementations/_module-exports.js";
 import { delay } from "@/utilities/_module-exports.js";
 
-import type { TestAPI, SuiteAPI, ExpectStatic, beforeEach } from "vitest";
+import type { TestAPI, SuiteAPI, ExpectStatic, beforeEach } from "vite-plus/test";
 
 import type {
     ISharedLockAdapter,
@@ -41,9 +41,7 @@ export type SharedLockAdapterTestSuiteSettings = {
  * IMPORT_PATH: `"eridu-tech/shared-lock/test-utilities"`
  * @group Utilities
  */
-export function sharedLockAdapterTestSuite(
-    settings: SharedLockAdapterTestSuiteSettings,
-): void {
+export function sharedLockAdapterTestSuite(settings: SharedLockAdapterTestSuiteSettings): void {
     const {
         expect,
         test,
@@ -68,11 +66,7 @@ export function sharedLockAdapterTestSuite(
                 const sharedLockId = "b";
                 const ttl = null;
 
-                const result = await adapter.acquireWriter(
-                    key,
-                    sharedLockId,
-                    ttl,
-                );
+                const result = await adapter.acquireWriter(key, sharedLockId, ttl);
 
                 expect(result).toBe(true);
             });
@@ -84,11 +78,7 @@ export function sharedLockAdapterTestSuite(
                 await adapter.acquireWriter(key, sharedLockId, ttl.toEndDate());
                 await delayWithBuffer(ttl);
 
-                const result = await adapter.acquireWriter(
-                    key,
-                    sharedLockId,
-                    null,
-                );
+                const result = await adapter.acquireWriter(key, sharedLockId, null);
                 expect(result).toBe(true);
             });
             test("Should return true when key is unexpireable and acquired by same shared-lock-id", async () => {
@@ -97,11 +87,7 @@ export function sharedLockAdapterTestSuite(
                 const ttl = null;
 
                 await adapter.acquireWriter(key, sharedLockId, ttl);
-                const result = await adapter.acquireWriter(
-                    key,
-                    sharedLockId,
-                    ttl,
-                );
+                const result = await adapter.acquireWriter(key, sharedLockId, ttl);
 
                 expect(result).toBe(true);
             });
@@ -111,11 +97,7 @@ export function sharedLockAdapterTestSuite(
                 const ttl = TimeSpan.fromMilliseconds(50);
                 const currentDate = new Date();
 
-                await adapter.acquireWriter(
-                    key,
-                    sharedLockId,
-                    ttl.toEndDate(currentDate),
-                );
+                await adapter.acquireWriter(key, sharedLockId, ttl.toEndDate(currentDate));
                 const result = await adapter.acquireWriter(
                     key,
                     sharedLockId,
@@ -131,11 +113,7 @@ export function sharedLockAdapterTestSuite(
 
                 await adapter.acquireWriter(key, sharedLockId1, ttl);
                 const sharedLockId2 = "c";
-                const result = await adapter.acquireWriter(
-                    key,
-                    sharedLockId2,
-                    ttl,
-                );
+                const result = await adapter.acquireWriter(key, sharedLockId2, ttl);
 
                 expect(result).toBe(false);
             });
@@ -145,11 +123,7 @@ export function sharedLockAdapterTestSuite(
                 const ttl = TimeSpan.fromMilliseconds(50);
                 const currentDate = new Date();
 
-                await adapter.acquireWriter(
-                    key,
-                    sharedLockId1,
-                    ttl.toEndDate(currentDate),
-                );
+                await adapter.acquireWriter(key, sharedLockId1, ttl.toEndDate(currentDate));
                 const sharedLockId2 = "c";
                 const result = await adapter.acquireWriter(
                     key,
@@ -237,11 +211,7 @@ export function sharedLockAdapterTestSuite(
                 const key = "a";
                 const sharedLockId1 = "b";
                 const ttl = TimeSpan.fromMilliseconds(50);
-                await adapter.acquireWriter(
-                    key,
-                    sharedLockId1,
-                    ttl.toEndDate(),
-                );
+                await adapter.acquireWriter(key, sharedLockId1, ttl.toEndDate());
 
                 const sharedLockId2 = "c";
                 const result = await adapter.releaseWriter(key, sharedLockId2);
@@ -252,11 +222,7 @@ export function sharedLockAdapterTestSuite(
                 const key = "a";
                 const sharedLockId1 = "b";
                 const ttl = TimeSpan.fromMilliseconds(50);
-                await adapter.acquireWriter(
-                    key,
-                    sharedLockId1,
-                    ttl.toEndDate(),
-                );
+                await adapter.acquireWriter(key, sharedLockId1, ttl.toEndDate());
                 await delayWithBuffer(ttl);
 
                 const sharedLockId2 = "c";
@@ -303,11 +269,7 @@ export function sharedLockAdapterTestSuite(
                 const sharedLockId2 = "c";
 
                 await adapter.releaseWriter(key, sharedLockId2);
-                const result = await adapter.acquireWriter(
-                    key,
-                    sharedLockId2,
-                    ttl,
-                );
+                const result = await adapter.acquireWriter(key, sharedLockId2, ttl);
 
                 expect(result).toBe(false);
             });
@@ -317,11 +279,7 @@ export function sharedLockAdapterTestSuite(
                 const ttl = TimeSpan.fromMilliseconds(50);
                 const currentDate = new Date();
 
-                await adapter.acquireWriter(
-                    key,
-                    sharedLockId1,
-                    ttl.toEndDate(currentDate),
-                );
+                await adapter.acquireWriter(key, sharedLockId1, ttl.toEndDate(currentDate));
 
                 const sharedLockId2 = "c";
                 await adapter.releaseWriter(key, sharedLockId2);
@@ -341,11 +299,7 @@ export function sharedLockAdapterTestSuite(
                 await adapter.releaseWriter(key, sharedLockId1);
 
                 const sharedLockId2 = "c";
-                const result = await adapter.acquireWriter(
-                    key,
-                    sharedLockId2,
-                    ttl,
-                );
+                const result = await adapter.acquireWriter(key, sharedLockId2, ttl);
 
                 expect(result).toBe(true);
             });
@@ -355,11 +309,7 @@ export function sharedLockAdapterTestSuite(
                 const ttl = TimeSpan.fromMilliseconds(50);
                 const currentDate = new Date();
 
-                await adapter.acquireWriter(
-                    key,
-                    sharedLockId1,
-                    ttl.toEndDate(currentDate),
-                );
+                await adapter.acquireWriter(key, sharedLockId1, ttl.toEndDate(currentDate));
                 await adapter.releaseWriter(key, sharedLockId1);
 
                 const sharedLockId2 = "c";
@@ -432,11 +382,7 @@ export function sharedLockAdapterTestSuite(
                 const sharedLockId = "b";
 
                 const newTtl = TimeSpan.fromMinutes(1);
-                const result = await adapter.refreshWriter(
-                    key,
-                    sharedLockId,
-                    newTtl.toEndDate(),
-                );
+                const result = await adapter.refreshWriter(key, sharedLockId, newTtl.toEndDate());
 
                 expect(result).toBe(false);
             });
@@ -448,11 +394,7 @@ export function sharedLockAdapterTestSuite(
 
                 const newTtl = TimeSpan.fromMinutes(1);
                 const sharedLockId2 = "c";
-                const result = await adapter.refreshWriter(
-                    key,
-                    sharedLockId2,
-                    newTtl.toEndDate(),
-                );
+                const result = await adapter.refreshWriter(key, sharedLockId2, newTtl.toEndDate());
 
                 expect(result).toBe(false);
             });
@@ -462,11 +404,7 @@ export function sharedLockAdapterTestSuite(
                 const ttl = TimeSpan.fromMilliseconds(50);
                 const currentDate = new Date();
 
-                await adapter.acquireWriter(
-                    key,
-                    sharedLockId1,
-                    ttl.toEndDate(currentDate),
-                );
+                await adapter.acquireWriter(key, sharedLockId1, ttl.toEndDate(currentDate));
 
                 const newTtl = TimeSpan.fromMinutes(1);
                 const sharedLockId2 = "c";
@@ -484,11 +422,7 @@ export function sharedLockAdapterTestSuite(
                 const ttl = TimeSpan.fromMilliseconds(50);
                 const currentDate = new Date();
 
-                await adapter.acquireWriter(
-                    key,
-                    sharedLockId1,
-                    ttl.toEndDate(currentDate),
-                );
+                await adapter.acquireWriter(key, sharedLockId1, ttl.toEndDate(currentDate));
                 await delayWithBuffer(ttl);
 
                 const newTtl = TimeSpan.fromMinutes(1);
@@ -507,11 +441,7 @@ export function sharedLockAdapterTestSuite(
                 const ttl = TimeSpan.fromMilliseconds(50);
                 const currentDate = new Date();
 
-                await adapter.acquireWriter(
-                    key,
-                    sharedLockId,
-                    ttl.toEndDate(currentDate),
-                );
+                await adapter.acquireWriter(key, sharedLockId, ttl.toEndDate(currentDate));
                 await delayWithBuffer(ttl);
 
                 const newTtl = TimeSpan.fromMinutes(1);
@@ -530,11 +460,7 @@ export function sharedLockAdapterTestSuite(
                 await adapter.acquireWriter(key, sharedLockId, ttl);
 
                 const newTtl = TimeSpan.fromMinutes(1);
-                const result = await adapter.refreshWriter(
-                    key,
-                    sharedLockId,
-                    newTtl.toEndDate(),
-                );
+                const result = await adapter.refreshWriter(key, sharedLockId, newTtl.toEndDate());
 
                 expect(result).toBe(false);
             });
@@ -544,11 +470,7 @@ export function sharedLockAdapterTestSuite(
                 const ttl = TimeSpan.fromMilliseconds(50);
                 const currentDate = new Date();
 
-                await adapter.acquireWriter(
-                    key,
-                    sharedLockId,
-                    ttl.toEndDate(currentDate),
-                );
+                await adapter.acquireWriter(key, sharedLockId, ttl.toEndDate(currentDate));
 
                 const newTtl = TimeSpan.fromMinutes(1);
                 const result = await adapter.refreshWriter(
@@ -566,18 +488,10 @@ export function sharedLockAdapterTestSuite(
                 await adapter.acquireWriter(key, sharedLockId1, ttl);
 
                 const newTtl = TimeSpan.fromMilliseconds(50);
-                await adapter.refreshWriter(
-                    key,
-                    sharedLockId1,
-                    newTtl.toEndDate(),
-                );
+                await adapter.refreshWriter(key, sharedLockId1, newTtl.toEndDate());
                 await delayWithBuffer(newTtl);
                 const sharedLockId2 = "2";
-                const result = await adapter.acquireWriter(
-                    key,
-                    sharedLockId2,
-                    ttl,
-                );
+                const result = await adapter.acquireWriter(key, sharedLockId2, ttl);
 
                 expect(result).toBe(false);
             });
@@ -587,18 +501,10 @@ export function sharedLockAdapterTestSuite(
                 const ttl = TimeSpan.fromMilliseconds(50);
                 const currentDate = new Date();
 
-                await adapter.acquireWriter(
-                    key,
-                    sharedLockId1,
-                    ttl.toEndDate(currentDate),
-                );
+                await adapter.acquireWriter(key, sharedLockId1, ttl.toEndDate(currentDate));
 
                 const newTtl = TimeSpan.fromMilliseconds(100);
-                await adapter.refreshWriter(
-                    key,
-                    sharedLockId1,
-                    newTtl.toEndDate(currentDate),
-                );
+                await adapter.refreshWriter(key, sharedLockId1, newTtl.toEndDate(currentDate));
                 await delayWithBuffer(newTtl.divide(2));
 
                 const sharedLockId2 = "c";
@@ -689,14 +595,9 @@ export function sharedLockAdapterTestSuite(
                 await adapter.acquireWriter(key, lockId1, originalExpiration);
 
                 const lockId2 = "c";
-                const newExpiration =
-                    TimeSpan.fromSeconds(10).toEndDate(currentDate);
+                const newExpiration = TimeSpan.fromSeconds(10).toEndDate(currentDate);
 
-                const result = await adapter.refreshWriter(
-                    key,
-                    lockId2,
-                    newExpiration,
-                );
+                const result = await adapter.refreshWriter(key, lockId2, newExpiration);
 
                 expect(result).toBe(false);
 
@@ -704,9 +605,7 @@ export function sharedLockAdapterTestSuite(
 
                 expect(state).not.toBeNull();
                 expect(state?.writer?.owner).toBe(lockId1);
-                expect(state?.writer?.expiration?.getTime()).toBe(
-                    originalExpiration.getTime(),
-                );
+                expect(state?.writer?.expiration?.getTime()).toBe(originalExpiration.getTime());
             });
         });
         describe("method: acquireReader", () => {
@@ -1050,10 +949,7 @@ export function sharedLockAdapterTestSuite(
                 });
 
                 const noneExistingKey = "c";
-                const result = await adapter.releaseReader(
-                    noneExistingKey,
-                    lockId,
-                );
+                const result = await adapter.releaseReader(noneExistingKey, lockId);
 
                 expect(result).toBe(false);
             });
@@ -1072,10 +968,7 @@ export function sharedLockAdapterTestSuite(
                 });
 
                 const noneExistingLockId = "2";
-                const result = await adapter.releaseReader(
-                    key,
-                    noneExistingLockId,
-                );
+                const result = await adapter.releaseReader(key, noneExistingLockId);
 
                 expect(result).toBe(false);
             });
@@ -1362,11 +1255,7 @@ export function sharedLockAdapterTestSuite(
                     limit,
                 });
                 const newTtl = TimeSpan.fromMilliseconds(100);
-                const result = await adapter.refreshReader(
-                    key,
-                    lockId,
-                    newTtl.toEndDate(),
-                );
+                const result = await adapter.refreshReader(key, lockId, newTtl.toEndDate());
 
                 expect(result).toBe(false);
             });
@@ -1457,11 +1346,7 @@ export function sharedLockAdapterTestSuite(
                 });
 
                 const newTtl = TimeSpan.fromMilliseconds(100);
-                await adapter.refreshReader(
-                    key,
-                    lockId2,
-                    newTtl.toEndDate(currentDate),
-                );
+                await adapter.refreshReader(key, lockId2, newTtl.toEndDate(currentDate));
                 await delayWithBuffer(newTtl.divide(2));
 
                 const lockId3 = "3";
@@ -1491,11 +1376,7 @@ export function sharedLockAdapterTestSuite(
                 await adapter.acquireWriter(key, lockId, ttl);
 
                 const newTtl = TimeSpan.fromSeconds(20);
-                const result = await adapter.refreshReader(
-                    key,
-                    lockId,
-                    newTtl.toEndDate(),
-                );
+                const result = await adapter.refreshReader(key, lockId, newTtl.toEndDate());
 
                 expect(result).toBe(false);
             });
@@ -1570,11 +1451,7 @@ export function sharedLockAdapterTestSuite(
                 await adapter.forceRelease(key);
 
                 const sharedLockId2 = "c";
-                const result = await adapter.acquireWriter(
-                    key,
-                    sharedLockId2,
-                    ttl,
-                );
+                const result = await adapter.acquireWriter(key, sharedLockId2, ttl);
                 expect(result).toBe(true);
             });
             test("Should return false when key is acquired as reader and shared-lock-slot is expired", async () => {
@@ -1766,11 +1643,7 @@ export function sharedLockAdapterTestSuite(
                     const key = "a";
                     const sharedLockId = "b";
                     const ttl = TimeSpan.fromMilliseconds(50);
-                    await adapter.acquireWriter(
-                        key,
-                        sharedLockId,
-                        ttl.toEndDate(),
-                    );
+                    await adapter.acquireWriter(key, sharedLockId, ttl.toEndDate());
                     await delayWithBuffer(ttl);
 
                     const sharedLockData = await adapter.getState(key);
@@ -1836,11 +1709,7 @@ export function sharedLockAdapterTestSuite(
                     const ttl = TimeSpan.fromMinutes(5);
                     const currentDate = new Date();
                     const expiration = ttl.toEndDate(currentDate);
-                    await adapter.acquireWriter(
-                        key,
-                        sharedLockId,
-                        ttl.toEndDate(currentDate),
-                    );
+                    await adapter.acquireWriter(key, sharedLockId, ttl.toEndDate(currentDate));
 
                     const state = await adapter.getState(key);
 
@@ -1875,9 +1744,7 @@ export function sharedLockAdapterTestSuite(
                         ...state,
                         reader: {
                             ...state?.reader,
-                            acquiredSlots: Object.fromEntries(
-                                state?.reader?.acquiredSlots ?? [],
-                            ),
+                            acquiredSlots: Object.fromEntries(state?.reader?.acquiredSlots ?? []),
                         },
                     }).toEqual({
                         writer: null,
@@ -2055,9 +1922,7 @@ export function sharedLockAdapterTestSuite(
                         ...state,
                         reader: {
                             ...state?.reader,
-                            acquiredSlots: Object.fromEntries(
-                                state?.reader?.acquiredSlots ?? [],
-                            ),
+                            acquiredSlots: Object.fromEntries(state?.reader?.acquiredSlots ?? []),
                         },
                     }).toEqual({
                         writer: null,
@@ -2090,9 +1955,7 @@ export function sharedLockAdapterTestSuite(
                         ...state,
                         reader: {
                             ...state?.reader,
-                            acquiredSlots: Object.fromEntries(
-                                state?.reader?.acquiredSlots ?? [],
-                            ),
+                            acquiredSlots: Object.fromEntries(state?.reader?.acquiredSlots ?? []),
                         },
                     }).toEqual({
                         writer: null,

@@ -1,14 +1,11 @@
-import { beforeEach, describe, expect, test, vi } from "vitest";
+import { beforeEach, describe, expect, test, vi } from "vite-plus/test";
 
 import { NoOpFileStorageAdapter } from "@/file-storage/implementations/adapters/no-op-file-storage-adapter/_module-exports.js";
 import { withFileStoragePrefix } from "@/file-storage/implementations/plugins/with-file-storage-prefix/with-file-storage-prefix.js";
 import { enhanceFactory } from "@/middleware/implementations/enhance-factory/enhance-factory.js";
 import { useFactory } from "@/middleware/implementations/use-factory/_module.js";
 import { withPluginFactory } from "@/middleware/implementations/with-plugin-factory/_module.js";
-import {
-    createFileAdapterContent,
-    createStream,
-} from "@/test-utilities/functions/_module.js";
+import { createFileAdapterContent, createStream } from "@/test-utilities/functions/_module.js";
 
 import type {
     ISignedFileStorageAdapter,
@@ -31,10 +28,7 @@ describe(
             test("Should prefix the key", async () => {
                 const spy = vi.spyOn(adapter, "getPublicUrl");
 
-                const enhanced = withPlugin(
-                    adapter,
-                    withFileStoragePrefix(prefix),
-                );
+                const enhanced = withPlugin(adapter, withFileStoragePrefix(prefix));
 
                 await enhanced.getPublicUrl("myKey");
 
@@ -47,10 +41,7 @@ describe(
             test("Should prefix the key", async () => {
                 const spy = vi.spyOn(adapter, "getSignedDownloadUrl");
 
-                const enhanced = withPlugin(
-                    adapter,
-                    withFileStoragePrefix(prefix),
-                );
+                const enhanced = withPlugin(adapter, withFileStoragePrefix(prefix));
 
                 await enhanced.getSignedDownloadUrl("myKey", {
                     expirationInSeconds: 3600,
@@ -59,9 +50,7 @@ describe(
                 });
 
                 expect(spy).toHaveBeenCalledExactlyOnceWith<
-                    Parameters<
-                        ISignedFileStorageAdapter["getSignedDownloadUrl"]
-                    >
+                    Parameters<ISignedFileStorageAdapter["getSignedDownloadUrl"]>
                 >(`${prefix}myKey`, {
                     expirationInSeconds: 3600,
                     contentType: null,
@@ -73,10 +62,7 @@ describe(
             test("Should prefix the key", async () => {
                 const spy = vi.spyOn(adapter, "getSignedUploadUrl");
 
-                const enhanced = withPlugin(
-                    adapter,
-                    withFileStoragePrefix(prefix),
-                );
+                const enhanced = withPlugin(adapter, withFileStoragePrefix(prefix));
 
                 await enhanced.getSignedUploadUrl("myKey", {
                     expirationInSeconds: 3600,
@@ -95,10 +81,7 @@ describe(
             test("Should prefix the key", async () => {
                 const spy = vi.spyOn(adapter, "exists");
 
-                const enhanced = withPlugin(
-                    adapter,
-                    withFileStoragePrefix(prefix),
-                );
+                const enhanced = withPlugin(adapter, withFileStoragePrefix(prefix));
 
                 await enhanced.exists("myKey");
 
@@ -111,10 +94,7 @@ describe(
             test("Should prefix the key", async () => {
                 const spy = vi.spyOn(adapter, "getStream");
 
-                const enhanced = withPlugin(
-                    adapter,
-                    withFileStoragePrefix(prefix),
-                );
+                const enhanced = withPlugin(adapter, withFileStoragePrefix(prefix));
 
                 await enhanced.getStream("myKey");
 
@@ -127,10 +107,7 @@ describe(
             test("Should prefix the key", async () => {
                 const spy = vi.spyOn(adapter, "getBytes");
 
-                const enhanced = withPlugin(
-                    adapter,
-                    withFileStoragePrefix(prefix),
-                );
+                const enhanced = withPlugin(adapter, withFileStoragePrefix(prefix));
 
                 await enhanced.getBytes("myKey");
 
@@ -143,10 +120,7 @@ describe(
             test("Should prefix the key", async () => {
                 const spy = vi.spyOn(adapter, "getMetaData");
 
-                const enhanced = withPlugin(
-                    adapter,
-                    withFileStoragePrefix(prefix),
-                );
+                const enhanced = withPlugin(adapter, withFileStoragePrefix(prefix));
 
                 await enhanced.getMetaData("myKey");
 
@@ -159,14 +133,13 @@ describe(
             test("Should prefix the key", async () => {
                 const spy = vi.spyOn(adapter, "put");
 
-                const content: WritableFileAdapterContent =
-                    createFileAdapterContent(new Uint8Array(), {
+                const content: WritableFileAdapterContent = createFileAdapterContent(
+                    new Uint8Array(),
+                    {
                         contentType: "text/plain",
-                    });
-                const enhanced = withPlugin(
-                    adapter,
-                    withFileStoragePrefix(prefix),
+                    },
                 );
+                const enhanced = withPlugin(adapter, withFileStoragePrefix(prefix));
 
                 await enhanced.put("myKey", content);
 
@@ -179,10 +152,7 @@ describe(
             test("Should prefix the key", async () => {
                 const spy = vi.spyOn(adapter, "putStream");
 
-                const enhanced = withPlugin(
-                    adapter,
-                    withFileStoragePrefix(prefix),
-                );
+                const enhanced = withPlugin(adapter, withFileStoragePrefix(prefix));
 
                 const stream3 = createStream();
                 await enhanced.putStream("myKey", {
@@ -212,10 +182,7 @@ describe(
             test("Should prefix the key", async () => {
                 const spy = vi.spyOn(adapter, "copy");
 
-                const enhanced = withPlugin(
-                    adapter,
-                    withFileStoragePrefix(prefix),
-                );
+                const enhanced = withPlugin(adapter, withFileStoragePrefix(prefix));
 
                 await enhanced.copy("sourceKey", "destKey");
 
@@ -228,10 +195,7 @@ describe(
             test("Should prefix the key", async () => {
                 const spy = vi.spyOn(adapter, "move");
 
-                const enhanced = withPlugin(
-                    adapter,
-                    withFileStoragePrefix(prefix),
-                );
+                const enhanced = withPlugin(adapter, withFileStoragePrefix(prefix));
 
                 await enhanced.move("sourceKey", "destKey");
 
@@ -244,10 +208,7 @@ describe(
             test("Should prefix the key", async () => {
                 const spy = vi.spyOn(adapter, "removeMany");
 
-                const enhanced = withPlugin(
-                    adapter,
-                    withFileStoragePrefix(prefix),
-                );
+                const enhanced = withPlugin(adapter, withFileStoragePrefix(prefix));
 
                 await enhanced.removeMany(["key1", "key2"]);
 
@@ -260,10 +221,7 @@ describe(
             test("Should prefix the key", async () => {
                 const spy = vi.spyOn(adapter, "removeByPrefix");
 
-                const enhanced = withPlugin(
-                    adapter,
-                    withFileStoragePrefix(prefix),
-                );
+                const enhanced = withPlugin(adapter, withFileStoragePrefix(prefix));
 
                 await enhanced.removeByPrefix("myKey");
 

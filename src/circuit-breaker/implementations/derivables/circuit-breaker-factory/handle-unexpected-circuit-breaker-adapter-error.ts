@@ -61,10 +61,7 @@ export function handleUnexpectedCircuitBreakerAdapterError(): PluginFn<ICircuitB
                 await next();
                 return;
             } catch (cause) {
-                throw UnableToTrackFailureCircuitBreakerError.create(
-                    key,
-                    cause,
-                );
+                throw UnableToTrackFailureCircuitBreakerError.create(key, cause);
             }
         });
         enhance(instance, "trackSuccess", async ({ args: [key], next }) => {
@@ -72,10 +69,7 @@ export function handleUnexpectedCircuitBreakerAdapterError(): PluginFn<ICircuitB
                 await next();
                 return;
             } catch (cause) {
-                throw UnableToTrackSuccessCircuitBreakerError.create(
-                    key,
-                    cause,
-                );
+                throw UnableToTrackSuccessCircuitBreakerError.create(key, cause);
             }
         });
         enhance(instance, "reset", async ({ args: [key], next }) => {

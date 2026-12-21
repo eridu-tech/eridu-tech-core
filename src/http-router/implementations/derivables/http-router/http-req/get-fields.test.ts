@@ -1,4 +1,4 @@
-import { describe, expect, test } from "vitest";
+import { describe, expect, test } from "vite-plus/test";
 import { z } from "zod";
 
 import { getFields } from "@/http-router/implementations/derivables/http-router/http-req/get-fields.js";
@@ -31,9 +31,7 @@ describe(
             const formData = new FormData();
             formData.set("name", "Ada");
 
-            expect(getFields(formData, z.object({ name: z.string() }))).toEqual(
-                { name: "Ada" },
-            );
+            expect(getFields(formData, z.object({ name: z.string() }))).toEqual({ name: "Ada" });
         });
 
         test("Should coerce the fields with the schema", () => {
@@ -55,18 +53,16 @@ describe(
             formData.set("name", "Ada");
             formData.set("extra", "x");
 
-            expect(getFields(formData, z.object({ name: z.string() }))).toEqual(
-                { name: "Ada" },
-            );
+            expect(getFields(formData, z.object({ name: z.string() }))).toEqual({ name: "Ada" });
         });
 
         test("Should throw ValidationError when validation fails", () => {
             const formData = new FormData();
             formData.set("name", "Ada");
 
-            expect(() =>
-                getFields(formData, z.object({ name: z.string().min(5) })),
-            ).toThrow(ValidationError);
+            expect(() => getFields(formData, z.object({ name: z.string().min(5) }))).toThrow(
+                ValidationError,
+            );
         });
     },
 );

@@ -67,9 +67,7 @@ export type ISemaphoreBase = {
      * @throws {UnableToAcquireSemaphoreError} If the semaphore adapter fails with an unexpected error while acquiring a slot
      * @throws {UnableToReleaseSemaphoreError} If the semaphore adapter fails with an unexpected error while releasing the slot after the function completes
      */
-    runOrFail<TValue = void>(
-        asyncInvocable: AsyncLazy<TValue>,
-    ): Promise<TValue>;
+    runOrFail<TValue = void>(asyncInvocable: AsyncLazy<TValue>): Promise<TValue>;
 
     /**
      * Executes an async iterable while holding a semaphore slot.

@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, test, vi } from "vitest";
+import { beforeEach, describe, expect, test, vi } from "vite-plus/test";
 
 import { NoOpExecutionContextAdapter } from "@/execution-context/implementations/adapters/no-op-execution-context-adapter/_module-exports.js";
 import { ExecutionContext } from "@/execution-context/implementations/derivables/_module-exports.js";
@@ -12,24 +12,18 @@ import { withTransactionFactory } from "@/transaction-context/implementations/mi
 describe(
     "function: withTransactionFactory",
     {
-        tags: [
-            "Memory",
-            "Middlewares",
-            "Implementations",
-            "TransactionContext",
-        ],
+        tags: ["Memory", "Middlewares", "Implementations", "TransactionContext"],
     },
     () => {
-        const transactionContextResolver =
-            new TransactionContextResolver<"memory">({
-                adapters: {
-                    memory: new NoOpTransactionAdapter<null, null>(null),
-                },
-                defaultAdapter: "memory",
-                executionContext: new ExecutionContext({
-                    adapter: new NoOpExecutionContextAdapter(),
-                }),
-            });
+        const transactionContextResolver = new TransactionContextResolver<"memory">({
+            adapters: {
+                memory: new NoOpTransactionAdapter<null, null>(null),
+            },
+            defaultAdapter: "memory",
+            executionContext: new ExecutionContext({
+                adapter: new NoOpExecutionContextAdapter(),
+            }),
+        });
         transactionContextResolver.init();
 
         beforeEach(() => {
@@ -40,9 +34,7 @@ describe(
         test("Should run wrapped function with REQUIRED propagation by default", async () => {
             const spy = vi.spyOn(TransactionContext.prototype, "run");
 
-            const withTransaction = withTransactionFactory(
-                transactionContextResolver,
-            );
+            const withTransaction = withTransactionFactory(transactionContextResolver);
 
             function fn(_value: string): Promise<void> {
                 return Promise.resolve();
@@ -57,9 +49,7 @@ describe(
         test("Should use the configured propagation", async () => {
             const spy = vi.spyOn(TransactionContext.prototype, "run");
 
-            const withTransaction = withTransactionFactory(
-                transactionContextResolver,
-            );
+            const withTransaction = withTransactionFactory(transactionContextResolver);
 
             async function fn(_value: string): Promise<void> {}
             await use(
@@ -75,22 +65,16 @@ describe(
             });
         });
         test("Should invoke the wrapped function when the transaction context runs the invocable", async () => {
-            const withTransaction = withTransactionFactory(
-                transactionContextResolver,
-            );
+            const withTransaction = withTransactionFactory(transactionContextResolver);
 
-            const fn = vi.fn((_value: string): Promise<void> =>
-                Promise.resolve(),
-            );
+            const fn = vi.fn((_value: string): Promise<void> => Promise.resolve());
 
             await use(fn, withTransaction())("value");
 
             expect(fn).toHaveBeenCalledExactlyOnceWith("value");
         });
         test("Should pass through the wrapped function's arguments and return value", async () => {
-            const withTransaction = withTransactionFactory(
-                transactionContextResolver,
-            );
+            const withTransaction = withTransactionFactory(transactionContextResolver);
 
             function fn(a: string, b: string): Promise<string> {
                 return Promise.resolve(`${a}-${b}`);
@@ -103,9 +87,7 @@ describe(
         test("Should select the adapter passed to use", async () => {
             const spy = vi.spyOn(transactionContextResolver, "use");
 
-            const withTransaction = withTransactionFactory(
-                transactionContextResolver,
-            );
+            const withTransaction = withTransactionFactory(transactionContextResolver);
 
             function fn(_value: string): Promise<void> {
                 return Promise.resolve();

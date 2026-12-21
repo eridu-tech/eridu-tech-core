@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, test, vi } from "vitest";
+import { beforeEach, describe, expect, test, vi } from "vite-plus/test";
 
 import { NoOpCircuitBreakerAdapter } from "@/circuit-breaker/implementations/adapters/no-op-circuit-breaker-adapter/no-op-circuit-breaker-adapter.js";
 import {
@@ -33,13 +33,12 @@ describe(
 
         describe("Method: use", () => {
             test("Should throw DefaultAdapterNotDefinedError when called without arguments and no default adapter is configured", () => {
-                const resolverWithoutDefaultAdapter =
-                    new CircuitBreakerFactoryResolver<Adapters>({
-                        adapters: {
-                            adapter1,
-                            adapter2,
-                        },
-                    });
+                const resolverWithoutDefaultAdapter = new CircuitBreakerFactoryResolver<Adapters>({
+                    adapters: {
+                        adapter1,
+                        adapter2,
+                    },
+                });
 
                 expect(() => {
                     resolverWithoutDefaultAdapter.use();
@@ -53,12 +52,8 @@ describe(
             });
 
             test("Should return the circuit breaker factory of the registered adapter when called with its name", () => {
-                expect(resolver.use("adapter1")).toBeInstanceOf(
-                    CircuitBreakerFactory,
-                );
-                expect(resolver.use("adapter2")).not.toBe(
-                    resolver.use("adapter1"),
-                );
+                expect(resolver.use("adapter1")).toBeInstanceOf(CircuitBreakerFactory);
+                expect(resolver.use("adapter2")).not.toBe(resolver.use("adapter1"));
             });
 
             test("Should call the default adapter when called without arguments", async () => {

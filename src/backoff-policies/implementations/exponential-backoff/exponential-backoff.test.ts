@@ -1,4 +1,4 @@
-import { describe, expect, test } from "vitest";
+import { describe, expect, test } from "vite-plus/test";
 
 import {
     exponentialBackoff,
@@ -158,17 +158,11 @@ describe("function: exponentialBackoff", { tags: ["Memory"] }, () => {
         });
 
         // 500 * 2^1 = 1000
-        expect(callInvocable(backoff, 1, undefined)[TO_MILLISECONDS]()).toBe(
-            1000,
-        );
+        expect(callInvocable(backoff, 1, undefined)[TO_MILLISECONDS]()).toBe(1000);
         // 500 * 2^2 = 2000
-        expect(callInvocable(backoff, 2, undefined)[TO_MILLISECONDS]()).toBe(
-            2000,
-        );
+        expect(callInvocable(backoff, 2, undefined)[TO_MILLISECONDS]()).toBe(2000);
         // 500 * 2^3 = 4000
-        expect(callInvocable(backoff, 3, undefined)[TO_MILLISECONDS]()).toBe(
-            4000,
-        );
+        expect(callInvocable(backoff, 3, undefined)[TO_MILLISECONDS]()).toBe(4000);
     });
 
     test("Should cap at maxDelay", () => {
@@ -180,9 +174,7 @@ describe("function: exponentialBackoff", { tags: ["Memory"] }, () => {
         });
 
         // 500 * 2^3 = 4000, capped at 3000
-        expect(callInvocable(backoff, 3, undefined)[TO_MILLISECONDS]()).toBe(
-            3000,
-        );
+        expect(callInvocable(backoff, 3, undefined)[TO_MILLISECONDS]()).toBe(3000);
     });
 
     test("Should apply jitter to the delay", () => {
@@ -195,8 +187,6 @@ describe("function: exponentialBackoff", { tags: ["Memory"] }, () => {
         });
 
         // attempt=1: 500 * 2^1 = 1000, jitter: (1 - 0.5 * 0.5) * 1000 = 750
-        expect(callInvocable(backoff, 1, undefined)[TO_MILLISECONDS]()).toBe(
-            750,
-        );
+        expect(callInvocable(backoff, 1, undefined)[TO_MILLISECONDS]()).toBe(750);
     });
 });

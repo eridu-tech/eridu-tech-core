@@ -1,4 +1,4 @@
-import { describe, expect, test } from "vitest";
+import { describe, expect, test } from "vite-plus/test";
 
 import { FixedWindowLimiter } from "@/rate-limiter/implementations/adapters/memory-rate-limiter-adapter/policies/fixed-window-limiter/fixed-window-limiter.js";
 import { TimeSpan } from "@/time-span/implementations/time-span.js";
@@ -53,9 +53,7 @@ describe(
 
                 const lastAttemptAt = new Date("2025-12-24");
                 const limit = 5;
-                const currentDate = window
-                    .addSeconds(30)
-                    .toEndDate(lastAttemptAt);
+                const currentDate = window.addSeconds(30).toEndDate(lastAttemptAt);
                 const result = limiter.shouldBlock(
                     {
                         attempt: limit,

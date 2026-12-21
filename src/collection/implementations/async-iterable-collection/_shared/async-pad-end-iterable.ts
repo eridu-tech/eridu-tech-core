@@ -8,15 +8,11 @@ import type { AsyncIterableValue } from "@/utilities/_module-exports.js";
 /**
  * @internal
  */
-export class AsyncPadEndIterable<TInput, TExtended> implements AsyncIterable<
-    TInput | TExtended
-> {
+export class AsyncPadEndIterable<TInput, TExtended> implements AsyncIterable<TInput | TExtended> {
     #collection: IAsyncCollection<TInput>;
     #maxLength: number;
     #fillItems: AsyncIterableValue<TExtended>;
-    #makeCollection: <TInput_>(
-        iterable: AsyncIterableValue<TInput_>,
-    ) => IAsyncCollection<TInput_>;
+    #makeCollection: <TInput_>(iterable: AsyncIterableValue<TInput_>) => IAsyncCollection<TInput_>;
 
     constructor(
         collection: IAsyncCollection<TInput>,
@@ -37,15 +33,14 @@ export class AsyncPadEndIterable<TInput, TExtended> implements AsyncIterable<
         const fillSize = await fillCollections.size();
         const size = await this.#collection.size();
         const repeat = Math.floor((this.#maxLength - size) / fillSize);
-        let resultCollection: IAsyncCollection<TInput | TExtended> =
-            this.#makeCollection<TInput | TExtended>([]);
+        let resultCollection: IAsyncCollection<TInput | TExtended> = this.#makeCollection<
+            TInput | TExtended
+        >([]);
         for (let index = 0; index < repeat; index++) {
             resultCollection = resultCollection.append(fillCollections);
         }
         const restAmount = this.#maxLength - (repeat * fillSize + size);
-        resultCollection = resultCollection.append(
-            fillCollections.slice(0, restAmount),
-        );
+        resultCollection = resultCollection.append(fillCollections.slice(0, restAmount));
         resultCollection = resultCollection.prepend(this.#collection);
         yield* resultCollection;
     }

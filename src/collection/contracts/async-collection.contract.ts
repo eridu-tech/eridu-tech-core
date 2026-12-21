@@ -18,17 +18,14 @@ import type {
     EnsureMap,
 } from "@/collection/contracts/_shared/_module.js";
 import type {
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    // oxlint-disable-next-line @typescript-eslint/no-unused-vars
     ItemNotFoundCollectionError,
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    // oxlint-disable-next-line @typescript-eslint/no-unused-vars
     MultipleItemsFoundCollectionError,
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    // oxlint-disable-next-line @typescript-eslint/no-unused-vars
     EmptyCollectionError,
 } from "@/collection/contracts/collection.errors.js";
-import type {
-    AsyncLazyable,
-    AsyncIterableValue,
-} from "@/utilities/_module-exports.js";
+import type { AsyncLazyable, AsyncIterableValue } from "@/utilities/_module-exports.js";
 
 /**
  * Collapses 1 layer of nested array, iterable, async iterable, or async-collection types into their element type.
@@ -55,9 +52,7 @@ export type AsyncCollapse<TValue> = TValue extends string
  * IMPORT_PATH: `"eridu-tech/collection/contracts"`
  * @group Contracts
  */
-export interface IAsyncCollection<
-    TInput = unknown,
-> extends AsyncIterable<TInput> {
+export interface IAsyncCollection<TInput = unknown> extends AsyncIterable<TInput> {
     /**
      * The `toIterator` method converts the collection to a new iterator.
      */
@@ -89,9 +84,7 @@ export interface IAsyncCollection<
      * The `validate` method filters all items that matches the `schema` and transforms them afterwards.
      * The `schema` can be any [standard schema](https://standardschema.dev/) compliant object.
      */
-    validate<TOutput>(
-        schema: StandardSchemaV1<TInput, TOutput>,
-    ): IAsyncCollection<TOutput>;
+    validate<TOutput>(schema: StandardSchemaV1<TInput, TOutput>): IAsyncCollection<TOutput>;
 
     /**
      * The `reject` method filters the collection using `predicateFn`, keeping only those items that not pass `predicateFn`.
@@ -112,12 +105,10 @@ export interface IAsyncCollection<
      * The `reduce` method executes ` reduceFn ` function on each item of the array, passing in the return value from the calculation on the preceding item.
      * The final result of running the reducer across all items of the array is a single value.
      */
+    reduce(reduceFn: AsyncReduce<TInput, IAsyncCollection<TInput>, TInput>): Promise<TInput>;
     reduce(
         reduceFn: AsyncReduce<TInput, IAsyncCollection<TInput>, TInput>,
-    ): Promise<TInput>;
-    reduce(
-        reduceFn: AsyncReduce<TInput, IAsyncCollection<TInput>, TInput>,
-        // eslint-disable-next-line @typescript-eslint/unified-signatures
+        // oxlint-disable-next-line @typescript-eslint/unified-signatures
         initialValue: TInput,
     ): Promise<TInput>;
     reduce<TOutput>(
@@ -148,11 +139,7 @@ export interface IAsyncCollection<
      * The `change` method changes only the items that passes `predicateFn` using `mapFn`.
      */
     change<TFilterOutput extends TInput, TMapOutput>(
-        predicateFn: AsyncPredicate<
-            TInput,
-            IAsyncCollection<TInput>,
-            TFilterOutput
-        >,
+        predicateFn: AsyncPredicate<TInput, IAsyncCollection<TInput>, TFilterOutput>,
         mapFn: AsyncMap<TFilterOutput, IAsyncCollection<TInput>, TMapOutput>,
     ): IAsyncCollection<TInput | TFilterOutput | TMapOutput>;
 
@@ -227,9 +214,7 @@ export interface IAsyncCollection<
      * The `percentage` method may be used to quickly determine the percentage of items in the collection that pass `predicateFn`.
      * @throws {EmptyCollectionError}
      */
-    percentage(
-        predicateFn: AsyncPredicate<TInput, IAsyncCollection<TInput>>,
-    ): Promise<number>;
+    percentage(predicateFn: AsyncPredicate<TInput, IAsyncCollection<TInput>>): Promise<number>;
 
     /**
      * The `some` method determines whether at least one item in the collection matches `predicateFn`.
@@ -288,20 +273,14 @@ export interface IAsyncCollection<
      */
     when<TExtended = TInput>(
         condition: boolean,
-        callback: AsyncModifier<
-            IAsyncCollection<TInput>,
-            IAsyncCollection<TExtended>
-        >,
+        callback: AsyncModifier<IAsyncCollection<TInput>, IAsyncCollection<TExtended>>,
     ): IAsyncCollection<TInput | TExtended>;
 
     /**
      * The `whenEmpty` method will execute `callback` when the collection is empty.
      */
     whenEmpty<TExtended = TInput>(
-        callback: AsyncModifier<
-            IAsyncCollection<TInput>,
-            IAsyncCollection<TExtended>
-        >,
+        callback: AsyncModifier<IAsyncCollection<TInput>, IAsyncCollection<TExtended>>,
     ): IAsyncCollection<TInput | TExtended>;
 
     /**
@@ -309,20 +288,14 @@ export interface IAsyncCollection<
      */
     whenNot<TExtended = TInput>(
         condition: boolean,
-        callback: AsyncModifier<
-            IAsyncCollection<TInput>,
-            IAsyncCollection<TExtended>
-        >,
+        callback: AsyncModifier<IAsyncCollection<TInput>, IAsyncCollection<TExtended>>,
     ): IAsyncCollection<TInput | TExtended>;
 
     /**
      * The `whenNotEmpty` method will execute `callback` when the collection is not empty.
      */
     whenNotEmpty<TExtended = TInput>(
-        callback: AsyncModifier<
-            IAsyncCollection<TInput>,
-            IAsyncCollection<TExtended>
-        >,
+        callback: AsyncModifier<IAsyncCollection<TInput>, IAsyncCollection<TExtended>>,
     ): IAsyncCollection<TInput | TExtended>;
 
     /**
@@ -367,10 +340,7 @@ export interface IAsyncCollection<
     /**
      * The `sliding` method returns a new collection of chunks representing a "sliding window" view of the items in the collection.
      */
-    sliding(
-        chunkSize: number,
-        step?: number,
-    ): IAsyncCollection<IAsyncCollection<TInput>>;
+    sliding(chunkSize: number, step?: number): IAsyncCollection<IAsyncCollection<TInput>>;
 
     /**
      * The `groupBy` method groups the collection's items by ` selectFn `.
@@ -475,9 +445,7 @@ export interface IAsyncCollection<
      * The `zip` method merges together the values of `iterable` with the values of the collection at their corresponding index.
      * The returned collection has size of the shortest collection.
      */
-    zip<TExtended>(
-        iterable: AsyncIterableValue<TExtended>,
-    ): IAsyncCollection<[TInput, TExtended]>;
+    zip<TExtended>(iterable: AsyncIterableValue<TExtended>): IAsyncCollection<[TInput, TExtended]>;
 
     /**
      * The `sort` method sorts the collection. You can provide a `comparator` function.
@@ -555,9 +523,7 @@ export interface IAsyncCollection<
      * The `before` method returns the item that comes before the first item that matches `predicateFn`.
      * If the `predicateFn` does not match or matches the first item then null is returned.
      */
-    before(
-        predicateFn: AsyncPredicate<TInput, IAsyncCollection<TInput>>,
-    ): Promise<TInput | null>;
+    before(predicateFn: AsyncPredicate<TInput, IAsyncCollection<TInput>>): Promise<TInput | null>;
 
     /**
      * The `beforeOr` method returns the item that comes before the first item that matches `predicateFn`.
@@ -575,17 +541,13 @@ export interface IAsyncCollection<
      * If the collection is empty or the `predicateFn` does not match or matches the first item then an error is thrown.
      * @throws {ItemNotFoundCollectionError}
      */
-    beforeOrFail(
-        predicateFn: AsyncPredicate<TInput, IAsyncCollection<TInput>>,
-    ): Promise<TInput>;
+    beforeOrFail(predicateFn: AsyncPredicate<TInput, IAsyncCollection<TInput>>): Promise<TInput>;
 
     /**
      * The `after` method returns the item that comes after the first item that matches `predicateFn`.
      * If the collection is empty or the `predicateFn` does not match or matches the last item then null is returned.
      */
-    after(
-        predicateFn: AsyncPredicate<TInput, IAsyncCollection<TInput>>,
-    ): Promise<TInput | null>;
+    after(predicateFn: AsyncPredicate<TInput, IAsyncCollection<TInput>>): Promise<TInput | null>;
 
     /**
      * The `afterOr` method returns the item that comes after the first item that matches `predicateFn`.
@@ -603,9 +565,7 @@ export interface IAsyncCollection<
      * If the collection is empty or the `predicateFn` does not match or matches the last item then an error is thrown.
      * @throws {ItemNotFoundCollectionError}
      */
-    afterOrFail(
-        predicateFn: AsyncPredicate<TInput, IAsyncCollection<TInput>>,
-    ): Promise<TInput>;
+    afterOrFail(predicateFn: AsyncPredicate<TInput, IAsyncCollection<TInput>>): Promise<TInput>;
 
     /**
      * The `sole` method returns the first item in the collection that passes `predicateFn`, but only if `predicateFn` matches exactly one item.
@@ -625,9 +585,7 @@ export interface IAsyncCollection<
     /**
      * The `count` method returns the total number of items in the collection that passes `predicateFn`.
      */
-    count(
-        predicateFn: AsyncPredicate<TInput, IAsyncCollection<TInput>>,
-    ): Promise<number>;
+    count(predicateFn: AsyncPredicate<TInput, IAsyncCollection<TInput>>): Promise<number>;
 
     /**
      * The `size` returns the size of the collection.
@@ -647,23 +605,17 @@ export interface IAsyncCollection<
     /**
      * The `searchFirst` return the index of the first item that matches `predicateFn`.
      */
-    searchFirst(
-        predicateFn: AsyncPredicate<TInput, IAsyncCollection<TInput>>,
-    ): Promise<number>;
+    searchFirst(predicateFn: AsyncPredicate<TInput, IAsyncCollection<TInput>>): Promise<number>;
 
     /**
      * The `searchLast` return the index of the last item that matches `predicateFn`.
      */
-    searchLast(
-        predicateFn: AsyncPredicate<TInput, IAsyncCollection<TInput>>,
-    ): Promise<number>;
+    searchLast(predicateFn: AsyncPredicate<TInput, IAsyncCollection<TInput>>): Promise<number>;
 
     /**
      * The `forEach` method iterates through all items in the collection.
      */
-    forEach(
-        callback: AsyncForEach<TInput, IAsyncCollection<TInput>>,
-    ): Promise<void>;
+    forEach(callback: AsyncForEach<TInput, IAsyncCollection<TInput>>): Promise<void>;
 
     /**
      * The `toArray` method converts the collection to a new {@link Array | `Array`}.

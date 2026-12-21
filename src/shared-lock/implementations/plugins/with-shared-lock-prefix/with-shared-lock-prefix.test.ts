@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, test, vi } from "vitest";
+import { beforeEach, describe, expect, test, vi } from "vite-plus/test";
 
 import { enhanceFactory } from "@/middleware/implementations/enhance-factory/enhance-factory.js";
 import { useFactory } from "@/middleware/implementations/use-factory/_module.js";
@@ -26,10 +26,7 @@ describe(
             test("Should prefix the key", async () => {
                 const spy = vi.spyOn(adapter, "forceRelease");
 
-                const enhanced = withPlugin(
-                    adapter,
-                    withSharedLockPrefix(prefix),
-                );
+                const enhanced = withPlugin(adapter, withSharedLockPrefix(prefix));
 
                 await enhanced.forceRelease("myKey");
 
@@ -43,10 +40,7 @@ describe(
             test("Should prefix the key", async () => {
                 const spy = vi.spyOn(adapter, "getState");
 
-                const enhanced = withPlugin(
-                    adapter,
-                    withSharedLockPrefix(prefix),
-                );
+                const enhanced = withPlugin(adapter, withSharedLockPrefix(prefix));
 
                 await enhanced.getState("myKey");
 
@@ -60,10 +54,7 @@ describe(
             test("Should prefix the key", async () => {
                 const spy = vi.spyOn(adapter, "acquireWriter");
 
-                const enhanced = withPlugin(
-                    adapter,
-                    withSharedLockPrefix(prefix),
-                );
+                const enhanced = withPlugin(adapter, withSharedLockPrefix(prefix));
 
                 await enhanced.acquireWriter("myKey", "lockId", currentDate);
 
@@ -77,10 +68,7 @@ describe(
             test("Should prefix the key", async () => {
                 const spy = vi.spyOn(adapter, "refreshWriter");
 
-                const enhanced = withPlugin(
-                    adapter,
-                    withSharedLockPrefix(prefix),
-                );
+                const enhanced = withPlugin(adapter, withSharedLockPrefix(prefix));
 
                 await enhanced.refreshWriter("myKey", "lockId", currentDate);
 
@@ -94,10 +82,7 @@ describe(
             test("Should prefix the key", async () => {
                 const spy = vi.spyOn(adapter, "releaseWriter");
 
-                const enhanced = withPlugin(
-                    adapter,
-                    withSharedLockPrefix(prefix),
-                );
+                const enhanced = withPlugin(adapter, withSharedLockPrefix(prefix));
 
                 await enhanced.releaseWriter("myKey", "lockId");
 
@@ -111,10 +96,7 @@ describe(
             test("Should prefix the key", async () => {
                 const spy = vi.spyOn(adapter, "acquireReader");
 
-                const enhanced = withPlugin(
-                    adapter,
-                    withSharedLockPrefix(prefix),
-                );
+                const enhanced = withPlugin(adapter, withSharedLockPrefix(prefix));
 
                 await enhanced.acquireReader({
                     key: "myKey",
@@ -138,10 +120,7 @@ describe(
             test("Should prefix the key", async () => {
                 const spy = vi.spyOn(adapter, "refreshReader");
 
-                const enhanced = withPlugin(
-                    adapter,
-                    withSharedLockPrefix(prefix),
-                );
+                const enhanced = withPlugin(adapter, withSharedLockPrefix(prefix));
 
                 await enhanced.refreshReader("myKey", "lockId", currentDate);
 
@@ -155,10 +134,7 @@ describe(
             test("Should prefix the key", async () => {
                 const spy = vi.spyOn(adapter, "releaseReader");
 
-                const enhanced = withPlugin(
-                    adapter,
-                    withSharedLockPrefix(prefix),
-                );
+                const enhanced = withPlugin(adapter, withSharedLockPrefix(prefix));
 
                 await enhanced.releaseReader("myKey", "lockId");
 

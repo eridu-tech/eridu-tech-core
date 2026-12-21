@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, test, vi } from "vitest";
+import { beforeEach, describe, expect, test, vi } from "vite-plus/test";
 
 import { NoOpFileStorageAdapter } from "@/file-storage/implementations/adapters/no-op-file-storage-adapter/_module-exports.js";
 import { withFileStorageInferContentTypeOnRead } from "@/file-storage/implementations/plugins/with-file-storage-infer-content-type-on-read/with-file-storage-infer-content-type-on-read.js";
@@ -34,10 +34,7 @@ describe(
                     .spyOn(adapter, "getMetaData")
                     .mockResolvedValue({ ...metadata, contentType: null });
 
-                const enhanced = withPlugin(
-                    adapter,
-                    withFileStorageInferContentTypeOnRead(),
-                );
+                const enhanced = withPlugin(adapter, withFileStorageInferContentTypeOnRead());
 
                 const result = await enhanced.getMetaData("folder/file.txt");
 
@@ -54,14 +51,9 @@ describe(
                     .spyOn(adapter, "getMetaData")
                     .mockResolvedValue({ ...metadata, contentType: null });
 
-                const enhanced = withPlugin(
-                    adapter,
-                    withFileStorageInferContentTypeOnRead(),
-                );
+                const enhanced = withPlugin(adapter, withFileStorageInferContentTypeOnRead());
 
-                const result = await enhanced.getMetaData(
-                    "folder/file.unknownExtension",
-                );
+                const result = await enhanced.getMetaData("folder/file.unknownExtension");
 
                 expect(spy).toHaveBeenCalledExactlyOnceWith<
                     Parameters<ISignedFileStorageAdapter["getMetaData"]>
@@ -72,14 +64,9 @@ describe(
                 });
             });
             test("Should keep the metadata content type when it is not null", async () => {
-                const spy = vi
-                    .spyOn(adapter, "getMetaData")
-                    .mockResolvedValue(metadata);
+                const spy = vi.spyOn(adapter, "getMetaData").mockResolvedValue(metadata);
 
-                const enhanced = withPlugin(
-                    adapter,
-                    withFileStorageInferContentTypeOnRead(),
-                );
+                const enhanced = withPlugin(adapter, withFileStorageInferContentTypeOnRead());
 
                 const result = await enhanced.getMetaData("folder/file.txt");
 
@@ -89,14 +76,9 @@ describe(
                 expect(result).toEqual(metadata);
             });
             test("Should return null when the adapter returns null", async () => {
-                const spy = vi
-                    .spyOn(adapter, "getMetaData")
-                    .mockResolvedValue(null);
+                const spy = vi.spyOn(adapter, "getMetaData").mockResolvedValue(null);
 
-                const enhanced = withPlugin(
-                    adapter,
-                    withFileStorageInferContentTypeOnRead(),
-                );
+                const enhanced = withPlugin(adapter, withFileStorageInferContentTypeOnRead());
 
                 const result = await enhanced.getMetaData("folder/file.txt");
 

@@ -9,10 +9,9 @@ import type { ContextToken } from "@/execution-context/contracts/_module-exports
  *
  * @internal
  */
-export class ToContextTokenEntriesIterable<
-    TKey extends ContextToken,
-    TValue,
-> implements Iterable<[symbol, [TKey, TValue]]> {
+export class ToContextTokenEntriesIterable<TKey extends ContextToken, TValue> implements Iterable<
+    [symbol, [TKey, TValue]]
+> {
     readonly #iterable: Iterable<[TKey, TValue]>;
 
     constructor(iterable: Iterable<[TKey, TValue]>) {

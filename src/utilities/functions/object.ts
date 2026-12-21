@@ -21,7 +21,7 @@ export function objectSize<TObject extends object>(object: TObject): number {
  */
 export function isObjectEmpty<TObject extends object>(obj: TObject): boolean {
     for (const key in obj) {
-        // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
+        // oxlint-disable-next-line @typescript-eslint/no-unsafe-assignment
         const value = obj[key];
         if (value !== undefined) {
             return false;
@@ -33,9 +33,7 @@ export function isObjectEmpty<TObject extends object>(obj: TObject): boolean {
 /**
  * @internal
  */
-export function removeUndefinedProperties<TObject extends object>(
-    object: TObject,
-): TObject {
+export function removeUndefinedProperties<TObject extends object>(object: TObject): TObject {
     return Object.fromEntries(
         Object.entries(object).filter(([_key, value]) => value !== undefined),
     ) as TObject;

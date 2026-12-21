@@ -1,4 +1,4 @@
-import { describe, expect, test } from "vitest";
+import { describe, expect, test } from "vite-plus/test";
 
 import { putCookie } from "@/http-router/implementations/derivables/http-router/http-res/put-cookie.js";
 
@@ -11,9 +11,7 @@ describe(
 
             putCookie(headers, "session", "abc123");
 
-            expect(headers.getSetCookie()).toEqual([
-                "session=abc123; SameSite=Lax",
-            ]);
+            expect(headers.getSetCookie()).toEqual(["session=abc123; SameSite=Lax"]);
         });
 
         test("Should replace the matching cookie", () => {

@@ -49,9 +49,7 @@ export type ICircuitBreaker = ICircuitBreakerStateMethods & {
      * @throws {UnableToTrackFailureCircuitBreakerError} If the circuit breaker adapter fails with an unexpected error while tracking a failure
      * @throws {UnableToTrackSuccessCircuitBreakerError} If the circuit breaker adapter fails with an unexpected error while tracking a success
      */
-    runOrFail<TValue = void>(
-        asyncInvocable: AsyncLazy<TValue>,
-    ): Promise<TValue>;
+    runOrFail<TValue = void>(asyncInvocable: AsyncLazy<TValue>): Promise<TValue>;
 
     /**
      * Manually transitions the circuit breaker to ISOLATED state.

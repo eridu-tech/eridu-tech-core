@@ -1,4 +1,4 @@
-import { describe, expect, test } from "vitest";
+import { describe, expect, test } from "vite-plus/test";
 
 import { withoutCookies } from "@/http-router/implementations/derivables/http-router/http-res/without-cookies.js";
 
@@ -50,10 +50,7 @@ describe(
 
             withoutCookies(headers, "token");
 
-            expect(headers.getSetCookie()).toEqual([
-                "session=abc123",
-                "theme=dark",
-            ]);
+            expect(headers.getSetCookie()).toEqual(["session=abc123", "theme=dark"]);
         });
 
         test("Should throw TypeError when the name is not a string", () => {

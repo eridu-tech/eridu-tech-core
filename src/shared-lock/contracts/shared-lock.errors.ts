@@ -11,10 +11,7 @@ import type { InferInstance } from "@/utilities/_module-exports.js";
  * @group Errors
  */
 export class LimitReachedReaderSemaphoreError extends Error {
-    static create(
-        key: string,
-        cause?: unknown,
-    ): LimitReachedReaderSemaphoreError {
+    static create(key: string, cause?: unknown): LimitReachedReaderSemaphoreError {
         return new LimitReachedReaderSemaphoreError(
             key,
             `Key "${key}" has reached the limit`,
@@ -44,11 +41,7 @@ export class LimitReachedReaderSemaphoreError extends Error {
  * @group Errors
  */
 export class FailedRefreshReaderSemaphoreError extends Error {
-    static create(
-        key: string,
-        slotId: string,
-        cause?: unknown,
-    ): FailedRefreshReaderSemaphoreError {
+    static create(key: string, slotId: string, cause?: unknown): FailedRefreshReaderSemaphoreError {
         return new FailedRefreshReaderSemaphoreError(
             key,
             slotId,
@@ -80,11 +73,7 @@ export class FailedRefreshReaderSemaphoreError extends Error {
  * @group Errors
  */
 export class FailedReleaseReaderSemaphoreError extends Error {
-    static create(
-        key: string,
-        slotId: string,
-        cause?: unknown,
-    ): FailedReleaseReaderSemaphoreError {
+    static create(key: string, slotId: string, cause?: unknown): FailedReleaseReaderSemaphoreError {
         return new FailedReleaseReaderSemaphoreError(
             key,
             slotId,
@@ -117,10 +106,7 @@ export class FailedReleaseReaderSemaphoreError extends Error {
  * @group Errors
  */
 export class UnableToAcquireReaderSemaphoreError extends Error {
-    static create(
-        key: string,
-        cause?: unknown,
-    ): UnableToAcquireReaderSemaphoreError {
+    static create(key: string, cause?: unknown): UnableToAcquireReaderSemaphoreError {
         return new UnableToAcquireReaderSemaphoreError(
             key,
             `Unable to acquire reader slot of key "${key}"`,
@@ -273,9 +259,7 @@ export type AllReaderSemaphoreErrors = InferInstance<
  * IMPORT_PATH: `"eridu-tech/shared-lock/contracts"`
  * @group Errors
  */
-export function isReaderSemaphoreError(
-    value: unknown,
-): value is AllReaderSemaphoreErrors {
+export function isReaderSemaphoreError(value: unknown): value is AllReaderSemaphoreErrors {
     for (const errorClass of Object.values(READER_SEMAPHORE_ERRORS)) {
         if (value instanceof errorClass) {
             return true;
@@ -292,11 +276,7 @@ export function isReaderSemaphoreError(
  */
 export class FailedAcquireWriterLockError extends Error {
     static create(key: string, cause?: unknown): FailedAcquireWriterLockError {
-        return new FailedAcquireWriterLockError(
-            key,
-            `Key "${key}" already acquired`,
-            cause,
-        );
+        return new FailedAcquireWriterLockError(key, `Key "${key}" already acquired`, cause);
     }
 
     /**
@@ -321,11 +301,7 @@ export class FailedAcquireWriterLockError extends Error {
  * @group Errors
  */
 export class FailedReleaseWriterLockError extends Error {
-    static create(
-        key: string,
-        lockId: string,
-        cause?: unknown,
-    ): FailedReleaseWriterLockError {
+    static create(key: string, lockId: string, cause?: unknown): FailedReleaseWriterLockError {
         return new FailedReleaseWriterLockError(
             key,
             lockId,
@@ -357,11 +333,7 @@ export class FailedReleaseWriterLockError extends Error {
  * @group Errors
  */
 export class FailedRefreshWriterLockError extends Error {
-    static create(
-        key: string,
-        lockId: string,
-        cause?: unknown,
-    ): FailedRefreshWriterLockError {
+    static create(key: string, lockId: string, cause?: unknown): FailedRefreshWriterLockError {
         return new FailedRefreshWriterLockError(
             key,
             lockId,
@@ -394,11 +366,7 @@ export class FailedRefreshWriterLockError extends Error {
  * @group Errors
  */
 export class UnableToAcquireWriterLockError extends Error {
-    static create(
-        key: string,
-        lockId: string,
-        cause?: unknown,
-    ): UnableToAcquireWriterLockError {
+    static create(key: string, lockId: string, cause?: unknown): UnableToAcquireWriterLockError {
         return new UnableToAcquireWriterLockError(
             key,
             lockId,
@@ -431,11 +399,7 @@ export class UnableToAcquireWriterLockError extends Error {
  * @group Errors
  */
 export class UnableToReleaseWriterLockError extends Error {
-    static create(
-        key: string,
-        lockId: string,
-        cause?: unknown,
-    ): UnableToReleaseWriterLockError {
+    static create(key: string, lockId: string, cause?: unknown): UnableToReleaseWriterLockError {
         return new UnableToReleaseWriterLockError(
             key,
             lockId,
@@ -468,11 +432,7 @@ export class UnableToReleaseWriterLockError extends Error {
  * @group Errors
  */
 export class UnableToRefreshWriterLockError extends Error {
-    static create(
-        key: string,
-        lockId: string,
-        cause?: unknown,
-    ): UnableToRefreshWriterLockError {
+    static create(key: string, lockId: string, cause?: unknown): UnableToRefreshWriterLockError {
         return new UnableToRefreshWriterLockError(
             key,
             lockId,
@@ -519,9 +479,7 @@ export type AllUnableWriterLockErrors = InferInstance<
  * IMPORT_PATH: `"eridu-tech/shared-lock/contracts"`
  * @group Errors
  */
-export function isUnableToWriterLockError(
-    value: unknown,
-): value is AllUnableWriterLockErrors {
+export function isUnableToWriterLockError(value: unknown): value is AllUnableWriterLockErrors {
     for (const errorClass of Object.values(UNABLE_WRITER_LOCK_ERRORS)) {
         if (value instanceof errorClass) {
             return true;
@@ -553,9 +511,7 @@ export type AllWriterLockErrors = InferInstance<
  * IMPORT_PATH: `"eridu-tech/shared-lock/contracts"`
  * @group Errors
  */
-export function isWriterLockError(
-    value: unknown,
-): value is AllWriterLockErrors {
+export function isWriterLockError(value: unknown): value is AllWriterLockErrors {
     for (const errorClass of Object.values(WRITER_LOCK_ERRORS)) {
         if (value instanceof errorClass) {
             return true;
@@ -572,10 +528,7 @@ export function isWriterLockError(
  * @group Errors
  */
 export class UnableToForceReleaseSharedLockError extends Error {
-    static create(
-        key: string,
-        cause?: unknown,
-    ): UnableToForceReleaseSharedLockError {
+    static create(key: string, cause?: unknown): UnableToForceReleaseSharedLockError {
         return new UnableToForceReleaseSharedLockError(
             key,
             `Unable to force release shared lock on key "${key}"`,
@@ -606,10 +559,7 @@ export class UnableToForceReleaseSharedLockError extends Error {
  * @group Errors
  */
 export class UnableToGetStateSharedLockError extends Error {
-    static create(
-        key: string,
-        cause?: unknown,
-    ): UnableToGetStateSharedLockError {
+    static create(key: string, cause?: unknown): UnableToGetStateSharedLockError {
         return new UnableToGetStateSharedLockError(
             key,
             `Unable to get state of shared lock with key "${key}"`,
@@ -655,9 +605,7 @@ export type AllUnableSharedLockErrors = InferInstance<
  * IMPORT_PATH: `"eridu-tech/shared-lock/contracts"`
  * @group Errors
  */
-export function isUnableToSharedLockError(
-    value: unknown,
-): value is AllUnableSharedLockErrors {
+export function isUnableToSharedLockError(value: unknown): value is AllUnableSharedLockErrors {
     return (
         isUnableToReaderSemaphoreError(value) ||
         isUnableToWriterLockError(value) ||
@@ -688,9 +636,7 @@ export type AllSharedLockErrors = InferInstance<
  * IMPORT_PATH: `"eridu-tech/shared-lock/contracts"`
  * @group Errors
  */
-export function isSharedLockError(
-    value: unknown,
-): value is AllSharedLockErrors {
+export function isSharedLockError(value: unknown): value is AllSharedLockErrors {
     return (
         isReaderSemaphoreError(value) ||
         isWriterLockError(value) ||

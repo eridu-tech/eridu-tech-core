@@ -13,12 +13,8 @@ export function createIsTimeSpanEqualityTester(buffer: ITimeSpan) {
         if (!(b instanceof TimeSpan)) {
             return;
         }
-        const upperBound = a.addTimeSpan(
-            TimeSpan.fromTimeSpan(buffer).divide(2),
-        );
-        const lowerBound = a.subtractTimeSpan(
-            TimeSpan.fromTimeSpan(buffer).divide(2),
-        );
+        const upperBound = a.addTimeSpan(TimeSpan.fromTimeSpan(buffer).divide(2));
+        const lowerBound = a.subtractTimeSpan(TimeSpan.fromTimeSpan(buffer).divide(2));
         return b.gte(lowerBound) || b.lte(upperBound);
     };
 }

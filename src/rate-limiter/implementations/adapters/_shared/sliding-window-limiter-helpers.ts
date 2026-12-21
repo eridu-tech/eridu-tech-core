@@ -19,10 +19,8 @@ import type {
 export function resolveSlidingWindowLimiterSettings(
     settings: SlidingWindowLimiterSettings,
 ): Required<SlidingWindowLimiterSettings> {
-    const {
-        window = TimeSpan.fromSeconds(1),
-        margin = TimeSpan.fromTimeSpan(window).divide(4),
-    } = settings;
+    const { window = TimeSpan.fromSeconds(1), margin = TimeSpan.fromTimeSpan(window).divide(4) } =
+        settings;
 
     return {
         window,
@@ -56,10 +54,7 @@ export function serializeSlidingWindowLimiterSettings(
  *
  * @internal
  */
-export function resolveSlidingWindowStart(
-    currentDate: Date,
-    window: number,
-): number {
+export function resolveSlidingWindowStart(currentDate: Date, window: number): number {
     return Math.floor(currentDate.getTime() / window) * window;
 }
 
@@ -81,8 +76,7 @@ export function resolveSlidingWindowAttempts(
     const percentageInCurrentWindow = (currentDate.getTime() % window) / window;
     const currentAttempt = metrics[currentWindow] ?? 0;
     const previousAttempt = Math.floor(
-        (1 - percentageInCurrentWindow) *
-            (metrics[currentWindow - window] ?? 0),
+        (1 - percentageInCurrentWindow) * (metrics[currentWindow - window] ?? 0),
     );
     return currentAttempt + previousAttempt;
 }
@@ -102,11 +96,7 @@ export function resolveSlidingWindowAdapterState(
     if (state.type === RATE_LIMITER_STATE.ALLOWED) {
         return {
             success: true,
-            attempt: resolveSlidingWindowAttempts(
-                state.metrics,
-                currentDate,
-                window,
-            ),
+            attempt: resolveSlidingWindowAttempts(state.metrics, currentDate, window),
             resetTime: expiration,
         };
     }

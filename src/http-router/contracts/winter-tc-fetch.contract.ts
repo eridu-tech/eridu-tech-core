@@ -1,10 +1,7 @@
 /**
  * @module HttpRouter
  */
-import type {
-    IInvocableObject,
-    InvocableFn,
-} from "@/utilities/_module-exports.js";
+import type { IInvocableObject, InvocableFn } from "@/utilities/_module-exports.js";
 
 /**
  * A function that handles an HTTP request using the WinterTC fetch signature.
@@ -17,10 +14,7 @@ import type {
  * IMPORT_PATH: `"eridu-tech/http-router/contracts"`
  * @group Contracts
  */
-export type WinterTcRequestHandler = InvocableFn<
-    [request: Request],
-    Promise<Response>
->;
+export type WinterTcRequestHandler = InvocableFn<[request: Request], Promise<Response>>;
 
 /**
  * A function-based WinterTC middleware.
@@ -67,8 +61,7 @@ export type IWinterTcMiddlewareObject = IInvocableObject<
  * IMPORT_PATH: `"eridu-tech/http-router/contracts"`
  * @group Contracts
  */
-export type WinterTcMiddleware =
-    WinterTcMiddlewareFn | IWinterTcMiddlewareObject;
+export type WinterTcMiddleware = WinterTcMiddlewareFn | IWinterTcMiddlewareObject;
 
 /**
  * Defines a WinterTC middleware function.
@@ -83,9 +76,7 @@ export type WinterTcMiddleware =
  * IMPORT_PATH: `"eridu-tech/http-router/contracts"`
  * @group Contracts
  */
-export function defineWinterTcMiddleware(
-    handler: WinterTcMiddlewareFn,
-): WinterTcMiddlewareFn {
+export function defineWinterTcMiddleware(handler: WinterTcMiddlewareFn): WinterTcMiddlewareFn {
     return handler;
 }
 

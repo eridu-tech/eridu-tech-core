@@ -106,9 +106,7 @@ export type MiddlewareFn<
 export function defineMiddleware<
     TParameters extends Array<unknown> = Array<unknown>,
     TReturn = unknown,
->(
-    middleware: MiddlewareFn<TParameters, TReturn>,
-): MiddlewareFn<TParameters, TReturn> {
+>(middleware: MiddlewareFn<TParameters, TReturn>): MiddlewareFn<TParameters, TReturn> {
     return middleware;
 }
 
@@ -126,10 +124,7 @@ export function defineMiddleware<
  * IMPORT_PATH: `eridu-tech/middleware/contracts`
  * @group Contracts
  */
-export type Middleware<
-    TParameters extends Array<unknown> = Array<unknown>,
-    TReturn = unknown,
-> =
+export type Middleware<TParameters extends Array<unknown> = Array<unknown>, TReturn = unknown> =
     | MiddlewareFn<TParameters, TReturn>
     | IMiddlewareObject<TParameters, TReturn>;
 
@@ -168,11 +163,6 @@ export type Use = {
      * @returns A function that takes an invocable and returns its wrapped version
      */
     <TParameters extends Array<unknown>, TReturn>(
-        middlewares: OneOrMore<
-            Middleware<NoInfer<TParameters>, NoInfer<TReturn>>
-        >,
-    ): InvocableFn<
-        [invocable: Invocable<TParameters, TReturn>],
-        InvocableFn<TParameters, TReturn>
-    >;
+        middlewares: OneOrMore<Middleware<NoInfer<TParameters>, NoInfer<TReturn>>>,
+    ): InvocableFn<[invocable: Invocable<TParameters, TReturn>], InvocableFn<TParameters, TReturn>>;
 };

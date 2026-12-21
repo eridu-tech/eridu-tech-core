@@ -1,13 +1,6 @@
 import { PostgreSqlContainer } from "@testcontainers/postgresql";
 import { Client } from "pg";
-import {
-    afterAll,
-    beforeAll,
-    beforeEach,
-    describe,
-    expect,
-    test,
-} from "vitest";
+import { afterAll, beforeAll, beforeEach, describe, expect, test } from "vite-plus/test";
 
 import { diToken } from "@/di/contracts/_module-exports.js";
 import { EagerContainerAdapter } from "@/di/implementations/adapters/eager-container-adapter/_module-exports.js";
@@ -35,9 +28,7 @@ describe(
         let container: Container;
 
         beforeAll(async () => {
-            startedContainer = await new PostgreSqlContainer(
-                "postgres:17.5",
-            ).start();
+            startedContainer = await new PostgreSqlContainer("postgres:17.5").start();
             client = new Client({
                 host: startedContainer.getHost(),
                 port: startedContainer.getPort(),
@@ -70,10 +61,8 @@ describe(
                     label: "serde",
                     value: new SuperJsonSerde(),
                 });
-                const executionContextToken =
-                    diToken<IExecutionContext>("executionContext");
-                const transactionContextToken =
-                    diToken<ITransactionHooks>("transactionContext");
+                const executionContextToken = diToken<IExecutionContext>("executionContext");
+                const transactionContextToken = diToken<ITransactionHooks>("transactionContext");
                 const { postgresEventBus } = container.registerProvider(
                     postgresEventBusProvider({
                         client: clientToken,

@@ -35,10 +35,7 @@ export function resolveOneOrMore<TType>(value: OneOrMore<TType>): Array<TType> {
 /**
  * @internal
  */
-export function resolveOneOrMoreStr(
-    name: OneOrMore<string>,
-    joinStr = "/",
-): string {
+export function resolveOneOrMoreStr(name: OneOrMore<string>, joinStr = "/"): string {
     if (typeof name === "string") {
         return name;
     }

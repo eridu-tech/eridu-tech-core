@@ -3,13 +3,13 @@
  */
 
 import {
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    // oxlint-disable-next-line @typescript-eslint/no-unused-vars
     NotFoundFileHttpError,
 } from "@/http-router/contracts/http.errors.js";
 
 import type { IHttpFileCollection } from "@/http-router/contracts/http-file-collection.contract.js";
 import type {
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    // oxlint-disable-next-line @typescript-eslint/no-unused-vars
     IHttpReq,
 } from "@/http-router/contracts/http-req.contract.js";
 

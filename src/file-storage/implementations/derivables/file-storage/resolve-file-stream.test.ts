@@ -1,4 +1,4 @@
-import { describe, expect, test } from "vitest";
+import { describe, expect, test } from "vite-plus/test";
 
 import { AsyncIterableCollection } from "@/collection/implementations/_module-exports.js";
 import { ResolveFileStream } from "@/file-storage/implementations/derivables/file-storage/resolve-file-stream.js";
@@ -121,9 +121,7 @@ describe(
         test("Should convert BigUint64Array to Uint8Array", async () => {
             const input: AsyncIterable<BigUint64Array> = {
                 async *[Symbol.asyncIterator](): AsyncIterator<BigUint64Array> {
-                    yield Promise.resolve(
-                        new BigUint64Array([0x0102030405060708n]),
-                    );
+                    yield Promise.resolve(new BigUint64Array([0x0102030405060708n]));
                     throw new Error("Function not implemented.");
                 },
             };
@@ -142,9 +140,7 @@ describe(
             const result = await new AsyncIterableCollection(
                 new ResolveFileStream(input),
             ).firstOrFail();
-            expect(Array.from(result)).toEqual([
-                255, 255, 255, 255, 255, 255, 255, 255,
-            ]);
+            expect(Array.from(result)).toEqual([255, 255, 255, 255, 255, 255, 255, 255]);
         });
         test("Should convert Float32Array to Uint8Array", async () => {
             const input: AsyncIterable<Float32Array> = {

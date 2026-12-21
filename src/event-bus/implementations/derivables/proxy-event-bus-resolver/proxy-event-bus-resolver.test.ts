@@ -1,6 +1,6 @@
-import { EventEmitter } from "node:events";
+import { EventEmitter } from "eventemitter3";
 
-import { beforeEach, describe, expect, test, vi } from "vitest";
+import { beforeEach, describe, expect, test, vi } from "vite-plus/test";
 import { z } from "zod";
 
 import { LateRegistrationDiError } from "@/di/contracts/_module-exports.js";
@@ -12,7 +12,7 @@ import { EventBusResolver } from "@/event-bus/implementations/derivables/event-b
 import { ProxyEventBusResolver } from "@/event-bus/implementations/derivables/proxy-event-bus-resolver/proxy-event-bus-resolver.js";
 import { ValidationError } from "@/utilities/_module-exports.js";
 
-import type { Mock } from "vitest";
+import type { Mock } from "vite-plus/test";
 
 import type { DiToken } from "@/di/contracts/_module-exports.js";
 import type { IEventBusAdapter } from "@/event-bus/contracts/_module-exports.js";
@@ -72,12 +72,9 @@ describe(
                     return container.resolveOrFail(resolverToken);
                 },
                 onAfterInit: (listener) => {
-                    container.onAfterInit(
-                        { resolver: resolverToken },
-                        async () => {
-                            await listener();
-                        },
-                    );
+                    container.onAfterInit({ resolver: resolverToken }, async () => {
+                        await listener();
+                    });
                 },
             });
         });
@@ -88,10 +85,7 @@ describe(
             const event = { userId: "user-1" };
             await eventBus.use().dispatch(userCreatedToken, event);
 
-            expect(dispatch1).toHaveBeenCalledExactlyOnceWith(
-                "userCreated",
-                event,
-            );
+            expect(dispatch1).toHaveBeenCalledExactlyOnceWith("userCreated", event);
             expect(dispatch2).not.toHaveBeenCalled();
         });
         test("Adapter 1:", async () => {
@@ -100,10 +94,7 @@ describe(
             const event = { userId: "user-1" };
             await eventBus.use("adapter1").dispatch(userCreatedToken, event);
 
-            expect(dispatch1).toHaveBeenCalledExactlyOnceWith(
-                "userCreated",
-                event,
-            );
+            expect(dispatch1).toHaveBeenCalledExactlyOnceWith("userCreated", event);
             expect(dispatch2).not.toHaveBeenCalled();
         });
         test("Adapter 2:", async () => {
@@ -112,10 +103,7 @@ describe(
             const event = { userId: "user-2" };
             await eventBus.use("adapter2").dispatch(userCreatedToken, event);
 
-            expect(dispatch2).toHaveBeenCalledExactlyOnceWith(
-                "userCreated",
-                event,
-            );
+            expect(dispatch2).toHaveBeenCalledExactlyOnceWith("userCreated", event);
             expect(dispatch1).not.toHaveBeenCalled();
         });
         test("Registers listeners before the application starts:", async () => {
@@ -138,9 +126,9 @@ describe(
         test("Throws when registering a listener after the application starts:", async () => {
             await container.init();
 
-            await expect(
-                eventBus.addListener(userCreatedToken, () => {}),
-            ).rejects.toThrow(LateRegistrationDiError);
+            await expect(eventBus.addListener(userCreatedToken, () => {})).rejects.toThrow(
+                LateRegistrationDiError,
+            );
         });
         test("Validates dispatched events using the token schema:", async () => {
             const schemaToken = {
@@ -149,9 +137,9 @@ describe(
             };
             await container.init();
 
-            await expect(
-                eventBus.use().dispatch(schemaToken, { userId: "a" }),
-            ).rejects.toThrow(ValidationError);
+            await expect(eventBus.use().dispatch(schemaToken, { userId: "a" })).rejects.toThrow(
+                ValidationError,
+            );
         });
     },
 );

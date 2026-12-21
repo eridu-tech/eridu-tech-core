@@ -5,7 +5,7 @@
 import { UnexpectedError } from "@/utilities/_module-exports.js";
 
 import type {
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    // oxlint-disable-next-line @typescript-eslint/no-unused-vars
     ISharedLockFactory,
     ISharedLockAdapter,
     ISharedLockAdapterState,
@@ -13,10 +13,7 @@ import type {
     IWriterLockAdapterState,
     IReaderSemaphoreAdapterState,
 } from "@/shared-lock/contracts/_module-exports.js";
-import type {
-    IAsyncDeinitizable,
-    IAsyncPrunable,
-} from "@/utilities/_module-exports.js";
+import type { IAsyncDeinitizable, IAsyncPrunable } from "@/utilities/_module-exports.js";
 
 /**
  * IMPORT_PATH: `"eridu-tech/shared-lock/memory-shared-lock-adapter"`
@@ -64,9 +61,7 @@ export class MemorySharedLockAdapter
         this.#map = map;
     }
 
-    #getWriter(
-        key: string,
-    ): MemorySharedWriterLockEntryData | "not-found" | "reader-active" {
+    #getWriter(key: string): MemorySharedWriterLockEntryData | "not-found" | "reader-active" {
         const sharedLockEntry = this.#map.get(key);
         if (sharedLockEntry === undefined) {
             return "not-found";
@@ -96,9 +91,7 @@ export class MemorySharedLockAdapter
         return expiration !== null && expiration <= new Date();
     }
 
-    static #removeExpiredSlots(
-        sharedLock: MemorySharedReaderSemaphoreEntryData,
-    ): void {
+    static #removeExpiredSlots(sharedLock: MemorySharedReaderSemaphoreEntryData): void {
         for (const [key, slot] of sharedLock.slots) {
             if (!MemorySharedLockAdapter.#isSlotExpired(slot)) {
                 continue;
@@ -107,9 +100,7 @@ export class MemorySharedLockAdapter
         }
     }
 
-    #getReader(
-        key: string,
-    ): MemorySharedReaderSemaphoreEntryData | "not-found" | "writer-active" {
+    #getReader(key: string): MemorySharedReaderSemaphoreEntryData | "not-found" | "writer-active" {
         const sharedLock = this.#map.get(key);
         if (sharedLock === undefined) {
             return "not-found";
@@ -151,11 +142,7 @@ export class MemorySharedLockAdapter
         return Promise.resolve();
     }
 
-    acquireWriter(
-        key: string,
-        lockId: string,
-        ttl: Date | null,
-    ): Promise<boolean> {
+    acquireWriter(key: string, lockId: string, ttl: Date | null): Promise<boolean> {
         const lockEntry = this.#getWriter(key);
         if (lockEntry === "reader-active") {
             return Promise.resolve(false);
@@ -236,10 +223,7 @@ export class MemorySharedLockAdapter
 
     releaseReader(key: string, slotId: string): Promise<boolean> {
         const semaphoreEntry = this.#getReader(key);
-        if (
-            semaphoreEntry === "not-found" ||
-            semaphoreEntry === "writer-active"
-        ) {
+        if (semaphoreEntry === "not-found" || semaphoreEntry === "writer-active") {
             return Promise.resolve(false);
         }
 
@@ -259,10 +243,7 @@ export class MemorySharedLockAdapter
 
     refreshReader(key: string, slotId: string, ttl: Date): Promise<boolean> {
         const semaphoreEntry = this.#getReader(key);
-        if (
-            semaphoreEntry === "not-found" ||
-            semaphoreEntry === "writer-active"
-        ) {
+        if (semaphoreEntry === "not-found" || semaphoreEntry === "writer-active") {
             return Promise.resolve(false);
         }
         const expiratoin = semaphoreEntry.slots.get(slotId);
@@ -281,8 +262,7 @@ export class MemorySharedLockAdapter
     forceRelease(key: string): Promise<boolean> {
         const reader = this.#getReader(key);
         const writer = this.#getWriter(key);
-        const hasSharedLock =
-            typeof reader !== "string" || typeof writer !== "string";
+        const hasSharedLock = typeof reader !== "string" || typeof writer !== "string";
         this.#map.delete(key);
 
         return Promise.resolve(hasSharedLock);
@@ -301,10 +281,7 @@ export class MemorySharedLockAdapter
 
     #getReaderState(key: string): IReaderSemaphoreAdapterState | null {
         const semaphoreEntry = this.#getReader(key);
-        if (
-            semaphoreEntry === "not-found" ||
-            semaphoreEntry === "writer-active"
-        ) {
+        if (semaphoreEntry === "not-found" || semaphoreEntry === "writer-active") {
             return null;
         }
         if (semaphoreEntry.slots.size === 0) {

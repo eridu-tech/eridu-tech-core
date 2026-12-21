@@ -3,7 +3,7 @@
  */
 
 import { MultipartParseError } from "@remix-run/multipart-parser/future";
-import { beforeEach, describe, expect, test } from "vitest";
+import { beforeEach, describe, expect, test } from "vite-plus/test";
 
 import { AlsExecutionContextAdapter } from "@/execution-context/implementations/adapters/als-execution-context-adapter/_module-exports.js";
 import { ExecutionContext } from "@/execution-context/implementations/derivables/_module-exports.js";
@@ -39,9 +39,7 @@ describe(
                     adapter: new AlsExecutionContextAdapter(),
                 }),
                 middlewares: withTempFileStorage({
-                    adapter: new ToTempFileStorageAdapter(
-                        new MemoryFileStorageAdapter(map),
-                    ),
+                    adapter: new ToTempFileStorageAdapter(new MemoryFileStorageAdapter(map)),
                     createFileId: () => {
                         nextId += 1;
                         return `file-${String(nextId)}`;
@@ -101,14 +99,12 @@ describe(
                 url: "/upload",
                 method: ["POST"],
                 handler: async ({ req }) => {
-                    // eslint-disable-next-line @typescript-eslint/no-deprecated -- the middleware replaces the multipart body parser
+                    // oxlint-disable-next-line @typescript-eslint/no-deprecated -- the middleware replaces the multipart body parser
                     const formData = await req.webReq.formData();
                     return HttpRes.json({
-                        isParsedRequest:
-                            req.webReq instanceof ParsedMultipartRequest,
+                        isParsedRequest: req.webReq instanceof ParsedMultipartRequest,
                         isRequest: req.webReq instanceof Request,
-                        isParsedFormData:
-                            formData instanceof ParsedMultipartFormData,
+                        isParsedFormData: formData instanceof ParsedMultipartFormData,
                         isFormData: formData instanceof FormData,
                         entries: [...formData.entries()],
                     });
@@ -143,9 +139,7 @@ describe(
                 url: "/upload",
                 method: ["POST"],
                 handler: async ({ req }) => {
-                    const file = (await req.files())
-                        .get("upload")
-                        ?.firstOrFail();
+                    const file = (await req.files()).get("upload")?.firstOrFail();
                     return HttpRes.json({
                         contentType: file?.contentType,
                         text: await file?.asText(),
@@ -173,9 +167,7 @@ describe(
                 text: "hello",
             });
             expect([...map.keys()]).toEqual(["file-1_upload_hello.txt"]);
-            expect(
-                map.get("file-1_upload_hello.txt")?.metadata.contentType,
-            ).toBe("text/plain");
+            expect(map.get("file-1_upload_hello.txt")?.metadata.contentType).toBe("text/plain");
         });
 
         test("Should collect multiple files under the same field as an array", async () => {
@@ -185,21 +177,13 @@ describe(
                 handler: async ({ req }) => {
                     const formData = await req.formData();
                     const docs = formData["docs"] as Array<IHttpFile>;
-                    return HttpRes.json(
-                        await Promise.all(docs.map((doc) => doc.asText())),
-                    );
+                    return HttpRes.json(await Promise.all(docs.map((doc) => doc.asText())));
                 },
             });
 
             const formData = new FormData();
-            formData.append(
-                "docs",
-                new File(["a"], "a.txt", { type: "text/plain" }),
-            );
-            formData.append(
-                "docs",
-                new File(["b"], "b.txt", { type: "text/plain" }),
-            );
+            formData.append("docs", new File(["a"], "a.txt", { type: "text/plain" }));
+            formData.append("docs", new File(["b"], "b.txt", { type: "text/plain" }));
             const request = new Request("https://example.com/upload", {
                 method: "POST",
                 body: formData,
@@ -209,10 +193,7 @@ describe(
 
             expect(response.status).toBe(200);
             await expect(response.json()).resolves.toEqual(["a", "b"]);
-            expect([...map.keys()]).toEqual([
-                "file-1_docs_a.txt",
-                "file-2_docs_b.txt",
-            ]);
+            expect([...map.keys()]).toEqual(["file-1_docs_a.txt", "file-2_docs_b.txt"]);
         });
 
         test("Should convert multipartSettings FileSize values into parser byte limits", async () => {
@@ -222,9 +203,7 @@ describe(
                     adapter: new AlsExecutionContextAdapter(),
                 }),
                 middlewares: withTempFileStorage({
-                    adapter: new ToTempFileStorageAdapter(
-                        new MemoryFileStorageAdapter(map),
-                    ),
+                    adapter: new ToTempFileStorageAdapter(new MemoryFileStorageAdapter(map)),
                     multipartSettings: { maxFileSize: FileSize.fromBytes(4) },
                 }),
             });
@@ -259,9 +238,7 @@ describe(
                     adapter: new AlsExecutionContextAdapter(),
                 }),
                 middlewares: withTempFileStorage({
-                    adapter: new ToTempFileStorageAdapter(
-                        new MemoryFileStorageAdapter(map),
-                    ),
+                    adapter: new ToTempFileStorageAdapter(new MemoryFileStorageAdapter(map)),
                     multipartSettings: { maxParts: 1 },
                 }),
             });
@@ -292,10 +269,7 @@ describe(
             });
 
             const formData = new FormData();
-            formData.append(
-                "upload",
-                new File([new Uint8Array(2_000_001)], "big.bin"),
-            );
+            formData.append("upload", new File([new Uint8Array(2_000_001)], "big.bin"));
             const request = new Request("https://example.com/upload", {
                 method: "POST",
                 body: formData,
@@ -342,8 +316,7 @@ describe(
                 new Request("https://example.com/upload", {
                     method: "POST",
                     headers: {
-                        "content-type":
-                            "multipart/form-data; boundary=test-boundary",
+                        "content-type": "multipart/form-data; boundary=test-boundary",
                     },
                     body: "not a multipart body",
                 }),
@@ -370,9 +343,7 @@ describe(
                         }
                     },
                     withTempFileStorage({
-                        adapter: new ToTempFileStorageAdapter(
-                            new MemoryFileStorageAdapter(map),
-                        ),
+                        adapter: new ToTempFileStorageAdapter(new MemoryFileStorageAdapter(map)),
                     }),
                 ],
             });
@@ -386,8 +357,7 @@ describe(
                 new Request("https://example.com/upload", {
                     method: "POST",
                     headers: {
-                        "content-type":
-                            "multipart/form-data; boundary=test-boundary",
+                        "content-type": "multipart/form-data; boundary=test-boundary",
                     },
                     body: "not a multipart body",
                 }),
@@ -396,9 +366,7 @@ describe(
             expect(errors).toHaveLength(1);
             const [error] = errors;
             expect(error).toBeInstanceOf(MultipartParsingHttpError);
-            expect((error as MultipartParsingHttpError).cause).toBeInstanceOf(
-                MultipartParseError,
-            );
+            expect((error as MultipartParsingHttpError).cause).toBeInstanceOf(MultipartParseError);
         });
     },
 );

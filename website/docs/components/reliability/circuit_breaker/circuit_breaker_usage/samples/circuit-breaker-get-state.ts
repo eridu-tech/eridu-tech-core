@@ -10,9 +10,7 @@ if (state === CIRCUIT_BREAKER_STATE.OPEN) {
     console.log("The service is down or degraded and you need to wait");
 }
 if (state === CIRCUIT_BREAKER_STATE.HALF_OPEN) {
-    console.log(
-        "Proping to check if the server is up and running or down / degraded",
-    );
+    console.log("Proping to check if the server is up and running or down / degraded");
 }
 if (state === CIRCUIT_BREAKER_STATE.ISOLATED) {
     console.log("The service is held in open state manually until reseted");

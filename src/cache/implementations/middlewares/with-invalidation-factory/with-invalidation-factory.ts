@@ -55,10 +55,7 @@ export type WithInvalidationSettings<
      * () => true
      * ```
      */
-    shouldInvalidate?: Invocable<
-        [args: TParameters, returnValue: TReturn],
-        boolean
-    >;
+    shouldInvalidate?: Invocable<[args: TParameters, returnValue: TReturn], boolean>;
 };
 
 /**
@@ -106,21 +103,18 @@ export type WithInvalidationResolver<TAdapters extends string = string> = {
 export function withInvalidationFactory<TAdapters extends string = string>(
     cacheResolver: RemoveCacheResolver<TAdapters>,
 ): WithInvalidation & WithInvalidationResolver<TAdapters> {
-    const withInvalidationResolver: WithInvalidationResolver<TAdapters>["use"] =
-        (adapterName) => {
-            return (settings) => {
-                const { key, shouldInvalidate = () => true } = settings;
-                return async ({ next, args }) => {
-                    const value = await next();
-                    if (callInvocable(shouldInvalidate, args, value)) {
-                        await cacheResolver
-                            .use(adapterName)
-                            .removeMany(callInvocable(key, args));
-                    }
-                    return value;
-                };
+    const withInvalidationResolver: WithInvalidationResolver<TAdapters>["use"] = (adapterName) => {
+        return (settings) => {
+            const { key, shouldInvalidate = () => true } = settings;
+            return async ({ next, args }) => {
+                const value = await next();
+                if (callInvocable(shouldInvalidate, args, value)) {
+                    await cacheResolver.use(adapterName).removeMany(callInvocable(key, args));
+                }
+                return value;
             };
         };
+    };
 
     const middleware = withInvalidationResolver() as WithInvalidation &
         WithInvalidationResolver<TAdapters>;

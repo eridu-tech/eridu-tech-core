@@ -24,9 +24,7 @@ import type { PluginFn } from "@/middleware/contracts/_module-exports.js";
  * IMPORT_PATH: `"eridu-tech/file-storage/plugins"`
  * @group Plugins
  */
-export function withFileStorageLogging(
-    log: ILog,
-): PluginFn<IFileStorageAdapter> {
+export function withFileStorageLogging(log: ILog): PluginFn<IFileStorageAdapter> {
     return ({ enhance, instance, className: adapterName }) => {
         enhance(instance, "copy", [
             async ({ args: [source, destination], next }) => {

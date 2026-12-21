@@ -26,8 +26,7 @@ export const RATE_LIMITER_STATE = {
  * IMPORT_PATH: `"eridu-tech/rate-limiter/contracts"`
  * @group Contracts
  */
-export type RateLimiterStateLiterals =
-    (typeof RATE_LIMITER_STATE)[keyof typeof RATE_LIMITER_STATE];
+export type RateLimiterStateLiterals = (typeof RATE_LIMITER_STATE)[keyof typeof RATE_LIMITER_STATE];
 
 /**
  * A rate limiter with no stored state, e.g. before the first attempt or after expiry.
@@ -115,4 +114,6 @@ export type RateLimiterBlockedState = {
  * @group Contracts
  */
 export type RateLimiterState =
-    RateLimiterExpiredState | RateLimiterBlockedState | RateLimiterAllowedState;
+    | RateLimiterExpiredState
+    | RateLimiterBlockedState
+    | RateLimiterAllowedState;

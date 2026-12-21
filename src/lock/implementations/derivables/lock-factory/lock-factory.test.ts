@@ -1,11 +1,8 @@
 import Sqlite from "better-sqlite3";
 import { Kysely, SqliteDialect } from "kysely";
-import { beforeEach, describe, expect, test, vi } from "vitest";
+import { beforeEach, describe, expect, test, vi } from "vite-plus/test";
 
-import {
-    LOCK_STATE,
-    UnableToAcquireLockError,
-} from "@/lock/contracts/_module-exports.js";
+import { LOCK_STATE, UnableToAcquireLockError } from "@/lock/contracts/_module-exports.js";
 import { KyselyLockAdapter } from "@/lock/implementations/adapters/kysely-lock-adapter/_module-exports.js";
 import { MemoryLockAdapter } from "@/lock/implementations/adapters/memory-lock-adapter/_module-exports.js";
 import { LockFactory } from "@/lock/implementations/derivables/_module-exports.js";
@@ -88,9 +85,7 @@ describe(
                 lockFactory2.init();
 
                 const lock2 = lockFactory2.create(key, { ttl });
-                const deserializeLock2 = serde.deserialize<ILock>(
-                    serde.serialize(lock2),
-                );
+                const deserializeLock2 = serde.deserialize<ILock>(serde.serialize(lock2));
                 const result = await deserializeLock2.acquire();
 
                 expect(result).toBe(true);
@@ -117,9 +112,7 @@ describe(
                 lockFactory2.init();
                 const lock2 = lockFactory2.create(key, { ttl });
 
-                const deserializeLock2 = serde.deserialize<ILock>(
-                    serde.serialize(lock2),
-                );
+                const deserializeLock2 = serde.deserialize<ILock>(serde.serialize(lock2));
                 const result = await deserializeLock2.acquire();
 
                 expect(result).toBe(true);
@@ -139,23 +132,17 @@ describe(
                 const lock = suiteLockFactory.create(KEY, { ttl: TTL });
                 const wrappedLock = withPlugin(lock, createPlugin());
 
-                const deserializedLock = serde.deserialize<ILock>(
-                    serde.serialize(wrappedLock),
-                );
+                const deserializedLock = serde.deserialize<ILock>(serde.serialize(wrappedLock));
 
                 expect(deserializedLock.key).toBe(KEY);
                 expect(deserializedLock.id).toBe(lock.id);
-                expect(deserializedLock.ttl?.toMilliseconds()).toBe(
-                    TTL.toMilliseconds(),
-                );
+                expect(deserializedLock.ttl?.toMilliseconds()).toBe(TTL.toMilliseconds());
             });
             test("Should preserve a null ttl of a wrapped lock", () => {
                 const lock = suiteLockFactory.create(KEY, { ttl: null });
                 const wrappedLock = withPlugin(lock, createPlugin());
 
-                const deserializedLock = serde.deserialize<ILock>(
-                    serde.serialize(wrappedLock),
-                );
+                const deserializedLock = serde.deserialize<ILock>(serde.serialize(wrappedLock));
 
                 expect(deserializedLock.key).toBe(KEY);
                 expect(deserializedLock.id).toBe(lock.id);
@@ -167,13 +154,9 @@ describe(
 
                 await expect(wrappedLock.acquire()).resolves.toBe(true);
 
-                const deserializedLock = serde.deserialize<ILock>(
-                    serde.serialize(wrappedLock),
-                );
+                const deserializedLock = serde.deserialize<ILock>(serde.serialize(wrappedLock));
 
-                await expect(
-                    deserializedLock.getState(),
-                ).resolves.toMatchObject({
+                await expect(deserializedLock.getState()).resolves.toMatchObject({
                     type: LOCK_STATE.ACQUIRED,
                 });
                 await expect(deserializedLock.release()).resolves.toBe(true);
@@ -189,9 +172,7 @@ describe(
                 const lock = lockFactory.create(KEY, { ttl: TTL });
                 const wrappedLock = withPlugin(lock, createPlugin());
 
-                const deserializedLock = serde.deserialize<ILock>(
-                    serde.serialize(wrappedLock),
-                );
+                const deserializedLock = serde.deserialize<ILock>(serde.serialize(wrappedLock));
 
                 expect(deserializedLock.key).toBe(KEY);
                 expect(deserializedLock.id).toBe(lock.id);
@@ -205,15 +186,10 @@ describe(
                 const lockFactory = new LockFactory({ adapter });
                 lockFactory.init();
 
-                const promise = lockFactory
-                    .create("a", { ttl: null })
-                    .acquire();
+                const promise = lockFactory.create("a", { ttl: null }).acquire();
 
                 await expect(promise).rejects.toThrow(UnableToAcquireLockError);
-                await expect(promise).rejects.toHaveProperty(
-                    "cause",
-                    unexpectedError,
-                );
+                await expect(promise).rejects.toHaveProperty("cause", unexpectedError);
             });
             test("Should reject with UnableToAcquireLockError when deserialized lock acquire fails", async () => {
                 const localSerde = new SuperJsonSerde();
@@ -227,17 +203,12 @@ describe(
                 lockFactory.init();
 
                 const deserializedLock = localSerde.deserialize<ILock>(
-                    localSerde.serialize(
-                        lockFactory.create("a", { ttl: null }),
-                    ),
+                    localSerde.serialize(lockFactory.create("a", { ttl: null })),
                 );
                 const promise = deserializedLock.acquire();
 
                 await expect(promise).rejects.toThrow(UnableToAcquireLockError);
-                await expect(promise).rejects.toHaveProperty(
-                    "cause",
-                    unexpectedError,
-                );
+                await expect(promise).rejects.toHaveProperty("cause", unexpectedError);
             });
         });
     },

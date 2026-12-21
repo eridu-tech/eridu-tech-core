@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, test } from "vitest";
+import { beforeEach, describe, expect, test } from "vite-plus/test";
 
 import { EagerContainerAdapter } from "@/di/implementations/adapters/eager-container-adapter/_module-exports.js";
 import { Container } from "@/di/implementations/derivables/_module-exports.js";
@@ -156,9 +156,7 @@ describe(
 
             executionContext.run(() => {
                 try {
-                    executionContext.getOrFail(
-                        contextToken<string>("missingToken"),
-                    );
+                    executionContext.getOrFail(contextToken<string>("missingToken"));
                 } catch (reason: unknown) {
                     errors.push(reason);
                 }

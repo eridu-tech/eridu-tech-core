@@ -2,7 +2,7 @@
  * @module HttpRouter
  */
 
-import { describe, expect, test, vi } from "vitest";
+import { describe, expect, test, vi } from "vite-plus/test";
 
 import { FileSize } from "@/file-size/implementations/_module-exports.js";
 import { HttpRes } from "@/http-router/implementations/derivables/http-router/http-res/_module.js";
@@ -255,18 +255,14 @@ describe(
                 res.putCookie("session", "abc123");
 
                 const webRes = res.buildWebRes();
-                expect(webRes.headers.get("Set-Cookie")).toContain(
-                    "session=abc123",
-                );
+                expect(webRes.headers.get("Set-Cookie")).toContain("session=abc123");
             });
 
             test("Should include SameSite=Lax by default", () => {
                 const res = HttpRes.create();
                 res.putCookie("session", "abc123");
                 const webRes = res.buildWebRes();
-                expect(webRes.headers.get("Set-Cookie")).toContain(
-                    "SameSite=Lax",
-                );
+                expect(webRes.headers.get("Set-Cookie")).toContain("SameSite=Lax");
             });
 
             test("Should accept cookie settings like httpOnly", () => {
@@ -287,9 +283,7 @@ describe(
                 const res = HttpRes.create();
                 res.putCookie("session", "abc123", { maxAge: 3600 });
                 const webRes = res.buildWebRes();
-                expect(webRes.headers.get("Set-Cookie")).toContain(
-                    "Max-Age=3600",
-                );
+                expect(webRes.headers.get("Set-Cookie")).toContain("Max-Age=3600");
             });
 
             test("Should accept Max-Age as a TimeSpan", () => {
@@ -298,9 +292,7 @@ describe(
                     maxAge: TimeSpan.fromHours(1),
                 });
                 const webRes = res.buildWebRes();
-                expect(webRes.headers.get("Set-Cookie")).toContain(
-                    "Max-Age=3600",
-                );
+                expect(webRes.headers.get("Set-Cookie")).toContain("Max-Age=3600");
             });
 
             test("Should accept expires as a Date", () => {
@@ -324,18 +316,14 @@ describe(
                 const res = HttpRes.create();
                 res.putCookie("session", "abc123", { prefix: "secure" });
                 const webRes = res.buildWebRes();
-                expect(webRes.headers.get("Set-Cookie")).toContain(
-                    "__Secure-session=abc123",
-                );
+                expect(webRes.headers.get("Set-Cookie")).toContain("__Secure-session=abc123");
             });
 
             test("Should apply the __Host- prefix when prefix is 'host'", () => {
                 const res = HttpRes.create();
                 res.putCookie("session", "abc123", { prefix: "host" });
                 const webRes = res.buildWebRes();
-                expect(webRes.headers.get("Set-Cookie")).toContain(
-                    "__Host-session=abc123",
-                );
+                expect(webRes.headers.get("Set-Cookie")).toContain("__Host-session=abc123");
             });
 
             test("Should include Path when specified", () => {
@@ -351,27 +339,21 @@ describe(
                     domain: "example.com",
                 });
                 const webRes = res.buildWebRes();
-                expect(webRes.headers.get("Set-Cookie")).toContain(
-                    "Domain=example.com",
-                );
+                expect(webRes.headers.get("Set-Cookie")).toContain("Domain=example.com");
             });
 
             test("Should include Priority when specified", () => {
                 const res = HttpRes.create();
                 res.putCookie("session", "abc123", { priority: "High" });
                 const webRes = res.buildWebRes();
-                expect(webRes.headers.get("Set-Cookie")).toContain(
-                    "Priority=High",
-                );
+                expect(webRes.headers.get("Set-Cookie")).toContain("Priority=High");
             });
 
             test("Should include Partitioned when specified", () => {
                 const res = HttpRes.create();
                 res.putCookie("session", "abc123", { partitioned: true });
                 const webRes = res.buildWebRes();
-                expect(webRes.headers.get("Set-Cookie")).toContain(
-                    "Partitioned",
-                );
+                expect(webRes.headers.get("Set-Cookie")).toContain("Partitioned");
             });
 
             test("Should update an existing cookie with the same name", () => {
@@ -386,9 +368,7 @@ describe(
 
             test("Should throw TypeError when cookie name is not a string", () => {
                 const res = HttpRes.create();
-                expect(() =>
-                    res.putCookie(null as unknown as string, "value"),
-                ).toThrow(TypeError);
+                expect(() => res.putCookie(null as unknown as string, "value")).toThrow(TypeError);
             });
 
             test("Should return the instance for chaining", () => {
@@ -420,9 +400,7 @@ describe(
 
             test("Should throw TypeError when cookie name is not a string", () => {
                 const res = HttpRes.create();
-                expect(() => res.removeCookie(42 as unknown as string)).toThrow(
-                    TypeError,
-                );
+                expect(() => res.removeCookie(42 as unknown as string)).toThrow(TypeError);
             });
 
             test("Should return the instance for chaining", () => {
@@ -464,9 +442,7 @@ describe(
 
             test("Should throw TypeError when name is not a string", () => {
                 const res = HttpRes.create();
-                expect(() => res.hasCookies(123 as unknown as string)).toThrow(
-                    TypeError,
-                );
+                expect(() => res.hasCookies(123 as unknown as string)).toThrow(TypeError);
             });
         });
 
@@ -497,9 +473,7 @@ describe(
 
             test("Should throw TypeError when name is not a string", () => {
                 const res = HttpRes.create();
-                expect(() =>
-                    res.withoutCookies(999 as unknown as string),
-                ).toThrow(TypeError);
+                expect(() => res.withoutCookies(999 as unknown as string)).toThrow(TypeError);
             });
 
             test("Should return the instance for chaining", () => {
@@ -555,9 +529,7 @@ describe(
                 const webRes = res.buildWebRes();
                 expect(webRes.status).toBe(201);
                 expect(webRes.headers.get("X-A")).toBe("1");
-                expect(webRes.headers.get("Content-Type")).toBe(
-                    "application/json",
-                );
+                expect(webRes.headers.get("Content-Type")).toBe("application/json");
             });
         });
 
@@ -570,9 +542,7 @@ describe(
 
             test("Should set the body to the provided content", async () => {
                 const res = HttpRes.text("hello world");
-                await expect(res.buildWebRes().text()).resolves.toBe(
-                    "hello world",
-                );
+                await expect(res.buildWebRes().text()).resolves.toBe("hello world");
             });
         });
 
@@ -584,9 +554,7 @@ describe(
 
             test("Should set the body to the provided HTML", async () => {
                 const res = HttpRes.html("<h1>Title</h1>");
-                await expect(res.buildWebRes().text()).resolves.toBe(
-                    "<h1>Title</h1>",
-                );
+                await expect(res.buildWebRes().text()).resolves.toBe("<h1>Title</h1>");
             });
         });
 
@@ -598,17 +566,13 @@ describe(
 
             test("Should serialize the data as JSON", async () => {
                 const res = HttpRes.json({ a: 1, b: "two" });
-                const parsed: unknown = JSON.parse(
-                    await res.buildWebRes().text(),
-                );
+                const parsed: unknown = JSON.parse(await res.buildWebRes().text());
                 expect(parsed).toEqual({ a: 1, b: "two" });
             });
 
             test("Should handle arrays as JSON", async () => {
                 const res = HttpRes.json([1, 2, 3]);
-                const parsed: unknown = JSON.parse(
-                    await res.buildWebRes().text(),
-                );
+                const parsed: unknown = JSON.parse(await res.buildWebRes().text());
                 expect(parsed).toEqual([1, 2, 3]);
             });
 

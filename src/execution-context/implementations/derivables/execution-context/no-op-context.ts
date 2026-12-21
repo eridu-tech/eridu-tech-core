@@ -53,10 +53,7 @@ export class NoOpContext implements IContext {
         return null;
     }
 
-    getOr<TValue>(
-        _token: ContextToken<TValue>,
-        defaultValue: Lazyable<TValue>,
-    ): TValue {
+    getOr<TValue>(_token: ContextToken<TValue>, defaultValue: Lazyable<TValue>): TValue {
         return resolveLazyable(defaultValue);
     }
 
@@ -72,45 +69,27 @@ export class NoOpContext implements IContext {
         return;
     }
 
-    putIncrement(
-        _token: ContextToken<number>,
-        _settings?: PutIncrementSettings,
-    ): void {
+    putIncrement(_token: ContextToken<number>, _settings?: PutIncrementSettings): void {
         return;
     }
 
-    putDecrement(
-        _token: ContextToken<number>,
-        _settings?: PutDecrementSettings,
-    ): void {
+    putDecrement(_token: ContextToken<number>, _settings?: PutDecrementSettings): void {
         return;
     }
 
-    putPush<TValue>(
-        _token: ContextToken<Array<TValue>>,
-        ..._values: Array<NoInfer<TValue>>
-    ): void {
+    putPush<TValue>(_token: ContextToken<Array<TValue>>, ..._values: Array<NoInfer<TValue>>): void {
         return;
     }
 
-    update<TValue>(
-        _token: ContextToken<TValue>,
-        _value: NoInfer<TValue>,
-    ): void {
+    update<TValue>(_token: ContextToken<TValue>, _value: NoInfer<TValue>): void {
         return;
     }
 
-    updateIncrement(
-        _token: ContextToken<number>,
-        _settings?: IncrementSettings,
-    ): void {
+    updateIncrement(_token: ContextToken<number>, _settings?: IncrementSettings): void {
         return;
     }
 
-    updateDecrement(
-        _token: ContextToken<number>,
-        _settings?: DecrementSettings,
-    ): void {
+    updateDecrement(_token: ContextToken<number>, _settings?: DecrementSettings): void {
         return;
     }
 
@@ -129,10 +108,7 @@ export class NoOpContext implements IContext {
         return;
     }
 
-    when(
-        _condition: Lazyable<boolean>,
-        ..._invocables: Array<WhenInvocable>
-    ): void {
+    when(_condition: Lazyable<boolean>, ..._invocables: Array<WhenInvocable>): void {
         return;
     }
 }

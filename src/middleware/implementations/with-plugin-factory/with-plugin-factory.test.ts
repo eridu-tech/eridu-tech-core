@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, test, vi } from "vitest";
+import { afterEach, describe, expect, test, vi } from "vite-plus/test";
 
 import { enhanceFactory } from "@/middleware/implementations/enhance-factory/enhance-factory.js";
 import { useFactory } from "@/middleware/implementations/use-factory/_module.js";
@@ -223,9 +223,7 @@ describe(
             const copiedInstance = plugin(instance, []);
 
             expect(copiedInstance).not.toBe(instance);
-            expect(copiedInstance.getGreeting()).toBe(
-                "Hi, I'm Alice and I'm 30 years old.",
-            );
+            expect(copiedInstance.getGreeting()).toBe("Hi, I'm Alice and I'm 30 years old.");
         });
         test("Should keep prototype intact when called on class instances by checking instanceof", () => {
             const use = useFactory();
@@ -376,9 +374,7 @@ describe(
                 },
             };
 
-            const middlewareA = vi.fn<MiddlewareFn>(({ args, next }) =>
-                next(args),
-            );
+            const middlewareA = vi.fn<MiddlewareFn>(({ args, next }) => next(args));
 
             const plugin: PluginFn<typeof objectLiteral> = ({
                 enhance: enhanceFn,
@@ -423,9 +419,7 @@ describe(
             }
             const instance = new Test();
 
-            const middlewareA = vi.fn<MiddlewareFn>(({ args, next }) =>
-                next(args),
-            );
+            const middlewareA = vi.fn<MiddlewareFn>(({ args, next }) => next(args));
 
             const plugin: PluginFn<Test> = ({
                 enhance: enhanceFn,
@@ -450,7 +444,7 @@ describe(
             const enhance = enhanceFactory(use);
             const withPlugin = withPluginFactory(enhance);
 
-            // eslint-disable-next-line @typescript-eslint/no-extraneous-class
+            // oxlint-disable-next-line @typescript-eslint/no-extraneous-class
             class Test {
                 static #secret = "secret";
 
@@ -471,9 +465,7 @@ describe(
                 }
             }
 
-            const middlewareA = vi.fn<MiddlewareFn>(({ args, next }) =>
-                next(args),
-            );
+            const middlewareA = vi.fn<MiddlewareFn>(({ args, next }) => next(args));
 
             const plugin: PluginFn<typeof Test> = ({
                 enhance: enhanceFn,
@@ -498,7 +490,7 @@ describe(
             const enhance = enhanceFactory(use);
             const withPlugin = withPluginFactory(enhance);
 
-            // eslint-disable-next-line @typescript-eslint/no-extraneous-class
+            // oxlint-disable-next-line @typescript-eslint/no-extraneous-class
             class Parent {
                 static #secret = "secret";
 
@@ -521,9 +513,7 @@ describe(
                 }
             }
 
-            const middlewareA = vi.fn<MiddlewareFn>(({ args, next }) =>
-                next(args),
-            );
+            const middlewareA = vi.fn<MiddlewareFn>(({ args, next }) => next(args));
 
             const plugin: PluginFn<typeof Child> = ({
                 enhance: enhanceFn,
@@ -537,9 +527,11 @@ describe(
             expect(enhancedInstance.childMethod()).toBe("child");
             expect(enhancedInstance.parentMethod()).toBe("parent");
             expect(enhancedInstance.parentReveal()).toBe("secret");
-            expect(
-                middlewareA.mock.calls.map(([args]) => args.name).sort(),
-            ).toEqual(["childMethod", "parentMethod", "parentReveal"]);
+            expect(middlewareA.mock.calls.map(([args]) => args.name).sort()).toEqual([
+                "childMethod",
+                "parentMethod",
+                "parentReveal",
+            ]);
         });
         test("Should enhance a method identified by a string field when applying plugin", () => {
             const use = useFactory();
@@ -553,8 +545,8 @@ describe(
                 },
             };
 
-            const middlewareA = vi.fn<MiddlewareFn<[value: string], string>>(
-                ({ args, next }) => next(args),
+            const middlewareA = vi.fn<MiddlewareFn<[value: string], string>>(({ args, next }) =>
+                next(args),
             );
 
             const plugin: PluginFn<typeof objectLiteral> = ({
@@ -585,8 +577,8 @@ describe(
                 },
             };
 
-            const middlewareA = vi.fn<MiddlewareFn<[value: string], string>>(
-                ({ args, next }) => next(args),
+            const middlewareA = vi.fn<MiddlewareFn<[value: string], string>>(({ args, next }) =>
+                next(args),
             );
 
             const plugin: PluginFn<typeof objectLiteral> = ({
@@ -617,8 +609,8 @@ describe(
                 },
             };
 
-            const middlewareA = vi.fn<MiddlewareFn<[value: string], string>>(
-                ({ args, next }) => next(args),
+            const middlewareA = vi.fn<MiddlewareFn<[value: string], string>>(({ args, next }) =>
+                next(args),
             );
 
             const plugin: PluginFn<typeof objectLiteral> = ({
@@ -649,8 +641,8 @@ describe(
                 },
             };
 
-            const middlewareA = vi.fn<MiddlewareFn<[value: string], string>>(
-                ({ args, next }) => next(args),
+            const middlewareA = vi.fn<MiddlewareFn<[value: string], string>>(({ args, next }) =>
+                next(args),
             );
 
             const plugin: PluginFn<typeof objectLiteral> = ({
@@ -684,8 +676,8 @@ describe(
                 }
             }
 
-            const middlewareA = vi.fn<MiddlewareFn<[value: string], string>>(
-                ({ args, next }) => next(args),
+            const middlewareA = vi.fn<MiddlewareFn<[value: string], string>>(({ args, next }) =>
+                next(args),
             );
 
             const plugin: PluginFn<Test> = ({

@@ -15,7 +15,7 @@ const eventBus = new EventBus<EventMap>({
 });
 
 // A typescript error will show up because the event name doesnt exist.
-// eslint-disable-next-line @typescript-eslint/ban-ts-comment
+// oxlint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore
 await eventBus.dispatch("addd", {
     a: 2,
@@ -24,14 +24,14 @@ await eventBus.dispatch("addd", {
 
 // A typescript error will show up because the event fields doesnt match
 await eventBus.dispatch("add", {
-    // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+    // oxlint-disable-next-line @typescript-eslint/ban-ts-comment
     // @ts-ignore
     nbr1: 1,
     nbr2: 2,
 });
 
 // A typescript error will show up because the event name doesnt exist.
-// eslint-disable-next-line @typescript-eslint/ban-ts-comment
+// oxlint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore
 await eventBus.addListener("addd", (event) => {
     console.log(event);

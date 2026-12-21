@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, test, vi } from "vitest";
+import { beforeEach, describe, expect, test, vi } from "vite-plus/test";
 
 import { AlsExecutionContextAdapter } from "@/execution-context/implementations/adapters/als-execution-context-adapter/_module-exports.js";
 import { ExecutionContext } from "@/execution-context/implementations/derivables/_module-exports.js";
@@ -7,7 +7,7 @@ import { withSyncMetadataFactory } from "@/log/implementations/middlewares/with-
 import { NoOpLogTransport } from "@/log/implementations/transports/no-op-log-transport/_module-exports.js";
 import { use } from "@/middleware/implementations/_module-exports.js";
 
-import type { Mock } from "vitest";
+import type { Mock } from "vite-plus/test";
 
 describe(
     "function: withSyncMetadataFactory",
@@ -38,19 +38,14 @@ describe(
                     log.info(["inside"]);
                     return 1;
                 },
-                withSyncMetadataFactory(logResolver).use("secondary")<
-                    [],
-                    number
-                >({
+                withSyncMetadataFactory(logResolver).use("secondary")<[], number>({
                     getCurrentFilePath: () => "/app/src/math.ts",
                 }),
             );
 
             fn();
 
-            expect(logResolver.use).toHaveBeenCalledExactlyOnceWith(
-                "secondary",
-            );
+            expect(logResolver.use).toHaveBeenCalledExactlyOnceWith("secondary");
             const [entry] = logSpy.mock.calls[0] ?? [];
             expect(entry?.metadata).toStrictEqual({
                 filePath: "/app/src/math.ts",
@@ -65,10 +60,7 @@ describe(
                     log.info(["inside"]);
                     return first + second;
                 },
-                withSyncMetadataFactory({ use: () => log })<
-                    [number, number],
-                    number
-                >({
+                withSyncMetadataFactory({ use: () => log })<[number, number], number>({
                     className: "MathService",
                     getCurrentFilePath: () => "/app/src/math.ts",
                 }),
@@ -94,10 +86,7 @@ describe(
                     log.info(["inside"]);
                     return first + second;
                 },
-                withSyncMetadataFactory({ use: () => log })<
-                    [number, number],
-                    number
-                >({
+                withSyncMetadataFactory({ use: () => log })<[number, number], number>({
                     getCurrentFilePath: () => "/app/src/math.ts",
                     metadata: ({ functionName, args }) => ({
                         functionName,
@@ -124,10 +113,7 @@ describe(
                 function handler(_name: string, _count: number): string {
                     return "ok";
                 },
-                withSyncMetadataFactory({ use: () => log })<
-                    [string, number],
-                    string
-                >({ metadata }),
+                withSyncMetadataFactory({ use: () => log })<[string, number], string>({ metadata }),
             );
 
             fn("Ada", 1);
@@ -199,9 +185,7 @@ describe(
             fn();
 
             const [entry] = logSpy.mock.calls[0] ?? [];
-            expect(entry?.metadata?.["filePath"]).toMatch(
-                /with-sync-metadata-factory\.ts$/,
-            );
+            expect(entry?.metadata?.["filePath"]).toMatch(/with-sync-metadata-factory\.ts$/);
         });
 
         test("Should leave the class name undefined when it is not configured", () => {

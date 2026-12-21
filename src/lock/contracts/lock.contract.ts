@@ -62,9 +62,7 @@ export type ILockBase = {
      * @throws {UnableToAcquireLockError} If the lock adapter fails with an unexpected error while acquiring the lock
      * @throws {UnableToReleaseLockError} If the lock adapter fails with an unexpected error while releasing the lock after the function completes
      */
-    runOrFail<TValue = void>(
-        asyncInvocable: AsyncLazy<TValue>,
-    ): Promise<TValue>;
+    runOrFail<TValue = void>(asyncInvocable: AsyncLazy<TValue>): Promise<TValue>;
 
     /**
      * Executes an async iterable while holding the lock.

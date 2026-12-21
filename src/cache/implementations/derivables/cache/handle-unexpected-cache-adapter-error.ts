@@ -92,23 +92,16 @@ export function handleUnexpectedCacheAdapterError<TType = unknown>(): PluginFn<
                 throw UnableToRemoveManyCacheError.create(keys, cause);
             }
         });
-        enhance(
-            instance,
-            "removeByPrefix",
-            async ({ args: [prefix], next }) => {
-                try {
-                    await next();
-                    return;
-                } catch (cause) {
-                    if (cause instanceof ValidationError) {
-                        throw cause;
-                    }
-                    throw UnableToRemoveByPrefixCacheError.create(
-                        prefix,
-                        cause,
-                    );
+        enhance(instance, "removeByPrefix", async ({ args: [prefix], next }) => {
+            try {
+                await next();
+                return;
+            } catch (cause) {
+                if (cause instanceof ValidationError) {
+                    throw cause;
                 }
-            },
-        );
+                throw UnableToRemoveByPrefixCacheError.create(prefix, cause);
+            }
+        });
     };
 }

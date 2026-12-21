@@ -14,13 +14,7 @@ import {
 
 import { resolveTransactionAware } from "@/transaction-context/implementations/derivables/_module-exports.js";
 
-import type {
-    Expression,
-    ExpressionBuilder,
-    Kysely,
-    RawBuilder,
-    SqlBool,
-} from "kysely";
+import type { Expression, ExpressionBuilder, Kysely, RawBuilder, SqlBool } from "kysely";
 
 import type {
     ISemaphoreAdapter,
@@ -105,25 +99,16 @@ export type KyselySemaphoreAdapterSettings = {
  * @group Adapters
  */
 export class KyselySemaphoreAdapter
-    implements
-        ISemaphoreAdapter,
-        IAsyncDeinitizable,
-        IAsyncInitizable,
-        IAsyncPrunable
+    implements ISemaphoreAdapter, IAsyncDeinitizable, IAsyncInitizable, IAsyncPrunable
 {
-    static #toSlots(
-        slots: KyselySemaphoreSlots,
-    ): Array<KyselySemaphoreSlotEntry> {
+    static #toSlots(slots: KyselySemaphoreSlots): Array<KyselySemaphoreSlotEntry> {
         if (typeof slots === "string") {
             return JSON.parse(slots) as Array<KyselySemaphoreSlotEntry>;
         }
         return slots;
     }
 
-    static #isSlotNotExpired(
-        slot: KyselySemaphoreSlotEntry,
-        now: number,
-    ): boolean {
+    static #isSlotNotExpired(slot: KyselySemaphoreSlotEntry, now: number): boolean {
         return slot.expiration === null || slot.expiration > now;
     }
 
@@ -136,9 +121,7 @@ export class KyselySemaphoreAdapter
     constructor(settings: KyselySemaphoreAdapterSettings) {
         const { database } = settings;
         this.#trxCtx = resolveTransactionAware(database);
-        this.#isPostgres =
-            this.#trxCtx.client.getExecutor().adapter instanceof
-            PostgresAdapter;
+        this.#isPostgres = this.#trxCtx.client.getExecutor().adapter instanceof PostgresAdapter;
     }
 
     #slotsTable() {
@@ -157,9 +140,7 @@ export class KyselySemaphoreAdapter
 
     #slotExpirationExpression(): RawBuilder<number | null> {
         if (this.#isPostgres) {
-            return sql<
-                number | null
-            >`(slot.value->>'expiration')::double precision`;
+            return sql<number | null>`(slot.value->>'expiration')::double precision`;
         }
         return sql<number | null>`json_extract(slot.value, '$.expiration')`;
     }
@@ -205,15 +186,10 @@ export class KyselySemaphoreAdapter
         if (this.#isPostgres) {
             return sql<KyselySemaphoreSlots>`${jsonArrayFromPostgres(query)}::jsonb`;
         }
-        return jsonArrayFromSqlite(
-            query,
-        ) as unknown as RawBuilder<KyselySemaphoreSlots>;
+        return jsonArrayFromSqlite(query) as unknown as RawBuilder<KyselySemaphoreSlots>;
     }
 
-    #slotObject(slot: {
-        id: string;
-        expiration: number | null;
-    }): RawBuilder<unknown> {
+    #slotObject(slot: { id: string; expiration: number | null }): RawBuilder<unknown> {
         const values = {
             id: this.#textValue(slot.id),
             expiration: this.#floatValue(slot.expiration),
@@ -281,10 +257,7 @@ export class KyselySemaphoreAdapter
      * least one slot is acquired. A row without acquired slots expires
      * immediately.
      */
-    #expirationValue(
-        slots: Expression<unknown>,
-        now: number,
-    ): RawBuilder<number | null> {
+    #expirationValue(slots: Expression<unknown>, now: number): RawBuilder<number | null> {
         if (this.#isPostgres) {
             return sql<number | null>`case
                 when jsonb_array_length(${slots}) = 0 then ${now - 60000}
@@ -324,26 +297,17 @@ export class KyselySemaphoreAdapter
     #unexpiredExpirableSlotQuery(slotId: string, now: number) {
         return this.#slotsTable()
             .select(sql`1`.as("one"))
-            .where((eb) =>
-                this.#unexpiredExpirableSlotCondition(eb, slotId, now),
-            );
+            .where((eb) => this.#unexpiredExpirableSlotCondition(eb, slotId, now));
     }
 
     async init(): Promise<void> {
         await this.#trxCtx.client.schema
             .createTable("semaphore")
             .ifNotExists()
-            .addColumn("key", "varchar(255)", (col) =>
-                col.notNull().primaryKey(),
-            )
+            .addColumn("key", "varchar(255)", (col) => col.notNull().primaryKey())
             .addColumn("limit", "integer", (col) => col.notNull())
-            .addColumn("slots", this.#isPostgres ? "jsonb" : "json", (col) =>
-                col.notNull(),
-            )
-            .addColumn(
-                "expiration",
-                this.#isPostgres ? "double precision" : "real",
-            )
+            .addColumn("slots", this.#isPostgres ? "jsonb" : "json", (col) => col.notNull())
+            .addColumn("expiration", this.#isPostgres ? "double precision" : "real")
             .execute();
 
         await this.#trxCtx.client.schema
@@ -359,15 +323,9 @@ export class KyselySemaphoreAdapter
      * Note all semaphore data will be removed.
      */
     async deInit(): Promise<void> {
-        await this.#trxCtx.client.schema
-            .dropIndex("semaphore_expiration")
-            .ifExists()
-            .execute();
+        await this.#trxCtx.client.schema.dropIndex("semaphore_expiration").ifExists().execute();
 
-        await this.#trxCtx.client.schema
-            .dropTable("semaphore")
-            .ifExists()
-            .execute();
+        await this.#trxCtx.client.schema.dropTable("semaphore").ifExists().execute();
     }
 
     async removeAllExpired(): Promise<void> {
@@ -398,9 +356,7 @@ export class KyselySemaphoreAdapter
             })
             .onConflict((oc) =>
                 oc.column("key").doUpdateSet((eb) => {
-                    const unexpiredSlots = this.#slotsArray(
-                        this.#unexpiredSlotRows(now),
-                    );
+                    const unexpiredSlots = this.#slotsArray(this.#unexpiredSlotRows(now));
 
                     // When no slots are held the limit may be updated, otherwise
                     // the stored limit is authoritative.
@@ -412,14 +368,8 @@ export class KyselySemaphoreAdapter
                         .end() as Expression<number>;
 
                     const shouldAppendSlot = eb.and([
-                        eb(
-                            this.#jsonArrayLength(unexpiredSlots),
-                            "<",
-                            nextLimit,
-                        ),
-                        eb.not(
-                            eb.exists(this.#unexpiredSlotQuery(slotId, now)),
-                        ),
+                        eb(this.#jsonArrayLength(unexpiredSlots), "<", nextLimit),
+                        eb.not(eb.exists(this.#unexpiredSlotQuery(slotId, now))),
                     ]);
 
                     const nextSlots = eb
@@ -448,9 +398,7 @@ export class KyselySemaphoreAdapter
             return false;
         }
 
-        return KyselySemaphoreAdapter.#toSlots(semaphore.slots).some(
-            (slot) => slot.id === slotId,
-        );
+        return KyselySemaphoreAdapter.#toSlots(semaphore.slots).some((slot) => slot.id === slotId);
     }
 
     async release(key: string, slotId: string): Promise<boolean> {
@@ -459,9 +407,7 @@ export class KyselySemaphoreAdapter
             .updateTable("semaphore")
             .set((eb) => {
                 const nextSlots = this.#slotsArray(
-                    this.#unexpiredSlotRows(now).where(
-                        eb(this.#slotIdExpression(), "<>", slotId),
-                    ),
+                    this.#unexpiredSlotRows(now).where(eb(this.#slotIdExpression(), "<>", slotId)),
                 );
                 return {
                     slots: nextSlots,
@@ -507,9 +453,7 @@ export class KyselySemaphoreAdapter
                 };
             })
             .where("semaphore.key", "=", key)
-            .where((eb) =>
-                eb.exists(this.#unexpiredExpirableSlotQuery(slotId, now)),
-            )
+            .where((eb) => eb.exists(this.#unexpiredExpirableSlotQuery(slotId, now)))
             .returning("semaphore.key")
             .executeTakeFirst();
 
@@ -528,9 +472,9 @@ export class KyselySemaphoreAdapter
         }
 
         const now = Date.now();
-        const unexpiredSlots = KyselySemaphoreAdapter.#toSlots(
-            semaphore.slots,
-        ).filter((slot) => KyselySemaphoreAdapter.#isSlotNotExpired(slot, now));
+        const unexpiredSlots = KyselySemaphoreAdapter.#toSlots(semaphore.slots).filter((slot) =>
+            KyselySemaphoreAdapter.#isSlotNotExpired(slot, now),
+        );
         if (unexpiredSlots.length === 0) {
             return null;
         }

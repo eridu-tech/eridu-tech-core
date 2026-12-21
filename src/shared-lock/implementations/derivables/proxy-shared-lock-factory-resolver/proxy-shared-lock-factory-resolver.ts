@@ -28,9 +28,10 @@ import type { ProxyResolverSettings } from "@/utilities/_module-exports.js";
  * IMPORT_PATH: `"eridu-tech/shared-lock"`
  * @group Derivables
  */
-export type ProxySharedLockFactoryResolverSettings<
-    TAdapters extends string = string,
-> = Pick<SharedLockFactorySettingsBase, "defaultTtl" | "createLockId"> &
+export type ProxySharedLockFactoryResolverSettings<TAdapters extends string = string> = Pick<
+    SharedLockFactorySettingsBase,
+    "defaultTtl" | "createLockId"
+> &
     ProxyResolverSettings<ISharedLockFactoryResolver<TAdapters>>;
 
 /**
@@ -51,16 +52,10 @@ export type ProxySharedLockFactoryResolverSettings<
 export class ProxySharedLockFactoryResolver<
     TAdapters extends string = string,
 > implements ISharedLockFactoryResolver<TAdapters> {
-    readonly #settings: Required<
-        ProxySharedLockFactoryResolverSettings<TAdapters>
-    >;
+    readonly #settings: Required<ProxySharedLockFactoryResolverSettings<TAdapters>>;
 
     constructor(settings: ProxySharedLockFactoryResolverSettings) {
-        const {
-            get,
-            createLockId = () => v4(),
-            defaultTtl = TimeSpan.fromMinutes(5),
-        } = settings;
+        const { get, createLockId = () => v4(), defaultTtl = TimeSpan.fromMinutes(5) } = settings;
 
         this.#settings = {
             get,
@@ -73,10 +68,7 @@ export class ProxySharedLockFactoryResolver<
         return new ProxySharedLockFactory(adapterName, this.#settings);
     }
 
-    create(
-        key: string,
-        settings: SharedLockFactoryCreateSettings,
-    ): ISharedLock {
+    create(key: string, settings: SharedLockFactoryCreateSettings): ISharedLock {
         return this.use().create(key, settings);
     }
 

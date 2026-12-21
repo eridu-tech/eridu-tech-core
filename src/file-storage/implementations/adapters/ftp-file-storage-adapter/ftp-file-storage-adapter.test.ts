@@ -1,14 +1,6 @@
 import { randomUUID } from "node:crypto";
 
-import {
-    beforeEach,
-    beforeAll,
-    describe,
-    expect,
-    test,
-    vi,
-    afterAll,
-} from "vitest";
+import { beforeEach, beforeAll, describe, expect, test, vi, afterAll } from "vite-plus/test";
 
 import { FtpFileStorageAdapter } from "@/file-storage/implementations/adapters/ftp-file-storage-adapter/ftp-file-storage-adapter.js";
 import { withFileStoragePrefix } from "@/file-storage/implementations/plugins/_module-exports.js";
@@ -87,9 +79,7 @@ describe(
                 );
             }
 
-            async function getStreamOrThrow(
-                key: string,
-            ): Promise<AsyncIterable<Uint8Array>> {
+            async function getStreamOrThrow(key: string): Promise<AsyncIterable<Uint8Array>> {
                 const stream = await adapter_.getStream(key);
                 if (stream === null) {
                     throw new Error("Expected a stream but got null");

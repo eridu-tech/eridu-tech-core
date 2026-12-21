@@ -2,7 +2,7 @@
  * @module SharedLock
  */
 
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
+// oxlint-disable-next-line @typescript-eslint/no-unused-vars
 import type { ISharedLockFactory } from "@/shared-lock/contracts/shared-lock-factory.contract.js";
 
 /**
@@ -115,11 +115,7 @@ export type ISharedLockAdapter = {
      *
      * @returns Promise resolving to true if the writer lock was successfully acquired, false if already held by another owner
      */
-    acquireWriter(
-        key: string,
-        lockId: string,
-        ttl: Date | null,
-    ): Promise<boolean>;
+    acquireWriter(key: string, lockId: string, ttl: Date | null): Promise<boolean>;
 
     /**
      * Releases a writer lock if owned by the specified lockId.

@@ -1,12 +1,5 @@
 import { MongoClient } from "mongodb";
-import {
-    afterAll,
-    beforeAll,
-    beforeEach,
-    describe,
-    expect,
-    test,
-} from "vitest";
+import { afterAll, beforeAll, beforeEach, describe, expect, test } from "vite-plus/test";
 
 import {
     MongodbCacheAdapter,

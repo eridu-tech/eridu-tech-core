@@ -12,9 +12,7 @@ import type { ProxyEventBusResolverSettings } from "@/event-bus/implementations/
 /**
  * @internal
  */
-export class ProxyEventDispatcher<
-    TAdapters extends string = string,
-> implements IEventDispatcher {
+export class ProxyEventDispatcher<TAdapters extends string = string> implements IEventDispatcher {
     readonly #settings: ProxyEventBusResolverSettings<TAdapters>;
     readonly #adapterName: TAdapters | undefined;
 

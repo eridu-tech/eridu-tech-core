@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, test, vi } from "vitest";
+import { beforeEach, describe, expect, test, vi } from "vite-plus/test";
 
 import { AlsExecutionContextAdapter } from "@/execution-context/implementations/adapters/als-execution-context-adapter/_module-exports.js";
 import { ExecutionContext } from "@/execution-context/implementations/derivables/_module-exports.js";
@@ -13,12 +13,7 @@ import type { TransactionHookSettings } from "@/transaction-context/contracts/_m
 describe(
     "function: withBeforeCommitFactory",
     {
-        tags: [
-            "Memory",
-            "Middlewares",
-            "Implementations",
-            "TransactionContext",
-        ],
+        tags: ["Memory", "Middlewares", "Implementations", "TransactionContext"],
     },
     () => {
         const transactionContext = TransactionContext.noOp(null);
@@ -31,8 +26,7 @@ describe(
         test("Should call the beforeCommit method of the transaction context", async () => {
             const spy = vi.spyOn(transactionContext, "beforeCommit");
 
-            const withBeforeCommit =
-                withBeforeCommitFactory(transactionContext);
+            const withBeforeCommit = withBeforeCommitFactory(transactionContext);
 
             function fn(): Promise<void> {
                 return Promise.resolve();
@@ -44,24 +38,19 @@ describe(
         test("Should pass the default settings to the beforeCommit method", async () => {
             const spy = vi.spyOn(transactionContext, "beforeCommit");
 
-            const withBeforeCommit =
-                withBeforeCommitFactory(transactionContext);
+            const withBeforeCommit = withBeforeCommitFactory(transactionContext);
 
             function fn(): Promise<void> {
                 return Promise.resolve();
             }
             await use(fn, withBeforeCommit())();
 
-            expect(spy).toHaveBeenCalledExactlyOnceWith(
-                expect.any(Function),
-                {},
-            );
+            expect(spy).toHaveBeenCalledExactlyOnceWith(expect.any(Function), {});
         });
         test("Should pass the configured settings to the beforeCommit method", async () => {
             const spy = vi.spyOn(transactionContext, "beforeCommit");
 
-            const withBeforeCommit =
-                withBeforeCommitFactory(transactionContext);
+            const withBeforeCommit = withBeforeCommitFactory(transactionContext);
             const settings = {
                 runIfNoTransaction: false,
             } satisfies TransactionHookSettings;
@@ -71,10 +60,7 @@ describe(
             }
             await use(fn, withBeforeCommit(settings))();
 
-            expect(spy).toHaveBeenCalledExactlyOnceWith(
-                expect.any(Function),
-                settings,
-            );
+            expect(spy).toHaveBeenCalledExactlyOnceWith(expect.any(Function), settings);
         });
         test("Should register the hook within a transaction started through the resolver's use method", async () => {
             const executionContext = new ExecutionContext({

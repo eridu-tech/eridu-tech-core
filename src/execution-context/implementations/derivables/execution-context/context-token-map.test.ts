@@ -2,7 +2,7 @@
  * @module ExecutionContext
  */
 
-import { describe, expect, test } from "vitest";
+import { describe, expect, test } from "vite-plus/test";
 
 import { contextToken } from "@/execution-context/contracts/_module-exports.js";
 import { ContextTokenMap } from "@/execution-context/implementations/derivables/execution-context/context-token-map.js";
@@ -65,9 +65,7 @@ describe(
 
             test("Should start a new iteration each time", () => {
                 const nameContextToken = contextToken<string>("name");
-                const map = new ContextTokenMap<unknown>([
-                    [nameContextToken, "Ada"],
-                ]);
+                const map = new ContextTokenMap<unknown>([[nameContextToken, "Ada"]]);
 
                 expect([...map]).toEqual([...map]);
             });
@@ -82,10 +80,7 @@ describe(
                     [secondContextToken, "b"],
                 ]);
 
-                expect([...map.keys()]).toEqual([
-                    firstContextToken,
-                    secondContextToken,
-                ]);
+                expect([...map.keys()]).toEqual([firstContextToken, secondContextToken]);
             });
 
             test("Should yield nothing for an empty map", () => {
@@ -96,9 +91,7 @@ describe(
 
             test("Should start a new iteration each time", () => {
                 const nameContextToken = contextToken<string>("name");
-                const map = new ContextTokenMap<unknown>([
-                    [nameContextToken, "Ada"],
-                ]);
+                const map = new ContextTokenMap<unknown>([[nameContextToken, "Ada"]]);
 
                 expect([...map.keys()]).toEqual([...map.keys()]);
             });
@@ -135,9 +128,7 @@ describe(
 
             test("Should start a new iteration each time", () => {
                 const nameContextToken = contextToken<string>("name");
-                const map = new ContextTokenMap<unknown>([
-                    [nameContextToken, "Ada"],
-                ]);
+                const map = new ContextTokenMap<unknown>([[nameContextToken, "Ada"]]);
 
                 expect([...map.values()]).toEqual([...map.values()]);
             });
@@ -155,9 +146,7 @@ describe(
 
             test("Should overwrite the value of an existing context token", () => {
                 const nameContextToken = contextToken<string>("name");
-                const map = new ContextTokenMap<string>([
-                    [nameContextToken, "Ada"],
-                ]);
+                const map = new ContextTokenMap<string>([[nameContextToken, "Ada"]]);
 
                 map.set(nameContextToken, "Grace");
 
@@ -184,9 +173,7 @@ describe(
             test("Should return undefined for a missing context token", () => {
                 const map = new ContextTokenMap<string>([]);
 
-                expect(
-                    map.get(contextToken<string>("missing")),
-                ).toBeUndefined();
+                expect(map.get(contextToken<string>("missing"))).toBeUndefined();
             });
 
             test("Should keep falsy values", () => {
@@ -228,9 +215,7 @@ describe(
         describe("method: remove", () => {
             test("Should delete the entry", () => {
                 const nameContextToken = contextToken<string>("name");
-                const map = new ContextTokenMap<string>([
-                    [nameContextToken, "Ada"],
-                ]);
+                const map = new ContextTokenMap<string>([[nameContextToken, "Ada"]]);
 
                 map.remove(nameContextToken);
 
@@ -241,9 +226,7 @@ describe(
 
             test("Should be a no-op for a missing context token", () => {
                 const nameContextToken = contextToken<string>("name");
-                const map = new ContextTokenMap<string>([
-                    [nameContextToken, "Ada"],
-                ]);
+                const map = new ContextTokenMap<string>([[nameContextToken, "Ada"]]);
 
                 map.remove(contextToken<string>("missing"));
 

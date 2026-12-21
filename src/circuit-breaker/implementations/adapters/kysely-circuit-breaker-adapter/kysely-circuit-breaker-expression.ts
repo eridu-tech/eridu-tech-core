@@ -159,9 +159,7 @@ export function resolveLastSampleStartedAtExpression(
     isPostgres: boolean,
 ): RawBuilder<number | null> {
     if (isPostgres) {
-        return sql<
-            number | null
-        >`((${samples} -> -1) ->> 'startedAt')::numeric`;
+        return sql<number | null>`((${samples} -> -1) ->> 'startedAt')::numeric`;
     }
     return sql<number | null>`json_extract(${samples}, '$[#-1].startedAt')`;
 }

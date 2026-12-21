@@ -15,39 +15,32 @@ import {
     UnexpectedError,
 } from "@/utilities/_module-exports.js";
 
-import type {
-    MiddlewareFn,
-    NextFn,
-} from "@/middleware/contracts/_module-exports.js";
+import type { MiddlewareFn, NextFn } from "@/middleware/contracts/_module-exports.js";
 import type {
     OnExecutionAttempt,
     OnRetryDelay,
     RetryCallbacks,
 } from "@/resilience/implementations/retry/_module.js";
 import type { ITimeSpan } from "@/time-span/contracts/_module-exports.js";
-import type {
-    ErrorPolicy,
-    ErrorPolicySettings,
-} from "@/utilities/_module-exports.js";
+import type { ErrorPolicy, ErrorPolicySettings } from "@/utilities/_module-exports.js";
 
 /**
  * IMPORT_PATH: `"eridu-tech/resilience"`
  * @group Middlewares
  */
-export type RetryIntervalSettings<
-    TParameters extends Array<unknown> = Array<unknown>,
-> = RetryCallbacks<TParameters> &
-    ErrorPolicySettings & {
-        time: ITimeSpan;
-        interval: ITimeSpan;
+export type RetryIntervalSettings<TParameters extends Array<unknown> = Array<unknown>> =
+    RetryCallbacks<TParameters> &
+        ErrorPolicySettings & {
+            time: ITimeSpan;
+            interval: ITimeSpan;
 
-        /**
-         * If true last error will be thrown otherwise an {@link RetryIntervalResilienceError | `RetryIntervalResilienceError`} will be thrown.
-         *
-         * @default false
-         */
-        throwLastError?: boolean;
-    };
+            /**
+             * If true last error will be thrown otherwise an {@link RetryIntervalResilienceError | `RetryIntervalResilienceError`} will be thrown.
+             *
+             * @default false
+             */
+            throwLastError?: boolean;
+        };
 
 /**
  * @internal
@@ -198,13 +191,7 @@ type ThrowErrorsSettings = {
  * @internal
  */
 function throwErrors(settings: ThrowErrorsSettings): never {
-    const {
-        allErrors,
-        throwLastError,
-        attempt,
-        timeAsTimeSpan,
-        intervalAsTimeSpan,
-    } = settings;
+    const { allErrors, throwLastError, attempt, timeAsTimeSpan, intervalAsTimeSpan } = settings;
     if (allErrors.length !== 0 && !throwLastError) {
         throw RetryIntervalResilienceError.create(
             allErrors,

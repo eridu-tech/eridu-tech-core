@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, test } from "vitest";
+import { beforeEach, describe, expect, test } from "vite-plus/test";
 
 import { MemoryCircuitBreakerAdapter } from "@/circuit-breaker/implementations/adapters/memory-circuit-breaker-adapter/_module-exports.js";
 import { countBreakerTestSuite } from "@/circuit-breaker/implementations/test-utilities/_module-exports.js";
@@ -11,8 +11,7 @@ describe(
             createAdapter: () =>
                 new MemoryCircuitBreakerAdapter({
                     backoffPolicy: countBreakerTestSuite.backoffPolicySettings,
-                    circuitBreakerPolicy:
-                        countBreakerTestSuite.circuitBreakerPolicySettings,
+                    circuitBreakerPolicy: countBreakerTestSuite.circuitBreakerPolicySettings,
                 }),
             beforeEach,
             describe,

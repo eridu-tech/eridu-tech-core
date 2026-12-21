@@ -1,14 +1,7 @@
 import { randomUUID } from "node:crypto";
 
 import { MongoClient } from "mongodb";
-import {
-    afterAll,
-    beforeAll,
-    beforeEach,
-    describe,
-    expect,
-    test,
-} from "vitest";
+import { afterAll, beforeAll, beforeEach, describe, expect, test } from "vite-plus/test";
 
 import { contextToken } from "@/execution-context/contracts/_module-exports.js";
 import { AlsExecutionContextAdapter } from "@/execution-context/implementations/adapters/als-execution-context-adapter/_module-exports.js";
@@ -103,10 +96,7 @@ describe(
         });
         describe("Expiration tests:", () => {
             test("Should set expiration field to null when given no expiration", async () => {
-                const collection =
-                    database.collection<MongodbLockEntryDocument>(
-                        collectionName,
-                    );
+                const collection = database.collection<MongodbLockEntryDocument>(collectionName);
                 await adapter.init();
 
                 const key = "a";
@@ -126,10 +116,7 @@ describe(
                 );
             });
             test("Should set expiration field to Date when given expiration", async () => {
-                const collection =
-                    database.collection<MongodbLockEntryDocument>(
-                        collectionName,
-                    );
+                const collection = database.collection<MongodbLockEntryDocument>(collectionName);
                 await adapter.init();
 
                 const key = "a";
@@ -153,9 +140,7 @@ describe(
                     adapter: new AlsExecutionContextAdapter(),
                 });
                 trxCtx = new TransactionContext({
-                    token: contextToken<ITransactionData<ClientSession>>(
-                        "mongodb",
-                    ),
+                    token: contextToken<ITransactionData<ClientSession>>("mongodb"),
                     adapter: new MongodbTransactionAdapter({
                         database,
                         client,

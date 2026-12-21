@@ -1,7 +1,4 @@
-import {
-    SemaphoreFactoryResolver,
-    ProxySemaphoreFactoryResolver,
-} from "eridu-tech/semaphore";
+import { SemaphoreFactoryResolver, ProxySemaphoreFactoryResolver } from "eridu-tech/semaphore";
 import { container } from "./container.js";
 import { memorySemaphoreAdapter } from "./memory-semaphore-adapter.js";
 import { redisSemaphoreAdapter } from "./redis-semaphore-adapter.js";

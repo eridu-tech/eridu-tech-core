@@ -16,23 +16,18 @@ import type { OneOrMore } from "@/utilities/_module-exports.js";
  *
  * @group Serde
  */
-export class NoOpSerde<
-    TSerializedValue,
-> implements IFlexibleSerde<TSerializedValue> {
+export class NoOpSerde<TSerializedValue> implements IFlexibleSerde<TSerializedValue> {
     serialize<TValue>(value: TValue): TSerializedValue {
-        // eslint-disable-next-line @typescript-eslint/no-unsafe-return
+        // oxlint-disable-next-line @typescript-eslint/no-unsafe-return
         return value as any;
     }
 
     deserialize<TValue>(serializedValue: TSerializedValue): TValue {
-        // eslint-disable-next-line @typescript-eslint/no-unsafe-return
+        // oxlint-disable-next-line @typescript-eslint/no-unsafe-return
         return serializedValue as any;
     }
 
-    registerCustom<
-        TCustomDeserialized,
-        TCustomSerialized extends SerializedValueBase,
-    >(
+    registerCustom<TCustomDeserialized, TCustomSerialized extends SerializedValueBase>(
         _transformer: ISerdeTransformer<TCustomDeserialized, TCustomSerialized>,
         _prefix?: OneOrMore<string>,
     ): this {

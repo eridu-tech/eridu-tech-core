@@ -12,14 +12,11 @@ import {
     expect,
     test,
     vi,
-} from "vitest";
+} from "vite-plus/test";
 
 import { AlsExecutionContextAdapter } from "@/execution-context/implementations/adapters/als-execution-context-adapter/_module-exports.js";
 import { ExecutionContext } from "@/execution-context/implementations/derivables/_module-exports.js";
-import {
-    LIMITER_POLICIES,
-    RATE_LIMITER_STATE,
-} from "@/rate-limiter/contracts/_module-exports.js";
+import { LIMITER_POLICIES, RATE_LIMITER_STATE } from "@/rate-limiter/contracts/_module-exports.js";
 import { KyselyRateLimiterAdapter } from "@/rate-limiter/implementations/adapters/kysely-rate-limiter-adapter/_module-exports.js";
 import { parseRateLimiterData } from "@/rate-limiter/implementations/adapters/kysely-rate-limiter-adapter/kysely-rate-limiter-tables.js";
 import { slidingWindowLimiterTestSuite } from "@/rate-limiter/implementations/test-utilities/_module-exports.js";
@@ -107,10 +104,8 @@ describe(
         beforeEach(() => {
             adapter = new KyselyRateLimiterAdapter({
                 database,
-                backoffPolicy:
-                    slidingWindowLimiterTestSuite.backoffPolicySettings,
-                rateLimiterPolicy:
-                    slidingWindowLimiterTestSuite.rateLimiterPolicySettings,
+                backoffPolicy: slidingWindowLimiterTestSuite.backoffPolicySettings,
+                rateLimiterPolicy: slidingWindowLimiterTestSuite.rateLimiterPolicySettings,
             });
         });
 
@@ -234,23 +229,17 @@ describe(
                 const row = await resolveStoredRow(key);
                 const { data } = row;
                 if (data.type !== LIMITER_POLICIES.SLIDING_WINDOW) {
-                    throw new Error(
-                        "Expected a stored sliding-window rate limiter row",
-                    );
+                    throw new Error("Expected a stored sliding-window rate limiter row");
                 }
                 if (data.state.type !== RATE_LIMITER_STATE.ALLOWED) {
                     throw new Error("Expected an allowed rate limiter state");
                 }
 
-                const windowStart = Math.max(
-                    ...Object.keys(data.state.metrics).map(Number),
-                );
+                const windowStart = Math.max(...Object.keys(data.state.metrics).map(Number));
 
                 expect(state.success).toBe(true);
                 expect(state.resetTime.getTime()).toBe(row.expiration);
-                expect(row.expiration).toBe(
-                    windowStart + windowMs * 2 + marginMs,
-                );
+                expect(row.expiration).toBe(windowStart + windowMs * 2 + marginMs);
             });
             test("Should set expiration to now plus backoff when the attempt is blocked", async () => {
                 await adapter.init();
@@ -267,9 +256,7 @@ describe(
                 expect(state.resetTime.getTime()).toBe(row.expiration);
                 expect(row.data.type).toBe(LIMITER_POLICIES.SLIDING_WINDOW);
                 expect(row.data.state.type).toBe(RATE_LIMITER_STATE.BLOCKED);
-                expect(row.expiration).toBeGreaterThanOrEqual(
-                    before + backoffMs,
-                );
+                expect(row.expiration).toBeGreaterThanOrEqual(before + backoffMs);
                 expect(row.expiration).toBeLessThanOrEqual(after + backoffMs);
             });
         });
@@ -288,10 +275,8 @@ describe(
                 });
                 trxAdapter = new KyselyRateLimiterAdapter({
                     database: trxCtx,
-                    backoffPolicy:
-                        slidingWindowLimiterTestSuite.backoffPolicySettings,
-                    rateLimiterPolicy:
-                        slidingWindowLimiterTestSuite.rateLimiterPolicySettings,
+                    backoffPolicy: slidingWindowLimiterTestSuite.backoffPolicySettings,
+                    rateLimiterPolicy: slidingWindowLimiterTestSuite.rateLimiterPolicySettings,
                 });
                 await trxAdapter.init();
             });

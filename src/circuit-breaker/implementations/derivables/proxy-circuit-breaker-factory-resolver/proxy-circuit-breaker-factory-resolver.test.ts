@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, test, vi } from "vitest";
+import { beforeEach, describe, expect, test, vi } from "vite-plus/test";
 
 import { NoOpCircuitBreakerAdapter } from "@/circuit-breaker/implementations/adapters/no-op-circuit-breaker-adapter/no-op-circuit-breaker-adapter.js";
 import { CircuitBreakerFactoryResolver } from "@/circuit-breaker/implementations/derivables/circuit-breaker-factory-resolver/circuit-breaker-factory-resolver.js";
@@ -7,7 +7,7 @@ import { EagerContainerAdapter } from "@/di/implementations/adapters/eager-conta
 import { Container } from "@/di/implementations/derivables/_module-exports.js";
 import { SuperJsonSerde } from "@/serde/implementations/adapters/super-json-serde/_module-exports.js";
 
-import type { Mock } from "vitest";
+import type { Mock } from "vite-plus/test";
 
 import type {
     ICircuitBreaker,
@@ -62,12 +62,11 @@ describe(
                 },
                 deps: {},
             });
-            circuitBreakerFactory =
-                new ProxyCircuitBreakerFactoryResolver<Adapters>({
-                    get: () => {
-                        return container.resolveOrFail(token);
-                    },
-                });
+            circuitBreakerFactory = new ProxyCircuitBreakerFactoryResolver<Adapters>({
+                get: () => {
+                    return container.resolveOrFail(token);
+                },
+            });
 
             await container.init();
         });
@@ -105,39 +104,29 @@ describe(
                 const key = "a";
                 const circuitBreaker = circuitBreakerFactory.create(key);
 
-                const serializedCircuitBreaker =
-                    serde.serialize(circuitBreaker);
+                const serializedCircuitBreaker = serde.serialize(circuitBreaker);
 
                 const deserializedCircuitBreaker =
-                    serde.deserialize<ICircuitBreaker>(
-                        serializedCircuitBreaker,
-                    );
+                    serde.deserialize<ICircuitBreaker>(serializedCircuitBreaker);
 
                 await deserializedCircuitBreaker.getState();
 
-                const args: Parameters<ICircuitBreakerAdapter["getState"]> = [
-                    key,
-                ];
+                const args: Parameters<ICircuitBreakerAdapter["getState"]> = [key];
 
                 expect(getState1).toHaveBeenCalledExactlyOnceWith(...args);
                 expect(getState2).not.toHaveBeenCalled();
             });
             test("Should serialize and deserialize a circuit breaker created with a specific adapter", async () => {
                 const key = "a";
-                const circuitBreaker = circuitBreakerFactory
-                    .use("adapter2")
-                    .create(key);
+                const circuitBreaker = circuitBreakerFactory.use("adapter2").create(key);
 
-                const deserializedCircuitBreaker =
-                    serde.deserialize<ICircuitBreaker>(
-                        serde.serialize(circuitBreaker),
-                    );
+                const deserializedCircuitBreaker = serde.deserialize<ICircuitBreaker>(
+                    serde.serialize(circuitBreaker),
+                );
 
                 await deserializedCircuitBreaker.getState();
 
-                const args: Parameters<ICircuitBreakerAdapter["getState"]> = [
-                    key,
-                ];
+                const args: Parameters<ICircuitBreakerAdapter["getState"]> = [key];
 
                 expect(getState2).toHaveBeenCalledExactlyOnceWith(...args);
                 expect(getState1).not.toHaveBeenCalled();

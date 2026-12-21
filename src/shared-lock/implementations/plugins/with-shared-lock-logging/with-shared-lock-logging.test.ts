@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, test, vi } from "vitest";
+import { beforeEach, describe, expect, test, vi } from "vite-plus/test";
 
 import { AlsExecutionContextAdapter } from "@/execution-context/implementations/adapters/als-execution-context-adapter/_module-exports.js";
 import { ExecutionContext } from "@/execution-context/implementations/derivables/_module-exports.js";
@@ -30,10 +30,7 @@ describe(
                 const transport = new NoOpLogTransport();
                 const logSpy = vi.spyOn(transport, "log");
                 const log = new Log({ transport, executionContext });
-                const enhanced = withPlugin(
-                    adapter,
-                    withSharedLockLogging(log),
-                );
+                const enhanced = withPlugin(adapter, withSharedLockLogging(log));
 
                 await enhanced.releaseWriter("myKey", "lockId");
 
@@ -59,14 +56,9 @@ describe(
                 const error = new Error("releaseWriter failed");
                 vi.spyOn(adapter, "releaseWriter").mockRejectedValueOnce(error);
                 const log = new Log({ transport, executionContext });
-                const enhanced = withPlugin(
-                    adapter,
-                    withSharedLockLogging(log),
-                );
+                const enhanced = withPlugin(adapter, withSharedLockLogging(log));
 
-                await expect(
-                    enhanced.releaseWriter("myKey", "lockId"),
-                ).rejects.toThrow(error);
+                await expect(enhanced.releaseWriter("myKey", "lockId")).rejects.toThrow(error);
 
                 const entry = logSpy.mock.calls[0]?.[0];
                 expect(entry?.level).toEqual("error");
@@ -92,24 +84,18 @@ describe(
                     limit: 3,
                     ttl: currentDate,
                 };
-                const enhanced = withPlugin(
-                    adapter,
-                    withSharedLockLogging(log),
-                );
+                const enhanced = withPlugin(adapter, withSharedLockLogging(log));
 
                 await enhanced.acquireReader(settings);
 
-                expect(debugSpy).toHaveBeenCalledExactlyOnceWith(
-                    ["acquireReader succeeded"],
-                    {
-                        group: "[SharedLock]",
-                        metadata: {
-                            adapter: "NoOpSharedLockAdapter",
-                            ...settings,
-                            hasAcquiredReader: true,
-                        },
+                expect(debugSpy).toHaveBeenCalledExactlyOnceWith(["acquireReader succeeded"], {
+                    group: "[SharedLock]",
+                    metadata: {
+                        adapter: "NoOpSharedLockAdapter",
+                        ...settings,
+                        hasAcquiredReader: true,
                     },
-                );
+                });
             });
 
             test("Should log an error entry and rethrow when the call fails", async () => {
@@ -130,20 +116,14 @@ describe(
                 };
                 const error = new Error("acquireReader failed");
                 vi.spyOn(adapter, "acquireReader").mockRejectedValueOnce(error);
-                const enhanced = withPlugin(
-                    adapter,
-                    withSharedLockLogging(log),
-                );
+                const enhanced = withPlugin(adapter, withSharedLockLogging(log));
 
-                await expect(enhanced.acquireReader(settings)).rejects.toThrow(
-                    error,
-                );
+                await expect(enhanced.acquireReader(settings)).rejects.toThrow(error);
 
                 expect(debugSpy).not.toHaveBeenCalled();
-                expect(errorSpy).toHaveBeenCalledExactlyOnceWith(
-                    ["acquireReader failed"],
-                    { error },
-                );
+                expect(errorSpy).toHaveBeenCalledExactlyOnceWith(["acquireReader failed"], {
+                    error,
+                });
             });
         });
 
@@ -157,26 +137,20 @@ describe(
                     }),
                 });
                 const debugSpy = vi.spyOn(log, "debug");
-                const enhanced = withPlugin(
-                    adapter,
-                    withSharedLockLogging(log),
-                );
+                const enhanced = withPlugin(adapter, withSharedLockLogging(log));
 
                 await enhanced.acquireWriter("myKey", "lockId", currentDate);
 
-                expect(debugSpy).toHaveBeenCalledExactlyOnceWith(
-                    ["acquireWriter succeeded"],
-                    {
-                        group: "[SharedLock]",
-                        metadata: {
-                            adapter: "NoOpSharedLockAdapter",
-                            key: "myKey",
-                            lockId: "lockId",
-                            ttl: currentDate,
-                            hasAcquiredWriter: true,
-                        },
+                expect(debugSpy).toHaveBeenCalledExactlyOnceWith(["acquireWriter succeeded"], {
+                    group: "[SharedLock]",
+                    metadata: {
+                        adapter: "NoOpSharedLockAdapter",
+                        key: "myKey",
+                        lockId: "lockId",
+                        ttl: currentDate,
+                        hasAcquiredWriter: true,
                     },
-                );
+                });
             });
 
             test("Should log an error entry and rethrow when the call fails", async () => {
@@ -191,20 +165,16 @@ describe(
                 const errorSpy = vi.spyOn(log, "error");
                 const error = new Error("acquireWriter failed");
                 vi.spyOn(adapter, "acquireWriter").mockRejectedValueOnce(error);
-                const enhanced = withPlugin(
-                    adapter,
-                    withSharedLockLogging(log),
-                );
+                const enhanced = withPlugin(adapter, withSharedLockLogging(log));
 
                 await expect(
                     enhanced.acquireWriter("myKey", "lockId", currentDate),
                 ).rejects.toThrow(error);
 
                 expect(debugSpy).not.toHaveBeenCalled();
-                expect(errorSpy).toHaveBeenCalledExactlyOnceWith(
-                    ["acquireWriter failed"],
-                    { error },
-                );
+                expect(errorSpy).toHaveBeenCalledExactlyOnceWith(["acquireWriter failed"], {
+                    error,
+                });
             });
         });
 
@@ -218,24 +188,18 @@ describe(
                     }),
                 });
                 const debugSpy = vi.spyOn(log, "debug");
-                const enhanced = withPlugin(
-                    adapter,
-                    withSharedLockLogging(log),
-                );
+                const enhanced = withPlugin(adapter, withSharedLockLogging(log));
 
                 await enhanced.forceRelease("myKey");
 
-                expect(debugSpy).toHaveBeenCalledExactlyOnceWith(
-                    ["forceRelease succeeded"],
-                    {
-                        group: "[SharedLock]",
-                        metadata: {
-                            adapter: "NoOpSharedLockAdapter",
-                            key: "myKey",
-                            hasForceReleased: true,
-                        },
+                expect(debugSpy).toHaveBeenCalledExactlyOnceWith(["forceRelease succeeded"], {
+                    group: "[SharedLock]",
+                    metadata: {
+                        adapter: "NoOpSharedLockAdapter",
+                        key: "myKey",
+                        hasForceReleased: true,
                     },
-                );
+                });
             });
 
             test("Should log an error entry and rethrow when the call fails", async () => {
@@ -250,20 +214,14 @@ describe(
                 const errorSpy = vi.spyOn(log, "error");
                 const error = new Error("forceRelease failed");
                 vi.spyOn(adapter, "forceRelease").mockRejectedValueOnce(error);
-                const enhanced = withPlugin(
-                    adapter,
-                    withSharedLockLogging(log),
-                );
+                const enhanced = withPlugin(adapter, withSharedLockLogging(log));
 
-                await expect(enhanced.forceRelease("myKey")).rejects.toThrow(
-                    error,
-                );
+                await expect(enhanced.forceRelease("myKey")).rejects.toThrow(error);
 
                 expect(debugSpy).not.toHaveBeenCalled();
-                expect(errorSpy).toHaveBeenCalledExactlyOnceWith(
-                    ["forceRelease failed"],
-                    { error },
-                );
+                expect(errorSpy).toHaveBeenCalledExactlyOnceWith(["forceRelease failed"], {
+                    error,
+                });
             });
         });
 
@@ -277,24 +235,18 @@ describe(
                     }),
                 });
                 const debugSpy = vi.spyOn(log, "debug");
-                const enhanced = withPlugin(
-                    adapter,
-                    withSharedLockLogging(log),
-                );
+                const enhanced = withPlugin(adapter, withSharedLockLogging(log));
 
                 await enhanced.getState("myKey");
 
-                expect(debugSpy).toHaveBeenCalledExactlyOnceWith(
-                    ["getState succeeded"],
-                    {
-                        group: "[SharedLock]",
-                        metadata: {
-                            adapter: "NoOpSharedLockAdapter",
-                            key: "myKey",
-                            state: null,
-                        },
+                expect(debugSpy).toHaveBeenCalledExactlyOnceWith(["getState succeeded"], {
+                    group: "[SharedLock]",
+                    metadata: {
+                        adapter: "NoOpSharedLockAdapter",
+                        key: "myKey",
+                        state: null,
                     },
-                );
+                });
             });
 
             test("Should log an error entry and rethrow when the call fails", async () => {
@@ -309,18 +261,12 @@ describe(
                 const errorSpy = vi.spyOn(log, "error");
                 const error = new Error("getState failed");
                 vi.spyOn(adapter, "getState").mockRejectedValueOnce(error);
-                const enhanced = withPlugin(
-                    adapter,
-                    withSharedLockLogging(log),
-                );
+                const enhanced = withPlugin(adapter, withSharedLockLogging(log));
 
                 await expect(enhanced.getState("myKey")).rejects.toThrow(error);
 
                 expect(debugSpy).not.toHaveBeenCalled();
-                expect(errorSpy).toHaveBeenCalledExactlyOnceWith(
-                    ["getState failed"],
-                    { error },
-                );
+                expect(errorSpy).toHaveBeenCalledExactlyOnceWith(["getState failed"], { error });
             });
         });
 
@@ -334,26 +280,20 @@ describe(
                     }),
                 });
                 const debugSpy = vi.spyOn(log, "debug");
-                const enhanced = withPlugin(
-                    adapter,
-                    withSharedLockLogging(log),
-                );
+                const enhanced = withPlugin(adapter, withSharedLockLogging(log));
 
                 await enhanced.refreshReader("myKey", "slotId", currentDate);
 
-                expect(debugSpy).toHaveBeenCalledExactlyOnceWith(
-                    ["refreshReader succeeded"],
-                    {
-                        group: "[SharedLock]",
-                        metadata: {
-                            adapter: "NoOpSharedLockAdapter",
-                            key: "myKey",
-                            slotId: "slotId",
-                            ttl: currentDate,
-                            hasRefreshedReader: true,
-                        },
+                expect(debugSpy).toHaveBeenCalledExactlyOnceWith(["refreshReader succeeded"], {
+                    group: "[SharedLock]",
+                    metadata: {
+                        adapter: "NoOpSharedLockAdapter",
+                        key: "myKey",
+                        slotId: "slotId",
+                        ttl: currentDate,
+                        hasRefreshedReader: true,
                     },
-                );
+                });
             });
 
             test("Should log an error entry and rethrow when the call fails", async () => {
@@ -368,20 +308,16 @@ describe(
                 const errorSpy = vi.spyOn(log, "error");
                 const error = new Error("refreshReader failed");
                 vi.spyOn(adapter, "refreshReader").mockRejectedValueOnce(error);
-                const enhanced = withPlugin(
-                    adapter,
-                    withSharedLockLogging(log),
-                );
+                const enhanced = withPlugin(adapter, withSharedLockLogging(log));
 
                 await expect(
                     enhanced.refreshReader("myKey", "slotId", currentDate),
                 ).rejects.toThrow(error);
 
                 expect(debugSpy).not.toHaveBeenCalled();
-                expect(errorSpy).toHaveBeenCalledExactlyOnceWith(
-                    ["refreshReader failed"],
-                    { error },
-                );
+                expect(errorSpy).toHaveBeenCalledExactlyOnceWith(["refreshReader failed"], {
+                    error,
+                });
             });
         });
 
@@ -395,26 +331,20 @@ describe(
                     }),
                 });
                 const debugSpy = vi.spyOn(log, "debug");
-                const enhanced = withPlugin(
-                    adapter,
-                    withSharedLockLogging(log),
-                );
+                const enhanced = withPlugin(adapter, withSharedLockLogging(log));
 
                 await enhanced.refreshWriter("myKey", "lockId", currentDate);
 
-                expect(debugSpy).toHaveBeenCalledExactlyOnceWith(
-                    ["refreshWriter succeeded"],
-                    {
-                        group: "[SharedLock]",
-                        metadata: {
-                            adapter: "NoOpSharedLockAdapter",
-                            key: "myKey",
-                            lockId: "lockId",
-                            ttl: currentDate,
-                            hasRefreshedWriter: true,
-                        },
+                expect(debugSpy).toHaveBeenCalledExactlyOnceWith(["refreshWriter succeeded"], {
+                    group: "[SharedLock]",
+                    metadata: {
+                        adapter: "NoOpSharedLockAdapter",
+                        key: "myKey",
+                        lockId: "lockId",
+                        ttl: currentDate,
+                        hasRefreshedWriter: true,
                     },
-                );
+                });
             });
 
             test("Should log an error entry and rethrow when the call fails", async () => {
@@ -429,20 +359,16 @@ describe(
                 const errorSpy = vi.spyOn(log, "error");
                 const error = new Error("refreshWriter failed");
                 vi.spyOn(adapter, "refreshWriter").mockRejectedValueOnce(error);
-                const enhanced = withPlugin(
-                    adapter,
-                    withSharedLockLogging(log),
-                );
+                const enhanced = withPlugin(adapter, withSharedLockLogging(log));
 
                 await expect(
                     enhanced.refreshWriter("myKey", "lockId", currentDate),
                 ).rejects.toThrow(error);
 
                 expect(debugSpy).not.toHaveBeenCalled();
-                expect(errorSpy).toHaveBeenCalledExactlyOnceWith(
-                    ["refreshWriter failed"],
-                    { error },
-                );
+                expect(errorSpy).toHaveBeenCalledExactlyOnceWith(["refreshWriter failed"], {
+                    error,
+                });
             });
         });
 
@@ -456,25 +382,19 @@ describe(
                     }),
                 });
                 const debugSpy = vi.spyOn(log, "debug");
-                const enhanced = withPlugin(
-                    adapter,
-                    withSharedLockLogging(log),
-                );
+                const enhanced = withPlugin(adapter, withSharedLockLogging(log));
 
                 await enhanced.releaseReader("myKey", "slotId");
 
-                expect(debugSpy).toHaveBeenCalledExactlyOnceWith(
-                    ["releaseReader succeeded"],
-                    {
-                        group: "[SharedLock]",
-                        metadata: {
-                            adapter: "NoOpSharedLockAdapter",
-                            key: "myKey",
-                            slotId: "slotId",
-                            hasReleasedReader: true,
-                        },
+                expect(debugSpy).toHaveBeenCalledExactlyOnceWith(["releaseReader succeeded"], {
+                    group: "[SharedLock]",
+                    metadata: {
+                        adapter: "NoOpSharedLockAdapter",
+                        key: "myKey",
+                        slotId: "slotId",
+                        hasReleasedReader: true,
                     },
-                );
+                });
             });
 
             test("Should log an error entry and rethrow when the call fails", async () => {
@@ -489,20 +409,14 @@ describe(
                 const errorSpy = vi.spyOn(log, "error");
                 const error = new Error("releaseReader failed");
                 vi.spyOn(adapter, "releaseReader").mockRejectedValueOnce(error);
-                const enhanced = withPlugin(
-                    adapter,
-                    withSharedLockLogging(log),
-                );
+                const enhanced = withPlugin(adapter, withSharedLockLogging(log));
 
-                await expect(
-                    enhanced.releaseReader("myKey", "slotId"),
-                ).rejects.toThrow(error);
+                await expect(enhanced.releaseReader("myKey", "slotId")).rejects.toThrow(error);
 
                 expect(debugSpy).not.toHaveBeenCalled();
-                expect(errorSpy).toHaveBeenCalledExactlyOnceWith(
-                    ["releaseReader failed"],
-                    { error },
-                );
+                expect(errorSpy).toHaveBeenCalledExactlyOnceWith(["releaseReader failed"], {
+                    error,
+                });
             });
         });
 
@@ -516,25 +430,19 @@ describe(
                     }),
                 });
                 const debugSpy = vi.spyOn(log, "debug");
-                const enhanced = withPlugin(
-                    adapter,
-                    withSharedLockLogging(log),
-                );
+                const enhanced = withPlugin(adapter, withSharedLockLogging(log));
 
                 await enhanced.releaseWriter("myKey", "lockId");
 
-                expect(debugSpy).toHaveBeenCalledExactlyOnceWith(
-                    ["releaseWriter succeeded"],
-                    {
-                        group: "[SharedLock]",
-                        metadata: {
-                            adapter: "NoOpSharedLockAdapter",
-                            key: "myKey",
-                            lockId: "lockId",
-                            hasReleasedWriter: true,
-                        },
+                expect(debugSpy).toHaveBeenCalledExactlyOnceWith(["releaseWriter succeeded"], {
+                    group: "[SharedLock]",
+                    metadata: {
+                        adapter: "NoOpSharedLockAdapter",
+                        key: "myKey",
+                        lockId: "lockId",
+                        hasReleasedWriter: true,
                     },
-                );
+                });
             });
 
             test("Should log an error entry and rethrow when the call fails", async () => {
@@ -549,20 +457,14 @@ describe(
                 const errorSpy = vi.spyOn(log, "error");
                 const error = new Error("releaseWriter failed");
                 vi.spyOn(adapter, "releaseWriter").mockRejectedValueOnce(error);
-                const enhanced = withPlugin(
-                    adapter,
-                    withSharedLockLogging(log),
-                );
+                const enhanced = withPlugin(adapter, withSharedLockLogging(log));
 
-                await expect(
-                    enhanced.releaseWriter("myKey", "lockId"),
-                ).rejects.toThrow(error);
+                await expect(enhanced.releaseWriter("myKey", "lockId")).rejects.toThrow(error);
 
                 expect(debugSpy).not.toHaveBeenCalled();
-                expect(errorSpy).toHaveBeenCalledExactlyOnceWith(
-                    ["releaseWriter failed"],
-                    { error },
-                );
+                expect(errorSpy).toHaveBeenCalledExactlyOnceWith(["releaseWriter failed"], {
+                    error,
+                });
             });
         });
     },

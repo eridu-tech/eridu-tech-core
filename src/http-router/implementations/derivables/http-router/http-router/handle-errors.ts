@@ -60,9 +60,7 @@ export function handleErrors(): WinterTcMiddlewareFn {
             if (error instanceof ValidationError) {
                 return httpErrorToRes(validationErrorToHttpError(error));
             }
-            return HttpRes.text("Unexpected error occurred")
-                .setStatus(500)
-                .buildWebRes();
+            return HttpRes.text("Unexpected error occurred").setStatus(500).buildWebRes();
         }
     };
 }

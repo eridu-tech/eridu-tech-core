@@ -13,7 +13,7 @@ import {
     resolveInvocable,
     resolveIterableValue,
     resolveLazyable,
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    // oxlint-disable-next-line @typescript-eslint/no-unused-vars
     UnexpectedError,
     OPTION,
     optionSome,
@@ -41,11 +41,7 @@ import type {
     SerializedCollection,
 } from "@/collection/contracts/_module-exports.js";
 import type { ISerdeTransformer } from "@/serde/contracts/_module-exports.js";
-import type {
-    IterableValue,
-    Lazyable,
-    Option,
-} from "@/utilities/_module-exports.js";
+import type { IterableValue, Lazyable, Option } from "@/utilities/_module-exports.js";
 
 /**
  * All methods in `ListCollection` are executed eagerly.
@@ -54,10 +50,7 @@ import type {
  * @group Implementations
  */
 export class ListCollection<TInput = unknown> implements ICollection<TInput> {
-    static readonly serdeTransformer: ISerdeTransformer<
-        ICollection,
-        SerializedCollection
-    > = {
+    static readonly serdeTransformer: ISerdeTransformer<ICollection, SerializedCollection> = {
         name: "eridu-tech/ListCollection",
         isApplicable: (value): value is ICollection => {
             return value instanceof ListCollection;
@@ -76,9 +69,7 @@ export class ListCollection<TInput = unknown> implements ICollection<TInput> {
     /**
      * The `concat` static method is a convenient utility for easily concatenating multiple {@link Iterable | `Iterable`}.
      */
-    static concat<TValue>(
-        iterables: IterableValue<IterableValue<TValue>>,
-    ): ICollection<TValue> {
+    static concat<TValue>(iterables: IterableValue<IterableValue<TValue>>): ICollection<TValue> {
         let array: Array<TValue> = [];
         for (const iterable of resolveIterableValue(iterables)) {
             array = [...array, ...resolveIterableValue(iterable)];
@@ -157,9 +148,7 @@ export class ListCollection<TInput = unknown> implements ICollection<TInput> {
         );
     }
 
-    validate<TOutput>(
-        schema: StandardSchemaV1<TInput, TOutput>,
-    ): ICollection<TOutput> {
+    validate<TOutput>(schema: StandardSchemaV1<TInput, TOutput>): ICollection<TOutput> {
         const validatedItems: Array<TOutput> = [];
         for (const item of this.#array) {
             try {
@@ -179,26 +168,21 @@ export class ListCollection<TInput = unknown> implements ICollection<TInput> {
     ): ICollection<Exclude<TInput, TOutput>> {
         return new ListCollection(
             this.#array.filter(
-                (item, index) =>
-                    !resolveInvocable(predicateFn)(item, index, this),
+                (item, index) => !resolveInvocable(predicateFn)(item, index, this),
             ) as Array<Exclude<TInput, TOutput>>,
         );
     }
 
-    map<TOutput>(
-        mapFn: Map<TInput, ICollection<TInput>, TOutput>,
-    ): ICollection<TOutput> {
+    map<TOutput>(mapFn: Map<TInput, ICollection<TInput>, TOutput>): ICollection<TOutput> {
         return new ListCollection(
-            this.#array.map((item, index) =>
-                resolveInvocable(mapFn)(item, index, this),
-            ),
+            this.#array.map((item, index) => resolveInvocable(mapFn)(item, index, this)),
         );
     }
 
     reduce(reduceFn: Reduce<TInput, ICollection<TInput>, TInput>): TInput;
     reduce(
         reduceFn: Reduce<TInput, ICollection<TInput>, TInput>,
-        // eslint-disable-next-line @typescript-eslint/unified-signatures
+        // oxlint-disable-next-line @typescript-eslint/unified-signatures
         initialValue: TInput,
     ): TInput;
     reduce<TOutput>(
@@ -210,29 +194,22 @@ export class ListCollection<TInput = unknown> implements ICollection<TInput> {
         initialValue?: TOutput,
     ): TOutput {
         if (initialValue === undefined && this.isEmpty()) {
-            throw new TypeError(
-                "Reduce of empty iterable must be inputed a initial value",
-            );
+            throw new TypeError("Reduce of empty iterable must be inputed a initial value");
         }
         if (initialValue !== undefined) {
             return this.#array.reduce<TOutput>(
                 (initialValue_, item, index) =>
-                    resolveInvocable(reduceFn)(
-                        initialValue_,
-                        item,
-                        index,
-                        this,
-                    ),
+                    resolveInvocable(reduceFn)(initialValue_, item, index, this),
                 initialValue,
             );
         }
-        // eslint-disable-next-line @typescript-eslint/no-unsafe-return
+        // oxlint-disable-next-line @typescript-eslint/no-unsafe-return
         return this.#array.reduce((initialValue_, item, index) => {
-            // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-explicit-any
+            // oxlint-disable-next-line @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-explicit-any
             const reduce = reduceFn as any;
-            // eslint-disable-next-line @typescript-eslint/no-unsafe-return, @typescript-eslint/no-unsafe-call
+            // oxlint-disable-next-line @typescript-eslint/no-unsafe-return, @typescript-eslint/no-unsafe-call
             return reduce(initialValue_, item, index, this);
-            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            // oxlint-disable-next-line @typescript-eslint/no-explicit-any
         }) as any;
     }
 
@@ -261,28 +238,18 @@ export class ListCollection<TInput = unknown> implements ICollection<TInput> {
         mapFn: Map<TInput, ICollection<TInput>, Iterable<TOutput>>,
     ): ICollection<TOutput> {
         return new ListCollection(
-            this.#array.flatMap((item, index) => [
-                ...resolveInvocable(mapFn)(item, index, this),
-            ]),
+            this.#array.flatMap((item, index) => [...resolveInvocable(mapFn)(item, index, this)]),
         );
     }
 
     change<TFilterOutput extends TInput, TMapOutput>(
-        predicateFn: PredicateInvocable<
-            TInput,
-            ICollection<TInput>,
-            TFilterOutput
-        >,
+        predicateFn: PredicateInvocable<TInput, ICollection<TInput>, TFilterOutput>,
         mapFn: Map<TFilterOutput, ICollection<TInput>, TMapOutput>,
     ): ICollection<TInput | TFilterOutput | TMapOutput> {
         return new ListCollection<TInput | TFilterOutput | TMapOutput>(
             this.#array.map((item, index) => {
                 if (resolveInvocable(predicateFn)(item, index, this)) {
-                    return resolveInvocable(mapFn)(
-                        item as TFilterOutput,
-                        index,
-                        this,
-                    );
+                    return resolveInvocable(mapFn)(item as TFilterOutput, index, this);
                 }
                 return item;
             }),
@@ -352,7 +319,7 @@ export class ListCollection<TInput = unknown> implements ICollection<TInput> {
             return sum + item;
         }, 0);
 
-        // eslint-disable-next-line @typescript-eslint/no-unsafe-return, @typescript-eslint/no-explicit-any
+        // oxlint-disable-next-line @typescript-eslint/no-unsafe-return, @typescript-eslint/no-explicit-any
         return result as any;
     }
 
@@ -360,10 +327,7 @@ export class ListCollection<TInput = unknown> implements ICollection<TInput> {
         if (this.isEmpty()) {
             throw EmptyCollectionError.create();
         }
-        return ((this.sum() as number) / this.size()) as Extract<
-            TInput,
-            number
-        >;
+        return ((this.sum() as number) / this.size()) as Extract<TInput, number>;
     }
 
     median(): Extract<TInput, number> {
@@ -428,9 +392,7 @@ export class ListCollection<TInput = unknown> implements ICollection<TInput> {
         return max as Extract<TInput, number>;
     }
 
-    percentage(
-        predicateFn: PredicateInvocable<TInput, ICollection<TInput>>,
-    ): number {
+    percentage(predicateFn: PredicateInvocable<TInput, ICollection<TInput>>): number {
         if (this.isEmpty()) {
             throw EmptyCollectionError.create();
         }
@@ -440,26 +402,20 @@ export class ListCollection<TInput = unknown> implements ICollection<TInput> {
     some<TOutput extends TInput>(
         predicateFn: PredicateInvocable<TInput, ICollection<TInput>, TOutput>,
     ): boolean {
-        return this.#array.some((item, index) =>
-            resolveInvocable(predicateFn)(item, index, this),
-        );
+        return this.#array.some((item, index) => resolveInvocable(predicateFn)(item, index, this));
     }
 
     every<TOutput extends TInput>(
         predicateFn: PredicateInvocable<TInput, ICollection<TInput>, TOutput>,
     ): boolean {
-        return this.#array.every((item, index) =>
-            resolveInvocable(predicateFn)(item, index, this),
-        );
+        return this.#array.every((item, index) => resolveInvocable(predicateFn)(item, index, this));
     }
 
     take(limit: number): ICollection<TInput> {
         return new ListCollection(this.#array.slice(0, limit));
     }
 
-    takeUntil(
-        predicateFn: PredicateInvocable<TInput, ICollection<TInput>>,
-    ): ICollection<TInput> {
+    takeUntil(predicateFn: PredicateInvocable<TInput, ICollection<TInput>>): ICollection<TInput> {
         const items: Array<TInput> = [];
         for (const [index, item] of this.#array.entries()) {
             if (resolveInvocable(predicateFn)(item, index, this)) {
@@ -470,21 +426,15 @@ export class ListCollection<TInput = unknown> implements ICollection<TInput> {
         return new ListCollection(items);
     }
 
-    takeWhile(
-        predicateFn: PredicateInvocable<TInput, ICollection<TInput>>,
-    ): ICollection<TInput> {
-        return this.takeUntil(
-            (...arguments_) => !resolveInvocable(predicateFn)(...arguments_),
-        );
+    takeWhile(predicateFn: PredicateInvocable<TInput, ICollection<TInput>>): ICollection<TInput> {
+        return this.takeUntil((...arguments_) => !resolveInvocable(predicateFn)(...arguments_));
     }
 
     skip(offset: number): ICollection<TInput> {
         return new ListCollection(this.#array.slice(offset));
     }
 
-    skipUntil(
-        predicateFn: PredicateInvocable<TInput, ICollection<TInput>>,
-    ): ICollection<TInput> {
+    skipUntil(predicateFn: PredicateInvocable<TInput, ICollection<TInput>>): ICollection<TInput> {
         let hasMatched = false;
         const items: Array<TInput> = [];
         for (const [index, item] of this.#array.entries()) {
@@ -498,12 +448,8 @@ export class ListCollection<TInput = unknown> implements ICollection<TInput> {
         return new ListCollection(items);
     }
 
-    skipWhile(
-        predicateFn: PredicateInvocable<TInput, ICollection<TInput>>,
-    ): ICollection<TInput> {
-        return this.skipUntil(
-            (...arguments_) => !resolveInvocable(predicateFn)(...arguments_),
-        );
+    skipWhile(predicateFn: PredicateInvocable<TInput, ICollection<TInput>>): ICollection<TInput> {
+        return this.skipUntil((...arguments_) => !resolveInvocable(predicateFn)(...arguments_));
     }
 
     when<TExtended = TInput>(
@@ -511,9 +457,7 @@ export class ListCollection<TInput = unknown> implements ICollection<TInput> {
         callback: Modifier<ICollection<TInput>, ICollection<TExtended>>,
     ): ICollection<TInput | TExtended> {
         if (condition) {
-            return resolveInvocable(callback)(this) as ICollection<
-                TInput | TExtended
-            >;
+            return resolveInvocable(callback)(this) as ICollection<TInput | TExtended>;
         }
         return this as ICollection<TInput | TExtended>;
     }
@@ -537,9 +481,7 @@ export class ListCollection<TInput = unknown> implements ICollection<TInput> {
         return this.when(this.isNotEmpty(), callback);
     }
 
-    pipe<TOutput = TInput>(
-        callback: Transform<ICollection<TInput>, TOutput>,
-    ): TOutput {
+    pipe<TOutput = TInput>(callback: Transform<ICollection<TInput>, TOutput>): TOutput {
         return resolveInvocable(callback)(this);
     }
 
@@ -551,9 +493,7 @@ export class ListCollection<TInput = unknown> implements ICollection<TInput> {
     chunk(chunkSize: number): ICollection<ICollection<TInput>> {
         const chunks: Array<ICollection<TInput>> = [];
         for (let index = 0; index < this.size(); index += chunkSize) {
-            chunks.push(
-                new ListCollection(this.#array.slice(index, index + chunkSize)),
-            );
+            chunks.push(new ListCollection(this.#array.slice(index, index + chunkSize)));
         }
         return new ListCollection(chunks);
     }
@@ -566,9 +506,7 @@ export class ListCollection<TInput = unknown> implements ICollection<TInput> {
         for (const [index, item] of this.#array.entries()) {
             if (index === 0) {
                 currentChunk = currentChunk.append([item]);
-            } else if (
-                resolveInvocable(predicateFn)(item, index, currentChunk)
-            ) {
+            } else if (resolveInvocable(predicateFn)(item, index, currentChunk)) {
                 currentChunk = currentChunk.append([item]);
             } else {
                 chunks.push(currentChunk);
@@ -624,13 +562,8 @@ export class ListCollection<TInput = unknown> implements ICollection<TInput> {
         ]);
     }
 
-    sliding(
-        chunkSize: number,
-        step = chunkSize - 1,
-    ): ICollection<ICollection<TInput>> {
-        let chunks: ICollection<ICollection<TInput>> = new ListCollection<
-            ICollection<TInput>
-        >([]);
+    sliding(chunkSize: number, step = chunkSize - 1): ICollection<ICollection<TInput>> {
+        let chunks: ICollection<ICollection<TInput>> = new ListCollection<ICollection<TInput>>([]);
         if (step <= 0) {
             return new ListCollection<ICollection<TInput>>([]);
         }
@@ -646,8 +579,7 @@ export class ListCollection<TInput = unknown> implements ICollection<TInput> {
     }
 
     groupBy<TOutput = TInput>(
-        selectFn: Map<TInput, ICollection<TInput>, TOutput> = (item) =>
-            item as unknown as TOutput,
+        selectFn: Map<TInput, ICollection<TInput>, TOutput> = (item) => item as unknown as TOutput,
     ): ICollection<[TOutput, ICollection<TInput>]> {
         const map = new Map<TOutput, ICollection<TInput>>();
         for (const [index, item] of this.#array.entries()) {
@@ -661,14 +593,13 @@ export class ListCollection<TInput = unknown> implements ICollection<TInput> {
             map.set(key, collection.append([item]));
         }
         return new ListCollection<[TOutput, ICollection<TInput>]>(
-            // eslint-disable-next-line @typescript-eslint/no-unsafe-argument, @typescript-eslint/no-explicit-any
+            // oxlint-disable-next-line @typescript-eslint/no-unsafe-argument, @typescript-eslint/no-explicit-any
             map as any,
         );
     }
 
     countBy<TOutput = TInput>(
-        selectFn: Map<TInput, ICollection<TInput>, TOutput> = (item) =>
-            item as unknown as TOutput,
+        selectFn: Map<TInput, ICollection<TInput>, TOutput> = (item) => item as unknown as TOutput,
     ): ICollection<[TOutput, number]> {
         const map = new Map<TOutput, number>();
         for (const [index, item] of this.#array.entries()) {
@@ -685,8 +616,7 @@ export class ListCollection<TInput = unknown> implements ICollection<TInput> {
     }
 
     unique<TOutput = TInput>(
-        selectFn: Map<TInput, ICollection<TInput>, TOutput> = (item) =>
-            item as unknown as TOutput,
+        selectFn: Map<TInput, ICollection<TInput>, TOutput> = (item) => item as unknown as TOutput,
     ): ICollection<TInput> {
         const set = new Set<TOutput>([]),
             items: Array<TInput> = [];
@@ -702,23 +632,16 @@ export class ListCollection<TInput = unknown> implements ICollection<TInput> {
 
     difference<TOutput = TInput>(
         iterable: IterableValue<TInput>,
-        selectFn: Map<TInput, ICollection<TInput>, TOutput> = (item) =>
-            item as unknown as TOutput,
+        selectFn: Map<TInput, ICollection<TInput>, TOutput> = (item) => item as unknown as TOutput,
     ): ICollection<TInput> {
         const differenceCollection = new ListCollection(iterable);
         return this.filter((item, index, collection) => {
-            return !differenceCollection.some(
-                (matchItem, matchIndex, matchCollection) => {
-                    return (
-                        resolveInvocable(selectFn)(item, index, collection) ===
-                        resolveInvocable(selectFn)(
-                            matchItem,
-                            matchIndex,
-                            matchCollection,
-                        )
-                    );
-                },
-            );
+            return !differenceCollection.some((matchItem, matchIndex, matchCollection) => {
+                return (
+                    resolveInvocable(selectFn)(item, index, collection) ===
+                    resolveInvocable(selectFn)(matchItem, matchIndex, matchCollection)
+                );
+            });
         });
     }
 
@@ -781,19 +704,13 @@ export class ListCollection<TInput = unknown> implements ICollection<TInput> {
     prepend<TExtended = TInput>(
         iterable: IterableValue<TInput | TExtended>,
     ): ICollection<TInput | TExtended> {
-        return new ListCollection([
-            ...resolveIterableValue(iterable),
-            ...this.#array,
-        ]);
+        return new ListCollection([...resolveIterableValue(iterable), ...this.#array]);
     }
 
     append<TExtended = TInput>(
         iterable: IterableValue<TInput | TExtended>,
     ): ICollection<TInput | TExtended> {
-        return new ListCollection([
-            ...this.#array,
-            ...resolveIterableValue(iterable),
-        ]);
+        return new ListCollection([...this.#array, ...resolveIterableValue(iterable)]);
     }
 
     insertBefore<TExtended = TInput>(
@@ -819,17 +736,11 @@ export class ListCollection<TInput = unknown> implements ICollection<TInput> {
             resolveInvocable(predicateFn)(item, index_, this),
         );
         if (index === -1) {
-            return new ListCollection(this.#array) as ICollection<
-                TInput | TExtended
-            >;
+            return new ListCollection(this.#array) as ICollection<TInput | TExtended>;
         }
         const firstPart = this.#array.slice(0, index + 1),
             lastPart = this.#array.slice(index + 1);
-        return new ListCollection([
-            ...firstPart,
-            ...resolveIterableValue(iterable),
-            ...lastPart,
-        ]);
+        return new ListCollection([...firstPart, ...resolveIterableValue(iterable), ...lastPart]);
     }
 
     crossJoin<TExtended>(
@@ -839,24 +750,16 @@ export class ListCollection<TInput = unknown> implements ICollection<TInput> {
         for (const itemA of this) {
             for (const itemB of resolveIterableValue(iterable)) {
                 array.push([
-                    ...(isIterable<TInput | TExtended>(itemA)
-                        ? itemA
-                        : [itemA]),
-                    ...(isIterable<TInput | TExtended>(itemB)
-                        ? itemB
-                        : [itemB]),
+                    ...(isIterable<TInput | TExtended>(itemA) ? itemA : [itemA]),
+                    ...(isIterable<TInput | TExtended>(itemB) ? itemB : [itemB]),
                 ]);
             }
         }
 
-        return new ListCollection(
-            array as Array<CrossJoinResult<TInput, TExtended>>,
-        );
+        return new ListCollection(array as Array<CrossJoinResult<TInput, TExtended>>);
     }
 
-    zip<TExtended>(
-        iterable: IterableValue<TExtended>,
-    ): ICollection<[TInput, TExtended]> {
+    zip<TExtended>(iterable: IterableValue<TExtended>): ICollection<[TInput, TExtended]> {
         const iterableArray = [...resolveIterableValue(iterable)];
         let size = iterableArray.length;
         if (size > this.size()) {
@@ -878,9 +781,7 @@ export class ListCollection<TInput = unknown> implements ICollection<TInput> {
         if (comparator === undefined) {
             return new ListCollection(this.#array.sort());
         }
-        return new ListCollection(
-            this.#array.sort(resolveInvocable(comparator)),
-        );
+        return new ListCollection(this.#array.sort(resolveInvocable(comparator)));
     }
 
     reverse(_chunkSize?: number): ICollection<TInput> {
@@ -907,9 +808,7 @@ export class ListCollection<TInput = unknown> implements ICollection<TInput> {
     ): Option<TOutput> {
         if (predicateFn === undefined) {
             const firstItem = this.#array[0];
-            const hasFirstItem = this.#array.some(
-                (_value, index) => index === 0,
-            );
+            const hasFirstItem = this.#array.some((_value, index) => index === 0);
             if (hasFirstItem) {
                 return optionSome(firstItem as TOutput);
             }
@@ -938,11 +837,7 @@ export class ListCollection<TInput = unknown> implements ICollection<TInput> {
 
     firstOr<TOutput extends TInput, TExtended = TInput>(
         defaultValue: Lazyable<TExtended>,
-        predicateFn: PredicateInvocable<
-            TInput,
-            ICollection<TInput>,
-            TOutput
-        > = () => true,
+        predicateFn: PredicateInvocable<TInput, ICollection<TInput>, TOutput> = () => true,
     ): TOutput | TExtended {
         const result = this.#first_(predicateFn);
         if (result.type === OPTION.SOME) {
@@ -1001,11 +896,7 @@ export class ListCollection<TInput = unknown> implements ICollection<TInput> {
 
     lastOr<TOutput extends TInput, TExtended = TInput>(
         defaultValue: Lazyable<TExtended>,
-        predicateFn: PredicateInvocable<
-            TInput,
-            ICollection<TInput>,
-            TOutput
-        > = () => true,
+        predicateFn: PredicateInvocable<TInput, ICollection<TInput>, TOutput> = () => true,
     ): TOutput | TExtended {
         const result = this.#last_(predicateFn);
         if (result.type === OPTION.SOME) {
@@ -1025,19 +916,12 @@ export class ListCollection<TInput = unknown> implements ICollection<TInput> {
     }
 
     #before_<TOutput extends TInput>(
-        predicateFn: PredicateInvocable<
-            TInput,
-            ICollection<TInput>,
-            TOutput
-        > = () => true,
+        predicateFn: PredicateInvocable<TInput, ICollection<TInput>, TOutput> = () => true,
     ): Option<TOutput> {
         let beforeItem: TInput | null = null,
             index = 0;
         for (const item of this) {
-            if (
-                resolveInvocable(predicateFn)(item, index, this) &&
-                beforeItem !== null
-            ) {
+            if (resolveInvocable(predicateFn)(item, index, this) && beforeItem !== null) {
                 return optionSome(beforeItem as TOutput);
             }
             index++;
@@ -1058,11 +942,7 @@ export class ListCollection<TInput = unknown> implements ICollection<TInput> {
 
     beforeOr<TOutput extends TInput, TExtended = TInput>(
         defaultValue: Lazyable<TExtended>,
-        predicateFn: PredicateInvocable<
-            TInput,
-            ICollection<TInput>,
-            TOutput
-        > = () => true,
+        predicateFn: PredicateInvocable<TInput, ICollection<TInput>, TOutput> = () => true,
     ): TOutput | TExtended {
         const result = this.#before_(predicateFn);
         if (result.type === OPTION.SOME) {
@@ -1082,11 +962,7 @@ export class ListCollection<TInput = unknown> implements ICollection<TInput> {
     }
 
     #after_<TOutput extends TInput>(
-        predicateFn: PredicateInvocable<
-            TInput,
-            ICollection<TInput>,
-            TOutput
-        > = () => true,
+        predicateFn: PredicateInvocable<TInput, ICollection<TInput>, TOutput> = () => true,
     ): Option<TOutput> {
         let hasMatched = false,
             index = 0;
@@ -1112,11 +988,7 @@ export class ListCollection<TInput = unknown> implements ICollection<TInput> {
 
     afterOr<TOutput extends TInput, TExtended = TInput>(
         defaultValue: Lazyable<TExtended>,
-        predicateFn: PredicateInvocable<
-            TInput,
-            ICollection<TInput>,
-            TOutput
-        > = () => true,
+        predicateFn: PredicateInvocable<TInput, ICollection<TInput>, TOutput> = () => true,
     ): TOutput | TExtended {
         const result = this.#after_(predicateFn);
         if (result.type === OPTION.SOME) {
@@ -1159,9 +1031,7 @@ export class ListCollection<TInput = unknown> implements ICollection<TInput> {
         return this.filter((_item, index) => index % step === 0);
     }
 
-    count(
-        predicateFn: PredicateInvocable<TInput, ICollection<TInput>>,
-    ): number {
+    count(predicateFn: PredicateInvocable<TInput, ICollection<TInput>>): number {
         return this.filter(predicateFn).size();
     }
 
@@ -1177,17 +1047,13 @@ export class ListCollection<TInput = unknown> implements ICollection<TInput> {
         return this.#array.length !== 0;
     }
 
-    searchFirst(
-        predicateFn: PredicateInvocable<TInput, ICollection<TInput>>,
-    ): number {
+    searchFirst(predicateFn: PredicateInvocable<TInput, ICollection<TInput>>): number {
         return this.#array.findIndex((item, index) =>
             resolveInvocable(predicateFn)(item, index, this),
         );
     }
 
-    searchLast(
-        predicateFn: PredicateInvocable<TInput, ICollection<TInput>>,
-    ): number {
+    searchLast(predicateFn: PredicateInvocable<TInput, ICollection<TInput>>): number {
         let matchedIndex = -1;
         for (const [index, item] of this.#array.entries()) {
             if (resolveInvocable(predicateFn)(item, index, this)) {
@@ -1221,11 +1087,7 @@ export class ListCollection<TInput = unknown> implements ICollection<TInput> {
                 );
             }
             const [key, value] = item;
-            if (!(
-                typeof key === "string" ||
-                typeof key === "number" ||
-                typeof key === "symbol"
-            )) {
+            if (!(typeof key === "string" || typeof key === "number" || typeof key === "symbol")) {
                 throw new TypeError(
                     "Item type is invalid must be a tuple of size 2 where first tuple item is a string or number or symbol",
                 );
@@ -1239,14 +1101,10 @@ export class ListCollection<TInput = unknown> implements ICollection<TInput> {
         const map = new Map();
         for (const item of this) {
             if (!Array.isArray(item)) {
-                throw new TypeError(
-                    "Item type is invalid must be a tuple of size 2",
-                );
+                throw new TypeError("Item type is invalid must be a tuple of size 2");
             }
             if (item.length !== 2) {
-                throw new TypeError(
-                    "Item type is invalid must be a tuple of size 2",
-                );
+                throw new TypeError("Item type is invalid must be a tuple of size 2");
             }
             const [key, value] = item;
             map.set(key, value);

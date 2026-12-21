@@ -2,10 +2,7 @@
  * @module Log
  */
 
-import type {
-    ILogTransport,
-    LogData,
-} from "@/log/contracts/_module-exports.js";
+import type { ILogTransport, LogData } from "@/log/contracts/_module-exports.js";
 
 /**
  * Drops every entry.

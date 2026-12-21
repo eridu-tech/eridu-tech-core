@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, test, vi } from "vitest";
+import { beforeEach, describe, expect, test, vi } from "vite-plus/test";
 
 import { EagerContainerAdapter } from "@/di/implementations/adapters/eager-container-adapter/_module-exports.js";
 import { Container } from "@/di/implementations/derivables/_module-exports.js";
@@ -8,7 +8,7 @@ import { SemaphoreFactoryResolver } from "@/semaphore/implementations/derivables
 import { semaphoreFactorySerdeTestSuite } from "@/semaphore/implementations/test-utilities/_module-exports.js";
 import { SuperJsonSerde } from "@/serde/implementations/adapters/super-json-serde/_module-exports.js";
 
-import type { Mock } from "vitest";
+import type { Mock } from "vite-plus/test";
 
 import type {
     ISemaphoreAdapter,
@@ -22,8 +22,7 @@ describe(
     { tags: ["Memory", "Derivables", "Implementations", "Semaphore"] },
     () => {
         type Adapters = "adapter1" | "adapter2";
-        let semaphoreFactory: ISemaphoreFactoryResolver<Adapters> &
-            ISemaphoreFactory;
+        let semaphoreFactory: ISemaphoreFactoryResolver<Adapters> & ISemaphoreFactory;
         let container: Container;
         let acquire1: Mock<ISemaphoreAdapter["acquire"]>;
         let acquire2: Mock<ISemaphoreAdapter["acquire"]>;
@@ -73,9 +72,7 @@ describe(
             const key = "a";
             const slotId = "1";
             const limit = 2;
-            await semaphoreFactory
-                .create(key, { limit, slotId, ttl: null })
-                .acquire();
+            await semaphoreFactory.create(key, { limit, slotId, ttl: null }).acquire();
 
             const args: Parameters<ISemaphoreAdapter["acquire"]> = [
                 {

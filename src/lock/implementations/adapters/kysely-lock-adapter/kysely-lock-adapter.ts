@@ -6,10 +6,7 @@ import { resolveTransactionAware } from "@/transaction-context/implementations/d
 
 import type { Kysely } from "kysely";
 
-import type {
-    ILockAdapter,
-    ILockAdapterState,
-} from "@/lock/contracts/_module-exports.js";
+import type { ILockAdapter, ILockAdapterState } from "@/lock/contracts/_module-exports.js";
 import type {
     ITransactionConnection,
     TransactionAware,
@@ -65,16 +62,9 @@ export type KyselyLockAdapterSettings = {
  * @group Adapters
  */
 export class KyselyLockAdapter
-    implements
-        ILockAdapter,
-        IAsyncDeinitizable,
-        IAsyncInitizable,
-        IAsyncPrunable
+    implements ILockAdapter, IAsyncDeinitizable, IAsyncInitizable, IAsyncPrunable
 {
-    readonly #trxCtx: Pick<
-        ITransactionConnection<Kysely<KyselyLockTables>>,
-        "client" | "current"
-    >;
+    readonly #trxCtx: Pick<ITransactionConnection<Kysely<KyselyLockTables>>, "client" | "current">;
 
     constructor(settings: KyselyLockAdapterSettings) {
         const { database } = settings;
@@ -86,10 +76,7 @@ export class KyselyLockAdapter
      * Note all lock data will be removed.
      */
     async deInit(): Promise<void> {
-        await this.#trxCtx.client.schema
-            .dropIndex("lock_expiration")
-            .ifExists()
-            .execute();
+        await this.#trxCtx.client.schema.dropIndex("lock_expiration").ifExists().execute();
 
         await this.#trxCtx.client.schema.dropTable("lock").ifExists().execute();
     }
@@ -102,9 +89,7 @@ export class KyselyLockAdapter
         await this.#trxCtx.client.schema
             .createTable("lock")
             .ifNotExists()
-            .addColumn("key", "varchar(255)", (col) =>
-                col.primaryKey().notNull(),
-            )
+            .addColumn("key", "varchar(255)", (col) => col.primaryKey().notNull())
             .addColumn("owner", "varchar(255)", (col) => col.notNull())
             .addColumn("expiration", "bigint")
             .execute();
@@ -124,11 +109,7 @@ export class KyselyLockAdapter
             .execute();
     }
 
-    async acquire(
-        key: string,
-        lockId: string,
-        ttl: Date | null,
-    ): Promise<boolean> {
+    async acquire(key: string, lockId: string, ttl: Date | null): Promise<boolean> {
         const now = Date.now();
         const expiration = ttl?.getTime() ?? null;
 
@@ -179,10 +160,7 @@ export class KyselyLockAdapter
             .where("lock.key", "=", key)
             .where("lock.owner", "=", lockId)
             .where((eb) =>
-                eb.or([
-                    eb("lock.expiration", "is", null),
-                    eb("lock.expiration", ">", Date.now()),
-                ]),
+                eb.or([eb("lock.expiration", "is", null), eb("lock.expiration", ">", Date.now())]),
             )
             .returning("lock.key")
             .executeTakeFirst();
@@ -241,10 +219,7 @@ export class KyselyLockAdapter
         }
         return {
             owner: lock.owner,
-            expiration:
-                lock.expiration === null
-                    ? null
-                    : new Date(Number(lock.expiration)),
+            expiration: lock.expiration === null ? null : new Date(Number(lock.expiration)),
         };
     }
 

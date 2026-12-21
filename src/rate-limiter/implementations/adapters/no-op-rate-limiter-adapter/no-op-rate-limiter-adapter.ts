@@ -5,7 +5,7 @@
 import { TimeSpan } from "@/time-span/implementations/time-span.js";
 
 import type {
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    // oxlint-disable-next-line @typescript-eslint/no-unused-vars
     IRateLimiterFactory,
     IRateLimiterAdapter,
     IRateLimiterAdapterState,
@@ -26,10 +26,7 @@ export class NoOpRateLimiterAdapter implements IRateLimiterAdapter {
         });
     }
 
-    updateState(
-        _key: string,
-        limit: number,
-    ): Promise<IRateLimiterAdapterState> {
+    updateState(_key: string, limit: number): Promise<IRateLimiterAdapterState> {
         return Promise.resolve({
             success: true,
             attempt: 1,

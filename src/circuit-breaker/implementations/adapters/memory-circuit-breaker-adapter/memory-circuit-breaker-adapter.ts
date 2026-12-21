@@ -108,16 +108,13 @@ export class MemoryCircuitBreakerAdapter<TMetrics = unknown>
         const backoff = MemoryCircuitBreakerAdapter.#selectBackoff(
             resolveBackoffSettingsEnum(backoffPolicy),
         );
-        const breaker =
-            MemoryCircuitBreakerAdapter.#selectBreaker(circuitBreakerPolicy);
+        const breaker = MemoryCircuitBreakerAdapter.#selectBreaker(circuitBreakerPolicy);
 
         const internalCircuitBreakerPolicy = new InternalCircuitBreakerPolicy(
             breaker as ICircuitBreakerPolicy<TMetrics>,
         );
 
-        this.#circuitBreakerStorage = new CircuitBreakerStorage(
-            internalCircuitBreakerPolicy,
-        );
+        this.#circuitBreakerStorage = new CircuitBreakerStorage(internalCircuitBreakerPolicy);
         this.#circuitBreakerStateManager = new CircuitBreakerStateManager(
             internalCircuitBreakerPolicy,
             backoff,
@@ -134,26 +131,17 @@ export class MemoryCircuitBreakerAdapter<TMetrics = unknown>
 
     updateState(key: string): Promise<CircuitBreakerStateTransition> {
         return Promise.resolve(
-            this.#circuitBreakerStorage.update(
-                key,
-                this.#circuitBreakerStateManager.updateState,
-            ),
+            this.#circuitBreakerStorage.update(key, this.#circuitBreakerStateManager.updateState),
         );
     }
 
     trackFailure(key: string): Promise<void> {
-        this.#circuitBreakerStorage.update(
-            key,
-            this.#circuitBreakerStateManager.trackFailure,
-        );
+        this.#circuitBreakerStorage.update(key, this.#circuitBreakerStateManager.trackFailure);
         return Promise.resolve();
     }
 
     trackSuccess(key: string): Promise<void> {
-        this.#circuitBreakerStorage.update(
-            key,
-            this.#circuitBreakerStateManager.trackSuccess,
-        );
+        this.#circuitBreakerStorage.update(key, this.#circuitBreakerStateManager.trackSuccess);
         return Promise.resolve();
     }
 
@@ -163,10 +151,7 @@ export class MemoryCircuitBreakerAdapter<TMetrics = unknown>
     }
 
     isolate(key: string): Promise<void> {
-        this.#circuitBreakerStorage.update(
-            key,
-            this.#circuitBreakerStateManager.isolate,
-        );
+        this.#circuitBreakerStorage.update(key, this.#circuitBreakerStateManager.isolate);
         return Promise.resolve();
     }
 

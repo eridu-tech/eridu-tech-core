@@ -2,10 +2,7 @@
  * @module HttpRouter
  */
 
-import {
-    isMultipartRequest,
-    MultipartParseError,
-} from "@remix-run/multipart-parser/future";
+import { isMultipartRequest, MultipartParseError } from "@remix-run/multipart-parser/future";
 import { v4 } from "uuid";
 
 import { TO_BYTES } from "@/file-size/contracts/_module-exports.js";
@@ -123,9 +120,7 @@ const MAX_TOTAL_SIZE_ALLOWANCE = 20;
  * IMPORT_PATH: `"eridu-tech/http-router/middlewares"`
  * @group Implementations
  */
-export function withTempFileStorage(
-    settings: WithTempFileStorageSettings,
-): WinterTcMiddleware {
+export function withTempFileStorage(settings: WithTempFileStorageSettings): WinterTcMiddleware {
     const {
         adapter,
         createFileId = () => v4(),
@@ -156,9 +151,7 @@ export function withTempFileStorage(
                     maxTotalSize: maxTotalSize[TO_BYTES](),
                 },
             });
-            return await next(
-                new ParsedMultipartRequest(request, multipartFields),
-            );
+            return await next(new ParsedMultipartRequest(request, multipartFields));
         } catch (error: unknown) {
             if (error instanceof MultipartParseError) {
                 throw MultipartParsingHttpError.create(error);

@@ -1,14 +1,7 @@
 import { randomUUID } from "node:crypto";
 
 import { Cluster } from "ioredis";
-import {
-    afterAll,
-    beforeAll,
-    beforeEach,
-    describe,
-    expect,
-    test,
-} from "vitest";
+import { afterAll, beforeAll, beforeEach, describe, expect, test } from "vite-plus/test";
 
 import { withPlugin } from "@/middleware/implementations/_module-exports.js";
 import { RedisSemaphoreAdapter } from "@/semaphore/implementations/adapters/redis-semaphore-adapter/_module-exports.js";
@@ -37,10 +30,7 @@ describe(
                 database: cluster,
             });
             redisAdapter.init();
-            adapter = withPlugin(
-                redisAdapter,
-                withSemaphorePrefix(randomUUID()),
-            );
+            adapter = withPlugin(redisAdapter, withSemaphorePrefix(randomUUID()));
         });
         afterAll(async () => {
             await cluster.quit();
@@ -69,9 +59,7 @@ describe(
                 });
 
                 expect(await cluster.exists("{plain-semaphore}")).toBe(1);
-                expect(await cluster.exists("{plain-semaphore}__limit")).toBe(
-                    1,
-                );
+                expect(await cluster.exists("{plain-semaphore}__limit")).toBe(1);
                 expect(await cluster.exists("plain-semaphore")).toBe(0);
             });
 
@@ -88,15 +76,9 @@ describe(
                     ttl: null,
                 });
 
-                expect(await cluster.exists("prefix{tagged-semaphore}")).toBe(
-                    1,
-                );
-                expect(
-                    await cluster.exists("prefix{tagged-semaphore}__limit"),
-                ).toBe(1);
-                expect(await cluster.exists("{prefix{tagged-semaphore}}")).toBe(
-                    0,
-                );
+                expect(await cluster.exists("prefix{tagged-semaphore}")).toBe(1);
+                expect(await cluster.exists("prefix{tagged-semaphore}__limit")).toBe(1);
+                expect(await cluster.exists("{prefix{tagged-semaphore}}")).toBe(0);
             });
 
             test("Should fail on a cluster when sharding keys are disabled", async () => {

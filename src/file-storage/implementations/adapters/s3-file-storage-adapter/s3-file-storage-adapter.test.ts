@@ -1,29 +1,14 @@
 import { randomUUID } from "node:crypto";
 
-import {
-    HeadBucketCommand,
-    NotFound,
-    PutBucketWebsiteCommand,
-    S3Client,
-} from "@aws-sdk/client-s3";
-import {
-    afterAll,
-    beforeAll,
-    beforeEach,
-    describe,
-    expect,
-    test,
-} from "vitest";
+import { HeadBucketCommand, NotFound, PutBucketWebsiteCommand, S3Client } from "@aws-sdk/client-s3";
+import { afterAll, beforeAll, beforeEach, describe, expect, test } from "vite-plus/test";
 
 import { S3FileStorageAdapter } from "@/file-storage/implementations/adapters/s3-file-storage-adapter/_module-exports.js";
 import { withFileStoragePrefix } from "@/file-storage/implementations/plugins/_module-exports.js";
 import { fileStorageAdapterTestSuite } from "@/file-storage/implementations/test-utilities/_module-exports.js";
 import { withPlugin } from "@/middleware/implementations/_module-exports.js";
 import { S3Server } from "@/test-utilities/_module.js";
-import {
-    createFileAdapterContent,
-    encode,
-} from "@/test-utilities/functions/_module.js";
+import { createFileAdapterContent, encode } from "@/test-utilities/functions/_module.js";
 import { TimeSpan } from "@/time-span/implementations/_module-exports.js";
 
 const timeout = TimeSpan.fromMinutes(2);
@@ -111,9 +96,7 @@ describe(
                 const url = await adapter.getPublicUrl(key);
 
                 const response = await fetch(url);
-                const retrievedData = new Uint8Array(
-                    await response.arrayBuffer(),
-                );
+                const retrievedData = new Uint8Array(await response.arrayBuffer());
                 expect(retrievedData).toEqual(data);
             });
         });
@@ -163,12 +146,8 @@ describe(
 
                 const response = await fetch(url);
                 expect(response.headers.get("content-type")).toBe(contentType);
-                expect(response.headers.get("content-disposition")).toBe(
-                    contentDisposition,
-                );
-                const retrievedData = new Uint8Array(
-                    await response.arrayBuffer(),
-                );
+                expect(response.headers.get("content-disposition")).toBe(contentDisposition);
+                const retrievedData = new Uint8Array(await response.arrayBuffer());
                 expect(retrievedData).toEqual(data);
             });
         });

@@ -2,14 +2,7 @@ import { randomUUID } from "node:crypto";
 
 import { RedisContainer } from "@testcontainers/redis";
 import { Redis } from "ioredis";
-import {
-    afterAll,
-    beforeAll,
-    beforeEach,
-    describe,
-    expect,
-    test,
-} from "vitest";
+import { afterAll, beforeAll, beforeEach, describe, expect, test } from "vite-plus/test";
 
 import { RedisCircuitBreakerAdapter } from "@/circuit-breaker/implementations/adapters/redis-circuit-breaker-adapter/_module-exports.js";
 import { withCircuitBreakerPrefix } from "@/circuit-breaker/implementations/plugins/_module-exports.js";
@@ -39,16 +32,11 @@ describe(
         beforeEach(() => {
             const redisAdapter = new RedisCircuitBreakerAdapter({
                 database: client,
-                backoffPolicy:
-                    consecutiveBreakerTestSuite.backoffPolicySettings,
-                circuitBreakerPolicy:
-                    consecutiveBreakerTestSuite.circuitBreakerPolicySettings,
+                backoffPolicy: consecutiveBreakerTestSuite.backoffPolicySettings,
+                circuitBreakerPolicy: consecutiveBreakerTestSuite.circuitBreakerPolicySettings,
             });
             redisAdapter.init();
-            adapter = withPlugin(
-                redisAdapter,
-                withCircuitBreakerPrefix(randomUUID()),
-            );
+            adapter = withPlugin(redisAdapter, withCircuitBreakerPrefix(randomUUID()));
         });
         afterAll(async () => {
             await client.quit();
@@ -67,10 +55,8 @@ describe(
             test("Should wrap the key in a hash tag by default", async () => {
                 const redisAdapter = new RedisCircuitBreakerAdapter({
                     database: client,
-                    backoffPolicy:
-                        consecutiveBreakerTestSuite.backoffPolicySettings,
-                    circuitBreakerPolicy:
-                        consecutiveBreakerTestSuite.circuitBreakerPolicySettings,
+                    backoffPolicy: consecutiveBreakerTestSuite.backoffPolicySettings,
+                    circuitBreakerPolicy: consecutiveBreakerTestSuite.circuitBreakerPolicySettings,
                 });
                 redisAdapter.init();
 
@@ -83,10 +69,8 @@ describe(
             test("Should not wrap a key that already contains a hash tag", async () => {
                 const redisAdapter = new RedisCircuitBreakerAdapter({
                     database: client,
-                    backoffPolicy:
-                        consecutiveBreakerTestSuite.backoffPolicySettings,
-                    circuitBreakerPolicy:
-                        consecutiveBreakerTestSuite.circuitBreakerPolicySettings,
+                    backoffPolicy: consecutiveBreakerTestSuite.backoffPolicySettings,
+                    circuitBreakerPolicy: consecutiveBreakerTestSuite.circuitBreakerPolicySettings,
                 });
                 redisAdapter.init();
 
@@ -100,10 +84,8 @@ describe(
                 const redisAdapter = new RedisCircuitBreakerAdapter({
                     database: client,
                     useShardingKey: false,
-                    backoffPolicy:
-                        consecutiveBreakerTestSuite.backoffPolicySettings,
-                    circuitBreakerPolicy:
-                        consecutiveBreakerTestSuite.circuitBreakerPolicySettings,
+                    backoffPolicy: consecutiveBreakerTestSuite.backoffPolicySettings,
+                    circuitBreakerPolicy: consecutiveBreakerTestSuite.circuitBreakerPolicySettings,
                 });
                 redisAdapter.init();
 

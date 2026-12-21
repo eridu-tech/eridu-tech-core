@@ -26,11 +26,7 @@ import type {
 } from "@/semaphore/contracts/_module-exports.js";
 import type { ISerdeRegister } from "@/serde/contracts/_module-exports.js";
 import type { ITimeSpan } from "@/time-span/contracts/_module-exports.js";
-import type {
-    IInitizable,
-    Invocable,
-    OneOrMore,
-} from "@/utilities/_module-exports.js";
+import type { IInitizable, Invocable, OneOrMore } from "@/utilities/_module-exports.js";
 
 /**
  * Base configuration shared by all `SemaphoreFactory` variants.
@@ -141,20 +137,15 @@ export class SemaphoreFactory implements ISemaphoreFactory, IInitizable {
         this.#createSlotId = createSlotId;
         this.#serde = serde;
         this.#defaultRefreshTime = TimeSpan.fromTimeSpan(defaultRefreshTime);
-        this.#defaultTtl =
-            defaultTtl === null ? null : TimeSpan.fromTimeSpan(defaultTtl);
-        this.#serializationId = resolveSerializationId(
-            serializationId,
-            adapter,
-        );
+        this.#defaultTtl = defaultTtl === null ? null : TimeSpan.fromTimeSpan(defaultTtl);
+        this.#serializationId = resolveSerializationId(serializationId, adapter);
 
         this.#adapter = withPlugin(
             {
                 acquire: (acquireSettings) => adapter.acquire(acquireSettings),
                 release: (key, slotId) => adapter.release(key, slotId),
                 forceReleaseAll: (key) => adapter.forceReleaseAll(key),
-                refresh: (key, slotId, ttl) =>
-                    adapter.refresh(key, slotId, ttl),
+                refresh: (key, slotId, ttl) => adapter.refresh(key, slotId, ttl),
                 getState: (key) => adapter.getState(key),
                 removeByPrefix: (prefix) => adapter.removeByPrefix(prefix),
             },

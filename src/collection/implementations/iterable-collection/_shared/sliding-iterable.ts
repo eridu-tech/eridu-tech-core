@@ -12,11 +12,7 @@ export class SlidingIteralbe<TInput> implements Iterable<ICollection<TInput>> {
     #chunkSize: number;
     #step: number;
 
-    constructor(
-        collection: ICollection<TInput>,
-        chunkSize: number,
-        step: number,
-    ) {
+    constructor(collection: ICollection<TInput>, chunkSize: number, step: number) {
         this.#collection = collection;
         this.#chunkSize = chunkSize;
         this.#step = step;

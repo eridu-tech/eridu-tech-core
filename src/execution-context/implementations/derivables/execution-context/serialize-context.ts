@@ -2,10 +2,7 @@
  * @module ExecutionContext
  */
 
-import type {
-    ContextEntry,
-    IContext,
-} from "@/execution-context/contracts/_module-exports.js";
+import type { ContextEntry, IContext } from "@/execution-context/contracts/_module-exports.js";
 
 /**
  * Returns the serializable entries of `context`.

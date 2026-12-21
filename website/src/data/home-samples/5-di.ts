@@ -12,11 +12,7 @@ container.registerFactory({
     token: UserService,
     factory: (deps) => {
         return withPlugin(
-            new UserService(
-                deps.transactionConnection as TransactionContext<
-                    Kysely<Tables>
-                >,
-            ),
+            new UserService(deps.transactionConnection as TransactionContext<Kysely<Tables>>),
             enhanceUserService,
         );
     },

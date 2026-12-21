@@ -24,11 +24,7 @@ export class MongodbCacheAdapterSerde implements ISerde<string | number> {
 
     serialize<TValue>(value: TValue): string | number {
         try {
-            if (
-                typeof value === "number" &&
-                !Number.isNaN(value) &&
-                Number.isFinite(value)
-            ) {
+            if (typeof value === "number" && !Number.isNaN(value) && Number.isFinite(value)) {
                 return value;
             }
             return this.#serde.serialize(value);

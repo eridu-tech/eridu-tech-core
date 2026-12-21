@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 
-import { afterAll, beforeAll, describe, expect, test } from "vitest";
+import { afterAll, beforeAll, describe, expect, test } from "vite-plus/test";
 import { createClient } from "webdav";
 
 import { WebdavServer } from "@/test-utilities/servers/webdav-server/webdav-server.js";

@@ -11,8 +11,6 @@ import type { CacheTokenAware } from "@/cache/contracts/_module-exports.js";
  *
  * @internal
  */
-export function cacheTokenToString<TType>(
-    cacheTokenAware: CacheTokenAware<TType>,
-): string {
+export function cacheTokenToString<TType>(cacheTokenAware: CacheTokenAware<TType>): string {
     return resolveCacheTokenAware(cacheTokenAware).cacheKey;
 }

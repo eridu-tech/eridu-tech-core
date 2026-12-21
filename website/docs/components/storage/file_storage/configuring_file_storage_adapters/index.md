@@ -113,7 +113,7 @@ Note this adapter with object storage services that are compatible with aws s3 l
 - Tigris
 - Supabase Storage
 - Minio
-  :::
+:::
 
 ## SftpFileStorageAdapter
 
@@ -240,7 +240,7 @@ Any omitted URL method falls back to a no-op implementation:
 - `getPublicUrl` returns `null`
 - `getSignedDownloadUrl` returns `null`
 - `getSignedUploadUrl` returns an empty string
-  :::
+:::
 
 ## NoOpFileStorageAdapter
 

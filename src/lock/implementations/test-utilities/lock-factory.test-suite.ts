@@ -1,7 +1,7 @@
 /**
  * @module Lock
  */
-import { vi } from "vitest";
+import { vi } from "vite-plus/test";
 
 import {
     FailedAcquireLockError,
@@ -18,7 +18,7 @@ import { TO_MILLISECONDS } from "@/time-span/contracts/_module-exports.js";
 import { TimeSpan } from "@/time-span/implementations/_module-exports.js";
 import { delay } from "@/utilities/_module-exports.js";
 
-import type { TestAPI, SuiteAPI, ExpectStatic, beforeEach } from "vitest";
+import type { TestAPI, SuiteAPI, ExpectStatic, beforeEach } from "vite-plus/test";
 
 import type {
     ILockAcquiredState,
@@ -69,9 +69,7 @@ export type LockFactoryTestSuiteSettings = {
  * IMPORT_PATH: `"eridu-tech/lock/test-utilities"`
  * @group Utilities
  */
-export function lockFactoryTestSuite(
-    settings: LockFactoryTestSuiteSettings,
-): void {
+export function lockFactoryTestSuite(settings: LockFactoryTestSuiteSettings): void {
     const {
         expect,
         test,
@@ -310,11 +308,9 @@ export function lockFactoryTestSuite(
                 await lockFactory.create(key, { ttl }).acquire();
                 await delayWithBuffer(ttl);
 
-                const result = await lockFactory
-                    .create(key, { ttl })
-                    .runOrFail(() => {
-                        return Promise.resolve(RETURN_VALUE);
-                    });
+                const result = await lockFactory.create(key, { ttl }).runOrFail(() => {
+                    return Promise.resolve(RETURN_VALUE);
+                });
 
                 expect(result).toBe(RETURN_VALUE);
             });
@@ -349,11 +345,9 @@ export function lockFactoryTestSuite(
                 const ttl = null;
 
                 await lockFactory.create(key, { ttl }).acquire();
-                const result = lockFactory
-                    .create(key, { ttl })
-                    .runOrFail(() => {
-                        return Promise.resolve(RETURN_VALUE);
-                    });
+                const result = lockFactory.create(key, { ttl }).runOrFail(() => {
+                    return Promise.resolve(RETURN_VALUE);
+                });
 
                 await expect(result).rejects.toThrow(FailedAcquireLockError);
             });
@@ -362,11 +356,9 @@ export function lockFactoryTestSuite(
                 const ttl = TimeSpan.fromMilliseconds(50);
 
                 await lockFactory.create(key, { ttl }).acquire();
-                const result = lockFactory
-                    .create(key, { ttl })
-                    .runOrFail(() => {
-                        return Promise.resolve(RETURN_VALUE);
-                    });
+                const result = lockFactory.create(key, { ttl }).runOrFail(() => {
+                    return Promise.resolve(RETURN_VALUE);
+                });
 
                 await expect(result).rejects.toThrow(FailedAcquireLockError);
             });
@@ -381,9 +373,7 @@ export function lockFactoryTestSuite(
                 const ttl = null;
 
                 const result = await collectAsync(
-                    lockFactory
-                        .create(key, { ttl })
-                        .runStream(createStream(...VALUES)),
+                    lockFactory.create(key, { ttl }).runStream(createStream(...VALUES)),
                 );
 
                 expect(result).toEqual(VALUES);
@@ -463,9 +453,7 @@ export function lockFactoryTestSuite(
 
                 const releaseSpy = vi.spyOn(lock, "release");
 
-                for await (const _value of lock.runStream(
-                    createStream(...VALUES),
-                )) {
+                for await (const _value of lock.runStream(createStream(...VALUES))) {
                     break;
                 }
 
@@ -1322,9 +1310,7 @@ export function lockFactoryTestSuite(
                 });
 
                 expect(lock.ttl).toBeInstanceOf(TimeSpan);
-                expect(lock.ttl?.[TO_MILLISECONDS]()).toBe(
-                    ttl.toMilliseconds(),
-                );
+                expect(lock.ttl?.[TO_MILLISECONDS]()).toBe(ttl.toMilliseconds());
             });
         });
         describe("method: getState", () => {
@@ -1421,9 +1407,7 @@ export function lockFactoryTestSuite(
                 } satisfies ILockAcquiredState);
             });
             test("Should return ILockAcquiredState when key is unexpired", async () => {
-                expect.addEqualityTesters([
-                    createIsTimeSpanEqualityTester(timeSpanEqualityBuffer),
-                ]);
+                expect.addEqualityTesters([createIsTimeSpanEqualityTester(timeSpanEqualityBuffer)]);
 
                 const key = "a";
                 const ttl = TimeSpan.fromMilliseconds(50);

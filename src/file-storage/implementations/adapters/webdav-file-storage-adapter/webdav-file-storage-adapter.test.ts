@@ -1,13 +1,6 @@
 import { randomUUID } from "node:crypto";
 
-import {
-    afterAll,
-    beforeAll,
-    beforeEach,
-    describe,
-    expect,
-    test,
-} from "vitest";
+import { afterAll, beforeAll, beforeEach, describe, expect, test } from "vite-plus/test";
 import { createClient } from "webdav";
 
 import { WebdavFileStorageAdapter } from "@/file-storage/implementations/adapters/webdav-file-storage-adapter/webdav-file-storage-adapter.js";
@@ -15,10 +8,7 @@ import { withFileStoragePrefix } from "@/file-storage/implementations/plugins/_m
 import { fileStorageAdapterTestSuite } from "@/file-storage/implementations/test-utilities/_module-exports.js";
 import { withPlugin } from "@/middleware/implementations/_module-exports.js";
 import { WebdavServer } from "@/test-utilities/_module.js";
-import {
-    createFileAdapterContent,
-    encode,
-} from "@/test-utilities/functions/_module.js";
+import { createFileAdapterContent, encode } from "@/test-utilities/functions/_module.js";
 import { TimeSpan } from "@/time-span/implementations/_module-exports.js";
 
 import type { WebDAVClient } from "webdav";

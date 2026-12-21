@@ -1,4 +1,4 @@
-import { describe, expect, test } from "vitest";
+import { describe, expect, test } from "vite-plus/test";
 
 import { resolveFileInputs } from "@/http-router/implementations/derivables/http-router/http-req/resolve-file-inputs.js";
 import { callInvocable } from "@/utilities/_module-exports.js";
@@ -13,9 +13,7 @@ describe(
                 throw new Error("Expected the definition to be resolved");
             }
 
-            expect(callInvocable(fileDef, null)).toBe(
-                "A required file is missing.",
-            );
+            expect(callInvocable(fileDef, null)).toBe("A required file is missing.");
         });
 
         test("Should keep an undefined definition as it is", () => {

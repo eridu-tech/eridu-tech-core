@@ -8,10 +8,7 @@ import { callInvocable } from "@/utilities/_module-exports.js";
 
 import type SftpClient from "ssh2-sftp-client";
 
-import type {
-    IGenericPool,
-    IResourceFactory,
-} from "@/generic-pool/contracts/_module-exports.js";
+import type { IGenericPool, IResourceFactory } from "@/generic-pool/contracts/_module-exports.js";
 import type { SftpFactorySettings } from "@/infra/sftp-pool/sftp-factory.js";
 import type { Invocable } from "@/utilities/_module-exports.js";
 
@@ -51,9 +48,6 @@ export type SftpPoolSettings = SftpFactorySettings & {
  * @group Implementations
  */
 export function sftpPool(settings: SftpPoolSettings): IGenericPool<SftpClient> {
-    const {
-        poolFactory = (resourceFactory) => new QueuePool(resourceFactory),
-        ...rest
-    } = settings;
+    const { poolFactory = (resourceFactory) => new QueuePool(resourceFactory), ...rest } = settings;
     return callInvocable(poolFactory, new SftpFactory(rest));
 }

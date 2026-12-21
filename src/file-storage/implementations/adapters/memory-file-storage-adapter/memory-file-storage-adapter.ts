@@ -7,7 +7,7 @@ import { Buffer } from "node:buffer";
 import { etag } from "etag";
 
 import type {
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    // oxlint-disable-next-line @typescript-eslint/no-unused-vars
     IFileStorage,
     IFileStorageAdapter,
     FileAdapterMetadata,
@@ -36,9 +36,7 @@ export type MemoryFile = {
  * IMPORT_PATH: `"eridu-tech/file-storage/memory-file-storage-adapter"`
  * @group Adapters
  */
-export class MemoryFileStorageAdapter
-    implements IFileStorageAdapter, IAsyncDeinitizable
-{
+export class MemoryFileStorageAdapter implements IFileStorageAdapter, IAsyncDeinitizable {
     readonly #map: Map<string, MemoryFile>;
 
     /**
@@ -113,10 +111,7 @@ export class MemoryFileStorageAdapter
         return Promise.resolve(true);
     }
 
-    async addStream(
-        key: string,
-        stream: WritableFileAdapterStream,
-    ): Promise<boolean> {
+    async addStream(key: string, stream: WritableFileAdapterStream): Promise<boolean> {
         if (this.#map.has(key)) {
             return Promise.resolve(false);
         }
@@ -156,10 +151,7 @@ export class MemoryFileStorageAdapter
         return Promise.resolve(true);
     }
 
-    async updateStream(
-        key: string,
-        stream: WritableFileAdapterStream,
-    ): Promise<boolean> {
+    async updateStream(key: string, stream: WritableFileAdapterStream): Promise<boolean> {
         let file = this.#map.get(key);
         if (file === undefined) {
             return Promise.resolve(false);
@@ -195,10 +187,7 @@ export class MemoryFileStorageAdapter
         return Promise.resolve();
     }
 
-    async putStream(
-        key: string,
-        stream: WritableFileAdapterStream,
-    ): Promise<void> {
+    async putStream(key: string, stream: WritableFileAdapterStream): Promise<void> {
         let totalData = Buffer.from([]);
         for await (const chunk of stream.data) {
             totalData = Buffer.concat([totalData, chunk]);
@@ -229,9 +218,7 @@ export class MemoryFileStorageAdapter
     }
 
     async copy(source: string, destination: string): Promise<boolean> {
-        return Promise.resolve(
-            this.#internalCopyAndReplace(source, destination),
-        );
+        return Promise.resolve(this.#internalCopyAndReplace(source, destination));
     }
 
     #internalRemoveMany(keys: Array<string>): void {

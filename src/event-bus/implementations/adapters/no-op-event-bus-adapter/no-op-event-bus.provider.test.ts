@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, test } from "vitest";
+import { beforeEach, describe, expect, test } from "vite-plus/test";
 
 import { diToken } from "@/di/contracts/_module-exports.js";
 import { EagerContainerAdapter } from "@/di/implementations/adapters/eager-container-adapter/_module-exports.js";
@@ -24,9 +24,7 @@ describe(
         });
 
         test("Should register and resolve a no-op event bus adapter", async () => {
-            const { noOpEventBus } = container.registerProvider(
-                noOpEventBusProvider(),
-            );
+            const { noOpEventBus } = container.registerProvider(noOpEventBusProvider());
 
             await container.init();
 
@@ -39,10 +37,8 @@ describe(
         });
 
         test("Should accept optional context tokens", async () => {
-            const executionContextToken =
-                diToken<IExecutionContext>("executionContext");
-            const transactionContextToken =
-                diToken<ITransactionHooks>("transactionContext");
+            const executionContextToken = diToken<IExecutionContext>("executionContext");
+            const transactionContextToken = diToken<ITransactionHooks>("transactionContext");
             const { noOpEventBus } = container.registerProvider(
                 noOpEventBusProvider({
                     executionContext: executionContextToken,

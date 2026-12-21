@@ -28,16 +28,8 @@ export class ProxyCircuitBreakerFactory<
         this.#adapterName = adapterName;
     }
 
-    create(
-        key: string,
-        settings?: CircuitBreakerFactoryCreateSettings,
-    ): ICircuitBreaker {
-        return new ProxyCircuitBreaker(
-            this.#settings,
-            this.#adapterName,
-            key,
-            settings,
-        );
+    create(key: string, settings?: CircuitBreakerFactoryCreateSettings): ICircuitBreaker {
+        return new ProxyCircuitBreaker(this.#settings, this.#adapterName, key, settings);
     }
 
     clear(): Promise<void> {

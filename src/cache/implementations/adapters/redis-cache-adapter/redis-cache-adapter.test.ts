@@ -2,14 +2,7 @@ import { randomUUID } from "node:crypto";
 
 import { RedisContainer } from "@testcontainers/redis";
 import { Redis } from "ioredis";
-import {
-    afterAll,
-    beforeAll,
-    beforeEach,
-    describe,
-    expect,
-    test,
-} from "vitest";
+import { afterAll, beforeAll, beforeEach, describe, expect, test } from "vite-plus/test";
 
 import { RedisCacheAdapter } from "@/cache/implementations/adapters/redis-cache-adapter/_module-exports.js";
 import { withCachePrefix } from "@/cache/implementations/plugins/_module-exports.js";
@@ -101,11 +94,7 @@ describe(
                 });
                 redisAdapter.init();
 
-                await redisAdapter.put(
-                    "prefix{tagged-lock}",
-                    randomUUID(),
-                    null,
-                );
+                await redisAdapter.put("prefix{tagged-lock}", randomUUID(), null);
 
                 expect(await client.exists("prefix{tagged-lock}")).toBe(1);
                 expect(await client.exists("{prefix{tagged-lock}}")).toBe(0);

@@ -76,9 +76,7 @@ export class SftpServer implements ITestServer<SftpConnectConfig> {
     }
 
     async init(): Promise<void> {
-        this.#startedContainer = await new GenericContainer(
-            SftpServer.#SFTP_IMAGE,
-        )
+        this.#startedContainer = await new GenericContainer(SftpServer.#SFTP_IMAGE)
             .withExposedPorts(this.#settings.SFTP_PORT)
             .withEnvironment(this.#settings.env)
             .withCommand([
@@ -93,9 +91,7 @@ export class SftpServer implements ITestServer<SftpConnectConfig> {
                     Wait.forLogMessage(
                         `Server listening on 0.0.0.0 port ${String(this.#settings.SFTP_PORT)}.`,
                     ),
-                ]).withStartupTimeout(
-                    this.#settings.startupTimeout.toMilliseconds(),
-                ),
+                ]).withStartupTimeout(this.#settings.startupTimeout.toMilliseconds()),
             )
             .start();
     }

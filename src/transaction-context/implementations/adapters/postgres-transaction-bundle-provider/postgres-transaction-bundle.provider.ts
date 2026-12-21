@@ -25,8 +25,7 @@ import type {
  * @group Implementations
  */
 export type PostgresTransactionBundleProviderSettings<TDatabase = any> =
-    PostgresKysleyProviderSettings &
-        Omit<KyselyTransactionProviderSettings<TDatabase>, "database">;
+    PostgresKysleyProviderSettings & Omit<KyselyTransactionProviderSettings<TDatabase>, "database">;
 
 /**
  * Tokens exposed by {@link postgresTransactionBundleProvider}.
@@ -34,8 +33,8 @@ export type PostgresTransactionBundleProviderSettings<TDatabase = any> =
  * IMPORT_PATH: `"eridu-tech/transaction-context/postgres-transaction-bundle-provider"`
  * @group Implementations
  */
-export type PostgresTransactionBundleExports<TDatabase = any> =
-    PostgresKysleyExports<TDatabase> & KyselyTransactionExports<TDatabase>;
+export type PostgresTransactionBundleExports<TDatabase = any> = PostgresKysleyExports<TDatabase> &
+    KyselyTransactionExports<TDatabase>;
 
 /**
  * Creates a provider factory that registers a PostgreSQL-backed Kysely client

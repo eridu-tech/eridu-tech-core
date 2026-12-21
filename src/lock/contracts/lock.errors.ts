@@ -12,11 +12,7 @@ import type { InferInstance } from "@/utilities/_module-exports.js";
  */
 export class FailedAcquireLockError extends Error {
     static create(key: string, cause?: unknown): FailedAcquireLockError {
-        return new FailedAcquireLockError(
-            key,
-            `Key "${key}" already acquired`,
-            cause,
-        );
+        return new FailedAcquireLockError(key, `Key "${key}" already acquired`, cause);
     }
 
     /**
@@ -41,11 +37,7 @@ export class FailedAcquireLockError extends Error {
  * @group Errors
  */
 export class FailedReleaseLockError extends Error {
-    static create(
-        key: string,
-        lockId: string,
-        cause?: unknown,
-    ): FailedReleaseLockError {
+    static create(key: string, lockId: string, cause?: unknown): FailedReleaseLockError {
         return new FailedReleaseLockError(
             key,
             lockId,
@@ -77,11 +69,7 @@ export class FailedReleaseLockError extends Error {
  * @group Errors
  */
 export class FailedRefreshLockError extends Error {
-    static create(
-        key: string,
-        lockId: string,
-        cause?: unknown,
-    ): FailedRefreshLockError {
+    static create(key: string, lockId: string, cause?: unknown): FailedRefreshLockError {
         return new FailedRefreshLockError(
             key,
             lockId,
@@ -115,11 +103,7 @@ export class FailedRefreshLockError extends Error {
  */
 export class UnableToAcquireLockError extends Error {
     static create(key: string, cause?: unknown): UnableToAcquireLockError {
-        return new UnableToAcquireLockError(
-            key,
-            `Unable to acquire lock on key "${key}"`,
-            cause,
-        );
+        return new UnableToAcquireLockError(key, `Unable to acquire lock on key "${key}"`, cause);
     }
 
     /**
@@ -145,11 +129,7 @@ export class UnableToAcquireLockError extends Error {
  * @group Errors
  */
 export class UnableToReleaseLockError extends Error {
-    static create(
-        key: string,
-        lockId: string,
-        cause?: unknown,
-    ): UnableToReleaseLockError {
+    static create(key: string, lockId: string, cause?: unknown): UnableToReleaseLockError {
         return new UnableToReleaseLockError(
             key,
             lockId,
@@ -213,11 +193,7 @@ export class UnableToForceReleaseLockError extends Error {
  * @group Errors
  */
 export class UnableToRefreshLockError extends Error {
-    static create(
-        key: string,
-        lockId: string,
-        cause?: unknown,
-    ): UnableToRefreshLockError {
+    static create(key: string, lockId: string, cause?: unknown): UnableToRefreshLockError {
         return new UnableToRefreshLockError(
             key,
             lockId,
@@ -297,9 +273,7 @@ export type AllUnableLockErrors = InferInstance<
  * IMPORT_PATH: `"eridu-tech/lock/contracts"`
  * @group Errors
  */
-export function isUnableToLockError(
-    value: unknown,
-): value is AllUnableLockErrors {
+export function isUnableToLockError(value: unknown): value is AllUnableLockErrors {
     for (const errorClass of Object.values(UNABLE_LOCK_ERRORS)) {
         if (value instanceof errorClass) {
             return true;
@@ -323,9 +297,7 @@ export const LOCK_ERRORS = {
  * IMPORT_PATH: `"eridu-tech/lock/contracts"`
  * @group Errors
  */
-export type AllLockErrors = InferInstance<
-    (typeof LOCK_ERRORS)[keyof typeof LOCK_ERRORS]
->;
+export type AllLockErrors = InferInstance<(typeof LOCK_ERRORS)[keyof typeof LOCK_ERRORS]>;
 
 /**
  * IMPORT_PATH: `"eridu-tech/lock/contracts"`

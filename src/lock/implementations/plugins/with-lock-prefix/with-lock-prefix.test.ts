@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, test, vi } from "vitest";
+import { beforeEach, describe, expect, test, vi } from "vite-plus/test";
 
 import { NoOpLockAdapter } from "@/lock/implementations/adapters/no-op-lock-adapter/_module-exports.js";
 import { withLockPrefix } from "@/lock/implementations/plugins/with-lock-prefix/with-lock-prefix.js";
@@ -30,9 +30,11 @@ describe(
 
                 await enhanced.acquire("myKey", "lockId", currentDate);
 
-                expect(spy).toHaveBeenCalledExactlyOnceWith<
-                    Parameters<ILockAdapter["acquire"]>
-                >(`${prefix}myKey`, "lockId", currentDate);
+                expect(spy).toHaveBeenCalledExactlyOnceWith<Parameters<ILockAdapter["acquire"]>>(
+                    `${prefix}myKey`,
+                    "lockId",
+                    currentDate,
+                );
             });
         });
 
@@ -58,9 +60,9 @@ describe(
 
                 await enhanced.getState("myKey");
 
-                expect(spy).toHaveBeenCalledExactlyOnceWith<
-                    Parameters<ILockAdapter["getState"]>
-                >(`${prefix}myKey`);
+                expect(spy).toHaveBeenCalledExactlyOnceWith<Parameters<ILockAdapter["getState"]>>(
+                    `${prefix}myKey`,
+                );
             });
         });
 
@@ -72,9 +74,11 @@ describe(
 
                 await enhanced.refresh("myKey", "lockId", currentDate);
 
-                expect(spy).toHaveBeenCalledExactlyOnceWith<
-                    Parameters<ILockAdapter["refresh"]>
-                >(`${prefix}myKey`, "lockId", currentDate);
+                expect(spy).toHaveBeenCalledExactlyOnceWith<Parameters<ILockAdapter["refresh"]>>(
+                    `${prefix}myKey`,
+                    "lockId",
+                    currentDate,
+                );
             });
         });
 
@@ -86,9 +90,10 @@ describe(
 
                 await enhanced.release("myKey", "lockId");
 
-                expect(spy).toHaveBeenCalledExactlyOnceWith<
-                    Parameters<ILockAdapter["release"]>
-                >(`${prefix}myKey`, "lockId");
+                expect(spy).toHaveBeenCalledExactlyOnceWith<Parameters<ILockAdapter["release"]>>(
+                    `${prefix}myKey`,
+                    "lockId",
+                );
             });
         });
     },

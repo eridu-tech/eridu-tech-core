@@ -6,10 +6,7 @@ import { Db } from "mongodb";
 
 import type { MongoClient } from "mongodb";
 
-import type {
-    DiToken,
-    ProviderFactory,
-} from "@/di/contracts/_module-exports.js";
+import type { DiToken, ProviderFactory } from "@/di/contracts/_module-exports.js";
 
 /**
  * Settings for {@link mongodbDbProvider}.

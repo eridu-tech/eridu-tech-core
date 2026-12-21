@@ -25,11 +25,7 @@ import type {
     ISharedLockFactory,
 } from "@/shared-lock/contracts/_module-exports.js";
 import type { ITimeSpan } from "@/time-span/contracts/_module-exports.js";
-import type {
-    IInitizable,
-    Invocable,
-    OneOrMore,
-} from "@/utilities/_module-exports.js";
+import type { IInitizable, Invocable, OneOrMore } from "@/utilities/_module-exports.js";
 
 /**
  * Base configuration shared by all `SharedLockFactory` variants.
@@ -140,27 +136,17 @@ export class SharedLockFactory implements ISharedLockFactory, IInitizable {
         this.#serde = serde;
         this.#defaultRefreshTime = TimeSpan.fromTimeSpan(defaultRefreshTime);
         this.#creatLockId = createLockId;
-        this.#defaultTtl =
-            defaultTtl === null ? null : TimeSpan.fromTimeSpan(defaultTtl);
-        this.#serializationId = resolveSerializationId(
-            serializationId,
-            adapter,
-        );
+        this.#defaultTtl = defaultTtl === null ? null : TimeSpan.fromTimeSpan(defaultTtl);
+        this.#serializationId = resolveSerializationId(serializationId, adapter);
 
         this.#adapter = withPlugin(
             {
-                acquireWriter: (key, lockId, ttl) =>
-                    adapter.acquireWriter(key, lockId, ttl),
-                releaseWriter: (key, lockId) =>
-                    adapter.releaseWriter(key, lockId),
-                refreshWriter: (key, lockId, ttl) =>
-                    adapter.refreshWriter(key, lockId, ttl),
-                acquireReader: (readerSettings) =>
-                    adapter.acquireReader(readerSettings),
-                releaseReader: (key, slotId) =>
-                    adapter.releaseReader(key, slotId),
-                refreshReader: (key, slotId, ttl) =>
-                    adapter.refreshReader(key, slotId, ttl),
+                acquireWriter: (key, lockId, ttl) => adapter.acquireWriter(key, lockId, ttl),
+                releaseWriter: (key, lockId) => adapter.releaseWriter(key, lockId),
+                refreshWriter: (key, lockId, ttl) => adapter.refreshWriter(key, lockId, ttl),
+                acquireReader: (readerSettings) => adapter.acquireReader(readerSettings),
+                releaseReader: (key, slotId) => adapter.releaseReader(key, slotId),
+                refreshReader: (key, slotId, ttl) => adapter.refreshReader(key, slotId, ttl),
                 forceRelease: (key) => adapter.forceRelease(key),
                 getState: (key) => adapter.getState(key),
                 removeByPrefix: (prefix) => adapter.removeByPrefix(prefix),
@@ -180,10 +166,7 @@ export class SharedLockFactory implements ISharedLockFactory, IInitizable {
         }
     }
 
-    create(
-        key: string,
-        settings: SharedLockFactoryCreateSettings,
-    ): ISharedLock {
+    create(key: string, settings: SharedLockFactoryCreateSettings): ISharedLock {
         const {
             ttl = this.#defaultTtl,
             lockId = callInvocable(this.#creatLockId),

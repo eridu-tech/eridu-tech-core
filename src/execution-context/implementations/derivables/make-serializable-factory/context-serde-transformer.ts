@@ -37,9 +37,7 @@ export class ContextSerdeTransformer implements ISerdeTransformer<
     register(contextToken: ContextToken): void {
         const symbolDescription = contextToken.contextKey.description;
         if (symbolDescription === undefined) {
-            throw UnexpectedError.create(
-                "Context token symbol must have a description",
-            );
+            throw UnexpectedError.create("Context token symbol must have a description");
         }
 
         if (this.#map.has(symbolDescription)) {
@@ -59,16 +57,10 @@ export class ContextSerdeTransformer implements ISerdeTransformer<
 
         const symbolDescription = value.contextKey.description;
         if (symbolDescription === undefined) {
-            throw UnexpectedError.create(
-                "Context token symbol must have a description",
-            );
+            throw UnexpectedError.create("Context token symbol must have a description");
         }
 
-        return (
-            isContextToken(value) &&
-            value.serializable &&
-            this.#map.has(symbolDescription)
-        );
+        return isContextToken(value) && value.serializable && this.#map.has(symbolDescription);
     }
 
     deserialize(serializedValue: SerializableContextToken): ContextToken {
@@ -84,9 +76,7 @@ export class ContextSerdeTransformer implements ISerdeTransformer<
     serialize(deserializedValue: ContextToken): SerializableContextToken {
         const symbolDescription = deserializedValue.contextKey.description;
         if (symbolDescription === undefined) {
-            throw UnexpectedError.create(
-                "Context token symbol must have a description",
-            );
+            throw UnexpectedError.create("Context token symbol must have a description");
         }
 
         return {

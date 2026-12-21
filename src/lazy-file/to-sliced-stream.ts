@@ -27,10 +27,7 @@ export class ToSlicedStream implements AsyncIterable<Uint8Array<ArrayBuffer>> {
 
     async *[Symbol.asyncIterator](): AsyncIterator<Uint8Array<ArrayBuffer>> {
         const start = normalizeSliceIndex(this.#start, this.#totalByteLength);
-        const end = normalizeSliceIndex(
-            this.#end ?? this.#totalByteLength,
-            this.#totalByteLength,
-        );
+        const end = normalizeSliceIndex(this.#end ?? this.#totalByteLength, this.#totalByteLength);
 
         if (start >= end) {
             return;

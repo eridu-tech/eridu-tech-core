@@ -120,13 +120,12 @@ export type CircuitBreakerFactorySettingsBase = {
  * IMPORT_PATH: `"eridu-tech/circuit-breaker"`
  * @group Derivables
  */
-export type CircuitBreakerFactorySettings =
-    CircuitBreakerFactorySettingsBase & {
-        /**
-         * The underlying circuit-breaker adapter that handles state persistence.
-         */
-        adapter: ICircuitBreakerAdapter;
-    };
+export type CircuitBreakerFactorySettings = CircuitBreakerFactorySettingsBase & {
+    /**
+     * The underlying circuit-breaker adapter that handles state persistence.
+     */
+    adapter: ICircuitBreakerAdapter;
+};
 
 /**
  * `CircuitBreakerFactory` class can be derived from any {@link ICircuitBreakerAdapter | `ICircuitBreakerAdapter`}.
@@ -141,9 +140,7 @@ export type CircuitBreakerFactorySettings =
  * IMPORT_PATH: `"eridu-tech/circuit-breaker"`
  * @group Derivables
  */
-export class CircuitBreakerFactory
-    implements ICircuitBreakerFactory, IInitizable
-{
+export class CircuitBreakerFactory implements ICircuitBreakerFactory, IInitizable {
     readonly #adapter: ICircuitBreakerAdapter;
     readonly #defaultSlowCallTime: TimeSpan;
     readonly #defaultTrigger: CircuitBreakerTrigger;
@@ -183,10 +180,7 @@ export class CircuitBreakerFactory
         this.#defaultTrigger = defaultTrigger;
         this.#defaultErrorPolicy = defaultErrorPolicy;
         this.#serde = serde;
-        this.#serializationId = resolveSerializationId(
-            serializationId,
-            adapter,
-        );
+        this.#serializationId = resolveSerializationId(serializationId, adapter);
     }
 
     init(): void {
@@ -204,10 +198,7 @@ export class CircuitBreakerFactory
         }
     }
 
-    create(
-        key: string,
-        settings: CircuitBreakerFactoryCreateSettings = {},
-    ): ICircuitBreaker {
+    create(key: string, settings: CircuitBreakerFactoryCreateSettings = {}): ICircuitBreaker {
         const {
             errorPolicy = this.#defaultErrorPolicy,
             trigger = this.#defaultTrigger,

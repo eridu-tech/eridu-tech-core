@@ -12,11 +12,7 @@ import type { InferInstance } from "@/utilities/_module-exports.js";
  */
 export class LimitReachedSemaphoreError extends Error {
     static create(key: string, cause?: unknown): LimitReachedSemaphoreError {
-        return new LimitReachedSemaphoreError(
-            key,
-            `Key "${key}" has reached the limit`,
-            cause,
-        );
+        return new LimitReachedSemaphoreError(key, `Key "${key}" has reached the limit`, cause);
     }
 
     /**
@@ -41,11 +37,7 @@ export class LimitReachedSemaphoreError extends Error {
  * @group Errors
  */
 export class FailedRefreshSemaphoreError extends Error {
-    static create(
-        key: string,
-        slotId: string,
-        cause?: unknown,
-    ): FailedRefreshSemaphoreError {
+    static create(key: string, slotId: string, cause?: unknown): FailedRefreshSemaphoreError {
         return new FailedRefreshSemaphoreError(
             key,
             slotId,
@@ -77,11 +69,7 @@ export class FailedRefreshSemaphoreError extends Error {
  * @group Errors
  */
 export class FailedReleaseSemaphoreError extends Error {
-    static create(
-        key: string,
-        slotId: string,
-        cause?: unknown,
-    ): FailedReleaseSemaphoreError {
+    static create(key: string, slotId: string, cause?: unknown): FailedReleaseSemaphoreError {
         return new FailedReleaseSemaphoreError(
             key,
             slotId,
@@ -145,11 +133,7 @@ export class UnableToAcquireSemaphoreError extends Error {
  * @group Errors
  */
 export class UnableToReleaseSemaphoreError extends Error {
-    static create(
-        key: string,
-        slotId: string,
-        cause?: unknown,
-    ): UnableToReleaseSemaphoreError {
+    static create(key: string, slotId: string, cause?: unknown): UnableToReleaseSemaphoreError {
         return new UnableToReleaseSemaphoreError(
             key,
             slotId,
@@ -182,10 +166,7 @@ export class UnableToReleaseSemaphoreError extends Error {
  * @group Errors
  */
 export class UnableToForceReleaseAllSemaphoreError extends Error {
-    static create(
-        key: string,
-        cause?: unknown,
-    ): UnableToForceReleaseAllSemaphoreError {
+    static create(key: string, cause?: unknown): UnableToForceReleaseAllSemaphoreError {
         return new UnableToForceReleaseAllSemaphoreError(
             key,
             `Unable to force release all slots of key "${key}"`,
@@ -216,11 +197,7 @@ export class UnableToForceReleaseAllSemaphoreError extends Error {
  * @group Errors
  */
 export class UnableToRefreshSemaphoreError extends Error {
-    static create(
-        key: string,
-        slotId: string,
-        cause?: unknown,
-    ): UnableToRefreshSemaphoreError {
+    static create(key: string, slotId: string, cause?: unknown): UnableToRefreshSemaphoreError {
         return new UnableToRefreshSemaphoreError(
             key,
             slotId,
@@ -253,10 +230,7 @@ export class UnableToRefreshSemaphoreError extends Error {
  * @group Errors
  */
 export class UnableToGetStateSemaphoreError extends Error {
-    static create(
-        key: string,
-        cause?: unknown,
-    ): UnableToGetStateSemaphoreError {
+    static create(key: string, cause?: unknown): UnableToGetStateSemaphoreError {
         return new UnableToGetStateSemaphoreError(
             key,
             `Unable to get state of semaphore with key "${key}"`,
@@ -303,9 +277,7 @@ export type AllUnableSemaphoreErrors = InferInstance<
  * IMPORT_PATH: `"eridu-tech/semaphore/contracts"`
  * @group Errors
  */
-export function isUnableToSemaphoreError(
-    value: unknown,
-): value is AllUnableSemaphoreErrors {
+export function isUnableToSemaphoreError(value: unknown): value is AllUnableSemaphoreErrors {
     for (const errorClass of Object.values(UNABLE_SEMAPHORE_ERRORS)) {
         if (value instanceof errorClass) {
             return true;

@@ -88,17 +88,10 @@ export type KyselyCacheAdapterSettings = {
  * @group Adapters
  */
 export class KyselyCacheAdapter<TType = unknown>
-    implements
-        ICacheAdapter<TType>,
-        IAsyncInitizable,
-        IAsyncDeinitizable,
-        IAsyncPrunable
+    implements ICacheAdapter<TType>, IAsyncInitizable, IAsyncDeinitizable, IAsyncPrunable
 {
     readonly #serde: ISerde<string>;
-    readonly #trxCtx: Pick<
-        ITransactionConnection<Kysely<KyselyCacheTables>>,
-        "client" | "current"
-    >;
+    readonly #trxCtx: Pick<ITransactionConnection<Kysely<KyselyCacheTables>>, "client" | "current">;
 
     constructor(settings: KyselyCacheAdapterSettings) {
         const { database, serde } = settings;
@@ -121,15 +114,9 @@ export class KyselyCacheAdapter<TType = unknown>
      * All cache data will be removed.
      */
     async deInit(): Promise<void> {
-        await this.#trxCtx.client.schema
-            .dropIndex("cache_expiration")
-            .ifExists()
-            .execute();
+        await this.#trxCtx.client.schema.dropIndex("cache_expiration").ifExists().execute();
 
-        await this.#trxCtx.client.schema
-            .dropTable("cache")
-            .ifExists()
-            .execute();
+        await this.#trxCtx.client.schema.dropTable("cache").ifExists().execute();
     }
 
     /**
@@ -185,11 +172,7 @@ export class KyselyCacheAdapter<TType = unknown>
         return this.#serde.deserialize(row.value);
     }
 
-    async getOrPut(
-        key: string,
-        valueToAdd: TType,
-        ttl: Date | null,
-    ): Promise<TType> {
+    async getOrPut(key: string, valueToAdd: TType, ttl: Date | null): Promise<TType> {
         const serializedValue = this.#serde.serialize(valueToAdd);
         const expiration = ttl?.getTime() ?? null;
         const now = Date.now();
@@ -256,10 +239,7 @@ export class KyselyCacheAdapter<TType = unknown>
         if (keys.length === 0) {
             return;
         }
-        await this.#trxCtx.current
-            .deleteFrom("cache")
-            .where("cache.key", "in", keys)
-            .execute();
+        await this.#trxCtx.current.deleteFrom("cache").where("cache.key", "in", keys).execute();
     }
 
     async removeByPrefix(prefix: string): Promise<void> {

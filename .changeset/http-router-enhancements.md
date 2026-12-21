@@ -130,16 +130,14 @@ router.group("/admin", () => {
 router.endpoint({
     url: "/users",
     method: ["GET"],
-    handler: ({ json, notFound }) =>
-        users.length === 0 ? notFound() : json(users),
+    handler: ({ json, notFound }) => (users.length === 0 ? notFound() : json(users)),
 });
 
 // After — the same helpers are static methods on `HttpRes`.
 router.endpoint({
     url: "/users",
     method: ["GET"],
-    handler: () =>
-        users.length === 0 ? HttpRes.notFound() : HttpRes.json(users),
+    handler: () => (users.length === 0 ? HttpRes.notFound() : HttpRes.json(users)),
 });
 
 // Schemas, redirects, and a manually built response.
@@ -224,9 +222,7 @@ const schema = {
 // After — the limit is named `maxFileSize`, and the content type and name also
 // accept validators that receive the value and return a message or `null`.
 const endsWithPng: FileStringValidator = (name) =>
-    name.endsWith(".png")
-        ? null
-        : `Expected a ".png" file but received "${name}".`;
+    name.endsWith(".png") ? null : `Expected a ".png" file but received "${name}".`;
 
 const schema = {
     avatar: {
@@ -294,10 +290,7 @@ const httpReq = HttpReq.fromWebReq(
 );
 
 // After — the builder encodes the body and sets the headers it needs.
-const httpReq = HttpReq.test("/upload")
-    .setMethod("POST")
-    .setFormData({ name: "Ada" })
-    .build();
+const httpReq = HttpReq.test("/upload").setMethod("POST").setFormData({ name: "Ada" }).build();
 ```
 
 ```ts

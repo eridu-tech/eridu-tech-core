@@ -1,7 +1,4 @@
-import type {
-    IEventListenable,
-    IEventDispatcher,
-} from "eridu-tech/event-bus/contracts";
+import type { IEventListenable, IEventDispatcher } from "eridu-tech/event-bus/contracts";
 import { MemoryEventBusAdapter } from "eridu-tech/event-bus/memory-event-bus-adapter";
 import { EventBus } from "eridu-tech/event-bus";
 
@@ -13,9 +10,7 @@ type EventMap = {
     add: AddEvent;
 };
 
-async function listenerFunc(
-    eventListenable: IEventListenable<EventMap>,
-): Promise<void> {
+async function listenerFunc(eventListenable: IEventListenable<EventMap>): Promise<void> {
     // You cannot access the dispatch method
     // You will get typescript error if you try
 
@@ -24,9 +19,7 @@ async function listenerFunc(
     });
 }
 
-async function dispatchingFunc(
-    eventDispatcher: IEventDispatcher<EventMap>,
-): Promise<void> {
+async function dispatchingFunc(eventDispatcher: IEventDispatcher<EventMap>): Promise<void> {
     // You cannot access the listener methods
     // You will get typescript error if you try
 

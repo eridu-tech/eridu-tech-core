@@ -9,10 +9,7 @@ import {
     SEMAPHORE_STATE,
 } from "@/semaphore/contracts/_module-exports.js";
 import { TimeSpan } from "@/time-span/implementations/_module-exports.js";
-import {
-    OnStreamLifeCycle,
-    resolveLazyable,
-} from "@/utilities/_module-exports.js";
+import { OnStreamLifeCycle, resolveLazyable } from "@/utilities/_module-exports.js";
 
 import type {
     ISemaphoreAdapter,
@@ -20,10 +17,7 @@ import type {
     ISemaphoreState,
 } from "@/semaphore/contracts/_module-exports.js";
 import type { ITimeSpan } from "@/time-span/contracts/_module-exports.js";
-import type {
-    AsyncLazy,
-    InternalSerdeIdentifiable,
-} from "@/utilities/_module-exports.js";
+import type { AsyncLazy, InternalSerdeIdentifiable } from "@/utilities/_module-exports.js";
 
 /**
  * @internal
@@ -61,9 +55,7 @@ export class Semaphore implements ISemaphore, InternalSerdeIdentifiable {
     /**
      * @internal
      */
-    static internalSerialize(
-        deserializedValue: ISemaphore,
-    ): ISerializedSemaphore {
+    static internalSerialize(deserializedValue: ISemaphore): ISerializedSemaphore {
         return {
             version: "1",
             key: deserializedValue.key,
@@ -82,15 +74,7 @@ export class Semaphore implements ISemaphore, InternalSerdeIdentifiable {
     readonly #serializationId: string;
 
     constructor(settings: SemaphoreSettings) {
-        const {
-            slotId,
-            limit,
-            adapter,
-            key,
-            ttl,
-            serializationId,
-            defaultRefreshTime,
-        } = settings;
+        const { slotId, limit, adapter, key, ttl, serializationId, defaultRefreshTime } = settings;
 
         this.#slotId = slotId;
         this.#internalLimit = limit;
@@ -115,9 +99,7 @@ export class Semaphore implements ISemaphore, InternalSerdeIdentifiable {
         return this.#serializationId;
     }
 
-    async runOrFail<TValue = void>(
-        asyncInvocable: AsyncLazy<TValue>,
-    ): Promise<TValue> {
+    async runOrFail<TValue = void>(asyncInvocable: AsyncLazy<TValue>): Promise<TValue> {
         await this.acquireOrFail();
         try {
             return await resolveLazyable(asyncInvocable);
@@ -163,10 +145,7 @@ export class Semaphore implements ISemaphore, InternalSerdeIdentifiable {
     async releaseOrFail(): Promise<void> {
         const hasReleased = await this.release();
         if (!hasReleased) {
-            throw FailedReleaseSemaphoreError.create(
-                this.#internalKey,
-                this.#slotId,
-            );
+            throw FailedReleaseSemaphoreError.create(this.#internalKey, this.#slotId);
         }
     }
 
@@ -189,10 +168,7 @@ export class Semaphore implements ISemaphore, InternalSerdeIdentifiable {
     async refreshOrFail(ttl?: ITimeSpan): Promise<void> {
         const hasRefreshed = await this.refresh(ttl);
         if (!hasRefreshed) {
-            throw FailedRefreshSemaphoreError.create(
-                this.#internalKey,
-                this.#slotId,
-            );
+            throw FailedRefreshSemaphoreError.create(this.#internalKey, this.#slotId);
         }
     }
 

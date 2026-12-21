@@ -1,4 +1,4 @@
-import { describe, expect, test, vi } from "vitest";
+import { describe, expect, test, vi } from "vite-plus/test";
 
 import { use } from "@/http-router/implementations/derivables/http-router/use/use.js";
 
@@ -49,10 +49,7 @@ describe(
         test("Should apply multiple middlewares in the order they are provided", async () => {
             const order: Array<string> = [];
             const createMiddleware = (name: string) => {
-                return (
-                    request: Request,
-                    next: WinterTcRequestHandler,
-                ): Promise<Response> => {
+                return (request: Request, next: WinterTcRequestHandler): Promise<Response> => {
                     order.push(`${name}-before`);
                     return next(request).then((response) => {
                         order.push(`${name}-after`);
@@ -65,10 +62,7 @@ describe(
                 return Promise.resolve(new Response("ok"));
             };
 
-            const handler = use(core, [
-                createMiddleware("first"),
-                createMiddleware("second"),
-            ]);
+            const handler = use(core, [createMiddleware("first"), createMiddleware("second")]);
 
             await handler(new Request("https://example.com/test"));
 
@@ -84,10 +78,7 @@ describe(
         test("Should pass the request to the middleware and core handler", async () => {
             const request = new Request("https://example.com/test");
             const middleware = vi.fn(
-                (
-                    req: Request,
-                    next: WinterTcRequestHandler,
-                ): Promise<Response> => {
+                (req: Request, next: WinterTcRequestHandler): Promise<Response> => {
                     return next(req);
                 },
             );
@@ -117,9 +108,7 @@ describe(
 
             const handler = use(core, middleware);
 
-            const response = await handler(
-                new Request("https://example.com/test"),
-            );
+            const response = await handler(new Request("https://example.com/test"));
 
             expect(await response.text()).toBe("short-circuit");
             expect(core).not.toHaveBeenCalled();
@@ -146,9 +135,7 @@ describe(
                 middleware,
             );
 
-            const response = await handler(
-                new Request("https://example.com/test"),
-            );
+            const response = await handler(new Request("https://example.com/test"));
 
             expect(response.headers.get("X-Test")).toBe("yes");
             expect(await response.text()).toBe("body");

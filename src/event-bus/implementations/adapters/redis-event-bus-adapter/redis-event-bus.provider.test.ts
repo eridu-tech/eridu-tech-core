@@ -1,13 +1,6 @@
 import { RedisContainer } from "@testcontainers/redis";
 import { Redis } from "ioredis";
-import {
-    afterAll,
-    beforeAll,
-    beforeEach,
-    describe,
-    expect,
-    test,
-} from "vitest";
+import { afterAll, beforeAll, beforeEach, describe, expect, test } from "vite-plus/test";
 
 import { diToken } from "@/di/contracts/_module-exports.js";
 import { EagerContainerAdapter } from "@/di/implementations/adapters/eager-container-adapter/_module-exports.js";
@@ -61,10 +54,8 @@ describe(
                     label: "serde",
                     value: new SuperJsonSerde(),
                 });
-                const executionContextToken =
-                    diToken<IExecutionContext>("executionContext");
-                const transactionContextToken =
-                    diToken<ITransactionHooks>("transactionContext");
+                const executionContextToken = diToken<IExecutionContext>("executionContext");
+                const transactionContextToken = diToken<ITransactionHooks>("transactionContext");
                 const { redisEventBus } = container.registerProvider(
                     redisEventBusProvider({
                         client: clientToken,

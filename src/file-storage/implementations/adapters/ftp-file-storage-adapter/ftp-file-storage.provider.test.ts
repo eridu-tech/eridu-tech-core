@@ -1,13 +1,6 @@
 import { randomUUID } from "node:crypto";
 
-import {
-    afterAll,
-    beforeAll,
-    beforeEach,
-    describe,
-    expect,
-    test,
-} from "vitest";
+import { afterAll, beforeAll, beforeEach, describe, expect, test } from "vite-plus/test";
 
 import { EagerContainerAdapter } from "@/di/implementations/adapters/eager-container-adapter/_module-exports.js";
 import { Container } from "@/di/implementations/derivables/_module-exports.js";
@@ -15,10 +8,7 @@ import { FtpFileStorageAdapter } from "@/file-storage/implementations/adapters/f
 import { ftpFileStorageProvider } from "@/file-storage/implementations/adapters/ftp-file-storage-adapter/ftp-file-storage.provider.js";
 import { ftpPool } from "@/infra/ftp-pool/ftp-pool.js";
 import { FtpServer } from "@/test-utilities/_module.js";
-import {
-    createFileAdapterContent,
-    encode,
-} from "@/test-utilities/functions/_module.js";
+import { createFileAdapterContent, encode } from "@/test-utilities/functions/_module.js";
 import { TimeSpan } from "@/time-span/implementations/_module-exports.js";
 
 import type { Client } from "basic-ftp";
@@ -68,10 +58,7 @@ describe(
 
                 const adapter = container.resolveOrFail(ftpFileStorage);
                 const key = randomUUID();
-                await adapter.put(
-                    key,
-                    createFileAdapterContent(encode("content")),
-                );
+                await adapter.put(key, createFileAdapterContent(encode("content")));
 
                 expect(adapter).toBeInstanceOf(FtpFileStorageAdapter);
                 expect(await adapter.exists(key)).toBe(true);

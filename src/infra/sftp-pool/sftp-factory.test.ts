@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, describe, expect, test } from "vitest";
+import { afterAll, beforeAll, describe, expect, test } from "vite-plus/test";
 
 import { SftpFactory } from "@/infra/sftp-pool/sftp-factory.js";
 import { SftpServer } from "@/test-utilities/_module.js";

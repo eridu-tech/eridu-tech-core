@@ -48,10 +48,7 @@ export type BackoffsLiterals = (typeof BACKOFFS)[keyof typeof BACKOFFS];
  * IMPORT_PATH: `"eridu-tech/backoff-policies"`
  * @group Implementations
  */
-export type ConstantBackoffSettingsEnum = Omit<
-    ConstantBackoffSettings,
-    "internalMathRandom"
-> & {
+export type ConstantBackoffSettingsEnum = Omit<ConstantBackoffSettings, "internalMathRandom"> & {
     /**
      * Discriminant identifying this as the constant backoff algorithm.
      */
@@ -82,10 +79,7 @@ export type ExponentialBackoffSettingsEnum = Omit<
  * IMPORT_PATH: `"eridu-tech/backoff-policies"`
  * @group Implementations
  */
-export type LinearBackoffSettingsEnum = Omit<
-    LinearBackoffSettings,
-    "internalMathRandom"
-> & {
+export type LinearBackoffSettingsEnum = Omit<LinearBackoffSettings, "internalMathRandom"> & {
     /**
      * Discriminant identifying this as the linear backoff algorithm.
      */

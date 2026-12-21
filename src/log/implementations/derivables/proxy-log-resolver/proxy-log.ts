@@ -15,10 +15,7 @@ import type { Lazy } from "@/utilities/_module-exports.js";
  * @internal
  */
 export class ProxyLog<TTransports extends string = string> implements ILog {
-    readonly #settings: Pick<
-        Required<ProxyLogResolverSettings<TTransports>>,
-        "get"
-    >;
+    readonly #settings: Pick<Required<ProxyLogResolverSettings<TTransports>>, "get">;
     readonly #transportName: TTransports | undefined;
 
     constructor(
@@ -58,19 +55,13 @@ export class ProxyLog<TTransports extends string = string> implements ILog {
         this.#getLogger().fatal(messages, extraInfo);
     }
 
-    run<TValue = void>(
-        invocable: Lazy<TValue>,
-        settings?: RunLogSettings,
-    ): TValue {
+    run<TValue = void>(invocable: Lazy<TValue>, settings?: RunLogSettings): TValue {
         return this.#getLogger().run(invocable, settings);
     }
 
     putMetadata(values: Partial<Record<string, unknown>>): void;
     putMetadata(key: string, value: unknown): void;
-    putMetadata(
-        keyOrValue: string | Partial<Record<string, unknown>>,
-        value?: unknown,
-    ): void {
+    putMetadata(keyOrValue: string | Partial<Record<string, unknown>>, value?: unknown): void {
         if (typeof keyOrValue === "string") {
             this.#getLogger().putMetadata(keyOrValue, value);
             return;

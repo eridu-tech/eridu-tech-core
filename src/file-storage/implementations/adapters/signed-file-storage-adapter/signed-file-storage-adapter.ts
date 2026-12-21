@@ -63,7 +63,7 @@ export class SignedFileStorageAdapter implements ISignedFileStorageAdapter {
      * @param settings - Configuration providing the underlying file storage adapter and the URL adapter.
      */
     constructor(settings: SignedFileStorageAdapterSettings) {
-        const { adapter, urlAdapter: urlAdapter } = settings;
+        const { adapter, urlAdapter } = settings;
         this.#adapter = adapter;
         this.#urlAdapter = new MergedFileUrlAdapter(urlAdapter);
     }
@@ -102,10 +102,7 @@ export class SignedFileStorageAdapter implements ISignedFileStorageAdapter {
         return this.#urlAdapter.getSignedDownloadUrl(key, settings);
     }
 
-    getSignedUploadUrl(
-        key: string,
-        settings: FileAdapterSignedUploadUrlSettings,
-    ): Promise<string> {
+    getSignedUploadUrl(key: string, settings: FileAdapterSignedUploadUrlSettings): Promise<string> {
         return this.#urlAdapter.getSignedUploadUrl(key, settings);
     }
 

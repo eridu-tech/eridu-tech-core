@@ -1,13 +1,6 @@
 import { randomUUID } from "node:crypto";
 
-import {
-    afterAll,
-    beforeAll,
-    beforeEach,
-    describe,
-    expect,
-    test,
-} from "vitest";
+import { afterAll, beforeAll, beforeEach, describe, expect, test } from "vite-plus/test";
 import { createClient } from "webdav";
 
 import { EagerContainerAdapter } from "@/di/implementations/adapters/eager-container-adapter/_module-exports.js";
@@ -15,10 +8,7 @@ import { Container } from "@/di/implementations/derivables/_module-exports.js";
 import { WebdavFileStorageAdapter } from "@/file-storage/implementations/adapters/webdav-file-storage-adapter/webdav-file-storage-adapter.js";
 import { webdavFileStorageProvider } from "@/file-storage/implementations/adapters/webdav-file-storage-adapter/webdav-file-storage.provider.js";
 import { WebdavServer } from "@/test-utilities/_module.js";
-import {
-    createFileAdapterContent,
-    encode,
-} from "@/test-utilities/functions/_module.js";
+import { createFileAdapterContent, encode } from "@/test-utilities/functions/_module.js";
 import { TimeSpan } from "@/time-span/implementations/_module-exports.js";
 
 import type { WebDAVClient } from "webdav";
@@ -67,10 +57,7 @@ describe(
 
                 const adapter = container.resolveOrFail(webdavFileStorage);
                 const key = randomUUID();
-                await adapter.put(
-                    key,
-                    createFileAdapterContent(encode("content")),
-                );
+                await adapter.put(key, createFileAdapterContent(encode("content")));
 
                 expect(adapter).toBeInstanceOf(WebdavFileStorageAdapter);
                 expect(await adapter.exists(key)).toBe(true);

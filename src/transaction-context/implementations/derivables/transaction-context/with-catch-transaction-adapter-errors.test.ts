@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, test, vi } from "vitest";
+import { beforeEach, describe, expect, test, vi } from "vite-plus/test";
 
 import { withPlugin } from "@/middleware/implementations/_module-exports.js";
 import {
@@ -30,9 +30,7 @@ describe(
 
         describe("method: start", () => {
             test("Should call the adapter start method exactly once", async () => {
-                const start = vi
-                    .spyOn(adapter, "start")
-                    .mockResolvedValue(null);
+                const start = vi.spyOn(adapter, "start").mockResolvedValue(null);
                 const enhanced = withPlugin(
                     adapter,
                     withCatchTransactionAdapterErrors<Client, Client>(),
@@ -95,9 +93,7 @@ describe(
                     withCatchTransactionAdapterErrors<Client, Client>(),
                 );
 
-                const error = await enhanced
-                    .start()
-                    .catch((reason: unknown) => reason);
+                const error = await enhanced.start().catch((reason: unknown) => reason);
 
                 expect(error).toBeInstanceOf(StartTransactionError);
                 expect((error as Error).cause).toBe(failure);
@@ -106,9 +102,7 @@ describe(
         describe("method: commit", () => {
             test("Should throw CommitTransactionError with the original cause when commit fails", async () => {
                 const failure = new Error("commit failed");
-                const commit = vi.fn((): Promise<void> =>
-                    Promise.reject(failure),
-                );
+                const commit = vi.fn((): Promise<void> => Promise.reject(failure));
                 vi.spyOn(adapter, "start").mockResolvedValue({
                     client: transactionClient,
                     commit,
@@ -120,9 +114,7 @@ describe(
                 );
 
                 const result = await enhanced.start();
-                const error = await result
-                    ?.commit()
-                    .catch((reason: unknown) => reason);
+                const error = await result?.commit().catch((reason: unknown) => reason);
 
                 expect(commit).toHaveBeenCalledOnce();
                 expect(error).toBeInstanceOf(CommitTransactionError);
@@ -132,9 +124,7 @@ describe(
         describe("method: abort", () => {
             test("Should throw AbortTransactionError with the original cause when abort fails", async () => {
                 const failure = new Error("abort failed");
-                const abort = vi.fn((): Promise<void> =>
-                    Promise.reject(failure),
-                );
+                const abort = vi.fn((): Promise<void> => Promise.reject(failure));
                 vi.spyOn(adapter, "start").mockResolvedValue({
                     client: transactionClient,
                     commit: vi.fn((): Promise<void> => Promise.resolve()),
@@ -146,9 +136,7 @@ describe(
                 );
 
                 const result = await enhanced.start();
-                const error = await result
-                    ?.abort()
-                    .catch((reason: unknown) => reason);
+                const error = await result?.abort().catch((reason: unknown) => reason);
 
                 expect(abort).toHaveBeenCalledOnce();
                 expect(error).toBeInstanceOf(AbortTransactionError);

@@ -1,4 +1,4 @@
-import { describe, expect, test } from "vitest";
+import { describe, expect, test } from "vite-plus/test";
 
 import { toFileStringValidator } from "@/http-router/implementations/derivables/http-router/http-req/to-file-string-validator.js";
 import { callInvocable } from "@/utilities/_module-exports.js";

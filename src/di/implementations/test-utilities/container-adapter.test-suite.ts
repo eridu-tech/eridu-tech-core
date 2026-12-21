@@ -4,7 +4,7 @@
 
 import { diToken, optionalDiToken } from "@/di/contracts/_module-exports.js";
 
-import type { TestAPI, SuiteAPI, ExpectStatic, beforeEach } from "vitest";
+import type { TestAPI, SuiteAPI, ExpectStatic, beforeEach } from "vite-plus/test";
 
 import type { IContainerAdapter } from "@/di/contracts/_module-exports.js";
 import type { Promisable } from "@/utilities/_module-exports.js";
@@ -31,16 +31,8 @@ export type ContainerAdapterTestSuiteSettings = {
  *
  * @internal
  */
-export function containerAdapterTestSuite(
-    settings: ContainerAdapterTestSuiteSettings,
-): void {
-    const {
-        expect,
-        test,
-        describe,
-        beforeEach: beforeEach_,
-        createAdapter,
-    } = settings;
+export function containerAdapterTestSuite(settings: ContainerAdapterTestSuiteSettings): void {
+    const { expect, test, describe, beforeEach: beforeEach_, createAdapter } = settings;
 
     let adapter: IContainerAdapter;
 

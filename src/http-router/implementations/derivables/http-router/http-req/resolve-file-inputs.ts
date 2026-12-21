@@ -4,10 +4,7 @@
 
 import { resolveFileDef } from "@/http-router/implementations/derivables/http-router/http-req/resolve-file-def.js";
 
-import type {
-    DynamicFileDef,
-    FileInputs,
-} from "@/http-router/contracts/_module-exports.js";
+import type { DynamicFileDef, FileInputs } from "@/http-router/contracts/_module-exports.js";
 
 /**
  * @internal

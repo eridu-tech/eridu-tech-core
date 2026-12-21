@@ -46,9 +46,7 @@ export type ResolveRouteSettings = {
  *
  * @internal
  */
-export function resolveRoute(
-    settings: ResolveRouteSettings,
-): ResolveRouteReturn | null {
+export function resolveRoute(settings: ResolveRouteSettings): ResolveRouteReturn | null {
     const { router, method, url } = settings;
     const urlObj = new URL(url);
     // Joining the path name with an empty sub-path canonicalizes it, so a
@@ -57,9 +55,7 @@ export function resolveRoute(
     const result = router.match(method.toLowerCase(), routePath);
     const [matches, paramsStash] = result;
 
-    const index = matches.findIndex(
-        ([routerEntry]) => routerEntry.type === "endpoint",
-    );
+    const index = matches.findIndex(([routerEntry]) => routerEntry.type === "endpoint");
     const endpointMatch = matches[index];
     if (endpointMatch === undefined) {
         return null;

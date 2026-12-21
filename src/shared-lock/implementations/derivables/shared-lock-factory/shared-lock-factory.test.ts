@@ -1,6 +1,6 @@
 import Sqlite from "better-sqlite3";
 import { Kysely, SqliteDialect } from "kysely";
-import { beforeEach, describe, expect, test, vi } from "vitest";
+import { beforeEach, describe, expect, test, vi } from "vite-plus/test";
 
 import { withPlugin } from "@/middleware/implementations/_module-exports.js";
 import { SuperJsonSerde } from "@/serde/implementations/adapters/super-json-serde/_module-exports.js";
@@ -92,9 +92,7 @@ describe(
                 sharedLockFactory2.init();
                 const lock2 = sharedLockFactory2.create(key, { ttl, limit });
 
-                const deserializeLock2 = serde.deserialize<ISharedLock>(
-                    serde.serialize(lock2),
-                );
+                const deserializeLock2 = serde.deserialize<ISharedLock>(serde.serialize(lock2));
                 const result = await deserializeLock2.acquireWriter();
 
                 expect(result).toBe(true);
@@ -123,9 +121,7 @@ describe(
                 sharedLockFactory2.init();
                 const lock2 = sharedLockFactory2.create(key, { ttl, limit });
 
-                const deserializeLock2 = serde.deserialize<ISharedLock>(
-                    serde.serialize(lock2),
-                );
+                const deserializeLock2 = serde.deserialize<ISharedLock>(serde.serialize(lock2));
                 const result = await deserializeLock2.acquireWriter();
 
                 expect(result).toBe(true);
@@ -147,37 +143,27 @@ describe(
                     ttl: TTL,
                     limit: LIMIT,
                 });
-                const wrappedSharedLock = withPlugin(
-                    sharedLock,
-                    createPlugin(),
-                );
+                const wrappedSharedLock = withPlugin(sharedLock, createPlugin());
 
-                const deserializedSharedLock =
-                    suiteSerde.deserialize<ISharedLock>(
-                        suiteSerde.serialize(wrappedSharedLock),
-                    );
+                const deserializedSharedLock = suiteSerde.deserialize<ISharedLock>(
+                    suiteSerde.serialize(wrappedSharedLock),
+                );
 
                 expect(deserializedSharedLock.key).toBe(KEY);
                 expect(deserializedSharedLock.id).toBe(sharedLock.id);
                 expect(deserializedSharedLock.limit).toBe(LIMIT);
-                expect(deserializedSharedLock.ttl?.toMilliseconds()).toBe(
-                    TTL.toMilliseconds(),
-                );
+                expect(deserializedSharedLock.ttl?.toMilliseconds()).toBe(TTL.toMilliseconds());
             });
             test("Should preserve a null ttl of a wrapped shared lock", () => {
                 const sharedLock = suiteSharedLockFactory.create(KEY, {
                     ttl: null,
                     limit: LIMIT,
                 });
-                const wrappedSharedLock = withPlugin(
-                    sharedLock,
-                    createPlugin(),
-                );
+                const wrappedSharedLock = withPlugin(sharedLock, createPlugin());
 
-                const deserializedSharedLock =
-                    suiteSerde.deserialize<ISharedLock>(
-                        suiteSerde.serialize(wrappedSharedLock),
-                    );
+                const deserializedSharedLock = suiteSerde.deserialize<ISharedLock>(
+                    suiteSerde.serialize(wrappedSharedLock),
+                );
 
                 expect(deserializedSharedLock.key).toBe(KEY);
                 expect(deserializedSharedLock.id).toBe(sharedLock.id);
@@ -188,28 +174,18 @@ describe(
                     ttl: TTL,
                     limit: LIMIT,
                 });
-                const wrappedSharedLock = withPlugin(
-                    sharedLock,
-                    createPlugin(),
+                const wrappedSharedLock = withPlugin(sharedLock, createPlugin());
+
+                await expect(wrappedSharedLock.acquireWriter()).resolves.toBe(true);
+
+                const deserializedSharedLock = suiteSerde.deserialize<ISharedLock>(
+                    suiteSerde.serialize(wrappedSharedLock),
                 );
 
-                await expect(wrappedSharedLock.acquireWriter()).resolves.toBe(
-                    true,
-                );
-
-                const deserializedSharedLock =
-                    suiteSerde.deserialize<ISharedLock>(
-                        suiteSerde.serialize(wrappedSharedLock),
-                    );
-
-                await expect(
-                    deserializedSharedLock.getState(),
-                ).resolves.toMatchObject({
+                await expect(deserializedSharedLock.getState()).resolves.toMatchObject({
                     type: SHARED_LOCK_STATE.WRITER_ACQUIRED,
                 });
-                await expect(
-                    deserializedSharedLock.releaseWriter(),
-                ).resolves.toBe(true);
+                await expect(deserializedSharedLock.releaseWriter()).resolves.toBe(true);
             });
             test("Should preserve a wrapped shared lock when a custom serializationId is set", () => {
                 const customSharedLockFactory = new SharedLockFactory({
@@ -223,15 +199,11 @@ describe(
                     ttl: TTL,
                     limit: LIMIT,
                 });
-                const wrappedSharedLock = withPlugin(
-                    sharedLock,
-                    createPlugin(),
-                );
+                const wrappedSharedLock = withPlugin(sharedLock, createPlugin());
 
-                const deserializedSharedLock =
-                    suiteSerde.deserialize<ISharedLock>(
-                        suiteSerde.serialize(wrappedSharedLock),
-                    );
+                const deserializedSharedLock = suiteSerde.deserialize<ISharedLock>(
+                    suiteSerde.serialize(wrappedSharedLock),
+                );
 
                 expect(deserializedSharedLock.key).toBe(KEY);
                 expect(deserializedSharedLock.id).toBe(sharedLock.id);
@@ -241,9 +213,7 @@ describe(
             test("Should reject with UnableToAcquireWriterLockError when adapter acquireWriter fails", async () => {
                 const unexpectedError = new Error("Unexpected adapter error");
                 const adapter = new MemorySharedLockAdapter();
-                vi.spyOn(adapter, "acquireWriter").mockRejectedValue(
-                    unexpectedError,
-                );
+                vi.spyOn(adapter, "acquireWriter").mockRejectedValue(unexpectedError);
                 const sharedLockFactory = new SharedLockFactory({ adapter });
                 sharedLockFactory.init();
 
@@ -251,21 +221,14 @@ describe(
                     .create("a", { ttl: null, limit: 1 })
                     .acquireWriter();
 
-                await expect(promise).rejects.toThrow(
-                    UnableToAcquireWriterLockError,
-                );
-                await expect(promise).rejects.toHaveProperty(
-                    "cause",
-                    unexpectedError,
-                );
+                await expect(promise).rejects.toThrow(UnableToAcquireWriterLockError);
+                await expect(promise).rejects.toHaveProperty("cause", unexpectedError);
             });
             test("Should reject with UnableToAcquireWriterLockError when deserialized lock acquireWriter fails", async () => {
                 const serde = new SuperJsonSerde();
                 const unexpectedError = new Error("Unexpected adapter error");
                 const adapter = new MemorySharedLockAdapter();
-                vi.spyOn(adapter, "acquireWriter").mockRejectedValue(
-                    unexpectedError,
-                );
+                vi.spyOn(adapter, "acquireWriter").mockRejectedValue(unexpectedError);
                 const sharedLockFactory = new SharedLockFactory({
                     adapter,
                     serde,
@@ -273,19 +236,12 @@ describe(
                 sharedLockFactory.init();
 
                 const deserializedLock = serde.deserialize<ISharedLock>(
-                    serde.serialize(
-                        sharedLockFactory.create("a", { ttl: null, limit: 1 }),
-                    ),
+                    serde.serialize(sharedLockFactory.create("a", { ttl: null, limit: 1 })),
                 );
                 const promise = deserializedLock.acquireWriter();
 
-                await expect(promise).rejects.toThrow(
-                    UnableToAcquireWriterLockError,
-                );
-                await expect(promise).rejects.toHaveProperty(
-                    "cause",
-                    unexpectedError,
-                );
+                await expect(promise).rejects.toThrow(UnableToAcquireWriterLockError);
+                await expect(promise).rejects.toHaveProperty("cause", unexpectedError);
             });
         });
     },

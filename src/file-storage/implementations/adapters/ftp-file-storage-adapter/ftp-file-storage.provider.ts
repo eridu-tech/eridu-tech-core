@@ -19,10 +19,9 @@ import type { FtpFileStorageAdapterSettings } from "@/file-storage/implementatio
  * IMPORT_PATH: `"eridu-tech/file-storage/ftp-file-storage-adapter"`
  * @group Implementations
  */
-export type FtpFileStorageProviderSettings =
-    EnhancerSetting<FtpFileStorageAdapter> &
-        ToTokenDeps<Pick<FtpFileStorageAdapterSettings, "pool">> &
-        Omit<FtpFileStorageAdapterSettings, "pool">;
+export type FtpFileStorageProviderSettings = EnhancerSetting<FtpFileStorageAdapter> &
+    ToTokenDeps<Pick<FtpFileStorageAdapterSettings, "pool">> &
+    Omit<FtpFileStorageAdapterSettings, "pool">;
 
 /**
  * The tokens exposed by {@link ftpFileStorageProvider}.

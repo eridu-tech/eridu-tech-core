@@ -7,10 +7,7 @@ import { v4 } from "uuid";
 import { callInvocable } from "@/utilities/_module-exports.js";
 
 import type { MiddlewareFn } from "@/middleware/contracts/_module-exports.js";
-import type {
-    ISemaphore,
-    ISemaphoreFactory,
-} from "@/semaphore/contracts/_module-exports.js";
+import type { ISemaphore, ISemaphoreFactory } from "@/semaphore/contracts/_module-exports.js";
 import type { ITimeSpan } from "@/time-span/contracts/_module-exports.js";
 import type { Invocable } from "@/utilities/_module-exports.js";
 
@@ -34,9 +31,7 @@ export type CreateSemaphoreResolver<TAdapters extends string = string> = {
      * @returns The resolved factory, limited to `create`.
      */
     use(adapterName?: TAdapters): {
-        create(
-            ...args: Parameters<ISemaphoreFactory["create"]>
-        ): Pick<ISemaphore, "runOrFail">;
+        create(...args: Parameters<ISemaphoreFactory["create"]>): Pick<ISemaphore, "runOrFail">;
     };
 };
 
@@ -48,9 +43,7 @@ export type CreateSemaphoreResolver<TAdapters extends string = string> = {
  * IMPORT_PATH: `"eridu-tech/semaphore/middlewares"`
  * @group Middlewares
  */
-export type WithSemaphoreSettings<
-    TParameters extends Array<unknown> = Array<unknown>,
-> = {
+export type WithSemaphoreSettings<TParameters extends Array<unknown> = Array<unknown>> = {
     /**
      *  A function that produces the semaphore key from the
      * wrapped function's arguments. All consumers using the same key share
@@ -147,9 +140,7 @@ export type WithSemaphoreResolver<TAdapters extends string = string> = {
 export function withSemaphoreFactory<TAdapters extends string = string>(
     semaphoreFactoryResolver: CreateSemaphoreResolver<TAdapters>,
 ): WithSemaphore & WithSemaphoreResolver<TAdapters> {
-    const withSemaphoreResolver: WithSemaphoreResolver<TAdapters>["use"] = (
-        adapterName,
-    ) => {
+    const withSemaphoreResolver: WithSemaphoreResolver<TAdapters>["use"] = (adapterName) => {
         return (settings) => {
             const { key, slotId = () => v4(), ...rest } = settings;
             return ({ next, args }) => {
@@ -164,8 +155,7 @@ export function withSemaphoreFactory<TAdapters extends string = string>(
         };
     };
 
-    const middleware = withSemaphoreResolver() as WithSemaphore &
-        WithSemaphoreResolver<TAdapters>;
+    const middleware = withSemaphoreResolver() as WithSemaphore & WithSemaphoreResolver<TAdapters>;
     middleware.use = withSemaphoreResolver;
     return middleware;
 }

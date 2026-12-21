@@ -1,4 +1,4 @@
-import { describe, expect, test, vi } from "vitest";
+import { describe, expect, test, vi } from "vite-plus/test";
 
 import { serializeCookie } from "@/http-router/implementations/derivables/http-router/http-res/serialize-cookie.js";
 import { TimeSpan } from "@/time-span/implementations/time-span.js";
@@ -82,9 +82,7 @@ describe(
                     secure: false,
                     domain: null,
                 }),
-            ).toBe(
-                "session=abc123; Expires=Mon, 01 Jan 2024 00:00:00 GMT; SameSite=Lax",
-            );
+            ).toBe("session=abc123; Expires=Mon, 01 Jan 2024 00:00:00 GMT; SameSite=Lax");
         });
 
         test("Should serialize an expiry relative to now", () => {
@@ -106,9 +104,7 @@ describe(
                         secure: false,
                         domain: null,
                     }),
-                ).toBe(
-                    "session=abc123; Expires=Mon, 01 Jan 2024 01:00:00 GMT; SameSite=Lax",
-                );
+                ).toBe("session=abc123; Expires=Mon, 01 Jan 2024 01:00:00 GMT; SameSite=Lax");
             } finally {
                 vi.useRealTimers();
             }

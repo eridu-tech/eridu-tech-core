@@ -1,15 +1,15 @@
-/* eslint-disable @typescript-eslint/no-unsafe-member-access */
+/* oxlint-disable @typescript-eslint/no-unsafe-member-access */
 /* eslint-disable prettier/prettier */
-/* eslint-disable @typescript-eslint/no-unsafe-call */
-/* eslint-disable @typescript-eslint/no-unsafe-return */
+/* oxlint-disable @typescript-eslint/no-unsafe-call */
+/* oxlint-disable @typescript-eslint/no-unsafe-return */
 /**
  * @module Utilities
  */
 
-import type {AnyClass} from "@/utilities/types/_module.js";
+import type { AnyClass } from "@/utilities/types/_module.js";
 
 /**
- * 
+ *
  * @internal
  */
 export function isClass(value: unknown): value is AnyClass {

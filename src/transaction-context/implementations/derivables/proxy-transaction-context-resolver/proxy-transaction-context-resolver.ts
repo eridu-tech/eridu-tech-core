@@ -11,10 +11,7 @@ import type {
     TransactionRunSettings,
     TransactionStreamSettings,
 } from "@/transaction-context/contracts/_module-exports.js";
-import type {
-    AsyncLazy,
-    ProxyResolverSettings,
-} from "@/utilities/_module-exports.js";
+import type { AsyncLazy, ProxyResolverSettings } from "@/utilities/_module-exports.js";
 
 /**
  * Settings used to construct a {@link ProxyTransactionContextResolver}.
@@ -22,9 +19,8 @@ import type {
  * IMPORT_PATH: `"eridu-tech/transaction-context"`
  * @group Derivables
  */
-export type ProxyTransactionContextResolverSettings<
-    TAdapters extends string = string,
-> = ProxyResolverSettings<ITransactionContextResolver<TAdapters>>;
+export type ProxyTransactionContextResolverSettings<TAdapters extends string = string> =
+    ProxyResolverSettings<ITransactionContextResolver<TAdapters>>;
 
 /**
  * An {@link ITransactionContextResolver} and {@link ITransactionRunner} that
@@ -58,15 +54,11 @@ export class ProxyTransactionContextResolver<
         return new ProxyTransactionRunner(this.#settings, adapterName);
     }
 
-    run<TValue = void>(
-        settings: TransactionRunSettings<TValue>,
-    ): Promise<TValue> {
+    run<TValue = void>(settings: TransactionRunSettings<TValue>): Promise<TValue> {
         return this.use().run(settings);
     }
 
-    runStream<TValue>(
-        settings: TransactionStreamSettings<TValue>,
-    ): ReadableStream<TValue> {
+    runStream<TValue>(settings: TransactionStreamSettings<TValue>): ReadableStream<TValue> {
         return this.use().runStream(settings);
     }
 

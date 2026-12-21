@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, test, vi } from "vitest";
+import { beforeEach, describe, expect, test, vi } from "vite-plus/test";
 
 import { EagerContainerAdapter } from "@/di/implementations/adapters/eager-container-adapter/_module-exports.js";
 import { Container } from "@/di/implementations/derivables/_module-exports.js";
@@ -8,7 +8,7 @@ import { ProxySharedLockFactoryResolver } from "@/shared-lock/implementations/de
 import { SharedLockFactoryResolver } from "@/shared-lock/implementations/derivables/shared-lock-factory-resolver/shared-lock-factory-resolver.js";
 import { sharedLockFactorySerdeTestSuite } from "@/shared-lock/implementations/test-utilities/_module-exports.js";
 
-import type { Mock } from "vitest";
+import type { Mock } from "vite-plus/test";
 
 import type { IFlexibleSerde } from "@/serde/contracts/flexible-serde.contract.js";
 import type {
@@ -22,8 +22,7 @@ describe(
     { tags: ["Memory", "Derivables", "Implementations", "SharedLock"] },
     () => {
         type Adapters = "adapter1" | "adapter2";
-        let sharedLockFactory: ISharedLockFactoryResolver<Adapters> &
-            ISharedLockFactory;
+        let sharedLockFactory: ISharedLockFactoryResolver<Adapters> & ISharedLockFactory;
         let container: Container;
         let acquireWriter1: Mock<ISharedLockAdapter["acquireWriter"]>;
         let acquireWriter2: Mock<ISharedLockAdapter["acquireWriter"]>;
@@ -73,15 +72,9 @@ describe(
             const key = "a";
             const lockId = "1";
             const limit = 2;
-            await sharedLockFactory
-                .create(key, { limit, lockId, ttl: null })
-                .acquireWriter();
+            await sharedLockFactory.create(key, { limit, lockId, ttl: null }).acquireWriter();
 
-            const args: Parameters<ISharedLockAdapter["acquireWriter"]> = [
-                key,
-                lockId,
-                null,
-            ];
+            const args: Parameters<ISharedLockAdapter["acquireWriter"]> = [key, lockId, null];
 
             expect(acquireWriter1).toHaveBeenCalledExactlyOnceWith(...args);
             expect(acquireWriter2).not.toHaveBeenCalled();
@@ -95,11 +88,7 @@ describe(
                 .create(key, { limit, lockId, ttl: null })
                 .acquireWriter();
 
-            const args: Parameters<ISharedLockAdapter["acquireWriter"]> = [
-                key,
-                lockId,
-                null,
-            ];
+            const args: Parameters<ISharedLockAdapter["acquireWriter"]> = [key, lockId, null];
 
             expect(acquireWriter1).toHaveBeenCalledExactlyOnceWith(...args);
             expect(acquireWriter2).not.toHaveBeenCalled();
@@ -113,11 +102,7 @@ describe(
                 .create(key, { limit, lockId, ttl: null })
                 .acquireWriter();
 
-            const args: Parameters<ISharedLockAdapter["acquireWriter"]> = [
-                key,
-                lockId,
-                null,
-            ];
+            const args: Parameters<ISharedLockAdapter["acquireWriter"]> = [key, lockId, null];
 
             expect(acquireWriter2).toHaveBeenCalledExactlyOnceWith(...args);
             expect(acquireWriter1).not.toHaveBeenCalled();

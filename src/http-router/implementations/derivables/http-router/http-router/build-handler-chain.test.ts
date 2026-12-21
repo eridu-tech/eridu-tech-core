@@ -1,4 +1,4 @@
-import { describe, expect, test } from "vitest";
+import { describe, expect, test } from "vite-plus/test";
 
 import { HttpReq } from "@/http-router/implementations/derivables/http-router/http-req/_module.js";
 import { HttpRes } from "@/http-router/implementations/derivables/http-router/http-res/_module.js";
@@ -23,10 +23,9 @@ describe(
             };
 
             const httpRes = await buildHandlerChain({
-                request: HttpReq.fromWebReq(
-                    new Request("https://example.com/users/3"),
-                    { internalRawParams: { id: "3" } },
-                ),
+                request: HttpReq.fromWebReq(new Request("https://example.com/users/3"), {
+                    internalRawParams: { id: "3" },
+                }),
                 endpointMatch: [endpoint, {}],
                 middlewareMatches: [],
             });
@@ -48,9 +47,7 @@ describe(
                     },
                 },
             };
-            const createRecordingMiddleware = (
-                label: string,
-            ): MiddlewareEntry => ({
+            const createRecordingMiddleware = (label: string): MiddlewareEntry => ({
                 type: "middleware",
                 middleware: async ({ next }) => {
                     order.push(`${label}:before`);
@@ -61,10 +58,9 @@ describe(
             });
 
             await buildHandlerChain({
-                request: HttpReq.fromWebReq(
-                    new Request("https://example.com/users/3"),
-                    { internalRawParams: {} },
-                ),
+                request: HttpReq.fromWebReq(new Request("https://example.com/users/3"), {
+                    internalRawParams: {},
+                }),
                 endpointMatch: [endpoint, {}],
                 middlewareMatches: [
                     [createRecordingMiddleware("first"), {}],
@@ -98,10 +94,9 @@ describe(
             };
 
             const httpRes = await buildHandlerChain({
-                request: HttpReq.fromWebReq(
-                    new Request("https://example.com/users/3"),
-                    { internalRawParams: {} },
-                ),
+                request: HttpReq.fromWebReq(new Request("https://example.com/users/3"), {
+                    internalRawParams: {},
+                }),
                 endpointMatch: [endpoint, {}],
                 middlewareMatches: [[middleware, {}]],
             });

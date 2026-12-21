@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, test, vi } from "vitest";
+import { beforeEach, describe, expect, test, vi } from "vite-plus/test";
 
 import { AlsExecutionContextAdapter } from "@/execution-context/implementations/adapters/als-execution-context-adapter/_module-exports.js";
 import { ExecutionContext } from "@/execution-context/implementations/derivables/_module-exports.js";
@@ -13,12 +13,7 @@ import type { TransactionHookSettings } from "@/transaction-context/contracts/_m
 describe(
     "function: withBeforeAbortFactory",
     {
-        tags: [
-            "Memory",
-            "Middlewares",
-            "Implementations",
-            "TransactionContext",
-        ],
+        tags: ["Memory", "Middlewares", "Implementations", "TransactionContext"],
     },
     () => {
         const transactionContext = TransactionContext.noOp(null);
@@ -50,10 +45,7 @@ describe(
             }
             await use(fn, withBeforeAbort())();
 
-            expect(spy).toHaveBeenCalledExactlyOnceWith(
-                expect.any(Function),
-                {},
-            );
+            expect(spy).toHaveBeenCalledExactlyOnceWith(expect.any(Function), {});
         });
         test("Should pass the configured settings to the beforeAbort method", async () => {
             const spy = vi.spyOn(transactionContext, "beforeAbort");
@@ -68,10 +60,7 @@ describe(
             }
             await use(fn, withBeforeAbort(settings))();
 
-            expect(spy).toHaveBeenCalledExactlyOnceWith(
-                expect.any(Function),
-                settings,
-            );
+            expect(spy).toHaveBeenCalledExactlyOnceWith(expect.any(Function), settings);
         });
         test("Should register the hook within a transaction started through the resolver's use method", async () => {
             const executionContext = new ExecutionContext({

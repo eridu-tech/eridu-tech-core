@@ -4,9 +4,7 @@ import { IDATABASE } from "./generic-token.js";
 import type { IDatabase } from "./idatabase.js";
 
 // An alternative token for the same `IDatabase` service
-const DATABASE_ALIAS = genericToken<IDatabase>(
-    "Alias for the database service",
-);
+const DATABASE_ALIAS = genericToken<IDatabase>("Alias for the database service");
 
 container.registerAlias({
     target: IDATABASE,

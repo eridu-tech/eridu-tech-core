@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, test } from "vitest";
+import { beforeEach, describe, expect, test } from "vite-plus/test";
 
 import { AlsExecutionContextAdapter } from "@/execution-context/implementations/adapters/als-execution-context-adapter/_module-exports.js";
 import { ExecutionContext } from "@/execution-context/implementations/derivables/_module-exports.js";
@@ -156,9 +156,7 @@ describe(
                         },
                     });
 
-                    const response = await router.fetch(
-                        new Request("https://example.com/error"),
-                    );
+                    const response = await router.fetch(new Request("https://example.com/error"));
 
                     expect(response.status).toBe(testCase.status);
                     await expect(response.json()).resolves.toEqual({
@@ -177,14 +175,10 @@ describe(
                     },
                 });
 
-                const response = await router.fetch(
-                    new Request("https://example.com/error"),
-                );
+                const response = await router.fetch(new Request("https://example.com/error"));
 
                 expect(response.status).toBe(500);
-                await expect(response.text()).resolves.toBe(
-                    "Unexpected error occurred",
-                );
+                await expect(response.text()).resolves.toBe("Unexpected error occurred");
             });
             test("Should return the endpoint response when nothing is thrown", async () => {
                 router.endpoint({
@@ -193,9 +187,7 @@ describe(
                     handler: () => HttpRes.json({ ok: true }),
                 });
 
-                const response = await router.fetch(
-                    new Request("https://example.com/ok"),
-                );
+                const response = await router.fetch(new Request("https://example.com/ok"));
 
                 expect(response.status).toBe(200);
                 await expect(response.json()).resolves.toEqual({ ok: true });

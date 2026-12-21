@@ -1,881 +1,1697 @@
 {
     "name": "eridu-tech",
-    "private": false,
     "version": "0.75.1",
-    "author": "Yousif Abdulkarim",
-    "license": "Apache-2.0",
-    "type": "module",
-    "homepage": "http://eridu-tech.io/",
+    "private": false,
     "description": "eridu-tech - The adapter-first, modular and  framework agnostic backend platform for TypeScript",
-    "repository": {
-        "type": "git",
-        "url": "git+https://github.com/eridu-tech/eridu-tech-core.git"
-    },
-    "bugs": {
-        "url": "https://github.com/eridu-tech/eridu-tech-core/issues"
-    },
-    "files": [
-        "./dist"
-    ],
     "keywords": [
-        "adapter-pattern",
-        "framework-agnostic",
-        "distributed-systems",
-        "backend",
-        "array",
-        "array-like",
-        "collection",
-        "async-collection",
-        "iterable",
-        "async-iterable",
-        "hooks",
-        "async-hooks",
-        "cache",
-        "event-bus",
-        "circuit-breaker",
-        "rate-limiter",
-        "lock",
-        "mutex",
-        "binary-semaphore",
-        "multi-semaphore",
-        "semaphore",
-        "shared-lock",
-        "reader-writer-lock",
-        "resilience",
-        "retry",
-        "backoff",
-        "jitter",
-        "timeout",
-        "deadline",
-        "fallback",
-        "polly-js",
-        "cockatail",
-        "serialization",
-        "deserialization",
         "Libsql",
         "Mariadb",
         "Mongodb",
         "Mysql",
         "Postgres",
+        "Redis",
         "Sqlite3",
         "Turso",
-        "Redis",
-        "multitenancy",
-        "multitenant",
-        "duration",
-        "time-span",
-        "typescript",
-        "file-storage",
-        "s3",
+        "adapter-pattern",
+        "analogjs",
+        "array",
+        "array-like",
+        "async-collection",
+        "async-hooks",
+        "async-iterable",
         "aws-s3",
-        "local",
-        "file-system",
-        "http",
-        "http-router",
-        "winter-tc",
-        "hono",
+        "backend",
+        "backoff",
+        "binary-semaphore",
+        "cache",
+        "circuit-breaker",
+        "cockatail",
+        "collection",
+        "deadline",
+        "deserialization",
+        "distributed-systems",
+        "duration",
         "elysia",
+        "event-bus",
+        "fallback",
+        "file-storage",
+        "file-system",
+        "framework-agnostic",
         "h3",
         "hatip",
+        "hono",
+        "hooks",
+        "http",
+        "http-router",
+        "iterable",
+        "jitter",
+        "local",
+        "lock",
+        "multi-semaphore",
+        "multitenancy",
+        "multitenant",
+        "mutex",
         "next",
         "nuxt",
-        "analogjs",
-        "sveltekit",
+        "polly-js",
+        "rate-limiter",
+        "reader-writer-lock",
+        "resilience",
+        "retry",
+        "s3",
+        "semaphore",
+        "serialization",
+        "shared-lock",
         "solid-start",
+        "sveltekit",
         "tanstack-start",
+        "time-span",
+        "timeout",
         "transaction",
-        "transaction-context"
+        "transaction-context",
+        "typescript",
+        "winter-tc"
     ],
+    "homepage": "http://eridu-tech.io/",
+    "bugs": {
+        "url": "https://github.com/eridu-tech/eridu-tech-core/issues"
+    },
+    "license": "Apache-2.0",
+    "author": "Yousif Abdulkarim",
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/eridu-tech/eridu-tech-core.git"
+    },
+    "files": [
+        "./dist"
+    ],
+    "type": "module",
     "exports": {
         "./backoff-policies": {
-            "types": "./dist/backoff-policies/implementations/_module-exports.d.ts",
-            "import": "./dist/backoff-policies/implementations/_module-exports.js"
+            "import": {
+                "types": "./dist/backoff-policies/implementations/_module-exports.d.ts",
+                "default": "./dist/backoff-policies/implementations/_module-exports.js"
+            },
+            "require": {
+                "types": "./dist/backoff-policies/implementations/_module-exports.d.cts",
+                "default": "./dist/backoff-policies/implementations/_module-exports.cjs"
+            }
         },
         "./cache": {
-            "types": "./dist/cache/implementations/derivables/_module-exports.d.ts",
-            "import": "./dist/cache/implementations/derivables/_module-exports.js"
+            "import": {
+                "types": "./dist/cache/implementations/derivables/_module-exports.d.ts",
+                "default": "./dist/cache/implementations/derivables/_module-exports.js"
+            },
+            "require": {
+                "types": "./dist/cache/implementations/derivables/_module-exports.d.cts",
+                "default": "./dist/cache/implementations/derivables/_module-exports.cjs"
+            }
         },
         "./cache/middlewares": {
-            "types": "./dist/cache/implementations/middlewares/_module-exports.d.ts",
-            "import": "./dist/cache/implementations/middlewares/_module-exports.js"
+            "import": {
+                "types": "./dist/cache/implementations/middlewares/_module-exports.d.ts",
+                "default": "./dist/cache/implementations/middlewares/_module-exports.js"
+            },
+            "require": {
+                "types": "./dist/cache/implementations/middlewares/_module-exports.d.cts",
+                "default": "./dist/cache/implementations/middlewares/_module-exports.cjs"
+            }
         },
         "./cache/plugins": {
-            "types": "./dist/cache/implementations/plugins/_module-exports.d.ts",
-            "import": "./dist/cache/implementations/plugins/_module-exports.js"
+            "import": {
+                "types": "./dist/cache/implementations/plugins/_module-exports.d.ts",
+                "default": "./dist/cache/implementations/plugins/_module-exports.js"
+            },
+            "require": {
+                "types": "./dist/cache/implementations/plugins/_module-exports.d.cts",
+                "default": "./dist/cache/implementations/plugins/_module-exports.cjs"
+            }
         },
         "./cache/contracts": {
-            "types": "./dist/cache/contracts/_module-exports.d.ts",
-            "import": "./dist/cache/contracts/_module-exports.js"
+            "import": {
+                "types": "./dist/cache/contracts/_module-exports.d.ts",
+                "default": "./dist/cache/contracts/_module-exports.js"
+            },
+            "require": {
+                "types": "./dist/cache/contracts/_module-exports.d.cts",
+                "default": "./dist/cache/contracts/_module-exports.cjs"
+            }
         },
         "./cache/kysely-cache-adapter": {
-            "types": "./dist/cache/implementations/adapters/kysely-cache-adapter/_module-exports.d.ts",
-            "import": "./dist/cache/implementations/adapters/kysely-cache-adapter/_module-exports.js"
+            "import": {
+                "types": "./dist/cache/implementations/adapters/kysely-cache-adapter/_module-exports.d.ts",
+                "default": "./dist/cache/implementations/adapters/kysely-cache-adapter/_module-exports.js"
+            },
+            "require": {
+                "types": "./dist/cache/implementations/adapters/kysely-cache-adapter/_module-exports.d.cts",
+                "default": "./dist/cache/implementations/adapters/kysely-cache-adapter/_module-exports.cjs"
+            }
         },
         "./cache/memory-cache-adapter": {
-            "types": "./dist/cache/implementations/adapters/memory-cache-adapter/_module-exports.d.ts",
-            "import": "./dist/cache/implementations/adapters/memory-cache-adapter/_module-exports.js"
+            "import": {
+                "types": "./dist/cache/implementations/adapters/memory-cache-adapter/_module-exports.d.ts",
+                "default": "./dist/cache/implementations/adapters/memory-cache-adapter/_module-exports.js"
+            },
+            "require": {
+                "types": "./dist/cache/implementations/adapters/memory-cache-adapter/_module-exports.d.cts",
+                "default": "./dist/cache/implementations/adapters/memory-cache-adapter/_module-exports.cjs"
+            }
         },
         "./cache/mongodb-cache-adapter": {
-            "types": "./dist/cache/implementations/adapters/mongodb-cache-adapter/_module-exports.d.ts",
-            "import": "./dist/cache/implementations/adapters/mongodb-cache-adapter/_module-exports.js"
+            "import": {
+                "types": "./dist/cache/implementations/adapters/mongodb-cache-adapter/_module-exports.d.ts",
+                "default": "./dist/cache/implementations/adapters/mongodb-cache-adapter/_module-exports.js"
+            },
+            "require": {
+                "types": "./dist/cache/implementations/adapters/mongodb-cache-adapter/_module-exports.d.cts",
+                "default": "./dist/cache/implementations/adapters/mongodb-cache-adapter/_module-exports.cjs"
+            }
         },
         "./cache/no-op-cache-adapter": {
-            "types": "./dist/cache/implementations/adapters/no-op-cache-adapter/_module-exports.d.ts",
-            "import": "./dist/cache/implementations/adapters/no-op-cache-adapter/_module-exports.js"
+            "import": {
+                "types": "./dist/cache/implementations/adapters/no-op-cache-adapter/_module-exports.d.ts",
+                "default": "./dist/cache/implementations/adapters/no-op-cache-adapter/_module-exports.js"
+            },
+            "require": {
+                "types": "./dist/cache/implementations/adapters/no-op-cache-adapter/_module-exports.d.cts",
+                "default": "./dist/cache/implementations/adapters/no-op-cache-adapter/_module-exports.cjs"
+            }
         },
         "./cache/redis-cache-adapter": {
-            "types": "./dist/cache/implementations/adapters/redis-cache-adapter/_module-exports.d.ts",
-            "import": "./dist/cache/implementations/adapters/redis-cache-adapter/_module-exports.js"
+            "import": {
+                "types": "./dist/cache/implementations/adapters/redis-cache-adapter/_module-exports.d.ts",
+                "default": "./dist/cache/implementations/adapters/redis-cache-adapter/_module-exports.js"
+            },
+            "require": {
+                "types": "./dist/cache/implementations/adapters/redis-cache-adapter/_module-exports.d.cts",
+                "default": "./dist/cache/implementations/adapters/redis-cache-adapter/_module-exports.cjs"
+            }
         },
         "./cache/test-utilities": {
-            "types": "./dist/cache/implementations/test-utilities/_module-exports.d.ts",
-            "import": "./dist/cache/implementations/test-utilities/_module-exports.js"
+            "import": {
+                "types": "./dist/cache/implementations/test-utilities/_module-exports.d.ts",
+                "default": "./dist/cache/implementations/test-utilities/_module-exports.js"
+            },
+            "require": {
+                "types": "./dist/cache/implementations/test-utilities/_module-exports.d.cts",
+                "default": "./dist/cache/implementations/test-utilities/_module-exports.cjs"
+            }
         },
         "./codec/contracts": {
-            "types": "./dist/codec/contracts/_module-exports.d.ts",
-            "import": "./dist/codec/contracts/_module-exports.js"
+            "import": {
+                "types": "./dist/codec/contracts/_module-exports.d.ts",
+                "default": "./dist/codec/contracts/_module-exports.js"
+            },
+            "require": {
+                "types": "./dist/codec/contracts/_module-exports.d.cts",
+                "default": "./dist/codec/contracts/_module-exports.cjs"
+            }
         },
         "./codec/base-64-codec": {
-            "types": "./dist/codec/implementations/base-64-codec/_module-exports.d.ts",
-            "import": "./dist/codec/implementations/base-64-codec/_module-exports.js"
+            "import": {
+                "types": "./dist/codec/implementations/base-64-codec/_module-exports.d.ts",
+                "default": "./dist/codec/implementations/base-64-codec/_module-exports.js"
+            },
+            "require": {
+                "types": "./dist/codec/implementations/base-64-codec/_module-exports.d.cts",
+                "default": "./dist/codec/implementations/base-64-codec/_module-exports.cjs"
+            }
         },
         "./codec/base-64-url-codec": {
-            "types": "./dist/codec/implementations/base-64-url-codec/_module-exports.d.ts",
-            "import": "./dist/codec/implementations/base-64-url-codec/_module-exports.js"
+            "import": {
+                "types": "./dist/codec/implementations/base-64-url-codec/_module-exports.d.ts",
+                "default": "./dist/codec/implementations/base-64-url-codec/_module-exports.js"
+            },
+            "require": {
+                "types": "./dist/codec/implementations/base-64-url-codec/_module-exports.d.cts",
+                "default": "./dist/codec/implementations/base-64-url-codec/_module-exports.cjs"
+            }
         },
         "./circuit-breaker": {
-            "types": "./dist/circuit-breaker/implementations/derivables/_module-exports.d.ts",
-            "import": "./dist/circuit-breaker/implementations/derivables/_module-exports.js"
+            "import": {
+                "types": "./dist/circuit-breaker/implementations/derivables/_module-exports.d.ts",
+                "default": "./dist/circuit-breaker/implementations/derivables/_module-exports.js"
+            },
+            "require": {
+                "types": "./dist/circuit-breaker/implementations/derivables/_module-exports.d.cts",
+                "default": "./dist/circuit-breaker/implementations/derivables/_module-exports.cjs"
+            }
         },
         "./circuit-breaker/middlewares": {
-            "types": "./dist/circuit-breaker/implementations/middlewares/_module-exports.d.ts",
-            "import": "./dist/circuit-breaker/implementations/middlewares/_module-exports.js"
+            "import": {
+                "types": "./dist/circuit-breaker/implementations/middlewares/_module-exports.d.ts",
+                "default": "./dist/circuit-breaker/implementations/middlewares/_module-exports.js"
+            },
+            "require": {
+                "types": "./dist/circuit-breaker/implementations/middlewares/_module-exports.d.cts",
+                "default": "./dist/circuit-breaker/implementations/middlewares/_module-exports.cjs"
+            }
         },
         "./circuit-breaker/plugins": {
-            "types": "./dist/circuit-breaker/implementations/plugins/_module-exports.d.ts",
-            "import": "./dist/circuit-breaker/implementations/plugins/_module-exports.js"
+            "import": {
+                "types": "./dist/circuit-breaker/implementations/plugins/_module-exports.d.ts",
+                "default": "./dist/circuit-breaker/implementations/plugins/_module-exports.js"
+            },
+            "require": {
+                "types": "./dist/circuit-breaker/implementations/plugins/_module-exports.d.cts",
+                "default": "./dist/circuit-breaker/implementations/plugins/_module-exports.cjs"
+            }
         },
         "./circuit-breaker/contracts": {
-            "types": "./dist/circuit-breaker/contracts/_module-exports.d.ts",
-            "import": "./dist/circuit-breaker/contracts/_module-exports.js"
+            "import": {
+                "types": "./dist/circuit-breaker/contracts/_module-exports.d.ts",
+                "default": "./dist/circuit-breaker/contracts/_module-exports.js"
+            },
+            "require": {
+                "types": "./dist/circuit-breaker/contracts/_module-exports.d.cts",
+                "default": "./dist/circuit-breaker/contracts/_module-exports.cjs"
+            }
         },
         "./circuit-breaker/memory-circuit-breaker-adapter": {
-            "types": "./dist/circuit-breaker/implementations/adapters/memory-circuit-breaker-adapter/_module-exports.d.ts",
-            "import": "./dist/circuit-breaker/implementations/adapters/memory-circuit-breaker-adapter/_module-exports.js"
+            "import": {
+                "types": "./dist/circuit-breaker/implementations/adapters/memory-circuit-breaker-adapter/_module-exports.d.ts",
+                "default": "./dist/circuit-breaker/implementations/adapters/memory-circuit-breaker-adapter/_module-exports.js"
+            },
+            "require": {
+                "types": "./dist/circuit-breaker/implementations/adapters/memory-circuit-breaker-adapter/_module-exports.d.cts",
+                "default": "./dist/circuit-breaker/implementations/adapters/memory-circuit-breaker-adapter/_module-exports.cjs"
+            }
         },
         "./circuit-breaker/kysely-circuit-breaker-adapter": {
-            "types": "./dist/circuit-breaker/implementations/adapters/kysely-circuit-breaker-adapter/_module-exports.d.ts",
-            "import": "./dist/circuit-breaker/implementations/adapters/kysely-circuit-breaker-adapter/_module-exports.js"
+            "import": {
+                "types": "./dist/circuit-breaker/implementations/adapters/kysely-circuit-breaker-adapter/_module-exports.d.ts",
+                "default": "./dist/circuit-breaker/implementations/adapters/kysely-circuit-breaker-adapter/_module-exports.js"
+            },
+            "require": {
+                "types": "./dist/circuit-breaker/implementations/adapters/kysely-circuit-breaker-adapter/_module-exports.d.cts",
+                "default": "./dist/circuit-breaker/implementations/adapters/kysely-circuit-breaker-adapter/_module-exports.cjs"
+            }
         },
         "./circuit-breaker/mongodb-circuit-breaker-adapter": {
-            "types": "./dist/circuit-breaker/implementations/adapters/mongodb-circuit-breaker-adapter/_module-exports.d.ts",
-            "import": "./dist/circuit-breaker/implementations/adapters/mongodb-circuit-breaker-adapter/_module-exports.js"
+            "import": {
+                "types": "./dist/circuit-breaker/implementations/adapters/mongodb-circuit-breaker-adapter/_module-exports.d.ts",
+                "default": "./dist/circuit-breaker/implementations/adapters/mongodb-circuit-breaker-adapter/_module-exports.js"
+            },
+            "require": {
+                "types": "./dist/circuit-breaker/implementations/adapters/mongodb-circuit-breaker-adapter/_module-exports.d.cts",
+                "default": "./dist/circuit-breaker/implementations/adapters/mongodb-circuit-breaker-adapter/_module-exports.cjs"
+            }
         },
         "./circuit-breaker/no-op-circuit-breaker-adapter": {
-            "types": "./dist/circuit-breaker/implementations/adapters/no-op-circuit-breaker-adapter/_module-exports.d.ts",
-            "import": "./dist/circuit-breaker/implementations/adapters/no-op-circuit-breaker-adapter/_module-exports.js"
+            "import": {
+                "types": "./dist/circuit-breaker/implementations/adapters/no-op-circuit-breaker-adapter/_module-exports.d.ts",
+                "default": "./dist/circuit-breaker/implementations/adapters/no-op-circuit-breaker-adapter/_module-exports.js"
+            },
+            "require": {
+                "types": "./dist/circuit-breaker/implementations/adapters/no-op-circuit-breaker-adapter/_module-exports.d.cts",
+                "default": "./dist/circuit-breaker/implementations/adapters/no-op-circuit-breaker-adapter/_module-exports.cjs"
+            }
         },
         "./circuit-breaker/redis-circuit-breaker-adapter": {
-            "types": "./dist/circuit-breaker/implementations/adapters/redis-circuit-breaker-adapter/_module-exports.d.ts",
-            "import": "./dist/circuit-breaker/implementations/adapters/redis-circuit-breaker-adapter/_module-exports.js"
+            "import": {
+                "types": "./dist/circuit-breaker/implementations/adapters/redis-circuit-breaker-adapter/_module-exports.d.ts",
+                "default": "./dist/circuit-breaker/implementations/adapters/redis-circuit-breaker-adapter/_module-exports.js"
+            },
+            "require": {
+                "types": "./dist/circuit-breaker/implementations/adapters/redis-circuit-breaker-adapter/_module-exports.d.cts",
+                "default": "./dist/circuit-breaker/implementations/adapters/redis-circuit-breaker-adapter/_module-exports.cjs"
+            }
         },
         "./circuit-breaker/test-utilities": {
-            "types": "./dist/circuit-breaker/implementations/test-utilities/_module-exports.d.ts",
-            "import": "./dist/circuit-breaker/implementations/test-utilities/_module-exports.js"
+            "import": {
+                "types": "./dist/circuit-breaker/implementations/test-utilities/_module-exports.d.ts",
+                "default": "./dist/circuit-breaker/implementations/test-utilities/_module-exports.js"
+            },
+            "require": {
+                "types": "./dist/circuit-breaker/implementations/test-utilities/_module-exports.d.cts",
+                "default": "./dist/circuit-breaker/implementations/test-utilities/_module-exports.cjs"
+            }
         },
         "./collection": {
-            "types": "./dist/collection/implementations/_module-exports.d.ts",
-            "import": "./dist/collection/implementations/_module-exports.js"
+            "import": {
+                "types": "./dist/collection/implementations/_module-exports.d.ts",
+                "default": "./dist/collection/implementations/_module-exports.js"
+            },
+            "require": {
+                "types": "./dist/collection/implementations/_module-exports.d.cts",
+                "default": "./dist/collection/implementations/_module-exports.cjs"
+            }
         },
         "./collection/contracts": {
-            "types": "./dist/collection/contracts/_module-exports.d.ts",
-            "import": "./dist/collection/contracts/_module-exports.js"
+            "import": {
+                "types": "./dist/collection/contracts/_module-exports.d.ts",
+                "default": "./dist/collection/contracts/_module-exports.js"
+            },
+            "require": {
+                "types": "./dist/collection/contracts/_module-exports.d.cts",
+                "default": "./dist/collection/contracts/_module-exports.cjs"
+            }
         },
         "./config-accessor": {
-            "types": "./dist/config-accessor/implementations/_module-exports.d.ts",
-            "import": "./dist/config-accessor/implementations/_module-exports.js"
+            "import": {
+                "types": "./dist/config-accessor/implementations/_module-exports.d.ts",
+                "default": "./dist/config-accessor/implementations/_module-exports.js"
+            },
+            "require": {
+                "types": "./dist/config-accessor/implementations/_module-exports.d.cts",
+                "default": "./dist/config-accessor/implementations/_module-exports.cjs"
+            }
         },
         "./config-accessor/contracts": {
-            "types": "./dist/config-accessor/contracts/_module-exports.d.ts",
-            "import": "./dist/config-accessor/contracts/_module-exports.js"
+            "import": {
+                "types": "./dist/config-accessor/contracts/_module-exports.d.ts",
+                "default": "./dist/config-accessor/contracts/_module-exports.js"
+            },
+            "require": {
+                "types": "./dist/config-accessor/contracts/_module-exports.d.cts",
+                "default": "./dist/config-accessor/contracts/_module-exports.cjs"
+            }
         },
         "./di": {
-            "types": "./dist/di/implementations/derivables/_module-exports.d.ts",
-            "import": "./dist/di/implementations/derivables/_module-exports.js"
+            "import": {
+                "types": "./dist/di/implementations/derivables/_module-exports.d.ts",
+                "default": "./dist/di/implementations/derivables/_module-exports.js"
+            },
+            "require": {
+                "types": "./dist/di/implementations/derivables/_module-exports.d.cts",
+                "default": "./dist/di/implementations/derivables/_module-exports.cjs"
+            }
         },
         "./di/contracts": {
-            "types": "./dist/di/contracts/_module-exports.d.ts",
-            "import": "./dist/di/contracts/_module-exports.js"
+            "import": {
+                "types": "./dist/di/contracts/_module-exports.d.ts",
+                "default": "./dist/di/contracts/_module-exports.js"
+            },
+            "require": {
+                "types": "./dist/di/contracts/_module-exports.d.cts",
+                "default": "./dist/di/contracts/_module-exports.cjs"
+            }
         },
         "./di/eager-container-adapter": {
-            "types": "./dist/di/implementations/adapters/eager-container-adapter/_module-exports.d.ts",
-            "import": "./dist/di/implementations/adapters/eager-container-adapter/_module-exports.js"
+            "import": {
+                "types": "./dist/di/implementations/adapters/eager-container-adapter/_module-exports.d.ts",
+                "default": "./dist/di/implementations/adapters/eager-container-adapter/_module-exports.js"
+            },
+            "require": {
+                "types": "./dist/di/implementations/adapters/eager-container-adapter/_module-exports.d.cts",
+                "default": "./dist/di/implementations/adapters/eager-container-adapter/_module-exports.cjs"
+            }
         },
         "./di/test-utilities": {
-            "types": "./dist/di/implementations/test-utilities/_module-exports.d.ts",
-            "import": "./dist/di/implementations/test-utilities/_module-exports.js"
+            "import": {
+                "types": "./dist/di/implementations/test-utilities/_module-exports.d.ts",
+                "default": "./dist/di/implementations/test-utilities/_module-exports.js"
+            },
+            "require": {
+                "types": "./dist/di/implementations/test-utilities/_module-exports.d.cts",
+                "default": "./dist/di/implementations/test-utilities/_module-exports.cjs"
+            }
         },
         "./env-accessor": {
-            "types": "./dist/env-accessor/implementations/_module-exports.d.ts",
-            "import": "./dist/env-accessor/implementations/_module-exports.js"
+            "import": {
+                "types": "./dist/env-accessor/implementations/_module-exports.d.ts",
+                "default": "./dist/env-accessor/implementations/_module-exports.js"
+            },
+            "require": {
+                "types": "./dist/env-accessor/implementations/_module-exports.d.cts",
+                "default": "./dist/env-accessor/implementations/_module-exports.cjs"
+            }
         },
         "./env-accessor/contracts": {
-            "types": "./dist/env-accessor/contracts/_module-exports.d.ts",
-            "import": "./dist/env-accessor/contracts/_module-exports.js"
+            "import": {
+                "types": "./dist/env-accessor/contracts/_module-exports.d.ts",
+                "default": "./dist/env-accessor/contracts/_module-exports.js"
+            },
+            "require": {
+                "types": "./dist/env-accessor/contracts/_module-exports.d.cts",
+                "default": "./dist/env-accessor/contracts/_module-exports.cjs"
+            }
         },
         "./event-bus": {
-            "types": "./dist/event-bus/implementations/derivables/_module-exports.d.ts",
-            "import": "./dist/event-bus/implementations/derivables/_module-exports.js"
+            "import": {
+                "types": "./dist/event-bus/implementations/derivables/_module-exports.d.ts",
+                "default": "./dist/event-bus/implementations/derivables/_module-exports.js"
+            },
+            "require": {
+                "types": "./dist/event-bus/implementations/derivables/_module-exports.d.cts",
+                "default": "./dist/event-bus/implementations/derivables/_module-exports.cjs"
+            }
         },
         "./event-bus/middlewares": {
-            "types": "./dist/event-bus/implementations/middlewares/_module-exports.d.ts",
-            "import": "./dist/event-bus/implementations/middlewares/_module-exports.js"
+            "import": {
+                "types": "./dist/event-bus/implementations/middlewares/_module-exports.d.ts",
+                "default": "./dist/event-bus/implementations/middlewares/_module-exports.js"
+            },
+            "require": {
+                "types": "./dist/event-bus/implementations/middlewares/_module-exports.d.cts",
+                "default": "./dist/event-bus/implementations/middlewares/_module-exports.cjs"
+            }
         },
         "./event-bus/plugins": {
-            "types": "./dist/event-bus/implementations/plugins/_module-exports.d.ts",
-            "import": "./dist/event-bus/implementations/plugins/_module-exports.js"
+            "import": {
+                "types": "./dist/event-bus/implementations/plugins/_module-exports.d.ts",
+                "default": "./dist/event-bus/implementations/plugins/_module-exports.js"
+            },
+            "require": {
+                "types": "./dist/event-bus/implementations/plugins/_module-exports.d.cts",
+                "default": "./dist/event-bus/implementations/plugins/_module-exports.cjs"
+            }
         },
         "./event-bus/contracts": {
-            "types": "./dist/event-bus/contracts/_module-exports.d.ts",
-            "import": "./dist/event-bus/contracts/_module-exports.js"
+            "import": {
+                "types": "./dist/event-bus/contracts/_module-exports.d.ts",
+                "default": "./dist/event-bus/contracts/_module-exports.js"
+            },
+            "require": {
+                "types": "./dist/event-bus/contracts/_module-exports.d.cts",
+                "default": "./dist/event-bus/contracts/_module-exports.cjs"
+            }
         },
         "./event-bus/memory-event-bus-adapter": {
-            "types": "./dist/event-bus/implementations/adapters/memory-event-bus-adapter/_module-exports.d.ts",
-            "import": "./dist/event-bus/implementations/adapters/memory-event-bus-adapter/_module-exports.js"
+            "import": {
+                "types": "./dist/event-bus/implementations/adapters/memory-event-bus-adapter/_module-exports.d.ts",
+                "default": "./dist/event-bus/implementations/adapters/memory-event-bus-adapter/_module-exports.js"
+            },
+            "require": {
+                "types": "./dist/event-bus/implementations/adapters/memory-event-bus-adapter/_module-exports.d.cts",
+                "default": "./dist/event-bus/implementations/adapters/memory-event-bus-adapter/_module-exports.cjs"
+            }
         },
         "./event-bus/mongodb-event-bus-adapter": {
-            "types": "./dist/event-bus/implementations/adapters/mongodb-event-bus-adapter/_module-exports.d.ts",
-            "import": "./dist/event-bus/implementations/adapters/mongodb-event-bus-adapter/_module-exports.js"
+            "import": {
+                "types": "./dist/event-bus/implementations/adapters/mongodb-event-bus-adapter/_module-exports.d.ts",
+                "default": "./dist/event-bus/implementations/adapters/mongodb-event-bus-adapter/_module-exports.js"
+            },
+            "require": {
+                "types": "./dist/event-bus/implementations/adapters/mongodb-event-bus-adapter/_module-exports.d.cts",
+                "default": "./dist/event-bus/implementations/adapters/mongodb-event-bus-adapter/_module-exports.cjs"
+            }
         },
         "./event-bus/no-op-event-bus-adapter": {
-            "types": "./dist/event-bus/implementations/adapters/no-op-event-bus-adapter/_module-exports.d.ts",
-            "import": "./dist/event-bus/implementations/adapters/no-op-event-bus-adapter/_module-exports.js"
+            "import": {
+                "types": "./dist/event-bus/implementations/adapters/no-op-event-bus-adapter/_module-exports.d.ts",
+                "default": "./dist/event-bus/implementations/adapters/no-op-event-bus-adapter/_module-exports.js"
+            },
+            "require": {
+                "types": "./dist/event-bus/implementations/adapters/no-op-event-bus-adapter/_module-exports.d.cts",
+                "default": "./dist/event-bus/implementations/adapters/no-op-event-bus-adapter/_module-exports.cjs"
+            }
         },
         "./event-bus/postgres-event-bus-adapter": {
-            "types": "./dist/event-bus/implementations/adapters/postgres-event-bus-adapter/_module-exports.d.ts",
-            "import": "./dist/event-bus/implementations/adapters/postgres-event-bus-adapter/_module-exports.js"
+            "import": {
+                "types": "./dist/event-bus/implementations/adapters/postgres-event-bus-adapter/_module-exports.d.ts",
+                "default": "./dist/event-bus/implementations/adapters/postgres-event-bus-adapter/_module-exports.js"
+            },
+            "require": {
+                "types": "./dist/event-bus/implementations/adapters/postgres-event-bus-adapter/_module-exports.d.cts",
+                "default": "./dist/event-bus/implementations/adapters/postgres-event-bus-adapter/_module-exports.cjs"
+            }
         },
         "./event-bus/redis-event-bus-adapter": {
-            "types": "./dist/event-bus/implementations/adapters/redis-event-bus-adapter/_module-exports.d.ts",
-            "import": "./dist/event-bus/implementations/adapters/redis-event-bus-adapter/_module-exports.js"
+            "import": {
+                "types": "./dist/event-bus/implementations/adapters/redis-event-bus-adapter/_module-exports.d.ts",
+                "default": "./dist/event-bus/implementations/adapters/redis-event-bus-adapter/_module-exports.js"
+            },
+            "require": {
+                "types": "./dist/event-bus/implementations/adapters/redis-event-bus-adapter/_module-exports.d.cts",
+                "default": "./dist/event-bus/implementations/adapters/redis-event-bus-adapter/_module-exports.cjs"
+            }
         },
         "./event-bus/test-utilities": {
-            "types": "./dist/event-bus/implementations/test-utilities/_module-exports.d.ts",
-            "import": "./dist/event-bus/implementations/test-utilities/_module-exports.js"
+            "import": {
+                "types": "./dist/event-bus/implementations/test-utilities/_module-exports.d.ts",
+                "default": "./dist/event-bus/implementations/test-utilities/_module-exports.js"
+            },
+            "require": {
+                "types": "./dist/event-bus/implementations/test-utilities/_module-exports.d.cts",
+                "default": "./dist/event-bus/implementations/test-utilities/_module-exports.cjs"
+            }
         },
         "./execution-context": {
-            "types": "./dist/execution-context/implementations/derivables/_module-exports.d.ts",
-            "import": "./dist/execution-context/implementations/derivables/_module-exports.js"
+            "import": {
+                "types": "./dist/execution-context/implementations/derivables/_module-exports.d.ts",
+                "default": "./dist/execution-context/implementations/derivables/_module-exports.js"
+            },
+            "require": {
+                "types": "./dist/execution-context/implementations/derivables/_module-exports.d.cts",
+                "default": "./dist/execution-context/implementations/derivables/_module-exports.cjs"
+            }
         },
         "./execution-context/contracts": {
-            "types": "./dist/execution-context/contracts/_module-exports.d.ts",
-            "import": "./dist/execution-context/contracts/_module-exports.js"
+            "import": {
+                "types": "./dist/execution-context/contracts/_module-exports.d.ts",
+                "default": "./dist/execution-context/contracts/_module-exports.js"
+            },
+            "require": {
+                "types": "./dist/execution-context/contracts/_module-exports.d.cts",
+                "default": "./dist/execution-context/contracts/_module-exports.cjs"
+            }
         },
         "./execution-context/als-execution-context-adapter": {
-            "types": "./dist/execution-context/implementations/adapters/als-execution-context-adapter/_module-exports.d.ts",
-            "import": "./dist/execution-context/implementations/adapters/als-execution-context-adapter/_module-exports.js"
+            "import": {
+                "types": "./dist/execution-context/implementations/adapters/als-execution-context-adapter/_module-exports.d.ts",
+                "default": "./dist/execution-context/implementations/adapters/als-execution-context-adapter/_module-exports.js"
+            },
+            "require": {
+                "types": "./dist/execution-context/implementations/adapters/als-execution-context-adapter/_module-exports.d.cts",
+                "default": "./dist/execution-context/implementations/adapters/als-execution-context-adapter/_module-exports.cjs"
+            }
         },
         "./execution-context/no-op-execution-context-adapter": {
-            "types": "./dist/execution-context/implementations/adapters/no-op-execution-context-adapter/_module-exports.d.ts",
-            "import": "./dist/execution-context/implementations/adapters/no-op-execution-context-adapter/_module-exports.js"
+            "import": {
+                "types": "./dist/execution-context/implementations/adapters/no-op-execution-context-adapter/_module-exports.d.ts",
+                "default": "./dist/execution-context/implementations/adapters/no-op-execution-context-adapter/_module-exports.js"
+            },
+            "require": {
+                "types": "./dist/execution-context/implementations/adapters/no-op-execution-context-adapter/_module-exports.d.cts",
+                "default": "./dist/execution-context/implementations/adapters/no-op-execution-context-adapter/_module-exports.cjs"
+            }
         },
         "./execution-context/execution-context-provider": {
-            "types": "./dist/execution-context/implementations/derivables/execution-context-provider/_module.d.ts",
-            "import": "./dist/execution-context/implementations/derivables/execution-context-provider/_module.js"
+            "import": {
+                "types": "./dist/execution-context/implementations/derivables/execution-context-provider/_module.d.ts",
+                "default": "./dist/execution-context/implementations/derivables/execution-context-provider/_module.js"
+            },
+            "require": {
+                "types": "./dist/execution-context/implementations/derivables/execution-context-provider/_module.d.cts",
+                "default": "./dist/execution-context/implementations/derivables/execution-context-provider/_module.cjs"
+            }
         },
         "./file-size": {
-            "types": "./dist/file-size/implementations/_module-exports.d.ts",
-            "import": "./dist/file-size/implementations/_module-exports.js"
+            "import": {
+                "types": "./dist/file-size/implementations/_module-exports.d.ts",
+                "default": "./dist/file-size/implementations/_module-exports.js"
+            },
+            "require": {
+                "types": "./dist/file-size/implementations/_module-exports.d.cts",
+                "default": "./dist/file-size/implementations/_module-exports.cjs"
+            }
         },
         "./file-size/contracts": {
-            "types": "./dist/file-size/contracts/_module-exports.d.ts",
-            "import": "./dist/file-size/contracts/_module-exports.js"
+            "import": {
+                "types": "./dist/file-size/contracts/_module-exports.d.ts",
+                "default": "./dist/file-size/contracts/_module-exports.js"
+            },
+            "require": {
+                "types": "./dist/file-size/contracts/_module-exports.d.cts",
+                "default": "./dist/file-size/contracts/_module-exports.cjs"
+            }
         },
         "./file-storage": {
-            "types": "./dist/file-storage/implementations/derivables/_module-exports.d.ts",
-            "import": "./dist/file-storage/implementations/derivables/_module-exports.js"
+            "import": {
+                "types": "./dist/file-storage/implementations/derivables/_module-exports.d.ts",
+                "default": "./dist/file-storage/implementations/derivables/_module-exports.js"
+            },
+            "require": {
+                "types": "./dist/file-storage/implementations/derivables/_module-exports.d.cts",
+                "default": "./dist/file-storage/implementations/derivables/_module-exports.cjs"
+            }
         },
         "./file-storage/middlewares": {
-            "types": "./dist/file-storage/implementations/middlewares/_module-exports.d.ts",
-            "import": "./dist/file-storage/implementations/middlewares/_module-exports.js"
+            "import": {
+                "types": "./dist/file-storage/implementations/middlewares/_module-exports.d.ts",
+                "default": "./dist/file-storage/implementations/middlewares/_module-exports.js"
+            },
+            "require": {
+                "types": "./dist/file-storage/implementations/middlewares/_module-exports.d.cts",
+                "default": "./dist/file-storage/implementations/middlewares/_module-exports.cjs"
+            }
         },
         "./file-storage/plugins": {
-            "types": "./dist/file-storage/implementations/plugins/_module-exports.d.ts",
-            "import": "./dist/file-storage/implementations/plugins/_module-exports.js"
+            "import": {
+                "types": "./dist/file-storage/implementations/plugins/_module-exports.d.ts",
+                "default": "./dist/file-storage/implementations/plugins/_module-exports.js"
+            },
+            "require": {
+                "types": "./dist/file-storage/implementations/plugins/_module-exports.d.cts",
+                "default": "./dist/file-storage/implementations/plugins/_module-exports.cjs"
+            }
         },
         "./file-storage/contracts": {
-            "types": "./dist/file-storage/contracts/_module-exports.d.ts",
-            "import": "./dist/file-storage/contracts/_module-exports.js"
+            "import": {
+                "types": "./dist/file-storage/contracts/_module-exports.d.ts",
+                "default": "./dist/file-storage/contracts/_module-exports.js"
+            },
+            "require": {
+                "types": "./dist/file-storage/contracts/_module-exports.d.cts",
+                "default": "./dist/file-storage/contracts/_module-exports.cjs"
+            }
         },
         "./file-storage/fs-file-storage-adapter": {
-            "types": "./dist/file-storage/implementations/adapters/fs-file-storage-adapter/_module-exports.d.ts",
-            "import": "./dist/file-storage/implementations/adapters/fs-file-storage-adapter/_module-exports.js"
+            "import": {
+                "types": "./dist/file-storage/implementations/adapters/fs-file-storage-adapter/_module-exports.d.ts",
+                "default": "./dist/file-storage/implementations/adapters/fs-file-storage-adapter/_module-exports.js"
+            },
+            "require": {
+                "types": "./dist/file-storage/implementations/adapters/fs-file-storage-adapter/_module-exports.d.cts",
+                "default": "./dist/file-storage/implementations/adapters/fs-file-storage-adapter/_module-exports.cjs"
+            }
         },
         "./file-storage/ftp-file-storage-adapter": {
-            "types": "./dist/file-storage/implementations/adapters/ftp-file-storage-adapter/_module-exports.d.ts",
-            "import": "./dist/file-storage/implementations/adapters/ftp-file-storage-adapter/_module-exports.js"
+            "import": {
+                "types": "./dist/file-storage/implementations/adapters/ftp-file-storage-adapter/_module-exports.d.ts",
+                "default": "./dist/file-storage/implementations/adapters/ftp-file-storage-adapter/_module-exports.js"
+            },
+            "require": {
+                "types": "./dist/file-storage/implementations/adapters/ftp-file-storage-adapter/_module-exports.d.cts",
+                "default": "./dist/file-storage/implementations/adapters/ftp-file-storage-adapter/_module-exports.cjs"
+            }
         },
         "./file-storage/memory-file-storage-adapter": {
-            "types": "./dist/file-storage/implementations/adapters/memory-file-storage-adapter/_module-exports.d.ts",
-            "import": "./dist/file-storage/implementations/adapters/memory-file-storage-adapter/_module-exports.js"
+            "import": {
+                "types": "./dist/file-storage/implementations/adapters/memory-file-storage-adapter/_module-exports.d.ts",
+                "default": "./dist/file-storage/implementations/adapters/memory-file-storage-adapter/_module-exports.js"
+            },
+            "require": {
+                "types": "./dist/file-storage/implementations/adapters/memory-file-storage-adapter/_module-exports.d.cts",
+                "default": "./dist/file-storage/implementations/adapters/memory-file-storage-adapter/_module-exports.cjs"
+            }
         },
         "./file-storage/no-op-file-storage-adapter": {
-            "types": "./dist/file-storage/implementations/adapters/no-op-file-storage-adapter/_module-exports.d.ts",
-            "import": "./dist/file-storage/implementations/adapters/no-op-file-storage-adapter/_module-exports.js"
+            "import": {
+                "types": "./dist/file-storage/implementations/adapters/no-op-file-storage-adapter/_module-exports.d.ts",
+                "default": "./dist/file-storage/implementations/adapters/no-op-file-storage-adapter/_module-exports.js"
+            },
+            "require": {
+                "types": "./dist/file-storage/implementations/adapters/no-op-file-storage-adapter/_module-exports.d.cts",
+                "default": "./dist/file-storage/implementations/adapters/no-op-file-storage-adapter/_module-exports.cjs"
+            }
         },
         "./file-storage/s3-file-storage-adapter": {
-            "types": "./dist/file-storage/implementations/adapters/s3-file-storage-adapter/_module-exports.d.ts",
-            "import": "./dist/file-storage/implementations/adapters/s3-file-storage-adapter/_module-exports.js"
+            "import": {
+                "types": "./dist/file-storage/implementations/adapters/s3-file-storage-adapter/_module-exports.d.ts",
+                "default": "./dist/file-storage/implementations/adapters/s3-file-storage-adapter/_module-exports.js"
+            },
+            "require": {
+                "types": "./dist/file-storage/implementations/adapters/s3-file-storage-adapter/_module-exports.d.cts",
+                "default": "./dist/file-storage/implementations/adapters/s3-file-storage-adapter/_module-exports.cjs"
+            }
         },
         "./file-storage/sftp-file-storage-adapter": {
-            "types": "./dist/file-storage/implementations/adapters/sftp-file-storage-adapter/_module-exports.d.ts",
-            "import": "./dist/file-storage/implementations/adapters/sftp-file-storage-adapter/_module-exports.js"
+            "import": {
+                "types": "./dist/file-storage/implementations/adapters/sftp-file-storage-adapter/_module-exports.d.ts",
+                "default": "./dist/file-storage/implementations/adapters/sftp-file-storage-adapter/_module-exports.js"
+            },
+            "require": {
+                "types": "./dist/file-storage/implementations/adapters/sftp-file-storage-adapter/_module-exports.d.cts",
+                "default": "./dist/file-storage/implementations/adapters/sftp-file-storage-adapter/_module-exports.cjs"
+            }
         },
         "./file-storage/signed-file-storage-adapter": {
-            "types": "./dist/file-storage/implementations/adapters/signed-file-storage-adapter/_module-exports.d.ts",
-            "import": "./dist/file-storage/implementations/adapters/signed-file-storage-adapter/_module-exports.js"
+            "import": {
+                "types": "./dist/file-storage/implementations/adapters/signed-file-storage-adapter/_module-exports.d.ts",
+                "default": "./dist/file-storage/implementations/adapters/signed-file-storage-adapter/_module-exports.js"
+            },
+            "require": {
+                "types": "./dist/file-storage/implementations/adapters/signed-file-storage-adapter/_module-exports.d.cts",
+                "default": "./dist/file-storage/implementations/adapters/signed-file-storage-adapter/_module-exports.cjs"
+            }
         },
         "./file-storage/webdav-file-storage-adapter": {
-            "types": "./dist/file-storage/implementations/adapters/webdav-file-storage-adapter/_module-exports.d.ts",
-            "import": "./dist/file-storage/implementations/adapters/webdav-file-storage-adapter/_module-exports.js"
+            "import": {
+                "types": "./dist/file-storage/implementations/adapters/webdav-file-storage-adapter/_module-exports.d.ts",
+                "default": "./dist/file-storage/implementations/adapters/webdav-file-storage-adapter/_module-exports.js"
+            },
+            "require": {
+                "types": "./dist/file-storage/implementations/adapters/webdav-file-storage-adapter/_module-exports.d.cts",
+                "default": "./dist/file-storage/implementations/adapters/webdav-file-storage-adapter/_module-exports.cjs"
+            }
         },
         "./file-storage/test-utilities": {
-            "types": "./dist/file-storage/implementations/test-utilities/_module-exports.d.ts",
-            "import": "./dist/file-storage/implementations/test-utilities/_module-exports.js"
+            "import": {
+                "types": "./dist/file-storage/implementations/test-utilities/_module-exports.d.ts",
+                "default": "./dist/file-storage/implementations/test-utilities/_module-exports.js"
+            },
+            "require": {
+                "types": "./dist/file-storage/implementations/test-utilities/_module-exports.d.cts",
+                "default": "./dist/file-storage/implementations/test-utilities/_module-exports.cjs"
+            }
         },
         "./generic-pool": {
-            "types": "./dist/generic-pool/implementations/_module-exports.d.ts",
-            "import": "./dist/generic-pool/implementations/_module-exports.js"
+            "import": {
+                "types": "./dist/generic-pool/implementations/_module-exports.d.ts",
+                "default": "./dist/generic-pool/implementations/_module-exports.js"
+            },
+            "require": {
+                "types": "./dist/generic-pool/implementations/_module-exports.d.cts",
+                "default": "./dist/generic-pool/implementations/_module-exports.cjs"
+            }
         },
         "./generic-pool/contracts": {
-            "types": "./dist/generic-pool/contracts/_module-exports.d.ts",
-            "import": "./dist/generic-pool/contracts/_module-exports.js"
+            "import": {
+                "types": "./dist/generic-pool/contracts/_module-exports.d.ts",
+                "default": "./dist/generic-pool/contracts/_module-exports.js"
+            },
+            "require": {
+                "types": "./dist/generic-pool/contracts/_module-exports.d.cts",
+                "default": "./dist/generic-pool/contracts/_module-exports.cjs"
+            }
         },
         "./http-router": {
-            "types": "./dist/http-router/implementations/derivables/_module-exports.d.ts",
-            "import": "./dist/http-router/implementations/derivables/_module-exports.js"
+            "import": {
+                "types": "./dist/http-router/implementations/derivables/_module-exports.d.ts",
+                "default": "./dist/http-router/implementations/derivables/_module-exports.js"
+            },
+            "require": {
+                "types": "./dist/http-router/implementations/derivables/_module-exports.d.cts",
+                "default": "./dist/http-router/implementations/derivables/_module-exports.cjs"
+            }
         },
         "./http-router/contracts": {
-            "types": "./dist/http-router/contracts/_module-exports.d.ts",
-            "import": "./dist/http-router/contracts/_module-exports.js"
+            "import": {
+                "types": "./dist/http-router/contracts/_module-exports.d.ts",
+                "default": "./dist/http-router/contracts/_module-exports.js"
+            },
+            "require": {
+                "types": "./dist/http-router/contracts/_module-exports.d.cts",
+                "default": "./dist/http-router/contracts/_module-exports.cjs"
+            }
         },
         "./http-router/middlewares": {
-            "types": "./dist/http-router/implementations/middlewares/_module-exports.d.ts",
-            "import": "./dist/http-router/implementations/middlewares/_module-exports.js"
+            "import": {
+                "types": "./dist/http-router/implementations/middlewares/_module-exports.d.ts",
+                "default": "./dist/http-router/implementations/middlewares/_module-exports.js"
+            },
+            "require": {
+                "types": "./dist/http-router/implementations/middlewares/_module-exports.d.cts",
+                "default": "./dist/http-router/implementations/middlewares/_module-exports.cjs"
+            }
         },
         "./http-router/to-temp-file-storage-adapter": {
-            "types": "./dist/http-router/implementations/adapters/to-temp-file-storage-adapter/_module-exports.d.ts",
-            "import": "./dist/http-router/implementations/adapters/to-temp-file-storage-adapter/_module-exports.js"
+            "import": {
+                "types": "./dist/http-router/implementations/adapters/to-temp-file-storage-adapter/_module-exports.d.ts",
+                "default": "./dist/http-router/implementations/adapters/to-temp-file-storage-adapter/_module-exports.js"
+            },
+            "require": {
+                "types": "./dist/http-router/implementations/adapters/to-temp-file-storage-adapter/_module-exports.d.cts",
+                "default": "./dist/http-router/implementations/adapters/to-temp-file-storage-adapter/_module-exports.cjs"
+            }
         },
         "./infra/ftp-pool": {
-            "types": "./dist/infra/ftp-pool/_module-exports.d.ts",
-            "import": "./dist/infra/ftp-pool/_module-exports.js"
+            "import": {
+                "types": "./dist/infra/ftp-pool/_module-exports.d.ts",
+                "default": "./dist/infra/ftp-pool/_module-exports.js"
+            },
+            "require": {
+                "types": "./dist/infra/ftp-pool/_module-exports.d.cts",
+                "default": "./dist/infra/ftp-pool/_module-exports.cjs"
+            }
         },
         "./infra/ftp-provider": {
-            "types": "./dist/infra/ftp-provider/_module-exports.d.ts",
-            "import": "./dist/infra/ftp-provider/_module-exports.js"
+            "import": {
+                "types": "./dist/infra/ftp-provider/_module-exports.d.ts",
+                "default": "./dist/infra/ftp-provider/_module-exports.js"
+            },
+            "require": {
+                "types": "./dist/infra/ftp-provider/_module-exports.d.cts",
+                "default": "./dist/infra/ftp-provider/_module-exports.cjs"
+            }
         },
         "./infra/mongodb-db-provider": {
-            "types": "./dist/infra/mongodb-db-provider/_module-exports.d.ts",
-            "import": "./dist/infra/mongodb-db-provider/_module-exports.js"
+            "import": {
+                "types": "./dist/infra/mongodb-db-provider/_module-exports.d.ts",
+                "default": "./dist/infra/mongodb-db-provider/_module-exports.js"
+            },
+            "require": {
+                "types": "./dist/infra/mongodb-db-provider/_module-exports.d.cts",
+                "default": "./dist/infra/mongodb-db-provider/_module-exports.cjs"
+            }
         },
         "./infra/mongodb-provider": {
-            "types": "./dist/infra/mongodb-provider/_module-exports.d.ts",
-            "import": "./dist/infra/mongodb-provider/_module-exports.js"
+            "import": {
+                "types": "./dist/infra/mongodb-provider/_module-exports.d.ts",
+                "default": "./dist/infra/mongodb-provider/_module-exports.js"
+            },
+            "require": {
+                "types": "./dist/infra/mongodb-provider/_module-exports.d.cts",
+                "default": "./dist/infra/mongodb-provider/_module-exports.cjs"
+            }
         },
         "./infra/postgres-client-provider": {
-            "types": "./dist/infra/postgres-client-provider/_module-exports.d.ts",
-            "import": "./dist/infra/postgres-client-provider/_module-exports.js"
+            "import": {
+                "types": "./dist/infra/postgres-client-provider/_module-exports.d.ts",
+                "default": "./dist/infra/postgres-client-provider/_module-exports.js"
+            },
+            "require": {
+                "types": "./dist/infra/postgres-client-provider/_module-exports.d.cts",
+                "default": "./dist/infra/postgres-client-provider/_module-exports.cjs"
+            }
         },
         "./infra/postgres-kysley-provider": {
-            "types": "./dist/infra/postgres-kysley-provider/_module-exports.d.ts",
-            "import": "./dist/infra/postgres-kysley-provider/_module-exports.js"
+            "import": {
+                "types": "./dist/infra/postgres-kysley-provider/_module-exports.d.ts",
+                "default": "./dist/infra/postgres-kysley-provider/_module-exports.js"
+            },
+            "require": {
+                "types": "./dist/infra/postgres-kysley-provider/_module-exports.d.cts",
+                "default": "./dist/infra/postgres-kysley-provider/_module-exports.cjs"
+            }
         },
         "./infra/postgres-pool-provider": {
-            "types": "./dist/infra/postgres-pool-provider/_module-exports.d.ts",
-            "import": "./dist/infra/postgres-pool-provider/_module-exports.js"
+            "import": {
+                "types": "./dist/infra/postgres-pool-provider/_module-exports.d.ts",
+                "default": "./dist/infra/postgres-pool-provider/_module-exports.js"
+            },
+            "require": {
+                "types": "./dist/infra/postgres-pool-provider/_module-exports.d.cts",
+                "default": "./dist/infra/postgres-pool-provider/_module-exports.cjs"
+            }
         },
         "./infra/redis-cluster-provider": {
-            "types": "./dist/infra/redis-cluster-provider/_module-exports.d.ts",
-            "import": "./dist/infra/redis-cluster-provider/_module-exports.js"
+            "import": {
+                "types": "./dist/infra/redis-cluster-provider/_module-exports.d.ts",
+                "default": "./dist/infra/redis-cluster-provider/_module-exports.js"
+            },
+            "require": {
+                "types": "./dist/infra/redis-cluster-provider/_module-exports.d.cts",
+                "default": "./dist/infra/redis-cluster-provider/_module-exports.cjs"
+            }
         },
         "./infra/redis-provider": {
-            "types": "./dist/infra/redis-provider/_module-exports.d.ts",
-            "import": "./dist/infra/redis-provider/_module-exports.js"
+            "import": {
+                "types": "./dist/infra/redis-provider/_module-exports.d.ts",
+                "default": "./dist/infra/redis-provider/_module-exports.js"
+            },
+            "require": {
+                "types": "./dist/infra/redis-provider/_module-exports.d.cts",
+                "default": "./dist/infra/redis-provider/_module-exports.cjs"
+            }
         },
         "./infra/s3-provider": {
-            "types": "./dist/infra/s3-provider/_module-exports.d.ts",
-            "import": "./dist/infra/s3-provider/_module-exports.js"
+            "import": {
+                "types": "./dist/infra/s3-provider/_module-exports.d.ts",
+                "default": "./dist/infra/s3-provider/_module-exports.js"
+            },
+            "require": {
+                "types": "./dist/infra/s3-provider/_module-exports.d.cts",
+                "default": "./dist/infra/s3-provider/_module-exports.cjs"
+            }
         },
         "./infra/sftp-pool": {
-            "types": "./dist/infra/sftp-pool/_module-exports.d.ts",
-            "import": "./dist/infra/sftp-pool/_module-exports.js"
+            "import": {
+                "types": "./dist/infra/sftp-pool/_module-exports.d.ts",
+                "default": "./dist/infra/sftp-pool/_module-exports.js"
+            },
+            "require": {
+                "types": "./dist/infra/sftp-pool/_module-exports.d.cts",
+                "default": "./dist/infra/sftp-pool/_module-exports.cjs"
+            }
         },
         "./infra/sftp-provider": {
-            "types": "./dist/infra/sftp-provider/_module-exports.d.ts",
-            "import": "./dist/infra/sftp-provider/_module-exports.js"
+            "import": {
+                "types": "./dist/infra/sftp-provider/_module-exports.d.ts",
+                "default": "./dist/infra/sftp-provider/_module-exports.js"
+            },
+            "require": {
+                "types": "./dist/infra/sftp-provider/_module-exports.d.cts",
+                "default": "./dist/infra/sftp-provider/_module-exports.cjs"
+            }
         },
         "./infra/sqlite-kysley-provider": {
-            "types": "./dist/infra/sqlite-kysley-provider/_module-exports.d.ts",
-            "import": "./dist/infra/sqlite-kysley-provider/_module-exports.js"
+            "import": {
+                "types": "./dist/infra/sqlite-kysley-provider/_module-exports.d.ts",
+                "default": "./dist/infra/sqlite-kysley-provider/_module-exports.js"
+            },
+            "require": {
+                "types": "./dist/infra/sqlite-kysley-provider/_module-exports.d.cts",
+                "default": "./dist/infra/sqlite-kysley-provider/_module-exports.cjs"
+            }
         },
         "./infra/sqlite-provider": {
-            "types": "./dist/infra/sqlite-provider/_module-exports.d.ts",
-            "import": "./dist/infra/sqlite-provider/_module-exports.js"
+            "import": {
+                "types": "./dist/infra/sqlite-provider/_module-exports.d.ts",
+                "default": "./dist/infra/sqlite-provider/_module-exports.js"
+            },
+            "require": {
+                "types": "./dist/infra/sqlite-provider/_module-exports.d.cts",
+                "default": "./dist/infra/sqlite-provider/_module-exports.cjs"
+            }
         },
         "./infra/webdav-provider": {
-            "types": "./dist/infra/webdav-provider/_module-exports.d.ts",
-            "import": "./dist/infra/webdav-provider/_module-exports.js"
+            "import": {
+                "types": "./dist/infra/webdav-provider/_module-exports.d.ts",
+                "default": "./dist/infra/webdav-provider/_module-exports.js"
+            },
+            "require": {
+                "types": "./dist/infra/webdav-provider/_module-exports.d.cts",
+                "default": "./dist/infra/webdav-provider/_module-exports.cjs"
+            }
         },
         "./lazy-file": {
-            "types": "./dist/lazy-file/_module-export.d.ts",
-            "import": "./dist/lazy-file/_module-export.js"
+            "import": {
+                "types": "./dist/lazy-file/_module-export.d.ts",
+                "default": "./dist/lazy-file/_module-export.js"
+            },
+            "require": {
+                "types": "./dist/lazy-file/_module-export.d.cts",
+                "default": "./dist/lazy-file/_module-export.cjs"
+            }
         },
         "./lock": {
-            "types": "./dist/lock/implementations/derivables/_module-exports.d.ts",
-            "import": "./dist/lock/implementations/derivables/_module-exports.js"
+            "import": {
+                "types": "./dist/lock/implementations/derivables/_module-exports.d.ts",
+                "default": "./dist/lock/implementations/derivables/_module-exports.js"
+            },
+            "require": {
+                "types": "./dist/lock/implementations/derivables/_module-exports.d.cts",
+                "default": "./dist/lock/implementations/derivables/_module-exports.cjs"
+            }
         },
         "./lock/middlewares": {
-            "types": "./dist/lock/implementations/middlewares/_module-exports.d.ts",
-            "import": "./dist/lock/implementations/middlewares/_module-exports.js"
+            "import": {
+                "types": "./dist/lock/implementations/middlewares/_module-exports.d.ts",
+                "default": "./dist/lock/implementations/middlewares/_module-exports.js"
+            },
+            "require": {
+                "types": "./dist/lock/implementations/middlewares/_module-exports.d.cts",
+                "default": "./dist/lock/implementations/middlewares/_module-exports.cjs"
+            }
         },
         "./lock/plugins": {
-            "types": "./dist/lock/implementations/plugins/_module-exports.d.ts",
-            "import": "./dist/lock/implementations/plugins/_module-exports.js"
+            "import": {
+                "types": "./dist/lock/implementations/plugins/_module-exports.d.ts",
+                "default": "./dist/lock/implementations/plugins/_module-exports.js"
+            },
+            "require": {
+                "types": "./dist/lock/implementations/plugins/_module-exports.d.cts",
+                "default": "./dist/lock/implementations/plugins/_module-exports.cjs"
+            }
         },
         "./lock/contracts": {
-            "types": "./dist/lock/contracts/_module-exports.d.ts",
-            "import": "./dist/lock/contracts/_module-exports.js"
+            "import": {
+                "types": "./dist/lock/contracts/_module-exports.d.ts",
+                "default": "./dist/lock/contracts/_module-exports.js"
+            },
+            "require": {
+                "types": "./dist/lock/contracts/_module-exports.d.cts",
+                "default": "./dist/lock/contracts/_module-exports.cjs"
+            }
         },
         "./lock/kysely-lock-adapter": {
-            "types": "./dist/lock/implementations/adapters/kysely-lock-adapter/_module-exports.d.ts",
-            "import": "./dist/lock/implementations/adapters/kysely-lock-adapter/_module-exports.js"
+            "import": {
+                "types": "./dist/lock/implementations/adapters/kysely-lock-adapter/_module-exports.d.ts",
+                "default": "./dist/lock/implementations/adapters/kysely-lock-adapter/_module-exports.js"
+            },
+            "require": {
+                "types": "./dist/lock/implementations/adapters/kysely-lock-adapter/_module-exports.d.cts",
+                "default": "./dist/lock/implementations/adapters/kysely-lock-adapter/_module-exports.cjs"
+            }
         },
         "./lock/memory-lock-adapter": {
-            "types": "./dist/lock/implementations/adapters/memory-lock-adapter/_module-exports.d.ts",
-            "import": "./dist/lock/implementations/adapters/memory-lock-adapter/_module-exports.js"
+            "import": {
+                "types": "./dist/lock/implementations/adapters/memory-lock-adapter/_module-exports.d.ts",
+                "default": "./dist/lock/implementations/adapters/memory-lock-adapter/_module-exports.js"
+            },
+            "require": {
+                "types": "./dist/lock/implementations/adapters/memory-lock-adapter/_module-exports.d.cts",
+                "default": "./dist/lock/implementations/adapters/memory-lock-adapter/_module-exports.cjs"
+            }
         },
         "./lock/mongodb-lock-adapter": {
-            "types": "./dist/lock/implementations/adapters/mongodb-lock-adapter/_module-exports.d.ts",
-            "import": "./dist/lock/implementations/adapters/mongodb-lock-adapter/_module-exports.js"
+            "import": {
+                "types": "./dist/lock/implementations/adapters/mongodb-lock-adapter/_module-exports.d.ts",
+                "default": "./dist/lock/implementations/adapters/mongodb-lock-adapter/_module-exports.js"
+            },
+            "require": {
+                "types": "./dist/lock/implementations/adapters/mongodb-lock-adapter/_module-exports.d.cts",
+                "default": "./dist/lock/implementations/adapters/mongodb-lock-adapter/_module-exports.cjs"
+            }
         },
         "./lock/no-op-lock-adapter": {
-            "types": "./dist/lock/implementations/adapters/no-op-lock-adapter/_module-exports.d.ts",
-            "import": "./dist/lock/implementations/adapters/no-op-lock-adapter/_module-exports.js"
+            "import": {
+                "types": "./dist/lock/implementations/adapters/no-op-lock-adapter/_module-exports.d.ts",
+                "default": "./dist/lock/implementations/adapters/no-op-lock-adapter/_module-exports.js"
+            },
+            "require": {
+                "types": "./dist/lock/implementations/adapters/no-op-lock-adapter/_module-exports.d.cts",
+                "default": "./dist/lock/implementations/adapters/no-op-lock-adapter/_module-exports.cjs"
+            }
         },
         "./lock/redis-lock-adapter": {
-            "types": "./dist/lock/implementations/adapters/redis-lock-adapter/_module-exports.d.ts",
-            "import": "./dist/lock/implementations/adapters/redis-lock-adapter/_module-exports.js"
+            "import": {
+                "types": "./dist/lock/implementations/adapters/redis-lock-adapter/_module-exports.d.ts",
+                "default": "./dist/lock/implementations/adapters/redis-lock-adapter/_module-exports.js"
+            },
+            "require": {
+                "types": "./dist/lock/implementations/adapters/redis-lock-adapter/_module-exports.d.cts",
+                "default": "./dist/lock/implementations/adapters/redis-lock-adapter/_module-exports.cjs"
+            }
         },
         "./lock/test-utilities": {
-            "types": "./dist/lock/implementations/test-utilities/_module-exports.d.ts",
-            "import": "./dist/lock/implementations/test-utilities/_module-exports.js"
+            "import": {
+                "types": "./dist/lock/implementations/test-utilities/_module-exports.d.ts",
+                "default": "./dist/lock/implementations/test-utilities/_module-exports.js"
+            },
+            "require": {
+                "types": "./dist/lock/implementations/test-utilities/_module-exports.d.cts",
+                "default": "./dist/lock/implementations/test-utilities/_module-exports.cjs"
+            }
         },
         "./lock/to-lock-adapter": {
-            "types": "./dist/lock/implementations/adapters/to-lock-adapter/_module-exports.d.ts",
-            "import": "./dist/lock/implementations/adapters/to-lock-adapter/_module-exports.js"
+            "import": {
+                "types": "./dist/lock/implementations/adapters/to-lock-adapter/_module-exports.d.ts",
+                "default": "./dist/lock/implementations/adapters/to-lock-adapter/_module-exports.js"
+            },
+            "require": {
+                "types": "./dist/lock/implementations/adapters/to-lock-adapter/_module-exports.d.cts",
+                "default": "./dist/lock/implementations/adapters/to-lock-adapter/_module-exports.cjs"
+            }
         },
         "./log": {
-            "types": "./dist/log/implementations/derivables/_module-exports.d.ts",
-            "import": "./dist/log/implementations/derivables/_module-exports.js"
+            "import": {
+                "types": "./dist/log/implementations/derivables/_module-exports.d.ts",
+                "default": "./dist/log/implementations/derivables/_module-exports.js"
+            },
+            "require": {
+                "types": "./dist/log/implementations/derivables/_module-exports.d.cts",
+                "default": "./dist/log/implementations/derivables/_module-exports.cjs"
+            }
         },
         "./log/middlewares": {
-            "types": "./dist/log/implementations/middlewares/_module-exports.d.ts",
-            "import": "./dist/log/implementations/middlewares/_module-exports.js"
+            "import": {
+                "types": "./dist/log/implementations/middlewares/_module-exports.d.ts",
+                "default": "./dist/log/implementations/middlewares/_module-exports.js"
+            },
+            "require": {
+                "types": "./dist/log/implementations/middlewares/_module-exports.d.cts",
+                "default": "./dist/log/implementations/middlewares/_module-exports.cjs"
+            }
         },
         "./log/contracts": {
-            "types": "./dist/log/contracts/_module-exports.d.ts",
-            "import": "./dist/log/contracts/_module-exports.js"
+            "import": {
+                "types": "./dist/log/contracts/_module-exports.d.ts",
+                "default": "./dist/log/contracts/_module-exports.js"
+            },
+            "require": {
+                "types": "./dist/log/contracts/_module-exports.d.cts",
+                "default": "./dist/log/contracts/_module-exports.cjs"
+            }
         },
         "./log/console-log-transport": {
-            "types": "./dist/log/implementations/transports/console-log-transport/_module-exports.d.ts",
-            "import": "./dist/log/implementations/transports/console-log-transport/_module-exports.js"
+            "import": {
+                "types": "./dist/log/implementations/transports/console-log-transport/_module-exports.d.ts",
+                "default": "./dist/log/implementations/transports/console-log-transport/_module-exports.js"
+            },
+            "require": {
+                "types": "./dist/log/implementations/transports/console-log-transport/_module-exports.d.cts",
+                "default": "./dist/log/implementations/transports/console-log-transport/_module-exports.cjs"
+            }
         },
         "./log/loglayer-log-transport": {
-            "types": "./dist/log/implementations/transports/loglayer-log-transport/_module-exports.d.ts",
-            "import": "./dist/log/implementations/transports/loglayer-log-transport/_module-exports.js"
+            "import": {
+                "types": "./dist/log/implementations/transports/loglayer-log-transport/_module-exports.d.ts",
+                "default": "./dist/log/implementations/transports/loglayer-log-transport/_module-exports.js"
+            },
+            "require": {
+                "types": "./dist/log/implementations/transports/loglayer-log-transport/_module-exports.d.cts",
+                "default": "./dist/log/implementations/transports/loglayer-log-transport/_module-exports.cjs"
+            }
         },
         "./log/memory-log-transport": {
-            "types": "./dist/log/implementations/transports/memory-log-transport/_module-exports.d.ts",
-            "import": "./dist/log/implementations/transports/memory-log-transport/_module-exports.js"
+            "import": {
+                "types": "./dist/log/implementations/transports/memory-log-transport/_module-exports.d.ts",
+                "default": "./dist/log/implementations/transports/memory-log-transport/_module-exports.js"
+            },
+            "require": {
+                "types": "./dist/log/implementations/transports/memory-log-transport/_module-exports.d.cts",
+                "default": "./dist/log/implementations/transports/memory-log-transport/_module-exports.cjs"
+            }
         },
         "./log/no-op-log-transport": {
-            "types": "./dist/log/implementations/transports/no-op-log-transport/_module-exports.d.ts",
-            "import": "./dist/log/implementations/transports/no-op-log-transport/_module-exports.js"
+            "import": {
+                "types": "./dist/log/implementations/transports/no-op-log-transport/_module-exports.d.ts",
+                "default": "./dist/log/implementations/transports/no-op-log-transport/_module-exports.js"
+            },
+            "require": {
+                "types": "./dist/log/implementations/transports/no-op-log-transport/_module-exports.d.cts",
+                "default": "./dist/log/implementations/transports/no-op-log-transport/_module-exports.cjs"
+            }
         },
         "./log/otel-log-transport": {
-            "types": "./dist/log/implementations/transports/otel-log-transport/_module-exports.d.ts",
-            "import": "./dist/log/implementations/transports/otel-log-transport/_module-exports.js"
+            "import": {
+                "types": "./dist/log/implementations/transports/otel-log-transport/_module-exports.d.ts",
+                "default": "./dist/log/implementations/transports/otel-log-transport/_module-exports.js"
+            },
+            "require": {
+                "types": "./dist/log/implementations/transports/otel-log-transport/_module-exports.d.cts",
+                "default": "./dist/log/implementations/transports/otel-log-transport/_module-exports.cjs"
+            }
         },
         "./middleware": {
-            "types": "./dist/middleware/implementations/_module-exports.d.ts",
-            "import": "./dist/middleware/implementations/_module-exports.js"
+            "import": {
+                "types": "./dist/middleware/implementations/_module-exports.d.ts",
+                "default": "./dist/middleware/implementations/_module-exports.js"
+            },
+            "require": {
+                "types": "./dist/middleware/implementations/_module-exports.d.cts",
+                "default": "./dist/middleware/implementations/_module-exports.cjs"
+            }
         },
         "./middleware/contracts": {
-            "types": "./dist/middleware/contracts/_module-exports.d.ts",
-            "import": "./dist/middleware/contracts/_module-exports.js"
+            "import": {
+                "types": "./dist/middleware/contracts/_module-exports.d.ts",
+                "default": "./dist/middleware/contracts/_module-exports.js"
+            },
+            "require": {
+                "types": "./dist/middleware/contracts/_module-exports.d.cts",
+                "default": "./dist/middleware/contracts/_module-exports.cjs"
+            }
         },
         "./rate-limiter": {
-            "types": "./dist/rate-limiter/implementations/derivables/_module-exports.d.ts",
-            "import": "./dist/rate-limiter/implementations/derivables/_module-exports.js"
+            "import": {
+                "types": "./dist/rate-limiter/implementations/derivables/_module-exports.d.ts",
+                "default": "./dist/rate-limiter/implementations/derivables/_module-exports.js"
+            },
+            "require": {
+                "types": "./dist/rate-limiter/implementations/derivables/_module-exports.d.cts",
+                "default": "./dist/rate-limiter/implementations/derivables/_module-exports.cjs"
+            }
         },
         "./rate-limiter/middlewares": {
-            "types": "./dist/rate-limiter/implementations/middlewares/_module-exports.d.ts",
-            "import": "./dist/rate-limiter/implementations/middlewares/_module-exports.js"
+            "import": {
+                "types": "./dist/rate-limiter/implementations/middlewares/_module-exports.d.ts",
+                "default": "./dist/rate-limiter/implementations/middlewares/_module-exports.js"
+            },
+            "require": {
+                "types": "./dist/rate-limiter/implementations/middlewares/_module-exports.d.cts",
+                "default": "./dist/rate-limiter/implementations/middlewares/_module-exports.cjs"
+            }
         },
         "./rate-limiter/plugins": {
-            "types": "./dist/rate-limiter/implementations/plugins/_module-exports.d.ts",
-            "import": "./dist/rate-limiter/implementations/plugins/_module-exports.js"
+            "import": {
+                "types": "./dist/rate-limiter/implementations/plugins/_module-exports.d.ts",
+                "default": "./dist/rate-limiter/implementations/plugins/_module-exports.js"
+            },
+            "require": {
+                "types": "./dist/rate-limiter/implementations/plugins/_module-exports.d.cts",
+                "default": "./dist/rate-limiter/implementations/plugins/_module-exports.cjs"
+            }
         },
         "./rate-limiter/contracts": {
-            "types": "./dist/rate-limiter/contracts/_module-exports.d.ts",
-            "import": "./dist/rate-limiter/contracts/_module-exports.js"
+            "import": {
+                "types": "./dist/rate-limiter/contracts/_module-exports.d.ts",
+                "default": "./dist/rate-limiter/contracts/_module-exports.js"
+            },
+            "require": {
+                "types": "./dist/rate-limiter/contracts/_module-exports.d.cts",
+                "default": "./dist/rate-limiter/contracts/_module-exports.cjs"
+            }
         },
         "./rate-limiter/kysely-rate-limiter-adapter": {
-            "types": "./dist/rate-limiter/implementations/adapters/kysely-rate-limiter-adapter/_module-exports.d.ts",
-            "import": "./dist/rate-limiter/implementations/adapters/kysely-rate-limiter-adapter/_module-exports.js"
+            "import": {
+                "types": "./dist/rate-limiter/implementations/adapters/kysely-rate-limiter-adapter/_module-exports.d.ts",
+                "default": "./dist/rate-limiter/implementations/adapters/kysely-rate-limiter-adapter/_module-exports.js"
+            },
+            "require": {
+                "types": "./dist/rate-limiter/implementations/adapters/kysely-rate-limiter-adapter/_module-exports.d.cts",
+                "default": "./dist/rate-limiter/implementations/adapters/kysely-rate-limiter-adapter/_module-exports.cjs"
+            }
         },
         "./rate-limiter/memory-rate-limiter-adapter": {
-            "types": "./dist/rate-limiter/implementations/adapters/memory-rate-limiter-adapter/_module-exports.d.ts",
-            "import": "./dist/rate-limiter/implementations/adapters/memory-rate-limiter-adapter/_module-exports.js"
+            "import": {
+                "types": "./dist/rate-limiter/implementations/adapters/memory-rate-limiter-adapter/_module-exports.d.ts",
+                "default": "./dist/rate-limiter/implementations/adapters/memory-rate-limiter-adapter/_module-exports.js"
+            },
+            "require": {
+                "types": "./dist/rate-limiter/implementations/adapters/memory-rate-limiter-adapter/_module-exports.d.cts",
+                "default": "./dist/rate-limiter/implementations/adapters/memory-rate-limiter-adapter/_module-exports.cjs"
+            }
         },
         "./rate-limiter/mongodb-rate-limiter-adapter": {
-            "types": "./dist/rate-limiter/implementations/adapters/mongodb-rate-limiter-adapter/_module-exports.d.ts",
-            "import": "./dist/rate-limiter/implementations/adapters/mongodb-rate-limiter-adapter/_module-exports.js"
+            "import": {
+                "types": "./dist/rate-limiter/implementations/adapters/mongodb-rate-limiter-adapter/_module-exports.d.ts",
+                "default": "./dist/rate-limiter/implementations/adapters/mongodb-rate-limiter-adapter/_module-exports.js"
+            },
+            "require": {
+                "types": "./dist/rate-limiter/implementations/adapters/mongodb-rate-limiter-adapter/_module-exports.d.cts",
+                "default": "./dist/rate-limiter/implementations/adapters/mongodb-rate-limiter-adapter/_module-exports.cjs"
+            }
         },
         "./rate-limiter/no-op-rate-limiter-adapter": {
-            "types": "./dist/rate-limiter/implementations/adapters/no-op-rate-limiter-adapter/_module-exports.d.ts",
-            "import": "./dist/rate-limiter/implementations/adapters/no-op-rate-limiter-adapter/_module-exports.js"
+            "import": {
+                "types": "./dist/rate-limiter/implementations/adapters/no-op-rate-limiter-adapter/_module-exports.d.ts",
+                "default": "./dist/rate-limiter/implementations/adapters/no-op-rate-limiter-adapter/_module-exports.js"
+            },
+            "require": {
+                "types": "./dist/rate-limiter/implementations/adapters/no-op-rate-limiter-adapter/_module-exports.d.cts",
+                "default": "./dist/rate-limiter/implementations/adapters/no-op-rate-limiter-adapter/_module-exports.cjs"
+            }
         },
         "./rate-limiter/redis-rate-limiter-adapter": {
-            "types": "./dist/rate-limiter/implementations/adapters/redis-rate-limiter-adapter/_module-exports.d.ts",
-            "import": "./dist/rate-limiter/implementations/adapters/redis-rate-limiter-adapter/_module-exports.js"
+            "import": {
+                "types": "./dist/rate-limiter/implementations/adapters/redis-rate-limiter-adapter/_module-exports.d.ts",
+                "default": "./dist/rate-limiter/implementations/adapters/redis-rate-limiter-adapter/_module-exports.js"
+            },
+            "require": {
+                "types": "./dist/rate-limiter/implementations/adapters/redis-rate-limiter-adapter/_module-exports.d.cts",
+                "default": "./dist/rate-limiter/implementations/adapters/redis-rate-limiter-adapter/_module-exports.cjs"
+            }
         },
         "./rate-limiter/test-utilities": {
-            "types": "./dist/rate-limiter/implementations/test-utilities/_module-exports.d.ts",
-            "import": "./dist/rate-limiter/implementations/test-utilities/_module-exports.js"
+            "import": {
+                "types": "./dist/rate-limiter/implementations/test-utilities/_module-exports.d.ts",
+                "default": "./dist/rate-limiter/implementations/test-utilities/_module-exports.js"
+            },
+            "require": {
+                "types": "./dist/rate-limiter/implementations/test-utilities/_module-exports.d.cts",
+                "default": "./dist/rate-limiter/implementations/test-utilities/_module-exports.cjs"
+            }
         },
         "./redis-utilities": {
-            "types": "./dist/redis-utilities/_module.d.ts",
-            "import": "./dist/redis-utilities/_module.js"
+            "import": {
+                "types": "./dist/redis-utilities/_module.d.ts",
+                "default": "./dist/redis-utilities/_module.js"
+            },
+            "require": {
+                "types": "./dist/redis-utilities/_module.d.cts",
+                "default": "./dist/redis-utilities/_module.cjs"
+            }
         },
         "./resilience": {
-            "types": "./dist/resilience/implementations/_module-exports.d.ts",
-            "import": "./dist/resilience/implementations/_module-exports.js"
+            "import": {
+                "types": "./dist/resilience/implementations/_module-exports.d.ts",
+                "default": "./dist/resilience/implementations/_module-exports.js"
+            },
+            "require": {
+                "types": "./dist/resilience/implementations/_module-exports.d.cts",
+                "default": "./dist/resilience/implementations/_module-exports.cjs"
+            }
         },
         "./secret": {
-            "types": "./dist/secret/implementations/_module-exports.d.ts",
-            "import": "./dist/secret/implementations/_module-exports.js"
+            "import": {
+                "types": "./dist/secret/implementations/_module-exports.d.ts",
+                "default": "./dist/secret/implementations/_module-exports.js"
+            },
+            "require": {
+                "types": "./dist/secret/implementations/_module-exports.d.cts",
+                "default": "./dist/secret/implementations/_module-exports.cjs"
+            }
         },
         "./secret/contracts": {
-            "types": "./dist/secret/contracts/_module-exports.d.ts",
-            "import": "./dist/secret/contracts/_module-exports.js"
+            "import": {
+                "types": "./dist/secret/contracts/_module-exports.d.ts",
+                "default": "./dist/secret/contracts/_module-exports.js"
+            },
+            "require": {
+                "types": "./dist/secret/contracts/_module-exports.d.cts",
+                "default": "./dist/secret/contracts/_module-exports.cjs"
+            }
         },
         "./semaphore": {
-            "types": "./dist/semaphore/implementations/derivables/_module-exports.d.ts",
-            "import": "./dist/semaphore/implementations/derivables/_module-exports.js"
+            "import": {
+                "types": "./dist/semaphore/implementations/derivables/_module-exports.d.ts",
+                "default": "./dist/semaphore/implementations/derivables/_module-exports.js"
+            },
+            "require": {
+                "types": "./dist/semaphore/implementations/derivables/_module-exports.d.cts",
+                "default": "./dist/semaphore/implementations/derivables/_module-exports.cjs"
+            }
         },
         "./semaphore/middlewares": {
-            "types": "./dist/semaphore/implementations/middlewares/_module-exports.d.ts",
-            "import": "./dist/semaphore/implementations/middlewares/_module-exports.js"
+            "import": {
+                "types": "./dist/semaphore/implementations/middlewares/_module-exports.d.ts",
+                "default": "./dist/semaphore/implementations/middlewares/_module-exports.js"
+            },
+            "require": {
+                "types": "./dist/semaphore/implementations/middlewares/_module-exports.d.cts",
+                "default": "./dist/semaphore/implementations/middlewares/_module-exports.cjs"
+            }
         },
         "./semaphore/plugins": {
-            "types": "./dist/semaphore/implementations/plugins/_module-exports.d.ts",
-            "import": "./dist/semaphore/implementations/plugins/_module-exports.js"
+            "import": {
+                "types": "./dist/semaphore/implementations/plugins/_module-exports.d.ts",
+                "default": "./dist/semaphore/implementations/plugins/_module-exports.js"
+            },
+            "require": {
+                "types": "./dist/semaphore/implementations/plugins/_module-exports.d.cts",
+                "default": "./dist/semaphore/implementations/plugins/_module-exports.cjs"
+            }
         },
         "./semaphore/contracts": {
-            "types": "./dist/semaphore/contracts/_module-exports.d.ts",
-            "import": "./dist/semaphore/contracts/_module-exports.js"
+            "import": {
+                "types": "./dist/semaphore/contracts/_module-exports.d.ts",
+                "default": "./dist/semaphore/contracts/_module-exports.js"
+            },
+            "require": {
+                "types": "./dist/semaphore/contracts/_module-exports.d.cts",
+                "default": "./dist/semaphore/contracts/_module-exports.cjs"
+            }
         },
         "./semaphore/kysely-semaphore-adapter": {
-            "types": "./dist/semaphore/implementations/adapters/kysely-semaphore-adapter/_module-exports.d.ts",
-            "import": "./dist/semaphore/implementations/adapters/kysely-semaphore-adapter/_module-exports.js"
+            "import": {
+                "types": "./dist/semaphore/implementations/adapters/kysely-semaphore-adapter/_module-exports.d.ts",
+                "default": "./dist/semaphore/implementations/adapters/kysely-semaphore-adapter/_module-exports.js"
+            },
+            "require": {
+                "types": "./dist/semaphore/implementations/adapters/kysely-semaphore-adapter/_module-exports.d.cts",
+                "default": "./dist/semaphore/implementations/adapters/kysely-semaphore-adapter/_module-exports.cjs"
+            }
         },
         "./semaphore/memory-semaphore-adapter": {
-            "types": "./dist/semaphore/implementations/adapters/memory-semaphore-adapter/_module-exports.d.ts",
-            "import": "./dist/semaphore/implementations/adapters/memory-semaphore-adapter/_module-exports.js"
+            "import": {
+                "types": "./dist/semaphore/implementations/adapters/memory-semaphore-adapter/_module-exports.d.ts",
+                "default": "./dist/semaphore/implementations/adapters/memory-semaphore-adapter/_module-exports.js"
+            },
+            "require": {
+                "types": "./dist/semaphore/implementations/adapters/memory-semaphore-adapter/_module-exports.d.cts",
+                "default": "./dist/semaphore/implementations/adapters/memory-semaphore-adapter/_module-exports.cjs"
+            }
         },
         "./semaphore/mongodb-semaphore-adapter": {
-            "types": "./dist/semaphore/implementations/adapters/mongodb-semaphore-adapter/_module-exports.d.ts",
-            "import": "./dist/semaphore/implementations/adapters/mongodb-semaphore-adapter/_module-exports.js"
+            "import": {
+                "types": "./dist/semaphore/implementations/adapters/mongodb-semaphore-adapter/_module-exports.d.ts",
+                "default": "./dist/semaphore/implementations/adapters/mongodb-semaphore-adapter/_module-exports.js"
+            },
+            "require": {
+                "types": "./dist/semaphore/implementations/adapters/mongodb-semaphore-adapter/_module-exports.d.cts",
+                "default": "./dist/semaphore/implementations/adapters/mongodb-semaphore-adapter/_module-exports.cjs"
+            }
         },
         "./semaphore/no-op-semaphore-adapter": {
-            "types": "./dist/semaphore/implementations/adapters/no-op-semaphore-adapter/_module-exports.d.ts",
-            "import": "./dist/semaphore/implementations/adapters/no-op-semaphore-adapter/_module-exports.js"
+            "import": {
+                "types": "./dist/semaphore/implementations/adapters/no-op-semaphore-adapter/_module-exports.d.ts",
+                "default": "./dist/semaphore/implementations/adapters/no-op-semaphore-adapter/_module-exports.js"
+            },
+            "require": {
+                "types": "./dist/semaphore/implementations/adapters/no-op-semaphore-adapter/_module-exports.d.cts",
+                "default": "./dist/semaphore/implementations/adapters/no-op-semaphore-adapter/_module-exports.cjs"
+            }
         },
         "./semaphore/redis-semaphore-adapter": {
-            "types": "./dist/semaphore/implementations/adapters/redis-semaphore-adapter/_module-exports.d.ts",
-            "import": "./dist/semaphore/implementations/adapters/redis-semaphore-adapter/_module-exports.js"
+            "import": {
+                "types": "./dist/semaphore/implementations/adapters/redis-semaphore-adapter/_module-exports.d.ts",
+                "default": "./dist/semaphore/implementations/adapters/redis-semaphore-adapter/_module-exports.js"
+            },
+            "require": {
+                "types": "./dist/semaphore/implementations/adapters/redis-semaphore-adapter/_module-exports.d.cts",
+                "default": "./dist/semaphore/implementations/adapters/redis-semaphore-adapter/_module-exports.cjs"
+            }
         },
         "./semaphore/test-utilities": {
-            "types": "./dist/semaphore/implementations/test-utilities/_module-exports.d.ts",
-            "import": "./dist/semaphore/implementations/test-utilities/_module-exports.js"
+            "import": {
+                "types": "./dist/semaphore/implementations/test-utilities/_module-exports.d.ts",
+                "default": "./dist/semaphore/implementations/test-utilities/_module-exports.js"
+            },
+            "require": {
+                "types": "./dist/semaphore/implementations/test-utilities/_module-exports.d.cts",
+                "default": "./dist/semaphore/implementations/test-utilities/_module-exports.cjs"
+            }
         },
         "./semaphore/to-semaphore-adapter": {
-            "types": "./dist/semaphore/implementations/adapters/to-semaphore-adapter/_module-exports.d.ts",
-            "import": "./dist/semaphore/implementations/adapters/to-semaphore-adapter/_module-exports.js"
+            "import": {
+                "types": "./dist/semaphore/implementations/adapters/to-semaphore-adapter/_module-exports.d.ts",
+                "default": "./dist/semaphore/implementations/adapters/to-semaphore-adapter/_module-exports.js"
+            },
+            "require": {
+                "types": "./dist/semaphore/implementations/adapters/to-semaphore-adapter/_module-exports.d.cts",
+                "default": "./dist/semaphore/implementations/adapters/to-semaphore-adapter/_module-exports.cjs"
+            }
         },
         "./serde": {
-            "types": "./dist/serde/implementations/derivables/_module-exports.d.ts",
-            "import": "./dist/serde/implementations/derivables/_module-exports.js"
+            "import": {
+                "types": "./dist/serde/implementations/derivables/_module-exports.d.ts",
+                "default": "./dist/serde/implementations/derivables/_module-exports.js"
+            },
+            "require": {
+                "types": "./dist/serde/implementations/derivables/_module-exports.d.cts",
+                "default": "./dist/serde/implementations/derivables/_module-exports.cjs"
+            }
         },
         "./serde/contracts": {
-            "types": "./dist/serde/contracts/_module-exports.d.ts",
-            "import": "./dist/serde/contracts/_module-exports.js"
+            "import": {
+                "types": "./dist/serde/contracts/_module-exports.d.ts",
+                "default": "./dist/serde/contracts/_module-exports.js"
+            },
+            "require": {
+                "types": "./dist/serde/contracts/_module-exports.d.cts",
+                "default": "./dist/serde/contracts/_module-exports.cjs"
+            }
         },
         "./serde/proxy-serde": {
-            "types": "./dist/serde/implementations/derivables/proxy-serde/_module.d.ts",
-            "import": "./dist/serde/implementations/derivables/proxy-serde/_module.js"
+            "import": {
+                "types": "./dist/serde/implementations/derivables/proxy-serde/_module.d.ts",
+                "default": "./dist/serde/implementations/derivables/proxy-serde/_module.js"
+            },
+            "require": {
+                "types": "./dist/serde/implementations/derivables/proxy-serde/_module.d.cts",
+                "default": "./dist/serde/implementations/derivables/proxy-serde/_module.cjs"
+            }
         },
         "./serde/super-json-serde": {
-            "types": "./dist/serde/implementations/adapters/super-json-serde/_module-exports.d.ts",
-            "import": "./dist/serde/implementations/adapters/super-json-serde/_module-exports.js"
+            "import": {
+                "types": "./dist/serde/implementations/adapters/super-json-serde/_module-exports.d.ts",
+                "default": "./dist/serde/implementations/adapters/super-json-serde/_module-exports.js"
+            },
+            "require": {
+                "types": "./dist/serde/implementations/adapters/super-json-serde/_module-exports.d.cts",
+                "default": "./dist/serde/implementations/adapters/super-json-serde/_module-exports.cjs"
+            }
         },
         "./serde/no-op-serde": {
-            "types": "./dist/serde/implementations/adapters/no-op-serde/_module-exports.d.ts",
-            "import": "./dist/serde/implementations/adapters/no-op-serde/_module-exports.js"
+            "import": {
+                "types": "./dist/serde/implementations/adapters/no-op-serde/_module-exports.d.ts",
+                "default": "./dist/serde/implementations/adapters/no-op-serde/_module-exports.js"
+            },
+            "require": {
+                "types": "./dist/serde/implementations/adapters/no-op-serde/_module-exports.d.cts",
+                "default": "./dist/serde/implementations/adapters/no-op-serde/_module-exports.cjs"
+            }
         },
         "./shared-lock": {
-            "types": "./dist/shared-lock/implementations/derivables/_module-exports.d.ts",
-            "import": "./dist/shared-lock/implementations/derivables/_module-exports.js"
+            "import": {
+                "types": "./dist/shared-lock/implementations/derivables/_module-exports.d.ts",
+                "default": "./dist/shared-lock/implementations/derivables/_module-exports.js"
+            },
+            "require": {
+                "types": "./dist/shared-lock/implementations/derivables/_module-exports.d.cts",
+                "default": "./dist/shared-lock/implementations/derivables/_module-exports.cjs"
+            }
         },
         "./shared-lock/middlewares": {
-            "types": "./dist/shared-lock/implementations/middlewares/_module-exports.d.ts",
-            "import": "./dist/shared-lock/implementations/middlewares/_module-exports.js"
+            "import": {
+                "types": "./dist/shared-lock/implementations/middlewares/_module-exports.d.ts",
+                "default": "./dist/shared-lock/implementations/middlewares/_module-exports.js"
+            },
+            "require": {
+                "types": "./dist/shared-lock/implementations/middlewares/_module-exports.d.cts",
+                "default": "./dist/shared-lock/implementations/middlewares/_module-exports.cjs"
+            }
         },
         "./shared-lock/plugins": {
-            "types": "./dist/shared-lock/implementations/plugins/_module-exports.d.ts",
-            "import": "./dist/shared-lock/implementations/plugins/_module-exports.js"
+            "import": {
+                "types": "./dist/shared-lock/implementations/plugins/_module-exports.d.ts",
+                "default": "./dist/shared-lock/implementations/plugins/_module-exports.js"
+            },
+            "require": {
+                "types": "./dist/shared-lock/implementations/plugins/_module-exports.d.cts",
+                "default": "./dist/shared-lock/implementations/plugins/_module-exports.cjs"
+            }
         },
         "./shared-lock/contracts": {
-            "types": "./dist/shared-lock/contracts/_module-exports.d.ts",
-            "import": "./dist/shared-lock/contracts/_module-exports.js"
+            "import": {
+                "types": "./dist/shared-lock/contracts/_module-exports.d.ts",
+                "default": "./dist/shared-lock/contracts/_module-exports.js"
+            },
+            "require": {
+                "types": "./dist/shared-lock/contracts/_module-exports.d.cts",
+                "default": "./dist/shared-lock/contracts/_module-exports.cjs"
+            }
         },
         "./shared-lock/kysely-shared-lock-adapter": {
-            "types": "./dist/shared-lock/implementations/adapters/kysely-shared-lock-adapter/_module-exports.d.ts",
-            "import": "./dist/shared-lock/implementations/adapters/kysely-shared-lock-adapter/_module-exports.js"
+            "import": {
+                "types": "./dist/shared-lock/implementations/adapters/kysely-shared-lock-adapter/_module-exports.d.ts",
+                "default": "./dist/shared-lock/implementations/adapters/kysely-shared-lock-adapter/_module-exports.js"
+            },
+            "require": {
+                "types": "./dist/shared-lock/implementations/adapters/kysely-shared-lock-adapter/_module-exports.d.cts",
+                "default": "./dist/shared-lock/implementations/adapters/kysely-shared-lock-adapter/_module-exports.cjs"
+            }
         },
         "./shared-lock/memory-shared-lock-adapter": {
-            "types": "./dist/shared-lock/implementations/adapters/memory-shared-lock-adapter/_module-exports.d.ts",
-            "import": "./dist/shared-lock/implementations/adapters/memory-shared-lock-adapter/_module-exports.js"
+            "import": {
+                "types": "./dist/shared-lock/implementations/adapters/memory-shared-lock-adapter/_module-exports.d.ts",
+                "default": "./dist/shared-lock/implementations/adapters/memory-shared-lock-adapter/_module-exports.js"
+            },
+            "require": {
+                "types": "./dist/shared-lock/implementations/adapters/memory-shared-lock-adapter/_module-exports.d.cts",
+                "default": "./dist/shared-lock/implementations/adapters/memory-shared-lock-adapter/_module-exports.cjs"
+            }
         },
         "./shared-lock/mongodb-shared-lock-adapter": {
-            "types": "./dist/shared-lock/implementations/adapters/mongodb-shared-lock-adapter/_module-exports.d.ts",
-            "import": "./dist/shared-lock/implementations/adapters/mongodb-shared-lock-adapter/_module-exports.js"
+            "import": {
+                "types": "./dist/shared-lock/implementations/adapters/mongodb-shared-lock-adapter/_module-exports.d.ts",
+                "default": "./dist/shared-lock/implementations/adapters/mongodb-shared-lock-adapter/_module-exports.js"
+            },
+            "require": {
+                "types": "./dist/shared-lock/implementations/adapters/mongodb-shared-lock-adapter/_module-exports.d.cts",
+                "default": "./dist/shared-lock/implementations/adapters/mongodb-shared-lock-adapter/_module-exports.cjs"
+            }
         },
         "./shared-lock/no-op-shared-lock-adapter": {
-            "types": "./dist/shared-lock/implementations/adapters/no-op-shared-lock-adapter/_module-exports.d.ts",
-            "import": "./dist/shared-lock/implementations/adapters/no-op-shared-lock-adapter/_module-exports.js"
+            "import": {
+                "types": "./dist/shared-lock/implementations/adapters/no-op-shared-lock-adapter/_module-exports.d.ts",
+                "default": "./dist/shared-lock/implementations/adapters/no-op-shared-lock-adapter/_module-exports.js"
+            },
+            "require": {
+                "types": "./dist/shared-lock/implementations/adapters/no-op-shared-lock-adapter/_module-exports.d.cts",
+                "default": "./dist/shared-lock/implementations/adapters/no-op-shared-lock-adapter/_module-exports.cjs"
+            }
         },
         "./shared-lock/redis-shared-lock-adapter": {
-            "types": "./dist/shared-lock/implementations/adapters/redis-shared-lock-adapter/_module-exports.d.ts",
-            "import": "./dist/shared-lock/implementations/adapters/redis-shared-lock-adapter/_module-exports.js"
+            "import": {
+                "types": "./dist/shared-lock/implementations/adapters/redis-shared-lock-adapter/_module-exports.d.ts",
+                "default": "./dist/shared-lock/implementations/adapters/redis-shared-lock-adapter/_module-exports.js"
+            },
+            "require": {
+                "types": "./dist/shared-lock/implementations/adapters/redis-shared-lock-adapter/_module-exports.d.cts",
+                "default": "./dist/shared-lock/implementations/adapters/redis-shared-lock-adapter/_module-exports.cjs"
+            }
         },
         "./shared-lock/test-utilities": {
-            "types": "./dist/shared-lock/implementations/test-utilities/_module-exports.d.ts",
-            "import": "./dist/shared-lock/implementations/test-utilities/_module-exports.js"
+            "import": {
+                "types": "./dist/shared-lock/implementations/test-utilities/_module-exports.d.ts",
+                "default": "./dist/shared-lock/implementations/test-utilities/_module-exports.js"
+            },
+            "require": {
+                "types": "./dist/shared-lock/implementations/test-utilities/_module-exports.d.cts",
+                "default": "./dist/shared-lock/implementations/test-utilities/_module-exports.cjs"
+            }
         },
         "./time-span": {
-            "types": "./dist/time-span/implementations/_module-exports.d.ts",
-            "import": "./dist/time-span/implementations/_module-exports.js"
+            "import": {
+                "types": "./dist/time-span/implementations/_module-exports.d.ts",
+                "default": "./dist/time-span/implementations/_module-exports.js"
+            },
+            "require": {
+                "types": "./dist/time-span/implementations/_module-exports.d.cts",
+                "default": "./dist/time-span/implementations/_module-exports.cjs"
+            }
         },
         "./time-span/contracts": {
-            "types": "./dist/time-span/contracts/_module-exports.d.ts",
-            "import": "./dist/time-span/contracts/_module-exports.js"
+            "import": {
+                "types": "./dist/time-span/contracts/_module-exports.d.ts",
+                "default": "./dist/time-span/contracts/_module-exports.js"
+            },
+            "require": {
+                "types": "./dist/time-span/contracts/_module-exports.d.cts",
+                "default": "./dist/time-span/contracts/_module-exports.cjs"
+            }
         },
         "./transaction-context": {
-            "types": "./dist/transaction-context/implementations/derivables/_module-exports.d.ts",
-            "import": "./dist/transaction-context/implementations/derivables/_module-exports.js"
+            "import": {
+                "types": "./dist/transaction-context/implementations/derivables/_module-exports.d.ts",
+                "default": "./dist/transaction-context/implementations/derivables/_module-exports.js"
+            },
+            "require": {
+                "types": "./dist/transaction-context/implementations/derivables/_module-exports.d.cts",
+                "default": "./dist/transaction-context/implementations/derivables/_module-exports.cjs"
+            }
         },
         "./transaction-context/middlewares": {
-            "types": "./dist/transaction-context/implementations/middlewares/_module-exports.d.ts",
-            "import": "./dist/transaction-context/implementations/middlewares/_module-exports.js"
+            "import": {
+                "types": "./dist/transaction-context/implementations/middlewares/_module-exports.d.ts",
+                "default": "./dist/transaction-context/implementations/middlewares/_module-exports.js"
+            },
+            "require": {
+                "types": "./dist/transaction-context/implementations/middlewares/_module-exports.d.cts",
+                "default": "./dist/transaction-context/implementations/middlewares/_module-exports.cjs"
+            }
         },
         "./transaction-context/contracts": {
-            "types": "./dist/transaction-context/contracts/_module-exports.d.ts",
-            "import": "./dist/transaction-context/contracts/_module-exports.js"
+            "import": {
+                "types": "./dist/transaction-context/contracts/_module-exports.d.ts",
+                "default": "./dist/transaction-context/contracts/_module-exports.js"
+            },
+            "require": {
+                "types": "./dist/transaction-context/contracts/_module-exports.d.cts",
+                "default": "./dist/transaction-context/contracts/_module-exports.cjs"
+            }
         },
         "./transaction-context/kysely-transaction-adapter": {
-            "types": "./dist/transaction-context/implementations/adapters/kysely-transaction-adapter/_module-exports.d.ts",
-            "import": "./dist/transaction-context/implementations/adapters/kysely-transaction-adapter/_module-exports.js"
+            "import": {
+                "types": "./dist/transaction-context/implementations/adapters/kysely-transaction-adapter/_module-exports.d.ts",
+                "default": "./dist/transaction-context/implementations/adapters/kysely-transaction-adapter/_module-exports.js"
+            },
+            "require": {
+                "types": "./dist/transaction-context/implementations/adapters/kysely-transaction-adapter/_module-exports.d.cts",
+                "default": "./dist/transaction-context/implementations/adapters/kysely-transaction-adapter/_module-exports.cjs"
+            }
         },
         "./transaction-context/mongodb-transaction-adapter": {
-            "types": "./dist/transaction-context/implementations/adapters/mongodb-transaction-adapter/_module-exports.d.ts",
-            "import": "./dist/transaction-context/implementations/adapters/mongodb-transaction-adapter/_module-exports.js"
+            "import": {
+                "types": "./dist/transaction-context/implementations/adapters/mongodb-transaction-adapter/_module-exports.d.ts",
+                "default": "./dist/transaction-context/implementations/adapters/mongodb-transaction-adapter/_module-exports.js"
+            },
+            "require": {
+                "types": "./dist/transaction-context/implementations/adapters/mongodb-transaction-adapter/_module-exports.d.cts",
+                "default": "./dist/transaction-context/implementations/adapters/mongodb-transaction-adapter/_module-exports.cjs"
+            }
         },
         "./transaction-context/mongodb-transaction-bundle-provider": {
-            "types": "./dist/transaction-context/implementations/adapters/mongodb-transaction-bundle-provider/_module-exports.d.ts",
-            "import": "./dist/transaction-context/implementations/adapters/mongodb-transaction-bundle-provider/_module-exports.js"
+            "import": {
+                "types": "./dist/transaction-context/implementations/adapters/mongodb-transaction-bundle-provider/_module-exports.d.ts",
+                "default": "./dist/transaction-context/implementations/adapters/mongodb-transaction-bundle-provider/_module-exports.js"
+            },
+            "require": {
+                "types": "./dist/transaction-context/implementations/adapters/mongodb-transaction-bundle-provider/_module-exports.d.cts",
+                "default": "./dist/transaction-context/implementations/adapters/mongodb-transaction-bundle-provider/_module-exports.cjs"
+            }
         },
         "./transaction-context/no-op-transaction-adapter": {
-            "types": "./dist/transaction-context/implementations/adapters/no-op-transaction-adapter/_module-exports.d.ts",
-            "import": "./dist/transaction-context/implementations/adapters/no-op-transaction-adapter/_module-exports.js"
+            "import": {
+                "types": "./dist/transaction-context/implementations/adapters/no-op-transaction-adapter/_module-exports.d.ts",
+                "default": "./dist/transaction-context/implementations/adapters/no-op-transaction-adapter/_module-exports.js"
+            },
+            "require": {
+                "types": "./dist/transaction-context/implementations/adapters/no-op-transaction-adapter/_module-exports.d.cts",
+                "default": "./dist/transaction-context/implementations/adapters/no-op-transaction-adapter/_module-exports.cjs"
+            }
         },
         "./transaction-context/postgres-transaction-bundle-provider": {
-            "types": "./dist/transaction-context/implementations/adapters/postgres-transaction-bundle-provider/_module-exports.d.ts",
-            "import": "./dist/transaction-context/implementations/adapters/postgres-transaction-bundle-provider/_module-exports.js"
+            "import": {
+                "types": "./dist/transaction-context/implementations/adapters/postgres-transaction-bundle-provider/_module-exports.d.ts",
+                "default": "./dist/transaction-context/implementations/adapters/postgres-transaction-bundle-provider/_module-exports.js"
+            },
+            "require": {
+                "types": "./dist/transaction-context/implementations/adapters/postgres-transaction-bundle-provider/_module-exports.d.cts",
+                "default": "./dist/transaction-context/implementations/adapters/postgres-transaction-bundle-provider/_module-exports.cjs"
+            }
         },
         "./transaction-context/sqlite-transaction-bundle-provider": {
-            "types": "./dist/transaction-context/implementations/adapters/sqlite-transaction-bundle-provider/_module-exports.d.ts",
-            "import": "./dist/transaction-context/implementations/adapters/sqlite-transaction-bundle-provider/_module-exports.js"
+            "import": {
+                "types": "./dist/transaction-context/implementations/adapters/sqlite-transaction-bundle-provider/_module-exports.d.ts",
+                "default": "./dist/transaction-context/implementations/adapters/sqlite-transaction-bundle-provider/_module-exports.js"
+            },
+            "require": {
+                "types": "./dist/transaction-context/implementations/adapters/sqlite-transaction-bundle-provider/_module-exports.d.cts",
+                "default": "./dist/transaction-context/implementations/adapters/sqlite-transaction-bundle-provider/_module-exports.cjs"
+            }
         },
         "./utilities": {
-            "types": "./dist/utilities/_module-exports.d.ts",
-            "import": "./dist/utilities/_module-exports.js"
-        }
-    },
-    "config": {
-        "cz-customizable": {
-            "config": "./.cz-config.cjs"
+            "import": {
+                "types": "./dist/utilities/_module-exports.d.ts",
+                "default": "./dist/utilities/_module-exports.js"
+            },
+            "require": {
+                "types": "./dist/utilities/_module-exports.d.cts",
+                "default": "./dist/utilities/_module-exports.cjs"
+            }
         }
     },
     "publishConfig": {
         "access": "public",
         "provenance": true
     },
-    "engines": {
-        "node": ">=24"
-    },
     "scripts": {
-        "module-exports-files-check": "npx tsx --tsconfig ./tsconfig.json scripts/module-exports-files-check.ts",
-        "test": "npx vitest run",
-        "check": "npx tsc --project \"./tsconfig.json\"",
-        "_test:changed": "npx vitest --run --changed origin/main",
-        "test:changed": "npx tsx --tsconfig ./tsconfig.json ./scripts/run-changed-tests.ts --branch origin/main",
-        "lint": "npx eslint \"**/*.{js,jsx,ts,tsx}\"",
-        "lint:changed": "npx tsx --tsconfig ./tsconfig.json ./scripts/run-changed.ts --script \"npx eslint\" --extension \"js,jsx,ts,tsx\" --branch origin/main",
-        "lint:fix": "npx eslint \"**/*.{js,jsx,ts,tsx}\" --fix",
-        "lint:fix:changed": "npx tsx --tsconfig ./tsconfig.json ./scripts/run-changed.ts --script \"npx eslint --fix\" --extension \"js,jsx,ts,tsx\" --branch origin/main",
-        "format": "npx prettier --check \"**/*.{json,md,mdx}\"",
-        "format:changed": "npx tsx --tsconfig ./tsconfig.json ./scripts/run-changed.ts --script \"npx prettier --check\" --extension \"json,md,mdx\" --branch origin/main",
-        "format:fix": "npx prettier --write \"**/*.{json,md,mdx}\"",
-        "format:fix:changed": "npx tsx --tsconfig ./tsconfig.json ./scripts/run-changed.ts --script \"npx prettier --write\" --extension \"json,md,mdx\" --branch origin/main",
-        "build": "npx rimraf dist && npx tsc --project \"./tsconfig.build.json\" && npx tsc-alias -p \"./tsconfig.build.json\"",
-        "package-json-exports-check": "npm run build && npx publint",
-        "check:all": "npm run check && npm run lint && npm run format && npm run test && npm run module-exports-files-check && npm run package-json-exports-check",
-        "check:all:fix": "npm run check && npm run lint:fix && npm run format:fix && npm run test && npm run package-json-exports-check",
-        "check:all:changed": "npm run check && npm run lint:changed && npm run format:changed && npm run test:changed && npm run module-exports-files-check && npm run package-json-exports-check",
-        "check:all:fix:changed": "npm run check && npm run lint:fix:changed && npm run format:fix:changed && npm run test:changed && npm run module-exports-files-check && npm run package-json-exports-check",
-        "docs": "npx typedoc",
-        "release": "npm run build && npx changeset publish",
-        "commit": "npx git-cz",
-        "code-stats:source": "npx sloc ./src -e \"\\.test(-suite)?\\.ts$\"",
-        "code-stats:tests": "npx sloc ./src -i \"\\.test(-suite)?\\.ts$\"",
-        "code-quality:report": "npx ast-metrics analyze ./src",
-        "code-quality:lint": "npx ast-metrics lint ./src"
-    },
-    "devDependencies": {
-        "@aws-sdk/client-s3": "^3.1195.0",
-        "@aws-sdk/s3-request-presigner": "^3.1195.0",
-        "@changesets/cli": "^2.31.1",
-        "@loglayer/transport-simple-pretty-terminal": "^3.3.0",
-        "@opentelemetry/api": "^1.10.0",
-        "@opentelemetry/sdk-logs": "^3.1.1",
-        "@standard-schema/spec": "^1.1.0",
-        "@testcontainers/mariadb": "^12.1.0",
-        "@testcontainers/mongodb": "^12.0.4",
-        "@testcontainers/mysql": "^12.1.0",
-        "@testcontainers/postgresql": "^12.0.4",
-        "@testcontainers/redis": "^12.0.4",
-        "@types/better-sqlite3": "^9.6.0",
-        "@types/etag": "^1.8.4",
-        "@types/mime-types": "^3.0.1",
-        "@types/node": "^26.1.2",
-        "@types/pg": "^8.20.3",
-        "@types/ssh2-sftp-client": "^9.0.6",
-        "@types/uuid": "^11.0.0",
-        "@typescript-eslint/eslint-plugin": "^8.66.0",
-        "@typescript-eslint/parser": "^8.66.0",
-        "@vitest/eslint-plugin": "^1.0.3",
-        "ast-metrics": "^0.43.1",
-        "basic-ftp": "^6.2.6",
-        "better-sqlite3": "^13.0.2",
-        "commitizen": "^4.3.2",
-        "cz-conventional-changelog": "^3.3.0",
-        "cz-customizable": "^7.5.4",
-        "eslint": "^8.57.0",
-        "eslint-config-prettier": "^9.1.0",
-        "eslint-plugin-import": "^2.32.0",
-        "eslint-plugin-no-relative-import-paths": "^1.5.5",
-        "eslint-plugin-only-error": "^1.0.2",
-        "eslint-plugin-prettier": "^5.2.1",
-        "eslint-plugin-sonarjs": "^4.0.3",
-        "eslint-plugin-tsdoc": "^0.3.0",
-        "eslint-plugin-typescript-enum": "^2.1.0",
-        "eslint-plugin-vitest": "^0.5.4",
-        "execa": "^10.0.1",
-        "hono": "^5.0.4",
-        "ioredis": "^6.2.0",
-        "kysely": "^0.29.10",
-        "loglayer": "^9.4.0",
-        "mongodb": "^7.10.1",
-        "mysql2": "^3.23.2",
-        "pg": "^8.22.0",
-        "publint": "^0.3.22",
-        "rimraf": "^6.1.3",
-        "sloc": "^0.3.2",
-        "ssh2-sftp-client": "^13.0.1",
-        "testcontainers": "^12.0.4",
-        "tsc-alias": "^1.9.1",
-        "tsx": "^4.23.5",
-        "typedoc": "^0.28.20",
-        "typedoc-plugin-merge-modules": "^7.0.0",
-        "typescript": "^6.0.3",
-        "vitest": "^4.1.10",
-        "webdav": "^5.12.0",
-        "zod": "^4.4.3"
-    },
-    "peerDependencies": {
-        "@aws-sdk/client-s3": "^3.1195.0",
-        "@aws-sdk/s3-request-presigner": "^3.1195.0",
-        "@opentelemetry/api": "^1.10.0",
-        "@types/ssh2-sftp-client": "^9.0.6",
-        "basic-ftp": "^6.2.6",
-        "hono": "^5.0.4",
-        "ioredis": "^6.2.0",
-        "kysely": "^0.29.10",
-        "loglayer": "^9.4.0",
-        "mongodb": "^7.10.1",
-        "ssh2-sftp-client": "^13.0.1",
-        "webdav": "^5.12.0"
-    },
-    "peerDependenciesMeta": {
-        "ioredis": {
-            "optional": true
-        },
-        "kysely": {
-            "optional": true
-        },
-        "loglayer": {
-            "optional": true
-        },
-        "mongodb": {
-            "optional": true
-        },
-        "hono": {
-            "optional": true
-        },
-        "@aws-sdk/client-s3": {
-            "optional": true
-        },
-        "@aws-sdk/s3-request-presigner": {
-            "optional": true
-        },
-        "webdav": {
-            "optional": true
-        },
-        "@types/ssh2-sftp-client": {
-            "optional": true
-        },
-        "ssh2-sftp-client": {
-            "optional": true
-        },
-        "basic-ftp": {
-            "optional": true
-        },
-        "@opentelemetry/api": {
-            "optional": true
-        }
+        "module-exports-files-check": "vpx --tsconfig ./tsconfig.json scripts/module-exports-files-check.ts",
+        "package-json-exports-check": "vp pack && publint",
+        "docs": "typedoc",
+        "commit": "git-cz",
+        "code-stats:source": "sloc ./src -e \"\\.test(-suite)?\\.ts$\"",
+        "code-stats:tests": "sloc ./src -i \"\\.test(-suite)?\\.ts$\"",
+        "code-quality:report": "ast-metrics analyze ./src",
+        "code-quality:lint": "ast-metrics lint ./src",
+        "prepare": "vp config"
     },
     "dependencies": {
         "@lukeed/ms": "^2.0.2",
@@ -888,5 +1704,103 @@
         "superjson": "^2.2.7",
         "type-fest": "^6.0.3",
         "uuid": "^14.0.3"
+    },
+    "devDependencies": {
+        "@aws-sdk/client-s3": "^3.1195.0",
+        "@aws-sdk/s3-request-presigner": "^3.1195.0",
+        "@changesets/cli": "^2.31.1",
+        "@opentelemetry/api": "^1.10.0",
+        "@opentelemetry/sdk-logs": "^3.1.1",
+        "@standard-schema/spec": "^1.1.0",
+        "@testcontainers/mongodb": "^12.0.4",
+        "@testcontainers/mysql": "^12.1.0",
+        "@testcontainers/postgresql": "^12.0.4",
+        "@testcontainers/redis": "^12.0.4",
+        "@types/better-sqlite3": "^9.6.0",
+        "@types/mime-types": "^3.0.1",
+        "@types/node": "^26.1.2",
+        "@types/pg": "^8.20.3",
+        "ast-metrics": "^0.43.1",
+        "basic-ftp": "^6.2.6",
+        "better-sqlite3": "^13.0.2",
+        "commitizen": "^4.3.2",
+        "cz-conventional-changelog": "^3.3.0",
+        "cz-customizable": "^7.5.4",
+        "eslint-plugin-no-relative-import-paths": "^1.7.3",
+        "hono": "^5.0.4",
+        "ioredis": "^6.2.0",
+        "kysely": "^0.29.10",
+        "loglayer": "^9.4.0",
+        "mongodb": "^7.10.1",
+        "pg": "^8.22.0",
+        "publint": "^0.3.22",
+        "sloc": "^0.3.2",
+        "ssh2-sftp-client": "^13.0.1",
+        "testcontainers": "^12.0.4",
+        "typedoc": "npm:typedoc-ts7@^0.28.21",
+        "typescript": "^7.1.2",
+        "vite-plus": "1.11.1",
+        "webdav": "^5.12.0",
+        "zod": "^4.4.3"
+    },
+    "peerDependencies": {
+        "@aws-sdk/client-s3": "^3.1195.0",
+        "@aws-sdk/s3-request-presigner": "^3.1195.0",
+        "@opentelemetry/api": "^1.10.0",
+        "basic-ftp": "^6.2.6",
+        "hono": "^5.0.4",
+        "ioredis": "^6.2.0",
+        "kysely": "^0.29.10",
+        "loglayer": "^9.4.0",
+        "mongodb": "^7.10.1",
+        "ssh2-sftp-client": "^13.0.1",
+        "typescript": ">=6.0.3",
+        "webdav": "^5.12.0"
+    },
+    "peerDependenciesMeta": {
+        "@aws-sdk/client-s3": {
+            "optional": true
+        },
+        "@aws-sdk/s3-request-presigner": {
+            "optional": true
+        },
+        "@opentelemetry/api": {
+            "optional": true
+        },
+        "basic-ftp": {
+            "optional": true
+        },
+        "hono": {
+            "optional": true
+        },
+        "ioredis": {
+            "optional": true
+        },
+        "kysely": {
+            "optional": true
+        },
+        "loglayer": {
+            "optional": true
+        },
+        "mongodb": {
+            "optional": true
+        },
+        "ssh2-sftp-client": {
+            "optional": true
+        },
+        "typescript": {
+            "optional": true
+        },
+        "webdav": {
+            "optional": true
+        }
+    },
+    "config": {
+        "cz-customizable": {
+            "config": "./.cz-config.cjs"
+        }
+    },
+    "engines": {
+        "node": ">=24"
     }
 }

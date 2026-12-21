@@ -2,7 +2,7 @@
  * @module GenericPool
  */
 
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
+// oxlint-disable-next-line @typescript-eslint/no-unused-vars
 import type { UnableToAcquireError } from "@/generic-pool/contracts/generic-pool.errors.js";
 import type { Invocable, Promisable } from "@/utilities/_module-exports.js";
 
@@ -45,9 +45,7 @@ export type IGenericPoolBase<TClient = unknown> = {
      * @param invocable - Callback that receives the pooled client.
      * @returns The value returned by `invocable`.
      */
-    run<TReturn>(
-        invocable: Invocable<[client: TClient], Promisable<TReturn>>,
-    ): Promise<TReturn>;
+    run<TReturn>(invocable: Invocable<[client: TClient], Promisable<TReturn>>): Promise<TReturn>;
 
     /**
      * Binds a stream to a pooled client and releases that client once iteration
@@ -58,10 +56,7 @@ export type IGenericPoolBase<TClient = unknown> = {
      * @returns A readable stream of `stream`'s values; the client is released back
      * to the pool when the stream ends.
      */
-    runStream<TValue>(
-        stream: AsyncIterable<TValue>,
-        client: TClient,
-    ): ReadableStream<TValue>;
+    runStream<TValue>(stream: AsyncIterable<TValue>, client: TClient): ReadableStream<TValue>;
 
     /**
      * Gets an available client from the pool.

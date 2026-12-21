@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, test, vi } from "vitest";
+import { beforeEach, describe, expect, test, vi } from "vite-plus/test";
 
 import { NoOpCacheAdapter } from "@/cache/implementations/adapters/no-op-cache-adapter/_module-exports.js";
 import { withCachePrefix } from "@/cache/implementations/plugins/with-cache-prefix/with-cache-prefix.js";
@@ -13,11 +13,7 @@ class NoOpCacheAdapterWithOptionalMethods extends NoOpCacheAdapter {
         return Promise.resolve(null);
     }
 
-    override getOrPut(
-        _key: string,
-        valueToAdd: unknown,
-        _ttl: Date | null,
-    ): Promise<unknown> {
+    override getOrPut(_key: string, valueToAdd: unknown, _ttl: Date | null): Promise<unknown> {
         return Promise.resolve(valueToAdd);
     }
 }
@@ -27,8 +23,7 @@ describe(
     { tags: ["Memory", "Plugins", "Implementations", "Cache"] },
     () => {
         const adapter = new NoOpCacheAdapter();
-        const adapterWithOptionalMethods =
-            new NoOpCacheAdapterWithOptionalMethods();
+        const adapterWithOptionalMethods = new NoOpCacheAdapterWithOptionalMethods();
         const prefix = "test-prefix:";
         const currentDate = new Date();
         const withPlugin = withPluginFactory(enhanceFactory(useFactory()));
@@ -46,22 +41,16 @@ describe(
 
                 await enhanced.get("myKey");
 
-                expect(spy).toHaveBeenCalledExactlyOnceWith<
-                    Parameters<ICacheAdapter["get"]>
-                >(`${prefix}myKey`);
+                expect(spy).toHaveBeenCalledExactlyOnceWith<Parameters<ICacheAdapter["get"]>>(
+                    `${prefix}myKey`,
+                );
             });
         });
         describe("method: getAndRemove", () => {
             test("Should prefix keys", async () => {
-                const spy = vi.spyOn(
-                    adapterWithOptionalMethods,
-                    "getAndRemove",
-                );
+                const spy = vi.spyOn(adapterWithOptionalMethods, "getAndRemove");
 
-                const enhanced = withPlugin(
-                    adapterWithOptionalMethods,
-                    withCachePrefix(prefix),
-                );
+                const enhanced = withPlugin(adapterWithOptionalMethods, withCachePrefix(prefix));
 
                 await enhanced.getAndRemove("myKey");
 
@@ -74,10 +63,7 @@ describe(
             test("Should prefix keys", async () => {
                 const spy = vi.spyOn(adapterWithOptionalMethods, "getOrPut");
 
-                const enhanced = withPlugin(
-                    adapterWithOptionalMethods,
-                    withCachePrefix(prefix),
-                );
+                const enhanced = withPlugin(adapterWithOptionalMethods, withCachePrefix(prefix));
 
                 await enhanced.getOrPut("myKey", "value", currentDate);
 
@@ -94,9 +80,11 @@ describe(
 
                 await enhanced.put("myKey", "value", currentDate);
 
-                expect(spy).toHaveBeenCalledExactlyOnceWith<
-                    Parameters<ICacheAdapter["put"]>
-                >(`${prefix}myKey`, "value", currentDate);
+                expect(spy).toHaveBeenCalledExactlyOnceWith<Parameters<ICacheAdapter["put"]>>(
+                    `${prefix}myKey`,
+                    "value",
+                    currentDate,
+                );
             });
         });
         describe("method: removeByPrefix", () => {

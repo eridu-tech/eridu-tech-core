@@ -1,15 +1,7 @@
 import { randomUUID } from "node:crypto";
 
 import { MongoClient } from "mongodb";
-import {
-    afterAll,
-    beforeAll,
-    beforeEach,
-    describe,
-    expect,
-    test,
-    vi,
-} from "vitest";
+import { afterAll, beforeAll, beforeEach, describe, expect, test, vi } from "vite-plus/test";
 
 import {
     BREAKER_POLICIES,
@@ -64,8 +56,7 @@ describe(
                 database,
                 collectionName,
                 backoffPolicy: samplingBreakerTestSuite.backoffPolicySettings,
-                circuitBreakerPolicy:
-                    samplingBreakerTestSuite.circuitBreakerPolicySettings,
+                circuitBreakerPolicy: samplingBreakerTestSuite.circuitBreakerPolicySettings,
             });
         });
 
@@ -84,9 +75,7 @@ describe(
             test("Should store a single document per key", async () => {
                 await adapter.init();
                 const collection =
-                    database.collection<MongodbCircuitBreakerEntryDocument>(
-                        collectionName,
-                    );
+                    database.collection<MongodbCircuitBreakerEntryDocument>(collectionName);
                 const key = "a";
 
                 await adapter.trackFailure(key);
@@ -101,9 +90,7 @@ describe(
             test("Should keep the metrics of the tracked calls", async () => {
                 await adapter.init();
                 const collection =
-                    database.collection<MongodbCircuitBreakerEntryDocument>(
-                        collectionName,
-                    );
+                    database.collection<MongodbCircuitBreakerEntryDocument>(collectionName);
                 const key = "a";
 
                 await adapter.trackFailure(key);
@@ -116,9 +103,7 @@ describe(
                     doc.data.type !== BREAKER_POLICIES.SAMPLING ||
                     doc.data.state.type !== CIRCUIT_BREAKER_STATE.CLOSED
                 ) {
-                    throw new Error(
-                        "Expected a stored closed sampling breaker state",
-                    );
+                    throw new Error("Expected a stored closed sampling breaker state");
                 }
 
                 expect(doc.data.state.metrics.samples.length).toBe(1);
@@ -171,9 +156,7 @@ describe(
                     adapter: new AlsExecutionContextAdapter(),
                 });
                 trxCtx = new TransactionContext({
-                    token: contextToken<ITransactionData<ClientSession>>(
-                        "mongodb",
-                    ),
+                    token: contextToken<ITransactionData<ClientSession>>("mongodb"),
                     adapter: new MongodbTransactionAdapter({
                         database,
                         client,
@@ -183,10 +166,8 @@ describe(
                 trxAdapter = new MongodbCircuitBreakerAdapter({
                     database: trxCtx,
                     collectionName,
-                    backoffPolicy:
-                        samplingBreakerTestSuite.backoffPolicySettings,
-                    circuitBreakerPolicy:
-                        samplingBreakerTestSuite.circuitBreakerPolicySettings,
+                    backoffPolicy: samplingBreakerTestSuite.backoffPolicySettings,
+                    circuitBreakerPolicy: samplingBreakerTestSuite.circuitBreakerPolicySettings,
                 });
                 await trxAdapter.init();
             });

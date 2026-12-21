@@ -5,7 +5,7 @@
 import { TimeSpan } from "@/time-span/implementations/_module-exports.js";
 import { delay } from "@/utilities/_module-exports.js";
 
-import type { TestAPI, SuiteAPI, ExpectStatic, beforeEach } from "vitest";
+import type { TestAPI, SuiteAPI, ExpectStatic, beforeEach } from "vite-plus/test";
 
 import type { ICacheAdapter } from "@/cache/contracts/_module-exports.js";
 import type { ITimeSpan } from "@/time-span/contracts/_module-exports.js";
@@ -57,9 +57,7 @@ export type CacheAdapterTestSuiteSettings = {
  * IMPORT_PATH: `"eridu-tech/cache/test-utilities"`
  * @group TestUtilities
  */
-export function cacheAdapterTestSuite(
-    settings: CacheAdapterTestSuiteSettings,
-): void {
+export function cacheAdapterTestSuite(settings: CacheAdapterTestSuiteSettings): void {
     const {
         expect,
         test,
@@ -124,11 +122,7 @@ export function cacheAdapterTestSuite(
                     const key = "a";
 
                     const valueToAdd = -1;
-                    const result = await adapter.getOrPut?.(
-                        key,
-                        valueToAdd,
-                        null,
-                    );
+                    const result = await adapter.getOrPut?.(key, valueToAdd, null);
 
                     expect(result).toBe(valueToAdd);
                 });
@@ -147,11 +141,7 @@ export function cacheAdapterTestSuite(
                     await delayWithBuffer(TTL);
 
                     const valueToAdd = -1;
-                    const result = await adapter.getOrPut?.(
-                        key,
-                        valueToAdd,
-                        null,
-                    );
+                    const result = await adapter.getOrPut?.(key, valueToAdd, null);
 
                     expect(result).toBe(valueToAdd);
                 });
@@ -173,11 +163,7 @@ export function cacheAdapterTestSuite(
                     await adapter.put(key, value, null);
 
                     const valueToAdd = -1;
-                    const result = await adapter.getOrPut?.(
-                        key,
-                        valueToAdd,
-                        null,
-                    );
+                    const result = await adapter.getOrPut?.(key, valueToAdd, null);
 
                     expect(result).toBe(value);
                 });
@@ -201,11 +187,7 @@ export function cacheAdapterTestSuite(
                     await adapter.put(key, value, longTtl.toEndDate());
 
                     const valueToAdd = -1;
-                    const result = await adapter.getOrPut?.(
-                        key,
-                        valueToAdd,
-                        null,
-                    );
+                    const result = await adapter.getOrPut?.(key, valueToAdd, null);
 
                     expect(result).toBe(value);
                 });

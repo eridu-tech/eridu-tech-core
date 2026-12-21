@@ -2,7 +2,7 @@
  * @module LazyFile
  */
 
-import { describe, expect, test } from "vitest";
+import { describe, expect, test } from "vite-plus/test";
 
 import { calculateBlobPartsLength } from "@/lazy-file/calculate-blob-parts-length.js";
 
@@ -29,16 +29,13 @@ describe(
         });
 
         test("Should count only the viewed range of ArrayBufferView parts", () => {
-            const view = new Uint8Array([
-                0x09, 0x01, 0x02, 0x03, 0x09,
-            ]).subarray(1, 4);
+            const view = new Uint8Array([0x09, 0x01, 0x02, 0x03, 0x09]).subarray(1, 4);
 
             expect(calculateBlobPartsLength([view])).toBe(3);
         });
 
         test("Should count only the viewed range of DataView parts", () => {
-            const buffer = new Uint8Array([0x09, 0x01, 0x02, 0x03, 0x09])
-                .buffer;
+            const buffer = new Uint8Array([0x09, 0x01, 0x02, 0x03, 0x09]).buffer;
             const view = new DataView(buffer, 1, 3);
 
             expect(calculateBlobPartsLength([view])).toBe(3);

@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 
 import SftpClient from "ssh2-sftp-client";
-import { afterAll, beforeAll, describe, expect, test } from "vitest";
+import { afterAll, beforeAll, describe, expect, test } from "vite-plus/test";
 
 import { SftpServer } from "@/test-utilities/servers/sftp-server/sftp-server.js";
 import { TimeSpan } from "@/time-span/implementations/_module-exports.js";

@@ -4,17 +4,12 @@
 
 import { resolveInvocable } from "@/utilities/_module-exports.js";
 
-import type {
-    ICollection,
-    Modifier,
-} from "@/collection/contracts/_module-exports.js";
+import type { ICollection, Modifier } from "@/collection/contracts/_module-exports.js";
 
 /**
  * @internal
  */
-export class WhenIterable<TInput, TExtended> implements Iterable<
-    TInput | TExtended
-> {
+export class WhenIterable<TInput, TExtended> implements Iterable<TInput | TExtended> {
     #collection: ICollection<TInput>;
     #condition: () => boolean;
     #callback: Modifier<ICollection<TInput>, ICollection<TExtended>>;

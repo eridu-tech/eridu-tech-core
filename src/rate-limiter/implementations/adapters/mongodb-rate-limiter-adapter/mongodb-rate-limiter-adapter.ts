@@ -31,10 +31,7 @@ import type {
     ITransactionConnection,
     TransactionAware,
 } from "@/transaction-context/contracts/_module-exports.js";
-import type {
-    IAsyncDeinitizable,
-    IAsyncInitizable,
-} from "@/utilities/_module-exports.js";
+import type { IAsyncDeinitizable, IAsyncInitizable } from "@/utilities/_module-exports.js";
 
 /**
  * Configuration for `MongdobRateLimiter`.
@@ -93,10 +90,7 @@ export class MongdobRateLimiter
     implements IRateLimiterAdapter, IAsyncInitizable, IAsyncDeinitizable
 {
     readonly #adapter: IRateLimiterAdapter;
-    readonly #trxCtx: Pick<
-        ITransactionConnection<Db, ClientSession>,
-        "client" | "transaction"
-    >;
+    readonly #trxCtx: Pick<ITransactionConnection<Db, ClientSession>, "client" | "transaction">;
     readonly #collection: Collection<MongodbRateLimiterEntryDocument>;
 
     constructor(settings: MongodbRateLimiterSettings) {
@@ -108,10 +102,7 @@ export class MongdobRateLimiter
             rateLimiterPolicy = { type: LIMITER_POLICIES.FIXED_WINDOW },
         } = settings;
         this.#trxCtx = resolveTransactionAware(database);
-        this.#collection = this.#trxCtx.client.collection(
-            collectionName,
-            collectionSettings,
-        );
+        this.#collection = this.#trxCtx.client.collection(collectionName, collectionSettings);
         this.#adapter = this.#selectLimiter(
             rateLimiterPolicy,
             serializeBackoffSettingsEnum(backoffPolicy),
@@ -150,10 +141,15 @@ export class MongdobRateLimiter
             {
                 unique: true,
             },
+            undefined,
         );
-        await this.#collection.createIndex("expiration", {
-            expireAfterSeconds: 0,
-        });
+        await this.#collection.createIndex(
+            "expiration",
+            {
+                expireAfterSeconds: 0,
+            },
+            undefined,
+        );
     }
 
     /**

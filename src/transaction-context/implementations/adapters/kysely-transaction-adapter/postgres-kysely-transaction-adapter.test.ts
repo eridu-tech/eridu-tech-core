@@ -3,15 +3,7 @@ import { randomUUID } from "node:crypto";
 import { PostgreSqlContainer } from "@testcontainers/postgresql";
 import { Kysely, PostgresDialect } from "kysely";
 import { Pool } from "pg";
-import {
-    afterAll,
-    beforeAll,
-    beforeEach,
-    describe,
-    expect,
-    test,
-    vi,
-} from "vitest";
+import { afterAll, beforeAll, beforeEach, describe, expect, test, vi } from "vite-plus/test";
 
 import { WithKyselyTableName } from "@/test-utilities/functions/_module.js";
 import { TimeSpan } from "@/time-span/implementations/_module-exports.js";
@@ -96,10 +88,7 @@ describe(
                     .execute();
                 await transaction.commit();
 
-                const persons = await kysely
-                    .selectFrom("person")
-                    .selectAll()
-                    .execute();
+                const persons = await kysely.selectFrom("person").selectAll().execute();
 
                 expect(persons).toEqual([{ id: 1, name: "eridu" }]);
             });
@@ -116,10 +105,7 @@ describe(
                     .execute();
                 await transaction.abort();
 
-                const persons = await kysely
-                    .selectFrom("person")
-                    .selectAll()
-                    .execute();
+                const persons = await kysely.selectFrom("person").selectAll().execute();
 
                 expect(persons).toEqual([]);
             });

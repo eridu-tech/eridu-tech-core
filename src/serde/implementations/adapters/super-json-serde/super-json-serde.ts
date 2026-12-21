@@ -43,17 +43,13 @@ export class SuperJsonSerde implements IFlexibleSerde<string> {
         }
     }
 
-    registerCustom<
-        TCustomDeserialized,
-        TCustomSerialized extends SerializedValueBase,
-    >(
+    registerCustom<TCustomDeserialized, TCustomSerialized extends SerializedValueBase>(
         transformer: ISerdeTransformer<TCustomDeserialized, TCustomSerialized>,
     ): this {
-        // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
-        const customTransformer =
-            this.#superJson.customTransformerRegistry.findByName(
-                resolveOneOrMoreStr(transformer.name),
-            ) as any;
+        // oxlint-disable-next-line @typescript-eslint/no-unsafe-assignment
+        const customTransformer = this.#superJson.customTransformerRegistry.findByName(
+            resolveOneOrMoreStr(transformer.name),
+        ) as any;
         const hasAlreadyCustomTransformer = customTransformer !== undefined;
         if (hasAlreadyCustomTransformer) {
             return this;
@@ -64,11 +60,11 @@ export class SuperJsonSerde implements IFlexibleSerde<string> {
                     return transformer.isApplicable(value);
                 },
                 serialize(deserializedValue) {
-                    // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
+                    // oxlint-disable-next-line @typescript-eslint/no-unsafe-argument
                     return transformer.serialize(deserializedValue);
                 },
                 deserialize(serializedValue) {
-                    // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
+                    // oxlint-disable-next-line @typescript-eslint/no-unsafe-argument
                     return transformer.deserialize(serializedValue);
                 },
             },

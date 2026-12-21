@@ -2,7 +2,7 @@
  * @module HttpRouter
  */
 
-import { describe, expect, test } from "vitest";
+import { describe, expect, test } from "vite-plus/test";
 
 import { contextToken } from "@/execution-context/contracts/_module-exports.js";
 import { TestHttpReqBuilder } from "@/http-router/implementations/derivables/http-router/http-req/test-http-req-builder.js";
@@ -26,9 +26,7 @@ describe(
 
         describe("method: setMethod", () => {
             test("Should set the HTTP method", () => {
-                const httpReq = TestHttpReqBuilder.create("/test")
-                    .setMethod("DELETE")
-                    .build();
+                const httpReq = TestHttpReqBuilder.create("/test").setMethod("DELETE").build();
 
                 expect(httpReq.method).toBe("DELETE");
             });
@@ -281,9 +279,7 @@ describe(
                     .build();
 
                 expect(await httpReq.json()).toEqual({ key: "value" });
-                expect(httpReq.webReq.headers.get("content-type")).toBe(
-                    "application/json",
-                );
+                expect(httpReq.webReq.headers.get("content-type")).toBe("application/json");
             });
         });
 
@@ -361,12 +357,10 @@ describe(
             test("Should not mutate the context of the builder it was called on", () => {
                 const token = contextToken<string>("name");
 
-                const base = TestHttpReqBuilder.create("/test").updateContext(
-                    (context) => {
-                        context.put(token, "Ada");
-                        return context;
-                    },
-                );
+                const base = TestHttpReqBuilder.create("/test").updateContext((context) => {
+                    context.put(token, "Ada");
+                    return context;
+                });
                 const extended = base.updateContext((context) => {
                     context.put(token, "Grace");
                     return context;
@@ -397,10 +391,7 @@ describe(
 
         describe("method: build", () => {
             test("Should not mutate the builder it was called on", () => {
-                const base = TestHttpReqBuilder.create("/users/:id").addParam(
-                    "id",
-                    "42",
-                );
+                const base = TestHttpReqBuilder.create("/users/:id").addParam("id", "42");
 
                 const extended = base.addParam("post", "7");
 

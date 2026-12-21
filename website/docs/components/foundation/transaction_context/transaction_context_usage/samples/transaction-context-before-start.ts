@@ -5,9 +5,6 @@ await transactionContext.run({
         console.log("starting a new transaction");
     },
     scope: async () => {
-        await transactionContext.current
-            .insertInto("users")
-            .values({ id: "1" })
-            .execute();
+        await transactionContext.current.insertInto("users").values({ id: "1" }).execute();
     },
 });

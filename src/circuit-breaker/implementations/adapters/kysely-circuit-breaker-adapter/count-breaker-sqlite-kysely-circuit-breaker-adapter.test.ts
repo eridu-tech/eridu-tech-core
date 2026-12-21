@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 
 import Sqlite from "better-sqlite3";
 import { Kysely, SqliteDialect } from "kysely";
-import { afterEach, beforeEach, describe, expect, test } from "vitest";
+import { afterEach, beforeEach, describe, expect, test } from "vite-plus/test";
 
 import {
     BREAKER_POLICIES,
@@ -47,17 +47,14 @@ describe(
             adapter = new KyselyCircuitBreakerAdapter({
                 database,
                 backoffPolicy: countBreakerTestSuite.backoffPolicySettings,
-                circuitBreakerPolicy:
-                    countBreakerTestSuite.circuitBreakerPolicySettings,
+                circuitBreakerPolicy: countBreakerTestSuite.circuitBreakerPolicySettings,
             });
         });
         afterEach(() => {
             client.close();
         });
 
-        async function resolveStoredData(
-            key: string,
-        ): Promise<CircuitBreakerStateEnum> {
+        async function resolveStoredData(key: string): Promise<CircuitBreakerStateEnum> {
             const row = await database
                 .selectFrom("circuitBreaker")
                 .where("circuitBreaker.key", "=", key)
@@ -111,10 +108,8 @@ describe(
                 expect(tables).toContainEqual(
                     expect.objectContaining<Partial<TableMetadata>>({
                         name: tableNames.circuitBreaker,
-                        // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-argument
-                        columns: expect.arrayContaining<
-                            Partial<ColumnMetadata>
-                        >([
+                        // oxlint-disable-next-line @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-argument
+                        columns: expect.arrayContaining<Partial<ColumnMetadata>>([
                             expect.objectContaining<Partial<ColumnMetadata>>({
                                 name: "key",
                                 dataType: "varchar(255)",
@@ -187,8 +182,7 @@ describe(
                 trxAdapter = new KyselyCircuitBreakerAdapter({
                     database: trxCtx,
                     backoffPolicy: countBreakerTestSuite.backoffPolicySettings,
-                    circuitBreakerPolicy:
-                        countBreakerTestSuite.circuitBreakerPolicySettings,
+                    circuitBreakerPolicy: countBreakerTestSuite.circuitBreakerPolicySettings,
                 });
                 await trxAdapter.init();
             });

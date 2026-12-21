@@ -20,10 +20,8 @@ import type { Invocable } from "@/utilities/_module-exports.js";
  * IMPORT_PATH: `eridu-tech/middleware`
  * @group Implementations
  */
-export type BeforeHookSync<
-    TParameters extends Array<unknown> = Array<unknown>,
-> =
-    // eslint-disable-next-line @typescript-eslint/no-invalid-void-type
+export type BeforeHookSync<TParameters extends Array<unknown> = Array<unknown>> =
+    // oxlint-disable-next-line @typescript-eslint/no-invalid-void-type
     Invocable<[args: TParameters], TParameters | void>;
 
 /**

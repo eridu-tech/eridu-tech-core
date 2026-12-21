@@ -1,4 +1,4 @@
-import { describe, expect, test } from "vitest";
+import { describe, expect, test } from "vite-plus/test";
 import { z } from "zod";
 
 import { getSearchParams } from "@/http-router/implementations/derivables/http-router/http-req/get-search-params.js";
@@ -13,9 +13,7 @@ describe(
         });
 
         test("Should return the raw search parameters when no schema is given", () => {
-            expect(
-                getSearchParams("https://example.com/users?page=1&tag=a&tag=b"),
-            ).toEqual({
+            expect(getSearchParams("https://example.com/users?page=1&tag=a&tag=b")).toEqual({
                 page: "1",
                 tag: ["a", "b"],
             });

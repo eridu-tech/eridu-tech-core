@@ -14,17 +14,11 @@ import type { InvocableFn } from "@/utilities/_module-exports.js";
  */
 export class BlobContent {
     readonly #content: LazyFileContent;
-    readonly #createLazyBlob: InvocableFn<
-        ConstructorParameters<typeof LazyBlob>,
-        LazyBlob
-    >;
+    readonly #createLazyBlob: InvocableFn<ConstructorParameters<typeof LazyBlob>, LazyBlob>;
 
     constructor(
         content: LazyFileContent,
-        createLazyBlob: InvocableFn<
-            ConstructorParameters<typeof LazyBlob>,
-            LazyBlob
-        >,
+        createLazyBlob: InvocableFn<ConstructorParameters<typeof LazyBlob>, LazyBlob>,
     ) {
         this.#content = content;
         this.#createLazyBlob = createLazyBlob;

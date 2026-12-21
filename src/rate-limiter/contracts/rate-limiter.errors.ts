@@ -66,10 +66,7 @@ export class UnableToGetStateRateLimiterError extends Error {
     /**
      * Creates the error for `key`, preserving the adapter error in `cause`.
      */
-    static create(
-        key: string,
-        cause?: unknown,
-    ): UnableToGetStateRateLimiterError {
+    static create(key: string, cause?: unknown): UnableToGetStateRateLimiterError {
         return new UnableToGetStateRateLimiterError(
             key,
             `Unable to get state of rate limiter with key "${key}"`,
@@ -106,10 +103,7 @@ export class UnableToUpdateStateRateLimiterError extends Error {
     /**
      * Creates the error for `key`, preserving the adapter error in `cause`.
      */
-    static create(
-        key: string,
-        cause?: unknown,
-    ): UnableToUpdateStateRateLimiterError {
+    static create(key: string, cause?: unknown): UnableToUpdateStateRateLimiterError {
         return new UnableToUpdateStateRateLimiterError(
             key,
             `Unable to update state of rate limiter with key "${key}"`,
@@ -200,9 +194,7 @@ export type AllUnableRateLimiterErrors = InferInstance<
  * IMPORT_PATH: `"eridu-tech/rate-limiter/contracts"`
  * @group Errors
  */
-export function isUnableToRateLimiterError(
-    value: unknown,
-): value is AllUnableRateLimiterErrors {
+export function isUnableToRateLimiterError(value: unknown): value is AllUnableRateLimiterErrors {
     for (const errorClass of Object.values(UNABLE_RATE_LIMITER_ERRORS)) {
         if (value instanceof errorClass) {
             return true;
@@ -239,9 +231,7 @@ export type AllRateLimiterErrors = InferInstance<
  * IMPORT_PATH: `"eridu-tech/rate-limiter/contracts"`
  * @group Errors
  */
-export function isRateLimiterError(
-    value: unknown,
-): value is AllRateLimiterErrors {
+export function isRateLimiterError(value: unknown): value is AllRateLimiterErrors {
     for (const errorClass of Object.values(RATE_LIMITER_ERRORS)) {
         if (value instanceof errorClass) {
             return true;

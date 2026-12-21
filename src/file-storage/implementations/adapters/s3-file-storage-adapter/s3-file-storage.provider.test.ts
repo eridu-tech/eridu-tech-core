@@ -1,24 +1,14 @@
 import { randomUUID } from "node:crypto";
 
 import { S3Client } from "@aws-sdk/client-s3";
-import {
-    afterAll,
-    beforeAll,
-    beforeEach,
-    describe,
-    expect,
-    test,
-} from "vitest";
+import { afterAll, beforeAll, beforeEach, describe, expect, test } from "vite-plus/test";
 
 import { EagerContainerAdapter } from "@/di/implementations/adapters/eager-container-adapter/_module-exports.js";
 import { Container } from "@/di/implementations/derivables/_module-exports.js";
 import { S3FileStorageAdapter } from "@/file-storage/implementations/adapters/s3-file-storage-adapter/s3-file-storage-adapter.js";
 import { s3FileStorageProvider } from "@/file-storage/implementations/adapters/s3-file-storage-adapter/s3-file-storage.provider.js";
 import { S3Server } from "@/test-utilities/_module.js";
-import {
-    createFileAdapterContent,
-    encode,
-} from "@/test-utilities/functions/_module.js";
+import { createFileAdapterContent, encode } from "@/test-utilities/functions/_module.js";
 import { TimeSpan } from "@/time-span/implementations/_module-exports.js";
 
 const timeout = TimeSpan.fromMinutes(2);
@@ -67,10 +57,7 @@ describe(
 
                 const adapter = container.resolveOrFail(s3FileStorage);
                 const key = randomUUID();
-                await adapter.put(
-                    key,
-                    createFileAdapterContent(encode("content")),
-                );
+                await adapter.put(key, createFileAdapterContent(encode("content")));
 
                 expect(adapter).toBeInstanceOf(S3FileStorageAdapter);
                 expect(await adapter.exists(key)).toBe(true);

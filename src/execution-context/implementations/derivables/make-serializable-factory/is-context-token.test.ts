@@ -1,4 +1,4 @@
-import { describe, expect, test } from "vitest";
+import { describe, expect, test } from "vite-plus/test";
 
 import { contextToken } from "@/execution-context/contracts/_module-exports.js";
 import { isContextToken } from "@/execution-context/implementations/derivables/make-serializable-factory/is-context-token.js";

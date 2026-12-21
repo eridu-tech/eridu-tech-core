@@ -13,7 +13,7 @@ import {
     vi,
     beforeAll,
     afterAll,
-} from "vitest";
+} from "vite-plus/test";
 
 import { PostgresEventBusAdapter } from "@/event-bus/implementations/adapters/postgres-event-bus-adapter/postgres-event-bus-adapter.js";
 import { withEventBusPrefix } from "@/event-bus/implementations/plugins/_module-exports.js";
@@ -52,9 +52,7 @@ describe(
         });
 
         beforeAll(async () => {
-            startedContainer = await new PostgreSqlContainer(
-                "postgres:17.5",
-            ).start();
+            startedContainer = await new PostgreSqlContainer("postgres:17.5").start();
             client = new Client({
                 host: startedContainer.getHost(),
                 port: startedContainer.getPort(),
@@ -119,9 +117,7 @@ describe(
                 await channelAdapter.deInit();
             });
 
-            async function getListeningChannels(): Promise<
-                ReadonlyArray<string>
-            > {
+            async function getListeningChannels(): Promise<ReadonlyArray<string>> {
                 const result = await client.query<{ channel: string }>(
                     "SELECT pg_listening_channels() AS channel",
                 );
@@ -222,18 +218,14 @@ describe(
                         payload: notification.payload,
                     });
                 });
-                await extraClient.query(
-                    `LISTEN ${extraClient.escapeIdentifier(channelName)}`,
-                );
+                await extraClient.query(`LISTEN ${extraClient.escapeIdentifier(channelName)}`);
 
                 await channelAdapter.dispatch("event", { type: "event" });
 
                 await delay(dispatchDelay);
                 expect(notifications).toHaveLength(1);
                 expect(notifications[0]?.channel).toBe(channelName);
-                expect(
-                    serde.deserialize(notifications[0]?.payload ?? ""),
-                ).toEqual({
+                expect(serde.deserialize(notifications[0]?.payload ?? "")).toEqual({
                     eventName: "event",
                     eventData: {
                         event: { type: "event" },
@@ -267,9 +259,7 @@ describe(
                 await delay(dispatchDelay);
                 expect(hash).toHaveBeenCalledTimes(1);
                 expect(hash).toHaveBeenCalledWith(channelName);
-                expect(await getListeningChannels()).toEqual([
-                    hashedChannelName,
-                ]);
+                expect(await getListeningChannels()).toEqual([hashedChannelName]);
                 expect(notifications).toEqual([hashedChannelName]);
                 expect(listenerFn).toHaveBeenCalledTimes(1);
                 expect(listenerFn).toHaveBeenCalledWith({ type: "event" });
@@ -307,14 +297,8 @@ describe(
                 try {
                     const listeningClientListenerFn = vi.fn();
                     const publishingClientListenerFn = vi.fn();
-                    await prefixlessAdapter.addListener(
-                        "event",
-                        listeningClientListenerFn,
-                    );
-                    await publishingAdapter.addListener(
-                        "event",
-                        publishingClientListenerFn,
-                    );
+                    await prefixlessAdapter.addListener("event", listeningClientListenerFn);
+                    await publishingAdapter.addListener("event", publishingClientListenerFn);
 
                     await publishingAdapter.dispatch("event", {
                         type: "event",
@@ -356,18 +340,13 @@ describe(
 
         describe("Transaction tests:", () => {
             let database: InstanceType<typeof Sqlite>;
-            let transactionContext: TransactionContext<
-                Kysely<any>,
-                Kysely<any>
-            >;
+            let transactionContext: TransactionContext<Kysely<any>, Kysely<any>>;
             let trxAwareAdapter: PostgresEventBusAdapter;
 
             beforeEach(() => {
                 database = new Sqlite(":memory:");
                 transactionContext = new TransactionContext({
-                    token: contextToken<ITransactionData<Kysely<any>>>(
-                        "kysely",
-                    ),
+                    token: contextToken<ITransactionData<Kysely<any>>>("kysely"),
                     adapter: new KyselyTransactionAdapter({
                         database: new Kysely({
                             dialect: new SqliteDialect({

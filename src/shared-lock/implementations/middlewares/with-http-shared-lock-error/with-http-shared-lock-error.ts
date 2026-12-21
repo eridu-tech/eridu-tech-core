@@ -71,10 +71,7 @@ function toHttpError(sharedLockError: AllSharedLockErrors): HttpError {
         });
     }
 
-    throw UnexpectedError.create(
-        "Unhandled shared lock error type",
-        sharedLockError,
-    );
+    throw UnexpectedError.create("Unhandled shared lock error type", sharedLockError);
 }
 
 /**

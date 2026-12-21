@@ -10,11 +10,7 @@ import {
 } from "@/utilities/_module-exports.js";
 
 import type { MiddlewareFn } from "@/middleware/contracts/_module-exports.js";
-import type {
-    Invocable,
-    AsyncLazyable,
-    ErrorPolicySettings,
-} from "@/utilities/_module-exports.js";
+import type { Invocable, AsyncLazyable, ErrorPolicySettings } from "@/utilities/_module-exports.js";
 
 /**
  * IMPORT_PATH: `"eridu-tech/resilience"`
@@ -87,8 +83,7 @@ export function fallback<TParameters extends Array<unknown>, TReturn>(
                 return value;
             }
 
-            const resolvedFallbackValue =
-                await resolveAsyncLazyable(fallbackValue);
+            const resolvedFallbackValue = await resolveAsyncLazyable(fallbackValue);
             try {
                 void (async () => {
                     try {
@@ -98,10 +93,7 @@ export function fallback<TParameters extends Array<unknown>, TReturn>(
                             args,
                         });
                     } catch (error: unknown) {
-                        console.error(
-                            "Error occurred in onFallback callback:",
-                            error,
-                        );
+                        console.error("Error occurred in onFallback callback:", error);
                     }
                 })();
             } catch {
@@ -114,8 +106,7 @@ export function fallback<TParameters extends Array<unknown>, TReturn>(
             if (!(await callErrorPolicyOnThrow<any>(errorPolicy, error))) {
                 throw error;
             }
-            const resolvedFallbackValue =
-                await resolveAsyncLazyable(fallbackValue);
+            const resolvedFallbackValue = await resolveAsyncLazyable(fallbackValue);
             try {
                 void (async () => {
                     try {
@@ -125,10 +116,7 @@ export function fallback<TParameters extends Array<unknown>, TReturn>(
                             args,
                         });
                     } catch (error_: unknown) {
-                        console.error(
-                            "Error occurred in onFallback callback:",
-                            error_,
-                        );
+                        console.error("Error occurred in onFallback callback:", error_);
                     }
                 })();
             } catch {

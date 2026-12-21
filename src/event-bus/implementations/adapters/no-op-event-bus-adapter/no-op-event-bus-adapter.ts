@@ -6,7 +6,7 @@ import type {
     BaseEvent,
     EventListenerFn,
     IEventBusAdapter,
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    // oxlint-disable-next-line @typescript-eslint/no-unused-vars
     IEventBus,
 } from "@/event-bus/contracts/_module-exports.js";
 
@@ -17,17 +17,11 @@ import type {
  * @group Adapters
  */
 export class NoOpEventBusAdapter implements IEventBusAdapter {
-    addListener(
-        _eventName: string,
-        _listener: EventListenerFn<BaseEvent>,
-    ): Promise<void> {
+    addListener(_eventName: string, _listener: EventListenerFn<BaseEvent>): Promise<void> {
         return Promise.resolve();
     }
 
-    removeListener(
-        _eventName: string,
-        _listener: EventListenerFn<BaseEvent>,
-    ): Promise<void> {
+    removeListener(_eventName: string, _listener: EventListenerFn<BaseEvent>): Promise<void> {
         return Promise.resolve();
     }
 

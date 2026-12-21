@@ -6,7 +6,7 @@ import type {
     ISharedLockAdapter,
     ISharedLockAdapterState,
     SharedLockAcquireSettings,
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    // oxlint-disable-next-line @typescript-eslint/no-unused-vars
     ISharedLockFactory,
 } from "@/shared-lock/contracts/_module-exports.js";
 
@@ -17,11 +17,7 @@ import type {
  * @group Adapters
  */
 export class NoOpSharedLockAdapter implements ISharedLockAdapter {
-    acquireWriter(
-        _key: string,
-        _lockId: string,
-        _ttl: Date | null,
-    ): Promise<boolean> {
+    acquireWriter(_key: string, _lockId: string, _ttl: Date | null): Promise<boolean> {
         return Promise.resolve(true);
     }
 

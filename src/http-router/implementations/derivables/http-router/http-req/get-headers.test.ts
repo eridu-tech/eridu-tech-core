@@ -1,4 +1,4 @@
-import { describe, expect, test } from "vitest";
+import { describe, expect, test } from "vite-plus/test";
 import { z } from "zod";
 
 import { getHeaders } from "@/http-router/implementations/derivables/http-router/http-req/get-headers.js";
@@ -19,9 +19,10 @@ describe(
         });
 
         test("Should return multiple headers", () => {
-            expect(getHeaders(new Headers({ "X-A": "1", "X-B": "2" }))).toEqual(
-                { "x-a": "1", "x-b": "2" },
-            );
+            expect(getHeaders(new Headers({ "X-A": "1", "X-B": "2" }))).toEqual({
+                "x-a": "1",
+                "x-b": "2",
+            });
         });
 
         test("Should validate and coerce the headers with the schema", () => {
@@ -29,9 +30,7 @@ describe(
                 getHeaders(
                     new Headers({ "X-Count": "2" }),
                     z.object({
-                        "x-count": z
-                            .string()
-                            .transform((value) => Number(value)),
+                        "x-count": z.string().transform((value) => Number(value)),
                     }),
                 ),
             ).toEqual({ "x-count": 2 });

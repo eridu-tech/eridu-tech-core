@@ -1,4 +1,4 @@
-import { describe, expect, test } from "vitest";
+import { describe, expect, test } from "vite-plus/test";
 
 import { NotFoundFileHttpError } from "@/http-router/contracts/_module-exports.js";
 import { HttpFileCollection } from "@/http-router/implementations/derivables/http-router/http-req/http-file-collection.js";
@@ -39,9 +39,7 @@ describe(
             test("Should throw NotFoundFileHttpError when the field does not exist", () => {
                 const files = new HttpReqFiles({});
 
-                expect(() => files.getOrFail("docs")).toThrow(
-                    NotFoundFileHttpError,
-                );
+                expect(() => files.getOrFail("docs")).toThrow(NotFoundFileHttpError);
             });
 
             test("Should include the field name in the error", () => {

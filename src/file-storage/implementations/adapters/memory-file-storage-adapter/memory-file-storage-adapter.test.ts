@@ -1,11 +1,8 @@
-import { afterEach, beforeEach, describe, expect, test } from "vitest";
+import { afterEach, beforeEach, describe, expect, test } from "vite-plus/test";
 
 import { MemoryFileStorageAdapter } from "@/file-storage/implementations/adapters/memory-file-storage-adapter/_module-exports.js";
 import { fileStorageAdapterTestSuite } from "@/file-storage/implementations/test-utilities/_module-exports.js";
-import {
-    createFileAdapterContent,
-    encode,
-} from "@/test-utilities/functions/_module.js";
+import { createFileAdapterContent, encode } from "@/test-utilities/functions/_module.js";
 
 import type { WritableFileAdapterContent } from "@/file-storage/contracts/_module-exports.js";
 import type { MemoryFile } from "@/file-storage/implementations/adapters/memory-file-storage-adapter/_module-exports.js";
@@ -34,10 +31,9 @@ describe(
             test("Should clear map", async () => {
                 const data = encode("CONTENT");
                 const contentType = "text/plain";
-                const content: WritableFileAdapterContent =
-                    createFileAdapterContent(data, {
-                        contentType,
-                    });
+                const content: WritableFileAdapterContent = createFileAdapterContent(data, {
+                    contentType,
+                });
                 await adapter.add("a", content);
                 await adapter.add("a", content);
                 await adapter.add("b", content);

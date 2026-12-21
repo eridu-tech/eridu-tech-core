@@ -1,17 +1,11 @@
 /**
  * @module FileStorage
  */
-import {
-    encode,
-    isBytesArrayEqualityTester,
-} from "@/test-utilities/functions/_module.js";
+import { encode, isBytesArrayEqualityTester } from "@/test-utilities/functions/_module.js";
 
-import type { beforeEach, ExpectStatic, SuiteAPI, TestAPI } from "vitest";
+import type { beforeEach, ExpectStatic, SuiteAPI, TestAPI } from "vite-plus/test";
 
-import type {
-    IFile,
-    IFileStorage,
-} from "@/file-storage/contracts/_module-exports.js";
+import type { IFile, IFileStorage } from "@/file-storage/contracts/_module-exports.js";
 import type { ISerde } from "@/serde/contracts/_module-exports.js";
 import type { Promisable } from "@/utilities/_module-exports.js";
 
@@ -36,16 +30,8 @@ export type FileStorageSerdeTestSuiteSettings = {
  * IMPORT_PATH: `"eridu-tech/file-storage/test-utilities"`
  * @group TestUtilities
  */
-export function fileStorageSerdeTestSuite(
-    settings: FileStorageSerdeTestSuiteSettings,
-): void {
-    const {
-        expect,
-        test,
-        describe,
-        createFileStorage,
-        beforeEach: beforeEach_,
-    } = settings;
+export function fileStorageSerdeTestSuite(settings: FileStorageSerdeTestSuiteSettings): void {
+    const { expect, test, describe, createFileStorage, beforeEach: beforeEach_ } = settings;
 
     let fileStorage: IFileStorage;
     let serde: ISerde;
@@ -53,8 +39,7 @@ export function fileStorageSerdeTestSuite(
     describe("IFileStorage serde tests:", () => {
         expect.addEqualityTesters([isBytesArrayEqualityTester]);
         beforeEach_(async () => {
-            const { fileStorage: fileStorage_, serde: serde_ } =
-                await createFileStorage();
+            const { fileStorage: fileStorage_, serde: serde_ } = await createFileStorage();
             fileStorage = fileStorage_;
             serde = serde_;
         });
@@ -62,9 +47,7 @@ export function fileStorageSerdeTestSuite(
             const file = fileStorage.create("a.txt");
             const data = encode("CONTENT");
             await file.put({ data });
-            const deserializedFile = serde.deserialize<IFile>(
-                serde.serialize(file),
-            );
+            const deserializedFile = serde.deserialize<IFile>(serde.serialize(file));
 
             const retrievedData = await deserializedFile.getBytes();
 
@@ -74,9 +57,7 @@ export function fileStorageSerdeTestSuite(
             const file = fileStorage.create("a.txt");
             const data = encode("CONTENT");
             await file.put({ data });
-            const deserializedFile = serde.deserialize<IFile>(
-                serde.serialize(file),
-            );
+            const deserializedFile = serde.deserialize<IFile>(serde.serialize(file));
 
             const newData = encode("NEW_CONTENT");
             await deserializedFile.put({
@@ -90,9 +71,7 @@ export function fileStorageSerdeTestSuite(
             const file = fileStorage.create("a.txt");
             const data = encode("CONTENT");
             await file.put({ data });
-            const deserializedFile = serde.deserialize<IFile>(
-                serde.serialize(file),
-            );
+            const deserializedFile = serde.deserialize<IFile>(serde.serialize(file));
 
             const newData = encode("NEW_CONTENT");
             await deserializedFile.put({
@@ -106,9 +85,7 @@ export function fileStorageSerdeTestSuite(
             const file = fileStorage.create("a.txt");
             const data = encode("CONTENT");
             await file.put({ data });
-            const deserializedFile = serde.deserialize<IFile>(
-                serde.serialize(file),
-            );
+            const deserializedFile = serde.deserialize<IFile>(serde.serialize(file));
 
             await deserializedFile.remove();
             const retrievedData = await deserializedFile.getBytes();

@@ -9,10 +9,7 @@ import type {
     IRateLimiter,
     IRateLimiterFactory,
 } from "@/rate-limiter/contracts/_module-exports.js";
-import type {
-    ErrorPolicySettings,
-    Invocable,
-} from "@/utilities/_module-exports.js";
+import type { ErrorPolicySettings, Invocable } from "@/utilities/_module-exports.js";
 
 /**
  * Minimal resolver contract required by {@link withRateLimiterFactory}.
@@ -34,9 +31,7 @@ export type CreateRateLimiterResolver<TAdapters extends string = string> = {
      * @returns The resolved factory, limited to `create`.
      */
     use(adapterName?: TAdapters): {
-        create(
-            ...args: Parameters<IRateLimiterFactory["create"]>
-        ): Pick<IRateLimiter, "runOrFail">;
+        create(...args: Parameters<IRateLimiterFactory["create"]>): Pick<IRateLimiter, "runOrFail">;
     };
 };
 
@@ -48,29 +43,28 @@ export type CreateRateLimiterResolver<TAdapters extends string = string> = {
  * IMPORT_PATH: `"eridu-tech/rate-limiter/middlewares"`
  * @group Middlewares
  */
-export type WithRateLimiterSettings<
-    TParameters extends Array<unknown> = Array<unknown>,
-> = ErrorPolicySettings & {
-    /**
-     *  A function that produces the rate-limiter key from the
-     * wrapped function's arguments. Each unique key gets its own rate-limit
-     * counter.
-     */
-    key: Invocable<[args: TParameters], string>;
+export type WithRateLimiterSettings<TParameters extends Array<unknown> = Array<unknown>> =
+    ErrorPolicySettings & {
+        /**
+         *  A function that produces the rate-limiter key from the
+         * wrapped function's arguments. Each unique key gets its own rate-limit
+         * counter.
+         */
+        key: Invocable<[args: TParameters], string>;
 
-    /**
-     * When `true`, only failed (errored) invocations count toward the rate
-     * limit. Successful calls are ignored.
-     *
-     * @default false
-     */
-    onlyError?: boolean;
+        /**
+         * When `true`, only failed (errored) invocations count toward the rate
+         * limit. Successful calls are ignored.
+         *
+         * @default false
+         */
+        onlyError?: boolean;
 
-    /**
-     * Maximum number of invocations allowed within the configured window.
-     */
-    limit: number;
-};
+        /**
+         * Maximum number of invocations allowed within the configured window.
+         */
+        limit: number;
+    };
 
 /**
  * A middleware factory that wraps the wrapped function in a rate limiter.
@@ -133,9 +127,7 @@ export type WithRateLimiterResolver<TAdapters extends string = string> = {
 export function withRateLimiterFactory<TAdapters extends string = string>(
     rateLimiterFactoryResolver: CreateRateLimiterResolver<TAdapters>,
 ): WithRateLimiter & WithRateLimiterResolver<TAdapters> {
-    const withRateLimiterResolver: WithRateLimiterResolver<TAdapters>["use"] = (
-        adapterName,
-    ) => {
+    const withRateLimiterResolver: WithRateLimiterResolver<TAdapters>["use"] = (adapterName) => {
         return (settings) => {
             const { key, ...rest } = settings;
             return ({ next, args }) => {

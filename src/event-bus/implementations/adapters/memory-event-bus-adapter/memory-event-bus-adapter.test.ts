@@ -1,8 +1,8 @@
-import EventEmitter from "node:events";
+import { EventEmitter } from "eventemitter3";
 
 import Sqlite from "better-sqlite3";
 import { Kysely, SqliteDialect } from "kysely";
-import { describe, test, beforeEach, expect, vi, afterEach } from "vitest";
+import { describe, test, beforeEach, expect, vi, afterEach } from "vite-plus/test";
 
 import { MemoryEventBusAdapter } from "@/event-bus/implementations/adapters/memory-event-bus-adapter/memory-event-bus-adapter.js";
 import {
@@ -92,18 +92,13 @@ describe(
 
         describe("Transaction tests:", () => {
             let database: InstanceType<typeof Sqlite>;
-            let transactionContext: TransactionContext<
-                Kysely<any>,
-                Kysely<any>
-            >;
+            let transactionContext: TransactionContext<Kysely<any>, Kysely<any>>;
             let trxAwareAdapter: MemoryEventBusAdapter;
 
             beforeEach(() => {
                 database = new Sqlite(":memory:");
                 transactionContext = new TransactionContext({
-                    token: contextToken<ITransactionData<Kysely<any>>>(
-                        "kysely",
-                    ),
+                    token: contextToken<ITransactionData<Kysely<any>>>("kysely"),
                     adapter: new KyselyTransactionAdapter({
                         database: new Kysely({
                             dialect: new SqliteDialect({

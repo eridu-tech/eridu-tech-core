@@ -1,4 +1,4 @@
-import { describe, expect, test } from "vitest";
+import { describe, expect, test } from "vite-plus/test";
 
 import { isCookieMatching } from "@/http-router/implementations/derivables/http-router/http-res/is-cookie-matching.js";
 
@@ -15,9 +15,7 @@ describe(
         });
 
         test("Should ignore cookie attributes", () => {
-            expect(
-                isCookieMatching("session=abc123; Path=/; HttpOnly", "session"),
-            ).toBe(true);
+            expect(isCookieMatching("session=abc123; Path=/; HttpOnly", "session")).toBe(true);
         });
 
         test("Should trim spaces around the cookie name", () => {
@@ -30,9 +28,7 @@ describe(
         });
 
         test("Should throw TypeError when the delimiter is missing", () => {
-            expect(() => isCookieMatching("session", "session")).toThrow(
-                TypeError,
-            );
+            expect(() => isCookieMatching("session", "session")).toThrow(TypeError);
             expect(() => isCookieMatching("session", "session")).toThrow(
                 "Invalid Set-Cookie header: missing '=' delimiter.",
             );

@@ -41,9 +41,7 @@ export type KyselyRateLimiterTables = {
 /**
  * @internal
  */
-export function parseRateLimiterData(
-    data: RateLimiterStateEnum | string,
-): RateLimiterStateEnum {
+export function parseRateLimiterData(data: RateLimiterStateEnum | string): RateLimiterStateEnum {
     if (typeof data === "string") {
         return JSON.parse(data) as RateLimiterStateEnum;
     }
@@ -53,9 +51,7 @@ export function parseRateLimiterData(
 /**
  * @internal
  */
-export function toRateLimiterExpiration(
-    expiration: number | bigint | string | null,
-): Date | null {
+export function toRateLimiterExpiration(expiration: number | bigint | string | null): Date | null {
     if (expiration === null) {
         return null;
     }

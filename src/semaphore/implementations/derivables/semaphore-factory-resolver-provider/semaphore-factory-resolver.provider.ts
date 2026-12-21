@@ -4,11 +4,7 @@
 
 import { SemaphoreFactoryResolver } from "@/semaphore/implementations/derivables/semaphore-factory-resolver/_module.js";
 
-import type {
-    DiToken,
-    EnhancerSetting,
-    ProviderFactory,
-} from "@/di/contracts/_module-exports.js";
+import type { DiToken, EnhancerSetting, ProviderFactory } from "@/di/contracts/_module-exports.js";
 import type { ISemaphoreAdapter } from "@/semaphore/contracts/_module-exports.js";
 import type { SemaphoreFactoryResolverSettings } from "@/semaphore/implementations/derivables/semaphore-factory-resolver/_module.js";
 
@@ -34,15 +30,14 @@ export type SemaphoreAdapterTokens<TAdapters extends string = string> = Partial<
  * IMPORT_PATH: `"eridu-tech/semaphore"`
  * @group Derivables
  */
-export type SemaphoreFactoryResolverProviderSettings<
-    TAdapters extends string = string,
-> = EnhancerSetting<SemaphoreFactoryResolver<TAdapters>> &
-    Omit<SemaphoreFactoryResolverSettings<TAdapters>, "adapters"> & {
-        /**
-         * Named registry of semaphore adapter tokens.
-         */
-        adapters: SemaphoreAdapterTokens<TAdapters>;
-    };
+export type SemaphoreFactoryResolverProviderSettings<TAdapters extends string = string> =
+    EnhancerSetting<SemaphoreFactoryResolver<TAdapters>> &
+        Omit<SemaphoreFactoryResolverSettings<TAdapters>, "adapters"> & {
+            /**
+             * Named registry of semaphore adapter tokens.
+             */
+            adapters: SemaphoreAdapterTokens<TAdapters>;
+        };
 
 /**
  * The tokens exposed by {@link semaphoreFactoryResolverProvider}.
@@ -52,10 +47,9 @@ export type SemaphoreFactoryResolverProviderSettings<
  * IMPORT_PATH: `"eridu-tech/semaphore"`
  * @group Derivables
  */
-export type SemaphoreFactoryResolverExports<TAdapters extends string = string> =
-    {
-        semaphoreFactoryResolver: SemaphoreFactoryResolver<TAdapters>;
-    };
+export type SemaphoreFactoryResolverExports<TAdapters extends string = string> = {
+    semaphoreFactoryResolver: SemaphoreFactoryResolver<TAdapters>;
+};
 
 /**
  * Creates a provider factory that registers a
@@ -71,9 +65,7 @@ export type SemaphoreFactoryResolverExports<TAdapters extends string = string> =
  * IMPORT_PATH: `"eridu-tech/semaphore"`
  * @group Derivables
  */
-export function semaphoreFactoryResolverProvider<
-    TAdapters extends string = string,
->(
+export function semaphoreFactoryResolverProvider<TAdapters extends string = string>(
     settings: SemaphoreFactoryResolverProviderSettings<TAdapters>,
 ): ProviderFactory<SemaphoreFactoryResolverExports<TAdapters>> {
     const { adapters, enhance, ...rest } = settings;

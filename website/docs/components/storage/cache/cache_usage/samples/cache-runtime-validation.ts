@@ -23,7 +23,7 @@ await cache.put("user1", {
 await cache.put("user2", {
     name: "Jane",
     email: "not-an-email",
-    // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+    // oxlint-disable-next-line @typescript-eslint/ban-ts-comment
     // @ts-ignore
     age: "25",
 });

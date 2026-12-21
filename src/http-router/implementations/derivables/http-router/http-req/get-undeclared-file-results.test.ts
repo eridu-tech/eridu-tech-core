@@ -1,4 +1,4 @@
-import { describe, expect, test } from "vitest";
+import { describe, expect, test } from "vite-plus/test";
 
 import { getUndeclaredFileResults } from "@/http-router/implementations/derivables/http-router/http-req/get-undeclared-file-results.js";
 import { HttpFileCollection } from "@/http-router/implementations/derivables/http-router/http-req/http-file-collection.js";

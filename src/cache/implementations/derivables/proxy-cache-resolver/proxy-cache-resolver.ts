@@ -25,8 +25,9 @@ import type {
  * IMPORT_PATH: `"eridu-tech/cache"`
  * @group Derivables
  */
-export type ProxyCacheResolverSettings<TAdapters extends string = string> =
-    ProxyResolverSettings<ICacheResolver<TAdapters>>;
+export type ProxyCacheResolverSettings<TAdapters extends string = string> = ProxyResolverSettings<
+    ICacheResolver<TAdapters>
+>;
 
 /**
  * An {@link ICacheResolver} and {@link ICache} that delegate to a cache
@@ -63,10 +64,7 @@ export class ProxyCacheResolver<
         return this.use().getOrFail(key);
     }
 
-    getOr<TType>(
-        key: CacheTokenAware<TType>,
-        defaultValue: AsyncLazyable<TType>,
-    ): Promise<TType> {
+    getOr<TType>(key: CacheTokenAware<TType>, defaultValue: AsyncLazyable<TType>): Promise<TType> {
         return this.use().getOr(key, defaultValue);
     }
 
@@ -78,11 +76,7 @@ export class ProxyCacheResolver<
         return this.use().missing(key);
     }
 
-    put<TType>(
-        key: CacheTokenAware<TType>,
-        value: TType,
-        ttl?: ITimeSpan | null,
-    ): Promise<void> {
+    put<TType>(key: CacheTokenAware<TType>, value: TType, ttl?: ITimeSpan | null): Promise<void> {
         return this.use().put(key, value, ttl);
     }
 

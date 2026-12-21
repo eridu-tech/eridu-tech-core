@@ -14,11 +14,7 @@ import type { CookieScope } from "@/http-router/contracts/_module-exports.js";
  *
  * @internal
  */
-export function removeCookie(
-    headers: Headers,
-    name: string,
-    settings?: CookieScope,
-): void {
+export function removeCookie(headers: Headers, name: string, settings?: CookieScope): void {
     if (typeof name !== "string") {
         throw new TypeError("Cookie name must be a string.");
     }
@@ -32,10 +28,7 @@ export function removeCookie(
     headers.delete("Set-Cookie");
     for (const cookie of cookies) {
         if (isCookieMatching(cookie, name)) {
-            headers.append(
-                "Set-Cookie",
-                serializeCookieRemoval(name, settings),
-            );
+            headers.append("Set-Cookie", serializeCookieRemoval(name, settings));
             continue;
         }
 

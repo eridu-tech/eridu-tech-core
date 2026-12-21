@@ -4,11 +4,7 @@
 
 import { TransactionContextResolver } from "@/transaction-context/implementations/derivables/transaction-context-resolver/_module.js";
 
-import type {
-    DiToken,
-    EnhancerSetting,
-    ProviderFactory,
-} from "@/di/contracts/_module-exports.js";
+import type { DiToken, EnhancerSetting, ProviderFactory } from "@/di/contracts/_module-exports.js";
 import type { IExecutionContext } from "@/execution-context/contracts/_module-exports.js";
 import type { ITransactionAdapter } from "@/transaction-context/contracts/_module-exports.js";
 
@@ -20,8 +16,9 @@ import type { ITransactionAdapter } from "@/transaction-context/contracts/_modul
  * IMPORT_PATH: `"eridu-tech/transaction-context"`
  * @group Derivables
  */
-export type TransactionAdapterTokens<TAdapters extends string = string> =
-    Partial<Record<TAdapters, DiToken<ITransactionAdapter<any>>>>;
+export type TransactionAdapterTokens<TAdapters extends string = string> = Partial<
+    Record<TAdapters, DiToken<ITransactionAdapter<any>>>
+>;
 
 /**
  * Settings for {@link transactionContextResolverProvider}.
@@ -34,25 +31,24 @@ export type TransactionAdapterTokens<TAdapters extends string = string> =
  * IMPORT_PATH: `"eridu-tech/transaction-context"`
  * @group Derivables
  */
-export type TransactionContextResolverProviderSettings<
-    TAdapters extends string = string,
-> = EnhancerSetting<TransactionContextResolver<TAdapters>> & {
-    /**
-     * Named registry of transaction adapter tokens.
-     */
-    adapters: TransactionAdapterTokens<TAdapters>;
+export type TransactionContextResolverProviderSettings<TAdapters extends string = string> =
+    EnhancerSetting<TransactionContextResolver<TAdapters>> & {
+        /**
+         * Named registry of transaction adapter tokens.
+         */
+        adapters: TransactionAdapterTokens<TAdapters>;
 
-    /**
-     * The token of the execution context used by every adapter.
-     */
-    executionContext: DiToken<IExecutionContext>;
+        /**
+         * The token of the execution context used by every adapter.
+         */
+        executionContext: DiToken<IExecutionContext>;
 
-    /**
-     * The alias of the adapter to use when none is explicitly specified.
-     * Must be a key of `adapters`.
-     */
-    defaultAdapter?: NoInfer<TAdapters>;
-};
+        /**
+         * The alias of the adapter to use when none is explicitly specified.
+         * Must be a key of `adapters`.
+         */
+        defaultAdapter?: NoInfer<TAdapters>;
+    };
 
 /**
  * The tokens exposed by {@link transactionContextResolverProvider}.
@@ -62,9 +58,7 @@ export type TransactionContextResolverProviderSettings<
  * IMPORT_PATH: `"eridu-tech/transaction-context"`
  * @group Derivables
  */
-export type TransactionContextResolverExports<
-    TAdapters extends string = string,
-> = {
+export type TransactionContextResolverExports<TAdapters extends string = string> = {
     transactionContextResolver: TransactionContextResolver<TAdapters>;
 };
 
@@ -82,9 +76,7 @@ export type TransactionContextResolverExports<
  * IMPORT_PATH: `"eridu-tech/transaction-context"`
  * @group Derivables
  */
-export function transactionContextResolverProvider<
-    TAdapters extends string = string,
->(
+export function transactionContextResolverProvider<TAdapters extends string = string>(
     settings: TransactionContextResolverProviderSettings<TAdapters>,
 ): ProviderFactory<TransactionContextResolverExports<TAdapters>> {
     const { adapters, executionContext, defaultAdapter, enhance } = settings;
@@ -98,10 +90,7 @@ export function transactionContextResolverProvider<
                     ...adapters,
                 },
                 factory: (deps) => {
-                    const {
-                        executionContext: executionContextService,
-                        ...adapterServices
-                    } = deps;
+                    const { executionContext: executionContextService, ...adapterServices } = deps;
                     return new TransactionContextResolver<TAdapters>({
                         adapters: adapterServices,
                         executionContext: executionContextService,

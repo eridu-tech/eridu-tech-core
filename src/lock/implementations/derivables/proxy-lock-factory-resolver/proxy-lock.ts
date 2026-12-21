@@ -4,10 +4,7 @@
 
 import { LOCK_CLASS_TAG } from "@/lock/implementations/derivables/lock-factory/lock.js";
 import { TimeSpan } from "@/time-span/implementations/_module-exports.js";
-import {
-    isInternalSerdeIdentifiable,
-    UnexpectedError,
-} from "@/utilities/_module-exports.js";
+import { isInternalSerdeIdentifiable, UnexpectedError } from "@/utilities/_module-exports.js";
 
 import type {
     ILock,
@@ -24,19 +21,13 @@ import type { AsyncLazy } from "@/utilities/_module-exports.js";
 export class ProxyLock<TAdapters extends string = string> implements ILock {
     #lock: ILock | null = null;
 
-    readonly #settings: Pick<
-        Required<ProxyLockFactoryResolverSettings<TAdapters>>,
-        "get"
-    >;
+    readonly #settings: Pick<Required<ProxyLockFactoryResolverSettings<TAdapters>>, "get">;
     readonly #adapterName: TAdapters | undefined;
     readonly #resourceKey: string;
     readonly #createSettings: Required<LockFactoryCreateSettings>;
 
     constructor(
-        settings: Pick<
-            Required<ProxyLockFactoryResolverSettings<TAdapters>>,
-            "get"
-        >,
+        settings: Pick<Required<ProxyLockFactoryResolverSettings<TAdapters>>, "get">,
         adapterName: TAdapters | undefined,
         resourceKey: string,
         createSettings: Required<LockFactoryCreateSettings>,
@@ -95,9 +86,7 @@ export class ProxyLock<TAdapters extends string = string> implements ILock {
         return this.#getLock().getState();
     }
 
-    async runOrFail<TValue = void>(
-        asyncInvocable: AsyncLazy<TValue>,
-    ): Promise<TValue> {
+    async runOrFail<TValue = void>(asyncInvocable: AsyncLazy<TValue>): Promise<TValue> {
         return this.#getLock().runOrFail(asyncInvocable);
     }
 

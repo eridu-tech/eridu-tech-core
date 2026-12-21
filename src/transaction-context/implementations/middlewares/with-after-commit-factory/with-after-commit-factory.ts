@@ -17,10 +17,7 @@ import type {
  * IMPORT_PATH: `"eridu-tech/transaction-context/middlewares"`
  * @group Middlewares
  */
-export type AfterCommitTransactionHooks = Pick<
-    ITransactionHooks,
-    "afterCommit"
->;
+export type AfterCommitTransactionHooks = Pick<ITransactionHooks, "afterCommit">;
 
 /**
  * Creates a middleware factory that runs the wrapped function once the active
@@ -40,9 +37,7 @@ export type AfterCommitTransactionHooks = Pick<
  * IMPORT_PATH: `"eridu-tech/transaction-context/middlewares"`
  * @group Middlewares
  */
-export function withAfterCommitFactory(
-    transactionContext: AfterCommitTransactionHooks,
-) {
+export function withAfterCommitFactory(transactionContext: AfterCommitTransactionHooks) {
     return <TParameters extends Array<unknown>>(
         settings: TransactionHookSettings = {},
     ): MiddlewareFn<TParameters, Promise<void>> => {

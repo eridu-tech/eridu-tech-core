@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, test, vi } from "vitest";
+import { beforeEach, describe, expect, test, vi } from "vite-plus/test";
 
 import { NoOpCacheAdapter } from "@/cache/implementations/adapters/no-op-cache-adapter/_module-exports.js";
 import { Cache } from "@/cache/implementations/derivables/_module-exports.js";
@@ -43,9 +43,7 @@ describe(
         test("Should remove the key after calling the wrapped function", async () => {
             const spy = vi.spyOn(cache, "removeMany");
             const withInvalidation = withInvalidationFactory(cacheResolver);
-            const innerFn = vi.fn((_id: string): Promise<void> =>
-                Promise.resolve(),
-            );
+            const innerFn = vi.fn((_id: string): Promise<void> => Promise.resolve());
 
             const wrapped = use(
                 innerFn,
@@ -65,9 +63,8 @@ describe(
         test("Should derive the key from multiple wrapped function arguments", async () => {
             const spy = vi.spyOn(cache, "removeMany");
             const withInvalidation = withInvalidationFactory(cacheResolver);
-            const innerFn = vi.fn(
-                (_userId: string, _postId: string): Promise<void> =>
-                    Promise.resolve(),
+            const innerFn = vi.fn((_userId: string, _postId: string): Promise<void> =>
+                Promise.resolve(),
             );
 
             const wrapped = use(
@@ -115,9 +112,7 @@ describe(
                 }),
             )();
 
-            expect(cacheResolver.use).toHaveBeenCalledExactlyOnceWith(
-                "secondary",
-            );
+            expect(cacheResolver.use).toHaveBeenCalledExactlyOnceWith("secondary");
             expect(spy).toHaveBeenCalledExactlyOnceWith("cache:key");
         });
     },

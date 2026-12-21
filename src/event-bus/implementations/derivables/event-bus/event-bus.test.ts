@@ -1,6 +1,6 @@
-import { EventEmitter } from "node:events";
+import { EventEmitter } from "eventemitter3";
 
-import { describe, test, beforeEach, expect, vi } from "vitest";
+import { describe, test, beforeEach, expect, vi } from "vite-plus/test";
 import { z } from "zod";
 
 import {
@@ -36,40 +36,26 @@ describe(
             test("Should reject with UnableToDispatchEventBusError when adapter dispatch fails", async () => {
                 const unexpectedError = new Error("Unexpected adapter error");
                 const adapter = new NoOpEventBusAdapter();
-                vi.spyOn(adapter, "dispatch").mockRejectedValue(
-                    unexpectedError,
-                );
+                vi.spyOn(adapter, "dispatch").mockRejectedValue(unexpectedError);
                 const eventBus = new EventBus({ adapter });
                 const token = eventToken("my-event");
 
                 const promise = eventBus.dispatch(token, {});
 
-                await expect(promise).rejects.toThrow(
-                    UnableToDispatchEventBusError,
-                );
-                await expect(promise).rejects.toHaveProperty(
-                    "cause",
-                    unexpectedError,
-                );
+                await expect(promise).rejects.toThrow(UnableToDispatchEventBusError);
+                await expect(promise).rejects.toHaveProperty("cause", unexpectedError);
             });
             test("Should reject with UnableToAddListenerEventBusError when adapter addListener fails", async () => {
                 const unexpectedError = new Error("Unexpected adapter error");
                 const adapter = new NoOpEventBusAdapter();
-                vi.spyOn(adapter, "addListener").mockRejectedValue(
-                    unexpectedError,
-                );
+                vi.spyOn(adapter, "addListener").mockRejectedValue(unexpectedError);
                 const eventBus = new EventBus({ adapter });
                 const token = eventToken("my-event");
 
                 const promise = eventBus.addListener(token, () => {});
 
-                await expect(promise).rejects.toThrow(
-                    UnableToAddListenerEventBusError,
-                );
-                await expect(promise).rejects.toHaveProperty(
-                    "cause",
-                    unexpectedError,
-                );
+                await expect(promise).rejects.toThrow(UnableToAddListenerEventBusError);
+                await expect(promise).rejects.toHaveProperty("cause", unexpectedError);
             });
         });
 
@@ -106,9 +92,9 @@ describe(
                     adapter: new MemoryEventBusAdapter({ eventEmitter }),
                 });
 
-                await expect(
-                    eventBus.dispatch(failingToken, { userId: "123" }),
-                ).rejects.toThrow(ValidationError);
+                await expect(eventBus.dispatch(failingToken, { userId: "123" })).rejects.toThrow(
+                    ValidationError,
+                );
             });
         });
     },

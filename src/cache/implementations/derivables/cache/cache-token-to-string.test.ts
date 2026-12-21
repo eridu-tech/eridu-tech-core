@@ -1,4 +1,4 @@
-import { describe, expect, test } from "vitest";
+import { describe, expect, test } from "vite-plus/test";
 import { z } from "zod";
 
 import { cacheToken } from "@/cache/contracts/_module-exports.js";
@@ -15,9 +15,7 @@ describe(
             expect(cacheTokenToString(cacheToken("myKey"))).toBe("myKey");
         });
         test("Should return the cacheKey when given a CacheToken with schema", () => {
-            expect(
-                cacheTokenToString(cacheToken("myKey", { schema: z.string() })),
-            ).toBe("myKey");
+            expect(cacheTokenToString(cacheToken("myKey", { schema: z.string() }))).toBe("myKey");
         });
     },
 );

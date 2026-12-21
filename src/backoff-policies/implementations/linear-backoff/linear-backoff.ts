@@ -4,16 +4,9 @@
 
 import { TO_MILLISECONDS } from "@/time-span/contracts/_module-exports.js";
 import { TimeSpan } from "@/time-span/implementations/_module-exports.js";
-import {
-    callInvocable,
-    isInvocable,
-    withJitter,
-} from "@/utilities/_module-exports.js";
+import { callInvocable, isInvocable, withJitter } from "@/utilities/_module-exports.js";
 
-import type {
-    BackoffPolicy,
-    DynamicBackoffPolicy,
-} from "@/backoff-policies/contracts/_module.js";
+import type { BackoffPolicy, DynamicBackoffPolicy } from "@/backoff-policies/contracts/_module.js";
 import type { ITimeSpan } from "@/time-span/contracts/_module-exports.js";
 
 /**
@@ -79,9 +72,7 @@ export function resolveLinearBackoffSettings(
         throw new TypeError("'minDelay' must be positive");
     }
     if (!(maxDelay[TO_MILLISECONDS]() >= minDelay[TO_MILLISECONDS]())) {
-        throw new TypeError(
-            "'maxDelay' must be greater than or equal to 'minDelay'",
-        );
+        throw new TypeError("'maxDelay' must be greater than or equal to 'minDelay'");
     }
     if (jitter !== null && !(jitter >= 0 && jitter <= 1)) {
         throw new TypeError("'jitter' must be between 0 and 1 or null");
@@ -115,10 +106,7 @@ export function linearBackoff(
         }
         const { maxDelay, minDelay, jitter, internalMathRandom } =
             resolveLinearBackoffSettings(settings);
-        const linear = Math.min(
-            maxDelay[TO_MILLISECONDS](),
-            minDelay[TO_MILLISECONDS]() * attempt,
-        );
+        const linear = Math.min(maxDelay[TO_MILLISECONDS](), minDelay[TO_MILLISECONDS]() * attempt);
         return TimeSpan.fromMilliseconds(
             withJitter({
                 jitter,

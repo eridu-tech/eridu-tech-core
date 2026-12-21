@@ -4,10 +4,7 @@
 
 import { resolveInvocable } from "@/utilities/_module-exports.js";
 
-import type {
-    AsyncPredicate,
-    IAsyncCollection,
-} from "@/collection/contracts/_module-exports.js";
+import type { AsyncPredicate, IAsyncCollection } from "@/collection/contracts/_module-exports.js";
 
 /**
  * @internal

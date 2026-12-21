@@ -6,7 +6,7 @@ import { createIsTimeSpanEqualityTester } from "@/test-utilities/functions/_modu
 import { TimeSpan } from "@/time-span/implementations/_module-exports.js";
 import { delay } from "@/utilities/_module-exports.js";
 
-import type { TestAPI, SuiteAPI, ExpectStatic, beforeEach } from "vitest";
+import type { TestAPI, SuiteAPI, ExpectStatic, beforeEach } from "vite-plus/test";
 
 import type {
     ILock,
@@ -60,9 +60,7 @@ export type LockFactorySerdeTestSuiteSettings = {
  * IMPORT_PATH: `"eridu-tech/lock/test-utilities"`
  * @group Utilities
  */
-export function lockFactorySerdeTestSuite(
-    settings: LockFactorySerdeTestSuiteSettings,
-): void {
+export function lockFactorySerdeTestSuite(settings: LockFactorySerdeTestSuiteSettings): void {
     const {
         expect,
         test,
@@ -82,8 +80,7 @@ export function lockFactorySerdeTestSuite(
 
     describe("ILockFactory Serde tests:", () => {
         beforeEach_(async () => {
-            const { lockFactory: lockFactory_, serde: serde_ } =
-                await createLockFactory();
+            const { lockFactory: lockFactory_, serde: serde_ } = await createLockFactory();
             lockFactory = lockFactory_;
             serde = serde_;
         });
@@ -94,9 +91,7 @@ export function lockFactorySerdeTestSuite(
             const lock = lockFactory.create(key, {
                 ttl,
             });
-            const deserializedLock = serde.deserialize<ILock>(
-                serde.serialize(lock),
-            );
+            const deserializedLock = serde.deserialize<ILock>(serde.serialize(lock));
             const result = await deserializedLock.getState();
 
             expect(result).toEqual({
@@ -113,9 +108,7 @@ export function lockFactorySerdeTestSuite(
             await lock.acquire();
             await delayWithBuffer(ttl);
 
-            const deserializedLock = serde.deserialize<ILock>(
-                serde.serialize(lock),
-            );
+            const deserializedLock = serde.deserialize<ILock>(serde.serialize(lock));
             const result = await deserializedLock.getState();
 
             expect(result).toEqual({
@@ -139,9 +132,7 @@ export function lockFactorySerdeTestSuite(
 
             await lock2.forceRelease();
 
-            const deserializedLock1 = serde.deserialize<ILock>(
-                serde.serialize(lock1),
-            );
+            const deserializedLock1 = serde.deserialize<ILock>(serde.serialize(lock1));
             const result = await deserializedLock1.getState();
 
             expect(result).toEqual({
@@ -166,9 +157,7 @@ export function lockFactorySerdeTestSuite(
             await lock1.release();
             await lock2.release();
 
-            const deserializedLock2 = serde.deserialize<ILock>(
-                serde.serialize(lock2),
-            );
+            const deserializedLock2 = serde.deserialize<ILock>(serde.serialize(lock2));
             const result = await deserializedLock2.getState();
 
             expect(result).toEqual({
@@ -183,9 +172,7 @@ export function lockFactorySerdeTestSuite(
             });
             await lock.acquire();
 
-            const deserializedLock = serde.deserialize<ILock>(
-                serde.serialize(lock),
-            );
+            const deserializedLock = serde.deserialize<ILock>(serde.serialize(lock));
             const state = await deserializedLock.getState();
 
             expect(state).toEqual({
@@ -194,9 +181,7 @@ export function lockFactorySerdeTestSuite(
             } satisfies ILockAcquiredState);
         });
         test("Should return ILockAcquiredState when is derserialized and key is unexpired", async () => {
-            expect.addEqualityTesters([
-                createIsTimeSpanEqualityTester(timeSpanEqualityBuffer),
-            ]);
+            expect.addEqualityTesters([createIsTimeSpanEqualityTester(timeSpanEqualityBuffer)]);
 
             const key = "a";
             const ttl = TimeSpan.fromMilliseconds(50);
@@ -205,9 +190,7 @@ export function lockFactorySerdeTestSuite(
             });
             await lock.acquire();
 
-            const deserializedLock = serde.deserialize<ILock>(
-                serde.serialize(lock),
-            );
+            const deserializedLock = serde.deserialize<ILock>(serde.serialize(lock));
             const state = await deserializedLock.getState();
 
             expect(state).toEqual({
@@ -226,9 +209,7 @@ export function lockFactorySerdeTestSuite(
             const lock2 = lockFactory.create(key, {
                 ttl,
             });
-            const deserializedLock2 = serde.deserialize<ILock>(
-                serde.serialize(lock2),
-            );
+            const deserializedLock2 = serde.deserialize<ILock>(serde.serialize(lock2));
             const state = await deserializedLock2.getState();
 
             expect(state).toEqual({

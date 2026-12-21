@@ -12,7 +12,7 @@ import {
     expect,
     test,
     vi,
-} from "vitest";
+} from "vite-plus/test";
 
 import { KyselyCacheAdapter } from "@/cache/implementations/adapters/kysely-cache-adapter/_module-exports.js";
 import { cacheAdapterTestSuite } from "@/cache/implementations/test-utilities/_module-exports.js";
@@ -153,10 +153,8 @@ describe(
                 expect(tables).toContainEqual(
                     expect.objectContaining<Partial<TableMetadata>>({
                         name: tableNames.cache,
-                        // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-argument
-                        columns: expect.arrayContaining<
-                            Partial<ColumnMetadata>
-                        >([
+                        // oxlint-disable-next-line @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-argument
+                        columns: expect.arrayContaining<Partial<ColumnMetadata>>([
                             expect.objectContaining<Partial<ColumnMetadata>>({
                                 name: "key",
                                 dataType: "varchar",
@@ -245,10 +243,7 @@ describe(
                     /* EMPTY */
                 }
 
-                const rows = await trxCtx.client
-                    .selectFrom("cache")
-                    .select("cache.key")
-                    .execute();
+                const rows = await trxCtx.client.selectFrom("cache").select("cache.key").execute();
 
                 expect(rows.length).toBe(0);
             });
@@ -260,10 +255,7 @@ describe(
                     },
                 });
 
-                const rows = await trxCtx.client
-                    .selectFrom("cache")
-                    .select("cache.key")
-                    .execute();
+                const rows = await trxCtx.client.selectFrom("cache").select("cache.key").execute();
 
                 expect(rows.length).toBe(2);
             });

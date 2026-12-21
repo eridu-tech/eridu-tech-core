@@ -32,18 +32,11 @@ function isAccessor(obj: object, key: PropertyKey): boolean {
  * IMPORT_PATH: `"eridu-tech/utilities"`
  * @group Utilities
  */
-export function keysOf(
-    obj: object,
-    excludeAccessors = false,
-): Array<PropertyKey> {
+export function keysOf(obj: object, excludeAccessors = false): Array<PropertyKey> {
     const keys = new Set<PropertyKey>();
     const visited = new Set<PropertyKey>();
     let current: object | null = obj;
-    while (
-        current !== null &&
-        current !== Object.prototype &&
-        current !== Function.prototype
-    ) {
+    while (current !== null && current !== Object.prototype && current !== Function.prototype) {
         for (const key of Reflect.ownKeys(current)) {
             if (key === "constructor" || visited.has(key)) {
                 continue;

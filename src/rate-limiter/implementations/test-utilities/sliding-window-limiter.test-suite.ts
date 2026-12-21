@@ -7,7 +7,7 @@ import { LIMITER_POLICIES } from "@/rate-limiter/contracts/_module-exports.js";
 import { TimeSpan } from "@/time-span/implementations/_module-exports.js";
 import { delay } from "@/utilities/_module-exports.js";
 
-import type { TestAPI, SuiteAPI, ExpectStatic, beforeEach } from "vitest";
+import type { TestAPI, SuiteAPI, ExpectStatic, beforeEach } from "vite-plus/test";
 
 import type { ConstantBackoffSettingsEnum } from "@/backoff-policies/implementations/_module-exports.js";
 import type {
@@ -89,13 +89,8 @@ export function slidingWindowLimiterTestSuite(
         async function delayUntilNextWindow(): Promise<void> {
             const windowSize = window.toMilliseconds();
             const now = Date.now();
-            const nextWindowStart =
-                Math.floor(now / windowSize) * windowSize + windowSize;
-            await delay(
-                TimeSpan.fromMilliseconds(nextWindowStart - now).addTimeSpan(
-                    delayBuffer,
-                ),
-            );
+            const nextWindowStart = Math.floor(now / windowSize) * windowSize + windowSize;
+            await delay(TimeSpan.fromMilliseconds(nextWindowStart - now).addTimeSpan(delayBuffer));
         }
 
         /**
@@ -404,6 +399,5 @@ export function slidingWindowLimiterTestSuite(
     });
 }
 
-slidingWindowLimiterTestSuite.rateLimiterPolicySettings =
-    rateLimiterPolicySettings;
+slidingWindowLimiterTestSuite.rateLimiterPolicySettings = rateLimiterPolicySettings;
 slidingWindowLimiterTestSuite.backoffPolicySettings = backoffPolicySettings;

@@ -45,11 +45,8 @@ export type WithCacheJitterSettings = {
  * IMPORT_PATH: `"eridu-tech/cache/plugins"`
  * @group Plugins
  */
-export function withCacheJitter(
-    settings: WithCacheJitterSettings = {},
-): PluginFn<ICacheAdapter> {
-    const { defaultJitter = 0.2, internalMathRandom = () => Math.random() } =
-        settings;
+export function withCacheJitter(settings: WithCacheJitterSettings = {}): PluginFn<ICacheAdapter> {
+    const { defaultJitter = 0.2, internalMathRandom = () => Math.random() } = settings;
     function ttlWithJitter(ttl: Date | null): Date | null {
         if (ttl === null) {
             return null;

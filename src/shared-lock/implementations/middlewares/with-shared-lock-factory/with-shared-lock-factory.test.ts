@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, test, vi } from "vitest";
+import { beforeEach, describe, expect, test, vi } from "vite-plus/test";
 
 import { use } from "@/middleware/implementations/_module-exports.js";
 import { NoOpSharedLockAdapter } from "@/shared-lock/implementations/adapters/no-op-shared-lock-adapter/_module-exports.js";
@@ -19,11 +19,10 @@ describe(
     "function: withSharedLockFactory",
     { tags: ["Memory", "Middlewares", "Implementations", "SharedLock"] },
     () => {
-        const sharedLockFactoryResolver =
-            new SharedLockFactoryResolver<"memory">({
-                adapters: { memory: new NoOpSharedLockAdapter() },
-                defaultAdapter: "memory",
-            });
+        const sharedLockFactoryResolver = new SharedLockFactoryResolver<"memory">({
+            adapters: { memory: new NoOpSharedLockAdapter() },
+            defaultAdapter: "memory",
+        });
         sharedLockFactoryResolver.init();
 
         beforeEach(() => {
@@ -35,9 +34,7 @@ describe(
             test("Should call SharedLockFactory.create method", async () => {
                 const spy = vi.spyOn(SharedLockFactory.prototype, "create");
 
-                const withSharedLock = withSharedLockFactory(
-                    sharedLockFactoryResolver,
-                );
+                const withSharedLock = withSharedLockFactory(sharedLockFactoryResolver);
 
                 async function fn(_value: string): Promise<void> {}
                 const argValue = "value";
@@ -62,9 +59,7 @@ describe(
             test("Should call SharedLock.run method", async () => {
                 const spy = vi.spyOn(SharedLock.prototype, "runWriterOrFail");
 
-                const withSharedLock = withSharedLockFactory(
-                    sharedLockFactoryResolver,
-                );
+                const withSharedLock = withSharedLockFactory(sharedLockFactoryResolver);
 
                 async function fn(_value: string): Promise<void> {}
                 const argValue = "value";
@@ -85,9 +80,7 @@ describe(
             test("Should call SharedLockFactory.create method", async () => {
                 const spy = vi.spyOn(SharedLockFactory.prototype, "create");
 
-                const withSharedLock = withSharedLockFactory(
-                    sharedLockFactoryResolver,
-                );
+                const withSharedLock = withSharedLockFactory(sharedLockFactoryResolver);
 
                 async function fn(_value: string): Promise<void> {}
                 const argValue = "value";
@@ -112,9 +105,7 @@ describe(
             test("Should call SharedLock.run method", async () => {
                 const spy = vi.spyOn(SharedLock.prototype, "runReaderOrFail");
 
-                const withSharedLock = withSharedLockFactory(
-                    sharedLockFactoryResolver,
-                );
+                const withSharedLock = withSharedLockFactory(sharedLockFactoryResolver);
 
                 async function fn(_value: string): Promise<void> {}
                 const argValue = "value";
@@ -134,14 +125,9 @@ describe(
         test("Should derive the key from multiple wrapped function arguments", async () => {
             const spy = vi.spyOn(SharedLockFactory.prototype, "create");
 
-            const withSharedLock = withSharedLockFactory(
-                sharedLockFactoryResolver,
-            );
+            const withSharedLock = withSharedLockFactory(sharedLockFactoryResolver);
 
-            async function fn(
-                _userId: string,
-                _postId: string,
-            ): Promise<void> {}
+            async function fn(_userId: string, _postId: string): Promise<void> {}
             await use(
                 fn,
                 withSharedLock({
@@ -151,15 +137,10 @@ describe(
                 }),
             )("u1", "p2");
 
-            expect(spy).toHaveBeenCalledWith(
-                "user:u1:post:p2",
-                expect.anything(),
-            );
+            expect(spy).toHaveBeenCalledWith("user:u1:post:p2", expect.anything());
         });
         test("Should pass through the wrapped function's arguments and return value", async () => {
-            const withSharedLock = withSharedLockFactory(
-                sharedLockFactoryResolver,
-            );
+            const withSharedLock = withSharedLockFactory(sharedLockFactoryResolver);
 
             function fn(a: string, b: string): Promise<string> {
                 return Promise.resolve(`${a}-${b}`);
@@ -179,9 +160,7 @@ describe(
         test("Should use the default adapter when use is not called", async () => {
             const spy = vi.spyOn(sharedLockFactoryResolver, "use");
 
-            const withSharedLock = withSharedLockFactory(
-                sharedLockFactoryResolver,
-            );
+            const withSharedLock = withSharedLockFactory(sharedLockFactoryResolver);
 
             async function fn(_value: string): Promise<void> {}
             await use(
@@ -198,9 +177,7 @@ describe(
         test("Should select the adapter passed to use", async () => {
             const spy = vi.spyOn(sharedLockFactoryResolver, "use");
 
-            const withSharedLock = withSharedLockFactory(
-                sharedLockFactoryResolver,
-            );
+            const withSharedLock = withSharedLockFactory(sharedLockFactoryResolver);
 
             async function fn(_value: string): Promise<void> {}
             await use(

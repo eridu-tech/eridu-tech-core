@@ -29,9 +29,7 @@ import type {
  *
  * @template TEnvConfig The environment config type.
  */
-export type EnvAccessorSettings<
-    TEnvConfig extends BaseEnvConfig = BaseEnvConfig,
-> = {
+export type EnvAccessorSettings<TEnvConfig extends BaseEnvConfig = BaseEnvConfig> = {
     /**
      * The schema used to validate and type the environment config.
      */
@@ -51,15 +49,10 @@ export type EnvAccessorSettings<
  * @template TEnvConfig The environment config type.
  * @group Implementations
  */
-export class EnvAccessor<
-    TEnvConfig extends BaseEnvConfig,
-> implements IEnvAccessor<TEnvConfig> {
+export class EnvAccessor<TEnvConfig extends BaseEnvConfig> implements IEnvAccessor<TEnvConfig> {
     #envConfig: TEnvConfig | null = null;
 
-    readonly #schema: StandardSchemaV1<
-        Partial<Record<string, string>>,
-        TEnvConfig
-    >;
+    readonly #schema: StandardSchemaV1<Partial<Record<string, string>>, TEnvConfig>;
 
     readonly #sources: OneOrMore<AsyncLazyable<RawEnvConfig>>;
 
@@ -75,14 +68,14 @@ export class EnvAccessor<
      * @returns Promise that resolves when initialization is complete.
      */
     async init(): Promise<void> {
-        const resolvedSource = resolveOneOrMore(this.#sources).map<
-            AsyncLazy<RawEnvConfig>
-        >((source) => {
-            if (isInvocable(source)) {
-                return source;
-            }
-            return () => source;
-        });
+        const resolvedSource = resolveOneOrMore(this.#sources).map<AsyncLazy<RawEnvConfig>>(
+            (source) => {
+                if (isInvocable(source)) {
+                    return source;
+                }
+                return () => source;
+            },
+        );
 
         let mergedRawConfig: RawEnvConfig = {};
         for (const source of resolvedSource) {
@@ -113,7 +106,7 @@ export class EnvAccessor<
         if (value === null) {
             return defaultValue;
         }
-        // eslint-disable-next-line @typescript-eslint/no-unsafe-return
+        // oxlint-disable-next-line @typescript-eslint/no-unsafe-return
         return value as any;
     }
 }

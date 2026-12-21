@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, test, vi } from "vitest";
+import { beforeEach, describe, expect, test, vi } from "vite-plus/test";
 
 import { enhanceFactory } from "@/middleware/implementations/enhance-factory/_module.js";
 import { useFactory } from "@/middleware/implementations/use-factory/_module.js";
@@ -28,10 +28,7 @@ describe(
 
         describe("method: getState", () => {
             test("Should return adapter result when adapter succeeds", async () => {
-                const enhanced = withPlugin(
-                    adapter,
-                    handleUnexpectedRateLimiterAdapterError(),
-                );
+                const enhanced = withPlugin(adapter, handleUnexpectedRateLimiterAdapterError());
 
                 await expect(enhanced.getState(key)).resolves.toMatchObject({
                     success: true,
@@ -39,102 +36,60 @@ describe(
                 });
             });
             test("Should throw UnableToGetStateRateLimiterError when adapter rejects", async () => {
-                vi.spyOn(adapter, "getState").mockRejectedValue(
-                    unexpectedError,
-                );
-                const enhanced = withPlugin(
-                    adapter,
-                    handleUnexpectedRateLimiterAdapterError(),
-                );
+                vi.spyOn(adapter, "getState").mockRejectedValue(unexpectedError);
+                const enhanced = withPlugin(adapter, handleUnexpectedRateLimiterAdapterError());
 
                 const promise = enhanced.getState(key);
 
-                await expect(promise).rejects.toThrow(
-                    UnableToGetStateRateLimiterError,
-                );
-                await expect(promise).rejects.toHaveProperty(
-                    "cause",
-                    unexpectedError,
-                );
+                await expect(promise).rejects.toThrow(UnableToGetStateRateLimiterError);
+                await expect(promise).rejects.toHaveProperty("cause", unexpectedError);
             });
             test("Should throw UnableToGetStateRateLimiterError when adapter throws synchronously", async () => {
                 vi.spyOn(adapter, "getState").mockImplementation(() => {
                     throw unexpectedError;
                 });
-                const enhanced = withPlugin(
-                    adapter,
-                    handleUnexpectedRateLimiterAdapterError(),
-                );
+                const enhanced = withPlugin(adapter, handleUnexpectedRateLimiterAdapterError());
 
                 const promise = enhanced.getState(key);
 
-                await expect(promise).rejects.toThrow(
-                    UnableToGetStateRateLimiterError,
-                );
-                await expect(promise).rejects.toHaveProperty(
-                    "cause",
-                    unexpectedError,
-                );
+                await expect(promise).rejects.toThrow(UnableToGetStateRateLimiterError);
+                await expect(promise).rejects.toHaveProperty("cause", unexpectedError);
             });
         });
 
         describe("method: updateState", () => {
             test("Should return adapter result when adapter succeeds", async () => {
-                const enhanced = withPlugin(
-                    adapter,
-                    handleUnexpectedRateLimiterAdapterError(),
-                );
+                const enhanced = withPlugin(adapter, handleUnexpectedRateLimiterAdapterError());
 
-                await expect(
-                    enhanced.updateState(key, limit),
-                ).resolves.toMatchObject({ success: true });
+                await expect(enhanced.updateState(key, limit)).resolves.toMatchObject({
+                    success: true,
+                });
             });
             test("Should throw UnableToUpdateStateRateLimiterError when adapter rejects", async () => {
-                vi.spyOn(adapter, "updateState").mockRejectedValue(
-                    unexpectedError,
-                );
-                const enhanced = withPlugin(
-                    adapter,
-                    handleUnexpectedRateLimiterAdapterError(),
-                );
+                vi.spyOn(adapter, "updateState").mockRejectedValue(unexpectedError);
+                const enhanced = withPlugin(adapter, handleUnexpectedRateLimiterAdapterError());
 
                 const promise = enhanced.updateState(key, limit);
 
-                await expect(promise).rejects.toThrow(
-                    UnableToUpdateStateRateLimiterError,
-                );
-                await expect(promise).rejects.toHaveProperty(
-                    "cause",
-                    unexpectedError,
-                );
+                await expect(promise).rejects.toThrow(UnableToUpdateStateRateLimiterError);
+                await expect(promise).rejects.toHaveProperty("cause", unexpectedError);
             });
         });
 
         describe("method: reset", () => {
             test("Should return adapter result when adapter succeeds", async () => {
-                const enhanced = withPlugin(
-                    adapter,
-                    handleUnexpectedRateLimiterAdapterError(),
-                );
+                const enhanced = withPlugin(adapter, handleUnexpectedRateLimiterAdapterError());
 
                 await expect(enhanced.reset(key)).resolves.toBeUndefined();
             });
             test("Should throw UnableToResetRateLimiterError when adapter rejects", async () => {
                 vi.spyOn(adapter, "reset").mockRejectedValue(unexpectedError);
-                const enhanced = withPlugin(
-                    adapter,
-                    handleUnexpectedRateLimiterAdapterError(),
-                );
+                const enhanced = withPlugin(adapter, handleUnexpectedRateLimiterAdapterError());
 
                 const promise = enhanced.reset(key);
 
-                await expect(promise).rejects.toThrow(
-                    UnableToResetRateLimiterError,
-                );
-                await expect(promise).rejects.toHaveProperty(
-                    "cause",
-                    unexpectedError,
-                );
+                await expect(promise).rejects.toThrow(UnableToResetRateLimiterError);
+                await expect(promise).rejects.toHaveProperty("cause", unexpectedError);
             });
         });
     },

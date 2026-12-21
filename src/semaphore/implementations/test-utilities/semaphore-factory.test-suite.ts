@@ -1,10 +1,10 @@
 /**
  * @module Semaphore
  */
-import { vi } from "vitest";
+import { vi } from "vite-plus/test";
 
 import {
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    // oxlint-disable-next-line @typescript-eslint/no-unused-vars
 
     LimitReachedSemaphoreError,
     FailedReleaseSemaphoreError,
@@ -20,7 +20,7 @@ import { TO_MILLISECONDS } from "@/time-span/contracts/_module-exports.js";
 import { TimeSpan } from "@/time-span/implementations/_module-exports.js";
 import { delay } from "@/utilities/_module-exports.js";
 
-import type { TestAPI, SuiteAPI, ExpectStatic, beforeEach } from "vitest";
+import type { TestAPI, SuiteAPI, ExpectStatic, beforeEach } from "vite-plus/test";
 
 import type {
     ISemaphoreFactory,
@@ -84,9 +84,7 @@ export type SemaphoreFactoryTestSuiteSettings = {
  * IMPORT_PATH: `"eridu-tech/semaphore/test-utilities"`
  * @group Utilities
  */
-export function semaphoreFactoryTestSuite(
-    settings: SemaphoreFactoryTestSuiteSettings,
-): void {
+export function semaphoreFactoryTestSuite(settings: SemaphoreFactoryTestSuiteSettings): void {
     const {
         expect,
         test,
@@ -105,8 +103,7 @@ export function semaphoreFactoryTestSuite(
     const RETURN_VALUE = "RETURN_VALUE";
     describe("ISemaphoreFactory tests:", () => {
         beforeEach_(async () => {
-            const { semaphoreFactory: semaphoreFactory_ } =
-                await createSemaphoreFactory();
+            const { semaphoreFactory: semaphoreFactory_ } = await createSemaphoreFactory();
             semaphoreFactory = semaphoreFactory_;
         });
 
@@ -426,9 +423,7 @@ export function semaphoreFactoryTestSuite(
                     return Promise.resolve(RETURN_VALUE);
                 });
 
-                await expect(result).rejects.toThrow(
-                    LimitReachedSemaphoreError,
-                );
+                await expect(result).rejects.toThrow(LimitReachedSemaphoreError);
             });
             test("Should throw LimitReachedSemaphoreError when slot is unexpired", async () => {
                 const key = "a";
@@ -444,9 +439,7 @@ export function semaphoreFactoryTestSuite(
                     return Promise.resolve(RETURN_VALUE);
                 });
 
-                await expect(result).rejects.toThrow(
-                    LimitReachedSemaphoreError,
-                );
+                await expect(result).rejects.toThrow(LimitReachedSemaphoreError);
             });
             test("Should throw LimitReachedSemaphoreError when slot is unexpireable", async () => {
                 const key = "a";
@@ -468,9 +461,7 @@ export function semaphoreFactoryTestSuite(
                         return Promise.resolve(RETURN_VALUE);
                     });
 
-                await expect(result).rejects.toThrow(
-                    LimitReachedSemaphoreError,
-                );
+                await expect(result).rejects.toThrow(LimitReachedSemaphoreError);
             });
             test("Should throw LimitReachedSemaphoreError when slot is unexpired", async () => {
                 const key = "a";
@@ -492,9 +483,7 @@ export function semaphoreFactoryTestSuite(
                         return Promise.resolve(RETURN_VALUE);
                     });
 
-                await expect(result).rejects.toThrow(
-                    LimitReachedSemaphoreError,
-                );
+                await expect(result).rejects.toThrow(LimitReachedSemaphoreError);
             });
         });
         describe("method: runStream", () => {
@@ -508,9 +497,7 @@ export function semaphoreFactoryTestSuite(
                 const limit = 1;
 
                 const result = await collectAsync(
-                    semaphoreFactory
-                        .create(key, { ttl, limit })
-                        .runStream(createStream(...VALUES)),
+                    semaphoreFactory.create(key, { ttl, limit }).runStream(createStream(...VALUES)),
                 );
 
                 expect(result).toEqual(VALUES);
@@ -556,9 +543,7 @@ export function semaphoreFactoryTestSuite(
 
                 const acquireOrFailSpy = vi.spyOn(semaphore, "acquireOrFail");
 
-                await collectAsync(
-                    semaphore.runStream(createStream(...VALUES)),
-                );
+                await collectAsync(semaphore.runStream(createStream(...VALUES)));
 
                 expect(acquireOrFailSpy).toHaveBeenCalledTimes(1);
             });
@@ -573,9 +558,7 @@ export function semaphoreFactoryTestSuite(
 
                 const releaseSpy = vi.spyOn(semaphore, "release");
 
-                await collectAsync(
-                    semaphore.runStream(createStream(...VALUES)),
-                );
+                await collectAsync(semaphore.runStream(createStream(...VALUES)));
 
                 expect(releaseSpy).toHaveBeenCalledTimes(1);
             });
@@ -591,9 +574,7 @@ export function semaphoreFactoryTestSuite(
                 const acquireOrFailSpy = vi.spyOn(semaphore, "acquireOrFail");
                 const releaseSpy = vi.spyOn(semaphore, "release");
 
-                await collectAsync(
-                    semaphore.runStream(createStream(...VALUES)),
-                );
+                await collectAsync(semaphore.runStream(createStream(...VALUES)));
 
                 expect(acquireOrFailSpy).toHaveBeenCalledBefore(releaseSpy);
             });
@@ -609,9 +590,7 @@ export function semaphoreFactoryTestSuite(
                 const releaseSpy = vi.spyOn(semaphore, "release");
                 const acquireOrFailSpy = vi.spyOn(semaphore, "acquireOrFail");
 
-                await collectAsync(
-                    semaphore.runStream(createStream(...VALUES)),
-                );
+                await collectAsync(semaphore.runStream(createStream(...VALUES)));
 
                 expect(releaseSpy).toHaveBeenCalledAfter(acquireOrFailSpy);
             });
@@ -626,9 +605,7 @@ export function semaphoreFactoryTestSuite(
 
                 const releaseSpy = vi.spyOn(semaphore, "release");
 
-                for await (const _value of semaphore.runStream(
-                    createStream(...VALUES),
-                )) {
+                for await (const _value of semaphore.runStream(createStream(...VALUES))) {
                     break;
                 }
 
@@ -699,9 +676,7 @@ export function semaphoreFactoryTestSuite(
                 });
                 const acquireOrFailSpy = vi.spyOn(semaphore, "acquireOrFail");
 
-                await collectAsync(
-                    semaphore.runStream(createStream(...VALUES)),
-                );
+                await collectAsync(semaphore.runStream(createStream(...VALUES)));
 
                 expect(acquireOrFailSpy).toHaveBeenCalledTimes(1);
             });
@@ -717,16 +692,12 @@ export function semaphoreFactoryTestSuite(
                 await semaphore.acquire();
 
                 const consume = async () => {
-                    for await (const _value of semaphore.runStream(
-                        createStream(...VALUES),
-                    )) {
+                    for await (const _value of semaphore.runStream(createStream(...VALUES))) {
                         // no slot is available
                     }
                 };
 
-                await expect(consume()).rejects.toThrow(
-                    LimitReachedSemaphoreError,
-                );
+                await expect(consume()).rejects.toThrow(LimitReachedSemaphoreError);
             });
             test("Should throw LimitReachedSemaphoreError when slot is unexpired", async () => {
                 const key = "a";
@@ -740,16 +711,12 @@ export function semaphoreFactoryTestSuite(
                 await semaphore.acquire();
 
                 const consume = async () => {
-                    for await (const _value of semaphore.runStream(
-                        createStream(...VALUES),
-                    )) {
+                    for await (const _value of semaphore.runStream(createStream(...VALUES))) {
                         // no slot is available
                     }
                 };
 
-                await expect(consume()).rejects.toThrow(
-                    LimitReachedSemaphoreError,
-                );
+                await expect(consume()).rejects.toThrow(LimitReachedSemaphoreError);
             });
             test("Should not yield values when slot is unexpireable and limit is reached", async () => {
                 const key = "a";
@@ -964,8 +931,7 @@ export function semaphoreFactoryTestSuite(
                 const result1 = await semaphore3.acquire();
                 expect(result1).toBe(false);
 
-                const state =
-                    (await semaphore3.getState()) as ISemaphoreLimitReachedState;
+                const state = (await semaphore3.getState()) as ISemaphoreLimitReachedState;
                 expect(state.limit).toBe(limit);
             });
         });
@@ -1040,9 +1006,7 @@ export function semaphoreFactoryTestSuite(
                 });
                 const result = semaphore3.acquireOrFail();
 
-                await expect(result).rejects.toThrow(
-                    LimitReachedSemaphoreError,
-                );
+                await expect(result).rejects.toThrow(LimitReachedSemaphoreError);
             });
             test("Should not throw error when one slot is expired", async () => {
                 const key = "a";
@@ -1160,12 +1124,9 @@ export function semaphoreFactoryTestSuite(
                     ttl,
                 });
                 const result1 = semaphore3.acquireOrFail();
-                await expect(result1).rejects.toThrow(
-                    LimitReachedSemaphoreError,
-                );
+                await expect(result1).rejects.toThrow(LimitReachedSemaphoreError);
 
-                const state =
-                    (await semaphore3.getState()) as ISemaphoreLimitReachedState;
+                const state = (await semaphore3.getState()) as ISemaphoreLimitReachedState;
                 expect(state.limit).toBe(limit);
             });
         });
@@ -1294,8 +1255,7 @@ export function semaphoreFactoryTestSuite(
                 const result1 = await semaphore5.acquire();
                 expect(result1).toBe(true);
 
-                const state =
-                    (await semaphore5.getState()) as ISemaphoreLimitReachedState;
+                const state = (await semaphore5.getState()) as ISemaphoreLimitReachedState;
                 expect(state.limit).toBe(newLimit);
 
                 const semaphore6 = semaphoreFactory.create(key, {
@@ -1357,9 +1317,7 @@ export function semaphoreFactoryTestSuite(
                     })
                     .releaseOrFail();
 
-                await expect(result).rejects.toThrow(
-                    FailedReleaseSemaphoreError,
-                );
+                await expect(result).rejects.toThrow(FailedReleaseSemaphoreError);
             });
             test("Should throw FailedReleaseSemaphoreError when slot doesnt exists", async () => {
                 const key = "a";
@@ -1381,9 +1339,7 @@ export function semaphoreFactoryTestSuite(
                     })
                     .releaseOrFail();
 
-                await expect(result).rejects.toThrow(
-                    FailedReleaseSemaphoreError,
-                );
+                await expect(result).rejects.toThrow(FailedReleaseSemaphoreError);
             });
             test("Should throw FailedReleaseSemaphoreError when slot is expired", async () => {
                 const key = "a";
@@ -1404,9 +1360,7 @@ export function semaphoreFactoryTestSuite(
                     })
                     .releaseOrFail();
 
-                await expect(result).rejects.toThrow(
-                    FailedReleaseSemaphoreError,
-                );
+                await expect(result).rejects.toThrow(FailedReleaseSemaphoreError);
             });
             test("Should throw FailedReleaseSemaphoreError when slot exists, is expired", async () => {
                 const key = "a";
@@ -1421,9 +1375,7 @@ export function semaphoreFactoryTestSuite(
                 await delayWithBuffer(ttl);
                 const result = semaphore.releaseOrFail();
 
-                await expect(result).rejects.toThrow(
-                    FailedReleaseSemaphoreError,
-                );
+                await expect(result).rejects.toThrow(FailedReleaseSemaphoreError);
             });
             test("Should not throw error when slot exists and is unexpired", async () => {
                 const key = "a";
@@ -1490,8 +1442,7 @@ export function semaphoreFactoryTestSuite(
                 const result1 = await semaphore5.acquire();
                 expect(result1).toBe(true);
 
-                const state =
-                    (await semaphore5.getState()) as ISemaphoreLimitReachedState;
+                const state = (await semaphore5.getState()) as ISemaphoreLimitReachedState;
                 expect(state.limit).toBe(newLimit);
 
                 const semaphore6 = semaphoreFactory.create(key, {
@@ -1675,8 +1626,7 @@ export function semaphoreFactoryTestSuite(
                 const result1 = await semaphore5.acquire();
                 expect(result1).toBe(true);
 
-                const state =
-                    (await semaphore5.getState()) as ISemaphoreLimitReachedState;
+                const state = (await semaphore5.getState()) as ISemaphoreLimitReachedState;
                 expect(state.limit).toBe(newLimit);
 
                 const semaphore6 = semaphoreFactory.create(key, {
@@ -1857,9 +1807,7 @@ export function semaphoreFactoryTestSuite(
                 });
                 const result = semaphore2.refreshOrFail();
 
-                await expect(result).rejects.toThrow(
-                    FailedRefreshSemaphoreError,
-                );
+                await expect(result).rejects.toThrow(FailedRefreshSemaphoreError);
             });
             test("Should throw FailedRefreshSemaphoreError when slot doesnt exists", async () => {
                 const key = "a";
@@ -1880,9 +1828,7 @@ export function semaphoreFactoryTestSuite(
                 });
                 const result = semaphore2.refreshOrFail();
 
-                await expect(result).rejects.toThrow(
-                    FailedRefreshSemaphoreError,
-                );
+                await expect(result).rejects.toThrow(FailedRefreshSemaphoreError);
             });
             test("Should throw FailedRefreshSemaphoreError when slot is expired", async () => {
                 const key = "a";
@@ -1898,9 +1844,7 @@ export function semaphoreFactoryTestSuite(
                 const newTtl = TimeSpan.fromMilliseconds(100);
                 const result = semaphore.refreshOrFail(newTtl);
 
-                await expect(result).rejects.toThrow(
-                    FailedRefreshSemaphoreError,
-                );
+                await expect(result).rejects.toThrow(FailedRefreshSemaphoreError);
             });
             test("Should throw FailedRefreshSemaphoreError when slot exists, is expired", async () => {
                 const key = "a";
@@ -1916,9 +1860,7 @@ export function semaphoreFactoryTestSuite(
                 const newTtl = TimeSpan.fromMilliseconds(100);
                 const result = semaphore.refreshOrFail(newTtl);
 
-                await expect(result).rejects.toThrow(
-                    FailedRefreshSemaphoreError,
-                );
+                await expect(result).rejects.toThrow(FailedRefreshSemaphoreError);
             });
             test("Should throw FailedRefreshSemaphoreError when slot exists and is unexpireable", async () => {
                 const key = "a";
@@ -1933,9 +1875,7 @@ export function semaphoreFactoryTestSuite(
                 const newTtl = TimeSpan.fromMilliseconds(100);
                 const result = semaphore.refreshOrFail(newTtl);
 
-                await expect(result).rejects.toThrow(
-                    FailedRefreshSemaphoreError,
-                );
+                await expect(result).rejects.toThrow(FailedRefreshSemaphoreError);
             });
             test("Should not throw error when slot exists and is unexpired", async () => {
                 const key = "a";
@@ -2070,9 +2010,7 @@ export function semaphoreFactoryTestSuite(
                 });
 
                 expect(semaphore.ttl).toBeInstanceOf(TimeSpan);
-                expect(semaphore.ttl?.[TO_MILLISECONDS]()).toBe(
-                    ttl.toMilliseconds(),
-                );
+                expect(semaphore.ttl?.[TO_MILLISECONDS]()).toBe(ttl.toMilliseconds());
             });
         });
         describe("method: getState", () => {
@@ -2220,9 +2158,7 @@ export function semaphoreFactoryTestSuite(
                 } satisfies ISemaphoreUnacquiredState);
             });
             test("Should return ISemaphoreAcquiredState when slot is unexpired", async () => {
-                expect.addEqualityTesters([
-                    createIsTimeSpanEqualityTester(timeSpanEqualityBuffer),
-                ]);
+                expect.addEqualityTesters([createIsTimeSpanEqualityTester(timeSpanEqualityBuffer)]);
 
                 const key = "a";
                 const limit = 3;

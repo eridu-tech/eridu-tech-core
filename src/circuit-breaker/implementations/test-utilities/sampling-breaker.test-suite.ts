@@ -10,7 +10,7 @@ import {
 import { TimeSpan } from "@/time-span/implementations/_module-exports.js";
 import { delay } from "@/utilities/_module-exports.js";
 
-import type { TestAPI, SuiteAPI, ExpectStatic, beforeEach } from "vitest";
+import type { TestAPI, SuiteAPI, ExpectStatic, beforeEach } from "vite-plus/test";
 
 import type { ConstantBackoffSettingsEnum } from "@/backoff-policies/implementations/_module-exports.js";
 import type {
@@ -99,9 +99,7 @@ const successThresholdCallCount = Math.ceil(
  * IMPORT_PATH: `"eridu-tech/circuit-breaker/test-utilities"`
  * @group TestUtilities
  */
-export function samplingBreakerTestSuite(
-    settings: SamplingBreakerTestSuiteSettings,
-): void {
+export function samplingBreakerTestSuite(settings: SamplingBreakerTestSuiteSettings): void {
     const {
         expect,
         test,
@@ -119,9 +117,7 @@ export function samplingBreakerTestSuite(
 
         const KEY = "a";
         async function delayWithBuffer(timeSpan: ITimeSpan): Promise<void> {
-            await delay(
-                TimeSpan.fromTimeSpan(timeSpan).addTimeSpan(delayBuffer),
-            );
+            await delay(TimeSpan.fromTimeSpan(timeSpan).addTimeSpan(delayBuffer));
         }
 
         async function trackFailures(count: number): Promise<void> {
@@ -143,9 +139,7 @@ export function samplingBreakerTestSuite(
 
         async function trackAboveFailureThreshold(): Promise<void> {
             await trackFailures(failureThresholdCallCount + 1);
-            await trackSuccesses(
-                minimumCallCount - failureThresholdCallCount - 1,
-            );
+            await trackSuccesses(minimumCallCount - failureThresholdCallCount - 1);
         }
 
         async function trackWithinSuccessThreshold(): Promise<void> {
@@ -155,9 +149,7 @@ export function samplingBreakerTestSuite(
 
         async function trackAboveSuccessThreshold(): Promise<void> {
             await trackSuccesses(successThresholdCallCount + 1);
-            await trackFailures(
-                minimumCallCount - successThresholdCallCount - 1,
-            );
+            await trackFailures(minimumCallCount - successThresholdCallCount - 1);
         }
 
         async function openCircuit(): Promise<void> {
@@ -474,15 +466,9 @@ export function samplingBreakerTestSuite(
 
                 await adapter.removeByPrefix("cache");
 
-                expect(await adapter.getState("cache/a")).toBe(
-                    CIRCUIT_BREAKER_STATE.CLOSED,
-                );
-                expect(await adapter.getState("cache/b")).toBe(
-                    CIRCUIT_BREAKER_STATE.CLOSED,
-                );
-                expect(await adapter.getState("c")).toBe(
-                    CIRCUIT_BREAKER_STATE.ISOLATED,
-                );
+                expect(await adapter.getState("cache/a")).toBe(CIRCUIT_BREAKER_STATE.CLOSED);
+                expect(await adapter.getState("cache/b")).toBe(CIRCUIT_BREAKER_STATE.CLOSED);
+                expect(await adapter.getState("c")).toBe(CIRCUIT_BREAKER_STATE.ISOLATED);
             });
             test("Should remove all keys when prefix is empty string", async () => {
                 await adapter.isolate("cache/a");
@@ -491,20 +477,13 @@ export function samplingBreakerTestSuite(
 
                 await adapter.removeByPrefix("");
 
-                expect(await adapter.getState("cache/a")).toBe(
-                    CIRCUIT_BREAKER_STATE.CLOSED,
-                );
-                expect(await adapter.getState("cache/b")).toBe(
-                    CIRCUIT_BREAKER_STATE.CLOSED,
-                );
-                expect(await adapter.getState("c")).toBe(
-                    CIRCUIT_BREAKER_STATE.CLOSED,
-                );
+                expect(await adapter.getState("cache/a")).toBe(CIRCUIT_BREAKER_STATE.CLOSED);
+                expect(await adapter.getState("cache/b")).toBe(CIRCUIT_BREAKER_STATE.CLOSED);
+                expect(await adapter.getState("c")).toBe(CIRCUIT_BREAKER_STATE.CLOSED);
             });
         });
     });
 }
 
-samplingBreakerTestSuite.circuitBreakerPolicySettings =
-    circuitBreakerPolicySettings;
+samplingBreakerTestSuite.circuitBreakerPolicySettings = circuitBreakerPolicySettings;
 samplingBreakerTestSuite.backoffPolicySettings = backoffPolicySettings;

@@ -4,9 +4,9 @@
 
 import { RateLimiterFactory } from "@/rate-limiter/implementations/derivables/rate-limiter-factory/_module.js";
 import {
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    // oxlint-disable-next-line @typescript-eslint/no-unused-vars
     UnregisteredAdapterError,
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    // oxlint-disable-next-line @typescript-eslint/no-unused-vars
     DefaultAdapterNotDefinedError,
 } from "@/utilities/_module-exports.js";
 
@@ -86,9 +86,7 @@ export class RateLimiterFactoryResolver<TAdapters extends string = string>
         }
     }
 
-    use(
-        adapterName: TAdapters | undefined = this.#settings.defaultAdapter,
-    ): IRateLimiterFactory {
+    use(adapterName: TAdapters | undefined = this.#settings.defaultAdapter): IRateLimiterFactory {
         if (adapterName === undefined) {
             throw DefaultAdapterNotDefinedError.create(
                 RateLimiterFactoryResolver.name,
@@ -105,10 +103,7 @@ export class RateLimiterFactoryResolver<TAdapters extends string = string>
         return factory;
     }
 
-    create(
-        key: string,
-        settings: RateLimiterFactoryCreateSettings,
-    ): IRateLimiter {
+    create(key: string, settings: RateLimiterFactoryCreateSettings): IRateLimiter {
         return this.use().create(key, settings);
     }
 

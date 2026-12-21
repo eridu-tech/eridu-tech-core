@@ -25,10 +25,7 @@ export type SerializedFileSize = {
  * @group Implementations
  */
 export class FileSize implements IFileSize, IComparable<IFileSize> {
-    static readonly serdeTransformer: ISerdeTransformer<
-        FileSize,
-        SerializedFileSize
-    > = {
+    static readonly serdeTransformer: ISerdeTransformer<FileSize, SerializedFileSize> = {
         name: "eridu-tech/FileSize",
         isApplicable: (value): value is FileSize => {
             return value instanceof FileSize;

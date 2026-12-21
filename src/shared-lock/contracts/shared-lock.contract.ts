@@ -5,7 +5,7 @@
 import type { ISharedLockState } from "@/shared-lock/contracts/_module-exports.js";
 import type { ITimeSpan } from "@/time-span/contracts/_module-exports.js";
 import type { TimeSpan } from "@/time-span/implementations/_module-exports.js";
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
+// oxlint-disable-next-line @typescript-eslint/no-unused-vars
 import type { AsyncLazy, Invocable } from "@/utilities/_module-exports.js";
 
 /**
@@ -21,9 +21,7 @@ export type IReaderSemaphore = {
      * @throws {UnableToAcquireReaderSemaphoreError} If the shared-lock adapter fails with an unexpected error while acquiring a reader slot
      * @throws {UnableToReleaseReaderSemaphoreError} If the shared-lock adapter fails with an unexpected error while releasing the reader slot after the function completes
      */
-    runReaderOrFail<TValue = void>(
-        asyncInvocable: AsyncLazy<TValue>,
-    ): Promise<TValue>;
+    runReaderOrFail<TValue = void>(asyncInvocable: AsyncLazy<TValue>): Promise<TValue>;
 
     /**
      * The `runReaderStream` method wraps an async iterable with the `acquireReaderOrFail` and `releaseReader` methods.
@@ -36,9 +34,7 @@ export type IReaderSemaphore = {
      * @throws {UnableToAcquireReaderSemaphoreError} If the shared-lock adapter fails with an unexpected error while acquiring a reader slot
      * @throws {UnableToReleaseReaderSemaphoreError} If the shared-lock adapter fails with an unexpected error while releasing the reader slot
      */
-    runReaderStream<TValue>(
-        stream: AsyncIterable<TValue>,
-    ): ReadableStream<TValue>;
+    runReaderStream<TValue>(stream: AsyncIterable<TValue>): ReadableStream<TValue>;
 
     /**
      * The `acquireReader` method acquires a reader slot only if the slot limit is not reached.
@@ -103,9 +99,7 @@ export type IWriterLock = {
      * @throws {UnableToAcquireWriterLockError} If the shared-lock adapter fails with an unexpected error while acquiring a writer lock
      * @throws {UnableToReleaseWriterLockError} If the shared-lock adapter fails with an unexpected error while releasing the writer lock after the function completes
      */
-    runWriterOrFail<TValue = void>(
-        asyncInvocable: AsyncLazy<TValue>,
-    ): Promise<TValue>;
+    runWriterOrFail<TValue = void>(asyncInvocable: AsyncLazy<TValue>): Promise<TValue>;
 
     /**
      * The `runWriterStream` method wraps an async iterable with the `acquireWriterOrFail` and `releaseWriter` methods.
@@ -118,9 +112,7 @@ export type IWriterLock = {
      * @throws {UnableToAcquireWriterLockError} If the shared-lock adapter fails with an unexpected error while acquiring a writer lock
      * @throws {UnableToReleaseWriterLockError} If the shared-lock adapter fails with an unexpected error while releasing the writer lock
      */
-    runWriterStream<TValue>(
-        stream: AsyncIterable<TValue>,
-    ): ReadableStream<TValue>;
+    runWriterStream<TValue>(stream: AsyncIterable<TValue>): ReadableStream<TValue>;
 
     /**
      * The `acquireWriter` method acquires a lock only if the key is not already acquired by different owner.

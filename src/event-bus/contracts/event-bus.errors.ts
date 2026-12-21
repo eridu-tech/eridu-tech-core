@@ -12,10 +12,7 @@ import type { InferInstance } from "@/utilities/_module-exports.js";
  * @group Errors
  */
 export class UnableToDispatchEventBusError extends Error {
-    static create(
-        eventName: string,
-        cause?: unknown,
-    ): UnableToDispatchEventBusError {
+    static create(eventName: string, cause?: unknown): UnableToDispatchEventBusError {
         return new UnableToDispatchEventBusError(
             eventName,
             `Unable to dispatch event "${eventName}"`,
@@ -46,10 +43,7 @@ export class UnableToDispatchEventBusError extends Error {
  * @group Errors
  */
 export class UnableToAddListenerEventBusError extends Error {
-    static create(
-        eventName: string,
-        cause?: unknown,
-    ): UnableToAddListenerEventBusError {
+    static create(eventName: string, cause?: unknown): UnableToAddListenerEventBusError {
         return new UnableToAddListenerEventBusError(
             eventName,
             `Unable to add listener for event "${eventName}"`,
@@ -80,10 +74,7 @@ export class UnableToAddListenerEventBusError extends Error {
  * @group Errors
  */
 export class UnableToRemoveListenerEventBusError extends Error {
-    static create(
-        eventName: string,
-        cause?: unknown,
-    ): UnableToRemoveListenerEventBusError {
+    static create(eventName: string, cause?: unknown): UnableToRemoveListenerEventBusError {
         return new UnableToRemoveListenerEventBusError(
             eventName,
             `Unable to remove listener for event "${eventName}"`,

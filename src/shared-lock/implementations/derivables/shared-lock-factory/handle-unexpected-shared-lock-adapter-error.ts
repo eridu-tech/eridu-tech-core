@@ -38,95 +38,48 @@ import type { ISharedLockAdapter } from "@/shared-lock/contracts/_module-exports
  */
 export function handleUnexpectedSharedLockAdapterError(): PluginFn<ISharedLockAdapter> {
     return ({ enhance, instance }) => {
-        enhance(
-            instance,
-            "acquireWriter",
-            async ({ args: [key, lockId], next }) => {
-                try {
-                    return await next();
-                } catch (cause) {
-                    throw UnableToAcquireWriterLockError.create(
-                        key,
-                        lockId,
-                        cause,
-                    );
-                }
-            },
-        );
-        enhance(
-            instance,
-            "releaseWriter",
-            async ({ args: [key, lockId], next }) => {
-                try {
-                    return await next();
-                } catch (cause) {
-                    throw UnableToReleaseWriterLockError.create(
-                        key,
-                        lockId,
-                        cause,
-                    );
-                }
-            },
-        );
-        enhance(
-            instance,
-            "refreshWriter",
-            async ({ args: [key, lockId], next }) => {
-                try {
-                    return await next();
-                } catch (cause) {
-                    throw UnableToRefreshWriterLockError.create(
-                        key,
-                        lockId,
-                        cause,
-                    );
-                }
-            },
-        );
-        enhance(
-            instance,
-            "acquireReader",
-            async ({ args: [settings], next }) => {
-                try {
-                    return await next();
-                } catch (cause) {
-                    throw UnableToAcquireReaderSemaphoreError.create(
-                        settings.key,
-                        cause,
-                    );
-                }
-            },
-        );
-        enhance(
-            instance,
-            "releaseReader",
-            async ({ args: [key, slotId], next }) => {
-                try {
-                    return await next();
-                } catch (cause) {
-                    throw UnableToReleaseReaderSemaphoreError.create(
-                        key,
-                        slotId,
-                        cause,
-                    );
-                }
-            },
-        );
-        enhance(
-            instance,
-            "refreshReader",
-            async ({ args: [key, slotId], next }) => {
-                try {
-                    return await next();
-                } catch (cause) {
-                    throw UnableToRefreshReaderSemaphoreError.create(
-                        key,
-                        slotId,
-                        cause,
-                    );
-                }
-            },
-        );
+        enhance(instance, "acquireWriter", async ({ args: [key, lockId], next }) => {
+            try {
+                return await next();
+            } catch (cause) {
+                throw UnableToAcquireWriterLockError.create(key, lockId, cause);
+            }
+        });
+        enhance(instance, "releaseWriter", async ({ args: [key, lockId], next }) => {
+            try {
+                return await next();
+            } catch (cause) {
+                throw UnableToReleaseWriterLockError.create(key, lockId, cause);
+            }
+        });
+        enhance(instance, "refreshWriter", async ({ args: [key, lockId], next }) => {
+            try {
+                return await next();
+            } catch (cause) {
+                throw UnableToRefreshWriterLockError.create(key, lockId, cause);
+            }
+        });
+        enhance(instance, "acquireReader", async ({ args: [settings], next }) => {
+            try {
+                return await next();
+            } catch (cause) {
+                throw UnableToAcquireReaderSemaphoreError.create(settings.key, cause);
+            }
+        });
+        enhance(instance, "releaseReader", async ({ args: [key, slotId], next }) => {
+            try {
+                return await next();
+            } catch (cause) {
+                throw UnableToReleaseReaderSemaphoreError.create(key, slotId, cause);
+            }
+        });
+        enhance(instance, "refreshReader", async ({ args: [key, slotId], next }) => {
+            try {
+                return await next();
+            } catch (cause) {
+                throw UnableToRefreshReaderSemaphoreError.create(key, slotId, cause);
+            }
+        });
         enhance(instance, "forceRelease", async ({ args: [key], next }) => {
             try {
                 return await next();

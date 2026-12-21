@@ -1,4 +1,4 @@
-import { describe, expect, test, vi } from "vitest";
+import { describe, expect, test, vi } from "vite-plus/test";
 import { z } from "zod";
 
 import { cacheToken } from "@/cache/contracts/_module-exports.js";
@@ -23,25 +23,21 @@ describe(
             const schema = z.string().transform((value) => value.toUpperCase());
             const validateSpy = vi.spyOn(schema["~standard"], "validate");
 
-            expect(
-                validateCacheToken(cacheToken("myKey", { schema }), "value"),
-            ).toBe("VALUE");
+            expect(validateCacheToken(cacheToken("myKey", { schema }), "value")).toBe("VALUE");
             expect(validateSpy).toHaveBeenCalledExactlyOnceWith("value");
         });
         test("Should throw ValidationError when the schema rejects the value", () => {
             const schema = z.string().min(5);
 
-            expect(() =>
-                validateCacheToken(cacheToken("myKey", { schema }), "abc"),
-            ).toThrow(ValidationError);
+            expect(() => validateCacheToken(cacheToken("myKey", { schema }), "abc")).toThrow(
+                ValidationError,
+            );
         });
         test("Should return null without validating when the value is null", () => {
             const schema = z.string().nullable();
             const validateSpy = vi.spyOn(schema["~standard"], "validate");
 
-            expect(
-                validateCacheToken(cacheToken("myKey", { schema }), null),
-            ).toBeNull();
+            expect(validateCacheToken(cacheToken("myKey", { schema }), null)).toBeNull();
             expect(validateSpy).not.toHaveBeenCalled();
         });
     },

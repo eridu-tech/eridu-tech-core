@@ -1,4 +1,4 @@
-import { describe, expect, test } from "vitest";
+import { describe, expect, test } from "vite-plus/test";
 
 import {
     HttpError,
@@ -16,24 +16,20 @@ describe(
         test("Should return the downstream response", async () => {
             const response = new Response("ok");
 
-            const result = await handleErrors()(
-                new Request("https://example.com/users"),
-                () => Promise.resolve(response),
+            const result = await handleErrors()(new Request("https://example.com/users"), () =>
+                Promise.resolve(response),
             );
 
             expect(result).toBe(response);
         });
 
         test("Should convert an HttpError into a JSON response", async () => {
-            const result = await handleErrors()(
-                new Request("https://example.com/users"),
-                () => {
-                    throw HttpError.create({
-                        status: "409",
-                        message: "Conflict",
-                    });
-                },
-            );
+            const result = await handleErrors()(new Request("https://example.com/users"), () => {
+                throw HttpError.create({
+                    status: "409",
+                    message: "Conflict",
+                });
+            });
 
             expect(result.status).toBe(409);
             await expect(result.json()).resolves.toMatchObject({
@@ -43,12 +39,9 @@ describe(
         });
 
         test("Should convert a ValidationError into a 400 response", async () => {
-            const result = await handleErrors()(
-                new Request("https://example.com/users"),
-                () => {
-                    throw ValidationError.create([{ message: "Too small" }]);
-                },
-            );
+            const result = await handleErrors()(new Request("https://example.com/users"), () => {
+                throw ValidationError.create([{ message: "Too small" }]);
+            });
 
             expect(result.status).toBe(400);
             await expect(result.json()).resolves.toMatchObject({
@@ -57,12 +50,9 @@ describe(
         });
 
         test("Should convert a IndexOutOfBoundFileHttpError into a 400 response", async () => {
-            const result = await handleErrors()(
-                new Request("https://example.com/users"),
-                () => {
-                    throw IndexOutOfBoundFileHttpError.create("docs", 5);
-                },
-            );
+            const result = await handleErrors()(new Request("https://example.com/users"), () => {
+                throw IndexOutOfBoundFileHttpError.create("docs", 5);
+            });
 
             expect(result.status).toBe(400);
             await expect(result.json()).resolves.toMatchObject({
@@ -72,12 +62,9 @@ describe(
         });
 
         test("Should convert a NotFoundFileHttpError into a 400 response", async () => {
-            const result = await handleErrors()(
-                new Request("https://example.com/users"),
-                () => {
-                    throw NotFoundFileHttpError.create("docs");
-                },
-            );
+            const result = await handleErrors()(new Request("https://example.com/users"), () => {
+                throw NotFoundFileHttpError.create("docs");
+            });
 
             expect(result.status).toBe(400);
             await expect(result.json()).resolves.toMatchObject({
@@ -87,12 +74,9 @@ describe(
         });
 
         test("Should convert a ValidationFileHttpError into a 400 response with details", async () => {
-            const result = await handleErrors()(
-                new Request("https://example.com/users"),
-                () => {
-                    throw ValidationFileHttpError.create({ docs: "Too large" });
-                },
-            );
+            const result = await handleErrors()(new Request("https://example.com/users"), () => {
+                throw ValidationFileHttpError.create({ docs: "Too large" });
+            });
 
             expect(result.status).toBe(400);
             await expect(result.json()).resolves.toMatchObject({
@@ -103,17 +87,12 @@ describe(
         });
 
         test("Should convert unknown errors into a 500 response", async () => {
-            const result = await handleErrors()(
-                new Request("https://example.com/users"),
-                () => {
-                    throw new Error("boom");
-                },
-            );
+            const result = await handleErrors()(new Request("https://example.com/users"), () => {
+                throw new Error("boom");
+            });
 
             expect(result.status).toBe(500);
-            await expect(result.text()).resolves.toBe(
-                "Unexpected error occurred",
-            );
+            await expect(result.text()).resolves.toBe("Unexpected error occurred");
         });
     },
 );

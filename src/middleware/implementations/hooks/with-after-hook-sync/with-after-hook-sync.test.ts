@@ -1,4 +1,4 @@
-import { describe, expect, test, vi } from "vitest";
+import { describe, expect, test, vi } from "vite-plus/test";
 
 import { use } from "@/middleware/implementations/_module-exports.js";
 import { withAfterHookSync } from "@/middleware/implementations/hooks/with-after-hook-sync/with-after-hook-sync.js";
@@ -29,18 +29,14 @@ describe(
                 withAfterHookSync<[string], string>(hook),
             );
             fn("world");
-            expect(hook).toHaveBeenCalledExactlyOnceWith(
-                ["world"],
-                "Hello world",
-            );
+            expect(hook).toHaveBeenCalledExactlyOnceWith(["world"], "Hello world");
         });
 
         test("Should replace the result when the hook returns a value", () => {
             const fn = use(
                 (name: string): string => `Hello ${name}`,
                 withAfterHookSync<[string], string>(
-                    ([name]: [string], result: string): string =>
-                        `${result} (${name})`,
+                    ([name]: [string], result: string): string => `${result} (${name})`,
                 ),
             );
             expect(fn("world")).toBe("Hello world (world)");
@@ -67,9 +63,7 @@ describe(
         });
 
         test("Should accept an invocable object as hook", () => {
-            const invoke = vi.fn((_args: [string], result: string): string =>
-                result.toUpperCase(),
-            );
+            const invoke = vi.fn((_args: [string], result: string): string => result.toUpperCase());
             const fn = use(
                 (name: string): string => name,
                 withAfterHookSync<[string], string>({ invoke }),
@@ -149,8 +143,7 @@ describe(
         test("Should pass the returned promise to the hook when the wrapped function is async", async () => {
             let captured: Promise<string> | undefined = undefined;
             const fn = use(
-                (name: string): Promise<string> =>
-                    Promise.resolve(`Hello ${name}`),
+                (name: string): Promise<string> => Promise.resolve(`Hello ${name}`),
                 withAfterHookSync<[string], Promise<string>>(
                     (_args: [string], result: Promise<string>) => {
                         captured = result;

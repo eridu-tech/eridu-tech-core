@@ -21,11 +21,7 @@ import type { InvocableFn } from "@/utilities/_module-exports.js";
 /**
  * @internal
  */
-export type RunStreamWithRequiredPropagationSettings<
-    TValue,
-    TClient,
-    TTransactionClient,
-> = {
+export type RunStreamWithRequiredPropagationSettings<TValue, TClient, TTransactionClient> = {
     iterable: AsyncIterable<TValue>;
     transactionConnection: Pick<
         ITransactionConnection<TClient, TTransactionClient>,
@@ -49,6 +45,7 @@ export class RunStreamWithRequiredPropagation<
     TTransactionClient,
     TValue,
 > implements AsyncIterable<TValue> {
+    // oxlint-disable-next-line no-unused-private-class-members -- Oxlint does not detect reads through yield*.
     readonly #iterable: AsyncIterable<TValue>;
     readonly #hooks: Pick<TransactionSettings, "afterStart" | "beforeStart">;
     readonly #transactionConnection: Pick<
@@ -64,11 +61,7 @@ export class RunStreamWithRequiredPropagation<
     >;
 
     constructor(
-        settings: RunStreamWithRequiredPropagationSettings<
-            TValue,
-            TClient,
-            TTransactionClient
-        >,
+        settings: RunStreamWithRequiredPropagationSettings<TValue, TClient, TTransactionClient>,
     ) {
         const {
             iterable,

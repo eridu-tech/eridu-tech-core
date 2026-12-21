@@ -8,7 +8,7 @@ import type {
     Invocable,
     InvocableFn,
     Lazyable,
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    // oxlint-disable-next-line @typescript-eslint/no-unused-vars
     ValidationError,
 } from "@/utilities/_module-exports.js";
 
@@ -171,10 +171,7 @@ export type ContextEntry = [token: ContextToken, value: unknown];
  * IMPORT_PATH: `"eridu-tech/execution-context/contracts"`
  * @group Contracts
  */
-export type ContainsPredicate<TValue> = Invocable<
-    [value: NoInfer<TValue>],
-    boolean
->;
+export type ContainsPredicate<TValue> = Invocable<[value: NoInfer<TValue>], boolean>;
 
 /**
  * Read-only view of execution context values.
@@ -220,10 +217,7 @@ export type IReadableContext = Iterable<ContextEntry> & {
      *
      * @throws {ValidationError} When the schema rejects the value.
      */
-    getOr<TValue>(
-        token: ContextToken<TValue>,
-        defaultValue: Lazyable<TValue>,
-    ): TValue;
+    getOr<TValue>(token: ContextToken<TValue>, defaultValue: Lazyable<TValue>): TValue;
 
     /**
      * Gets the value for `token`, throwing when missing.
@@ -281,10 +275,7 @@ export type IWritableContext = {
      *
      * @throws {ValidationError} When the schema rejects the value.
      */
-    putIncrement(
-        token: ContextToken<number>,
-        settings?: PutIncrementSettings,
-    ): void;
+    putIncrement(token: ContextToken<number>, settings?: PutIncrementSettings): void;
 
     /**
      * Decrements a numeric value, initializing it with `initialValue` (default `0`)
@@ -292,20 +283,14 @@ export type IWritableContext = {
      *
      * @throws {ValidationError} When the schema rejects the value.
      */
-    putDecrement(
-        token: ContextToken<number>,
-        settings?: PutDecrementSettings,
-    ): void;
+    putDecrement(token: ContextToken<number>, settings?: PutDecrementSettings): void;
 
     /**
      * Pushes values onto an array value, creating it when missing.
      *
      * @throws {ValidationError} When the schema rejects the value.
      */
-    putPush<TValue>(
-        token: ContextToken<Array<TValue>>,
-        ...values: Array<NoInfer<TValue>>
-    ): void;
+    putPush<TValue>(token: ContextToken<Array<TValue>>, ...values: Array<NoInfer<TValue>>): void;
 
     /**
      * Sets `value` only if `token` already exists.
@@ -319,30 +304,21 @@ export type IWritableContext = {
      *
      * @throws {ValidationError} When the schema rejects the value.
      */
-    updateIncrement(
-        token: ContextToken<number>,
-        settings?: IncrementSettings,
-    ): void;
+    updateIncrement(token: ContextToken<number>, settings?: IncrementSettings): void;
 
     /**
      * Decrements a numeric value if it exists. Respects `min`.
      *
      * @throws {ValidationError} When the schema rejects the value.
      */
-    updateDecrement(
-        token: ContextToken<number>,
-        settings?: DecrementSettings,
-    ): void;
+    updateDecrement(token: ContextToken<number>, settings?: DecrementSettings): void;
 
     /**
      * Pushes values onto an existing array value.
      *
      * @throws {ValidationError} When the schema rejects the value.
      */
-    updatePush<TValue>(
-        token: ContextToken<Array<TValue>>,
-        ...values: Array<NoInfer<TValue>>
-    ): void;
+    updatePush<TValue>(token: ContextToken<Array<TValue>>, ...values: Array<NoInfer<TValue>>): void;
 
     /**
      * Removes the value for `token`.
@@ -357,10 +333,7 @@ export type IWritableContext = {
     /**
      * Runs `invocables` with the current context when `condition` is true.
      */
-    when(
-        condition: Lazyable<boolean>,
-        ...invocables: Array<WhenInvocable>
-    ): void;
+    when(condition: Lazyable<boolean>, ...invocables: Array<WhenInvocable>): void;
 };
 
 /**

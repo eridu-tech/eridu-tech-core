@@ -20,12 +20,9 @@ import type { MongodbTransactionAdapterSettings } from "@/transaction-context/im
  * IMPORT_PATH: `"eridu-tech/transaction-context/mongodb-transaction-adapter"`
  * @group Implementations
  */
-export type MongodbTransactionProviderSettings =
-    EnhancerSetting<MongodbTransactionAdapter> &
-        ToTokenDeps<
-            Pick<MongodbTransactionAdapterSettings, "client" | "database">
-        > &
-        Omit<MongodbTransactionAdapterSettings, "client" | "database">;
+export type MongodbTransactionProviderSettings = EnhancerSetting<MongodbTransactionAdapter> &
+    ToTokenDeps<Pick<MongodbTransactionAdapterSettings, "client" | "database">> &
+    Omit<MongodbTransactionAdapterSettings, "client" | "database">;
 
 /**
  * The tokens exposed by {@link mongodbTransactionProvider}.

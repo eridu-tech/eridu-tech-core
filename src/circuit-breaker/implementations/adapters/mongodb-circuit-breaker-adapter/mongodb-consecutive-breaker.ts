@@ -56,10 +56,7 @@ export class MongodbConsecutiveBreaker implements ICircuitBreakerAdapter {
     readonly #circuitBreakerPolicy: Required<ConsecutiveBreakerSettingsEnum>;
     readonly #backoffPolicy: Required<SerializedBackoffSettingsEnum>;
     readonly #collection: Collection<MongodbCircuitBreakerEntryDocument>;
-    readonly #trxCtx: Pick<
-        ITransactionConnection<Db, ClientSession>,
-        "transaction"
-    >;
+    readonly #trxCtx: Pick<ITransactionConnection<Db, ClientSession>, "transaction">;
 
     constructor(
         circuitBreakerPolicy: Required<ConsecutiveBreakerSettingsEnum>,
@@ -74,8 +71,7 @@ export class MongodbConsecutiveBreaker implements ICircuitBreakerAdapter {
     }
 
     #getUpdateStatePipeline(key: string, randomValue: number): Array<Document> {
-        const { failureThreshold, successThreshold } =
-            this.#circuitBreakerPolicy;
+        const { failureThreshold, successThreshold } = this.#circuitBreakerPolicy;
         return [
             ...resolveStoredStateStages({
                 key,
@@ -98,10 +94,7 @@ export class MongodbConsecutiveBreaker implements ICircuitBreakerAdapter {
                         {
                             $cond: [
                                 {
-                                    $gte: [
-                                        "$__state.metrics.successCount",
-                                        successThreshold,
-                                    ],
+                                    $gte: ["$__state.metrics.successCount", successThreshold],
                                 },
                                 resolveClosedState(this.#initialMetrics),
                                 "$__state",
@@ -157,10 +150,7 @@ export class MongodbConsecutiveBreaker implements ICircuitBreakerAdapter {
             { key },
             { session: this.#trxCtx.transaction ?? undefined },
         );
-        if (
-            document === null ||
-            document.data.type !== MongodbConsecutiveBreaker.#POLICY
-        ) {
+        if (document === null || document.data.type !== MongodbConsecutiveBreaker.#POLICY) {
             return CIRCUIT_BREAKER_STATE.CLOSED;
         }
         return document.data.state.type;
@@ -211,25 +201,17 @@ export class MongodbConsecutiveBreaker implements ICircuitBreakerAdapter {
     }
 
     async trackFailure(key: string): Promise<void> {
-        await this.#collection.updateOne(
-            { key },
-            this.#getTrackPipeline(key, false),
-            {
-                upsert: true,
-                session: this.#trxCtx.transaction ?? undefined,
-            },
-        );
+        await this.#collection.updateOne({ key }, this.#getTrackPipeline(key, false), {
+            upsert: true,
+            session: this.#trxCtx.transaction ?? undefined,
+        });
     }
 
     async trackSuccess(key: string): Promise<void> {
-        await this.#collection.updateOne(
-            { key },
-            this.#getTrackPipeline(key, true),
-            {
-                upsert: true,
-                session: this.#trxCtx.transaction ?? undefined,
-            },
-        );
+        await this.#collection.updateOne({ key }, this.#getTrackPipeline(key, true), {
+            upsert: true,
+            session: this.#trxCtx.transaction ?? undefined,
+        });
     }
 
     async reset(key: string): Promise<void> {

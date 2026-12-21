@@ -23,10 +23,7 @@ export function toFileStringValidator(
             return `Expected "${validation}" but received "${value}".`;
         }
 
-        if (
-            validation instanceof RegExp &&
-            !new RegExp(validation).test(value)
-        ) {
+        if (validation instanceof RegExp && !new RegExp(validation).test(value)) {
             return `Value "${value}" does not match the pattern ${String(validation)}.`;
         }
 

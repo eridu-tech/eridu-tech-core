@@ -6,7 +6,7 @@ import { createIsTimeSpanEqualityTester } from "@/test-utilities/functions/_modu
 import { TimeSpan } from "@/time-span/implementations/_module-exports.js";
 import { delay } from "@/utilities/_module-exports.js";
 
-import type { TestAPI, SuiteAPI, ExpectStatic, beforeEach } from "vitest";
+import type { TestAPI, SuiteAPI, ExpectStatic, beforeEach } from "vite-plus/test";
 
 import type { ISerde } from "@/serde/contracts/_module-exports.js";
 import type {
@@ -257,14 +257,10 @@ export function sharedLockFactorySerdeTestSuite(
             const writerAcquiredState = state as ISharedLockWriterAcquiredState;
 
             expect(state.type).toBe(SHARED_LOCK_STATE.WRITER_ACQUIRED);
-            expect(
-                writerAcquiredState.remainingTime?.toMilliseconds(),
-            ).toBeLessThan(
+            expect(writerAcquiredState.remainingTime?.toMilliseconds()).toBeLessThan(
                 (writerAcquiredState.remainingTime?.toMilliseconds() ?? 0) + 10,
             );
-            expect(
-                writerAcquiredState.remainingTime?.toMilliseconds(),
-            ).toBeGreaterThan(
+            expect(writerAcquiredState.remainingTime?.toMilliseconds()).toBeGreaterThan(
                 (writerAcquiredState.remainingTime?.toMilliseconds() ?? 0) - 10,
             );
         });
@@ -455,9 +451,7 @@ export function sharedLockFactorySerdeTestSuite(
             } satisfies ISharedLockReaderUnacquiredState);
         });
         test("Should return ISharedLockReaderAcquiredState when acquired as reader, is derserialized and shared-lock-slot is unexpired", async () => {
-            expect.addEqualityTesters([
-                createIsTimeSpanEqualityTester(timeSpanEqualityBuffer),
-            ]);
+            expect.addEqualityTesters([createIsTimeSpanEqualityTester(timeSpanEqualityBuffer)]);
 
             const key = "a";
             const limit = 3;

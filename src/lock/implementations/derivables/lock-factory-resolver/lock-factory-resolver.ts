@@ -24,9 +24,7 @@ import type { IInitizable } from "@/utilities/_module-exports.js";
  * IMPORT_PATH: `"eridu-tech/lock"`
  * @group Derivables
  */
-export type LockAdapters<TAdapters extends string> = Partial<
-    Record<TAdapters, ILockAdapter>
->;
+export type LockAdapters<TAdapters extends string> = Partial<Record<TAdapters, ILockAdapter>>;
 
 /**
  * Configuration for `LockFactoryResolver`.
@@ -35,18 +33,17 @@ export type LockAdapters<TAdapters extends string> = Partial<
  * IMPORT_PATH: `"eridu-tech/lock"`
  * @group Derivables
  */
-export type LockFactoryResolverSettings<TAdapters extends string> =
-    LockFactorySettingsBase & {
-        /**
-         * Named registry of lock adapters. Each key is an adapter alias and the corresponding value is the adapter instance.
-         */
-        adapters: LockAdapters<TAdapters>;
+export type LockFactoryResolverSettings<TAdapters extends string> = LockFactorySettingsBase & {
+    /**
+     * Named registry of lock adapters. Each key is an adapter alias and the corresponding value is the adapter instance.
+     */
+    adapters: LockAdapters<TAdapters>;
 
-        /**
-         * The alias of the adapter to use when none is explicitly specified. Must be a key in the `adapters` map.
-         */
-        defaultAdapter?: NoInfer<TAdapters>;
-    };
+    /**
+     * The alias of the adapter to use when none is explicitly specified. Must be a key in the `adapters` map.
+     */
+    defaultAdapter?: NoInfer<TAdapters>;
+};
 
 /**
  * Resolves named lock adapters to factories.
@@ -83,9 +80,7 @@ export class LockFactoryResolver<TAdapters extends string = string>
         }
     }
 
-    use(
-        adapterName: TAdapters | undefined = this.#settings.defaultAdapter,
-    ): ILockFactory {
+    use(adapterName: TAdapters | undefined = this.#settings.defaultAdapter): ILockFactory {
         if (adapterName === undefined) {
             throw DefaultAdapterNotDefinedError.create(
                 LockFactory.name,

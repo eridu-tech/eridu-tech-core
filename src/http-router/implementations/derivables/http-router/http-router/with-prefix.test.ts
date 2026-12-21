@@ -2,7 +2,7 @@
  * @module HttpRouter
  */
 
-import { describe, expect, test } from "vitest";
+import { describe, expect, test } from "vite-plus/test";
 
 import { withPrefix } from "@/http-router/implementations/derivables/http-router/http-router/with-prefix.js";
 
@@ -73,9 +73,7 @@ describe(
                 expect(withPrefix("//a", "b//", "c//")).toBe("/a/b/c");
             });
             test("Should resolve the same when the paths are joined in multiple calls", () => {
-                expect(withPrefix(withPrefix("//a", "//b"), "//c")).toBe(
-                    "/a/b/c",
-                );
+                expect(withPrefix(withPrefix("//a", "//b"), "//c")).toBe("/a/b/c");
             });
         });
         describe("When the sub-path is empty:", () => {

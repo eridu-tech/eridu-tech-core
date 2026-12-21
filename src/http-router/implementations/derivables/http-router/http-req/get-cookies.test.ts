@@ -1,4 +1,4 @@
-import { describe, expect, test } from "vitest";
+import { describe, expect, test } from "vite-plus/test";
 import { z } from "zod";
 
 import { getCookies } from "@/http-router/implementations/derivables/http-router/http-req/get-cookies.js";
@@ -26,9 +26,9 @@ describe(
         });
 
         test("Should validate the cookies with the schema", () => {
-            expect(
-                getCookies("session=abc", z.object({ session: z.string() })),
-            ).toEqual({ session: "abc" });
+            expect(getCookies("session=abc", z.object({ session: z.string() }))).toEqual({
+                session: "abc",
+            });
         });
 
         test("Should coerce cookies with the schema", () => {
@@ -43,20 +43,14 @@ describe(
         });
 
         test("Should strip cookies rejected by the schema", () => {
-            expect(
-                getCookies(
-                    "session=abc; extra=1",
-                    z.object({ session: z.string() }),
-                ),
-            ).toEqual({ session: "abc" });
+            expect(getCookies("session=abc; extra=1", z.object({ session: z.string() }))).toEqual({
+                session: "abc",
+            });
         });
 
         test("Should throw ValidationError when validation fails", () => {
             expect(() =>
-                getCookies(
-                    "session=abc",
-                    z.object({ session: z.string().min(10) }),
-                ),
+                getCookies("session=abc", z.object({ session: z.string().min(10) })),
             ).toThrow(ValidationError);
         });
     },

@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, test, vi } from "vitest";
+import { beforeEach, describe, expect, test, vi } from "vite-plus/test";
 
 import { EagerContainerAdapter } from "@/di/implementations/adapters/eager-container-adapter/_module-exports.js";
 import { Container } from "@/di/implementations/derivables/_module-exports.js";
@@ -8,7 +8,7 @@ import { ProxyLockFactoryResolver } from "@/lock/implementations/derivables/prox
 import { lockFactorySerdeTestSuite } from "@/lock/implementations/test-utilities/_module-exports.js";
 import { SuperJsonSerde } from "@/serde/implementations/adapters/super-json-serde/_module-exports.js";
 
-import type { Mock } from "vitest";
+import type { Mock } from "vite-plus/test";
 
 import type {
     ILockAdapter,
@@ -73,11 +73,7 @@ describe(
             const lockId = "1";
             await lockFactory.create(key, { lockId, ttl: null }).acquire();
 
-            const args: Parameters<ILockAdapter["acquire"]> = [
-                key,
-                lockId,
-                null,
-            ];
+            const args: Parameters<ILockAdapter["acquire"]> = [key, lockId, null];
 
             expect(acquire1).toHaveBeenCalledExactlyOnceWith(...args);
             expect(acquire2).not.toHaveBeenCalled();
@@ -85,16 +81,9 @@ describe(
         test("Adapter 1:", async () => {
             const key = "a";
             const lockId = "1";
-            await lockFactory
-                .use("adapter1")
-                .create(key, { lockId, ttl: null })
-                .acquire();
+            await lockFactory.use("adapter1").create(key, { lockId, ttl: null }).acquire();
 
-            const args: Parameters<ILockAdapter["acquire"]> = [
-                key,
-                lockId,
-                null,
-            ];
+            const args: Parameters<ILockAdapter["acquire"]> = [key, lockId, null];
 
             expect(acquire1).toHaveBeenCalledExactlyOnceWith(...args);
             expect(acquire2).not.toHaveBeenCalled();
@@ -102,16 +91,9 @@ describe(
         test("Adapter 2:", async () => {
             const key = "a";
             const lockId = "1";
-            await lockFactory
-                .use("adapter2")
-                .create(key, { lockId, ttl: null })
-                .acquire();
+            await lockFactory.use("adapter2").create(key, { lockId, ttl: null }).acquire();
 
-            const args: Parameters<ILockAdapter["acquire"]> = [
-                key,
-                lockId,
-                null,
-            ];
+            const args: Parameters<ILockAdapter["acquire"]> = [key, lockId, null];
 
             expect(acquire2).toHaveBeenCalledExactlyOnceWith(...args);
             expect(acquire1).not.toHaveBeenCalled();

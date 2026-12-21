@@ -12,7 +12,7 @@ import {
     expect,
     test,
     vi,
-} from "vitest";
+} from "vite-plus/test";
 
 import { AlsExecutionContextAdapter } from "@/execution-context/implementations/adapters/als-execution-context-adapter/_module-exports.js";
 import { ExecutionContext } from "@/execution-context/implementations/derivables/_module-exports.js";
@@ -146,10 +146,8 @@ describe(
                 expect(tables).toContainEqual(
                     expect.objectContaining<Partial<TableMetadata>>({
                         name: tableNames.lock,
-                        // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-argument
-                        columns: expect.arrayContaining<
-                            Partial<ColumnMetadata>
-                        >([
+                        // oxlint-disable-next-line @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-argument
+                        columns: expect.arrayContaining<Partial<ColumnMetadata>>([
                             expect.objectContaining<Partial<ColumnMetadata>>({
                                 name: "key",
                                 dataType: "varchar",
@@ -239,10 +237,7 @@ describe(
                     /* EMPTY */
                 }
 
-                const rows = await database
-                    .selectFrom("lock")
-                    .select("lock.key")
-                    .execute();
+                const rows = await database.selectFrom("lock").select("lock.key").execute();
 
                 expect(rows.length).toBe(0);
             });
@@ -256,10 +251,7 @@ describe(
                     },
                 });
 
-                const rows = await database
-                    .selectFrom("lock")
-                    .select("lock.key")
-                    .execute();
+                const rows = await database.selectFrom("lock").select("lock.key").execute();
 
                 expect(rows.length).toBe(2);
             });

@@ -3,7 +3,7 @@
  */
 
 import type { FileAdapterStream } from "@/file-storage/contracts/file-storage-adapter.contract.js";
-// eslint-disable-next-line @typescript-eslint/no-unused-vars -- Referenced by the JSDoc @link below.
+// oxlint-disable-next-line @typescript-eslint/no-unused-vars -- Referenced by the JSDoc @link below.
 import type { withTempFileStorage } from "@/http-router/implementations/middlewares/with-temp-file-storage/with-temp-file-storage.js";
 
 /**
@@ -46,10 +46,7 @@ export type ITempFileStorageAdapter = {
      * @param stream - The file's content, size, and MIME type.
      * @returns A promise that resolves when the file is fully written.
      */
-    putStream(
-        fileName: string,
-        stream: WritableTempFileAdapterContent,
-    ): Promise<void>;
+    putStream(fileName: string, stream: WritableTempFileAdapterContent): Promise<void>;
 
     /**
      * Opens a stored file for reading.

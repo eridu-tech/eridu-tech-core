@@ -1,5 +1,5 @@
-/* eslint-disable no-shadow */
-import { beforeEach, describe, expect, test, vi } from "vitest";
+/* oxlint-disable no-shadow */
+import { beforeEach, describe, expect, test, vi } from "vite-plus/test";
 
 import { UnableToGetBytesFileError } from "@/file-storage/contracts/_module-exports.js";
 import { MemoryFileStorageAdapter } from "@/file-storage/implementations/adapters/memory-file-storage-adapter/_module-exports.js";
@@ -93,10 +93,7 @@ describe(
                         key: string,
                         settings: FileAdapterSignedDownloadUrlSettings,
                     ): Promise<string> {
-                        return this.#adapter.getSignedDownloadUrl(
-                            key,
-                            settings,
-                        );
+                        return this.#adapter.getSignedDownloadUrl(key, settings);
                     }
                     getSignedUploadUrl(
                         key: string,
@@ -113,33 +110,19 @@ describe(
                     getBytes(key: string): Promise<Uint8Array | null> {
                         return this.#adapter.getBytes(key);
                     }
-                    getMetaData(
-                        key: string,
-                    ): Promise<FileAdapterMetadata | null> {
+                    getMetaData(key: string): Promise<FileAdapterMetadata | null> {
                         return this.#adapter.getMetaData(key);
                     }
-                    put(
-                        key: string,
-                        content: WritableFileAdapterContent,
-                    ): Promise<void> {
+                    put(key: string, content: WritableFileAdapterContent): Promise<void> {
                         return this.#adapter.put(key, content);
                     }
-                    putStream(
-                        key: string,
-                        stream: WritableFileAdapterStream,
-                    ): Promise<void> {
+                    putStream(key: string, stream: WritableFileAdapterStream): Promise<void> {
                         return this.#adapter.putStream(key, stream);
                     }
-                    copy(
-                        source: string,
-                        destination: string,
-                    ): Promise<boolean> {
+                    copy(source: string, destination: string): Promise<boolean> {
                         return this.#adapter.copy(source, destination);
                     }
-                    move(
-                        source: string,
-                        destination: string,
-                    ): Promise<boolean> {
+                    move(source: string, destination: string): Promise<boolean> {
                         return this.#adapter.move(source, destination);
                     }
                     removeMany(keys: Array<string>): Promise<void> {
@@ -175,10 +158,7 @@ describe(
                         key: string,
                         settings: FileAdapterSignedDownloadUrlSettings,
                     ): Promise<string> {
-                        return this.#adapter.getSignedDownloadUrl(
-                            key,
-                            settings,
-                        );
+                        return this.#adapter.getSignedDownloadUrl(key, settings);
                     }
                     getSignedUploadUrl(
                         key: string,
@@ -195,33 +175,19 @@ describe(
                     getBytes(key: string): Promise<Uint8Array | null> {
                         return this.#adapter.getBytes(key);
                     }
-                    getMetaData(
-                        key: string,
-                    ): Promise<FileAdapterMetadata | null> {
+                    getMetaData(key: string): Promise<FileAdapterMetadata | null> {
                         return this.#adapter.getMetaData(key);
                     }
-                    put(
-                        key: string,
-                        content: WritableFileAdapterContent,
-                    ): Promise<void> {
+                    put(key: string, content: WritableFileAdapterContent): Promise<void> {
                         return this.#adapter.put(key, content);
                     }
-                    putStream(
-                        key: string,
-                        stream: WritableFileAdapterStream,
-                    ): Promise<void> {
+                    putStream(key: string, stream: WritableFileAdapterStream): Promise<void> {
                         return this.#adapter.putStream(key, stream);
                     }
-                    copy(
-                        source: string,
-                        destination: string,
-                    ): Promise<boolean> {
+                    copy(source: string, destination: string): Promise<boolean> {
                         return this.#adapter.copy(source, destination);
                     }
-                    move(
-                        source: string,
-                        destination: string,
-                    ): Promise<boolean> {
+                    move(source: string, destination: string): Promise<boolean> {
                         return this.#adapter.move(source, destination);
                     }
                     removeMany(keys: Array<string>): Promise<void> {
@@ -239,9 +205,7 @@ describe(
                 fileStorage2.init();
                 const file2 = fileStorage2.create(key);
 
-                const deserializeFile2 = serde.deserialize<IFile>(
-                    serde.serialize(file2),
-                );
+                const deserializeFile2 = serde.deserialize<IFile>(serde.serialize(file2));
                 const data2 = new Uint8Array(Buffer.from("CONTENT_2"));
                 await deserializeFile2.put({ data: data2 });
                 const result = await deserializeFile2.exists();
@@ -277,9 +241,7 @@ describe(
                 fileStorage2.init();
                 const file2 = fileStorage2.create(key);
 
-                const deserializeFile2 = serde.deserialize<IFile>(
-                    serde.serialize(file2),
-                );
+                const deserializeFile2 = serde.deserialize<IFile>(serde.serialize(file2));
                 const data2 = new Uint8Array(Buffer.from("CONTENT_2"));
                 await deserializeFile2.put({ data: data2 });
                 const result = await deserializeFile2.exists();
@@ -310,9 +272,7 @@ describe(
                 const file = fileStorage.create(KEY);
                 const wrappedFile = withPlugin(file, createPlugin());
 
-                const deserializedFile = serde.deserialize<IFile>(
-                    serde.serialize(wrappedFile),
-                );
+                const deserializedFile = serde.deserialize<IFile>(serde.serialize(wrappedFile));
 
                 expect(deserializedFile.key).toBe(KEY);
                 await expect(deserializedFile.exists()).resolves.toBe(false);
@@ -335,13 +295,9 @@ describe(
                     data: new Uint8Array(Buffer.from("CONTENT")),
                 });
 
-                const deserializedFile = serde.deserialize<IFile>(
-                    serde.serialize(wrappedFile),
-                );
+                const deserializedFile = serde.deserialize<IFile>(serde.serialize(wrappedFile));
 
-                await expect(deserializedFile.getText()).resolves.toBe(
-                    "CONTENT",
-                );
+                await expect(deserializedFile.getText()).resolves.toBe("CONTENT");
             });
             test("Should preserve a wrapped file when a custom serializationId is set", () => {
                 const serde = new SuperJsonSerde();
@@ -358,9 +314,7 @@ describe(
                 const file = fileStorage.create(KEY);
                 const wrappedFile = withPlugin(file, createPlugin());
 
-                const deserializedFile = serde.deserialize<IFile>(
-                    serde.serialize(wrappedFile),
-                );
+                const deserializedFile = serde.deserialize<IFile>(serde.serialize(wrappedFile));
 
                 expect(deserializedFile.key).toBe(KEY);
             });
@@ -369,29 +323,20 @@ describe(
             test("Should reject with UnableToGetBytesFileError when adapter getBytes fails", async () => {
                 const unexpectedError = new Error("Unexpected adapter error");
                 const adapter = new NoOpFileStorageAdapter();
-                vi.spyOn(adapter, "getBytes").mockRejectedValue(
-                    unexpectedError,
-                );
+                vi.spyOn(adapter, "getBytes").mockRejectedValue(unexpectedError);
                 const fileStorage = new FileStorage({ adapter });
                 fileStorage.init();
 
                 const promise = fileStorage.create("a").getBytes();
 
-                await expect(promise).rejects.toThrow(
-                    UnableToGetBytesFileError,
-                );
-                await expect(promise).rejects.toHaveProperty(
-                    "cause",
-                    unexpectedError,
-                );
+                await expect(promise).rejects.toThrow(UnableToGetBytesFileError);
+                await expect(promise).rejects.toHaveProperty("cause", unexpectedError);
             });
             test("Should reject with UnableToGetBytesFileError when deserialized file getBytes fails", async () => {
                 const serde = new SuperJsonSerde();
                 const unexpectedError = new Error("Unexpected adapter error");
                 const adapter = new NoOpFileStorageAdapter();
-                vi.spyOn(adapter, "getBytes").mockRejectedValue(
-                    unexpectedError,
-                );
+                vi.spyOn(adapter, "getBytes").mockRejectedValue(unexpectedError);
                 const fileStorage = new FileStorage({ adapter, serde });
                 fileStorage.init();
 
@@ -400,13 +345,8 @@ describe(
                 );
                 const promise = deserializedFile.getBytes();
 
-                await expect(promise).rejects.toThrow(
-                    UnableToGetBytesFileError,
-                );
-                await expect(promise).rejects.toHaveProperty(
-                    "cause",
-                    unexpectedError,
-                );
+                await expect(promise).rejects.toThrow(UnableToGetBytesFileError);
+                await expect(promise).rejects.toHaveProperty("cause", unexpectedError);
             });
         });
     },

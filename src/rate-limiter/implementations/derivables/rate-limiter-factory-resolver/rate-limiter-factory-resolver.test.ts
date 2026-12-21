@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, test, vi } from "vitest";
+import { beforeEach, describe, expect, test, vi } from "vite-plus/test";
 
 import { NoOpRateLimiterAdapter } from "@/rate-limiter/implementations/adapters/no-op-rate-limiter-adapter/no-op-rate-limiter-adapter.js";
 import {
@@ -33,13 +33,12 @@ describe(
 
         describe("Method: use", () => {
             test("Should throw DefaultAdapterNotDefinedError when called without arguments and no default adapter is configured", () => {
-                const resolverWithoutDefaultAdapter =
-                    new RateLimiterFactoryResolver<Adapters>({
-                        adapters: {
-                            adapter1,
-                            adapter2,
-                        },
-                    });
+                const resolverWithoutDefaultAdapter = new RateLimiterFactoryResolver<Adapters>({
+                    adapters: {
+                        adapter1,
+                        adapter2,
+                    },
+                });
 
                 expect(() => {
                     resolverWithoutDefaultAdapter.use();
@@ -53,12 +52,8 @@ describe(
             });
 
             test("Should return the rate limiter factory of the registered adapter when called with its name", () => {
-                expect(resolver.use("adapter1")).toBeInstanceOf(
-                    RateLimiterFactory,
-                );
-                expect(resolver.use("adapter2")).not.toBe(
-                    resolver.use("adapter1"),
-                );
+                expect(resolver.use("adapter1")).toBeInstanceOf(RateLimiterFactory);
+                expect(resolver.use("adapter2")).not.toBe(resolver.use("adapter1"));
             });
 
             test("Should call the default adapter when called without arguments", async () => {
@@ -75,10 +70,7 @@ describe(
                 const adapter1Spy = vi.spyOn(adapter1, "reset");
                 const adapter2Spy = vi.spyOn(adapter2, "reset");
 
-                await resolver
-                    .use("adapter2")
-                    .create("key", { limit: 1 })
-                    .reset();
+                await resolver.use("adapter2").create("key", { limit: 1 }).reset();
 
                 expect(adapter2Spy).toHaveBeenCalledOnce();
                 expect(adapter1Spy).not.toHaveBeenCalled();

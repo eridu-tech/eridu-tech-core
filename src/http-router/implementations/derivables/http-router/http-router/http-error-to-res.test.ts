@@ -1,4 +1,4 @@
-import { describe, expect, test } from "vitest";
+import { describe, expect, test } from "vite-plus/test";
 
 import { HttpError } from "@/http-router/contracts/_module-exports.js";
 import { httpErrorToRes } from "@/http-router/implementations/derivables/http-router/http-router/http-error-to-res.js";

@@ -1,10 +1,8 @@
-import { describe, expect, test } from "vitest";
+import { describe, expect, test } from "vite-plus/test";
 
 import { resolveAsyncIterableValue } from "@/utilities/functions/resolve-async-iterable-value.js";
 
-async function toArray<TItem>(
-    iterable: AsyncIterable<TItem>,
-): Promise<Array<TItem>> {
+async function toArray<TItem>(iterable: AsyncIterable<TItem>): Promise<Array<TItem>> {
     const items: Array<TItem> = [];
     for await (const item of iterable) {
         items.push(item);
@@ -24,9 +22,7 @@ describe("function: resolveAsyncIterableValue", { tags: ["Utilities"] }, () => {
         expect(resolveAsyncIterableValue(values)).toBe(values);
     });
     test("Should convert an iterable to an async iterable", async () => {
-        const result = await toArray(
-            resolveAsyncIterableValue(new Set([1, 2])),
-        );
+        const result = await toArray(resolveAsyncIterableValue(new Set([1, 2])));
 
         expect(result).toStrictEqual([1, 2]);
     });

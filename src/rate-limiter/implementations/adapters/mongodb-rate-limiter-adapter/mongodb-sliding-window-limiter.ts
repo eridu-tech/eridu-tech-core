@@ -4,10 +4,7 @@
 
 import escapeStringRegexp from "escape-string-regexp";
 
-import {
-    LIMITER_POLICIES,
-    RATE_LIMITER_STATE,
-} from "@/rate-limiter/contracts/_module-exports.js";
+import { LIMITER_POLICIES, RATE_LIMITER_STATE } from "@/rate-limiter/contracts/_module-exports.js";
 import {
     resolveSlidingWindowAdapterState,
     resolveSlidingWindowStart,
@@ -35,10 +32,7 @@ export class MongodbSlidingWindowLimiter implements IRateLimiterAdapter {
      * falling back to `0` when the window has no entry. Entries are keyed by the
      * window start as a string, so `$objectToArray` is used instead of a lookup.
      */
-    static #getWindowValueExpression(
-        entriesExpression: string,
-        windowValue: number,
-    ): Document {
+    static #getWindowValueExpression(entriesExpression: string, windowValue: number): Document {
         return {
             $ifNull: [
                 {
@@ -50,10 +44,7 @@ export class MongodbSlidingWindowLimiter implements IRateLimiterAdapter {
                                         input: entriesExpression,
                                         as: "entry",
                                         cond: {
-                                            $eq: [
-                                                { $toLong: "$$entry.k" },
-                                                windowValue,
-                                            ],
+                                            $eq: [{ $toLong: "$$entry.k" }, windowValue],
                                         },
                                     },
                                 },
@@ -72,10 +63,7 @@ export class MongodbSlidingWindowLimiter implements IRateLimiterAdapter {
     readonly #rateLimiterPolicy: Required<SerializedSlidingWindowLimiterSettings>;
     readonly #backoffPolicy: Required<SerializedBackoffSettingsEnum>;
     readonly #collection: Collection<MongodbRateLimiterEntryDocument>;
-    readonly #trxCtx: Pick<
-        ITransactionConnection<Db, ClientSession>,
-        "transaction"
-    >;
+    readonly #trxCtx: Pick<ITransactionConnection<Db, ClientSession>, "transaction">;
 
     constructor(
         rateLimiterPolicy: Required<SerializedSlidingWindowLimiterSettings>,
@@ -149,22 +137,17 @@ export class MongodbSlidingWindowLimiter implements IRateLimiterAdapter {
                 $set: {
                     __entries: {
                         $objectToArray: {
-                            $cond: [
-                                "$__isCurrent",
-                                { $ifNull: ["$data.state.metrics", {}] },
-                                {},
-                            ],
+                            $cond: ["$__isCurrent", { $ifNull: ["$data.state.metrics", {}] }, {}],
                         },
                     },
                 },
             },
             {
                 $set: {
-                    __currentAttempt:
-                        MongodbSlidingWindowLimiter.#getWindowValueExpression(
-                            "$__entries",
-                            currentWindow,
-                        ),
+                    __currentAttempt: MongodbSlidingWindowLimiter.#getWindowValueExpression(
+                        "$__entries",
+                        currentWindow,
+                    ),
                     __previousAttempt: {
                         $floor: {
                             $multiply: [
@@ -187,10 +170,7 @@ export class MongodbSlidingWindowLimiter implements IRateLimiterAdapter {
                             input: "$__entries",
                             as: "entry",
                             cond: {
-                                $gte: [
-                                    { $toLong: "$$entry.k" },
-                                    previousWindow,
-                                ],
+                                $gte: [{ $toLong: "$$entry.k" }, previousWindow],
                             },
                         },
                     },
@@ -207,10 +187,7 @@ export class MongodbSlidingWindowLimiter implements IRateLimiterAdapter {
                                         input: "$__cleaned",
                                         as: "entry",
                                         cond: {
-                                            $ne: [
-                                                { $toLong: "$$entry.k" },
-                                                currentWindow,
-                                            ],
+                                            $ne: [{ $toLong: "$$entry.k" }, currentWindow],
                                         },
                                     },
                                 },
@@ -234,10 +211,7 @@ export class MongodbSlidingWindowLimiter implements IRateLimiterAdapter {
                     __tracked: {
                         $cond: [
                             {
-                                $and: [
-                                    "$__isCurrent",
-                                    { $not: ["$__isAllowed"] },
-                                ],
+                                $and: ["$__isCurrent", { $not: ["$__isAllowed"] }],
                             },
                             {
                                 type: RATE_LIMITER_STATE.BLOCKED,
@@ -309,10 +283,7 @@ export class MongodbSlidingWindowLimiter implements IRateLimiterAdapter {
                     expiration: {
                         $cond: [
                             {
-                                $eq: [
-                                    "$__result.type",
-                                    RATE_LIMITER_STATE.ALLOWED,
-                                ],
+                                $eq: ["$__result.type", RATE_LIMITER_STATE.ALLOWED],
                             },
                             allowedExpiration,
                             {
@@ -369,19 +340,11 @@ export class MongodbSlidingWindowLimiter implements IRateLimiterAdapter {
         );
     }
 
-    async updateState(
-        key: string,
-        limit: number,
-    ): Promise<IRateLimiterAdapterState> {
+    async updateState(key: string, limit: number): Promise<IRateLimiterAdapterState> {
         const currentDate = new Date();
         const document = await this.#collection.findOneAndUpdate(
             { key },
-            this.#getUpdateStatePipeline(
-                key,
-                limit,
-                currentDate,
-                Math.random(),
-            ),
+            this.#getUpdateStatePipeline(key, limit, currentDate, Math.random()),
             {
                 upsert: true,
                 returnDocument: "after",

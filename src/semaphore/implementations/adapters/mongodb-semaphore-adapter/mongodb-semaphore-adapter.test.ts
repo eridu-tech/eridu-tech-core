@@ -1,14 +1,7 @@
 import { randomUUID } from "node:crypto";
 
 import { MongoClient } from "mongodb";
-import {
-    afterAll,
-    beforeAll,
-    beforeEach,
-    describe,
-    expect,
-    test,
-} from "vitest";
+import { afterAll, beforeAll, beforeEach, describe, expect, test } from "vite-plus/test";
 
 import { contextToken } from "@/execution-context/contracts/_module-exports.js";
 import { AlsExecutionContextAdapter } from "@/execution-context/implementations/adapters/als-execution-context-adapter/_module-exports.js";
@@ -104,9 +97,7 @@ describe(
         describe("Expiration tests:", () => {
             test("Should set expiration to null when slot is unexpireable", async () => {
                 const collection =
-                    database.collection<MongodbSemaphoreEntryDocument>(
-                        collectionName,
-                    );
+                    database.collection<MongodbSemaphoreEntryDocument>(collectionName);
 
                 const key = "a";
                 const slotId = "1";
@@ -130,9 +121,7 @@ describe(
             });
             test("Should set expiration of the first acquired slot when slot is unexpired", async () => {
                 const collection =
-                    database.collection<MongodbSemaphoreEntryDocument>(
-                        collectionName,
-                    );
+                    database.collection<MongodbSemaphoreEntryDocument>(collectionName);
 
                 const key = "a";
                 const limit = 3;
@@ -152,9 +141,7 @@ describe(
             });
             test("Should set expiration to null when first slot is unexpireable and seconds slot is unexpired", async () => {
                 const collection =
-                    database.collection<MongodbSemaphoreEntryDocument>(
-                        collectionName,
-                    );
+                    database.collection<MongodbSemaphoreEntryDocument>(collectionName);
 
                 const key = "a";
                 const limit = 3;
@@ -187,9 +174,7 @@ describe(
             });
             test("Should set expiration to null when first slot is unexpired and seconds slot is unexpireable", async () => {
                 const collection =
-                    database.collection<MongodbSemaphoreEntryDocument>(
-                        collectionName,
-                    );
+                    database.collection<MongodbSemaphoreEntryDocument>(collectionName);
 
                 const key = "a";
                 const limit = 3;
@@ -222,9 +207,7 @@ describe(
             });
             test("Should set expiration to longest expiration when first slot is unexpired and seconds slot is unexpired and has longest expiration", async () => {
                 const collection =
-                    database.collection<MongodbSemaphoreEntryDocument>(
-                        collectionName,
-                    );
+                    database.collection<MongodbSemaphoreEntryDocument>(collectionName);
 
                 const key = "a";
                 const limit = 3;
@@ -253,9 +236,7 @@ describe(
             });
             test("Should set expiration to longest expiration when first slot is unexpired and has longest expiration and seconds slot is unexpired", async () => {
                 const collection =
-                    database.collection<MongodbSemaphoreEntryDocument>(
-                        collectionName,
-                    );
+                    database.collection<MongodbSemaphoreEntryDocument>(collectionName);
 
                 const key = "a";
                 const limit = 3;
@@ -284,9 +265,7 @@ describe(
             });
             test("Should set expiration to less than current date when each slot is individually removed", async () => {
                 const collection =
-                    database.collection<MongodbSemaphoreEntryDocument>(
-                        collectionName,
-                    );
+                    database.collection<MongodbSemaphoreEntryDocument>(collectionName);
 
                 const key = "a";
                 const limit = 3;
@@ -324,9 +303,7 @@ describe(
                     adapter: new AlsExecutionContextAdapter(),
                 });
                 trxCtx = new TransactionContext({
-                    token: contextToken<ITransactionData<ClientSession>>(
-                        "mongodb",
-                    ),
+                    token: contextToken<ITransactionData<ClientSession>>("mongodb"),
                     adapter: new MongodbTransactionAdapter({
                         database,
                         client,

@@ -1,4 +1,4 @@
-import { describe, expect, test } from "vitest";
+import { describe, expect, test } from "vite-plus/test";
 import { z } from "zod";
 
 import { getJson } from "@/http-router/implementations/derivables/http-router/http-req/get-json.js";
@@ -22,9 +22,11 @@ describe(
         });
 
         test("Should validate the data with the schema", async () => {
-            await expect(
-                getJson({ name: "Ada" }, z.object({ name: z.string() })),
-            ).resolves.toEqual({ name: "Ada" });
+            await expect(getJson({ name: "Ada" }, z.object({ name: z.string() }))).resolves.toEqual(
+                {
+                    name: "Ada",
+                },
+            );
         });
 
         test("Should return the transformed value of the schema", async () => {
@@ -40,28 +42,19 @@ describe(
 
         test("Should strip keys rejected by the schema", async () => {
             await expect(
-                getJson(
-                    { name: "Ada", extra: "x" },
-                    z.object({ name: z.string() }),
-                ),
+                getJson({ name: "Ada", extra: "x" }, z.object({ name: z.string() })),
             ).resolves.toEqual({ name: "Ada" });
         });
 
         test("Should throw ValidationError when validation fails", async () => {
             await expect(
-                getJson(
-                    { name: "Ada" },
-                    z.object({ name: z.string().min(10) }),
-                ),
+                getJson({ name: "Ada" }, z.object({ name: z.string().min(10) })),
             ).rejects.toBeInstanceOf(ValidationError);
         });
 
         test("Should include the validation issues in the error", async () => {
             await expect(
-                getJson(
-                    { name: "Ada" },
-                    z.object({ name: z.string().min(10) }),
-                ),
+                getJson({ name: "Ada" }, z.object({ name: z.string().min(10) })),
             ).rejects.toMatchObject({
                 issues: [expect.objectContaining({ path: ["name"] })],
             });

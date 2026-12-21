@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, test, vi } from "vitest";
+import { beforeEach, describe, expect, test, vi } from "vite-plus/test";
 
 import { SignedFileStorageAdapter } from "@/file-storage/implementations/adapters/signed-file-storage-adapter/signed-file-storage-adapter.js";
 
@@ -31,16 +31,10 @@ describe(
             getMetaData(_key: string): Promise<FileAdapterMetadata | null> {
                 return Promise.resolve(null);
             },
-            put(
-                _key: string,
-                _content: WritableFileAdapterContent,
-            ): Promise<void> {
+            put(_key: string, _content: WritableFileAdapterContent): Promise<void> {
                 return Promise.resolve();
             },
-            putStream(
-                _key: string,
-                _stream: WritableFileAdapterStream,
-            ): Promise<void> {
+            putStream(_key: string, _stream: WritableFileAdapterStream): Promise<void> {
                 return Promise.resolve();
             },
             copy(_source: string, _destination: string): Promise<boolean> {
@@ -111,10 +105,7 @@ describe(
         });
         describe("method: getMetaData", () => {
             test("Should call IFileStorageAdapter.getMetaData", async () => {
-                const getMetaDataSpy = vi.spyOn(
-                    fileStorageAdapter,
-                    "getMetaData",
-                );
+                const getMetaDataSpy = vi.spyOn(fileStorageAdapter, "getMetaData");
 
                 await signedFileStorageAdapter.getMetaData("a");
 
@@ -150,9 +141,7 @@ describe(
                     cacheControl: null,
                     data: {
                         async *[Symbol.asyncIterator](): AsyncIterator<Uint8Array> {
-                            yield Promise.resolve(
-                                new Uint8Array(Buffer.from("CONTENT", "utf8")),
-                            );
+                            yield Promise.resolve(new Uint8Array(Buffer.from("CONTENT", "utf8")));
                         },
                     },
                     fileSizeInBytes: 0,
@@ -181,10 +170,7 @@ describe(
         });
         describe("method: removeMany", () => {
             test("Should call IFileStorageAdapter.removeMany", async () => {
-                const removeManySpy = vi.spyOn(
-                    fileStorageAdapter,
-                    "removeMany",
-                );
+                const removeManySpy = vi.spyOn(fileStorageAdapter, "removeMany");
 
                 await signedFileStorageAdapter.removeMany(["a"]);
 
@@ -193,10 +179,7 @@ describe(
         });
         describe("method: removeByPrefix", () => {
             test("Should call IFileStorageAdapter.removeByPrefix", async () => {
-                const removeManySpy = vi.spyOn(
-                    fileStorageAdapter,
-                    "removeByPrefix",
-                );
+                const removeManySpy = vi.spyOn(fileStorageAdapter, "removeByPrefix");
 
                 await signedFileStorageAdapter.removeByPrefix("a");
 
@@ -205,10 +188,7 @@ describe(
         });
         describe("method: getPublicUrl", () => {
             test("Should call IFileUrlAdapter.getPublicUrl", async () => {
-                const getPublicUrlSpy = vi.spyOn(
-                    fileUrlAdapter,
-                    "getPublicUrl",
-                );
+                const getPublicUrlSpy = vi.spyOn(fileUrlAdapter, "getPublicUrl");
 
                 await signedFileStorageAdapter.getPublicUrl("a");
 
@@ -217,10 +197,7 @@ describe(
         });
         describe("method: getSignedDownloadUrl", () => {
             test("Should call IFileUrlAdapter.getSignedDownloadUrl", async () => {
-                const getSignedDownloadUrlSpy = vi.spyOn(
-                    fileUrlAdapter,
-                    "getSignedDownloadUrl",
-                );
+                const getSignedDownloadUrlSpy = vi.spyOn(fileUrlAdapter, "getSignedDownloadUrl");
 
                 await signedFileStorageAdapter.getSignedDownloadUrl("a", {
                     contentDisposition: null,
@@ -233,10 +210,7 @@ describe(
         });
         describe("method: getSignedUploadUrl", () => {
             test("Should call IFileUrlAdapter.getSignedUploadUrl", async () => {
-                const getSignedUploadUrlSpy = vi.spyOn(
-                    fileUrlAdapter,
-                    "getSignedUploadUrl",
-                );
+                const getSignedUploadUrlSpy = vi.spyOn(fileUrlAdapter, "getSignedUploadUrl");
 
                 await signedFileStorageAdapter.getSignedUploadUrl("a", {
                     contentType: null,

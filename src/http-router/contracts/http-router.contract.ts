@@ -6,10 +6,7 @@ import type { HttpHandler } from "@/http-router/contracts/http-handler.contract.
 import type { HttpMiddleware } from "@/http-router/contracts/http-middleware.contract.js";
 import type { HttpMethod } from "@/http-router/contracts/http-req.contract.js";
 import type { IWinterTcFetch } from "@/http-router/contracts/winter-tc-fetch.contract.js";
-import type {
-    OneOrAtLeastOne,
-    Invocable,
-} from "@/utilities/_module-exports.js";
+import type { OneOrAtLeastOne, Invocable } from "@/utilities/_module-exports.js";
 
 /**
  * A builder for registering type-safe middleware scoped to a single endpoint.

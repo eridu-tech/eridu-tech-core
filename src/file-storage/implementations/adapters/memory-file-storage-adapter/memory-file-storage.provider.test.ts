@@ -1,13 +1,10 @@
-import { beforeEach, describe, expect, test } from "vitest";
+import { beforeEach, describe, expect, test } from "vite-plus/test";
 
 import { EagerContainerAdapter } from "@/di/implementations/adapters/eager-container-adapter/_module-exports.js";
 import { Container } from "@/di/implementations/derivables/_module-exports.js";
 import { MemoryFileStorageAdapter } from "@/file-storage/implementations/adapters/memory-file-storage-adapter/memory-file-storage-adapter.js";
 import { memoryFileStorageProvider } from "@/file-storage/implementations/adapters/memory-file-storage-adapter/memory-file-storage.provider.js";
-import {
-    createFileAdapterContent,
-    encode,
-} from "@/test-utilities/functions/_module.js";
+import { createFileAdapterContent, encode } from "@/test-utilities/functions/_module.js";
 
 describe(
     "function: memoryFileStorageProvider",
@@ -22,17 +19,12 @@ describe(
         });
 
         test("Should register and resolve a memory file storage adapter", async () => {
-            const { memoryFileStorage } = container.registerProvider(
-                memoryFileStorageProvider(),
-            );
+            const { memoryFileStorage } = container.registerProvider(memoryFileStorageProvider());
 
             await container.init();
 
             const adapter = container.resolveOrFail(memoryFileStorage);
-            await adapter.put(
-                "key",
-                createFileAdapterContent(encode("content")),
-            );
+            await adapter.put("key", createFileAdapterContent(encode("content")));
 
             expect(adapter).toBeInstanceOf(MemoryFileStorageAdapter);
             expect(await adapter.exists("key")).toBe(true);

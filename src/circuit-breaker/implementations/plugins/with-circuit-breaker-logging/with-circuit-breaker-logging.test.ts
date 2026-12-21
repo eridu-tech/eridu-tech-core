@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, test, vi } from "vitest";
+import { beforeEach, describe, expect, test, vi } from "vite-plus/test";
 
 import { CIRCUIT_BREAKER_STATE } from "@/circuit-breaker/contracts/_module-exports.js";
 import { NoOpCircuitBreakerAdapter } from "@/circuit-breaker/implementations/adapters/no-op-circuit-breaker-adapter/_module-exports.js";
@@ -27,10 +27,7 @@ describe(
                 const transport = new NoOpLogTransport();
                 const logSpy = vi.spyOn(transport, "log");
                 const log = new Log({ transport, executionContext });
-                const enhanced = withPlugin(
-                    adapter,
-                    withCircuitBreakerLogging(log),
-                );
+                const enhanced = withPlugin(adapter, withCircuitBreakerLogging(log));
 
                 await enhanced.getState("myKey");
 
@@ -53,10 +50,7 @@ describe(
                 const transport = new NoOpLogTransport();
                 const logSpy = vi.spyOn(transport, "log");
                 const log = new Log({ transport, executionContext });
-                const enhanced = withPlugin(
-                    adapter,
-                    withCircuitBreakerLogging(log),
-                );
+                const enhanced = withPlugin(adapter, withCircuitBreakerLogging(log));
 
                 await enhanced.updateState("myKey");
 
@@ -84,10 +78,7 @@ describe(
                 const log = new Log({ transport, executionContext });
                 const error = new Error("getState failed");
                 vi.spyOn(adapter, "getState").mockRejectedValueOnce(error);
-                const enhanced = withPlugin(
-                    adapter,
-                    withCircuitBreakerLogging(log),
-                );
+                const enhanced = withPlugin(adapter, withCircuitBreakerLogging(log));
 
                 await expect(enhanced.getState("myKey")).rejects.toThrow(error);
 
@@ -109,24 +100,18 @@ describe(
                     }),
                 });
                 const debugSpy = vi.spyOn(log, "debug");
-                const enhanced = withPlugin(
-                    adapter,
-                    withCircuitBreakerLogging(log),
-                );
+                const enhanced = withPlugin(adapter, withCircuitBreakerLogging(log));
 
                 const state = await enhanced.getState("myKey");
 
-                expect(debugSpy).toHaveBeenCalledExactlyOnceWith(
-                    ["getState succeeded"],
-                    {
-                        group: "[CircuitBreaker]",
-                        metadata: {
-                            adapter: "NoOpCircuitBreakerAdapter",
-                            key: "myKey",
-                            state: CIRCUIT_BREAKER_STATE.CLOSED,
-                        },
+                expect(debugSpy).toHaveBeenCalledExactlyOnceWith(["getState succeeded"], {
+                    group: "[CircuitBreaker]",
+                    metadata: {
+                        adapter: "NoOpCircuitBreakerAdapter",
+                        key: "myKey",
+                        state: CIRCUIT_BREAKER_STATE.CLOSED,
                     },
-                );
+                });
                 expect(state).toEqual(CIRCUIT_BREAKER_STATE.CLOSED);
             });
 
@@ -142,18 +127,12 @@ describe(
                 const errorSpy = vi.spyOn(log, "error");
                 const error = new Error("getState failed");
                 vi.spyOn(adapter, "getState").mockRejectedValueOnce(error);
-                const enhanced = withPlugin(
-                    adapter,
-                    withCircuitBreakerLogging(log),
-                );
+                const enhanced = withPlugin(adapter, withCircuitBreakerLogging(log));
 
                 await expect(enhanced.getState("myKey")).rejects.toThrow(error);
 
                 expect(debugSpy).not.toHaveBeenCalled();
-                expect(errorSpy).toHaveBeenCalledExactlyOnceWith(
-                    ["getState failed"],
-                    { error },
-                );
+                expect(errorSpy).toHaveBeenCalledExactlyOnceWith(["getState failed"], { error });
             });
         });
 
@@ -167,23 +146,17 @@ describe(
                     }),
                 });
                 const debugSpy = vi.spyOn(log, "debug");
-                const enhanced = withPlugin(
-                    adapter,
-                    withCircuitBreakerLogging(log),
-                );
+                const enhanced = withPlugin(adapter, withCircuitBreakerLogging(log));
 
                 await enhanced.isolate("myKey");
 
-                expect(debugSpy).toHaveBeenCalledExactlyOnceWith(
-                    ["isolate succeeded"],
-                    {
-                        group: "[CircuitBreaker]",
-                        metadata: {
-                            adapter: "NoOpCircuitBreakerAdapter",
-                            key: "myKey",
-                        },
+                expect(debugSpy).toHaveBeenCalledExactlyOnceWith(["isolate succeeded"], {
+                    group: "[CircuitBreaker]",
+                    metadata: {
+                        adapter: "NoOpCircuitBreakerAdapter",
+                        key: "myKey",
                     },
-                );
+                });
             });
 
             test("Should log an error entry and rethrow when the call fails", async () => {
@@ -198,18 +171,12 @@ describe(
                 const errorSpy = vi.spyOn(log, "error");
                 const error = new Error("isolate failed");
                 vi.spyOn(adapter, "isolate").mockRejectedValueOnce(error);
-                const enhanced = withPlugin(
-                    adapter,
-                    withCircuitBreakerLogging(log),
-                );
+                const enhanced = withPlugin(adapter, withCircuitBreakerLogging(log));
 
                 await expect(enhanced.isolate("myKey")).rejects.toThrow(error);
 
                 expect(debugSpy).not.toHaveBeenCalled();
-                expect(errorSpy).toHaveBeenCalledExactlyOnceWith(
-                    ["isolate failed"],
-                    { error },
-                );
+                expect(errorSpy).toHaveBeenCalledExactlyOnceWith(["isolate failed"], { error });
             });
         });
 
@@ -223,23 +190,17 @@ describe(
                     }),
                 });
                 const debugSpy = vi.spyOn(log, "debug");
-                const enhanced = withPlugin(
-                    adapter,
-                    withCircuitBreakerLogging(log),
-                );
+                const enhanced = withPlugin(adapter, withCircuitBreakerLogging(log));
 
                 await enhanced.reset("myKey");
 
-                expect(debugSpy).toHaveBeenCalledExactlyOnceWith(
-                    ["reset succeeded"],
-                    {
-                        group: "[CircuitBreaker]",
-                        metadata: {
-                            adapter: "NoOpCircuitBreakerAdapter",
-                            key: "myKey",
-                        },
+                expect(debugSpy).toHaveBeenCalledExactlyOnceWith(["reset succeeded"], {
+                    group: "[CircuitBreaker]",
+                    metadata: {
+                        adapter: "NoOpCircuitBreakerAdapter",
+                        key: "myKey",
                     },
-                );
+                });
             });
 
             test("Should log an error entry and rethrow when the call fails", async () => {
@@ -254,20 +215,14 @@ describe(
                 const errorSpy = vi.spyOn(log, "error");
                 const error = new Error("reset failed");
                 vi.spyOn(adapter, "reset").mockRejectedValueOnce(error);
-                const enhanced = withPlugin(
-                    adapter,
-                    withCircuitBreakerLogging(log),
-                );
+                const enhanced = withPlugin(adapter, withCircuitBreakerLogging(log));
 
                 await expect(enhanced.reset("myKey")).rejects.toThrow(error);
 
                 expect(debugSpy).not.toHaveBeenCalled();
-                expect(errorSpy).toHaveBeenCalledExactlyOnceWith(
-                    ["reset failed"],
-                    {
-                        error,
-                    },
-                );
+                expect(errorSpy).toHaveBeenCalledExactlyOnceWith(["reset failed"], {
+                    error,
+                });
             });
         });
 
@@ -281,23 +236,17 @@ describe(
                     }),
                 });
                 const debugSpy = vi.spyOn(log, "debug");
-                const enhanced = withPlugin(
-                    adapter,
-                    withCircuitBreakerLogging(log),
-                );
+                const enhanced = withPlugin(adapter, withCircuitBreakerLogging(log));
 
                 await enhanced.trackFailure("myKey");
 
-                expect(debugSpy).toHaveBeenCalledExactlyOnceWith(
-                    ["trackFailure succeeded"],
-                    {
-                        group: "[CircuitBreaker]",
-                        metadata: {
-                            adapter: "NoOpCircuitBreakerAdapter",
-                            key: "myKey",
-                        },
+                expect(debugSpy).toHaveBeenCalledExactlyOnceWith(["trackFailure succeeded"], {
+                    group: "[CircuitBreaker]",
+                    metadata: {
+                        adapter: "NoOpCircuitBreakerAdapter",
+                        key: "myKey",
                     },
-                );
+                });
             });
 
             test("Should log an error entry and rethrow when the call fails", async () => {
@@ -312,20 +261,14 @@ describe(
                 const errorSpy = vi.spyOn(log, "error");
                 const error = new Error("trackFailure failed");
                 vi.spyOn(adapter, "trackFailure").mockRejectedValueOnce(error);
-                const enhanced = withPlugin(
-                    adapter,
-                    withCircuitBreakerLogging(log),
-                );
+                const enhanced = withPlugin(adapter, withCircuitBreakerLogging(log));
 
-                await expect(enhanced.trackFailure("myKey")).rejects.toThrow(
-                    error,
-                );
+                await expect(enhanced.trackFailure("myKey")).rejects.toThrow(error);
 
                 expect(debugSpy).not.toHaveBeenCalled();
-                expect(errorSpy).toHaveBeenCalledExactlyOnceWith(
-                    ["trackFailure failed"],
-                    { error },
-                );
+                expect(errorSpy).toHaveBeenCalledExactlyOnceWith(["trackFailure failed"], {
+                    error,
+                });
             });
         });
 
@@ -339,23 +282,17 @@ describe(
                     }),
                 });
                 const debugSpy = vi.spyOn(log, "debug");
-                const enhanced = withPlugin(
-                    adapter,
-                    withCircuitBreakerLogging(log),
-                );
+                const enhanced = withPlugin(adapter, withCircuitBreakerLogging(log));
 
                 await enhanced.trackSuccess("myKey");
 
-                expect(debugSpy).toHaveBeenCalledExactlyOnceWith(
-                    ["trackSuccess succeeded"],
-                    {
-                        group: "[CircuitBreaker]",
-                        metadata: {
-                            adapter: "NoOpCircuitBreakerAdapter",
-                            key: "myKey",
-                        },
+                expect(debugSpy).toHaveBeenCalledExactlyOnceWith(["trackSuccess succeeded"], {
+                    group: "[CircuitBreaker]",
+                    metadata: {
+                        adapter: "NoOpCircuitBreakerAdapter",
+                        key: "myKey",
                     },
-                );
+                });
             });
 
             test("Should log an error entry and rethrow when the call fails", async () => {
@@ -370,20 +307,14 @@ describe(
                 const errorSpy = vi.spyOn(log, "error");
                 const error = new Error("trackSuccess failed");
                 vi.spyOn(adapter, "trackSuccess").mockRejectedValueOnce(error);
-                const enhanced = withPlugin(
-                    adapter,
-                    withCircuitBreakerLogging(log),
-                );
+                const enhanced = withPlugin(adapter, withCircuitBreakerLogging(log));
 
-                await expect(enhanced.trackSuccess("myKey")).rejects.toThrow(
-                    error,
-                );
+                await expect(enhanced.trackSuccess("myKey")).rejects.toThrow(error);
 
                 expect(debugSpy).not.toHaveBeenCalled();
-                expect(errorSpy).toHaveBeenCalledExactlyOnceWith(
-                    ["trackSuccess failed"],
-                    { error },
-                );
+                expect(errorSpy).toHaveBeenCalledExactlyOnceWith(["trackSuccess failed"], {
+                    error,
+                });
             });
         });
 
@@ -397,27 +328,21 @@ describe(
                     }),
                 });
                 const debugSpy = vi.spyOn(log, "debug");
-                const enhanced = withPlugin(
-                    adapter,
-                    withCircuitBreakerLogging(log),
-                );
+                const enhanced = withPlugin(adapter, withCircuitBreakerLogging(log));
 
                 const transition = await enhanced.updateState("myKey");
 
-                expect(debugSpy).toHaveBeenCalledExactlyOnceWith(
-                    ["updateState succeeded"],
-                    {
-                        group: "[CircuitBreaker]",
-                        metadata: {
-                            adapter: "NoOpCircuitBreakerAdapter",
-                            key: "myKey",
-                            transition: {
-                                from: CIRCUIT_BREAKER_STATE.CLOSED,
-                                to: CIRCUIT_BREAKER_STATE.CLOSED,
-                            },
+                expect(debugSpy).toHaveBeenCalledExactlyOnceWith(["updateState succeeded"], {
+                    group: "[CircuitBreaker]",
+                    metadata: {
+                        adapter: "NoOpCircuitBreakerAdapter",
+                        key: "myKey",
+                        transition: {
+                            from: CIRCUIT_BREAKER_STATE.CLOSED,
+                            to: CIRCUIT_BREAKER_STATE.CLOSED,
                         },
                     },
-                );
+                });
                 expect(transition).toEqual({
                     from: CIRCUIT_BREAKER_STATE.CLOSED,
                     to: CIRCUIT_BREAKER_STATE.CLOSED,
@@ -436,20 +361,12 @@ describe(
                 const errorSpy = vi.spyOn(log, "error");
                 const error = new Error("updateState failed");
                 vi.spyOn(adapter, "updateState").mockRejectedValueOnce(error);
-                const enhanced = withPlugin(
-                    adapter,
-                    withCircuitBreakerLogging(log),
-                );
+                const enhanced = withPlugin(adapter, withCircuitBreakerLogging(log));
 
-                await expect(enhanced.updateState("myKey")).rejects.toThrow(
-                    error,
-                );
+                await expect(enhanced.updateState("myKey")).rejects.toThrow(error);
 
                 expect(debugSpy).not.toHaveBeenCalled();
-                expect(errorSpy).toHaveBeenCalledExactlyOnceWith(
-                    ["updateState failed"],
-                    { error },
-                );
+                expect(errorSpy).toHaveBeenCalledExactlyOnceWith(["updateState failed"], { error });
             });
         });
     },

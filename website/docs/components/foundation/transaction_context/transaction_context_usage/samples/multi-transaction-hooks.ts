@@ -42,17 +42,13 @@ async function publishUserCreatedEvent(userId: string): Promise<void> {
 }
 
 // No wrapped context is in a transaction, so the hook runs immediately
-await transactionContextResolver.afterCommit(() =>
-    publishUserCreatedEvent("1"),
-);
+await transactionContextResolver.afterCommit(() => publishUserCreatedEvent("1"));
 
 // Only the postgres context is in a transaction, so the hook is registered on
 // it and runs once that transaction commits
 await transactionContextResolver.use("postgres").run({
     scope: async () => {
-        await transactionContextResolver.afterCommit(() =>
-            publishUserCreatedEvent("1"),
-        );
+        await transactionContextResolver.afterCommit(() => publishUserCreatedEvent("1"));
     },
 });
 
@@ -60,8 +56,6 @@ await transactionContextResolver.use("postgres").run({
 // and runs once that transaction commits
 await transactionContextResolver.use("sqlite").run({
     scope: async () => {
-        await transactionContextResolver.afterCommit(() =>
-            publishUserCreatedEvent("1"),
-        );
+        await transactionContextResolver.afterCommit(() => publishUserCreatedEvent("1"));
     },
 });

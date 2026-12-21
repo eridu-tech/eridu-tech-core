@@ -63,7 +63,7 @@ export class ConfigAccessor<
         if (schema !== undefined) {
             this.#configObject = validateSync(schema, configObject);
         } else {
-            // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
+            // oxlint-disable-next-line @typescript-eslint/no-unsafe-assignment
             this.#configObject = configObject as any;
         }
     }
@@ -72,9 +72,7 @@ export class ConfigAccessor<
         const path_ = path;
         const [root, nested, ...rest] = path_.split(".");
         if (rest.length > 0) {
-            throw UnexpectedError.create(
-                "Config path supports at most one nested path segment.",
-            );
+            throw UnexpectedError.create("Config path supports at most one nested path segment.");
         }
         if (root === undefined) {
             throw UnexpectedError.create(
@@ -90,8 +88,7 @@ export class ConfigAccessor<
     get<TPath extends RestrictedPaths<TOutputConfig>>(
         path: TPath,
     ): PathValue<TOutputConfig, TPath> {
-        const { root: field, nested: nestedField } =
-            this.#extractPathSegments(path);
+        const { root: field, nested: nestedField } = this.#extractPathSegments(path);
 
         const configObject_: BaseConfig = this.#configObject;
 
@@ -101,8 +98,7 @@ export class ConfigAccessor<
             // Nested field exists
             nestedField !== undefined
         ) {
-            const nestedValue =
-                configObject_[field][Number(nestedField)] ?? null;
+            const nestedValue = configObject_[field][Number(nestedField)] ?? null;
             return nestedValue as PathValue<TOutputConfig, TPath>;
         }
 

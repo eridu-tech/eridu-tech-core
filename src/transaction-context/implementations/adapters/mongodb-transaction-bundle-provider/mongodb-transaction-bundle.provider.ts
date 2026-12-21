@@ -24,9 +24,8 @@ import type {
  * IMPORT_PATH: `"eridu-tech/transaction-context/mongodb-transaction-bundle-provider"`
  * @group Implementations
  */
-export type MongodbTransactionBundleProviderSettings =
-    MongodbDbProviderSettings &
-        Omit<MongodbTransactionProviderSettings, "database">;
+export type MongodbTransactionBundleProviderSettings = MongodbDbProviderSettings &
+    Omit<MongodbTransactionProviderSettings, "database">;
 
 /**
  * Tokens exposed by {@link mongodbTransactionBundleProvider}.
@@ -34,8 +33,7 @@ export type MongodbTransactionBundleProviderSettings =
  * IMPORT_PATH: `"eridu-tech/transaction-context/mongodb-transaction-bundle-provider"`
  * @group Implementations
  */
-export type MongodbTransactionBundleExports = MongodbDbExports &
-    MongodbTransactionExports;
+export type MongodbTransactionBundleExports = MongodbDbExports & MongodbTransactionExports;
 
 /**
  * Creates a provider factory that registers a MongoDB database and a
@@ -51,9 +49,7 @@ export function mongodbTransactionBundleProvider(
     settings: MongodbTransactionBundleProviderSettings,
 ): ProviderFactory<MongodbTransactionBundleExports> {
     return (container) => {
-        const { mongodbDb } = container.registerProvider(
-            mongodbDbProvider(settings),
-        );
+        const { mongodbDb } = container.registerProvider(mongodbDbProvider(settings));
         const { mongodbTransaction } = container.registerProvider(
             mongodbTransactionProvider({
                 database: mongodbDb,

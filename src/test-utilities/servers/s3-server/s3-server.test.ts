@@ -6,7 +6,7 @@ import {
     PutObjectCommand,
     S3Client,
 } from "@aws-sdk/client-s3";
-import { afterAll, beforeAll, describe, expect, test } from "vitest";
+import { afterAll, beforeAll, describe, expect, test } from "vite-plus/test";
 
 import { S3Server } from "@/test-utilities/servers/s3-server/s3-server.js";
 import { TimeSpan } from "@/time-span/implementations/_module-exports.js";
@@ -30,16 +30,10 @@ describe("class: S3Server", { tags: ["S3", "TestUtilities"] }, () => {
         const key = `${randomUUID()}.txt`;
         const content = "hello s3";
 
-        await expect(
-            client.send(new HeadBucketCommand({ Bucket: bucket })),
-        ).resolves.toBeDefined();
+        await expect(client.send(new HeadBucketCommand({ Bucket: bucket }))).resolves.toBeDefined();
 
-        await client.send(
-            new PutObjectCommand({ Bucket: bucket, Key: key, Body: content }),
-        );
-        const object = await client.send(
-            new GetObjectCommand({ Bucket: bucket, Key: key }),
-        );
+        await client.send(new PutObjectCommand({ Bucket: bucket, Key: key, Body: content }));
+        const object = await client.send(new GetObjectCommand({ Bucket: bucket, Key: key }));
 
         expect(await object.Body?.transformToString()).toBe(content);
     });

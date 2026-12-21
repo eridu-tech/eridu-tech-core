@@ -2,7 +2,7 @@
  * @module Lock
  */
 
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
+// oxlint-disable-next-line @typescript-eslint/no-unused-vars
 import type { ILockFactory } from "@/lock/contracts/lock-factory.contract.js";
 
 /**

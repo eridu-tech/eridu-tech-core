@@ -9,16 +9,16 @@ import type {
     EventListenerFn,
 } from "@/event-bus/contracts/event-bus-adapter.contract.js";
 import type {
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    // oxlint-disable-next-line @typescript-eslint/no-unused-vars
     UnableToAddListenerEventBusError,
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    // oxlint-disable-next-line @typescript-eslint/no-unused-vars
     UnableToDispatchEventBusError,
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    // oxlint-disable-next-line @typescript-eslint/no-unused-vars
     UnableToRemoveListenerEventBusError,
 } from "@/event-bus/contracts/event-bus.errors.js";
 import type {
     IInvocableObject,
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    // oxlint-disable-next-line @typescript-eslint/no-unused-vars
     ValidationError,
 } from "@/utilities/_module-exports.js";
 
@@ -92,11 +92,10 @@ export function eventToken<TEvent extends BaseEvent>(
  * IMPORT_PATH: `"eridu-tech/event-bus/contracts"`
  * @group Contracts
  */
-export type ToEventTokenDeps<
-    TDeps extends Record<string, BaseEvent> = Record<string, BaseEvent>,
-> = {
-    [K in keyof TDeps]: EventToken<TDeps[K]>;
-};
+export type ToEventTokenDeps<TDeps extends Record<string, BaseEvent> = Record<string, BaseEvent>> =
+    {
+        [K in keyof TDeps]: EventToken<TDeps[K]>;
+    };
 
 /**
  * A map of event names to their event payloads.
@@ -139,8 +138,7 @@ export type IEventListenerObject<TEvent> = IInvocableObject<[event: TEvent]>;
  * IMPORT_PATH: `"eridu-tech/event-bus/contracts"`
  * @group Contracts
  */
-export type EventListener<TEvent> =
-    IEventListenerObject<TEvent> | EventListenerFn<TEvent>;
+export type EventListener<TEvent> = IEventListenerObject<TEvent> | EventListenerFn<TEvent>;
 
 /**
  * Removes a subscription and cleans up its listener.
@@ -254,9 +252,7 @@ export type IEventListenable = {
      * @throws {UnableToAddListenerEventBusError} When the adapter fails while
      * adding the listener.
      */
-    asPromise<TEvent extends BaseEvent>(
-        event: EventToken<TEvent>,
-    ): Promise<TEvent>;
+    asPromise<TEvent extends BaseEvent>(event: EventToken<TEvent>): Promise<TEvent>;
 
     /**
      * Subscribes `listener` to `event` once and returns an unsubscribe
@@ -340,10 +336,7 @@ export type IEventDispatcher = {
      * @throws {UnableToDispatchEventBusError} When the adapter fails while
      * dispatching the event.
      */
-    dispatch<TEvent extends BaseEvent>(
-        token: EventToken<TEvent>,
-        event: TEvent,
-    ): Promise<void>;
+    dispatch<TEvent extends BaseEvent>(token: EventToken<TEvent>, event: TEvent): Promise<void>;
 };
 
 /**

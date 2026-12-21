@@ -42,10 +42,7 @@ export class ProxyCache<TAdapters extends string = string> implements ICache {
         return this.#getCache().getOrFail(key);
     }
 
-    getOr<TType>(
-        key: CacheTokenAware<TType>,
-        defaultValue: AsyncLazyable<TType>,
-    ): Promise<TType> {
+    getOr<TType>(key: CacheTokenAware<TType>, defaultValue: AsyncLazyable<TType>): Promise<TType> {
         return this.#getCache().getOr(key, defaultValue);
     }
 
@@ -57,11 +54,7 @@ export class ProxyCache<TAdapters extends string = string> implements ICache {
         return this.#getCache().missing(key);
     }
 
-    put<TType>(
-        key: CacheTokenAware<TType>,
-        value: TType,
-        ttl?: ITimeSpan | null,
-    ): Promise<void> {
+    put<TType>(key: CacheTokenAware<TType>, value: TType, ttl?: ITimeSpan | null): Promise<void> {
         return this.#getCache().put(key, value, ttl);
     }
 

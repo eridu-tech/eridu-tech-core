@@ -13,7 +13,7 @@ import {
     vi,
     beforeAll,
     afterAll,
-} from "vitest";
+} from "vite-plus/test";
 
 import { RedisEventBusAdapter } from "@/event-bus/implementations/adapters/redis-event-bus-adapter/redis-event-bus-adapter.js";
 import { withEventBusPrefix } from "@/event-bus/implementations/plugins/_module-exports.js";
@@ -146,25 +146,16 @@ describe(
 
                 await shardedAdapter.addListener("sharded:event", vi.fn());
 
-                expect(await client.pubsub("CHANNELS")).toContain(
-                    "{sharded:event}",
-                );
+                expect(await client.pubsub("CHANNELS")).toContain("{sharded:event}");
             });
 
             test("Should not wrap an event name that already contains a hash tag", async () => {
                 shardedAdapter = new RedisEventBusAdapter({ client, serde });
 
-                await shardedAdapter.addListener(
-                    "prefix{tagged:event}",
-                    vi.fn(),
-                );
+                await shardedAdapter.addListener("prefix{tagged:event}", vi.fn());
 
-                expect(await client.pubsub("CHANNELS")).toContain(
-                    "prefix{tagged:event}",
-                );
-                expect(await client.pubsub("CHANNELS")).not.toContain(
-                    "{prefix{tagged:event}}",
-                );
+                expect(await client.pubsub("CHANNELS")).toContain("prefix{tagged:event}");
+                expect(await client.pubsub("CHANNELS")).not.toContain("{prefix{tagged:event}}");
             });
 
             test("Should keep the plain event name when sharding keys are disabled", async () => {
@@ -176,19 +167,14 @@ describe(
 
                 await shardedAdapter.addListener("plain:event", vi.fn());
 
-                expect(await client.pubsub("CHANNELS")).toContain(
-                    "plain:event",
-                );
+                expect(await client.pubsub("CHANNELS")).toContain("plain:event");
             });
 
             test("Should deliver events on the wrapped event name", async () => {
                 shardedAdapter = new RedisEventBusAdapter({ client, serde });
                 const listenerFn = vi.fn();
 
-                await shardedAdapter.addListener(
-                    "sharded:dispatch",
-                    listenerFn,
-                );
+                await shardedAdapter.addListener("sharded:dispatch", listenerFn);
                 await shardedAdapter.dispatch("sharded:dispatch", {
                     type: "event",
                 });
@@ -224,10 +210,7 @@ describe(
                 try {
                     const listenerFn = vi.fn();
 
-                    await clusterAdapter.addListener(
-                        "cluster:event",
-                        listenerFn,
-                    );
+                    await clusterAdapter.addListener("cluster:event", listenerFn);
                     await clusterAdapter.dispatch("cluster:event", {
                         type: "event",
                     });
@@ -243,18 +226,13 @@ describe(
 
         describe("Transaction tests:", () => {
             let database: InstanceType<typeof Sqlite>;
-            let transactionContext: TransactionContext<
-                Kysely<any>,
-                Kysely<any>
-            >;
+            let transactionContext: TransactionContext<Kysely<any>, Kysely<any>>;
             let trxAwareAdapter: RedisEventBusAdapter;
 
             beforeEach(() => {
                 database = new Sqlite(":memory:");
                 transactionContext = new TransactionContext({
-                    token: contextToken<ITransactionData<Kysely<any>>>(
-                        "kysely",
-                    ),
+                    token: contextToken<ITransactionData<Kysely<any>>>("kysely"),
                     adapter: new KyselyTransactionAdapter({
                         database: new Kysely({
                             dialect: new SqliteDialect({

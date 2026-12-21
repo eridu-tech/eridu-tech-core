@@ -1,4 +1,4 @@
-import { describe, expect, test } from "vitest";
+import { describe, expect, test } from "vite-plus/test";
 
 import { hasCookies } from "@/http-router/implementations/derivables/http-router/http-res/has-cookies.js";
 
@@ -66,9 +66,7 @@ describe(
             const headers = new Headers();
             headers.append("Set-Cookie", "session=abc123");
 
-            expect(() =>
-                hasCookies(headers, null as unknown as string),
-            ).toThrow(TypeError);
+            expect(() => hasCookies(headers, null as unknown as string)).toThrow(TypeError);
         });
     },
 );

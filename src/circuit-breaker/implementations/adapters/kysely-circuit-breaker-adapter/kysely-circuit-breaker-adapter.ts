@@ -33,10 +33,7 @@ import type {
     ITransactionContext,
     TransactionAware,
 } from "@/transaction-context/contracts/_module-exports.js";
-import type {
-    IAsyncDeinitizable,
-    IAsyncInitizable,
-} from "@/utilities/_module-exports.js";
+import type { IAsyncDeinitizable, IAsyncInitizable } from "@/utilities/_module-exports.js";
 
 /**
  * Configuration for `KyselyCircuitBreakerAdapter`.
@@ -104,9 +101,7 @@ export class KyselyCircuitBreakerAdapter
             },
         } = settings;
         this.#trxCtx = resolveTransactionAware(database);
-        this.#isPostgres =
-            this.#trxCtx.client.getExecutor().adapter instanceof
-            PostgresAdapter;
+        this.#isPostgres = this.#trxCtx.client.getExecutor().adapter instanceof PostgresAdapter;
         this.#adapter = this.#selectBreaker(
             serializeCircuitBreakerPolicySettingsEnum(circuitBreakerPolicy),
             serializeBackoffSettingsEnum(backoffPolicy),
@@ -149,12 +144,8 @@ export class KyselyCircuitBreakerAdapter
         await this.#trxCtx.client.schema
             .createTable("circuitBreaker")
             .ifNotExists()
-            .addColumn("key", "varchar(255)", (col) =>
-                col.primaryKey().notNull(),
-            )
-            .addColumn("data", this.#isPostgres ? "jsonb" : "json", (col) =>
-                col.notNull(),
-            )
+            .addColumn("key", "varchar(255)", (col) => col.primaryKey().notNull())
+            .addColumn("data", this.#isPostgres ? "jsonb" : "json", (col) => col.notNull())
             .addColumn("lastTransitionFrom", "varchar(255)")
             .execute();
     }
@@ -164,10 +155,7 @@ export class KyselyCircuitBreakerAdapter
      * Note all circuit breaker data will be removed.
      */
     async deInit(): Promise<void> {
-        await this.#trxCtx.client.schema
-            .dropTable("circuitBreaker")
-            .ifExists()
-            .execute();
+        await this.#trxCtx.client.schema.dropTable("circuitBreaker").ifExists().execute();
     }
 
     /**

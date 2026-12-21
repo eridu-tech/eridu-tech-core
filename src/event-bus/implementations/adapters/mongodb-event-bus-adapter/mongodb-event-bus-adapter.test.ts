@@ -12,7 +12,7 @@ import {
     vi,
     beforeAll,
     afterAll,
-} from "vitest";
+} from "vite-plus/test";
 
 import { MongodbEventBusAdapter } from "@/event-bus/implementations/adapters/mongodb-event-bus-adapter/mongodb-event-bus-adapter.js";
 import { withEventBusPrefix } from "@/event-bus/implementations/plugins/_module-exports.js";
@@ -215,13 +215,8 @@ describe(
                 let trxAdapter: MongodbEventBusAdapter;
 
                 beforeEach(async () => {
-                    transactionContext = new TransactionContext<
-                        Db,
-                        ClientSession
-                    >({
-                        token: contextToken<ITransactionData<ClientSession>>(
-                            "mongodb",
-                        ),
+                    transactionContext = new TransactionContext<Db, ClientSession>({
+                        token: contextToken<ITransactionData<ClientSession>>("mongodb"),
                         adapter: new MongodbTransactionAdapter({
                             client,
                             database,
@@ -260,11 +255,7 @@ describe(
 
                     await delay(dispatchDelay);
                     expect(listenerFn).not.toHaveBeenCalled();
-                    expect(
-                        await database
-                            .collection(collectionName)
-                            .countDocuments(),
-                    ).toBe(0);
+                    expect(await database.collection(collectionName).countDocuments()).toBe(0);
                 });
 
                 test("Should insert events when the transaction commits", async () => {
@@ -282,27 +273,18 @@ describe(
                     await delay(dispatchDelay);
                     expect(listenerFn).toHaveBeenCalledTimes(1);
                     expect(listenerFn).toHaveBeenCalledWith({ data: "A" });
-                    expect(
-                        await database
-                            .collection(collectionName)
-                            .countDocuments(),
-                    ).toBe(1);
+                    expect(await database.collection(collectionName).countDocuments()).toBe(1);
                 });
             });
             describe("afterCommit tests:", () => {
                 let sqliteDatabase: InstanceType<typeof Sqlite>;
-                let transactionContext: TransactionContext<
-                    Kysely<any>,
-                    Kysely<any>
-                >;
+                let transactionContext: TransactionContext<Kysely<any>, Kysely<any>>;
                 let trxAwareAdapter: MongodbEventBusAdapter;
 
                 beforeEach(async () => {
                     sqliteDatabase = new Sqlite(":memory:");
                     transactionContext = new TransactionContext({
-                        token: contextToken<ITransactionData<Kysely<any>>>(
-                            "kysely",
-                        ),
+                        token: contextToken<ITransactionData<Kysely<any>>>("kysely"),
                         adapter: new KyselyTransactionAdapter({
                             database: new Kysely({
                                 dialect: new SqliteDialect({

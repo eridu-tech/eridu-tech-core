@@ -10,9 +10,7 @@ import type { IterableValue } from "@/utilities/types/_module.js";
 /**
  * @internal
  */
-export function resolveIterableValue<TItem>(
-    iterableValue: IterableValue<TItem>,
-): Iterable<TItem> {
+export function resolveIterableValue<TItem>(iterableValue: IterableValue<TItem>): Iterable<TItem> {
     if (isIterable(iterableValue)) {
         return iterableValue;
     }

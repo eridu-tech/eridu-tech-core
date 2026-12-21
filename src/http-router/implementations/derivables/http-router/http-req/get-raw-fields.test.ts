@@ -1,4 +1,4 @@
-import { describe, expect, test } from "vitest";
+import { describe, expect, test } from "vite-plus/test";
 
 import { getRawFields } from "@/http-router/implementations/derivables/http-router/http-req/get-raw-fields.js";
 

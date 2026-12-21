@@ -1,5 +1,5 @@
 import { TrieRouter } from "hono/router/trie-router";
-import { describe, expect, test } from "vitest";
+import { describe, expect, test } from "vite-plus/test";
 
 import { HttpRes } from "@/http-router/implementations/derivables/http-router/http-res/_module.js";
 import { createWinterTcRequestHandler } from "@/http-router/implementations/derivables/http-router/http-router/create-request-handler.js";
@@ -15,13 +15,9 @@ describe(
     { tags: ["Memory", "Derivables", "Implementations", "HttpRouter"] },
     () => {
         test("Should respond with 404 when no route matches", async () => {
-            const handler = createWinterTcRequestHandler(
-                new TrieRouter<RouterEntry>(),
-            );
+            const handler = createWinterTcRequestHandler(new TrieRouter<RouterEntry>());
 
-            const response = await handler(
-                new Request("https://example.com/missing"),
-            );
+            const response = await handler(new Request("https://example.com/missing"));
 
             expect(response.status).toBe(404);
         });
@@ -38,9 +34,7 @@ describe(
             router.add("get", "/users/:id", endpoint);
             const handler = createWinterTcRequestHandler(router);
 
-            const response = await handler(
-                new Request("https://example.com/users/3"),
-            );
+            const response = await handler(new Request("https://example.com/users/3"));
 
             expect(response.status).toBe(200);
             await expect(response.json()).resolves.toEqual({ id: "3" });
@@ -66,9 +60,7 @@ describe(
             router.add("get", "/users/:id", endpoint);
             const handler = createWinterTcRequestHandler(router);
 
-            const response = await handler(
-                new Request("https://example.com/users/3"),
-            );
+            const response = await handler(new Request("https://example.com/users/3"));
 
             expect(response.headers.get("x-middleware")).toBe("yes");
         });

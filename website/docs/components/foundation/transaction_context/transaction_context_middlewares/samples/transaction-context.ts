@@ -8,14 +8,13 @@ type Adapters = "primary" | "secondary";
 
 const executionContext = new ExecutionContext(new AlsExecutionContextAdapter());
 
-export const transactionContextResolver =
-    new TransactionContextResolver<Adapters>({
-        adapters: {
-            primary: mongodbTransactionAdapter,
-            secondary: sqliteTransactionAdapter,
-        },
-        defaultAdapter: "primary",
-        executionContext,
-    });
+export const transactionContextResolver = new TransactionContextResolver<Adapters>({
+    adapters: {
+        primary: mongodbTransactionAdapter,
+        secondary: sqliteTransactionAdapter,
+    },
+    defaultAdapter: "primary",
+    executionContext,
+});
 
 await transactionContextResolver.init();

@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, test, vi } from "vitest";
+import { beforeEach, describe, expect, test, vi } from "vite-plus/test";
 
 import { NoOpLockAdapter } from "@/lock/implementations/adapters/no-op-lock-adapter/_module-exports.js";
 import {
@@ -70,10 +70,7 @@ describe(
 
             const withLock = withLockFactory(lockFactoryResolver);
 
-            async function fn(
-                _userId: string,
-                _postId: string,
-            ): Promise<void> {}
+            async function fn(_userId: string, _postId: string): Promise<void> {}
             await use(
                 fn,
                 withLock({
@@ -81,10 +78,7 @@ describe(
                 }),
             )("u1", "p2");
 
-            expect(spy).toHaveBeenCalledWith(
-                "user:u1:post:p2",
-                expect.anything(),
-            );
+            expect(spy).toHaveBeenCalledWith("user:u1:post:p2", expect.anything());
         });
         test("Should pass through the wrapped function's arguments and return value", async () => {
             const withLock = withLockFactory(lockFactoryResolver);

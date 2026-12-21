@@ -7,7 +7,7 @@ import { LIMITER_POLICIES } from "@/rate-limiter/contracts/_module-exports.js";
 import { TimeSpan } from "@/time-span/implementations/_module-exports.js";
 import { delay } from "@/utilities/_module-exports.js";
 
-import type { TestAPI, SuiteAPI, ExpectStatic, beforeEach } from "vitest";
+import type { TestAPI, SuiteAPI, ExpectStatic, beforeEach } from "vite-plus/test";
 
 import type { ConstantBackoffSettingsEnum } from "@/backoff-policies/implementations/_module-exports.js";
 import type {
@@ -61,9 +61,7 @@ const backoffPolicySettings: Required<ConstantBackoffSettingsEnum> = {
  * IMPORT_PATH: `"eridu-tech/rate-limiter/test-utilities"`
  * @group TestUtilities
  */
-export function fixedWindowLimiterTestSuite(
-    settings: FixedWindowLimiterTestSuiteSettings,
-): void {
+export function fixedWindowLimiterTestSuite(settings: FixedWindowLimiterTestSuiteSettings): void {
     const {
         expect,
         test,
@@ -82,9 +80,7 @@ export function fixedWindowLimiterTestSuite(
         const LIMIT = 4;
 
         async function delayWithBuffer(timeSpan: TimeSpan): Promise<void> {
-            await delay(
-                TimeSpan.fromTimeSpan(timeSpan).addTimeSpan(delayBuffer),
-            );
+            await delay(TimeSpan.fromTimeSpan(timeSpan).addTimeSpan(delayBuffer));
         }
 
         describe("method: getState", () => {
@@ -331,6 +327,5 @@ export function fixedWindowLimiterTestSuite(
     });
 }
 
-fixedWindowLimiterTestSuite.rateLimiterPolicySettings =
-    rateLimiterPolicySettings;
+fixedWindowLimiterTestSuite.rateLimiterPolicySettings = rateLimiterPolicySettings;
 fixedWindowLimiterTestSuite.backoffPolicySettings = backoffPolicySettings;

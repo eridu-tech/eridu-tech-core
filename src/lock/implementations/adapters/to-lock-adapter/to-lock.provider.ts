@@ -4,11 +4,7 @@
 
 import { ToLockAdapter } from "@/lock/implementations/adapters/to-lock-adapter/to-lock-adapter.js";
 
-import type {
-    DiToken,
-    EnhancerSetting,
-    ProviderFactory,
-} from "@/di/contracts/_module-exports.js";
+import type { DiToken, EnhancerSetting, ProviderFactory } from "@/di/contracts/_module-exports.js";
 import type { ISharedLockAdapter } from "@/shared-lock/contracts/_module-exports.js";
 
 /**
@@ -42,9 +38,7 @@ export type ToLockExports = {
  * IMPORT_PATH: `"eridu-tech/lock/to-lock-adapter"`
  * @group Implementations
  */
-export function toLockProvider(
-    settings: ToLockProviderSettings,
-): ProviderFactory<ToLockExports> {
+export function toLockProvider(settings: ToLockProviderSettings): ProviderFactory<ToLockExports> {
     const { sharedLockAdapter, enhance } = settings;
     return (container) => {
         return {

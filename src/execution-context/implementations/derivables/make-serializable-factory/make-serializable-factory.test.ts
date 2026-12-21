@@ -1,4 +1,4 @@
-import { describe, expect, test } from "vitest";
+import { describe, expect, test } from "vite-plus/test";
 import { z } from "zod";
 
 import { contextToken } from "@/execution-context/contracts/_module-exports.js";
@@ -19,9 +19,7 @@ describe(
             const makeSerializable = makeSerializableFactory(new Set([serde]));
             const token = makeSerializable(contextToken<string>("name"));
 
-            expect(
-                serde.deserialize<ContextToken<string>>(serde.serialize(token)),
-            ).toBe(token);
+            expect(serde.deserialize<ContextToken<string>>(serde.serialize(token))).toBe(token);
         });
 
         test("Should return a function", () => {
@@ -67,13 +65,9 @@ describe(
             const serde = new SuperJsonSerde();
             const makeSerializable = makeSerializableFactory(serde);
             const schema = z.string();
-            const token = makeSerializable(
-                contextToken<string>("name", { schema }),
-            );
+            const token = makeSerializable(contextToken<string>("name", { schema }));
 
-            const deserialized = serde.deserialize<ContextToken<string>>(
-                serde.serialize(token),
-            );
+            const deserialized = serde.deserialize<ContextToken<string>>(serde.serialize(token));
 
             expect(deserialized).toBe(token);
             expect(deserialized.contextKey).toBe(token.contextKey);
@@ -84,10 +78,7 @@ describe(
         test("Should round-trip tokens across multiple serdes", () => {
             const firstSerde = new SuperJsonSerde();
             const secondSerde = new SuperJsonSerde();
-            const makeSerializable = makeSerializableFactory([
-                firstSerde,
-                secondSerde,
-            ]);
+            const makeSerializable = makeSerializableFactory([firstSerde, secondSerde]);
             const token = makeSerializable(contextToken<string>("name"));
 
             const deserialized = secondSerde.deserialize<ContextToken<string>>(
@@ -103,16 +94,12 @@ describe(
             const nameToken = makeSerializable(contextToken<string>("name"));
             const ageToken = makeSerializable(contextToken<number>("age"));
 
-            expect(
-                serde.deserialize<ContextToken<string>>(
-                    serde.serialize(nameToken),
-                ),
-            ).toBe(nameToken);
-            expect(
-                serde.deserialize<ContextToken<number>>(
-                    serde.serialize(ageToken),
-                ),
-            ).toBe(ageToken);
+            expect(serde.deserialize<ContextToken<string>>(serde.serialize(nameToken))).toBe(
+                nameToken,
+            );
+            expect(serde.deserialize<ContextToken<number>>(serde.serialize(ageToken))).toBe(
+                ageToken,
+            );
         });
 
         test("Should keep the first registered token when the same label is registered twice", () => {
@@ -123,11 +110,9 @@ describe(
             const firstToken = makeSerializable(token);
             const secondToken = makeSerializable(token);
 
-            expect(
-                serde.deserialize<ContextToken<string>>(
-                    serde.serialize(secondToken),
-                ),
-            ).toBe(firstToken);
+            expect(serde.deserialize<ContextToken<string>>(serde.serialize(secondToken))).toBe(
+                firstToken,
+            );
         });
 
         test("Should throw when the token symbol has no description", () => {

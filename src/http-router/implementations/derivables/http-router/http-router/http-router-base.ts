@@ -1,14 +1,10 @@
-/* eslint-disable @typescript-eslint/prefer-return-this-type */
+/* oxlint-disable @typescript-eslint/prefer-return-this-type */
 /**
  * @module HttpRouter
  */
 import { MiddlewareBuilder } from "@/http-router/implementations/derivables/http-router/http-router/middleware-builder.js";
 import { withPrefix } from "@/http-router/implementations/derivables/http-router/http-router/with-prefix.js";
-import {
-    callInvocable,
-    isInvocable,
-    resolveOneOrMore,
-} from "@/utilities/_module-exports.js";
+import { callInvocable, isInvocable, resolveOneOrMore } from "@/utilities/_module-exports.js";
 
 import type { Router } from "hono/router";
 
@@ -44,11 +40,7 @@ export class HttpRouterBase {
     readonly #router: Router<RouterEntry>;
     #middlewares: Array<HttpMiddleware>;
 
-    constructor(
-        prefix: string,
-        middlewares: Array<HttpMiddleware>,
-        router: Router<RouterEntry>,
-    ) {
+    constructor(prefix: string, middlewares: Array<HttpMiddleware>, router: Router<RouterEntry>) {
         this.#prefix = prefix;
         this.#middlewares = middlewares;
         this.#router = router;
@@ -98,10 +90,7 @@ export class HttpRouterBase {
     }
 
     group(group: Invocable<[router: HttpRouterBase], void>): IHttpRouterBase;
-    group(
-        prefix: string,
-        group: Invocable<[router: HttpRouterBase], void>,
-    ): IHttpRouterBase;
+    group(prefix: string, group: Invocable<[router: HttpRouterBase], void>): IHttpRouterBase;
     group(
         prefixOrGroup: Invocable<[router: HttpRouterBase], void> | string,
         group?: Invocable<[router: HttpRouterBase], void>,
@@ -109,11 +98,7 @@ export class HttpRouterBase {
         if (isInvocable(prefixOrGroup)) {
             callInvocable(
                 prefixOrGroup,
-                new HttpRouterBase(
-                    withPrefix(this.#prefix, "/"),
-                    this.#middlewares,
-                    this.#router,
-                ),
+                new HttpRouterBase(withPrefix(this.#prefix, "/"), this.#middlewares, this.#router),
             );
             return this;
         }

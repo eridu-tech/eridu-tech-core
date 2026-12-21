@@ -7,10 +7,7 @@ import {
     RATE_LIMITER_STATE,
 } from "@/rate-limiter/contracts/_module-exports.js";
 import { TimeSpan } from "@/time-span/implementations/time-span.js";
-import {
-    callErrorPolicyOnThrow,
-    resolveAsyncLazyable,
-} from "@/utilities/_module-exports.js";
+import { callErrorPolicyOnThrow, resolveAsyncLazyable } from "@/utilities/_module-exports.js";
 
 import type {
     IRateLimiter,
@@ -59,9 +56,7 @@ export class RateLimiter implements IRateLimiter, InternalSerdeIdentifiable {
     /**
      * @internal
      */
-    static internalSerialize(
-        deserializedValue: IRateLimiter,
-    ): ISerializedRateLimiter {
+    static internalSerialize(deserializedValue: IRateLimiter): ISerializedRateLimiter {
         return {
             version: "1",
             key: deserializedValue.key,
@@ -77,8 +72,7 @@ export class RateLimiter implements IRateLimiter, InternalSerdeIdentifiable {
     readonly #serializationId: string;
 
     constructor(settings: RateLimiterSettings) {
-        const { limit, key, errorPolicy, onlyError, adapter, serializationId } =
-            settings;
+        const { limit, key, errorPolicy, onlyError, adapter, serializationId } = settings;
 
         this.#serializationId = serializationId;
         this.#limit = limit;
@@ -102,9 +96,7 @@ export class RateLimiter implements IRateLimiter, InternalSerdeIdentifiable {
         return this.#serializationId;
     }
 
-    #toRateLimiterState(
-        state: IRateLimiterAdapterState | null,
-    ): RateLimiterState {
+    #toRateLimiterState(state: IRateLimiterAdapterState | null): RateLimiterState {
         if (state === null) {
             return {
                 type: RATE_LIMITER_STATE.EXPIRED,
@@ -147,12 +139,8 @@ export class RateLimiter implements IRateLimiter, InternalSerdeIdentifiable {
         return this.#limit;
     }
 
-    async #trackErrorWrapper<TValue>(
-        asyncInvocable: AsyncLazy<TValue>,
-    ): Promise<TValue> {
-        const state = this.#toRateLimiterState(
-            await this.#adapter.getState(this.#internalKey),
-        );
+    async #trackErrorWrapper<TValue>(asyncInvocable: AsyncLazy<TValue>): Promise<TValue> {
+        const state = this.#toRateLimiterState(await this.#adapter.getState(this.#internalKey));
 
         if (state.type === RATE_LIMITER_STATE.BLOCKED) {
             const { type: _type, ...rest } = state;
@@ -162,17 +150,11 @@ export class RateLimiter implements IRateLimiter, InternalSerdeIdentifiable {
         try {
             return await resolveAsyncLazyable(asyncInvocable);
         } catch (error: unknown) {
-            const isErrorMatching = await callErrorPolicyOnThrow(
-                this.#errorPolicy,
-                error,
-            );
+            const isErrorMatching = await callErrorPolicyOnThrow(this.#errorPolicy, error);
 
             if (isErrorMatching) {
                 const fn = async () => {
-                    await this.#adapter.updateState(
-                        this.#internalKey,
-                        this.limit,
-                    );
+                    await this.#adapter.updateState(this.#internalKey, this.limit);
                 };
                 await fn();
             }
@@ -181,9 +163,7 @@ export class RateLimiter implements IRateLimiter, InternalSerdeIdentifiable {
         }
     }
 
-    async #trackWrapper<TValue>(
-        asyncInvocable: AsyncLazy<TValue>,
-    ): Promise<TValue> {
+    async #trackWrapper<TValue>(asyncInvocable: AsyncLazy<TValue>): Promise<TValue> {
         const state = this.#toRateLimiterState(
             await this.#adapter.updateState(this.#internalKey, this.limit),
         );
@@ -196,9 +176,7 @@ export class RateLimiter implements IRateLimiter, InternalSerdeIdentifiable {
         return await resolveAsyncLazyable(asyncInvocable);
     }
 
-    async runOrFail<TValue = void>(
-        asyncInvocable: AsyncLazy<TValue>,
-    ): Promise<TValue> {
+    async runOrFail<TValue = void>(asyncInvocable: AsyncLazy<TValue>): Promise<TValue> {
         if (this.#onlyError) {
             return await this.#trackErrorWrapper(asyncInvocable);
         }

@@ -39,10 +39,7 @@ function toHttpError(circuitBreakerError: AllCircuitBreakerErrors): HttpError {
         });
     }
 
-    throw UnexpectedError.create(
-        "Circuit breaker error has no HTTP mapping",
-        circuitBreakerError,
-    );
+    throw UnexpectedError.create("Circuit breaker error has no HTTP mapping", circuitBreakerError);
 }
 
 /**

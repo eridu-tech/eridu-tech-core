@@ -1,7 +1,4 @@
-import {
-    type MiddlewareArgs,
-    type MiddlewareFn,
-} from "eridu-tech/middleware/contracts";
+import { type MiddlewareArgs, type MiddlewareFn } from "eridu-tech/middleware/contracts";
 
 const createErrorHandlingMiddleware = (
     errorHandler?: (error: unknown) => void,
@@ -13,8 +10,7 @@ const createErrorHandlingMiddleware = (
         try {
             return await next(args);
         } catch (error) {
-            const message =
-                error instanceof Error ? error.message : String(error);
+            const message = error instanceof Error ? error.message : String(error);
             console.error("Error occurred:", message);
             if (errorHandler) errorHandler(error);
             throw error;

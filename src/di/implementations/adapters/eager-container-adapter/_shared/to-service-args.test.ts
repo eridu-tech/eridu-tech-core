@@ -2,7 +2,7 @@
  * @module DI
  */
 
-import { describe, expect, test } from "vitest";
+import { describe, expect, test } from "vite-plus/test";
 
 import { diToken } from "@/di/contracts/_module-exports.js";
 import { DiTokenMap } from "@/di/implementations/adapters/eager-container-adapter/_shared/di-token-map.js";
@@ -28,12 +28,10 @@ describe(
                 [stringToken, "value"],
             ]);
 
-            expect(
-                toServiceArgs(
-                    { first: numberToken, second: stringToken },
-                    values,
-                ),
-            ).toEqual({ first: 42, second: "value" });
+            expect(toServiceArgs({ first: numberToken, second: stringToken }, values)).toEqual({
+                first: 42,
+                second: "value",
+            });
         });
 
         test("Should use dependency keys as argument names", () => {
@@ -48,9 +46,9 @@ describe(
         test("Should include undefined for a missing token", () => {
             const values = new DiTokenMap<unknown>([]);
 
-            expect(
-                toServiceArgs({ missing: diToken<string>("missing") }, values),
-            ).toEqual({ missing: undefined });
+            expect(toServiceArgs({ missing: diToken<string>("missing") }, values)).toEqual({
+                missing: undefined,
+            });
         });
 
         test("Should keep falsy values", () => {
@@ -80,9 +78,7 @@ describe(
 
         test("Should match tokens by identity", () => {
             const dependencyToken = diToken<string>("sameLabel");
-            const values = new DiTokenMap<unknown>([
-                [diToken<string>("sameLabel"), "value"],
-            ]);
+            const values = new DiTokenMap<unknown>([[diToken<string>("sameLabel"), "value"]]);
 
             expect(toServiceArgs({ dep: dependencyToken }, values)).toEqual({
                 dep: undefined,

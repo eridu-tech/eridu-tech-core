@@ -9,10 +9,7 @@ import {
 import { TimeSpan } from "@/time-span/implementations/_module-exports.js";
 import { isInternalSerdeIdentifiable } from "@/utilities/_module-exports.js";
 
-import type {
-    ISemaphore,
-    ISemaphoreAdapter,
-} from "@/semaphore/contracts/_module-exports.js";
+import type { ISemaphore, ISemaphoreAdapter } from "@/semaphore/contracts/_module-exports.js";
 import type { ISerializedSemaphore } from "@/semaphore/implementations/derivables/semaphore-factory/semaphore.js";
 import type { ISerdeTransformer } from "@/serde/contracts/_module-exports.js";
 import type { OneOrMore } from "@/utilities/_module-exports.js";

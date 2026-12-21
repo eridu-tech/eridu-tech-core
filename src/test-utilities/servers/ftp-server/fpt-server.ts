@@ -127,16 +127,11 @@ export class FtpServer implements ITestServer<AccessOptions> {
     async init(): Promise<void> {
         const PASSIVE_PORTS = Array.from(
             {
-                length:
-                    this.#settings.PASSIVE_PORT_END -
-                    this.#settings.PASSIVE_PORT_START +
-                    1,
+                length: this.#settings.PASSIVE_PORT_END - this.#settings.PASSIVE_PORT_START + 1,
             },
             (_, index) => this.#settings.PASSIVE_PORT_START + index,
         );
-        this.#startedContainer = await new GenericContainer(
-            FtpServer.#FTP_IMAGE,
-        )
+        this.#startedContainer = await new GenericContainer(FtpServer.#FTP_IMAGE)
             // The server advertises the passive ports itself, so they must be published 1:1.
             .withExposedPorts(
                 this.#settings.FTP_PORT,
@@ -164,9 +159,7 @@ export class FtpServer implements ITestServer<AccessOptions> {
             .withWaitStrategy(
                 Wait.forSuccessfulCommand(
                     "bash -c 'exec 3<>/dev/tcp/127.0.0.1/21'",
-                ).withStartupTimeout(
-                    this.#settings.startupTimeout.toMilliseconds(),
-                ),
+                ).withStartupTimeout(this.#settings.startupTimeout.toMilliseconds()),
             )
             .start();
     }

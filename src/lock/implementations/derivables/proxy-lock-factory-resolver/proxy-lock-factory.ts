@@ -15,9 +15,7 @@ import type { ProxyLockFactoryResolverSettings } from "@/lock/implementations/de
 /**
  * @internal
  */
-export class ProxyLockFactory<
-    TAdapters extends string = string,
-> implements ILockFactory {
+export class ProxyLockFactory<TAdapters extends string = string> implements ILockFactory {
     readonly #adapterName: TAdapters | undefined;
     readonly #settings: Required<ProxyLockFactoryResolverSettings<TAdapters>>;
 

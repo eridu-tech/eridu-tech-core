@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, test, vi } from "vitest";
+import { beforeEach, describe, expect, test, vi } from "vite-plus/test";
 
 import { NoOpEventBusAdapter } from "@/event-bus/implementations/adapters/no-op-event-bus-adapter/_module-exports.js";
 import { withEventBusPrefix } from "@/event-bus/implementations/plugins/with-event-bus-prefix/with-event-bus-prefix.js";
@@ -25,10 +25,7 @@ describe(
             test("Should prefix event name", async () => {
                 const spy = vi.spyOn(adapter, "dispatch");
 
-                const enhanced = withPlugin(
-                    adapter,
-                    withEventBusPrefix(prefix),
-                );
+                const enhanced = withPlugin(adapter, withEventBusPrefix(prefix));
 
                 await enhanced.dispatch("user.created", { userId: "123" });
 
@@ -44,10 +41,7 @@ describe(
                 const spy = vi.spyOn(adapter, "addListener");
                 const listener = vi.fn();
 
-                const enhanced = withPlugin(
-                    adapter,
-                    withEventBusPrefix(prefix),
-                );
+                const enhanced = withPlugin(adapter, withEventBusPrefix(prefix));
 
                 await enhanced.addListener("user.created", listener);
 
@@ -61,10 +55,7 @@ describe(
                 const spy = vi.spyOn(adapter, "removeListener");
                 const listener = vi.fn();
 
-                const enhanced = withPlugin(
-                    adapter,
-                    withEventBusPrefix(prefix),
-                );
+                const enhanced = withPlugin(adapter, withEventBusPrefix(prefix));
 
                 await enhanced.removeListener("user.created", listener);
 

@@ -76,10 +76,7 @@ export type WithDispatchOnErrorSettings<
      * error. Receives {@link WithDispatchOnErrorPayloadSettings} with `args`
      * and `error`. Return `null` to skip dispatching.
      */
-    payload: Invocable<
-        [settings: WithDispatchOnErrorPayloadSettings<TParameters>],
-        TEvent | null
-    >;
+    payload: Invocable<[settings: WithDispatchOnErrorPayloadSettings<TParameters>], TEvent | null>;
 };
 
 /**
@@ -132,20 +129,19 @@ export type WithDispatchOnErrorResolver<TAdapters extends string = string> = {
 export function withDispatchOnErrorFactory<TAdapters extends string = string>(
     eventBusResolver: DispatchOnErrorResolver<TAdapters>,
 ): WithDispatchOnError & WithDispatchOnErrorResolver<TAdapters> {
-    const withDispatchOnErrorResolver: WithDispatchOnErrorResolver<TAdapters>["use"] =
-        (adapterName) => {
-            return (settings) => {
-                const { token, payload } = settings;
-                return withOnError((args, error) => {
-                    const event = callInvocable(payload, { args, error });
-                    if (event !== null) {
-                        void eventBusResolver
-                            .use(adapterName)
-                            .dispatch(token, event);
-                    }
-                });
-            };
+    const withDispatchOnErrorResolver: WithDispatchOnErrorResolver<TAdapters>["use"] = (
+        adapterName,
+    ) => {
+        return (settings) => {
+            const { token, payload } = settings;
+            return withOnError((args, error) => {
+                const event = callInvocable(payload, { args, error });
+                if (event !== null) {
+                    void eventBusResolver.use(adapterName).dispatch(token, event);
+                }
+            });
         };
+    };
 
     const middleware = withDispatchOnErrorResolver() as WithDispatchOnError &
         WithDispatchOnErrorResolver<TAdapters>;

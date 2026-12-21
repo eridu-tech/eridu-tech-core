@@ -4,10 +4,7 @@
 
 import { sql } from "kysely";
 
-import {
-    LIMITER_POLICIES,
-    RATE_LIMITER_STATE,
-} from "@/rate-limiter/contracts/_module-exports.js";
+import { LIMITER_POLICIES, RATE_LIMITER_STATE } from "@/rate-limiter/contracts/_module-exports.js";
 import { resolveFixedWindowAdapterState } from "@/rate-limiter/implementations/adapters/_shared/_module.js";
 import { resolveBackoffDelayExpression } from "@/rate-limiter/implementations/adapters/kysely-rate-limiter-adapter/kysely-backoff-delay-expression.js";
 import {
@@ -49,19 +46,13 @@ type LimiterStateExpression = {
 export class KyselyFixedWindowLimiter implements IRateLimiterAdapter {
     readonly #limiterPolicy: Required<SerializedFixedWindowLimiterSettings>;
     readonly #backoffPolicy: Required<SerializedBackoffSettingsEnum>;
-    readonly #trxCtx: Pick<
-        ITransactionConnection<Kysely<KyselyRateLimiterTables>>,
-        "current"
-    >;
+    readonly #trxCtx: Pick<ITransactionConnection<Kysely<KyselyRateLimiterTables>>, "current">;
     readonly #isPostgres: boolean;
 
     constructor(
         limiterPolicy: Required<SerializedFixedWindowLimiterSettings>,
         backoffPolicy: Required<SerializedBackoffSettingsEnum>,
-        trxCtx: Pick<
-            ITransactionConnection<Kysely<KyselyRateLimiterTables>>,
-            "current"
-        >,
+        trxCtx: Pick<ITransactionConnection<Kysely<KyselyRateLimiterTables>>, "current">,
         isPostgres: boolean,
     ) {
         this.#limiterPolicy = limiterPolicy;
@@ -70,9 +61,7 @@ export class KyselyFixedWindowLimiter implements IRateLimiterAdapter {
         this.#isPostgres = isPostgres;
     }
 
-    static #resolveRow(
-        row: Pick<KyselyRateLimiterEntryTable, "data" | "expiration">,
-    ): {
+    static #resolveRow(row: Pick<KyselyRateLimiterEntryTable, "data" | "expiration">): {
         data: FixedWindowLimiterStateEnum;
         expiration: Date;
     } {
@@ -133,10 +122,7 @@ export class KyselyFixedWindowLimiter implements IRateLimiterAdapter {
         );
     }
 
-    static #resolveData(
-        state: RawBuilder<unknown>,
-        isPostgres: boolean,
-    ): RawBuilder<string> {
+    static #resolveData(state: RawBuilder<unknown>, isPostgres: boolean): RawBuilder<string> {
         return resolveJsonObjectExpression(
             [
                 ["type", sql.lit(LIMITER_POLICIES.FIXED_WINDOW)],
@@ -146,10 +132,7 @@ export class KyselyFixedWindowLimiter implements IRateLimiterAdapter {
         );
     }
 
-    #resolveDelay(
-        attempt: RawBuilder<number>,
-        randomValue: number,
-    ): RawBuilder<number> {
+    #resolveDelay(attempt: RawBuilder<number>, randomValue: number): RawBuilder<number> {
         return resolveBackoffDelayExpression(
             this.#backoffPolicy,
             attempt,
@@ -162,11 +145,7 @@ export class KyselyFixedWindowLimiter implements IRateLimiterAdapter {
      * State written when no row exists yet, mirroring `track` + `whenAllowed`
      * applied to the initial metrics.
      */
-    #resolveFreshState(
-        limit: number,
-        now: number,
-        randomValue: number,
-    ): LimiterStateExpression {
+    #resolveFreshState(limit: number, now: number, randomValue: number): LimiterStateExpression {
         const isPostgres = this.#isPostgres;
         const { window } = this.#limiterPolicy;
         const attempt = resolveNumberLiteral(1);
@@ -201,9 +180,7 @@ export class KyselyFixedWindowLimiter implements IRateLimiterAdapter {
                 isPostgres,
             ),
             expiration: resolveIntegerExpression(
-                sql<number>`${resolveNumberLiteral(
-                    now,
-                )} + ${resolveNumberLiteral(window)}`,
+                sql<number>`${resolveNumberLiteral(now)} + ${resolveNumberLiteral(window)}`,
                 isPostgres,
             ),
         };
@@ -213,22 +190,14 @@ export class KyselyFixedWindowLimiter implements IRateLimiterAdapter {
      * State computed from the existing row: tracks the attempt, blocks when the
      * limit is exceeded and lifts the block once the backoff delay has elapsed.
      */
-    #resolveNextState(
-        limit: number,
-        now: number,
-        randomValue: number,
-    ): LimiterStateExpression {
+    #resolveNextState(limit: number, now: number, randomValue: number): LimiterStateExpression {
         const isPostgres = this.#isPostgres;
         const { window } = this.#limiterPolicy;
         const column = "rateLimiter.data";
         const expirationColumn = "rateLimiter.expiration";
 
         const type = resolveJsonTextExpression(column, ["type"], isPostgres);
-        const stateType = resolveJsonTextExpression(
-            column,
-            ["state", "type"],
-            isPostgres,
-        );
+        const stateType = resolveJsonTextExpression(column, ["state", "type"], isPostgres);
         const allowedAttempt = resolveJsonNumberExpression(
             column,
             ["state", "metrics", "attempt"],
@@ -239,18 +208,12 @@ export class KyselyFixedWindowLimiter implements IRateLimiterAdapter {
             ["state", "attempt"],
             isPostgres,
         );
-        const startedAt = resolveJsonNumberExpression(
-            column,
-            ["state", "startedAt"],
-            isPostgres,
-        );
+        const startedAt = resolveJsonNumberExpression(column, ["state", "startedAt"], isPostgres);
 
         const isCurrent = sql<boolean>`(${type} = ${sql.lit(
             LIMITER_POLICIES.FIXED_WINDOW,
         )} and ${sql.ref(expirationColumn)} > ${resolveNumberLiteral(now)})`;
-        const isAllowed = sql<boolean>`(${stateType} = ${sql.lit(
-            RATE_LIMITER_STATE.ALLOWED,
-        )})`;
+        const isAllowed = sql<boolean>`(${stateType} = ${sql.lit(RATE_LIMITER_STATE.ALLOWED)})`;
         const trackedIsBlocked = sql<boolean>`(${isCurrent} and not ${isAllowed})`;
         const trackedIsAllowed = sql<boolean>`(not ${trackedIsBlocked})`;
         const trackedAllowedAttempt = sql<number>`(case when ${isCurrent} then coalesce(${allowedAttempt}, 0) else 0 end) + 1`;
@@ -330,10 +293,7 @@ export class KyselyFixedWindowLimiter implements IRateLimiterAdapter {
         return resolveFixedWindowAdapterState(data, expiration);
     }
 
-    async updateState(
-        key: string,
-        limit: number,
-    ): Promise<IRateLimiterAdapterState> {
+    async updateState(key: string, limit: number): Promise<IRateLimiterAdapterState> {
         const now = Date.now();
         const randomValue = Math.random();
         const fresh = this.#resolveFreshState(limit, now, randomValue);
@@ -354,10 +314,7 @@ export class KyselyFixedWindowLimiter implements IRateLimiterAdapter {
             .returning(["rateLimiter.data", "rateLimiter.expiration"])
             .executeTakeFirstOrThrow();
         const resolved = KyselyFixedWindowLimiter.#resolveRow(row);
-        return resolveFixedWindowAdapterState(
-            resolved.data,
-            resolved.expiration,
-        );
+        return resolveFixedWindowAdapterState(resolved.data, resolved.expiration);
     }
 
     async reset(key: string): Promise<void> {

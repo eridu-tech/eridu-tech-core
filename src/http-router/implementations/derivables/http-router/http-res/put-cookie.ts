@@ -33,10 +33,7 @@ export function putCookie(
     headers.delete("Set-Cookie");
     for (const cookie of cookies) {
         if (isCookieMatching(cookie, name)) {
-            headers.append(
-                "Set-Cookie",
-                serializeCookiePut(name, value, settings),
-            );
+            headers.append("Set-Cookie", serializeCookiePut(name, value, settings));
             continue;
         }
         headers.append("Set-Cookie", cookie);

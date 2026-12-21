@@ -20,8 +20,10 @@ import type { Invocable, Promisable } from "@/utilities/_module-exports.js";
  * IMPORT_PATH: `eridu-tech/middleware`
  * @group Implementations
  */
-export type OnErrorHook<TParameters extends Array<unknown> = Array<unknown>> =
-    Invocable<[args: TParameters, error: unknown], Promisable<void>>;
+export type OnErrorHook<TParameters extends Array<unknown> = Array<unknown>> = Invocable<
+    [args: TParameters, error: unknown],
+    Promisable<void>
+>;
 
 /**
  * Middleware that runs an {@link OnErrorHook} when the wrapped function throws.

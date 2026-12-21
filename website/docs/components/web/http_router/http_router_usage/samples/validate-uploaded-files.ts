@@ -13,9 +13,7 @@ const fileInputs = {
         optional: false,
     },
     docs: (collection) =>
-        collection !== null && collection.size() > 2
-            ? "Too many documents"
-            : null,
+        collection !== null && collection.size() > 2 ? "Too many documents" : null,
 } satisfies FileInputs;
 
 router.endpoint({

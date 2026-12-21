@@ -1,5 +1,5 @@
 import { Redis } from "ioredis";
-import { beforeEach, describe, expect, test } from "vitest";
+import { beforeEach, describe, expect, test } from "vite-plus/test";
 
 import {
     RedisCircuitBreakerAdapter,

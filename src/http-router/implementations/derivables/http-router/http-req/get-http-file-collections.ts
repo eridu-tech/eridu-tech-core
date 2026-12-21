@@ -10,9 +10,7 @@ import type { IHttpFileCollection } from "@/http-router/contracts/_module-export
 /**
  * @internal
  */
-export type RawHttpFileCollections = Partial<
-    Record<string, IHttpFileCollection>
->;
+export type RawHttpFileCollections = Partial<Record<string, IHttpFileCollection>>;
 
 /**
  * Groups the uploaded files of the given form data into a file collection per
@@ -23,9 +21,7 @@ export type RawHttpFileCollections = Partial<
  *
  * @internal
  */
-export function getHttpFileCollections(
-    formData: FormData,
-): RawHttpFileCollections {
+export function getHttpFileCollections(formData: FormData): RawHttpFileCollections {
     const result: RawHttpFileCollections = {};
     const keys = [...new Set(formData.keys())];
     for (const key of keys) {

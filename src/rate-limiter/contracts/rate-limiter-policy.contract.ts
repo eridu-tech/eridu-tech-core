@@ -104,7 +104,8 @@ export type SlidingWindowLimiterSettingsEnum = SlidingWindowLimiterSettings & {
  * @group Contracts
  */
 export type RateLimiterPolicySettingsEnum =
-    FixedWindowLimiterSettingsEnum | SlidingWindowLimiterSettingsEnum;
+    | FixedWindowLimiterSettingsEnum
+    | SlidingWindowLimiterSettingsEnum;
 
 /**
  * Metrics stored by the fixed-window policy.
@@ -176,8 +177,7 @@ export type BlockedState = {
  *
  * @internal
  */
-export type AllRateLimiterState<TMetrics = unknown> =
-    AllowedState<TMetrics> | BlockedState;
+export type AllRateLimiterState<TMetrics = unknown> = AllowedState<TMetrics> | BlockedState;
 
 /**
  * Stored sliding-window limiter state, tagged with its policy discriminant.
@@ -221,5 +221,4 @@ export type FixedWindowLimiterStateEnum = {
  * IMPORT_PATH: `"eridu-tech/rate-limiter/contracts"`
  * @group Contracts
  */
-export type RateLimiterStateEnum =
-    SlidingWindowLimiterStateEnum | FixedWindowLimiterStateEnum;
+export type RateLimiterStateEnum = SlidingWindowLimiterStateEnum | FixedWindowLimiterStateEnum;

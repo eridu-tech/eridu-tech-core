@@ -181,10 +181,7 @@ export class SftpFileStorageAdapter implements IFileStorageAdapter {
 
     #toPath(key: string): string {
         return this.#normalize(
-            this.#join(
-                this.#resolve("/", this.#location),
-                this.#keyPathMapper.toPath(key),
-            ),
+            this.#join(this.#resolve("/", this.#location), this.#keyPathMapper.toPath(key)),
         );
     }
 
@@ -222,10 +219,7 @@ export class SftpFileStorageAdapter implements IFileStorageAdapter {
             return null;
         }
 
-        return this.#pool.runStream<Uint8Array>(
-            client.createReadStream(filePath),
-            client,
-        );
+        return this.#pool.runStream<Uint8Array>(client.createReadStream(filePath), client);
     }
 
     async getBytes(key: string): Promise<Uint8Array | null> {
@@ -241,8 +235,7 @@ export class SftpFileStorageAdapter implements IFileStorageAdapter {
                 return new Uint8Array(file);
             } catch (error: unknown) {
                 const isFileNotFoundError =
-                    error instanceof Error &&
-                    error.message.startsWith("get: No such file");
+                    error instanceof Error && error.message.startsWith("get: No such file");
                 if (isFileNotFoundError) {
                     return null;
                 }
@@ -253,9 +246,7 @@ export class SftpFileStorageAdapter implements IFileStorageAdapter {
 
     static #toStats(fileStat: FileStats): StatsLike<number> {
         if (!Number.isFinite(fileStat.size) || fileStat.size < 0) {
-            throw UnexpectedError.create(
-                `SFTP stat size is invalid: ${String(fileStat.size)}`,
-            );
+            throw UnexpectedError.create(`SFTP stat size is invalid: ${String(fileStat.size)}`);
         }
         if (!Number.isFinite(fileStat.modifyTime)) {
             throw UnexpectedError.create(
@@ -296,8 +287,7 @@ export class SftpFileStorageAdapter implements IFileStorageAdapter {
                 return SftpFileStorageAdapter.#toFileMetadata(stats);
             } catch (error: unknown) {
                 const isFileNotFoundError =
-                    error instanceof Error &&
-                    error.message.startsWith("_xstat: No such file");
+                    error instanceof Error && error.message.startsWith("_xstat: No such file");
                 if (isFileNotFoundError) {
                     return null;
                 }
@@ -313,10 +303,7 @@ export class SftpFileStorageAdapter implements IFileStorageAdapter {
         });
     }
 
-    async putStream(
-        key: string,
-        stream: WritableFileAdapterStream,
-    ): Promise<void> {
+    async putStream(key: string, stream: WritableFileAdapterStream): Promise<void> {
         await this.#pool.run(async (client) => {
             await client.mkdir(this.#toDirectoryPath(key), true);
             const writeStream = client.createWriteStream(this.#toPath(key));
@@ -336,8 +323,7 @@ export class SftpFileStorageAdapter implements IFileStorageAdapter {
                 await client.delete(path);
             } catch (error: unknown) {
                 const isFileNotFound =
-                    error instanceof Error &&
-                    error.message.startsWith("delete: No such file");
+                    error instanceof Error && error.message.startsWith("delete: No such file");
                 if (isFileNotFound) {
                     continue;
                 }
@@ -346,11 +332,7 @@ export class SftpFileStorageAdapter implements IFileStorageAdapter {
         }
     }
 
-    async #copy(
-        client: SftpClient,
-        source: string,
-        destination: string,
-    ): Promise<boolean> {
+    async #copy(client: SftpClient, source: string, destination: string): Promise<boolean> {
         try {
             const sourceFilePath = this.#toPath(source);
             const destinationFilePath = this.#toPath(destination);
@@ -360,8 +342,7 @@ export class SftpFileStorageAdapter implements IFileStorageAdapter {
             return true;
         } catch (error: unknown) {
             const isNotFound =
-                error instanceof Error &&
-                error.message.startsWith("rcopy: Source does not exist");
+                error instanceof Error && error.message.startsWith("rcopy: Source does not exist");
 
             if (isNotFound) {
                 return false;
@@ -423,8 +404,7 @@ export class SftpFileStorageAdapter implements IFileStorageAdapter {
                     await client.delete(path);
                 } catch (error: unknown) {
                     const isFileNotFound =
-                        error instanceof Error &&
-                        error.message.startsWith("delete: No such file");
+                        error instanceof Error && error.message.startsWith("delete: No such file");
                     if (isFileNotFound) {
                         continue;
                     }

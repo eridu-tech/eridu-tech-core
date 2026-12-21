@@ -31,10 +31,7 @@ import type {
     ITransactionConnection,
     TransactionAware,
 } from "@/transaction-context/contracts/_module-exports.js";
-import type {
-    IAsyncDeinitizable,
-    IAsyncInitizable,
-} from "@/utilities/_module-exports.js";
+import type { IAsyncDeinitizable, IAsyncInitizable } from "@/utilities/_module-exports.js";
 
 /**
  * Configuration for `MongodbCircuitBreakerAdapter`.
@@ -96,10 +93,7 @@ export class MongodbCircuitBreakerAdapter
     implements ICircuitBreakerAdapter, IAsyncInitizable, IAsyncDeinitizable
 {
     readonly #adapter: ICircuitBreakerAdapter;
-    readonly #trxCtx: Pick<
-        ITransactionConnection<Db, ClientSession>,
-        "client" | "transaction"
-    >;
+    readonly #trxCtx: Pick<ITransactionConnection<Db, ClientSession>, "client" | "transaction">;
     readonly #collection: Collection<MongodbCircuitBreakerEntryDocument>;
 
     constructor(settings: MongodbCircuitBreakerAdapterSettings) {
@@ -114,10 +108,7 @@ export class MongodbCircuitBreakerAdapter
             },
         } = settings;
         this.#trxCtx = resolveTransactionAware(database);
-        this.#collection = this.#trxCtx.client.collection(
-            collectionName,
-            collectionSettings,
-        );
+        this.#collection = this.#trxCtx.client.collection(collectionName, collectionSettings);
         this.#adapter = this.#selectBreaker(
             serializeCircuitBreakerPolicySettingsEnum(circuitBreakerPolicy),
             serializeBackoffSettingsEnum(backoffPolicy),
@@ -164,6 +155,7 @@ export class MongodbCircuitBreakerAdapter
             {
                 unique: true,
             },
+            undefined,
         );
     }
 

@@ -97,10 +97,7 @@ function displayPath(value: string): string {
 /** Reads the value of a `name=` token, quoted (`"..."`, `'...'`) or bare. */
 function readName(tokens: Array<string>): string | undefined {
     const token = tokens.find((token) => token.startsWith("name="));
-    const value =
-        token === undefined
-            ? undefined
-            : nameMetaRegex.exec(token)?.groups?.["name"];
+    const value = token === undefined ? undefined : nameMetaRegex.exec(token)?.groups?.["name"];
     if (value === undefined || value === "") {
         return undefined;
     }
@@ -110,10 +107,7 @@ function readName(tokens: Array<string>): string | undefined {
 /** Reads the path a `file=` token imports: the default title. */
 function readFilePath(tokens: Array<string>): string | undefined {
     const token = tokens.find((token) => token.startsWith("file="));
-    const path =
-        token === undefined
-            ? undefined
-            : fileMetaRegex.exec(token)?.groups?.["path"];
+    const path = token === undefined ? undefined : fileMetaRegex.exec(token)?.groups?.["path"];
     return path === undefined ? undefined : displayPath(path);
 }
 
@@ -145,9 +139,7 @@ export default function remarkCodeFileTitle() {
                 const meta = code.meta ?? "";
                 const tokens = splitMeta(meta);
                 const pluginTokens = tokens.filter(
-                    (token) =>
-                        token.startsWith("name=") ||
-                        token === hideSuppressionsMeta,
+                    (token) => token.startsWith("name=") || token === hideSuppressionsMeta,
                 );
 
                 // The tokens that drive this plugin never reach the rest of
@@ -155,9 +147,7 @@ export default function remarkCodeFileTitle() {
                 const restMeta =
                     pluginTokens.length === 0
                         ? meta
-                        : tokens
-                              .filter((token) => !pluginTokens.includes(token))
-                              .join(" ");
+                        : tokens.filter((token) => !pluginTokens.includes(token)).join(" ");
                 code.meta = restMeta;
 
                 if (tokens.includes(hideSuppressionsMeta)) {

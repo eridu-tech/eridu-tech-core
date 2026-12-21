@@ -4,10 +4,7 @@
 
 import { NoOpTransactionAdapter } from "@/transaction-context/implementations/adapters/no-op-transaction-adapter/_module-exports.js";
 
-import type {
-    DiToken,
-    ProviderFactory,
-} from "@/di/contracts/_module-exports.js";
+import type { DiToken, ProviderFactory } from "@/di/contracts/_module-exports.js";
 
 /**
  * Settings for {@link noOpTransactionProvider}.

@@ -5,10 +5,7 @@
 import { MemoryCircuitBreakerAdapter } from "@/circuit-breaker/implementations/adapters/memory-circuit-breaker-adapter/memory-circuit-breaker-adapter.js";
 
 import type { MemoryCircuitBreakerAdapterSettings } from "@/circuit-breaker/implementations/adapters/memory-circuit-breaker-adapter/memory-circuit-breaker-adapter.js";
-import type {
-    EnhancerSetting,
-    ProviderFactory,
-} from "@/di/contracts/_module-exports.js";
+import type { EnhancerSetting, ProviderFactory } from "@/di/contracts/_module-exports.js";
 
 /**
  * Settings for {@link memoryCircuitBreakerProvider}.
@@ -18,9 +15,10 @@ import type {
  * IMPORT_PATH: `"eridu-tech/circuit-breaker/memory-circuit-breaker-adapter"`
  * @group Implementations
  */
-export type MemoryCircuitBreakerProviderSettings<TMetrics = unknown> =
-    EnhancerSetting<MemoryCircuitBreakerAdapter<TMetrics>> &
-        MemoryCircuitBreakerAdapterSettings;
+export type MemoryCircuitBreakerProviderSettings<TMetrics = unknown> = EnhancerSetting<
+    MemoryCircuitBreakerAdapter<TMetrics>
+> &
+    MemoryCircuitBreakerAdapterSettings;
 
 /**
  * The tokens exposed by {@link memoryCircuitBreakerProvider}.

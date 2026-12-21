@@ -1,15 +1,7 @@
 import { randomUUID } from "node:crypto";
 
 import { MongoClient } from "mongodb";
-import {
-    afterAll,
-    beforeAll,
-    beforeEach,
-    describe,
-    expect,
-    test,
-    vi,
-} from "vitest";
+import { afterAll, beforeAll, beforeEach, describe, expect, test, vi } from "vite-plus/test";
 
 import { MongodbServer } from "@/test-utilities/_module.js";
 import { TimeSpan } from "@/time-span/implementations/_module-exports.js";
@@ -73,8 +65,7 @@ describe(
                 await transaction.abort();
             });
             test("Should persist the changes when the transaction is committed", async () => {
-                const collection =
-                    database.collection<Document>(collectionName);
+                const collection = database.collection<Document>(collectionName);
                 const adapter = new MongodbTransactionAdapter({
                     client,
                     database,
@@ -83,19 +74,16 @@ describe(
                 const transaction = await adapter.start();
                 const session = transaction.client;
 
-                await collection.insertOne(
-                    { _id: "committed", value: "value" },
-                    { session },
-                );
+                await collection.insertOne({ _id: "committed", value: "value" }, { session });
                 await transaction.commit();
 
-                await expect(
-                    collection.findOne({ _id: "committed" }),
-                ).resolves.toEqual({ _id: "committed", value: "value" });
+                await expect(collection.findOne({ _id: "committed" })).resolves.toEqual({
+                    _id: "committed",
+                    value: "value",
+                });
             });
             test("Should discard the changes when the transaction is aborted", async () => {
-                const collection =
-                    database.collection<Document>(collectionName);
+                const collection = database.collection<Document>(collectionName);
                 const adapter = new MongodbTransactionAdapter({
                     client,
                     database,
@@ -104,15 +92,10 @@ describe(
                 const transaction = await adapter.start();
                 const session = transaction.client;
 
-                await collection.insertOne(
-                    { _id: "aborted", value: "value" },
-                    { session },
-                );
+                await collection.insertOne({ _id: "aborted", value: "value" }, { session });
                 await transaction.abort();
 
-                await expect(
-                    collection.findOne({ _id: "aborted" }),
-                ).resolves.toBeNull();
+                await expect(collection.findOne({ _id: "aborted" })).resolves.toBeNull();
             });
             test("Should start a transaction when session, transaction and timeout settings are provided", async () => {
                 const adapter = new MongodbTransactionAdapter({
@@ -145,15 +128,13 @@ describe(
                     .spyOn(client, "startSession")
                     .mockImplementation((options) => {
                         const session = originalStartSession(options);
-                        const originalStartTransaction =
-                            session.startTransaction.bind(session);
-                        vi.spyOn(
-                            session,
-                            "startTransaction",
-                        ).mockImplementation((transactionOptions) => {
-                            startTransactionCalls.push(transactionOptions);
-                            originalStartTransaction(transactionOptions);
-                        });
+                        const originalStartTransaction = session.startTransaction.bind(session);
+                        vi.spyOn(session, "startTransaction").mockImplementation(
+                            (transactionOptions) => {
+                                startTransactionCalls.push(transactionOptions);
+                                originalStartTransaction(transactionOptions);
+                            },
+                        );
                         return session;
                     });
                 const adapter = new MongodbTransactionAdapter({
@@ -168,23 +149,19 @@ describe(
                 const transaction = await adapter.start();
                 const session = transaction.client;
 
-                const commitTransactionSpy = vi.spyOn(
-                    session,
-                    "commitTransaction",
-                );
+                const commitTransactionSpy = vi.spyOn(session, "commitTransaction");
                 const endSessionSpy = vi.spyOn(session, "endSession");
 
                 await transaction.commit();
 
-                expect(startSessionSpy).toHaveBeenCalledWith(
-                    startSessionSettings,
-                );
+                expect(startSessionSpy).toHaveBeenCalledWith(startSessionSettings);
                 expect(startTransactionCalls).toEqual([
-                    startTransactionSettings,
+                    {
+                        ...startTransactionSettings,
+                        maxCommitTimeMS: commitTimeout.toMilliseconds(),
+                    },
                 ]);
-                expect(commitTransactionSpy).toHaveBeenCalledWith({
-                    timeoutMS: commitTimeout.toMilliseconds(),
-                });
+                expect(commitTransactionSpy).toHaveBeenCalledWith();
                 expect(endSessionSpy).toHaveBeenCalledWith(endSessionSettings);
             });
             test("Should forward the abort timeout and end-session settings to the underlying MongoDB client", async () => {
@@ -200,10 +177,7 @@ describe(
                 const transaction = await adapter.start();
                 const session = transaction.client;
 
-                const abortTransactionSpy = vi.spyOn(
-                    session,
-                    "abortTransaction",
-                );
+                const abortTransactionSpy = vi.spyOn(session, "abortTransaction");
                 const endSessionSpy = vi.spyOn(session, "endSession");
 
                 await transaction.abort();

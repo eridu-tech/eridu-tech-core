@@ -1,4 +1,4 @@
-import { describe, expect, test } from "vitest";
+import { describe, expect, test } from "vite-plus/test";
 
 import { IndexOutOfBoundFileHttpError } from "@/http-router/contracts/_module-exports.js";
 import { getHttpFileCollections } from "@/http-router/implementations/derivables/http-router/http-req/get-http-file-collections.js";
@@ -14,18 +14,9 @@ describe(
 
         test("Should create a collection per field", () => {
             const formData = new FormData();
-            formData.set(
-                "avatar",
-                new File(["content"], "avatar.png", { type: "image/png" }),
-            );
-            formData.set(
-                "docs",
-                new File(["content"], "a.txt", { type: "text/plain" }),
-            );
-            formData.append(
-                "docs",
-                new File(["content"], "b.txt", { type: "text/plain" }),
-            );
+            formData.set("avatar", new File(["content"], "avatar.png", { type: "image/png" }));
+            formData.set("docs", new File(["content"], "a.txt", { type: "text/plain" }));
+            formData.append("docs", new File(["content"], "b.txt", { type: "text/plain" }));
 
             const collections = getHttpFileCollections(formData);
 
@@ -35,10 +26,7 @@ describe(
 
         test("Should wrap uploaded files in HttpFile instances", () => {
             const formData = new FormData();
-            formData.set(
-                "doc",
-                new File(["content"], "hello.txt", { type: "text/plain" }),
-            );
+            formData.set("doc", new File(["content"], "hello.txt", { type: "text/plain" }));
 
             const file = getHttpFileCollections(formData)["doc"]?.first();
 
@@ -49,30 +37,19 @@ describe(
 
         test("Should preserve the upload order of files", () => {
             const formData = new FormData();
-            formData.append(
-                "docs",
-                new File(["content"], "a.txt", { type: "text/plain" }),
-            );
-            formData.append(
-                "docs",
-                new File(["content"], "b.txt", { type: "text/plain" }),
-            );
+            formData.append("docs", new File(["content"], "a.txt", { type: "text/plain" }));
+            formData.append("docs", new File(["content"], "b.txt", { type: "text/plain" }));
 
             const collection = getHttpFileCollections(formData)["docs"];
 
-            expect([...(collection ?? [])].map((file) => file.name)).toEqual([
-                "a.txt",
-                "b.txt",
-            ]);
+            expect([...(collection ?? [])].map((file) => file.name)).toEqual(["a.txt", "b.txt"]);
         });
 
         test("Should create an empty collection for a text field", () => {
             const formData = new FormData();
             formData.set("name", "Ada");
 
-            expect(getHttpFileCollections(formData)["name"]?.isEmpty()).toBe(
-                true,
-            );
+            expect(getHttpFileCollections(formData)["name"]?.isEmpty()).toBe(true);
         });
 
         test("Should use the field name in the collection error messages", () => {
@@ -81,9 +58,7 @@ describe(
 
             const collection = getHttpFileCollections(formData)["name"];
 
-            expect(() => collection?.firstOrFail()).toThrow(
-                IndexOutOfBoundFileHttpError,
-            );
+            expect(() => collection?.firstOrFail()).toThrow(IndexOutOfBoundFileHttpError);
             expect(() => collection?.firstOrFail()).toThrow(
                 'No file exists at index 0 for field "name".',
             );

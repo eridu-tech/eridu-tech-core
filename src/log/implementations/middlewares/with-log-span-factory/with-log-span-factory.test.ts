@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, test, vi } from "vitest";
+import { beforeEach, describe, expect, test, vi } from "vite-plus/test";
 
 import { AlsExecutionContextAdapter } from "@/execution-context/implementations/adapters/als-execution-context-adapter/_module-exports.js";
 import { ExecutionContext } from "@/execution-context/implementations/derivables/_module-exports.js";
@@ -8,7 +8,7 @@ import { NoOpLogTransport } from "@/log/implementations/transports/no-op-log-tra
 import { use } from "@/middleware/implementations/_module-exports.js";
 import { TimeSpan } from "@/time-span/implementations/_module-exports.js";
 
-import type { Mock } from "vitest";
+import type { Mock } from "vite-plus/test";
 
 describe(
     "function: withLogSpanFactory",
@@ -37,23 +37,15 @@ describe(
             };
             const fn = use(
                 (name: string): Promise<string> => Promise.resolve(name),
-                withLogSpanFactory(logResolver).use("secondary")<
-                    [string],
-                    string
-                >("db"),
+                withLogSpanFactory(logResolver).use("secondary")<[string], string>("db"),
             );
 
             await fn("query");
 
-            expect(logResolver.use).toHaveBeenCalledExactlyOnceWith(
-                "secondary",
-            );
-            expect(runSpy).toHaveBeenCalledExactlyOnceWith(
-                expect.any(Function),
-                {
-                    span: "db",
-                },
-            );
+            expect(logResolver.use).toHaveBeenCalledExactlyOnceWith("secondary");
+            expect(runSpy).toHaveBeenCalledExactlyOnceWith(expect.any(Function), {
+                span: "db",
+            });
         });
 
         test("Should open a span named after the middleware label", async () => {
@@ -95,22 +87,15 @@ describe(
                     return Promise.resolve("ok");
                 },
                 [
-                    withLogSpanFactory({ use: () => log })<[string], string>(
-                        "db",
-                    ),
-                    withLogSpanFactory({ use: () => log })<[string], string>(
-                        "http",
-                    ),
+                    withLogSpanFactory({ use: () => log })<[string], string>("db"),
+                    withLogSpanFactory({ use: () => log })<[string], string>("http"),
                 ],
             );
 
             await fn("query");
 
             const [entry] = logSpy.mock.calls[0] ?? [];
-            expect(Object.keys(entry?.spans ?? {}).sort()).toStrictEqual([
-                "db",
-                "http",
-            ]);
+            expect(Object.keys(entry?.spans ?? {}).sort()).toStrictEqual(["db", "http"]);
         });
 
         test("Should not set the other extra info of the entry", async () => {
@@ -132,8 +117,7 @@ describe(
 
         test("Should return the resolved value of the wrapped function", async () => {
             const fn = use(
-                (name: string): Promise<string> =>
-                    Promise.resolve(`Hello ${name}`),
+                (name: string): Promise<string> => Promise.resolve(`Hello ${name}`),
                 withLogSpanFactory({ use: () => log })<[string], string>("db"),
             );
 
@@ -141,24 +125,17 @@ describe(
         });
 
         test("Should pass the original arguments to the wrapped function", async () => {
-            const wrappedFn = vi.fn(
-                (firstName: string, lastName: string): Promise<string> =>
-                    Promise.resolve(`${firstName} ${lastName}`),
+            const wrappedFn = vi.fn((firstName: string, lastName: string): Promise<string> =>
+                Promise.resolve(`${firstName} ${lastName}`),
             );
             const fn = use(
                 wrappedFn,
-                withLogSpanFactory({ use: () => log })<
-                    [string, string],
-                    string
-                >("db"),
+                withLogSpanFactory({ use: () => log })<[string, string], string>("db"),
             );
 
             await fn("Ada", "Lovelace");
 
-            expect(wrappedFn).toHaveBeenCalledExactlyOnceWith(
-                "Ada",
-                "Lovelace",
-            );
+            expect(wrappedFn).toHaveBeenCalledExactlyOnceWith("Ada", "Lovelace");
         });
 
         test("Should open a span for every invocation", async () => {

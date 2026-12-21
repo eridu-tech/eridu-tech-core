@@ -106,9 +106,7 @@ export type WithLoggingResolver<TTransports extends string = string> = {
 export function withLoggingFactory<TTransports extends string = string>(
     logResolver: LoggingResolver<TTransports>,
 ): WithLogging & WithLoggingResolver<TTransports> {
-    const withLoggingResolver: WithLoggingResolver<TTransports>["use"] = (
-        transportName,
-    ) => {
+    const withLoggingResolver: WithLoggingResolver<TTransports>["use"] = (transportName) => {
         return (settings = {}) => {
             const { useFatalLevel = false, className } = settings;
             return async ({ next, args, name }) => {
@@ -134,8 +132,7 @@ export function withLoggingFactory<TTransports extends string = string>(
         };
     };
 
-    const middleware = withLoggingResolver() as WithLogging &
-        WithLoggingResolver<TTransports>;
+    const middleware = withLoggingResolver() as WithLogging & WithLoggingResolver<TTransports>;
     middleware.use = withLoggingResolver;
     return middleware;
 }

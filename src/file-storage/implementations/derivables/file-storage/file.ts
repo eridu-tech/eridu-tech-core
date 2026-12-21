@@ -163,13 +163,8 @@ export class File implements IFile, InternalSerdeIdentifiable {
         return this.#fileStorage.getSignedUploadUrl(this.#internalKey, options);
     }
 
-    async getSignedDownloadUrl(
-        options?: FileDownloadUrlSettings,
-    ): Promise<string> {
-        return this.#fileStorage.getSignedDownloadUrl(
-            this.#internalKey,
-            options,
-        );
+    async getSignedDownloadUrl(options?: FileDownloadUrlSettings): Promise<string> {
+        return this.#fileStorage.getSignedDownloadUrl(this.#internalKey, options);
     }
 
     get key(): string {

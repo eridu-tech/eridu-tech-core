@@ -2,7 +2,7 @@
  * @module Semaphore
  */
 
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
+// oxlint-disable-next-line @typescript-eslint/no-unused-vars
 import type { ISemaphoreFactory } from "@/semaphore/contracts/semaphore-factory.contract.js";
 
 /**

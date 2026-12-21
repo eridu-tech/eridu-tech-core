@@ -1,4 +1,4 @@
-/* eslint-disable @typescript-eslint/no-unsafe-assignment */
+/* oxlint-disable @typescript-eslint/no-unsafe-assignment */
 /**
  * @module HttpRouter
  */
@@ -57,7 +57,7 @@ const CONTEXT_SYMBOL = Symbol("REQUEST_CONTEXT");
  * @internal
  */
 export function attachContext(request: Request, context: IContext): Request {
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
+    // oxlint-disable-next-line @typescript-eslint/no-unsafe-member-access
     (request as any)[CONTEXT_SYMBOL] = context;
     return request;
 }
@@ -66,7 +66,7 @@ export function attachContext(request: Request, context: IContext): Request {
  * @internal
  */
 export function readContext(request: Request): IContext | undefined {
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access, @typescript-eslint/no-unsafe-return, @typescript-eslint/no-unsafe-argument
+    // oxlint-disable-next-line @typescript-eslint/no-unsafe-member-access, @typescript-eslint/no-unsafe-return, @typescript-eslint/no-unsafe-argument
     return Context.copy((request as any)[CONTEXT_SYMBOL]);
 }
 
@@ -94,8 +94,7 @@ export class HttpReq implements IHttpReq {
          */
         settings: FromWebReqSettings = {},
     ): IHttpReq {
-        const { internalRawParams = {}, internalContext = new Context() } =
-            settings;
+        const { internalRawParams = {}, internalContext = new Context() } = settings;
         return new HttpReq(request, internalContext, internalRawParams);
     }
 
@@ -122,11 +121,7 @@ export class HttpReq implements IHttpReq {
     /**
      * @internal
      */
-    constructor(
-        request: Request,
-        context: IContext,
-        rawParamsData: StringInputs,
-    ) {
+    constructor(request: Request, context: IContext, rawParamsData: StringInputs) {
         this.#request = request;
         this.#rawParamsData = rawParamsData;
         this.#context = context;
@@ -163,9 +158,7 @@ export class HttpReq implements IHttpReq {
     cookies<TCookies extends CoercibleStringInputs>(
         schema: StandardSchemaV1<StringInputs, TCookies>,
     ): TCookies;
-    cookies(
-        schema?: StandardSchemaV1<StringInputs, CoercibleStringInputs>,
-    ): CoercibleStringInputs {
+    cookies(schema?: StandardSchemaV1<StringInputs, CoercibleStringInputs>): CoercibleStringInputs {
         return getCookies(this.#request.headers.get("Cookie"), schema);
     }
 
@@ -186,9 +179,7 @@ export class HttpReq implements IHttpReq {
         return this.#json;
     }
 
-    async json<TJSon = unknown>(
-        schema?: StandardSchemaV1<unknown, TJSon>,
-    ): Promise<TJSon> {
+    async json<TJSon = unknown>(schema?: StandardSchemaV1<unknown, TJSon>): Promise<TJSon> {
         return getJson(await this.#ensureJson(), schema);
     }
 
@@ -196,7 +187,7 @@ export class HttpReq implements IHttpReq {
 
     async #ensureFormData(): Promise<FormData> {
         if (this.#formData === null) {
-            // eslint-disable-next-line @typescript-eslint/no-deprecated
+            // oxlint-disable-next-line @typescript-eslint/no-deprecated
             this.#formData = this.#request.formData();
             return this.#formData;
         }
@@ -212,10 +203,7 @@ export class HttpReq implements IHttpReq {
         schema: StandardSchemaV1<MultiStringInputs, TFields>,
     ): Promise<TFields>;
     async fields(
-        schema?: StandardSchemaV1<
-            MultiStringInputs,
-            CoercibleMultiStringInputs
-        >,
+        schema?: StandardSchemaV1<MultiStringInputs, CoercibleMultiStringInputs>,
     ): Promise<CoercibleMultiStringInputs> {
         return getFields(await this.#ensureFormData(), schema);
     }
@@ -236,9 +224,7 @@ export class HttpReq implements IHttpReq {
     params<TParams extends CoercibleStringInputs>(
         schema: StandardSchemaV1<StringInputs, TParams>,
     ): TParams;
-    params(
-        schema?: StandardSchemaV1<StringInputs, CoercibleStringInputs>,
-    ): CoercibleStringInputs {
+    params(schema?: StandardSchemaV1<StringInputs, CoercibleStringInputs>): CoercibleStringInputs {
         return getParams(this.#rawParamsData, schema);
     }
 
@@ -247,10 +233,7 @@ export class HttpReq implements IHttpReq {
         schema: StandardSchemaV1<MultiStringInputs, TSearchParams>,
     ): TSearchParams;
     searchParams(
-        schema?: StandardSchemaV1<
-            MultiStringInputs,
-            CoercibleMultiStringInputs
-        >,
+        schema?: StandardSchemaV1<MultiStringInputs, CoercibleMultiStringInputs>,
     ): CoercibleStringInputs {
         return getSearchParams(this.#request.url, schema);
     }
@@ -259,9 +242,7 @@ export class HttpReq implements IHttpReq {
     headers<THeaders extends CoercibleStringInputs>(
         schema: StandardSchemaV1<StringInputs, THeaders>,
     ): THeaders;
-    headers(
-        schema?: StandardSchemaV1<StringInputs, CoercibleStringInputs>,
-    ): CoercibleStringInputs {
+    headers(schema?: StandardSchemaV1<StringInputs, CoercibleStringInputs>): CoercibleStringInputs {
         return getHeaders(this.#request.headers, schema);
     }
 

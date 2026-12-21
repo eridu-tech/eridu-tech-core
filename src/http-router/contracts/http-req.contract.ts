@@ -3,7 +3,7 @@
  */
 
 import {
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    // oxlint-disable-next-line @typescript-eslint/no-unused-vars
     ValidationFileHttpError,
 } from "@/http-router/contracts/http.errors.js";
 
@@ -21,7 +21,7 @@ import type {
 import type { IHttpReqFiles } from "@/http-router/contracts/http-req-files.contract.js";
 import type {
     StrIntellisense,
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    // oxlint-disable-next-line @typescript-eslint/no-unused-vars
     ValidationError,
 } from "@/utilities/_module-exports.js";
 
@@ -33,15 +33,7 @@ import type {
  * @group Contracts
  */
 export type HttpMethod = StrIntellisense<
-    | "GET"
-    | "DELETE"
-    | "POST"
-    | "PUT"
-    | "HEAD"
-    | "PATCH"
-    | "OPTIONS"
-    | "TRACE"
-    | "CONNECT"
+    "GET" | "DELETE" | "POST" | "PUT" | "HEAD" | "PATCH" | "OPTIONS" | "TRACE" | "CONNECT"
 >;
 
 /**
@@ -102,9 +94,7 @@ export type IHttpReq = AsyncIterable<unknown> & {
      *
      * @throws {ValidationError}
      */
-    json<TJSon = unknown>(
-        schema?: StandardSchemaV1<unknown, TJSon>,
-    ): Promise<TJSon>;
+    json<TJSon = unknown>(schema?: StandardSchemaV1<unknown, TJSon>): Promise<TJSon>;
 
     /**
      * Returns the path parameters as a record of parameter name to value.

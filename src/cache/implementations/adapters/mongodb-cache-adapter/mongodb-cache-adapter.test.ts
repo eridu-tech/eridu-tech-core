@@ -1,14 +1,7 @@
 import { randomUUID } from "node:crypto";
 
 import { MongoClient } from "mongodb";
-import {
-    afterAll,
-    beforeAll,
-    beforeEach,
-    describe,
-    expect,
-    test,
-} from "vitest";
+import { afterAll, beforeAll, beforeEach, describe, expect, test } from "vite-plus/test";
 
 import { MongodbCacheAdapter } from "@/cache/implementations/adapters/mongodb-cache-adapter/mongodb-cache-adapter.js";
 import { cacheAdapterTestSuite } from "@/cache/implementations/test-utilities/_module-exports.js";
@@ -107,10 +100,7 @@ describe(
         });
         describe("Expiration tests:", () => {
             test("Should set expiration field to null when given no expiration", async () => {
-                const collection =
-                    database.collection<MongodbCacheEntryDocument>(
-                        collectionName,
-                    );
+                const collection = database.collection<MongodbCacheEntryDocument>(collectionName);
                 await adapter.init();
 
                 const key = "a";
@@ -130,10 +120,7 @@ describe(
                 );
             });
             test("Should set expiration field to Date when given expiration", async () => {
-                const collection =
-                    database.collection<MongodbCacheEntryDocument>(
-                        collectionName,
-                    );
+                const collection = database.collection<MongodbCacheEntryDocument>(collectionName);
                 await adapter.init();
 
                 const key = "a";
@@ -157,9 +144,7 @@ describe(
                     adapter: new AlsExecutionContextAdapter(),
                 });
                 trxCtx = new TransactionContext({
-                    token: contextToken<ITransactionData<ClientSession>>(
-                        "mongodb",
-                    ),
+                    token: contextToken<ITransactionData<ClientSession>>("mongodb"),
                     adapter: new MongodbTransactionAdapter({
                         database,
                         client,

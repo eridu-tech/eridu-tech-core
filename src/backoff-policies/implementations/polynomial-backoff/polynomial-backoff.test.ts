@@ -1,4 +1,4 @@
-import { describe, expect, test } from "vitest";
+import { describe, expect, test } from "vite-plus/test";
 
 import {
     polynomialBackoff,
@@ -144,17 +144,11 @@ describe("function: polynomialBackoff", { tags: ["Memory"] }, () => {
         });
 
         // 500 * 1^2 = 500
-        expect(callInvocable(backoff, 1, undefined)[TO_MILLISECONDS]()).toBe(
-            500,
-        );
+        expect(callInvocable(backoff, 1, undefined)[TO_MILLISECONDS]()).toBe(500);
         // 500 * 2^2 = 2000
-        expect(callInvocable(backoff, 2, undefined)[TO_MILLISECONDS]()).toBe(
-            2000,
-        );
+        expect(callInvocable(backoff, 2, undefined)[TO_MILLISECONDS]()).toBe(2000);
         // 500 * 3^2 = 4500
-        expect(callInvocable(backoff, 3, undefined)[TO_MILLISECONDS]()).toBe(
-            4500,
-        );
+        expect(callInvocable(backoff, 3, undefined)[TO_MILLISECONDS]()).toBe(4500);
     });
 
     test("Should cap at maxDelay", () => {
@@ -166,9 +160,7 @@ describe("function: polynomialBackoff", { tags: ["Memory"] }, () => {
         });
 
         // 500 * 3^2 = 4500, capped at 3000
-        expect(callInvocable(backoff, 3, undefined)[TO_MILLISECONDS]()).toBe(
-            3000,
-        );
+        expect(callInvocable(backoff, 3, undefined)[TO_MILLISECONDS]()).toBe(3000);
     });
 
     test("Should use custom degree", () => {
@@ -180,13 +172,9 @@ describe("function: polynomialBackoff", { tags: ["Memory"] }, () => {
         });
 
         // 100 * 2^3 = 800
-        expect(callInvocable(backoff, 2, undefined)[TO_MILLISECONDS]()).toBe(
-            800,
-        );
+        expect(callInvocable(backoff, 2, undefined)[TO_MILLISECONDS]()).toBe(800);
         // 100 * 3^3 = 2700
-        expect(callInvocable(backoff, 3, undefined)[TO_MILLISECONDS]()).toBe(
-            2700,
-        );
+        expect(callInvocable(backoff, 3, undefined)[TO_MILLISECONDS]()).toBe(2700);
     });
 
     test("Should apply jitter to the delay", () => {
@@ -199,8 +187,6 @@ describe("function: polynomialBackoff", { tags: ["Memory"] }, () => {
         });
 
         // attempt=2: 500 * 2^2 = 2000, jitter: (1 - 0.5 * 0.5) * 2000 = 1500
-        expect(callInvocable(backoff, 2, undefined)[TO_MILLISECONDS]()).toBe(
-            1500,
-        );
+        expect(callInvocable(backoff, 2, undefined)[TO_MILLISECONDS]()).toBe(1500);
     });
 });

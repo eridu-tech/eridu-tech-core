@@ -96,11 +96,7 @@ html[data-theme="dark"] {
     z-index: 0;
     pointer-events: none;
     background-image:
-        radial-gradient(
-            circle at 50% 0%,
-            rgba(255, 255, 255, 0.18) 0%,
-            transparent 60%
-        ),
+        radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.18) 0%, transparent 60%),
         linear-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px),
         linear-gradient(90deg, rgba(255, 255, 255, 0.06) 1px, transparent 1px);
     background-size:
@@ -155,12 +151,8 @@ html[data-theme="dark"] {
 
 .daiso-hero .daiso-hero-ctas .button--outline.button--secondary:hover,
 .daiso-hero .daiso-hero-ctas .button--outline.button--secondary:focus,
-.daiso-hero
-    .daiso-hero-ctas
-    .button--outline.button--secondary[href*="github.com"]:hover,
-.daiso-hero
-    .daiso-hero-ctas
-    .button--outline.button--secondary[href*="github.com"]:focus {
+.daiso-hero .daiso-hero-ctas .button--outline.button--secondary[href*="github.com"]:hover,
+.daiso-hero .daiso-hero-ctas .button--outline.button--secondary[href*="github.com"]:focus {
     background: rgba(255, 255, 255, 0.15) !important;
     border-color: #fff !important;
     color: #fff !important;
@@ -461,11 +453,7 @@ html[data-theme="dark"] .daiso-install-command {
    ================================================================ */
 
 .daiso-feature-card {
-    background: linear-gradient(
-        135deg,
-        rgba(46, 204, 113, 0.04) 0%,
-        transparent 100%
-    );
+    background: linear-gradient(135deg, rgba(46, 204, 113, 0.04) 0%, transparent 100%);
     border: 1px solid rgba(46, 204, 113, 0.18);
     border-radius: 0.6rem;
     padding: 0.9rem 1.1rem;
@@ -477,28 +465,16 @@ html[data-theme="dark"] .daiso-install-command {
 
 .daiso-feature-card:hover {
     border-color: rgba(46, 204, 113, 0.35);
-    background: linear-gradient(
-        135deg,
-        rgba(46, 204, 113, 0.08) 0%,
-        transparent 100%
-    );
+    background: linear-gradient(135deg, rgba(46, 204, 113, 0.08) 0%, transparent 100%);
 }
 
 [data-theme="dark"] .daiso-feature-card {
-    background: linear-gradient(
-        135deg,
-        rgba(46, 204, 113, 0.06) 0%,
-        transparent 100%
-    );
+    background: linear-gradient(135deg, rgba(46, 204, 113, 0.06) 0%, transparent 100%);
     box-shadow: none;
 }
 
 [data-theme="dark"] .daiso-feature-card:hover {
-    background: linear-gradient(
-        135deg,
-        rgba(46, 204, 113, 0.12) 0%,
-        transparent 100%
-    );
+    background: linear-gradient(135deg, rgba(46, 204, 113, 0.12) 0%, transparent 100%);
 }
 
 .daiso-feature-icon {
@@ -602,16 +578,13 @@ html[data-theme="dark"] .daiso-install-command {
     background: transparent !important;
 }
 .daiso-cta-section .button--outline.button--secondary[href*="github.com"]:hover,
-.daiso-cta-section
-    .button--outline.button--secondary[href*="github.com"]:focus {
+.daiso-cta-section .button--outline.button--secondary[href*="github.com"]:focus {
     background: #fff !important;
     color: #222 !important;
     border-color: #fff !important;
 }
-[data-theme="dark"]
-    .button--outline.button--secondary[href*="github.com"]:hover,
-[data-theme="dark"]
-    .button--outline.button--secondary[href*="github.com"]:focus {
+[data-theme="dark"] .button--outline.button--secondary[href*="github.com"]:hover,
+[data-theme="dark"] .button--outline.button--secondary[href*="github.com"]:focus {
     color: #222 !important;
 }
 
@@ -680,11 +653,7 @@ html[data-theme="dark"] .daiso-install-command {
 }
 
 .daiso-carousel {
-    background: linear-gradient(
-        135deg,
-        rgba(46, 204, 113, 0.03) 0%,
-        transparent 100%
-    );
+    background: linear-gradient(135deg, rgba(46, 204, 113, 0.03) 0%, transparent 100%);
     border: 1px solid rgba(46, 204, 113, 0.15);
     border-radius: 0.75rem;
     overflow: hidden;
@@ -692,11 +661,7 @@ html[data-theme="dark"] .daiso-install-command {
 }
 
 [data-theme="dark"] .daiso-carousel {
-    background: linear-gradient(
-        135deg,
-        rgba(46, 204, 113, 0.05) 0%,
-        transparent 100%
-    );
+    background: linear-gradient(135deg, rgba(46, 204, 113, 0.05) 0%, transparent 100%);
     border-color: rgba(46, 204, 113, 0.12);
 }
 
@@ -835,11 +800,7 @@ html[data-theme="dark"] .daiso-install-command {
     padding: 1.25rem 1.35rem;
     height: 100%;
     border: 1px solid rgba(46, 204, 113, 0.18);
-    background: linear-gradient(
-        135deg,
-        rgba(46, 204, 113, 0.04) 0%,
-        transparent 100%
-    );
+    background: linear-gradient(135deg, rgba(46, 204, 113, 0.04) 0%, transparent 100%);
     transition:
         border-color 0.15s ease,
         background 0.15s ease;
@@ -847,11 +808,7 @@ html[data-theme="dark"] .daiso-install-command {
 
 .daiso-who-card:hover {
     border-color: rgba(46, 204, 113, 0.35);
-    background: linear-gradient(
-        135deg,
-        rgba(46, 204, 113, 0.08) 0%,
-        transparent 100%
-    );
+    background: linear-gradient(135deg, rgba(46, 204, 113, 0.08) 0%, transparent 100%);
 }
 
 .daiso-who-card h3 {
@@ -893,73 +850,41 @@ html[data-theme="dark"] .daiso-install-command {
 }
 
 .daiso-who-yes {
-    background: linear-gradient(
-        135deg,
-        rgba(46, 204, 113, 0.05) 0%,
-        transparent 100%
-    );
+    background: linear-gradient(135deg, rgba(46, 204, 113, 0.05) 0%, transparent 100%);
     border-color: rgba(46, 204, 113, 0.2);
 }
 
 .daiso-who-yes:hover {
     border-color: rgba(46, 204, 113, 0.4);
-    background: linear-gradient(
-        135deg,
-        rgba(46, 204, 113, 0.1) 0%,
-        transparent 100%
-    );
+    background: linear-gradient(135deg, rgba(46, 204, 113, 0.1) 0%, transparent 100%);
 }
 
 [data-theme="dark"] .daiso-who-yes {
-    background: linear-gradient(
-        135deg,
-        rgba(46, 204, 113, 0.08) 0%,
-        transparent 100%
-    );
+    background: linear-gradient(135deg, rgba(46, 204, 113, 0.08) 0%, transparent 100%);
     border-color: rgba(46, 204, 113, 0.18);
 }
 
 [data-theme="dark"] .daiso-who-yes:hover {
-    background: linear-gradient(
-        135deg,
-        rgba(46, 204, 113, 0.15) 0%,
-        transparent 100%
-    );
+    background: linear-gradient(135deg, rgba(46, 204, 113, 0.15) 0%, transparent 100%);
 }
 
 .daiso-who-no {
-    background: linear-gradient(
-        135deg,
-        rgba(245, 158, 11, 0.04) 0%,
-        transparent 100%
-    );
+    background: linear-gradient(135deg, rgba(245, 158, 11, 0.04) 0%, transparent 100%);
     border-color: rgba(245, 158, 11, 0.18);
 }
 
 .daiso-who-no:hover {
     border-color: rgba(245, 158, 11, 0.35);
-    background: linear-gradient(
-        135deg,
-        rgba(245, 158, 11, 0.08) 0%,
-        transparent 100%
-    );
+    background: linear-gradient(135deg, rgba(245, 158, 11, 0.08) 0%, transparent 100%);
 }
 
 [data-theme="dark"] .daiso-who-no {
-    background: linear-gradient(
-        135deg,
-        rgba(245, 158, 11, 0.06) 0%,
-        transparent 100%
-    );
+    background: linear-gradient(135deg, rgba(245, 158, 11, 0.06) 0%, transparent 100%);
     border-color: rgba(245, 158, 11, 0.16);
 }
 
 [data-theme="dark"] .daiso-who-no:hover {
-    background: linear-gradient(
-        135deg,
-        rgba(245, 158, 11, 0.12) 0%,
-        transparent 100%
-    );
+    background: linear-gradient(135deg, rgba(245, 158, 11, 0.12) 0%, transparent 100%);
 }
 
 /* ================================================================

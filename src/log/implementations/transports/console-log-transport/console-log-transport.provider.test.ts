@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, test, vi } from "vitest";
+import { beforeEach, describe, expect, test, vi } from "vite-plus/test";
 
 import { EagerContainerAdapter } from "@/di/implementations/adapters/eager-container-adapter/_module-exports.js";
 import { Container } from "@/di/implementations/derivables/_module-exports.js";
@@ -28,9 +28,7 @@ describe(
             await container.init();
 
             const transport = container.resolveOrFail(consoleLogTransport);
-            const infoSpy = vi
-                .spyOn(console, "info")
-                .mockImplementation(() => undefined);
+            const infoSpy = vi.spyOn(console, "info").mockImplementation(() => undefined);
             transport.log({
                 level: LOG_LEVEL.INFO,
                 loggedAt: Date.now(),

@@ -1,4 +1,4 @@
-import { describe, expect, test, vi } from "vitest";
+import { describe, expect, test, vi } from "vite-plus/test";
 
 import { iterableToAsyncIterable } from "@/utilities/functions/iterable-to-async-iterable.js";
 import { OnStreamLifeCycle } from "@/utilities/on-stream-life-cycle.js";

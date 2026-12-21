@@ -11,12 +11,9 @@ import {
     resolveStream,
 } from "@/test-utilities/functions/_module.js";
 
-import type { beforeEach, ExpectStatic, SuiteAPI, TestAPI } from "vitest";
+import type { beforeEach, ExpectStatic, SuiteAPI, TestAPI } from "vite-plus/test";
 
-import type {
-    FileMetadata,
-    IFileStorage,
-} from "@/file-storage/contracts/_module-exports.js";
+import type { FileMetadata, IFileStorage } from "@/file-storage/contracts/_module-exports.js";
 import type { ISerde } from "@/serde/contracts/_module-exports.js";
 import type { Promisable } from "@/utilities/_module-exports.js";
 
@@ -41,16 +38,8 @@ export type FileStorageTestSuiteSettings = {
  * IMPORT_PATH: `"eridu-tech/file-storage/test-utilities"`
  * @group TestUtilities
  */
-export function fileStorageTestSuite(
-    settings: FileStorageTestSuiteSettings,
-): void {
-    const {
-        expect,
-        test,
-        createFileStorage,
-        describe,
-        beforeEach: beforeEach_,
-    } = settings;
+export function fileStorageTestSuite(settings: FileStorageTestSuiteSettings): void {
+    const { expect, test, createFileStorage, describe, beforeEach: beforeEach_ } = settings;
     let fileStorage: IFileStorage;
     beforeEach_(async () => {
         const { fileStorage: fileStorage_ } = await createFileStorage();
@@ -65,9 +54,7 @@ export function fileStorageTestSuite(
                 test("Should return null when key does not exists", async () => {
                     const noneExistingKey = "a";
 
-                    const result = await fileStorage
-                        .create(noneExistingKey)
-                        .getText();
+                    const result = await fileStorage.create(noneExistingKey).getText();
 
                     expect(result).toBeNull();
                 });
@@ -87,9 +74,7 @@ export function fileStorageTestSuite(
                 test("Should throw KeyNotFoundFileError when key does not exists", async () => {
                     const noneExistingKey = "a";
 
-                    const result = fileStorage
-                        .create(noneExistingKey)
-                        .getTextOrFail();
+                    const result = fileStorage.create(noneExistingKey).getTextOrFail();
 
                     await expect(result).rejects.toThrow(KeyNotFoundFileError);
                 });
@@ -109,9 +94,7 @@ export function fileStorageTestSuite(
                 test("Should return null when key does not exists", async () => {
                     const noneExistingKey = "a";
 
-                    const result = await fileStorage
-                        .create(noneExistingKey)
-                        .getBytes();
+                    const result = await fileStorage.create(noneExistingKey).getBytes();
 
                     expect(result).toBeNull();
                 });
@@ -130,9 +113,7 @@ export function fileStorageTestSuite(
                 test("Should throw KeyNotFoundFileError when key does not exists", async () => {
                     const noneExistingKey = "a";
 
-                    const result = fileStorage
-                        .create(noneExistingKey)
-                        .getBytesOrFail();
+                    const result = fileStorage.create(noneExistingKey).getBytesOrFail();
 
                     await expect(result).rejects.toThrow(KeyNotFoundFileError);
                 });
@@ -151,9 +132,7 @@ export function fileStorageTestSuite(
                 test("Should return null when key does not exists", async () => {
                     const noneExistingKey = "a";
 
-                    const result = await fileStorage
-                        .create(noneExistingKey)
-                        .getArrayBuffer();
+                    const result = await fileStorage.create(noneExistingKey).getArrayBuffer();
 
                     expect(result).toBeNull();
                 });
@@ -172,9 +151,7 @@ export function fileStorageTestSuite(
                 test("Should throw KeyNotFoundFileError when key does not exists", async () => {
                     const noneExistingKey = "a";
 
-                    const result = fileStorage
-                        .create(noneExistingKey)
-                        .getArrayBufferOrFail();
+                    const result = fileStorage.create(noneExistingKey).getArrayBufferOrFail();
 
                     await expect(result).rejects.toThrow(KeyNotFoundFileError);
                 });
@@ -193,9 +170,7 @@ export function fileStorageTestSuite(
                 test("Should return null when key does not exists", async () => {
                     const noneExistingKey = "a";
 
-                    const result = await fileStorage
-                        .create(noneExistingKey)
-                        .getReadableStream();
+                    const result = await fileStorage.create(noneExistingKey).getReadableStream();
 
                     expect(result).toBeNull();
                 });
@@ -205,9 +180,7 @@ export function fileStorageTestSuite(
                     const data = encode("CONTENT");
                     const file = fileStorage.create(key);
                     await file.put({ data });
-                    const result = await resolveStream(
-                        await file.getReadableStream(),
-                    );
+                    const result = await resolveStream(await file.getReadableStream());
 
                     expect(result).toEqual(data);
                 });
@@ -216,9 +189,7 @@ export function fileStorageTestSuite(
                 test("Should throw KeyNotFoundFileError when key does not exists", async () => {
                     const noneExistingKey = "a";
 
-                    const result = fileStorage
-                        .create(noneExistingKey)
-                        .getReadableStreamOrFail();
+                    const result = fileStorage.create(noneExistingKey).getReadableStreamOrFail();
 
                     await expect(result).rejects.toThrow(KeyNotFoundFileError);
                 });
@@ -228,9 +199,7 @@ export function fileStorageTestSuite(
                     const data = encode("CONTENT");
                     const file = fileStorage.create(key);
                     await file.put({ data });
-                    const result = await resolveStream(
-                        await file.getReadableStreamOrFail(),
-                    );
+                    const result = await resolveStream(await file.getReadableStreamOrFail());
 
                     expect(result).toEqual(data);
                 });
@@ -617,9 +586,7 @@ export function fileStorageTestSuite(
                 test("Should return false when key does not exists", async () => {
                     const noneExistingKey = "a";
 
-                    const result = await fileStorage
-                        .create(noneExistingKey)
-                        .exists();
+                    const result = await fileStorage.create(noneExistingKey).exists();
 
                     expect(result).toBe(false);
                 });
@@ -639,9 +606,7 @@ export function fileStorageTestSuite(
                 test("Should return true when key does not exists", async () => {
                     const noneExistingKey = "a";
 
-                    const result = await fileStorage
-                        .create(noneExistingKey)
-                        .missing();
+                    const result = await fileStorage.create(noneExistingKey).missing();
 
                     expect(result).toBe(true);
                 });
@@ -745,9 +710,7 @@ export function fileStorageTestSuite(
                         data,
                     });
 
-                    const result = await fileStorage
-                        .create(noneExistingSource)
-                        .copy(destination);
+                    const result = await fileStorage.create(noneExistingSource).copy(destination);
 
                     expect(result).toBe(false);
                 });
@@ -813,9 +776,7 @@ export function fileStorageTestSuite(
                     const destination = "c";
                     await sourceFile.copy(destination);
 
-                    const result = await fileStorage
-                        .create(destination)
-                        .getBytes();
+                    const result = await fileStorage.create(destination).getBytes();
                     expect(result).toEqual(sourceData);
                 });
             });
@@ -839,9 +800,7 @@ export function fileStorageTestSuite(
                         data,
                     });
 
-                    const result = fileStorage
-                        .create(noneExistingSource)
-                        .copyOrFail(destination);
+                    const result = fileStorage.create(noneExistingSource).copyOrFail(destination);
 
                     await expect(result).rejects.toThrow(KeyNotFoundFileError);
                 });
@@ -907,9 +866,7 @@ export function fileStorageTestSuite(
                     const destination = "c";
                     await sourceFile.copyOrFail(destination);
 
-                    const result = await fileStorage
-                        .create(destination)
-                        .getBytes();
+                    const result = await fileStorage.create(destination).getBytes();
                     expect(result).toEqual(sourceData);
                 });
             });
@@ -933,9 +890,7 @@ export function fileStorageTestSuite(
                         data,
                     });
 
-                    const result = await fileStorage
-                        .create(noneExistingSource)
-                        .move(destination);
+                    const result = await fileStorage.create(noneExistingSource).move(destination);
 
                     expect(result).toBe(false);
                 });
@@ -1001,9 +956,7 @@ export function fileStorageTestSuite(
                     const destination = "c";
                     await sourceFile.move(destination);
 
-                    const result = await fileStorage
-                        .create(destination)
-                        .getBytes();
+                    const result = await fileStorage.create(destination).getBytes();
                     expect(result).toEqual(sourceData);
                 });
                 test("Should remove source when source exists and destination does not exists", async () => {
@@ -1041,9 +994,7 @@ export function fileStorageTestSuite(
                         data,
                     });
 
-                    const result = fileStorage
-                        .create(noneExistingSource)
-                        .moveOrFail(destination);
+                    const result = fileStorage.create(noneExistingSource).moveOrFail(destination);
 
                     await expect(result).rejects.toThrow(KeyNotFoundFileError);
                 });
@@ -1109,9 +1060,7 @@ export function fileStorageTestSuite(
                     const destination = "c";
                     await sourceFile.moveOrFail(destination);
 
-                    const result = await fileStorage
-                        .create(destination)
-                        .getBytes();
+                    const result = await fileStorage.create(destination).getBytes();
                     expect(result).toEqual(sourceData);
                 });
                 test("Should remove source when source exists and destination does not exists", async () => {
@@ -1169,10 +1118,7 @@ export function fileStorageTestSuite(
 
                     await fileStorage.removeMany("a");
 
-                    const result = [
-                        await fileA.getBytes(),
-                        await fileB.getBytes(),
-                    ];
+                    const result = [await fileA.getBytes(), await fileB.getBytes()];
                     expect(result).toEqual([null, dataB]);
                 });
                 test("Should persist removal when given many keys", async () => {
@@ -1212,10 +1158,7 @@ export function fileStorageTestSuite(
 
                     await fileStorage.removeMany(new Set(["a"]));
 
-                    const result = [
-                        await fileA.getBytes(),
-                        await fileB.getBytes(),
-                    ];
+                    const result = [await fileA.getBytes(), await fileB.getBytes()];
                     expect(result).toEqual([null, dataB]);
                 });
             });
@@ -1359,9 +1302,7 @@ export function fileStorageTestSuite(
                     const data = encode("CONTENT");
                     await fileStorage.put(key, { data });
 
-                    const result = await resolveStream(
-                        await fileStorage.getReadableStream(key),
-                    );
+                    const result = await resolveStream(await fileStorage.getReadableStream(key));
 
                     expect(result).toEqual(data);
                 });

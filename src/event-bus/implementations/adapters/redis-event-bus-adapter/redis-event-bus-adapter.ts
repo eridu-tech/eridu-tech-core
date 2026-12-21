@@ -12,7 +12,7 @@ import {
     serializeContext,
 } from "@/execution-context/implementations/derivables/_module-exports.js";
 import {
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    // oxlint-disable-next-line @typescript-eslint/no-unused-vars
     SuperJsonSerde,
 } from "@/serde/implementations/adapters/super-json-serde/_module-exports.js";
 import { TransactionContext } from "@/transaction-context/implementations/derivables/_module-exports.js";
@@ -77,9 +77,7 @@ export type RedisEventBusAdapterSettings = {
  * IMPORT_PATH: `"eridu-tech/event-bus/redis-event-bus-adapter"`
  * @group Adapters
  */
-export class RedisEventBusAdapter
-    implements IEventBusAdapter, IAsyncDeinitizable
-{
+export class RedisEventBusAdapter implements IEventBusAdapter, IAsyncDeinitizable {
     readonly #serde: ISerde<string>;
     readonly #dispatcherClient: Redis | Cluster;
     readonly #listenerClient: Redis | Cluster;
@@ -125,8 +123,7 @@ export class RedisEventBusAdapter
     }
 
     #redisListener = (channel: string, message: string): void => {
-        const { event, context } =
-            this.#serde.deserialize<EventWithContext>(message);
+        const { event, context } = this.#serde.deserialize<EventWithContext>(message);
         restoreContext(context, this.#executionContext, () => {
             this.#eventEmitter.emit(channel, event);
         });
@@ -151,10 +148,7 @@ export class RedisEventBusAdapter
         return key;
     }
 
-    async addListener(
-        eventName: string,
-        listener: EventListenerFn<BaseEvent>,
-    ): Promise<void> {
+    async addListener(eventName: string, listener: EventListenerFn<BaseEvent>): Promise<void> {
         eventName = this.#shardingKey(eventName);
         if (this.#eventEmitter.listenerCount(eventName) === 0) {
             await this.#redisSubscribe(eventName);
@@ -183,10 +177,7 @@ export class RedisEventBusAdapter
         await this.#listenerClient.unsubscribe(eventName);
     }
 
-    async removeListener(
-        eventName: string,
-        listener: EventListenerFn<BaseEvent>,
-    ): Promise<void> {
+    async removeListener(eventName: string, listener: EventListenerFn<BaseEvent>): Promise<void> {
         eventName = this.#shardingKey(eventName);
         this.#eventEmitter.off(eventName, listener);
 

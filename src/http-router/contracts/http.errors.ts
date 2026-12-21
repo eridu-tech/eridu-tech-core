@@ -91,11 +91,7 @@ export class HttpError extends Error {
  * @group Errors
  */
 export class IndexOutOfBoundFileHttpError extends Error {
-    static create(
-        fieldName: string,
-        index: number,
-        cause?: unknown,
-    ): IndexOutOfBoundFileHttpError {
+    static create(fieldName: string, index: number, cause?: unknown): IndexOutOfBoundFileHttpError {
         return new IndexOutOfBoundFileHttpError(
             fieldName,
             index,
@@ -165,11 +161,7 @@ export class ValidationFileHttpError extends Error {
         results: Partial<Record<string, string>>,
         cause?: unknown,
     ): ValidationFileHttpError {
-        return new ValidationFileHttpError(
-            results,
-            "A file validation error occurred:",
-            cause,
-        );
+        return new ValidationFileHttpError(results, "A file validation error occurred:", cause);
     }
 
     /**
@@ -198,10 +190,7 @@ export class ValidationFileHttpError extends Error {
  * @group Errors
  */
 export class TempFileNotFoundHttpError extends Error {
-    static create(
-        fileName: string,
-        cause?: unknown,
-    ): TempFileNotFoundHttpError {
+    static create(fileName: string, cause?: unknown): TempFileNotFoundHttpError {
         return new TempFileNotFoundHttpError(
             fileName,
             `Temp file "${fileName}" is not found`,
@@ -235,10 +224,7 @@ export class TempFileNotFoundHttpError extends Error {
  */
 export class MultipartParsingHttpError extends Error {
     static create(cause?: unknown): MultipartParsingHttpError {
-        return new MultipartParsingHttpError(
-            "Unable to parse multipart request",
-            cause,
-        );
+        return new MultipartParsingHttpError("Unable to parse multipart request", cause);
     }
 
     /**
@@ -269,9 +255,7 @@ export const HTTP_ERRORS = {
  * IMPORT_PATH: `"eridu-tech/http-router/contracts"`
  * @group Errors
  */
-export type AllHttpErrors = InferInstance<
-    (typeof HTTP_ERRORS)[keyof typeof HTTP_ERRORS]
->;
+export type AllHttpErrors = InferInstance<(typeof HTTP_ERRORS)[keyof typeof HTTP_ERRORS]>;
 
 /**
  * Checks whether a value is one of the HTTP router errors.

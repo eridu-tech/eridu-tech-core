@@ -12,7 +12,7 @@ import {
     expect,
     test,
     vi,
-} from "vitest";
+} from "vite-plus/test";
 
 import {
     BREAKER_POLICIES,
@@ -75,22 +75,15 @@ describe(
             });
             adapter = new KyselyCircuitBreakerAdapter({
                 database,
-                backoffPolicy:
-                    consecutiveBreakerTestSuite.backoffPolicySettings,
-                circuitBreakerPolicy:
-                    consecutiveBreakerTestSuite.circuitBreakerPolicySettings,
+                backoffPolicy: consecutiveBreakerTestSuite.backoffPolicySettings,
+                circuitBreakerPolicy: consecutiveBreakerTestSuite.circuitBreakerPolicySettings,
             });
         });
         afterEach(async () => {
-            await database.schema
-                .dropTable("circuitBreaker")
-                .ifExists()
-                .execute();
+            await database.schema.dropTable("circuitBreaker").ifExists().execute();
         });
 
-        async function resolveStoredData(
-            key: string,
-        ): Promise<CircuitBreakerStateEnum> {
+        async function resolveStoredData(key: string): Promise<CircuitBreakerStateEnum> {
             const row = await database
                 .selectFrom("circuitBreaker")
                 .where("circuitBreaker.key", "=", key)
@@ -144,10 +137,8 @@ describe(
                 expect(tables).toContainEqual(
                     expect.objectContaining<Partial<TableMetadata>>({
                         name: tableNames.circuitBreaker,
-                        // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-argument
-                        columns: expect.arrayContaining<
-                            Partial<ColumnMetadata>
-                        >([
+                        // oxlint-disable-next-line @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-argument
+                        columns: expect.arrayContaining<Partial<ColumnMetadata>>([
                             expect.objectContaining<Partial<ColumnMetadata>>({
                                 name: "key",
                                 dataType: "varchar",
@@ -219,10 +210,8 @@ describe(
                 });
                 trxAdapter = new KyselyCircuitBreakerAdapter({
                     database: trxCtx,
-                    backoffPolicy:
-                        consecutiveBreakerTestSuite.backoffPolicySettings,
-                    circuitBreakerPolicy:
-                        consecutiveBreakerTestSuite.circuitBreakerPolicySettings,
+                    backoffPolicy: consecutiveBreakerTestSuite.backoffPolicySettings,
+                    circuitBreakerPolicy: consecutiveBreakerTestSuite.circuitBreakerPolicySettings,
                 });
                 await trxAdapter.init();
             });

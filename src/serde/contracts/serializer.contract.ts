@@ -1,7 +1,7 @@
 /**
  * @module Serde
  */
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
+// oxlint-disable-next-line @typescript-eslint/no-unused-vars
 import { UnableToSerializeSerdeError } from "@/serde/contracts/serde.errors.js";
 
 /**

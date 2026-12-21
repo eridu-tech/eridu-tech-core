@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, test, vi } from "vitest";
+import { beforeEach, describe, expect, test, vi } from "vite-plus/test";
 
 import { NoOpSemaphoreAdapter } from "@/semaphore/implementations/adapters/no-op-semaphore-adapter/no-op-semaphore-adapter.js";
 import {
@@ -33,13 +33,12 @@ describe(
 
         describe("Method: use", () => {
             test("Should throw DefaultAdapterNotDefinedError when called without arguments and no default adapter is configured", () => {
-                const resolverWithoutDefaultAdapter =
-                    new SemaphoreFactoryResolver<Adapters>({
-                        adapters: {
-                            adapter1,
-                            adapter2,
-                        },
-                    });
+                const resolverWithoutDefaultAdapter = new SemaphoreFactoryResolver<Adapters>({
+                    adapters: {
+                        adapter1,
+                        adapter2,
+                    },
+                });
 
                 expect(() => {
                     resolverWithoutDefaultAdapter.use();
@@ -53,12 +52,8 @@ describe(
             });
 
             test("Should return the semaphore factory of the registered adapter when called with its name", () => {
-                expect(resolver.use("adapter1")).toBeInstanceOf(
-                    SemaphoreFactory,
-                );
-                expect(resolver.use("adapter2")).not.toBe(
-                    resolver.use("adapter1"),
-                );
+                expect(resolver.use("adapter1")).toBeInstanceOf(SemaphoreFactory);
+                expect(resolver.use("adapter2")).not.toBe(resolver.use("adapter1"));
             });
 
             test("Should call the default adapter when called without arguments", async () => {
@@ -75,10 +70,7 @@ describe(
                 const adapter1Spy = vi.spyOn(adapter1, "acquire");
                 const adapter2Spy = vi.spyOn(adapter2, "acquire");
 
-                await resolver
-                    .use("adapter2")
-                    .create("key", { limit: 1 })
-                    .acquire();
+                await resolver.use("adapter2").create("key", { limit: 1 }).acquire();
 
                 expect(adapter2Spy).toHaveBeenCalledOnce();
                 expect(adapter1Spy).not.toHaveBeenCalled();

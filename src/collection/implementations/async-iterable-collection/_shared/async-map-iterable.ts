@@ -4,18 +4,12 @@
 
 import { resolveInvocable } from "@/utilities/_module-exports.js";
 
-import type {
-    AsyncMap,
-    IAsyncCollection,
-} from "@/collection/contracts/_module-exports.js";
+import type { AsyncMap, IAsyncCollection } from "@/collection/contracts/_module-exports.js";
 
 /**
  * @internal
  */
-export class AsyncMapIterable<
-    TInput,
-    TOutput,
-> implements AsyncIterable<TOutput> {
+export class AsyncMapIterable<TInput, TOutput> implements AsyncIterable<TOutput> {
     #collection: IAsyncCollection<TInput>;
     #mapFn: AsyncMap<TInput, IAsyncCollection<TInput>, TOutput>;
 

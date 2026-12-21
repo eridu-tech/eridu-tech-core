@@ -39,14 +39,13 @@ export type DispatchBeforeResolver<TAdapters extends string = string> = {
  * IMPORT_PATH: `"eridu-tech/event-bus/middlewares"`
  * @group Middlewares
  */
-export type WithDispatchBeforePayloadSettings<
-    TParameters extends Array<unknown> = Array<unknown>,
-> = {
-    /**
-     * Arguments passed to the wrapped function.
-     */
-    args: TParameters;
-};
+export type WithDispatchBeforePayloadSettings<TParameters extends Array<unknown> = Array<unknown>> =
+    {
+        /**
+         * Arguments passed to the wrapped function.
+         */
+        args: TParameters;
+    };
 
 /**
  * Settings for a middleware created by {@link withDispatchBeforeFactory}.
@@ -71,10 +70,7 @@ export type WithDispatchBeforeSettings<
      * Receives {@link WithDispatchBeforePayloadSettings} with `args`. Return
      * `null` to skip dispatching.
      */
-    payload: Invocable<
-        [settings: WithDispatchBeforePayloadSettings<TParameters>],
-        TEvent | null
-    >;
+    payload: Invocable<[settings: WithDispatchBeforePayloadSettings<TParameters>], TEvent | null>;
 };
 
 /**
@@ -126,20 +122,19 @@ export type WithDispatchBeforeResolver<TAdapters extends string = string> = {
 export function withDispatchBeforeFactory<TAdapters extends string = string>(
     eventBusResolver: DispatchBeforeResolver<TAdapters>,
 ): WithDispatchBefore & WithDispatchBeforeResolver<TAdapters> {
-    const withDispatchBeforeResolver: WithDispatchBeforeResolver<TAdapters>["use"] =
-        (adapterName) => {
-            return (settings) => {
-                const { token, payload } = settings;
-                return withBeforeHook((args) => {
-                    const event = callInvocable(payload, { args });
-                    if (event !== null) {
-                        void eventBusResolver
-                            .use(adapterName)
-                            .dispatch(token, event);
-                    }
-                });
-            };
+    const withDispatchBeforeResolver: WithDispatchBeforeResolver<TAdapters>["use"] = (
+        adapterName,
+    ) => {
+        return (settings) => {
+            const { token, payload } = settings;
+            return withBeforeHook((args) => {
+                const event = callInvocable(payload, { args });
+                if (event !== null) {
+                    void eventBusResolver.use(adapterName).dispatch(token, event);
+                }
+            });
         };
+    };
 
     const middleware = withDispatchBeforeResolver() as WithDispatchBefore &
         WithDispatchBeforeResolver<TAdapters>;

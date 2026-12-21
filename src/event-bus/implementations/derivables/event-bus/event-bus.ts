@@ -63,19 +63,15 @@ export class EventBus implements IEventBus {
     constructor(settings: EventBusSettings) {
         const {
             _onUncaughtRejection = (error) => {
-                console.error(
-                    `An error of type "${String(error)}" occurred in event listener`,
-                );
+                console.error(`An error of type "${String(error)}" occurred in event listener`);
             },
             adapter,
         } = settings;
 
         this.#adapter = withPlugin(
             {
-                dispatch: (eventName, eventData) =>
-                    adapter.dispatch(eventName, eventData),
-                addListener: (eventName, listener) =>
-                    adapter.addListener(eventName, listener),
+                dispatch: (eventName, eventData) => adapter.dispatch(eventName, eventData),
+                addListener: (eventName, listener) => adapter.addListener(eventName, listener),
                 removeListener: (eventName, listener) =>
                     adapter.removeListener(eventName, listener),
             } satisfies IEventBusAdapter,
@@ -188,9 +184,7 @@ export class EventBus implements IEventBus {
         events: ToEventTokenDeps<TEvents>,
         listener: EventListener<InferEvents<TEvents>>,
     ): Promise<void> {
-        for (const token of Object.values(
-            events as Record<string, EventToken>,
-        )) {
+        for (const token of Object.values(events as Record<string, EventToken>)) {
             await this.#removeListenerFromToken(token, listener);
         }
     }
@@ -219,14 +213,9 @@ export class EventBus implements IEventBus {
         listener: EventListener<TEvent>,
     ): Promise<void> {
         const eventName = event.eventName;
-        const wrappedListener: EventListenerFn<BaseEvent> = async (
-            eventData,
-        ) => {
+        const wrappedListener: EventListenerFn<BaseEvent> = async (eventData) => {
             try {
-                const validatedEvent = await this.#validateEvent(
-                    event,
-                    eventData,
-                );
+                const validatedEvent = await this.#validateEvent(event, eventData);
                 await resolveInvocable(listener)(validatedEvent);
             } catch (error: unknown) {
                 this.#onUncaughtRejection(error);
@@ -248,9 +237,7 @@ export class EventBus implements IEventBus {
         }
     }
 
-    asPromise<TEvent extends BaseEvent>(
-        event: EventToken<TEvent>,
-    ): Promise<TEvent> {
+    asPromise<TEvent extends BaseEvent>(event: EventToken<TEvent>): Promise<TEvent> {
         return new Promise((resolve, reject) => {
             this.listenOnce(event, resolve)
                 .then(() => {})

@@ -1,10 +1,7 @@
 /**
  * @internal
  */
-export function isUint8ByteArrayEqualityTester(
-    a: unknown,
-    b: unknown,
-): boolean | undefined {
+export function isUint8ByteArrayEqualityTester(a: unknown, b: unknown): boolean | undefined {
     if (!(a instanceof Uint8Array)) {
         return;
     }

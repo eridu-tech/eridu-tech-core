@@ -2,7 +2,7 @@
  * @module HttpRouter
  */
 
-import { describe, expect, test, vi } from "vitest";
+import { describe, expect, test, vi } from "vite-plus/test";
 
 import { ParsedMultipartFormData } from "@/http-router/implementations/middlewares/with-temp-file-storage/parsed-multipart-form-data.js";
 import { LazyBlob } from "@/lazy-file/lazy-blob.js";
@@ -30,7 +30,7 @@ describe(
             test("Should have FormData in its prototype chain", () => {
                 const formData = new ParsedMultipartFormData([]);
 
-                // eslint-disable-next-line no-prototype-builtins
+                // oxlint-disable-next-line no-prototype-builtins
                 expect(FormData.prototype.isPrototypeOf(formData)).toBe(true);
             });
 
@@ -41,9 +41,7 @@ describe(
             });
 
             test("Should be usable through a FormData typed reference", () => {
-                const formData: FormData = new ParsedMultipartFormData([
-                    ["a", "1"],
-                ]);
+                const formData: FormData = new ParsedMultipartFormData([["a", "1"]]);
 
                 expect([...formData.entries()]).toEqual([["a", "1"]]);
             });
@@ -102,10 +100,7 @@ describe(
             test("Should convert a Blob to a File with the default name", async () => {
                 const formData = new ParsedMultipartFormData([]);
 
-                formData.append(
-                    "file",
-                    new Blob(["hello"], { type: "text/plain" }),
-                );
+                formData.append("file", new Blob(["hello"], { type: "text/plain" }));
 
                 const value = formData.get("file") as LazyFile;
                 expect(value).toBeInstanceOf(LazyFile);
@@ -119,11 +114,7 @@ describe(
             test("Should use the provided filename for a Blob", () => {
                 const formData = new ParsedMultipartFormData([]);
 
-                formData.append(
-                    "file",
-                    new Blob(["x"], { type: "text/plain" }),
-                    "custom.bin",
-                );
+                formData.append("file", new Blob(["x"], { type: "text/plain" }), "custom.bin");
 
                 expect((formData.get("file") as File).name).toBe("custom.bin");
             });
@@ -181,11 +172,7 @@ describe(
             test("Should convert a Blob like append does", () => {
                 const formData = new ParsedMultipartFormData([]);
 
-                formData.set(
-                    "file",
-                    new Blob(["hello"], { type: "text/plain" }),
-                    "hello.txt",
-                );
+                formData.set("file", new Blob(["hello"], { type: "text/plain" }), "hello.txt");
 
                 const value = formData.get("file") as LazyFile;
                 expect(value).toBeInstanceOf(LazyFile);
@@ -408,10 +395,7 @@ describe(
             test("Should convert a LazyBlob to a LazyFile with the default name", async () => {
                 const formData = new ParsedMultipartFormData([]);
 
-                formData.append(
-                    "file",
-                    new LazyBlob(["hello"], { type: "text/plain" }),
-                );
+                formData.append("file", new LazyBlob(["hello"], { type: "text/plain" }));
 
                 const value = formData.get("file") as LazyFile;
                 expect(value).toBeInstanceOf(LazyFile);
@@ -425,11 +409,7 @@ describe(
             test("Should use the provided filename for a LazyBlob", () => {
                 const formData = new ParsedMultipartFormData([]);
 
-                formData.append(
-                    "file",
-                    new LazyBlob(["x"], { type: "text/plain" }),
-                    "custom.bin",
-                );
+                formData.append("file", new LazyBlob(["x"], { type: "text/plain" }), "custom.bin");
 
                 expect((formData.get("file") as File).name).toBe("custom.bin");
             });
@@ -487,11 +467,7 @@ describe(
             test("Should convert a LazyBlob like append does", () => {
                 const formData = new ParsedMultipartFormData([]);
 
-                formData.set(
-                    "file",
-                    new LazyBlob(["hello"], { type: "text/plain" }),
-                    "hello.txt",
-                );
+                formData.set("file", new LazyBlob(["hello"], { type: "text/plain" }), "hello.txt");
 
                 const value = formData.get("file") as LazyFile;
                 expect(value).toBeInstanceOf(LazyFile);

@@ -28,9 +28,10 @@ import type { ProxyResolverSettings } from "@/utilities/_module-exports.js";
  * IMPORT_PATH: `"eridu-tech/semaphore"`
  * @group Derivables
  */
-export type ProxySemaphoreFactoryResolverSettings<
-    TAdapters extends string = string,
-> = Pick<SemaphoreFactorySettingsBase, "defaultTtl" | "createSlotId"> &
+export type ProxySemaphoreFactoryResolverSettings<TAdapters extends string = string> = Pick<
+    SemaphoreFactorySettingsBase,
+    "defaultTtl" | "createSlotId"
+> &
     ProxyResolverSettings<ISemaphoreFactoryResolver<TAdapters>>;
 
 /**
@@ -51,16 +52,10 @@ export type ProxySemaphoreFactoryResolverSettings<
 export class ProxySemaphoreFactoryResolver<
     TAdapters extends string = string,
 > implements ISemaphoreFactoryResolver<TAdapters> {
-    readonly #settings: Required<
-        ProxySemaphoreFactoryResolverSettings<TAdapters>
-    >;
+    readonly #settings: Required<ProxySemaphoreFactoryResolverSettings<TAdapters>>;
 
     constructor(settings: ProxySemaphoreFactoryResolverSettings) {
-        const {
-            get,
-            createSlotId = () => v4(),
-            defaultTtl = TimeSpan.fromMinutes(5),
-        } = settings;
+        const { get, createSlotId = () => v4(), defaultTtl = TimeSpan.fromMinutes(5) } = settings;
 
         this.#settings = {
             get,

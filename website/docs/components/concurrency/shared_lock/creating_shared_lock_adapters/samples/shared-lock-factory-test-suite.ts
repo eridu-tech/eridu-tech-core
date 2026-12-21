@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, test } from "vitest";
+import { beforeEach, describe, expect, test } from "vite-plus/test";
 import { sharedLockFactoryTestSuite } from "eridu-tech/shared-lock/test-utilities";
 import { SharedLockFactory } from "eridu-tech/shared-lock";
 import { MemorySharedLockAdapter } from "eridu-tech/shared-lock/memory-shared-lock-adapter";

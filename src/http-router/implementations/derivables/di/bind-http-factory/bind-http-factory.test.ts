@@ -1,4 +1,4 @@
-import { describe, expect, test } from "vitest";
+import { describe, expect, test } from "vite-plus/test";
 
 import { EagerContainerAdapter } from "@/di/implementations/adapters/eager-container-adapter/_module-exports.js";
 import { Container } from "@/di/implementations/derivables/_module-exports.js";
@@ -46,9 +46,7 @@ describe(
                 handler: bindHttpFactory(container)(token, "getUser"),
             });
 
-            const response = await router.fetch(
-                new Request("https://example.com/users/42"),
-            );
+            const response = await router.fetch(new Request("https://example.com/users/42"));
 
             expect(response.status).toBe(200);
             expect(await response.text()).toBe("Hi from UsersController");

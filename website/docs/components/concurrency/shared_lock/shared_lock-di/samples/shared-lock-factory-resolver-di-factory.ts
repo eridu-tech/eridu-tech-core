@@ -1,7 +1,4 @@
-import {
-    SharedLockFactoryResolver,
-    ProxySharedLockFactoryResolver,
-} from "eridu-tech/shared-lock";
+import { SharedLockFactoryResolver, ProxySharedLockFactoryResolver } from "eridu-tech/shared-lock";
 import { container } from "./container.js";
 import { memorySharedLockAdapter } from "./memory-shared-lock-adapter.js";
 import { redisSharedLockAdapter } from "./redis-shared-lock-adapter.js";

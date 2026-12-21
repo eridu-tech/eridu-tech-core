@@ -19,12 +19,11 @@ import type { KyselyTransactionAdapterSettings } from "@/transaction-context/imp
  * IMPORT_PATH: `"eridu-tech/transaction-context/kysely-transaction-adapter"`
  * @group Implementations
  */
-export type KyselyTransactionProviderSettings<TDatabase = any> =
-    EnhancerSetting<KyselyTransactionAdapter<TDatabase>> &
-        ToTokenDeps<
-            Pick<KyselyTransactionAdapterSettings<TDatabase>, "database">
-        > &
-        Omit<KyselyTransactionAdapterSettings<TDatabase>, "database">;
+export type KyselyTransactionProviderSettings<TDatabase = any> = EnhancerSetting<
+    KyselyTransactionAdapter<TDatabase>
+> &
+    ToTokenDeps<Pick<KyselyTransactionAdapterSettings<TDatabase>, "database">> &
+    Omit<KyselyTransactionAdapterSettings<TDatabase>, "database">;
 
 /**
  * The tokens exposed by {@link kyselyTransactionProvider}.

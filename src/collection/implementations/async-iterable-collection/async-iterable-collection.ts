@@ -47,7 +47,7 @@ import {
     resolveAsyncIterableValue,
     resolveInvocable,
     resolveAsyncLazyable,
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    // oxlint-disable-next-line @typescript-eslint/no-unused-vars
     UnexpectedError,
     OPTION,
     optionSome,
@@ -71,11 +71,7 @@ import type {
     EnsureMap,
     EnsureRecord,
 } from "@/collection/contracts/_module-exports.js";
-import type {
-    AsyncIterableValue,
-    AsyncLazyable,
-    Option,
-} from "@/utilities/_module-exports.js";
+import type { AsyncIterableValue, AsyncLazyable, Option } from "@/utilities/_module-exports.js";
 
 /**
  * All methods that return {@link IAsyncCollection | `IAsyncCollection`} are executed lazly, meaning the execution will occur iterating the items withthe `forEach` method or `for await` loop.
@@ -83,9 +79,7 @@ import type {
  * IMPORT_PATH: `"eridu-tech/collection"`
  * @group Implementations
  */
-export class AsyncIterableCollection<
-    TInput = unknown,
-> implements IAsyncCollection<TInput> {
+export class AsyncIterableCollection<TInput = unknown> implements IAsyncCollection<TInput> {
     /**
      * The `concat` static method is a convenient utility for easily concatenating multiple {@link Iterable | `Iterable`} or {@link AsyncIterable | `AsyncIterable`}.
      */
@@ -103,10 +97,7 @@ export class AsyncIterableCollection<
         iterableB: AsyncIterableValue<TValue>,
         selectFn?: AsyncMap<TValue, IAsyncCollection<TValue>, TSelect>,
     ): IAsyncCollection<TValue> {
-        return new AsyncIterableCollection(iterableA).difference(
-            iterableB,
-            selectFn,
-        );
+        return new AsyncIterableCollection(iterableA).difference(iterableB, selectFn);
     }
 
     /**
@@ -128,6 +119,7 @@ export class AsyncIterableCollection<
         return new AsyncIterableCollection<TInput_>(iterable);
     };
 
+    // oxlint-disable-next-line no-unused-private-class-members -- Oxlint does not detect reads through yield*.
     readonly #iterable: AsyncIterable<TInput>;
 
     /**
@@ -172,25 +164,18 @@ export class AsyncIterableCollection<
     filter<TOutput extends TInput>(
         predicateFn: AsyncPredicate<TInput, IAsyncCollection<TInput>, TOutput>,
     ): IAsyncCollection<TOutput> {
-        return new AsyncIterableCollection<TOutput>(
-            new AsyncFilterIterable(this, predicateFn),
-        );
+        return new AsyncIterableCollection<TOutput>(new AsyncFilterIterable(this, predicateFn));
     }
 
-    validate<TOutput>(
-        schema: StandardSchemaV1<TInput, TOutput>,
-    ): IAsyncCollection<TOutput> {
-        return new AsyncIterableCollection(
-            new AsyncValidateIterable(this, schema),
-        );
+    validate<TOutput>(schema: StandardSchemaV1<TInput, TOutput>): IAsyncCollection<TOutput> {
+        return new AsyncIterableCollection(new AsyncValidateIterable(this, schema));
     }
 
     reject<TOutput extends TInput>(
         predicateFn: AsyncPredicate<TInput, IAsyncCollection<TInput>, TOutput>,
     ): IAsyncCollection<Exclude<TInput, TOutput>> {
         return this.filter(
-            async (...arguments_) =>
-                !(await resolveInvocable(predicateFn)(...arguments_)),
+            async (...arguments_) => !(await resolveInvocable(predicateFn)(...arguments_)),
         );
     }
 
@@ -200,12 +185,10 @@ export class AsyncIterableCollection<
         return new AsyncIterableCollection(new AsyncMapIterable(this, mapFn));
     }
 
+    reduce(reduce: AsyncReduce<TInput, IAsyncCollection<TInput>, TInput>): Promise<TInput>;
     reduce(
         reduce: AsyncReduce<TInput, IAsyncCollection<TInput>, TInput>,
-    ): Promise<TInput>;
-    reduce(
-        reduce: AsyncReduce<TInput, IAsyncCollection<TInput>, TInput>,
-        // eslint-disable-next-line @typescript-eslint/unified-signatures
+        // oxlint-disable-next-line @typescript-eslint/unified-signatures
         initialValue: TInput,
     ): Promise<TInput>;
     reduce<TOutput>(
@@ -218,40 +201,28 @@ export class AsyncIterableCollection<
     ): Promise<TOutput> {
         const hasInitialValue = arguments.length >= 2;
         if (!hasInitialValue && (await this.isEmpty())) {
-            throw new TypeError(
-                "Reduce of empty iterable must be inputed a initial value",
-            );
+            throw new TypeError("Reduce of empty iterable must be inputed a initial value");
         }
         if (initialValue !== undefined) {
             let output = initialValue as TOutput;
 
             for await (const [index, item] of this.entries()) {
-                output = await resolveInvocable(reduceFn)(
-                    output,
-                    item,
-                    index,
-                    this,
-                );
+                output = await resolveInvocable(reduceFn)(output, item, index, this);
             }
             return output;
         }
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any, @typescript-eslint/no-unsafe-assignment
+        // oxlint-disable-next-line @typescript-eslint/no-explicit-any, @typescript-eslint/no-unsafe-assignment
         let output = (await this.firstOrFail()) as TOutput;
         let index = 0;
         let isFirstIteration = true;
         for await (const item of this) {
             if (!isFirstIteration) {
-                output = await resolveInvocable(reduceFn)(
-                    output,
-                    item,
-                    index,
-                    this,
-                );
+                output = await resolveInvocable(reduceFn)(output, item, index, this);
             }
             isFirstIteration = false;
             index++;
         }
-        // eslint-disable-next-line @typescript-eslint/no-unnecessary-type-assertion
+        // oxlint-disable-next-line @typescript-eslint/no-unnecessary-type-assertion
         return output as TOutput;
     }
 
@@ -279,22 +250,14 @@ export class AsyncIterableCollection<
     flatMap<TOutput>(
         mapFn: AsyncMap<TInput, IAsyncCollection<TInput>, Iterable<TOutput>>,
     ): IAsyncCollection<TOutput> {
-        return new AsyncIterableCollection(
-            new AsyncFlatMapIterable(this, mapFn),
-        );
+        return new AsyncIterableCollection(new AsyncFlatMapIterable(this, mapFn));
     }
 
     change<TFilterOutput extends TInput, TMapOutput>(
-        predicateFn: AsyncPredicate<
-            TInput,
-            IAsyncCollection<TInput>,
-            TFilterOutput
-        >,
+        predicateFn: AsyncPredicate<TInput, IAsyncCollection<TInput>, TFilterOutput>,
         mapFn: AsyncMap<TFilterOutput, IAsyncCollection<TInput>, TMapOutput>,
     ): IAsyncCollection<TInput | TFilterOutput | TMapOutput> {
-        return new AsyncIterableCollection(
-            new AsyncChangeIterable(this, predicateFn, mapFn),
-        );
+        return new AsyncIterableCollection(new AsyncChangeIterable(this, predicateFn, mapFn));
     }
 
     set(
@@ -329,9 +292,7 @@ export class AsyncIterableCollection<
     }
 
     getOrFail(index: number): Promise<TInput> {
-        return this.firstOrFail(
-            (_item, indexToMatch) => indexToMatch === index,
-        );
+        return this.firstOrFail((_item, indexToMatch) => indexToMatch === index);
     }
 
     page(page: number, pageSize: number): IAsyncCollection<TInput> {
@@ -495,17 +456,14 @@ export class AsyncIterableCollection<
     takeUntil(
         predicateFn: AsyncPredicate<TInput, IAsyncCollection<TInput>>,
     ): IAsyncCollection<TInput> {
-        return new AsyncIterableCollection(
-            new AsyncTakeUntilIterable(this, predicateFn),
-        );
+        return new AsyncIterableCollection(new AsyncTakeUntilIterable(this, predicateFn));
     }
 
     takeWhile(
         predicateFn: AsyncPredicate<TInput, IAsyncCollection<TInput>>,
     ): IAsyncCollection<TInput> {
         return this.takeUntil(
-            async (...arguments_) =>
-                !(await resolveInvocable(predicateFn)(...arguments_)),
+            async (...arguments_) => !(await resolveInvocable(predicateFn)(...arguments_)),
         );
     }
 
@@ -516,37 +474,26 @@ export class AsyncIterableCollection<
     skipUntil(
         predicateFn: AsyncPredicate<TInput, IAsyncCollection<TInput>>,
     ): IAsyncCollection<TInput> {
-        return new AsyncIterableCollection(
-            new AsyncSkipUntilIterable(this, predicateFn),
-        );
+        return new AsyncIterableCollection(new AsyncSkipUntilIterable(this, predicateFn));
     }
 
     skipWhile(
         predicateFn: AsyncPredicate<TInput, IAsyncCollection<TInput>>,
     ): IAsyncCollection<TInput> {
         return this.skipUntil(
-            async (...arguments_) =>
-                !(await resolveInvocable(predicateFn)(...arguments_)),
+            async (...arguments_) => !(await resolveInvocable(predicateFn)(...arguments_)),
         );
     }
 
     when<TExtended = TInput>(
         condition: boolean,
-        callback: AsyncModifier<
-            IAsyncCollection<TInput>,
-            IAsyncCollection<TExtended>
-        >,
+        callback: AsyncModifier<IAsyncCollection<TInput>, IAsyncCollection<TExtended>>,
     ): IAsyncCollection<TInput | TExtended> {
-        return new AsyncIterableCollection(
-            new AsyncWhenIterable(this, () => condition, callback),
-        );
+        return new AsyncIterableCollection(new AsyncWhenIterable(this, () => condition, callback));
     }
 
     whenEmpty<TExtended = TInput>(
-        callback: AsyncModifier<
-            IAsyncCollection<TInput>,
-            IAsyncCollection<TExtended>
-        >,
+        callback: AsyncModifier<IAsyncCollection<TInput>, IAsyncCollection<TExtended>>,
     ): IAsyncCollection<TInput | TExtended> {
         return new AsyncIterableCollection(
             new AsyncWhenIterable(this, () => this.isEmpty(), callback),
@@ -555,21 +502,13 @@ export class AsyncIterableCollection<
 
     whenNot<TExtended = TInput>(
         condition: boolean,
-        callback: AsyncModifier<
-            IAsyncCollection<TInput>,
-            IAsyncCollection<TExtended>
-        >,
+        callback: AsyncModifier<IAsyncCollection<TInput>, IAsyncCollection<TExtended>>,
     ): IAsyncCollection<TInput | TExtended> {
-        return new AsyncIterableCollection(
-            new AsyncWhenIterable(this, () => !condition, callback),
-        );
+        return new AsyncIterableCollection(new AsyncWhenIterable(this, () => !condition, callback));
     }
 
     whenNotEmpty<TExtended = TInput>(
-        callback: AsyncModifier<
-            IAsyncCollection<TInput>,
-            IAsyncCollection<TExtended>
-        >,
+        callback: AsyncModifier<IAsyncCollection<TInput>, IAsyncCollection<TExtended>>,
     ): IAsyncCollection<TInput | TExtended> {
         return new AsyncIterableCollection(
             new AsyncWhenIterable(this, () => this.isNotEmpty(), callback),
@@ -582,21 +521,13 @@ export class AsyncIterableCollection<
         return resolveInvocable(callback)(this);
     }
 
-    tap(
-        callback: AsyncTap<IAsyncCollection<TInput>>,
-    ): IAsyncCollection<TInput> {
-        return new AsyncIterableCollection(
-            new AsyncTapIterable(this, callback),
-        );
+    tap(callback: AsyncTap<IAsyncCollection<TInput>>): IAsyncCollection<TInput> {
+        return new AsyncIterableCollection(new AsyncTapIterable(this, callback));
     }
 
     chunk(chunkSize: number): IAsyncCollection<IAsyncCollection<TInput>> {
         return new AsyncIterableCollection(
-            new AsyncChunkIterable(
-                this,
-                chunkSize,
-                AsyncIterableCollection.#makeCollection,
-            ),
+            new AsyncChunkIterable(this, chunkSize, AsyncIterableCollection.#makeCollection),
         );
     }
 
@@ -604,21 +535,13 @@ export class AsyncIterableCollection<
         predicateFn: AsyncPredicate<TInput, IAsyncCollection<TInput>>,
     ): IAsyncCollection<IAsyncCollection<TInput>> {
         return new AsyncIterableCollection(
-            new AsyncChunkWhileIterable(
-                this,
-                predicateFn,
-                AsyncIterableCollection.#makeCollection,
-            ),
+            new AsyncChunkWhileIterable(this, predicateFn, AsyncIterableCollection.#makeCollection),
         );
     }
 
     split(chunkAmount: number): IAsyncCollection<IAsyncCollection<TInput>> {
         return new AsyncIterableCollection(
-            new AsyncSplitIterable(
-                this,
-                chunkAmount,
-                AsyncIterableCollection.#makeCollection,
-            ),
+            new AsyncSplitIterable(this, chunkAmount, AsyncIterableCollection.#makeCollection),
         );
     }
 
@@ -626,72 +549,46 @@ export class AsyncIterableCollection<
         predicateFn: AsyncPredicate<TInput, IAsyncCollection<TInput>>,
     ): IAsyncCollection<IAsyncCollection<TInput>> {
         return new AsyncIterableCollection(
-            new AsyncPartionIterable(
-                this,
-                predicateFn,
-                AsyncIterableCollection.#makeCollection,
-            ),
+            new AsyncPartionIterable(this, predicateFn, AsyncIterableCollection.#makeCollection),
         );
     }
 
-    sliding(
-        chunkSize: number,
-        step = chunkSize - 1,
-    ): IAsyncCollection<IAsyncCollection<TInput>> {
-        return new AsyncIterableCollection(
-            new AsyncSlidingIteralbe(this, chunkSize, step),
-        );
+    sliding(chunkSize: number, step = chunkSize - 1): IAsyncCollection<IAsyncCollection<TInput>> {
+        return new AsyncIterableCollection(new AsyncSlidingIteralbe(this, chunkSize, step));
     }
 
     groupBy<TOutput = TInput>(
         selectFn?: AsyncMap<TInput, IAsyncCollection<TInput>, TOutput>,
     ): IAsyncCollection<[TOutput, IAsyncCollection<TInput>]> {
         return new AsyncIterableCollection(
-            new AsyncGroupByIterable(
-                this,
-                selectFn,
-                AsyncIterableCollection.#makeCollection,
-            ),
+            new AsyncGroupByIterable(this, selectFn, AsyncIterableCollection.#makeCollection),
         );
     }
 
     countBy<TOutput = TInput>(
         selectFn?: AsyncMap<TInput, IAsyncCollection<TInput>, TOutput>,
     ): IAsyncCollection<[TOutput, number]> {
-        return new AsyncIterableCollection(
-            new AsyncCountByIterable(this, selectFn),
-        );
+        return new AsyncIterableCollection(new AsyncCountByIterable(this, selectFn));
     }
 
     unique<TOutput = TInput>(
         selectFn?: AsyncMap<TInput, IAsyncCollection<TInput>, TOutput>,
     ): IAsyncCollection<TInput> {
-        return new AsyncIterableCollection(
-            new AsyncUniqueIterable(this, selectFn),
-        );
+        return new AsyncIterableCollection(new AsyncUniqueIterable(this, selectFn));
     }
 
     difference<TOutput = TInput>(
         iterable: AsyncIterableValue<TInput>,
-        selectFn: AsyncMap<TInput, IAsyncCollection<TInput>, TOutput> = (
-            item,
-        ) => item as unknown as TOutput,
+        selectFn: AsyncMap<TInput, IAsyncCollection<TInput>, TOutput> = (item) =>
+            item as unknown as TOutput,
     ): IAsyncCollection<TInput> {
         const differenceCollection = new AsyncIterableCollection(iterable);
         return this.filter(async (item, index, collection) => {
             return !(await differenceCollection.some(
                 async (matchItem, matchIndex, matchCollection) => {
                     return (
-                        (await resolveInvocable(selectFn)(
-                            item,
-                            index,
-                            collection,
-                        )) ===
-                        (await resolveInvocable(selectFn)(
-                            matchItem,
-                            matchIndex,
-                            matchCollection,
-                        ))
+                        (await resolveInvocable(selectFn)(item, index, collection)) ===
+                        (await resolveInvocable(selectFn)(matchItem, matchIndex, matchCollection))
                     );
                 },
             ));
@@ -700,11 +597,7 @@ export class AsyncIterableCollection<
 
     repeat(amount: number): IAsyncCollection<TInput> {
         return new AsyncIterableCollection(
-            new AsyncRepeatIterable(
-                this,
-                amount,
-                AsyncIterableCollection.#makeCollection,
-            ),
+            new AsyncRepeatIterable(this, amount, AsyncIterableCollection.#makeCollection),
         );
     }
 
@@ -737,9 +630,7 @@ export class AsyncIterableCollection<
     }
 
     slice(start?: number, end?: number): IAsyncCollection<TInput> {
-        return new AsyncIterableCollection(
-            new AsyncSliceIterable(this, start, end),
-        );
+        return new AsyncIterableCollection(new AsyncSliceIterable(this, start, end));
     }
 
     prepend<TExtended = TInput>(
@@ -753,9 +644,7 @@ export class AsyncIterableCollection<
     append<TExtended = TInput>(
         iterable: AsyncIterableValue<TInput | TExtended>,
     ): IAsyncCollection<TInput | TExtended> {
-        return new AsyncIterableCollection(
-            new AsyncMergeIterable([this, iterable]),
-        );
+        return new AsyncIterableCollection(new AsyncMergeIterable([this, iterable]));
     }
 
     insertBefore<TExtended = TInput>(
@@ -780,26 +669,16 @@ export class AsyncIterableCollection<
         iterable: AsyncIterableValue<TExtended>,
     ): IAsyncCollection<CrossJoinResult<TInput, TExtended>> {
         return new AsyncIterableCollection(
-            new AsyncCrossJoinIterable(
-                this,
-                iterable,
-                AsyncIterableCollection.#makeCollection,
-            ),
+            new AsyncCrossJoinIterable(this, iterable, AsyncIterableCollection.#makeCollection),
         );
     }
 
-    zip<TExtended>(
-        iterable: AsyncIterableValue<TExtended>,
-    ): IAsyncCollection<[TInput, TExtended]> {
-        return new AsyncIterableCollection(
-            new AsyncZipIterable(this, iterable),
-        );
+    zip<TExtended>(iterable: AsyncIterableValue<TExtended>): IAsyncCollection<[TInput, TExtended]> {
+        return new AsyncIterableCollection(new AsyncZipIterable(this, iterable));
     }
 
     sort(comparator?: Comparator<TInput>): IAsyncCollection<TInput> {
-        return new AsyncIterableCollection(
-            new AsyncSortIterable(this, comparator),
-        );
+        return new AsyncIterableCollection(new AsyncSortIterable(this, comparator));
     }
 
     reverse(chunkSize?: number): IAsyncCollection<TInput> {
@@ -813,17 +692,11 @@ export class AsyncIterableCollection<
     }
 
     shuffle(mathRandom = Math.random): IAsyncCollection<TInput> {
-        return new AsyncIterableCollection(
-            new AsyncShuffleIterable(this, mathRandom),
-        );
+        return new AsyncIterableCollection(new AsyncShuffleIterable(this, mathRandom));
     }
 
     async #first_<TOutput extends TInput>(
-        predicateFn: AsyncPredicate<
-            TInput,
-            IAsyncCollection<TInput>,
-            TOutput
-        > = () => true,
+        predicateFn: AsyncPredicate<TInput, IAsyncCollection<TInput>, TOutput> = () => true,
     ): Promise<Option<TOutput>> {
         let index = 0;
         for await (const item of this) {
@@ -847,11 +720,7 @@ export class AsyncIterableCollection<
 
     async firstOr<TOutput extends TInput, TExtended = TInput>(
         defaultValue: AsyncLazyable<TExtended>,
-        predicateFn: AsyncPredicate<
-            TInput,
-            IAsyncCollection<TInput>,
-            TOutput
-        > = () => true,
+        predicateFn: AsyncPredicate<TInput, IAsyncCollection<TInput>, TOutput> = () => true,
     ): Promise<TOutput | TExtended> {
         const result = await this.#first_(predicateFn);
         if (result.type === OPTION.SOME) {
@@ -871,11 +740,7 @@ export class AsyncIterableCollection<
     }
 
     async #last_<TOutput extends TInput>(
-        predicateFn: AsyncPredicate<
-            TInput,
-            IAsyncCollection<TInput>,
-            TOutput
-        > = () => true,
+        predicateFn: AsyncPredicate<TInput, IAsyncCollection<TInput>, TOutput> = () => true,
     ): Promise<Option<TOutput>> {
         let index = 0;
         let matchedItem: TOutput | null = null;
@@ -903,11 +768,7 @@ export class AsyncIterableCollection<
 
     async lastOr<TOutput extends TInput, TExtended = TInput>(
         defaultValue: AsyncLazyable<TExtended>,
-        predicateFn: AsyncPredicate<
-            TInput,
-            IAsyncCollection<TInput>,
-            TOutput
-        > = () => true,
+        predicateFn: AsyncPredicate<TInput, IAsyncCollection<TInput>, TOutput> = () => true,
     ): Promise<TOutput | TExtended> {
         const result = await this.#last_(predicateFn);
         if (result.type === OPTION.SOME) {
@@ -927,19 +788,12 @@ export class AsyncIterableCollection<
     }
 
     async #before_<TOutput extends TInput>(
-        predicateFn: AsyncPredicate<
-            TInput,
-            IAsyncCollection<TInput>,
-            TOutput
-        > = () => true,
+        predicateFn: AsyncPredicate<TInput, IAsyncCollection<TInput>, TOutput> = () => true,
     ): Promise<Option<TOutput>> {
         let beforeItem: TInput | null = null,
             index = 0;
         for await (const item of this) {
-            if (
-                (await resolveInvocable(predicateFn)(item, index, this)) &&
-                beforeItem !== null
-            ) {
+            if ((await resolveInvocable(predicateFn)(item, index, this)) && beforeItem !== null) {
                 return optionSome(beforeItem as TOutput);
             }
             index++;
@@ -960,11 +814,7 @@ export class AsyncIterableCollection<
 
     async beforeOr<TOutput extends TInput, TExtended = TInput>(
         defaultValue: AsyncLazyable<TExtended>,
-        predicateFn: AsyncPredicate<
-            TInput,
-            IAsyncCollection<TInput>,
-            TOutput
-        > = () => true,
+        predicateFn: AsyncPredicate<TInput, IAsyncCollection<TInput>, TOutput> = () => true,
     ): Promise<TOutput | TExtended> {
         const result = await this.#before_(predicateFn);
         if (result.type === OPTION.SOME) {
@@ -984,11 +834,7 @@ export class AsyncIterableCollection<
     }
 
     async #after_<TOutput extends TInput>(
-        predicateFn: AsyncPredicate<
-            TInput,
-            IAsyncCollection<TInput>,
-            TOutput
-        > = () => true,
+        predicateFn: AsyncPredicate<TInput, IAsyncCollection<TInput>, TOutput> = () => true,
     ): Promise<Option<TOutput>> {
         let hasMatched = false,
             index = 0;
@@ -1014,11 +860,7 @@ export class AsyncIterableCollection<
 
     async afterOr<TOutput extends TInput, TExtended = TInput>(
         defaultValue: AsyncLazyable<TExtended>,
-        predicateFn: AsyncPredicate<
-            TInput,
-            IAsyncCollection<TInput>,
-            TOutput
-        > = () => true,
+        predicateFn: AsyncPredicate<TInput, IAsyncCollection<TInput>, TOutput> = () => true,
     ): Promise<TOutput | TExtended> {
         const result = await this.#after_(predicateFn);
         if (result.type === OPTION.SOME) {
@@ -1061,9 +903,7 @@ export class AsyncIterableCollection<
         return this.filter((_item, index) => index % step === 0);
     }
 
-    async count(
-        predicateFn: AsyncPredicate<TInput, IAsyncCollection<TInput>>,
-    ): Promise<number> {
+    async count(predicateFn: AsyncPredicate<TInput, IAsyncCollection<TInput>>): Promise<number> {
         let size = 0;
         let index = 0;
 
@@ -1114,9 +954,7 @@ export class AsyncIterableCollection<
         return matchedIndex;
     }
 
-    async forEach(
-        callback: AsyncForEach<TInput, IAsyncCollection<TInput>>,
-    ): Promise<void> {
+    async forEach(callback: AsyncForEach<TInput, IAsyncCollection<TInput>>): Promise<void> {
         for await (const [index, item] of this.entries()) {
             await resolveInvocable(callback)(item, index, this);
         }
@@ -1144,11 +982,7 @@ export class AsyncIterableCollection<
                 );
             }
             const [key, value] = item;
-            if (!(
-                typeof key === "string" ||
-                typeof key === "number" ||
-                typeof key === "symbol"
-            )) {
+            if (!(typeof key === "string" || typeof key === "number" || typeof key === "symbol")) {
                 throw new TypeError(
                     "Item type is invalid must be a tuple of size 2 where first tuple item is a string or number or symbol",
                 );
@@ -1162,14 +996,10 @@ export class AsyncIterableCollection<
         const map = new Map();
         for await (const item of this) {
             if (!Array.isArray(item)) {
-                throw new TypeError(
-                    "Item type is invalid must be a tuple of size 2",
-                );
+                throw new TypeError("Item type is invalid must be a tuple of size 2");
             }
             if (item.length !== 2) {
-                throw new TypeError(
-                    "Item type is invalid must be a tuple of size 2",
-                );
+                throw new TypeError("Item type is invalid must be a tuple of size 2");
             }
             const [key, value] = item;
             map.set(key, value);

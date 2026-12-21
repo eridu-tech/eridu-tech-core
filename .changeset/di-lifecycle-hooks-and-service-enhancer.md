@@ -25,10 +25,7 @@ container.registerFactory({
     onDeInit: (cache) => cache.clear(),
 });
 
-const cache = withPlugin(
-    container.resolveOrFail(Cache),
-    withCachePrefix("app:"),
-);
+const cache = withPlugin(container.resolveOrFail(Cache), withCachePrefix("app:"));
 ```
 
 **After**

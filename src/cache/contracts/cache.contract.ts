@@ -1,4 +1,4 @@
-/* eslint-disable @typescript-eslint/unified-signatures */
+/* oxlint-disable @typescript-eslint/unified-signatures */
 /**
  * @module Cache
  */
@@ -113,10 +113,7 @@ export type IReadableCache = {
      * @throws {UnableToGetCacheError} When the adapter fails.
      * @throws {ValidationError} When the schema rejects the value.
      */
-    getOr<TType>(
-        key: CacheTokenAware<TType>,
-        defaultValue: AsyncLazyable<TType>,
-    ): Promise<TType>;
+    getOr<TType>(key: CacheTokenAware<TType>, defaultValue: AsyncLazyable<TType>): Promise<TType>;
 
     /**
      * Returns `true` when `key` exists and has not expired.
@@ -172,11 +169,7 @@ export type IWritableCache = {
      *
      * @throws {UnableToPutCacheError} When the adapter fails.
      */
-    put<TType>(
-        key: CacheTokenAware<TType>,
-        value: TType,
-        ttl?: ITimeSpan | null,
-    ): Promise<void>;
+    put<TType>(key: CacheTokenAware<TType>, value: TType, ttl?: ITimeSpan | null): Promise<void>;
 
     /**
      * Returns the value for `key`, or stores and returns `defaultValue` on a miss.

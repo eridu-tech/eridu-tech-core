@@ -80,10 +80,7 @@ export class RedisClusterServer implements ITestServer<RedisClusterServerConnect
     readonly #settings: Required<RedisClusterServerSettings>;
 
     constructor(settings: RedisClusterServerSettings = {}) {
-        const {
-            IMAGE = "redis:7.4.2",
-            startupTimeout = TimeSpan.fromMinutes(2),
-        } = settings;
+        const { IMAGE = "redis:7.4.2", startupTimeout = TimeSpan.fromMinutes(2) } = settings;
 
         this.#settings = {
             IMAGE,
@@ -91,19 +88,11 @@ export class RedisClusterServer implements ITestServer<RedisClusterServerConnect
         };
     }
 
-    async #startNode(
-        network: StartedNetwork,
-        index: number,
-    ): Promise<StartedRedisContainer> {
+    async #startNode(network: StartedNetwork, index: number): Promise<StartedRedisContainer> {
         return new RedisContainer(this.#settings.IMAGE)
             .withNetwork(network)
             .withNetworkAliases(`redis-node-${String(index + 1)}`)
-            .withCommand([
-                "--cluster-enabled",
-                "yes",
-                "--cluster-node-timeout",
-                "5000",
-            ])
+            .withCommand(["--cluster-enabled", "yes", "--cluster-node-timeout", "5000"])
             .start();
     }
 
@@ -131,9 +120,7 @@ export class RedisClusterServer implements ITestServer<RedisClusterServerConnect
     ): Promise<void> {
         const seedNode = nodes[0];
         if (seedNode === undefined) {
-            throw UnexpectedError.create(
-                "At least one Redis cluster node is required",
-            );
+            throw UnexpectedError.create("At least one Redis cluster node is required");
         }
 
         try {
@@ -160,14 +147,9 @@ export class RedisClusterServer implements ITestServer<RedisClusterServerConnect
                 await node.client.cluster("ADDSLOTS", ...slots);
             }
 
-            await RedisClusterServer.#waitUntilClusterIsReady(
-                nodes,
-                startupTimeout,
-            );
+            await RedisClusterServer.#waitUntilClusterIsReady(nodes, startupTimeout);
         } finally {
-            await Promise.all(
-                nodes.map(async (node) => await node.client.quit()),
-            );
+            await Promise.all(nodes.map(async (node) => await node.client.quit()));
         }
     }
 
@@ -184,17 +166,13 @@ export class RedisClusterServer implements ITestServer<RedisClusterServerConnect
             const isReady = clusterInfos.every(
                 (info) =>
                     info.includes("cluster_state:ok") &&
-                    info.includes(
-                        `cluster_known_nodes:${String(nodes.length)}`,
-                    ),
+                    info.includes(`cluster_known_nodes:${String(nodes.length)}`),
             );
             if (isReady) {
                 return;
             }
             if (Date.now() >= deadline) {
-                throw UnexpectedError.create(
-                    "Timed out waiting for the Redis cluster to form",
-                );
+                throw UnexpectedError.create("Timed out waiting for the Redis cluster to form");
             }
             await new Promise((resolve) => setTimeout(resolve, 100));
         }
@@ -224,11 +202,7 @@ export class RedisClusterServer implements ITestServer<RedisClusterServerConnect
         const network = await new Network().start();
         const containers: Array<StartedRedisContainer> = [];
         try {
-            for (
-                let index = 0;
-                index < RedisClusterServer.#NODE_COUNT;
-                index++
-            ) {
+            for (let index = 0; index < RedisClusterServer.#NODE_COUNT; index++) {
                 containers.push(await this.#startNode(network, index));
             }
             await RedisClusterServer.#createCluster(
@@ -236,26 +210,17 @@ export class RedisClusterServer implements ITestServer<RedisClusterServerConnect
                 this.#settings.startupTimeout,
             );
         } catch (error) {
-            await Promise.all(
-                containers.map(async (container) => await container.stop()),
-            );
+            await Promise.all(containers.map(async (container) => await container.stop()));
             await network.stop();
             throw error;
         }
         this.#startedNetwork = network;
         this.#startedContainers = containers;
-        this.#connectionSettings = RedisClusterServer.#toConnectionSettings(
-            network,
-            containers,
-        );
+        this.#connectionSettings = RedisClusterServer.#toConnectionSettings(network, containers);
     }
 
     async deInit(): Promise<void> {
-        await Promise.all(
-            this.#startedContainers.map(
-                async (container) => await container.stop(),
-            ),
-        );
+        await Promise.all(this.#startedContainers.map(async (container) => await container.stop()));
         await this.#startedNetwork?.stop();
         this.#startedContainers = [];
         this.#startedNetwork = null;

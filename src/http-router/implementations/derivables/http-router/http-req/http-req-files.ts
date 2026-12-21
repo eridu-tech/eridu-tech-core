@@ -13,21 +13,15 @@ import type { RawHttpFileCollections } from "@/http-router/implementations/deriv
 /**
  * @internal
  */
-export class HttpReqFiles<
-    TFields extends string,
-> implements IHttpReqFiles<TFields> {
+export class HttpReqFiles<TFields extends string> implements IHttpReqFiles<TFields> {
     readonly #fileCollection: RawHttpFileCollections;
 
     constructor(fileCollections: RawHttpFileCollections) {
         this.#fileCollection = fileCollections;
     }
 
-    *[Symbol.iterator](): Iterator<
-        [field: TFields, fileCollection: IHttpFileCollection]
-    > {
-        for (const [field, collection] of Object.entries(
-            this.#fileCollection,
-        )) {
+    *[Symbol.iterator](): Iterator<[field: TFields, fileCollection: IHttpFileCollection]> {
+        for (const [field, collection] of Object.entries(this.#fileCollection)) {
             if (collection === undefined) {
                 continue;
             }

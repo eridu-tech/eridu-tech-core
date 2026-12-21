@@ -23,10 +23,7 @@ const database = new Redis("YOUR_REDIS_CONNECTION_STRING", {
 });
 await database.connect();
 
-export const eventBusResolver = new EventBusResolver<
-    "memory" | "redis",
-    EventMap
->({
+export const eventBusResolver = new EventBusResolver<"memory" | "redis", EventMap>({
     eventMapSchema: {
         add: z.object({
             a: z.literal(1),

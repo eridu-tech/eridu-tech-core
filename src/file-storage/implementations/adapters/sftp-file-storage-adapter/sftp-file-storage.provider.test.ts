@@ -1,13 +1,6 @@
 import { randomUUID } from "node:crypto";
 
-import {
-    afterAll,
-    beforeAll,
-    beforeEach,
-    describe,
-    expect,
-    test,
-} from "vitest";
+import { afterAll, beforeAll, beforeEach, describe, expect, test } from "vite-plus/test";
 
 import { EagerContainerAdapter } from "@/di/implementations/adapters/eager-container-adapter/_module-exports.js";
 import { Container } from "@/di/implementations/derivables/_module-exports.js";
@@ -15,10 +8,7 @@ import { SftpFileStorageAdapter } from "@/file-storage/implementations/adapters/
 import { sftpFileStorageProvider } from "@/file-storage/implementations/adapters/sftp-file-storage-adapter/sftp-file-storage.provider.js";
 import { sftpPool } from "@/infra/sftp-pool/sftp-pool.js";
 import { SftpServer } from "@/test-utilities/_module.js";
-import {
-    createFileAdapterContent,
-    encode,
-} from "@/test-utilities/functions/_module.js";
+import { createFileAdapterContent, encode } from "@/test-utilities/functions/_module.js";
 import { TimeSpan } from "@/time-span/implementations/_module-exports.js";
 
 import type SftpClient from "ssh2-sftp-client";
@@ -68,10 +58,7 @@ describe(
 
                 const adapter = container.resolveOrFail(sftpFileStorage);
                 const key = randomUUID();
-                await adapter.put(
-                    key,
-                    createFileAdapterContent(encode("content")),
-                );
+                await adapter.put(key, createFileAdapterContent(encode("content")));
 
                 expect(adapter).toBeInstanceOf(SftpFileStorageAdapter);
                 expect(await adapter.exists(key)).toBe(true);

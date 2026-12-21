@@ -21,7 +21,7 @@ import type { Invocable, Promisable } from "@/utilities/_module-exports.js";
  * @group Implementations
  */
 export type BeforeHook<TParameters extends Array<unknown> = Array<unknown>> =
-    // eslint-disable-next-line @typescript-eslint/no-invalid-void-type
+    // oxlint-disable-next-line @typescript-eslint/no-invalid-void-type
     Invocable<[args: TParameters], Promisable<TParameters | void>>;
 
 /**

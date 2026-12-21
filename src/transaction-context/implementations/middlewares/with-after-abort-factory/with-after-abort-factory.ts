@@ -37,9 +37,7 @@ export type AfterAbortTransactionHooks = Pick<ITransactionHooks, "afterAbort">;
  * IMPORT_PATH: `"eridu-tech/transaction-context/middlewares"`
  * @group Middlewares
  */
-export function withAfterAbortFactory(
-    transactionContext: AfterAbortTransactionHooks,
-) {
+export function withAfterAbortFactory(transactionContext: AfterAbortTransactionHooks) {
     return <TParameters extends Array<unknown>>(
         settings: TransactionHookSettings = {},
     ): MiddlewareFn<TParameters, Promise<void>> => {

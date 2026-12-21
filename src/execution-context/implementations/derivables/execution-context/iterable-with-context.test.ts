@@ -2,7 +2,7 @@
  * @module ExecutionContext
  */
 
-import { describe, expect, test } from "vitest";
+import { describe, expect, test } from "vite-plus/test";
 
 import { AlsExecutionContextAdapter } from "@/execution-context/implementations/adapters/als-execution-context-adapter/als-execution-context-adapter.js";
 import { Context } from "@/execution-context/implementations/derivables/execution-context/context.js";
@@ -18,22 +18,14 @@ describe(
     () => {
         test("Should yield all values of the source iterable", () => {
             const storage = new AlsExecutionContextAdapter<IContext>();
-            const iterable = new IterableWithContext(
-                [1, 2, 3],
-                new Context(),
-                storage,
-            );
+            const iterable = new IterableWithContext([1, 2, 3], new Context(), storage);
 
             expect([...iterable]).toEqual([1, 2, 3]);
         });
 
         test("Should create a new iterator each time it is iterated", () => {
             const storage = new AlsExecutionContextAdapter<IContext>();
-            const iterable = new IterableWithContext(
-                [1, 2],
-                new Context(),
-                storage,
-            );
+            const iterable = new IterableWithContext([1, 2], new Context(), storage);
 
             expect([...iterable]).toEqual([...iterable]);
         });
@@ -132,11 +124,9 @@ describe(
                     };
                 },
             };
-            const iterator = new IterableWithContext(
-                source,
-                new Context(),
-                storage,
-            )[Symbol.iterator]();
+            const iterator = new IterableWithContext(source, new Context(), storage)[
+                Symbol.iterator
+            ]();
 
             iterator.next();
             iterator.next("sent");
@@ -146,22 +136,18 @@ describe(
 
         test("Should omit return when the source iterator has none", () => {
             const storage = new AlsExecutionContextAdapter<IContext>();
-            const iterator = new IterableWithContext(
-                [1],
-                new Context(),
-                storage,
-            )[Symbol.iterator]();
+            const iterator = new IterableWithContext([1], new Context(), storage)[
+                Symbol.iterator
+            ]();
 
             expect("return" in iterator).toBe(false);
         });
 
         test("Should omit throw when the source iterator has none", () => {
             const storage = new AlsExecutionContextAdapter<IContext>();
-            const iterator = new IterableWithContext(
-                [1],
-                new Context(),
-                storage,
-            )[Symbol.iterator]();
+            const iterator = new IterableWithContext([1], new Context(), storage)[
+                Symbol.iterator
+            ]();
 
             expect("throw" in iterator).toBe(false);
         });

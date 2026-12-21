@@ -1,14 +1,11 @@
 import { withPlugin } from "eridu-tech/middleware";
-import {
-    type MiddlewareFn,
-    type PluginFn,
-} from "eridu-tech/middleware/contracts";
+import { type MiddlewareFn, type PluginFn } from "eridu-tech/middleware/contracts";
 
 // Timing middleware for synchronous methods
-function withPerformanceLogging<
-    TParameters extends Array<unknown>,
-    TReturn,
->(): MiddlewareFn<TParameters, TReturn> {
+function withPerformanceLogging<TParameters extends Array<unknown>, TReturn>(): MiddlewareFn<
+    TParameters,
+    TReturn
+> {
     return ({ args, next, name }) => {
         const start = performance.now();
         const returnValue = next(args);

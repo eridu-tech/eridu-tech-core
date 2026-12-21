@@ -18,8 +18,5 @@ export const postgresEventBusAdapter = new PostgresEventBusAdapter({
     // PostgreSQL identifiers are limited to 63 bytes, so map the channel
     // name onto a short, deterministic identifier.
     hash: (channelName) =>
-        `eridu_${createHash("sha256").update(channelName).digest("hex")}`.slice(
-            0,
-            63,
-        ),
+        `eridu_${createHash("sha256").update(channelName).digest("hex")}`.slice(0, 63),
 });

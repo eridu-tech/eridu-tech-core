@@ -1,4 +1,4 @@
-import { describe, expect, test, vi } from "vitest";
+import { describe, expect, test, vi } from "vite-plus/test";
 
 import { use } from "@/middleware/implementations/_module-exports.js";
 import { withBeforeHookSync } from "@/middleware/implementations/hooks/with-before-hook-sync/with-before-hook-sync.js";
@@ -14,12 +14,10 @@ describe(
                     order.push("fn");
                     return name;
                 },
-                withBeforeHookSync<[string], string>(
-                    ([name]: [string]): [string] => {
-                        order.push("hook");
-                        return [name];
-                    },
-                ),
+                withBeforeHookSync<[string], string>(([name]: [string]): [string] => {
+                    order.push("hook");
+                    return [name];
+                }),
             );
             fn("world");
             expect(order).toEqual(["hook", "fn"]);
@@ -39,9 +37,7 @@ describe(
             const wrappedFn = vi.fn((name: string): string => `Hello ${name}`);
             const fn = use(
                 wrappedFn,
-                withBeforeHookSync<[string], string>(
-                    ([name]: [string]): [string] => [name.trim()],
-                ),
+                withBeforeHookSync<[string], string>(([name]: [string]): [string] => [name.trim()]),
             );
             expect(fn("  world  ")).toBe("Hello world");
             expect(wrappedFn).toHaveBeenCalledExactlyOnceWith("world");
@@ -50,10 +46,7 @@ describe(
         test("Should keep the original arguments when the hook returns nothing", () => {
             const wrappedFn = vi.fn((name: string): string => name);
             const hook = vi.fn();
-            const fn = use(
-                wrappedFn,
-                withBeforeHookSync<[string], string>(hook),
-            );
+            const fn = use(wrappedFn, withBeforeHookSync<[string], string>(hook));
             expect(fn("world")).toBe("world");
             expect(wrappedFn).toHaveBeenCalledExactlyOnceWith("world");
             expect(hook).toHaveBeenCalledOnce();
@@ -132,10 +125,7 @@ describe(
         test("Should keep the original arguments when the hook returns null", () => {
             const wrappedFn = vi.fn((name: string): string => name);
             const hook = vi.fn().mockReturnValue(null);
-            const fn = use(
-                wrappedFn,
-                withBeforeHookSync<[string], string>(hook),
-            );
+            const fn = use(wrappedFn, withBeforeHookSync<[string], string>(hook));
             expect(fn("world")).toBe("world");
             expect(wrappedFn).toHaveBeenCalledExactlyOnceWith("world");
         });
@@ -174,11 +164,10 @@ describe(
 
         test("Should work with an async wrapped function", async () => {
             const fn = use(
-                (name: string): Promise<string> =>
-                    Promise.resolve(`Hello ${name}`),
-                withBeforeHookSync<[string], Promise<string>>(
-                    ([name]: [string]): [string] => [name.trim()],
-                ),
+                (name: string): Promise<string> => Promise.resolve(`Hello ${name}`),
+                withBeforeHookSync<[string], Promise<string>>(([name]: [string]): [string] => [
+                    name.trim(),
+                ]),
             );
             await expect(fn("  world  ")).resolves.toBe("Hello world");
         });

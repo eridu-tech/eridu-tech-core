@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, test } from "vitest";
+import { beforeEach, describe, expect, test } from "vite-plus/test";
 
 import { EagerContainerAdapter } from "@/di/implementations/adapters/eager-container-adapter/_module-exports.js";
 import { Container } from "@/di/implementations/derivables/_module-exports.js";
@@ -48,9 +48,7 @@ describe(
                 method: ["GET"],
                 handler: () => HttpRes.text("pong"),
             });
-            const response = await router.fetch(
-                new Request("https://example.com/ping"),
-            );
+            const response = await router.fetch(new Request("https://example.com/ping"));
 
             expect(await response.text()).toBe("pong");
         });

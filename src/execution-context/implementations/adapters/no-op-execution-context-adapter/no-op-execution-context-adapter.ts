@@ -15,9 +15,7 @@ import type { InvocableFn } from "@/utilities/_module-exports.js";
  * IMPORT_PATH: `"eridu-tech/execution-context/no-op-execution-context-adapter"`
  * @group Adapters
  */
-export class NoOpExecutionContextAdapter<
-    TValue,
-> implements IExecutionContextAdapter<TValue> {
+export class NoOpExecutionContextAdapter<TValue> implements IExecutionContextAdapter<TValue> {
     get(): TValue | null {
         return null;
     }

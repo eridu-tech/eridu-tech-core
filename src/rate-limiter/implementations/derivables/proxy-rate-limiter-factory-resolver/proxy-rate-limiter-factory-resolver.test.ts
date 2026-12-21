@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, test, vi } from "vitest";
+import { beforeEach, describe, expect, test, vi } from "vite-plus/test";
 
 import { EagerContainerAdapter } from "@/di/implementations/adapters/eager-container-adapter/_module-exports.js";
 import { Container } from "@/di/implementations/derivables/_module-exports.js";
@@ -7,7 +7,7 @@ import { ProxyRateLimiterFactoryResolver } from "@/rate-limiter/implementations/
 import { RateLimiterFactoryResolver } from "@/rate-limiter/implementations/derivables/rate-limiter-factory-resolver/rate-limiter-factory-resolver.js";
 import { SuperJsonSerde } from "@/serde/implementations/adapters/super-json-serde/_module-exports.js";
 
-import type { Mock } from "vitest";
+import type { Mock } from "vite-plus/test";
 
 import type {
     IRateLimiter,
@@ -22,8 +22,7 @@ describe(
     { tags: ["Derivables", "Implementations", "RateLimiter"] },
     () => {
         type Adapters = "adapter1" | "adapter2";
-        let rateLimiterFactory: IRateLimiterFactoryResolver<Adapters> &
-            IRateLimiterFactory;
+        let rateLimiterFactory: IRateLimiterFactoryResolver<Adapters> & IRateLimiterFactory;
         let container: Container;
         let getState1: Mock<IRateLimiterAdapter["getState"]>;
         let getState2: Mock<IRateLimiterAdapter["getState"]>;
@@ -82,10 +81,7 @@ describe(
         });
         test("Adapter 1:", async () => {
             const key = "a";
-            await rateLimiterFactory
-                .use("adapter1")
-                .create(key, { limit: 2 })
-                .getState();
+            await rateLimiterFactory.use("adapter1").create(key, { limit: 2 }).getState();
 
             const args: Parameters<IRateLimiterAdapter["getState"]> = [key];
 
@@ -94,10 +90,7 @@ describe(
         });
         test("Adapter 2:", async () => {
             const key = "a";
-            await rateLimiterFactory
-                .use("adapter2")
-                .create(key, { limit: 2 })
-                .getState();
+            await rateLimiterFactory.use("adapter2").create(key, { limit: 2 }).getState();
 
             const args: Parameters<IRateLimiterAdapter["getState"]> = [key];
 
@@ -125,9 +118,7 @@ describe(
             });
             test("Should serialize and deserialize a rate limiter created with a specific adapter", async () => {
                 const key = "a";
-                const rateLimiter = rateLimiterFactory
-                    .use("adapter2")
-                    .create(key, { limit: 2 });
+                const rateLimiter = rateLimiterFactory.use("adapter2").create(key, { limit: 2 });
 
                 const deserializedRateLimiter = serde.deserialize<IRateLimiter>(
                     serde.serialize(rateLimiter),

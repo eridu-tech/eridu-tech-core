@@ -15,9 +15,7 @@ import type { InvocableFn } from "@/utilities/_module-exports.js";
  * IMPORT_PATH: `"eridu-tech/execution-context/als-execution-context-adapter"`
  * @group Adapters
  */
-export class AlsExecutionContextAdapter<
-    TValue,
-> implements IExecutionContextAdapter<TValue> {
+export class AlsExecutionContextAdapter<TValue> implements IExecutionContextAdapter<TValue> {
     readonly #als = new AsyncLocalStorage<TValue>();
 
     get(): TValue | null {

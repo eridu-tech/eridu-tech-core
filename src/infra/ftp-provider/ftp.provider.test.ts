@@ -1,11 +1,4 @@
-import {
-    afterAll,
-    beforeAll,
-    beforeEach,
-    describe,
-    expect,
-    test,
-} from "vitest";
+import { afterAll, beforeAll, beforeEach, describe, expect, test } from "vite-plus/test";
 
 import { EagerContainerAdapter } from "@/di/implementations/adapters/eager-container-adapter/_module-exports.js";
 import { Container } from "@/di/implementations/derivables/_module-exports.js";
@@ -48,9 +41,7 @@ describe("function: ftpProvider", { tags: ["FTP", "Implementations"] }, () => {
 
             const pool = container.resolveOrFail(ftp);
 
-            await expect(pool.run((client) => client.pwd())).resolves.toEqual(
-                expect.any(String),
-            );
+            await expect(pool.run((client) => client.pwd())).resolves.toEqual(expect.any(String));
 
             await container.deInit();
         },
@@ -98,9 +89,7 @@ describe("function: ftpProvider", { tags: ["FTP", "Implementations"] }, () => {
             await pool.run((client) => client.pwd());
             await container.deInit();
 
-            await expect(pool.acquireOrFail()).rejects.toThrow(
-                UnableToAcquireError,
-            );
+            await expect(pool.acquireOrFail()).rejects.toThrow(UnableToAcquireError);
         },
         timeout.toMilliseconds(),
     );

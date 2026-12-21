@@ -1,4 +1,4 @@
-import { describe, expect, test } from "vitest";
+import { describe, expect, test } from "vite-plus/test";
 
 import { resolveSerializationId } from "@/utilities/functions/resolve-serialization-id.js";
 
@@ -8,18 +8,14 @@ describe("function: resolveSerializationId", { tags: ["Utilities"] }, () => {
             readonly value = 1;
         }
 
-        expect(resolveSerializationId(undefined, new Example())).toBe(
-            "Example",
-        );
+        expect(resolveSerializationId(undefined, new Example())).toBe("Example");
     });
     test("Should prefix the constructor name with the serialization id", () => {
         class Example {
             readonly value = 1;
         }
 
-        expect(resolveSerializationId("custom:", new Example())).toBe(
-            "custom:Example",
-        );
+        expect(resolveSerializationId("custom:", new Example())).toBe("custom:Example");
     });
     test("Should use the Object constructor name for a plain object", () => {
         expect(resolveSerializationId(undefined, {})).toBe("Object");
@@ -45,8 +41,6 @@ describe("function: resolveSerializationId", { tags: ["Utilities"] }, () => {
             readonly derived = 2;
         }
 
-        expect(resolveSerializationId(undefined, new Derived())).toBe(
-            "Derived",
-        );
+        expect(resolveSerializationId(undefined, new Derived())).toBe("Derived");
     });
 });

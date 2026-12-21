@@ -23,27 +23,20 @@ export class SlidingWindowLimiter implements IRateLimiterPolicy<SlidingWindowLim
     readonly #margin: TimeSpan;
 
     constructor(settings: SlidingWindowLimiterSettings = {}) {
-        const { window, margin } =
-            resolveSlidingWindowLimiterSettings(settings);
+        const { window, margin } = resolveSlidingWindowLimiterSettings(settings);
         this.#window = TimeSpan.fromTimeSpan(window);
         this.#margin = TimeSpan.fromTimeSpan(margin);
     }
 
     #currentWindow(currentDate: Date): number {
-        return resolveSlidingWindowStart(
-            currentDate,
-            this.#window.toMilliseconds(),
-        );
+        return resolveSlidingWindowStart(currentDate, this.#window.toMilliseconds());
     }
 
     #previousWindow(currentDate: Date): number {
         return this.#currentWindow(currentDate) - this.#window.toMilliseconds();
     }
 
-    #cleanup(
-        metrics: SlidingWindowLimiterMetrics,
-        currentDate: Date,
-    ): SlidingWindowLimiterMetrics {
+    #cleanup(metrics: SlidingWindowLimiterMetrics, currentDate: Date): SlidingWindowLimiterMetrics {
         const previousWindow = this.#previousWindow(currentDate);
         return Object.fromEntries(
             Object.entries(metrics).filter(([timeStampAsStr]) => {
@@ -54,10 +47,7 @@ export class SlidingWindowLimiter implements IRateLimiterPolicy<SlidingWindowLim
         );
     }
 
-    #currentAttempt(
-        currentMetrics: SlidingWindowLimiterMetrics,
-        currentDate: Date,
-    ): number {
+    #currentAttempt(currentMetrics: SlidingWindowLimiterMetrics, currentDate: Date): number {
         return currentMetrics[this.#currentWindow(currentDate)] ?? 0;
     }
 
@@ -75,20 +65,14 @@ export class SlidingWindowLimiter implements IRateLimiterPolicy<SlidingWindowLim
         return this.getAttempts(currentMetrics, currentDate) >= limit;
     }
 
-    getExpiration(
-        _currentMetrics: SlidingWindowLimiterMetrics,
-        currentDate: Date,
-    ): Date {
+    getExpiration(_currentMetrics: SlidingWindowLimiterMetrics, currentDate: Date): Date {
         return this.#window
             .multiply(2)
             .addTimeSpan(this.#margin)
             .toEndDate(new Date(this.#currentWindow(currentDate)));
     }
 
-    getAttempts(
-        currentMetrics: SlidingWindowLimiterMetrics,
-        currentDate: Date,
-    ): number {
+    getAttempts(currentMetrics: SlidingWindowLimiterMetrics, currentDate: Date): number {
         return resolveSlidingWindowAttempts(
             currentMetrics,
             currentDate,
@@ -101,10 +85,7 @@ export class SlidingWindowLimiter implements IRateLimiterPolicy<SlidingWindowLim
         currentDate: Date,
     ): SlidingWindowLimiterMetrics {
         currentMetrics = this.#cleanup(currentMetrics, currentDate);
-        const currentAttempt = this.#currentAttempt(
-            currentMetrics,
-            currentDate,
-        );
+        const currentAttempt = this.#currentAttempt(currentMetrics, currentDate);
         const currentKey = this.#currentWindow(currentDate);
         return {
             ...currentMetrics,

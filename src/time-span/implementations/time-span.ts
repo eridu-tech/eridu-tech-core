@@ -50,10 +50,7 @@ export type TimeSpanFromDateRangeSettings = {
  * @group Implementations
  */
 export class TimeSpan implements ITimeSpan, IComparable<ITimeSpan> {
-    static readonly serdeTransformer: ISerdeTransformer<
-        TimeSpan,
-        SerializedTimeSpan
-    > = {
+    static readonly serdeTransformer: ISerdeTransformer<TimeSpan, SerializedTimeSpan> = {
         name: "eridu-tech/FileSize",
         isApplicable: (value): value is TimeSpan => {
             return value instanceof TimeSpan;
@@ -148,9 +145,7 @@ export class TimeSpan implements ITimeSpan, IComparable<ITimeSpan> {
     static fromStr(timeAsStr: string): TimeSpan {
         const timeInMs = parse(timeAsStr);
         if (timeInMs === undefined) {
-            throw UnexpectedError.create(
-                "Passed in invalid string format to TimeSpan.fromStr",
-            );
+            throw UnexpectedError.create("Passed in invalid string format to TimeSpan.fromStr");
         }
         return new TimeSpan().addMilliseconds(timeInMs);
     }
@@ -184,15 +179,11 @@ export class TimeSpan implements ITimeSpan, IComparable<ITimeSpan> {
     }
 
     subtractSeconds(seconds: number): TimeSpan {
-        return this.subtractMilliseconds(
-            TimeSpan.#secondInMilliseconds * seconds,
-        );
+        return this.subtractMilliseconds(TimeSpan.#secondInMilliseconds * seconds);
     }
 
     subtractMinutes(minutes: number): TimeSpan {
-        return this.subtractMilliseconds(
-            TimeSpan.#minuteInMilliseconds * minutes,
-        );
+        return this.subtractMilliseconds(TimeSpan.#minuteInMilliseconds * minutes);
     }
 
     subtractHours(hours: number): TimeSpan {

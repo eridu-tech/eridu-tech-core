@@ -13,13 +13,7 @@ const wrappedLoadUser = use(
     withMetadata({
         className: "UserService",
         getCurrentFilePath: () => fileURLToPath(import.meta.url),
-        metadata: ({
-            functionName,
-            args,
-        }: {
-            functionName: string;
-            args: [string];
-        }) => ({
+        metadata: ({ functionName, args }: { functionName: string; args: [string] }) => ({
             functionName,
             userId: args[0],
         }),

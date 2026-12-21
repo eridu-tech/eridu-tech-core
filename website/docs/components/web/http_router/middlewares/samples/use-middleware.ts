@@ -8,10 +8,7 @@ const handler = use(coreHandler, [
     async (request, next) => {
         const start = Date.now();
         const response = await next(request);
-        response.headers.set(
-            "x-response-time",
-            `${String(Date.now() - start)}ms`,
-        );
+        response.headers.set("x-response-time", `${String(Date.now() - start)}ms`);
         return response;
     },
     async (request, next) => {

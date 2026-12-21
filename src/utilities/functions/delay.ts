@@ -16,7 +16,7 @@ export async function delay(
 ): Promise<void> {
     await new Promise<void>((resolve, reject) => {
         if (signal.aborted) {
-            // eslint-disable-next-line @typescript-eslint/prefer-promise-reject-errors
+            // oxlint-disable-next-line @typescript-eslint/prefer-promise-reject-errors
             reject(signal.reason);
             return;
         }
@@ -28,7 +28,7 @@ export async function delay(
 
         function onAbort(): void {
             clearTimeout(timeoutId);
-            // eslint-disable-next-line @typescript-eslint/prefer-promise-reject-errors
+            // oxlint-disable-next-line @typescript-eslint/prefer-promise-reject-errors
             reject(signal.reason);
         }
         signal.addEventListener("abort", onAbort, {

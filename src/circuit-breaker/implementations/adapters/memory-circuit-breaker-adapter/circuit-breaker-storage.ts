@@ -15,12 +15,8 @@ import type { IDeinitizable } from "@/utilities/_module-exports.js";
 /**
  * @internal
  */
-export class CircuitBreakerStorage<
-    TMetrics = unknown,
-> implements IDeinitizable {
-    readonly #simpleStorage = new SimpleCircuitBreakerStorage<
-        AllCircuitBreakerState<TMetrics>
-    >();
+export class CircuitBreakerStorage<TMetrics = unknown> implements IDeinitizable {
+    readonly #simpleStorage = new SimpleCircuitBreakerStorage<AllCircuitBreakerState<TMetrics>>();
 
     readonly #circuitBreakerPolicy: InternalCircuitBreakerPolicy<TMetrics>;
 
@@ -38,8 +34,7 @@ export class CircuitBreakerStorage<
     ): CircuitBreakerStateTransition {
         const currentDate = new Date();
         const currentState =
-            this.#simpleStorage.find(key) ??
-            this.#circuitBreakerPolicy.initialState();
+            this.#simpleStorage.find(key) ?? this.#circuitBreakerPolicy.initialState();
 
         const newState = update(currentState, currentDate);
 
@@ -54,10 +49,7 @@ export class CircuitBreakerStorage<
     }
 
     find(key: string): AllCircuitBreakerState<TMetrics> {
-        return (
-            this.#simpleStorage.find(key) ??
-            this.#circuitBreakerPolicy.initialState()
-        );
+        return this.#simpleStorage.find(key) ?? this.#circuitBreakerPolicy.initialState();
     }
 
     remove(key: string): void {

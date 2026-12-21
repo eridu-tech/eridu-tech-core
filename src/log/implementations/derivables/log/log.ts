@@ -2,16 +2,9 @@
  * @module Log
  */
 import { contextToken } from "@/execution-context/contracts/_module-exports.js";
-import {
-    LOG_LEVEL,
-    UnableToLogError,
-} from "@/log/contracts/_module-exports.js";
+import { LOG_LEVEL, UnableToLogError } from "@/log/contracts/_module-exports.js";
 import { TimeSpan } from "@/time-span/implementations/time-span.js";
-import {
-    callInvocable,
-    getConstructorName,
-    isObjectEmpty,
-} from "@/utilities/_module-exports.js";
+import { callInvocable, getConstructorName, isObjectEmpty } from "@/utilities/_module-exports.js";
 
 import type {
     ContextToken,
@@ -98,15 +91,9 @@ export class Log implements ILog {
         const {
             transport,
             executionContext,
-            spansToken = contextToken(
-                `Log.${getConstructorName(transport)}.spans`,
-            ),
-            metadataToken = contextToken(
-                `Log.${getConstructorName(transport)}.metadata`,
-            ),
-            groupNameToken = contextToken(
-                `Log.${getConstructorName(transport)}.groupName`,
-            ),
+            spansToken = contextToken(`Log.${getConstructorName(transport)}.spans`),
+            metadataToken = contextToken(`Log.${getConstructorName(transport)}.metadata`),
+            groupNameToken = contextToken(`Log.${getConstructorName(transport)}.groupName`),
         } = settings;
 
         this.#spansToken = spansToken;
@@ -144,11 +131,7 @@ export class Log implements ILog {
         return this.#executionContext.get(this.#groupNameToken) ?? undefined;
     }
 
-    #log(
-        level: AllLogLevels,
-        messages: Array<unknown>,
-        extraInfo: FailureLogExtraInfo = {},
-    ): void {
+    #log(level: AllLogLevels, messages: Array<unknown>, extraInfo: FailureLogExtraInfo = {}): void {
         try {
             const { group = this.#getGroupName(), metadata, error } = extraInfo;
             const { metadata: scopedMetadata, spans } = this.#getMetadata();
@@ -161,9 +144,7 @@ export class Log implements ILog {
                 level,
                 loggedAt: Log.#getCurrentDateAsUnixTimestampInMs(),
                 messages,
-                metadata: isObjectEmpty(combinedMetadata)
-                    ? undefined
-                    : combinedMetadata,
+                metadata: isObjectEmpty(combinedMetadata) ? undefined : combinedMetadata,
                 spans: isObjectEmpty(spans) ? undefined : spans,
                 group,
                 error,
@@ -216,10 +197,7 @@ export class Log implements ILog {
         this.#executionContext.put(this.#groupNameToken, name);
     }
 
-    run<TValue = void>(
-        invocable: Lazy<TValue>,
-        settings: RunLogSettings = {},
-    ): TValue {
+    run<TValue = void>(invocable: Lazy<TValue>, settings: RunLogSettings = {}): TValue {
         const { group, metadata, span } = settings;
         return this.#executionContext.run(() => {
             if (group !== undefined) {

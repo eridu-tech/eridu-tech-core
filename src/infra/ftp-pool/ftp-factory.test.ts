@@ -1,7 +1,7 @@
 import { Readable } from "node:stream";
 
 import { Client } from "basic-ftp";
-import { afterAll, beforeAll, describe, expect, test } from "vitest";
+import { afterAll, beforeAll, describe, expect, test } from "vite-plus/test";
 
 import { FtpFactory } from "@/infra/ftp-pool/ftp-factory.js";
 import { FtpServer } from "@/test-utilities/_module.js";
@@ -51,10 +51,7 @@ describe(
                 const tlsFactory = new FtpFactory({
                     accessSettings,
                     clientFactory: async (settings) => {
-                        const client = new Client(
-                            settings.timeout,
-                            settings.clientSettings,
-                        );
+                        const client = new Client(settings.timeout, settings.clientSettings);
                         await client.access({
                             ...settings.accessSettings,
                             secure: true,
@@ -68,15 +65,10 @@ describe(
 
                 expect(client.ftp.hasTLS).toBe(true);
                 await expect(
-                    client.uploadFrom(
-                        Readable.from(["tls content"]),
-                        "tls.txt",
-                    ),
+                    client.uploadFrom(Readable.from(["tls content"]), "tls.txt"),
                 ).resolves.toMatchObject({ code: 226 });
                 await expect(client.list("/")).resolves.toEqual(
-                    expect.arrayContaining([
-                        expect.objectContaining({ name: "tls.txt" }),
-                    ]),
+                    expect.arrayContaining([expect.objectContaining({ name: "tls.txt" })]),
                 );
 
                 await tlsFactory.destroy(client);

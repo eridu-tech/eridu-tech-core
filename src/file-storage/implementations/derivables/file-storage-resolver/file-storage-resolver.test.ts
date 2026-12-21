@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, test, vi } from "vitest";
+import { beforeEach, describe, expect, test, vi } from "vite-plus/test";
 
 import { MemoryFileStorageAdapter } from "@/file-storage/implementations/adapters/memory-file-storage-adapter/_module-exports.js";
 import { SignedFileStorageAdapter } from "@/file-storage/implementations/adapters/signed-file-storage-adapter/_module-exports.js";
@@ -45,13 +45,12 @@ describe(
 
         describe("Method: use", () => {
             test("Should throw DefaultAdapterNotDefinedError when called without arguments and no default adapter is configured", () => {
-                const resolverWithoutDefaultAdapter =
-                    new FileStorageResolver<Adapters>({
-                        adapters: {
-                            adapter1,
-                            adapter2,
-                        },
-                    });
+                const resolverWithoutDefaultAdapter = new FileStorageResolver<Adapters>({
+                    adapters: {
+                        adapter1,
+                        adapter2,
+                    },
+                });
 
                 expect(() => {
                     resolverWithoutDefaultAdapter.use();
@@ -66,9 +65,7 @@ describe(
 
             test("Should return the file storage of the registered adapter when called with its name", () => {
                 expect(resolver.use("adapter1")).toBeInstanceOf(FileStorage);
-                expect(resolver.use("adapter2")).not.toBe(
-                    resolver.use("adapter1"),
-                );
+                expect(resolver.use("adapter2")).not.toBe(resolver.use("adapter1"));
             });
 
             test("Should call the default adapter when called without arguments", async () => {

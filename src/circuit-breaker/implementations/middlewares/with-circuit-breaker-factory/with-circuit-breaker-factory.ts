@@ -11,10 +11,7 @@ import type {
 } from "@/circuit-breaker/contracts/_module-exports.js";
 import type { MiddlewareFn } from "@/middleware/contracts/_module-exports.js";
 import type { ITimeSpan } from "@/time-span/contracts/_module-exports.js";
-import type {
-    Invocable,
-    ErrorPolicySettings,
-} from "@/utilities/_module-exports.js";
+import type { Invocable, ErrorPolicySettings } from "@/utilities/_module-exports.js";
 
 /**
  * Minimal resolver contract required by {@link withCircuitBreakerFactory}.
@@ -50,29 +47,28 @@ export type CreateCircuitBreakerResolver<TAdapters extends string = string> = {
  * IMPORT_PATH: `"eridu-tech/circuit-breaker/middlewares"`
  * @group Middlewares
  */
-export type WithCircuitBreakerSettings<
-    TParameters extends Array<unknown> = Array<unknown>,
-> = ErrorPolicySettings & {
-    /**
-     *  A function that produces a unique identifier for the
-     * circuit from the wrapped function's arguments. Each unique key gets its
-     * own circuit state.
-     */
-    key: Invocable<[args: TParameters], string>;
+export type WithCircuitBreakerSettings<TParameters extends Array<unknown> = Array<unknown>> =
+    ErrorPolicySettings & {
+        /**
+         *  A function that produces a unique identifier for the
+         * circuit from the wrapped function's arguments. Each unique key gets its
+         * own circuit state.
+         */
+        key: Invocable<[args: TParameters], string>;
 
-    /**
-     * Optional custom trigger that determines when the circuit should open.
-     * If omitted the default trigger shipped with the circuit-breaker is used.
-     */
-    trigger?: CircuitBreakerTrigger;
+        /**
+         * Optional custom trigger that determines when the circuit should open.
+         * If omitted the default trigger shipped with the circuit-breaker is used.
+         */
+        trigger?: CircuitBreakerTrigger;
 
-    /**
-     * Duration above which a call is considered "slow". When the slow-call
-     * threshold is exceeded the call counts toward opening the circuit
-     * (if configured in the trigger).
-     */
-    slowCallTime?: ITimeSpan;
-};
+        /**
+         * Duration above which a call is considered "slow". When the slow-call
+         * threshold is exceeded the call counts toward opening the circuit
+         * (if configured in the trigger).
+         */
+        slowCallTime?: ITimeSpan;
+    };
 
 /**
  * A middleware factory that wraps the wrapped function in a circuit breaker.
@@ -134,18 +130,19 @@ export type WithCircuitBreakerResolver<TAdapters extends string = string> = {
 export function withCircuitBreakerFactory<TAdapters extends string = string>(
     circuitBreakerFactoryResolver: CreateCircuitBreakerResolver<TAdapters>,
 ): WithCircuitBreaker & WithCircuitBreakerResolver<TAdapters> {
-    const withCircuitBreakerResolver: WithCircuitBreakerResolver<TAdapters>["use"] =
-        (adapterName) => {
-            return (settings) => {
-                const { key, ...rest } = settings;
-                return ({ next, args }) => {
-                    return circuitBreakerFactoryResolver
-                        .use(adapterName)
-                        .create(callInvocable(key, args), rest)
-                        .runOrFail(next);
-                };
+    const withCircuitBreakerResolver: WithCircuitBreakerResolver<TAdapters>["use"] = (
+        adapterName,
+    ) => {
+        return (settings) => {
+            const { key, ...rest } = settings;
+            return ({ next, args }) => {
+                return circuitBreakerFactoryResolver
+                    .use(adapterName)
+                    .create(callInvocable(key, args), rest)
+                    .runOrFail(next);
             };
         };
+    };
 
     const middleware = withCircuitBreakerResolver() as WithCircuitBreaker &
         WithCircuitBreakerResolver<TAdapters>;

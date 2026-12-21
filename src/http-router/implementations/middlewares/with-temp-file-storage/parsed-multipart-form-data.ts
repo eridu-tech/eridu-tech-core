@@ -17,15 +17,12 @@ export class ParsedMultipartFormData extends FormData {
         this.#multipartFields = multipartFields;
     }
 
-    static #toFormDataEntryValue(
-        value: unknown,
-        filename: string = "blob",
-    ): string | LazyFile {
+    static #toFormDataEntryValue(value: unknown, filename: string = "blob"): string | File {
         if (typeof value === "string") {
             return value;
         }
         if (value instanceof File) {
-            return value as LazyFile;
+            return value;
         }
         if (value instanceof Blob) {
             return new LazyFile(
@@ -55,9 +52,7 @@ export class ParsedMultipartFormData extends FormData {
             name,
             ParsedMultipartFormData.#toFormDataEntryValue(value, filename),
         ];
-        const firstIndex = this.#multipartFields.findIndex(
-            ([entryName]) => entryName === name,
-        );
+        const firstIndex = this.#multipartFields.findIndex(([entryName]) => entryName === name);
 
         if (firstIndex === -1) {
             this.#multipartFields.push(entry);
@@ -65,11 +60,7 @@ export class ParsedMultipartFormData extends FormData {
         }
 
         this.#multipartFields[firstIndex] = entry;
-        for (
-            let index = this.#multipartFields.length - 1;
-            index > firstIndex;
-            index--
-        ) {
+        for (let index = this.#multipartFields.length - 1; index > firstIndex; index--) {
             if (this.#multipartFields[index]?.[0] === name) {
                 this.#multipartFields.splice(index, 1);
             }
@@ -77,9 +68,7 @@ export class ParsedMultipartFormData extends FormData {
     };
 
     override get: FormData["get"] = (name) => {
-        const entry = this.#multipartFields.find(
-            ([entryName]) => entryName === name,
-        );
+        const entry = this.#multipartFields.find(([entryName]) => entryName === name);
         return entry?.[1] ?? null;
     };
 
@@ -94,11 +83,7 @@ export class ParsedMultipartFormData extends FormData {
     };
 
     override delete: FormData["delete"] = (name) => {
-        for (
-            let index = this.#multipartFields.length - 1;
-            index >= 0;
-            index--
-        ) {
+        for (let index = this.#multipartFields.length - 1; index >= 0; index--) {
             if (this.#multipartFields[index]?.[0] === name) {
                 this.#multipartFields.splice(index, 1);
             }
@@ -113,25 +98,20 @@ export class ParsedMultipartFormData extends FormData {
 
     override keys: FormData["keys"] = () => {
         const keys = this.#multipartFields.map(([name]) => name);
-        return keys[Symbol.iterator]() as unknown as ReturnType<
-            FormData["keys"]
-        >;
+        return keys[Symbol.iterator]() as unknown as ReturnType<FormData["keys"]>;
     };
 
     override values: FormData["values"] = () => {
         const values = this.#multipartFields.map(([_, value]) => value);
-        return values[Symbol.iterator]() as unknown as ReturnType<
-            FormData["values"]
-        >;
+        return values[Symbol.iterator]() as unknown as ReturnType<FormData["values"]>;
     };
 
     override entries: FormData["entries"] = () => {
-        const entries = this.#multipartFields.map(
-            ([name, value]): [string, string | File] => [name, value],
-        );
-        return entries[Symbol.iterator]() as unknown as ReturnType<
-            FormData["entries"]
-        >;
+        const entries = this.#multipartFields.map(([name, value]): [string, string | File] => [
+            name,
+            value,
+        ]);
+        return entries[Symbol.iterator]() as unknown as ReturnType<FormData["entries"]>;
     };
 
     override [Symbol.iterator]: FormData[typeof Symbol.iterator] = () => {

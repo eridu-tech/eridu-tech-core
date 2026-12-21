@@ -3,7 +3,7 @@ on:
         branches:
             - main
 
-concurrency: 
+concurrency:
     group: ${{ github.workflow }}-${{ github.ref }}
     cancel-in-progress: false
 
@@ -12,9 +12,9 @@ jobs:
         name: Release
         runs-on: ubuntu-latest
         permissions:
-          contents: write
-          id-token: write
-          pull-requests: write
+            contents: write
+            id-token: write
+            pull-requests: write
         steps:
             - name: Checkout
               uses: actions/checkout@v4
@@ -24,11 +24,11 @@ jobs:
               with:
                   node-version: "24"
                   # Ensure the registry is defined
-                  registry-url: 'https://registry.npmjs.org'
+                  registry-url: "https://registry.npmjs.org"
 
             - name: Update npm
               run: npm install -g npm
-              
+
             - name: Clear node-gyp cache
               run: rm -rf ~/.cache/node-gyp
 
@@ -39,7 +39,7 @@ jobs:
               id: changesets
               uses: changesets/action@v1
               with:
-                  publish: npm run release
+                  publish: npx vp pack && changeset publish
               env:
                   # Use a PAT (not the default GITHUB_TOKEN) so the release it
                   # creates propagates the `release` event to other workflows

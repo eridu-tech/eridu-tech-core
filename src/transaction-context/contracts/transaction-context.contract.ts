@@ -2,7 +2,7 @@
  * @module TransactionContext
  */
 
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
+// oxlint-disable-next-line @typescript-eslint/no-unused-vars
 import type { MandatoryPropagationError } from "@/transaction-context/contracts/transaction.errors.js";
 import type { AsyncLazy, OneOrMore } from "@/utilities/_module-exports.js";
 
@@ -144,10 +144,9 @@ export type TransactionRunSettings<TValue = unknown> = TransactionSettings & {
  * IMPORT_PATH: `"eridu-tech/transaction-context/contracts"`
  * @group Contracts
  */
-export type TransactionStreamSettings<TValue = unknown> =
-    TransactionSettings & {
-        iterable: AsyncIterable<TValue>;
-    };
+export type TransactionStreamSettings<TValue = unknown> = TransactionSettings & {
+    iterable: AsyncIterable<TValue>;
+};
 
 /**
  * Runs an invocable inside a transaction scope.
@@ -162,9 +161,7 @@ export type ITransactionRunner = {
      *
      * @returns A promise resolving with the invocable's result.
      */
-    run<TValue = void>(
-        settings: TransactionRunSettings<TValue>,
-    ): Promise<TValue>;
+    run<TValue = void>(settings: TransactionRunSettings<TValue>): Promise<TValue>;
 
     /**
      * Wraps an async iterable with a transaction using
@@ -179,9 +176,7 @@ export type ITransactionRunner = {
      *
      * @experimental
      */
-    runStream<TValue>(
-        settings: TransactionStreamSettings<TValue>,
-    ): ReadableStream<TValue>;
+    runStream<TValue>(settings: TransactionStreamSettings<TValue>): ReadableStream<TValue>;
 };
 
 /**
@@ -238,10 +233,7 @@ export type ITransactionHooks = {
      * @param settings - Controls behaviour when no transaction is active.
      * @returns A promise that resolves once the invocable is registered or run.
      */
-    afterCommit(
-        asyncInvocable: AsyncLazy<void>,
-        settings?: TransactionHookSettings,
-    ): Promise<void>;
+    afterCommit(asyncInvocable: AsyncLazy<void>, settings?: TransactionHookSettings): Promise<void>;
 
     /**
      * Registers an invocable to run before the active transaction aborts.
@@ -254,10 +246,7 @@ export type ITransactionHooks = {
      * @param settings - Controls behaviour when no transaction is active.
      * @returns A promise that resolves once the invocable is registered or run.
      */
-    beforeAbort(
-        asyncInvocable: AsyncLazy<void>,
-        settings?: TransactionHookSettings,
-    ): Promise<void>;
+    beforeAbort(asyncInvocable: AsyncLazy<void>, settings?: TransactionHookSettings): Promise<void>;
 
     /**
      * Registers an invocable to run after the active transaction aborts.
@@ -270,10 +259,7 @@ export type ITransactionHooks = {
      * @param settings - Controls behaviour when no transaction is active.
      * @returns A promise that resolves once the invocable is registered or run.
      */
-    afterAbort(
-        asyncInvocable: AsyncLazy<void>,
-        settings?: TransactionHookSettings,
-    ): Promise<void>;
+    afterAbort(asyncInvocable: AsyncLazy<void>, settings?: TransactionHookSettings): Promise<void>;
 };
 
 /**
@@ -334,9 +320,7 @@ export type TransactionPropagation =
 export type ITransactionContext<
     TClient = unknown,
     TTransactionClient = TClient,
-> = ITransactionContextBase<TClient, TTransactionClient> &
-    ITransactionRunner &
-    ITransactionHooks;
+> = ITransactionContextBase<TClient, TTransactionClient> & ITransactionRunner & ITransactionHooks;
 
 /**
  * A value that is either a plain client or an {@link ITransactionContext}.
@@ -349,7 +333,8 @@ export type ITransactionContext<
  * @group Contracts
  */
 export type TransactionAware<TClient, TTransactionClient = TClient> =
-    TClient | ITransactionContext<TClient, TTransactionClient>;
+    | TClient
+    | ITransactionContext<TClient, TTransactionClient>;
 
 /**
  * Resolves a registered transaction adapter by name into an {@link ITransactionRunner}.
@@ -362,16 +347,15 @@ export type TransactionAware<TClient, TTransactionClient = TClient> =
  * IMPORT_PATH: `"eridu-tech/transaction-context/contracts"`
  * @group Contracts
  */
-export type ITransactionContextResolver<TAdapters extends string = string> =
-    ITransactionHooks & {
-        /**
-         * Returns the transaction runner bound to the given adapter, falling back to the default
-         * adapter when `adapterName` is omitted.
-         *
-         * @param adapterName - Name of the adapter to use. Defaults to the configured default adapter.
-         * @returns The {@link ITransactionRunner} bound to the resolved adapter.
-         * @throws {DefaultAdapterNotDefinedError} When no name is given and no default adapter is configured.
-         * @throws {UnregisteredAdapterError} When the given name is not registered.
-         */
-        use(adapterName?: TAdapters): ITransactionRunner;
-    };
+export type ITransactionContextResolver<TAdapters extends string = string> = ITransactionHooks & {
+    /**
+     * Returns the transaction runner bound to the given adapter, falling back to the default
+     * adapter when `adapterName` is omitted.
+     *
+     * @param adapterName - Name of the adapter to use. Defaults to the configured default adapter.
+     * @returns The {@link ITransactionRunner} bound to the resolved adapter.
+     * @throws {DefaultAdapterNotDefinedError} When no name is given and no default adapter is configured.
+     * @throws {UnregisteredAdapterError} When the given name is not registered.
+     */
+    use(adapterName?: TAdapters): ITransactionRunner;
+};

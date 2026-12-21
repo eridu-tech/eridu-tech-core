@@ -2,15 +2,12 @@
  * @module ExecutionContext
  */
 
-import { describe, expect, test } from "vitest";
+import { describe, expect, test } from "vite-plus/test";
 
 import { contextToken } from "@/execution-context/contracts/_module-exports.js";
 import { ToContextTokenEntriesIterable } from "@/execution-context/implementations/derivables/execution-context/to-context-token-entries-iterable.js";
 
-import type {
-    ContextEntry,
-    ContextToken,
-} from "@/execution-context/contracts/_module-exports.js";
+import type { ContextEntry, ContextToken } from "@/execution-context/contracts/_module-exports.js";
 
 describe(
     "class: ToContextTokenEntriesIterable",
@@ -28,10 +25,7 @@ describe(
             test("Should key each entry by the context token id", () => {
                 const nameContextToken = contextToken<string>("name");
                 const ageContextToken = contextToken<number>("age");
-                const iterable = new ToContextTokenEntriesIterable<
-                    ContextToken,
-                    string | number
-                >([
+                const iterable = new ToContextTokenEntriesIterable<ContextToken, string | number>([
                     [nameContextToken, "Ada"],
                     [ageContextToken, 30],
                 ]);
@@ -58,10 +52,7 @@ describe(
             test("Should keep falsy values", () => {
                 const zeroContextToken = contextToken<number>("zero");
                 const emptyContextToken = contextToken<string>("empty");
-                const iterable = new ToContextTokenEntriesIterable<
-                    ContextToken,
-                    number | string
-                >([
+                const iterable = new ToContextTokenEntriesIterable<ContextToken, number | string>([
                     [zeroContextToken, 0],
                     [emptyContextToken, ""],
                 ]);

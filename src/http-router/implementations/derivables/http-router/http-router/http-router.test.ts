@@ -7,9 +7,9 @@
  * documented to be destructured, and the router's route patterns are naturally typed
  * with array shorthand. Both are stylistic-only concerns in a test file.
  */
-/* eslint-disable @typescript-eslint/unbound-method, @typescript-eslint/array-type */
+/* oxlint-disable @typescript-eslint/unbound-method, @typescript-eslint/array-type */
 
-import { beforeEach, describe, expect, test, vi } from "vitest";
+import { beforeEach, describe, expect, test, vi } from "vite-plus/test";
 import { z } from "zod";
 
 import { contextToken } from "@/execution-context/contracts/_module-exports.js";
@@ -61,9 +61,7 @@ describe(
                     handler: () => HttpRes.text("hello"),
                 });
 
-                const response = await instance.fetch(
-                    new Request("https://example.com/hello"),
-                );
+                const response = await instance.fetch(new Request("https://example.com/hello"));
 
                 expect(response.status).toBe(200);
                 expect(await response.text()).toBe("hello");
@@ -82,12 +80,8 @@ describe(
                     handler: () => HttpRes.text("users"),
                 });
 
-                const matching = await prefixed.fetch(
-                    new Request("https://example.com/api/users"),
-                );
-                const unprefixed = await prefixed.fetch(
-                    new Request("https://example.com/users"),
-                );
+                const matching = await prefixed.fetch(new Request("https://example.com/api/users"));
+                const unprefixed = await prefixed.fetch(new Request("https://example.com/users"));
 
                 expect(matching.status).toBe(200);
                 expect(await matching.text()).toBe("users");
@@ -193,9 +187,7 @@ describe(
                 });
 
                 await (
-                    await withMiddleware.fetch(
-                        new Request("https://example.com/ordered"),
-                    )
+                    await withMiddleware.fetch(new Request("https://example.com/ordered"))
                 ).text();
 
                 expect(order).toEqual([
@@ -260,10 +252,7 @@ describe(
             test("Short-circuit route resolution when constructor level middleware returns a response without calling next", async () => {
                 const onHandler = vi.fn();
                 const withMiddleware = new HttpRouter({
-                    middlewares: () =>
-                        Promise.resolve(
-                            new Response("blocked", { status: 403 }),
-                        ),
+                    middlewares: () => Promise.resolve(new Response("blocked", { status: 403 })),
                     router: defaultHttpRouterAdapter(),
                     executionContext: new ExecutionContext({
                         adapter: new AlsExecutionContextAdapter(),
@@ -362,9 +351,7 @@ describe(
                     handler: () => HttpRes.text("x"),
                 });
 
-                const response = await withMiddleware.fetch(
-                    new Request("https://example.com/x"),
-                );
+                const response = await withMiddleware.fetch(new Request("https://example.com/x"));
 
                 expect(response.status).toBe(500);
                 expect(await response.text()).toBe("Unexpected error occurred");
@@ -388,9 +375,7 @@ describe(
                     handler: () => HttpRes.text("x"),
                 });
 
-                const response = await withMiddleware.fetch(
-                    new Request("https://example.com/x"),
-                );
+                const response = await withMiddleware.fetch(new Request("https://example.com/x"));
 
                 expect(response.status).toBe(418);
                 const body = (await response.json()) as Record<string, unknown>;
@@ -399,9 +384,7 @@ describe(
                 expect(body["message"]).toBe("teapot");
             });
             test("Expose a fetch function matching the WinterTC Request to Response signature on every constructed instance", async () => {
-                const result: Promise<Response> = router.fetch(
-                    new Request("https://example.com/"),
-                );
+                const result: Promise<Response> = router.fetch(new Request("https://example.com/"));
 
                 expect(typeof router.fetch).toBe("function");
                 expect(result).toBeInstanceOf(Promise);
@@ -431,17 +414,11 @@ describe(
                 });
 
                 await (
-                    await withMiddleware.fetch(
-                        new Request("https://example.com/shared"),
-                    )
+                    await withMiddleware.fetch(new Request("https://example.com/shared"))
                 ).text();
                 expect(seen).toEqual(["middleware"]);
 
-                await (
-                    await router.fetch(
-                        new Request("https://example.com/shared"),
-                    )
-                ).text();
+                await (await router.fetch(new Request("https://example.com/shared"))).text();
                 expect(seen).toEqual(["middleware"]);
             });
         });
@@ -463,12 +440,8 @@ describe(
                     handler: () => HttpRes.text("b"),
                 });
 
-                await (
-                    await router.fetch(new Request("https://example.com/a"))
-                ).text();
-                await (
-                    await router.fetch(new Request("https://example.com/b"))
-                ).text();
+                await (await router.fetch(new Request("https://example.com/a"))).text();
+                await (await router.fetch(new Request("https://example.com/b"))).text();
 
                 expect(seen).toEqual(["middleware", "middleware"]);
             });
@@ -517,11 +490,7 @@ describe(
                     },
                 });
 
-                await (
-                    await router.fetch(
-                        new Request("https://example.com/ordered"),
-                    )
-                ).text();
+                await (await router.fetch(new Request("https://example.com/ordered"))).text();
 
                 expect(order).toEqual([
                     "first-before",
@@ -546,9 +515,7 @@ describe(
                     },
                 });
 
-                await (
-                    await router.fetch(new Request("https://example.com/x"))
-                ).text();
+                await (await router.fetch(new Request("https://example.com/x"))).text();
 
                 expect(order).toEqual(["middleware", "handler"]);
             });
@@ -572,15 +539,9 @@ describe(
                         }),
                 });
 
-                await (
-                    await router.fetch(new Request("https://example.com/x"))
-                ).text();
+                await (await router.fetch(new Request("https://example.com/x"))).text();
 
-                expect(order).toEqual([
-                    "shared",
-                    "endpoint-middleware",
-                    "handler",
-                ]);
+                expect(order).toEqual(["shared", "endpoint-middleware", "handler"]);
             });
             test("Pass req and next to shared middleware so it can inspect the request and continue the chain", async () => {
                 router.use(async ({ req, next }) => {
@@ -591,13 +552,10 @@ describe(
                 router.endpoint({
                     url: "/inspect",
                     method: ["GET"],
-                    handler: ({ req }) =>
-                        HttpRes.json({ user: req.context.get(USER) }),
+                    handler: ({ req }) => HttpRes.json({ user: req.context.get(USER) }),
                 });
 
-                const response = await router.fetch(
-                    new Request("https://example.com/inspect"),
-                );
+                const response = await router.fetch(new Request("https://example.com/inspect"));
 
                 expect(response.headers.get("x-middleware")).toBe("GET");
                 expect((await response.json()) as { user: string }).toEqual({
@@ -623,9 +581,7 @@ describe(
                     },
                 });
 
-                const response = await router.fetch(
-                    new Request("https://example.com/stopped"),
-                );
+                const response = await router.fetch(new Request("https://example.com/stopped"));
 
                 expect(response.status).toBe(401);
                 expect(await response.text()).toBe("stop");
@@ -644,9 +600,7 @@ describe(
                     handler: () => HttpRes.text("modified"),
                 });
 
-                const response = await router.fetch(
-                    new Request("https://example.com/modified"),
-                );
+                const response = await router.fetch(new Request("https://example.com/modified"));
 
                 expect(response.status).toBe(202);
                 expect(response.headers.get("x-added")).toBe("yes");
@@ -656,9 +610,7 @@ describe(
                 const onHandler = vi.fn();
                 router.use(async ({ req, next }) => {
                     if (req.headers()["authorization"] === undefined) {
-                        return HttpRes.create()
-                            .setStatus(401)
-                            .setBody("Unauthorized");
+                        return HttpRes.create().setStatus(401).setBody("Unauthorized");
                     }
                     return await next();
                 });
@@ -671,9 +623,7 @@ describe(
                     },
                 });
 
-                const rejected = await router.fetch(
-                    new Request("https://example.com/protected"),
-                );
+                const rejected = await router.fetch(new Request("https://example.com/protected"));
                 expect(rejected.status).toBe(401);
                 expect(await rejected.text()).toBe("Unauthorized");
                 expect(onHandler).not.toHaveBeenCalled();
@@ -698,11 +648,7 @@ describe(
                     handler: () => HttpRes.text("methods"),
                 });
 
-                await (
-                    await router.fetch(
-                        new Request("https://example.com/methods"),
-                    )
-                ).text();
+                await (await router.fetch(new Request("https://example.com/methods"))).text();
                 await (
                     await router.fetch(
                         new Request("https://example.com/methods", {
@@ -730,16 +676,10 @@ describe(
                     handler: () => HttpRes.text("after"),
                 });
 
-                await (
-                    await router.fetch(
-                        new Request("https://example.com/before"),
-                    )
-                ).text();
+                await (await router.fetch(new Request("https://example.com/before"))).text();
                 expect(seen).toEqual([]);
 
-                await (
-                    await router.fetch(new Request("https://example.com/after"))
-                ).text();
+                await (await router.fetch(new Request("https://example.com/after"))).text();
                 expect(seen).toEqual(["middleware"]);
             });
             test("Await asynchronous shared middleware before invoking the next middleware or the endpoint handler", async () => {
@@ -758,9 +698,7 @@ describe(
                     },
                 });
 
-                await (
-                    await router.fetch(new Request("https://example.com/async"))
-                ).text();
+                await (await router.fetch(new Request("https://example.com/async"))).text();
 
                 expect(order).toEqual(["middleware-finished", "handler"]);
             });
@@ -778,9 +716,7 @@ describe(
                     handler: () => HttpRes.text("object"),
                 });
 
-                const response = await router.fetch(
-                    new Request("https://example.com/object"),
-                );
+                const response = await router.fetch(new Request("https://example.com/object"));
 
                 expect(response.status).toBe(200);
                 expect(seen).toEqual(["object-middleware"]);
@@ -799,9 +735,7 @@ describe(
                     });
                 });
 
-                const response = await router.fetch(
-                    new Request("https://example.com/api/users"),
-                );
+                const response = await router.fetch(new Request("https://example.com/api/users"));
 
                 expect(response.status).toBe(200);
                 expect(seen).toEqual(["root-middleware"]);
@@ -827,15 +761,9 @@ describe(
                     });
                 });
 
+                await (await router.fetch(new Request("https://example.com/api/users"))).text();
                 await (
-                    await router.fetch(
-                        new Request("https://example.com/api/users"),
-                    )
-                ).text();
-                await (
-                    await router.fetch(
-                        new Request("https://example.com/api/nested/deep"),
-                    )
+                    await router.fetch(new Request("https://example.com/api/nested/deep"))
                 ).text();
 
                 expect(seen).toEqual(["group-middleware", "group-middleware"]);
@@ -853,9 +781,7 @@ describe(
                         handler: () => HttpRes.text("chained"),
                     });
 
-                const response = await router.fetch(
-                    new Request("https://example.com/chained"),
-                );
+                const response = await router.fetch(new Request("https://example.com/chained"));
 
                 expect(response.status).toBe(200);
                 expect(await response.text()).toBe("chained");
@@ -870,9 +796,7 @@ describe(
                     handler: () => HttpRes.text("articles"),
                 });
 
-                const response = await router.fetch(
-                    new Request("https://example.com/articles"),
-                );
+                const response = await router.fetch(new Request("https://example.com/articles"));
 
                 expect(response.status).toBe(200);
                 expect(await response.text()).toBe("articles");
@@ -904,9 +828,7 @@ describe(
                     handler: () => HttpRes.text("single"),
                 });
 
-                const get = await router.fetch(
-                    new Request("https://example.com/single"),
-                );
+                const get = await router.fetch(new Request("https://example.com/single"));
                 const post = await router.fetch(
                     new Request("https://example.com/single", {
                         method: "POST",
@@ -923,9 +845,7 @@ describe(
                     handler: ({ req }) => HttpRes.text(req.method),
                 });
 
-                const get = await router.fetch(
-                    new Request("https://example.com/multi"),
-                );
+                const get = await router.fetch(new Request("https://example.com/multi"));
                 const post = await router.fetch(
                     new Request("https://example.com/multi", {
                         method: "POST",
@@ -948,15 +868,7 @@ describe(
                 });
 
                 const statuses: Record<string, number> = {};
-                for (const method of [
-                    "GET",
-                    "POST",
-                    "PUT",
-                    "PATCH",
-                    "DELETE",
-                    "HEAD",
-                    "OPTIONS",
-                ]) {
+                for (const method of ["GET", "POST", "PUT", "PATCH", "DELETE", "HEAD", "OPTIONS"]) {
                     statuses[method] = (
                         await router.fetch(
                             new Request("https://example.com/any-method", {
@@ -988,9 +900,7 @@ describe(
                         method: "PURGE",
                     }),
                 );
-                const get = await router.fetch(
-                    new Request("https://example.com/cache"),
-                );
+                const get = await router.fetch(new Request("https://example.com/cache"));
 
                 expect(purge.status).toBe(200);
                 expect(await purge.text()).toBe("purged");
@@ -1025,20 +935,12 @@ describe(
                         handler: () => HttpRes.text("second"),
                     });
 
-                expect(
-                    (
-                        await router.fetch(
-                            new Request("https://example.com/first"),
-                        )
-                    ).status,
-                ).toBe(200);
-                expect(
-                    (
-                        await router.fetch(
-                            new Request("https://example.com/second"),
-                        )
-                    ).status,
-                ).toBe(200);
+                expect((await router.fetch(new Request("https://example.com/first"))).status).toBe(
+                    200,
+                );
+                expect((await router.fetch(new Request("https://example.com/second"))).status).toBe(
+                    200,
+                );
             });
             test("Register multiple endpoints and route each request to the handler whose URL pattern and method match", async () => {
                 router.endpoint({
@@ -1053,18 +955,10 @@ describe(
                 });
 
                 expect(
-                    await (
-                        await router.fetch(
-                            new Request("https://example.com/alpha"),
-                        )
-                    ).text(),
+                    await (await router.fetch(new Request("https://example.com/alpha"))).text(),
                 ).toBe("alpha");
                 expect(
-                    await (
-                        await router.fetch(
-                            new Request("https://example.com/beta"),
-                        )
-                    ).text(),
+                    await (await router.fetch(new Request("https://example.com/beta"))).text(),
                 ).toBe("beta");
             });
             test("Register the same URL for different methods and route each request to the handler registered for its method", async () => {
@@ -1079,9 +973,7 @@ describe(
                     handler: () => HttpRes.text("write"),
                 });
 
-                const read = await router.fetch(
-                    new Request("https://example.com/resource"),
-                );
+                const read = await router.fetch(new Request("https://example.com/resource"));
                 const write = await router.fetch(
                     new Request("https://example.com/resource", {
                         method: "POST",
@@ -1111,9 +1003,7 @@ describe(
                     },
                 });
 
-                const response = await router.fetch(
-                    new Request("https://example.com/duplicate"),
-                );
+                const response = await router.fetch(new Request("https://example.com/duplicate"));
 
                 expect(response.status).toBe(200);
                 expect(firstCount + secondCount).toBe(1);
@@ -1132,14 +1022,10 @@ describe(
                     },
                 });
 
-                const response = await router.fetch(
-                    new Request("https://example.com/arguments"),
-                );
+                const response = await router.fetch(new Request("https://example.com/arguments"));
 
                 expect(response.headers.get("x-method")).toBe("GET");
-                expect(
-                    (await response.json()) as Record<string, unknown>,
-                ).toEqual({
+                expect((await response.json()) as Record<string, unknown>).toEqual({
                     hasText: "function",
                     hasHtml: "function",
                     requestId: "abc",
@@ -1149,13 +1035,10 @@ describe(
                 router.endpoint({
                     url: "/users/:id",
                     method: ["GET"],
-                    handler: ({ req }) =>
-                        HttpRes.json({ params: req.params() }),
+                    handler: ({ req }) => HttpRes.json({ params: req.params() }),
                 });
 
-                const response = await router.fetch(
-                    new Request("https://example.com/users/42"),
-                );
+                const response = await router.fetch(new Request("https://example.com/users/42"));
 
                 expect((await response.json()) as { params: unknown }).toEqual({
                     params: { id: "42" },
@@ -1165,8 +1048,7 @@ describe(
                 router.endpoint({
                     url: "/users/:userId/posts/:postId",
                     method: ["GET"],
-                    handler: ({ req }) =>
-                        HttpRes.json({ params: req.params() }),
+                    handler: ({ req }) => HttpRes.json({ params: req.params() }),
                 });
 
                 const response = await router.fetch(
@@ -1181,16 +1063,13 @@ describe(
                 router.endpoint({
                     url: "/animals/:type?",
                     method: ["GET"],
-                    handler: ({ req }) =>
-                        HttpRes.json({ params: req.params() }),
+                    handler: ({ req }) => HttpRes.json({ params: req.params() }),
                 });
 
                 const withParam = await router.fetch(
                     new Request("https://example.com/animals/dog"),
                 );
-                const withoutParam = await router.fetch(
-                    new Request("https://example.com/animals"),
-                );
+                const withoutParam = await router.fetch(new Request("https://example.com/animals"));
 
                 expect(withParam.status).toBe(200);
                 expect(withoutParam.status).toBe(200);
@@ -1209,8 +1088,7 @@ describe(
                 router.endpoint({
                     url: "/wild/*/card",
                     method: ["GET"],
-                    handler: ({ req }) =>
-                        HttpRes.json({ params: req.params() }),
+                    handler: ({ req }) => HttpRes.json({ params: req.params() }),
                 });
 
                 const response = await router.fetch(
@@ -1243,13 +1121,10 @@ describe(
                 router.endpoint({
                     url: "/files/:name",
                     method: ["GET"],
-                    handler: ({ req }) =>
-                        HttpRes.json({ params: req.params() }),
+                    handler: ({ req }) => HttpRes.json({ params: req.params() }),
                 });
 
-                const response = await router.fetch(
-                    new Request("https://example.com/files/a%20b"),
-                );
+                const response = await router.fetch(new Request("https://example.com/files/a%20b"));
 
                 expect((await response.json()) as { params: unknown }).toEqual({
                     params: { name: "a%20b" },
@@ -1259,13 +1134,10 @@ describe(
                 router.endpoint({
                     url: "/post/:date{[0-9]+}",
                     method: ["GET"],
-                    handler: ({ req }) =>
-                        HttpRes.json({ params: req.params() }),
+                    handler: ({ req }) => HttpRes.json({ params: req.params() }),
                 });
 
-                const matching = await router.fetch(
-                    new Request("https://example.com/post/2024"),
-                );
+                const matching = await router.fetch(new Request("https://example.com/post/2024"));
                 const failing = await router.fetch(
                     new Request("https://example.com/post/not-a-date"),
                 );
@@ -1280,8 +1152,7 @@ describe(
                 router.endpoint({
                     url: "/assets/:path{.+}",
                     method: ["GET"],
-                    handler: ({ req }) =>
-                        HttpRes.json({ params: req.params() }),
+                    handler: ({ req }) => HttpRes.json({ params: req.params() }),
                 });
 
                 const response = await router.fetch(
@@ -1316,14 +1187,11 @@ describe(
                     router.endpoint({
                         url: "/users/:id",
                         method: ["GET"],
-                        handler: ({ req }) =>
-                            HttpRes.json({ params: req.params() }),
+                        handler: ({ req }) => HttpRes.json({ params: req.params() }),
                     });
                 });
 
-                const response = await router.fetch(
-                    new Request("https://example.com/api/users/5"),
-                );
+                const response = await router.fetch(new Request("https://example.com/api/users/5"));
 
                 expect(response.status).toBe(200);
                 expect((await response.json()) as { params: unknown }).toEqual({
@@ -1337,9 +1205,7 @@ describe(
                     handler: () => HttpRes.text("user"),
                 });
 
-                const response = await router.fetch(
-                    new Request("https://example.com/users"),
-                );
+                const response = await router.fetch(new Request("https://example.com/users"));
 
                 expect(response.status).toBe(404);
             });
@@ -1350,9 +1216,7 @@ describe(
                     handler: () => HttpRes.text("canonical"),
                 });
 
-                const canonical = await router.fetch(
-                    new Request("https://example.com/canonical"),
-                );
+                const canonical = await router.fetch(new Request("https://example.com/canonical"));
                 const withTrailingSlash = await router.fetch(
                     new Request("https://example.com/canonical/"),
                 );
@@ -1364,17 +1228,14 @@ describe(
                 router.endpoint({
                     url: "/inspect-request",
                     method: ["GET"],
-                    handler: ({ req }) =>
-                        HttpRes.json({ method: req.method, url: req.url }),
+                    handler: ({ req }) => HttpRes.json({ method: req.method, url: req.url }),
                 });
 
                 const response = await router.fetch(
                     new Request("https://example.com/inspect-request?page=2"),
                 );
 
-                expect(
-                    (await response.json()) as { method: string; url: string },
-                ).toEqual({
+                expect((await response.json()) as { method: string; url: string }).toEqual({
                     method: "GET",
                     url: "https://example.com/inspect-request?page=2",
                 });
@@ -1390,14 +1251,10 @@ describe(
                 });
 
                 const response = await router.fetch(
-                    new Request(
-                        "https://example.com/search?tag=a&tag=b&page=1",
-                    ),
+                    new Request("https://example.com/search?tag=a&tag=b&page=1"),
                 );
 
-                expect(
-                    (await response.json()) as { searchParams: unknown },
-                ).toEqual({
+                expect((await response.json()) as { searchParams: unknown }).toEqual({
                     searchParams: { tag: ["a", "b"], page: "1" },
                 });
             });
@@ -1405,8 +1262,7 @@ describe(
                 router.endpoint({
                     url: "/headers",
                     method: ["GET"],
-                    handler: ({ req }) =>
-                        HttpRes.json({ headers: req.headers() }),
+                    handler: ({ req }) => HttpRes.json({ headers: req.headers() }),
                 });
 
                 const response = await router.fetch(
@@ -1424,8 +1280,7 @@ describe(
                 router.endpoint({
                     url: "/cookies",
                     method: ["GET"],
-                    handler: ({ req }) =>
-                        HttpRes.json({ cookies: req.cookies() }),
+                    handler: ({ req }) => HttpRes.json({ cookies: req.cookies() }),
                 });
 
                 const response = await router.fetch(
@@ -1434,18 +1289,15 @@ describe(
                     }),
                 );
 
-                expect((await response.json()) as { cookies: unknown }).toEqual(
-                    {
-                        cookies: { session: "abc123", theme: "dark" },
-                    },
-                );
+                expect((await response.json()) as { cookies: unknown }).toEqual({
+                    cookies: { session: "abc123", theme: "dark" },
+                });
             });
             test("Expose the parsed JSON request body through req.json()", async () => {
                 router.endpoint({
                     url: "/json",
                     method: ["POST"],
-                    handler: async ({ req }) =>
-                        HttpRes.json({ body: await req.json() }),
+                    handler: async ({ req }) => HttpRes.json({ body: await req.json() }),
                 });
 
                 const response = await router.fetch(
@@ -1466,9 +1318,7 @@ describe(
                     method: ["POST"],
                     handler: async ({ req }) =>
                         HttpRes.json({
-                            body: await req.json(
-                                z.object({ age: z.coerce.number() }),
-                            ),
+                            body: await req.json(z.object({ age: z.coerce.number() })),
                         }),
                 });
 
@@ -1490,9 +1340,7 @@ describe(
                     method: ["POST"],
                     handler: async ({ req }) =>
                         HttpRes.json({
-                            body: await req.json(
-                                z.object({ name: z.string() }),
-                            ),
+                            body: await req.json(z.object({ name: z.string() })),
                         }),
                 });
 
@@ -1535,9 +1383,7 @@ describe(
                     method: ["GET"],
                     handler: ({ req }) =>
                         HttpRes.json({
-                            auth: req.headers(
-                                z.object({ authorization: z.string() }),
-                            ),
+                            auth: req.headers(z.object({ authorization: z.string() })),
                         }),
                 });
 
@@ -1556,9 +1402,7 @@ describe(
                     method: ["GET"],
                     handler: ({ req }) =>
                         HttpRes.json({
-                            session: req.cookies(
-                                z.object({ session: z.string() }),
-                            ),
+                            session: req.cookies(z.object({ session: z.string() })),
                         }),
                 });
 
@@ -1577,15 +1421,11 @@ describe(
                     method: ["GET"],
                     handler: ({ req }) =>
                         HttpRes.json({
-                            page: req.searchParams(
-                                z.object({ page: z.string() }),
-                            ),
+                            page: req.searchParams(z.object({ page: z.string() })),
                         }),
                 });
 
-                const response = await router.fetch(
-                    new Request("https://example.com/search-fail"),
-                );
+                const response = await router.fetch(new Request("https://example.com/search-fail"));
 
                 expect(response.status).toBe(400);
                 const body = (await response.json()) as Record<string, unknown>;
@@ -1596,8 +1436,7 @@ describe(
                 router.endpoint({
                     url: "/fields",
                     method: ["POST"],
-                    handler: async ({ req }) =>
-                        HttpRes.json({ fields: await req.fields() }),
+                    handler: async ({ req }) => HttpRes.json({ fields: await req.fields() }),
                 });
 
                 const formData = new FormData();
@@ -1621,9 +1460,7 @@ describe(
                     method: ["POST"],
                     handler: async ({ req }) =>
                         HttpRes.json({
-                            fields: await req.fields(
-                                z.object({ title: z.string() }),
-                            ),
+                            fields: await req.fields(z.object({ title: z.string() })),
                         }),
                 });
 
@@ -1655,17 +1492,13 @@ describe(
                             size: collection.size(),
                             name: collection.first()?.name ?? null,
                             text: await collection.first()?.asText(),
-                            contentType:
-                                collection.first()?.contentType ?? null,
+                            contentType: collection.first()?.contentType ?? null,
                         });
                     },
                 });
 
                 const responseFormData = new FormData();
-                responseFormData.set(
-                    "doc",
-                    new File(["hello"], "doc.txt", { type: "text/plain" }),
-                );
+                responseFormData.set("doc", new File(["hello"], "doc.txt", { type: "text/plain" }));
 
                 const response = await router.fetch(
                     new Request("https://example.com/upload", {
@@ -1675,9 +1508,7 @@ describe(
                 );
 
                 expect(response.status).toBe(200);
-                expect(
-                    (await response.json()) as Record<string, unknown>,
-                ).toEqual({
+                expect((await response.json()) as Record<string, unknown>).toEqual({
                     size: 1,
                     name: "doc.txt",
                     text: "hello",
@@ -1699,10 +1530,7 @@ describe(
                 });
 
                 const declaredFormData = new FormData();
-                declaredFormData.set(
-                    "doc",
-                    new File(["hello"], "doc.txt", { type: "text/plain" }),
-                );
+                declaredFormData.set("doc", new File(["hello"], "doc.txt", { type: "text/plain" }));
 
                 const declaredResponse = await router.fetch(
                     new Request("https://example.com/declared-files", {
@@ -1727,18 +1555,11 @@ describe(
                     }),
                 );
 
-                expect(
-                    (await declaredResponse.json()) as { fields: string[] },
-                ).toEqual({
+                expect((await declaredResponse.json()) as { fields: string[] }).toEqual({
                     fields: ["doc"],
                 });
                 expect(undeclaredResponse.status).toBe(400);
-                expect(
-                    (await undeclaredResponse.json()) as Record<
-                        string,
-                        unknown
-                    >,
-                ).toMatchObject({
+                expect((await undeclaredResponse.json()) as Record<string, unknown>).toMatchObject({
                     details: { extra: 'File field "extra" is not declared.' },
                 });
             });
@@ -1757,10 +1578,7 @@ describe(
                 });
 
                 const responseFormData = new FormData();
-                responseFormData.set(
-                    "doc",
-                    new File(["hello"], "doc.txt", { type: "text/plain" }),
-                );
+                responseFormData.set("doc", new File(["hello"], "doc.txt", { type: "text/plain" }));
 
                 const response = await router.fetch(
                     new Request("https://example.com/max-size", {
@@ -1788,10 +1606,7 @@ describe(
                 });
 
                 const responseFormData = new FormData();
-                responseFormData.set(
-                    "doc",
-                    new File(["hello"], "doc.txt", { type: "text/plain" }),
-                );
+                responseFormData.set("doc", new File(["hello"], "doc.txt", { type: "text/plain" }));
 
                 const response = await router.fetch(
                     new Request("https://example.com/max-type", {
@@ -1819,10 +1634,7 @@ describe(
                 });
 
                 const responseFormData = new FormData();
-                responseFormData.set(
-                    "doc",
-                    new File(["hello"], "doc.txt", { type: "text/plain" }),
-                );
+                responseFormData.set("doc", new File(["hello"], "doc.txt", { type: "text/plain" }));
 
                 const response = await router.fetch(
                     new Request("https://example.com/name-pattern", {
@@ -1848,14 +1660,8 @@ describe(
                 });
 
                 const formData = new FormData();
-                formData.append(
-                    "doc",
-                    new File(["hello"], "one.txt", { type: "text/plain" }),
-                );
-                formData.append(
-                    "doc",
-                    new File(["hello"], "two.txt", { type: "text/plain" }),
-                );
+                formData.append("doc", new File(["hello"], "one.txt", { type: "text/plain" }));
+                formData.append("doc", new File(["hello"], "two.txt", { type: "text/plain" }));
                 const response = await router.fetch(
                     new Request("https://example.com/max-files", {
                         method: "POST",
@@ -1880,10 +1686,7 @@ describe(
                 });
 
                 const responseFormData = new FormData();
-                responseFormData.set(
-                    "doc",
-                    new File(["hello"], "doc.txt", { type: "text/plain" }),
-                );
+                responseFormData.set("doc", new File(["hello"], "doc.txt", { type: "text/plain" }));
 
                 const response = await router.fetch(
                     new Request("https://example.com/min-files", {
@@ -1942,9 +1745,9 @@ describe(
                 );
 
                 expect(requiredResponse.status).toBe(400);
-                expect(
-                    (await requiredResponse.json()) as Record<string, unknown>,
-                ).toMatchObject({ status: "400" });
+                expect((await requiredResponse.json()) as Record<string, unknown>).toMatchObject({
+                    status: "400",
+                });
                 expect(optionalResponse.status).toBe(200);
             });
             test("Support a dynamic file definition that inspects the uploaded collection and returns an error message or null", async () => {
@@ -1970,10 +1773,7 @@ describe(
                 });
 
                 const singleFormData = new FormData();
-                singleFormData.set(
-                    "doc",
-                    new File(["hello"], "doc.txt", { type: "text/plain" }),
-                );
+                singleFormData.set("doc", new File(["hello"], "doc.txt", { type: "text/plain" }));
 
                 const single = await router.fetch(
                     new Request("https://example.com/dynamic-file", {
@@ -1982,14 +1782,8 @@ describe(
                     }),
                 );
                 const formData = new FormData();
-                formData.append(
-                    "doc",
-                    new File(["hello"], "one.txt", { type: "text/plain" }),
-                );
-                formData.append(
-                    "doc",
-                    new File(["hello"], "two.txt", { type: "text/plain" }),
-                );
+                formData.append("doc", new File(["hello"], "one.txt", { type: "text/plain" }));
+                formData.append("doc", new File(["hello"], "two.txt", { type: "text/plain" }));
                 const multiple = await router.fetch(
                     new Request("https://example.com/dynamic-file", {
                         method: "POST",
@@ -2014,8 +1808,7 @@ describe(
                 asText.endpoint({
                     url: "/read-text",
                     method: ["POST"],
-                    handler: async ({ req }) =>
-                        HttpRes.json({ value: await req.text() }),
+                    handler: async ({ req }) => HttpRes.json({ value: await req.text() }),
                 });
                 const asBytes = new HttpRouter({
                     router: defaultHttpRouterAdapter(),
@@ -2026,8 +1819,7 @@ describe(
                 asBytes.endpoint({
                     url: "/read-bytes",
                     method: ["POST"],
-                    handler: async ({ req }) =>
-                        HttpRes.json({ value: [...(await req.bytes())] }),
+                    handler: async ({ req }) => HttpRes.json({ value: [...(await req.bytes())] }),
                 });
                 const asArrayBuffer = new HttpRouter({
                     router: defaultHttpRouterAdapter(),
@@ -2040,9 +1832,7 @@ describe(
                     method: ["POST"],
                     handler: async ({ req }) =>
                         HttpRes.json({
-                            value: new TextDecoder().decode(
-                                await req.arrayBuffer(),
-                            ),
+                            value: new TextDecoder().decode(await req.arrayBuffer()),
                         }),
                 });
                 router.endpoint({
@@ -2057,33 +1847,24 @@ describe(
                 const body = { method: "POST", body: "abc" };
                 expect(
                     (await (
-                        await asText.fetch(
-                            new Request("https://example.com/read-text", body),
-                        )
+                        await asText.fetch(new Request("https://example.com/read-text", body))
                     ).json()) as { value: string },
                 ).toEqual({ value: "abc" });
                 expect(
                     (await (
-                        await asBytes.fetch(
-                            new Request("https://example.com/read-bytes", body),
-                        )
+                        await asBytes.fetch(new Request("https://example.com/read-bytes", body))
                     ).json()) as { value: number[] },
                 ).toEqual({ value: [97, 98, 99] });
                 expect(
                     (await (
                         await asArrayBuffer.fetch(
-                            new Request(
-                                "https://example.com/read-array-buffer",
-                                body,
-                            ),
+                            new Request("https://example.com/read-array-buffer", body),
                         )
                     ).json()) as { value: string },
                 ).toEqual({ value: "abc" });
                 expect(
                     (await (
-                        await router.fetch(
-                            new Request("https://example.com/read-blob", body),
-                        )
+                        await router.fetch(new Request("https://example.com/read-blob", body))
                     ).json()) as { value: string },
                 ).toEqual({ value: "abc" });
             });
@@ -2158,9 +1939,7 @@ describe(
                     }),
                 );
 
-                expect(
-                    (await response.json()) as Record<string, unknown>,
-                ).toEqual({
+                expect((await response.json()) as Record<string, unknown>).toEqual({
                     isRequest: true,
                     method: "POST",
                     url: "https://example.com/web-request",
@@ -2177,13 +1956,9 @@ describe(
                         }),
                 });
 
-                const response = await router.fetch(
-                    new Request("https://example.com/signal"),
-                );
+                const response = await router.fetch(new Request("https://example.com/signal"));
 
-                expect(
-                    (await response.json()) as Record<string, unknown>,
-                ).toEqual({
+                expect((await response.json()) as Record<string, unknown>).toEqual({
                     isSignal: true,
                     aborted: false,
                 });
@@ -2209,10 +1984,7 @@ describe(
                 });
 
                 const responseFormData = new FormData();
-                responseFormData.set(
-                    "doc",
-                    new File(["hello"], "doc.txt", { type: "text/plain" }),
-                );
+                responseFormData.set("doc", new File(["hello"], "doc.txt", { type: "text/plain" }));
 
                 const response = await router.fetch(
                     new Request("https://example.com/collection", {
@@ -2221,9 +1993,7 @@ describe(
                     }),
                 );
 
-                expect(
-                    (await response.json()) as Record<string, unknown>,
-                ).toEqual({
+                expect((await response.json()) as Record<string, unknown>).toEqual({
                     size: 1,
                     isEmpty: false,
                     indexed: "doc.txt",
@@ -2268,10 +2038,7 @@ describe(
                 });
 
                 const getFormData = new FormData();
-                getFormData.set(
-                    "doc",
-                    new File(["hello"], "doc.txt", { type: "text/plain" }),
-                );
+                getFormData.set("doc", new File(["hello"], "doc.txt", { type: "text/plain" }));
 
                 const getResponse = await getOrFail.fetch(
                     new Request("https://example.com/get-or-fail", {
@@ -2280,10 +2047,7 @@ describe(
                     }),
                 );
                 const firstFormData = new FormData();
-                firstFormData.set(
-                    "doc",
-                    new File(["hello"], "doc.txt", { type: "text/plain" }),
-                );
+                firstFormData.set("doc", new File(["hello"], "doc.txt", { type: "text/plain" }));
 
                 const firstResponse = await router.fetch(
                     new Request("https://example.com/first-or-fail", {
@@ -2293,13 +2057,11 @@ describe(
                 );
 
                 expect(getResponse.status).toBe(400);
-                expect(
-                    (await getResponse.json()) as Record<string, unknown>,
-                ).toMatchObject({ status: "400" });
+                expect((await getResponse.json()) as Record<string, unknown>).toMatchObject({
+                    status: "400",
+                });
                 expect(firstResponse.status).toBe(200);
-                expect(
-                    (await firstResponse.json()) as { name: string },
-                ).toEqual({
+                expect((await firstResponse.json()) as { name: string }).toEqual({
                     name: "doc.txt",
                 });
             });
@@ -2320,9 +2082,7 @@ describe(
                         return HttpRes.json({
                             text: await file.asText(),
                             bytes: [...(await file.asBytes())],
-                            arrayBuffer: new TextDecoder().decode(
-                                await file.asArrayBuffer(),
-                            ),
+                            arrayBuffer: new TextDecoder().decode(await file.asArrayBuffer()),
                             streamed,
                             name: file.name,
                             contentType: file.contentType,
@@ -2334,10 +2094,7 @@ describe(
                 });
 
                 const responseFormData = new FormData();
-                responseFormData.set(
-                    "doc",
-                    new File(["hello"], "doc.txt", { type: "text/plain" }),
-                );
+                responseFormData.set("doc", new File(["hello"], "doc.txt", { type: "text/plain" }));
 
                 const response = await router.fetch(
                     new Request("https://example.com/file-access", {
@@ -2346,9 +2103,7 @@ describe(
                     }),
                 );
 
-                expect(
-                    (await response.json()) as Record<string, unknown>,
-                ).toEqual({
+                expect((await response.json()) as Record<string, unknown>).toEqual({
                     text: "hello",
                     bytes: [104, 101, 108, 108, 111],
                     arrayBuffer: "hello",
@@ -2372,9 +2127,7 @@ describe(
                             .setBody("created"),
                 });
 
-                const response = await router.fetch(
-                    new Request("https://example.com/builder"),
-                );
+                const response = await router.fetch(new Request("https://example.com/builder"));
 
                 expect(response.status).toBe(201);
                 expect(response.statusText).toBe("Created");
@@ -2428,12 +2181,8 @@ describe(
                 expect(response.headers.get("content-length")).toBe("4");
                 expect(response.headers.get("content-encoding")).toBe("gzip");
                 expect(response.headers.get("content-language")).toBe("en");
-                expect(response.headers.get("content-disposition")).toBe(
-                    "inline",
-                );
-                expect(response.headers.get("content-range")).toBe(
-                    "bytes 0-3/4",
-                );
+                expect(response.headers.get("content-disposition")).toBe("inline");
+                expect(response.headers.get("content-range")).toBe("bytes 0-3/4");
                 expect(response.headers.get("cache-control")).toBe("no-store");
                 expect(response.headers.get("etag")).toBe('"abc"');
                 expect(response.headers.get("location")).toBe("/elsewhere");
@@ -2471,13 +2220,9 @@ describe(
                     },
                 });
 
-                const response = await router.fetch(
-                    new Request("https://example.com/get-header"),
-                );
+                const response = await router.fetch(new Request("https://example.com/get-header"));
 
-                expect(
-                    (await response.json()) as Record<string, unknown>,
-                ).toEqual({
+                expect((await response.json()) as Record<string, unknown>).toEqual({
                     set: "value",
                     unset: null,
                 });
@@ -2489,9 +2234,7 @@ describe(
                     handler: () => HttpRes.text("plain text"),
                 });
 
-                const response = await router.fetch(
-                    new Request("https://example.com/text-helper"),
-                );
+                const response = await router.fetch(new Request("https://example.com/text-helper"));
 
                 expect(response.status).toBe(200);
                 expect(response.headers.get("content-type")).toBe("text/plain");
@@ -2504,9 +2247,7 @@ describe(
                     handler: () => HttpRes.html("<h1>Hello</h1>"),
                 });
 
-                const response = await router.fetch(
-                    new Request("https://example.com/html-helper"),
-                );
+                const response = await router.fetch(new Request("https://example.com/html-helper"));
 
                 expect(response.status).toBe(200);
                 expect(response.headers.get("content-type")).toBe("text/html");
@@ -2519,14 +2260,10 @@ describe(
                     handler: () => HttpRes.json({ nested: { value: 1 } }),
                 });
 
-                const response = await router.fetch(
-                    new Request("https://example.com/json-helper"),
-                );
+                const response = await router.fetch(new Request("https://example.com/json-helper"));
 
                 expect(response.status).toBe(200);
-                expect(response.headers.get("content-type")).toBe(
-                    "application/json",
-                );
+                expect(response.headers.get("content-type")).toBe("application/json");
                 expect(await response.json()).toEqual({
                     nested: { value: 1 },
                 });
@@ -2536,10 +2273,7 @@ describe(
                     url: "/json-output-schema",
                     method: ["GET"],
                     handler: () =>
-                        HttpRes.json(
-                            { name: "  spaced  " },
-                            z.object({ name: z.string().trim() }),
-                        ),
+                        HttpRes.json({ name: "  spaced  " }, z.object({ name: z.string().trim() })),
                 });
 
                 const response = await router.fetch(
@@ -2556,10 +2290,7 @@ describe(
                     url: "/json-output-schema-fail",
                     method: ["GET"],
                     handler: () =>
-                        HttpRes.json(
-                            { count: 1 },
-                            z.object({ count: z.number().min(5) }),
-                        ),
+                        HttpRes.json({ count: 1 }, z.object({ count: z.number().min(5) })),
                 });
 
                 const response = await router.fetch(
@@ -2605,9 +2336,7 @@ describe(
                 });
 
                 const response = await router.fetch(
-                    new Request(
-                        "https://example.com/permanent-redirect-helper",
-                    ),
+                    new Request("https://example.com/permanent-redirect-helper"),
                 );
 
                 expect(response.status).toBe(301);
@@ -2653,9 +2382,7 @@ describe(
                     },
                 });
 
-                const response = await router.fetch(
-                    new Request("https://example.com/set-cookie"),
-                );
+                const response = await router.fetch(new Request("https://example.com/set-cookie"));
                 const header = response.headers.get("set-cookie") ?? "";
 
                 expect(header).toContain("session=abc");
@@ -2683,9 +2410,7 @@ describe(
                     new Request("https://example.com/update-cookie"),
                 );
 
-                expect(response.headers.get("set-cookie")).toBe(
-                    "session=second; SameSite=Lax",
-                );
+                expect(response.headers.get("set-cookie")).toBe("session=second; SameSite=Lax");
             });
             test("Expire a cookie through removeCookie and observe a Set-Cookie header with Max-Age=0 and an expiry in the past", async () => {
                 router.endpoint({
@@ -2744,9 +2469,7 @@ describe(
                     new Request("https://example.com/strip-all"),
                 );
 
-                expect(namedResponse.headers.get("set-cookie")).toBe(
-                    "keep=1; SameSite=Lax",
-                );
+                expect(namedResponse.headers.get("set-cookie")).toBe("keep=1; SameSite=Lax");
                 expect(allResponse.headers.get("set-cookie")).toBeNull();
             });
             test("Report cookie presence through hasCookies() for any cookie and through hasCookies(name) for a specific cookie", async () => {
@@ -2766,13 +2489,9 @@ describe(
                     },
                 });
 
-                const response = await router.fetch(
-                    new Request("https://example.com/has-cookies"),
-                );
+                const response = await router.fetch(new Request("https://example.com/has-cookies"));
 
-                expect(
-                    (await response.json()) as Record<string, unknown>,
-                ).toEqual({
+                expect((await response.json()) as Record<string, unknown>).toEqual({
                     before: false,
                     any: true,
                     present: true,
@@ -2809,9 +2528,7 @@ describe(
                 const header = response.headers.get("set-cookie") ?? "";
 
                 expect(header).toContain("__Secure-secure-cookie=1; Secure");
-                expect(header).toContain(
-                    "__Host-host-cookie=2; Path=/; Secure",
-                );
+                expect(header).toContain("__Host-host-cookie=2; Path=/; Secure");
                 expect(header).toContain(
                     "partitioned-cookie=3; SameSite=None; Priority=Low; Partitioned",
                 );
@@ -2859,17 +2576,9 @@ describe(
                         }),
                 });
 
-                await (
-                    await router.fetch(
-                        new Request("https://example.com/ordering"),
-                    )
-                ).text();
+                await (await router.fetch(new Request("https://example.com/ordering"))).text();
 
-                expect(order).toEqual([
-                    "shared",
-                    "endpoint-specific",
-                    "handler",
-                ]);
+                expect(order).toEqual(["shared", "endpoint-specific", "handler"]);
             });
             test("Run endpoint-specific middleware in the order it was registered through the builder", async () => {
                 const order: string[] = [];
@@ -2893,9 +2602,7 @@ describe(
                 });
 
                 await (
-                    await router.fetch(
-                        new Request("https://example.com/middleware-order"),
-                    )
+                    await router.fetch(new Request("https://example.com/middleware-order"))
                 ).text();
 
                 expect(order).toEqual(["first", "second", "handler"]);
@@ -2912,9 +2619,7 @@ describe(
                     middlewares: (builder) =>
                         builder.use(() => {
                             order.push("middleware");
-                            return HttpRes.create()
-                                .setStatus(403)
-                                .setBody("forbidden");
+                            return HttpRes.create().setStatus(403).setBody("forbidden");
                         }),
                 });
 
@@ -2950,16 +2655,12 @@ describe(
                 router.endpoint({
                     url: "/shared-state",
                     method: ["GET"],
-                    handler: ({ req }) =>
-                        HttpRes.json({ user: req.context.get(USER) }),
+                    handler: ({ req }) => HttpRes.json({ user: req.context.get(USER) }),
                     middlewares: (builder) =>
                         builder.use(async ({ req, next }) => {
                             req.context.put(USER, "endpoint-user");
                             const response = await next();
-                            return response.setHeader(
-                                "X-From-Middleware",
-                                "yes",
-                            );
+                            return response.setHeader("X-From-Middleware", "yes");
                         }),
                 });
 
@@ -2968,9 +2669,7 @@ describe(
                 );
 
                 expect(response.headers.get("x-from-middleware")).toBe("yes");
-                expect(
-                    (await response.json()) as Record<string, unknown>,
-                ).toEqual({
+                expect((await response.json()) as Record<string, unknown>).toEqual({
                     user: "endpoint-user",
                 });
             });
@@ -3010,18 +2709,14 @@ describe(
                     },
                     middlewares: (builder) =>
                         builder.use(async ({ next }) => {
-                            await new Promise((resolve) =>
-                                setTimeout(resolve, 5),
-                            );
+                            await new Promise((resolve) => setTimeout(resolve, 5));
                             order.push("middleware-finished");
                             return await next();
                         }),
                 });
 
                 await (
-                    await router.fetch(
-                        new Request("https://example.com/async-middleware"),
-                    )
+                    await router.fetch(new Request("https://example.com/async-middleware"))
                 ).text();
 
                 expect(order).toEqual(["middleware-finished", "handler"]);
@@ -3040,13 +2735,9 @@ describe(
                         }),
                 });
 
-                const response = await router.fetch(
-                    new Request("https://example.com/context"),
-                );
+                const response = await router.fetch(new Request("https://example.com/context"));
 
-                expect(
-                    (await response.json()) as Record<string, unknown>,
-                ).toEqual({
+                expect((await response.json()) as Record<string, unknown>).toEqual({
                     requestId: "req-1",
                 });
             });
@@ -3086,12 +2777,8 @@ describe(
                     });
                 });
 
-                const inside = await router.fetch(
-                    new Request("https://example.com/api/users"),
-                );
-                const outside = await router.fetch(
-                    new Request("https://example.com/users"),
-                );
+                const inside = await router.fetch(new Request("https://example.com/api/users"));
+                const outside = await router.fetch(new Request("https://example.com/users"));
 
                 expect(inside.status).toBe(200);
                 expect(outside.status).toBe(404);
@@ -3105,9 +2792,7 @@ describe(
                     });
                 });
 
-                const response = await router.fetch(
-                    new Request("https://example.com/nested"),
-                );
+                const response = await router.fetch(new Request("https://example.com/nested"));
 
                 expect(response.status).toBe(200);
                 expect(await response.text()).toBe("nested");
@@ -3118,15 +2803,12 @@ describe(
                         router.endpoint({
                             url: "/:id",
                             method: ["GET"],
-                            handler: ({ req }) =>
-                                HttpRes.json({ params: req.params() }),
+                            handler: ({ req }) => HttpRes.json({ params: req.params() }),
                         });
                     });
                 });
 
-                const response = await router.fetch(
-                    new Request("https://example.com/v1/users/3"),
-                );
+                const response = await router.fetch(new Request("https://example.com/v1/users/3"));
 
                 expect(response.status).toBe(200);
                 expect((await response.json()) as { params: unknown }).toEqual({
@@ -3167,12 +2849,8 @@ describe(
                     });
                 });
 
-                const full = await instance.fetch(
-                    new Request("https://example.com/api/v1/ping"),
-                );
-                const partial = await instance.fetch(
-                    new Request("https://example.com/v1/ping"),
-                );
+                const full = await instance.fetch(new Request("https://example.com/api/v1/ping"));
+                const partial = await instance.fetch(new Request("https://example.com/v1/ping"));
 
                 expect(full.status).toBe(200);
                 expect(partial.status).toBe(404);
@@ -3199,23 +2877,14 @@ describe(
                         });
                     });
 
+                expect((await router.fetch(new Request("https://example.com/one/a"))).status).toBe(
+                    200,
+                );
+                expect((await router.fetch(new Request("https://example.com/two"))).status).toBe(
+                    200,
+                );
                 expect(
-                    (
-                        await router.fetch(
-                            new Request("https://example.com/one/a"),
-                        )
-                    ).status,
-                ).toBe(200);
-                expect(
-                    (await router.fetch(new Request("https://example.com/two")))
-                        .status,
-                ).toBe(200);
-                expect(
-                    (
-                        await router.fetch(
-                            new Request("https://example.com/three/b"),
-                        )
-                    ).status,
+                    (await router.fetch(new Request("https://example.com/three/b"))).status,
                 ).toBe(200);
             });
             test("Register the same URL in two groups with different prefixes and route each request to the correct handler", async () => {
@@ -3236,16 +2905,12 @@ describe(
 
                 expect(
                     await (
-                        await router.fetch(
-                            new Request("https://example.com/first/shared"),
-                        )
+                        await router.fetch(new Request("https://example.com/first/shared"))
                     ).text(),
                 ).toBe("first");
                 expect(
                     await (
-                        await router.fetch(
-                            new Request("https://example.com/second/shared"),
-                        )
+                        await router.fetch(new Request("https://example.com/second/shared"))
                     ).text(),
                 ).toBe("second");
             });
@@ -3272,8 +2937,7 @@ describe(
                     router.endpoint({
                         url: "/users/:userId/posts/:postId",
                         method: ["GET"],
-                        handler: ({ req }) =>
-                            HttpRes.json({ params: req.params() }),
+                        handler: ({ req }) => HttpRes.json({ params: req.params() }),
                     });
                 });
 
@@ -3315,11 +2979,7 @@ describe(
                     });
                 });
 
-                await (
-                    await router.fetch(
-                        new Request("https://example.com/api/users"),
-                    )
-                ).text();
+                await (await router.fetch(new Request("https://example.com/api/users"))).text();
 
                 expect(seen).toEqual(["root-middleware"]);
             });
@@ -3344,25 +3004,17 @@ describe(
                     });
                 });
 
+                await (await router.fetch(new Request("https://example.com/api/first"))).text();
                 await (
-                    await router.fetch(
-                        new Request("https://example.com/api/first"),
-                    )
-                ).text();
-                await (
-                    await router.fetch(
-                        new Request("https://example.com/api/nested/second"),
-                    )
+                    await router.fetch(new Request("https://example.com/api/nested/second"))
                 ).text();
 
                 expect(seen).toEqual(["group-middleware", "group-middleware"]);
             });
             test("Should not leak middleware registered inside a group into root routes registered afterwards", async () => {
-                const groupMiddleware = vi.fn<HttpMiddlewareFn>(
-                    async ({ next }) => {
-                        return await next();
-                    },
-                );
+                const groupMiddleware = vi.fn<HttpMiddlewareFn>(async ({ next }) => {
+                    return await next();
+                });
                 router.group("/admin", () => {
                     router.use(groupMiddleware);
                     router.endpoint({
@@ -3377,27 +3029,17 @@ describe(
                     handler: () => HttpRes.text("public"),
                 });
 
-                await (
-                    await router.fetch(
-                        new Request("https://example.com/admin/panel"),
-                    )
-                ).text();
+                await (await router.fetch(new Request("https://example.com/admin/panel"))).text();
                 expect(groupMiddleware).toHaveBeenCalledTimes(1);
 
-                await (
-                    await router.fetch(
-                        new Request("https://example.com/public"),
-                    )
-                ).text();
+                await (await router.fetch(new Request("https://example.com/public"))).text();
 
                 expect(groupMiddleware).toHaveBeenCalledTimes(1);
             });
             test("Should not leak middleware registered inside a group into sibling groups registered afterwards", async () => {
-                const groupMiddleware = vi.fn<HttpMiddlewareFn>(
-                    async ({ next }) => {
-                        return await next();
-                    },
-                );
+                const groupMiddleware = vi.fn<HttpMiddlewareFn>(async ({ next }) => {
+                    return await next();
+                });
                 router.group("/admin", () => {
                     router.use(groupMiddleware);
                     router.endpoint({
@@ -3414,18 +3056,10 @@ describe(
                     });
                 });
 
-                await (
-                    await router.fetch(
-                        new Request("https://example.com/admin/panel"),
-                    )
-                ).text();
+                await (await router.fetch(new Request("https://example.com/admin/panel"))).text();
                 expect(groupMiddleware).toHaveBeenCalledTimes(1);
 
-                await (
-                    await router.fetch(
-                        new Request("https://example.com/shop/cart"),
-                    )
-                ).text();
+                await (await router.fetch(new Request("https://example.com/shop/cart"))).text();
 
                 expect(groupMiddleware).toHaveBeenCalledTimes(1);
             });
@@ -3443,9 +3077,7 @@ describe(
                     handler: () => HttpRes.text("public"),
                 });
 
-                const root = await router.fetch(
-                    new Request("https://example.com/public"),
-                );
+                const root = await router.fetch(new Request("https://example.com/public"));
                 const prefixed = await router.fetch(
                     new Request("https://example.com/admin/public"),
                 );
@@ -3462,19 +3094,14 @@ describe(
                 }).toThrow(TypeError);
             });
             test("Throw a TypeError when group is called with a prefix string but without a group callback", () => {
-                const invoke = router.group as unknown as (
-                    prefix: string,
-                ) => void;
+                const invoke = router.group as unknown as (prefix: string) => void;
 
                 expect(() => {
                     invoke.call(router, "/api");
                 }).toThrow(TypeError);
             });
             test("Throw a TypeError when group is called with a prefix and a value that is not invocable", () => {
-                const invoke = router.group as unknown as (
-                    prefix: string,
-                    group: object,
-                ) => void;
+                const invoke = router.group as unknown as (prefix: string, group: object) => void;
 
                 expect(() => {
                     invoke.call(router, "/api", {});
@@ -3499,9 +3126,7 @@ describe(
                     );
 
                     expect(response.status).toBe(200);
-                    expect(
-                        (await response.json()) as Record<string, unknown>,
-                    ).toEqual({
+                    expect((await response.json()) as Record<string, unknown>).toEqual({
                         name: "eridu",
                         method: "GET",
                     });
@@ -3513,14 +3138,10 @@ describe(
                         handler: () => HttpRes.text("known"),
                     });
 
-                    const response = await router.fetch(
-                        new Request("https://example.com/unknown"),
-                    );
+                    const response = await router.fetch(new Request("https://example.com/unknown"));
 
                     expect(response.status).toBe(404);
-                    expect(response.headers.get("content-type")).toBe(
-                        "text/html",
-                    );
+                    expect(response.headers.get("content-type")).toBe("text/html");
                     expect(await response.text()).toBe("Not found");
                 });
                 test("Return a 404 response when the request path matches a registered endpoint but the request method is not registered for that path", async () => {
@@ -3546,9 +3167,7 @@ describe(
                     });
 
                     const response = await router.fetch(
-                        new Request(
-                            "https://example.com/query?filter=all&sort=desc",
-                        ),
+                        new Request("https://example.com/query?filter=all&sort=desc"),
                     );
 
                     expect(response.status).toBe(200);
@@ -3562,12 +3181,9 @@ describe(
                     });
 
                     const response = await router.fetch(
-                        new Request(
-                            "https://example.com:8443/authority#section",
-                            {
-                                method: "GET",
-                            },
-                        ),
+                        new Request("https://example.com:8443/authority#section", {
+                            method: "GET",
+                        }),
                     );
 
                     expect(response.status).toBe(200);
@@ -3629,9 +3245,7 @@ describe(
                         url: "/async-handler",
                         method: ["GET"],
                         handler: async () => {
-                            await new Promise((resolve) =>
-                                setTimeout(resolve, 5),
-                            );
+                            await new Promise((resolve) => setTimeout(resolve, 5));
                             return HttpRes.text("async-handler");
                         },
                     });
@@ -3654,14 +3268,10 @@ describe(
                         },
                     });
 
-                    const response = await router.fetch(
-                        new Request("https://example.com/throws"),
-                    );
+                    const response = await router.fetch(new Request("https://example.com/throws"));
 
                     expect(response.status).toBe(500);
-                    expect(await response.text()).toBe(
-                        "Unexpected error occurred",
-                    );
+                    expect(await response.text()).toBe("Unexpected error occurred");
                 });
                 test("Return a 500 response when the matched handler rejects asynchronously with an error that is not an HttpError", async () => {
                     router.endpoint({
@@ -3673,14 +3283,10 @@ describe(
                         },
                     });
 
-                    const response = await router.fetch(
-                        new Request("https://example.com/rejects"),
-                    );
+                    const response = await router.fetch(new Request("https://example.com/rejects"));
 
                     expect(response.status).toBe(500);
-                    expect(await response.text()).toBe(
-                        "Unexpected error occurred",
-                    );
+                    expect(await response.text()).toBe("Unexpected error occurred");
                 });
                 test("Return a JSON response containing the thrown HttpError name, status, message, and payload together with the matching HTTP status code", async () => {
                     router.endpoint({
@@ -3700,9 +3306,7 @@ describe(
                     );
 
                     expect(response.status).toBe(403);
-                    expect(
-                        (await response.json()) as Record<string, unknown>,
-                    ).toEqual({
+                    expect((await response.json()) as Record<string, unknown>).toEqual({
                         name: "HttpError",
                         status: "403",
                         message: "Forbidden",
@@ -3722,15 +3326,10 @@ describe(
                     });
 
                     const response = await router.fetch(
-                        new Request(
-                            "https://example.com/http-error-no-payload",
-                        ),
+                        new Request("https://example.com/http-error-no-payload"),
                     );
 
-                    const body = (await response.json()) as Record<
-                        string,
-                        unknown
-                    >;
+                    const body = (await response.json()) as Record<string, unknown>;
                     expect(body).toEqual({
                         name: "HttpError",
                         status: "409",
@@ -3773,9 +3372,7 @@ describe(
                     );
 
                     expect(response.status).toBe(500);
-                    expect(await response.text()).toBe(
-                        "Unexpected error occurred",
-                    );
+                    expect(await response.text()).toBe("Unexpected error occurred");
                 });
                 test("Return the HttpError status and JSON error body when a middleware throws an HttpError before or after calling next", async () => {
                     router.use(() => {
@@ -3791,15 +3388,11 @@ describe(
                     });
 
                     const response = await router.fetch(
-                        new Request(
-                            "https://example.com/middleware-http-error",
-                        ),
+                        new Request("https://example.com/middleware-http-error"),
                     );
 
                     expect(response.status).toBe(401);
-                    expect(
-                        (await response.json()) as Record<string, unknown>,
-                    ).toEqual({
+                    expect((await response.json()) as Record<string, unknown>).toEqual({
                         name: "HttpError",
                         status: "401",
                         message: "Unauthorized",
@@ -3826,14 +3419,10 @@ describe(
                         new Request("https://example.com/own-builder"),
                     );
 
-                    expect((await first.json()) as { before: unknown }).toEqual(
-                        {
-                            before: null,
-                        },
-                    );
-                    expect(
-                        (await second.json()) as { before: unknown },
-                    ).toEqual({
+                    expect((await first.json()) as { before: unknown }).toEqual({
+                        before: null,
+                    });
+                    expect((await second.json()) as { before: unknown }).toEqual({
                         before: null,
                     });
                 });
@@ -3855,14 +3444,10 @@ describe(
                         new Request("https://example.com/own-context"),
                     );
 
-                    expect((await first.json()) as { before: unknown }).toEqual(
-                        {
-                            before: null,
-                        },
-                    );
-                    expect(
-                        (await second.json()) as { before: unknown },
-                    ).toEqual({
+                    expect((await first.json()) as { before: unknown }).toEqual({
+                        before: null,
+                    });
+                    expect((await second.json()) as { before: unknown }).toEqual({
                         before: null,
                     });
                 });
@@ -3873,9 +3458,7 @@ describe(
                         handler: async () => {
                             const res = HttpRes.create();
                             res.setHeader("X-Request", "slow");
-                            await new Promise((resolve) =>
-                                setTimeout(resolve, 10),
-                            );
+                            await new Promise((resolve) => setTimeout(resolve, 10));
                             return HttpRes.json({
                                 request: res.getHeader("X-Request"),
                             });
@@ -3915,9 +3498,7 @@ describe(
                     });
                     const { fetch } = router;
 
-                    const response = await fetch(
-                        new Request("https://example.com/detached"),
-                    );
+                    const response = await fetch(new Request("https://example.com/detached"));
 
                     expect(response.status).toBe(200);
                     expect(await response.text()).toBe("detached");
@@ -4010,8 +3591,7 @@ describe(
                 expect(await response.text()).toBe("default-adapter");
             });
             test("Dispatch requests through a router constructed with a custom Hono Router instance supplied through the router setting", async () => {
-                const trieRouterModule =
-                    await import("hono/router/trie-router");
+                const trieRouterModule = await import("hono/router/trie-router");
                 const instance = new HttpRouter({
                     router: new trieRouterModule.TrieRouter(),
                     executionContext: new ExecutionContext({

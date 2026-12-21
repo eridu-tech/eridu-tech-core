@@ -4,10 +4,7 @@
 
 import { MemorySharedLockAdapter } from "@/shared-lock/implementations/adapters/memory-shared-lock-adapter/memory-shared-lock-adapter.js";
 
-import type {
-    EnhancerSetting,
-    ProviderFactory,
-} from "@/di/contracts/_module-exports.js";
+import type { EnhancerSetting, ProviderFactory } from "@/di/contracts/_module-exports.js";
 import type { MemorySharedLockData } from "@/shared-lock/implementations/adapters/memory-shared-lock-adapter/memory-shared-lock-adapter.js";
 
 /**
@@ -16,13 +13,12 @@ import type { MemorySharedLockData } from "@/shared-lock/implementations/adapter
  * IMPORT_PATH: `"eridu-tech/shared-lock/memory-shared-lock-adapter"`
  * @group Implementations
  */
-export type MemorySharedLockProviderSettings =
-    EnhancerSetting<MemorySharedLockAdapter> & {
-        /**
-         * The map used to store shared lock state.
-         */
-        map?: Map<string, MemorySharedLockData>;
-    };
+export type MemorySharedLockProviderSettings = EnhancerSetting<MemorySharedLockAdapter> & {
+    /**
+     * The map used to store shared lock state.
+     */
+    map?: Map<string, MemorySharedLockData>;
+};
 
 /**
  * The tokens exposed by {@link memorySharedLockProvider}.

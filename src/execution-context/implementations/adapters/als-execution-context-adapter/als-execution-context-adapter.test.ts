@@ -1,4 +1,4 @@
-import { describe, test, expect, vi } from "vitest";
+import { describe, test, expect, vi } from "vite-plus/test";
 
 import { AlsExecutionContextAdapter } from "@/execution-context/implementations/adapters/als-execution-context-adapter/als-execution-context-adapter.js";
 
@@ -49,17 +49,13 @@ describe(
             });
             test("Should work with different value types", () => {
                 const numberAdapter = new AlsExecutionContextAdapter<number>();
-                const observedNumber = numberAdapter.run(123, () =>
-                    numberAdapter.get(),
-                );
+                const observedNumber = numberAdapter.run(123, () => numberAdapter.get());
 
                 const objectAdapter = new AlsExecutionContextAdapter<{
                     key: string;
                 }>();
                 const obj = { key: "value" };
-                const observedObject = objectAdapter.run(obj, () =>
-                    objectAdapter.get(),
-                );
+                const observedObject = objectAdapter.run(obj, () => objectAdapter.get());
 
                 expect(observedNumber).toBe(123);
                 expect(observedObject).toBe(obj);

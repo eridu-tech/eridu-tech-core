@@ -1,4 +1,4 @@
-import { describe, expect, test, beforeEach, vi } from "vitest";
+import { describe, expect, test, beforeEach, vi } from "vite-plus/test";
 import { z } from "zod";
 
 import { contextToken } from "@/execution-context/contracts/_module-exports.js";
@@ -136,18 +136,13 @@ describe(
             });
 
             test("Should work with different types", () => {
-                const token =
-                    contextToken<Array<{ id: number; name: string }>>(
-                        "objects",
-                    );
+                const token = contextToken<Array<{ id: number; name: string }>>("objects");
                 context.put(token, [
                     { id: 1, name: "first" },
                     { id: 2, name: "second" },
                 ]);
 
-                expect(context.contains(token, (obj) => obj.id === 2)).toBe(
-                    true,
-                );
+                expect(context.contains(token, (obj) => obj.id === 2)).toBe(true);
             });
         });
 
@@ -241,9 +236,7 @@ describe(
 
             test("Should return the validated value when schema accepts the stored value", () => {
                 const token = contextToken<string>("name", {
-                    schema: z
-                        .string()
-                        .transform((value) => value.toUpperCase()),
+                    schema: z.string().transform((value) => value.toUpperCase()),
                 });
                 const storedContext = Context.copy([[token, "ada"]]);
 
@@ -295,9 +288,7 @@ describe(
                 });
                 const storedContext = Context.copy([[token, 1]]);
 
-                expect(() => storedContext.getOr(token, 100)).toThrow(
-                    ValidationError,
-                );
+                expect(() => storedContext.getOr(token, 100)).toThrow(ValidationError);
             });
         });
 
@@ -312,17 +303,13 @@ describe(
             test("Should throw NotFoundExecutionContextError when token does not exist", () => {
                 const token = contextToken<string>("nonexistent");
 
-                expect(() => context.getOrFail(token)).toThrow(
-                    NotFoundExecutionContextError,
-                );
+                expect(() => context.getOrFail(token)).toThrow(NotFoundExecutionContextError);
             });
 
             test("Should throw with the correct token id in the error", () => {
                 const token = contextToken<string>("myKey");
 
-                expect(() => context.getOrFail(token)).toThrow(
-                    NotFoundExecutionContextError,
-                );
+                expect(() => context.getOrFail(token)).toThrow(NotFoundExecutionContextError);
             });
 
             test("Should throw ValidationError when schema rejects the stored value", () => {
@@ -331,9 +318,7 @@ describe(
                 });
                 const storedContext = Context.copy([[token, 1]]);
 
-                expect(() => storedContext.getOrFail(token)).toThrow(
-                    ValidationError,
-                );
+                expect(() => storedContext.getOrFail(token)).toThrow(ValidationError);
             });
         });
 
@@ -412,9 +397,7 @@ describe(
 
             test("Should store the validated value", () => {
                 const token = contextToken<string>("name", {
-                    schema: z
-                        .string()
-                        .transform((value) => value.toUpperCase()),
+                    schema: z.string().transform((value) => value.toUpperCase()),
                 });
 
                 context.put(token, "ada");
@@ -1087,8 +1070,7 @@ describe(
 
             test("Should support complex workflows", () => {
                 const userCountToken = contextToken<number>("userCount");
-                const activeUsersToken =
-                    contextToken<Array<string>>("activeUsers");
+                const activeUsersToken = contextToken<Array<string>>("activeUsers");
                 const maxUsersToken = contextToken<number>("maxUsers");
 
                 context.put(maxUsersToken, 100);
@@ -1109,10 +1091,7 @@ describe(
                 );
 
                 expect(context.get(userCountToken)).toBe(2);
-                expect(context.get(activeUsersToken)).toEqual([
-                    "user1",
-                    "user2",
-                ]);
+                expect(context.get(activeUsersToken)).toEqual(["user1", "user2"]);
             });
         });
     },

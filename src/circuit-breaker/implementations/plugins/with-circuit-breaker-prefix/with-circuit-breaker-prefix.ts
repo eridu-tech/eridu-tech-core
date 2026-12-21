@@ -19,9 +19,7 @@ import type { PluginFn } from "@/middleware/contracts/_module-exports.js";
  * IMPORT_PATH: `"eridu-tech/circuit-breaker/plugins"`
  * @group Plugins
  */
-export function withCircuitBreakerPrefix(
-    prefix: string,
-): PluginFn<ICircuitBreakerAdapter> {
+export function withCircuitBreakerPrefix(prefix: string): PluginFn<ICircuitBreakerAdapter> {
     function withPrefix(key: string): string {
         return prefix + key;
     }

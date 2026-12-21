@@ -41,9 +41,7 @@ function validateSuccessThreshold(successThreshold: number): void {
  */
 function validateSize(size: number): void {
     if (!Number.isSafeInteger(size)) {
-        throw new TypeError(
-            `"CountBreakerSettings.size" should be an integer, got float instead`,
-        );
+        throw new TypeError(`"CountBreakerSettings.size" should be an integer, got float instead`);
     }
     if (size < 1) {
         throw new RangeError(
@@ -55,10 +53,7 @@ function validateSize(size: number): void {
 /**
  * @internal
  */
-function validateMinimumNumberOfCalls(
-    minimumNumberOfCalls: number,
-    size: number,
-): void {
+function validateMinimumNumberOfCalls(minimumNumberOfCalls: number, size: number): void {
     if (!Number.isSafeInteger(minimumNumberOfCalls)) {
         throw new TypeError(
             `"CountBreakerSettings.minimumNumberOfCalls" should be an integer, got float instead`,

@@ -1,4 +1,4 @@
-import { describe, expect, test } from "vitest";
+import { describe, expect, test } from "vite-plus/test";
 
 import { resolveParams } from "@/http-router/implementations/derivables/http-router/http-router/resolve-params.js";
 
@@ -7,9 +7,7 @@ describe(
     { tags: ["Memory", "Derivables", "Implementations", "HttpRouter"] },
     () => {
         test("Should map param indexes to the params stash", () => {
-            expect(
-                resolveParams({ id: 0, name: 2 }, ["3", "x", "Ada"]),
-            ).toEqual({
+            expect(resolveParams({ id: 0, name: 2 }, ["3", "x", "Ada"])).toEqual({
                 id: "3",
                 name: "Ada",
             });

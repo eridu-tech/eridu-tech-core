@@ -18,12 +18,19 @@ async function findModuleExportsFiles(dir: string): Promise<Array<string>> {
     return results;
 }
 
+type ConditionalExport = {
+    types?: string;
+    default?: string;
+};
+
 // These types are defined for clarity and type safety
 export type PackageExportsType = Partial<
     Record<
         string,
         {
-            import?: string;
+            types?: string;
+            import?: string | ConditionalExport;
+            require?: string | ConditionalExport;
         }
     >
 >;
@@ -46,9 +53,7 @@ async function main() {
 
         const moduleExportFiles = await findModuleExportsFiles(srcDir);
 
-        const pkg = JSON.parse(
-            await fs.readFile(pkgPath, "utf-8"),
-        ) as PackageType;
+        const pkg = JSON.parse(await fs.readFile(pkgPath, "utf-8")) as PackageType;
         const exportsField: PackageExportsType = pkg.exports || {};
 
         // Build a set of all export paths (relative to dist, without extension)
@@ -58,10 +63,12 @@ async function main() {
             if (entry === undefined) {
                 continue;
             }
-            if (entry.import === undefined) {
+            const importPath =
+                typeof entry.import === "string" ? entry.import : entry.import?.default;
+            if (importPath === undefined) {
                 continue;
             }
-            const rel = entry.import
+            const rel = importPath
                 .replace(/^\.\/dist\//, "")
                 .replace(/\.(js|d\.ts)$/, "")
                 .replace(/\\/g, "/");
@@ -71,10 +78,7 @@ async function main() {
         // For each _module-exports.ts, check if it's exported
         const missingFiles: Array<string> = [];
         for (const file of moduleExportFiles) {
-            const rel = path
-                .relative(srcDir, file)
-                .replace(/\\/g, "/")
-                .replace(/\.ts$/, "");
+            const rel = path.relative(srcDir, file).replace(/\\/g, "/").replace(/\.ts$/, "");
             if (exportedFiles.has(rel)) {
                 continue;
             }

@@ -2,19 +2,12 @@
  * @module HttpRouter
  */
 
-import {
-    callInvocable,
-    isInvocable,
-    UnexpectedError,
-} from "@/utilities/_module-exports.js";
+import { callInvocable, isInvocable, UnexpectedError } from "@/utilities/_module-exports.js";
 
 import type { ConditionalPick } from "type-fest";
 
 import type { DiToken, IContainer } from "@/di/contracts/_module-exports.js";
-import type {
-    HttpHandlerFn,
-    HttpHandler,
-} from "@/http-router/contracts/_module-exports.js";
+import type { HttpHandlerFn, HttpHandler } from "@/http-router/contracts/_module-exports.js";
 
 /**
  * Creates a binder that turns a controller method into an {@link HttpHandlerFn}.
@@ -38,10 +31,8 @@ export function bindHttpFactory(container: IContainer) {
     ): HttpHandlerFn => {
         return async (...args) => {
             const controller = container.resolveOrFail(token);
-            // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
-            const handler = controller[
-                method as unknown as keyof TInstance
-            ] as HttpHandler;
+            // oxlint-disable-next-line @typescript-eslint/no-unsafe-assignment
+            const handler = controller[method as unknown as keyof TInstance] as HttpHandler;
 
             if (!isInvocable(handler)) {
                 throw UnexpectedError.create(

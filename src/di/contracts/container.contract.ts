@@ -2,16 +2,16 @@
  * @module DI
  */
 
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
+// oxlint-disable-next-line @typescript-eslint/no-unused-vars
 import { ValidationDiError } from "@/di/contracts/container.errors.js";
 import {
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    // oxlint-disable-next-line @typescript-eslint/no-unused-vars
     use,
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    // oxlint-disable-next-line @typescript-eslint/no-unused-vars
     withPlugin,
 } from "@/middleware/implementations/_module-exports.js";
 
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
+// oxlint-disable-next-line @typescript-eslint/no-unused-vars
 import type { LateRegistrationDiError } from "@/di/contracts/container.errors.js";
 import type {
     EmptyObj,
@@ -74,10 +74,10 @@ export type Deps = Partial<Record<string, unknown>>;
  * IMPORT_PATH: `"eridu-tech/di/contracts"`
  * @group Contracts
  */
-export type ServiceFactoryFn<
-    TService = unknown,
-    TDeps extends Deps = Deps,
-> = InvocableFn<[deps: TDeps], TService>;
+export type ServiceFactoryFn<TService = unknown, TDeps extends Deps = Deps> = InvocableFn<
+    [deps: TDeps],
+    TService
+>;
 
 /**
  * Object-form service factory with an `invoke` method.
@@ -90,10 +90,10 @@ export type ServiceFactoryFn<
  * IMPORT_PATH: `"eridu-tech/di/contracts"`
  * @group Contracts
  */
-export type IServiceFactoryObject<
-    TService = unknown,
-    TDeps extends Deps = Deps,
-> = IInvocableObject<[deps: TDeps], TService>;
+export type IServiceFactoryObject<TService = unknown, TDeps extends Deps = Deps> = IInvocableObject<
+    [deps: TDeps],
+    TService
+>;
 
 /**
  * A service factory: a function ({@link ServiceFactoryFn}) or an object
@@ -108,7 +108,8 @@ export type IServiceFactoryObject<
  * @group Contracts
  */
 export type ServiceFactory<TService = unknown, TDeps extends Deps = Deps> =
-    ServiceFactoryFn<TService, TDeps> | IServiceFactoryObject<TService, TDeps>;
+    | ServiceFactoryFn<TService, TDeps>
+    | IServiceFactoryObject<TService, TDeps>;
 
 /**
  * Maps a dependency record to the tokens used to resolve each dependency.
@@ -135,9 +136,7 @@ export type ToTokenDeps<TDeps extends Deps = Deps> = {
  * IMPORT_PATH: `"eridu-tech/di/contracts"`
  * @group Contracts
  */
-export function optionalDiToken<TService>(
-    token: DiToken<TService>,
-): DiToken<TService | null> {
+export function optionalDiToken<TService>(token: DiToken<TService>): DiToken<TService | null> {
     return {
         ...token,
         optional: true,
@@ -221,10 +220,7 @@ export type ServiceLabel = {
  * IMPORT_PATH: `"eridu-tech/di/contracts"`
  * @group Contracts
  */
-export type ServiceEnhancer<TService = unknown> = InvocableFn<
-    [service: TService],
-    TService
->;
+export type ServiceEnhancer<TService = unknown> = InvocableFn<[service: TService], TService>;
 
 /**
  * Adds an optional `enhance` setting to a registration's settings.
@@ -255,10 +251,7 @@ export type EnhancerSetting<TService = unknown> = {
  * IMPORT_PATH: `"eridu-tech/di/contracts"`
  * @group Contracts
  */
-export type RegisterFactorySettingsBase<
-    TService = unknown,
-    TDeps extends Deps = Deps,
-> = {
+export type RegisterFactorySettingsBase<TService = unknown, TDeps extends Deps = Deps> = {
     /**
      * Tokens of the dependencies passed to the factory.
      */
@@ -290,10 +283,7 @@ export type RegisterFactorySettingsBase<
  * IMPORT_PATH: `"eridu-tech/di/contracts"`
  * @group Contracts
  */
-export type RegisterFactorySettings<
-    TService = unknown,
-    TDeps extends Deps = Deps,
-> = ServiceLabel &
+export type RegisterFactorySettings<TService = unknown, TDeps extends Deps = Deps> = ServiceLabel &
     ServiceListeners<TService> &
     RegisterFactorySettingsBase<TService, TDeps>;
 
@@ -369,9 +359,7 @@ export type IServiceRegister = {
      * @throws {ValidationDiError} When a validation error occurs; each
      * implementation decides what it validates.
      */
-    registerValue<TService>(
-        settings: RegisterValueSettings<TService>,
-    ): DiToken<TService>;
+    registerValue<TService>(settings: RegisterValueSettings<TService>): DiToken<TService>;
 
     /**
      * Creates an alias token: a new token with `label` that resolves the same
@@ -402,9 +390,7 @@ export type IServiceRegister = {
  * IMPORT_PATH: `"eridu-tech/di/contracts"`
  * @group Contracts
  */
-export type ProviderFactoryRegister = IServiceRegister &
-    IProviderRegister &
-    IContainerListeners;
+export type ProviderFactoryRegister = IServiceRegister & IProviderRegister & IContainerListeners;
 
 /**
  * Function-form service provider factory.
@@ -432,11 +418,10 @@ export type ProviderFactoryFn<TOutputDeps extends Deps = Deps> = InvocableFn<
  * IMPORT_PATH: `"eridu-tech/di/contracts"`
  * @group Contracts
  */
-export type IProviderFactoryObject<TOutputDeps extends Deps = Deps> =
-    IInvocableObject<
-        [register: ProviderFactoryRegister],
-        ToTokenDeps<TOutputDeps>
-    >;
+export type IProviderFactoryObject<TOutputDeps extends Deps = Deps> = IInvocableObject<
+    [register: ProviderFactoryRegister],
+    ToTokenDeps<TOutputDeps>
+>;
 
 /**
  * A service provider factory: a function ({@link ProviderFactoryFn})
@@ -448,7 +433,8 @@ export type IProviderFactoryObject<TOutputDeps extends Deps = Deps> =
  * @group Contracts
  */
 export type ProviderFactory<TOutputDeps extends Deps = Deps> =
-    ProviderFactoryFn<TOutputDeps> | IProviderFactoryObject<TOutputDeps>;
+    | ProviderFactoryFn<TOutputDeps>
+    | IProviderFactoryObject<TOutputDeps>;
 
 /**
  * Types a {@link ProviderFactory} and returns it unchanged.
@@ -538,10 +524,9 @@ export type OverrideFactorySettings<
  * IMPORT_PATH: `"eridu-tech/di/contracts"`
  * @group Contracts
  */
-export type OverrideValueSettings<TService = unknown> =
-    OverrideSettingsBase<TService> &
-        ServiceListeners<TService> &
-        RegisterValueSettingsBase<TService>;
+export type OverrideValueSettings<TService = unknown> = OverrideSettingsBase<TService> &
+    ServiceListeners<TService> &
+    RegisterValueSettingsBase<TService>;
 
 /**
  * Overrides existing registrations and forbids tokens, for tests.
@@ -639,10 +624,7 @@ export type IServiceResolver = {
      * @throws {ValidationDiError} When a validation error occurs; each
      * implementation decides what it validates.
      */
-    resolveOr<TService>(
-        token: DiToken<TService>,
-        defaultService: Lazyable<TService>,
-    ): TService;
+    resolveOr<TService>(token: DiToken<TService>, defaultService: Lazyable<TService>): TService;
 
     /**
      * Returns the service for `token`, throwing a

@@ -83,9 +83,7 @@ export class SemaphoreFactoryResolver<TAdapters extends string = string>
         }
     }
 
-    use(
-        adapterName: TAdapters | undefined = this.#settings.defaultAdapter,
-    ): ISemaphoreFactory {
+    use(adapterName: TAdapters | undefined = this.#settings.defaultAdapter): ISemaphoreFactory {
         if (adapterName === undefined) {
             throw DefaultAdapterNotDefinedError.create(
                 SemaphoreFactory.name,

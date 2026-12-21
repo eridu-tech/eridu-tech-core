@@ -5,7 +5,7 @@
 import type {
     ILockAdapter,
     ILockAdapterState,
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    // oxlint-disable-next-line @typescript-eslint/no-unused-vars
     ILockFactory,
 } from "@/lock/contracts/_module-exports.js";
 
@@ -16,11 +16,7 @@ import type {
  * @group Adapters
  */
 export class NoOpLockAdapter implements ILockAdapter {
-    acquire(
-        _key: string,
-        _lockId: string,
-        _ttl: Date | null,
-    ): Promise<boolean> {
+    acquire(_key: string, _lockId: string, _ttl: Date | null): Promise<boolean> {
         return Promise.resolve(true);
     }
 

@@ -106,9 +106,7 @@ declare module "ioredis" {
  * IMPORT_PATH: `"eridu-tech/circuit-breaker/redis-circuit-breaker-adapter"`
  * @group Adapters
  */
-export class RedisCircuitBreakerAdapter
-    implements ICircuitBreakerAdapter, IInitizable
-{
+export class RedisCircuitBreakerAdapter implements ICircuitBreakerAdapter, IInitizable {
     readonly #backoff: Required<BackoffSettingsEnum>;
 
     readonly #policy: Required<CircuitBreakerPolicySettingsEnum>;
@@ -132,8 +130,7 @@ export class RedisCircuitBreakerAdapter
         this.#database = database;
         this.#useShardingKey = useShardingKey;
         this.#backoff = resolveBackoffSettingsEnum(backoffPolicy);
-        this.#policy =
-            resolveCircuitBreakerPolicySettings(circuitBreakerPolicy);
+        this.#policy = resolveCircuitBreakerPolicySettings(circuitBreakerPolicy);
     }
 
     #shardingKey(key: string): string {
@@ -144,10 +141,7 @@ export class RedisCircuitBreakerAdapter
     }
 
     #initUpdateStateCommmand(): void {
-        if (
-            typeof this.#database.eridu_circuit_breaker_update_state ===
-            "function"
-        ) {
+        if (typeof this.#database.eridu_circuit_breaker_update_state === "function") {
             return;
         }
 
@@ -169,10 +163,7 @@ export class RedisCircuitBreakerAdapter
     }
 
     #initTrackFailureCommmand(): void {
-        if (
-            typeof this.#database.eridu_circuit_breaker_track_failure ===
-            "function"
-        ) {
+        if (typeof this.#database.eridu_circuit_breaker_track_failure === "function") {
             return;
         }
 
@@ -193,10 +184,7 @@ export class RedisCircuitBreakerAdapter
     }
 
     #initTrackSuccessCommmand(): void {
-        if (
-            typeof this.#database.eridu_circuit_breaker_track_success ===
-            "function"
-        ) {
+        if (typeof this.#database.eridu_circuit_breaker_track_success === "function") {
             return;
         }
 
@@ -235,9 +223,7 @@ export class RedisCircuitBreakerAdapter
         const value = await this.#database.eridu_circuit_breaker_update_state(
             this.#shardingKey(key),
             JSON.stringify(serializeBackoffSettingsEnum(this.#backoff)),
-            JSON.stringify(
-                serializeCircuitBreakerPolicySettingsEnum(this.#policy),
-            ),
+            JSON.stringify(serializeCircuitBreakerPolicySettingsEnum(this.#policy)),
             Date.now(),
         );
         return JSON.parse(value) as CircuitBreakerStateTransition;
@@ -256,9 +242,7 @@ export class RedisCircuitBreakerAdapter
         await this.#database.eridu_circuit_breaker_track_failure(
             this.#shardingKey(key),
             JSON.stringify(serializeBackoffSettingsEnum(this.#backoff)),
-            JSON.stringify(
-                serializeCircuitBreakerPolicySettingsEnum(this.#policy),
-            ),
+            JSON.stringify(serializeCircuitBreakerPolicySettingsEnum(this.#policy)),
             Date.now(),
         );
     }
@@ -267,9 +251,7 @@ export class RedisCircuitBreakerAdapter
         await this.#database.eridu_circuit_breaker_track_success(
             this.#shardingKey(key),
             JSON.stringify(serializeBackoffSettingsEnum(this.#backoff)),
-            JSON.stringify(
-                serializeCircuitBreakerPolicySettingsEnum(this.#policy),
-            ),
+            JSON.stringify(serializeCircuitBreakerPolicySettingsEnum(this.#policy)),
             Date.now(),
         );
     }
@@ -279,10 +261,6 @@ export class RedisCircuitBreakerAdapter
     }
 
     async removeByPrefix(prefix: string): Promise<void> {
-        await removeRedisKeysByPrefix(
-            this.#database,
-            prefix,
-            this.#useShardingKey,
-        );
+        await removeRedisKeysByPrefix(this.#database, prefix, this.#useShardingKey);
     }
 }

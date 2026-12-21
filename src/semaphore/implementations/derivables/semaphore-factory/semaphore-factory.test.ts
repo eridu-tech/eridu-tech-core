@@ -1,6 +1,6 @@
 import Sqlite from "better-sqlite3";
 import { Kysely, SqliteDialect } from "kysely";
-import { beforeEach, describe, expect, test, vi } from "vitest";
+import { beforeEach, describe, expect, test, vi } from "vite-plus/test";
 
 import { withPlugin } from "@/middleware/implementations/_module-exports.js";
 import {
@@ -91,9 +91,7 @@ describe(
                 lockProvider2.init();
                 const lock2 = lockProvider2.create(key, { ttl, limit });
 
-                const deserializeSemaphore2 = serde.deserialize<ISemaphore>(
-                    serde.serialize(lock2),
-                );
+                const deserializeSemaphore2 = serde.deserialize<ISemaphore>(serde.serialize(lock2));
                 const result = await deserializeSemaphore2.acquire();
 
                 expect(result).toBe(true);
@@ -122,9 +120,7 @@ describe(
                 lockProvider2.init();
                 const lock2 = lockProvider2.create(key, { ttl, limit });
 
-                const deserializeSemaphore2 = serde.deserialize<ISemaphore>(
-                    serde.serialize(lock2),
-                );
+                const deserializeSemaphore2 = serde.deserialize<ISemaphore>(serde.serialize(lock2));
                 const result = await deserializeSemaphore2.acquire();
 
                 expect(result).toBe(true);
@@ -148,17 +144,14 @@ describe(
                 });
                 const wrappedSemaphore = withPlugin(semaphore, createPlugin());
 
-                const deserializedSemaphore =
-                    suiteSerde.deserialize<ISemaphore>(
-                        suiteSerde.serialize(wrappedSemaphore),
-                    );
+                const deserializedSemaphore = suiteSerde.deserialize<ISemaphore>(
+                    suiteSerde.serialize(wrappedSemaphore),
+                );
 
                 expect(deserializedSemaphore.key).toBe(KEY);
                 expect(deserializedSemaphore.id).toBe(semaphore.id);
                 expect(deserializedSemaphore.limit).toBe(LIMIT);
-                expect(deserializedSemaphore.ttl?.toMilliseconds()).toBe(
-                    TTL.toMilliseconds(),
-                );
+                expect(deserializedSemaphore.ttl?.toMilliseconds()).toBe(TTL.toMilliseconds());
             });
             test("Should preserve a null ttl of a wrapped semaphore", () => {
                 const semaphore = suiteSemaphoreFactory.create(KEY, {
@@ -167,10 +160,9 @@ describe(
                 });
                 const wrappedSemaphore = withPlugin(semaphore, createPlugin());
 
-                const deserializedSemaphore =
-                    suiteSerde.deserialize<ISemaphore>(
-                        suiteSerde.serialize(wrappedSemaphore),
-                    );
+                const deserializedSemaphore = suiteSerde.deserialize<ISemaphore>(
+                    suiteSerde.serialize(wrappedSemaphore),
+                );
 
                 expect(deserializedSemaphore.key).toBe(KEY);
                 expect(deserializedSemaphore.id).toBe(semaphore.id);
@@ -185,19 +177,14 @@ describe(
 
                 await expect(wrappedSemaphore.acquire()).resolves.toBe(true);
 
-                const deserializedSemaphore =
-                    suiteSerde.deserialize<ISemaphore>(
-                        suiteSerde.serialize(wrappedSemaphore),
-                    );
+                const deserializedSemaphore = suiteSerde.deserialize<ISemaphore>(
+                    suiteSerde.serialize(wrappedSemaphore),
+                );
 
-                await expect(
-                    deserializedSemaphore.getState(),
-                ).resolves.toMatchObject({
+                await expect(deserializedSemaphore.getState()).resolves.toMatchObject({
                     type: SEMAPHORE_STATE.ACQUIRED,
                 });
-                await expect(deserializedSemaphore.release()).resolves.toBe(
-                    true,
-                );
+                await expect(deserializedSemaphore.release()).resolves.toBe(true);
             });
             test("Should preserve a wrapped semaphore when a custom serializationId is set", () => {
                 const customSemaphoreFactory = new SemaphoreFactory({
@@ -213,10 +200,9 @@ describe(
                 });
                 const wrappedSemaphore = withPlugin(semaphore, createPlugin());
 
-                const deserializedSemaphore =
-                    suiteSerde.deserialize<ISemaphore>(
-                        suiteSerde.serialize(wrappedSemaphore),
-                    );
+                const deserializedSemaphore = suiteSerde.deserialize<ISemaphore>(
+                    suiteSerde.serialize(wrappedSemaphore),
+                );
 
                 expect(deserializedSemaphore.key).toBe(KEY);
                 expect(deserializedSemaphore.id).toBe(semaphore.id);
@@ -230,17 +216,10 @@ describe(
                 const semaphoreFactory = new SemaphoreFactory({ adapter });
                 semaphoreFactory.init();
 
-                const promise = semaphoreFactory
-                    .create("a", { ttl: null, limit: 1 })
-                    .acquire();
+                const promise = semaphoreFactory.create("a", { ttl: null, limit: 1 }).acquire();
 
-                await expect(promise).rejects.toThrow(
-                    UnableToAcquireSemaphoreError,
-                );
-                await expect(promise).rejects.toHaveProperty(
-                    "cause",
-                    unexpectedError,
-                );
+                await expect(promise).rejects.toThrow(UnableToAcquireSemaphoreError);
+                await expect(promise).rejects.toHaveProperty("cause", unexpectedError);
             });
             test("Should reject with UnableToAcquireSemaphoreError when deserialized semaphore acquire fails", async () => {
                 const serde = new SuperJsonSerde();
@@ -254,19 +233,12 @@ describe(
                 semaphoreFactory.init();
 
                 const deserializedSemaphore = serde.deserialize<ISemaphore>(
-                    serde.serialize(
-                        semaphoreFactory.create("a", { ttl: null, limit: 1 }),
-                    ),
+                    serde.serialize(semaphoreFactory.create("a", { ttl: null, limit: 1 })),
                 );
                 const promise = deserializedSemaphore.acquire();
 
-                await expect(promise).rejects.toThrow(
-                    UnableToAcquireSemaphoreError,
-                );
-                await expect(promise).rejects.toHaveProperty(
-                    "cause",
-                    unexpectedError,
-                );
+                await expect(promise).rejects.toThrow(UnableToAcquireSemaphoreError);
+                await expect(promise).rejects.toHaveProperty("cause", unexpectedError);
             });
         });
     },

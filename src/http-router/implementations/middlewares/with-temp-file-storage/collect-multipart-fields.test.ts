@@ -3,7 +3,7 @@
  */
 
 import { MaxPartsExceededError } from "@remix-run/multipart-parser/future";
-import { beforeEach, describe, expect, test } from "vitest";
+import { beforeEach, describe, expect, test } from "vite-plus/test";
 
 import { MemoryFileStorageAdapter } from "@/file-storage/implementations/adapters/memory-file-storage-adapter/_module-exports.js";
 import { TempFileNotFoundHttpError } from "@/http-router/contracts/_module-exports.js";
@@ -83,9 +83,7 @@ describe(
         let map: Map<string, MemoryFile>;
         beforeEach(() => {
             map = new Map();
-            adapter = new ToTempFileStorageAdapter(
-                new MemoryFileStorageAdapter(map),
-            );
+            adapter = new ToTempFileStorageAdapter(new MemoryFileStorageAdapter(map));
         });
 
         test("Should return an empty array when the request has no parts", async () => {
@@ -150,9 +148,7 @@ describe(
                     headers: {
                         "content-type": `multipart/form-data; boundary=${BOUNDARY}`,
                     },
-                    body: createMultipartBody([
-                        createFilePart("upload", "hello.txt", "hello"),
-                    ]),
+                    body: createMultipartBody([createFilePart("upload", "hello.txt", "hello")]),
                 }),
                 adapter,
                 createFileId: createFileIdGenerator(),
@@ -175,9 +171,7 @@ describe(
                     headers: {
                         "content-type": `multipart/form-data; boundary=${BOUNDARY}`,
                     },
-                    body: createMultipartBody([
-                        createFilePart("upload", "hello.txt", "hello"),
-                    ]),
+                    body: createMultipartBody([createFilePart("upload", "hello.txt", "hello")]),
                 }),
                 adapter,
                 createFileId: createFileIdGenerator(),
@@ -185,9 +179,7 @@ describe(
 
             const stored = map.get("file-1_upload_hello.txt");
             expect(stored?.metadata.contentType).toBe("text/plain");
-            expect(Array.from(stored?.data ?? [])).toEqual([
-                104, 101, 108, 108, 111,
-            ]);
+            expect(Array.from(stored?.data ?? [])).toEqual([104, 101, 108, 108, 111]);
         });
 
         test("Should default a missing field name to a generated id", async () => {
@@ -213,9 +205,7 @@ describe(
                     headers: {
                         "content-type": `multipart/form-data; boundary=${BOUNDARY}`,
                     },
-                    body: createMultipartBody([
-                        createFilePart(undefined, "hello.txt", "hello"),
-                    ]),
+                    body: createMultipartBody([createFilePart(undefined, "hello.txt", "hello")]),
                 }),
                 adapter,
                 createFileId: createFileIdGenerator(),
@@ -235,13 +225,7 @@ describe(
                         "content-type": `multipart/form-data; boundary=${BOUNDARY}`,
                     },
                     body: createMultipartBody([
-                        createFilePart(
-                            "upload",
-                            "hello.txt",
-                            "hello",
-                            "text/plain",
-                            null,
-                        ),
+                        createFilePart("upload", "hello.txt", "hello", "text/plain", null),
                     ]),
                 }),
                 adapter,
@@ -294,10 +278,7 @@ describe(
                 createFileId: createFileIdGenerator(),
             });
 
-            expect([...map.keys()]).toEqual([
-                "file-1_first_a.txt",
-                "file-2_second_b.txt",
-            ]);
+            expect([...map.keys()]).toEqual(["file-1_first_a.txt", "file-2_second_b.txt"]);
         });
 
         test("Should throw TempFileNotFoundHttpError when the stored file is missing", async () => {
@@ -313,17 +294,13 @@ describe(
                     headers: {
                         "content-type": `multipart/form-data; boundary=${BOUNDARY}`,
                     },
-                    body: createMultipartBody([
-                        createFilePart("first", "a.txt", "a"),
-                    ]),
+                    body: createMultipartBody([createFilePart("first", "a.txt", "a")]),
                 }),
                 adapter: missingAdapter,
                 createFileId: createFileIdGenerator(),
             });
 
-            await expect(promise).rejects.toBeInstanceOf(
-                TempFileNotFoundHttpError,
-            );
+            await expect(promise).rejects.toBeInstanceOf(TempFileNotFoundHttpError);
         });
 
         test("Should pass the temp file id to the TempFileNotFoundHttpError", async () => {
@@ -339,9 +316,7 @@ describe(
                     headers: {
                         "content-type": `multipart/form-data; boundary=${BOUNDARY}`,
                     },
-                    body: createMultipartBody([
-                        createFilePart("first", "a.txt", "a"),
-                    ]),
+                    body: createMultipartBody([createFilePart("first", "a.txt", "a")]),
                 }),
                 adapter: missingAdapter,
                 createFileId: createFileIdGenerator(),

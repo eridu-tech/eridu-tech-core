@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, test, vi } from "vitest";
+import { beforeEach, describe, expect, test, vi } from "vite-plus/test";
 
 import { AlsExecutionContextAdapter } from "@/execution-context/implementations/adapters/als-execution-context-adapter/_module-exports.js";
 import { ExecutionContext } from "@/execution-context/implementations/derivables/_module-exports.js";
@@ -32,10 +32,7 @@ describe(
                     resetTime,
                 });
                 const log = new Log({ transport, executionContext });
-                const enhanced = withPlugin(
-                    adapter,
-                    withRateLimiterLogging(log),
-                );
+                const enhanced = withPlugin(adapter, withRateLimiterLogging(log));
 
                 await enhanced.getState("myKey");
 
@@ -64,10 +61,7 @@ describe(
                 const error = new Error("getState failed");
                 vi.spyOn(adapter, "getState").mockRejectedValueOnce(error);
                 const log = new Log({ transport, executionContext });
-                const enhanced = withPlugin(
-                    adapter,
-                    withRateLimiterLogging(log),
-                );
+                const enhanced = withPlugin(adapter, withRateLimiterLogging(log));
 
                 await expect(enhanced.getState("myKey")).rejects.toThrow(error);
 
@@ -95,28 +89,22 @@ describe(
                     attempt: 1,
                     resetTime,
                 });
-                const enhanced = withPlugin(
-                    adapter,
-                    withRateLimiterLogging(log),
-                );
+                const enhanced = withPlugin(adapter, withRateLimiterLogging(log));
 
                 await enhanced.getState("myKey");
 
-                expect(debugSpy).toHaveBeenCalledExactlyOnceWith(
-                    ["getState succeeded"],
-                    {
-                        group: "[RateLimiter]",
-                        metadata: {
-                            adapter: "NoOpRateLimiterAdapter",
-                            key: "myKey",
-                            state: {
-                                success: true,
-                                attempt: 1,
-                                resetTime,
-                            },
+                expect(debugSpy).toHaveBeenCalledExactlyOnceWith(["getState succeeded"], {
+                    group: "[RateLimiter]",
+                    metadata: {
+                        adapter: "NoOpRateLimiterAdapter",
+                        key: "myKey",
+                        state: {
+                            success: true,
+                            attempt: 1,
+                            resetTime,
                         },
                     },
-                );
+                });
             });
 
             test("Should log an error entry and rethrow when the call fails", async () => {
@@ -131,18 +119,12 @@ describe(
                 const errorSpy = vi.spyOn(log, "error");
                 const error = new Error("getState failed");
                 vi.spyOn(adapter, "getState").mockRejectedValueOnce(error);
-                const enhanced = withPlugin(
-                    adapter,
-                    withRateLimiterLogging(log),
-                );
+                const enhanced = withPlugin(adapter, withRateLimiterLogging(log));
 
                 await expect(enhanced.getState("myKey")).rejects.toThrow(error);
 
                 expect(debugSpy).not.toHaveBeenCalled();
-                expect(errorSpy).toHaveBeenCalledExactlyOnceWith(
-                    ["getState failed"],
-                    { error },
-                );
+                expect(errorSpy).toHaveBeenCalledExactlyOnceWith(["getState failed"], { error });
             });
         });
 
@@ -156,23 +138,17 @@ describe(
                     }),
                 });
                 const debugSpy = vi.spyOn(log, "debug");
-                const enhanced = withPlugin(
-                    adapter,
-                    withRateLimiterLogging(log),
-                );
+                const enhanced = withPlugin(adapter, withRateLimiterLogging(log));
 
                 await enhanced.reset("myKey");
 
-                expect(debugSpy).toHaveBeenCalledExactlyOnceWith(
-                    ["reset succeeded"],
-                    {
-                        group: "[RateLimiter]",
-                        metadata: {
-                            adapter: "NoOpRateLimiterAdapter",
-                            key: "myKey",
-                        },
+                expect(debugSpy).toHaveBeenCalledExactlyOnceWith(["reset succeeded"], {
+                    group: "[RateLimiter]",
+                    metadata: {
+                        adapter: "NoOpRateLimiterAdapter",
+                        key: "myKey",
                     },
-                );
+                });
             });
 
             test("Should log an error entry and rethrow when the call fails", async () => {
@@ -187,20 +163,14 @@ describe(
                 const errorSpy = vi.spyOn(log, "error");
                 const error = new Error("reset failed");
                 vi.spyOn(adapter, "reset").mockRejectedValueOnce(error);
-                const enhanced = withPlugin(
-                    adapter,
-                    withRateLimiterLogging(log),
-                );
+                const enhanced = withPlugin(adapter, withRateLimiterLogging(log));
 
                 await expect(enhanced.reset("myKey")).rejects.toThrow(error);
 
                 expect(debugSpy).not.toHaveBeenCalled();
-                expect(errorSpy).toHaveBeenCalledExactlyOnceWith(
-                    ["reset failed"],
-                    {
-                        error,
-                    },
-                );
+                expect(errorSpy).toHaveBeenCalledExactlyOnceWith(["reset failed"], {
+                    error,
+                });
             });
         });
 
@@ -220,29 +190,23 @@ describe(
                     attempt: 1,
                     resetTime,
                 });
-                const enhanced = withPlugin(
-                    adapter,
-                    withRateLimiterLogging(log),
-                );
+                const enhanced = withPlugin(adapter, withRateLimiterLogging(log));
 
                 await enhanced.updateState("myKey", 5);
 
-                expect(debugSpy).toHaveBeenCalledExactlyOnceWith(
-                    ["updateState succeeded"],
-                    {
-                        group: "[RateLimiter]",
-                        metadata: {
-                            adapter: "NoOpRateLimiterAdapter",
-                            key: "myKey",
-                            limit: 5,
-                            state: {
-                                success: true,
-                                attempt: 1,
-                                resetTime,
-                            },
+                expect(debugSpy).toHaveBeenCalledExactlyOnceWith(["updateState succeeded"], {
+                    group: "[RateLimiter]",
+                    metadata: {
+                        adapter: "NoOpRateLimiterAdapter",
+                        key: "myKey",
+                        limit: 5,
+                        state: {
+                            success: true,
+                            attempt: 1,
+                            resetTime,
                         },
                     },
-                );
+                });
             });
 
             test("Should log an error entry and rethrow when the call fails", async () => {
@@ -257,20 +221,12 @@ describe(
                 const errorSpy = vi.spyOn(log, "error");
                 const error = new Error("updateState failed");
                 vi.spyOn(adapter, "updateState").mockRejectedValueOnce(error);
-                const enhanced = withPlugin(
-                    adapter,
-                    withRateLimiterLogging(log),
-                );
+                const enhanced = withPlugin(adapter, withRateLimiterLogging(log));
 
-                await expect(enhanced.updateState("myKey", 5)).rejects.toThrow(
-                    error,
-                );
+                await expect(enhanced.updateState("myKey", 5)).rejects.toThrow(error);
 
                 expect(debugSpy).not.toHaveBeenCalled();
-                expect(errorSpy).toHaveBeenCalledExactlyOnceWith(
-                    ["updateState failed"],
-                    { error },
-                );
+                expect(errorSpy).toHaveBeenCalledExactlyOnceWith(["updateState failed"], { error });
             });
         });
     },

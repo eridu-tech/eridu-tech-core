@@ -61,9 +61,7 @@ export type MemoryRateLimiterAdapterSettings = {
  * IMPORT_PATH: `"eridu-tech/rate-limiter/memory-rate-limiter-adapter"`
  * @group Adapters
  */
-export class MemoryRateLimiterAdapter
-    implements IRateLimiterAdapter, IDeinitizable, IPrunable
-{
+export class MemoryRateLimiterAdapter implements IRateLimiterAdapter, IDeinitizable, IPrunable {
     readonly #rateLimiterStorage: RateLimiterStorage<any>;
     readonly #rateLimiterStateManager: RateLimiterStateManager<any>;
 
@@ -100,12 +98,9 @@ export class MemoryRateLimiterAdapter
         const backoff = MemoryRateLimiterAdapter.#selectBackoff(
             resolveBackoffSettingsEnum(backoffPolicy),
         );
-        const limiter =
-            MemoryRateLimiterAdapter.#selectLimiter(rateLimiterPolicy);
+        const limiter = MemoryRateLimiterAdapter.#selectLimiter(rateLimiterPolicy);
 
-        const internalRateLimiterPolicy = new InternalRateLimiterPolicy(
-            limiter,
-        );
+        const internalRateLimiterPolicy = new InternalRateLimiterPolicy(limiter);
 
         this.#rateLimiterStorage = new RateLimiterStorage({
             rateLimiterPolicy: internalRateLimiterPolicy,
@@ -140,10 +135,7 @@ export class MemoryRateLimiterAdapter
     updateState(key: string, limit: number): Promise<IRateLimiterAdapterState> {
         const currentDate = new Date();
         const track = this.#rateLimiterStateManager.track(currentDate);
-        const updateState = this.#rateLimiterStateManager.updateState(
-            limit,
-            currentDate,
-        );
+        const updateState = this.#rateLimiterStateManager.updateState(limit, currentDate);
         const state = this.#rateLimiterStorage.update({
             key,
             update: (prevState) => {

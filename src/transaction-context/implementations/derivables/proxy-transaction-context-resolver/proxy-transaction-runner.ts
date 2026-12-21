@@ -19,25 +19,18 @@ export class ProxyTransactionRunner<
     readonly #adapterName: TAdapters | undefined;
 
     constructor(
-        settings: Pick<
-            Required<ProxyTransactionContextResolverSettings<TAdapters>>,
-            "get"
-        >,
+        settings: Pick<Required<ProxyTransactionContextResolverSettings<TAdapters>>, "get">,
         adapterName: TAdapters | undefined,
     ) {
         this.#settings = settings;
         this.#adapterName = adapterName;
     }
 
-    run<TValue = void>(
-        settings: TransactionRunSettings<TValue>,
-    ): Promise<TValue> {
+    run<TValue = void>(settings: TransactionRunSettings<TValue>): Promise<TValue> {
         return this.#getRunner().run(settings);
     }
 
-    runStream<TValue>(
-        settings: TransactionStreamSettings<TValue>,
-    ): ReadableStream<TValue> {
+    runStream<TValue>(settings: TransactionStreamSettings<TValue>): ReadableStream<TValue> {
         return this.#getRunner().runStream(settings);
     }
 

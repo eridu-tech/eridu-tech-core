@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vite-plus/test";
 
 import { serializeCookieRemoval } from "@/http-router/implementations/derivables/http-router/http-res/serialize-cookie-removal.js";
 
@@ -16,9 +16,7 @@ describe(
         });
 
         test("Should serialize a cookie that expired in the past", () => {
-            const expires = new Date(
-                Date.now() - 1825 * 24 * 60 * 60 * 1000,
-            ).toUTCString();
+            const expires = new Date(Date.now() - 1825 * 24 * 60 * 60 * 1000).toUTCString();
 
             expect(serializeCookieRemoval("session")).toBe(
                 `session=; Expires=${expires}; Max-Age=0; SameSite=Lax`,
@@ -26,9 +24,7 @@ describe(
         });
 
         test("Should serialize the provided scope", () => {
-            const expires = new Date(
-                Date.now() - 1825 * 24 * 60 * 60 * 1000,
-            ).toUTCString();
+            const expires = new Date(Date.now() - 1825 * 24 * 60 * 60 * 1000).toUTCString();
 
             expect(
                 serializeCookieRemoval("session", {

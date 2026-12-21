@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, test, vi } from "vitest";
+import { beforeEach, describe, expect, test, vi } from "vite-plus/test";
 
 import { EagerContainerAdapter } from "@/di/implementations/adapters/eager-container-adapter/_module-exports.js";
 import { Container } from "@/di/implementations/derivables/_module-exports.js";
@@ -11,10 +11,7 @@ import {
 } from "@/http-router/implementations/derivables/http-router/http-router/_module.js";
 import { ProxyHttpRouter } from "@/http-router/implementations/derivables/proxy-http-router/proxy-http-router.js";
 
-import type {
-    HttpMiddleware,
-    IHttpEndpoint,
-} from "@/http-router/contracts/_module-exports.js";
+import type { HttpMiddleware, IHttpEndpoint } from "@/http-router/contracts/_module-exports.js";
 
 const MIDDLEWARE: HttpMiddleware = async ({ next }) => {
     return await next();
@@ -213,9 +210,7 @@ describe(
 
             proxy.endpoint(ENDPOINT);
 
-            const response = await proxy.fetch(
-                new Request("https://example.com/hello"),
-            );
+            const response = await proxy.fetch(new Request("https://example.com/hello"));
 
             expect(response.status).toBe(200);
             expect(await response.text()).toBe("hello");

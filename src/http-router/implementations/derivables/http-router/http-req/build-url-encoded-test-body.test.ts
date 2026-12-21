@@ -1,4 +1,4 @@
-import { describe, expect, test } from "vitest";
+import { describe, expect, test } from "vite-plus/test";
 
 import { buildUrlEncodedTestBody } from "@/http-router/implementations/derivables/http-router/http-req/build-url-encoded-test-body.js";
 
@@ -14,9 +14,7 @@ describe(
                 data: {},
             });
 
-            expect(headers.get("content-type")).toBe(
-                "application/x-www-form-urlencoded",
-            );
+            expect(headers.get("content-type")).toBe("application/x-www-form-urlencoded");
         });
 
         test("Should serialize the fields", () => {
@@ -67,9 +65,7 @@ describe(
                 data: {},
             });
 
-            expect(headers.get("content-type")).toBe(
-                "application/x-www-form-urlencoded",
-            );
+            expect(headers.get("content-type")).toBe("application/x-www-form-urlencoded");
         });
     },
 );

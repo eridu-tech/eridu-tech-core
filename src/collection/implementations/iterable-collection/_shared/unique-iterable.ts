@@ -4,10 +4,7 @@
 
 import { resolveInvocable } from "@/utilities/_module-exports.js";
 
-import type {
-    ICollection,
-    Map,
-} from "@/collection/contracts/_module-exports.js";
+import type { ICollection, Map } from "@/collection/contracts/_module-exports.js";
 
 /**
  * @internal
@@ -18,8 +15,7 @@ export class UniqueIterable<TInput, TOutput> implements Iterable<TInput> {
 
     constructor(
         collection: ICollection<TInput>,
-        callback: Map<TInput, ICollection<TInput>, TOutput> = (item) =>
-            item as unknown as TOutput,
+        callback: Map<TInput, ICollection<TInput>, TOutput> = (item) => item as unknown as TOutput,
     ) {
         this.#collection = collection;
         this.#callback = callback;
@@ -29,11 +25,7 @@ export class UniqueIterable<TInput, TOutput> implements Iterable<TInput> {
         const set = new Set<TOutput>([]);
 
         for (const [index, item] of this.#collection.entries()) {
-            const item_ = resolveInvocable(this.#callback)(
-                item,
-                index,
-                this.#collection,
-            );
+            const item_ = resolveInvocable(this.#callback)(item, index, this.#collection);
             if (!set.has(item_)) {
                 yield item;
             }

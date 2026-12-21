@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, test, vi } from "vitest";
+import { beforeEach, describe, expect, test, vi } from "vite-plus/test";
 
 import { enhanceFactory } from "@/middleware/implementations/enhance-factory/enhance-factory.js";
 import { useFactory } from "@/middleware/implementations/use-factory/_module.js";
@@ -25,10 +25,7 @@ describe(
             test("Should prefix the key", async () => {
                 const spy = vi.spyOn(adapter, "getState");
 
-                const enhanced = withPlugin(
-                    adapter,
-                    withRateLimiterPrefix(prefix),
-                );
+                const enhanced = withPlugin(adapter, withRateLimiterPrefix(prefix));
 
                 await enhanced.getState("myKey");
 
@@ -41,10 +38,7 @@ describe(
             test("Should prefix the key", async () => {
                 const spy = vi.spyOn(adapter, "reset");
 
-                const enhanced = withPlugin(
-                    adapter,
-                    withRateLimiterPrefix(prefix),
-                );
+                const enhanced = withPlugin(adapter, withRateLimiterPrefix(prefix));
 
                 await enhanced.reset("myKey");
 
@@ -57,10 +51,7 @@ describe(
             test("Should prefix the key", async () => {
                 const spy = vi.spyOn(adapter, "updateState");
 
-                const enhanced = withPlugin(
-                    adapter,
-                    withRateLimiterPrefix(prefix),
-                );
+                const enhanced = withPlugin(adapter, withRateLimiterPrefix(prefix));
 
                 await enhanced.updateState("myKey", 10);
 

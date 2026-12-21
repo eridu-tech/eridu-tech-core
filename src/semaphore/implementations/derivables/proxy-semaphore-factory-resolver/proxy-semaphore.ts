@@ -4,10 +4,7 @@
 
 import { SEMAPHORE_CLASS_TAG } from "@/semaphore/implementations/derivables/semaphore-factory/semaphore.js";
 import { TimeSpan } from "@/time-span/implementations/_module-exports.js";
-import {
-    isInternalSerdeIdentifiable,
-    UnexpectedError,
-} from "@/utilities/_module-exports.js";
+import { isInternalSerdeIdentifiable, UnexpectedError } from "@/utilities/_module-exports.js";
 
 import type {
     ISemaphore,
@@ -21,24 +18,16 @@ import type { AsyncLazy } from "@/utilities/_module-exports.js";
 /**
  * @internal
  */
-export class ProxySemaphore<
-    TAdapters extends string = string,
-> implements ISemaphore {
+export class ProxySemaphore<TAdapters extends string = string> implements ISemaphore {
     #semaphore: ISemaphore | null = null;
 
-    readonly #settings: Pick<
-        Required<ProxySemaphoreFactoryResolverSettings<TAdapters>>,
-        "get"
-    >;
+    readonly #settings: Pick<Required<ProxySemaphoreFactoryResolverSettings<TAdapters>>, "get">;
     readonly #adapterName: TAdapters | undefined;
     readonly #resourceKey: string;
     readonly #createSettings: Required<SemaphoreFactoryCreateSettings>;
 
     constructor(
-        settings: Pick<
-            Required<ProxySemaphoreFactoryResolverSettings<TAdapters>>,
-            "get"
-        >,
+        settings: Pick<Required<ProxySemaphoreFactoryResolverSettings<TAdapters>>, "get">,
         adapterName: TAdapters | undefined,
         resourceKey: string,
         createSettings: Required<SemaphoreFactoryCreateSettings>,
@@ -101,9 +90,7 @@ export class ProxySemaphore<
         return this.#getSemaphore().getState();
     }
 
-    async runOrFail<TValue = void>(
-        asyncInvocable: AsyncLazy<TValue>,
-    ): Promise<TValue> {
+    async runOrFail<TValue = void>(asyncInvocable: AsyncLazy<TValue>): Promise<TValue> {
         return this.#getSemaphore().runOrFail(asyncInvocable);
     }
 

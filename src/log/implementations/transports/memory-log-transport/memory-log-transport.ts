@@ -4,10 +4,7 @@
 
 import type { ReadonlyDeep } from "type-fest";
 
-import type {
-    ILogTransport,
-    LogData,
-} from "@/log/contracts/_module-exports.js";
+import type { ILogTransport, LogData } from "@/log/contracts/_module-exports.js";
 
 /**
  * Stores every entry in memory.

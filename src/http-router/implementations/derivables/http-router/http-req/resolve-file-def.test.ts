@@ -1,4 +1,4 @@
-import { describe, expect, test } from "vitest";
+import { describe, expect, test } from "vite-plus/test";
 
 import { resolveFileDef } from "@/http-router/implementations/derivables/http-router/http-req/resolve-file-def.js";
 import { callInvocable } from "@/utilities/_module-exports.js";
@@ -22,9 +22,7 @@ describe(
         test("Should validate with the converted definition", () => {
             const fileDef = resolveFileDef({});
 
-            expect(callInvocable(fileDef, null)).toBe(
-                "A required file is missing.",
-            );
+            expect(callInvocable(fileDef, null)).toBe("A required file is missing.");
         });
     },
 );

@@ -8,14 +8,10 @@ import type { AsyncIterableValue } from "@/utilities/_module-exports.js";
 /**
  * @internal
  */
-export class AsyncSplitIterable<TInput> implements AsyncIterable<
-    IAsyncCollection<TInput>
-> {
+export class AsyncSplitIterable<TInput> implements AsyncIterable<IAsyncCollection<TInput>> {
     #collection: IAsyncCollection<TInput>;
     #chunkAmount: number;
-    #makeCollection: <TInput_>(
-        iterable: AsyncIterableValue<TInput_>,
-    ) => IAsyncCollection<TInput_>;
+    #makeCollection: <TInput_>(iterable: AsyncIterableValue<TInput_>) => IAsyncCollection<TInput_>;
 
     constructor(
         collection: IAsyncCollection<TInput>,

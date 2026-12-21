@@ -1,4 +1,4 @@
-import { describe, expect, test, vi } from "vitest";
+import { describe, expect, test, vi } from "vite-plus/test";
 
 import {
     ItemNotFoundCollectionError,
@@ -17,19 +17,10 @@ describe(
                     collection = new AsyncIterableCollection(arr),
                     predicateFn = (item: string): boolean => item === "a",
                     newCollection = collection.filter(predicateFn);
-                expect(await newCollection.toArray()).toEqual(
-                    arr.filter(predicateFn),
-                );
+                expect(await newCollection.toArray()).toEqual(arr.filter(predicateFn));
             });
             test("Should input correct indexes to predicate function", async () => {
-                const collection = new AsyncIterableCollection([
-                        "a",
-                        "bc",
-                        "c",
-                        "a",
-                        "d",
-                        "a",
-                    ]),
+                const collection = new AsyncIterableCollection(["a", "bc", "c", "a", "d", "a"]),
                     indexes: Array<number> = [],
                     predicateFn = (item: string, index: number): boolean => {
                         indexes.push(index);
@@ -45,9 +36,7 @@ describe(
                     newCollection = collection.filter(async (item) =>
                         Promise.resolve(predicateFn(item)),
                     );
-                expect(await newCollection.toArray()).toEqual(
-                    arr.filter(predicateFn),
-                );
+                expect(await newCollection.toArray()).toEqual(arr.filter(predicateFn));
             });
         });
         describe("method: reject", () => {
@@ -61,14 +50,7 @@ describe(
                 );
             });
             test("Should input correct indexes to predicate function", async () => {
-                const collection = new AsyncIterableCollection([
-                        "a",
-                        "bc",
-                        "c",
-                        "a",
-                        "d",
-                        "a",
-                    ]),
+                const collection = new AsyncIterableCollection(["a", "bc", "c", "a", "d", "a"]),
                     indexes: Array<number> = [],
                     predicateFn = (item: string, index: number): boolean => {
                         indexes.push(index);
@@ -95,9 +77,7 @@ describe(
                     collection = new AsyncIterableCollection(arr),
                     mapFunction = (item: number): number => item ** 2,
                     newCollection = collection.map(mapFunction);
-                expect(await newCollection.toArray()).toEqual(
-                    arr.map(mapFunction),
-                );
+                expect(await newCollection.toArray()).toEqual(arr.map(mapFunction));
             });
             test("Should input correct indexes to map function", async () => {
                 const collection = new AsyncIterableCollection([2, 3, 4, 5]),
@@ -116,9 +96,7 @@ describe(
                     newCollection = collection.map(async (item) =>
                         Promise.resolve(mapFunction(item)),
                     );
-                expect(await newCollection.toArray()).toEqual(
-                    arr.map(mapFunction),
-                );
+                expect(await newCollection.toArray()).toEqual(arr.map(mapFunction));
             });
         });
         describe("method: reduce", () => {
@@ -153,9 +131,7 @@ describe(
             });
             test("Should throw TypeError when given an empty array without initial value", async () => {
                 const collection = new AsyncIterableCollection<string>([]);
-                await expect(
-                    collection.reduce((a, b) => a + b),
-                ).rejects.toThrow(TypeError);
+                await expect(collection.reduce((a, b) => a + b)).rejects.toThrow(TypeError);
             });
             test("Should return the same value when called more than 1 times", async () => {
                 const arr = ["a", "b", "c", "d"],
@@ -209,17 +185,8 @@ describe(
         });
         describe("method: flatMap", () => {
             test("Should apply flatmap when given an Iterable", async () => {
-                const collection = new AsyncIterableCollection([
-                        "a",
-                        "ab",
-                        "b",
-                        "ba",
-                    ]),
-                    newCollection = collection.flatMap((item, index) => [
-                        index,
-                        item,
-                        item.length,
-                    ]);
+                const collection = new AsyncIterableCollection(["a", "ab", "b", "ba"]),
+                    newCollection = collection.flatMap((item, index) => [index, item, item.length]);
                 expect(await newCollection.toArray()).toEqual([
                     0,
                     "a",
@@ -245,11 +212,7 @@ describe(
                     },
                 };
                 const collection = new AsyncIterableCollection(asyncIterable),
-                    newCollection = collection.flatMap((item, index) => [
-                        index,
-                        item,
-                        item.length,
-                    ]);
+                    newCollection = collection.flatMap((item, index) => [index, item, item.length]);
                 expect(await newCollection.toArray()).toEqual([
                     0,
                     "a",
@@ -266,17 +229,9 @@ describe(
                 ]);
             });
             test("Should input correct indexes to map function", async () => {
-                const collection = new AsyncIterableCollection([
-                        "a",
-                        "ab",
-                        "b",
-                        "ba",
-                    ]),
+                const collection = new AsyncIterableCollection(["a", "ab", "b", "ba"]),
                     indexes: Array<number> = [],
-                    mapFunction = (
-                        item: string,
-                        index: number,
-                    ): [number, string, number] => {
+                    mapFunction = (item: string, index: number): [number, string, number] => {
                         indexes.push(index);
                         return [index, item, item.length];
                     };
@@ -284,12 +239,7 @@ describe(
                 expect(indexes).toEqual([0, 1, 2, 3]);
             });
             test("Should work with async flatMap function", async () => {
-                const collection = new AsyncIterableCollection([
-                        "a",
-                        "ab",
-                        "b",
-                        "ba",
-                    ]),
+                const collection = new AsyncIterableCollection(["a", "ab", "b", "ba"]),
                     newCollection = collection.flatMap(async (item, index) =>
                         Promise.resolve([index, item, item.length]),
                     );
@@ -323,14 +273,7 @@ describe(
                         (item) => item.length >= 2,
                         (item) => item.slice(0, -1),
                     );
-                expect(await newCollection.toArray()).toEqual([
-                    "a",
-                    "a",
-                    "b",
-                    "bb",
-                    "c",
-                    "ccc",
-                ]);
+                expect(await newCollection.toArray()).toEqual(["a", "a", "b", "bb", "c", "ccc"]);
             });
             test("Should input correct indexes to predicate function", async () => {
                 const collection = new AsyncIterableCollection([
@@ -388,59 +331,29 @@ describe(
 
                         async (item) => Promise.resolve(item.slice(0, -1)),
                     );
-                expect(await newCollection.toArray()).toEqual([
-                    "a",
-                    "a",
-                    "b",
-                    "bb",
-                    "c",
-                    "ccc",
-                ]);
+                expect(await newCollection.toArray()).toEqual(["a", "a", "b", "bb", "c", "ccc"]);
             });
         });
         describe("method: set", () => {
             test("Should update item when index is in range", async () => {
-                const collection = new AsyncIterableCollection([
-                    "a",
-                    "b",
-                    "c",
-                    "d",
-                ]).set(0, "ab");
-                expect(await collection.toArray()).toEqual([
-                    "ab",
-                    "b",
-                    "c",
-                    "d",
-                ]);
+                const collection = new AsyncIterableCollection(["a", "b", "c", "d"]).set(0, "ab");
+                expect(await collection.toArray()).toEqual(["ab", "b", "c", "d"]);
             });
             test("Should update item when index is in range using function", async () => {
-                const collection = new AsyncIterableCollection([
-                    "a",
-                    "b",
-                    "c",
-                    "d",
-                ]).set(0, (prevValue) => `${prevValue}ab`);
-                expect(await collection.toArray()).toEqual([
-                    "aab",
-                    "b",
-                    "c",
-                    "d",
-                ]);
+                const collection = new AsyncIterableCollection(["a", "b", "c", "d"]).set(
+                    0,
+                    (prevValue) => `${prevValue}ab`,
+                );
+                expect(await collection.toArray()).toEqual(["aab", "b", "c", "d"]);
             });
             test("Should not change collection when index is less than -1", async () => {
                 const array = ["a", "b", "c", "d"];
-                const collection = new AsyncIterableCollection(array).set(
-                    -1,
-                    "ab",
-                );
+                const collection = new AsyncIterableCollection(array).set(-1, "ab");
                 expect(await collection.toArray()).toEqual(array);
             });
             test("Should not change collection when index greater than or equal to size of the collection", async () => {
                 const array = ["a", "b", "c", "d"];
-                const collection = new AsyncIterableCollection(array).set(
-                    4,
-                    "ab",
-                );
+                const collection = new AsyncIterableCollection(array).set(4, "ab");
                 expect(await collection.toArray()).toEqual(array);
             });
         });
@@ -477,9 +390,7 @@ describe(
             });
             test("Should resolve default value when it is an async function and index is out of range", async () => {
                 const collection = new AsyncIterableCollection([1, 2, 3]);
-                expect(
-                    await collection.getOr(3, () => Promise.resolve(4)),
-                ).toBe(4);
+                expect(await collection.getOr(3, () => Promise.resolve(4))).toBe(4);
             });
             test("Should not resolve default value when index is in range", async () => {
                 const collection = new AsyncIterableCollection([1, 2, 3]);
@@ -491,15 +402,11 @@ describe(
         describe("method: getOrFail", () => {
             test("Should return null when index less than 0", async () => {
                 const collection = new AsyncIterableCollection([1, 2, 3]);
-                await expect(collection.getOrFail(-1)).rejects.toThrow(
-                    ItemNotFoundCollectionError,
-                );
+                await expect(collection.getOrFail(-1)).rejects.toThrow(ItemNotFoundCollectionError);
             });
             test("Should return null when index greater than or equal to size of the collection", async () => {
                 const collection = new AsyncIterableCollection([1, 2, 3]);
-                await expect(collection.getOrFail(3)).rejects.toThrow(
-                    ItemNotFoundCollectionError,
-                );
+                await expect(collection.getOrFail(3)).rejects.toThrow(ItemNotFoundCollectionError);
             });
             test("Should return item when index is in range", async () => {
                 const collection = new AsyncIterableCollection([1, 2, 3]);
@@ -547,14 +454,10 @@ describe(
                 const arr = ["a", "b", "c", "d", "e", "f", "g", "h"],
                     collection = new AsyncIterableCollection(arr),
                     newCollection = collection.page(-2, 2);
-                expect(await newCollection.toArray()).toEqual(
-                    arr.slice(-4, -2),
-                );
+                expect(await newCollection.toArray()).toEqual(arr.slice(-4, -2));
             });
             test("Should return the 4:nth, 5:nth, 6:nth items when page is 2 and pageSize 3", async () => {
-                const collection = new AsyncIterableCollection([
-                    1, 2, 3, 4, 5, 6, 7, 8, 9,
-                ]);
+                const collection = new AsyncIterableCollection([1, 2, 3, 4, 5, 6, 7, 8, 9]);
                 const page = collection.page(2, 3);
                 expect(await page.toArray()).toEqual([4, 5, 6]);
             });
@@ -565,13 +468,7 @@ describe(
                 expect(await collection.sum()).toBe(10);
             });
             test("Should throw TypeError when containg a none number item", async () => {
-                const collection = new AsyncIterableCollection([
-                    1,
-                    2,
-                    3,
-                    4,
-                    "a",
-                ]);
+                const collection = new AsyncIterableCollection([1, 2, 3, 4, "a"]);
                 await expect(collection.sum()).rejects.toThrow(TypeError);
             });
             test("Should return the same value when called more than 1 times", async () => {
@@ -591,13 +488,7 @@ describe(
                 expect(await collection.average()).toBe(2.5);
             });
             test("Should throw TypeError when containg a none number item", async () => {
-                const collection = new AsyncIterableCollection([
-                    1,
-                    2,
-                    3,
-                    4,
-                    "a",
-                ]);
+                const collection = new AsyncIterableCollection([1, 2, 3, 4, "a"]);
                 await expect(collection.average()).rejects.toThrow(TypeError);
             });
             test("Should return the same value when called more than 1 times", async () => {
@@ -621,13 +512,7 @@ describe(
                 expect(await collection.median()).toBe(3);
             });
             test("Should throw TypeError when containg a none number item", async () => {
-                const collection = new AsyncIterableCollection([
-                    1,
-                    2,
-                    3,
-                    4,
-                    "a",
-                ]);
+                const collection = new AsyncIterableCollection([1, 2, 3, 4, "a"]);
                 await expect(collection.median()).rejects.toThrow(TypeError);
             });
             test("Should return the same value when called more than 1 times", async () => {
@@ -643,26 +528,15 @@ describe(
         });
         describe("method: min", () => {
             test("Should return the smallest number", async () => {
-                const collection = new AsyncIterableCollection([
-                    2, 1, 3, -2, 4,
-                ]);
+                const collection = new AsyncIterableCollection([2, 1, 3, -2, 4]);
                 expect(await collection.min()).toBe(-2);
             });
             test("Should throw TypeError when containg a none number item", async () => {
-                const collection = new AsyncIterableCollection([
-                    2,
-                    1,
-                    3,
-                    -2,
-                    4,
-                    "-4",
-                ]);
+                const collection = new AsyncIterableCollection([2, 1, 3, -2, 4, "-4"]);
                 await expect(collection.min()).rejects.toThrow(TypeError);
             });
             test("Should return the same value when called more than 1 times", async () => {
-                const collection = new AsyncIterableCollection([
-                    2, 1, 3, -2, 4,
-                ]);
+                const collection = new AsyncIterableCollection([2, 1, 3, -2, 4]);
                 expect(await collection.min()).toBe(-2);
                 expect(await collection.min()).toBe(-2);
             });
@@ -674,26 +548,15 @@ describe(
         });
         describe("method: max", () => {
             test("Should return the largest number", async () => {
-                const collection = new AsyncIterableCollection([
-                    2, 1, 3, -2, 4,
-                ]);
+                const collection = new AsyncIterableCollection([2, 1, 3, -2, 4]);
                 expect(await collection.max()).toBe(4);
             });
             test("Should throw TypeError when containg a none number item", async () => {
-                const collection = new AsyncIterableCollection([
-                    2,
-                    1,
-                    3,
-                    -2,
-                    4,
-                    "-4",
-                ]);
+                const collection = new AsyncIterableCollection([2, 1, 3, -2, 4, "-4"]);
                 await expect(collection.max()).rejects.toThrow(TypeError);
             });
             test("Should return the same value when called more than 1 times", async () => {
-                const collection = new AsyncIterableCollection([
-                    2, 1, 3, -2, 4,
-                ]);
+                const collection = new AsyncIterableCollection([2, 1, 3, -2, 4]);
                 expect(await collection.max()).toBe(4);
                 expect(await collection.max()).toBe(4);
             });
@@ -705,25 +568,11 @@ describe(
         });
         describe("method: percentage", () => {
             test(`Should return 50 when filtering "a" of ["a", "b", "a", "c"]`, async () => {
-                const collection = new AsyncIterableCollection([
-                    "a",
-                    "b",
-                    "a",
-                    "b",
-                ]);
-                expect(
-                    await collection.percentage((item) => item === "a"),
-                ).toBe(50);
+                const collection = new AsyncIterableCollection(["a", "b", "a", "b"]);
+                expect(await collection.percentage((item) => item === "a")).toBe(50);
             });
             test("Should input correct indexes to predicate function", async () => {
-                const collection = new AsyncIterableCollection([
-                        "a",
-                        "bc",
-                        "c",
-                        "a",
-                        "d",
-                        "a",
-                    ]),
+                const collection = new AsyncIterableCollection(["a", "bc", "c", "a", "d", "a"]),
                     indexes: Array<number> = [],
                     predicateFn = (item: string, index: number): boolean => {
                         indexes.push(index);
@@ -733,30 +582,14 @@ describe(
                 expect(indexes).toEqual([0, 1, 2, 3, 4, 5]);
             });
             test("Should return the same value when called more than 1 times", async () => {
-                const collection = new AsyncIterableCollection([
-                    "a",
-                    "b",
-                    "a",
-                    "b",
-                ]);
-                expect(
-                    await collection.percentage((item) => item === "a"),
-                ).toBe(50);
-                expect(
-                    await collection.percentage((item) => item === "a"),
-                ).toBe(50);
+                const collection = new AsyncIterableCollection(["a", "b", "a", "b"]);
+                expect(await collection.percentage((item) => item === "a")).toBe(50);
+                expect(await collection.percentage((item) => item === "a")).toBe(50);
             });
             test("Should work with async predicate function", async () => {
-                const collection = new AsyncIterableCollection([
-                    "a",
-                    "b",
-                    "a",
-                    "b",
-                ]);
+                const collection = new AsyncIterableCollection(["a", "b", "a", "b"]);
                 expect(
-                    await collection.percentage(async (item) =>
-                        Promise.resolve(item === "a"),
-                    ),
+                    await collection.percentage(async (item) => Promise.resolve(item === "a")),
                 ).toBe(50);
             });
             test("Should throw EmptyCollectionError when collection is empty", async () => {
@@ -767,38 +600,15 @@ describe(
         });
         describe("method: some", () => {
             test("Should return true when at least 1 item match the predicate function", async () => {
-                const collection = new AsyncIterableCollection([
-                    "a",
-                    "b",
-                    "c",
-                    "c",
-                    "a",
-                ]);
-                expect(await collection.some((item) => item === "b")).toBe(
-                    true,
-                );
+                const collection = new AsyncIterableCollection(["a", "b", "c", "c", "a"]);
+                expect(await collection.some((item) => item === "b")).toBe(true);
             });
             test("Should return false when all of the items does not match the predicate function", async () => {
-                const collection = new AsyncIterableCollection([
-                    "a",
-                    "b",
-                    "c",
-                    "c",
-                    "a",
-                ]);
-                expect(await collection.some((item) => item === "d")).toBe(
-                    false,
-                );
+                const collection = new AsyncIterableCollection(["a", "b", "c", "c", "a"]);
+                expect(await collection.some((item) => item === "d")).toBe(false);
             });
             test("Should input correct indexes to predicate function", async () => {
-                const collection = new AsyncIterableCollection([
-                        "a",
-                        "bc",
-                        "c",
-                        "a",
-                        "d",
-                        "a",
-                    ]),
+                const collection = new AsyncIterableCollection(["a", "bc", "c", "a", "d", "a"]),
                     indexes: Array<number> = [],
                     predicateFn = (item: string, index: number): boolean => {
                         indexes.push(index);
@@ -808,69 +618,29 @@ describe(
                 expect(indexes).toEqual([0]);
             });
             test("Should return the same value when called more than 1 times", async () => {
-                const collection = new AsyncIterableCollection([
-                    "a",
-                    "b",
-                    "c",
-                    "c",
-                    "a",
-                ]);
-                expect(await collection.some((item) => item === "b")).toBe(
-                    true,
-                );
-                expect(await collection.some((item) => item === "b")).toBe(
-                    true,
-                );
+                const collection = new AsyncIterableCollection(["a", "b", "c", "c", "a"]);
+                expect(await collection.some((item) => item === "b")).toBe(true);
+                expect(await collection.some((item) => item === "b")).toBe(true);
             });
             test("Should work with async predicate function", async () => {
-                const collection = new AsyncIterableCollection([
-                    "a",
-                    "b",
-                    "c",
-                    "c",
-                    "a",
-                ]);
+                const collection = new AsyncIterableCollection(["a", "b", "c", "c", "a"]);
 
-                expect(
-                    await collection.some(async (item) =>
-                        Promise.resolve(item === "b"),
-                    ),
-                ).toBe(true);
+                expect(await collection.some(async (item) => Promise.resolve(item === "b"))).toBe(
+                    true,
+                );
             });
         });
         describe("method: every", () => {
             test("Should return true when all items match the predicate function", async () => {
-                const collection = new AsyncIterableCollection([
-                    "a",
-                    "b",
-                    "c",
-                    "c",
-                    "a",
-                ]);
-                expect(
-                    await collection.every((item) => item.length === 1),
-                ).toBe(true);
+                const collection = new AsyncIterableCollection(["a", "b", "c", "c", "a"]);
+                expect(await collection.every((item) => item.length === 1)).toBe(true);
             });
             test("Should return false when one item does not match the predicate function", async () => {
-                const collection = new AsyncIterableCollection([
-                    "a",
-                    "b",
-                    "c",
-                    "c",
-                    "aa",
-                ]);
-                expect(
-                    await collection.every((item) => item.length === 1),
-                ).toBe(false);
+                const collection = new AsyncIterableCollection(["a", "b", "c", "c", "aa"]);
+                expect(await collection.every((item) => item.length === 1)).toBe(false);
             });
             test("Should input correct indexes to predicate function", async () => {
-                const collection = new AsyncIterableCollection([
-                        "a",
-                        "b",
-                        "c",
-                        "c",
-                        "aa",
-                    ]),
+                const collection = new AsyncIterableCollection(["a", "b", "c", "c", "aa"]),
                     indexes: Array<number> = [];
                 await collection.every((item, index) => {
                     indexes.push(index);
@@ -879,32 +649,14 @@ describe(
                 expect(indexes).toEqual([0, 1, 2, 3, 4]);
             });
             test("Should return the same value when called more than 1 times", async () => {
-                const collection = new AsyncIterableCollection([
-                    "a",
-                    "b",
-                    "c",
-                    "c",
-                    "a",
-                ]);
-                expect(
-                    await collection.every((item) => item.length === 1),
-                ).toBe(true);
-                expect(
-                    await collection.every((item) => item.length === 1),
-                ).toBe(true);
+                const collection = new AsyncIterableCollection(["a", "b", "c", "c", "a"]);
+                expect(await collection.every((item) => item.length === 1)).toBe(true);
+                expect(await collection.every((item) => item.length === 1)).toBe(true);
             });
             test("Should work with async predicate function", async () => {
-                const collection = new AsyncIterableCollection([
-                    "a",
-                    "b",
-                    "c",
-                    "c",
-                    "a",
-                ]);
+                const collection = new AsyncIterableCollection(["a", "b", "c", "c", "a"]);
                 expect(
-                    await collection.every(async (item) =>
-                        Promise.resolve(item.length === 1),
-                    ),
+                    await collection.every(async (item) => Promise.resolve(item.length === 1)),
                 ).toBe(true);
             });
         });
@@ -972,9 +724,7 @@ describe(
             });
             test("Should work with async predicate function", async () => {
                 const collection = new AsyncIterableCollection([1, 2, 3, 4]),
-                    newCollection = collection.takeWhile(async (item) =>
-                        Promise.resolve(item < 3),
-                    );
+                    newCollection = collection.takeWhile(async (item) => Promise.resolve(item < 3));
                 expect(await newCollection.toArray()).toEqual([1, 2]);
             });
         });
@@ -1056,10 +806,7 @@ describe(
                 const newCollection = collection.when(true, (collection_) =>
                     collection_.append(arr2),
                 );
-                expect(await newCollection.toArray()).toEqual([
-                    ...arr1,
-                    ...arr2,
-                ]);
+                expect(await newCollection.toArray()).toEqual([...arr1, ...arr2]);
             });
             test("Should not append items when statement is false", async () => {
                 const arr1 = ["a", "b", "c"],
@@ -1077,28 +824,21 @@ describe(
                     newCollection = collection.when(true, async (collection_) =>
                         Promise.resolve(collection_.append(arr2)),
                     );
-                expect(await newCollection.toArray()).toEqual([
-                    ...arr1,
-                    ...arr2,
-                ]);
+                expect(await newCollection.toArray()).toEqual([...arr1, ...arr2]);
             });
         });
         describe("method: whenEmpty", () => {
             test("Should append items when empty", async () => {
                 const collection = new AsyncIterableCollection<string>([]),
                     arr2 = [1, 2, 3],
-                    newCollection = collection.whenEmpty((collection_) =>
-                        collection_.append(arr2),
-                    );
+                    newCollection = collection.whenEmpty((collection_) => collection_.append(arr2));
                 expect(await newCollection.toArray()).toEqual(arr2);
             });
             test("Should not append items when not empty", async () => {
                 const arr1 = ["a", "b", "c"],
                     collection = new AsyncIterableCollection(arr1),
                     arr2 = [1, 2, 3],
-                    newCollection = collection.whenEmpty((collection_) =>
-                        collection_.append(arr2),
-                    );
+                    newCollection = collection.whenEmpty((collection_) => collection_.append(arr2));
                 expect(await newCollection.toArray()).toEqual(arr1);
             });
             test("Should work with async modifier function", async () => {
@@ -1118,10 +858,7 @@ describe(
                     newCollection = collection.whenNot(false, (collection_) =>
                         collection_.append(arr2),
                     );
-                expect(await newCollection.toArray()).toEqual([
-                    ...arr1,
-                    ...arr2,
-                ]);
+                expect(await newCollection.toArray()).toEqual([...arr1, ...arr2]);
             });
             test("Should not append items when statement is true", async () => {
                 const arr1 = ["a", "b", "c"],
@@ -1136,15 +873,10 @@ describe(
                 const arr1 = ["a", "b", "c"],
                     collection = new AsyncIterableCollection(arr1),
                     arr2 = [1, 2, 3],
-                    newCollection = collection.whenNot(
-                        false,
-                        async (collection_) =>
-                            Promise.resolve(collection_.append(arr2)),
+                    newCollection = collection.whenNot(false, async (collection_) =>
+                        Promise.resolve(collection_.append(arr2)),
                     );
-                expect(await newCollection.toArray()).toEqual([
-                    ...arr1,
-                    ...arr2,
-                ]);
+                expect(await newCollection.toArray()).toEqual([...arr1, ...arr2]);
             });
         });
         describe("method: whenNotEmpty", () => {
@@ -1155,10 +887,7 @@ describe(
                     newCollection = collection.whenNotEmpty((collection_) =>
                         collection_.append(arr2),
                     );
-                expect(await newCollection.toArray()).toEqual([
-                    ...arr1,
-                    ...arr2,
-                ]);
+                expect(await newCollection.toArray()).toEqual([...arr1, ...arr2]);
             });
             test("Should not append items when empty", async () => {
                 const collection = new AsyncIterableCollection([]),
@@ -1172,44 +901,30 @@ describe(
                 const arr1 = ["a", "b", "c"],
                     collection = new AsyncIterableCollection(arr1),
                     arr2 = [1, 2, 3],
-                    newCollection = collection.whenNotEmpty(
-                        async (collection_) =>
-                            Promise.resolve(collection_.append(arr2)),
+                    newCollection = collection.whenNotEmpty(async (collection_) =>
+                        Promise.resolve(collection_.append(arr2)),
                     );
-                expect(await newCollection.toArray()).toEqual([
-                    ...arr1,
-                    ...arr2,
-                ]);
+                expect(await newCollection.toArray()).toEqual([...arr1, ...arr2]);
             });
         });
         describe("method: pipe", () => {
             test("Should pipe multiple functions", async () => {
-                const collection = new AsyncIterableCollection([
-                        "a",
-                        "ab",
-                        "abc",
-                        "abcd",
-                    ]),
+                const collection = new AsyncIterableCollection(["a", "ab", "abc", "abcd"]),
                     a = await collection
                         .pipe((collection_) =>
                             collection_.map((item) =>
-                                new AsyncIterableCollection(item).map((char) =>
-                                    char.charCodeAt(0),
-                                ),
+                                new AsyncIterableCollection(item).map((char) => char.charCodeAt(0)),
                             ),
                         )
                         .then((collection_) =>
                             collection_.pipe((nestedCollection_) =>
-                                nestedCollection_.map(
-                                    (nestedLevel2Collection_) =>
-                                        nestedLevel2Collection_.sum(),
+                                nestedCollection_.map((nestedLevel2Collection_) =>
+                                    nestedLevel2Collection_.sum(),
                                 ),
                             ),
                         )
                         .then((collection_) =>
-                            collection_.pipe((nestedCollection_) =>
-                                nestedCollection_.sum(),
-                            ),
+                            collection_.pipe((nestedCollection_) => nestedCollection_.sum()),
                         );
                 expect(a).toBeTypeOf("number");
             });
@@ -1217,22 +932,16 @@ describe(
         describe("method: tap", () => {
             test("Should change the original collection", async () => {
                 const arr = ["a", "ab", "abc"],
-                    collection = new AsyncIterableCollection(arr).tap(
-                        (collection_) => {
-                            collection_.map((item) => item.length);
-                        },
-                    );
+                    collection = new AsyncIterableCollection(arr).tap((collection_) => {
+                        collection_.map((item) => item.length);
+                    });
                 expect(await collection.toArray()).toEqual(arr);
             });
             test("Should work with async tap function", async () => {
                 const arr = ["a", "ab", "abc"],
-                    collection = new AsyncIterableCollection(arr).tap(
-                        (collection_) => {
-                            collection_.map(async (item) =>
-                                Promise.resolve(item.length),
-                            );
-                        },
-                    );
+                    collection = new AsyncIterableCollection(arr).tap((collection_) => {
+                        collection_.map(async (item) => Promise.resolve(item.length));
+                    });
                 expect(await collection.toArray()).toEqual(arr);
             });
         });
@@ -1241,31 +950,32 @@ describe(
                 const arr = [1, 2, 3, 4, 5, 6, 7, 8],
                     collection = new AsyncIterableCollection(arr),
                     newCollection = collection.chunk(1);
-                expect(
-                    await newCollection.map((item) => item.toArray()).toArray(),
-                ).toEqual(arr.map((item) => [item]));
+                expect(await newCollection.map((item) => item.toArray()).toArray()).toEqual(
+                    arr.map((item) => [item]),
+                );
             });
             test("Should group items into groups of size 4", async () => {
                 const arr = [1, 2, 3, 4, 5, 6, 7, 8],
                     collection = new AsyncIterableCollection(arr),
                     newCollection = collection.chunk(4);
-                expect(
-                    await newCollection.map((item) => item.toArray()).toArray(),
-                ).toEqual([arr.slice(0, 4), arr.slice(4)]);
+                expect(await newCollection.map((item) => item.toArray()).toArray()).toEqual([
+                    arr.slice(0, 4),
+                    arr.slice(4),
+                ]);
             });
         });
         describe("method: chunkWhile", () => {
             test("Should group items by checking if next item is the same as the current item", async () => {
-                const collection = new AsyncIterableCollection(
-                        "AABBCCCD".split(""),
-                    ),
+                const collection = new AsyncIterableCollection("AABBCCCD".split("")),
                     newCollection = collection.chunkWhile(
-                        async (value, _index, chunk) =>
-                            value === (await chunk.last()),
+                        async (value, _index, chunk) => value === (await chunk.last()),
                     );
-                expect(
-                    await newCollection.map((item) => item.toArray()).toArray(),
-                ).toEqual([["A", "A"], ["B", "B"], ["C", "C", "C"], ["D"]]);
+                expect(await newCollection.map((item) => item.toArray()).toArray()).toEqual([
+                    ["A", "A"],
+                    ["B", "B"],
+                    ["C", "C", "C"],
+                    ["D"],
+                ]);
             });
         });
         describe("method: split", () => {
@@ -1273,37 +983,39 @@ describe(
                 const arr = [1, 2, 3, 4, 5, 6, 7, 8, 9],
                     collection = new AsyncIterableCollection(arr),
                     newCollection = collection.split(3);
-                expect(
-                    await newCollection.map((item) => item.toArray()).toArray(),
-                ).toEqual([arr.slice(0, 3), arr.slice(3, 6), arr.slice(6, 9)]);
+                expect(await newCollection.map((item) => item.toArray()).toArray()).toEqual([
+                    arr.slice(0, 3),
+                    arr.slice(3, 6),
+                    arr.slice(6, 9),
+                ]);
             });
             test("Should split items into 3 groups where the first group have on item more when size is 10", async () => {
                 const arr = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
                     collection = new AsyncIterableCollection(arr),
                     newCollection = collection.split(3);
-                expect(
-                    await newCollection.map((item) => item.toArray()).toArray(),
-                ).toEqual([arr.slice(0, 4), arr.slice(4, 7), arr.slice(7, 10)]);
+                expect(await newCollection.map((item) => item.toArray()).toArray()).toEqual([
+                    arr.slice(0, 4),
+                    arr.slice(4, 7),
+                    arr.slice(7, 10),
+                ]);
             });
             test("Should split items into 3 groups where the first and second group have on item more when size is 11", async () => {
                 const arr = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11],
                     collection = new AsyncIterableCollection(arr),
                     newCollection = collection.split(3);
-                expect(
-                    await newCollection.map((item) => item.toArray()).toArray(),
-                ).toEqual([arr.slice(0, 4), arr.slice(4, 8), arr.slice(8, 11)]);
+                expect(await newCollection.map((item) => item.toArray()).toArray()).toEqual([
+                    arr.slice(0, 4),
+                    arr.slice(4, 8),
+                    arr.slice(8, 11),
+                ]);
             });
         });
         describe("method: partition", () => {
             test("Should group items into strings and number", async () => {
                 const arr = ["a", 1, "b", 2, "c", 3, "d", 4, "e", 5],
                     collection = new AsyncIterableCollection(arr),
-                    newCollection = collection.partition(
-                        (item) => typeof item === "string",
-                    );
-                expect(
-                    await newCollection.map((item) => item.toArray()).toArray(),
-                ).toEqual([
+                    newCollection = collection.partition((item) => typeof item === "string");
+                expect(await newCollection.map((item) => item.toArray()).toArray()).toEqual([
                     arr.filter((item) => typeof item === "string"),
                     arr.filter((item) => typeof item === "number"),
                 ]);
@@ -1326,9 +1038,7 @@ describe(
                     newCollection = collection.partition(async (item) =>
                         Promise.resolve(typeof item === "string"),
                     );
-                expect(
-                    await newCollection.map((item) => item.toArray()).toArray(),
-                ).toEqual([
+                expect(await newCollection.map((item) => item.toArray()).toArray()).toEqual([
                     arr.filter((item) => typeof item === "string"),
                     arr.filter((item) => typeof item === "number"),
                 ]);
@@ -1347,9 +1057,7 @@ describe(
                         "h",
                     ]),
                     newCollection = collection.sliding(2);
-                expect(
-                    await newCollection.map((item) => item.toArray()).toArray(),
-                ).toEqual([
+                expect(await newCollection.map((item) => item.toArray()).toArray()).toEqual([
                     ["a", "b"],
                     ["b", "c"],
                     ["c", "d"],
@@ -1371,9 +1079,7 @@ describe(
                         "h",
                     ]),
                     newCollection = collection.sliding(3);
-                expect(
-                    await newCollection.map((item) => item.toArray()).toArray(),
-                ).toEqual([
+                expect(await newCollection.map((item) => item.toArray()).toArray()).toEqual([
                     ["a", "b", "c"],
                     ["c", "d", "e"],
                     ["e", "f", "g"],
@@ -1392,9 +1098,7 @@ describe(
                         "h",
                     ]),
                     newCollection = collection.sliding(3, 1);
-                expect(
-                    await newCollection.map((item) => item.toArray()).toArray(),
-                ).toEqual([
+                expect(await newCollection.map((item) => item.toArray()).toArray()).toEqual([
                     ["a", "b", "c"],
                     ["b", "c", "d"],
                     ["c", "d", "e"],
@@ -1415,9 +1119,7 @@ describe(
                         "h",
                     ]),
                     newCollection = collection.sliding(4, 2);
-                expect(
-                    await newCollection.map((item) => item.toArray()).toArray(),
-                ).toEqual([
+                expect(await newCollection.map((item) => item.toArray()).toArray()).toEqual([
                     ["a", "b", "c", "d"],
                     ["c", "d", "e", "f"],
                     ["e", "f", "g", "h"],
@@ -1435,9 +1137,12 @@ describe(
                         "h",
                     ]),
                     newCollection = collection.sliding(1, 2);
-                expect(
-                    await newCollection.map((item) => item.toArray()).toArray(),
-                ).toEqual([["a"], ["c"], ["e"], ["g"]]);
+                expect(await newCollection.map((item) => item.toArray()).toArray()).toEqual([
+                    ["a"],
+                    ["c"],
+                    ["e"],
+                    ["g"],
+                ]);
             });
             test("Should group items into 3 groups when size is 1 and step is 3", async () => {
                 const collection = new AsyncIterableCollection([
@@ -1451,9 +1156,11 @@ describe(
                         "h",
                     ]),
                     newCollection = collection.sliding(1, 3);
-                expect(
-                    await newCollection.map((item) => item.toArray()).toArray(),
-                ).toEqual([["a"], ["d"], ["g"]]);
+                expect(await newCollection.map((item) => item.toArray()).toArray()).toEqual([
+                    ["a"],
+                    ["d"],
+                    ["g"],
+                ]);
             });
             test("Should group items into 2 groups when size is 1 and step is 4", async () => {
                 const collection = new AsyncIterableCollection([
@@ -1467,37 +1174,39 @@ describe(
                         "h",
                     ]),
                     newCollection = collection.sliding(1, 3);
-                expect(
-                    await newCollection.map((item) => item.toArray()).toArray(),
-                ).toEqual([["a"], ["d"], ["g"]]);
+                expect(await newCollection.map((item) => item.toArray()).toArray()).toEqual([
+                    ["a"],
+                    ["d"],
+                    ["g"],
+                ]);
             });
             test("Should group items into 1 groups when size is 2 and step is 1 and array size is 2", async () => {
                 const collection = new AsyncIterableCollection(["a", "b"]),
                     newCollection = collection.sliding(2, 1);
-                expect(
-                    await newCollection.map((item) => item.toArray()).toArray(),
-                ).toEqual([["a", "b"]]);
+                expect(await newCollection.map((item) => item.toArray()).toArray()).toEqual([
+                    ["a", "b"],
+                ]);
             });
             test("Should group items into 1 groups when size is 2 and step is 2 and array size is 2", async () => {
                 const collection = new AsyncIterableCollection(["a", "b"]),
                     newCollection = collection.sliding(2, 2);
-                expect(
-                    await newCollection.map((item) => item.toArray()).toArray(),
-                ).toEqual([["a", "b"]]);
+                expect(await newCollection.map((item) => item.toArray()).toArray()).toEqual([
+                    ["a", "b"],
+                ]);
             });
             test("Should group items into 1 groups when size is 3 and step is 2 and array size is 2", async () => {
                 const collection = new AsyncIterableCollection(["a", "b"]),
                     newCollection = collection.sliding(2, 3);
-                expect(
-                    await newCollection.map((item) => item.toArray()).toArray(),
-                ).toEqual([["a", "b"]]);
+                expect(await newCollection.map((item) => item.toArray()).toArray()).toEqual([
+                    ["a", "b"],
+                ]);
             });
             test("Should group items into 1 groups when size is 2 and step is 3 and array size is 2", async () => {
                 const collection = new AsyncIterableCollection(["a", "b"]),
                     newCollection = collection.sliding(3, 2);
-                expect(
-                    await newCollection.map((item) => item.toArray()).toArray(),
-                ).toEqual([["a", "b"]]);
+                expect(await newCollection.map((item) => item.toArray()).toArray()).toEqual([
+                    ["a", "b"],
+                ]);
             });
             test("Should return empty collection when size is 1", async () => {
                 const collection = new AsyncIterableCollection([
@@ -1521,11 +1230,10 @@ describe(
                     newCollection = collection.groupBy();
                 expect(
                     await newCollection
-                        .map(
-                            async ([key, item]): Promise<
-                                [string, Array<string>]
-                            > => [key, await item.toArray()],
-                        )
+                        .map(async ([key, item]): Promise<[string, Array<string>]> => [
+                            key,
+                            await item.toArray(),
+                        ])
                         .toArray(),
                 ).toEqual([
                     ["a", arr.filter((item) => item === "a")],
@@ -1571,11 +1279,10 @@ describe(
                     });
                 expect(
                     await newCollection
-                        .map(
-                            async ([key, item]): Promise<
-                                [string, Array<Person>]
-                            > => [key, await item.toArray()],
-                        )
+                        .map(async ([key, item]): Promise<[string, Array<Person>]> => [
+                            key,
+                            await item.toArray(),
+                        ])
                         .toArray(),
                 ).toEqual([
                     ["Abra", arr.filter((item) => item.name === "Abra")],
@@ -1640,11 +1347,10 @@ describe(
                     });
                 expect(
                     await newCollection
-                        .map(
-                            async ([key, item]): Promise<
-                                [string, Array<Person>]
-                            > => [key, await item.toArray()],
-                        )
+                        .map(async ([key, item]): Promise<[string, Array<Person>]> => [
+                            key,
+                            await item.toArray(),
+                        ])
                         .toArray(),
                 ).toEqual([
                     ["Abra", arr.filter((item) => item.name === "Abra")],
@@ -1702,10 +1408,7 @@ describe(
                     });
                 expect(await newCollection.toArray()).toEqual([
                     ["Abra", arr.filter((item) => item.name === "Abra").length],
-                    [
-                        "Asmail",
-                        arr.filter((item) => item.name === "Asmail").length,
-                    ],
+                    ["Asmail", arr.filter((item) => item.name === "Asmail").length],
                     ["Ibra", arr.filter((item) => item.name === "Ibra").length],
                 ]);
             });
@@ -1732,14 +1435,7 @@ describe(
         });
         describe("method: unique", () => {
             test("Should return unique items with default map function", async () => {
-                const collection = new AsyncIterableCollection([
-                        "a",
-                        "b",
-                        "c",
-                        "a",
-                        "b",
-                        "c",
-                    ]),
+                const collection = new AsyncIterableCollection(["a", "b", "c", "a", "b", "c"]),
                     newCollection = collection.unique();
                 expect(await newCollection.toArray()).toEqual(["a", "b", "c"]);
             });
@@ -1755,12 +1451,7 @@ describe(
                     newCollection = collection.unique((item) => {
                         return item.length;
                     });
-                expect(await newCollection.toArray()).toEqual([
-                    "a",
-                    "bb",
-                    "acc",
-                    "cccc",
-                ]);
+                expect(await newCollection.toArray()).toEqual(["a", "bb", "acc", "cccc"]);
             });
             test("Should input correct indexes to predicate function", async () => {
                 const collection = new AsyncIterableCollection([
@@ -1794,19 +1485,12 @@ describe(
                     newCollection = collection.unique(async (item) => {
                         return Promise.resolve(item.length);
                     });
-                expect(await newCollection.toArray()).toEqual([
-                    "a",
-                    "bb",
-                    "acc",
-                    "cccc",
-                ]);
+                expect(await newCollection.toArray()).toEqual(["a", "bb", "acc", "cccc"]);
             });
         });
         describe("method: difference", () => {
             test("Should remove all elements matches the given iterable elements with default selectFn function", async () => {
-                const collection = new AsyncIterableCollection([
-                    1, 2, 2, 3, 4, 5,
-                ]);
+                const collection = new AsyncIterableCollection([1, 2, 2, 3, 4, 5]);
                 const difference = collection.difference([2, 4, 6, 8]);
                 expect(await difference.toArray()).toEqual([1, 3, 5]);
             });
@@ -1853,11 +1537,7 @@ describe(
                 const arr = [1, 2, 3];
                 const collection = new AsyncIterableCollection(arr);
                 const newCollection = collection.repeat(3);
-                expect(await newCollection.toArray()).toEqual([
-                    ...arr,
-                    ...arr,
-                    ...arr,
-                ]);
+                expect(await newCollection.toArray()).toEqual([...arr, ...arr, ...arr]);
             });
         });
         describe("method: padStart", () => {
@@ -1874,15 +1554,11 @@ describe(
                 expect(result).toBe("123abc");
             });
             test(`Should retuern "00000abc" when maxLength is 8 and fillItems "00000abc"`, async () => {
-                const result = await new AsyncIterableCollection("abc")
-                    .padStart(8, "0")
-                    .join("");
+                const result = await new AsyncIterableCollection("abc").padStart(8, "0").join("");
                 expect(result).toBe("00000abc");
             });
             test(`Should retuern "abc" when maxLength is 1 and fillItems "_"`, async () => {
-                const result = await new AsyncIterableCollection("abc")
-                    .padStart(1, "_")
-                    .join("");
+                const result = await new AsyncIterableCollection("abc").padStart(1, "_").join("");
                 expect(result).toBe("abc");
             });
             test("Should work with AsyncIterable", async () => {
@@ -1901,9 +1577,7 @@ describe(
         });
         describe("method: padEnd", () => {
             test(`Should retuern "abcfoofoof" when maxLength is 10 and fillItems "foo"`, async () => {
-                const result = await new AsyncIterableCollection("abc")
-                    .padEnd(10, "foo")
-                    .join("");
+                const result = await new AsyncIterableCollection("abc").padEnd(10, "foo").join("");
                 expect(result).toBe("abcfoofoof");
             });
             test(`Should retuern "abc123" when maxLength is 6 and fillItems "abc"`, async () => {
@@ -1913,15 +1587,11 @@ describe(
                 expect(result).toBe("abc123");
             });
             test(`Should retuern "abc00000" when maxLength is 8 and fillItems "00000abc"`, async () => {
-                const result = await new AsyncIterableCollection("abc")
-                    .padEnd(8, "0")
-                    .join("");
+                const result = await new AsyncIterableCollection("abc").padEnd(8, "0").join("");
                 expect(result).toBe("abc00000");
             });
             test(`Should retuern "abc" when maxLength is 1 and fillItems "_"`, async () => {
-                const result = await new AsyncIterableCollection("abc")
-                    .padEnd(1, "_")
-                    .join("");
+                const result = await new AsyncIterableCollection("abc").padEnd(1, "_").join("");
                 expect(result).toBe("abc");
             });
             test("Should work with AsyncIterable", async () => {
@@ -1982,26 +1652,20 @@ describe(
                     collection = new AsyncIterableCollection(arr1),
                     arr2 = [1, 2, 3],
                     prependedCollection = collection.prepend(arr2);
-                expect(await prependedCollection.toArray()).toEqual([
-                    ...arr2,
-                    ...arr1,
-                ]);
+                expect(await prependedCollection.toArray()).toEqual([...arr2, ...arr1]);
             });
             test("Should prepend AsyncIterable", async () => {
                 const arr1 = ["a", "b", "c"],
                     collection = new AsyncIterableCollection(arr1),
                     arr2 = [1, 2, 3];
                 const asyncIterable: AsyncIterable<number> = {
-                    // eslint-disable-next-line @typescript-eslint/require-await
+                    // oxlint-disable-next-line @typescript-eslint/require-await
                     async *[Symbol.asyncIterator](): AsyncIterator<number> {
                         yield* arr2;
                     },
                 };
                 const prependedCollection = collection.prepend(asyncIterable);
-                expect(await prependedCollection.toArray()).toEqual([
-                    ...arr2,
-                    ...arr1,
-                ]);
+                expect(await prependedCollection.toArray()).toEqual([...arr2, ...arr1]);
             });
         });
         describe("method: append", () => {
@@ -2010,26 +1674,20 @@ describe(
                     collection = new AsyncIterableCollection(arr1),
                     arr2 = [1, 2, 3],
                     appendedCollection = collection.append(arr2);
-                expect(await appendedCollection.toArray()).toEqual([
-                    ...arr1,
-                    ...arr2,
-                ]);
+                expect(await appendedCollection.toArray()).toEqual([...arr1, ...arr2]);
             });
             test("Should append AsyncIterable", async () => {
                 const arr1 = ["a", "b", "c"],
                     collection = new AsyncIterableCollection(arr1),
                     arr2 = [1, 2, 3];
                 const asyncIterable: AsyncIterable<number> = {
-                    // eslint-disable-next-line @typescript-eslint/require-await
+                    // oxlint-disable-next-line @typescript-eslint/require-await
                     async *[Symbol.asyncIterator](): AsyncIterator<number> {
                         yield* arr2;
                     },
                 };
                 const appendedCollection = collection.append(asyncIterable);
-                expect(await appendedCollection.toArray()).toEqual([
-                    ...arr1,
-                    ...arr2,
-                ]);
+                expect(await appendedCollection.toArray()).toEqual([...arr1, ...arr2]);
             });
         });
         describe("method: insertBefore", () => {
@@ -2037,23 +1695,14 @@ describe(
                 const arr1 = ["a", "b", "c"],
                     collection = new AsyncIterableCollection(arr1),
                     arr2 = [1, 2, 3],
-                    newCollection = collection.insertBefore(
-                        (item) => item === "a",
-                        arr2,
-                    );
-                expect(await newCollection.toArray()).toEqual([
-                    ...arr2,
-                    ...arr1,
-                ]);
+                    newCollection = collection.insertBefore((item) => item === "a", arr2);
+                expect(await newCollection.toArray()).toEqual([...arr2, ...arr1]);
             });
             test("Should insert Iterable before last item", async () => {
                 const arr1 = ["a", "b", "c"],
                     collection = new AsyncIterableCollection(arr1),
                     arr2 = [1, 2, 3],
-                    newCollection = collection.insertBefore(
-                        (item) => item === "c",
-                        arr2,
-                    );
+                    newCollection = collection.insertBefore((item) => item === "c", arr2);
                 expect(await newCollection.toArray()).toEqual([
                     ...arr1.slice(0, -1),
                     ...arr2,
@@ -2064,10 +1713,7 @@ describe(
                 const arr1 = ["a", "b", "c"],
                     collection = new AsyncIterableCollection(arr1),
                     arr2 = [1, 2, 3],
-                    newCollection = collection.insertBefore(
-                        (item) => item === "d",
-                        arr2,
-                    );
+                    newCollection = collection.insertBefore((item) => item === "d", arr2);
                 expect(await newCollection.toArray()).toEqual(arr1);
             });
             test("Should insert AsyncIterable before first item", async () => {
@@ -2075,7 +1721,7 @@ describe(
                     collection = new AsyncIterableCollection(arr1),
                     arr2 = [1, 2, 3];
                 const asyncIterable: AsyncIterable<number> = {
-                    // eslint-disable-next-line @typescript-eslint/require-await
+                    // oxlint-disable-next-line @typescript-eslint/require-await
                     async *[Symbol.asyncIterator](): AsyncIterator<number> {
                         yield* arr2;
                     },
@@ -2084,10 +1730,7 @@ describe(
                     (item) => item === "a",
                     asyncIterable,
                 );
-                expect(await newCollection.toArray()).toEqual([
-                    ...arr2,
-                    ...arr1,
-                ]);
+                expect(await newCollection.toArray()).toEqual([...arr2, ...arr1]);
             });
         });
         describe("method: insertAfter", () => {
@@ -2095,23 +1738,14 @@ describe(
                 const arr1 = ["a", "b", "c"],
                     collection = new AsyncIterableCollection(arr1),
                     arr2 = [1, 2, 3],
-                    newCollection = collection.insertAfter(
-                        (item) => item === "c",
-                        arr2,
-                    );
-                expect(await newCollection.toArray()).toEqual([
-                    ...arr1,
-                    ...arr2,
-                ]);
+                    newCollection = collection.insertAfter((item) => item === "c", arr2);
+                expect(await newCollection.toArray()).toEqual([...arr1, ...arr2]);
             });
             test("Should insert Iterable after first item", async () => {
                 const arr1 = ["a", "b", "c"],
                     collection = new AsyncIterableCollection(arr1),
                     arr2 = [1, 2, 3],
-                    newCollection = collection.insertAfter(
-                        (item) => item === "a",
-                        arr2,
-                    );
+                    newCollection = collection.insertAfter((item) => item === "a", arr2);
                 expect(await newCollection.toArray()).toEqual([
                     ...arr1.slice(0, 1),
                     ...arr2,
@@ -2122,10 +1756,7 @@ describe(
                 const arr1 = ["a", "b", "c"],
                     collection = new AsyncIterableCollection(arr1),
                     arr2 = [1, 2, 3],
-                    newCollection = collection.insertAfter(
-                        (item) => item === "d",
-                        arr2,
-                    );
+                    newCollection = collection.insertAfter((item) => item === "d", arr2);
                 expect(await newCollection.toArray()).toEqual(arr1);
             });
             test("Should insert AsyncIterable after last item", async () => {
@@ -2133,19 +1764,13 @@ describe(
                     collection = new AsyncIterableCollection(arr1),
                     arr2 = [1, 2, 3];
                 const asyncIterable: AsyncIterable<number> = {
-                    // eslint-disable-next-line @typescript-eslint/require-await
+                    // oxlint-disable-next-line @typescript-eslint/require-await
                     async *[Symbol.asyncIterator](): AsyncIterator<number> {
                         yield* arr2;
                     },
                 };
-                const newCollection = collection.insertAfter(
-                    (item) => item === "c",
-                    asyncIterable,
-                );
-                expect(await newCollection.toArray()).toEqual([
-                    ...arr1,
-                    ...arr2,
-                ]);
+                const newCollection = collection.insertAfter((item) => item === "c", asyncIterable);
+                expect(await newCollection.toArray()).toEqual([...arr1, ...arr2]);
             });
         });
         describe("method: crossJoin", () => {
@@ -2161,9 +1786,7 @@ describe(
             });
             test(`Should return 8 combinations when input iterable is [1, 2], ["a", "b"] and ["I", "II"]`, async () => {
                 const collection = new AsyncIterableCollection([1, 2]);
-                const matrix = collection
-                    .crossJoin(["a", "b"])
-                    .crossJoin(["I", "II"]);
+                const matrix = collection.crossJoin(["a", "b"]).crossJoin(["I", "II"]);
                 expect(await matrix.toArray()).toEqual([
                     [1, "a", "I"],
                     [1, "a", "II"],
@@ -2210,7 +1833,7 @@ describe(
                     collection = new AsyncIterableCollection(arr1),
                     arr2 = [1, 2, 3];
                 const asyncIterable: AsyncIterable<number> = {
-                    // eslint-disable-next-line @typescript-eslint/require-await
+                    // oxlint-disable-next-line @typescript-eslint/require-await
                     async *[Symbol.asyncIterator](): AsyncIterator<number> {
                         yield* arr2;
                     },
@@ -2250,9 +1873,7 @@ describe(
                 const arr = [-1, 2, 1, -3, 4, 20, 15, -5, -3],
                     collection = new AsyncIterableCollection(arr),
                     newCollection = collection.sort((a, b) => a - b);
-                expect(await newCollection.toArray()).toEqual(
-                    [...arr].sort((a, b) => a - b),
-                );
+                expect(await newCollection.toArray()).toEqual([...arr].sort((a, b) => a - b));
             });
             test("Sort numbers from smallest to largest with default compartor function", async () => {
                 const arr = [-1, 2, 1, -3, 4, 20, 15, -5, -3],
@@ -2266,9 +1887,7 @@ describe(
                 const arr = ["a", "b", "c", "d", "e", "f"],
                     collection = new AsyncIterableCollection(arr),
                     newCollection = collection.reverse();
-                expect(await newCollection.toArray()).toEqual(
-                    [...arr].reverse(),
-                );
+                expect(await newCollection.toArray()).toEqual([...arr].reverse());
             });
         });
         describe("method: first", () => {
@@ -2296,9 +1915,7 @@ describe(
                         },
                     ],
                     collection = new AsyncIterableCollection(persons),
-                    item = await collection.first(
-                        (person) => person.name === "Joe",
-                    );
+                    item = await collection.first((person) => person.name === "Joe");
                 expect(item).toEqual(persons[0]);
             });
             test("Should return first item when found", async () => {
@@ -2380,10 +1997,7 @@ describe(
                         },
                     ],
                     collection = new AsyncIterableCollection(persons),
-                    item = await collection.firstOr(
-                        null,
-                        (person) => person.name === "Joe",
-                    );
+                    item = await collection.firstOr(null, (person) => person.name === "Joe");
                 expect(item).toEqual(persons[0]);
             });
             test("Should return first item when found", async () => {
@@ -2393,19 +2007,12 @@ describe(
             });
             describe("Should return default value when item not found", () => {
                 test("Value", async () => {
-                    const collection = new AsyncIterableCollection([
-                            1, 2, 3, 4, 5,
-                        ]),
-                        item = await collection.firstOr(
-                            "a",
-                            (item_) => item_ === 6,
-                        );
+                    const collection = new AsyncIterableCollection([1, 2, 3, 4, 5]),
+                        item = await collection.firstOr("a", (item_) => item_ === 6);
                     expect(item).toBe("a");
                 });
                 test("Function", async () => {
-                    const collection = new AsyncIterableCollection([
-                            1, 2, 3, 4, 5,
-                        ]),
+                    const collection = new AsyncIterableCollection([1, 2, 3, 4, 5]),
                         item = await collection.firstOr(
                             () => "a",
                             (item_) => item_ === 6,
@@ -2413,9 +2020,7 @@ describe(
                     expect(item).toBe("a");
                 });
                 test("Async function", async () => {
-                    const collection = new AsyncIterableCollection([
-                            1, 2, 3, 4, 5,
-                        ]),
+                    const collection = new AsyncIterableCollection([1, 2, 3, 4, 5]),
                         item = await collection.firstOr(
                             async () => Promise.resolve("a"),
                             (item_) => item_ === 6,
@@ -2461,10 +2066,7 @@ describe(
                         },
                     ],
                     collection = new AsyncIterableCollection(persons),
-                    item = await collection.firstOr(
-                        null,
-                        (person) => person.name === "Joe",
-                    );
+                    item = await collection.firstOr(null, (person) => person.name === "Joe");
                 expect(item).toEqual(persons[0]);
             });
             test("Should work with async predicate function", async () => {
@@ -2494,8 +2096,7 @@ describe(
                     item = await collection.firstOr(
                         null,
 
-                        async (person) =>
-                            Promise.resolve(person.name === "Joe"),
+                        async (person) => Promise.resolve(person.name === "Joe"),
                     );
                 expect(item).toEqual(persons[0]);
             });
@@ -2525,9 +2126,7 @@ describe(
                         },
                     ],
                     collection = new AsyncIterableCollection(persons),
-                    item = await collection.firstOrFail(
-                        (person) => person.name === "Joe",
-                    );
+                    item = await collection.firstOrFail((person) => person.name === "Joe");
                 expect(item).toEqual(persons[0]);
             });
             test("Should return first item when found", async () => {
@@ -2537,9 +2136,9 @@ describe(
             });
             test("Should throw ItemNotFoundError when item not found", async () => {
                 const collection = new AsyncIterableCollection([1, 2, 3, 4, 5]);
-                await expect(
-                    collection.firstOrFail((item) => item === 6),
-                ).rejects.toThrow(ItemNotFoundCollectionError);
+                await expect(collection.firstOrFail((item) => item === 6)).rejects.toThrow(
+                    ItemNotFoundCollectionError,
+                );
             });
             test("Should input correct indexes to predicate function", async () => {
                 const collection = new AsyncIterableCollection([1, 2, 3, 4, 5]),
@@ -2616,9 +2215,7 @@ describe(
                         },
                     ],
                     collection = new AsyncIterableCollection(persons),
-                    item = await collection.last(
-                        (person) => person.name === "Joe",
-                    );
+                    item = await collection.last((person) => person.name === "Joe");
                 expect(item).toEqual(persons[2]);
             });
             test("Should return last item when found", async () => {
@@ -2700,10 +2297,7 @@ describe(
                         },
                     ],
                     collection = new AsyncIterableCollection(persons),
-                    item = await collection.lastOr(
-                        null,
-                        (person) => person.name === "Joe",
-                    );
+                    item = await collection.lastOr(null, (person) => person.name === "Joe");
                 expect(item).toEqual(persons[2]);
             });
             test("Should return last item when found", async () => {
@@ -2713,19 +2307,12 @@ describe(
             });
             describe("Should return default value when item not found", () => {
                 test("Value", async () => {
-                    const collection = new AsyncIterableCollection([
-                            1, 2, 3, 4, 5,
-                        ]),
-                        item = await collection.lastOr(
-                            "a",
-                            (item_) => item_ === 6,
-                        );
+                    const collection = new AsyncIterableCollection([1, 2, 3, 4, 5]),
+                        item = await collection.lastOr("a", (item_) => item_ === 6);
                     expect(item).toBe("a");
                 });
                 test("Function", async () => {
-                    const collection = new AsyncIterableCollection([
-                            1, 2, 3, 4, 5,
-                        ]),
+                    const collection = new AsyncIterableCollection([1, 2, 3, 4, 5]),
                         item = await collection.lastOr(
                             () => "a",
                             (item_) => item_ === 6,
@@ -2733,9 +2320,7 @@ describe(
                     expect(item).toBe("a");
                 });
                 test("Async function", async () => {
-                    const collection = new AsyncIterableCollection([
-                            1, 2, 3, 4, 5,
-                        ]),
+                    const collection = new AsyncIterableCollection([1, 2, 3, 4, 5]),
                         item = await collection.lastOr(
                             async () => Promise.resolve("a"),
                             (item_) => item_ === 6,
@@ -2784,8 +2369,7 @@ describe(
                     item = await collection.lastOr(
                         null,
 
-                        async (person) =>
-                            Promise.resolve(person.name === "Joe"),
+                        async (person) => Promise.resolve(person.name === "Joe"),
                     );
                 expect(item).toEqual(persons[2]);
             });
@@ -2815,9 +2399,7 @@ describe(
                         },
                     ],
                     collection = new AsyncIterableCollection(persons),
-                    item = await collection.lastOrFail(
-                        (person) => person.name === "Joe",
-                    );
+                    item = await collection.lastOrFail((person) => person.name === "Joe");
                 expect(item).toEqual(persons[2]);
             });
             test("Should return last item when found", async () => {
@@ -2827,9 +2409,9 @@ describe(
             });
             test("Should throw ItemNotFoundError when item not found", async () => {
                 const collection = new AsyncIterableCollection([1, 2, 3, 4, 5]);
-                await expect(
-                    collection.lastOrFail((item) => item === 6),
-                ).rejects.toThrow(ItemNotFoundCollectionError);
+                await expect(collection.lastOrFail((item) => item === 6)).rejects.toThrow(
+                    ItemNotFoundCollectionError,
+                );
             });
             test("Should input correct indexes to predicate function", async () => {
                 const collection = new AsyncIterableCollection([1, 2, 3, 4, 5]),
@@ -2913,57 +2495,34 @@ describe(
             });
             test("Should return the same value when called more than 1 times", async () => {
                 const collection = new AsyncIterableCollection(["a", "b", "c"]);
-                expect(await collection.before((item) => item === "c")).toBe(
-                    "b",
-                );
-                expect(await collection.before((item) => item === "c")).toBe(
-                    "b",
-                );
+                expect(await collection.before((item) => item === "c")).toBe("b");
+                expect(await collection.before((item) => item === "c")).toBe("b");
             });
             test("Should work with async predicate function", async () => {
                 const collection = new AsyncIterableCollection(["a", "b", "c"]),
-                    item = await collection.before(async (item_) =>
-                        Promise.resolve(item_ === "b"),
-                    );
+                    item = await collection.before(async (item_) => Promise.resolve(item_ === "b"));
                 expect(item).toBe("a");
             });
         });
         describe("method: beforeOr", () => {
             test(`Should return "a" when searching for string "b" of ["a", "b", "c"]`, async () => {
                 const collection = new AsyncIterableCollection(["a", "b", "c"]),
-                    item = await collection.beforeOr(
-                        -1,
-                        (item_) => item_ === "b",
-                    );
+                    item = await collection.beforeOr(-1, (item_) => item_ === "b");
                 expect(item).toBe("a");
             });
             test(`Should return "b" when searching for string "c" of ["a", "b", "c"]`, async () => {
                 const collection = new AsyncIterableCollection(["a", "b", "c"]),
-                    item = await collection.beforeOr(
-                        -1,
-                        (item_) => item_ === "c",
-                    );
+                    item = await collection.beforeOr(-1, (item_) => item_ === "c");
                 expect(item).toBe("b");
             });
             describe(`Should return default value when searching for string "a" of ["a", "b", "c"]`, () => {
                 test("Value", async () => {
-                    const collection = new AsyncIterableCollection([
-                            "a",
-                            "b",
-                            "c",
-                        ]),
-                        item = await collection.beforeOr(
-                            -1,
-                            (item_) => item_ === "a",
-                        );
+                    const collection = new AsyncIterableCollection(["a", "b", "c"]),
+                        item = await collection.beforeOr(-1, (item_) => item_ === "a");
                     expect(item).toBe(-1);
                 });
                 test("Function", async () => {
-                    const collection = new AsyncIterableCollection([
-                            "a",
-                            "b",
-                            "c",
-                        ]),
+                    const collection = new AsyncIterableCollection(["a", "b", "c"]),
                         item = await collection.beforeOr(
                             () => -1,
                             (item_) => item_ === "a",
@@ -2971,11 +2530,7 @@ describe(
                     expect(item).toBe(-1);
                 });
                 test("Async function", async () => {
-                    const collection = new AsyncIterableCollection([
-                            "a",
-                            "b",
-                            "c",
-                        ]),
+                    const collection = new AsyncIterableCollection(["a", "b", "c"]),
                         item = await collection.beforeOr(
                             async () => Promise.resolve(-1),
                             (item_) => item_ === "a",
@@ -2985,23 +2540,12 @@ describe(
             });
             describe(`Should return default value when searching for string "d" of ["a", "b", "c"]`, () => {
                 test("Value", async () => {
-                    const collection = new AsyncIterableCollection([
-                            "a",
-                            "b",
-                            "c",
-                        ]),
-                        item = await collection.beforeOr(
-                            -1,
-                            (item_) => item_ === "d",
-                        );
+                    const collection = new AsyncIterableCollection(["a", "b", "c"]),
+                        item = await collection.beforeOr(-1, (item_) => item_ === "d");
                     expect(item).toBe(-1);
                 });
                 test("Function", async () => {
-                    const collection = new AsyncIterableCollection([
-                            "a",
-                            "b",
-                            "c",
-                        ]),
+                    const collection = new AsyncIterableCollection(["a", "b", "c"]),
                         item = await collection.beforeOr(
                             () => -1,
                             (item_) => item_ === "d",
@@ -3009,11 +2553,7 @@ describe(
                     expect(item).toBe(-1);
                 });
                 test("Async function", async () => {
-                    const collection = new AsyncIterableCollection([
-                            "a",
-                            "b",
-                            "c",
-                        ]),
+                    const collection = new AsyncIterableCollection(["a", "b", "c"]),
                         item = await collection.beforeOr(
                             async () => Promise.resolve(-1),
                             (item_) => item_ === "d",
@@ -3032,12 +2572,8 @@ describe(
             });
             test("Should return the same value when called more than 1 times", async () => {
                 const collection = new AsyncIterableCollection(["a", "b", "c"]);
-                expect(
-                    await collection.beforeOr(-1, (item) => item === "c"),
-                ).toBe("b");
-                expect(
-                    await collection.beforeOr(-1, (item) => item === "c"),
-                ).toBe("b");
+                expect(await collection.beforeOr(-1, (item) => item === "c")).toBe("b");
+                expect(await collection.beforeOr(-1, (item) => item === "c")).toBe("b");
             });
             test("Should work with async predicate function", async () => {
                 const collection = new AsyncIterableCollection(["a", "b", "c"]),
@@ -3050,23 +2586,19 @@ describe(
         describe("method: beforeOrFail", () => {
             test(`Should return "a" when searching for string "b" of ["a", "b", "c"]`, async () => {
                 const collection = new AsyncIterableCollection(["a", "b", "c"]),
-                    item = await collection.beforeOrFail(
-                        (item_) => item_ === "b",
-                    );
+                    item = await collection.beforeOrFail((item_) => item_ === "b");
                 expect(item).toBe("a");
             });
             test(`Should return "b" when searching for string "c" of ["a", "b", "c"]`, async () => {
                 const collection = new AsyncIterableCollection(["a", "b", "c"]),
-                    item = await collection.beforeOrFail(
-                        (item_) => item_ === "c",
-                    );
+                    item = await collection.beforeOrFail((item_) => item_ === "c");
                 expect(item).toBe("b");
             });
             test(`Should throw ItemNotFoundError when searching for string "d" of ["a", "b", "c"]`, async () => {
                 const collection = new AsyncIterableCollection(["a", "b", "c"]);
-                await expect(
-                    collection.beforeOrFail((item) => item === "d"),
-                ).rejects.toThrow(ItemNotFoundCollectionError);
+                await expect(collection.beforeOrFail((item) => item === "d")).rejects.toThrow(
+                    ItemNotFoundCollectionError,
+                );
             });
             test("Should input correct indexes to predicate function", async () => {
                 const collection = new AsyncIterableCollection(["a", "b", "c"]),
@@ -3085,12 +2617,8 @@ describe(
             });
             test("Should return the same value when called more than 1 times", async () => {
                 const collection = new AsyncIterableCollection(["a", "b", "c"]);
-                expect(
-                    await collection.beforeOrFail((item) => item === "c"),
-                ).toBe("b");
-                expect(
-                    await collection.beforeOrFail((item) => item === "c"),
-                ).toBe("b");
+                expect(await collection.beforeOrFail((item) => item === "c")).toBe("b");
+                expect(await collection.beforeOrFail((item) => item === "c")).toBe("b");
             });
             test("Should work with async predicate function", async () => {
                 const collection = new AsyncIterableCollection(["a", "b", "c"]),
@@ -3132,57 +2660,34 @@ describe(
             });
             test("Should return the same value when called more than 1 times", async () => {
                 const collection = new AsyncIterableCollection(["a", "b", "c"]);
-                expect(await collection.after((item) => item === "a")).toBe(
-                    "b",
-                );
-                expect(await collection.after((item) => item === "a")).toBe(
-                    "b",
-                );
+                expect(await collection.after((item) => item === "a")).toBe("b");
+                expect(await collection.after((item) => item === "a")).toBe("b");
             });
             test("Should work with async predicate function", async () => {
                 const collection = new AsyncIterableCollection(["a", "b", "c"]),
-                    item = await collection.after(async (item_) =>
-                        Promise.resolve(item_ === "b"),
-                    );
+                    item = await collection.after(async (item_) => Promise.resolve(item_ === "b"));
                 expect(item).toBe("c");
             });
         });
         describe("method: afterOr", () => {
             test(`Should return "c" when searching for string "b" of ["a", "b", "c"]`, async () => {
                 const collection = new AsyncIterableCollection(["a", "b", "c"]),
-                    item = await collection.afterOr(
-                        -1,
-                        (item_) => item_ === "b",
-                    );
+                    item = await collection.afterOr(-1, (item_) => item_ === "b");
                 expect(item).toBe("c");
             });
             test(`Should return "b" when searching for string "a" of ["a", "b", "c"]`, async () => {
                 const collection = new AsyncIterableCollection(["a", "b", "c"]),
-                    item = await collection.afterOr(
-                        -1,
-                        (item_) => item_ === "a",
-                    );
+                    item = await collection.afterOr(-1, (item_) => item_ === "a");
                 expect(item).toBe("b");
             });
             describe(`Should return default value when searching for string "c" of ["a", "b", "c"]`, () => {
                 test("Value", async () => {
-                    const collection = new AsyncIterableCollection([
-                            "a",
-                            "b",
-                            "c",
-                        ]),
-                        item = await collection.afterOr(
-                            -1,
-                            (item_) => item_ === "c",
-                        );
+                    const collection = new AsyncIterableCollection(["a", "b", "c"]),
+                        item = await collection.afterOr(-1, (item_) => item_ === "c");
                     expect(item).toBe(-1);
                 });
                 test("Function", async () => {
-                    const collection = new AsyncIterableCollection([
-                            "a",
-                            "b",
-                            "c",
-                        ]),
+                    const collection = new AsyncIterableCollection(["a", "b", "c"]),
                         item = await collection.afterOr(
                             () => -1,
                             (item_) => item_ === "c",
@@ -3190,11 +2695,7 @@ describe(
                     expect(item).toBe(-1);
                 });
                 test("Async function", async () => {
-                    const collection = new AsyncIterableCollection([
-                            "a",
-                            "b",
-                            "c",
-                        ]),
+                    const collection = new AsyncIterableCollection(["a", "b", "c"]),
                         item = await collection.afterOr(
                             async () => Promise.resolve(-1),
                             (item_) => item_ === "c",
@@ -3204,23 +2705,12 @@ describe(
             });
             describe(`Should return default value when searching for string "d" of ["a", "b", "c"]`, () => {
                 test("Value", async () => {
-                    const collection = new AsyncIterableCollection([
-                            "a",
-                            "b",
-                            "c",
-                        ]),
-                        item = await collection.afterOr(
-                            -1,
-                            (item_) => item_ === "d",
-                        );
+                    const collection = new AsyncIterableCollection(["a", "b", "c"]),
+                        item = await collection.afterOr(-1, (item_) => item_ === "d");
                     expect(item).toBe(-1);
                 });
                 test("Function", async () => {
-                    const collection = new AsyncIterableCollection([
-                            "a",
-                            "b",
-                            "c",
-                        ]),
+                    const collection = new AsyncIterableCollection(["a", "b", "c"]),
                         item = await collection.afterOr(
                             () => -1,
                             (item_) => item_ === "d",
@@ -3228,11 +2718,7 @@ describe(
                     expect(item).toBe(-1);
                 });
                 test("Async function", async () => {
-                    const collection = new AsyncIterableCollection([
-                            "a",
-                            "b",
-                            "c",
-                        ]),
+                    const collection = new AsyncIterableCollection(["a", "b", "c"]),
                         item = await collection.afterOr(
                             async () => Promise.resolve(-1),
                             (item_) => item_ === "d",
@@ -3251,12 +2737,8 @@ describe(
             });
             test("Should return the same value when called more than 1 times", async () => {
                 const collection = new AsyncIterableCollection(["a", "b", "c"]);
-                expect(
-                    await collection.afterOr(-1, (item) => item === "a"),
-                ).toBe("b");
-                expect(
-                    await collection.afterOr(-1, (item) => item === "a"),
-                ).toBe("b");
+                expect(await collection.afterOr(-1, (item) => item === "a")).toBe("b");
+                expect(await collection.afterOr(-1, (item) => item === "a")).toBe("b");
             });
             test("Should work async predicate function", async () => {
                 const collection = new AsyncIterableCollection(["a", "b", "c"]),
@@ -3269,23 +2751,19 @@ describe(
         describe("method: afterOrFail", () => {
             test(`Should return "c" when searching for string "b" of ["a", "b", "c"]`, async () => {
                 const collection = new AsyncIterableCollection(["a", "b", "c"]),
-                    item = await collection.afterOrFail(
-                        (item_) => item_ === "b",
-                    );
+                    item = await collection.afterOrFail((item_) => item_ === "b");
                 expect(item).toBe("c");
             });
             test(`Should return "b" when searching for string "a" of ["a", "b", "c"]`, async () => {
                 const collection = new AsyncIterableCollection(["a", "b", "c"]),
-                    item = await collection.afterOrFail(
-                        (item_) => item_ === "a",
-                    );
+                    item = await collection.afterOrFail((item_) => item_ === "a");
                 expect(item).toBe("b");
             });
             test(`Should throw ItemNotFoundError when searching for string "d" of ["a", "b", "c"]`, async () => {
                 const collection = new AsyncIterableCollection(["a", "b", "c"]);
-                await expect(
-                    collection.afterOrFail((item) => item === "d"),
-                ).rejects.toThrow(ItemNotFoundCollectionError);
+                await expect(collection.afterOrFail((item) => item === "d")).rejects.toThrow(
+                    ItemNotFoundCollectionError,
+                );
             });
             test("Should input correct indexes to predicate function", async () => {
                 const collection = new AsyncIterableCollection(["a", "b", "c"]),
@@ -3304,12 +2782,8 @@ describe(
             });
             test("Should return the same value when called more than 1 times", async () => {
                 const collection = new AsyncIterableCollection(["a", "b", "c"]);
-                expect(
-                    await collection.afterOrFail((item) => item === "a"),
-                ).toBe("b");
-                expect(
-                    await collection.afterOrFail((item) => item === "a"),
-                ).toBe("b");
+                expect(await collection.afterOrFail((item) => item === "a")).toBe("b");
+                expect(await collection.afterOrFail((item) => item === "a")).toBe("b");
             });
             test("Should work with async predicate function", async () => {
                 const collection = new AsyncIterableCollection(["a", "b", "c"]),
@@ -3321,47 +2795,23 @@ describe(
         });
         describe("method: sole", () => {
             test("Should throw ItemNotFoundError when item does not exist", async () => {
-                const collection = new AsyncIterableCollection([
-                    "a",
-                    "a",
-                    "b",
-                    "c",
-                    "b",
-                ]);
-                await expect(
-                    collection.sole((item) => item === "f"),
-                ).rejects.toThrow(ItemNotFoundCollectionError);
+                const collection = new AsyncIterableCollection(["a", "a", "b", "c", "b"]);
+                await expect(collection.sole((item) => item === "f")).rejects.toThrow(
+                    ItemNotFoundCollectionError,
+                );
             });
             test("Should throw MultipleItemsFoundError when multiple item of same sort does exist", async () => {
-                const collection = new AsyncIterableCollection([
-                    "a",
-                    "a",
-                    "b",
-                    "c",
-                    "b",
-                ]);
-                await expect(
-                    collection.sole((item) => item === "a"),
-                ).rejects.toThrow(MultipleItemsFoundCollectionError);
+                const collection = new AsyncIterableCollection(["a", "a", "b", "c", "b"]);
+                await expect(collection.sole((item) => item === "a")).rejects.toThrow(
+                    MultipleItemsFoundCollectionError,
+                );
             });
             test("Should return item when only one item of the same sort exist", async () => {
-                const collection = new AsyncIterableCollection([
-                    "a",
-                    "a",
-                    "b",
-                    "c",
-                    "b",
-                ]);
+                const collection = new AsyncIterableCollection(["a", "a", "b", "c", "b"]);
                 expect(await collection.sole((item) => item === "c")).toBe("c");
             });
             test("Should input correct indexes to predicate function", async () => {
-                const collection = new AsyncIterableCollection([
-                        "a",
-                        "a",
-                        "b",
-                        "c",
-                        "b",
-                    ]),
+                const collection = new AsyncIterableCollection(["a", "a", "b", "c", "b"]),
                     indexes: Array<number> = [];
                 await collection.sole((item, index) => {
                     indexes.push(index);
@@ -3370,42 +2820,21 @@ describe(
                 expect(indexes).toEqual([0, 1, 2, 3, 4]);
             });
             test("Should return the same value when called more than 1 times", async () => {
-                const collection = new AsyncIterableCollection([
-                    "a",
-                    "a",
-                    "b",
-                    "c",
-                    "b",
-                ]);
+                const collection = new AsyncIterableCollection(["a", "a", "b", "c", "b"]);
                 expect(await collection.sole((item) => item === "c")).toBe("c");
                 expect(await collection.sole((item) => item === "c")).toBe("c");
             });
             test("Should work with async predicate function", async () => {
-                const collection = new AsyncIterableCollection([
-                    "a",
-                    "a",
-                    "b",
-                    "c",
-                    "b",
-                ]);
+                const collection = new AsyncIterableCollection(["a", "a", "b", "c", "b"]);
 
-                expect(
-                    await collection.sole(async (item) =>
-                        Promise.resolve(item === "c"),
-                    ),
-                ).toBe("c");
+                expect(await collection.sole(async (item) => Promise.resolve(item === "c"))).toBe(
+                    "c",
+                );
             });
         });
         describe("method: nth", () => {
             test("Should filter the 4:th items", async () => {
-                const collection = new AsyncIterableCollection([
-                        "a",
-                        "b",
-                        "c",
-                        "d",
-                        "e",
-                        "f",
-                    ]),
+                const collection = new AsyncIterableCollection(["a", "b", "c", "d", "e", "f"]),
                     newCollection = collection.nth(4);
                 expect(await newCollection.toArray()).toEqual(["a", "e"]);
             });
@@ -3416,23 +2845,11 @@ describe(
                 expect(await collection.count((item) => item === "a")).toBe(0);
             });
             test(`Should return number 3 when filtering all string "a" of ["a", "b", "a", "b", "a"]`, async () => {
-                const collection = new AsyncIterableCollection([
-                    "a",
-                    "b",
-                    "a",
-                    "b",
-                    "a",
-                ]);
+                const collection = new AsyncIterableCollection(["a", "b", "a", "b", "a"]);
                 expect(await collection.count((item) => item === "a")).toBe(3);
             });
             test("Should input correct indexes to predicate function", async () => {
-                const collection = new AsyncIterableCollection([
-                        "a",
-                        "a",
-                        "b",
-                        "c",
-                        "b",
-                    ]),
+                const collection = new AsyncIterableCollection(["a", "a", "b", "c", "b"]),
                     indexes: Array<number> = [];
                 await collection.count((_item, index) => {
                     indexes.push(index);
@@ -3441,24 +2858,16 @@ describe(
                 expect(indexes).toEqual([0, 1, 2, 3, 4]);
             });
             test("Should return the same value when called more than 1 times", async () => {
-                const collection = new AsyncIterableCollection([
-                    "a",
-                    "b",
-                    "a",
-                    "b",
-                    "a",
-                ]);
+                const collection = new AsyncIterableCollection(["a", "b", "a", "b", "a"]);
                 expect(await collection.count((item) => item === "a")).toBe(3);
                 expect(await collection.count((item) => item === "a")).toBe(3);
             });
             test("Should work with async predicate function", async () => {
                 const collection = new AsyncIterableCollection(["b", "b"]);
 
-                expect(
-                    await collection.count(async (item) =>
-                        Promise.resolve(item === "b"),
-                    ),
-                ).toBe(2);
+                expect(await collection.count(async (item) => Promise.resolve(item === "b"))).toBe(
+                    2,
+                );
             });
         });
         describe("method: size", () => {
@@ -3512,103 +2921,43 @@ describe(
         });
         describe("method: searchFirst", () => {
             test("Should return -1 when searching for value that does not exist in collection", async () => {
-                const collection = new AsyncIterableCollection([
-                    "a",
-                    "b",
-                    "b",
-                    "c",
-                ]);
-                expect(
-                    await collection.searchFirst((item) => item === "d"),
-                ).toBe(-1);
+                const collection = new AsyncIterableCollection(["a", "b", "b", "c"]);
+                expect(await collection.searchFirst((item) => item === "d")).toBe(-1);
             });
             test(`Should return 1 when searching for string "b" of ["a", "b", "b", "c"]`, async () => {
-                const collection = new AsyncIterableCollection([
-                    "a",
-                    "b",
-                    "b",
-                    "c",
-                ]);
-                expect(
-                    await collection.searchFirst((item) => item === "b"),
-                ).toBe(1);
+                const collection = new AsyncIterableCollection(["a", "b", "b", "c"]);
+                expect(await collection.searchFirst((item) => item === "b")).toBe(1);
             });
             test("Should return the same value when called more than 1 times", async () => {
-                const collection = new AsyncIterableCollection([
-                    "a",
-                    "b",
-                    "b",
-                    "c",
-                ]);
-                expect(
-                    await collection.searchFirst((item) => item === "b"),
-                ).toBe(1);
-                expect(
-                    await collection.searchFirst((item) => item === "b"),
-                ).toBe(1);
+                const collection = new AsyncIterableCollection(["a", "b", "b", "c"]);
+                expect(await collection.searchFirst((item) => item === "b")).toBe(1);
+                expect(await collection.searchFirst((item) => item === "b")).toBe(1);
             });
             test("Should work with async predicate function", async () => {
-                const collection = new AsyncIterableCollection([
-                    "a",
-                    "b",
-                    "b",
-                    "c",
-                ]);
+                const collection = new AsyncIterableCollection(["a", "b", "b", "c"]);
                 expect(
-                    await collection.searchFirst(async (item) =>
-                        Promise.resolve(item === "b"),
-                    ),
+                    await collection.searchFirst(async (item) => Promise.resolve(item === "b")),
                 ).toBe(1);
             });
         });
         describe("method: searchLast", () => {
             test("Should return -1 when searching for value that does not exist in collection", async () => {
-                const collection = new AsyncIterableCollection([
-                    "a",
-                    "b",
-                    "b",
-                    "c",
-                ]);
-                expect(
-                    await collection.searchLast((item) => item === "d"),
-                ).toBe(-1);
+                const collection = new AsyncIterableCollection(["a", "b", "b", "c"]);
+                expect(await collection.searchLast((item) => item === "d")).toBe(-1);
             });
             test(`Should return 1 when searching for string "b" of ["a", "b", "b", "c"]`, async () => {
-                const collection = new AsyncIterableCollection([
-                    "a",
-                    "b",
-                    "b",
-                    "c",
-                ]);
-                expect(
-                    await collection.searchLast((item) => item === "b"),
-                ).toBe(2);
+                const collection = new AsyncIterableCollection(["a", "b", "b", "c"]);
+                expect(await collection.searchLast((item) => item === "b")).toBe(2);
             });
             test("Should return the same value when called more than 1 times", async () => {
-                const collection = new AsyncIterableCollection([
-                    "a",
-                    "b",
-                    "b",
-                    "c",
-                ]);
-                expect(
-                    await collection.searchLast((item) => item === "b"),
-                ).toBe(2);
-                expect(
-                    await collection.searchLast((item) => item === "b"),
-                ).toBe(2);
+                const collection = new AsyncIterableCollection(["a", "b", "b", "c"]);
+                expect(await collection.searchLast((item) => item === "b")).toBe(2);
+                expect(await collection.searchLast((item) => item === "b")).toBe(2);
             });
             test("Should work with async predicate function", async () => {
-                const collection = new AsyncIterableCollection([
-                    "a",
-                    "b",
-                    "b",
-                    "c",
-                ]);
+                const collection = new AsyncIterableCollection(["a", "b", "b", "c"]);
                 expect(
-                    await collection.searchLast(async (item) =>
-                        Promise.resolve(item === "b"),
-                    ),
+                    await collection.searchLast(async (item) => Promise.resolve(item === "b")),
                 ).toBe(2);
             });
         });
@@ -3689,9 +3038,7 @@ describe(
                 await expect(collection.toRecord()).rejects.toThrow(TypeError);
             });
             test("Should throw TypeError when given an item that is array of size 2 and where first item is a function", async () => {
-                const collection = new AsyncIterableCollection([
-                    [() => {}, "a"],
-                ]);
+                const collection = new AsyncIterableCollection([[() => {}, "a"]]);
                 await expect(collection.toRecord()).rejects.toThrow(TypeError);
             });
             test("Should throw TypeError when given an item that is array of size 2 and where first item is a bigint", async () => {

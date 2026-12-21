@@ -2,9 +2,9 @@
  * @module HttpRouter
  */
 
-/* eslint-disable @typescript-eslint/no-deprecated -- ParsedMultipartRequest overrides Request.formData; the Node deprecation about parsing multipart bodies does not apply here. */
+/* oxlint-disable @typescript-eslint/no-deprecated -- ParsedMultipartRequest overrides Request.formData; the Node deprecation about parsing multipart bodies does not apply here. */
 
-import { describe, expect, test, vi } from "vitest";
+import { describe, expect, test, vi } from "vite-plus/test";
 
 import { ParsedMultipartFormData } from "@/http-router/implementations/middlewares/with-temp-file-storage/parsed-multipart-form-data.js";
 import { ParsedMultipartRequest } from "@/http-router/implementations/middlewares/with-temp-file-storage/parsed-multipart-request.js";
@@ -21,8 +21,7 @@ describe(
                     new Request("https://example.com/upload", {
                         method: "POST",
                         headers: {
-                            "content-type":
-                                "multipart/form-data; boundary=test",
+                            "content-type": "multipart/form-data; boundary=test",
                         },
                     }),
                     [],
@@ -36,8 +35,7 @@ describe(
                     new Request("https://example.com/upload", {
                         method: "POST",
                         headers: {
-                            "content-type":
-                                "multipart/form-data; boundary=test",
+                            "content-type": "multipart/form-data; boundary=test",
                         },
                     }),
                     [],
@@ -51,8 +49,7 @@ describe(
                     new Request("https://example.com/upload", {
                         method: "POST",
                         headers: {
-                            "content-type":
-                                "multipart/form-data; boundary=test",
+                            "content-type": "multipart/form-data; boundary=test",
                         },
                     }),
                     [],
@@ -66,8 +63,7 @@ describe(
                     new Request("https://example.com/upload", {
                         method: "POST",
                         headers: {
-                            "content-type":
-                                "multipart/form-data; boundary=test",
+                            "content-type": "multipart/form-data; boundary=test",
                         },
                     }),
                     [],
@@ -87,9 +83,7 @@ describe(
                 });
                 await source.text();
 
-                const request = new ParsedMultipartRequest(source, [
-                    ["a", "1"],
-                ]);
+                const request = new ParsedMultipartRequest(source, [["a", "1"]]);
                 const formData = await request.formData();
 
                 expect([...formData.entries()]).toEqual([["a", "1"]]);
@@ -102,8 +96,7 @@ describe(
                     new Request("https://example.com/upload", {
                         method: "POST",
                         headers: {
-                            "content-type":
-                                "multipart/form-data; boundary=test",
+                            "content-type": "multipart/form-data; boundary=test",
                         },
                     }),
                     [],
@@ -120,8 +113,7 @@ describe(
                     new Request("https://example.com/upload", {
                         method: "POST",
                         headers: {
-                            "content-type":
-                                "multipart/form-data; boundary=test",
+                            "content-type": "multipart/form-data; boundary=test",
                         },
                     }),
                     [["a", "1"]],
@@ -136,8 +128,7 @@ describe(
                     new Request("https://example.com/upload", {
                         method: "POST",
                         headers: {
-                            "content-type":
-                                "multipart/form-data; boundary=test",
+                            "content-type": "multipart/form-data; boundary=test",
                         },
                     }),
                     [
@@ -162,8 +153,7 @@ describe(
                     new Request("https://example.com/upload", {
                         method: "POST",
                         headers: {
-                            "content-type":
-                                "multipart/form-data; boundary=test",
+                            "content-type": "multipart/form-data; boundary=test",
                         },
                     }),
                     [["file", file]],
@@ -193,8 +183,7 @@ describe(
                     new Request("https://example.com/upload", {
                         method: "POST",
                         headers: {
-                            "content-type":
-                                "multipart/form-data; boundary=test",
+                            "content-type": "multipart/form-data; boundary=test",
                         },
                     }),
                     [["a", "1"]],
@@ -211,8 +200,7 @@ describe(
                     new Request("https://example.com/upload", {
                         method: "POST",
                         headers: {
-                            "content-type":
-                                "multipart/form-data; boundary=test",
+                            "content-type": "multipart/form-data; boundary=test",
                         },
                     }),
                     [["a", "1"]],
@@ -233,8 +221,7 @@ describe(
                     new Request("https://example.com/upload", {
                         method: "POST",
                         headers: {
-                            "content-type":
-                                "multipart/form-data; boundary=test",
+                            "content-type": "multipart/form-data; boundary=test",
                         },
                     }),
                     [],
@@ -257,18 +244,14 @@ describe(
                     new Request("https://example.com/upload", {
                         method: "POST",
                         headers: {
-                            "content-type":
-                                "multipart/form-data; boundary=test",
+                            "content-type": "multipart/form-data; boundary=test",
                         },
                     }),
                     [],
                 );
                 const formData = await request.formData();
 
-                formData.append(
-                    "file",
-                    new Blob(["hello"], { type: "text/plain" }),
-                );
+                formData.append("file", new Blob(["hello"], { type: "text/plain" }));
 
                 const value = formData.get("file") as LazyFile;
                 expect(value).toBeInstanceOf(LazyFile);
@@ -284,18 +267,14 @@ describe(
                     new Request("https://example.com/upload", {
                         method: "POST",
                         headers: {
-                            "content-type":
-                                "multipart/form-data; boundary=test",
+                            "content-type": "multipart/form-data; boundary=test",
                         },
                     }),
                     [],
                 );
                 const formData = await request.formData();
 
-                formData.append(
-                    "file",
-                    new LazyBlob(["hello"], { type: "text/plain" }),
-                );
+                formData.append("file", new LazyBlob(["hello"], { type: "text/plain" }));
 
                 const value = formData.get("file") as LazyFile;
                 expect(value).toBeInstanceOf(LazyFile);
@@ -310,19 +289,14 @@ describe(
                     new Request("https://example.com/upload", {
                         method: "POST",
                         headers: {
-                            "content-type":
-                                "multipart/form-data; boundary=test",
+                            "content-type": "multipart/form-data; boundary=test",
                         },
                     }),
                     [],
                 );
                 const formData = await request.formData();
 
-                formData.append(
-                    "file",
-                    new Blob(["x"], { type: "text/plain" }),
-                    "custom.bin",
-                );
+                formData.append("file", new Blob(["x"], { type: "text/plain" }), "custom.bin");
 
                 expect((formData.get("file") as File).name).toBe("custom.bin");
             });
@@ -336,8 +310,7 @@ describe(
                     new Request("https://example.com/upload", {
                         method: "POST",
                         headers: {
-                            "content-type":
-                                "multipart/form-data; boundary=test",
+                            "content-type": "multipart/form-data; boundary=test",
                         },
                     }),
                     [],
@@ -357,8 +330,7 @@ describe(
                     new Request("https://example.com/upload", {
                         method: "POST",
                         headers: {
-                            "content-type":
-                                "multipart/form-data; boundary=test",
+                            "content-type": "multipart/form-data; boundary=test",
                         },
                     }),
                     [],
@@ -375,8 +347,7 @@ describe(
                     new Request("https://example.com/upload", {
                         method: "POST",
                         headers: {
-                            "content-type":
-                                "multipart/form-data; boundary=test",
+                            "content-type": "multipart/form-data; boundary=test",
                         },
                     }),
                     [],
@@ -395,8 +366,7 @@ describe(
                     new Request("https://example.com/upload", {
                         method: "POST",
                         headers: {
-                            "content-type":
-                                "multipart/form-data; boundary=test",
+                            "content-type": "multipart/form-data; boundary=test",
                         },
                     }),
                     [
@@ -420,8 +390,7 @@ describe(
                     new Request("https://example.com/upload", {
                         method: "POST",
                         headers: {
-                            "content-type":
-                                "multipart/form-data; boundary=test",
+                            "content-type": "multipart/form-data; boundary=test",
                         },
                     }),
                     [
@@ -440,8 +409,7 @@ describe(
                     new Request("https://example.com/upload", {
                         method: "POST",
                         headers: {
-                            "content-type":
-                                "multipart/form-data; boundary=test",
+                            "content-type": "multipart/form-data; boundary=test",
                         },
                     }),
                     [
@@ -461,8 +429,7 @@ describe(
                     new Request("https://example.com/upload", {
                         method: "POST",
                         headers: {
-                            "content-type":
-                                "multipart/form-data; boundary=test",
+                            "content-type": "multipart/form-data; boundary=test",
                         },
                     }),
                     [["a", "1"]],
@@ -478,8 +445,7 @@ describe(
                     new Request("https://example.com/upload", {
                         method: "POST",
                         headers: {
-                            "content-type":
-                                "multipart/form-data; boundary=test",
+                            "content-type": "multipart/form-data; boundary=test",
                         },
                     }),
                     [
@@ -500,8 +466,7 @@ describe(
                     new Request("https://example.com/upload", {
                         method: "POST",
                         headers: {
-                            "content-type":
-                                "multipart/form-data; boundary=test",
+                            "content-type": "multipart/form-data; boundary=test",
                         },
                     }),
                     [
@@ -528,8 +493,7 @@ describe(
                     new Request("https://example.com/upload", {
                         method: "POST",
                         headers: {
-                            "content-type":
-                                "multipart/form-data; boundary=test",
+                            "content-type": "multipart/form-data; boundary=test",
                         },
                     }),
                     [
@@ -551,8 +515,7 @@ describe(
                     new Request("https://example.com/upload", {
                         method: "POST",
                         headers: {
-                            "content-type":
-                                "multipart/form-data; boundary=test",
+                            "content-type": "multipart/form-data; boundary=test",
                         },
                     }),
                     [["a", "1"]],

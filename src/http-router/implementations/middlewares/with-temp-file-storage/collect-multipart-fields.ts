@@ -8,10 +8,7 @@ import { TempFileNotFoundHttpError } from "@/http-router/contracts/_module-expor
 import { CountedStream } from "@/http-router/implementations/middlewares/with-temp-file-storage/counted-stream.js";
 import { LazyFile } from "@/lazy-file/_module-export.js";
 
-import type {
-    MultipartParserOptions,
-    MultipartPart,
-} from "@remix-run/multipart-parser/future";
+import type { MultipartParserOptions, MultipartPart } from "@remix-run/multipart-parser/future";
 
 import type { FileAdapterStream } from "@/file-storage/contracts/file-storage-adapter.contract.js";
 import type { ITempFileStorageAdapter } from "@/http-router/contracts/temp-file-storage-adapter.contract.js";
@@ -53,7 +50,7 @@ export type CollectMultipartFieldsSettings = {
 /**
  * @internal
  */
-export type MultipartKeyValue = [name: string, value: string | LazyFile];
+export type MultipartKeyValue = [name: string, value: string | File];
 
 /**
  * @internal
@@ -99,17 +96,11 @@ export async function collectMultipartFields(
     const { request, adapter, multipartSettings, createFileId } = settings;
 
     const multipartKeyValuePairs: Array<MultipartKeyValue> = [];
-    for await (const part of parseMultipartRequest(
-        request,
-        multipartSettings,
-    )) {
+    for await (const part of parseMultipartRequest(request, multipartSettings)) {
         const { name = createFileId(), isFile } = part;
 
         if (isFile) {
-            multipartKeyValuePairs.push([
-                name,
-                await createLazyFile(part, createFileId, adapter),
-            ]);
+            multipartKeyValuePairs.push([name, await createLazyFile(part, createFileId, adapter)]);
             continue;
         }
 

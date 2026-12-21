@@ -31,12 +31,10 @@ container.registerFactory({
     lifetime: LIFETIME.SINGLETON,
 });
 
-export const transactionContext = new ProxyTransactionContextResolver<Adapters>(
-    {
-        get: () => {
-            return container.resolveOrFail(resolverToken);
-        },
+export const transactionContext = new ProxyTransactionContextResolver<Adapters>({
+    get: () => {
+        return container.resolveOrFail(resolverToken);
     },
-);
+});
 
 await container.init();

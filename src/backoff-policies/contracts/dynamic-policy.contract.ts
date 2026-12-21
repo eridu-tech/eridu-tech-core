@@ -9,4 +9,5 @@ import type { Invocable } from "@/utilities/_module-exports.js";
  * @group Contracts
  */
 export type DynamicBackoffPolicy<TSettings> =
-    TSettings | Invocable<[error: unknown], TSettings | undefined>;
+    | TSettings
+    | Invocable<[error: unknown], TSettings | undefined>;

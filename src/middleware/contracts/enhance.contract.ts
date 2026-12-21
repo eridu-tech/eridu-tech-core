@@ -14,10 +14,7 @@ import type { InvocableFn, OneOrMore } from "@/utilities/_module-exports.js";
  * @group Contracts
  */
 export type InferMethodNames<TInstance> = {
-    [TKey in keyof TInstance]: Exclude<
-        TInstance[TKey],
-        undefined
-    > extends InvocableFn<any, any>
+    [TKey in keyof TInstance]: Exclude<TInstance[TKey], undefined> extends InvocableFn<any, any>
         ? TKey
         : never;
 }[keyof TInstance];
@@ -30,8 +27,7 @@ export type InferMethodNames<TInstance> = {
  * IMPORT_PATH: `eridu-tech/middleware/contracts`
  * @group Contracts
  */
-export type InferParameters<TValue> =
-    TValue extends InvocableFn<infer R, any> ? R : never;
+export type InferParameters<TValue> = TValue extends InvocableFn<infer R, any> ? R : never;
 
 /**
  * Return type of an invocable.
@@ -41,8 +37,7 @@ export type InferParameters<TValue> =
  * IMPORT_PATH: `eridu-tech/middleware/contracts`
  * @group Contracts
  */
-export type InferReturn<TValue> =
-    TValue extends InvocableFn<Array<any>, infer R> ? R : never;
+export type InferReturn<TValue> = TValue extends InvocableFn<Array<any>, infer R> ? R : never;
 
 /**
  * Wraps an object's methods with middleware, in place.
@@ -69,10 +64,7 @@ export type Enhance = {
         instance: TInstance,
         field: TField,
         middlewares: OneOrMore<
-            Middleware<
-                InferParameters<TInstance[TField]>,
-                InferReturn<TInstance[TField]>
-            >
+            Middleware<InferParameters<TInstance[TField]>, InferReturn<TInstance[TField]>>
         >,
     ): void;
 

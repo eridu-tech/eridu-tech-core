@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, test } from "vitest";
+import { beforeEach, describe, expect, test } from "vite-plus/test";
 
 import { EagerContainerAdapter } from "@/di/implementations/adapters/eager-container-adapter/_module-exports.js";
 import { Container } from "@/di/implementations/derivables/_module-exports.js";
@@ -18,9 +18,7 @@ describe(
         });
 
         test("Should register and resolve a no-op file storage adapter", async () => {
-            const { noOpFileStorage } = container.registerProvider(
-                noOpFileStorageProvider(),
-            );
+            const { noOpFileStorage } = container.registerProvider(noOpFileStorageProvider());
 
             await container.init();
 

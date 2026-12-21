@@ -6,11 +6,7 @@ import { CacheResolver } from "@/cache/implementations/derivables/cache-resolver
 
 import type { ICacheAdapter } from "@/cache/contracts/_module-exports.js";
 import type { CacheResolverSettings } from "@/cache/implementations/derivables/cache-resolver/_module.js";
-import type {
-    DiToken,
-    EnhancerSetting,
-    ProviderFactory,
-} from "@/di/contracts/_module-exports.js";
+import type { DiToken, EnhancerSetting, ProviderFactory } from "@/di/contracts/_module-exports.js";
 
 /**
  * Named registry of cache adapter tokens.
@@ -21,10 +17,9 @@ import type {
  * IMPORT_PATH: `"eridu-tech/cache"`
  * @group Derivables
  */
-export type CacheAdapterTokens<
-    TAdapters extends string = string,
-    TType = unknown,
-> = Partial<Record<TAdapters, DiToken<ICacheAdapter<TType>>>>;
+export type CacheAdapterTokens<TAdapters extends string = string, TType = unknown> = Partial<
+    Record<TAdapters, DiToken<ICacheAdapter<TType>>>
+>;
 
 /**
  * Settings for {@link cacheResolverProvider}.
@@ -57,10 +52,7 @@ export type CacheResolverProviderSettings<
  * IMPORT_PATH: `"eridu-tech/cache"`
  * @group Derivables
  */
-export type CacheResolverExports<
-    TAdapters extends string = string,
-    TType = unknown,
-> = {
+export type CacheResolverExports<TAdapters extends string = string, TType = unknown> = {
     cacheResolver: CacheResolver<TAdapters, TType>;
 };
 
@@ -78,10 +70,7 @@ export type CacheResolverExports<
  * IMPORT_PATH: `"eridu-tech/cache"`
  * @group Derivables
  */
-export function cacheResolverProvider<
-    TAdapters extends string = string,
-    TType = unknown,
->(
+export function cacheResolverProvider<TAdapters extends string = string, TType = unknown>(
     settings: CacheResolverProviderSettings<TAdapters, TType>,
 ): ProviderFactory<CacheResolverExports<TAdapters, TType>> {
     const { adapters, enhance, ...rest } = settings;

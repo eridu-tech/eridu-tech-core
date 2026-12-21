@@ -3,14 +3,11 @@ import { mkdtemp } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-import { afterEach, beforeEach, describe, expect, test } from "vitest";
+import { afterEach, beforeEach, describe, expect, test } from "vite-plus/test";
 
 import { FsFileStorageAdapter } from "@/file-storage/implementations/adapters/fs-file-storage-adapter/_module-exports.js";
 import { fileStorageAdapterTestSuite } from "@/file-storage/implementations/test-utilities/_module-exports.js";
-import {
-    createFileAdapterContent,
-    encode,
-} from "@/test-utilities/functions/_module.js";
+import { createFileAdapterContent, encode } from "@/test-utilities/functions/_module.js";
 
 import type { FileAdapterMetadata } from "@/file-storage/contracts/_module-exports.js";
 
@@ -21,9 +18,7 @@ describe(
         let adapter_: FsFileStorageAdapter;
         let folderPath_: string;
         beforeEach(async () => {
-            folderPath_ = await mkdtemp(
-                join(tmpdir(), "fs-file-storage-adapter-tests-"),
-            );
+            folderPath_ = await mkdtemp(join(tmpdir(), "fs-file-storage-adapter-tests-"));
             adapter_ = new FsFileStorageAdapter({
                 location: folderPath_,
             });
@@ -111,9 +106,7 @@ describe(
         });
         describe("method: init", () => {
             test("Should create the folder", async () => {
-                const folderPath = await mkdtemp(
-                    join(tmpdir(), "fs-file-storage-adapter-tests-"),
-                );
+                const folderPath = await mkdtemp(join(tmpdir(), "fs-file-storage-adapter-tests-"));
                 const adapter = new FsFileStorageAdapter({
                     location: folderPath,
                 });
@@ -122,9 +115,7 @@ describe(
                 expect(existsSync(folderPath)).toBe(true);
             });
             test("Should not throw error when called multiple times", async () => {
-                const folderPath = await mkdtemp(
-                    join(tmpdir(), "fs-file-storage-adapter-tests-"),
-                );
+                const folderPath = await mkdtemp(join(tmpdir(), "fs-file-storage-adapter-tests-"));
                 const adapter = new FsFileStorageAdapter({
                     location: folderPath,
                 });
@@ -137,9 +128,7 @@ describe(
         });
         describe("method: deInit", () => {
             test("Should remove the folder", async () => {
-                const folderPath = await mkdtemp(
-                    join(tmpdir(), "fs-file-storage-adapter-tests-"),
-                );
+                const folderPath = await mkdtemp(join(tmpdir(), "fs-file-storage-adapter-tests-"));
                 const adapter = new FsFileStorageAdapter({
                     location: folderPath,
                 });
@@ -150,9 +139,7 @@ describe(
                 expect(existsSync(folderPath)).toBe(false);
             });
             test("Should not throw error when called multiple times", async () => {
-                const folderPath = await mkdtemp(
-                    join(tmpdir(), "fs-file-storage-adapter-tests-"),
-                );
+                const folderPath = await mkdtemp(join(tmpdir(), "fs-file-storage-adapter-tests-"));
                 const adapter = new FsFileStorageAdapter({
                     location: folderPath,
                 });

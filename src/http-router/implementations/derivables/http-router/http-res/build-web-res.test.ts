@@ -1,4 +1,4 @@
-import { describe, expect, test } from "vitest";
+import { describe, expect, test } from "vite-plus/test";
 
 import { buildWebRes } from "@/http-router/implementations/derivables/http-router/http-res/build-web-res.js";
 import { encode } from "@/test-utilities/functions/_module.js";

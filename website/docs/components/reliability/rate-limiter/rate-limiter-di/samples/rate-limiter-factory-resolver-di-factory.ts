@@ -26,12 +26,10 @@ container.registerValue({
     value: rateLimiterFactoryResolver,
 });
 
-export const rateLimiterFactory = new ProxyRateLimiterFactoryResolver<Adapters>(
-    {
-        get: () => {
-            return container.resolveOrFail(RateLimiterFactoryResolver);
-        },
+export const rateLimiterFactory = new ProxyRateLimiterFactoryResolver<Adapters>({
+    get: () => {
+        return container.resolveOrFail(RateLimiterFactoryResolver);
     },
-);
+});
 
 await container.init();

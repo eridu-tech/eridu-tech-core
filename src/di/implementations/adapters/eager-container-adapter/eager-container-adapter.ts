@@ -30,8 +30,7 @@ import type {
  * @group Adapters
  */
 export class EagerContainerAdapter implements IContainerAdapter {
-    readonly #factoryAdapterSettingsRegistry =
-        new DiTokenMap<RegisterFactoryAdapterSettings>();
+    readonly #factoryAdapterSettingsRegistry = new DiTokenMap<RegisterFactoryAdapterSettings>();
 
     readonly #serviceRegistry = new DiTokenMap<unknown>();
 
@@ -45,17 +44,14 @@ export class EagerContainerAdapter implements IContainerAdapter {
     registerFactory<TService, TDeps extends Deps>(
         settings: RegisterFactoryAdapterSettings<TService, TDeps>,
     ): void {
-        const settings_ =
-            this.#assumeType<RegisterFactoryAdapterSettings>(settings);
+        const settings_ = this.#assumeType<RegisterFactoryAdapterSettings>(settings);
 
         this.#factoryAdapterSettingsRegistry.set(settings_.token, settings_);
     }
 
     init(): void {
-        const missingOptionalFactories =
-            this.#factoriesForMissingOptionalDependency();
-        const missingNoneOptionalFactories =
-            this.#factoriesForMissingNoneOptionalDependency();
+        const missingOptionalFactories = this.#factoriesForMissingOptionalDependency();
+        const missingNoneOptionalFactories = this.#factoriesForMissingNoneOptionalDependency();
 
         for (const [token, settings] of [
             ...missingOptionalFactories,
@@ -64,24 +60,18 @@ export class EagerContainerAdapter implements IContainerAdapter {
             this.#factoryAdapterSettingsRegistry.set(token, settings);
         }
 
-        const factoryTokens = new Set(
-            this.#factoryAdapterSettingsRegistry.keys(),
-        );
+        const factoryTokens = new Set(this.#factoryAdapterSettingsRegistry.keys());
 
         while (factoryTokens.size > 0) {
             const sizeBefore = factoryTokens.size;
             for (const token of factoryTokens) {
-                const factoryAdapter =
-                    this.#factoryAdapterSettingsRegistry.getOrFail(token);
+                const factoryAdapter = this.#factoryAdapterSettingsRegistry.getOrFail(token);
 
                 const canInitialize = this.#canInitialize(factoryAdapter);
 
                 if (canInitialize) {
                     const service = this.#buildService(token);
-                    this.#serviceRegistry.addOrFail(
-                        factoryAdapter.token,
-                        service,
-                    );
+                    this.#serviceRegistry.addOrFail(factoryAdapter.token, service);
                     factoryTokens.delete(token);
                 }
             }
@@ -89,10 +79,7 @@ export class EagerContainerAdapter implements IContainerAdapter {
             const noProgress = sizeBefore === sizeAfter && sizeBefore !== 0;
 
             if (noProgress) {
-                throw ValidationDiError.create(
-                    "cyclic dependency detected",
-                    factoryTokens,
-                );
+                throw ValidationDiError.create("cyclic dependency detected", factoryTokens);
             }
         }
     }
@@ -107,34 +94,24 @@ export class EagerContainerAdapter implements IContainerAdapter {
     }
 
     #buildService(token: DiToken): unknown {
-        const factoryAdapter =
-            this.#factoryAdapterSettingsRegistry.getOrFail(token);
+        const factoryAdapter = this.#factoryAdapterSettingsRegistry.getOrFail(token);
         const args = this.#getServiceArgs(token);
         const service = callInvocable(factoryAdapter.factory, args);
         return service;
     }
 
     #getServiceArgs(token: DiToken): Record<string, unknown> {
-        const factoryAdapter =
-            this.#factoryAdapterSettingsRegistry.getOrFail(token);
+        const factoryAdapter = this.#factoryAdapterSettingsRegistry.getOrFail(token);
         const dependencyValues = new DiTokenMap(
             Object.values(factoryAdapter.deps).map((depsToken) => {
-                return [
-                    depsToken,
-                    this.#serviceRegistry.getOrFail(depsToken),
-                ] as const;
+                return [depsToken, this.#serviceRegistry.getOrFail(depsToken)] as const;
             }),
         );
         const args = toServiceArgs(factoryAdapter.deps, dependencyValues);
         return args;
     }
 
-    #canInitialize(
-        factoryAdapter: RegisterFactoryAdapterSettings<
-            unknown,
-            Partial<Record<string, unknown>>
-        >,
-    ): boolean {
+    #canInitialize(factoryAdapter: RegisterFactoryAdapterSettings): boolean {
         const dependencyTokens = Object.values(factoryAdapter.deps);
 
         const serviceHaveNoArgs = dependencyTokens.length === 0;
@@ -151,30 +128,22 @@ export class EagerContainerAdapter implements IContainerAdapter {
     }
 
     #factoriesForMissingNoneOptionalDependency(): DiTokenMap<RegisterFactoryAdapterSettings> {
-        const factoryTokens = new Set(
-            this.#factoryAdapterSettingsRegistry.keys(),
-        );
-        const factoryContextKeys = new Set(
-            [...factoryTokens].map((token) => token.contextKey),
-        );
+        const factoryTokens = new Set(this.#factoryAdapterSettingsRegistry.keys());
+        const factoryContextKeys = new Set([...factoryTokens].map((token) => token.contextKey));
         const dependencyTokens = new Set<DiToken>();
 
         for (const token of factoryTokens) {
-            const factoryAdapter =
-                this.#factoryAdapterSettingsRegistry.getOrFail(token);
+            const factoryAdapter = this.#factoryAdapterSettingsRegistry.getOrFail(token);
             for (const dependency of Object.values(factoryAdapter.deps)) {
                 dependencyTokens.add(dependency);
             }
         }
 
         const missingNoneOptionalTokens = [...dependencyTokens].filter(
-            (token) =>
-                !(token.optional ?? false) &&
-                !factoryContextKeys.has(token.contextKey),
+            (token) => !(token.optional ?? false) && !factoryContextKeys.has(token.contextKey),
         );
 
-        const missingFactories =
-            new DiTokenMap<RegisterFactoryAdapterSettings>();
+        const missingFactories = new DiTokenMap<RegisterFactoryAdapterSettings>();
         for (const missingNoneOptionalToken of missingNoneOptionalTokens) {
             missingFactories.set(missingNoneOptionalToken, {
                 deps: {},
@@ -191,17 +160,12 @@ export class EagerContainerAdapter implements IContainerAdapter {
     }
 
     #factoriesForMissingOptionalDependency(): DiTokenMap<RegisterFactoryAdapterSettings> {
-        const factoryTokens = new Set(
-            this.#factoryAdapterSettingsRegistry.keys(),
-        );
-        const factoryContextKeys = new Set(
-            [...factoryTokens].map((token) => token.contextKey),
-        );
+        const factoryTokens = new Set(this.#factoryAdapterSettingsRegistry.keys());
+        const factoryContextKeys = new Set([...factoryTokens].map((token) => token.contextKey));
         const dependencyTokens = new Set<DiToken>();
 
         for (const token of factoryTokens) {
-            const factoryAdapter =
-                this.#factoryAdapterSettingsRegistry.getOrFail(token);
+            const factoryAdapter = this.#factoryAdapterSettingsRegistry.getOrFail(token);
             for (const dependency of Object.values(factoryAdapter.deps)) {
                 dependencyTokens.add(dependency);
             }
@@ -209,15 +173,12 @@ export class EagerContainerAdapter implements IContainerAdapter {
 
         const allTokens = new Set([...dependencyTokens, ...factoryTokens]);
         const missingOptionalTokens = [...allTokens].filter(
-            (token) =>
-                (token.optional ?? false) &&
-                !factoryContextKeys.has(token.contextKey),
+            (token) => (token.optional ?? false) && !factoryContextKeys.has(token.contextKey),
         );
 
         const DEFAULT_VALUE_FOR_MISSING_OPTIONAL_NODE = null;
 
-        const missingFactories =
-            new DiTokenMap<RegisterFactoryAdapterSettings>();
+        const missingFactories = new DiTokenMap<RegisterFactoryAdapterSettings>();
         for (const missingOptionalToken of missingOptionalTokens) {
             missingFactories.set(missingOptionalToken, {
                 deps: {},

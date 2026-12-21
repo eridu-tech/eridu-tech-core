@@ -1,22 +1,12 @@
 import { randomUUID } from "node:crypto";
 
 import { MongoClient } from "mongodb";
-import {
-    afterAll,
-    beforeAll,
-    beforeEach,
-    describe,
-    expect,
-    test,
-} from "vitest";
+import { afterAll, beforeAll, beforeEach, describe, expect, test } from "vite-plus/test";
 
 import { contextToken } from "@/execution-context/contracts/_module-exports.js";
 import { AlsExecutionContextAdapter } from "@/execution-context/implementations/adapters/als-execution-context-adapter/_module-exports.js";
 import { ExecutionContext } from "@/execution-context/implementations/derivables/_module-exports.js";
-import {
-    LIMITER_POLICIES,
-    RATE_LIMITER_STATE,
-} from "@/rate-limiter/contracts/_module-exports.js";
+import { LIMITER_POLICIES, RATE_LIMITER_STATE } from "@/rate-limiter/contracts/_module-exports.js";
 import { MongdobRateLimiter } from "@/rate-limiter/implementations/adapters/mongodb-rate-limiter-adapter/mongodb-rate-limiter-adapter.js";
 import { fixedWindowLimiterTestSuite } from "@/rate-limiter/implementations/test-utilities/_module-exports.js";
 import { MongodbServer } from "@/test-utilities/_module.js";
@@ -57,10 +47,8 @@ describe(
             adapter = new MongdobRateLimiter({
                 database,
                 collectionName,
-                backoffPolicy:
-                    fixedWindowLimiterTestSuite.backoffPolicySettings,
-                rateLimiterPolicy:
-                    fixedWindowLimiterTestSuite.rateLimiterPolicySettings,
+                backoffPolicy: fixedWindowLimiterTestSuite.backoffPolicySettings,
+                rateLimiterPolicy: fixedWindowLimiterTestSuite.rateLimiterPolicySettings,
             });
         });
 
@@ -122,9 +110,7 @@ describe(
             test("Should set expiration to lastAttemptAt plus window when the attempt is allowed", async () => {
                 await adapter.init();
                 const collection =
-                    database.collection<MongodbRateLimiterEntryDocument>(
-                        collectionName,
-                    );
+                    database.collection<MongodbRateLimiterEntryDocument>(collectionName);
                 const key = "a";
                 const before = Date.now();
 
@@ -132,13 +118,8 @@ describe(
                 const after = Date.now();
 
                 const doc = await collection.findOne({ key });
-                if (
-                    doc === null ||
-                    doc.data.type !== LIMITER_POLICIES.FIXED_WINDOW
-                ) {
-                    throw new Error(
-                        "Expected a stored fixed-window rate limiter document",
-                    );
+                if (doc === null || doc.data.type !== LIMITER_POLICIES.FIXED_WINDOW) {
+                    throw new Error("Expected a stored fixed-window rate limiter document");
                 }
                 const storedState = doc.data.state;
                 if (storedState.type !== RATE_LIMITER_STATE.ALLOWED) {
@@ -147,22 +128,14 @@ describe(
 
                 expect(state.success).toBe(true);
                 expect(state.resetTime).toEqual(doc.expiration);
-                expect(doc.expiration.getTime()).toBe(
-                    storedState.metrics.lastAttemptAt + windowMs,
-                );
-                expect(doc.expiration.getTime()).toBeGreaterThanOrEqual(
-                    before + windowMs,
-                );
-                expect(doc.expiration.getTime()).toBeLessThanOrEqual(
-                    after + windowMs,
-                );
+                expect(doc.expiration.getTime()).toBe(storedState.metrics.lastAttemptAt + windowMs);
+                expect(doc.expiration.getTime()).toBeGreaterThanOrEqual(before + windowMs);
+                expect(doc.expiration.getTime()).toBeLessThanOrEqual(after + windowMs);
             });
             test("Should set expiration to now plus backoff when the attempt is blocked", async () => {
                 await adapter.init();
                 const collection =
-                    database.collection<MongodbRateLimiterEntryDocument>(
-                        collectionName,
-                    );
+                    database.collection<MongodbRateLimiterEntryDocument>(collectionName);
                 const key = "a";
                 await adapter.updateState(key, 1);
 
@@ -179,12 +152,8 @@ describe(
                 expect(state.resetTime).toEqual(doc.expiration);
                 expect(doc.data.type).toBe(LIMITER_POLICIES.FIXED_WINDOW);
                 expect(doc.data.state.type).toBe(RATE_LIMITER_STATE.BLOCKED);
-                expect(doc.expiration.getTime()).toBeGreaterThanOrEqual(
-                    before + backoffMs,
-                );
-                expect(doc.expiration.getTime()).toBeLessThanOrEqual(
-                    after + backoffMs,
-                );
+                expect(doc.expiration.getTime()).toBeGreaterThanOrEqual(before + backoffMs);
+                expect(doc.expiration.getTime()).toBeLessThanOrEqual(after + backoffMs);
             });
         });
 
@@ -196,9 +165,7 @@ describe(
                     adapter: new AlsExecutionContextAdapter(),
                 });
                 trxCtx = new TransactionContext({
-                    token: contextToken<ITransactionData<ClientSession>>(
-                        "mongodb",
-                    ),
+                    token: contextToken<ITransactionData<ClientSession>>("mongodb"),
                     adapter: new MongodbTransactionAdapter({
                         database,
                         client,
@@ -208,10 +175,8 @@ describe(
                 trxAdapter = new MongdobRateLimiter({
                     database: trxCtx,
                     collectionName,
-                    backoffPolicy:
-                        fixedWindowLimiterTestSuite.backoffPolicySettings,
-                    rateLimiterPolicy:
-                        fixedWindowLimiterTestSuite.rateLimiterPolicySettings,
+                    backoffPolicy: fixedWindowLimiterTestSuite.backoffPolicySettings,
+                    rateLimiterPolicy: fixedWindowLimiterTestSuite.rateLimiterPolicySettings,
                 });
                 await trxAdapter.init();
             });

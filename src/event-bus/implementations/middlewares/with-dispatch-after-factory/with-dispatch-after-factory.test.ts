@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, test, vi } from "vitest";
+import { beforeEach, describe, expect, test, vi } from "vite-plus/test";
 
 import { eventToken } from "@/event-bus/contracts/event-bus.contract.js";
 import { NoOpEventBusAdapter } from "@/event-bus/implementations/adapters/no-op-event-bus-adapter/_module-exports.js";
@@ -61,8 +61,7 @@ describe(
 
             await wrapped();
 
-            const dispatchOrder = dispatch.mock
-                .invocationCallOrder[0] as number;
+            const dispatchOrder = dispatch.mock.invocationCallOrder[0] as number;
             const innerOrder = innerFn.mock.invocationCallOrder[0] as number;
             expect(innerOrder).toBeLessThan(dispatchOrder);
         });
@@ -88,12 +87,7 @@ describe(
         test("Should resolve an invocable payload with the wrapped function's arguments and return value", async () => {
             const dispatch = vi.spyOn(adapter, "dispatch");
             const payload = vi.fn(
-                (
-                    settings: WithDispatchAfterPayloadSettings<
-                        [userId: string],
-                        string
-                    >,
-                ) => ({
+                (settings: WithDispatchAfterPayloadSettings<[userId: string], string>) => ({
                     userId: `${settings.args[0]}-${settings.returnValue}`,
                 }),
             );
@@ -122,12 +116,7 @@ describe(
         test("Should resolve an invocable object payload with the wrapped function's arguments and return value", async () => {
             const dispatch = vi.spyOn(adapter, "dispatch");
             const payloadInvoke = vi.fn(
-                (
-                    settings: WithDispatchAfterPayloadSettings<
-                        [userId: string],
-                        string
-                    >,
-                ) => ({
+                (settings: WithDispatchAfterPayloadSettings<[userId: string], string>) => ({
                     userId: `${settings.args[0]}-${settings.returnValue}`,
                 }),
             );
@@ -155,12 +144,7 @@ describe(
         test("Should call the payload invocable on every invocation", async () => {
             const dispatch = vi.spyOn(adapter, "dispatch");
             const payload = vi.fn(
-                (
-                    settings: WithDispatchAfterPayloadSettings<
-                        [userId: string],
-                        string
-                    >,
-                ) => ({
+                (settings: WithDispatchAfterPayloadSettings<[userId: string], string>) => ({
                     userId: `${settings.args[0]}-${settings.returnValue}`,
                 }),
             );
@@ -197,12 +181,8 @@ describe(
         test("Should not dispatch the event when the payload resolves to null", async () => {
             const dispatch = vi.spyOn(adapter, "dispatch");
             const payload = vi.fn(
-                (
-                    _settings: WithDispatchAfterPayloadSettings<
-                        [userId: string],
-                        string
-                    >,
-                ): null => null,
+                (_settings: WithDispatchAfterPayloadSettings<[userId: string], string>): null =>
+                    null,
             );
             const innerFn = vi.fn((userId: string): Promise<string> =>
                 Promise.resolve(`result-${userId}`),
@@ -233,9 +213,7 @@ describe(
 
             await wrapped();
 
-            expect(eventBusResolver.use).toHaveBeenCalledExactlyOnceWith(
-                undefined,
-            );
+            expect(eventBusResolver.use).toHaveBeenCalledExactlyOnceWith(undefined);
         });
         test("Should dispatch using the selected event bus adapter", async () => {
             const dispatch = vi.spyOn(adapter, "dispatch");
@@ -249,9 +227,7 @@ describe(
 
             await wrapped();
 
-            expect(eventBusResolver.use).toHaveBeenCalledExactlyOnceWith(
-                "secondary",
-            );
+            expect(eventBusResolver.use).toHaveBeenCalledExactlyOnceWith("secondary");
             expect(dispatch).toHaveBeenCalledExactlyOnceWith("user.created", {
                 userId: "42",
             });

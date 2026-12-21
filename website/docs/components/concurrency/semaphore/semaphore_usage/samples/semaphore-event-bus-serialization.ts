@@ -41,10 +41,7 @@ await eventBus.dispatch("sending-semaphore-over-network", {
 });
 
 // The other servers will recieve the serialized semaphore and automattically deserialize it.
-await eventBus.addListener(
-    "sending-semaphore-over-network",
-    ({ semaphore }) => {
-        // The semaphore is deserialized and can be used
-        console.log("SEMAPHORE:", semaphore);
-    },
-);
+await eventBus.addListener("sending-semaphore-over-network", ({ semaphore }) => {
+    // The semaphore is deserialized and can be used
+    console.log("SEMAPHORE:", semaphore);
+});

@@ -44,13 +44,8 @@ export class SamplingBreaker implements ICircuitBreakerPolicy<SamplingBreakerMet
     readonly #minimumRps: number;
 
     constructor(settings: SamplingBreakerSettings = {}) {
-        const {
-            failureThreshold,
-            successThreshold,
-            timeSpan,
-            sampleTimeSpan,
-            minimumRps,
-        } = resolveSamplingBreakerSettings(settings);
+        const { failureThreshold, successThreshold, timeSpan, sampleTimeSpan, minimumRps } =
+            resolveSamplingBreakerSettings(settings);
 
         this.#failureThreshold = failureThreshold;
         this.#successThreshold = successThreshold;
@@ -65,9 +60,7 @@ export class SamplingBreaker implements ICircuitBreakerPolicy<SamplingBreakerMet
         };
     }
 
-    static #getProccesedMetricData(
-        currentMetrics: SamplingBreakerMetrics,
-    ): ProccesedMetricData {
+    static #getProccesedMetricData(currentMetrics: SamplingBreakerMetrics): ProccesedMetricData {
         let totalFailures = 0;
         let totalSuccesses = 0;
         for (const sample of currentMetrics.samples) {
@@ -86,12 +79,8 @@ export class SamplingBreaker implements ICircuitBreakerPolicy<SamplingBreakerMet
         return total < Math.ceil(this.#timeSpan.toSeconds() * this.#minimumRps);
     }
 
-    whenClosed(
-        currentMetrics: SamplingBreakerMetrics,
-        _currentDate: Date,
-    ): ClosedTransitions {
-        const { total, totalFailures } =
-            SamplingBreaker.#getProccesedMetricData(currentMetrics);
+    whenClosed(currentMetrics: SamplingBreakerMetrics, _currentDate: Date): ClosedTransitions {
+        const { total, totalFailures } = SamplingBreaker.#getProccesedMetricData(currentMetrics);
 
         if (this.#isMiniumNotMet(total)) {
             return CLOSED_TRANSITIONS.NONE;
@@ -110,8 +99,7 @@ export class SamplingBreaker implements ICircuitBreakerPolicy<SamplingBreakerMet
         currentMetrics: SamplingBreakerMetrics,
         _currentDate: Date,
     ): HalfOpenTransitions {
-        const { total, totalSuccesses } =
-            SamplingBreaker.#getProccesedMetricData(currentMetrics);
+        const { total, totalSuccesses } = SamplingBreaker.#getProccesedMetricData(currentMetrics);
 
         if (this.#isMiniumNotMet(total)) {
             return HALF_OPEN_TRANSITIONS.NONE;
@@ -128,18 +116,13 @@ export class SamplingBreaker implements ICircuitBreakerPolicy<SamplingBreakerMet
     #isWithinWindow(currentDate: Date) {
         return (sample: Sample): boolean => {
             const windowStart = this.#timeSpan.toStartDate(currentDate);
-            const sampleEnd = this.#sampleTimeSpan.toEndDate(
-                new Date(sample.startedAt),
-            );
+            const sampleEnd = this.#sampleTimeSpan.toEndDate(new Date(sample.startedAt));
             return sampleEnd >= windowStart;
         };
     }
 
     #hasSampleEnded(sample: Sample, currentDate: Date): boolean {
-        return (
-            this.#sampleTimeSpan.toEndDate(new Date(sample.startedAt)) <=
-            currentDate
-        );
+        return this.#sampleTimeSpan.toEndDate(new Date(sample.startedAt)) <= currentDate;
     }
 
     #track(
@@ -153,10 +136,7 @@ export class SamplingBreaker implements ICircuitBreakerPolicy<SamplingBreakerMet
 
         const lastSample = samples.at(-1);
         let currentSample: Sample;
-        if (
-            lastSample === undefined ||
-            this.#hasSampleEnded(lastSample, settings.currentDate)
-        ) {
+        if (lastSample === undefined || this.#hasSampleEnded(lastSample, settings.currentDate)) {
             currentSample = {
                 failures: 0,
                 successes: 0,
@@ -193,20 +173,13 @@ export class SamplingBreaker implements ICircuitBreakerPolicy<SamplingBreakerMet
         return this.#track(true, currentState, settings);
     }
 
-    isEqual(
-        metricsA: SamplingBreakerMetrics,
-        metricsB: SamplingBreakerMetrics,
-    ): boolean {
-        const sortedMetricsA = [...metricsA.samples].sort(
-            (metrics1, metrics2) =>
-                metrics1.startedAt > metrics2.startedAt ? 1 : -1,
+    isEqual(metricsA: SamplingBreakerMetrics, metricsB: SamplingBreakerMetrics): boolean {
+        const sortedMetricsA = [...metricsA.samples].sort((metrics1, metrics2) =>
+            metrics1.startedAt > metrics2.startedAt ? 1 : -1,
         );
-        const sortedMetricsB = [...metricsB.samples].sort(
-            (metrics1, metrics2) =>
-                metrics1.startedAt > metrics2.startedAt ? 1 : -1,
+        const sortedMetricsB = [...metricsB.samples].sort((metrics1, metrics2) =>
+            metrics1.startedAt > metrics2.startedAt ? 1 : -1,
         );
-        return (
-            JSON.stringify(sortedMetricsA) === JSON.stringify(sortedMetricsB)
-        );
+        return JSON.stringify(sortedMetricsA) === JSON.stringify(sortedMetricsB);
     }
 }

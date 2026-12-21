@@ -2,7 +2,7 @@
  * @module HttpRouter
  */
 
-import { describe, expect, test } from "vitest";
+import { describe, expect, test } from "vite-plus/test";
 
 import { IndexOutOfBoundFileHttpError } from "@/http-router/contracts/_module-exports.js";
 import { HttpFileCollection } from "@/http-router/implementations/derivables/http-router/http-req/http-file-collection.js";
@@ -70,10 +70,7 @@ describe(
             test("Should return the file at the given index", () => {
                 const fileA = new HttpFile(new File(["a.txt"], "a.txt"));
                 const fileB = new HttpFile(new File(["b.txt"], "b.txt"));
-                const collection = new HttpFileCollection("docs", [
-                    fileA,
-                    fileB,
-                ]);
+                const collection = new HttpFileCollection("docs", [fileA, fileB]);
                 expect(collection.get(0)).toBe(fileA);
                 expect(collection.get(1)).toBe(fileB);
             });
@@ -109,9 +106,7 @@ describe(
                 const collection = new HttpFileCollection("myfield", [
                     new HttpFile(new File(["a.txt"], "a.txt")),
                 ]);
-                expect(() => collection.getOrFail(5)).toThrow(
-                    IndexOutOfBoundFileHttpError,
-                );
+                expect(() => collection.getOrFail(5)).toThrow(IndexOutOfBoundFileHttpError);
                 expect(() => collection.getOrFail(5)).toThrow(
                     expect.objectContaining({
                         fieldName: "myfield",
@@ -124,8 +119,7 @@ describe(
                 const collection = new HttpFileCollection("myfield", []);
                 expect(() => collection.getOrFail(0)).toThrow(
                     expect.objectContaining({
-                        message:
-                            'No file exists at index 0 for field "myfield".',
+                        message: 'No file exists at index 0 for field "myfield".',
                     }),
                 );
             });
@@ -142,16 +136,9 @@ describe(
 
         describe("method: first", () => {
             test("Should return the first file in the collection", () => {
-                const first = new HttpFile(
-                    new File(["first.txt"], "first.txt"),
-                );
-                const second = new HttpFile(
-                    new File(["second.txt"], "second.txt"),
-                );
-                const collection = new HttpFileCollection("docs", [
-                    first,
-                    second,
-                ]);
+                const first = new HttpFile(new File(["first.txt"], "first.txt"));
+                const second = new HttpFile(new File(["second.txt"], "second.txt"));
+                const collection = new HttpFileCollection("docs", [first, second]);
                 expect(collection.first()).toBe(first);
             });
 
@@ -176,9 +163,7 @@ describe(
 
             test("Should throw IndexOutOfBoundFileHttpError when the collection is empty", () => {
                 const collection = new HttpFileCollection("myfield", []);
-                expect(() => collection.firstOrFail()).toThrow(
-                    IndexOutOfBoundFileHttpError,
-                );
+                expect(() => collection.firstOrFail()).toThrow(IndexOutOfBoundFileHttpError);
                 expect(() => collection.firstOrFail()).toThrow(
                     expect.objectContaining({
                         fieldName: "myfield",
@@ -191,8 +176,7 @@ describe(
                 const collection = new HttpFileCollection("avatar", []);
                 expect(() => collection.firstOrFail()).toThrow(
                     expect.objectContaining({
-                        message:
-                            'No file exists at index 0 for field "avatar".',
+                        message: 'No file exists at index 0 for field "avatar".',
                     }),
                 );
             });
@@ -202,10 +186,7 @@ describe(
             test("Should be iterable with for...of", () => {
                 const fileA = new HttpFile(new File(["a.txt"], "a.txt"));
                 const fileB = new HttpFile(new File(["b.txt"], "b.txt"));
-                const collection = new HttpFileCollection("docs", [
-                    fileA,
-                    fileB,
-                ]);
+                const collection = new HttpFileCollection("docs", [fileA, fileB]);
 
                 const collected: Array<IHttpFile> = [];
                 for (const file of collection) {
@@ -228,10 +209,7 @@ describe(
             test("Should work with spread operator", () => {
                 const fileA = new HttpFile(new File(["a.txt"], "a.txt"));
                 const fileB = new HttpFile(new File(["b.txt"], "b.txt"));
-                const collection = new HttpFileCollection("docs", [
-                    fileA,
-                    fileB,
-                ]);
+                const collection = new HttpFileCollection("docs", [fileA, fileB]);
                 const spread = [...collection];
                 expect(spread).toHaveLength(2);
             });

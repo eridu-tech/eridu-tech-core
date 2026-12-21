@@ -7,10 +7,7 @@ const withSyncLogging = withSyncLoggingFactory(logResolver);
 const parseConfig = (raw: string): string => raw.trim();
 
 // Logs "class:", "function:", "args:" and "return:" with the default transport
-const wrappedParseConfig = use(
-    parseConfig,
-    withSyncLogging({ className: "ConfigService" }),
-);
+const wrappedParseConfig = use(parseConfig, withSyncLogging({ className: "ConfigService" }));
 
 // Reports failures at the "fatal" level instead of "error"
 const wrappedParseConfigFatal = use(

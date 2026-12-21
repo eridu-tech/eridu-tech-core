@@ -1,13 +1,10 @@
-import { beforeEach, describe, expect, test, vi } from "vitest";
+import { beforeEach, describe, expect, test, vi } from "vite-plus/test";
 
 import { EagerContainerAdapter } from "@/di/implementations/adapters/eager-container-adapter/_module-exports.js";
 import { Container } from "@/di/implementations/derivables/_module-exports.js";
 import { AlsExecutionContextAdapter } from "@/execution-context/implementations/adapters/als-execution-context-adapter/_module-exports.js";
 import { ExecutionContext } from "@/execution-context/implementations/derivables/_module-exports.js";
-import {
-    HttpReq,
-    HttpRes,
-} from "@/http-router/implementations/derivables/_module-exports.js";
+import { HttpReq, HttpRes } from "@/http-router/implementations/derivables/_module-exports.js";
 import { bindHttpMiddlewareFactory } from "@/http-router/implementations/derivables/di/bind-http-middleware-factory/bind-http-middleware-factory.js";
 import {
     HttpRouter,
@@ -57,9 +54,7 @@ describe(
                 handler: () => HttpRes.text("ok"),
             });
 
-            const response = await router.fetch(
-                new Request("https://example.com/users"),
-            );
+            const response = await router.fetch(new Request("https://example.com/users"));
 
             expect(response.headers.get("x-logged")).toBe("yes");
             expect(await response.text()).toBe("ok");
@@ -82,9 +77,7 @@ describe(
                 handler: () => HttpRes.text("ok"),
             });
 
-            const response = await router.fetch(
-                new Request("https://example.com/users"),
-            );
+            const response = await router.fetch(new Request("https://example.com/users"));
 
             expect(invoke).toHaveBeenCalledTimes(1);
             expect(await response.text()).toBe("ok");
@@ -112,12 +105,8 @@ describe(
                 handler: () => HttpRes.text("ok"),
             });
 
-            const firstResponse = await router.fetch(
-                new Request("https://example.com/users"),
-            );
-            const secondResponse = await router.fetch(
-                new Request("https://example.com/users"),
-            );
+            const firstResponse = await router.fetch(new Request("https://example.com/users"));
+            const secondResponse = await router.fetch(new Request("https://example.com/users"));
 
             expect(resolveOrFailSpy).toHaveBeenCalledTimes(2);
             expect(resolveOrFailSpy).toHaveBeenNthCalledWith(1, token);

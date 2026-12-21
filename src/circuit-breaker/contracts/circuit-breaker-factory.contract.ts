@@ -54,10 +54,7 @@ export type ICircuitBreakerFactory = {
     /**
      * The `create` method is used to create an instance of {@link ICircuitBreaker | `ICircuitBreaker`}.
      */
-    create(
-        key: string,
-        settings?: CircuitBreakerFactoryCreateSettings,
-    ): ICircuitBreaker;
+    create(key: string, settings?: CircuitBreakerFactoryCreateSettings): ICircuitBreaker;
 
     /**
      * Removes every circuit breaker entry.

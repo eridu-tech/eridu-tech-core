@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, test, vi } from "vitest";
+import { beforeEach, describe, expect, test, vi } from "vite-plus/test";
 
 import { AlsExecutionContextAdapter } from "@/execution-context/implementations/adapters/als-execution-context-adapter/_module-exports.js";
 import { ExecutionContext } from "@/execution-context/implementations/derivables/_module-exports.js";
@@ -56,9 +56,7 @@ describe(
                 const log = new Log({ transport, executionContext });
                 const enhanced = withPlugin(adapter, withSemaphoreLogging(log));
 
-                await expect(
-                    enhanced.release("myKey", "slotId"),
-                ).rejects.toThrow(error);
+                await expect(enhanced.release("myKey", "slotId")).rejects.toThrow(error);
 
                 const entry = logSpy.mock.calls[0]?.[0];
                 expect(entry?.level).toEqual("error");
@@ -88,17 +86,14 @@ describe(
 
                 await enhanced.acquire(settings);
 
-                expect(debugSpy).toHaveBeenCalledExactlyOnceWith(
-                    ["acquire succeeded"],
-                    {
-                        group: "[Semaphore]",
-                        metadata: {
-                            adapter: "NoOpSemaphoreAdapter",
-                            ...settings,
-                            hasAcquired: true,
-                        },
+                expect(debugSpy).toHaveBeenCalledExactlyOnceWith(["acquire succeeded"], {
+                    group: "[Semaphore]",
+                    metadata: {
+                        adapter: "NoOpSemaphoreAdapter",
+                        ...settings,
+                        hasAcquired: true,
                     },
-                );
+                });
             });
 
             test("Should log an error entry and rethrow when the call fails", async () => {
@@ -124,10 +119,7 @@ describe(
                 await expect(enhanced.acquire(settings)).rejects.toThrow(error);
 
                 expect(debugSpy).not.toHaveBeenCalled();
-                expect(errorSpy).toHaveBeenCalledExactlyOnceWith(
-                    ["acquire failed"],
-                    { error },
-                );
+                expect(errorSpy).toHaveBeenCalledExactlyOnceWith(["acquire failed"], { error });
             });
         });
 
@@ -145,17 +137,14 @@ describe(
 
                 await enhanced.forceReleaseAll("myKey");
 
-                expect(debugSpy).toHaveBeenCalledExactlyOnceWith(
-                    ["forceReleaseAll succeeded"],
-                    {
-                        group: "[Semaphore]",
-                        metadata: {
-                            adapter: "NoOpSemaphoreAdapter",
-                            key: "myKey",
-                            hasForceReleasedAll: true,
-                        },
+                expect(debugSpy).toHaveBeenCalledExactlyOnceWith(["forceReleaseAll succeeded"], {
+                    group: "[Semaphore]",
+                    metadata: {
+                        adapter: "NoOpSemaphoreAdapter",
+                        key: "myKey",
+                        hasForceReleasedAll: true,
                     },
-                );
+                });
             });
 
             test("Should log an error entry and rethrow when the call fails", async () => {
@@ -169,20 +158,15 @@ describe(
                 const debugSpy = vi.spyOn(log, "debug");
                 const errorSpy = vi.spyOn(log, "error");
                 const error = new Error("forceReleaseAll failed");
-                vi.spyOn(adapter, "forceReleaseAll").mockRejectedValueOnce(
-                    error,
-                );
+                vi.spyOn(adapter, "forceReleaseAll").mockRejectedValueOnce(error);
                 const enhanced = withPlugin(adapter, withSemaphoreLogging(log));
 
-                await expect(enhanced.forceReleaseAll("myKey")).rejects.toThrow(
-                    error,
-                );
+                await expect(enhanced.forceReleaseAll("myKey")).rejects.toThrow(error);
 
                 expect(debugSpy).not.toHaveBeenCalled();
-                expect(errorSpy).toHaveBeenCalledExactlyOnceWith(
-                    ["forceReleaseAll failed"],
-                    { error },
-                );
+                expect(errorSpy).toHaveBeenCalledExactlyOnceWith(["forceReleaseAll failed"], {
+                    error,
+                });
             });
         });
 
@@ -200,20 +184,17 @@ describe(
 
                 await enhanced.getState("myKey");
 
-                expect(debugSpy).toHaveBeenCalledExactlyOnceWith(
-                    ["getState succeeded"],
-                    {
-                        group: "[Semaphore]",
-                        metadata: {
-                            adapter: "NoOpSemaphoreAdapter",
-                            key: "myKey",
-                            state: {
-                                limit: Infinity,
-                                acquiredSlots: new Map(),
-                            },
+                expect(debugSpy).toHaveBeenCalledExactlyOnceWith(["getState succeeded"], {
+                    group: "[Semaphore]",
+                    metadata: {
+                        adapter: "NoOpSemaphoreAdapter",
+                        key: "myKey",
+                        state: {
+                            limit: Infinity,
+                            acquiredSlots: new Map(),
                         },
                     },
-                );
+                });
             });
 
             test("Should log an error entry and rethrow when the call fails", async () => {
@@ -233,10 +214,7 @@ describe(
                 await expect(enhanced.getState("myKey")).rejects.toThrow(error);
 
                 expect(debugSpy).not.toHaveBeenCalled();
-                expect(errorSpy).toHaveBeenCalledExactlyOnceWith(
-                    ["getState failed"],
-                    { error },
-                );
+                expect(errorSpy).toHaveBeenCalledExactlyOnceWith(["getState failed"], { error });
             });
         });
 
@@ -254,19 +232,16 @@ describe(
 
                 await enhanced.refresh("myKey", "slotId", currentDate);
 
-                expect(debugSpy).toHaveBeenCalledExactlyOnceWith(
-                    ["refresh succeeded"],
-                    {
-                        group: "[Semaphore]",
-                        metadata: {
-                            adapter: "NoOpSemaphoreAdapter",
-                            key: "myKey",
-                            slotId: "slotId",
-                            ttl: currentDate,
-                            hasRefreshed: true,
-                        },
+                expect(debugSpy).toHaveBeenCalledExactlyOnceWith(["refresh succeeded"], {
+                    group: "[Semaphore]",
+                    metadata: {
+                        adapter: "NoOpSemaphoreAdapter",
+                        key: "myKey",
+                        slotId: "slotId",
+                        ttl: currentDate,
+                        hasRefreshed: true,
                     },
-                );
+                });
             });
 
             test("Should log an error entry and rethrow when the call fails", async () => {
@@ -283,15 +258,12 @@ describe(
                 vi.spyOn(adapter, "refresh").mockRejectedValueOnce(error);
                 const enhanced = withPlugin(adapter, withSemaphoreLogging(log));
 
-                await expect(
-                    enhanced.refresh("myKey", "slotId", currentDate),
-                ).rejects.toThrow(error);
+                await expect(enhanced.refresh("myKey", "slotId", currentDate)).rejects.toThrow(
+                    error,
+                );
 
                 expect(debugSpy).not.toHaveBeenCalled();
-                expect(errorSpy).toHaveBeenCalledExactlyOnceWith(
-                    ["refresh failed"],
-                    { error },
-                );
+                expect(errorSpy).toHaveBeenCalledExactlyOnceWith(["refresh failed"], { error });
             });
         });
 
@@ -309,18 +281,15 @@ describe(
 
                 await enhanced.release("myKey", "slotId");
 
-                expect(debugSpy).toHaveBeenCalledExactlyOnceWith(
-                    ["release succeeded"],
-                    {
-                        group: "[Semaphore]",
-                        metadata: {
-                            adapter: "NoOpSemaphoreAdapter",
-                            key: "myKey",
-                            slotId: "slotId",
-                            hasReleased: true,
-                        },
+                expect(debugSpy).toHaveBeenCalledExactlyOnceWith(["release succeeded"], {
+                    group: "[Semaphore]",
+                    metadata: {
+                        adapter: "NoOpSemaphoreAdapter",
+                        key: "myKey",
+                        slotId: "slotId",
+                        hasReleased: true,
                     },
-                );
+                });
             });
 
             test("Should log an error entry and rethrow when the call fails", async () => {
@@ -337,15 +306,10 @@ describe(
                 vi.spyOn(adapter, "release").mockRejectedValueOnce(error);
                 const enhanced = withPlugin(adapter, withSemaphoreLogging(log));
 
-                await expect(
-                    enhanced.release("myKey", "slotId"),
-                ).rejects.toThrow(error);
+                await expect(enhanced.release("myKey", "slotId")).rejects.toThrow(error);
 
                 expect(debugSpy).not.toHaveBeenCalled();
-                expect(errorSpy).toHaveBeenCalledExactlyOnceWith(
-                    ["release failed"],
-                    { error },
-                );
+                expect(errorSpy).toHaveBeenCalledExactlyOnceWith(["release failed"], { error });
             });
         });
     },

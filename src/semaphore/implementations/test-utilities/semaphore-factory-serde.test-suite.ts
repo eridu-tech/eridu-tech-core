@@ -6,7 +6,7 @@ import { createIsTimeSpanEqualityTester } from "@/test-utilities/functions/_modu
 import { TimeSpan } from "@/time-span/implementations/_module-exports.js";
 import { delay } from "@/utilities/_module-exports.js";
 
-import type { TestAPI, SuiteAPI, ExpectStatic, beforeEach } from "vitest";
+import type { TestAPI, SuiteAPI, ExpectStatic, beforeEach } from "vite-plus/test";
 
 import type {
     ISemaphore,
@@ -97,9 +97,7 @@ export function semaphoreFactorySerdeTestSuite(
                 limit,
                 ttl,
             });
-            const deserializedSemaphore = serde.deserialize<ISemaphore>(
-                serde.serialize(semaphore),
-            );
+            const deserializedSemaphore = serde.deserialize<ISemaphore>(serde.serialize(semaphore));
 
             const result = await deserializedSemaphore.getState();
 
@@ -116,9 +114,7 @@ export function semaphoreFactorySerdeTestSuite(
                 ttl,
                 limit,
             });
-            const deserializedSemaphore = serde.deserialize<ISemaphore>(
-                serde.serialize(semaphore),
-            );
+            const deserializedSemaphore = serde.deserialize<ISemaphore>(serde.serialize(semaphore));
             await deserializedSemaphore.acquire();
             await delayWithBuffer(ttl);
 
@@ -250,9 +246,7 @@ export function semaphoreFactorySerdeTestSuite(
             } satisfies ISemaphoreUnacquiredState);
         });
         test("Should return ISemaphoreAcquiredState when is derserialized and slot is unexpired", async () => {
-            expect.addEqualityTesters([
-                createIsTimeSpanEqualityTester(timeSpanEqualityBuffer),
-            ]);
+            expect.addEqualityTesters([createIsTimeSpanEqualityTester(timeSpanEqualityBuffer)]);
 
             const key = "a";
             const limit = 3;

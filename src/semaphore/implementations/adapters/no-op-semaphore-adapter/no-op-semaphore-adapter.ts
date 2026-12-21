@@ -6,7 +6,7 @@ import type {
     ISemaphoreAdapter,
     ISemaphoreAdapterState,
     SemaphoreAcquireSettings,
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    // oxlint-disable-next-line @typescript-eslint/no-unused-vars
     ISemaphoreFactory,
 } from "@/semaphore/contracts/_module-exports.js";
 

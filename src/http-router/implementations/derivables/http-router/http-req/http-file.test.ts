@@ -2,7 +2,7 @@
  * @module HttpRouter
  */
 
-import { describe, expect, test, vi } from "vitest";
+import { describe, expect, test, vi } from "vite-plus/test";
 
 import { FileSize } from "@/file-size/implementations/_module-exports.js";
 import { HttpFile } from "@/http-router/implementations/derivables/http-router/http-req/http-file.js";
@@ -217,9 +217,7 @@ describe(
                 const reader = stream.getReader();
                 const { value, done } = await reader.read();
                 expect(done).toBe(false);
-                expect(new TextDecoder().decode(value)).toBe(
-                    "streaming content",
-                );
+                expect(new TextDecoder().decode(value)).toBe("streaming content");
             });
         });
 
@@ -258,9 +256,7 @@ describe(
                 const chunks = await collectAsync(httpFile);
 
                 expect(streamSpy).toHaveBeenCalled();
-                const fullText = chunks
-                    .map((c) => new TextDecoder().decode(c))
-                    .join("");
+                const fullText = chunks.map((c) => new TextDecoder().decode(c)).join("");
                 expect(fullText).toBe(content);
             });
 

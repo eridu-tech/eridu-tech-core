@@ -3,7 +3,7 @@
  */
 
 import {
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    // oxlint-disable-next-line @typescript-eslint/no-unused-vars
     IndexOutOfBoundFileHttpError,
 } from "@/http-router/contracts/http.errors.js";
 

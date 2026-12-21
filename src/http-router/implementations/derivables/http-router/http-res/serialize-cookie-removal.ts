@@ -12,10 +12,7 @@ import type { CookieScope } from "@/http-router/contracts/_module-exports.js";
  *
  * @internal
  */
-export function serializeCookieRemoval(
-    name: string,
-    settings: CookieScope = {},
-): string {
+export function serializeCookieRemoval(name: string, settings: CookieScope = {}): string {
     return serializeCookie({
         path: settings.path ?? null,
         secure: settings.secure ?? false,

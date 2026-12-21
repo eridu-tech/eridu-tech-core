@@ -7,18 +7,12 @@ import type { IAsyncCollection } from "@/collection/contracts/_module-exports.js
 /**
  * @internal
  */
-export class AsyncSlidingIteralbe<TInput> implements AsyncIterable<
-    IAsyncCollection<TInput>
-> {
+export class AsyncSlidingIteralbe<TInput> implements AsyncIterable<IAsyncCollection<TInput>> {
     #collection: IAsyncCollection<TInput>;
     #chunkSize: number;
     #step: number;
 
-    constructor(
-        collection: IAsyncCollection<TInput>,
-        chunkSize: number,
-        step: number,
-    ) {
+    constructor(collection: IAsyncCollection<TInput>, chunkSize: number, step: number) {
         this.#collection = collection;
         this.#chunkSize = chunkSize;
         this.#step = step;

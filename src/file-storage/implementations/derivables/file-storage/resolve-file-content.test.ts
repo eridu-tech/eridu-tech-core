@@ -1,4 +1,4 @@
-import { describe, expect, test } from "vitest";
+import { describe, expect, test } from "vite-plus/test";
 
 import { resolveFileContent } from "@/file-storage/implementations/derivables/file-storage/resolve-file-content.js";
 
@@ -69,9 +69,7 @@ describe(
         test("Should convert BigInt64Array to Uint8Array", () => {
             const input = new BigInt64Array([-1n]);
             const result = resolveFileContent(input);
-            expect(Array.from(result)).toEqual([
-                255, 255, 255, 255, 255, 255, 255, 255,
-            ]);
+            expect(Array.from(result)).toEqual([255, 255, 255, 255, 255, 255, 255, 255]);
         });
         test("Should convert Float32Array to Uint8Array", () => {
             const input = new Float32Array([1.0]); // 0x3F800000

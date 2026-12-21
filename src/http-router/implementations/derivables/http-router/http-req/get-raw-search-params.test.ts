@@ -1,4 +1,4 @@
-import { describe, expect, test } from "vitest";
+import { describe, expect, test } from "vite-plus/test";
 
 import { getRawSearchParams } from "@/http-router/implementations/derivables/http-router/http-req/get-raw-search-params.js";
 
@@ -11,15 +11,13 @@ describe(
         });
 
         test("Should return a single value as a string", () => {
-            expect(
-                getRawSearchParams("https://example.com/users?page=1"),
-            ).toEqual({ page: "1" });
+            expect(getRawSearchParams("https://example.com/users?page=1")).toEqual({ page: "1" });
         });
 
         test("Should return repeated keys as an array", () => {
-            expect(
-                getRawSearchParams("https://example.com/users?tag=a&tag=b"),
-            ).toEqual({ tag: ["a", "b"] });
+            expect(getRawSearchParams("https://example.com/users?tag=a&tag=b")).toEqual({
+                tag: ["a", "b"],
+            });
         });
 
         test("Should return multiple distinct keys", () => {
@@ -30,9 +28,7 @@ describe(
         });
 
         test("Should decode encoded values", () => {
-            expect(
-                getRawSearchParams("https://example.com/?q=a%20b%26c"),
-            ).toEqual({ q: "a b&c" });
+            expect(getRawSearchParams("https://example.com/?q=a%20b%26c")).toEqual({ q: "a b&c" });
         });
 
         test("Should keep empty values", () => {
