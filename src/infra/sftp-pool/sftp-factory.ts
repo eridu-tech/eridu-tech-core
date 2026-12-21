@@ -4,12 +4,14 @@
 
 import SftpClient from "ssh2-sftp-client";
 
+import type { GlobalCallbacks, SftpConnectConfig } from "ssh2-sftp-client";
+
 import type { IResourceFactory } from "@/generic-pool/contracts/_module-exports.js";
 
 /**
  * Connection settings used by `SftpFactory`.
  *
- * Extends `SftpClient.ConnectOptions`, so `host`, `port`, `username`, `password`,
+ * Extends `SftpConnectConfig`, so `host`, `port`, `username`, `password`,
  * `privateKey`, and retry options are forwarded to `client.connect()` unchanged.
  *
  * IMPORT_PATH: `"eridu-tech/infra/sftp-pool"`
@@ -21,12 +23,12 @@ export type SftpFactorySettings = {
      */
     name?: string;
 
-    connectionSettings?: SftpClient.ConnectOptions;
+    connectionSettings?: SftpConnectConfig;
 
     /**
      * Client lifecycle listeners, invoked on `error`, `end`, and `close`.
      */
-    callbacks?: SftpClient.Callbacks;
+    callbacks?: GlobalCallbacks;
 };
 
 /**

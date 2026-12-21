@@ -15,6 +15,7 @@ import { UnexpectedError } from "@/utilities/_module-exports.js";
 
 import type { StatsLike } from "etag";
 import type SftpClient from "ssh2-sftp-client";
+import type { FileStats } from "ssh2-sftp-client";
 
 import type { ICodec } from "@/codec/contracts/_module-exports.js";
 import type {
@@ -250,7 +251,7 @@ export class SftpFileStorageAdapter implements IFileStorageAdapter {
         });
     }
 
-    static #toStats(fileStat: SftpClient.FileStats): StatsLike<number> {
+    static #toStats(fileStat: FileStats): StatsLike<number> {
         if (!Number.isFinite(fileStat.size) || fileStat.size < 0) {
             throw UnexpectedError.create(
                 `SFTP stat size is invalid: ${String(fileStat.size)}`,
