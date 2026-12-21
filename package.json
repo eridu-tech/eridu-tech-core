@@ -1727,7 +1727,6 @@
         "cz-conventional-changelog": "^3.3.0",
         "cz-customizable": "^7.5.4",
         "eslint-plugin-no-relative-import-paths": "^1.7.3",
-        "execa": "^10.0.1",
         "hono": "^5.0.4",
         "ioredis": "^6.2.0",
         "kysely": "^0.29.10",
