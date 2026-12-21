@@ -16,7 +16,7 @@ import { join, normalize, relative } from "node:path";
 import { pipeline } from "node:stream/promises";
 import { fileURLToPath } from "node:url";
 
-import etag from "etag";
+import { etag } from "etag";
 
 import { Base64UrlCodec } from "@/codec/implementations/base-64-url-codec/_module-exports.js";
 import { FsKeyPathMapper } from "@/file-storage/implementations/adapters/_shared/_module.js";

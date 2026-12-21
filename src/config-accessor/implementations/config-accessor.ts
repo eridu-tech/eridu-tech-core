@@ -129,6 +129,6 @@ export class ConfigAccessor<
         if (value === null) {
             return defaultValue;
         }
-        return value;
+        return value as NonNullable<PathValue<TOutputConfig, TPath>>;
     }
 }

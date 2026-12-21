@@ -4,7 +4,7 @@
 
 import { Buffer } from "node:buffer";
 
-import etag from "etag";
+import { etag } from "etag";
 
 import type {
     // eslint-disable-next-line @typescript-eslint/no-unused-vars

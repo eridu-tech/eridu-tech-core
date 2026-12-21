@@ -7,12 +7,13 @@ import * as win32 from "node:path/win32";
 import { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
 
-import etag from "etag";
+import { etag } from "etag";
 
 import { Base64UrlCodec } from "@/codec/implementations/base-64-url-codec/_module-exports.js";
 import { FsKeyPathMapper } from "@/file-storage/implementations/adapters/_shared/_module.js";
 import { UnexpectedError } from "@/utilities/_module-exports.js";
 
+import type { StatsLike } from "etag";
 import type SftpClient from "ssh2-sftp-client";
 
 import type { ICodec } from "@/codec/contracts/_module-exports.js";
@@ -249,7 +250,7 @@ export class SftpFileStorageAdapter implements IFileStorageAdapter {
         });
     }
 
-    static #toStats(fileStat: SftpClient.FileStats): etag.StatsLike {
+    static #toStats(fileStat: SftpClient.FileStats): StatsLike<number> {
         if (!Number.isFinite(fileStat.size) || fileStat.size < 0) {
             throw UnexpectedError.create(
                 `SFTP stat size is invalid: ${String(fileStat.size)}`,
@@ -276,7 +277,7 @@ export class SftpFileStorageAdapter implements IFileStorageAdapter {
         };
     }
 
-    static #toFileMetadata(stat: etag.StatsLike): FileAdapterMetadata {
+    static #toFileMetadata(stat: StatsLike<number>): FileAdapterMetadata {
         return {
             etag: etag(stat),
             contentType: null,
