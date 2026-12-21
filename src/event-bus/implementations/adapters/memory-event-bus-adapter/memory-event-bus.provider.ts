@@ -43,6 +43,9 @@ export type MemoryEventBusProviderSettings =
             transactionContext?: DiToken<ITransactionHooks>;
         };
 
+/**
+ * @internal
+ */
 type MemoryEventBusProviderDeps = {
     executionContext?: IExecutionContext | null;
     transactionContext?: ITransactionHooks | null;

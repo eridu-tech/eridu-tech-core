@@ -44,6 +44,9 @@ export type RedisEventBusProviderSettings =
             transactionContext?: DiToken<ITransactionHooks>;
         };
 
+/**
+ * @internal
+ */
 type RedisEventBusProviderDeps = {
     client: RedisEventBusAdapterSettings["client"];
     serde: RedisEventBusAdapterSettings["serde"];

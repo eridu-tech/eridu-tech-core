@@ -44,6 +44,9 @@ export type PostgresEventBusProviderSettings =
             transactionContext?: DiToken<ITransactionHooks>;
         };
 
+/**
+ * @internal
+ */
 type PostgresEventBusProviderDeps = {
     client: PostgresEventBusAdapterSettings["client"];
     serde: PostgresEventBusAdapterSettings["serde"];

@@ -47,6 +47,9 @@ export type MongodbEventBusProviderSettings =
             transactionContext?: DiToken<ITransactionHooks>;
         };
 
+/**
+ * @internal
+ */
 type MongodbEventBusProviderDeps = {
     database: MongodbEventBusAdapterSettings["database"];
     serde: MongodbEventBusAdapterSettings["serde"];

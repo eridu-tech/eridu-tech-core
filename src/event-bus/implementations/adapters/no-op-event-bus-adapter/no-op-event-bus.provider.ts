@@ -34,6 +34,9 @@ export type NoOpEventBusProviderSettings = {
     transactionContext?: DiToken<ITransactionHooks>;
 };
 
+/**
+ * @internal
+ */
 type NoOpEventBusProviderDeps = {
     executionContext?: IExecutionContext | null;
     transactionContext?: ITransactionHooks | null;
