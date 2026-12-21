@@ -91,6 +91,7 @@ describe(
         });
         eventBusAdapterExecutionContextTestSuite({
             executionContext,
+            serde,
             createAdapter: () => adapter,
             test,
             beforeEach,

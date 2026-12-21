@@ -12,6 +12,7 @@ import {
 import { contextToken } from "@/execution-context/contracts/_module-exports.js";
 import { AlsExecutionContextAdapter } from "@/execution-context/implementations/adapters/als-execution-context-adapter/_module-exports.js";
 import { ExecutionContext } from "@/execution-context/implementations/derivables/_module-exports.js";
+import { SuperJsonSerde } from "@/serde/implementations/adapters/super-json-serde/_module-exports.js";
 import { KyselyTransactionAdapter } from "@/transaction-context/implementations/adapters/kysely-transaction-adapter/_module-exports.js";
 import { TransactionContext } from "@/transaction-context/implementations/derivables/_module-exports.js";
 
@@ -21,6 +22,7 @@ describe(
     "class: MemoryEventBusAdapter",
     { tags: ["Memory", "Adapters", "Implementations", "EventBus"] },
     () => {
+        const serde = new SuperJsonSerde();
         const executionContext = new ExecutionContext({
             adapter: new AlsExecutionContextAdapter(),
         });
@@ -40,6 +42,7 @@ describe(
         });
         eventBusAdapterExecutionContextTestSuite({
             executionContext,
+            serde,
             createAdapter: () => adapter,
             test,
             beforeEach,

@@ -6,7 +6,6 @@ import { vi } from "vitest";
 
 import { contextToken } from "@/execution-context/contracts/_module-exports.js";
 import { makeSerializableFactory } from "@/execution-context/implementations/derivables/_module-exports.js";
-import { SuperJsonSerde } from "@/serde/implementations/adapters/super-json-serde/_module-exports.js";
 import { TimeSpan } from "@/time-span/implementations/_module-exports.js";
 import { delay } from "@/utilities/_module-exports.js";
 
@@ -17,6 +16,7 @@ import type {
     IEventBusAdapter,
 } from "@/event-bus/contracts/_module-exports.js";
 import type { IExecutionContext } from "@/execution-context/contracts/_module-exports.js";
+import type { ISerdeRegister } from "@/serde/contracts/_module-exports.js";
 import type { ITimeSpan } from "@/time-span/contracts/_module-exports.js";
 import type { Promisable } from "@/utilities/_module-exports.js";
 
@@ -30,6 +30,11 @@ export type EventBusAdapterExecutionContextTestSuiteSettings = {
     describe: SuiteAPI;
     beforeEach: typeof beforeEach;
     executionContext: IExecutionContext;
+
+    /**
+     * Serde used by the adapter, so context tokens can be registered with it.
+     */
+    serde: ISerdeRegister;
     createAdapter: () => Promisable<IEventBusAdapter>;
 
     /**
@@ -59,17 +64,16 @@ export function eventBusAdapterExecutionContextTestSuite(
         describe,
         beforeEach: beforeEach_,
         executionContext,
+        serde,
         createAdapter,
         delayBuffer = TimeSpan.fromMilliseconds(20),
     } = settings;
 
     let adapter: IEventBusAdapter;
-    let makeSerializable: ReturnType<typeof makeSerializableFactory>;
+    const makeSerializable = makeSerializableFactory(serde);
 
     describe("IEventBusAdapter execution context tests:", () => {
         beforeEach_(async () => {
-            const serde = new SuperJsonSerde();
-            makeSerializable = makeSerializableFactory(serde);
             adapter = await createAdapter();
         });
 
