@@ -110,7 +110,19 @@ export class MemoryEventBusAdapter implements IEventBusAdapter, IDeinitizable {
         eventName: string,
         listener: EventListenerFn<BaseEvent>,
     ): Promise<void> {
-        this.#eventEmitter.on(eventName, listener);
+        const wrappedListener = this.#wrapListener(listener);
+        const listenerMap =
+            this.#wrappedListeners.get(eventName) ??
+            new Map<
+                EventListenerFn<BaseEvent>,
+                Array<EventListenerFn<EventWithContext>>
+            >();
+        const wrappedListeners: Array<EventListenerFn<EventWithContext>> =
+            listenerMap.get(listener) ?? [];
+        wrappedListeners.push(wrappedListener);
+        listenerMap.set(listener, wrappedListeners);
+        this.#wrappedListeners.set(eventName, listenerMap);
+        this.#eventEmitter.on(eventName, wrappedListener);
         return Promise.resolve();
     }
 
@@ -118,13 +130,27 @@ export class MemoryEventBusAdapter implements IEventBusAdapter, IDeinitizable {
         eventName: string,
         listener: EventListenerFn<BaseEvent>,
     ): Promise<void> {
-        this.#eventEmitter.off(eventName, listener);
+        const listenerMap = this.#wrappedListeners.get(eventName);
+        const wrappedListeners = listenerMap?.get(listener);
+        if (wrappedListeners !== undefined) {
+            for (const wrappedListener of wrappedListeners) {
+                this.#eventEmitter.off(eventName, wrappedListener);
+            }
+            listenerMap?.delete(listener);
+        }
+        if (listenerMap?.size === 0) {
+            this.#wrappedListeners.delete(eventName);
+        }
         return Promise.resolve();
     }
 
     dispatch(eventName: string, eventData: BaseEvent): Promise<void> {
+        const eventWithContext: EventWithContext = {
+            event: eventData,
+            context: serializeContext(this.#executionContext),
+        };
         return this.#transactionHooks.afterCommit(() => {
-            this.#eventEmitter.emit(eventName, eventData);
+            this.#eventEmitter.emit(eventName, eventWithContext);
         });
     }
 }

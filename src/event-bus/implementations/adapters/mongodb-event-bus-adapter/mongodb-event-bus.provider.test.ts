@@ -8,6 +8,7 @@ import {
     test,
 } from "vitest";
 
+import { diToken } from "@/di/contracts/_module-exports.js";
 import { EagerContainerAdapter } from "@/di/implementations/adapters/eager-container-adapter/_module-exports.js";
 import { Container } from "@/di/implementations/derivables/_module-exports.js";
 import {
@@ -17,6 +18,9 @@ import {
 import { SuperJsonSerde } from "@/serde/implementations/adapters/super-json-serde/_module-exports.js";
 import { MongodbServer } from "@/test-utilities/_module.js";
 import { TimeSpan } from "@/time-span/implementations/_module-exports.js";
+
+import type { IExecutionContext } from "@/execution-context/contracts/_module-exports.js";
+import type { ITransactionHooks } from "@/transaction-context/contracts/_module-exports.js";
 
 const timeout = TimeSpan.fromMinutes(2);
 
@@ -58,10 +62,16 @@ describe(
                     label: "serde",
                     value: new SuperJsonSerde(),
                 });
+                const executionContextToken =
+                    diToken<IExecutionContext>("executionContext");
+                const transactionContextToken =
+                    diToken<ITransactionHooks>("transactionContext");
                 const { mongodbEventBus } = container.registerProvider(
                     mongodbEventBusProvider({
                         database: databaseToken,
                         serde: serdeToken,
+                        executionContext: executionContextToken,
+                        transactionContext: transactionContextToken,
                     }),
                 );
 

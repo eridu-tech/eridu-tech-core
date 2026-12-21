@@ -226,28 +226,3 @@ export class ExecutionContext implements IExecutionContext {
         };
     }
 }
-
-/**
- * @internal
- */
-export function serializeContext(context: IContext): Array<ContextEntry> {
-    return [...context].filter(([contextToken]) => {
-        return contextToken.serializable;
-    });
-}
-
-/**
- * @internal
- */
-export function restoreContext<TValue>(
-    serializedContext: Array<ContextEntry>,
-    executionContext: IExecutionContext,
-    scope: InvocableFn<[], TValue>,
-): TValue {
-    return executionContext.run(() => {
-        for (const [contextToken, value] of serializedContext) {
-            executionContext.put(contextToken, value);
-        }
-        return scope();
-    });
-}
