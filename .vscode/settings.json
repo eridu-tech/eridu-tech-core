@@ -7,7 +7,6 @@
     "files.eol": "\n",
     "editor.tabSize": 4,
     "editor.detectIndentation": false,
-    "problems.decorations.enabled": true,
     "problems.showCurrentInStatus": true,
 
     // vite+ (oxc) options
@@ -15,30 +14,6 @@
     "prettier.enable": false,
     "npm.scriptRunner": "vp",
     "editor.defaultFormatter": "oxc.oxc-vscode",
-    "oxc.enable.oxlint": true,
-    "oxc.enable.oxfmt": true,
-    "oxc.lint.run": "onType",
-    "oxc.typeAware": true,
-    "oxc.suppressProgramErrors": false,
-    "oxc.lint.customization": {
-        "typescript/require-array-sort-compare": {
-            "severity": "error"
-        },
-        "unicorn/no-thenable": {
-            "severity": "error"
-        },
-        "unicorn/no-useless-spread": {
-            "severity": "error"
-        },
-        "vitest/require-mock-type-parameters": {
-            "severity": "error"
-        },
-        "vitest/require-to-throw-message": {
-            "severity": "error"
-        }
-    },
-    "oxc.disableNestedConfig": true,
-    "oxc.fmt.disableNestedConfig": true,
     "[javascript]": {
         "editor.formatOnSave": false,
         "editor.defaultFormatter": "oxc.oxc-vscode"
