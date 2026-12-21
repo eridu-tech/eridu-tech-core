@@ -2,6 +2,8 @@
  * @module EventBus
  */
 
+import { vi } from "vitest";
+
 import { contextToken } from "@/execution-context/contracts/_module-exports.js";
 import { makeSerializableFactory } from "@/execution-context/implementations/derivables/_module-exports.js";
 import { SuperJsonSerde } from "@/serde/implementations/adapters/super-json-serde/_module-exports.js";
@@ -75,18 +77,19 @@ export function eventBusAdapterExecutionContextTestSuite(
             const token = makeSerializable(
                 contextToken<string>("eventBusTest"),
             );
-            const observed = new Array<string | null>();
+            const listener = vi.fn((_event: BaseEvent) =>
+                executionContext.get(token),
+            );
 
-            await adapter.addListener("event", (_event: BaseEvent) => {
-                observed.push(executionContext.get(token));
-            });
+            await adapter.addListener("event", listener);
             await executionContext.run(() => {
                 executionContext.put(token, "value");
                 return adapter.dispatch("event", { type: "event" });
             });
 
             await delay(delayBuffer);
-            expect(observed).toEqual(["value"]);
+            expect(listener).toHaveReturnedTimes(1);
+            expect(listener).toHaveReturnedWith("value");
         });
         test("Should propagate multiple serializable context entries", async () => {
             const nameToken = makeSerializable(
@@ -95,17 +98,12 @@ export function eventBusAdapterExecutionContextTestSuite(
             const countToken = makeSerializable(
                 contextToken<number>("eventBusCount"),
             );
-            const observed = new Array<{
-                name: string | null;
-                count: number | null;
-            }>();
+            const listener = vi.fn((_event: BaseEvent) => ({
+                name: executionContext.get(nameToken),
+                count: executionContext.get(countToken),
+            }));
 
-            await adapter.addListener("event", (_event: BaseEvent) => {
-                observed.push({
-                    name: executionContext.get(nameToken),
-                    count: executionContext.get(countToken),
-                });
-            });
+            await adapter.addListener("event", listener);
             await executionContext.run(() => {
                 executionContext.put(nameToken, "Ada");
                 executionContext.put(countToken, 2);
@@ -113,7 +111,8 @@ export function eventBusAdapterExecutionContextTestSuite(
             });
 
             await delay(delayBuffer);
-            expect(observed).toEqual([{ name: "Ada", count: 2 }]);
+            expect(listener).toHaveReturnedTimes(1);
+            expect(listener).toHaveReturnedWith({ name: "Ada", count: 2 });
         });
         test("Should not propagate non-serializable context entries", async () => {
             const serializableToken = makeSerializable(
@@ -122,17 +121,12 @@ export function eventBusAdapterExecutionContextTestSuite(
             const nonSerializableToken = contextToken<string>(
                 "eventBusNonSerializable",
             );
-            const observedSerializable = new Array<string | null>();
-            const observedNonSerializable = new Array<string | null>();
+            const listener = vi.fn((_event: BaseEvent) => ({
+                serializable: executionContext.get(serializableToken),
+                nonSerializable: executionContext.get(nonSerializableToken),
+            }));
 
-            await adapter.addListener("event", (_event: BaseEvent) => {
-                observedSerializable.push(
-                    executionContext.get(serializableToken),
-                );
-                observedNonSerializable.push(
-                    executionContext.get(nonSerializableToken),
-                );
-            });
+            await adapter.addListener("event", listener);
             await executionContext.run(() => {
                 executionContext.put(serializableToken, "propagated");
                 executionContext.put(nonSerializableToken, "local");
@@ -140,22 +134,26 @@ export function eventBusAdapterExecutionContextTestSuite(
             });
 
             await delay(delayBuffer);
-            expect(observedSerializable).toEqual(["propagated"]);
-            expect(observedNonSerializable).toEqual([null]);
+            expect(listener).toHaveReturnedTimes(1);
+            expect(listener).toHaveReturnedWith({
+                serializable: "propagated",
+                nonSerializable: null,
+            });
         });
         test("Should not propagate context when dispatched outside a scope", async () => {
             const token = makeSerializable(
                 contextToken<string>("eventBusTest"),
             );
-            const observed = new Array<string | null>();
+            const listener = vi.fn((_event: BaseEvent) =>
+                executionContext.get(token),
+            );
 
-            await adapter.addListener("event", (_event: BaseEvent) => {
-                observed.push(executionContext.get(token));
-            });
+            await adapter.addListener("event", listener);
             await adapter.dispatch("event", { type: "event" });
 
             await delay(delayBuffer);
-            expect(observed).toEqual([null]);
+            expect(listener).toHaveReturnedTimes(1);
+            expect(listener).toHaveReturnedWith(null);
         });
     });
 }
