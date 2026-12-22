@@ -1,12 +1,9 @@
-import { LIFETIME } from "eridu-tech/di/contracts";
 import { container } from "./container.js";
 import { Database } from "./database.js";
-import { IDATABASE } from "./generic-token.js";
 
-// `IDATABASE` service requires no dependency
-container.registerFactory({
-    token: IDATABASE,
+// The database service requires no dependencies
+export const databaseToken = container.registerFactory({
+    label: "Database",
     deps: {}, // No dependencies
-    factory: (deps) => new Database(),
-    lifetime: LIFETIME.SINGLETON,
+    factory: () => new Database(),
 });

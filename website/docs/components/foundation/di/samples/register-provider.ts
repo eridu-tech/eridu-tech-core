@@ -1,4 +1,4 @@
-import { LIFETIME, type IServiceRegister } from "eridu-tech/di/contracts";
+import type { IServiceRegister } from "eridu-tech/di/contracts";
 import { container } from "./container.js";
 import { Database } from "./database.js";
 import { FileLog, Log } from "./log.js";
@@ -7,33 +7,29 @@ import { UserProvider } from "./user-provider.js";
 // A plain function that groups related registrations
 function registerLogging(register: IServiceRegister): void {
     register.registerFactory({
-        token: Log,
+        label: "Log",
         factory: () => new Log(),
         deps: {},
-        lifetime: LIFETIME.SINGLETON,
     });
 
     register.registerFactory({
-        token: FileLog,
+        label: "FileLog",
         factory: () => new FileLog(),
         deps: {},
-        lifetime: LIFETIME.SINGLETON,
     });
 }
 
 function registerDatabase(register: IServiceRegister): void {
-    register.registerFactory({
-        token: Database,
+    const databaseToken = register.registerFactory({
+        label: "Database",
         factory: () => new Database(),
         deps: {},
-        lifetime: LIFETIME.SINGLETON,
     });
 
     register.registerFactory({
-        token: UserProvider,
+        label: "UserProvider",
         factory: ({ db }) => new UserProvider(db),
-        deps: { db: Database },
-        lifetime: LIFETIME.SCOPED,
+        deps: { db: databaseToken },
     });
 }
 

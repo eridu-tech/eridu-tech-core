@@ -1,14 +1,9 @@
 import { container } from "./container.js";
-import { CONFIG } from "./app-config.js";
-
-container.registerValue({
-    token: CONFIG,
-    value: { apiUrl: "https://api.example.com", timeout: 5000 },
-});
+import { CONFIG } from "./register-value.js";
 
 const childContainer = container.fork();
 
-// Override in the child container — parent is unaffected
+// Override in the child container ? parent is unaffected
 childContainer.overrideValue({
     token: CONFIG,
     value: { apiUrl: "http://test.local", timeout: 100 },

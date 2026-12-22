@@ -1,28 +1,33 @@
-import { CacheResolver, ProxyCacheResolver } from "eridu-tech/cache";
+import { ProxyCacheResolver, cacheResolverProvider } from "eridu-tech/cache";
 import { container } from "./container.js";
 import { memoryCacheAdapter } from "./memory-cache-adapter.js";
 import { redisCacheAdapter } from "./redis-cache-adapter.js";
 
 type Adapters = "memory" | "redis";
 
-const cacheResolver = new CacheResolver<Adapters>({
-    adapters: {
-        memory: memoryCacheAdapter,
-        redis: redisCacheAdapter,
-    },
-    defaultAdapter: "memory",
+const memory = container.registerValue({
+    label: "memoryCacheAdapter",
+    value: memoryCacheAdapter,
 });
 
-cacheResolver.init();
-
-container.registerValue({
-    token: CacheResolver,
-    value: cacheResolver,
+const redis = container.registerValue({
+    label: "redisCacheAdapter",
+    value: redisCacheAdapter,
 });
+
+export const { cacheResolver: cacheResolverToken } = container.registerProvider(
+    cacheResolverProvider<Adapters>({
+        adapters: {
+            memory,
+            redis,
+        },
+        defaultAdapter: "memory",
+    }),
+);
 
 export const cache = new ProxyCacheResolver<Adapters>({
     get: () => {
-        return container.resolveOrFail(CacheResolver);
+        return container.resolveOrFail(cacheResolverToken);
     },
 });
 

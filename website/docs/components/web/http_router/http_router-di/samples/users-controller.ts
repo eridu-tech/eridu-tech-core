@@ -10,8 +10,8 @@ export class UsersController {
     };
 }
 
-container.registerValue({
-    token: UsersController,
+export const usersControllerToken = container.registerValue({
+    label: "UsersController",
     value: new UsersController(),
 });
 

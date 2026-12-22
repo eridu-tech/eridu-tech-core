@@ -11,7 +11,7 @@ export class InMemoryLogTransport implements ILogTransport {
     }
 }
 
-const executionContext = new ExecutionContext(new AlsExecutionContextAdapter());
+const executionContext = new ExecutionContext({ adapter: new AlsExecutionContextAdapter() });
 
 export const log = new Log({
     transport: new InMemoryLogTransport(),

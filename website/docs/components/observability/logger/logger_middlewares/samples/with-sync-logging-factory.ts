@@ -2,7 +2,7 @@ import { withSyncLoggingFactory } from "eridu-tech/log/middlewares";
 import { use } from "eridu-tech/middleware";
 import { logResolver } from "./log-resolver.js";
 
-const withSyncLogging = withSyncLoggingFactory(logResolver);
+const withSyncLogging = withSyncLoggingFactory<"console" | "no-op">(logResolver);
 
 const parseConfig = (raw: string): string => raw.trim();
 

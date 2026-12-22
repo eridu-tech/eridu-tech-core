@@ -4,6 +4,7 @@ import type { IRateLimiter } from "eridu-tech/rate-limiter/contracts";
 import { RateLimiterFactory } from "eridu-tech/rate-limiter";
 import { RedisEventBusAdapter } from "eridu-tech/event-bus/redis-event-bus-adapter";
 import { EventBus } from "eridu-tech/event-bus";
+import { eventToken } from "eridu-tech/event-bus/contracts";
 import { SuperJsonSerde } from "eridu-tech/serde/super-json-serde";
 
 const serde = new SuperJsonSerde();
@@ -12,12 +13,10 @@ const redis = new Redis("YOUR_REDIS_CONNECTION", {
 });
 await redis.connect();
 
-type EventMap = {
-    "sending-rate-limiter-over-network": {
-        rateLimiter: IRateLimiter;
-    };
-};
-const eventBus = new EventBus<EventMap>({
+const rateLimiterSentEvent = eventToken<{ rateLimiter: IRateLimiter }>(
+    "sending-rate-limiter-over-network",
+);
+const eventBus = new EventBus({
     adapter: new RedisEventBusAdapter({
         client: redis,
         serde,
@@ -38,12 +37,12 @@ const rateLimiter = rateLimiterFactory.create("resource", {
 });
 
 // We are sending the rateLimiter over the network to other servers.
-await eventBus.dispatch("sending-rate-limiter-over-network", {
+await eventBus.dispatch(rateLimiterSentEvent, {
     rateLimiter,
 });
 
 // The other servers will recieve the serialized rateLimiter and automattically deserialize it.
-await eventBus.addListener("sending-rate-limiter-over-network", ({ rateLimiter }) => {
+await eventBus.addListener(rateLimiterSentEvent, ({ rateLimiter }) => {
     // The rateLimiter is deserialized and can be used
     console.log("RATE_LIMITER:", rateLimiter);
 });

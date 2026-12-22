@@ -1,10 +1,10 @@
 import { bindHttp, router } from "./container.js";
-import { UsersController } from "./users-controller.js";
+import { usersControllerToken } from "./users-controller.js";
 
 router.group("/api", () => {
     router.endpoint({
         url: "/users/:id",
         method: ["GET"],
-        handler: bindHttp(UsersController, "getUser"),
+        handler: bindHttp(usersControllerToken, "getUser"),
     });
 });

@@ -1,6 +1,7 @@
 import { SuperJsonSerde } from "eridu-tech/serde/super-json-serde";
 import { RedisCacheAdapter } from "eridu-tech/cache/redis-cache-adapter";
 import { Cache } from "eridu-tech/cache";
+import { cacheToken } from "eridu-tech/cache/contracts";
 import { ListCollection } from "eridu-tech/collection";
 import type { ICollection } from "eridu-tech/collection/contracts";
 import { Redis } from "ioredis";
@@ -13,7 +14,7 @@ const database = new Redis("YOUR_REDIS_CONNECTION_STRING", {
 });
 await database.connect();
 
-const cache = new Cache<ICollection<string>>({
+const cache = new Cache({
     adapter: new RedisCacheAdapter({
         database,
         serde,
@@ -21,10 +22,11 @@ const cache = new Cache<ICollection<string>>({
 });
 
 const listCollection = new ListCollection(["a", "b", "c", "d", "e"]);
+const listToken = cacheToken<ICollection<string>>("list");
 
-await cache.add("list", listCollection);
+await cache.put(listToken, listCollection);
 
-const deserializedListCollection = await cache.get("list");
+const deserializedListCollection = await cache.get(listToken);
 if (deserializedListCollection) {
     // Logs "c"
     console.log(deserializedListCollection.getOrFail(2));

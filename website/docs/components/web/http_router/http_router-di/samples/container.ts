@@ -1,20 +1,36 @@
 import { Container } from "eridu-tech/di";
-import { ExecutionContext } from "eridu-tech/execution-context";
+import { EagerContainerAdapter } from "eridu-tech/di/eager-container-adapter";
+import { executionContextProvider } from "eridu-tech/execution-context";
 import { AlsExecutionContextAdapter } from "eridu-tech/execution-context/als-execution-context-adapter";
 import {
-    HttpRouter,
+    ProxyHttpRouter,
     bindHttpFactory,
     bindHttpMiddlewareFactory,
     defaultHttpRouterAdapter,
+    httpRouterProvider,
 } from "eridu-tech/http-router";
 
-const executionContext = new ExecutionContext(new AlsExecutionContextAdapter());
+export const container = new Container({ adapter: new EagerContainerAdapter() });
 
-export const container = new Container({ executionContext });
+export const { executionContext } = container.registerProvider(
+    executionContextProvider({
+        adapter: new AlsExecutionContextAdapter(),
+    }),
+);
 
-export const router = new HttpRouter({
-    router: defaultHttpRouterAdapter(),
-    executionContext,
+export const { httpRouter: httpRouterToken } = container.registerProvider(
+    httpRouterProvider({
+        router: defaultHttpRouterAdapter(),
+        executionContext,
+    }),
+);
+
+await container.init();
+
+export const router = new ProxyHttpRouter({
+    get: () => {
+        return container.resolveOrFail(httpRouterToken);
+    },
 });
 
 export const bindHttp = bindHttpFactory(container);

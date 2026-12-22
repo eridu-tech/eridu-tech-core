@@ -5,5 +5,5 @@ import { TrieRouter } from "hono/router/trie-router";
 
 new HttpRouter({
     router: new TrieRouter(),
-    executionContext: new ExecutionContext(new AlsExecutionContextAdapter()),
+    executionContext: new ExecutionContext({ adapter: new AlsExecutionContextAdapter() }),
 });

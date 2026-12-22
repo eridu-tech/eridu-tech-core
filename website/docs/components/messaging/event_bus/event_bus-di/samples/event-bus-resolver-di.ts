@@ -1,35 +1,32 @@
-import { genericToken, LIFETIME } from "eridu-tech/di/contracts";
-import { EventBusResolver, ProxyEventBusResolver } from "eridu-tech/event-bus";
-import { container } from "./container.js";
+import { ProxyEventBusResolver, eventBusResolverProvider } from "eridu-tech/event-bus";
+import { eventToken } from "eridu-tech/event-bus/contracts";
+import { container, executionContext } from "./container.js";
 import { memoryEventBusAdapter } from "./memory-event-bus-adapter.js";
 import { redisEventBusAdapter } from "./redis-event-bus-adapter.js";
 
 type Adapters = "memory" | "redis";
-type EventMap = {
-    userCreated: {
-        userId: string;
-    };
-};
 
-const resolverToken = genericToken<EventBusResolver<Adapters, EventMap>>("eventBusResolver");
-container.registerFactory({
-    token: resolverToken,
-    factory: () =>
-        new EventBusResolver<Adapters, EventMap>({
-            adapters: {
-                memory: memoryEventBusAdapter,
-                redis: redisEventBusAdapter,
-            },
-            defaultAdapter: "memory",
-        }),
-    onAfterInit: (resolver) => {
-        resolver.init();
-    },
-    deps: {},
-    lifetime: LIFETIME.SINGLETON,
+const memory = container.registerValue({
+    label: "memoryEventBusAdapter",
+    value: memoryEventBusAdapter,
 });
 
-export const eventBus = new ProxyEventBusResolver<Adapters, EventMap>({
+const redis = container.registerValue({
+    label: "redisEventBusAdapter",
+    value: redisEventBusAdapter,
+});
+
+export const { eventBusResolver: resolverToken } = container.registerProvider(
+    eventBusResolverProvider<Adapters>({
+        adapters: {
+            memory,
+            redis,
+        },
+        defaultAdapter: "memory",
+    }),
+);
+
+export const eventBus = new ProxyEventBusResolver<Adapters>({
     get: () => {
         return container.resolveOrFail(resolverToken);
     },
@@ -40,8 +37,10 @@ export const eventBus = new ProxyEventBusResolver<Adapters, EventMap>({
     },
 });
 
+export const userCreatedEvent = eventToken<{ userId: string }>("userCreated");
+
 // Register listeners during application setup, before container.init()
-await eventBus.addListener("userCreated", (event) => {
+await eventBus.addListener(userCreatedEvent, (event) => {
     console.log(event.userId);
 });
 

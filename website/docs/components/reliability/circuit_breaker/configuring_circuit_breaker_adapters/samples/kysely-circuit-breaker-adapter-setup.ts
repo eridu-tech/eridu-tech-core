@@ -7,7 +7,7 @@ import type { KyselyCircuitBreakerTables } from "eridu-tech/circuit-breaker/kyse
 import type { ITransactionContext } from "eridu-tech/transaction-context/contracts";
 import type { Kysely } from "kysely";
 
-const executionContext = new ExecutionContext(new AlsExecutionContextAdapter());
+const executionContext = new ExecutionContext({ adapter: new AlsExecutionContextAdapter() });
 
 // `KyselyCircuitBreakerAdapter` is transaction aware: it runs every
 // circuit-breaker operation through the `current` client of this context,

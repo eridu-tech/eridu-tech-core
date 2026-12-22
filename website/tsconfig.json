@@ -1,5 +1,18 @@
 {
     // This file is not used in compilation. It is here just for a nice editor experience.
+    "include": [
+        "docs/**/*.ts",
+        "docs/**/*.tsx",
+        "src/**/*.ts",
+        "src/**/*.tsx",
+        "plugins/**/*.ts",
+        "scripts/**/*.ts",
+        "scripts/**/*.mjs",
+        "utilities/**/*.ts",
+        "*.ts",
+        "*.tsx",
+        "*.mjs"
+    ],
     "exclude": [".docusaurus", "build"],
     "compilerOptions": {
         "allowJs": true,

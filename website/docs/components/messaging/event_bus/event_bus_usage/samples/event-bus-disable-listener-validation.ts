@@ -1,22 +1,25 @@
 import { EventBus } from "eridu-tech/event-bus";
 import { MemoryEventBusAdapter } from "eridu-tech/event-bus/memory-event-bus-adapter";
+import { eventToken } from "eridu-tech/event-bus/contracts";
 import { z } from "zod";
 
 type UserCreatedEvent = {
     userId: string;
     name: string;
 };
-type EventMap = {
-    "user.created": UserCreatedEvent;
-};
 
-const eventBus = new EventBus<EventMap>({
+const userCreatedEvent = eventToken<UserCreatedEvent>("user.created", {
+    schema: z.object({
+        userId: z.string(),
+        name: z.string(),
+    }),
+});
+
+const eventBus = new EventBus({
     adapter: new MemoryEventBusAdapter(),
-    eventMapSchema: {
-        "user.created": z.object({
-            userId: z.string(),
-            name: z.string(),
-        }),
-    },
-    shouldValidateListeners: false,
+});
+
+await eventBus.dispatch(userCreatedEvent, {
+    userId: "123",
+    name: "John",
 });

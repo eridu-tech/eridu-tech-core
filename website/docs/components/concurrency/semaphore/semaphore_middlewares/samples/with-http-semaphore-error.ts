@@ -1,9 +1,12 @@
 import { HttpRouter, defaultHttpRouterAdapter } from "eridu-tech/http-router";
+import { ExecutionContext } from "eridu-tech/execution-context";
+import { AlsExecutionContextAdapter } from "eridu-tech/execution-context/als-execution-context-adapter";
 import { LimitReachedSemaphoreError } from "eridu-tech/semaphore/contracts";
 import { withHttpSemaphoreError } from "eridu-tech/semaphore/middlewares";
 
 const router = new HttpRouter({
     router: defaultHttpRouterAdapter(),
+    executionContext: new ExecutionContext({ adapter: new AlsExecutionContextAdapter() }),
 });
 
 router.use(withHttpSemaphoreError());

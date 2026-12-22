@@ -1,28 +1,37 @@
-import { SemaphoreFactoryResolver, ProxySemaphoreFactoryResolver } from "eridu-tech/semaphore";
+import {
+    ProxySemaphoreFactoryResolver,
+    semaphoreFactoryResolverProvider,
+} from "eridu-tech/semaphore";
 import { container } from "./container.js";
 import { memorySemaphoreAdapter } from "./memory-semaphore-adapter.js";
 import { redisSemaphoreAdapter } from "./redis-semaphore-adapter.js";
 
 type Adapters = "memory" | "redis";
 
-const semaphoreFactoryResolver = new SemaphoreFactoryResolver<Adapters>({
-    adapters: {
-        memory: memorySemaphoreAdapter,
-        redis: redisSemaphoreAdapter,
-    },
-    defaultAdapter: "memory",
+const memory = container.registerValue({
+    label: "memorySemaphoreAdapter",
+    value: memorySemaphoreAdapter,
 });
 
-semaphoreFactoryResolver.init();
-
-container.registerValue({
-    token: SemaphoreFactoryResolver,
-    value: semaphoreFactoryResolver,
+const redis = container.registerValue({
+    label: "redisSemaphoreAdapter",
+    value: redisSemaphoreAdapter,
 });
+
+export const { semaphoreFactoryResolver: semaphoreFactoryResolverToken } =
+    container.registerProvider(
+        semaphoreFactoryResolverProvider<Adapters>({
+            adapters: {
+                memory,
+                redis,
+            },
+            defaultAdapter: "memory",
+        }),
+    );
 
 export const semaphoreFactory = new ProxySemaphoreFactoryResolver<Adapters>({
     get: () => {
-        return container.resolveOrFail(SemaphoreFactoryResolver);
+        return container.resolveOrFail(semaphoreFactoryResolverToken);
     },
 });
 

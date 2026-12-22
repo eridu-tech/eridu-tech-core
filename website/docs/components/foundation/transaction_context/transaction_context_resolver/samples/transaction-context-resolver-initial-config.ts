@@ -6,7 +6,7 @@ import { sqliteTransactionAdapter } from "./sqlite-transaction-adapter.js";
 
 type Adapters = "mongodb" | "sqlite";
 
-const executionContext = new ExecutionContext(new AlsExecutionContextAdapter());
+const executionContext = new ExecutionContext({ adapter: new AlsExecutionContextAdapter() });
 
 export const transactionContextResolver = new TransactionContextResolver<Adapters>({
     adapters: {

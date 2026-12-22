@@ -1,17 +1,13 @@
-import { InvalidMethodCallDiError } from "eridu-tech/di/contracts";
+import { LateRegistrationDiError } from "eridu-tech/di/contracts";
 import { container } from "./container.js";
-import { CONFIG } from "./app-config.js";
 
 await container.init();
 
-// Throws InvalidMethodCallDiError because registration is attempted after init()
+// Throws LateRegistrationDiError because fork() cannot be called after init()
 try {
-    container.registerValue({
-        token: CONFIG,
-        value: { apiUrl: "https://another.example.com", timeout: 3000 },
-    });
+    container.fork();
 } catch (error) {
-    if (error instanceof InvalidMethodCallDiError) {
+    if (error instanceof LateRegistrationDiError) {
         console.error(error);
     } else {
         throw error;

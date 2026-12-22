@@ -2,7 +2,7 @@ import { withLoggingFactory } from "eridu-tech/log/middlewares";
 import { use } from "eridu-tech/middleware";
 import { logResolver } from "./log-resolver.js";
 
-const withLogging = withLoggingFactory(logResolver);
+const withLogging = withLoggingFactory<"console" | "no-op">(logResolver);
 
 const createUser = async (name: string): Promise<string> => `user-${name}`;
 

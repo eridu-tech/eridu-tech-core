@@ -5,7 +5,7 @@ import { TransactionContext } from "eridu-tech/transaction-context";
 import { kyselyTransactionAdapter } from "./kysely-transaction-sqlite.js";
 import type { Kysely } from "kysely";
 
-const executionContext = new ExecutionContext(new AlsExecutionContextAdapter());
+const executionContext = new ExecutionContext({ adapter: new AlsExecutionContextAdapter() });
 
 export const transactionContext = new TransactionContext<Kysely<any>>({
     token: contextToken("kysely-transaction"),

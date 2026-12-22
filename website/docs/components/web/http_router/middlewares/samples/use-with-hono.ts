@@ -1,6 +1,6 @@
 import { Hono } from "hono";
 
-import { use } from "eridu-tech/http-router/middlewares";
+import { use } from "eridu-tech/http-router";
 
 import type { WinterTcRequestHandler } from "eridu-tech/http-router/contracts";
 

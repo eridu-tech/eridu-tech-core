@@ -5,5 +5,5 @@ import { PatternRouter } from "hono/router/pattern-router";
 
 new HttpRouter({
     router: new PatternRouter(),
-    executionContext: new ExecutionContext(new AlsExecutionContextAdapter()),
+    executionContext: new ExecutionContext({ adapter: new AlsExecutionContextAdapter() }),
 });

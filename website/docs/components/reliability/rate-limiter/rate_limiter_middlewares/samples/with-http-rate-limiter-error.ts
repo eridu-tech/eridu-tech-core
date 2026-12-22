@@ -1,10 +1,13 @@
 import { HttpRouter, defaultHttpRouterAdapter } from "eridu-tech/http-router";
+import { ExecutionContext } from "eridu-tech/execution-context";
+import { AlsExecutionContextAdapter } from "eridu-tech/execution-context/als-execution-context-adapter";
 import { BlockedRateLimiterError } from "eridu-tech/rate-limiter/contracts";
 import { withHttpRateLimiterError } from "eridu-tech/rate-limiter/middlewares";
 import { TimeSpan } from "eridu-tech/time-span";
 
 const router = new HttpRouter({
     router: defaultHttpRouterAdapter(),
+    executionContext: new ExecutionContext({ adapter: new AlsExecutionContextAdapter() }),
 });
 
 router.use(withHttpRateLimiterError());

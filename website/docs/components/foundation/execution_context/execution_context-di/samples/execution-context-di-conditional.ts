@@ -6,5 +6,8 @@ type User = { id: string; name: string };
 const userToken = contextToken<User>("user");
 
 executionContext.run(() => {
-    executionContext.when(true, (context) => context.put(userToken, { id: "123", name: "Alice" }));
+    executionContext.when(true, (context) => {
+        context.put(userToken, { id: "123", name: "Alice" });
+        return context;
+    });
 });

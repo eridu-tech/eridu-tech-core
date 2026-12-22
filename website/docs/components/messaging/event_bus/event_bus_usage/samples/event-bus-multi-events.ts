@@ -1,5 +1,6 @@
 import { EventBus } from "eridu-tech/event-bus";
 import { MemoryEventBusAdapter } from "eridu-tech/event-bus/memory-event-bus-adapter";
+import { eventToken } from "eridu-tech/event-bus/contracts";
 
 type AddEvent = {
     a: number;
@@ -8,20 +9,19 @@ type AddEvent = {
 type RemoveEvent = {
     id: number;
 };
-type EventMap = {
-    add: AddEvent;
-    remove: RemoveEvent;
-};
 
-const eventBus = new EventBus<EventMap>({
+const addEvent = eventToken<AddEvent>("add");
+const removeEvent = eventToken<RemoveEvent>("remove");
+
+const eventBus = new EventBus({
     adapter: new MemoryEventBusAdapter(),
 });
 
 // The same listener handles both "add" and "remove" events
-await eventBus.addListener(["add", "remove"], (event) => {
+await eventBus.addListener({ add: addEvent, remove: removeEvent }, (event) => {
     console.log("EVENT:", event);
     // event.type will be "add" or "remove" depending on which was dispatched
 });
 
-await eventBus.dispatch("add", { a: 1, b: 2 });
-await eventBus.dispatch("remove", { id: 42 });
+await eventBus.dispatch(addEvent, { a: 1, b: 2 });
+await eventBus.dispatch(removeEvent, { id: 42 });

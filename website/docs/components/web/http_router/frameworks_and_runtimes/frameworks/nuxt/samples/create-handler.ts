@@ -4,7 +4,7 @@ import { HttpRes, HttpRouter, defaultHttpRouterAdapter } from "eridu-tech/http-r
 import { fromWebHandler } from "h3";
 
 const router = new HttpRouter({
-    executionContext: new ExecutionContext(new AlsExecutionContextAdapter()),
+    executionContext: new ExecutionContext({ adapter: new AlsExecutionContextAdapter() }),
     router: defaultHttpRouterAdapter(),
     baseUrl: "/api",
 });

@@ -20,5 +20,5 @@ export const transactionContext = new TransactionContext<Kysely<any>>({
     adapter: new KyselyTransactionAdapter({ database }),
 
     // The execution context that tracks the active transaction across scopes
-    executionContext: new ExecutionContext(new AlsExecutionContextAdapter()),
+    executionContext: new ExecutionContext({ adapter: new AlsExecutionContextAdapter() }),
 });

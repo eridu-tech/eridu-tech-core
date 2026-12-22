@@ -13,7 +13,6 @@ const sftpFileStorageAdapter = new SftpFileStorageAdapter({
             port: 22,
             username: "user",
             password: "password",
-            retries: 3,
         },
     }),
 

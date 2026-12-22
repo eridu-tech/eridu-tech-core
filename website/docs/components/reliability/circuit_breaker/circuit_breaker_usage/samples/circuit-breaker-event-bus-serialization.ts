@@ -4,6 +4,7 @@ import type { ICircuitBreaker } from "eridu-tech/circuit-breaker/contracts";
 import { CircuitBreakerFactory } from "eridu-tech/circuit-breaker";
 import { RedisEventBusAdapter } from "eridu-tech/event-bus/redis-event-bus-adapter";
 import { EventBus } from "eridu-tech/event-bus";
+import { eventToken } from "eridu-tech/event-bus/contracts";
 import { SuperJsonSerde } from "eridu-tech/serde/super-json-serde";
 
 const serde = new SuperJsonSerde();
@@ -12,12 +13,10 @@ const redis = new Redis("YOUR_REDIS_CONNECTION", {
 });
 await redis.connect();
 
-type EventMap = {
-    "sending-circuit-breaker-over-network": {
-        circuitBreaker: ICircuitBreaker;
-    };
-};
-const eventBus = new EventBus<EventMap>({
+const circuitBreakerSentEvent = eventToken<{ circuitBreaker: ICircuitBreaker }>(
+    "sending-circuit-breaker-over-network",
+);
+const eventBus = new EventBus({
     adapter: new RedisEventBusAdapter({
         client: redis,
         serde,
@@ -36,12 +35,12 @@ const circuitBreakerFactory = new CircuitBreakerFactory({
 const circuitBreaker = circuitBreakerFactory.create("resource");
 
 // We are sending the circuitBreaker over the network to other servers.
-await eventBus.dispatch("sending-circuit-breaker-over-network", {
+await eventBus.dispatch(circuitBreakerSentEvent, {
     circuitBreaker,
 });
 
 // The other servers will recieve the serialized circuitBreaker and automattically deserialize it.
-await eventBus.addListener("sending-circuit-breaker-over-network", ({ circuitBreaker }) => {
+await eventBus.addListener(circuitBreakerSentEvent, ({ circuitBreaker }) => {
     // The circuitBreaker is deserialized and can be used
     console.log("CIRCUIT_BREAKER:", circuitBreaker);
 });

@@ -1,13 +1,13 @@
 import { container } from "./container.js";
 import { Log } from "./log.js";
 
-container.registerValue({
-    token: Log,
+const logToken = container.registerValue({
+    label: "Log",
     value: new Log(),
 });
 
 await container.init();
 
-if (container.has(Log)) {
+if (container.has(logToken)) {
     console.log("Log is resolvable");
 }

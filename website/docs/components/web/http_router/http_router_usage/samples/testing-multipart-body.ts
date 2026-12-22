@@ -7,7 +7,7 @@ describe("Multipart body", () => {
     test("should send multipart form with file uploads", async () => {
         const router = new HttpRouter({
             router: defaultHttpRouterAdapter(),
-            executionContext: new ExecutionContext(new AlsExecutionContextAdapter()),
+            executionContext: new ExecutionContext({ adapter: new AlsExecutionContextAdapter() }),
         });
 
         router.endpoint({
@@ -23,10 +23,8 @@ describe("Multipart body", () => {
         const httpReq = HttpReq.test("/upload")
             .setMethod("POST")
             .setFormData({
-                fields: { description: "my file" },
-                files: {
-                    avatar: new TextEncoder().encode("file content").buffer,
-                },
+                description: "my file",
+                avatar: new TextEncoder().encode("file content").buffer,
             })
             .build();
 

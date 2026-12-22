@@ -5,7 +5,7 @@ import { TransactionContext } from "eridu-tech/transaction-context";
 import { mongodbTransactionAdapter } from "./mongodb-transaction-adapter-settings.js";
 import type { ClientSession, Db } from "mongodb";
 
-const executionContext = new ExecutionContext(new AlsExecutionContextAdapter());
+const executionContext = new ExecutionContext({ adapter: new AlsExecutionContextAdapter() });
 
 export const transactionContext = new TransactionContext<Db, ClientSession>({
     token: contextToken("mongodb-transaction"),
