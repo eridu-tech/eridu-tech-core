@@ -6,7 +6,7 @@ import { RegExpRouter } from "hono/router/reg-exp-router";
 import { TrieRouter } from "hono/router/trie-router";
 
 new HttpRouter({
-    executionContext: new ExecutionContext(new AlsExecutionContextAdapter()),
+    executionContext: new ExecutionContext({ adapter: new AlsExecutionContextAdapter() }),
     router: new SmartRouter({
         routers: [new RegExpRouter(), new TrieRouter()],
     }),

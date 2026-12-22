@@ -2,7 +2,8 @@ import { S3Client } from "@aws-sdk/client-s3";
 import { Hono } from "hono";
 
 import { S3FileStorageAdapter } from "eridu-tech/file-storage/s3-file-storage-adapter";
-import { use, withTempFileStorage } from "eridu-tech/http-router/middlewares";
+import { use } from "eridu-tech/http-router";
+import { withTempFileStorage } from "eridu-tech/http-router/middlewares";
 import { ToTempFileStorageAdapter } from "eridu-tech/http-router/to-temp-file-storage-adapter";
 
 import type { WinterTcRequestHandler } from "eridu-tech/http-router/contracts";

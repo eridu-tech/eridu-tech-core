@@ -1,9 +1,9 @@
-import { eventBus } from "./event-bus-initial-config.js";
+import { addEvent, eventBus } from "./event-bus-initial-config.js";
 
-const unsubscribe = await eventBus.subscribe("add", (event) => {
+const unsubscribe = await eventBus.subscribe(addEvent, (event) => {
     console.log(event);
 });
-await eventBus.dispatch("add", {
+await eventBus.dispatch(addEvent, {
     a: 20,
     b: 5,
 });

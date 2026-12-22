@@ -17,5 +17,5 @@ export const transactionContext = new TransactionContext<Db, ClientSession>({
         client,
         database,
     }),
-    executionContext: new ExecutionContext(new AlsExecutionContextAdapter()),
+    executionContext: new ExecutionContext({ adapter: new AlsExecutionContextAdapter() }),
 });

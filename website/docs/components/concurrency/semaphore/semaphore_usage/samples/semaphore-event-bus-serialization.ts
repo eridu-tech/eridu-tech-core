@@ -4,6 +4,7 @@ import type { ISemaphore } from "eridu-tech/semaphore/contracts";
 import { SemaphoreFactory } from "eridu-tech/semaphore";
 import { RedisEventBusAdapter } from "eridu-tech/event-bus/redis-event-bus-adapter";
 import { EventBus } from "eridu-tech/event-bus";
+import { eventToken } from "eridu-tech/event-bus/contracts";
 import { SuperJsonSerde } from "eridu-tech/serde/super-json-serde";
 
 const serde = new SuperJsonSerde();
@@ -12,12 +13,8 @@ const redis = new Redis("YOUR_REDIS_CONNECTION", {
 });
 await redis.connect();
 
-type EventMap = {
-    "sending-semaphore-over-network": {
-        semaphore: ISemaphore;
-    };
-};
-const eventBus = new EventBus<EventMap>({
+const semaphoreSentEvent = eventToken<{ semaphore: ISemaphore }>("sending-semaphore-over-network");
+const eventBus = new EventBus({
     adapter: new RedisEventBusAdapter({
         client: redis,
         serde,
@@ -36,12 +33,12 @@ const semaphore = semaphoreFactory.create("resource", {
 });
 
 // We are sending the semaphore over the network to other servers.
-await eventBus.dispatch("sending-semaphore-over-network", {
+await eventBus.dispatch(semaphoreSentEvent, {
     semaphore,
 });
 
 // The other servers will recieve the serialized semaphore and automattically deserialize it.
-await eventBus.addListener("sending-semaphore-over-network", ({ semaphore }) => {
+await eventBus.addListener(semaphoreSentEvent, ({ semaphore }) => {
     // The semaphore is deserialized and can be used
     console.log("SEMAPHORE:", semaphore);
 });

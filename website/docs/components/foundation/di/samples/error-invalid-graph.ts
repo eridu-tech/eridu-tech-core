@@ -1,34 +1,29 @@
-import { InvalidGraphDiError, LIFETIME } from "eridu-tech/di/contracts";
+import { ValidationDiError } from "eridu-tech/di/contracts";
 import { container } from "./container.js";
-import { A, B, C } from "./dependency-chain.js";
 
-container.registerFactory({
-    token: A,
-    factory: () => new A(),
-    deps: {},
-    lifetime: LIFETIME.TRANSIENT,
+class A {
+    constructor(public readonly self: A) {}
+}
+
+const aToken = container.registerFactory({
+    label: "A",
+    factory: () => {
+        throw new Error("Should not be built");
+    },
 });
 
-container.registerFactory({
-    token: B,
-    factory: ({ a }) => new B(a),
-    deps: { a: A },
-    lifetime: LIFETIME.TRANSIENT,
+// A cyclic dependency graph is invalid
+container.overrideFactory({
+    token: aToken,
+    deps: { self: aToken },
+    factory: ({ self }) => new A(self),
 });
 
-// ❌ A singleton (C) cannot depend on a transient (B)
-container.registerFactory({
-    token: C,
-    factory: ({ b }) => new C(b),
-    deps: { b: B },
-    lifetime: LIFETIME.SINGLETON,
-});
-
-// Throws InvalidGraphDiError because a singleton depends on a transient service
+// Throws ValidationDiError because the graph contains a cycle
 try {
     await container.init();
 } catch (error) {
-    if (error instanceof InvalidGraphDiError) {
+    if (error instanceof ValidationDiError) {
         console.error(error);
     } else {
         throw error;

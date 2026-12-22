@@ -1,5 +1,6 @@
 import { MemoryCacheAdapter } from "eridu-tech/cache/memory-cache-adapter";
 import { Cache } from "eridu-tech/cache";
+import { cacheToken } from "eridu-tech/cache/contracts";
 import { z } from "zod";
 
 const userSchema = z.object({
@@ -10,6 +11,15 @@ const userSchema = z.object({
 
 const cache = new Cache({
     adapter: new MemoryCacheAdapter(),
-    schema: userSchema,
-    shouldValidateOutput: false,
 });
+
+const userToken = cacheToken("user1", { schema: userSchema });
+
+await cache.put(userToken, {
+    name: "John",
+    email: "john@example.com",
+    age: 30,
+});
+
+// Reading with a plain string key skips the token schema validation
+const user = await cache.get("user1");

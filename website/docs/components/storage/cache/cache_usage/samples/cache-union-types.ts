@@ -1,5 +1,6 @@
 import { MemoryCacheAdapter } from "eridu-tech/cache/memory-cache-adapter";
 import { Cache } from "eridu-tech/cache";
+import { cacheToken } from "eridu-tech/cache/contracts";
 
 type IUser = {
     type: "USER";
@@ -14,11 +15,14 @@ type IProduct = {
 };
 type CacheValue = IUser | IProduct;
 
-const cache = new Cache<CacheValue>({
+const cache = new Cache({
     adapter: new MemoryCacheAdapter(),
 });
 
-const cacheValue = await cache.get("user1");
+const cacheValue = await cache.get(cacheToken<CacheValue>("user1"));
+if (!cacheValue) {
+    throw new Error("Cache miss");
+}
 // You need to check the type is "USER" inorder to access IUser fields.
 if (cacheValue.type === "USER") {
     console.log(cacheValue.name, cacheValue.age);

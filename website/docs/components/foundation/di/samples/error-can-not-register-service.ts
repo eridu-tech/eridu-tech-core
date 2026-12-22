@@ -1,20 +1,20 @@
-import { CanNotRegisterServiceDiError } from "eridu-tech/di/contracts";
+import { ForbiddenDepDiError } from "eridu-tech/di/contracts";
 import { container } from "./container.js";
-import { CONFIG } from "./app-config.js";
+import { Log } from "./log.js";
 
-container.registerValue({
-    token: CONFIG,
-    value: { apiUrl: "https://api.example.com", timeout: 5000 },
+const logToken = container.registerValue({
+    label: "Log",
+    value: new Log(),
 });
 
-// Throws CanNotRegisterServiceDiError because CONFIG token is already registered
+// Mark the token as forbidden, for example in test code
+container.forbid(logToken);
+
+// Throws ForbiddenDepDiError because the token is forbidden
 try {
-    container.registerValue({
-        token: CONFIG,
-        value: { apiUrl: "https://another.example.com", timeout: 3000 },
-    });
+    container.resolveOrFail(logToken);
 } catch (error) {
-    if (error instanceof CanNotRegisterServiceDiError) {
+    if (error instanceof ForbiddenDepDiError) {
         console.error(error);
     } else {
         throw error;

@@ -5,5 +5,5 @@ import { RegExpRouter } from "hono/router/reg-exp-router";
 
 new HttpRouter({
     router: new RegExpRouter(),
-    executionContext: new ExecutionContext(new AlsExecutionContextAdapter()),
+    executionContext: new ExecutionContext({ adapter: new AlsExecutionContextAdapter() }),
 });

@@ -1,3 +1,3 @@
-import { eventBus } from "./event-bus-resolver-di.js";
+import { eventBus, userCreatedEvent } from "./event-bus-resolver-di.js";
 
-await eventBus.use("redis").dispatch("userCreated", { userId: "user-1" });
+await eventBus.use("redis").dispatch(userCreatedEvent, { userId: "user-1" });

@@ -1,5 +1,6 @@
 import { MemoryCacheAdapter } from "eridu-tech/cache/memory-cache-adapter";
 import { Cache } from "eridu-tech/cache";
+import { cacheToken } from "eridu-tech/cache/contracts";
 import { z } from "zod";
 
 const userSchema = z.object({
@@ -10,20 +11,22 @@ const userSchema = z.object({
 
 const cache = new Cache({
     adapter: new MemoryCacheAdapter(),
-    schema: userSchema,
 });
 
-await cache.put("user1", {
+const validUserToken = cacheToken("user1", { schema: userSchema });
+const invalidUserToken = cacheToken("user2", { schema: userSchema });
+
+await cache.put(validUserToken, {
     name: "John",
     email: "john@example.com",
     age: 30,
 });
 
-// Throws a ValidationError because the email is not valid
-await cache.put("user2", {
+await cache.put(invalidUserToken, {
     name: "Jane",
     email: "not-an-email",
-    // oxlint-disable-next-line @typescript-eslint/ban-ts-comment
-    // @ts-ignore
-    age: "25",
+    age: 25,
 });
+
+// Throws a ValidationError because the email is not valid
+await cache.get(invalidUserToken);

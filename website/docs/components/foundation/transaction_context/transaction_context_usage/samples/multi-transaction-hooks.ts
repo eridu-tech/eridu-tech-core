@@ -20,7 +20,7 @@ const postgresDatabase = new Kysely<any>({
     }),
 });
 
-const executionContext = new ExecutionContext(new AlsExecutionContextAdapter());
+const executionContext = new ExecutionContext({ adapter: new AlsExecutionContextAdapter() });
 
 const sqliteDatabase = new Kysely<any>({
     dialect: new SqliteDialect({

@@ -6,7 +6,7 @@ import { KyselyTransactionAdapter } from "eridu-tech/transaction-context/kysely-
 import type { ITransactionContext } from "eridu-tech/transaction-context/contracts";
 import type { Kysely } from "kysely";
 
-const executionContext = new ExecutionContext(new AlsExecutionContextAdapter());
+const executionContext = new ExecutionContext({ adapter: new AlsExecutionContextAdapter() });
 
 // `KyselySemaphoreAdapter` is transaction aware: it runs every semaphore
 // operation through the `current` client of this context, which is the

@@ -1,4 +1,4 @@
-import { genericToken } from "eridu-tech/di/contracts";
+import { contextToken } from "eridu-tech/execution-context/contracts";
 
 // A context token for the current request id
-export const REQUEST_ID = genericToken<string>("RequestId");
+export const REQUEST_ID = contextToken<string>("RequestId");

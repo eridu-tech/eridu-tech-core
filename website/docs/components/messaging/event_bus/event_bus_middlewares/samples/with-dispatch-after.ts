@@ -1,8 +1,11 @@
+import { eventToken } from "eridu-tech/event-bus/contracts";
 import { withDispatchAfterFactory } from "eridu-tech/event-bus/middlewares";
 import { use } from "eridu-tech/middleware";
 import { eventBusResolver } from "./event-bus.js";
 
 const withDispatchAfter = withDispatchAfterFactory(eventBusResolver);
+
+const userAfterCreateEvent = eventToken<{ userId: string; name: string }>("user.after.create");
 
 const createUser = async (userId: string): Promise<string> => {
     // ... create the user
@@ -13,7 +16,7 @@ const createUser = async (userId: string): Promise<string> => {
 const wrappedCreateUser = use(
     createUser,
     withDispatchAfter({
-        type: "user.after.create",
+        token: userAfterCreateEvent,
         payload: ({ args, returnValue }) => ({
             userId: args[0],
             name: returnValue,
@@ -25,7 +28,7 @@ const wrappedCreateUser = use(
 const wrappedCreateUserOnRedis = use(
     createUser,
     withDispatchAfter.use("redis")({
-        type: "user.after.create",
+        token: userAfterCreateEvent,
         payload: ({ args, returnValue }) => ({
             userId: args[0],
             name: returnValue,

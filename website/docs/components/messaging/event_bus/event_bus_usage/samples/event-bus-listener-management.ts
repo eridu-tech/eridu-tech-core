@@ -1,16 +1,15 @@
-import { eventBus } from "./event-bus-initial-config.js";
-import type { BaseEvent } from "eridu-tech/event-bus/contracts";
+import { addEvent, eventBus } from "./event-bus-initial-config.js";
 
-const listener = (event: BaseEvent) => {
+const listener = (event: { a: number; b: number }) => {
     console.log(event);
 };
 
-await eventBus.addListener("add", listener);
+await eventBus.addListener(addEvent, listener);
 
-await eventBus.removeListener("add", listener);
+await eventBus.removeListener(addEvent, listener);
 
 // The listener is removed before dispatch and won't be triggered.
-await eventBus.dispatch("add", {
+await eventBus.dispatch(addEvent, {
     a: 5,
     b: 5,
 });

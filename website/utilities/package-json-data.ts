@@ -1,4 +1,4 @@
-import packageJson from "../../package.json";
+import packageJson from "../../packages/eridu-tech/package.json" with { type: "json" };
 
 export const PACKAGE_NAME: string = packageJson.name;
 export const PACKAGE_VERSION: string = packageJson.version;
@@ -10,7 +10,6 @@ const allComponents = [
             .map(
                 (path) => path.split("/").filter((segment) => segment !== "." && segment !== "")[0],
             )
-            .filter((value) => value !== undefined)
             .map((component) => component.toLowerCase()),
     ),
 ].filter((component) => !excludedComponents.includes(component));

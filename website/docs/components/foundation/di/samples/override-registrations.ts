@@ -1,19 +1,15 @@
-import { LIFETIME } from "eridu-tech/di/contracts";
 import { container } from "./container.js";
-import { CONFIG } from "./app-config.js";
 import { Database } from "./database.js";
 import type { IDatabase } from "./idatabase.js";
-import { IDATABASE } from "./generic-token.js";
 
-container.registerFactory({
-    token: IDATABASE,
+const databaseToken = container.registerFactory({
+    label: "Database",
     factory: () => new Database(),
     deps: {},
-    lifetime: LIFETIME.SINGLETON,
 });
 
-container.registerValue({
-    token: CONFIG,
+export const configToken = container.registerValue({
+    label: "AppConfig",
     value: { apiUrl: "https://api.example.com", timeout: 5000 },
 });
 
@@ -36,16 +32,16 @@ class MockDatabase implements IDatabase {
 
 // Override a registered factory service
 container.overrideFactory({
-    token: IDATABASE,
-    factory: (_deps, _executionContext) => {
+    token: databaseToken,
+    factory: () => {
         // Return a mock database for testing
         return new MockDatabase();
     },
     deps: {},
 });
 
-// Override a registered singleton value
+// Override a registered value
 container.overrideValue({
-    token: CONFIG,
+    token: configToken,
     value: { apiUrl: "http://localhost:9999", timeout: 100 },
 });

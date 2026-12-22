@@ -1,28 +1,33 @@
-import { LockFactoryResolver, ProxyLockFactoryResolver } from "eridu-tech/lock";
+import { ProxyLockFactoryResolver, lockFactoryResolverProvider } from "eridu-tech/lock";
 import { container } from "./container.js";
 import { memoryLockAdapter } from "./memory-lock-adapter.js";
 import { redisLockAdapter } from "./redis-lock-adapter.js";
 
 type Adapters = "memory" | "redis";
 
-const lockFactoryResolver = new LockFactoryResolver<Adapters>({
-    adapters: {
-        memory: memoryLockAdapter,
-        redis: redisLockAdapter,
-    },
-    defaultAdapter: "memory",
+const memory = container.registerValue({
+    label: "memoryLockAdapter",
+    value: memoryLockAdapter,
 });
 
-lockFactoryResolver.init();
-
-container.registerValue({
-    token: LockFactoryResolver,
-    value: lockFactoryResolver,
+const redis = container.registerValue({
+    label: "redisLockAdapter",
+    value: redisLockAdapter,
 });
+
+export const { lockFactoryResolver: lockFactoryResolverToken } = container.registerProvider(
+    lockFactoryResolverProvider<Adapters>({
+        adapters: {
+            memory,
+            redis,
+        },
+        defaultAdapter: "memory",
+    }),
+);
 
 export const lockFactory = new ProxyLockFactoryResolver<Adapters>({
     get: () => {
-        return container.resolveOrFail(LockFactoryResolver);
+        return container.resolveOrFail(lockFactoryResolverToken);
     },
 });
 

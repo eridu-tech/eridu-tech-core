@@ -1,8 +1,11 @@
+import { eventToken } from "eridu-tech/event-bus/contracts";
 import { withDispatchOnErrorFactory } from "eridu-tech/event-bus/middlewares";
 import { use } from "eridu-tech/middleware";
 import { eventBusResolver } from "./event-bus.js";
 
 const withDispatchOnError = withDispatchOnErrorFactory(eventBusResolver);
+
+const userErrorEvent = eventToken<{ userId: string; error: unknown }>("user.error");
 
 const createUser = async (userId: string): Promise<string> => {
     // ... create the user
@@ -13,7 +16,7 @@ const createUser = async (userId: string): Promise<string> => {
 const wrappedCreateUser = use(
     createUser,
     withDispatchOnError({
-        type: "user.error",
+        token: userErrorEvent,
         payload: ({ args, error }) => ({
             userId: args[0],
             error,
@@ -25,7 +28,7 @@ const wrappedCreateUser = use(
 const wrappedCreateUserOnRedis = use(
     createUser,
     withDispatchOnError.use("redis")({
-        type: "user.error",
+        token: userErrorEvent,
         payload: ({ args, error }) => ({
             userId: args[0],
             error,

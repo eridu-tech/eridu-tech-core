@@ -41,4 +41,13 @@ export class MyCircuitBreakerAdapter implements ICircuitBreakerAdapter {
         this.states.delete(key);
         return Promise.resolve();
     }
+
+    removeByPrefix(prefix: string): Promise<void> {
+        for (const key of this.states.keys()) {
+            if (key.startsWith(prefix)) {
+                this.states.delete(key);
+            }
+        }
+        return Promise.resolve();
+    }
 }

@@ -2,8 +2,12 @@
     "skillsZipName": "eridu-tech-skills",
     "skillsZipOutDir": "./static",
     "skillsLicense": "MIT",
-    "tsconfig": "../tsconfig.json",
-    "entryPoints": ["../src/**/*.ts"],
-    "exclude": ["../src/**/*.test.ts", "../src/**/_module.ts", "../src/**/_module-exports.ts"],
+    "tsconfig": "../packages/eridu-tech/tsconfig.json",
+    "entryPoints": ["../packages/eridu-tech/src/**/*.ts"],
+    "exclude": [
+        "../packages/eridu-tech/src/**/*.test.ts",
+        "../packages/eridu-tech/src/**/_module.ts",
+        "../packages/eridu-tech/src/**/_module-exports.ts"
+    ],
     "plugin": ["@skillit/typedoc"]
 }

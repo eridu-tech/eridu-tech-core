@@ -1,4 +1,4 @@
-import { use } from "eridu-tech/http-router/middlewares";
+import { use } from "eridu-tech/http-router";
 
 async function coreHandler(request: Request): Promise<Response> {
     return Response.json({ path: new URL(request.url).pathname });

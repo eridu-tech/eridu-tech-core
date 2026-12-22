@@ -3,7 +3,7 @@ import { AlsExecutionContextAdapter } from "eridu-tech/execution-context/als-exe
 import { HttpRes, HttpRouter, defaultHttpRouterAdapter } from "eridu-tech/http-router";
 
 const router = new HttpRouter({
-    executionContext: new ExecutionContext(new AlsExecutionContextAdapter()),
+    executionContext: new ExecutionContext({ adapter: new AlsExecutionContextAdapter() }),
     router: defaultHttpRouterAdapter(),
     baseUrl: "/api",
 });

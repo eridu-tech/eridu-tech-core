@@ -1,4 +1,5 @@
-import { Database } from "./database.js";
+import { diToken } from "eridu-tech/di/contracts";
+import type { Database } from "./database.js";
 
-// Database's class constructor used as token.
-const DATABASE = Database;
+// Typed token for the Database service.
+const DATABASE = diToken<Database>("Database");

@@ -3,7 +3,7 @@ import { withMetadataFactory } from "eridu-tech/log/middlewares";
 import { use } from "eridu-tech/middleware";
 import { logResolver } from "./log-resolver.js";
 
-const withMetadata = withMetadataFactory(logResolver);
+const withMetadata = withMetadataFactory<"console" | "no-op">(logResolver);
 
 const loadUser = async (userId: string): Promise<string> => `user-${userId}`;
 

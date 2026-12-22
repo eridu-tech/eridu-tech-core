@@ -1,5 +1,4 @@
-import { container } from "./container.js";
-import { REQUEST_ID } from "./request-id.js";
+import { contextToken } from "eridu-tech/execution-context/contracts";
 
-// Register as dynamic — value will be provided later
-container.registerDynamic(REQUEST_ID);
+// A context token whose value is provided at runtime in the execution context
+export const REQUEST_ID = contextToken<string>("RequestId");

@@ -5,6 +5,7 @@ import type { IFile } from "eridu-tech/file-storage/contracts";
 import { FileStorage } from "eridu-tech/file-storage";
 import { RedisEventBusAdapter } from "eridu-tech/event-bus/redis-event-bus-adapter";
 import { EventBus } from "eridu-tech/event-bus";
+import { eventToken } from "eridu-tech/event-bus/contracts";
 import { SuperJsonSerde } from "eridu-tech/serde/super-json-serde";
 
 const serde = new SuperJsonSerde();
@@ -13,12 +14,8 @@ const redis = new Redis("YOUR_REDIS_CONNECTION", {
 });
 await redis.connect();
 
-type EventMap = {
-    "sending-file-over-network": {
-        file: IFile;
-    };
-};
-const eventBus = new EventBus<EventMap>({
+const fileSentEvent = eventToken<{ file: IFile }>("sending-file-over-network");
+const eventBus = new EventBus({
     adapter: new RedisEventBusAdapter({
         client: redis,
         serde,
@@ -35,12 +32,12 @@ const fileStorage = new FileStorage({
 const file = fileStorage.create("file.txt");
 
 // We are sending the file over the network to other servers.
-await eventBus.dispatch("sending-file-over-network", {
+await eventBus.dispatch(fileSentEvent, {
     file,
 });
 
 // The other servers will recieve the serialized file and automattically deserialize it.
-await eventBus.addListener("sending-file-over-network", ({ file }) => {
+await eventBus.addListener(fileSentEvent, ({ file }) => {
     // The file is deserialized and can be used
     console.log("file:", file);
 });

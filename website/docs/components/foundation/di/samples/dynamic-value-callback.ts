@@ -1,32 +1,22 @@
-import { LIFETIME } from "eridu-tech/di/contracts";
-import { container } from "./container.js";
+import { container, executionContext as executionContextToken } from "./container.js";
 import { REQUEST_ID } from "./request-id.js";
 import { RequestHandler } from "./request-handler.js";
 
-// Declare the token as dynamic — its value is only known per request
-container.registerDynamic(REQUEST_ID);
-
-// A scoped service can use the dynamic value as a dependency
-container.registerFactory({
-    token: RequestHandler,
-    deps: { requestId: REQUEST_ID },
-    factory: ({ requestId }) => new RequestHandler(requestId),
-    lifetime: LIFETIME.SCOPED,
+const requestHandlerToken = container.registerFactory({
+    label: "RequestHandler",
+    deps: { executionContext: executionContextToken },
+    factory: ({ executionContext }) => new RequestHandler(executionContext, REQUEST_ID),
 });
 
 await container.init();
 
-await container.run({
-    registration: (register) => {
-        // Set the dynamic value before the scope executes
-        register.set({
-            token: REQUEST_ID,
-            value: crypto.randomUUID(),
-        });
-    },
-    scope: () => {
-        // The scoped service is injected with the per-request dynamic value
-        const handler = container.resolveOrFail(RequestHandler);
-        handler.handle();
-    },
+const executionContext = container.resolveOrFail(executionContextToken);
+
+executionContext.run(() => {
+    // Set the per-request value before resolving the service
+    executionContext.put(REQUEST_ID, crypto.randomUUID());
+
+    // The service reads the per-request value from the execution context
+    const handler = container.resolveOrFail(requestHandlerToken);
+    handler.handle();
 });

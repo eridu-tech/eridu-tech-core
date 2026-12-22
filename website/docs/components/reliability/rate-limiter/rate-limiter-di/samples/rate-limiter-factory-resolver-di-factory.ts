@@ -1,6 +1,6 @@
 import {
-    RateLimiterFactoryResolver,
     ProxyRateLimiterFactoryResolver,
+    rateLimiterFactoryResolverProvider,
 } from "eridu-tech/rate-limiter";
 import { container } from "./container.js";
 import { memoryRateLimiterAdapter } from "./memory-rate-limiter-adapter.js";
@@ -10,25 +10,32 @@ import { SuperJsonSerde } from "eridu-tech/serde/super-json-serde";
 type Adapters = "memory" | "redis";
 
 const serde = new SuperJsonSerde();
-const rateLimiterFactoryResolver = new RateLimiterFactoryResolver<Adapters>({
-    serde,
-    adapters: {
-        memory: memoryRateLimiterAdapter,
-        redis: redisRateLimiterAdapter,
-    },
-    defaultAdapter: "memory",
+
+const memory = container.registerValue({
+    label: "memoryRateLimiterAdapter",
+    value: memoryRateLimiterAdapter,
 });
 
-rateLimiterFactoryResolver.init();
-
-container.registerValue({
-    token: RateLimiterFactoryResolver,
-    value: rateLimiterFactoryResolver,
+const redis = container.registerValue({
+    label: "redisRateLimiterAdapter",
+    value: redisRateLimiterAdapter,
 });
+
+export const { rateLimiterFactoryResolver: rateLimiterFactoryResolverToken } =
+    container.registerProvider(
+        rateLimiterFactoryResolverProvider<Adapters>({
+            serde,
+            adapters: {
+                memory,
+                redis,
+            },
+            defaultAdapter: "memory",
+        }),
+    );
 
 export const rateLimiterFactory = new ProxyRateLimiterFactoryResolver<Adapters>({
     get: () => {
-        return container.resolveOrFail(RateLimiterFactoryResolver);
+        return container.resolveOrFail(rateLimiterFactoryResolverToken);
     },
 });
 

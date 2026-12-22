@@ -2,7 +2,7 @@ import { withLogSpanFactory } from "eridu-tech/log/middlewares";
 import { use } from "eridu-tech/middleware";
 import { logResolver } from "./log-resolver.js";
 
-const withLogSpan = withLogSpanFactory(logResolver);
+const withLogSpan = withLogSpanFactory<"console" | "no-op">(logResolver);
 
 const loadUser = async (userId: string): Promise<string> => `user-${userId}`;
 

@@ -4,5 +4,5 @@ import { HttpRouter, defaultHttpRouterAdapter } from "eridu-tech/http-router";
 
 const router = new HttpRouter({
     router: defaultHttpRouterAdapter(),
-    executionContext: new ExecutionContext(new AlsExecutionContextAdapter()),
+    executionContext: new ExecutionContext({ adapter: new AlsExecutionContextAdapter() }),
 });

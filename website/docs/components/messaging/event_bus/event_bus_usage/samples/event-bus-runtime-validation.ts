@@ -1,28 +1,24 @@
 import { MemoryEventBusAdapter } from "eridu-tech/event-bus/memory-event-bus-adapter";
 import { EventBus } from "eridu-tech/event-bus";
+import { eventToken } from "eridu-tech/event-bus/contracts";
 import { z } from "zod";
 
 type UserCreatedEvent = {
     userId: string;
     name: string;
 };
-// The value type stays permissive so schema validation is what enforces the
-// full shape at runtime (compile-time safety is shown in event_bus_type_safety).
-type EventMap = {
-    "user.created": UserCreatedEvent;
-};
-
-const eventBus = new EventBus<EventMap>({
-    adapter: new MemoryEventBusAdapter(),
-    eventMapSchema: {
-        "user.created": z.object({
-            userId: z.string(),
-            name: z.string(),
-        }),
-    },
+const userCreatedEvent = eventToken<UserCreatedEvent>("user.created", {
+    schema: z.object({
+        userId: z.string(),
+        name: z.string(),
+    }),
 });
 
-await eventBus.dispatch("user.created", {
+const eventBus = new EventBus({
+    adapter: new MemoryEventBusAdapter(),
+});
+
+await eventBus.dispatch(userCreatedEvent, {
     userId: "123",
     name: "John",
 });
@@ -30,6 +26,6 @@ await eventBus.dispatch("user.created", {
 // Throws a ValidationError because userId is missing
 // oxlint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore
-await eventBus.dispatch("user.created", {
+await eventBus.dispatch(userCreatedEvent, {
     name: "Jane",
 });

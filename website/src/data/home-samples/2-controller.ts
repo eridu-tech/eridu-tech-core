@@ -1,6 +1,8 @@
 import { z } from "zod";
-import { HttpError, HttpHandlerFn } from "eridu-tech/http-router/contracts";
-import { UserService } from "./3-service";
+import { HttpRes } from "eridu-tech/http-router";
+import { HttpError } from "eridu-tech/http-router/contracts";
+import type { HttpHandlerFn } from "eridu-tech/http-router/contracts";
+import { UserService } from "./3-service.js";
 
 export class UserController {
     private static paramsSchema = z.object({ id: z.string().nonempty() });
@@ -16,12 +18,12 @@ export class UserController {
                 status: "404",
             });
         }
-        return args.json(user).setStatus(200);
+        return HttpRes.json(user).setStatus(200);
     };
 
     delete: HttpHandlerFn = async (args) => {
         const params = args.req.params(UserController.paramsSchema);
         await this.userService.delete(params.id);
-        return args.json({ message: "User removed" }).setStatus(200);
+        return HttpRes.json({ message: "User removed" }).setStatus(200);
     };
 }

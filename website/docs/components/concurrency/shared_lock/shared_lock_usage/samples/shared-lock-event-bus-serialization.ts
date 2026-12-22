@@ -4,6 +4,7 @@ import type { ISharedLock } from "eridu-tech/shared-lock/contracts";
 import { SharedLockFactory } from "eridu-tech/shared-lock";
 import { RedisEventBusAdapter } from "eridu-tech/event-bus/redis-event-bus-adapter";
 import { EventBus } from "eridu-tech/event-bus";
+import { eventToken } from "eridu-tech/event-bus/contracts";
 import { SuperJsonSerde } from "eridu-tech/serde/super-json-serde";
 
 const serde = new SuperJsonSerde();
@@ -12,12 +13,10 @@ const redis = new Redis("YOUR_REDIS_CONNECTION", {
 });
 await redis.connect();
 
-type EventMap = {
-    "sending-shared-lock-over-network": {
-        sharedLock: ISharedLock;
-    };
-};
-const eventBus = new EventBus<EventMap>({
+const sharedLockSentEvent = eventToken<{ sharedLock: ISharedLock }>(
+    "sending-shared-lock-over-network",
+);
+const eventBus = new EventBus({
     adapter: new RedisEventBusAdapter({
         client: redis,
         serde,
@@ -36,12 +35,12 @@ const sharedLock = sharedLockFactory.create("resource", {
 });
 
 // We are sending the shared-lock over the network to other servers.
-await eventBus.dispatch("sending-shared-lock-over-network", {
+await eventBus.dispatch(sharedLockSentEvent, {
     sharedLock,
 });
 
 // The other servers will recieve the serialized shared-lock and automattically deserialize it.
-await eventBus.addListener("sending-shared-lock-over-network", ({ sharedLock }) => {
+await eventBus.addListener(sharedLockSentEvent, ({ sharedLock }) => {
     // The shared-lock is deserialized and can be used
     console.log("SHARED_LOCK:", sharedLock);
 });

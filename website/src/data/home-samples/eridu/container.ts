@@ -1,6 +1,6 @@
 import { Container } from "eridu-tech/di";
-import { executionContext } from "./execution-context";
+import { EagerContainerAdapter } from "eridu-tech/di/eager-container-adapter";
 
 export const container = new Container({
-    executionContext,
+    adapter: new EagerContainerAdapter(),
 });

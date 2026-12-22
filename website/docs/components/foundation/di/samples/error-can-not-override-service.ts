@@ -1,16 +1,16 @@
-import { CanNotOverrideServiceDiError } from "eridu-tech/di/contracts";
+import { LateRegistrationDiError } from "eridu-tech/di/contracts";
 import { container } from "./container.js";
-import { CONFIG } from "./app-config.js";
 
-// Throws CanNotOverrideServiceDiError because CONFIG token is not registered
-// and hence cannot be overridden
+await container.init();
+
+// Throws LateRegistrationDiError because lifecycle hooks cannot be registered
+// after the container is initialized
 try {
-    container.overrideValue({
-        token: CONFIG,
-        value: { apiUrl: "http://localhost:9999", timeout: 100 },
+    container.onAfterInit(() => {
+        console.log("Too late");
     });
 } catch (error) {
-    if (error instanceof CanNotOverrideServiceDiError) {
+    if (error instanceof LateRegistrationDiError) {
         console.error(error);
     } else {
         throw error;

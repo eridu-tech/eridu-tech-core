@@ -9,5 +9,5 @@ export const router = new HttpRouter({
     router: new SmartRouter({
         routers: [new RegExpRouter(), new TrieRouter()],
     }),
-    executionContext: new ExecutionContext(new AlsExecutionContextAdapter()),
+    executionContext: new ExecutionContext({ adapter: new AlsExecutionContextAdapter() }),
 });

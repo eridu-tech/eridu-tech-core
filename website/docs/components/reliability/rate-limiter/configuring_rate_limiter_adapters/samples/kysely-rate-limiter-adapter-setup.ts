@@ -7,7 +7,7 @@ import type { KyselyRateLimiterTables } from "eridu-tech/rate-limiter/kysely-rat
 import type { ITransactionContext } from "eridu-tech/transaction-context/contracts";
 import type { Kysely } from "kysely";
 
-const executionContext = new ExecutionContext(new AlsExecutionContextAdapter());
+const executionContext = new ExecutionContext({ adapter: new AlsExecutionContextAdapter() });
 
 // `KyselyRateLimiterAdapter` is transaction aware: it runs every
 // rate-limiter operation through the `current` client of this context, which

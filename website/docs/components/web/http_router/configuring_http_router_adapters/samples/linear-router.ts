@@ -5,5 +5,5 @@ import { LinearRouter } from "hono/router/linear-router";
 
 new HttpRouter({
     router: new LinearRouter(),
-    executionContext: new ExecutionContext(new AlsExecutionContextAdapter()),
+    executionContext: new ExecutionContext({ adapter: new AlsExecutionContextAdapter() }),
 });

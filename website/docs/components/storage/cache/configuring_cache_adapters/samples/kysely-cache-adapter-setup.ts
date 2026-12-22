@@ -9,7 +9,7 @@ import type { Kysely } from "kysely";
 
 export const serde = new SuperJsonSerde();
 
-const executionContext = new ExecutionContext(new AlsExecutionContextAdapter());
+const executionContext = new ExecutionContext({ adapter: new AlsExecutionContextAdapter() });
 
 // Optional: pass a transaction context as `database` to make the adapter join
 // the ambient transaction. A plain `Kysely` instance works too.

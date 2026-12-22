@@ -26,4 +26,13 @@ export class MyRateLimiterAdapter implements IRateLimiterAdapter {
         this.entries.delete(key);
         return Promise.resolve();
     }
+
+    removeByPrefix(prefix: string): Promise<void> {
+        for (const key of this.entries.keys()) {
+            if (key.startsWith(prefix)) {
+                this.entries.delete(key);
+            }
+        }
+        return Promise.resolve();
+    }
 }

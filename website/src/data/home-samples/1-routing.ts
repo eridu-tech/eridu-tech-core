@@ -1,14 +1,14 @@
-import { router, bindHttp } from "./eridu/_module";
-import { UserController } from "./2-controller";
+import { router, bindHttp } from "./eridu/_module.js";
+import { userControllerToken } from "./5-di.js";
 
 router
     .endpoint({
         url: "/users/:id",
         method: "GET",
-        handler: bindHttp(UserController, "get"),
+        handler: bindHttp(userControllerToken, "get"),
     })
     .endpoint({
         url: "/users/:id",
         method: "DELETE",
-        handler: bindHttp(UserController, "delete"),
+        handler: bindHttp(userControllerToken, "delete"),
     });
