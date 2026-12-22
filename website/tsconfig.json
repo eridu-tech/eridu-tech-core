@@ -1,34 +1,10 @@
 {
-    // This file is not used in compilation. It is here just for a nice editor experience.
-    "include": [
-        "docs/**/*.ts",
-        "docs/**/*.tsx",
-        "src/**/*.ts",
-        "src/**/*.tsx",
-        "plugins/**/*.ts",
-        "scripts/**/*.ts",
-        "scripts/**/*.mjs",
-        "utilities/**/*.ts",
-        "*.ts",
-        "*.tsx",
-        "*.mjs"
-    ],
-    "exclude": [".docusaurus", "build"],
+    "extends": "astro/tsconfigs/strict",
+    "include": [".astro/types.d.ts", "**/*"],
+    "exclude": ["dist", "node_modules"],
     "compilerOptions": {
-        "allowJs": true,
-        "esModuleInterop": true,
-        "jsx": "preserve",
-        "target": "ES2022",
-        "lib": ["ES2022", "DOM", "DOM.AsyncIterable"],
-        "moduleResolution": "nodenext",
-        "module": "NodeNext",
-        "noEmit": true,
         "paths": {
-            "@site/*": ["./*"]
-        },
-        "skipLibCheck": true,
-        "verbatimModuleSyntax": true,
-        "noImplicitAny": true,
-        "resolveJsonModule": true
+            "@/*": ["./src/*"]
+        }
     }
 }

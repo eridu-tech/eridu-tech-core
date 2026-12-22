@@ -1,24 +1,22 @@
-import type { ReactNode } from "react";
-
 export type FeatureItemProps = {
     name: string;
-    icon?: ReactNode;
-    title: ReactNode;
-    description: ReactNode;
+    icon?: string;
+    title: string;
+    description: string;
 };
 
 export type ComponentItemProps = FeatureItemProps & {
     link?: string;
-    badges?: ReactNode[];
-    subItems?: ReactNode[];
+    badges?: string[];
+    subItems?: string[];
     maturity?: number;
-    completedDate?: ReactNode;
+    completedDate?: string;
 };
 
 export type WhoIsThisForItem = {
     name: string;
-    title: ReactNode;
-    description: ReactNode;
+    title: string;
+    description: string;
 };
 
 export type CodeFile = {
@@ -28,17 +26,17 @@ export type CodeFile = {
 
 export type CodeExample = {
     name: string;
-    label: ReactNode;
-    heading: ReactNode;
-    description: ReactNode;
-    codeBlockDescription: ReactNode;
-    bullets: ReactNode[];
+    label: string;
+    heading: string;
+    description: string;
+    codeBlockDescription: string;
+    bullets: string[];
     files: CodeFile[];
 };
 
 export type ComparisonItem = {
     name: string;
-    heading: ReactNode;
-    instead: ReactNode[];
-    eriduTech: ReactNode[];
+    heading: string;
+    instead: string[];
+    eriduTech: string[];
 };

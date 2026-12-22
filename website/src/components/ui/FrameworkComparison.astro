@@ -1,0 +1,32 @@
+---
+import { Card, TabItem, Tabs } from "@astrojs/starlight/components";
+import { COMPARISONS } from "../../data/data";
+
+const comparisons = Object.values(COMPARISONS);
+---
+
+<Tabs syncKey="framework-comparison">
+    {comparisons.map((comparison) => (
+        <TabItem label={comparison.name}>
+            <p class="mb-4 text-base leading-7 text-[var(--sl-color-gray-2)]">
+                {comparison.heading}
+            </p>
+            <div class="grid gap-4 md:grid-cols-2">
+                <Card title={comparison.name}>
+                    <ul class="space-y-2 text-sm leading-6 text-[var(--sl-color-gray-3)]">
+                        {comparison.instead.map((point) => (
+                            <li>{point}</li>
+                        ))}
+                    </ul>
+                </Card>
+                <Card title="eridu-tech">
+                    <ul class="space-y-2 text-sm leading-6 text-[var(--sl-color-gray-3)]">
+                        {comparison.eriduTech.map((point) => (
+                            <li>{point}</li>
+                        ))}
+                    </ul>
+                </Card>
+            </div>
+        </TabItem>
+    ))}
+</Tabs>

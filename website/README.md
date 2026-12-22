@@ -1,41 +1,61 @@
 # Website
 
-This website is built using [Docusaurus](https://docusaurus.io/), a modern static website generator.
+This website is built using [Astro Starlight](https://starlight.astro.build/) and Tailwind CSS.
 
-### Installation
+## Requirements
 
-```
-$ yarn
-```
+- Node.js `>=24.15.0`
+- Vite+ (`vp`)
 
-### Local Development
+## Installation
 
-```
-$ yarn start
-```
-
-This command starts a local development server and opens up a browser window. Most changes are reflected live without having to restart the server.
-
-### Build
-
-```
-$ yarn build
+```sh
+vp install
 ```
 
-This command generates static content into the `build` directory and can be served using any static contents hosting service.
+## Local Development
 
-### Deployment
-
-Using SSH:
-
-```
-$ USE_SSH=true yarn deploy
+```sh
+cd website
+vp dev
 ```
 
-Not using SSH:
+or from the repository root:
 
-```
-$ GIT_USER=<Your GitHub username> yarn deploy
+```sh
+vp -C website run dev
 ```
 
-If you are using GitHub pages for hosting, this command is a convenient way to build the website and push to the `gh-pages` branch.
+This command starts a local development server at `http://localhost:4321`.
+
+## Build
+
+```sh
+cd website
+vp run build
+```
+
+The build generates skill archives and the social card, then outputs static files to `website/dist`.
+
+## Preview
+
+```sh
+cd website
+vp run preview
+```
+
+## Checks
+
+```sh
+cd website
+vp run check
+```
+
+## Link Validation
+
+```sh
+cd website
+vp run linkcheck
+```
+
+Link validation runs a full Astro build with `starlight-links-validator` enabled.

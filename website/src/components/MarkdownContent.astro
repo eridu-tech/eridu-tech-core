@@ -1,0 +1,25 @@
+---
+import Default from "@astrojs/starlight/components/MarkdownContent.astro";
+import BlogMarkdownContent from "starlight-blog/components/MarkdownContent.astro";
+import GroupPagesMarkdownContent from "starlight-group-pages/components/MarkdownContent.astro";
+import RecipesMarkdownContent from "starlight-recipes/components/MarkdownContent.astro";
+
+const id = Astro.locals.starlightRoute.id;
+const isBlogPage = id === "blog" || id.startsWith("blog/");
+const isRecipePage = id === "recipes" || id.startsWith("recipes/");
+---
+
+{isBlogPage ? (
+    <BlogMarkdownContent>
+        <slot />
+    </BlogMarkdownContent>
+) : isRecipePage ? (
+    <RecipesMarkdownContent>
+        <slot />
+    </RecipesMarkdownContent>
+) : (
+    <Default>
+        <slot />
+        <GroupPagesMarkdownContent />
+    </Default>
+)}

@@ -1,0 +1,23 @@
+---
+import { LinkButton } from "@astrojs/starlight/components";
+import type { StarlightIcon } from "@astrojs/starlight/types";
+import { cn } from "../../lib/cn";
+
+interface Props {
+    href: string;
+    variant?: "primary" | "secondary" | "minimal";
+    icon?: string;
+    class?: string;
+}
+
+const { href, variant = "primary", icon, class: className } = Astro.props;
+---
+
+<LinkButton
+    href={href}
+    variant={variant}
+    icon={icon as StarlightIcon | undefined}
+    class={cn("no-underline", className)}
+>
+    <slot />
+</LinkButton>

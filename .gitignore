@@ -1,7 +1,8 @@
 node_modules
 dist
 docs
-!website/docs
+!website/src/content/docs
+!website/src/content/docs/docs
 *.tsbuildinfo
 .code-quality-report
 .vitest/

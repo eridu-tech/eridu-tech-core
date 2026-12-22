@@ -1,6 +1,6 @@
 {
     "skillsZipName": "eridu-tech-skills",
-    "skillsZipOutDir": "./static",
+    "skillsZipOutDir": "./public",
     "skillsLicense": "MIT",
     "tsconfig": "../packages/eridu-tech/tsconfig.json",
     "entryPoints": ["../packages/eridu-tech/src/**/*.ts"],

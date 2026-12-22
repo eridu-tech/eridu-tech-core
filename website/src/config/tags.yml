@@ -1,0 +1,213 @@
+tags:
+    "announcement":
+        label: "Announcement"
+        description: "Release and product announcements for eridu-tech."
+    "analog-js":
+        label: "Analog.js"
+        description: "Documentation tagged Analog.js."
+    "aop":
+        label: "AOP"
+        description: "Documentation tagged AOP."
+    "aws-s3":
+        label: "Aws s3"
+        description: "Documentation tagged Aws s3."
+    "cache":
+        label: "Cache"
+        description: "Documentation tagged Cache."
+    "circuitbreaker":
+        label: "CircuitBreaker"
+        description: "Documentation tagged CircuitBreaker."
+    "cloudflare-r2":
+        label: "Cloudflare r2"
+        description: "Documentation tagged Cloudflare r2."
+    "configuring-adapters":
+        label: "Configuring adapters"
+        description: "Documentation tagged Configuring adapters."
+    "configuring-transports":
+        label: "Configuring transports"
+        description: "Documentation tagged Configuring transports."
+    "console":
+        label: "Console"
+        description: "Documentation tagged Console."
+    "container":
+        label: "Container"
+        description: "Documentation tagged Container."
+    "context":
+        label: "Context"
+        description: "Documentation tagged Context."
+    "creating-adapters":
+        label: "Creating adapters"
+        description: "Documentation tagged Creating adapters."
+    "dependency-injection":
+        label: "Dependency injection"
+        description: "Documentation tagged Dependency injection."
+    "di":
+        label: "DI"
+        description: "Documentation tagged DI."
+    "digital-ocean-spaces":
+        label: "Digital ocean spaces"
+        description: "Documentation tagged Digital ocean spaces."
+    "event-bus":
+        label: "Event-bus"
+        description: "Documentation tagged Event-bus."
+    "eventbus":
+        label: "EventBus"
+        description: "Documentation tagged EventBus."
+    "executioncontext":
+        label: "ExecutionContext"
+        description: "Documentation tagged ExecutionContext."
+    "file-system":
+        label: "File system"
+        description: "Documentation tagged File system."
+    "filestorage":
+        label: "FileStorage"
+        description: "Documentation tagged FileStorage."
+    "ftp":
+        label: "Ftp"
+        description: "Documentation tagged Ftp."
+    "hono":
+        label: "Hono"
+        description: "Documentation tagged Hono."
+    "http-router":
+        label: "HTTP Router"
+        description: "Documentation tagged HTTP Router."
+    "httprouter":
+        label: "HttpRouter"
+        description: "Documentation tagged HttpRouter."
+    "in-memory":
+        label: "In-memory"
+        description: "Documentation tagged In-memory."
+    "kysely":
+        label: "Kysely"
+        description: "Documentation tagged Kysely."
+    "lock":
+        label: "Lock"
+        description: "Documentation tagged Lock."
+    "logger":
+        label: "Logger"
+        description: "Documentation tagged Logger."
+    "loglayer":
+        label: "LogLayer"
+        description: "Documentation tagged LogLayer."
+    "metadata":
+        label: "Metadata"
+        description: "Documentation tagged Metadata."
+    "middleware":
+        label: "Middleware"
+        description: "Documentation tagged Middleware."
+    "middleware-utilities":
+        label: "Middleware - Utilities"
+        description: "Documentation tagged Middleware - Utilities."
+    "middlewares":
+        label: "Middlewares"
+        description: "Documentation tagged Middlewares."
+    "minio":
+        label: "Minio"
+        description: "Documentation tagged Minio."
+    "mongodb":
+        label: "Mongodb"
+        description: "Documentation tagged Mongodb."
+    "next-js-app-router":
+        label: "Next.js App Router"
+        description: "Documentation tagged Next.js App Router."
+    "next-js-pages-router":
+        label: "Next.js Pages Router"
+        description: "Documentation tagged Next.js Pages Router."
+    "node-js":
+        label: "Node.js"
+        description: "Documentation tagged Node.js."
+    "noop":
+        label: "NoOp"
+        description: "Documentation tagged NoOp."
+    "nuxt":
+        label: "Nuxt"
+        description: "Documentation tagged Nuxt."
+    "plugins":
+        label: "Plugins"
+        description: "Documentation tagged Plugins."
+    "postgres":
+        label: "Postgres"
+        description: "Documentation tagged Postgres."
+    "propagation":
+        label: "Propagation"
+        description: "Documentation tagged Propagation."
+    "ratelimiter":
+        label: "RateLimiter"
+        description: "Documentation tagged RateLimiter."
+    "redis":
+        label: "Redis"
+        description: "Documentation tagged Redis."
+    "resolver":
+        label: "Resolver"
+        description: "Documentation tagged Resolver."
+    "resolvers":
+        label: "Resolvers"
+        description: "Documentation tagged Resolvers."
+    "routing":
+        label: "Routing"
+        description: "Documentation tagged Routing."
+    "runs":
+        label: "Runs"
+        description: "Documentation tagged Runs."
+    "schema":
+        label: "Schema"
+        description: "Documentation tagged Schema."
+    "semaphore":
+        label: "Semaphore"
+        description: "Documentation tagged Semaphore."
+    "sftp":
+        label: "Sftp"
+        description: "Documentation tagged Sftp."
+    "sharedlock":
+        label: "SharedLock"
+        description: "Documentation tagged SharedLock."
+    "signed":
+        label: "Signed"
+        description: "Documentation tagged Signed."
+    "solidstart":
+        label: "SolidStart"
+        description: "Documentation tagged SolidStart."
+    "spans":
+        label: "Spans"
+        description: "Documentation tagged Spans."
+    "sqlite":
+        label: "Sqlite"
+        description: "Documentation tagged Sqlite."
+    "supabase-storage":
+        label: "Supabase Storage"
+        description: "Documentation tagged Supabase Storage."
+    "sveltekit":
+        label: "SvelteKit"
+        description: "Documentation tagged SvelteKit."
+    "tanstack-start":
+        label: "TanStack Start"
+        description: "Documentation tagged TanStack Start."
+    "tigris":
+        label: "Tigris"
+        description: "Documentation tagged Tigris."
+    "transactioncontext":
+        label: "TransactionContext"
+        description: "Documentation tagged TransactionContext."
+    "transactions":
+        label: "Transactions"
+        description: "Documentation tagged Transactions."
+    "transports":
+        label: "Transports"
+        description: "Documentation tagged Transports."
+    "usage":
+        label: "Usage"
+        description: "Documentation tagged Usage."
+    "utilities":
+        label: "Utilities"
+        description: "Documentation tagged Utilities."
+    "validation":
+        label: "Validation"
+        description: "Documentation tagged Validation."
+    "webdav":
+        label: "Webdav"
+        description: "Documentation tagged Webdav."
+    "wintertc":
+        label: "WinterTC"
+        description: "Documentation tagged WinterTC."
+defaults:
+    color: "#6b7280"

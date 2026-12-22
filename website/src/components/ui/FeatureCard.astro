@@ -1,0 +1,19 @@
+---
+import { Card } from "@astrojs/starlight/components";
+import type { StarlightIcon } from "@astrojs/starlight/types";
+import type { FeatureItemProps } from "../../data/types";
+import { cn } from "../../lib/cn";
+
+interface Props {
+    item: FeatureItemProps;
+    class?: string;
+}
+
+const { item, class: className } = Astro.props;
+---
+
+<div class={cn("h-full [&>article]:h-full", className)}>
+    <Card icon={item.icon as StarlightIcon | undefined} title={item.title}>
+        <p class="text-sm leading-6 text-[var(--sl-color-gray-3)]">{item.description}</p>
+    </Card>
+</div>

@@ -1,4 +1,4 @@
-export interface DocusaurusMetadata {
+export interface OgMetadata {
     title?: string;
     description?: string;
     routePath: string;
@@ -8,15 +8,11 @@ export interface DocusaurusMetadata {
     permalink?: string;
     editUrl?: string;
     tags?: Array<{ label: string; permalink: string }>;
-    version?: string;
-    lastUpdatedAt?: number;
-    lastUpdatedBy?: string;
-    formattedLastUpdatedAt?: string;
     [key: string]: unknown;
 }
 
 export interface OgGeneratorParams {
-    metadata: DocusaurusMetadata;
+    metadata: OgMetadata;
     assetsDir: string;
 }
 
@@ -25,9 +21,5 @@ export type OgGenerator = (params: OgGeneratorParams) => Promise<Buffer> | Buffe
 export interface PluginOptions {
     ogGenerator?: OgGenerator;
     assetsDir?: string;
-}
-
-export interface GenerateImageOptions {
-    ogGenerator: OgGenerator;
-    assetsDir: string;
+    outputDir?: string;
 }
