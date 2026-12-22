@@ -71,8 +71,8 @@ describe("function: withOnError", { tags: ["Memory", "Implementations", "Middlew
     test("Should ignore the hook returned value and still re-throw", async () => {
         const error = new Error("fail");
         const hook = vi
-            .fn<InvocableFn<[args: [], error: unknown], Promisable<void>>>()
-            .mockImplementation(() => "recovered");
+            .fn<InvocableFn<[args: [], error: unknown], never>>()
+            .mockReturnValue("recovered" as never);
         const fn = use((): Promise<string> => Promise.reject(error), withOnError<[], string>(hook));
         await expect(fn()).rejects.toBe(error);
         expect(hook).toHaveBeenCalledOnce();

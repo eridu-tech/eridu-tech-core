@@ -367,7 +367,7 @@ export class TestHttpReqBuilder {
 
         const request = new Request(finalUrl, {
             headers: finalHeaders,
-            body: finalBody as BodyInit,
+            body: finalBody as RequestInit["body"],
             method,
         });
 

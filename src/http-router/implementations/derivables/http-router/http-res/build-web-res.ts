@@ -31,7 +31,7 @@ export function buildWebRes(settings: BuildWebResSettings): Response {
     }
 
     const { status, statusText, headers } = settings;
-    return new Response(body as unknown as BodyInit, {
+    return new Response(body as unknown as RequestInit["body"], {
         status: status ?? undefined,
         statusText: statusText ?? undefined,
         headers,
