@@ -20,9 +20,11 @@ import { RateLimiterStorage } from "@/rate-limiter/implementations/adapters/memo
 import type { BackoffPolicy } from "@/backoff-policies/contracts/_module.js";
 import type { BackoffSettingsEnum } from "@/backoff-policies/implementations/_module-exports.js";
 import type {
+    FixedWindowLimiterMetrics,
     IRateLimiterAdapter,
     IRateLimiterAdapterState,
     RateLimiterPolicySettingsEnum,
+    SlidingWindowLimiterMetrics,
 } from "@/rate-limiter/contracts/_module-exports.js";
 import type { IRateLimiterPolicy } from "@/rate-limiter/implementations/adapters/memory-rate-limiter-adapter/rate-limiter-policy.contract.js";
 import type { IDeinitizable, IPrunable } from "@/utilities/_module-exports.js";
@@ -54,6 +56,8 @@ export type MemoryRateLimiterAdapterSettings = {
     rateLimiterPolicy?: RateLimiterPolicySettingsEnum;
 };
 
+type MemoryRateLimiterMetrics = FixedWindowLimiterMetrics | SlidingWindowLimiterMetrics;
+
 /**
  * In-memory `IRateLimiterAdapter` that stores every key's state in the current process.
  * State is not shared between processes and is lost when the process restarts.
@@ -62,8 +66,8 @@ export type MemoryRateLimiterAdapterSettings = {
  * @group Adapters
  */
 export class MemoryRateLimiterAdapter implements IRateLimiterAdapter, IDeinitizable, IPrunable {
-    readonly #rateLimiterStorage: RateLimiterStorage<any>;
-    readonly #rateLimiterStateManager: RateLimiterStateManager<any>;
+    readonly #rateLimiterStorage: RateLimiterStorage<MemoryRateLimiterMetrics>;
+    readonly #rateLimiterStateManager: RateLimiterStateManager<MemoryRateLimiterMetrics>;
 
     static #selectBackoff(backoffPolicy: BackoffSettingsEnum): BackoffPolicy {
         if (backoffPolicy.type === "CONSTANT") {
@@ -78,7 +82,7 @@ export class MemoryRateLimiterAdapter implements IRateLimiterAdapter, IDeinitiza
 
     static #selectLimiter(
         rateLimiterPolicy: RateLimiterPolicySettingsEnum,
-    ): IRateLimiterPolicy<any> {
+    ): IRateLimiterPolicy<MemoryRateLimiterMetrics> {
         if (rateLimiterPolicy.type === LIMITER_POLICIES.FIXED_WINDOW) {
             return new FixedWindowLimiter(rateLimiterPolicy);
         }

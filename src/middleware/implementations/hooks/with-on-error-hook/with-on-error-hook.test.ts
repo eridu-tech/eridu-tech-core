@@ -2,11 +2,12 @@ import { describe, expect, test, vi } from "vite-plus/test";
 
 import { use } from "@/middleware/implementations/_module-exports.js";
 import { withOnError } from "@/middleware/implementations/hooks/with-on-error-hook/with-on-error-hook.js";
+import type { InvocableFn, Promisable } from "@/utilities/_module-exports.js";
 
 describe("function: withOnError", { tags: ["Memory", "Implementations", "Middleware"] }, () => {
     test("Should pass the original arguments and the error to the hook", async () => {
         const error = new Error("fail");
-        const hook = vi.fn();
+        const hook = vi.fn<InvocableFn<[args: [], error: unknown], Promisable<void>>>();
         const fn = use((): Promise<string> => Promise.reject(error), withOnError<[], string>(hook));
         await expect(fn()).rejects.toBe(error);
         expect(hook).toHaveBeenCalledExactlyOnceWith([], error);
@@ -20,7 +21,7 @@ describe("function: withOnError", { tags: ["Memory", "Implementations", "Middlew
         await expect(fn()).rejects.toBe(error);
     });
     test("Should not call the hook when the wrapped function succeeds", async () => {
-        const hook = vi.fn();
+        const hook = vi.fn<InvocableFn<[args: [string], error: unknown], Promisable<void>>>();
         const fn = use(
             (name: string): Promise<string> => Promise.resolve(`Hello ${name}`),
             withOnError<[string], string>(hook),
@@ -49,7 +50,7 @@ describe("function: withOnError", { tags: ["Memory", "Implementations", "Middlew
     });
     test("Should accept an invocable object as hook", async () => {
         const error = new Error("fail");
-        const invoke = vi.fn();
+        const invoke = vi.fn<(args: [], error: unknown) => Promisable<void>>();
         const fn = use(
             (): Promise<string> => Promise.reject(error),
             withOnError<[], string>({ invoke }),
@@ -58,7 +59,7 @@ describe("function: withOnError", { tags: ["Memory", "Implementations", "Middlew
         expect(invoke).toHaveBeenCalledExactlyOnceWith([], error);
     });
     test("Should call the hook for every failed invocation", async () => {
-        const hook = vi.fn();
+        const hook = vi.fn<InvocableFn<[args: [], error: unknown], Promisable<void>>>();
         const fn = use(
             (): Promise<string> => Promise.reject(new Error("fail")),
             withOnError<[], string>(hook),
@@ -69,13 +70,15 @@ describe("function: withOnError", { tags: ["Memory", "Implementations", "Middlew
     });
     test("Should ignore the hook returned value and still re-throw", async () => {
         const error = new Error("fail");
-        const hook = vi.fn().mockReturnValue("recovered");
+        const hook = vi
+            .fn<InvocableFn<[args: [], error: unknown], never>>()
+            .mockReturnValue("recovered" as never);
         const fn = use((): Promise<string> => Promise.reject(error), withOnError<[], string>(hook));
         await expect(fn()).rejects.toBe(error);
         expect(hook).toHaveBeenCalledOnce();
     });
     test("Should pass and re-throw non-error thrown values", async () => {
-        const hook = vi.fn();
+        const hook = vi.fn<InvocableFn<[args: [], error: unknown], Promisable<void>>>();
         const fn = use(
             (): Promise<string> =>
                 // oxlint-disable-next-line @typescript-eslint/prefer-promise-reject-errors
@@ -87,7 +90,7 @@ describe("function: withOnError", { tags: ["Memory", "Implementations", "Middlew
     });
     test("Should catch an error thrown synchronously by the wrapped function", async () => {
         const error = new Error("fail");
-        const hook = vi.fn();
+        const hook = vi.fn<InvocableFn<[args: [], error: unknown], Promisable<void>>>();
         const fn = use((): Promise<string> => {
             throw error;
         }, withOnError<[], string>(hook));
@@ -95,7 +98,8 @@ describe("function: withOnError", { tags: ["Memory", "Implementations", "Middlew
         expect(hook).toHaveBeenCalledExactlyOnceWith([], error);
     });
     test("Should pass every argument of a multi argument tuple", async () => {
-        const hook = vi.fn();
+        const hook =
+            vi.fn<InvocableFn<[args: [number, number], error: unknown], Promisable<void>>>();
         const fn = use(
             (_a: number, _b: number): Promise<number> => Promise.reject(new Error("fail")),
             withOnError<[number, number], number>(hook),

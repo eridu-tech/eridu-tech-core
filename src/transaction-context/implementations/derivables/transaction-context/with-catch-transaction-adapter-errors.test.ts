@@ -52,8 +52,8 @@ describe(
             test("Should return the transaction with its client when start succeeds", async () => {
                 const transaction: ITransaction<Client> = {
                     client: transactionClient,
-                    commit: vi.fn((): Promise<void> => Promise.resolve()),
-                    abort: vi.fn((): Promise<void> => Promise.resolve()),
+                    commit: vi.fn<() => Promise<void>>((): Promise<void> => Promise.resolve()),
+                    abort: vi.fn<() => Promise<void>>((): Promise<void> => Promise.resolve()),
                 };
                 vi.spyOn(adapter, "start").mockResolvedValue(transaction);
                 const enhanced = withPlugin(
@@ -66,8 +66,8 @@ describe(
                 expect(result?.client).toBe(transactionClient);
             });
             test("Should invoke the mock commit and abort methods when the returned transaction is used", async () => {
-                const commit = vi.fn((): Promise<void> => Promise.resolve());
-                const abort = vi.fn((): Promise<void> => Promise.resolve());
+                const commit = vi.fn<() => Promise<void>>((): Promise<void> => Promise.resolve());
+                const abort = vi.fn<() => Promise<void>>((): Promise<void> => Promise.resolve());
                 vi.spyOn(adapter, "start").mockResolvedValue({
                     client: transactionClient,
                     commit,
@@ -102,11 +102,13 @@ describe(
         describe("method: commit", () => {
             test("Should throw CommitTransactionError with the original cause when commit fails", async () => {
                 const failure = new Error("commit failed");
-                const commit = vi.fn((): Promise<void> => Promise.reject(failure));
+                const commit = vi.fn<() => Promise<void>>((): Promise<void> =>
+                    Promise.reject(failure),
+                );
                 vi.spyOn(adapter, "start").mockResolvedValue({
                     client: transactionClient,
                     commit,
-                    abort: vi.fn((): Promise<void> => Promise.resolve()),
+                    abort: vi.fn<() => Promise<void>>((): Promise<void> => Promise.resolve()),
                 });
                 const enhanced = withPlugin(
                     adapter,
@@ -124,10 +126,12 @@ describe(
         describe("method: abort", () => {
             test("Should throw AbortTransactionError with the original cause when abort fails", async () => {
                 const failure = new Error("abort failed");
-                const abort = vi.fn((): Promise<void> => Promise.reject(failure));
+                const abort = vi.fn<() => Promise<void>>((): Promise<void> =>
+                    Promise.reject(failure),
+                );
                 vi.spyOn(adapter, "start").mockResolvedValue({
                     client: transactionClient,
-                    commit: vi.fn((): Promise<void> => Promise.resolve()),
+                    commit: vi.fn<() => Promise<void>>((): Promise<void> => Promise.resolve()),
                     abort,
                 });
                 const enhanced = withPlugin(

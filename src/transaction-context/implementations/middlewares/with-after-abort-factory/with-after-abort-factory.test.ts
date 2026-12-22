@@ -74,7 +74,7 @@ describe(
             resolver.init();
 
             const withAfterAbort = withAfterAbortFactory(resolver);
-            const fn = vi.fn((): Promise<void> => Promise.resolve());
+            const fn = vi.fn<() => Promise<void>>((): Promise<void> => Promise.resolve());
 
             await resolver
                 .use("memory")

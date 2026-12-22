@@ -16,7 +16,10 @@ import type {
     HttpMiddleware,
     HttpMiddlewareArgs,
     HttpMiddlewareFn,
+    HttpNextFn,
+    IHttpRes,
 } from "@/http-router/contracts/_module-exports.js";
+import type { Promisable } from "@/utilities/_module-exports.js";
 
 describe(
     "function: bindHttpMiddlewareFactory",
@@ -63,7 +66,9 @@ describe(
             const container = new Container({
                 adapter: new EagerContainerAdapter(),
             });
-            const invoke = vi.fn(({ next }: HttpMiddlewareArgs) => next());
+            const invoke = vi.fn<({ next }: HttpMiddlewareArgs) => Promisable<IHttpRes>>(
+                ({ next }: HttpMiddlewareArgs) => next(),
+            );
             const token = container.registerValue({
                 label: "httpMiddlewareFnObject",
                 value: { invoke },
@@ -118,7 +123,9 @@ describe(
             const container = new Container({
                 adapter: new EagerContainerAdapter(),
             });
-            const middleware = vi.fn(({ next }: HttpMiddlewareArgs) => next());
+            const middleware = vi.fn<({ next }: HttpMiddlewareArgs) => Promisable<IHttpRes>>(
+                ({ next }: HttpMiddlewareArgs) => next(),
+            );
             const token = container.registerValue({
                 label: "httpMiddlewareFn",
                 value: middleware,
@@ -152,7 +159,7 @@ describe(
             await expect(
                 bound({
                     req: HttpReq.test("/test").setMethod("get").build(),
-                    next: vi.fn(),
+                    next: vi.fn<HttpNextFn>(),
                 }),
             ).rejects.toThrow(UnexpectedError);
         });

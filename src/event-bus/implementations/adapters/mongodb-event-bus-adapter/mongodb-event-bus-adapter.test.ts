@@ -36,6 +36,10 @@ import type { ClientSession, Db } from "mongodb";
 
 import type { EventWithContext } from "@/event-bus/implementations/adapters/_shared/event-with-context.js";
 import type { ITransactionData } from "@/transaction-context/implementations/derivables/_module-exports.js";
+import type {
+    BaseEvent,
+    EventListenerFn,
+} from "@/event-bus/contracts/event-bus-adapter.contract.js";
 
 const timeout = TimeSpan.fromMinutes(2);
 const dispatchDelay = TimeSpan.fromMilliseconds(500);
@@ -123,7 +127,7 @@ describe(
             });
 
             test("Should support an empty event name", async () => {
-                const listenerFn = vi.fn();
+                const listenerFn = vi.fn<EventListenerFn<BaseEvent>>();
 
                 await prefixlessAdapter.addListener("", listenerFn);
                 await prefixlessAdapter.dispatch("", { type: "event" });
@@ -134,7 +138,7 @@ describe(
             });
 
             test("Should deliver events inserted directly into the collection", async () => {
-                const listenerFn = vi.fn();
+                const listenerFn = vi.fn<EventListenerFn<BaseEvent>>();
                 await prefixlessAdapter.addListener("event", listenerFn);
 
                 await database.collection(collectionName).insertOne({
@@ -151,7 +155,7 @@ describe(
             });
 
             test("Should not deliver documents inserted into another collection", async () => {
-                const listenerFn = vi.fn();
+                const listenerFn = vi.fn<EventListenerFn<BaseEvent>>();
                 await prefixlessAdapter.addListener("event", listenerFn);
 
                 await database.collection(`other_${randomUUID()}`).insertOne({
@@ -174,7 +178,7 @@ describe(
                 });
                 await publishingAdapter.init();
                 try {
-                    const listenerFn = vi.fn();
+                    const listenerFn = vi.fn<EventListenerFn<BaseEvent>>();
                     await prefixlessAdapter.addListener("event", listenerFn);
 
                     await publishingAdapter.dispatch("event", {
@@ -198,7 +202,7 @@ describe(
             });
 
             test("Should not call listeners when events are dispatched after deInit", async () => {
-                const listenerFn = vi.fn();
+                const listenerFn = vi.fn<EventListenerFn<BaseEvent>>();
                 await adapter.addListener("event", listenerFn);
 
                 await adapter.deInit();
@@ -237,7 +241,7 @@ describe(
                 });
 
                 test("Should not insert events when the transaction fails", async () => {
-                    const listenerFn = vi.fn();
+                    const listenerFn = vi.fn<EventListenerFn<BaseEvent>>();
                     await trxAdapter.addListener("eventA", listenerFn);
 
                     try {
@@ -259,7 +263,7 @@ describe(
                 });
 
                 test("Should insert events when the transaction commits", async () => {
-                    const listenerFn = vi.fn();
+                    const listenerFn = vi.fn<EventListenerFn<BaseEvent>>();
                     await trxAdapter.addListener("eventA", listenerFn);
 
                     await transactionContext.run({
@@ -278,13 +282,13 @@ describe(
             });
             describe("afterCommit tests:", () => {
                 let sqliteDatabase: InstanceType<typeof Sqlite>;
-                let transactionContext: TransactionContext<Kysely<any>, Kysely<any>>;
+                let transactionContext: TransactionContext<Kysely<unknown>, Kysely<unknown>>;
                 let trxAwareAdapter: MongodbEventBusAdapter;
 
                 beforeEach(async () => {
                     sqliteDatabase = new Sqlite(":memory:");
                     transactionContext = new TransactionContext({
-                        token: contextToken<ITransactionData<Kysely<any>>>("kysely"),
+                        token: contextToken<ITransactionData<Kysely<unknown>>>("kysely"),
                         adapter: new KyselyTransactionAdapter({
                             database: new Kysely({
                                 dialect: new SqliteDialect({
@@ -310,7 +314,7 @@ describe(
                 });
 
                 test("Should not dispatch when the transaction fails", async () => {
-                    const listenerFn = vi.fn();
+                    const listenerFn = vi.fn<EventListenerFn<BaseEvent>>();
                     await trxAwareAdapter.addListener("eventA", listenerFn);
 
                     try {
@@ -330,7 +334,7 @@ describe(
                 });
 
                 test("Should dispatch only after the transaction commits", async () => {
-                    const listenerFn = vi.fn();
+                    const listenerFn = vi.fn<EventListenerFn<BaseEvent>>();
                     await trxAwareAdapter.addListener("eventA", listenerFn);
 
                     const callsInsideScope: Array<number> = [];
@@ -351,7 +355,7 @@ describe(
                 });
 
                 test("Should dispatch immediately when there is no active transaction", async () => {
-                    const listenerFn = vi.fn();
+                    const listenerFn = vi.fn<EventListenerFn<BaseEvent>>();
                     await trxAwareAdapter.addListener("eventA", listenerFn);
 
                     await trxAwareAdapter.dispatch("eventA", { data: "A" });

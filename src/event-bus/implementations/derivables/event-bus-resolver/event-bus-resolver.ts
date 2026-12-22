@@ -94,17 +94,18 @@ export class EventBusResolver<TAdapters extends string = string>
     ): Promise<void>;
     async addListener(
         events: EventToken | ToEventTokenDeps<Events>,
-        listener: EventListener<any>,
+        listener: EventListener<never>,
     ): Promise<void> {
+        const resolvedListener = listener as unknown as EventListener<BaseEvent>;
         for (const adapterName in this.#factories) {
             const eventBus = this.#factories[adapterName];
             if (eventBus === undefined) {
                 continue;
             }
             if (isEventToken(events)) {
-                await eventBus.addListener(events, listener);
+                await eventBus.addListener(events, resolvedListener);
             } else {
-                await eventBus.addListener(events, listener);
+                await eventBus.addListener(events, resolvedListener);
             }
         }
     }

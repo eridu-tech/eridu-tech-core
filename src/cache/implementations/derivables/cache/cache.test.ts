@@ -74,10 +74,10 @@ describe("class: Cache", { tags: ["Memory", "Derivables", "Implementations", "Ca
 
         test("Should reject with UnableToGetCacheError when adapter get fails", async () => {
             const adapter: ICacheAdapter = {
-                get: vi.fn().mockRejectedValue(unexpectedError),
-                put: vi.fn(),
-                removeMany: vi.fn(),
-                removeByPrefix: vi.fn(),
+                get: vi.fn<(key: string) => Promise<unknown>>().mockRejectedValue(unexpectedError),
+                put: vi.fn<(key: string, value: unknown, ttl: Date | null) => Promise<void>>(),
+                removeMany: vi.fn<(keys: Array<string>) => Promise<void>>(),
+                removeByPrefix: vi.fn<(prefix: string) => Promise<void>>(),
             };
             const cache = new Cache({ adapter });
 
@@ -88,10 +88,10 @@ describe("class: Cache", { tags: ["Memory", "Derivables", "Implementations", "Ca
         });
         test("Should reject with UnableToGetCacheError when adapter get fails during getAndRemove", async () => {
             const adapter: ICacheAdapter = {
-                get: vi.fn().mockRejectedValue(unexpectedError),
-                put: vi.fn(),
-                removeMany: vi.fn(),
-                removeByPrefix: vi.fn(),
+                get: vi.fn<(key: string) => Promise<unknown>>().mockRejectedValue(unexpectedError),
+                put: vi.fn<(key: string, value: unknown, ttl: Date | null) => Promise<void>>(),
+                removeMany: vi.fn<(keys: Array<string>) => Promise<void>>(),
+                removeByPrefix: vi.fn<(prefix: string) => Promise<void>>(),
             };
             const cache = new Cache({ adapter });
 
@@ -102,10 +102,12 @@ describe("class: Cache", { tags: ["Memory", "Derivables", "Implementations", "Ca
         });
         test("Should reject with UnableToPutCacheError when adapter put fails during getOrPut", async () => {
             const adapter: ICacheAdapter = {
-                get: vi.fn().mockResolvedValue(null),
-                put: vi.fn().mockRejectedValue(unexpectedError),
-                removeMany: vi.fn(),
-                removeByPrefix: vi.fn(),
+                get: vi.fn<(key: string) => Promise<unknown>>().mockResolvedValue(null),
+                put: vi
+                    .fn<(key: string, value: unknown, ttl: Date | null) => Promise<void>>()
+                    .mockRejectedValue(unexpectedError),
+                removeMany: vi.fn<(keys: Array<string>) => Promise<void>>(),
+                removeByPrefix: vi.fn<(prefix: string) => Promise<void>>(),
             };
             const cache = new Cache({ adapter });
 
@@ -116,10 +118,12 @@ describe("class: Cache", { tags: ["Memory", "Derivables", "Implementations", "Ca
         });
         test("Should reject with UnableToPutCacheError when adapter put fails", async () => {
             const adapter: ICacheAdapter = {
-                get: vi.fn(),
-                put: vi.fn().mockRejectedValue(unexpectedError),
-                removeMany: vi.fn(),
-                removeByPrefix: vi.fn(),
+                get: vi.fn<(key: string) => Promise<unknown>>(),
+                put: vi
+                    .fn<(key: string, value: unknown, ttl: Date | null) => Promise<void>>()
+                    .mockRejectedValue(unexpectedError),
+                removeMany: vi.fn<(keys: Array<string>) => Promise<void>>(),
+                removeByPrefix: vi.fn<(prefix: string) => Promise<void>>(),
             };
             const cache = new Cache({ adapter });
 
@@ -130,10 +134,12 @@ describe("class: Cache", { tags: ["Memory", "Derivables", "Implementations", "Ca
         });
         test("Should reject with UnableToRemoveManyCacheError when adapter removeMany fails", async () => {
             const adapter: ICacheAdapter = {
-                get: vi.fn(),
-                put: vi.fn(),
-                removeMany: vi.fn().mockRejectedValue(unexpectedError),
-                removeByPrefix: vi.fn(),
+                get: vi.fn<(key: string) => Promise<unknown>>(),
+                put: vi.fn<(key: string, value: unknown, ttl: Date | null) => Promise<void>>(),
+                removeMany: vi
+                    .fn<(keys: Array<string>) => Promise<void>>()
+                    .mockRejectedValue(unexpectedError),
+                removeByPrefix: vi.fn<(prefix: string) => Promise<void>>(),
             };
             const cache = new Cache({ adapter });
 
@@ -144,10 +150,12 @@ describe("class: Cache", { tags: ["Memory", "Derivables", "Implementations", "Ca
         });
         test("Should reject with UnableToRemoveByPrefixCacheError when adapter removeByPrefix fails", async () => {
             const adapter: ICacheAdapter = {
-                get: vi.fn(),
-                put: vi.fn(),
-                removeMany: vi.fn(),
-                removeByPrefix: vi.fn().mockRejectedValue(unexpectedError),
+                get: vi.fn<(key: string) => Promise<unknown>>(),
+                put: vi.fn<(key: string, value: unknown, ttl: Date | null) => Promise<void>>(),
+                removeMany: vi.fn<(keys: Array<string>) => Promise<void>>(),
+                removeByPrefix: vi
+                    .fn<(prefix: string) => Promise<void>>()
+                    .mockRejectedValue(unexpectedError),
             };
             const cache = new Cache({ adapter });
 

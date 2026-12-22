@@ -17,7 +17,7 @@ import type { ITransactionAdapter } from "@/transaction-context/contracts/_modul
  * @group Derivables
  */
 export type TransactionAdapterTokens<TAdapters extends string = string> = Partial<
-    Record<TAdapters, DiToken<ITransactionAdapter<any>>>
+    Record<TAdapters, DiToken<ITransactionAdapter>>
 >;
 
 /**

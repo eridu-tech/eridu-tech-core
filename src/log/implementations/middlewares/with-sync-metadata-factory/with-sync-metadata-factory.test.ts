@@ -31,7 +31,9 @@ describe(
 
         test("Should select the transport passed to use", () => {
             const logResolver = {
-                use: vi.fn((_transportName?: "primary" | "secondary") => log),
+                use: vi.fn<(_transportName?: "primary" | "secondary") => Log>(
+                    (_transportName?: "primary" | "secondary") => log,
+                ),
             };
             const fn = use<[], number>(
                 function handler(): number {
@@ -108,7 +110,12 @@ describe(
         });
 
         test("Should pass the function name and arguments to the metadata callback", () => {
-            const metadata = vi.fn(() => ({}));
+            const metadata = vi.fn<
+                (args: {
+                    functionName: string;
+                    args: [string, number];
+                }) => Partial<Record<string, unknown>>
+            >(() => ({}));
             const fn = use(
                 function handler(_name: string, _count: number): string {
                     return "ok";
@@ -206,7 +213,7 @@ describe(
         });
 
         test("Should resolve the file path on every invocation", () => {
-            const getCurrentFilePath = vi.fn(() => "/app/src/math.ts");
+            const getCurrentFilePath = vi.fn<() => string>(() => "/app/src/math.ts");
             const fn = use(
                 function handler(): string {
                     return "ok";

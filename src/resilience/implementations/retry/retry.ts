@@ -266,7 +266,7 @@ async function handleWhenThrow<TParameters extends Array<unknown>>(
         errorPolicy,
         args,
     } = settings;
-    if (await callErrorPolicyOnThrow<any>(errorPolicy, error)) {
+    if (await callErrorPolicyOnThrow(errorPolicy, error)) {
         allErrors.push(error);
     } else {
         throw error;

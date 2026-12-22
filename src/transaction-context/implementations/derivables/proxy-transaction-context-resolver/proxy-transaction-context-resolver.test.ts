@@ -85,7 +85,7 @@ describe(
             expect(start1).not.toHaveBeenCalled();
         });
         test("Runs afterCommit callbacks for different adapters:", async () => {
-            const afterCommit1 = vi.fn(() => Promise.resolve());
+            const afterCommit1 = vi.fn<() => Promise<void>>(() => Promise.resolve());
 
             await transactionContext.use("adapter1").run({
                 scope: async () => {
@@ -94,7 +94,7 @@ describe(
             });
             expect(afterCommit1).toHaveBeenCalledOnce();
 
-            const afterCommit2 = vi.fn(() => Promise.resolve());
+            const afterCommit2 = vi.fn<() => Promise<void>>(() => Promise.resolve());
             await transactionContext.use("adapter2").run({
                 scope: async () => {
                     await transactionContext.afterCommit(afterCommit2);

@@ -12,7 +12,7 @@ describe("function: enhanceFactory", { tags: ["Memory", "Implementations", "Midd
     });
 
     test("Should call underlying Use when enhancing a object literal method", () => {
-        const use = vi.fn(useFactory()) as Use;
+        const use = vi.fn<Use>(useFactory()) as Use;
         const enhance = enhanceFactory(use);
 
         const objectLiteral = {
@@ -20,7 +20,7 @@ describe("function: enhanceFactory", { tags: ["Memory", "Implementations", "Midd
             methodB(_value: string): void {},
         };
 
-        const middlewareA = vi.fn<MiddlewareFn<[value: string], void>>();
+        const middlewareA = vi.fn<MiddlewareFn<[_value: string], void>>();
 
         enhance(objectLiteral, "methodA", middlewareA);
 
@@ -39,7 +39,7 @@ describe("function: enhanceFactory", { tags: ["Memory", "Implementations", "Midd
         };
         const methodName = objectLiteral.methodA.name;
 
-        const middlewareA = vi.fn<MiddlewareFn<[value: string], void>>();
+        const middlewareA = vi.fn<MiddlewareFn<[_value: string], void>>();
 
         enhance(objectLiteral, "methodA", middlewareA);
 
@@ -61,7 +61,7 @@ describe("function: enhanceFactory", { tags: ["Memory", "Implementations", "Midd
             methodB(_value: string): void {},
         };
 
-        const middlewareA = vi.fn<MiddlewareFn<[value: string], void>>();
+        const middlewareA = vi.fn<MiddlewareFn<[_value: string], void>>();
 
         enhance(objectLiteral, "methodA", middlewareA);
 
@@ -71,7 +71,7 @@ describe("function: enhanceFactory", { tags: ["Memory", "Implementations", "Midd
         expect(middlewareA).not.toHaveBeenCalled();
     });
     test("Should call underlying Use when enhancing a class instance method", () => {
-        const use = vi.fn(useFactory()) as Use;
+        const use = vi.fn<Use>(useFactory()) as Use;
         const enhance = enhanceFactory(use);
 
         class Test {
@@ -80,7 +80,7 @@ describe("function: enhanceFactory", { tags: ["Memory", "Implementations", "Midd
         }
         const instance = new Test();
 
-        const middlewareA = vi.fn<MiddlewareFn<[value: string], void>>();
+        const middlewareA = vi.fn<MiddlewareFn<[_value: string], void>>();
 
         enhance(instance, "methodA", middlewareA);
 
@@ -100,7 +100,7 @@ describe("function: enhanceFactory", { tags: ["Memory", "Implementations", "Midd
         const instance = new Test();
         const methodName = instance.methodA.name;
 
-        const middlewareA = vi.fn<MiddlewareFn<[value: string], void>>();
+        const middlewareA = vi.fn<MiddlewareFn<[_value: string], void>>();
 
         enhance(instance, "methodA", middlewareA);
 
@@ -123,7 +123,7 @@ describe("function: enhanceFactory", { tags: ["Memory", "Implementations", "Midd
         }
         const instance = new Test();
 
-        const middlewareA = vi.fn<MiddlewareFn<[value: string], void>>();
+        const middlewareA = vi.fn<MiddlewareFn<[_value: string], void>>();
 
         enhance(instance, "methodA", middlewareA);
 

@@ -2,11 +2,12 @@ import { describe, expect, test, vi } from "vite-plus/test";
 
 import { use } from "@/middleware/implementations/_module-exports.js";
 import { withOnErrorSync } from "@/middleware/implementations/hooks/with-on-error-hook-sync/with-on-error-hook-sync.js";
+import type { InvocableFn } from "@/utilities/_module-exports.js";
 
 describe("function: withOnErrorSync", { tags: ["Memory", "Implementations", "Middleware"] }, () => {
     test("Should pass the original arguments and the error to the hook", () => {
         const error = new Error("fail");
-        const hook = vi.fn();
+        const hook = vi.fn<InvocableFn<[args: [], error: unknown], void>>();
         const fn = use((): string => {
             throw error;
         }, withOnErrorSync<[], string>(hook));
@@ -34,7 +35,7 @@ describe("function: withOnErrorSync", { tags: ["Memory", "Implementations", "Mid
     });
 
     test("Should not call the hook when the wrapped function succeeds", () => {
-        const hook = vi.fn();
+        const hook = vi.fn<InvocableFn<[args: [string], error: unknown], void>>();
         const fn = use(
             (name: string): string => `Hello ${name}`,
             withOnErrorSync<[string], string>(hook),
@@ -63,7 +64,7 @@ describe("function: withOnErrorSync", { tags: ["Memory", "Implementations", "Mid
 
     test("Should accept an invocable object as hook", () => {
         const error = new Error("fail");
-        const invoke = vi.fn();
+        const invoke = vi.fn<(args: [], error: unknown) => void>();
         const fn = use((): string => {
             throw error;
         }, withOnErrorSync<[], string>({ invoke }));
@@ -73,7 +74,7 @@ describe("function: withOnErrorSync", { tags: ["Memory", "Implementations", "Mid
     });
 
     test("Should call the hook for every failed invocation", () => {
-        const hook = vi.fn();
+        const hook = vi.fn<InvocableFn<[args: [], error: unknown], void>>();
         const fn = use((): string => {
             throw new Error("fail");
         }, withOnErrorSync<[], string>(hook));
@@ -84,7 +85,9 @@ describe("function: withOnErrorSync", { tags: ["Memory", "Implementations", "Mid
 
     test("Should ignore the hook returned value and still re-throw", () => {
         const error = new Error("fail");
-        const hook = vi.fn().mockReturnValue("recovered");
+        const hook = vi
+            .fn<InvocableFn<[args: [], error: unknown], void>>()
+            .mockImplementation(() => "recovered");
         const fn = use((): string => {
             throw error;
         }, withOnErrorSync<[], string>(hook));
@@ -100,7 +103,7 @@ describe("function: withOnErrorSync", { tags: ["Memory", "Implementations", "Mid
     });
 
     test("Should pass and re-throw non-error thrown values", () => {
-        const hook = vi.fn();
+        const hook = vi.fn<InvocableFn<[args: [], error: unknown], void>>();
         const fn = use((): string => {
             // oxlint-disable-next-line @typescript-eslint/only-throw-error
             throw "failure";
@@ -118,7 +121,7 @@ describe("function: withOnErrorSync", { tags: ["Memory", "Implementations", "Mid
 
     test("Should catch an error thrown by the wrapped function", () => {
         const error = new Error("fail");
-        const hook = vi.fn();
+        const hook = vi.fn<InvocableFn<[args: [string], error: unknown], void>>();
         const fn = use((_name: string): string => {
             throw error;
         }, withOnErrorSync<[string], string>(hook));
@@ -128,7 +131,7 @@ describe("function: withOnErrorSync", { tags: ["Memory", "Implementations", "Mid
     });
 
     test("Should pass every argument of a multi argument tuple", () => {
-        const hook = vi.fn();
+        const hook = vi.fn<InvocableFn<[args: [number, number], error: unknown], void>>();
         const error = new Error("fail");
         const fn = use((_a: number, _b: number): number => {
             throw error;
@@ -153,7 +156,7 @@ describe("function: withOnErrorSync", { tags: ["Memory", "Implementations", "Mid
 
     test("Should not catch errors from an async wrapped function", async () => {
         const error = new Error("fail");
-        const hook = vi.fn();
+        const hook = vi.fn<InvocableFn<[args: [string], error: unknown], void>>();
         const fn = use(
             (_name: string): Promise<string> => Promise.reject(error),
             withOnErrorSync<[string], Promise<string>>(hook),

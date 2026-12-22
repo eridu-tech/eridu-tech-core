@@ -9,6 +9,7 @@ import { LazyBlob } from "@/lazy-file/lazy-blob.js";
 import { LazyFile } from "@/lazy-file/lazy-file.js";
 
 import type { MultipartKeyValue } from "@/http-router/implementations/middlewares/with-temp-file-storage/collect-multipart-fields.js";
+import type { FormDataEntryValue } from "undici-types";
 
 describe(
     "class: ParsedMultipartFormData",
@@ -315,7 +316,8 @@ describe(
                     ["a", "1"],
                     ["b", "2"],
                 ]);
-                const callback = vi.fn();
+                const callback =
+                    vi.fn<(value: FormDataEntryValue, key: string, iterable: FormData) => void>();
 
                 formData.forEach(callback);
 
@@ -610,7 +612,8 @@ describe(
                     ["a", "1"],
                     ["b", "2"],
                 ]);
-                const callback = vi.fn();
+                const callback =
+                    vi.fn<(value: FormDataEntryValue, key: string, iterable: FormData) => void>();
 
                 formData.forEach(callback);
 

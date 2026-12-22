@@ -196,7 +196,7 @@ export function lockFactoryTestSuite(settings: LockFactoryTestSuiteSettings): vo
                 const key = "a";
                 const ttl = null;
 
-                const handlerFn = vi.fn(() => {
+                const handlerFn = vi.fn<() => Promise<string>>(() => {
                     return Promise.resolve(RETURN_VALUE);
                 });
                 await lockFactory
@@ -214,7 +214,7 @@ export function lockFactoryTestSuite(settings: LockFactoryTestSuiteSettings): vo
                 await lockFactory.create(key, { ttl }).acquire();
                 await delayWithBuffer(ttl);
 
-                const handlerFn = vi.fn(() => {
+                const handlerFn = vi.fn<() => Promise<string>>(() => {
                     return Promise.resolve(RETURN_VALUE);
                 });
                 await lockFactory.create(key, { ttl }).runOrFail(handlerFn);
@@ -227,7 +227,7 @@ export function lockFactoryTestSuite(settings: LockFactoryTestSuiteSettings): vo
 
                 const lock = lockFactory.create(key, { ttl });
                 await lock.acquire();
-                const handlerFn = vi.fn(() => {
+                const handlerFn = vi.fn<() => Promise<string>>(() => {
                     return Promise.resolve(RETURN_VALUE);
                 });
                 await lock.runOrFail(handlerFn);
@@ -242,7 +242,7 @@ export function lockFactoryTestSuite(settings: LockFactoryTestSuiteSettings): vo
                     ttl,
                 });
                 await lock.acquire();
-                const handlerFn = vi.fn(() => {
+                const handlerFn = vi.fn<() => Promise<string>>(() => {
                     return Promise.resolve(RETURN_VALUE);
                 });
                 await lock.runOrFail(handlerFn);
@@ -254,7 +254,7 @@ export function lockFactoryTestSuite(settings: LockFactoryTestSuiteSettings): vo
                 const ttl = null;
 
                 await lockFactory.create(key, { ttl }).acquire();
-                const handlerFn = vi.fn(() => {
+                const handlerFn = vi.fn<() => Promise<string>>(() => {
                     return Promise.resolve(RETURN_VALUE);
                 });
                 try {
@@ -273,7 +273,7 @@ export function lockFactoryTestSuite(settings: LockFactoryTestSuiteSettings): vo
                 const ttl = TimeSpan.fromMilliseconds(50);
 
                 await lockFactory.create(key, { ttl }).acquire();
-                const handlerFn = vi.fn(() => {
+                const handlerFn = vi.fn<() => Promise<string>>(() => {
                     return Promise.resolve(RETURN_VALUE);
                 });
                 try {

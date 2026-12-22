@@ -222,7 +222,7 @@ describe("class: LazyFile", { tags: ["Memory", "Derivables", "LazyFile"] }, () =
     });
 
     test("Should not read lazily provided content until it is consumed", async () => {
-        const onRead = vi.fn();
+        const onRead = vi.fn<() => void>();
         const content: LazyFileContent = {
             byteLength: 5,
             stream: {

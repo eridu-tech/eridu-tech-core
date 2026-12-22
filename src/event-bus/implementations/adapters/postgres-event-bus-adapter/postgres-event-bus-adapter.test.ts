@@ -35,6 +35,10 @@ import type { StartedPostgreSqlContainer } from "@testcontainers/postgresql";
 
 import type { EventWithContext } from "@/event-bus/implementations/adapters/_shared/_module.js";
 import type { ITransactionData } from "@/transaction-context/implementations/derivables/_module-exports.js";
+import type {
+    BaseEvent,
+    EventListenerFn,
+} from "@/event-bus/contracts/event-bus-adapter.contract.js";
 
 const timeout = TimeSpan.fromMinutes(2);
 const dispatchDelay = TimeSpan.fromMilliseconds(500);
@@ -126,7 +130,7 @@ describe(
 
             test("Should listen on a default channel when channelName is not provided", async () => {
                 channelAdapter = new PostgresEventBusAdapter({ client, serde });
-                const listenerFn = vi.fn();
+                const listenerFn = vi.fn<EventListenerFn<BaseEvent>>();
                 await channelAdapter.addListener("event", listenerFn);
 
                 const listeningChannels = await getListeningChannels();
@@ -155,7 +159,7 @@ describe(
                     serde,
                     channelName,
                 });
-                const listenerFn = vi.fn();
+                const listenerFn = vi.fn<EventListenerFn<BaseEvent>>();
                 await channelAdapter.addListener("event", listenerFn);
 
                 const listeningChannels = await getListeningChannels();
@@ -184,7 +188,7 @@ describe(
                     serde,
                     channelName,
                 });
-                const listenerFn = vi.fn();
+                const listenerFn = vi.fn<EventListenerFn<BaseEvent>>();
                 await channelAdapter.addListener("event", listenerFn);
 
                 await extraClient.query("SELECT pg_notify($1, $2)", [
@@ -236,7 +240,7 @@ describe(
 
             test("Should use the hashed channel name", async () => {
                 const hashedChannelName = `hashed_${channelName}`;
-                const hash = vi.fn(() => Promise.resolve(hashedChannelName));
+                const hash = vi.fn<() => Promise<string>>(() => Promise.resolve(hashedChannelName));
                 channelAdapter = new PostgresEventBusAdapter({
                     client,
                     serde,
@@ -252,7 +256,7 @@ describe(
                     `LISTEN ${extraClient.escapeIdentifier(hashedChannelName)}`,
                 );
 
-                const listenerFn = vi.fn();
+                const listenerFn = vi.fn<EventListenerFn<BaseEvent>>();
                 await channelAdapter.addListener("event", listenerFn);
                 await channelAdapter.dispatch("event", { type: "event" });
 
@@ -279,7 +283,7 @@ describe(
             });
 
             test("Should support an empty event name", async () => {
-                const listenerFn = vi.fn();
+                const listenerFn = vi.fn<EventListenerFn<BaseEvent>>();
 
                 await prefixlessAdapter.addListener("", listenerFn);
                 await prefixlessAdapter.dispatch("", { type: "event" });
@@ -295,8 +299,8 @@ describe(
                     serde,
                 });
                 try {
-                    const listeningClientListenerFn = vi.fn();
-                    const publishingClientListenerFn = vi.fn();
+                    const listeningClientListenerFn = vi.fn<EventListenerFn<BaseEvent>>();
+                    const publishingClientListenerFn = vi.fn<EventListenerFn<BaseEvent>>();
                     await prefixlessAdapter.addListener("event", listeningClientListenerFn);
                     await publishingAdapter.addListener("event", publishingClientListenerFn);
 
@@ -327,7 +331,7 @@ describe(
             });
 
             test("Should not call listeners when events are dispatched after deInit", async () => {
-                const listenerFn = vi.fn();
+                const listenerFn = vi.fn<EventListenerFn<BaseEvent>>();
                 await adapter.addListener("event", listenerFn);
 
                 await adapter.deInit();
@@ -340,13 +344,13 @@ describe(
 
         describe("Transaction tests:", () => {
             let database: InstanceType<typeof Sqlite>;
-            let transactionContext: TransactionContext<Kysely<any>, Kysely<any>>;
+            let transactionContext: TransactionContext<Kysely<unknown>, Kysely<unknown>>;
             let trxAwareAdapter: PostgresEventBusAdapter;
 
             beforeEach(() => {
                 database = new Sqlite(":memory:");
                 transactionContext = new TransactionContext({
-                    token: contextToken<ITransactionData<Kysely<any>>>("kysely"),
+                    token: contextToken<ITransactionData<Kysely<unknown>>>("kysely"),
                     adapter: new KyselyTransactionAdapter({
                         database: new Kysely({
                             dialect: new SqliteDialect({
@@ -370,7 +374,7 @@ describe(
             });
 
             test("Should not dispatch when the transaction fails", async () => {
-                const listenerFn = vi.fn();
+                const listenerFn = vi.fn<EventListenerFn<BaseEvent>>();
                 await trxAwareAdapter.addListener("eventA", listenerFn);
 
                 try {
@@ -390,7 +394,7 @@ describe(
             });
 
             test("Should dispatch only after the transaction commits", async () => {
-                const listenerFn = vi.fn();
+                const listenerFn = vi.fn<EventListenerFn<BaseEvent>>();
                 await trxAwareAdapter.addListener("eventA", listenerFn);
 
                 const callsInsideScope: Array<number> = [];
@@ -409,7 +413,7 @@ describe(
             });
 
             test("Should dispatch immediately when there is no active transaction", async () => {
-                const listenerFn = vi.fn();
+                const listenerFn = vi.fn<EventListenerFn<BaseEvent>>();
                 await trxAwareAdapter.addListener("eventA", listenerFn);
 
                 await trxAwareAdapter.dispatch("eventA", { data: "A" });

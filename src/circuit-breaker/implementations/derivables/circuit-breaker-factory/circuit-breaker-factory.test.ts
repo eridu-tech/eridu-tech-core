@@ -26,6 +26,7 @@ import type {
     ICircuitBreaker,
 } from "@/circuit-breaker/contracts/_module-exports.js";
 import type { PluginFn } from "@/middleware/contracts/_module-exports.js";
+import type { InvocableFn, Promisable } from "@/utilities/_module-exports.js";
 
 describe(
     "class: CircuitBreakerFactory",
@@ -580,7 +581,7 @@ describe(
                 const deserializedCircuitBreaker2 = serde.deserialize<ICircuitBreaker>(
                     serde.serialize(circuitBreaker2),
                 );
-                const handler = vi.fn();
+                const handler = vi.fn<InvocableFn<[], Promisable<void>>>();
                 await deserializedCircuitBreaker2.runOrFail(handler);
                 expect(handler).toHaveBeenCalledOnce();
             });
@@ -628,7 +629,7 @@ describe(
                 const deserializedCircuitBreaker2 = serde.deserialize<ICircuitBreaker>(
                     serde.serialize(circuitBreaker2),
                 );
-                const handler = vi.fn();
+                const handler = vi.fn<InvocableFn<[], Promisable<void>>>();
                 await deserializedCircuitBreaker2.runOrFail(handler);
                 expect(handler).toHaveBeenCalledOnce();
             });
@@ -658,14 +659,14 @@ describe(
                 const circuitBreaker = circuitBreakerFactory.create(KEY);
                 const wrappedCircuitBreaker = withPlugin(circuitBreaker, createPlugin());
 
-                const handler = vi.fn();
+                const handler = vi.fn<InvocableFn<[], Promisable<void>>>();
                 await wrappedCircuitBreaker.runOrFail(handler);
                 expect(handler).toHaveBeenCalledOnce();
 
                 const deserializedCircuitBreaker = suiteSerde.deserialize<ICircuitBreaker>(
                     suiteSerde.serialize(wrappedCircuitBreaker),
                 );
-                const deserializedHandler = vi.fn();
+                const deserializedHandler = vi.fn<InvocableFn<[], Promisable<void>>>();
                 await deserializedCircuitBreaker.runOrFail(deserializedHandler);
                 expect(deserializedHandler).toHaveBeenCalledOnce();
             });
@@ -696,13 +697,27 @@ describe(
                 unexpectedError = new Error("Unexpected adapter error");
                 failingCircuitBreakerFactory = new CircuitBreakerFactory({
                     adapter: {
-                        getState: vi.fn().mockRejectedValue(unexpectedError),
-                        updateState: vi.fn().mockRejectedValue(unexpectedError),
-                        isolate: vi.fn().mockRejectedValue(unexpectedError),
-                        trackFailure: vi.fn().mockRejectedValue(unexpectedError),
-                        trackSuccess: vi.fn().mockRejectedValue(unexpectedError),
-                        reset: vi.fn().mockRejectedValue(unexpectedError),
-                        removeByPrefix: vi.fn().mockRejectedValue(unexpectedError),
+                        getState: vi
+                            .fn<(key: string) => Promise<CircuitBreakerState>>()
+                            .mockRejectedValue(unexpectedError),
+                        updateState: vi
+                            .fn<(key: string) => Promise<CircuitBreakerStateTransition>>()
+                            .mockRejectedValue(unexpectedError),
+                        isolate: vi
+                            .fn<(key: string) => Promise<void>>()
+                            .mockRejectedValue(unexpectedError),
+                        trackFailure: vi
+                            .fn<(key: string) => Promise<void>>()
+                            .mockRejectedValue(unexpectedError),
+                        trackSuccess: vi
+                            .fn<(key: string) => Promise<void>>()
+                            .mockRejectedValue(unexpectedError),
+                        reset: vi
+                            .fn<(key: string) => Promise<void>>()
+                            .mockRejectedValue(unexpectedError),
+                        removeByPrefix: vi
+                            .fn<(prefix: string) => Promise<void>>()
+                            .mockRejectedValue(unexpectedError),
                     },
                 });
                 failingCircuitBreakerFactory.init();

@@ -28,8 +28,8 @@ describe("class: EagerContainerAdapter", { tags: ["Memory", "Adapters", "Di"] },
             test("Should initialize each node exactly once for graph (a, b)", () => {
                 const a = diToken<number>("a");
                 const b = diToken<number>("b");
-                const createA = vi.fn(() => 1);
-                const createB = vi.fn(() => 1);
+                const createA = vi.fn<() => number>(() => 1);
+                const createB = vi.fn<() => number>(() => 1);
                 adapter.registerFactory({
                     token: a,
                     deps: {},
@@ -51,9 +51,9 @@ describe("class: EagerContainerAdapter", { tags: ["Memory", "Adapters", "Di"] },
                 const a = diToken<number>("a");
                 const b = diToken<number>("b");
                 const c = diToken<number>("c");
-                const createA = vi.fn(() => 1);
-                const createB = vi.fn(() => 1);
-                const createC = vi.fn(() => 1);
+                const createA = vi.fn<() => number>(() => 1);
+                const createB = vi.fn<() => number>(() => 1);
+                const createC = vi.fn<() => number>(() => 1);
                 adapter.registerFactory({
                     token: c,
                     deps: {},
@@ -82,9 +82,9 @@ describe("class: EagerContainerAdapter", { tags: ["Memory", "Adapters", "Di"] },
                 const a = diToken<number>("a");
                 const b = diToken<number>("b");
                 const c = diToken<number>("c");
-                const createA = vi.fn(() => 1);
-                const createB = vi.fn(() => 1);
-                const createC = vi.fn(() => 1);
+                const createA = vi.fn<() => number>(() => 1);
+                const createB = vi.fn<() => number>(() => 1);
+                const createC = vi.fn<() => number>(() => 1);
                 adapter.registerFactory({
                     token: b,
                     deps: {},
@@ -113,9 +113,9 @@ describe("class: EagerContainerAdapter", { tags: ["Memory", "Adapters", "Di"] },
                 const a = diToken<number>("a");
                 const b = diToken<number>("b");
                 const c = diToken<number>("c");
-                const createA = vi.fn(() => 1);
-                const createB = vi.fn(() => 1);
-                const createC = vi.fn(() => 1);
+                const createA = vi.fn<() => number>(() => 1);
+                const createB = vi.fn<() => number>(() => 1);
+                const createC = vi.fn<() => number>(() => 1);
                 adapter.registerFactory({
                     token: b,
                     deps: {},
@@ -146,9 +146,9 @@ describe("class: EagerContainerAdapter", { tags: ["Memory", "Adapters", "Di"] },
                 const a = diToken<number>("a");
                 const b = optionalDiToken(diToken<number>("b"));
                 const c = diToken<number>("c");
-                const createA = vi.fn(() => 1);
-                const createB = vi.fn(() => 1);
-                const createC = vi.fn(() => 1);
+                const createA = vi.fn<() => number>(() => 1);
+                const createB = vi.fn<() => number>(() => 1);
+                const createC = vi.fn<() => number>(() => 1);
                 adapter.registerFactory({
                     token: c,
                     deps: {},
@@ -177,8 +177,8 @@ describe("class: EagerContainerAdapter", { tags: ["Memory", "Adapters", "Di"] },
                 const a = diToken<number>("a");
                 const b = optionalDiToken(diToken<number>("b"));
                 const c = diToken<number>("c");
-                const createA = vi.fn(() => 1);
-                const createC = vi.fn(() => 1);
+                const createA = vi.fn<() => number>(() => 1);
+                const createC = vi.fn<() => number>(() => 1);
                 adapter.registerFactory({
                     token: c,
                     deps: {},
@@ -201,9 +201,9 @@ describe("class: EagerContainerAdapter", { tags: ["Memory", "Adapters", "Di"] },
                 const a = diToken<number>("a");
                 const b = optionalDiToken(diToken<number>("b"));
                 const c = diToken<number>("c");
-                const createA = vi.fn(() => 1);
-                const createB = vi.fn(() => 1);
-                const createC = vi.fn(() => 1);
+                const createA = vi.fn<() => number>(() => 1);
+                const createB = vi.fn<() => number>(() => 1);
+                const createC = vi.fn<() => number>(() => 1);
                 adapter.registerFactory({
                     token: b,
                     deps: {},
@@ -232,8 +232,8 @@ describe("class: EagerContainerAdapter", { tags: ["Memory", "Adapters", "Di"] },
                 const a = diToken<number>("a");
                 const b = optionalDiToken(diToken<number>("b"));
                 const c = diToken<number>("c");
-                const createA = vi.fn(() => 1);
-                const createC = vi.fn(() => 1);
+                const createA = vi.fn<() => number>(() => 1);
+                const createC = vi.fn<() => number>(() => 1);
                 adapter.registerFactory({
                     token: a,
                     deps: { b },
@@ -259,9 +259,9 @@ describe("class: EagerContainerAdapter", { tags: ["Memory", "Adapters", "Di"] },
                 const b = diToken<number>("b");
                 const c = diToken<number>("c");
                 const d = diToken<number>("d");
-                const createA = vi.fn(() => 1);
-                const createB = vi.fn(() => 1);
-                const createD = vi.fn(() => 1);
+                const createA = vi.fn<() => number>(() => 1);
+                const createB = vi.fn<() => number>(() => 1);
+                const createD = vi.fn<() => number>(() => 1);
                 adapter.registerFactory({
                     token: b,
                     deps: { c },
@@ -297,9 +297,9 @@ describe("class: EagerContainerAdapter", { tags: ["Memory", "Adapters", "Di"] },
                 const b = diToken<number>("b");
                 const c = diToken<number>("c");
                 const d = diToken<number>("d");
-                const createA = vi.fn(() => 1);
-                const createC = vi.fn(() => 1);
-                const createD = vi.fn(() => 1);
+                const createA = vi.fn<() => number>(() => 1);
+                const createC = vi.fn<() => number>(() => 1);
+                const createD = vi.fn<() => number>(() => 1);
                 adapter.registerFactory({
                     token: a,
                     deps: { b },
@@ -339,7 +339,7 @@ describe("class: EagerContainerAdapter", { tags: ["Memory", "Adapters", "Di"] },
         describe("cyclic dependencies", () => {
             test("Should throw a ValidationDiError when a node depends on itself (a -> a)", () => {
                 const a = diToken<number>("a");
-                const createA = vi.fn(() => 1);
+                const createA = vi.fn<() => number>(() => 1);
                 adapter.registerFactory({
                     token: a,
                     deps: { a },
@@ -354,8 +354,8 @@ describe("class: EagerContainerAdapter", { tags: ["Memory", "Adapters", "Di"] },
             test("Should throw a ValidationDiError when nodes form a cycle (a -> b -> a)", () => {
                 const a = diToken<number>("a");
                 const b = diToken<number>("b");
-                const createA = vi.fn(() => 1);
-                const createB = vi.fn(() => 1);
+                const createA = vi.fn<() => number>(() => 1);
+                const createB = vi.fn<() => number>(() => 1);
                 adapter.registerFactory({
                     token: a,
                     deps: { b },

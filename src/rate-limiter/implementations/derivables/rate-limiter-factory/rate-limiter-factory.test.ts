@@ -23,6 +23,7 @@ import type {
     RateLimiterBlockedState,
     IRateLimiter,
 } from "@/rate-limiter/contracts/_module-exports.js";
+import type { InvocableFn, Promisable } from "@/utilities/_module-exports.js";
 
 describe(
     "class: RateLimiterFactory",
@@ -442,7 +443,7 @@ describe(
                 const deserializedRateLimiter2 = serde.deserialize<IRateLimiter>(
                     serde.serialize(rateLimiter2),
                 );
-                const handler = vi.fn();
+                const handler = vi.fn<InvocableFn<[], Promisable<void>>>();
                 await deserializedRateLimiter2.runOrFail(handler);
                 expect(handler).toHaveBeenCalledOnce();
             });
@@ -483,7 +484,7 @@ describe(
                 const deserializedRateLimiter2 = serde.deserialize<IRateLimiter>(
                     serde.serialize(rateLimiter2),
                 );
-                const handler = vi.fn();
+                const handler = vi.fn<InvocableFn<[], Promisable<void>>>();
                 await deserializedRateLimiter2.runOrFail(handler);
                 expect(handler).toHaveBeenCalledOnce();
             });
@@ -519,14 +520,14 @@ describe(
                 });
                 const wrappedRateLimiter = withPlugin(rateLimiter, createPlugin());
 
-                const handler = vi.fn();
+                const handler = vi.fn<InvocableFn<[], Promisable<void>>>();
                 await wrappedRateLimiter.runOrFail(handler);
                 expect(handler).toHaveBeenCalledOnce();
 
                 const deserializedRateLimiter = suiteSerde.deserialize<IRateLimiter>(
                     suiteSerde.serialize(wrappedRateLimiter),
                 );
-                const deserializedHandler = vi.fn();
+                const deserializedHandler = vi.fn<InvocableFn<[], Promisable<void>>>();
                 await deserializedRateLimiter.runOrFail(deserializedHandler);
                 expect(deserializedHandler).toHaveBeenCalledOnce();
             });
@@ -559,10 +560,18 @@ describe(
                 unexpectedError = new Error("Unexpected adapter error");
                 failingRateLimiterFactory = new RateLimiterFactory({
                     adapter: {
-                        getState: vi.fn().mockRejectedValue(unexpectedError),
-                        updateState: vi.fn().mockRejectedValue(unexpectedError),
-                        reset: vi.fn().mockRejectedValue(unexpectedError),
-                        removeByPrefix: vi.fn().mockRejectedValue(unexpectedError),
+                        getState: vi
+                            .fn<(key: string) => Promise<IRateLimiterAdapterState | null>>()
+                            .mockRejectedValue(unexpectedError),
+                        updateState: vi
+                            .fn<(key: string, limit: number) => Promise<IRateLimiterAdapterState>>()
+                            .mockRejectedValue(unexpectedError),
+                        reset: vi
+                            .fn<(key: string) => Promise<void>>()
+                            .mockRejectedValue(unexpectedError),
+                        removeByPrefix: vi
+                            .fn<(prefix: string) => Promise<void>>()
+                            .mockRejectedValue(unexpectedError),
                     },
                 });
                 failingRateLimiterFactory.init();

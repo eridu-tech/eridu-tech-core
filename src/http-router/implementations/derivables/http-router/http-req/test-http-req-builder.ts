@@ -363,13 +363,11 @@ export class TestHttpReqBuilder {
 
         const finalHeaders = buildTestHeaders(headers, cookies);
 
-        // oxlint-disable-next-line @typescript-eslint/no-unsafe-assignment
         const finalBody = buildTestBody(finalHeaders, body);
 
         const request = new Request(finalUrl, {
             headers: finalHeaders,
-            // oxlint-disable-next-line @typescript-eslint/no-unsafe-assignment
-            body: finalBody,
+            body: finalBody as RequestInit["body"],
             method,
         });
 

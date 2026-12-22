@@ -18,6 +18,10 @@ import { TransactionContext } from "@/transaction-context/implementations/deriva
 
 import type { IExecutionContext } from "@/execution-context/contracts/_module-exports.js";
 import type { ITransactionHooks } from "@/transaction-context/contracts/_module-exports.js";
+import type {
+    BaseEvent,
+    EventListenerFn,
+} from "@/event-bus/contracts/event-bus-adapter.contract.js";
 
 describe(
     "function: memoryEventBusProvider",
@@ -37,7 +41,7 @@ describe(
             await container.init();
 
             const adapter = container.resolveOrFail(memoryEventBus);
-            const listener = vi.fn();
+            const listener = vi.fn<EventListenerFn<BaseEvent>>();
             await adapter.addListener("event", listener);
             await adapter.dispatch("event", { value: 1 });
 
@@ -109,7 +113,7 @@ describe(
             await container.init();
 
             const adapter = container.resolveOrFail(memoryEventBus);
-            const listener = vi.fn();
+            const listener = vi.fn<EventListenerFn<BaseEvent>>();
             await adapter.addListener("event", listener);
             await adapter.dispatch("event", { value: 1 });
 

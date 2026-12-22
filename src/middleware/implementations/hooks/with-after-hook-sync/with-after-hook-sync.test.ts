@@ -2,6 +2,7 @@ import { describe, expect, test, vi } from "vite-plus/test";
 
 import { use } from "@/middleware/implementations/_module-exports.js";
 import { withAfterHookSync } from "@/middleware/implementations/hooks/with-after-hook-sync/with-after-hook-sync.js";
+import type { InvocableFn } from "@/utilities/_module-exports.js";
 
 describe(
     "function: withAfterHookSync",
@@ -23,7 +24,7 @@ describe(
         });
 
         test("Should pass the original arguments and the result to the hook", () => {
-            const hook = vi.fn();
+            const hook = vi.fn<InvocableFn<[args: [string], result: string], string | undefined>>();
             const fn = use(
                 (name: string): string => `Hello ${name}`,
                 withAfterHookSync<[string], string>(hook),
@@ -43,7 +44,7 @@ describe(
         });
 
         test("Should keep the original result when the hook returns nothing", () => {
-            const hook = vi.fn();
+            const hook = vi.fn<InvocableFn<[args: [string], result: string], string | undefined>>();
             const fn = use(
                 (name: string): string => `Hello ${name}`,
                 withAfterHookSync<[string], string>(hook),
@@ -63,7 +64,9 @@ describe(
         });
 
         test("Should accept an invocable object as hook", () => {
-            const invoke = vi.fn((_args: [string], result: string): string => result.toUpperCase());
+            const invoke = vi.fn<(_args: [string], result: string) => string>(
+                (_args: [string], result: string): string => result.toUpperCase(),
+            );
             const fn = use(
                 (name: string): string => name,
                 withAfterHookSync<[string], string>({ invoke }),
@@ -73,7 +76,7 @@ describe(
         });
 
         test("Should not call the hook when the wrapped function throws", () => {
-            const hook = vi.fn();
+            const hook = vi.fn<InvocableFn<[args: [], result: string], string | undefined>>();
             const error = new Error("fail");
             const fn = use((): string => {
                 throw error;
@@ -103,7 +106,9 @@ describe(
         });
 
         test("Should keep the original result when the hook returns null", () => {
-            const hook = vi.fn().mockReturnValue(null);
+            const hook = vi
+                .fn<InvocableFn<[args: [string], result: string], string | undefined>>()
+                .mockReturnValue(null as unknown as undefined);
             const fn = use(
                 (name: string): string => `Hello ${name}`,
                 withAfterHookSync<[string], string>(hook),
@@ -120,7 +125,8 @@ describe(
         });
 
         test("Should pass every argument of a multi argument tuple", () => {
-            const hook = vi.fn();
+            const hook =
+                vi.fn<InvocableFn<[args: [number, number], result: number], number | undefined>>();
             const fn = use(
                 (a: number, b: number): number => a + b,
                 withAfterHookSync<[number, number], number>(hook),
@@ -130,7 +136,7 @@ describe(
         });
 
         test("Should call the hook on every successful invocation", () => {
-            const hook = vi.fn();
+            const hook = vi.fn<InvocableFn<[args: [string], result: string], string | undefined>>();
             const fn = use(
                 (name: string): string => name,
                 withAfterHookSync<[string], string>(hook),

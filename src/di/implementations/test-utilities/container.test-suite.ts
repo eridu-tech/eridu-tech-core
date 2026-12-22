@@ -12,8 +12,8 @@ import {
 
 import type { TestAPI, SuiteAPI, ExpectStatic, beforeEach } from "vite-plus/test";
 
-import type { IContainer } from "@/di/contracts/_module-exports.js";
-import type { Promisable } from "@/utilities/_module-exports.js";
+import type { AwaitedDeps, IContainer } from "@/di/contracts/_module-exports.js";
+import type { EmptyObj, InvocableFn, Promisable } from "@/utilities/_module-exports.js";
 
 /**
  * @internal
@@ -107,7 +107,7 @@ export function containerTestSuite(settings: ContainerTestSuiteSettings): void {
                 expect(container.resolve(token)).toBe(20);
             });
             test("Should call the onAfterInit listener with the service", async () => {
-                const listener = vi.fn();
+                const listener = vi.fn<InvocableFn<[service: number], Promisable<void>>>();
                 container.registerFactory({
                     label: "a",
                     factory: () => 1,
@@ -118,7 +118,7 @@ export function containerTestSuite(settings: ContainerTestSuiteSettings): void {
                 expect(listener).toHaveBeenCalledExactlyOnceWith(1);
             });
             test("Should call the onBeforeDeInit listener with the service", async () => {
-                const listener = vi.fn();
+                const listener = vi.fn<InvocableFn<[service: number], Promisable<void>>>();
                 container.registerFactory({
                     label: "a",
                     factory: () => 1,
@@ -286,7 +286,8 @@ export function containerTestSuite(settings: ContainerTestSuiteSettings): void {
                     label: "a",
                     value: 1,
                 });
-                const listener = vi.fn();
+                const listener =
+                    vi.fn<InvocableFn<[deps: AwaitedDeps<{ a: number }>], Promisable<void>>>();
                 container.onAfterInit({ a: token }, listener);
                 const forked = container.fork();
                 forked.overrideValue({ token, value: 2 });
@@ -327,7 +328,7 @@ export function containerTestSuite(settings: ContainerTestSuiteSettings): void {
 
         describe("method: onAfterInit", () => {
             test("Should call the listener after init", async () => {
-                const listener = vi.fn();
+                const listener = vi.fn<(deps: EmptyObj) => Promisable<void>>();
                 container.onAfterInit(listener);
                 await container.init();
 
@@ -338,15 +339,18 @@ export function containerTestSuite(settings: ContainerTestSuiteSettings): void {
                     label: "a",
                     factory: () => Promise.resolve(1),
                 });
-                const listener = vi.fn();
+                const listener =
+                    vi.fn<
+                        InvocableFn<[deps: AwaitedDeps<{ a: Promise<number> }>], Promisable<void>>
+                    >();
                 container.onAfterInit({ a }, listener);
                 await container.init();
 
                 expect(listener).toHaveBeenCalledExactlyOnceWith({ a: 1 });
             });
             test("Should support multiple listeners", async () => {
-                const first = vi.fn();
-                const second = vi.fn();
+                const first = vi.fn<(deps: EmptyObj) => Promisable<void>>();
+                const second = vi.fn<(deps: EmptyObj) => Promisable<void>>();
                 container.onAfterInit([first, second]);
                 await container.init();
 
@@ -364,7 +368,7 @@ export function containerTestSuite(settings: ContainerTestSuiteSettings): void {
 
         describe("method: onBeforeDeInit", () => {
             test("Should not call the listener before deInit", async () => {
-                const listener = vi.fn();
+                const listener = vi.fn<(deps: EmptyObj) => Promisable<void>>();
                 container.onBeforeDeInit(listener);
                 await container.init();
 
@@ -375,7 +379,8 @@ export function containerTestSuite(settings: ContainerTestSuiteSettings): void {
                     label: "a",
                     value: 1,
                 });
-                const listener = vi.fn();
+                const listener =
+                    vi.fn<InvocableFn<[deps: AwaitedDeps<{ a: number }>], Promisable<void>>>();
                 container.onBeforeDeInit({ a }, listener);
                 await container.init();
                 await container.deInit();
@@ -383,8 +388,8 @@ export function containerTestSuite(settings: ContainerTestSuiteSettings): void {
                 expect(listener).toHaveBeenCalledExactlyOnceWith({ a: 1 });
             });
             test("Should support multiple listeners", async () => {
-                const first = vi.fn();
-                const second = vi.fn();
+                const first = vi.fn<(deps: EmptyObj) => Promisable<void>>();
+                const second = vi.fn<(deps: EmptyObj) => Promisable<void>>();
                 container.onBeforeDeInit([first, second]);
                 await container.init();
                 await container.deInit();
@@ -435,7 +440,7 @@ export function containerTestSuite(settings: ContainerTestSuiteSettings): void {
                 expect(container.resolveOr(diToken<number>("missing"), 2)).toBe(2);
             });
             test("Should call the lazy default", async () => {
-                const lazy = vi.fn(() => 2);
+                const lazy = vi.fn<() => number>(() => 2);
                 await container.init();
 
                 expect(container.resolveOr(diToken<number>("missing"), lazy)).toBe(2);
@@ -486,7 +491,7 @@ export function containerTestSuite(settings: ContainerTestSuiteSettings): void {
 
         describe("method: init", () => {
             test("Should be idempotent", async () => {
-                const factory = vi.fn(() => 1);
+                const factory = vi.fn<() => number>(() => 1);
                 const token = container.registerFactory({
                     label: "a",
                     factory,
@@ -501,7 +506,7 @@ export function containerTestSuite(settings: ContainerTestSuiteSettings): void {
 
         describe("method: deInit", () => {
             test("Should be a no-op before init", async () => {
-                const listener = vi.fn();
+                const listener = vi.fn<(deps: EmptyObj) => Promisable<void>>();
                 container.onBeforeDeInit(listener);
 
                 await container.deInit();
@@ -509,7 +514,7 @@ export function containerTestSuite(settings: ContainerTestSuiteSettings): void {
                 expect(listener).not.toHaveBeenCalled();
             });
             test("Should be idempotent", async () => {
-                const listener = vi.fn();
+                const listener = vi.fn<(deps: EmptyObj) => Promisable<void>>();
                 container.onBeforeDeInit(listener);
                 await container.init();
                 await container.deInit();

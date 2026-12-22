@@ -7,4 +7,4 @@ import type { Class } from "@/utilities/types/class.type.js";
 /**
  * IMPORT_PATH: `"eridu-tech/utilities"`
  */
-export type InferInstance<T> = T extends Class<Array<any>, infer R> ? R : never;
+export type InferInstance<T> = T extends Class<Array<never>, infer R> ? R : never;

@@ -63,14 +63,15 @@ export class ProxyEventBusResolver<
     ): Promise<void>;
     async addListener(
         events: EventToken | ToEventTokenDeps<Events>,
-        listener: EventListener<any>,
+        listener: EventListener<never>,
     ): Promise<void> {
+        const resolvedListener = listener as unknown as EventListener<BaseEvent>;
         this.#settings.onAfterInit(async () => {
             const eventBusResolver = this.#settings.get();
             if (isEventToken(events)) {
-                await eventBusResolver.addListener(events, listener);
+                await eventBusResolver.addListener(events, resolvedListener);
             } else {
-                await eventBusResolver.addListener(events, listener);
+                await eventBusResolver.addListener(events, resolvedListener);
             }
         });
         return Promise.resolve();

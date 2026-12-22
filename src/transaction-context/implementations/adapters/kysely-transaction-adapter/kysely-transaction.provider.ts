@@ -19,7 +19,7 @@ import type { KyselyTransactionAdapterSettings } from "@/transaction-context/imp
  * IMPORT_PATH: `"eridu-tech/transaction-context/kysely-transaction-adapter"`
  * @group Implementations
  */
-export type KyselyTransactionProviderSettings<TDatabase = any> = EnhancerSetting<
+export type KyselyTransactionProviderSettings<TDatabase = unknown> = EnhancerSetting<
     KyselyTransactionAdapter<TDatabase>
 > &
     ToTokenDeps<Pick<KyselyTransactionAdapterSettings<TDatabase>, "database">> &
@@ -31,7 +31,7 @@ export type KyselyTransactionProviderSettings<TDatabase = any> = EnhancerSetting
  * IMPORT_PATH: `"eridu-tech/transaction-context/kysely-transaction-adapter"`
  * @group Implementations
  */
-export type KyselyTransactionExports<TDatabase = any> = {
+export type KyselyTransactionExports<TDatabase = unknown> = {
     kyselyTransaction: KyselyTransactionAdapter<TDatabase>;
 };
 
@@ -44,7 +44,7 @@ export type KyselyTransactionExports<TDatabase = any> = {
  * IMPORT_PATH: `"eridu-tech/transaction-context/kysely-transaction-adapter"`
  * @group Implementations
  */
-export function kyselyTransactionProvider<TDatabase = any>(
+export function kyselyTransactionProvider<TDatabase = unknown>(
     settings: KyselyTransactionProviderSettings<TDatabase>,
 ): ProviderFactory<KyselyTransactionExports<TDatabase>> {
     const { database, enhance, ...rest } = settings;

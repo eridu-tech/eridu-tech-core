@@ -19,12 +19,12 @@ function createFactorySpies(): TResourceFactorySpies {
     const created: Array<TClient> = [];
     return {
         created,
-        create: vi.fn(() => {
+        create: vi.fn<() => Promise<TClient>>(() => {
             const client: TClient = { id: created.length + 1 };
             created.push(client);
             return Promise.resolve(client);
         }),
-        destroy: vi.fn((_client: TClient) => Promise.resolve()),
+        destroy: vi.fn<(client: TClient) => Promise<void>>((_client: TClient) => Promise.resolve()),
     };
 }
 
@@ -84,7 +84,7 @@ describe("class: QueuePool", { tags: ["Implementations", "GenericPool"] }, () =>
             const first = await pool.acquireOrFail();
             const second = await pool.acquireOrFail();
 
-            const onThirdResolved = vi.fn();
+            const onThirdResolved = vi.fn<() => void>();
             const thirdPromise = pool.acquireOrFail().finally(onThirdResolved);
 
             await flushTasks();
@@ -129,7 +129,7 @@ describe("class: QueuePool", { tags: ["Implementations", "GenericPool"] }, () =>
 
             const client = await pool.acquireOrFail();
 
-            const onThirdResolved = vi.fn();
+            const onThirdResolved = vi.fn<() => void>();
             const secondPromise = pool.acquireOrFail();
             const thirdPromise = pool.acquireOrFail().finally(onThirdResolved);
 
@@ -197,7 +197,9 @@ describe("class: QueuePool", { tags: ["Implementations", "GenericPool"] }, () =>
         });
         test("Should destroy invalid clients and create a replacement", async () => {
             const { create, destroy, created } = createFactorySpies();
-            const validate = vi.fn((_client: TClient) => Promise.resolve(false));
+            const validate = vi.fn<(client: TClient) => Promise<boolean>>((_client: TClient) =>
+                Promise.resolve(false),
+            );
             const pool = new QueuePool({ create, destroy, validate }, { maxResources: 1 });
 
             const first = await pool.acquireOrFail();
@@ -211,7 +213,7 @@ describe("class: QueuePool", { tags: ["Implementations", "GenericPool"] }, () =>
         });
         test("Should destroy a client when validate throws", async () => {
             const { create, destroy } = createFactorySpies();
-            const validate = vi.fn((_client: TClient) =>
+            const validate = vi.fn<(client: TClient) => Promise<boolean>>((_client: TClient) =>
                 Promise.reject(new Error("Invalid client")),
             );
             const pool = new QueuePool({ create, destroy, validate }, { maxResources: 1 });
@@ -235,7 +237,9 @@ describe("class: QueuePool", { tags: ["Implementations", "GenericPool"] }, () =>
                         }),
                 )
                 .mockResolvedValue(client);
-            const destroy = vi.fn((_client: TClient) => Promise.resolve());
+            const destroy = vi.fn<(client: TClient) => Promise<void>>((_client: TClient) =>
+                Promise.resolve(),
+            );
             const pool = new QueuePool({ create, destroy }, { maxResources: 1 });
 
             const failingAcquire = pool.acquireOrFail();
@@ -315,7 +319,9 @@ describe("class: QueuePool", { tags: ["Implementations", "GenericPool"] }, () =>
         });
         test("Should validate the client that is handed to a waiting caller", async () => {
             const { create, destroy, created } = createFactorySpies();
-            const validate = vi.fn((_client: TClient) => Promise.resolve(false));
+            const validate = vi.fn<(client: TClient) => Promise<boolean>>((_client: TClient) =>
+                Promise.resolve(false),
+            );
             const pool = new QueuePool({ create, destroy, validate }, { maxResources: 1 });
 
             const client = await pool.acquireOrFail();
@@ -421,7 +427,7 @@ describe("class: QueuePool", { tags: ["Implementations", "GenericPool"] }, () =>
 
             pool.runStream(iterableToAsyncIterable([1, 2, 3]), client);
 
-            const onSecondResolved = vi.fn();
+            const onSecondResolved = vi.fn<() => void>();
             const secondPromise = pool.acquireOrFail().finally(onSecondResolved);
 
             await flushTasks();
@@ -500,7 +506,9 @@ describe("class: QueuePool", { tags: ["Implementations", "GenericPool"] }, () =>
                         resolveCreation = resolve;
                     }),
             );
-            const destroy = vi.fn((_client: TClient) => Promise.resolve());
+            const destroy = vi.fn<(client: TClient) => Promise<void>>((_client: TClient) =>
+                Promise.resolve(),
+            );
             const pool = new QueuePool({ create, destroy });
 
             const acquireError = captureError(pool.acquireOrFail());

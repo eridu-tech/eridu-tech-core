@@ -294,7 +294,7 @@ export class FtpFileStorageAdapter implements IFileStorageAdapter {
         return await this.#pool.run(async (client) => {
             try {
                 const path = this.#toPath(key);
-                const chunks: Array<any> = [];
+                const chunks: Array<Buffer> = [];
                 const stream = new PassThrough();
                 const responsePromise = client.downloadTo(stream, path);
 

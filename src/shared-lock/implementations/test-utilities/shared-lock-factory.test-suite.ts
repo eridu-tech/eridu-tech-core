@@ -233,7 +233,7 @@ export function sharedLockFactoryTestSuite(settings: SharedLockFactoryTestSuiteS
                 const limit = 4;
                 const ttl = null;
 
-                const handlerFn = vi.fn(() => {
+                const handlerFn = vi.fn<() => Promise<string>>(() => {
                     return Promise.resolve(RETURN_VALUE);
                 });
                 await sharedLockFactory
@@ -258,7 +258,7 @@ export function sharedLockFactoryTestSuite(settings: SharedLockFactoryTestSuiteS
                     .acquireWriter();
                 await delayWithBuffer(ttl);
 
-                const handlerFn = vi.fn(() => {
+                const handlerFn = vi.fn<() => Promise<string>>(() => {
                     return Promise.resolve(RETURN_VALUE);
                 });
                 await sharedLockFactory
@@ -280,7 +280,7 @@ export function sharedLockFactoryTestSuite(settings: SharedLockFactoryTestSuiteS
                     limit,
                 });
                 await sharedLock.acquireWriter();
-                const handlerFn = vi.fn(() => {
+                const handlerFn = vi.fn<() => Promise<string>>(() => {
                     return Promise.resolve(RETURN_VALUE);
                 });
                 await sharedLock.runWriterOrFail(handlerFn);
@@ -297,7 +297,7 @@ export function sharedLockFactoryTestSuite(settings: SharedLockFactoryTestSuiteS
                     limit,
                 });
                 await sharedLock.acquireWriter();
-                const handlerFn = vi.fn(() => {
+                const handlerFn = vi.fn<() => Promise<string>>(() => {
                     return Promise.resolve(RETURN_VALUE);
                 });
                 await sharedLock.runWriterOrFail(handlerFn);
@@ -315,7 +315,7 @@ export function sharedLockFactoryTestSuite(settings: SharedLockFactoryTestSuiteS
                         limit,
                     })
                     .acquireWriter();
-                const handlerFn = vi.fn(() => {
+                const handlerFn = vi.fn<() => Promise<string>>(() => {
                     return Promise.resolve(RETURN_VALUE);
                 });
                 try {
@@ -345,7 +345,7 @@ export function sharedLockFactoryTestSuite(settings: SharedLockFactoryTestSuiteS
                         limit,
                     })
                     .acquireWriter();
-                const handlerFn = vi.fn(() => {
+                const handlerFn = vi.fn<() => Promise<string>>(() => {
                     return Promise.resolve(RETURN_VALUE);
                 });
                 try {
@@ -2063,7 +2063,7 @@ export function sharedLockFactoryTestSuite(settings: SharedLockFactoryTestSuiteS
                 const ttl = null;
                 const limit = 1;
 
-                const handlerFn = vi.fn(() => {
+                const handlerFn = vi.fn<() => Promise<string>>(() => {
                     return Promise.resolve(RETURN_VALUE);
                 });
                 await sharedLockFactory
@@ -2088,7 +2088,7 @@ export function sharedLockFactoryTestSuite(settings: SharedLockFactoryTestSuiteS
                     .acquireReader();
                 await delayWithBuffer(ttl);
 
-                const handlerFn = vi.fn(() => {
+                const handlerFn = vi.fn<() => Promise<string>>(() => {
                     return Promise.resolve(RETURN_VALUE);
                 });
                 await sharedLockFactory
@@ -2110,7 +2110,7 @@ export function sharedLockFactoryTestSuite(settings: SharedLockFactoryTestSuiteS
                     limit,
                 });
                 await sharedLock.acquireReader();
-                const handlerFn = vi.fn(() => {
+                const handlerFn = vi.fn<() => Promise<string>>(() => {
                     return Promise.resolve(RETURN_VALUE);
                 });
                 try {
@@ -2134,7 +2134,7 @@ export function sharedLockFactoryTestSuite(settings: SharedLockFactoryTestSuiteS
                     limit,
                 });
                 await sharedLock.acquireReader();
-                const handlerFn = vi.fn(() => {
+                const handlerFn = vi.fn<() => Promise<string>>(() => {
                     return Promise.resolve(RETURN_VALUE);
                 });
                 try {
@@ -2159,7 +2159,7 @@ export function sharedLockFactoryTestSuite(settings: SharedLockFactoryTestSuiteS
                         limit,
                     })
                     .acquireReader();
-                const handlerFn = vi.fn(() => {
+                const handlerFn = vi.fn<() => Promise<string>>(() => {
                     return Promise.resolve(RETURN_VALUE);
                 });
                 try {
@@ -2189,7 +2189,7 @@ export function sharedLockFactoryTestSuite(settings: SharedLockFactoryTestSuiteS
                         limit,
                     })
                     .acquireReader();
-                const handlerFn = vi.fn(() => {
+                const handlerFn = vi.fn<() => Promise<string>>(() => {
                     return Promise.resolve(RETURN_VALUE);
                 });
                 try {

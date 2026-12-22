@@ -21,6 +21,7 @@ import type {
     IHttpRes,
 } from "@/http-router/contracts/_module-exports.js";
 import type { MiddlewareFn } from "@/middleware/contracts/_module-exports.js";
+import type { InvocableFn, Promisable } from "@/utilities/_module-exports.js";
 
 type ConvertibleMiddleware = MiddlewareFn<[HttpHandlerArgs], Promise<IHttpRes>>;
 
@@ -131,7 +132,7 @@ describe(
                     const response = await args.next();
                     return response.setHeader("X-Endpoint", "yes");
                 };
-                const converted = vi.fn(toHttpMiddleware(middleware));
+                const converted = vi.fn<HttpMiddlewareFn>(toHttpMiddleware(middleware));
                 router.endpoint({
                     url: "/scoped",
                     method: ["GET"],
@@ -185,9 +186,13 @@ describe(
 
         describe("When the middleware is an invocable object", () => {
             test("Should call its `invoke` method", async () => {
-                const invoke = vi.fn(
-                    (middlewareArgs: { args: [HttpHandlerArgs]; next: () => Promise<IHttpRes> }) =>
-                        middlewareArgs.next(),
+                const invoke = vi.fn<
+                    (middlewareArgs: {
+                        args: [HttpHandlerArgs];
+                        next: () => Promise<IHttpRes>;
+                    }) => Promise<IHttpRes>
+                >((middlewareArgs: { args: [HttpHandlerArgs]; next: () => Promise<IHttpRes> }) =>
+                    middlewareArgs.next(),
                 );
                 router.use(toHttpMiddleware({ invoke }));
                 router.endpoint({
@@ -205,7 +210,13 @@ describe(
 
         describe("When the middleware comes from the middleware module", () => {
             test("Should run a `withBeforeHook` middleware before the handler", async () => {
-                const before = vi.fn();
+                const before =
+                    vi.fn<
+                        InvocableFn<
+                            [args: NoInfer<[HttpHandlerArgs]>],
+                            Promisable<NoInfer<[HttpHandlerArgs]> | undefined>
+                        >
+                    >();
                 router.use(toHttpMiddleware(withBeforeHook<[HttpHandlerArgs], IHttpRes>(before)));
                 router.endpoint({
                     url: "/before-hook",
@@ -237,7 +248,10 @@ describe(
                 expect(response.headers.get("x-after-hook")).toBe("yes");
             });
             test("Should run a `withOnError` middleware when the handler throws", async () => {
-                const onError = vi.fn();
+                const onError =
+                    vi.fn<
+                        InvocableFn<[args: [HttpHandlerArgs], error: unknown], Promisable<void>>
+                    >();
                 router.use(toHttpMiddleware(withOnError<[HttpHandlerArgs], IHttpRes>(onError)));
                 router.endpoint({
                     url: "/on-error",

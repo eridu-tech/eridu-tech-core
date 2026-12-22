@@ -6,7 +6,7 @@ import { describe, expect, test, vi } from "vite-plus/test";
 
 import { MiddlewareBuilder } from "@/http-router/implementations/derivables/http-router/http-router/middleware-builder.js";
 
-import type { HttpMiddleware } from "@/http-router/contracts/_module-exports.js";
+import type { HttpMiddleware, HttpMiddlewareFn } from "@/http-router/contracts/_module-exports.js";
 
 describe(
     "class: MiddlewareBuilder",
@@ -17,7 +17,7 @@ describe(
                 const middlewares: Array<HttpMiddleware> = [];
                 const pushSpy = vi.spyOn(middlewares, "push");
                 const builder = new MiddlewareBuilder(middlewares);
-                const mw = vi.fn() as unknown as HttpMiddleware;
+                const mw = vi.fn<HttpMiddlewareFn>() as unknown as HttpMiddleware;
 
                 const result = builder.use(mw);
 
@@ -29,7 +29,7 @@ describe(
             test("Should return the builder instance for chaining", () => {
                 const middlewares: Array<HttpMiddleware> = [];
                 const builder = new MiddlewareBuilder(middlewares);
-                const mw = vi.fn() as unknown as HttpMiddleware;
+                const mw = vi.fn<HttpMiddlewareFn>() as unknown as HttpMiddleware;
 
                 const result = builder.use(mw);
 
@@ -40,9 +40,9 @@ describe(
                 const middlewares: Array<HttpMiddleware> = [];
                 const pushSpy = vi.spyOn(middlewares, "push");
                 const builder = new MiddlewareBuilder(middlewares);
-                const mw1 = vi.fn() as unknown as HttpMiddleware;
-                const mw2 = vi.fn() as unknown as HttpMiddleware;
-                const mw3 = vi.fn() as unknown as HttpMiddleware;
+                const mw1 = vi.fn<HttpMiddlewareFn>() as unknown as HttpMiddleware;
+                const mw2 = vi.fn<HttpMiddlewareFn>() as unknown as HttpMiddleware;
+                const mw3 = vi.fn<HttpMiddlewareFn>() as unknown as HttpMiddleware;
 
                 builder.use(mw1).use(mw2).use(mw3);
 
@@ -55,9 +55,9 @@ describe(
             test("Should add middleware in insertion order", () => {
                 const middlewares: Array<HttpMiddleware> = [];
                 const builder = new MiddlewareBuilder(middlewares);
-                const mw1 = vi.fn() as unknown as HttpMiddleware;
-                const mw2 = vi.fn() as unknown as HttpMiddleware;
-                const mw3 = vi.fn() as unknown as HttpMiddleware;
+                const mw1 = vi.fn<HttpMiddlewareFn>() as unknown as HttpMiddleware;
+                const mw2 = vi.fn<HttpMiddlewareFn>() as unknown as HttpMiddleware;
+                const mw3 = vi.fn<HttpMiddlewareFn>() as unknown as HttpMiddleware;
 
                 builder.use(mw1);
                 builder.use(mw2);

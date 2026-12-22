@@ -24,7 +24,10 @@ import type {
     CircuitBreakerPolicySettingsEnum,
     CircuitBreakerState,
     CircuitBreakerStateTransition,
+    ConsecutiveBreakerMetrics,
+    CountBreakerMetrics,
     ICircuitBreakerAdapter,
+    SamplingBreakerMetrics,
 } from "@/circuit-breaker/contracts/_module-exports.js";
 import type { ICircuitBreakerPolicy } from "@/circuit-breaker/implementations/adapters/_shared/_module.js";
 import type { IDeinitizable } from "@/utilities/_module-exports.js";
@@ -56,6 +59,11 @@ export type MemoryCircuitBreakerAdapterSettings = {
     circuitBreakerPolicy?: CircuitBreakerPolicySettingsEnum;
 };
 
+type MemoryCircuitBreakerMetrics =
+    | ConsecutiveBreakerMetrics
+    | CountBreakerMetrics
+    | SamplingBreakerMetrics;
+
 /**
  * In-memory `ICircuitBreakerAdapter` that stores every key's state in the current process.
  * State is not shared between processes and is lost when the process restarts.
@@ -84,7 +92,7 @@ export class MemoryCircuitBreakerAdapter<TMetrics = unknown>
 
     static #selectBreaker(
         circuitBreakerPolicy: CircuitBreakerPolicySettingsEnum,
-    ): ICircuitBreakerPolicy<any> {
+    ): ICircuitBreakerPolicy<MemoryCircuitBreakerMetrics> {
         if (circuitBreakerPolicy.type === BREAKER_POLICIES.CONSECUTIVE) {
             return new ConsecutiveBreaker(circuitBreakerPolicy);
         }
@@ -111,7 +119,7 @@ export class MemoryCircuitBreakerAdapter<TMetrics = unknown>
         const breaker = MemoryCircuitBreakerAdapter.#selectBreaker(circuitBreakerPolicy);
 
         const internalCircuitBreakerPolicy = new InternalCircuitBreakerPolicy(
-            breaker as ICircuitBreakerPolicy<TMetrics>,
+            breaker as unknown as ICircuitBreakerPolicy<TMetrics>,
         );
 
         this.#circuitBreakerStorage = new CircuitBreakerStorage(internalCircuitBreakerPolicy);

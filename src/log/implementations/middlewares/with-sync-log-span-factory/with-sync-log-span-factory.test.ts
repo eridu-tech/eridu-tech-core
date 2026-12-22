@@ -33,7 +33,9 @@ describe(
         test("Should select the transport passed to use", () => {
             const runSpy = vi.spyOn(log, "run");
             const logResolver = {
-                use: vi.fn((_transportName?: "primary" | "secondary") => log),
+                use: vi.fn<(_transportName?: "primary" | "secondary") => Log>(
+                    (_transportName?: "primary" | "secondary") => log,
+                ),
             };
             const fn = use(
                 (name: string): string => name,
@@ -128,7 +130,7 @@ describe(
         });
 
         test("Should pass the original arguments to the wrapped function", () => {
-            const wrappedFn = vi.fn(
+            const wrappedFn = vi.fn<(firstName: string, lastName: string) => string>(
                 (firstName: string, lastName: string): string => `${firstName} ${lastName}`,
             );
             const fn = use(

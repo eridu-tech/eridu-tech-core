@@ -79,14 +79,18 @@ describe(
 
         describe("method: beforeCommit", () => {
             test("Should call the hook immediately when no transaction is active", async () => {
-                const beforeCommit = vi.fn((): Promise<void> => Promise.resolve());
+                const beforeCommit = vi.fn<() => Promise<void>>((): Promise<void> =>
+                    Promise.resolve(),
+                );
 
                 await multiTransactionHooks.beforeCommit(beforeCommit);
 
                 expect(beforeCommit).toHaveBeenCalledOnce();
             });
             test("Should not call the hook when runIfNoTransaction is false and no transaction is active", async () => {
-                const beforeCommit = vi.fn((): Promise<void> => Promise.resolve());
+                const beforeCommit = vi.fn<() => Promise<void>>((): Promise<void> =>
+                    Promise.resolve(),
+                );
 
                 await multiTransactionHooks.beforeCommit(beforeCommit, {
                     runIfNoTransaction: false,
@@ -95,7 +99,9 @@ describe(
                 expect(beforeCommit).not.toHaveBeenCalled();
             });
             test("Should call the hook once when the active transaction commits", async () => {
-                const beforeCommit = vi.fn((): Promise<void> => Promise.resolve());
+                const beforeCommit = vi.fn<() => Promise<void>>((): Promise<void> =>
+                    Promise.resolve(),
+                );
 
                 await transactionContext1.run({
                     scope: async () => {
@@ -109,14 +115,18 @@ describe(
 
         describe("method: afterCommit", () => {
             test("Should call the hook immediately when no transaction is active", async () => {
-                const afterCommit = vi.fn((): Promise<void> => Promise.resolve());
+                const afterCommit = vi.fn<() => Promise<void>>((): Promise<void> =>
+                    Promise.resolve(),
+                );
 
                 await multiTransactionHooks.afterCommit(afterCommit);
 
                 expect(afterCommit).toHaveBeenCalledOnce();
             });
             test("Should not call the hook when runIfNoTransaction is false and no transaction is active", async () => {
-                const afterCommit = vi.fn((): Promise<void> => Promise.resolve());
+                const afterCommit = vi.fn<() => Promise<void>>((): Promise<void> =>
+                    Promise.resolve(),
+                );
 
                 await multiTransactionHooks.afterCommit(afterCommit, {
                     runIfNoTransaction: false,
@@ -125,7 +135,9 @@ describe(
                 expect(afterCommit).not.toHaveBeenCalled();
             });
             test("Should call the hook once after the active transaction commits", async () => {
-                const afterCommit = vi.fn((): Promise<void> => Promise.resolve());
+                const afterCommit = vi.fn<() => Promise<void>>((): Promise<void> =>
+                    Promise.resolve(),
+                );
 
                 await transactionContext1.run({
                     scope: async () => {
@@ -143,7 +155,9 @@ describe(
                 ]);
             });
             test("Should call the hook once per active transaction", async () => {
-                const afterCommit = vi.fn((): Promise<void> => Promise.resolve());
+                const afterCommit = vi.fn<() => Promise<void>>((): Promise<void> =>
+                    Promise.resolve(),
+                );
 
                 await transactionContext1.run({
                     scope: async () => {
@@ -161,14 +175,18 @@ describe(
 
         describe("method: beforeAbort", () => {
             test("Should call the hook immediately when no transaction is active", async () => {
-                const beforeAbort = vi.fn((): Promise<void> => Promise.resolve());
+                const beforeAbort = vi.fn<() => Promise<void>>((): Promise<void> =>
+                    Promise.resolve(),
+                );
 
                 await multiTransactionHooks.beforeAbort(beforeAbort);
 
                 expect(beforeAbort).toHaveBeenCalledOnce();
             });
             test("Should not call the hook when runIfNoTransaction is false and no transaction is active", async () => {
-                const beforeAbort = vi.fn((): Promise<void> => Promise.resolve());
+                const beforeAbort = vi.fn<() => Promise<void>>((): Promise<void> =>
+                    Promise.resolve(),
+                );
 
                 await multiTransactionHooks.beforeAbort(beforeAbort, {
                     runIfNoTransaction: false,
@@ -177,7 +195,9 @@ describe(
                 expect(beforeAbort).not.toHaveBeenCalled();
             });
             test("Should call the hook once when the active transaction aborts", async () => {
-                const beforeAbort = vi.fn((): Promise<void> => Promise.resolve());
+                const beforeAbort = vi.fn<() => Promise<void>>((): Promise<void> =>
+                    Promise.resolve(),
+                );
 
                 await expect(
                     transactionContext1.run({
@@ -201,14 +221,18 @@ describe(
 
         describe("method: afterAbort", () => {
             test("Should call the hook immediately when no transaction is active", async () => {
-                const afterAbort = vi.fn((): Promise<void> => Promise.resolve());
+                const afterAbort = vi.fn<() => Promise<void>>((): Promise<void> =>
+                    Promise.resolve(),
+                );
 
                 await multiTransactionHooks.afterAbort(afterAbort);
 
                 expect(afterAbort).toHaveBeenCalledOnce();
             });
             test("Should not call the hook when runIfNoTransaction is false and no transaction is active", async () => {
-                const afterAbort = vi.fn((): Promise<void> => Promise.resolve());
+                const afterAbort = vi.fn<() => Promise<void>>((): Promise<void> =>
+                    Promise.resolve(),
+                );
 
                 await multiTransactionHooks.afterAbort(afterAbort, {
                     runIfNoTransaction: false,
@@ -217,7 +241,9 @@ describe(
                 expect(afterAbort).not.toHaveBeenCalled();
             });
             test("Should call the hook once when the active transaction aborts", async () => {
-                const afterAbort = vi.fn((): Promise<void> => Promise.resolve());
+                const afterAbort = vi.fn<() => Promise<void>>((): Promise<void> =>
+                    Promise.resolve(),
+                );
 
                 await expect(
                     transactionContext1.run({

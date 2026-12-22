@@ -18,6 +18,7 @@ import type {
     ITransactionContextResolver,
     ITransactionContextBase,
 } from "@/transaction-context/contracts/_module-exports.js";
+import type { ITransactionData } from "@/transaction-context/implementations/derivables/transaction-context/transaction-context.js";
 import type { AsyncLazy, IInitizable } from "@/utilities/_module-exports.js";
 
 /**
@@ -25,7 +26,7 @@ import type { AsyncLazy, IInitizable } from "@/utilities/_module-exports.js";
  * @group Derivables
  */
 export type TransactionAdapters<TAdapters extends string = string> = Partial<
-    Record<TAdapters, ITransactionAdapter<any>>
+    Record<TAdapters, ITransactionAdapter>
 >;
 
 /**
@@ -80,7 +81,7 @@ export class TransactionContextResolver<TAdapters extends string = string>
             const transactionContext = new TransactionContext({
                 adapter,
                 executionContext,
-                token: contextToken<any>(adapterName),
+                token: contextToken<ITransactionData>(adapterName),
             });
             this.#transactionContexts[adapterName] = transactionContext;
         }
@@ -94,7 +95,7 @@ export class TransactionContextResolver<TAdapters extends string = string>
 
     use(
         adapterName: TAdapters | undefined = this.#settings.defaultAdapter,
-    ): ITransactionContextBase<any> {
+    ): ITransactionContextBase {
         if (adapterName === undefined) {
             throw DefaultAdapterNotDefinedError.create(
                 TransactionContext.name,

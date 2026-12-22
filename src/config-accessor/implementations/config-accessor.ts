@@ -63,8 +63,7 @@ export class ConfigAccessor<
         if (schema !== undefined) {
             this.#configObject = validateSync(schema, configObject);
         } else {
-            // oxlint-disable-next-line @typescript-eslint/no-unsafe-assignment
-            this.#configObject = configObject as any;
+            this.#configObject = configObject as unknown as TOutputConfig;
         }
     }
 

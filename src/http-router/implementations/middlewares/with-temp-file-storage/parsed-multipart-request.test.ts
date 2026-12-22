@@ -10,6 +10,7 @@ import { ParsedMultipartFormData } from "@/http-router/implementations/middlewar
 import { ParsedMultipartRequest } from "@/http-router/implementations/middlewares/with-temp-file-storage/parsed-multipart-request.js";
 import { LazyBlob } from "@/lazy-file/lazy-blob.js";
 import { LazyFile } from "@/lazy-file/lazy-file.js";
+import type { FormDataEntryValue } from "undici-types";
 
 describe(
     "class: ParsedMultipartRequest",
@@ -502,7 +503,8 @@ describe(
                     ],
                 );
                 const formData = await request.formData();
-                const callback = vi.fn();
+                const callback =
+                    vi.fn<(value: FormDataEntryValue, key: string, iterable: FormData) => void>();
 
                 formData.forEach(callback);
 

@@ -33,7 +33,9 @@ describe(
         test("Should select the transport passed to use", async () => {
             const runSpy = vi.spyOn(log, "run");
             const logResolver = {
-                use: vi.fn((_transportName?: "primary" | "secondary") => log),
+                use: vi.fn<(_transportName?: "primary" | "secondary") => Log>(
+                    (_transportName?: "primary" | "secondary") => log,
+                ),
             };
             const fn = use(
                 (name: string): Promise<string> => Promise.resolve(name),
@@ -125,8 +127,9 @@ describe(
         });
 
         test("Should pass the original arguments to the wrapped function", async () => {
-            const wrappedFn = vi.fn((firstName: string, lastName: string): Promise<string> =>
-                Promise.resolve(`${firstName} ${lastName}`),
+            const wrappedFn = vi.fn<(firstName: string, lastName: string) => Promise<string>>(
+                (firstName: string, lastName: string): Promise<string> =>
+                    Promise.resolve(`${firstName} ${lastName}`),
             );
             const fn = use(
                 wrappedFn,

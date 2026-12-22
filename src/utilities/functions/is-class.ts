@@ -1,7 +1,3 @@
-/* oxlint-disable @typescript-eslint/no-unsafe-member-access */
-/* eslint-disable prettier/prettier */
-/* oxlint-disable @typescript-eslint/no-unsafe-call */
-/* oxlint-disable @typescript-eslint/no-unsafe-return */
 /**
  * @module Utilities
  */
@@ -13,5 +9,13 @@ import type { AnyClass } from "@/utilities/types/_module.js";
  * @internal
  */
 export function isClass(value: unknown): value is AnyClass {
-    return (value as any)?.prototype?.constructor?.toString().startsWith("class");
+    if (typeof value !== "function") {
+        return false;
+    }
+    const prototype = (value as { prototype?: { constructor?: unknown } }).prototype;
+    const constructor = prototype?.constructor;
+    return (
+        typeof constructor === "function" &&
+        Function.prototype.toString.call(constructor).startsWith("class")
+    );
 }

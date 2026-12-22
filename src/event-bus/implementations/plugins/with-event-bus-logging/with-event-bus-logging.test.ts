@@ -27,7 +27,8 @@ describe(
                 });
                 const transport = new NoOpLogTransport();
                 const logSpy = vi.spyOn(transport, "log");
-                const listener: EventListenerFn<Record<string, unknown>> = vi.fn();
+                const listener: EventListenerFn<Record<string, unknown>> =
+                    vi.fn<EventListenerFn<Record<string, unknown>>>();
                 const log = new Log({ transport, executionContext });
                 const enhanced = withPlugin(adapter, withEventBusLogging(log));
 
@@ -98,7 +99,8 @@ describe(
                     }),
                 });
                 const debugSpy = vi.spyOn(log, "debug");
-                const listener: EventListenerFn<Record<string, unknown>> = vi.fn();
+                const listener: EventListenerFn<Record<string, unknown>> =
+                    vi.fn<EventListenerFn<Record<string, unknown>>>();
                 const enhanced = withPlugin(adapter, withEventBusLogging(log));
 
                 await enhanced.addListener("myEvent", listener);
@@ -122,7 +124,8 @@ describe(
                 });
                 const debugSpy = vi.spyOn(log, "debug");
                 const errorSpy = vi.spyOn(log, "error");
-                const listener: EventListenerFn<Record<string, unknown>> = vi.fn();
+                const listener: EventListenerFn<Record<string, unknown>> =
+                    vi.fn<EventListenerFn<Record<string, unknown>>>();
                 const error = new Error("addListener failed");
                 vi.spyOn(adapter, "addListener").mockRejectedValueOnce(error);
                 const enhanced = withPlugin(adapter, withEventBusLogging(log));
@@ -189,7 +192,8 @@ describe(
                     }),
                 });
                 const debugSpy = vi.spyOn(log, "debug");
-                const listener: EventListenerFn<Record<string, unknown>> = vi.fn();
+                const listener: EventListenerFn<Record<string, unknown>> =
+                    vi.fn<EventListenerFn<Record<string, unknown>>>();
                 const enhanced = withPlugin(adapter, withEventBusLogging(log));
 
                 await enhanced.removeListener("myEvent", listener);
@@ -213,7 +217,8 @@ describe(
                 });
                 const debugSpy = vi.spyOn(log, "debug");
                 const errorSpy = vi.spyOn(log, "error");
-                const listener: EventListenerFn<Record<string, unknown>> = vi.fn();
+                const listener: EventListenerFn<Record<string, unknown>> =
+                    vi.fn<EventListenerFn<Record<string, unknown>>>();
                 const error = new Error("removeListener failed");
                 vi.spyOn(adapter, "removeListener").mockRejectedValueOnce(error);
                 const enhanced = withPlugin(adapter, withEventBusLogging(log));

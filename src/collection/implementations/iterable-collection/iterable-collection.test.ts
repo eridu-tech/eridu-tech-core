@@ -253,7 +253,7 @@ describe("class: IterableCollection", { tags: ["Memory", "Implementations", "Col
         });
         test("Should not resolve default value when index is in range", () => {
             const collection = new IterableCollection([1, 2, 3]);
-            const defaultValueFn = vi.fn(() => 4);
+            const defaultValueFn = vi.fn<() => number>(() => 4);
             expect(collection.getOr(2, defaultValueFn)).toBe(3);
             expect(defaultValueFn).not.toHaveBeenCalled();
         });

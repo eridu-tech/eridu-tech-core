@@ -26,7 +26,7 @@ export type SqliteKysleyProviderSettings = Omit<KyselyConfig, "dialect"> & {
  * IMPORT_PATH: `"eridu-tech/infra/sqlite-kysley-provider"`
  * @group Implementations
  */
-export type SqliteKysleyExports<TDatabase = any> = {
+export type SqliteKysleyExports<TDatabase = unknown> = {
     sqliteKysley: Kysely<TDatabase>;
 };
 
@@ -39,7 +39,7 @@ export type SqliteKysleyExports<TDatabase = any> = {
  * IMPORT_PATH: `"eridu-tech/infra/sqlite-kysley-provider"`
  * @group Implementations
  */
-export function sqliteKysleyProvider<TDatabase = any>(
+export function sqliteKysleyProvider<TDatabase = unknown>(
     settings: SqliteKysleyProviderSettings,
 ): ProviderFactory<SqliteKysleyExports<TDatabase>> {
     const { sqlite, dialectSettings, ...rest } = settings;

@@ -23,7 +23,7 @@ describe(
         });
 
         test("Should register and resolve a LogLayer log transport", async () => {
-            const raw = vi.fn();
+            const raw = vi.fn<(rawEntry: Parameters<LogLayer["raw"]>[0]) => void>();
             const log = { raw } as unknown as LogLayer;
             const logToken = container.registerValue({
                 label: "log",
