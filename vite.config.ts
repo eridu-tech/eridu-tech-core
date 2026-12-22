@@ -1,22 +1,8 @@
-import { defineConfig } from "vite-plus";
+﻿import { defineConfig } from "vite-plus";
 
 export default defineConfig({
     staged: {
         "*": "sh .vite-hooks/auto-fix-staged.sh",
-    },
-    pack: {
-        entry: ["src/**/*.ts", "!src/**/*.test.ts"],
-        root: "src",
-        outDir: "dist",
-        tsconfig: "./tsconfig.build.json",
-        unbundle: true,
-        dts: true,
-        format: ["esm", "cjs"],
-        fixedExtension: false,
-        sourcemap: true,
-        deps: {
-            neverBundle: true,
-        },
     },
     fmt: {
         tabWidth: 4,
@@ -27,8 +13,10 @@ export default defineConfig({
             "**/package-lock.json",
             "**/CHANGELOG.md",
             "docs/**",
+            "packages/eridu-tech/docs/**",
             "website/.docusaurus/**",
             "website/.build/**",
+            "website/build/**",
             "!website/docs/**",
             "**/*.tsbuildinfo",
             ".code-quality-report/**",
@@ -48,16 +36,28 @@ export default defineConfig({
             builtin: true,
         },
         ignorePatterns: [
-            "node_modules/**",
-            "dist/**",
+            "**/node_modules/**",
+            "**/dist/**",
             "docs/**",
-            "website/**",
+            "packages/eridu-tech/docs/**",
+            "website/.docusaurus/**",
+            "website/build/**",
+            // Documentation snippets are illustrative and type-checked by the
+            // website's `tsc` project rather than linted as application code.
+            "website/docs/**",
             "*.tsbuildinfo",
             ".code-quality-report/**",
         ],
         overrides: [
             {
-                files: ["src/**/*.ts", "vite.config.ts", "vitest.shims.ts", "scripts/**/*.ts"],
+                files: [
+                    "packages/eridu-tech/src/**/*.ts",
+                    "packages/eridu-tech/vite.config.ts",
+                    "packages/eridu-tech/vitest.shims.ts",
+                    "packages/eridu-tech/scripts/**/*.ts",
+                    "vite.config.ts",
+                    "website/**/*.{ts,tsx,mts,cts}",
+                ],
                 rules: {
                     "constructor-super": "off",
                     "for-direction": "error",
@@ -239,7 +239,13 @@ export default defineConfig({
                 plugins: ["vitest"],
             },
             {
-                files: ["src/**/*.ts", "vite.config.ts", "vitest.shims.ts", "scripts/**/*.ts"],
+                files: [
+                    "packages/eridu-tech/src/**/*.ts",
+                    "packages/eridu-tech/vite.config.ts",
+                    "packages/eridu-tech/vitest.shims.ts",
+                    "packages/eridu-tech/scripts/**/*.ts",
+                    "vite.config.ts",
+                ],
                 rules: {
                     "object-shorthand": ["error", "always"],
                     "no-shadow": [
@@ -264,7 +270,7 @@ export default defineConfig({
                     "no-relative-import-paths/no-relative-import-paths": [
                         "error",
                         {
-                            rootDir: "src",
+                            rootDir: "packages/eridu-tech/src",
                             prefix: "@",
                         },
                     ],
@@ -318,6 +324,11 @@ export default defineConfig({
                     "*.config.js",
                     "*.config.cjs",
                     "*.config.mjs",
+                    "**/*.config.ts",
+                    "**/*.config.mts",
+                    "**/*.config.js",
+                    "**/*.config.cjs",
+                    "**/*.config.mjs",
                 ],
                 rules: {
                     "import/no-default-export": "off",
@@ -325,7 +336,10 @@ export default defineConfig({
                 plugins: ["import"],
             },
             {
-                files: ["src/**/*.test-suite.ts", "src/**/*.test.ts"],
+                files: [
+                    "packages/eridu-tech/src/**/*.test-suite.ts",
+                    "packages/eridu-tech/src/**/*.test.ts",
+                ],
                 rules: {
                     "vitest/expect-expect": "error",
                     "vitest/no-commented-out-tests": "error",
@@ -359,189 +373,5 @@ export default defineConfig({
             "unicorn/no-thenable": "off",
             "vite-plus/prefer-vite-plus-imports": "error",
         },
-    },
-    resolve: {
-        tsconfigPaths: true,
-    },
-    test: {
-        // Vitest v4 compatibility: preserve mock call history.
-        // Remove after tests no longer rely on calls from setup or earlier tests.
-        // https://viteplus.dev/guide/vitest-v5#remove-unneeded-compatibility-settings
-        // https://vitest.dev/guide/migration/#clearmocks-is-enabled-by-default
-        clearMocks: false,
-        tags: [
-            {
-                name: "Postgres",
-                description: "All Postgres tests",
-            },
-            {
-                name: "Mongodb",
-                description: "All Mongodb tests",
-            },
-            {
-                name: "Redis",
-                description: "All Redis tests",
-            },
-            {
-                name: "Memory",
-                description: "All Memory tests",
-            },
-            {
-                name: "FS",
-                description: "All file system tests",
-            },
-            {
-                name: "FTP",
-                description: "All FTP tests",
-            },
-            {
-                name: "SFTP",
-                description: "All SFTP tests",
-            },
-            {
-                name: "WebDAV",
-                description: "All SFTP tests",
-            },
-            {
-                name: "S3",
-                description: "All S3 tests",
-            },
-            {
-                name: "Contracts",
-                description: "All contract tests",
-            },
-            {
-                name: "Adapters",
-                description: "All adapter tests",
-            },
-            {
-                name: "Derivables",
-                description: "All derivable tests",
-            },
-            {
-                name: "Middlewares",
-                description: "All middleware tests",
-            },
-            {
-                name: "Plugins",
-                description: "All plugin tests",
-            },
-            {
-                name: "Implementations",
-                description: "All implementation tests",
-            },
-            {
-                name: "Utilities",
-                description: "All utility tests",
-            },
-            {
-                name: "BackoffPolicies",
-                description: "All backoff-policies tests",
-            },
-            {
-                name: "Cache",
-                description: "All cache tests",
-            },
-            {
-                name: "CircuitBreaker",
-                description: "All circuit-breaker tests",
-            },
-            {
-                name: "Codec",
-                description: "All codec tests",
-            },
-            {
-                name: "Collection",
-                description: "All collection tests",
-            },
-            {
-                name: "ConfigAccessor",
-                description: "All config-accessor tests",
-            },
-            {
-                name: "Di",
-                description: "All di tests",
-            },
-            {
-                name: "EnvAccessor",
-                description: "All env-accessor tests",
-            },
-            {
-                name: "EventBus",
-                description: "All event-bus tests",
-            },
-            {
-                name: "ExecutionContext",
-                description: "All execution-context tests",
-            },
-            {
-                name: "FileSize",
-                description: "All file-size tests",
-            },
-            {
-                name: "FileStorage",
-                description: "All file-storage tests",
-            },
-            {
-                name: "GenericPool",
-                description: "All generic-pool tests",
-            },
-            {
-                name: "HttpRouter",
-                description: "All http-router tests",
-            },
-            {
-                name: "LazyFile",
-                description: "All lazy-file tests",
-            },
-            {
-                name: "Lock",
-                description: "All lock tests",
-            },
-            {
-                name: "Log",
-                description: "All log tests",
-            },
-            {
-                name: "Middleware",
-                description: "All middleware tests",
-            },
-            {
-                name: "RateLimiter",
-                description: "All rate-limiter tests",
-            },
-            {
-                name: "Resilience",
-                description: "All resilience tests",
-            },
-            {
-                name: "Secret",
-                description: "All secret tests",
-            },
-            {
-                name: "Semaphore",
-                description: "All semaphore tests",
-            },
-            {
-                name: "Serde",
-                description: "All serde tests",
-            },
-            {
-                name: "SharedLock",
-                description: "All shared-lock tests",
-            },
-            {
-                name: "TestUtilities",
-                description: "All test-utilities tests",
-            },
-            {
-                name: "TimeSpan",
-                description: "All time-span tests",
-            },
-            {
-                name: "TransactionContext",
-                description: "All transaction-context tests",
-            },
-        ],
     },
 });

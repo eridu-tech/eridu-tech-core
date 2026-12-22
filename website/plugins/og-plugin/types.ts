@@ -2,7 +2,7 @@ export interface DocusaurusMetadata {
     title?: string;
     description?: string;
     routePath: string;
-    frontMatter?: Record<string, any>;
+    frontMatter?: Record<string, unknown>;
     contentTitle?: string;
     category?: string;
     permalink?: string;
@@ -12,7 +12,7 @@ export interface DocusaurusMetadata {
     lastUpdatedAt?: number;
     lastUpdatedBy?: string;
     formattedLastUpdatedAt?: string;
-    [key: string]: any;
+    [key: string]: unknown;
 }
 
 export interface OgGeneratorParams {

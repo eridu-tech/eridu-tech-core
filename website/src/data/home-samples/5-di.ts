@@ -1,34 +1,32 @@
-import { LIFETIME } from "eridu-tech/di/contracts";
-import { TransactionContext } from "eridu-tech/transaction-context";
+import { diToken } from "eridu-tech/di/contracts";
 import { withPlugin } from "eridu-tech/middleware";
-import { container } from "./eridu/_module";
-import { UserController } from "./2-controller";
-import { UserService } from "./3-service";
-import { enhanceUserService } from "./4-aop";
-import { Kysely } from "kysely";
-import { Tables } from "./tables";
+import type { Kysely } from "kysely";
+import type { ITransactionConnection } from "eridu-tech/transaction-context/contracts";
+import { container } from "./eridu/container.js";
+import { UserController } from "./2-controller.js";
+import { UserService } from "./3-service.js";
+import { enhanceUserService } from "./4-aop.js";
+import type { Tables } from "./tables.js";
 
-container.registerFactory({
-    token: UserService,
+const transactionConnection =
+    diToken<ITransactionConnection<Kysely<Tables>>>("transactionConnection");
+
+export const userServiceToken = container.registerFactory({
+    label: "UserService",
     factory: (deps) => {
-        return withPlugin(
-            new UserService(deps.transactionConnection as TransactionContext<Kysely<Tables>>),
-            enhanceUserService,
-        );
+        return withPlugin(new UserService(deps.transactionConnection), enhanceUserService);
     },
     deps: {
-        transactionConnection: TransactionContext,
+        transactionConnection,
     },
-    lifetime: LIFETIME.SINGLETON,
 });
 
-container.registerFactory({
-    token: UserController,
+export const userControllerToken = container.registerFactory({
+    label: "UserController",
     factory: (deps) => {
         return new UserController(deps.userService);
     },
     deps: {
-        userService: UserService,
+        userService: userServiceToken,
     },
-    lifetime: LIFETIME.SINGLETON,
 });

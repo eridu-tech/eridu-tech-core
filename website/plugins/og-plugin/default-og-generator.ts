@@ -75,9 +75,9 @@ const descStyle = {
 
 export async function defaultOgGenerator(params: OgGeneratorParams): Promise<Buffer> {
     const { metadata } = params;
-    const routePath = metadata?.routePath || "/";
-    const title = cleanTitle(metadata?.title || metadata?.contentTitle || "Eridu Tech");
-    const description = decodeHtmlEntities(metadata?.description || "")
+    const routePath = metadata.routePath || "/";
+    const title = cleanTitle(metadata.title || metadata.contentTitle || "Eridu Tech");
+    const description = decodeHtmlEntities(metadata.description || "")
         .replace(/\s+/g, " ")
         .trim();
     const section = getSectionLabel(routePath);

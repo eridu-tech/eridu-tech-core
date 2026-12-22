@@ -1,6 +1,6 @@
-import { ITransactionConnection } from "eridu-tech/transaction-context/contracts";
-import { Kysely } from "kysely";
-import { Tables, User } from "./tables";
+import type { ITransactionConnection } from "eridu-tech/transaction-context/contracts";
+import type { Kysely } from "kysely";
+import type { Tables, User } from "./tables.js";
 
 export class UserService {
     constructor(private readonly kysely: ITransactionConnection<Kysely<Tables>>) {}

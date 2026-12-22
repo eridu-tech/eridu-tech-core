@@ -47,7 +47,7 @@ type FontSpec = {
 let cachedFonts: FontSpec[] | null = null;
 
 function toArrayBuffer(buf: Buffer): ArrayBuffer {
-    return buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength);
+    return buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength) as ArrayBuffer;
 }
 
 function findAssetRoot(): string {

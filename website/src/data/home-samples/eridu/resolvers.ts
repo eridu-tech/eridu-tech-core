@@ -1,5 +1,15 @@
-import { cacheResolverDiFactory } from "eridu-tech/cache/di";
-import { CacheResolver } from "eridu-tech/cache";
-import { container } from "./container";
+import { cacheResolverProvider } from "eridu-tech/cache";
+import { NoOpCacheAdapter } from "eridu-tech/cache/no-op-cache-adapter";
+import { container } from "./container.js";
 
-export const cache = cacheResolverDiFactory(container, CacheResolver);
+const cacheAdapter = container.registerValue({
+    label: "cacheAdapter",
+    value: new NoOpCacheAdapter(),
+});
+
+export const { cacheResolver: cacheResolverToken } = container.registerProvider(
+    cacheResolverProvider({
+        adapters: { default: cacheAdapter },
+        defaultAdapter: "default",
+    }),
+);

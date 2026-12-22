@@ -95,4 +95,4 @@ jobs:
             - name: Testing
               env:
                   TAGS_FILTER: ${{ matrix.tag }}
-              run: vp test --tags-filter="$TAGS_FILTER"
+              run: vp -C packages/eridu-tech test --tags-filter="$TAGS_FILTER"

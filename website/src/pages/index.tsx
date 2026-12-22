@@ -34,7 +34,9 @@ function InstallCommand() {
     const copy = useCallback(() => {
         void navigator.clipboard.writeText(INSTALL_CMD).then(() => {
             setCopied(true);
-            setTimeout(() => setCopied(false), 2000);
+            setTimeout(() => {
+                setCopied(false);
+            }, 2000);
         });
     }, []);
     return (
@@ -337,7 +339,9 @@ function FrameworkComparison() {
                             <button
                                 key={comp.name}
                                 className={`daiso-segmented-option${i === activeIndex ? " daiso-segmented-option--active" : ""}`}
-                                onClick={() => setActiveIndex(i)}
+                                onClick={() => {
+                                    setActiveIndex(i);
+                                }}
                             >
                                 {comp.name}
                             </button>
@@ -443,7 +447,9 @@ function CodeTabsSection() {
                                 role="tab"
                                 aria-selected={i === activeIndex}
                                 className={`daiso-code-tabs-tab${i === activeIndex ? " daiso-code-tabs-tab--active" : ""}`}
-                                onClick={() => setActiveIndex(i)}
+                                onClick={() => {
+                                    setActiveIndex(i);
+                                }}
                             >
                                 {item.label}
                             </button>

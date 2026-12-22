@@ -204,7 +204,7 @@ export default function previewImageGeneratorPlugin(
                 }
             }
 
-            console.log(`✅ Generated ${props.routesPaths.length} preview images`);
+            console.log(`✅ Generated ${String(props.routesPaths.length)} preview images`);
         },
     };
 }

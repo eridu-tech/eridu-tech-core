@@ -1,6 +1,8 @@
 import { withCacheFactory, withInvalidationFactory } from "eridu-tech/cache/middlewares";
-import { withTransactionFactory } from "eridu-tech/transaction-context/middlewares";
-import { cache } from "./resolvers";
+import { container } from "./container.js";
+import { cacheResolverToken } from "./resolvers.js";
+
+const cache = container.resolveOrFail(cacheResolverToken);
 
 export const withCache = withCacheFactory(cache);
 export const withInvalidation = withInvalidationFactory(cache);
