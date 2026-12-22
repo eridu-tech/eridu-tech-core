@@ -10,7 +10,7 @@ describe("function: delay", { tags: ["Utilities"] }, () => {
 
     test("Should resolve after the given time", async () => {
         vi.useFakeTimers();
-        const onResolve = vi.fn();
+        const onResolve = vi.fn<() => void>();
 
         const promise = delay(TimeSpan.fromMilliseconds(100)).then(onResolve);
 
@@ -23,7 +23,7 @@ describe("function: delay", { tags: ["Utilities"] }, () => {
     });
     test("Should resolve without a signal", async () => {
         vi.useFakeTimers();
-        const onResolve = vi.fn();
+        const onResolve = vi.fn<() => void>();
 
         const promise = delay(TimeSpan.fromMilliseconds(5)).then(onResolve);
 
@@ -63,7 +63,7 @@ describe("function: delay", { tags: ["Utilities"] }, () => {
     test("Should not resolve after the signal is aborted", async () => {
         vi.useFakeTimers();
         const controller = new AbortController();
-        const onResolve = vi.fn();
+        const onResolve = vi.fn<() => void>();
 
         const promise = delay(TimeSpan.fromMilliseconds(1000), controller.signal).then(
             onResolve,

@@ -31,7 +31,7 @@ describe(
         describe("method: put", () => {
             test("Should apply jitter to TTL", async () => {
                 const spy = vi.spyOn(adapter, "put");
-                const mathRandom = vi.fn().mockReturnValue(0.3);
+                const mathRandom = vi.fn<() => number>().mockReturnValue(0.3);
 
                 const enhanced = withPlugin(
                     adapter,
@@ -54,7 +54,7 @@ describe(
             });
             test("Should not apply jitter when TTL is null", async () => {
                 const spy = vi.spyOn(adapter, "put");
-                const mathRandom = vi.fn().mockReturnValue(0.5);
+                const mathRandom = vi.fn<() => number>().mockReturnValue(0.5);
 
                 const enhanced = withPlugin(
                     adapter,
@@ -75,7 +75,7 @@ describe(
         describe("method: getOrPut", () => {
             test("Should apply jitter to TTL", async () => {
                 const spy = vi.spyOn(adapterWithGetOrAdd, "getOrPut");
-                const mathRandom = vi.fn().mockReturnValue(0.3);
+                const mathRandom = vi.fn<() => number>().mockReturnValue(0.3);
 
                 const enhanced = withPlugin(
                     adapterWithGetOrAdd,
@@ -96,7 +96,7 @@ describe(
             });
             test("Should not apply jitter when TTL is null", async () => {
                 const spy = vi.spyOn(adapterWithGetOrAdd, "getOrPut");
-                const mathRandom = vi.fn().mockReturnValue(0.5);
+                const mathRandom = vi.fn<() => number>().mockReturnValue(0.5);
 
                 const enhanced = withPlugin(
                     adapterWithGetOrAdd,

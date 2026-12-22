@@ -92,7 +92,7 @@ export class EventBus implements IEventBus {
 
     #createListenerWrapper<TEvent extends BaseEvent>(
         token: EventToken<TEvent>,
-        listener: EventListener<any>,
+        listener: EventListener<never>,
         eventType?: string,
     ): EventListenerFn<BaseEvent> {
         return async (event: BaseEvent) => {
@@ -105,7 +105,7 @@ export class EventBus implements IEventBus {
                         type: eventType,
                     };
                 }
-                await resolveInvocable(listener)(payload);
+                await resolveInvocable(listener as unknown as EventListener<BaseEvent>)(payload);
             } catch (error: unknown) {
                 this.#onUncaughtRejection(error);
             }
@@ -114,13 +114,13 @@ export class EventBus implements IEventBus {
 
     async #addListenerToToken<TEvent extends BaseEvent>(
         token: EventToken<TEvent>,
-        listener: EventListener<any>,
+        listener: EventListener<never>,
         eventType?: string,
     ): Promise<void> {
         const { eventName } = token;
         const resolvedListener = this.#store.getOrAdd<BaseEvent>(
             eventName,
-            listener as EventListener<BaseEvent>,
+            listener as unknown as EventListener<BaseEvent>,
             this.#createListenerWrapper(token, listener, eventType),
         );
         try {
@@ -133,7 +133,7 @@ export class EventBus implements IEventBus {
 
     async #addListenerMany<TEvents extends Events>(
         events: ToEventTokenDeps<TEvents>,
-        listener: EventListener<InferEvents<TEvents>>,
+        listener: EventListener<never>,
     ): Promise<void> {
         const entries = Object.entries(events as Record<string, EventToken>);
         for (const [eventType, token] of entries) {
@@ -151,7 +151,7 @@ export class EventBus implements IEventBus {
     ): Promise<void>;
     async addListener(
         events: EventToken | ToEventTokenDeps<Events>,
-        listener: EventListener<any>,
+        listener: EventListener<never>,
     ): Promise<void> {
         if (isEventToken(events)) {
             await this.#addListenerToToken(events, listener);
@@ -162,12 +162,12 @@ export class EventBus implements IEventBus {
 
     async #removeListenerFromToken<TEvent extends BaseEvent>(
         token: EventToken<TEvent>,
-        listener: EventListener<any>,
+        listener: EventListener<never>,
     ): Promise<void> {
         const { eventName } = token;
         const resolvedListener = this.#store.getAndRemove(
             eventName,
-            listener as EventListener<BaseEvent>,
+            listener as unknown as EventListener<BaseEvent>,
         );
         if (resolvedListener === null) {
             return;
@@ -175,14 +175,18 @@ export class EventBus implements IEventBus {
         try {
             await this.#adapter.removeListener(eventName, resolvedListener);
         } catch (error: unknown) {
-            this.#store.getOrAdd(eventName, listener, resolvedListener);
+            this.#store.getOrAdd(
+                eventName,
+                listener as unknown as EventListener<BaseEvent>,
+                resolvedListener,
+            );
             throw error;
         }
     }
 
     async #removeListenerMany<TEvents extends Events>(
         events: ToEventTokenDeps<TEvents>,
-        listener: EventListener<InferEvents<TEvents>>,
+        listener: EventListener<never>,
     ): Promise<void> {
         for (const token of Object.values(events as Record<string, EventToken>)) {
             await this.#removeListenerFromToken(token, listener);
@@ -199,7 +203,7 @@ export class EventBus implements IEventBus {
     ): Promise<void>;
     async removeListener(
         events: EventToken | ToEventTokenDeps<Events>,
-        listener: EventListener<any>,
+        listener: EventListener<never>,
     ): Promise<void> {
         if (isEventToken(events)) {
             await this.#removeListenerFromToken(events, listener);
@@ -257,7 +261,7 @@ export class EventBus implements IEventBus {
 
     async #subscribeOne<TEvent extends BaseEvent>(
         event: EventToken<TEvent>,
-        listener: EventListener<TEvent>,
+        listener: EventListener<never>,
     ): Promise<Unsubscribe> {
         await this.#addListenerToToken(event, listener);
         return async () => {
@@ -267,7 +271,7 @@ export class EventBus implements IEventBus {
 
     async #subscribeMany<TEvents extends Events>(
         events: ToEventTokenDeps<TEvents>,
-        listener: EventListener<InferEvents<TEvents>>,
+        listener: EventListener<never>,
     ): Promise<Unsubscribe> {
         const entries = Object.entries(events as Record<string, EventToken>);
         for (const [eventType, token] of entries) {
@@ -290,7 +294,7 @@ export class EventBus implements IEventBus {
     ): Promise<Unsubscribe>;
     async subscribe(
         events: EventToken | ToEventTokenDeps<Events>,
-        listener: EventListener<any>,
+        listener: EventListener<never>,
     ): Promise<Unsubscribe> {
         if (isEventToken(events)) {
             return this.#subscribeOne(events, listener);

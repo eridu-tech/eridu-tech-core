@@ -394,7 +394,7 @@ describe(
             });
             test("Should not resolve default value when index is in range", async () => {
                 const collection = new AsyncIterableCollection([1, 2, 3]);
-                const defaultValueFn = vi.fn(() => Promise.resolve(4));
+                const defaultValueFn = vi.fn<() => Promise<number>>(() => Promise.resolve(4));
                 expect(await collection.getOr(2, defaultValueFn)).toBe(3);
                 expect(defaultValueFn).not.toHaveBeenCalled();
             });

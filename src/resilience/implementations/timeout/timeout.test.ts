@@ -8,6 +8,8 @@ import { TimeSpan } from "@/time-span/implementations/_module-exports.js";
 import { delay } from "@/utilities/functions/delay.js";
 
 import type { ITimeSpan } from "@/time-span/contracts/_module-exports.js";
+import type { OnTimeoutData } from "@/resilience/implementations/timeout/timeout.js";
+import type { InvocableFn } from "@/utilities/_module-exports.js";
 
 describe("function: timeout", { tags: ["Memory", "Implementations", "Resilience"] }, () => {
     describe("basic timeout behavior", () => {
@@ -68,7 +70,7 @@ describe("function: timeout", { tags: ["Memory", "Implementations", "Resilience"
 
     describe("setting: onTimeout callback", () => {
         test("Should call onTimeout when timeout occurs", async () => {
-            const onTimeoutFn = vi.fn();
+            const onTimeoutFn = vi.fn<InvocableFn<[data: OnTimeoutData<[]>]>>();
             const fn = use(async (): Promise<string> => {
                 await delay(TimeSpan.fromMilliseconds(200));
                 return "late";
@@ -83,7 +85,7 @@ describe("function: timeout", { tags: ["Memory", "Implementations", "Resilience"
         });
 
         test("Should not call onTimeout when function succeeds before timeout", async () => {
-            const onTimeoutFn = vi.fn();
+            const onTimeoutFn = vi.fn<InvocableFn<[data: OnTimeoutData<[]>]>>();
             const fn = use(
                 (): Promise<string> => Promise.resolve("success"),
                 [
@@ -98,7 +100,8 @@ describe("function: timeout", { tags: ["Memory", "Implementations", "Resilience"
         });
 
         test("Should call onTimeout with correct waitTime and args", async () => {
-            const onTimeoutFn = vi.fn();
+            const onTimeoutFn =
+                vi.fn<InvocableFn<[data: OnTimeoutData<[_a: number, _b: string]>]>>();
             const fn = use(
                 async (_a: number, _b: string): Promise<string> => {
                     await delay(TimeSpan.fromMilliseconds(200));
@@ -122,9 +125,10 @@ describe("function: timeout", { tags: ["Memory", "Implementations", "Resilience"
                     }) as ITimeSpan,
                 }),
             );
-            // oxlint-disable-next-line @typescript-eslint/no-unsafe-assignment
             const callArg = onTimeoutFn.mock.calls[0]?.[0];
-            // oxlint-disable-next-line @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access
+            if (callArg === undefined) {
+                throw new Error("Expected onTimeoutFn to have been called");
+            }
             expect(callArg.waitTime.toMilliseconds()).toBe(50);
         });
 
@@ -144,7 +148,7 @@ describe("function: timeout", { tags: ["Memory", "Implementations", "Resilience"
         });
 
         test("Should not call onTimeout when function throws before timeout", async () => {
-            const onTimeoutFn = vi.fn();
+            const onTimeoutFn = vi.fn<InvocableFn<[data: OnTimeoutData<[]>]>>();
             const fn = use(
                 (): Promise<string> => Promise.reject(new Error("fail")),
                 [

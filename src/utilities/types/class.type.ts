@@ -9,8 +9,8 @@ import type { EmptyObj } from "@/utilities/types/empty-obj.type.js";
  * @internal
  */
 export type Class<
-    TParameters extends Array<any> = Array<any>,
-    TInstance = any,
+    TParameters extends Array<unknown> = Array<never>,
+    TInstance = unknown,
     TStaticMethods extends Record<string | number | symbol, AnyFunction> = EmptyObj,
 > = TStaticMethods & {
     new (...parameters: TParameters): TInstance;

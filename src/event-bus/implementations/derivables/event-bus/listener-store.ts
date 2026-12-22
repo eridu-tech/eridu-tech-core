@@ -10,9 +10,11 @@ import type { EventListener, EventListenerFn } from "@/event-bus/contracts/_modu
  * @internal
  */
 export class ListenerStore {
-    readonly #listenerMap: Map<string, Map<EventListener<any>, EventListenerFn<any>>>;
+    readonly #listenerMap: Map<string, Map<EventListener<never>, EventListenerFn<never>>>;
 
-    constructor(listenerMap = new Map<string, Map<EventListener<any>, EventListenerFn<any>>>()) {
+    constructor(
+        listenerMap = new Map<string, Map<EventListener<never>, EventListenerFn<never>>>(),
+    ) {
         this.#listenerMap = listenerMap;
     }
 
@@ -30,13 +32,14 @@ export class ListenerStore {
             this.#listenerMap.set(eventName, eventMap);
         }
 
-        let listenerFn_ = eventMap.get(listener);
+        const listenerKey = listener as unknown as EventListener<never>;
+        let listenerFn_ = eventMap.get(listenerKey);
         if (listenerFn_ === undefined) {
-            listenerFn_ = resolveInvocable(listenerWrapper);
-            eventMap.set(listener, listenerFn_);
+            listenerFn_ = resolveInvocable(listenerWrapper) as unknown as EventListenerFn<never>;
+            eventMap.set(listenerKey, listenerFn_);
         }
 
-        return listenerFn_;
+        return listenerFn_ as unknown as EventListenerFn<TInput>;
     }
 
     /**
@@ -52,16 +55,17 @@ export class ListenerStore {
             return null;
         }
 
-        const listenerFn = eventMap.get(listener);
+        const listenerKey = listener as unknown as EventListener<never>;
+        const listenerFn = eventMap.get(listenerKey);
         if (listenerFn === undefined) {
             return null;
         }
 
-        eventMap.delete(listener);
+        eventMap.delete(listenerKey);
         if (eventMap.size === 0) {
             this.#listenerMap.delete(eventName);
         }
 
-        return listenerFn;
+        return listenerFn as unknown as EventListenerFn<TInput>;
     }
 }

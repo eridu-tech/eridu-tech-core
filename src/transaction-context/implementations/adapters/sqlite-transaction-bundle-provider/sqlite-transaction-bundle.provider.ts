@@ -24,7 +24,7 @@ import type {
  * IMPORT_PATH: `"eridu-tech/transaction-context/sqlite-transaction-bundle-provider"`
  * @group Implementations
  */
-export type SqliteTransactionBundleProviderSettings<TDatabase = any> =
+export type SqliteTransactionBundleProviderSettings<TDatabase = unknown> =
     SqliteKysleyProviderSettings & Omit<KyselyTransactionProviderSettings<TDatabase>, "database">;
 
 /**
@@ -33,7 +33,7 @@ export type SqliteTransactionBundleProviderSettings<TDatabase = any> =
  * IMPORT_PATH: `"eridu-tech/transaction-context/sqlite-transaction-bundle-provider"`
  * @group Implementations
  */
-export type SqliteTransactionBundleExports<TDatabase = any> = SqliteKysleyExports<TDatabase> &
+export type SqliteTransactionBundleExports<TDatabase = unknown> = SqliteKysleyExports<TDatabase> &
     KyselyTransactionExports<TDatabase>;
 
 /**
@@ -46,7 +46,7 @@ export type SqliteTransactionBundleExports<TDatabase = any> = SqliteKysleyExport
  * IMPORT_PATH: `"eridu-tech/transaction-context/sqlite-transaction-bundle-provider"`
  * @group Implementations
  */
-export function sqliteTransactionBundleProvider<TDatabase = any>(
+export function sqliteTransactionBundleProvider<TDatabase = unknown>(
     settings: SqliteTransactionBundleProviderSettings<TDatabase>,
 ): ProviderFactory<SqliteTransactionBundleExports<TDatabase>> {
     return (container) => {

@@ -46,25 +46,22 @@ export class SuperJsonSerde implements IFlexibleSerde<string> {
     registerCustom<TCustomDeserialized, TCustomSerialized extends SerializedValueBase>(
         transformer: ISerdeTransformer<TCustomDeserialized, TCustomSerialized>,
     ): this {
-        // oxlint-disable-next-line @typescript-eslint/no-unsafe-assignment
-        const customTransformer = this.#superJson.customTransformerRegistry.findByName(
+        const customTransformer: unknown = this.#superJson.customTransformerRegistry.findByName(
             resolveOneOrMoreStr(transformer.name),
-        ) as any;
+        );
         const hasAlreadyCustomTransformer = customTransformer !== undefined;
         if (hasAlreadyCustomTransformer) {
             return this;
         }
-        this.#superJson.registerCustom<any, any>(
+        this.#superJson.registerCustom<TCustomDeserialized, TCustomSerialized>(
             {
-                isApplicable(value: any): value is any {
+                isApplicable(value: unknown): value is TCustomDeserialized {
                     return transformer.isApplicable(value);
                 },
                 serialize(deserializedValue) {
-                    // oxlint-disable-next-line @typescript-eslint/no-unsafe-argument
                     return transformer.serialize(deserializedValue);
                 },
                 deserialize(serializedValue) {
-                    // oxlint-disable-next-line @typescript-eslint/no-unsafe-argument
                     return transformer.deserialize(serializedValue);
                 },
             },

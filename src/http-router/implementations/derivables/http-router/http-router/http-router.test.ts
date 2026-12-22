@@ -199,7 +199,7 @@ describe(
                 ]);
             });
             test("Accept an invocable middleware object through the middlewares setting and run it before route matching", async () => {
-                const onInvoke = vi.fn();
+                const onInvoke = vi.fn<() => void>();
                 const objectMiddleware = {
                     invoke: async (
                         incoming: Request,
@@ -250,7 +250,7 @@ describe(
                 expect(seenPaths).toEqual(["/missing"]);
             });
             test("Short-circuit route resolution when constructor level middleware returns a response without calling next", async () => {
-                const onHandler = vi.fn();
+                const onHandler = vi.fn<() => void>();
                 const withMiddleware = new HttpRouter({
                     middlewares: () => Promise.resolve(new Response("blocked", { status: 403 })),
                     router: defaultHttpRouterAdapter(),
@@ -607,7 +607,7 @@ describe(
                 expect(await response.text()).toBe("modified");
             });
             test("Allow shared middleware to reject a request with an error response based on request headers without invoking the handler", async () => {
-                const onHandler = vi.fn();
+                const onHandler = vi.fn<() => void>();
                 router.use(async ({ req, next }) => {
                     if (req.headers()["authorization"] === undefined) {
                         return HttpRes.create().setStatus(401).setBody("Unauthorized");
@@ -802,7 +802,7 @@ describe(
                 expect(await response.text()).toBe("articles");
             });
             test("Do not invoke the GET handler and instead return a 404 response when the request uses an unsupported HTTP method", async () => {
-                const onHandler = vi.fn();
+                const onHandler = vi.fn<() => void>();
                 router.endpoint({
                     url: "/get-only",
                     method: ["GET"],

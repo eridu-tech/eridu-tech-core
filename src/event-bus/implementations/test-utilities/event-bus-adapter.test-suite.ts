@@ -59,7 +59,7 @@ export function eventBusAdapterTestSuite(settings: EventBusAdapterTestSuiteSetti
         });
         describe("method: addListener, removeListener, dispatch", () => {
             test("Should be null when listener added and event is not triggered", async () => {
-                const handlerFn = vi.fn((_event: BaseEvent) => {});
+                const handlerFn = vi.fn<(_event: BaseEvent) => void>((_event: BaseEvent) => {});
 
                 await adapter.addListener("event", handlerFn);
 
@@ -67,7 +67,7 @@ export function eventBusAdapterTestSuite(settings: EventBusAdapterTestSuiteSetti
                 expect(handlerFn).not.toHaveBeenCalled();
             });
             test("Should be TestEvent when listener added and event is triggered", async () => {
-                const handlerFn = vi.fn((_event: BaseEvent) => {});
+                const handlerFn = vi.fn<(_event: BaseEvent) => void>((_event: BaseEvent) => {});
                 await adapter.addListener("event", handlerFn);
 
                 const event = {
@@ -80,7 +80,7 @@ export function eventBusAdapterTestSuite(settings: EventBusAdapterTestSuiteSetti
                 expect(handlerFn).toHaveBeenCalledWith(event);
             });
             test("Should be null when listener removed and event is triggered", async () => {
-                const handlerFn = vi.fn((_event: BaseEvent) => {});
+                const handlerFn = vi.fn<(_event: BaseEvent) => void>((_event: BaseEvent) => {});
 
                 await adapter.addListener("event", handlerFn);
                 await adapter.removeListener("event", handlerFn);
@@ -94,8 +94,12 @@ export function eventBusAdapterTestSuite(settings: EventBusAdapterTestSuiteSetti
                 expect(handlerFn).not.toHaveBeenCalled();
             });
             test("Should call the remaining listener when one of multiple listeners is removed", async () => {
-                const firstHandlerFn = vi.fn((_event: BaseEvent) => {});
-                const secondHandlerFn = vi.fn((_event: BaseEvent) => {});
+                const firstHandlerFn = vi.fn<(_event: BaseEvent) => void>(
+                    (_event: BaseEvent) => {},
+                );
+                const secondHandlerFn = vi.fn<(_event: BaseEvent) => void>(
+                    (_event: BaseEvent) => {},
+                );
 
                 await adapter.addListener("event", firstHandlerFn);
                 await adapter.addListener("event", secondHandlerFn);
@@ -115,8 +119,12 @@ export function eventBusAdapterTestSuite(settings: EventBusAdapterTestSuiteSetti
 
         describe("multiple listeners:", () => {
             test("Should call both listeners once when two listeners are added for the same event", async () => {
-                const firstHandlerFn = vi.fn((_event: BaseEvent) => {});
-                const secondHandlerFn = vi.fn((_event: BaseEvent) => {});
+                const firstHandlerFn = vi.fn<(_event: BaseEvent) => void>(
+                    (_event: BaseEvent) => {},
+                );
+                const secondHandlerFn = vi.fn<(_event: BaseEvent) => void>(
+                    (_event: BaseEvent) => {},
+                );
                 const event = {
                     type: "event",
                 };
@@ -132,7 +140,7 @@ export function eventBusAdapterTestSuite(settings: EventBusAdapterTestSuiteSetti
                 expect(secondHandlerFn).toHaveBeenCalledWith(event);
             });
             test("Should invoke a listener once per addListener call when the same listener is added twice", async () => {
-                const handlerFn = vi.fn((_event: BaseEvent) => {});
+                const handlerFn = vi.fn<(_event: BaseEvent) => void>((_event: BaseEvent) => {});
                 const event = {
                     type: "event",
                 };
@@ -145,7 +153,7 @@ export function eventBusAdapterTestSuite(settings: EventBusAdapterTestSuiteSetti
                 expect(handlerFn).toHaveBeenCalledTimes(2);
             });
             test("Should keep a shared listener registered for another event when removed from one event", async () => {
-                const handlerFn = vi.fn((_event: BaseEvent) => {});
+                const handlerFn = vi.fn<(_event: BaseEvent) => void>((_event: BaseEvent) => {});
                 const eventB = {
                     type: "eventB",
                 };
@@ -160,8 +168,12 @@ export function eventBusAdapterTestSuite(settings: EventBusAdapterTestSuiteSetti
                 expect(handlerFn).toHaveBeenCalledWith(eventB);
             });
             test("Should call a listener again after it is removed and re-added", async () => {
-                const firstHandlerFn = vi.fn((_event: BaseEvent) => {});
-                const secondHandlerFn = vi.fn((_event: BaseEvent) => {});
+                const firstHandlerFn = vi.fn<(_event: BaseEvent) => void>(
+                    (_event: BaseEvent) => {},
+                );
+                const secondHandlerFn = vi.fn<(_event: BaseEvent) => void>(
+                    (_event: BaseEvent) => {},
+                );
                 const event = {
                     type: "event",
                 };
@@ -177,9 +189,15 @@ export function eventBusAdapterTestSuite(settings: EventBusAdapterTestSuiteSetti
                 expect(secondHandlerFn).toHaveBeenCalledTimes(1);
             });
             test("Should deliver events to a new listener after all previous listeners were removed", async () => {
-                const firstHandlerFn = vi.fn((_event: BaseEvent) => {});
-                const secondHandlerFn = vi.fn((_event: BaseEvent) => {});
-                const thirdHandlerFn = vi.fn((_event: BaseEvent) => {});
+                const firstHandlerFn = vi.fn<(_event: BaseEvent) => void>(
+                    (_event: BaseEvent) => {},
+                );
+                const secondHandlerFn = vi.fn<(_event: BaseEvent) => void>(
+                    (_event: BaseEvent) => {},
+                );
+                const thirdHandlerFn = vi.fn<(_event: BaseEvent) => void>(
+                    (_event: BaseEvent) => {},
+                );
                 const event = {
                     type: "event",
                 };
@@ -197,7 +215,7 @@ export function eventBusAdapterTestSuite(settings: EventBusAdapterTestSuiteSetti
                 expect(thirdHandlerFn).toHaveBeenCalledTimes(1);
             });
             test("Should not throw when the last listener is removed twice", async () => {
-                const handlerFn = vi.fn((_event: BaseEvent) => {});
+                const handlerFn = vi.fn<(_event: BaseEvent) => void>((_event: BaseEvent) => {});
 
                 await adapter.addListener("event", handlerFn);
                 await adapter.removeListener("event", handlerFn);
@@ -205,13 +223,13 @@ export function eventBusAdapterTestSuite(settings: EventBusAdapterTestSuiteSetti
                 await expect(adapter.removeListener("event", handlerFn)).resolves.toBeUndefined();
             });
             test("Should not throw when removing a listener that was never added", async () => {
-                const handlerFn = vi.fn((_event: BaseEvent) => {});
+                const handlerFn = vi.fn<(_event: BaseEvent) => void>((_event: BaseEvent) => {});
 
                 await expect(adapter.removeListener("event", handlerFn)).resolves.toBeUndefined();
             });
             test("Should call every listener when more than ten listeners are added for the same event", async () => {
                 const handlerFns = Array.from({ length: 11 }, () =>
-                    vi.fn((_event: BaseEvent) => {}),
+                    vi.fn<(_event: BaseEvent) => void>((_event: BaseEvent) => {}),
                 );
                 const event = {
                     type: "event",
@@ -232,7 +250,7 @@ export function eventBusAdapterTestSuite(settings: EventBusAdapterTestSuiteSetti
 
         describe("event isolation:", () => {
             test("Should not call a listener when a different event is dispatched", async () => {
-                const handlerFn = vi.fn((_event: BaseEvent) => {});
+                const handlerFn = vi.fn<(_event: BaseEvent) => void>((_event: BaseEvent) => {});
 
                 await adapter.addListener("eventA", handlerFn);
                 await adapter.dispatch("eventB", { type: "eventB" });
@@ -241,8 +259,12 @@ export function eventBusAdapterTestSuite(settings: EventBusAdapterTestSuiteSetti
                 expect(handlerFn).not.toHaveBeenCalled();
             });
             test("Should keep delivering another event after a listener is removed from one event", async () => {
-                const firstHandlerFn = vi.fn((_event: BaseEvent) => {});
-                const secondHandlerFn = vi.fn((_event: BaseEvent) => {});
+                const firstHandlerFn = vi.fn<(_event: BaseEvent) => void>(
+                    (_event: BaseEvent) => {},
+                );
+                const secondHandlerFn = vi.fn<(_event: BaseEvent) => void>(
+                    (_event: BaseEvent) => {},
+                );
                 const eventB = {
                     type: "eventB",
                 };
@@ -258,8 +280,12 @@ export function eventBusAdapterTestSuite(settings: EventBusAdapterTestSuiteSetti
                 expect(secondHandlerFn).toHaveBeenCalledWith(eventB);
             });
             test("Should deliver events for multiple event names on the same adapter", async () => {
-                const firstHandlerFn = vi.fn((_event: BaseEvent) => {});
-                const secondHandlerFn = vi.fn((_event: BaseEvent) => {});
+                const firstHandlerFn = vi.fn<(_event: BaseEvent) => void>(
+                    (_event: BaseEvent) => {},
+                );
+                const secondHandlerFn = vi.fn<(_event: BaseEvent) => void>(
+                    (_event: BaseEvent) => {},
+                );
                 const eventA = {
                     type: "eventA",
                 };
@@ -289,7 +315,7 @@ export function eventBusAdapterTestSuite(settings: EventBusAdapterTestSuiteSetti
                 ];
                 const handlers = eventNames.map((eventName) => ({
                     eventName,
-                    handlerFn: vi.fn((_event: BaseEvent) => {}),
+                    handlerFn: vi.fn<(_event: BaseEvent) => void>((_event: BaseEvent) => {}),
                 }));
 
                 for (const { eventName, handlerFn } of handlers) {
@@ -306,7 +332,7 @@ export function eventBusAdapterTestSuite(settings: EventBusAdapterTestSuiteSetti
                 }
             });
             test("Should support an empty event name", async () => {
-                const handlerFn = vi.fn((_event: BaseEvent) => {});
+                const handlerFn = vi.fn<(_event: BaseEvent) => void>((_event: BaseEvent) => {});
                 const event = {
                     type: "event",
                 };
@@ -319,7 +345,7 @@ export function eventBusAdapterTestSuite(settings: EventBusAdapterTestSuiteSetti
                 expect(handlerFn).toHaveBeenCalledWith(event);
             });
             test("Should treat event names case-sensitively", async () => {
-                const handlerFn = vi.fn((_event: BaseEvent) => {});
+                const handlerFn = vi.fn<(_event: BaseEvent) => void>((_event: BaseEvent) => {});
                 const event = {
                     type: "event",
                 };
@@ -337,7 +363,7 @@ export function eventBusAdapterTestSuite(settings: EventBusAdapterTestSuiteSetti
             });
             test("Should support event names longer than the Postgres channel name limit", async () => {
                 const eventName = `event-${"x".repeat(100)}`;
-                const handlerFn = vi.fn((_event: BaseEvent) => {});
+                const handlerFn = vi.fn<(_event: BaseEvent) => void>((_event: BaseEvent) => {});
                 const event = {
                     type: "event",
                 };
@@ -358,7 +384,7 @@ export function eventBusAdapterTestSuite(settings: EventBusAdapterTestSuiteSetti
             test.skipIf(excludeEventsBeforeListenerTests)(
                 "Should not deliver events dispatched before a listener is added",
                 async () => {
-                    const handlerFn = vi.fn((_event: BaseEvent) => {});
+                    const handlerFn = vi.fn<(_event: BaseEvent) => void>((_event: BaseEvent) => {});
 
                     await adapter.dispatch("event", { type: "event" });
                     await adapter.addListener("event", handlerFn);
@@ -370,11 +396,15 @@ export function eventBusAdapterTestSuite(settings: EventBusAdapterTestSuiteSetti
             test.skipIf(excludeEventsBeforeListenerTests)(
                 "Should not deliver events dispatched before a listener is added, even when listener already exists",
                 async () => {
-                    const handlerFn1 = vi.fn((_event: BaseEvent) => {});
+                    const handlerFn1 = vi.fn<(_event: BaseEvent) => void>(
+                        (_event: BaseEvent) => {},
+                    );
                     await adapter.dispatch("event", { type: "event" });
                     await adapter.addListener("event", handlerFn1);
 
-                    const handlerFn2 = vi.fn((_event: BaseEvent) => {});
+                    const handlerFn2 = vi.fn<(_event: BaseEvent) => void>(
+                        (_event: BaseEvent) => {},
+                    );
                     await adapter.dispatch("event", { type: "event" });
                     await adapter.addListener("event", handlerFn2);
 
@@ -383,7 +413,7 @@ export function eventBusAdapterTestSuite(settings: EventBusAdapterTestSuiteSetti
                 },
             );
             test("Should call a listener once for each dispatch", async () => {
-                const handlerFn = vi.fn((_event: BaseEvent) => {});
+                const handlerFn = vi.fn<(_event: BaseEvent) => void>((_event: BaseEvent) => {});
                 const event = {
                     type: "event",
                 };
@@ -396,7 +426,7 @@ export function eventBusAdapterTestSuite(settings: EventBusAdapterTestSuiteSetti
                 expect(handlerFn).toHaveBeenCalledTimes(2);
             });
             test("Should deliver sequential events in order", async () => {
-                const handlerFn = vi.fn((_event: BaseEvent) => {});
+                const handlerFn = vi.fn<(_event: BaseEvent) => void>((_event: BaseEvent) => {});
                 const events = [{ index: 0 }, { index: 1 }, { index: 2 }];
 
                 await adapter.addListener("event", handlerFn);
@@ -409,7 +439,7 @@ export function eventBusAdapterTestSuite(settings: EventBusAdapterTestSuiteSetti
                 expect(handlerFn.mock.calls.map(([event]) => event)).toEqual(events);
             });
             test("Should deliver all concurrently dispatched events", async () => {
-                const handlerFn = vi.fn((_event: BaseEvent) => {});
+                const handlerFn = vi.fn<(_event: BaseEvent) => void>((_event: BaseEvent) => {});
                 const events = Array.from({ length: 5 }, (_, index) => ({
                     index,
                 }));
@@ -424,7 +454,7 @@ export function eventBusAdapterTestSuite(settings: EventBusAdapterTestSuiteSetti
                 );
             });
             test("Should deliver events again after a listener is removed and re-added", async () => {
-                const handlerFn = vi.fn((_event: BaseEvent) => {});
+                const handlerFn = vi.fn<(_event: BaseEvent) => void>((_event: BaseEvent) => {});
                 const event = {
                     type: "event",
                 };

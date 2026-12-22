@@ -74,7 +74,7 @@ describe(
             resolver.init();
 
             const withBeforeCommit = withBeforeCommitFactory(resolver);
-            const fn = vi.fn((): Promise<void> => Promise.resolve());
+            const fn = vi.fn<() => Promise<void>>((): Promise<void> => Promise.resolve());
 
             await resolver.use("memory").run({
                 scope: async () => {

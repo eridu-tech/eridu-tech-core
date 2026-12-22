@@ -37,9 +37,10 @@ export default defineConfig({
     lint: {
         plugins: ["oxc", "typescript", "unicorn"],
         categories: {
-            correctness: "warn",
+            correctness: "error",
         },
         options: {
+            denyWarnings: true,
             typeAware: true,
             typeCheck: true,
         },
@@ -231,6 +232,7 @@ export default defineConfig({
                     "vitest/padding-around-describe-blocks": "off",
                     "vitest/padding-around-expect-groups": "off",
                     "vitest/padding-around-test-blocks": "off",
+                    "vitest/require-to-throw-message": "off",
                     "arrow-body-style": "off",
                     "prefer-arrow-callback": "off",
                 },
@@ -302,7 +304,7 @@ export default defineConfig({
                         },
                     ],
                     "typescript/strict-boolean-expressions": "error",
-                    "typescript/no-explicit-any": "off",
+                    "typescript/no-explicit-any": "error",
                     "typescript/explicit-module-boundary-types": "error",
                     "typescript/no-unnecessary-type-parameters": "off",
                 },
@@ -353,6 +355,8 @@ export default defineConfig({
             },
         ],
         rules: {
+            "typescript/require-array-sort-compare": "off",
+            "unicorn/no-thenable": "off",
             "vite-plus/prefer-vite-plus-imports": "error",
         },
     },

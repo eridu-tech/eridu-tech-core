@@ -6,7 +6,11 @@ import { enhanceFactory } from "@/middleware/implementations/enhance-factory/enh
 import { useFactory } from "@/middleware/implementations/use-factory/_module.js";
 import { withPluginFactory } from "@/middleware/implementations/with-plugin-factory/_module.js";
 
-import type { IEventBusAdapter } from "@/event-bus/contracts/_module-exports.js";
+import type {
+    IEventBusAdapter,
+    BaseEvent,
+    EventListenerFn,
+} from "@/event-bus/contracts/_module-exports.js";
 import type { PluginFn } from "@/middleware/contracts/_module-exports.js";
 
 describe(
@@ -27,7 +31,7 @@ describe(
 
             const enhancedAdapter = withPlugin(adapter, withListenerTracking(passthroughPlugin));
 
-            const listener = vi.fn();
+            const listener = vi.fn<EventListenerFn<BaseEvent>>();
             const payload = { value: 42 };
 
             await enhancedAdapter.addListener("test.event", listener);
@@ -43,7 +47,7 @@ describe(
 
             const enhancedAdapter = withPlugin(adapter, withListenerTracking(passthroughPlugin));
 
-            const listener = vi.fn();
+            const listener = vi.fn<EventListenerFn<BaseEvent>>();
 
             await enhancedAdapter.removeListener("ghost.event", listener);
 
@@ -55,8 +59,8 @@ describe(
 
             const enhancedAdapter = withPlugin(adapter, withListenerTracking(passthroughPlugin));
 
-            const listenerA = vi.fn();
-            const listenerB = vi.fn();
+            const listenerA = vi.fn<EventListenerFn<BaseEvent>>();
+            const listenerB = vi.fn<EventListenerFn<BaseEvent>>();
             const payload = { data: true };
 
             await enhancedAdapter.addListener("shared.event", listenerA);
@@ -77,7 +81,7 @@ describe(
 
             const enhancedAdapter = withPlugin(adapter, withListenerTracking(passthroughPlugin));
 
-            const listener = vi.fn();
+            const listener = vi.fn<EventListenerFn<BaseEvent>>();
 
             await enhancedAdapter.addListener("event.alpha", listener);
             await enhancedAdapter.addListener("event.beta", listener);
@@ -102,7 +106,7 @@ describe(
                 withListenerTracking(() => {}),
             ]);
 
-            const listener = vi.fn();
+            const listener = vi.fn<EventListenerFn<BaseEvent>>();
             const payload = { value: true };
 
             await enhancedAdapter.addListener("chain.event", listener);
@@ -119,8 +123,8 @@ describe(
                 withListenerTracking(() => {}),
             ]);
 
-            const listenerA = vi.fn();
-            const listenerB = vi.fn();
+            const listenerA = vi.fn<EventListenerFn<BaseEvent>>();
+            const listenerB = vi.fn<EventListenerFn<BaseEvent>>();
 
             await enhancedAdapter.addListener("multi.listener", listenerA);
             await enhancedAdapter.addListener("multi.listener", listenerB);
@@ -140,7 +144,7 @@ describe(
 
             const enhancedAdapter = withPlugin(adapter, withListenerTracking(passthroughPlugin));
 
-            const listener = vi.fn();
+            const listener = vi.fn<EventListenerFn<BaseEvent>>();
             const payload = { id: 1 };
 
             await enhancedAdapter.addListener("test.event", listener);

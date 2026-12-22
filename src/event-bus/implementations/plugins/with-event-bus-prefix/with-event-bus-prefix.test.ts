@@ -6,7 +6,11 @@ import { enhanceFactory } from "@/middleware/implementations/enhance-factory/enh
 import { useFactory } from "@/middleware/implementations/use-factory/_module.js";
 import { withPluginFactory } from "@/middleware/implementations/with-plugin-factory/_module.js";
 
-import type { IEventBusAdapter } from "@/event-bus/contracts/_module-exports.js";
+import type {
+    IEventBusAdapter,
+    BaseEvent,
+    EventListenerFn,
+} from "@/event-bus/contracts/_module-exports.js";
 
 describe(
     "function: withEventBusPrefix",
@@ -39,7 +43,7 @@ describe(
         describe("method: addListener", () => {
             test("Should prefix event name", async () => {
                 const spy = vi.spyOn(adapter, "addListener");
-                const listener = vi.fn();
+                const listener = vi.fn<EventListenerFn<BaseEvent>>();
 
                 const enhanced = withPlugin(adapter, withEventBusPrefix(prefix));
 
@@ -53,7 +57,7 @@ describe(
         describe("method: removeListener", () => {
             test("Should prefix event name", async () => {
                 const spy = vi.spyOn(adapter, "removeListener");
-                const listener = vi.fn();
+                const listener = vi.fn<EventListenerFn<BaseEvent>>();
 
                 const enhanced = withPlugin(adapter, withEventBusPrefix(prefix));
 

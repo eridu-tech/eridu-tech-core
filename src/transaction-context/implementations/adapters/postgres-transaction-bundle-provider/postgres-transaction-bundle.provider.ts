@@ -24,7 +24,7 @@ import type {
  * IMPORT_PATH: `"eridu-tech/transaction-context/postgres-transaction-bundle-provider"`
  * @group Implementations
  */
-export type PostgresTransactionBundleProviderSettings<TDatabase = any> =
+export type PostgresTransactionBundleProviderSettings<TDatabase = unknown> =
     PostgresKysleyProviderSettings & Omit<KyselyTransactionProviderSettings<TDatabase>, "database">;
 
 /**
@@ -33,8 +33,8 @@ export type PostgresTransactionBundleProviderSettings<TDatabase = any> =
  * IMPORT_PATH: `"eridu-tech/transaction-context/postgres-transaction-bundle-provider"`
  * @group Implementations
  */
-export type PostgresTransactionBundleExports<TDatabase = any> = PostgresKysleyExports<TDatabase> &
-    KyselyTransactionExports<TDatabase>;
+export type PostgresTransactionBundleExports<TDatabase = unknown> =
+    PostgresKysleyExports<TDatabase> & KyselyTransactionExports<TDatabase>;
 
 /**
  * Creates a provider factory that registers a PostgreSQL-backed Kysely client
@@ -46,7 +46,7 @@ export type PostgresTransactionBundleExports<TDatabase = any> = PostgresKysleyEx
  * IMPORT_PATH: `"eridu-tech/transaction-context/postgres-transaction-bundle-provider"`
  * @group Implementations
  */
-export function postgresTransactionBundleProvider<TDatabase = any>(
+export function postgresTransactionBundleProvider<TDatabase = unknown>(
     settings: PostgresTransactionBundleProviderSettings<TDatabase>,
 ): ProviderFactory<PostgresTransactionBundleExports<TDatabase>> {
     return (container) => {

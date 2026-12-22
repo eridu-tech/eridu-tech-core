@@ -24,23 +24,21 @@ export function enhanceFactory(use_: Use): Enhance {
         field: string | number | symbol,
         middlewares: OneOrMore<Middleware>,
     ): void {
-        const fn = instance[field] as InvocableFn<any, any>;
+        const fn = instance[field];
         if (typeof fn === "undefined") {
-            return fn;
+            return;
         }
         if (typeof fn !== "function") {
             throw new TypeError(`Cannot enhance ${String(field)} because it is not a function`);
         }
 
-        const enhancedFn = use_(fn.bind(instance), middlewares);
+        const enhancedFn = use_((fn as InvocableFn).bind(instance), middlewares);
         Object.defineProperty(enhancedFn, "name", {
-            // oxlint-disable-next-line @typescript-eslint/no-unsafe-member-access
-            value: (instance[field] as any).name,
+            value: fn.name,
             configurable: true,
         });
 
-        // oxlint-disable-next-line @typescript-eslint/no-unsafe-assignment
-        instance[field] = enhancedFn as any;
+        instance[field] = enhancedFn;
     }
 
     function enhance<TInstance, TField extends InferMethodNames<TInstance>>(

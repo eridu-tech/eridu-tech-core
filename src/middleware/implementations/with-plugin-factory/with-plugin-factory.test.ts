@@ -22,7 +22,7 @@ describe(
         });
 
         test("Should call underlying Enhance when applying plugin on a object literal method", () => {
-            const enhance = vi.fn() as Enhance;
+            const enhance = vi.fn<Enhance>() as Enhance;
             const withPlugin = withPluginFactory(enhance);
 
             const objectLiteral = {
@@ -30,7 +30,7 @@ describe(
                 methodB(_value: string): void {},
             };
 
-            const middlewareA = vi.fn<MiddlewareFn<[value: string], void>>();
+            const middlewareA = vi.fn<MiddlewareFn<[_value: string], void>>();
 
             const plugin: PluginFn<typeof objectLiteral> = ({
                 enhance: enhanceFn,
@@ -44,7 +44,7 @@ describe(
             expect(enhance).toHaveBeenCalledOnce();
         });
         test("Should call underlying Use when applying plugin on a object literal method", () => {
-            const use = vi.fn(useFactory()) as Use;
+            const use = vi.fn<Use>(useFactory()) as Use;
             const enhance = enhanceFactory(use);
             const withPlugin = withPluginFactory(enhance);
 
@@ -53,7 +53,7 @@ describe(
                 methodB(_value: string): void {},
             };
 
-            const middlewareA = vi.fn<MiddlewareFn<[value: string], void>>();
+            const middlewareA = vi.fn<MiddlewareFn<[_value: string], void>>();
 
             const plugin: PluginFn<typeof objectLiteral> = ({
                 enhance: enhanceFn,
@@ -79,7 +79,7 @@ describe(
                 methodB(_value: string): void {},
             };
 
-            const middlewareA = vi.fn<MiddlewareFn<[value: string], void>>();
+            const middlewareA = vi.fn<MiddlewareFn<[_value: string], void>>();
 
             const plugin: PluginFn<typeof objectLiteral> = ({
                 enhance: enhanceFn,
@@ -101,7 +101,7 @@ describe(
             });
         });
         test("Should call underlying Enhance when applying plugin on a class instance method", () => {
-            const enhance = vi.fn() as Enhance;
+            const enhance = vi.fn<Enhance>() as Enhance;
             const withPlugin = withPluginFactory(enhance);
 
             class Test {
@@ -110,7 +110,7 @@ describe(
             }
             const instance = new Test();
 
-            const middlewareA = vi.fn<MiddlewareFn<[value: string], void>>();
+            const middlewareA = vi.fn<MiddlewareFn<[_value: string], void>>();
 
             const plugin: PluginFn<Test> = ({
                 enhance: enhanceFn,
@@ -124,7 +124,7 @@ describe(
             expect(enhance).toHaveBeenCalledOnce();
         });
         test("Should call underlying Use when applying plugin on a class instance method", () => {
-            const use = vi.fn(useFactory()) as Use;
+            const use = vi.fn<Use>(useFactory()) as Use;
             const enhance = enhanceFactory(use);
             const withPlugin = withPluginFactory(enhance);
 
@@ -134,7 +134,7 @@ describe(
             }
             const instance = new Test();
 
-            const middlewareA = vi.fn<MiddlewareFn<[value: string], void>>();
+            const middlewareA = vi.fn<MiddlewareFn<[_value: string], void>>();
 
             const plugin: PluginFn<Test> = ({
                 enhance: enhanceFn,
@@ -162,7 +162,7 @@ describe(
             const instance = new Test();
             const methodName = instance.methodA.name;
 
-            const middlewareA = vi.fn<MiddlewareFn<[value: string], void>>();
+            const middlewareA = vi.fn<MiddlewareFn<[_value: string], void>>();
 
             const plugin: PluginFn<Test> = ({
                 enhance: enhanceFn,
@@ -289,7 +289,7 @@ describe(
             expect(copiedInstance.getGreeting()).toBe(instance.getGreeting());
         });
         test("Should call plugins in reverse order when provided as an array", () => {
-            const enhance = vi.fn() as Enhance;
+            const enhance = vi.fn<Enhance>() as Enhance;
             const withPlugin = withPluginFactory(enhance);
 
             const obj = {
@@ -703,7 +703,7 @@ describe(
             expect(middlewareA).toHaveBeenCalledTimes(2);
         });
         test("Should defer running plugins and apply them in reverse order when the curried form receives an array", () => {
-            const enhance = vi.fn() as Enhance;
+            const enhance = vi.fn<Enhance>() as Enhance;
             const withPlugin = withPluginFactory(enhance);
 
             const obj = {

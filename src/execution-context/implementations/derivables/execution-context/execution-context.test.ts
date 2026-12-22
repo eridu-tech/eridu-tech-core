@@ -932,7 +932,7 @@ describe(
 
             test("Should evaluate condition lazily", () => {
                 const token = contextToken<number>("counter");
-                const condition = vi.fn((): boolean => true);
+                const condition = vi.fn<() => boolean>((): boolean => true);
 
                 const result = context.run(() => {
                     context.when(condition, (ctx) => {
@@ -1933,7 +1933,7 @@ describe(
 
             test("Should only call lazy default when needed", () => {
                 const token = contextToken<string>("key");
-                const lazyDefault = vi.fn((): string => "lazy");
+                const lazyDefault = vi.fn<() => string>((): string => "lazy");
 
                 const result = context.run(() => {
                     context.put(token, "value");
@@ -2027,7 +2027,7 @@ describe(
             });
 
             test("Should support lazy conditions", () => {
-                const condition = vi.fn((): boolean => true);
+                const condition = vi.fn<() => boolean>((): boolean => true);
 
                 context.run(() => {
                     context.when(condition, (ctx) => ctx);
@@ -2995,7 +2995,7 @@ describe(
             describe("method: when", () => {
                 test("With true condition is no-op when not in run context", () => {
                     const token = contextToken<number>("counter");
-                    const invocable = vi.fn(() => context);
+                    const invocable = vi.fn<() => ExecutionContext>(() => context);
 
                     context.when(true, invocable);
 
@@ -3006,7 +3006,7 @@ describe(
 
                 test("With false condition is no-op when not in run context", () => {
                     const token = contextToken<number>("counter");
-                    const invocable = vi.fn(() => context);
+                    const invocable = vi.fn<() => ExecutionContext>(() => context);
 
                     context.when(false, invocable);
 

@@ -17,6 +17,10 @@ import { KyselyTransactionAdapter } from "@/transaction-context/implementations/
 import { TransactionContext } from "@/transaction-context/implementations/derivables/_module-exports.js";
 
 import type { ITransactionData } from "@/transaction-context/implementations/derivables/_module-exports.js";
+import type {
+    BaseEvent,
+    EventListenerFn,
+} from "@/event-bus/contracts/event-bus-adapter.contract.js";
 
 describe(
     "class: MemoryEventBusAdapter",
@@ -60,7 +64,7 @@ describe(
             });
 
             test("Should support an empty event name", async () => {
-                const listenerFn = vi.fn();
+                const listenerFn = vi.fn<EventListenerFn<BaseEvent>>();
 
                 await prefixlessAdapter.addListener("", listenerFn);
                 await prefixlessAdapter.dispatch("", { type: "event" });
@@ -80,7 +84,7 @@ describe(
             });
 
             test("Should not call listeners when events are dispatched after deInit", async () => {
-                const listenerFn = vi.fn();
+                const listenerFn = vi.fn<EventListenerFn<BaseEvent>>();
                 await adapter.addListener("event", listenerFn);
 
                 adapter.deInit();
@@ -92,13 +96,13 @@ describe(
 
         describe("Transaction tests:", () => {
             let database: InstanceType<typeof Sqlite>;
-            let transactionContext: TransactionContext<Kysely<any>, Kysely<any>>;
+            let transactionContext: TransactionContext<Kysely<unknown>, Kysely<unknown>>;
             let trxAwareAdapter: MemoryEventBusAdapter;
 
             beforeEach(() => {
                 database = new Sqlite(":memory:");
                 transactionContext = new TransactionContext({
-                    token: contextToken<ITransactionData<Kysely<any>>>("kysely"),
+                    token: contextToken<ITransactionData<Kysely<unknown>>>("kysely"),
                     adapter: new KyselyTransactionAdapter({
                         database: new Kysely({
                             dialect: new SqliteDialect({
@@ -120,7 +124,7 @@ describe(
             });
 
             test("Should not dispatch when the transaction fails", async () => {
-                const listenerFn = vi.fn();
+                const listenerFn = vi.fn<EventListenerFn<BaseEvent>>();
                 await trxAwareAdapter.addListener("eventA", listenerFn);
 
                 try {
@@ -140,7 +144,7 @@ describe(
             });
 
             test("Should dispatch only after the transaction commits", async () => {
-                const listenerFn = vi.fn();
+                const listenerFn = vi.fn<EventListenerFn<BaseEvent>>();
                 await trxAwareAdapter.addListener("eventA", listenerFn);
 
                 const callsInsideScope: Array<number> = [];
@@ -158,7 +162,7 @@ describe(
             });
 
             test("Should dispatch immediately when there is no active transaction", async () => {
-                const listenerFn = vi.fn();
+                const listenerFn = vi.fn<EventListenerFn<BaseEvent>>();
                 await trxAwareAdapter.addListener("eventA", listenerFn);
 
                 await trxAwareAdapter.dispatch("eventA", { data: "A" });

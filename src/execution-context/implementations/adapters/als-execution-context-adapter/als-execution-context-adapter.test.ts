@@ -1,6 +1,7 @@
 import { describe, test, expect, vi } from "vite-plus/test";
 
 import { AlsExecutionContextAdapter } from "@/execution-context/implementations/adapters/als-execution-context-adapter/als-execution-context-adapter.js";
+import type { InvocableFn } from "@/utilities/_module-exports.js";
 
 describe(
     "class: AlsExecutionContextAdapter",
@@ -31,7 +32,7 @@ describe(
         describe("method: run", () => {
             test("Should execute the provided function", () => {
                 const adapter = new AlsExecutionContextAdapter<string>();
-                const fn = vi.fn();
+                const fn = vi.fn<InvocableFn<[], void>>();
 
                 adapter.run("context", fn);
 

@@ -252,7 +252,7 @@ describe("class: BlobContent", { tags: ["Memory", "Implementations", "LazyFile"]
         });
 
         test("Should not read the source stream until the slice is consumed", async () => {
-            const onRead = vi.fn();
+            const onRead = vi.fn<() => void>();
             const source: LazyFileContent = {
                 byteLength: 11,
                 stream: {

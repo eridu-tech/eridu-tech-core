@@ -49,8 +49,8 @@ export type TestReqBody =
  *
  * @internal
  */
-export function buildTestBody(finalHeaders: Headers, body: TestReqBody | undefined): any {
-    let finalBody: any;
+export function buildTestBody(finalHeaders: Headers, body: TestReqBody | undefined): unknown {
+    let finalBody: unknown;
     if (body?.type === "application/json") {
         return buildJsonTestBody(finalHeaders, body);
     }
@@ -61,8 +61,7 @@ export function buildTestBody(finalHeaders: Headers, body: TestReqBody | undefin
         return buildMultipartFormDataTestBody(finalHeaders, body);
     }
     if (body?.type === "custom") {
-        // oxlint-disable-next-line @typescript-eslint/no-unsafe-assignment
-        finalBody = body.data as any;
+        finalBody = body.data;
     }
 
     return finalBody;

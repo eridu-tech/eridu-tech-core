@@ -26,7 +26,7 @@ export type PostgresKysleyProviderSettings = Omit<KyselyConfig, "dialect"> & {
  * IMPORT_PATH: `"eridu-tech/infra/postgres-kysley-provider"`
  * @group Implementations
  */
-export type PostgresKysleyExports<TDatabase = any> = {
+export type PostgresKysleyExports<TDatabase = unknown> = {
     postgresKysley: Kysely<TDatabase>;
 };
 
@@ -39,7 +39,7 @@ export type PostgresKysleyExports<TDatabase = any> = {
  * IMPORT_PATH: `"eridu-tech/infra/postgres-kysley-provider"`
  * @group Implementations
  */
-export function postgresKysleyProvider<TDatabase = any>(
+export function postgresKysleyProvider<TDatabase = unknown>(
     settings: PostgresKysleyProviderSettings,
 ): ProviderFactory<PostgresKysleyExports<TDatabase>> {
     const { postgres, dialectSettings, ...rest } = settings;

@@ -92,7 +92,7 @@ describe("file: error-policy.ts", { tags: ["Utilities"] }, () => {
                         code: z.literal("e20"),
                         message: z.string(),
                     }),
-                    new Error() as any,
+                    new Error(),
                 ),
             ).toBe(false);
         });

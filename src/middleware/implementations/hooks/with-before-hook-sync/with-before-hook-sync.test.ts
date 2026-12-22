@@ -2,6 +2,7 @@ import { describe, expect, test, vi } from "vite-plus/test";
 
 import { use } from "@/middleware/implementations/_module-exports.js";
 import { withBeforeHookSync } from "@/middleware/implementations/hooks/with-before-hook-sync/with-before-hook-sync.js";
+import type { InvocableFn } from "@/utilities/_module-exports.js";
 
 describe(
     "function: withBeforeHookSync",
@@ -24,7 +25,8 @@ describe(
         });
 
         test("Should pass the original arguments to the hook", () => {
-            const hook = vi.fn();
+            const hook =
+                vi.fn<InvocableFn<[args: NoInfer<[string]>], NoInfer<[string]> | undefined>>();
             const fn = use(
                 (name: string): string => name,
                 withBeforeHookSync<[string], string>(hook),
@@ -34,7 +36,9 @@ describe(
         });
 
         test("Should replace the arguments passed to the wrapped function", () => {
-            const wrappedFn = vi.fn((name: string): string => `Hello ${name}`);
+            const wrappedFn = vi.fn<(name: string) => string>(
+                (name: string): string => `Hello ${name}`,
+            );
             const fn = use(
                 wrappedFn,
                 withBeforeHookSync<[string], string>(([name]: [string]): [string] => [name.trim()]),
@@ -44,8 +48,9 @@ describe(
         });
 
         test("Should keep the original arguments when the hook returns nothing", () => {
-            const wrappedFn = vi.fn((name: string): string => name);
-            const hook = vi.fn();
+            const wrappedFn = vi.fn<(name: string) => string>((name: string): string => name);
+            const hook =
+                vi.fn<InvocableFn<[args: NoInfer<[string]>], NoInfer<[string]> | undefined>>();
             const fn = use(wrappedFn, withBeforeHookSync<[string], string>(hook));
             expect(fn("world")).toBe("world");
             expect(wrappedFn).toHaveBeenCalledExactlyOnceWith("world");
@@ -63,7 +68,9 @@ describe(
         });
 
         test("Should accept an invocable object as hook", () => {
-            const invoke = vi.fn(([name]: [string]): [string] => [name.trim()]);
+            const invoke = vi.fn<([name]: [string]) => [string]>(([name]: [string]): [string] => [
+                name.trim(),
+            ]);
             const fn = use(
                 (name: string): string => `Hello ${name}`,
                 withBeforeHookSync<[string], string>({ invoke }),
@@ -73,7 +80,7 @@ describe(
         });
 
         test("Should not call the wrapped function when the hook throws", () => {
-            const wrappedFn = vi.fn((name: string): string => name);
+            const wrappedFn = vi.fn<(name: string) => string>((name: string): string => name);
             const fn = use(
                 wrappedFn,
                 withBeforeHookSync<[string], string>(() => {
@@ -103,7 +110,9 @@ describe(
         });
 
         test("Should replace every argument of a multi argument tuple", () => {
-            const wrappedFn = vi.fn((a: number, b: number): number => a - b);
+            const wrappedFn = vi.fn<(a: number, b: number) => number>(
+                (a: number, b: number): number => a - b,
+            );
             const fn = use(
                 wrappedFn,
                 withBeforeHookSync<[number, number], number>(
@@ -115,23 +124,25 @@ describe(
         });
 
         test("Should support an empty argument tuple", () => {
-            const wrappedFn = vi.fn((): string => "ok");
-            const hook = vi.fn();
+            const wrappedFn = vi.fn<() => string>((): string => "ok");
+            const hook = vi.fn<InvocableFn<[args: NoInfer<[]>], NoInfer<[]> | undefined>>();
             const fn = use(wrappedFn, withBeforeHookSync<[], string>(hook));
             expect(fn()).toBe("ok");
             expect(hook).toHaveBeenCalledExactlyOnceWith([]);
         });
 
         test("Should keep the original arguments when the hook returns null", () => {
-            const wrappedFn = vi.fn((name: string): string => name);
-            const hook = vi.fn().mockReturnValue(null);
+            const wrappedFn = vi.fn<(name: string) => string>((name: string): string => name);
+            const hook = vi
+                .fn<InvocableFn<[args: NoInfer<[string]>], NoInfer<[string]> | undefined>>()
+                .mockReturnValue(null as unknown as undefined);
             const fn = use(wrappedFn, withBeforeHookSync<[string], string>(hook));
             expect(fn("world")).toBe("world");
             expect(wrappedFn).toHaveBeenCalledExactlyOnceWith("world");
         });
 
         test("Should use a falsy hook returned tuple", () => {
-            const wrappedFn = vi.fn((name: string): string => name);
+            const wrappedFn = vi.fn<(name: string) => string>((name: string): string => name);
             const fn = use(
                 wrappedFn,
                 withBeforeHookSync<[string], string>((): [string] => [""]),
@@ -141,7 +152,8 @@ describe(
         });
 
         test("Should call the hook on every invocation", () => {
-            const hook = vi.fn();
+            const hook =
+                vi.fn<InvocableFn<[args: NoInfer<[string]>], NoInfer<[string]> | undefined>>();
             const fn = use(
                 (name: string): string => name,
                 withBeforeHookSync<[string], string>(hook),

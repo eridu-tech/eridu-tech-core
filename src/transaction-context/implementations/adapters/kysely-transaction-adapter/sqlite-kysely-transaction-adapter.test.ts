@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from "vite-plus/tes
 import { KyselyTransactionAdapter } from "@/transaction-context/implementations/adapters/kysely-transaction-adapter/kysely-transaction-adapter.js";
 
 import type { Database as SqliteDatabase } from "better-sqlite3";
+import type { AccessMode, IsolationLevel } from "kysely";
 
 type Database = {
     person: {
@@ -90,9 +91,15 @@ describe(
                     isolationLevel,
                 });
 
-                const execute = vi.fn().mockResolvedValue({});
-                const setIsolationLevel = vi.fn(() => ({ execute }));
-                const setAccessMode = vi.fn(() => ({ setIsolationLevel }));
+                const execute = vi.fn<() => Promise<Record<string, never>>>().mockResolvedValue({});
+                const setIsolationLevel = vi.fn<
+                    (isolationLevel: IsolationLevel) => { execute: typeof execute }
+                >(() => ({ execute }));
+                const setAccessMode = vi.fn<
+                    (accessMode: AccessMode) => { setIsolationLevel: typeof setIsolationLevel }
+                >(() => ({
+                    setIsolationLevel,
+                }));
                 const startTransactionSpy = vi
                     .spyOn(kysely, "startTransaction")
                     .mockReturnValue({ setAccessMode } as unknown as ReturnType<

@@ -8,6 +8,10 @@ import { TimeSpan } from "@/time-span/implementations/_module-exports.js";
 import type { NextFn } from "@/middleware/contracts/_module-exports.js";
 import type { ITimeSpan } from "@/time-span/contracts/_module-exports.js";
 import type { InvocableFn } from "@/utilities/_module-exports.js";
+import type {
+    OnRetryAttemptData,
+    OnRetryDelayData,
+} from "@/resilience/implementations/retry/retry.js";
 
 describe("function: retry", { tags: ["Memory", "Implementations", "Resilience"] }, () => {
     describe("setting: maxAttempts", () => {
@@ -18,7 +22,7 @@ describe("function: retry", { tags: ["Memory", "Implementations", "Resilience"] 
 
         test("Should use default maxAttempts of 4", async () => {
             const nextFn: NextFn<Array<unknown>, Promise<unknown>> = vi
-                .fn()
+                .fn<NextFn<Array<unknown>, Promise<unknown>>>()
                 .mockRejectedValue(new Error("fail"));
             const middleware = retry({
                 backoffPolicy: () => TimeSpan.fromMilliseconds(0),
@@ -33,7 +37,7 @@ describe("function: retry", { tags: ["Memory", "Implementations", "Resilience"] 
 
         test("Should retry the specified number of times", async () => {
             const nextFn: NextFn<Array<unknown>, Promise<unknown>> = vi
-                .fn()
+                .fn<NextFn<Array<unknown>, Promise<unknown>>>()
                 .mockRejectedValue(new Error("fail"));
             const middleware = retry({
                 maxAttempts: 2,
@@ -49,7 +53,7 @@ describe("function: retry", { tags: ["Memory", "Implementations", "Resilience"] 
 
         test("Should succeed on first attempt without retrying", async () => {
             const nextFn: NextFn<Array<unknown>, Promise<unknown>> = vi
-                .fn()
+                .fn<NextFn<Array<unknown>, Promise<unknown>>>()
                 .mockResolvedValue("success");
             const middleware = retry({
                 maxAttempts: 3,
@@ -68,7 +72,7 @@ describe("function: retry", { tags: ["Memory", "Implementations", "Resilience"] 
 
         test("Should succeed if attempt succeeds before maxAttempts", async () => {
             const nextFn: NextFn<Array<unknown>, Promise<unknown>> = vi
-                .fn()
+                .fn<NextFn<Array<unknown>, Promise<unknown>>>()
                 .mockRejectedValueOnce(new Error("fail 1"))
                 .mockRejectedValueOnce(new Error("fail 2"))
                 .mockResolvedValue("success");
@@ -89,7 +93,7 @@ describe("function: retry", { tags: ["Memory", "Implementations", "Resilience"] 
 
         test("Should retry exactly maxAttempts of 1 (no retries)", async () => {
             const nextFn: NextFn<Array<unknown>, Promise<unknown>> = vi
-                .fn()
+                .fn<NextFn<Array<unknown>, Promise<unknown>>>()
                 .mockRejectedValue(new Error("fail"));
             const middleware = retry({
                 maxAttempts: 1,
@@ -107,9 +111,11 @@ describe("function: retry", { tags: ["Memory", "Implementations", "Resilience"] 
     describe("setting: backoffPolicy", () => {
         test("Should call backoffPolicy with attempt number and error", async () => {
             const error = new Error("fail");
-            const backoffPolicy = vi.fn().mockReturnValue(TimeSpan.fromMilliseconds(0));
+            const backoffPolicy = vi
+                .fn<InvocableFn<[attempt: number, error: unknown], ITimeSpan>>()
+                .mockReturnValue(TimeSpan.fromMilliseconds(0));
             const nextFn: NextFn<Array<unknown>, Promise<unknown>> = vi
-                .fn()
+                .fn<NextFn<Array<unknown>, Promise<unknown>>>()
                 .mockRejectedValue(error);
             const middleware = retry({
                 maxAttempts: 3,
@@ -126,9 +132,11 @@ describe("function: retry", { tags: ["Memory", "Implementations", "Resilience"] 
         });
 
         test("Should not call backoffPolicy on last attempt", async () => {
-            const backoffPolicy = vi.fn().mockReturnValue(TimeSpan.fromMilliseconds(0));
+            const backoffPolicy = vi
+                .fn<InvocableFn<[attempt: number, error: unknown], ITimeSpan>>()
+                .mockReturnValue(TimeSpan.fromMilliseconds(0));
             const nextFn: NextFn<Array<unknown>, Promise<unknown>> = vi
-                .fn()
+                .fn<NextFn<Array<unknown>, Promise<unknown>>>()
                 .mockRejectedValue(new Error("fail"));
             const middleware = retry({
                 maxAttempts: 2,
@@ -144,9 +152,11 @@ describe("function: retry", { tags: ["Memory", "Implementations", "Resilience"] 
         });
 
         test("Should not call backoffPolicy when first attempt succeeds", async () => {
-            const backoffPolicy = vi.fn().mockReturnValue(TimeSpan.fromMilliseconds(0));
+            const backoffPolicy = vi
+                .fn<InvocableFn<[attempt: number, error: unknown], ITimeSpan>>()
+                .mockReturnValue(TimeSpan.fromMilliseconds(0));
             const nextFn: NextFn<Array<unknown>, Promise<unknown>> = vi
-                .fn()
+                .fn<NextFn<Array<unknown>, Promise<unknown>>>()
                 .mockResolvedValue("ok");
             const middleware = retry({
                 maxAttempts: 3,
@@ -159,9 +169,11 @@ describe("function: retry", { tags: ["Memory", "Implementations", "Resilience"] 
         });
 
         test("Should call backoffPolicy with value as error when errorPolicy treats value as error", async () => {
-            const backoffPolicy = vi.fn().mockReturnValue(TimeSpan.fromMilliseconds(0));
+            const backoffPolicy = vi
+                .fn<InvocableFn<[attempt: number, error: unknown], ITimeSpan>>()
+                .mockReturnValue(TimeSpan.fromMilliseconds(0));
             const nextFn: NextFn<Array<unknown>, Promise<unknown>> = vi
-                .fn()
+                .fn<NextFn<Array<unknown>, Promise<unknown>>>()
                 .mockResolvedValueOnce(false)
                 .mockResolvedValue(true);
             const middleware = retry({
@@ -180,7 +192,7 @@ describe("function: retry", { tags: ["Memory", "Implementations", "Resilience"] 
     describe("setting: throwLastError", () => {
         test("Should throw RetryResilienceError by default", async () => {
             const nextFn: NextFn<Array<unknown>, Promise<unknown>> = vi
-                .fn()
+                .fn<NextFn<Array<unknown>, Promise<unknown>>>()
                 .mockRejectedValue(new Error("fail"));
             const middleware = retry({
                 maxAttempts: 2,
@@ -194,7 +206,7 @@ describe("function: retry", { tags: ["Memory", "Implementations", "Resilience"] 
 
         test("Should throw RetryResilienceError when throwLastError is false", async () => {
             const nextFn: NextFn<Array<unknown>, Promise<unknown>> = vi
-                .fn()
+                .fn<NextFn<Array<unknown>, Promise<unknown>>>()
                 .mockRejectedValue(new Error("fail"));
             const middleware = retry({
                 maxAttempts: 2,
@@ -210,7 +222,7 @@ describe("function: retry", { tags: ["Memory", "Implementations", "Resilience"] 
         test("Should throw the last error when throwLastError is true", async () => {
             const lastError = new Error("last failure");
             const nextFn: NextFn<Array<unknown>, Promise<unknown>> = vi
-                .fn()
+                .fn<NextFn<Array<unknown>, Promise<unknown>>>()
                 .mockRejectedValueOnce(new Error("first failure"))
                 .mockRejectedValue(lastError);
             const middleware = retry({
@@ -226,7 +238,7 @@ describe("function: retry", { tags: ["Memory", "Implementations", "Resilience"] 
             const error1 = new Error("fail 1");
             const error2 = new Error("fail 2");
             const nextFn: NextFn<Array<unknown>, Promise<unknown>> = vi
-                .fn()
+                .fn<NextFn<Array<unknown>, Promise<unknown>>>()
                 .mockRejectedValueOnce(error1)
                 .mockRejectedValue(error2);
             const middleware = retry({
@@ -253,7 +265,7 @@ describe("function: retry", { tags: ["Memory", "Implementations", "Resilience"] 
     describe("setting: errorPolicy", () => {
         test("Should retry all errors by default", async () => {
             const nextFn: NextFn<Array<unknown>, Promise<unknown>> = vi
-                .fn()
+                .fn<NextFn<Array<unknown>, Promise<unknown>>>()
                 .mockRejectedValue(new Error("any error"));
             const middleware = retry({
                 maxAttempts: 2,
@@ -272,7 +284,7 @@ describe("function: retry", { tags: ["Memory", "Implementations", "Resilience"] 
             class NonRetryableError extends Error {}
 
             const nextFn: NextFn<Array<unknown>, Promise<unknown>> = vi
-                .fn()
+                .fn<NextFn<Array<unknown>, Promise<unknown>>>()
                 .mockRejectedValueOnce(new RetryableError("retry me"))
                 .mockRejectedValue(new NonRetryableError("do not retry"));
             const middleware = retry({
@@ -290,7 +302,7 @@ describe("function: retry", { tags: ["Memory", "Implementations", "Resilience"] 
 
         test("Should support errorPolicy as a predicate function", async () => {
             const nextFn: NextFn<Array<unknown>, Promise<unknown>> = vi
-                .fn()
+                .fn<NextFn<Array<unknown>, Promise<unknown>>>()
                 .mockRejectedValueOnce(new Error("retryable"))
                 .mockRejectedValue(new Error("not retryable"));
             const middleware = retry({
@@ -309,7 +321,7 @@ describe("function: retry", { tags: ["Memory", "Implementations", "Resilience"] 
 
         test("Should support errorPolicy with treatFalseAsError", async () => {
             const nextFn: NextFn<Array<unknown>, Promise<unknown>> = vi
-                .fn()
+                .fn<NextFn<Array<unknown>, Promise<unknown>>>()
                 .mockResolvedValueOnce(false)
                 .mockResolvedValue(true);
             const middleware = retry({
@@ -330,7 +342,7 @@ describe("function: retry", { tags: ["Memory", "Implementations", "Resilience"] 
 
         test("Should not retry false values when treatFalseAsError is false", async () => {
             const nextFn: NextFn<Array<unknown>, Promise<unknown>> = vi
-                .fn()
+                .fn<NextFn<Array<unknown>, Promise<unknown>>>()
                 .mockResolvedValue(false);
             const middleware = retry({
                 maxAttempts: 3,
@@ -354,7 +366,7 @@ describe("function: retry", { tags: ["Memory", "Implementations", "Resilience"] 
             class ErrorC extends Error {}
 
             const nextFn: NextFn<Array<unknown>, Promise<unknown>> = vi
-                .fn()
+                .fn<NextFn<Array<unknown>, Promise<unknown>>>()
                 .mockRejectedValueOnce(new ErrorA("a"))
                 .mockRejectedValueOnce(new ErrorB("b"))
                 .mockRejectedValue(new ErrorC("c"));
@@ -371,7 +383,7 @@ describe("function: retry", { tags: ["Memory", "Implementations", "Resilience"] 
 
         test("Should support errorPolicy as an invocable object", async () => {
             const nextFn: NextFn<Array<unknown>, Promise<unknown>> = vi
-                .fn()
+                .fn<NextFn<Array<unknown>, Promise<unknown>>>()
                 .mockRejectedValueOnce(new Error("retryable"))
                 .mockRejectedValue(new Error("not retryable"));
             const middleware = retry({
@@ -393,7 +405,7 @@ describe("function: retry", { tags: ["Memory", "Implementations", "Resilience"] 
         test("Should not retry any error when errorPolicy always returns false", async () => {
             const error = new Error("fail");
             const nextFn: NextFn<Array<unknown>, Promise<unknown>> = vi
-                .fn()
+                .fn<NextFn<Array<unknown>, Promise<unknown>>>()
                 .mockRejectedValue(error);
             const middleware = retry({
                 maxAttempts: 5,
@@ -408,7 +420,7 @@ describe("function: retry", { tags: ["Memory", "Implementations", "Resilience"] 
 
         test("Should exhaust all attempts when treatFalseAsError is true and all return false", async () => {
             const nextFn: NextFn<Array<unknown>, Promise<unknown>> = vi
-                .fn()
+                .fn<NextFn<Array<unknown>, Promise<unknown>>>()
                 .mockResolvedValue(false);
             const middleware = retry({
                 maxAttempts: 3,
@@ -423,7 +435,7 @@ describe("function: retry", { tags: ["Memory", "Implementations", "Resilience"] 
 
         test("Should not retry false when treatFalseAsError is true and maxAttempts is 1", async () => {
             const nextFn: NextFn<Array<unknown>, Promise<unknown>> = vi
-                .fn()
+                .fn<NextFn<Array<unknown>, Promise<unknown>>>()
                 .mockResolvedValue(false);
             const middleware = retry({
                 maxAttempts: 1,
@@ -440,7 +452,7 @@ describe("function: retry", { tags: ["Memory", "Implementations", "Resilience"] 
             class RetryableError extends Error {}
 
             const nextFn: NextFn<Array<unknown>, Promise<unknown>> = vi
-                .fn()
+                .fn<NextFn<Array<unknown>, Promise<unknown>>>()
                 .mockResolvedValue(false);
             const middleware = retry({
                 maxAttempts: 3,
@@ -461,7 +473,7 @@ describe("function: retry", { tags: ["Memory", "Implementations", "Resilience"] 
         test("Should rethrow error immediately when treatFalseAsError is combined with thrown errors", async () => {
             const thrownError = new Error("fail");
             const nextFn: NextFn<Array<unknown>, Promise<unknown>> = vi
-                .fn()
+                .fn<NextFn<Array<unknown>, Promise<unknown>>>()
                 .mockResolvedValueOnce(false)
                 .mockRejectedValueOnce(thrownError)
                 .mockResolvedValue("ok");
@@ -479,11 +491,14 @@ describe("function: retry", { tags: ["Memory", "Implementations", "Resilience"] 
         });
 
         test("Should pass the actual thrown error to the errorPolicy predicate", async () => {
-            const errorPolicy = vi.fn().mockReturnValueOnce(true).mockReturnValue(false);
+            const errorPolicy = vi
+                .fn<InvocableFn<[error: unknown], boolean>>()
+                .mockReturnValueOnce(true)
+                .mockReturnValue(false);
             const error1 = new Error("first");
             const error2 = new Error("second");
             const nextFn: NextFn<Array<unknown>, Promise<unknown>> = vi
-                .fn()
+                .fn<NextFn<Array<unknown>, Promise<unknown>>>()
                 .mockRejectedValueOnce(error1)
                 .mockRejectedValue(error2);
             const middleware = retry({
@@ -503,7 +518,7 @@ describe("function: retry", { tags: ["Memory", "Implementations", "Resilience"] 
             class RetryableError extends Error {}
 
             const nextFn: NextFn<Array<unknown>, Promise<unknown>> = vi
-                .fn()
+                .fn<NextFn<Array<unknown>, Promise<unknown>>>()
                 .mockRejectedValue(new RetryableError("fail"));
             const middleware = retry({
                 maxAttempts: 3,
@@ -520,7 +535,7 @@ describe("function: retry", { tags: ["Memory", "Implementations", "Resilience"] 
 
         test("Should throw RetryResilienceError when errorPolicy predicate matches and all attempts throw", async () => {
             const nextFn: NextFn<Array<unknown>, Promise<unknown>> = vi
-                .fn()
+                .fn<NextFn<Array<unknown>, Promise<unknown>>>()
                 .mockRejectedValue(new Error("retryable"));
             const middleware = retry({
                 maxAttempts: 3,
@@ -538,7 +553,7 @@ describe("function: retry", { tags: ["Memory", "Implementations", "Resilience"] 
 
         test("Should throw RetryResilienceError when treatFalseAsError is true and all attempts return false", async () => {
             const nextFn: NextFn<Array<unknown>, Promise<unknown>> = vi
-                .fn()
+                .fn<NextFn<Array<unknown>, Promise<unknown>>>()
                 .mockResolvedValue(false);
             const middleware = retry({
                 maxAttempts: 3,
@@ -555,7 +570,7 @@ describe("function: retry", { tags: ["Memory", "Implementations", "Resilience"] 
 
         test("Should include false return values in RetryResilienceError when treatFalseAsError is true", async () => {
             const nextFn: NextFn<Array<unknown>, Promise<unknown>> = vi
-                .fn()
+                .fn<NextFn<Array<unknown>, Promise<unknown>>>()
                 .mockResolvedValue(false);
             const middleware = retry({
                 maxAttempts: 2,
@@ -578,9 +593,9 @@ describe("function: retry", { tags: ["Memory", "Implementations", "Resilience"] 
 
     describe("callback: onExecutionAttempt", () => {
         test("Should be called before each execution attempt", async () => {
-            const onExecutionAttempt = vi.fn();
+            const onExecutionAttempt = vi.fn<InvocableFn<[data: OnRetryAttemptData]>>();
             const nextFn: NextFn<Array<unknown>, Promise<unknown>> = vi
-                .fn()
+                .fn<NextFn<Array<unknown>, Promise<unknown>>>()
                 .mockRejectedValueOnce(new Error("fail"))
                 .mockResolvedValue("ok");
             const middleware = retry({
@@ -595,9 +610,9 @@ describe("function: retry", { tags: ["Memory", "Implementations", "Resilience"] 
         });
 
         test("Should be called with correct attempt number", async () => {
-            const onExecutionAttempt = vi.fn();
+            const onExecutionAttempt = vi.fn<InvocableFn<[data: OnRetryAttemptData]>>();
             const nextFn: NextFn<Array<unknown>, Promise<unknown>> = vi
-                .fn()
+                .fn<NextFn<Array<unknown>, Promise<unknown>>>()
                 .mockRejectedValue(new Error("fail"));
             const middleware = retry({
                 maxAttempts: 3,
@@ -623,10 +638,11 @@ describe("function: retry", { tags: ["Memory", "Implementations", "Resilience"] 
         });
 
         test("Should be called with correct args", async () => {
-            const onExecutionAttempt = vi.fn();
+            const onExecutionAttempt =
+                vi.fn<InvocableFn<[data: OnRetryAttemptData<[string, number]>]>>();
             const args: [string, number] = ["hello", 42];
             const nextFn: NextFn<[string, number], Promise<string>> = vi
-                .fn()
+                .fn<NextFn<[string, number], Promise<string>>>()
                 .mockResolvedValue("ok");
             const middleware = retry<[string, number], string>({
                 maxAttempts: 2,
@@ -642,9 +658,11 @@ describe("function: retry", { tags: ["Memory", "Implementations", "Resilience"] 
         });
 
         test("Should not prevent execution when callback throws", async () => {
-            const onExecutionAttempt = vi.fn().mockRejectedValue(new Error("callback error"));
+            const onExecutionAttempt = vi
+                .fn<InvocableFn<[data: OnRetryAttemptData]>>()
+                .mockRejectedValue(new Error("callback error"));
             const nextFn: NextFn<Array<unknown>, Promise<unknown>> = vi
-                .fn()
+                .fn<NextFn<Array<unknown>, Promise<unknown>>>()
                 .mockResolvedValue("ok");
             const middleware = retry({
                 maxAttempts: 2,
@@ -665,9 +683,9 @@ describe("function: retry", { tags: ["Memory", "Implementations", "Resilience"] 
 
     describe("callback: onRetryDelay", () => {
         test("Should be called before each retry delay", async () => {
-            const onRetryDelay = vi.fn();
+            const onRetryDelay = vi.fn<InvocableFn<[data: OnRetryDelayData]>>();
             const nextFn: NextFn<Array<unknown>, Promise<unknown>> = vi
-                .fn()
+                .fn<NextFn<Array<unknown>, Promise<unknown>>>()
                 .mockRejectedValue(new Error("fail"));
             const middleware = retry({
                 maxAttempts: 3,
@@ -681,9 +699,9 @@ describe("function: retry", { tags: ["Memory", "Implementations", "Resilience"] 
         });
 
         test("Should not be called on the last attempt", async () => {
-            const onRetryDelay = vi.fn();
+            const onRetryDelay = vi.fn<InvocableFn<[data: OnRetryDelayData]>>();
             const nextFn: NextFn<Array<unknown>, Promise<unknown>> = vi
-                .fn()
+                .fn<NextFn<Array<unknown>, Promise<unknown>>>()
                 .mockRejectedValue(new Error("fail"));
             const middleware = retry({
                 maxAttempts: 2,
@@ -697,9 +715,9 @@ describe("function: retry", { tags: ["Memory", "Implementations", "Resilience"] 
         });
 
         test("Should not be called when first attempt succeeds", async () => {
-            const onRetryDelay = vi.fn();
+            const onRetryDelay = vi.fn<InvocableFn<[data: OnRetryDelayData]>>();
             const nextFn: NextFn<Array<unknown>, Promise<unknown>> = vi
-                .fn()
+                .fn<NextFn<Array<unknown>, Promise<unknown>>>()
                 .mockResolvedValue("ok");
             const middleware = retry({
                 maxAttempts: 3,
@@ -713,11 +731,11 @@ describe("function: retry", { tags: ["Memory", "Implementations", "Resilience"] 
         });
 
         test("Should be called with correct error", async () => {
-            const onRetryDelay = vi.fn();
+            const onRetryDelay = vi.fn<InvocableFn<[data: OnRetryDelayData]>>();
             const error1 = new Error("fail 1");
             const error2 = new Error("fail 2");
             const nextFn: NextFn<Array<unknown>, Promise<unknown>> = vi
-                .fn()
+                .fn<NextFn<Array<unknown>, Promise<unknown>>>()
                 .mockRejectedValueOnce(error1)
                 .mockRejectedValueOnce(error2)
                 .mockResolvedValue("ok");
@@ -740,9 +758,9 @@ describe("function: retry", { tags: ["Memory", "Implementations", "Resilience"] 
         });
 
         test("Should be called with correct attempt number", async () => {
-            const onRetryDelay = vi.fn();
+            const onRetryDelay = vi.fn<InvocableFn<[data: OnRetryDelayData]>>();
             const nextFn: NextFn<Array<unknown>, Promise<unknown>> = vi
-                .fn()
+                .fn<NextFn<Array<unknown>, Promise<unknown>>>()
                 .mockRejectedValue(new Error("fail"));
             const middleware = retry({
                 maxAttempts: 4,
@@ -767,9 +785,9 @@ describe("function: retry", { tags: ["Memory", "Implementations", "Resilience"] 
         });
 
         test("Should be called with correct waitTime from backoffPolicy", async () => {
-            const onRetryDelay = vi.fn();
+            const onRetryDelay = vi.fn<InvocableFn<[data: OnRetryDelayData]>>();
             const nextFn: NextFn<Array<unknown>, Promise<unknown>> = vi
-                .fn()
+                .fn<NextFn<Array<unknown>, Promise<unknown>>>()
                 .mockRejectedValue(new Error("fail"));
             const middleware = retry({
                 maxAttempts: 3,
@@ -787,21 +805,23 @@ describe("function: retry", { tags: ["Memory", "Implementations", "Resilience"] 
                     }) as ITimeSpan,
                 }),
             );
-            // oxlint-disable-next-line @typescript-eslint/no-unsafe-assignment
             const firstCall = onRetryDelay.mock.calls[0]?.[0];
-            // oxlint-disable-next-line @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access
+            if (firstCall === undefined) {
+                throw new Error("Expected onRetryDelay to have been called");
+            }
             expect(firstCall.waitTime.toMilliseconds()).toBe(100);
-            // oxlint-disable-next-line @typescript-eslint/no-unsafe-assignment
             const secondCall = onRetryDelay.mock.calls[1]?.[0];
-            // oxlint-disable-next-line @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access
+            if (secondCall === undefined) {
+                throw new Error("Expected onRetryDelay to have been called twice");
+            }
             expect(secondCall.waitTime.toMilliseconds()).toBe(200);
         });
 
         test("Should be called with correct args", async () => {
-            const onRetryDelay = vi.fn();
+            const onRetryDelay = vi.fn<InvocableFn<[data: OnRetryDelayData<[string]>]>>();
             const args: [string] = ["test-arg"];
             const nextFn: NextFn<[string], Promise<string>> = vi
-                .fn()
+                .fn<NextFn<[string], Promise<string>>>()
                 .mockRejectedValueOnce(new Error("fail"))
                 .mockResolvedValue("ok");
             const middleware = retry<[string], string>({
@@ -818,9 +838,11 @@ describe("function: retry", { tags: ["Memory", "Implementations", "Resilience"] 
         });
 
         test("Should not prevent retry when callback throws", async () => {
-            const onRetryDelay = vi.fn().mockRejectedValue(new Error("callback error"));
+            const onRetryDelay = vi
+                .fn<InvocableFn<[data: OnRetryDelayData]>>()
+                .mockRejectedValue(new Error("callback error"));
             const nextFn: NextFn<Array<unknown>, Promise<unknown>> = vi
-                .fn()
+                .fn<NextFn<Array<unknown>, Promise<unknown>>>()
                 .mockRejectedValueOnce(new Error("fail"))
                 .mockResolvedValue("ok");
             const middleware = retry({
@@ -839,9 +861,9 @@ describe("function: retry", { tags: ["Memory", "Implementations", "Resilience"] 
         });
 
         test("Should be called with value as error when errorPolicy uses treatFalseAsError", async () => {
-            const onRetryDelay = vi.fn();
+            const onRetryDelay = vi.fn<InvocableFn<[data: OnRetryDelayData]>>();
             const nextFn: NextFn<Array<unknown>, Promise<unknown>> = vi
-                .fn()
+                .fn<NextFn<Array<unknown>, Promise<unknown>>>()
                 .mockResolvedValueOnce(false)
                 .mockResolvedValue(true);
             const middleware = retry({
@@ -859,7 +881,9 @@ describe("function: retry", { tags: ["Memory", "Implementations", "Resilience"] 
 
     describe("general behavior", () => {
         test("Should return value from successful attempt", async () => {
-            const nextFn: NextFn<Array<unknown>, Promise<unknown>> = vi.fn().mockResolvedValue(42);
+            const nextFn: NextFn<Array<unknown>, Promise<unknown>> = vi
+                .fn<NextFn<Array<unknown>, Promise<unknown>>>()
+                .mockResolvedValue(42);
             const middleware = retry({
                 maxAttempts: 3,
                 backoffPolicy: () => TimeSpan.fromMilliseconds(0),
@@ -876,7 +900,7 @@ describe("function: retry", { tags: ["Memory", "Implementations", "Resilience"] 
 
         test("Should return value from a later successful attempt", async () => {
             const nextFn: NextFn<Array<unknown>, Promise<unknown>> = vi
-                .fn()
+                .fn<NextFn<Array<unknown>, Promise<unknown>>>()
                 .mockRejectedValueOnce(new Error("fail"))
                 .mockResolvedValue("recovered");
             const middleware = retry({
@@ -897,7 +921,7 @@ describe("function: retry", { tags: ["Memory", "Implementations", "Resilience"] 
             class NonRetryable extends Error {}
             const error = new NonRetryable("stop");
             const nextFn: NextFn<Array<unknown>, Promise<unknown>> = vi
-                .fn()
+                .fn<NextFn<Array<unknown>, Promise<unknown>>>()
                 .mockRejectedValue(error);
             const middleware = retry({
                 maxAttempts: 5,
@@ -912,7 +936,7 @@ describe("function: retry", { tags: ["Memory", "Implementations", "Resilience"] 
 
         test("Should pass args through to next function", async () => {
             const nextFn: NextFn<[string, number], Promise<string>> = vi
-                .fn()
+                .fn<NextFn<[string, number], Promise<string>>>()
                 .mockResolvedValue("ok");
             const middleware = retry<[string, number], string>({
                 maxAttempts: 2,

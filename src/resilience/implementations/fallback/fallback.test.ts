@@ -2,6 +2,8 @@ import { describe, expect, test, vi } from "vite-plus/test";
 
 import { use } from "@/middleware/implementations/_module-exports.js";
 import { fallback } from "@/resilience/implementations/fallback/fallback.js";
+import type { OnFallbackData } from "@/resilience/implementations/fallback/fallback.js";
+import type { InvocableFn } from "@/utilities/_module-exports.js";
 
 describe("function: fallback", { tags: ["Memory", "Implementations", "Resilience"] }, () => {
     describe("basic fallback behavior", () => {
@@ -49,7 +51,7 @@ describe("function: fallback", { tags: ["Memory", "Implementations", "Resilience
 
     describe("onFallback callback", () => {
         test("Should call onFallback when fallback is triggered by thrown error", async () => {
-            const onFallbackFn = vi.fn();
+            const onFallbackFn = vi.fn<InvocableFn<[data: OnFallbackData<[], string>]>>();
             const error = new Error("fail");
             const fn = use((): Promise<string> => {
                 throw error;
@@ -71,7 +73,7 @@ describe("function: fallback", { tags: ["Memory", "Implementations", "Resilience
         });
 
         test("Should call onFallback when fallback is triggered by return value error policy", async () => {
-            const onFallbackFn = vi.fn();
+            const onFallbackFn = vi.fn<InvocableFn<[data: OnFallbackData<[], boolean>]>>();
             const fn = use(
                 (): Promise<boolean> => Promise.resolve(false),
                 [
@@ -93,7 +95,7 @@ describe("function: fallback", { tags: ["Memory", "Implementations", "Resilience
         });
 
         test("Should not call onFallback when function succeeds", async () => {
-            const onFallbackFn = vi.fn();
+            const onFallbackFn = vi.fn<InvocableFn<[data: OnFallbackData<[], string>]>>();
             const fn = use(
                 (): Promise<string> => Promise.resolve("success"),
                 [
@@ -123,7 +125,8 @@ describe("function: fallback", { tags: ["Memory", "Implementations", "Resilience
         });
 
         test("Should include args in onFallback data", async () => {
-            const onFallbackFn = vi.fn();
+            const onFallbackFn =
+                vi.fn<InvocableFn<[data: OnFallbackData<[_a: number, _b: string], string>]>>();
             const fn = use(
                 async (_a: number, _b: string): Promise<string> => {
                     return Promise.reject(new Error("fail"));

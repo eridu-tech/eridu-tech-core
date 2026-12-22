@@ -250,7 +250,7 @@ describe("class: ToSlicedStream", { tags: ["Memory", "Implementations", "LazyFil
     });
 
     test("Should not read the source stream when the range is empty", async () => {
-        const onRead = vi.fn();
+        const onRead = vi.fn<() => void>();
         const source = {
             async *[Symbol.asyncIterator](): AsyncIterator<Uint8Array<ArrayBuffer>> {
                 onRead();

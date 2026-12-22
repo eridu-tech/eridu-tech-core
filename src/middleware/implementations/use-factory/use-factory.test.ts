@@ -177,9 +177,9 @@ describe("function: useFactory", { tags: ["Memory", "Implementations", "Middlewa
     describe("MiddlewareArgs passed to middleware handlers", () => {
         test("Should pass correct args to middleware", () => {
             const use = useFactory();
-            const middleware = vi.fn(({ args, next }: MiddlewareArgs<[number, number], number>) =>
-                next(args),
-            );
+            const middleware = vi.fn<
+                ({ args, next }: MiddlewareArgs<[number, number], number>) => number
+            >(({ args, next }: MiddlewareArgs<[number, number], number>) => next(args));
             const fn = use((a: number, b: number) => a + b, middleware);
             expect(fn(3, 4)).toBe(7);
             expect(middleware).toHaveBeenCalledTimes(1);
@@ -187,17 +187,21 @@ describe("function: useFactory", { tags: ["Memory", "Implementations", "Middlewa
         });
         test("Should pass next function that executes the wrapped function", () => {
             const use = useFactory();
-            const middleware = vi.fn(({ args, next }: MiddlewareArgs<[number, number], number>) =>
-                next(args),
+            const middleware = vi.fn<
+                ({ args, next }: MiddlewareArgs<[number, number], number>) => number
+            >(({ args, next }: MiddlewareArgs<[number, number], number>) => next(args));
+            const wrappedFn = vi.fn<(a: number, b: number) => number>(
+                (a: number, b: number) => a * b,
             );
-            const wrappedFn = vi.fn((a: number, b: number) => a * b);
             const fn = use(wrappedFn, middleware);
             expect(fn(4, 5)).toBe(20);
             expect(wrappedFn).toHaveBeenCalledWith(4, 5);
         });
         test("Should pass next function that propagates modified arguments", () => {
             const use = useFactory();
-            const wrappedFn = vi.fn((a: number, b: number) => a + b);
+            const wrappedFn = vi.fn<(a: number, b: number) => number>(
+                (a: number, b: number) => a + b,
+            );
             const fn = use(wrappedFn, ({ next }: MiddlewareArgs<[number, number], number>) =>
                 next([10, 20]),
             );
@@ -206,7 +210,9 @@ describe("function: useFactory", { tags: ["Memory", "Implementations", "Middlewa
         });
         test("Should pass next function that defaults to original args when called without arguments", () => {
             const use = useFactory();
-            const wrappedFn = vi.fn((a: string, b: string) => `${a} ${b}`);
+            const wrappedFn = vi.fn<(a: string, b: string) => string>(
+                (a: string, b: string) => `${a} ${b}`,
+            );
             const fn = use(wrappedFn, (_args: MiddlewareArgs<[string, string], string>) =>
                 _args.next(),
             );
@@ -218,17 +224,17 @@ describe("function: useFactory", { tags: ["Memory", "Implementations", "Middlewa
             function add(a: number, b: number): number {
                 return a + b;
             }
-            const middleware = vi.fn(({ args, next }: MiddlewareArgs<[number, number], number>) =>
-                next(args),
-            );
+            const middleware = vi.fn<
+                ({ args, next }: MiddlewareArgs<[number, number], number>) => number
+            >(({ args, next }: MiddlewareArgs<[number, number], number>) => next(args));
             const fn = use(add, middleware);
             fn(1, 2);
             expect(middleware).toHaveBeenCalledWith(expect.objectContaining({ name: "add" }));
         });
         test("Should pass an empty string name for an anonymous arrow function", () => {
             const use = useFactory();
-            const middleware = vi.fn(({ args, next }: MiddlewareArgs<[number], number>) =>
-                next(args),
+            const middleware = vi.fn<({ args, next }: MiddlewareArgs<[number], number>) => number>(
+                ({ args, next }: MiddlewareArgs<[number], number>) => next(args),
             );
             const fn = use((x: number) => x * 2, middleware);
             fn(5);
@@ -239,12 +245,12 @@ describe("function: useFactory", { tags: ["Memory", "Implementations", "Middlewa
             function multiply(a: number, b: number): number {
                 return a * b;
             }
-            const middleware1 = vi.fn(({ args, next }: MiddlewareArgs<[number, number], number>) =>
-                next(args),
-            );
-            const middleware2 = vi.fn(({ args, next }: MiddlewareArgs<[number, number], number>) =>
-                next(args),
-            );
+            const middleware1 = vi.fn<
+                ({ args, next }: MiddlewareArgs<[number, number], number>) => number
+            >(({ args, next }: MiddlewareArgs<[number, number], number>) => next(args));
+            const middleware2 = vi.fn<
+                ({ args, next }: MiddlewareArgs<[number, number], number>) => number
+            >(({ args, next }: MiddlewareArgs<[number, number], number>) => next(args));
             const fn = use(multiply, [
                 { priority: 10, invoke: middleware1 },
                 { priority: 0, invoke: middleware2 },
@@ -258,9 +264,9 @@ describe("function: useFactory", { tags: ["Memory", "Implementations", "Middlewa
             function compute(a: number, b: number): number {
                 return a - b;
             }
-            const middleware = vi.fn(({ args, next }: MiddlewareArgs<[number, number], number>) =>
-                next(args),
-            );
+            const middleware = vi.fn<
+                ({ args, next }: MiddlewareArgs<[number, number], number>) => number
+            >(({ args, next }: MiddlewareArgs<[number, number], number>) => next(args));
             const fn = use(compute, middleware);
             expect(fn(10, 3)).toBe(7);
             expect(middleware).toHaveBeenCalledWith({

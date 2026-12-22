@@ -53,8 +53,7 @@ export function withPluginFactory(enhance_: Enhance): WithPlugin {
             };
         }
 
-        // eslint-disable-next-line prettier/prettier, @typescript-eslint/no-unsafe-argument
-        return internalWithPlugin(instanceOrPlugins as TInstance, plugins as any);
+        return internalWithPlugin(instanceOrPlugins as TInstance, plugins);
     }
     return withPlugin;
 }

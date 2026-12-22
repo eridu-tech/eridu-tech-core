@@ -275,7 +275,7 @@ describe(
                 const token = contextToken<string>("key");
                 context.put(token, "value");
 
-                const lazyDefault = vi.fn((): string => "lazy");
+                const lazyDefault = vi.fn<() => string>((): string => "lazy");
                 const result = context.getOr(token, lazyDefault);
 
                 expect(result).toBe("value");
@@ -984,7 +984,7 @@ describe(
 
         describe("method: when", () => {
             test("Should invoke functions when condition is true", () => {
-                const invocable = vi.fn(() => context);
+                const invocable = vi.fn<() => Context>(() => context);
 
                 context.when(true, invocable);
 
@@ -992,7 +992,7 @@ describe(
             });
 
             test("Should not invoke functions when condition is false", () => {
-                const invocable = vi.fn(() => context);
+                const invocable = vi.fn<() => Context>(() => context);
 
                 context.when(false, invocable);
 
@@ -1022,8 +1022,8 @@ describe(
             });
 
             test("Should support lazy conditions", () => {
-                const condition = vi.fn((): boolean => true);
-                const invocable = vi.fn(() => context);
+                const condition = vi.fn<() => boolean>((): boolean => true);
+                const invocable = vi.fn<() => Context>(() => context);
 
                 context.when(condition, invocable);
 

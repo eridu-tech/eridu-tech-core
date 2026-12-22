@@ -103,7 +103,7 @@ export function fallback<TParameters extends Array<unknown>, TReturn>(
 
             // Handle fallback value if an error is thrown
         } catch (error: unknown) {
-            if (!(await callErrorPolicyOnThrow<any>(errorPolicy, error))) {
+            if (!(await callErrorPolicyOnThrow(errorPolicy, error))) {
                 throw error;
             }
             const resolvedFallbackValue = await resolveAsyncLazyable(fallbackValue);

@@ -14,13 +14,13 @@ import type {
  *
  * @internal
  */
-export class Transaction implements ITransaction<Kysely<any>> {
+export class Transaction<TDatabase = unknown> implements ITransaction<Kysely<TDatabase>> {
     /**
      * Creates a new `Transaction`.
      *
      * @param client - The underlying Kysely controlled transaction.
      */
-    constructor(readonly client: ControlledTransaction<any>) {}
+    constructor(readonly client: ControlledTransaction<TDatabase>) {}
 
     /**
      * Commits the underlying Kysely transaction.
@@ -46,7 +46,7 @@ export class Transaction implements ITransaction<Kysely<any>> {
  *
  * @group Adapters
  */
-export type KyselyTransactionAdapterSettings<TDatabase = any> = {
+export type KyselyTransactionAdapterSettings<TDatabase = unknown> = {
     /**
      * The base Kysely database used to start transactions.
      */
@@ -75,13 +75,13 @@ export type KyselyTransactionAdapterSettings<TDatabase = any> = {
  *
  * @group Adapters
  */
-export class KyselyTransactionAdapter<TDatabase = any> implements ITransactionAdapter<
+export class KyselyTransactionAdapter<TDatabase = unknown> implements ITransactionAdapter<
     Kysely<TDatabase>
 > {
     /**
      * The base Kysely client that operates outside of any transaction.
      */
-    readonly client: Kysely<any>;
+    readonly client: Kysely<TDatabase>;
     readonly #accessMode: AccessMode;
     readonly #isolationLevel: IsolationLevel;
 
@@ -103,7 +103,7 @@ export class KyselyTransactionAdapter<TDatabase = any> implements ITransactionAd
      *
      * @returns A promise that resolves to the new Kysely transaction.
      */
-    async start(): Promise<ITransaction<Kysely<any>>> {
+    async start(): Promise<ITransaction<Kysely<TDatabase>>> {
         return new Transaction(
             await this.client
                 .startTransaction()

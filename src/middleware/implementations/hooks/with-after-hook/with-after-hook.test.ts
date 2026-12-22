@@ -2,6 +2,7 @@ import { describe, expect, test, vi } from "vite-plus/test";
 
 import { use } from "@/middleware/implementations/_module-exports.js";
 import { withAfterHook } from "@/middleware/implementations/hooks/with-after-hook/with-after-hook.js";
+import type { InvocableFn, Promisable } from "@/utilities/_module-exports.js";
 
 describe("function: withAfterHook", { tags: ["Memory", "Implementations", "Middleware"] }, () => {
     test("Should run the hook after the wrapped function", async () => {
@@ -19,7 +20,8 @@ describe("function: withAfterHook", { tags: ["Memory", "Implementations", "Middl
         expect(order).toEqual(["fn", "hook"]);
     });
     test("Should pass the original arguments and the result to the hook", async () => {
-        const hook = vi.fn();
+        const hook =
+            vi.fn<InvocableFn<[args: [string], result: string], Promisable<string | undefined>>>();
         const fn = use(
             (name: string): Promise<string> => Promise.resolve(`Hello ${name}`),
             withAfterHook<[string], string>(hook),
@@ -37,7 +39,8 @@ describe("function: withAfterHook", { tags: ["Memory", "Implementations", "Middl
         await expect(fn("world")).resolves.toBe("Hello world (world)");
     });
     test("Should keep the original result when the hook returns nothing", async () => {
-        const hook = vi.fn();
+        const hook =
+            vi.fn<InvocableFn<[args: [string], result: string], Promisable<string | undefined>>>();
         const fn = use(
             (name: string): Promise<string> => Promise.resolve(`Hello ${name}`),
             withAfterHook<[string], string>(hook),
@@ -58,7 +61,9 @@ describe("function: withAfterHook", { tags: ["Memory", "Implementations", "Middl
         await expect(fn("world")).resolves.toBe("WORLD");
     });
     test("Should accept an invocable object as hook", async () => {
-        const invoke = vi.fn((_args: [string], result: string): string => result.toUpperCase());
+        const invoke = vi.fn<(_args: [string], result: string) => string>(
+            (_args: [string], result: string): string => result.toUpperCase(),
+        );
         const fn = use(
             (name: string): Promise<string> => Promise.resolve(name),
             withAfterHook<[string], string>({ invoke }),
@@ -67,7 +72,8 @@ describe("function: withAfterHook", { tags: ["Memory", "Implementations", "Middl
         expect(invoke).toHaveBeenCalledExactlyOnceWith(["world"], "world");
     });
     test("Should not call the hook when the wrapped function throws", async () => {
-        const hook = vi.fn();
+        const hook =
+            vi.fn<InvocableFn<[args: [], result: string], Promisable<string | undefined>>>();
         const error = new Error("fail");
         const fn = use(
             (): Promise<string> => Promise.reject(error),
@@ -102,7 +108,9 @@ describe("function: withAfterHook", { tags: ["Memory", "Implementations", "Middl
         await expect(fn("world")).resolves.toBe("");
     });
     test("Should keep the original result when the hook returns null", async () => {
-        const hook = vi.fn().mockReturnValue(null);
+        const hook = vi
+            .fn<InvocableFn<[args: [string], result: string], Promisable<string | undefined>>>()
+            .mockReturnValue(null as unknown as undefined);
         const fn = use(
             (name: string): Promise<string> => Promise.resolve(`Hello ${name}`),
             withAfterHook<[string], string>(hook),
@@ -117,7 +125,13 @@ describe("function: withAfterHook", { tags: ["Memory", "Implementations", "Middl
         await expect(fn()).resolves.toBe("");
     });
     test("Should pass every argument of a multi argument tuple", async () => {
-        const hook = vi.fn();
+        const hook =
+            vi.fn<
+                InvocableFn<
+                    [args: [number, number], result: number],
+                    Promisable<number | undefined>
+                >
+            >();
         const fn = use(
             (a: number, b: number): Promise<number> => Promise.resolve(a + b),
             withAfterHook<[number, number], number>(hook),
@@ -126,7 +140,8 @@ describe("function: withAfterHook", { tags: ["Memory", "Implementations", "Middl
         expect(hook).toHaveBeenCalledExactlyOnceWith([1, 2], 3);
     });
     test("Should call the hook on every successful invocation", async () => {
-        const hook = vi.fn();
+        const hook =
+            vi.fn<InvocableFn<[args: [string], result: string], Promisable<string | undefined>>>();
         const fn = use(
             (name: string): Promise<string> => Promise.resolve(name),
             withAfterHook<[string], string>(hook),

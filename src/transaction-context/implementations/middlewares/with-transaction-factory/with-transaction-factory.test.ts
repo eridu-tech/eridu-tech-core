@@ -67,7 +67,9 @@ describe(
         test("Should invoke the wrapped function when the transaction context runs the invocable", async () => {
             const withTransaction = withTransactionFactory(transactionContextResolver);
 
-            const fn = vi.fn((_value: string): Promise<void> => Promise.resolve());
+            const fn = vi.fn<(_value: string) => Promise<void>>((_value: string): Promise<void> =>
+                Promise.resolve(),
+            );
 
             await use(fn, withTransaction())("value");
 

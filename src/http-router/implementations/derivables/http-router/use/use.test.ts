@@ -10,7 +10,7 @@ describe(
     () => {
         test("Should invoke the core handler when no middleware is provided", async () => {
             const request = new Request("https://example.com/test");
-            const core = vi.fn((): Promise<Response> => {
+            const core = vi.fn<() => Promise<Response>>((): Promise<Response> => {
                 return Promise.resolve(new Response("ok"));
             });
 
@@ -77,14 +77,16 @@ describe(
 
         test("Should pass the request to the middleware and core handler", async () => {
             const request = new Request("https://example.com/test");
-            const middleware = vi.fn(
-                (req: Request, next: WinterTcRequestHandler): Promise<Response> => {
-                    return next(req);
+            const middleware = vi.fn<
+                (req: Request, next: WinterTcRequestHandler) => Promise<Response>
+            >((req: Request, next: WinterTcRequestHandler): Promise<Response> => {
+                return next(req);
+            });
+            const core = vi.fn<(req: Request) => Promise<Response>>(
+                (req: Request): Promise<Response> => {
+                    return Promise.resolve(new Response(req.url));
                 },
             );
-            const core = vi.fn((req: Request): Promise<Response> => {
-                return Promise.resolve(new Response(req.url));
-            });
 
             const handler = use(core, middleware);
 
@@ -99,7 +101,7 @@ describe(
         });
 
         test("Should allow middleware to short-circuit the chain", async () => {
-            const core = vi.fn((): Promise<Response> => {
+            const core = vi.fn<() => Promise<Response>>((): Promise<Response> => {
                 return Promise.resolve(new Response("core"));
             });
             const middleware = (): Promise<Response> => {

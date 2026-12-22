@@ -5,12 +5,17 @@ import { retryInterval } from "@/resilience/implementations/retry-interval/retry
 import { TimeSpan } from "@/time-span/implementations/_module-exports.js";
 
 import type { NextFn } from "@/middleware/contracts/_module-exports.js";
+import type {
+    OnRetryAttemptData,
+    OnRetryDelayData,
+} from "@/resilience/implementations/retry/retry.js";
+import type { InvocableFn } from "@/utilities/_module-exports.js";
 
 describe("function: retryInterval", { tags: ["Memory", "Implementations", "Resilience"] }, () => {
     describe("setting: time and interval", () => {
         test("Should retry within the time window until success", async () => {
             const nextFn: NextFn<Array<unknown>, Promise<unknown>> = vi
-                .fn()
+                .fn<NextFn<Array<unknown>, Promise<unknown>>>()
                 .mockRejectedValueOnce(new Error("fail 1"))
                 .mockRejectedValueOnce(new Error("fail 2"))
                 .mockResolvedValue("success");
@@ -31,7 +36,7 @@ describe("function: retryInterval", { tags: ["Memory", "Implementations", "Resil
 
         test("Should throw RetryIntervalResilienceError when time expires", async () => {
             const nextFn: NextFn<Array<unknown>, Promise<unknown>> = vi
-                .fn()
+                .fn<NextFn<Array<unknown>, Promise<unknown>>>()
                 .mockRejectedValue(new Error("fail"));
             const middleware = retryInterval({
                 time: TimeSpan.fromMilliseconds(50),
@@ -45,7 +50,7 @@ describe("function: retryInterval", { tags: ["Memory", "Implementations", "Resil
 
         test("Should include time and interval in RetryIntervalResilienceError", async () => {
             const nextFn: NextFn<Array<unknown>, Promise<unknown>> = vi
-                .fn()
+                .fn<NextFn<Array<unknown>, Promise<unknown>>>()
                 .mockRejectedValue(new Error("fail"));
             const time = TimeSpan.fromMilliseconds(50);
             const interval = TimeSpan.fromMilliseconds(20);
@@ -65,7 +70,7 @@ describe("function: retryInterval", { tags: ["Memory", "Implementations", "Resil
 
         test("Should succeed on first attempt without waiting", async () => {
             const nextFn: NextFn<Array<unknown>, Promise<unknown>> = vi
-                .fn()
+                .fn<NextFn<Array<unknown>, Promise<unknown>>>()
                 .mockResolvedValue("ok");
             const middleware = retryInterval({
                 time: TimeSpan.fromMilliseconds(500),
@@ -85,7 +90,7 @@ describe("function: retryInterval", { tags: ["Memory", "Implementations", "Resil
         test("Should wait the interval duration between retries", async () => {
             const startTime = Date.now();
             const nextFn: NextFn<Array<unknown>, Promise<unknown>> = vi
-                .fn()
+                .fn<NextFn<Array<unknown>, Promise<unknown>>>()
                 .mockRejectedValueOnce(new Error("fail"))
                 .mockResolvedValue("ok");
             const middleware = retryInterval({
@@ -102,7 +107,7 @@ describe("function: retryInterval", { tags: ["Memory", "Implementations", "Resil
         test("Should include errors and attempts in RetryIntervalResilienceError", async () => {
             const error1 = new Error("fail 1");
             const nextFn: NextFn<Array<unknown>, Promise<unknown>> = vi
-                .fn()
+                .fn<NextFn<Array<unknown>, Promise<unknown>>>()
                 .mockRejectedValue(error1);
             const middleware = retryInterval({
                 time: TimeSpan.fromMilliseconds(50),
@@ -125,7 +130,7 @@ describe("function: retryInterval", { tags: ["Memory", "Implementations", "Resil
     describe("setting: throwLastError", () => {
         test("Should throw RetryIntervalResilienceError by default", async () => {
             const nextFn: NextFn<Array<unknown>, Promise<unknown>> = vi
-                .fn()
+                .fn<NextFn<Array<unknown>, Promise<unknown>>>()
                 .mockRejectedValue(new Error("fail"));
             const middleware = retryInterval({
                 time: TimeSpan.fromMilliseconds(50),
@@ -139,7 +144,7 @@ describe("function: retryInterval", { tags: ["Memory", "Implementations", "Resil
 
         test("Should throw RetryIntervalResilienceError when throwLastError is false", async () => {
             const nextFn: NextFn<Array<unknown>, Promise<unknown>> = vi
-                .fn()
+                .fn<NextFn<Array<unknown>, Promise<unknown>>>()
                 .mockRejectedValue(new Error("fail"));
             const middleware = retryInterval({
                 time: TimeSpan.fromMilliseconds(50),
@@ -155,7 +160,7 @@ describe("function: retryInterval", { tags: ["Memory", "Implementations", "Resil
         test("Should throw the last error when throwLastError is true", async () => {
             const lastError = new Error("last failure");
             const nextFn: NextFn<Array<unknown>, Promise<unknown>> = vi
-                .fn()
+                .fn<NextFn<Array<unknown>, Promise<unknown>>>()
                 .mockRejectedValueOnce(new Error("first failure"))
                 .mockRejectedValue(lastError);
             const middleware = retryInterval({
@@ -169,7 +174,7 @@ describe("function: retryInterval", { tags: ["Memory", "Implementations", "Resil
 
         test("Should include all collected errors in RetryIntervalResilienceError", async () => {
             const nextFn: NextFn<Array<unknown>, Promise<unknown>> = vi
-                .fn()
+                .fn<NextFn<Array<unknown>, Promise<unknown>>>()
                 .mockRejectedValue(new Error("fail"));
             const middleware = retryInterval({
                 time: TimeSpan.fromMilliseconds(60),
@@ -195,7 +200,7 @@ describe("function: retryInterval", { tags: ["Memory", "Implementations", "Resil
     describe("setting: errorPolicy", () => {
         test("Should retry all errors by default", async () => {
             const nextFn: NextFn<Array<unknown>, Promise<unknown>> = vi
-                .fn()
+                .fn<NextFn<Array<unknown>, Promise<unknown>>>()
                 .mockRejectedValue(new Error("any error"));
             const middleware = retryInterval({
                 time: TimeSpan.fromMilliseconds(50),
@@ -214,7 +219,7 @@ describe("function: retryInterval", { tags: ["Memory", "Implementations", "Resil
             class NonRetryableError extends Error {}
 
             const nextFn: NextFn<Array<unknown>, Promise<unknown>> = vi
-                .fn()
+                .fn<NextFn<Array<unknown>, Promise<unknown>>>()
                 .mockRejectedValueOnce(new RetryableError("retry me"))
                 .mockRejectedValue(new NonRetryableError("do not retry"));
             const middleware = retryInterval({
@@ -232,7 +237,7 @@ describe("function: retryInterval", { tags: ["Memory", "Implementations", "Resil
 
         test("Should support errorPolicy as a predicate function", async () => {
             const nextFn: NextFn<Array<unknown>, Promise<unknown>> = vi
-                .fn()
+                .fn<NextFn<Array<unknown>, Promise<unknown>>>()
                 .mockRejectedValueOnce(new Error("retryable"))
                 .mockRejectedValue(new Error("not retryable"));
             const middleware = retryInterval({
@@ -251,7 +256,7 @@ describe("function: retryInterval", { tags: ["Memory", "Implementations", "Resil
 
         test("Should support errorPolicy with treatFalseAsError", async () => {
             const nextFn: NextFn<Array<unknown>, Promise<unknown>> = vi
-                .fn()
+                .fn<NextFn<Array<unknown>, Promise<unknown>>>()
                 .mockResolvedValueOnce(false)
                 .mockResolvedValue(true);
             const middleware = retryInterval({
@@ -272,7 +277,7 @@ describe("function: retryInterval", { tags: ["Memory", "Implementations", "Resil
 
         test("Should not retry false values when treatFalseAsError is false", async () => {
             const nextFn: NextFn<Array<unknown>, Promise<unknown>> = vi
-                .fn()
+                .fn<NextFn<Array<unknown>, Promise<unknown>>>()
                 .mockResolvedValue(false);
             const middleware = retryInterval({
                 time: TimeSpan.fromMilliseconds(500),
@@ -296,7 +301,7 @@ describe("function: retryInterval", { tags: ["Memory", "Implementations", "Resil
             class ErrorC extends Error {}
 
             const nextFn: NextFn<Array<unknown>, Promise<unknown>> = vi
-                .fn()
+                .fn<NextFn<Array<unknown>, Promise<unknown>>>()
                 .mockRejectedValueOnce(new ErrorA("a"))
                 .mockRejectedValueOnce(new ErrorB("b"))
                 .mockRejectedValue(new ErrorC("c"));
@@ -313,7 +318,7 @@ describe("function: retryInterval", { tags: ["Memory", "Implementations", "Resil
 
         test("Should retry false return values until true when treatFalseAsError is true", async () => {
             const nextFn: NextFn<Array<unknown>, Promise<unknown>> = vi
-                .fn()
+                .fn<NextFn<Array<unknown>, Promise<unknown>>>()
                 .mockResolvedValueOnce(false)
                 .mockResolvedValueOnce(false)
                 .mockResolvedValue(true);
@@ -335,7 +340,7 @@ describe("function: retryInterval", { tags: ["Memory", "Implementations", "Resil
 
         test("Should not retry truthy return values when treatFalseAsError is true", async () => {
             const nextFn: NextFn<Array<unknown>, Promise<unknown>> = vi
-                .fn()
+                .fn<NextFn<Array<unknown>, Promise<unknown>>>()
                 .mockResolvedValue("truthy");
             const middleware = retryInterval({
                 time: TimeSpan.fromMilliseconds(500),
@@ -356,7 +361,7 @@ describe("function: retryInterval", { tags: ["Memory", "Implementations", "Resil
         test("Should not retry thrown errors when treatFalseAsError is true", async () => {
             const error = new Error("thrown");
             const nextFn: NextFn<Array<unknown>, Promise<unknown>> = vi
-                .fn()
+                .fn<NextFn<Array<unknown>, Promise<unknown>>>()
                 .mockRejectedValue(error);
             const middleware = retryInterval({
                 time: TimeSpan.fromMilliseconds(500),
@@ -372,7 +377,7 @@ describe("function: retryInterval", { tags: ["Memory", "Implementations", "Resil
         test("Should not retry thrown errors when treatFalseAsError is false", async () => {
             const error = new Error("thrown");
             const nextFn: NextFn<Array<unknown>, Promise<unknown>> = vi
-                .fn()
+                .fn<NextFn<Array<unknown>, Promise<unknown>>>()
                 .mockRejectedValue(error);
             const middleware = retryInterval({
                 time: TimeSpan.fromMilliseconds(500),
@@ -387,7 +392,7 @@ describe("function: retryInterval", { tags: ["Memory", "Implementations", "Resil
 
         test("Should timeout with RetryIntervalResilienceError when false is always returned and treatFalseAsError is true", async () => {
             const nextFn: NextFn<Array<unknown>, Promise<unknown>> = vi
-                .fn()
+                .fn<NextFn<Array<unknown>, Promise<unknown>>>()
                 .mockResolvedValue(false);
             const middleware = retryInterval({
                 time: TimeSpan.fromMilliseconds(50),
@@ -401,7 +406,9 @@ describe("function: retryInterval", { tags: ["Memory", "Implementations", "Resil
         });
 
         test("Should not treat non-boolean falsy values as errors when treatFalseAsError is true", async () => {
-            const nextFn: NextFn<Array<unknown>, Promise<unknown>> = vi.fn().mockResolvedValue(0);
+            const nextFn: NextFn<Array<unknown>, Promise<unknown>> = vi
+                .fn<NextFn<Array<unknown>, Promise<unknown>>>()
+                .mockResolvedValue(0);
             const middleware = retryInterval({
                 time: TimeSpan.fromMilliseconds(500),
                 interval: TimeSpan.fromMilliseconds(10),
@@ -420,7 +427,7 @@ describe("function: retryInterval", { tags: ["Memory", "Implementations", "Resil
 
         test("Should not treat null as error when treatFalseAsError is true", async () => {
             const nextFn: NextFn<Array<unknown>, Promise<unknown>> = vi
-                .fn()
+                .fn<NextFn<Array<unknown>, Promise<unknown>>>()
                 .mockResolvedValue(null);
             const middleware = retryInterval({
                 time: TimeSpan.fromMilliseconds(500),
@@ -440,7 +447,7 @@ describe("function: retryInterval", { tags: ["Memory", "Implementations", "Resil
 
         test("Should not treat undefined as error when treatFalseAsError is true", async () => {
             const nextFn: NextFn<Array<unknown>, Promise<unknown>> = vi
-                .fn()
+                .fn<NextFn<Array<unknown>, Promise<unknown>>>()
                 .mockResolvedValue(undefined);
             const middleware = retryInterval({
                 time: TimeSpan.fromMilliseconds(500),
@@ -459,7 +466,9 @@ describe("function: retryInterval", { tags: ["Memory", "Implementations", "Resil
         });
 
         test("Should not treat empty string as error when treatFalseAsError is true", async () => {
-            const nextFn: NextFn<Array<unknown>, Promise<unknown>> = vi.fn().mockResolvedValue("");
+            const nextFn: NextFn<Array<unknown>, Promise<unknown>> = vi
+                .fn<NextFn<Array<unknown>, Promise<unknown>>>()
+                .mockResolvedValue("");
             const middleware = retryInterval({
                 time: TimeSpan.fromMilliseconds(500),
                 interval: TimeSpan.fromMilliseconds(10),
@@ -478,7 +487,7 @@ describe("function: retryInterval", { tags: ["Memory", "Implementations", "Resil
 
         test("Should retry false then succeed with non-boolean value when treatFalseAsError is true", async () => {
             const nextFn: NextFn<Array<unknown>, Promise<unknown>> = vi
-                .fn()
+                .fn<NextFn<Array<unknown>, Promise<unknown>>>()
                 .mockResolvedValueOnce(false)
                 .mockResolvedValue("success");
             const middleware = retryInterval({
@@ -501,7 +510,7 @@ describe("function: retryInterval", { tags: ["Memory", "Implementations", "Resil
             class RetryableError extends Error {}
 
             const nextFn: NextFn<Array<unknown>, Promise<unknown>> = vi
-                .fn()
+                .fn<NextFn<Array<unknown>, Promise<unknown>>>()
                 .mockRejectedValue(new RetryableError("fail"));
             const middleware = retryInterval({
                 time: TimeSpan.fromMilliseconds(50),
@@ -518,7 +527,7 @@ describe("function: retryInterval", { tags: ["Memory", "Implementations", "Resil
 
         test("Should throw RetryIntervalResilienceError when errorPolicy predicate matches and all attempts throw", async () => {
             const nextFn: NextFn<Array<unknown>, Promise<unknown>> = vi
-                .fn()
+                .fn<NextFn<Array<unknown>, Promise<unknown>>>()
                 .mockRejectedValue(new Error("retryable"));
             const middleware = retryInterval({
                 time: TimeSpan.fromMilliseconds(50),
@@ -536,7 +545,7 @@ describe("function: retryInterval", { tags: ["Memory", "Implementations", "Resil
 
         test("Should throw RetryIntervalResilienceError when treatFalseAsError is true and all attempts return false", async () => {
             const nextFn: NextFn<Array<unknown>, Promise<unknown>> = vi
-                .fn()
+                .fn<NextFn<Array<unknown>, Promise<unknown>>>()
                 .mockResolvedValue(false);
             const middleware = retryInterval({
                 time: TimeSpan.fromMilliseconds(50),
@@ -553,7 +562,7 @@ describe("function: retryInterval", { tags: ["Memory", "Implementations", "Resil
 
         test("Should include false return values in RetryIntervalResilienceError when treatFalseAsError is true", async () => {
             const nextFn: NextFn<Array<unknown>, Promise<unknown>> = vi
-                .fn()
+                .fn<NextFn<Array<unknown>, Promise<unknown>>>()
                 .mockResolvedValue(false);
             const middleware = retryInterval({
                 time: TimeSpan.fromMilliseconds(50),
@@ -576,9 +585,9 @@ describe("function: retryInterval", { tags: ["Memory", "Implementations", "Resil
 
     describe("callback: onExecutionAttempt", () => {
         test("Should be called before each execution attempt", async () => {
-            const onExecutionAttempt = vi.fn();
+            const onExecutionAttempt = vi.fn<InvocableFn<[data: OnRetryAttemptData]>>();
             const nextFn: NextFn<Array<unknown>, Promise<unknown>> = vi
-                .fn()
+                .fn<NextFn<Array<unknown>, Promise<unknown>>>()
                 .mockRejectedValueOnce(new Error("fail"))
                 .mockResolvedValue("ok");
             const middleware = retryInterval({
@@ -593,9 +602,9 @@ describe("function: retryInterval", { tags: ["Memory", "Implementations", "Resil
         });
 
         test("Should be called with correct attempt numbers", async () => {
-            const onExecutionAttempt = vi.fn();
+            const onExecutionAttempt = vi.fn<InvocableFn<[data: OnRetryAttemptData]>>();
             const nextFn: NextFn<Array<unknown>, Promise<unknown>> = vi
-                .fn()
+                .fn<NextFn<Array<unknown>, Promise<unknown>>>()
                 .mockRejectedValueOnce(new Error("fail 1"))
                 .mockRejectedValueOnce(new Error("fail 2"))
                 .mockResolvedValue("ok");
@@ -623,10 +632,11 @@ describe("function: retryInterval", { tags: ["Memory", "Implementations", "Resil
         });
 
         test("Should be called with correct args", async () => {
-            const onExecutionAttempt = vi.fn();
+            const onExecutionAttempt =
+                vi.fn<InvocableFn<[data: OnRetryAttemptData<[string, number]>]>>();
             const args: [string, number] = ["hello", 42];
             const nextFn: NextFn<[string, number], Promise<string>> = vi
-                .fn()
+                .fn<NextFn<[string, number], Promise<string>>>()
                 .mockResolvedValue("ok");
             const middleware = retryInterval<[string, number], string>({
                 time: TimeSpan.fromMilliseconds(500),
@@ -642,9 +652,11 @@ describe("function: retryInterval", { tags: ["Memory", "Implementations", "Resil
         });
 
         test("Should not prevent execution when callback throws", async () => {
-            const onExecutionAttempt = vi.fn().mockRejectedValue(new Error("callback error"));
+            const onExecutionAttempt = vi
+                .fn<InvocableFn<[data: OnRetryAttemptData]>>()
+                .mockRejectedValue(new Error("callback error"));
             const nextFn: NextFn<Array<unknown>, Promise<unknown>> = vi
-                .fn()
+                .fn<NextFn<Array<unknown>, Promise<unknown>>>()
                 .mockResolvedValue("ok");
             const middleware = retryInterval({
                 time: TimeSpan.fromMilliseconds(500),
@@ -665,9 +677,9 @@ describe("function: retryInterval", { tags: ["Memory", "Implementations", "Resil
 
     describe("callback: onRetryDelay", () => {
         test("Should be called before each retry delay on thrown errors", async () => {
-            const onRetryDelay = vi.fn();
+            const onRetryDelay = vi.fn<InvocableFn<[data: OnRetryDelayData]>>();
             const nextFn: NextFn<Array<unknown>, Promise<unknown>> = vi
-                .fn()
+                .fn<NextFn<Array<unknown>, Promise<unknown>>>()
                 .mockRejectedValueOnce(new Error("fail 1"))
                 .mockRejectedValueOnce(new Error("fail 2"))
                 .mockResolvedValue("ok");
@@ -683,9 +695,9 @@ describe("function: retryInterval", { tags: ["Memory", "Implementations", "Resil
         });
 
         test("Should not be called when first attempt succeeds", async () => {
-            const onRetryDelay = vi.fn();
+            const onRetryDelay = vi.fn<InvocableFn<[data: OnRetryDelayData]>>();
             const nextFn: NextFn<Array<unknown>, Promise<unknown>> = vi
-                .fn()
+                .fn<NextFn<Array<unknown>, Promise<unknown>>>()
                 .mockResolvedValue("ok");
             const middleware = retryInterval({
                 time: TimeSpan.fromMilliseconds(500),
@@ -699,11 +711,11 @@ describe("function: retryInterval", { tags: ["Memory", "Implementations", "Resil
         });
 
         test("Should be called with correct error", async () => {
-            const onRetryDelay = vi.fn();
+            const onRetryDelay = vi.fn<InvocableFn<[data: OnRetryDelayData]>>();
             const error1 = new Error("fail 1");
             const error2 = new Error("fail 2");
             const nextFn: NextFn<Array<unknown>, Promise<unknown>> = vi
-                .fn()
+                .fn<NextFn<Array<unknown>, Promise<unknown>>>()
                 .mockRejectedValueOnce(error1)
                 .mockRejectedValueOnce(error2)
                 .mockResolvedValue("ok");
@@ -726,9 +738,9 @@ describe("function: retryInterval", { tags: ["Memory", "Implementations", "Resil
         });
 
         test("Should be called with correct attempt number", async () => {
-            const onRetryDelay = vi.fn();
+            const onRetryDelay = vi.fn<InvocableFn<[data: OnRetryDelayData]>>();
             const nextFn: NextFn<Array<unknown>, Promise<unknown>> = vi
-                .fn()
+                .fn<NextFn<Array<unknown>, Promise<unknown>>>()
                 .mockRejectedValueOnce(new Error("fail 1"))
                 .mockRejectedValueOnce(new Error("fail 2"))
                 .mockResolvedValue("ok");
@@ -751,10 +763,10 @@ describe("function: retryInterval", { tags: ["Memory", "Implementations", "Resil
         });
 
         test("Should be called with waitTime equal to interval", async () => {
-            const onRetryDelay = vi.fn();
+            const onRetryDelay = vi.fn<InvocableFn<[data: OnRetryDelayData]>>();
             const interval = TimeSpan.fromMilliseconds(10);
             const nextFn: NextFn<Array<unknown>, Promise<unknown>> = vi
-                .fn()
+                .fn<NextFn<Array<unknown>, Promise<unknown>>>()
                 .mockRejectedValueOnce(new Error("fail"))
                 .mockResolvedValue("ok");
             const middleware = retryInterval({
@@ -765,17 +777,18 @@ describe("function: retryInterval", { tags: ["Memory", "Implementations", "Resil
 
             await middleware({ args: [], next: nextFn, name: "" });
 
-            // oxlint-disable-next-line @typescript-eslint/no-unsafe-assignment
             const callData = onRetryDelay.mock.calls[0]?.[0];
-            // oxlint-disable-next-line @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access
+            if (callData === undefined) {
+                throw new Error("Expected onRetryDelay to have been called");
+            }
             expect(callData.waitTime.toMilliseconds()).toBe(interval.toMilliseconds());
         });
 
         test("Should be called with correct args", async () => {
-            const onRetryDelay = vi.fn();
+            const onRetryDelay = vi.fn<InvocableFn<[data: OnRetryDelayData<[string]>]>>();
             const args: [string] = ["test-arg"];
             const nextFn: NextFn<[string], Promise<string>> = vi
-                .fn()
+                .fn<NextFn<[string], Promise<string>>>()
                 .mockRejectedValueOnce(new Error("fail"))
                 .mockResolvedValue("ok");
             const middleware = retryInterval<[string], string>({
@@ -792,9 +805,11 @@ describe("function: retryInterval", { tags: ["Memory", "Implementations", "Resil
         });
 
         test("Should not prevent retry when callback throws", async () => {
-            const onRetryDelay = vi.fn().mockRejectedValue(new Error("callback error"));
+            const onRetryDelay = vi
+                .fn<InvocableFn<[data: OnRetryDelayData]>>()
+                .mockRejectedValue(new Error("callback error"));
             const nextFn: NextFn<Array<unknown>, Promise<unknown>> = vi
-                .fn()
+                .fn<NextFn<Array<unknown>, Promise<unknown>>>()
                 .mockRejectedValueOnce(new Error("fail"))
                 .mockResolvedValue("ok");
             const middleware = retryInterval({
@@ -813,9 +828,9 @@ describe("function: retryInterval", { tags: ["Memory", "Implementations", "Resil
         });
 
         test("Should be called with value as error when errorPolicy uses treatFalseAsError", async () => {
-            const onRetryDelay = vi.fn();
+            const onRetryDelay = vi.fn<InvocableFn<[data: OnRetryDelayData]>>();
             const nextFn: NextFn<Array<unknown>, Promise<unknown>> = vi
-                .fn()
+                .fn<NextFn<Array<unknown>, Promise<unknown>>>()
                 .mockResolvedValueOnce(false)
                 .mockResolvedValue(true);
             const middleware = retryInterval({
@@ -833,7 +848,9 @@ describe("function: retryInterval", { tags: ["Memory", "Implementations", "Resil
 
     describe("general behavior", () => {
         test("Should return value from successful attempt", async () => {
-            const nextFn: NextFn<Array<unknown>, Promise<unknown>> = vi.fn().mockResolvedValue(42);
+            const nextFn: NextFn<Array<unknown>, Promise<unknown>> = vi
+                .fn<NextFn<Array<unknown>, Promise<unknown>>>()
+                .mockResolvedValue(42);
             const middleware = retryInterval({
                 time: TimeSpan.fromMilliseconds(500),
                 interval: TimeSpan.fromMilliseconds(10),
@@ -850,7 +867,7 @@ describe("function: retryInterval", { tags: ["Memory", "Implementations", "Resil
 
         test("Should return value from a later successful attempt", async () => {
             const nextFn: NextFn<Array<unknown>, Promise<unknown>> = vi
-                .fn()
+                .fn<NextFn<Array<unknown>, Promise<unknown>>>()
                 .mockRejectedValueOnce(new Error("fail"))
                 .mockResolvedValue("recovered");
             const middleware = retryInterval({
@@ -871,7 +888,7 @@ describe("function: retryInterval", { tags: ["Memory", "Implementations", "Resil
             class NonRetryable extends Error {}
             const error = new NonRetryable("stop");
             const nextFn: NextFn<Array<unknown>, Promise<unknown>> = vi
-                .fn()
+                .fn<NextFn<Array<unknown>, Promise<unknown>>>()
                 .mockRejectedValue(error);
             const middleware = retryInterval({
                 time: TimeSpan.fromMilliseconds(500),
@@ -885,9 +902,9 @@ describe("function: retryInterval", { tags: ["Memory", "Implementations", "Resil
         });
 
         test("Should increment attempt counter across retries", async () => {
-            const onExecutionAttempt = vi.fn();
+            const onExecutionAttempt = vi.fn<InvocableFn<[data: OnRetryAttemptData]>>();
             const nextFn: NextFn<Array<unknown>, Promise<unknown>> = vi
-                .fn()
+                .fn<NextFn<Array<unknown>, Promise<unknown>>>()
                 .mockRejectedValueOnce(new Error("fail 1"))
                 .mockRejectedValueOnce(new Error("fail 2"))
                 .mockRejectedValueOnce(new Error("fail 3"))

@@ -138,7 +138,7 @@ describe("class: ComposedLog", { tags: ["Derivables", "Implementations", "Log"] 
             }),
         });
         const composed = new ComposedLog([first, second], true);
-        const invocable = vi.fn(() => "value");
+        const invocable = vi.fn<() => string>(() => "value");
 
         expect(composed.run(invocable)).toBe("value");
         expect(invocable).toHaveBeenCalledTimes(1);

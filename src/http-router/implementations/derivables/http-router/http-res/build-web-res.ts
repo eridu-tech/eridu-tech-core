@@ -31,8 +31,7 @@ export function buildWebRes(settings: BuildWebResSettings): Response {
     }
 
     const { status, statusText, headers } = settings;
-    // oxlint-disable-next-line @typescript-eslint/no-unsafe-argument
-    return new Response(body as any, {
+    return new Response(body as unknown as BodyInit, {
         status: status ?? undefined,
         statusText: statusText ?? undefined,
         headers,

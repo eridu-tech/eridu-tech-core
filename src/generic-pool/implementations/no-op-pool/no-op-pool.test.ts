@@ -6,7 +6,7 @@ describe("class: NoOpPool", { tags: ["Implementations", "GenericPool"] }, () => 
     describe("method: acquireOrFail", () => {
         test("Should return the same client on every call", async () => {
             const client = { query: () => Promise.resolve([]) };
-            const destroy = vi.fn(() => Promise.resolve());
+            const destroy = vi.fn<() => Promise<void>>(() => Promise.resolve());
             const pool = new NoOpPool({ client, destroy });
 
             const firstClient = await pool.acquireOrFail();
@@ -20,7 +20,7 @@ describe("class: NoOpPool", { tags: ["Implementations", "GenericPool"] }, () => 
     describe("method: release", () => {
         test("Should resolve without destroying the client", async () => {
             const client = { query: () => Promise.resolve([]) };
-            const destroy = vi.fn(() => Promise.resolve());
+            const destroy = vi.fn<() => Promise<void>>(() => Promise.resolve());
             const pool = new NoOpPool({ client, destroy });
 
             await expect(pool.release(client)).resolves.toBeUndefined();
@@ -31,7 +31,7 @@ describe("class: NoOpPool", { tags: ["Implementations", "GenericPool"] }, () => 
     describe("method: run", () => {
         test("Should call the invocable once with the client and return its result", async () => {
             const client = { query: () => Promise.resolve([]) };
-            const invocable = vi.fn(() => Promise.resolve("result"));
+            const invocable = vi.fn<() => Promise<string>>(() => Promise.resolve("result"));
             const pool = new NoOpPool({
                 client,
                 destroy: () => Promise.resolve(),
@@ -44,7 +44,7 @@ describe("class: NoOpPool", { tags: ["Implementations", "GenericPool"] }, () => 
         });
         test("Should support an invocable object", async () => {
             const client = { query: () => Promise.resolve([]) };
-            const invocable = { invoke: vi.fn(() => "result") };
+            const invocable = { invoke: vi.fn<() => string>(() => "result") };
             const pool = new NoOpPool({
                 client,
                 destroy: () => Promise.resolve(),
@@ -59,7 +59,7 @@ describe("class: NoOpPool", { tags: ["Implementations", "GenericPool"] }, () => 
     describe("method: close", () => {
         test("Should call destroy once with the client", async () => {
             const client = { query: () => Promise.resolve([]) };
-            const destroy = vi.fn(() => Promise.resolve());
+            const destroy = vi.fn<() => Promise<void>>(() => Promise.resolve());
             const pool = new NoOpPool({ client, destroy });
 
             await pool.close();

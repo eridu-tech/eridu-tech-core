@@ -15,7 +15,7 @@ import { ValidationError } from "@/utilities/_module-exports.js";
 import type { Mock } from "vite-plus/test";
 
 import type { DiToken } from "@/di/contracts/_module-exports.js";
-import type { IEventBusAdapter } from "@/event-bus/contracts/_module-exports.js";
+import type { EventListenerFn, IEventBusAdapter } from "@/event-bus/contracts/_module-exports.js";
 
 describe(
     "class: ProxyEventBusResolver",
@@ -107,7 +107,7 @@ describe(
             expect(dispatch1).not.toHaveBeenCalled();
         });
         test("Registers listeners before the application starts:", async () => {
-            const listener = vi.fn();
+            const listener = vi.fn<EventListenerFn<{ userId: string }>>();
             await eventBus.addListener(userCreatedToken, listener);
             await container.init();
 

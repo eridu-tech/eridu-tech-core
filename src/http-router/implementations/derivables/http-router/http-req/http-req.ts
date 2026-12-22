@@ -1,4 +1,3 @@
-/* oxlint-disable @typescript-eslint/no-unsafe-assignment */
 /**
  * @module HttpRouter
  */
@@ -51,14 +50,13 @@ export type FromWebReqSettings = {
 /**
  * @internal
  */
-const CONTEXT_SYMBOL = Symbol("REQUEST_CONTEXT");
+const CONTEXT_MAP = new WeakMap<Request, IContext>();
 
 /**
  * @internal
  */
 export function attachContext(request: Request, context: IContext): Request {
-    // oxlint-disable-next-line @typescript-eslint/no-unsafe-member-access
-    (request as any)[CONTEXT_SYMBOL] = context;
+    CONTEXT_MAP.set(request, context);
     return request;
 }
 
@@ -66,8 +64,7 @@ export function attachContext(request: Request, context: IContext): Request {
  * @internal
  */
 export function readContext(request: Request): IContext | undefined {
-    // oxlint-disable-next-line @typescript-eslint/no-unsafe-member-access, @typescript-eslint/no-unsafe-return, @typescript-eslint/no-unsafe-argument
-    return Context.copy((request as any)[CONTEXT_SYMBOL]);
+    return Context.copy(CONTEXT_MAP.get(request));
 }
 
 /**

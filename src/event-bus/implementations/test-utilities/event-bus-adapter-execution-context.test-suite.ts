@@ -76,7 +76,9 @@ export function eventBusAdapterExecutionContextTestSuite(
 
         test("Should propagate serializable context entries to listeners", async () => {
             const token = makeSerializable(contextToken<string>("eventBusTest"));
-            const listener = vi.fn((_event: BaseEvent) => executionContext.get(token));
+            const listener = vi.fn<(_event: BaseEvent) => string | null>((_event: BaseEvent) =>
+                executionContext.get(token),
+            );
 
             await adapter.addListener("event", listener);
             await executionContext.run(() => {
@@ -91,7 +93,9 @@ export function eventBusAdapterExecutionContextTestSuite(
         test("Should propagate multiple serializable context entries", async () => {
             const nameToken = makeSerializable(contextToken<string>("eventBusName"));
             const countToken = makeSerializable(contextToken<number>("eventBusCount"));
-            const listener = vi.fn((_event: BaseEvent) => ({
+            const listener = vi.fn<
+                (_event: BaseEvent) => { name: string | null; count: number | null }
+            >((_event: BaseEvent) => ({
                 name: executionContext.get(nameToken),
                 count: executionContext.get(countToken),
             }));
@@ -112,7 +116,12 @@ export function eventBusAdapterExecutionContextTestSuite(
                 contextToken<string>("eventBusSerializable"),
             );
             const nonSerializableToken = contextToken<string>("eventBusNonSerializable");
-            const listener = vi.fn((_event: BaseEvent) => ({
+            const listener = vi.fn<
+                (_event: BaseEvent) => {
+                    serializable: string | null;
+                    nonSerializable: string | null;
+                }
+            >((_event: BaseEvent) => ({
                 serializable: executionContext.get(serializableToken),
                 nonSerializable: executionContext.get(nonSerializableToken),
             }));
@@ -133,7 +142,9 @@ export function eventBusAdapterExecutionContextTestSuite(
         });
         test("Should not propagate context when dispatched outside a scope", async () => {
             const token = makeSerializable(contextToken<string>("eventBusTest"));
-            const listener = vi.fn((_event: BaseEvent) => executionContext.get(token));
+            const listener = vi.fn<(_event: BaseEvent) => string | null>((_event: BaseEvent) =>
+                executionContext.get(token),
+            );
 
             await adapter.addListener("event", listener);
             await adapter.dispatch("event", { type: "event" });

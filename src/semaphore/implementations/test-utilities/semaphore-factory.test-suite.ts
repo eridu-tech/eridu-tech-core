@@ -224,7 +224,7 @@ export function semaphoreFactoryTestSuite(settings: SemaphoreFactoryTestSuiteSet
                 const ttl = null;
                 const limit = 1;
 
-                const handlerFn = vi.fn(() => {
+                const handlerFn = vi.fn<() => Promise<string>>(() => {
                     return Promise.resolve(RETURN_VALUE);
                 });
                 await semaphoreFactory
@@ -249,7 +249,7 @@ export function semaphoreFactoryTestSuite(settings: SemaphoreFactoryTestSuiteSet
                     .acquire();
                 await delayWithBuffer(ttl);
 
-                const handlerFn = vi.fn(() => {
+                const handlerFn = vi.fn<() => Promise<string>>(() => {
                     return Promise.resolve(RETURN_VALUE);
                 });
                 await semaphoreFactory
@@ -271,7 +271,7 @@ export function semaphoreFactoryTestSuite(settings: SemaphoreFactoryTestSuiteSet
                     limit,
                 });
                 await semaphore.acquire();
-                const handlerFn = vi.fn(() => {
+                const handlerFn = vi.fn<() => Promise<string>>(() => {
                     return Promise.resolve(RETURN_VALUE);
                 });
                 try {
@@ -295,7 +295,7 @@ export function semaphoreFactoryTestSuite(settings: SemaphoreFactoryTestSuiteSet
                     limit,
                 });
                 await semaphore.acquire();
-                const handlerFn = vi.fn(() => {
+                const handlerFn = vi.fn<() => Promise<string>>(() => {
                     return Promise.resolve(RETURN_VALUE);
                 });
                 try {
@@ -320,7 +320,7 @@ export function semaphoreFactoryTestSuite(settings: SemaphoreFactoryTestSuiteSet
                         limit,
                     })
                     .acquire();
-                const handlerFn = vi.fn(() => {
+                const handlerFn = vi.fn<() => Promise<string>>(() => {
                     return Promise.resolve(RETURN_VALUE);
                 });
                 try {
@@ -350,7 +350,7 @@ export function semaphoreFactoryTestSuite(settings: SemaphoreFactoryTestSuiteSet
                         limit,
                     })
                     .acquire();
-                const handlerFn = vi.fn(() => {
+                const handlerFn = vi.fn<() => Promise<string>>(() => {
                     return Promise.resolve(RETURN_VALUE);
                 });
                 try {

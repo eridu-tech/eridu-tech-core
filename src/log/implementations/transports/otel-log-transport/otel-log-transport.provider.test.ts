@@ -23,7 +23,7 @@ describe(
         });
 
         test("Should register and resolve an OpenTelemetry log transport", async () => {
-            const emit = vi.fn();
+            const emit = vi.fn<Logger["emit"]>();
             const log = { emit } as unknown as Logger;
             const { otelLogTransport } = container.registerProvider(
                 otelLogTransportProvider({ log }),

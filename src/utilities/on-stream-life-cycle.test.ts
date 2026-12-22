@@ -2,6 +2,7 @@ import { describe, expect, test, vi } from "vite-plus/test";
 
 import { iterableToAsyncIterable } from "@/utilities/functions/iterable-to-async-iterable.js";
 import { OnStreamLifeCycle } from "@/utilities/on-stream-life-cycle.js";
+import type { InvocableFn, Promisable } from "@/utilities/_module-exports.js";
 
 describe("class: OnStreamLifeCycle", { tags: ["Utilities"] }, () => {
     test("Should yield every value of the wrapped iterable in order", async () => {
@@ -46,8 +47,8 @@ describe("class: OnStreamLifeCycle", { tags: ["Utilities"] }, () => {
         expect(events).toEqual(["start", "first", "second", "end"]);
     });
     test("Should not call onStart or onEnd when the instance is never iterated", () => {
-        const onStart = vi.fn();
-        const onEnd = vi.fn();
+        const onStart = vi.fn<InvocableFn<[], Promisable<void>>>();
+        const onEnd = vi.fn<InvocableFn<[], Promisable<void>>>();
 
         new OnStreamLifeCycle({
             stream: iterableToAsyncIterable([1, 2, 3]),
@@ -83,7 +84,7 @@ describe("class: OnStreamLifeCycle", { tags: ["Utilities"] }, () => {
         expect(events).toEqual(["start", "value:1", "end", "finished"]);
     });
     test("Should call onEnd when the consumer stops iterating early", async () => {
-        const onEnd = vi.fn();
+        const onEnd = vi.fn<InvocableFn<[], Promisable<void>>>();
 
         for await (const _value of new OnStreamLifeCycle({
             stream: iterableToAsyncIterable([1, 2, 3]),
@@ -95,7 +96,7 @@ describe("class: OnStreamLifeCycle", { tags: ["Utilities"] }, () => {
         expect(onEnd).toHaveBeenCalledOnce();
     });
     test("Should call onEnd when the consumer closes the iterator manually", async () => {
-        const onEnd = vi.fn();
+        const onEnd = vi.fn<InvocableFn<[], Promisable<void>>>();
         const iterator = new OnStreamLifeCycle({
             stream: iterableToAsyncIterable([1, 2, 3]),
             onEnd,
@@ -107,8 +108,8 @@ describe("class: OnStreamLifeCycle", { tags: ["Utilities"] }, () => {
         expect(onEnd).toHaveBeenCalledOnce();
     });
     test("Should call onStart and onEnd only once when the same instance is iterated twice", async () => {
-        const onStart = vi.fn();
-        const onEnd = vi.fn();
+        const onStart = vi.fn<InvocableFn<[], Promisable<void>>>();
+        const onEnd = vi.fn<InvocableFn<[], Promisable<void>>>();
         const stream = new OnStreamLifeCycle({
             stream: iterableToAsyncIterable([1, 2]),
             onStart,
@@ -127,7 +128,7 @@ describe("class: OnStreamLifeCycle", { tags: ["Utilities"] }, () => {
     });
     test("Should call onEnd and rethrow when the wrapped iterable throws", async () => {
         const error = new Error("Stream failed");
-        const onEnd = vi.fn();
+        const onEnd = vi.fn<InvocableFn<[], Promisable<void>>>();
 
         function* yieldThenThrow(): Generator<number> {
             yield 1;
@@ -149,7 +150,7 @@ describe("class: OnStreamLifeCycle", { tags: ["Utilities"] }, () => {
     test("Should call onEnd and not consume the wrapped iterable when onStart throws", async () => {
         const error = new Error("Acquire failed");
         const events: Array<string> = [];
-        const onEnd = vi.fn();
+        const onEnd = vi.fn<InvocableFn<[], Promisable<void>>>();
 
         function* yieldWithEvents(): Generator<number> {
             events.push("first");
@@ -173,7 +174,7 @@ describe("class: OnStreamLifeCycle", { tags: ["Utilities"] }, () => {
         expect(onEnd).toHaveBeenCalledOnce();
     });
     test("Should not retry onStart when it throws", async () => {
-        const onStart = vi.fn(() => {
+        const onStart = vi.fn<() => never>(() => {
             throw new Error("Acquire failed");
         });
         const stream = new OnStreamLifeCycle({
@@ -226,7 +227,7 @@ describe("class: OnStreamLifeCycle", { tags: ["Utilities"] }, () => {
         expect(result).toEqual([1, 2, 3]);
     });
     test("Should support an onStart without an onEnd", async () => {
-        const onStart = vi.fn();
+        const onStart = vi.fn<InvocableFn<[], Promisable<void>>>();
 
         for await (const _value of new OnStreamLifeCycle({
             stream: iterableToAsyncIterable([1]),
@@ -238,7 +239,7 @@ describe("class: OnStreamLifeCycle", { tags: ["Utilities"] }, () => {
         expect(onStart).toHaveBeenCalledOnce();
     });
     test("Should support an onEnd without an onStart", async () => {
-        const onEnd = vi.fn();
+        const onEnd = vi.fn<InvocableFn<[], Promisable<void>>>();
 
         for await (const _value of new OnStreamLifeCycle({
             stream: iterableToAsyncIterable([1]),
@@ -275,7 +276,7 @@ describe("class: OnStreamLifeCycle", { tags: ["Utilities"] }, () => {
         expect(events).toEqual(["beforeStart", "start", "first", "end"]);
     });
     test("Should not call onBeforeStart when the instance is never iterated", () => {
-        const onBeforeStart = vi.fn();
+        const onBeforeStart = vi.fn<InvocableFn<[], Promisable<void>>>();
 
         new OnStreamLifeCycle({
             stream: iterableToAsyncIterable([1]),
@@ -303,7 +304,7 @@ describe("class: OnStreamLifeCycle", { tags: ["Utilities"] }, () => {
         expect(events).toEqual(["beforeStart", "start"]);
     });
     test("Should call onBeforeStart only once when the same instance is iterated twice", async () => {
-        const onBeforeStart = vi.fn();
+        const onBeforeStart = vi.fn<InvocableFn<[], Promisable<void>>>();
         const stream = new OnStreamLifeCycle({
             stream: iterableToAsyncIterable([1]),
             onBeforeStart,
@@ -319,7 +320,7 @@ describe("class: OnStreamLifeCycle", { tags: ["Utilities"] }, () => {
         expect(onBeforeStart).toHaveBeenCalledOnce();
     });
     test("Should support an onBeforeStart without onStart and onEnd", async () => {
-        const onBeforeStart = vi.fn();
+        const onBeforeStart = vi.fn<InvocableFn<[], Promisable<void>>>();
         const result: Array<number> = [];
 
         for await (const value of new OnStreamLifeCycle({
@@ -372,7 +373,7 @@ describe("class: OnStreamLifeCycle", { tags: ["Utilities"] }, () => {
         expect(events).toEqual(["beforeProcess", "value:1"]);
     });
     test("Should not call onAfterProcess for the value the consumer stops at", async () => {
-        const onAfterProcess = vi.fn();
+        const onAfterProcess = vi.fn<InvocableFn<[value: number], Promisable<void>>>();
 
         for await (const _value of new OnStreamLifeCycle({
             stream: iterableToAsyncIterable([1, 2, 3]),
@@ -384,8 +385,8 @@ describe("class: OnStreamLifeCycle", { tags: ["Utilities"] }, () => {
         expect(onAfterProcess).not.toHaveBeenCalled();
     });
     test("Should not call the process callbacks when the instance is never iterated", () => {
-        const onBeforeProcess = vi.fn();
-        const onAfterProcess = vi.fn();
+        const onBeforeProcess = vi.fn<InvocableFn<[value: number], Promisable<void>>>();
+        const onAfterProcess = vi.fn<InvocableFn<[value: number], Promisable<void>>>();
 
         new OnStreamLifeCycle({
             stream: iterableToAsyncIterable([1]),
@@ -424,7 +425,7 @@ describe("class: OnStreamLifeCycle", { tags: ["Utilities"] }, () => {
     });
     test("Should call onFailure and rethrow when onStart throws", async () => {
         const error = new Error("Acquire failed");
-        const onFailure = vi.fn();
+        const onFailure = vi.fn<InvocableFn<[error: unknown], Promisable<void>>>();
 
         const consume = async () => {
             for await (const _value of new OnStreamLifeCycle({
@@ -443,7 +444,7 @@ describe("class: OnStreamLifeCycle", { tags: ["Utilities"] }, () => {
     });
     test("Should call onFailure and rethrow when onBeforeProcess throws", async () => {
         const error = new Error("Before process failed");
-        const onFailure = vi.fn();
+        const onFailure = vi.fn<InvocableFn<[error: unknown], Promisable<void>>>();
 
         const consume = async () => {
             for await (const _value of new OnStreamLifeCycle({
@@ -462,7 +463,7 @@ describe("class: OnStreamLifeCycle", { tags: ["Utilities"] }, () => {
     });
     test("Should call onFailure and rethrow when onAfterProcess throws", async () => {
         const error = new Error("After process failed");
-        const onFailure = vi.fn();
+        const onFailure = vi.fn<InvocableFn<[error: unknown], Promisable<void>>>();
 
         const consume = async () => {
             for await (const _value of new OnStreamLifeCycle({
@@ -480,7 +481,7 @@ describe("class: OnStreamLifeCycle", { tags: ["Utilities"] }, () => {
         expect(onFailure).toHaveBeenCalledExactlyOnceWith(error);
     });
     test("Should not call onFailure when the stream finishes or the consumer stops early", async () => {
-        const onFailure = vi.fn();
+        const onFailure = vi.fn<InvocableFn<[error: unknown], Promisable<void>>>();
 
         for await (const _value of new OnStreamLifeCycle({
             stream: iterableToAsyncIterable([1]),
@@ -499,7 +500,7 @@ describe("class: OnStreamLifeCycle", { tags: ["Utilities"] }, () => {
     });
     test("Should call onFailure only once when the same instance keeps failing", async () => {
         const error = new Error("Stream failed");
-        const onFailure = vi.fn();
+        const onFailure = vi.fn<InvocableFn<[error: unknown], Promisable<void>>>();
         const stream = new OnStreamLifeCycle({
             stream: {
                 [Symbol.asyncIterator]: () => ({

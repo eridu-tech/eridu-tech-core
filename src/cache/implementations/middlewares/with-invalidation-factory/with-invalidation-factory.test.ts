@@ -13,7 +13,9 @@ describe(
             adapter: new NoOpCacheAdapter(),
         });
         const cacheResolver = {
-            use: vi.fn((_adapter?: "memory" | "secondary") => cache),
+            use: vi.fn<(_adapter?: "memory" | "secondary") => Cache>(
+                (_adapter?: "memory" | "secondary") => cache,
+            ),
         };
 
         beforeEach(() => {
@@ -23,9 +25,11 @@ describe(
         test("Should remove the key derived from the arguments before invoking the wrapped function", async () => {
             const spy = vi.spyOn(cache, "removeMany");
             const withInvalidation = withInvalidationFactory(cacheResolver);
-            const innerFn = vi.fn((id: string): Promise<string> => {
-                return Promise.resolve(`value-${id}`);
-            });
+            const innerFn = vi.fn<(id: string) => Promise<string>>(
+                (id: string): Promise<string> => {
+                    return Promise.resolve(`value-${id}`);
+                },
+            );
 
             const wrapped = use(
                 innerFn,
@@ -43,7 +47,9 @@ describe(
         test("Should remove the key after calling the wrapped function", async () => {
             const spy = vi.spyOn(cache, "removeMany");
             const withInvalidation = withInvalidationFactory(cacheResolver);
-            const innerFn = vi.fn((_id: string): Promise<void> => Promise.resolve());
+            const innerFn = vi.fn<(_id: string) => Promise<void>>((_id: string): Promise<void> =>
+                Promise.resolve(),
+            );
 
             const wrapped = use(
                 innerFn,
@@ -63,8 +69,8 @@ describe(
         test("Should derive the key from multiple wrapped function arguments", async () => {
             const spy = vi.spyOn(cache, "removeMany");
             const withInvalidation = withInvalidationFactory(cacheResolver);
-            const innerFn = vi.fn((_userId: string, _postId: string): Promise<void> =>
-                Promise.resolve(),
+            const innerFn = vi.fn<(_userId: string, _postId: string) => Promise<void>>(
+                (_userId: string, _postId: string): Promise<void> => Promise.resolve(),
             );
 
             const wrapped = use(
@@ -82,8 +88,8 @@ describe(
         test("Should pass through the wrapped function's arguments and return value", async () => {
             const spy = vi.spyOn(cache, "removeMany");
             const withInvalidation = withInvalidationFactory(cacheResolver);
-            const innerFn = vi.fn((a: string, b: string): Promise<string> =>
-                Promise.resolve(`${a}-${b}`),
+            const innerFn = vi.fn<(a: string, b: string) => Promise<string>>(
+                (a: string, b: string): Promise<string> => Promise.resolve(`${a}-${b}`),
             );
 
             const wrapped = use(
@@ -103,7 +109,7 @@ describe(
         test("Should invalidate using the selected cache adapter", async () => {
             const spy = vi.spyOn(cache, "removeMany");
             const withInvalidation = withInvalidationFactory(cacheResolver);
-            const innerFn = vi.fn((): Promise<void> => Promise.resolve());
+            const innerFn = vi.fn<() => Promise<void>>((): Promise<void> => Promise.resolve());
 
             await use(
                 innerFn,

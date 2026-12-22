@@ -106,7 +106,6 @@ export class EnvAccessor<TEnvConfig extends BaseEnvConfig> implements IEnvAccess
         if (value === null) {
             return defaultValue;
         }
-        // oxlint-disable-next-line @typescript-eslint/no-unsafe-return
-        return value as any;
+        return value as unknown as NonNullable<TValue>;
     }
 }

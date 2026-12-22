@@ -17,7 +17,9 @@ describe(
             adapter,
         });
         const eventBusResolver = {
-            use: vi.fn((_adapter?: "primary" | "secondary") => eventDispatcher),
+            use: vi.fn<(_adapter?: "primary" | "secondary") => EventBus>(
+                (_adapter?: "primary" | "secondary") => eventDispatcher,
+            ),
         };
         const userCreatedToken = eventToken<{ userId: string }>("user.created");
         const withDispatchAfter = withDispatchAfterFactory(eventBusResolver);
@@ -29,8 +31,10 @@ describe(
 
         test("Should dispatch the event with the resolved payload after the wrapped function resolves", async () => {
             const dispatch = vi.spyOn(adapter, "dispatch");
-            const payload = vi.fn(() => ({ userId: "42" }));
-            const innerFn = vi.fn((): Promise<string> => Promise.resolve("ok"));
+            const payload = vi.fn<() => { userId: string }>(() => ({ userId: "42" }));
+            const innerFn = vi.fn<() => Promise<string>>((): Promise<string> =>
+                Promise.resolve("ok"),
+            );
             const wrapped = use(
                 innerFn,
                 withDispatchAfter({
@@ -49,8 +53,8 @@ describe(
         });
         test("Should dispatch the event after the wrapped function resolves", async () => {
             const dispatch = vi.spyOn(adapter, "dispatch");
-            const payload = vi.fn(() => ({ userId: "42" }));
-            const innerFn = vi.fn((): Promise<void> => Promise.resolve());
+            const payload = vi.fn<() => { userId: string }>(() => ({ userId: "42" }));
+            const innerFn = vi.fn<() => Promise<void>>((): Promise<void> => Promise.resolve());
             const wrapped = use(
                 innerFn,
                 withDispatchAfter({
@@ -67,8 +71,8 @@ describe(
         });
         test("Should not dispatch the event when the wrapped function throws", async () => {
             const dispatch = vi.spyOn(adapter, "dispatch");
-            const payload = vi.fn(() => ({ userId: "42" }));
-            const innerFn = vi.fn((): Promise<string> => {
+            const payload = vi.fn<() => { userId: string }>(() => ({ userId: "42" }));
+            const innerFn = vi.fn<() => Promise<string>>((): Promise<string> => {
                 throw new Error("boom");
             });
             const wrapped = use(
@@ -86,13 +90,15 @@ describe(
         });
         test("Should resolve an invocable payload with the wrapped function's arguments and return value", async () => {
             const dispatch = vi.spyOn(adapter, "dispatch");
-            const payload = vi.fn(
-                (settings: WithDispatchAfterPayloadSettings<[userId: string], string>) => ({
-                    userId: `${settings.args[0]}-${settings.returnValue}`,
-                }),
-            );
-            const innerFn = vi.fn((userId: string): Promise<string> =>
-                Promise.resolve(`result-${userId}`),
+            const payload = vi.fn<
+                (settings: WithDispatchAfterPayloadSettings<[userId: string], string>) => {
+                    userId: string;
+                }
+            >((settings: WithDispatchAfterPayloadSettings<[userId: string], string>) => ({
+                userId: `${settings.args[0]}-${settings.returnValue}`,
+            }));
+            const innerFn = vi.fn<(userId: string) => Promise<string>>(
+                (userId: string): Promise<string> => Promise.resolve(`result-${userId}`),
             );
             const wrapped = use(
                 innerFn,
@@ -115,13 +121,15 @@ describe(
         });
         test("Should resolve an invocable object payload with the wrapped function's arguments and return value", async () => {
             const dispatch = vi.spyOn(adapter, "dispatch");
-            const payloadInvoke = vi.fn(
-                (settings: WithDispatchAfterPayloadSettings<[userId: string], string>) => ({
-                    userId: `${settings.args[0]}-${settings.returnValue}`,
-                }),
-            );
-            const innerFn = vi.fn((userId: string): Promise<string> =>
-                Promise.resolve(`result-${userId}`),
+            const payloadInvoke = vi.fn<
+                (settings: WithDispatchAfterPayloadSettings<[userId: string], string>) => {
+                    userId: string;
+                }
+            >((settings: WithDispatchAfterPayloadSettings<[userId: string], string>) => ({
+                userId: `${settings.args[0]}-${settings.returnValue}`,
+            }));
+            const innerFn = vi.fn<(userId: string) => Promise<string>>(
+                (userId: string): Promise<string> => Promise.resolve(`result-${userId}`),
             );
             const wrapped = use(
                 innerFn,
@@ -143,13 +151,15 @@ describe(
         });
         test("Should call the payload invocable on every invocation", async () => {
             const dispatch = vi.spyOn(adapter, "dispatch");
-            const payload = vi.fn(
-                (settings: WithDispatchAfterPayloadSettings<[userId: string], string>) => ({
-                    userId: `${settings.args[0]}-${settings.returnValue}`,
-                }),
-            );
-            const innerFn = vi.fn((userId: string): Promise<string> =>
-                Promise.resolve(`result-${userId}`),
+            const payload = vi.fn<
+                (settings: WithDispatchAfterPayloadSettings<[userId: string], string>) => {
+                    userId: string;
+                }
+            >((settings: WithDispatchAfterPayloadSettings<[userId: string], string>) => ({
+                userId: `${settings.args[0]}-${settings.returnValue}`,
+            }));
+            const innerFn = vi.fn<(userId: string) => Promise<string>>(
+                (userId: string): Promise<string> => Promise.resolve(`result-${userId}`),
             );
             const wrapped = use(
                 innerFn,
@@ -180,12 +190,14 @@ describe(
         });
         test("Should not dispatch the event when the payload resolves to null", async () => {
             const dispatch = vi.spyOn(adapter, "dispatch");
-            const payload = vi.fn(
+            const payload = vi.fn<
+                (_settings: WithDispatchAfterPayloadSettings<[userId: string], string>) => null
+            >(
                 (_settings: WithDispatchAfterPayloadSettings<[userId: string], string>): null =>
                     null,
             );
-            const innerFn = vi.fn((userId: string): Promise<string> =>
-                Promise.resolve(`result-${userId}`),
+            const innerFn = vi.fn<(userId: string) => Promise<string>>(
+                (userId: string): Promise<string> => Promise.resolve(`result-${userId}`),
             );
             const wrapped = use(
                 innerFn,
