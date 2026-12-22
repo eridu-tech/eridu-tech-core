@@ -1,213 +1,125 @@
-/**
- * Docusaurus plugin that generates a professional Open Graph image for every
- * page at build time (postBuild), writes it under `preview_images/`, and
- * injects the matching og:image / twitter:image meta tags into each page.
- *
- * Rendering is delegated to a generator function (see `OgGenerator`). The
- * default implementation uses @vercel/og; the site config can supply its own
- * branded generator via the `ogGenerator` plugin option.
- */
-import * as fs from "fs-extra";
-import * as path from "path";
-import type { LoadContext, Plugin } from "@docusaurus/types";
+import type { AstroIntegration } from "astro";
+import { existsSync } from "node:fs";
+import { mkdir, readFile, readdir, writeFile } from "node:fs/promises";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 
-import type {
-    OgGenerator,
-    OgGeneratorParams,
-    PluginOptions,
-    GenerateImageOptions,
-    DocusaurusMetadata,
-} from "./types.js";
-import { defaultOgGenerator } from "./default-og-generator.js";
-import { generateImageFileName, generateTitleFromPath } from "./utils.js";
+import { ogGenerator as defaultOgGenerator } from "../../utilities/og-generator";
+import type { OgGenerator, PluginOptions } from "./types";
+
+const SKIP_DIRS = new Set(["_astro", "pagefind", "preview_images"]);
 
 function decodeHtmlEntities(text: string): string {
-    const entities: Record<string, string> = {
-        "&amp;": "&",
-        "&lt;": "<",
-        "&gt;": ">",
-        "&quot;": '"',
-        "&#39;": "'",
-        "&#x27;": "'",
-        "&apos;": "'",
-    };
-
-    return text.replace(/&[#\w]+;/g, (match) => {
-        if (entities[match]) {
-            return entities[match];
-        }
-
-        // Handle numeric entities like &#39;
-        if (match.startsWith("&#") && match.endsWith(";")) {
-            const num = match.slice(2, -1);
-            if (num.startsWith("x")) {
-                // Hexadecimal
-                return String.fromCharCode(parseInt(num.slice(1), 16));
-            }
-            // Decimal
-            return String.fromCharCode(parseInt(num, 10));
-        }
-
-        return match;
-    });
+    return text
+        .replace(/&amp;/g, "&")
+        .replace(/&lt;/g, "<")
+        .replace(/&gt;/g, ">")
+        .replace(/&quot;/g, '"')
+        .replace(/&#0?39;/g, "'")
+        .replace(/&#x27;/g, "'")
+        .replace(/&apos;/g, "'");
 }
 
 function cleanTitle(title: string): string {
-    // Remove everything after the last pipe character (site title suffix)
-    const lastPipeIndex = title.lastIndexOf("|");
-    if (lastPipeIndex !== -1) {
-        return title.substring(0, lastPipeIndex).trim();
-    }
-    return title;
+    const index = title.lastIndexOf("|");
+    return (index === -1 ? title : title.slice(0, index)).trim();
 }
 
-async function extractMetadataFromHtml(
-    routePath: string,
-    outDir: string,
-    siteUrl: string,
-): Promise<{ title: string; description: string } | null> {
-    // Try primary path first: outDir + routePath + .html
-    let htmlPath = path.join(outDir, routePath + ".html");
+function slugOf(routePath: string): string {
+    return routePath.replace(/^\/+|\/+$/g, "") || "index";
+}
 
-    try {
-        await fs.access(htmlPath);
-    } catch {
-        // If primary path doesn't exist, try index.html version
-        htmlPath = path.join(outDir, routePath, "index.html");
-        try {
-            await fs.access(htmlPath);
-        } catch {
-            console.warn(`HTML file not found for route: ${routePath}`);
-            return null;
+function routePathForHtmlFile(outDir: string, htmlPath: string): string {
+    const relative = path.relative(outDir, htmlPath).split(path.sep).join("/");
+    if (relative === "index.html") return "/";
+    if (relative.endsWith("/index.html")) {
+        return "/" + relative.slice(0, -"index.html".length);
+    }
+    return "/" + relative.slice(0, -".html".length);
+}
+
+async function collectHtmlFiles(dir: string, outDir: string): Promise<Array<string>> {
+    const entries = await readdir(dir, { withFileTypes: true });
+    const files: Array<string> = [];
+
+    for (const entry of entries) {
+        const fullPath = path.join(dir, entry.name);
+        if (entry.isDirectory()) {
+            if (SKIP_DIRS.has(entry.name)) continue;
+            files.push(...(await collectHtmlFiles(fullPath, outDir)));
+        } else if (entry.isFile() && entry.name.endsWith(".html")) {
+            const relative = path.relative(outDir, fullPath).split(path.sep).join("/");
+            if (relative === "404.html") continue;
+            files.push(fullPath);
         }
     }
 
-    try {
-        let htmlContent = await fs.readFile(htmlPath, "utf8");
-
-        // Extract title from <title> tag
-        const titleMatch = htmlContent.match(/<title[^>]*>(.*?)<\/title>/i);
-        const rawTitle = titleMatch
-            ? decodeHtmlEntities(titleMatch[1].trim())
-            : generateTitleFromPath(routePath);
-        const title = cleanTitle(rawTitle);
-
-        // Extract description from meta description tag
-        const descriptionMatch = htmlContent.match(
-            /<meta[^>]*name="description"[^>]*content="([^"]*)"[^>]*>/i,
-        );
-        const description = descriptionMatch ? decodeHtmlEntities(descriptionMatch[1].trim()) : "";
-
-        // Generate og:image URL
-        const imageFileName = generateImageFileName(routePath);
-        const ogImageUrl = `${siteUrl.replace(/\/$/, "")}/preview_images/${imageFileName}`;
-
-        // Create og:image meta tags
-        const ogImageTags = [
-            `<meta property="og:image" content="${ogImageUrl}" />`,
-            `<meta property="twitter:image" content="${ogImageUrl}" />`,
-            `<meta property="twitter:card" content="summary_large_image" />`,
-        ].join("\n    ");
-
-        // Check if og:image already exists and replace it, or add it
-        const ogImageRegex = /<meta[^>]*property="og:image"[^>]*>/i;
-        if (ogImageRegex.test(htmlContent)) {
-            // Replace existing og:image
-            htmlContent = htmlContent.replace(ogImageRegex, ogImageTags);
-        } else {
-            // Add new og:image tags - insert before </head>
-            const headCloseRegex = /<\/head>/i;
-            if (headCloseRegex.test(htmlContent)) {
-                htmlContent = htmlContent.replace(headCloseRegex, `    ${ogImageTags}\n  </head>`);
-            }
-        }
-
-        // Write the modified HTML back to the file
-        await fs.writeFile(htmlPath, htmlContent, "utf8");
-
-        return {
-            title,
-            description,
-        };
-    } catch (error) {
-        console.error(`Error reading HTML file ${htmlPath}:`, error);
-        return null;
-    }
+    return files;
 }
 
-async function generatePreviewImage(
-    metadata: DocusaurusMetadata,
+async function extractMetadata(htmlPath: string, routePath: string) {
+    const html = await readFile(htmlPath, "utf8");
+    const titleMatch = html.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
+    const descriptionMatch = html.match(
+        /<meta[^>]*name=["']description["'][^>]*content=["']([^"']*)["'][^>]*>/i,
+    );
+    const title = cleanTitle(decodeHtmlEntities(titleMatch?.[1]?.trim() ?? "Eridu Tech"));
+    const description = decodeHtmlEntities(descriptionMatch?.[1]?.trim() ?? "");
+    return { title, description, routePath };
+}
+
+async function generateImage(
+    metadata: Awaited<ReturnType<typeof extractMetadata>>,
     outputDir: string,
-    options: GenerateImageOptions,
+    options: { ogGenerator: OgGenerator; assetsDir: string },
 ): Promise<void> {
-    const { ogGenerator, assetsDir } = options;
-
-    const ogParams: OgGeneratorParams = {
-        metadata,
-        assetsDir,
-    };
-
-    const buffer = await ogGenerator(ogParams);
-
-    const imageFileName = generateImageFileName(metadata.routePath);
-    const imagePath = path.join(outputDir, imageFileName);
-
-    await fs.writeFile(imagePath, buffer);
-
-    console.log(`Generated: ${imageFileName}`);
+    const buffer = await options.ogGenerator({ metadata, assetsDir: options.assetsDir });
+    const filename = `${slugOf(metadata.routePath)}.png`;
+    const imagePath = path.join(outputDir, filename);
+    await mkdir(path.dirname(imagePath), { recursive: true });
+    await writeFile(imagePath, buffer);
 }
 
-export default function previewImageGeneratorPlugin(
-    context: LoadContext,
-    options: PluginOptions,
-): Plugin<void> {
-    const { outDir, siteConfig } = context;
-    const { ogGenerator = defaultOgGenerator, assetsDir = "og-assets" } = options;
+export default function ogImagesPlugin(options: PluginOptions = {}): AstroIntegration {
+    const {
+        ogGenerator = defaultOgGenerator,
+        assetsDir = "og-assets",
+        outputDir = "preview_images",
+    } = options;
 
     return {
-        name: "preview-image-generator",
+        name: "og-images",
+        hooks: {
+            "astro:build:done": async ({ dir, logger }) => {
+                if (process.env["OG_IMAGES"] === "false") return;
+                const outDir = fileURLToPath(dir);
+                const previewDir = path.join(outDir, outputDir);
+                if (!existsSync(outDir)) return;
 
-        async postBuild(props): Promise<void> {
-            console.log("🖼️  Generating preview images...");
-            const previewImagesDir = path.join(outDir, "preview_images");
-            await fs.ensureDir(previewImagesDir);
+                const htmlFiles = await collectHtmlFiles(outDir, outDir);
+                logger.info(
+                    `Generating Open Graph images for ${String(htmlFiles.length)} pages...`,
+                );
 
-            for (const routePath of props.routesPaths) {
-                try {
-                    const htmlMetadata = await extractMetadataFromHtml(
-                        routePath,
-                        outDir,
-                        siteConfig.url,
-                    );
-
-                    if (!htmlMetadata) {
-                        console.warn(
-                            `Skipping image generation for ${routePath} - no HTML metadata found`,
+                let generated = 0;
+                for (const htmlPath of htmlFiles) {
+                    const routePath = routePathForHtmlFile(outDir, htmlPath);
+                    try {
+                        const metadata = await extractMetadata(htmlPath, routePath);
+                        await generateImage(metadata, previewDir, { ogGenerator, assetsDir });
+                        generated += 1;
+                    } catch (error) {
+                        logger.warn(
+                            `Failed to generate OG image for ${routePath}: ${String(error)}`,
                         );
-                        continue;
                     }
-
-                    const metadata: DocusaurusMetadata = {
-                        title: htmlMetadata.title,
-                        description: htmlMetadata.description,
-                        routePath,
-                        frontMatter: {},
-                        contentTitle: htmlMetadata.title,
-                    };
-
-                    await generatePreviewImage(metadata, previewImagesDir, {
-                        ogGenerator,
-                        assetsDir,
-                    });
-                } catch (error) {
-                    console.error(`Error generating preview image for ${routePath}:`, error);
                 }
-            }
 
-            console.log(`✅ Generated ${String(props.routesPaths.length)} preview images`);
+                logger.info(`Generated ${String(generated)} Open Graph images.`);
+            },
         },
     };
 }
 
 export { defaultOgGenerator };
-export type { OgGenerator, OgGeneratorParams, PluginOptions };
+export type { OgGenerator, OgGeneratorParams, PluginOptions } from "./types.js";

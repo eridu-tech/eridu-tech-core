@@ -1,0 +1,33 @@
+---
+import { Badge, Card, LinkCard } from "@astrojs/starlight/components";
+import type { StarlightIcon } from "@astrojs/starlight/types";
+import type { ComponentItemProps } from "../../data/types";
+import { cn } from "../../lib/cn";
+
+interface Props {
+    item: ComponentItemProps;
+    class?: string;
+}
+
+const { item, class: className } = Astro.props;
+
+const maturity =
+    item.maturity === undefined
+        ? undefined
+        : item.maturity >= 95
+          ? { text: "Stable", variant: "success" as const }
+          : item.maturity >= 85
+            ? { text: "Near-stable", variant: "caution" as const }
+            : { text: "Experimental", variant: "note" as const };
+---
+
+<div class={cn("flex h-full flex-col gap-2", className)}>
+    {item.link ? (
+        <LinkCard title={item.title} description={item.description} href={item.link} />
+    ) : (
+        <Card icon={item.icon as StarlightIcon | undefined} title={item.title}>
+            <p class="text-sm leading-6 text-[var(--sl-color-gray-3)]">{item.description}</p>
+        </Card>
+    )}
+    {maturity && <Badge text={maturity.text} variant={maturity.variant} class="self-start" />}
+</div>

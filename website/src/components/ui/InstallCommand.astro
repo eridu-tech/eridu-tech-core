@@ -1,0 +1,43 @@
+---
+import { INSTALL_CMD } from "../../data/data";
+import { cn } from "../../lib/cn";
+
+interface Props {
+    class?: string;
+}
+
+const { class: className } = Astro.props;
+---
+
+<div
+    class={cn(
+        "mx-auto flex w-full max-w-md items-center justify-between gap-3 rounded-xl border border-[var(--sl-color-gray-5)] bg-[var(--sl-color-black)] px-4 py-3 font-mono text-sm text-[var(--sl-color-white)] shadow-sm",
+        className,
+    )}
+>
+    <code class="overflow-x-auto whitespace-nowrap">{INSTALL_CMD}</code>
+    <button
+        type="button"
+        data-copy-install
+        data-install-command={INSTALL_CMD}
+        aria-label="Copy install command"
+        class="shrink-0 rounded-md border border-[var(--sl-color-gray-5)] px-2.5 py-1 text-xs font-medium text-[var(--sl-color-gray-2)] transition hover:border-[var(--sl-color-accent)] hover:text-[var(--sl-color-white)]"
+    >
+        Copy
+    </button>
+</div>
+
+<script>
+    document.querySelectorAll<HTMLButtonElement>("[data-copy-install]").forEach((button) => {
+        button.addEventListener("click", async () => {
+            const command = button.dataset.installCommand;
+            if (!command) return;
+            await navigator.clipboard.writeText(command);
+            const previous = button.textContent;
+            button.textContent = "Copied";
+            window.setTimeout(() => {
+                button.textContent = previous;
+            }, 2000);
+        });
+    });
+</script>

@@ -1,0 +1,30 @@
+---
+import { Card } from "@astrojs/starlight/components";
+import { NOT_IDEAL_FOR, PERFECT_FOR } from "../../data/data";
+
+const perfectFor = Object.values(PERFECT_FOR);
+const notIdealFor = Object.values(NOT_IDEAL_FOR);
+---
+
+<div class="grid gap-4 md:grid-cols-2">
+    <Card title="Perfect for">
+        <ul class="space-y-3 text-sm leading-6 text-[var(--sl-color-gray-3)]">
+            {perfectFor.map((item) => (
+                <li>
+                    <strong class="text-[var(--sl-color-white)]">{item.title}</strong>{" "}
+                    {item.description}
+                </li>
+            ))}
+        </ul>
+    </Card>
+    <Card title="Not ideal for">
+        <ul class="space-y-3 text-sm leading-6 text-[var(--sl-color-gray-3)]">
+            {notIdealFor.map((item) => (
+                <li>
+                    <strong class="text-[var(--sl-color-white)]">{item.title}</strong>{" "}
+                    {item.description}
+                </li>
+            ))}
+        </ul>
+    </Card>
+</div>

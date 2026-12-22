@@ -1,5 +1,5 @@
 /**
- * Raw file imports handled by the `?raw` webpack rule in `docusaurus.config.ts`.
+ * Raw file imports handled by Vite's `?raw` import suffix.
  * The module's default export is the file's original text.
  */
 declare module "*?raw" {

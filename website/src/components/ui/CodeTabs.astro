@@ -1,0 +1,13 @@
+---
+import { Code, TabItem, Tabs } from "@astrojs/starlight/components";
+import { COMPONENT_CODE_TABS } from "../../data/data";
+---
+
+<Tabs syncKey="component-code">
+    {COMPONENT_CODE_TABS.map((tab) => (
+        <TabItem label={tab.label}>
+            <Code code={tab.code} lang="ts" meta={`title="${tab.label}"`} />
+            <p class="mt-4 text-sm leading-6 text-[var(--sl-color-gray-3)]">{tab.description}</p>
+        </TabItem>
+    ))}
+</Tabs>

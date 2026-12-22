@@ -1,8 +1,8 @@
 /**
  * Shared building blocks for Open Graph image generation with @vercel/og.
  *
- * NOTE: No JSX is used on purpose. Docusaurus loads these modules with jiti,
- * which does not transform JSX, so every element is built with
+ * NOTE: No JSX is used on purpose so the generator can be loaded from plain
+ * Node build scripts without a JSX transform. Every element is built with
  * React.createElement through the tiny `h` helper.
  */
 import * as fs from "node:fs";
@@ -92,12 +92,14 @@ let cachedLogoDataUri: string | null = null;
 function getLogoDataUri(): string {
     if (!cachedLogoDataUri) {
         const candidates = [
+            path.join(process.cwd(), "public", "img", "logo.svg"),
+            path.join(process.cwd(), "website", "public", "img", "logo.svg"),
             path.join(process.cwd(), "static", "img", "logo.svg"),
             path.join(process.cwd(), "website", "static", "img", "logo.svg"),
         ];
         const logoPath = candidates.find((p) => fs.existsSync(p));
         if (!logoPath) {
-            throw new Error("OG generator: could not locate static/img/logo.svg");
+            throw new Error("OG generator: could not locate public/img/logo.svg");
         }
         const svg = fs.readFileSync(logoPath, "utf8");
         cachedLogoDataUri = `data:image/svg+xml;base64,${Buffer.from(svg).toString("base64")}`;

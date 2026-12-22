@@ -1,0 +1,117 @@
+---
+import { CardGrid } from "@astrojs/starlight/components";
+import StarlightPage from "@astrojs/starlight/components/StarlightPage.astro";
+
+import RoadmapCard from "../components/ui/RoadmapCard.astro";
+import Section from "../components/ui/Section.astro";
+import SectionHeading from "../components/ui/SectionHeading.astro";
+import {
+    CONCURRENCY_EXISTING_ITEMS,
+    DEV_TOOLING_ITEMS,
+    FOUNDATION_EXISTING_ITEMS,
+    FOUNDATION_RUNTIME_ITEMS,
+    INTEGRATIONS_ITEMS,
+    MESSAGING_EXISTING_ITEMS,
+    OBSERVABILITY_EXISTING_ITEMS,
+    RELIABILITY_EXISTING_ITEMS,
+    RELIABILITY_MESSAGING_ITEMS,
+    SECURITY_ITEMS,
+    STORAGE_EXISTING_ITEMS,
+    UPCOMING_ITEMS,
+    UTILITIES_EXISTING_ITEMS,
+    WEB_EXISTING_ITEMS,
+} from "../data/data";
+
+const availableGroups = [
+    { label: "Foundation", items: FOUNDATION_EXISTING_ITEMS },
+    { label: "Storage", items: STORAGE_EXISTING_ITEMS },
+    { label: "Reliability", items: RELIABILITY_EXISTING_ITEMS },
+    { label: "Concurrency", items: CONCURRENCY_EXISTING_ITEMS },
+    { label: "Messaging", items: MESSAGING_EXISTING_ITEMS },
+    { label: "Web", items: WEB_EXISTING_ITEMS },
+    { label: "Observability", items: OBSERVABILITY_EXISTING_ITEMS },
+    { label: "Utilities", items: UTILITIES_EXISTING_ITEMS },
+];
+
+const upcomingSections = [
+    {
+        title: "Foundation & Runtime",
+        description:
+            "CLI execution, structured concurrency, promise queues, observability, and runtime introspection.",
+        items: FOUNDATION_RUNTIME_ITEMS,
+    },
+    {
+        title: "Reliability & Messaging",
+        description:
+            "Guaranteed message delivery, job scheduling, and idempotency — built on Transaction Context.",
+        items: RELIABILITY_MESSAGING_ITEMS,
+    },
+    {
+        title: "Security",
+        description: "Authentication, authorization, and session management — end-to-end security.",
+        items: SECURITY_ITEMS,
+    },
+    {
+        title: "Integrations",
+        description:
+            "Connect Eridu-tech to the rest of your stack — search engines, ORMs, and API specifications.",
+        items: INTEGRATIONS_ITEMS,
+    },
+    {
+        title: "Dev Tooling",
+        description:
+            "Plugins, autodiscovery, and runtime introspection — everything you need to build with Eridu-tech.",
+        items: DEV_TOOLING_ITEMS,
+    },
+];
+---
+
+<StarlightPage
+    hasSidebar={false}
+    frontmatter={{
+        title: "Roadmap",
+        description:
+            "The eridu-tech roadmap: available components plus planned Foundation, Reliability, Security, Integrations, and Dev Tooling capabilities.",
+        seo: {
+            title: "eridu-tech Roadmap — planned and upcoming components",
+        },
+    }}
+>
+    <Section>
+        <SectionHeading
+            title="Roadmap"
+            description="Everything planned and in progress for the Eridu-tech ecosystem. Available components ship today; future items are not tied to specific versions and ship when ready."
+        />
+
+        <h2 class="mb-4 text-xl font-bold text-[var(--sl-color-white)]">Available Components</h2>
+        {availableGroups.map((group) => (
+            <div class="mb-10">
+                <h3 class="mb-4 text-xs font-bold uppercase tracking-wider text-[var(--sl-color-gray-3)]">
+                    {group.label}
+                </h3>
+                <CardGrid>
+                    {group.items.map((item) => (
+                        <RoadmapCard item={item} />
+                    ))}
+                </CardGrid>
+            </div>
+        ))}
+        <div class="mb-4">
+            <h2 class="text-xl font-bold text-[var(--sl-color-white)]">Upcoming Components</h2>
+            <p class="mt-2 text-sm leading-6 text-[var(--sl-color-gray-3)]">
+                {UPCOMING_ITEMS.length} components currently in design or development.
+            </p>
+        </div>
+    </Section>
+
+    {upcomingSections.map((section) => (
+        <Section variant="muted">
+            <SectionHeading title={section.title} description={section.description} />
+            <CardGrid>
+                {section.items.map((item) => (
+                    <RoadmapCard item={item} />
+                ))}
+            </CardGrid>
+        </Section>
+    ))}
+</StarlightPage>

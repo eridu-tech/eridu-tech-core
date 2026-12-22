@@ -1,0 +1,180 @@
+---
+import { CardGrid } from "@astrojs/starlight/components";
+import StarlightPage from "@astrojs/starlight/components/StarlightPage.astro";
+
+import ButtonLink from "../components/ui/ButtonLink.astro";
+import CodeTabs from "../components/ui/CodeTabs.astro";
+import FeatureCard from "../components/ui/FeatureCard.astro";
+import FrameworkComparison from "../components/ui/FrameworkComparison.astro";
+import InstallCommand from "../components/ui/InstallCommand.astro";
+import RoadmapCard from "../components/ui/RoadmapCard.astro";
+import Section from "../components/ui/Section.astro";
+import SectionHeading from "../components/ui/SectionHeading.astro";
+import StatsBar from "../components/ui/StatsBar.astro";
+import WhoIsThisFor from "../components/ui/WhoIsThisFor.astro";
+import {
+    CODE_TABS_SUBTITLE,
+    CODE_TABS_TITLE,
+    CONCURRENCY_EXISTING_ITEMS,
+    FEATURE_ITEMS,
+    FOUNDATION_EXISTING_ITEMS,
+    GITHUB_REPO_URL,
+    HERO_SUBTITLE,
+    HERO_TITLE,
+    MESSAGING_EXISTING_ITEMS,
+    OBSERVABILITY_EXISTING_ITEMS,
+    RELIABILITY_EXISTING_ITEMS,
+    STORAGE_EXISTING_ITEMS,
+    UPCOMING_ITEMS,
+    UTILITIES_EXISTING_ITEMS,
+    WEB_EXISTING_ITEMS,
+} from "../data/data";
+
+const featureItems = Object.values(FEATURE_ITEMS);
+
+const componentGroups = [
+    { label: "Foundation", items: FOUNDATION_EXISTING_ITEMS },
+    { label: "Storage", items: STORAGE_EXISTING_ITEMS },
+    { label: "Reliability", items: RELIABILITY_EXISTING_ITEMS },
+    { label: "Concurrency", items: CONCURRENCY_EXISTING_ITEMS },
+    { label: "Messaging", items: MESSAGING_EXISTING_ITEMS },
+    { label: "Web", items: WEB_EXISTING_ITEMS },
+    { label: "Observability", items: OBSERVABILITY_EXISTING_ITEMS },
+    { label: "Utilities", items: UTILITIES_EXISTING_ITEMS },
+];
+---
+
+<StarlightPage
+    frontmatter={{
+        title: HERO_TITLE,
+        description: HERO_SUBTITLE,
+        template: "splash",
+        hero: {
+            title: HERO_TITLE,
+            tagline: HERO_SUBTITLE,
+            actions: [
+                {
+                    text: "Get started",
+                    link: "/docs/getting_started/",
+                    icon: "right-arrow",
+                    variant: "primary",
+                },
+                {
+                    text: "View on GitHub",
+                    link: GITHUB_REPO_URL,
+                    icon: "github",
+                    variant: "secondary",
+                },
+            ],
+        },
+    }}
+>
+    <Section>
+        <SectionHeading title={CODE_TABS_TITLE} description={CODE_TABS_SUBTITLE} />
+        <CodeTabs />
+        <div class="mt-8 flex justify-center">
+            <ButtonLink href="/docs/getting_started/" icon="right-arrow">Get started</ButtonLink>
+        </div>
+    </Section>
+
+    <StatsBar />
+
+    <Section variant="muted">
+        <SectionHeading
+            title="Why eridu-tech?"
+            description="An embeddable, composable TypeScript framework designed for modern fullstack applications. Eridu gives you the backend primitives and application infrastructure you need while letting your existing frontend framework remain in control."
+        />
+        <CardGrid>
+            {featureItems.map((item) => (
+                <FeatureCard item={item} />
+            ))}
+        </CardGrid>
+    </Section>
+
+    <Section>
+        <SectionHeading
+            title="Who is this for?"
+            description="eridu-tech is built primarily for fullstack and backend TypeScript developers who want a composable backend framework that can live inside the fullstack framework they already use."
+        />
+        <WhoIsThisFor />
+    </Section>
+
+    <Section variant="muted">
+        <SectionHeading
+            title="Officially Maintained Components"
+            description="A growing collection of officially maintained components. Every component ships with multiple built-in adapters: swap infrastructure without changing a single line of business logic."
+        />
+        {componentGroups.map((group) => (
+            <div class="mb-10 last:mb-0">
+                <h3 class="mb-4 text-xs font-bold uppercase tracking-wider text-[var(--sl-color-gray-3)]">
+                    {group.label}
+                </h3>
+                <CardGrid>
+                    {group.items.map((item) => (
+                        <RoadmapCard item={item} />
+                    ))}
+                </CardGrid>
+            </div>
+        ))}
+        <div class="mt-8 flex justify-center">
+            <ButtonLink href="/docs/getting_started/" variant="secondary" icon="open-book">
+                View all component docs
+            </ButtonLink>
+        </div>
+    </Section>
+
+    <Section>
+        <SectionHeading
+            title="Upcoming Components"
+            description="Components currently in design or development, not yet available in any release."
+        />
+        <CardGrid>
+            {UPCOMING_ITEMS.map((item) => (
+                <RoadmapCard item={item} />
+            ))}
+        </CardGrid>
+        <div class="mt-8 flex justify-center">
+            <ButtonLink href="/roadmap/" variant="secondary" icon="rocket">
+                View full roadmap
+            </ButtonLink>
+        </div>
+    </Section>
+
+    <Section variant="muted">
+        <SectionHeading title="How eridu-tech compares" />
+        <FrameworkComparison />
+    </Section>
+
+    <Section>
+        <div class="mx-auto max-w-2xl text-center">
+            <h2 class="text-2xl font-bold tracking-tight text-[var(--sl-color-white)] sm:text-3xl">
+                Find this library useful? Give it a star
+            </h2>
+            <p class="mt-3 text-base leading-7 text-[var(--sl-color-gray-3)]">
+                If you see potential in eridu-tech, starring the repo on GitHub helps others
+                discover it and motivates continued development. It takes one click and means a lot.
+            </p>
+            <div class="mt-6">
+                <ButtonLink href={GITHUB_REPO_URL} icon="github">Star on GitHub</ButtonLink>
+            </div>
+        </div>
+    </Section>
+
+    <Section variant="muted">
+        <div class="mx-auto max-w-2xl text-center">
+            <h2 class="text-2xl font-bold tracking-tight text-[var(--sl-color-white)] sm:text-3xl">
+                Ready to build something great?
+            </h2>
+            <p class="mt-3 text-base leading-7 text-[var(--sl-color-gray-3)]">
+                Get up and running in minutes with a single install.
+            </p>
+            <InstallCommand class="mt-6" />
+            <div class="mt-6 flex flex-wrap justify-center gap-3">
+                <ButtonLink href="/docs/getting_started/" icon="right-arrow">Get started</ButtonLink>
+                <ButtonLink href={GITHUB_REPO_URL} variant="secondary" icon="github">
+                    View on GitHub
+                </ButtonLink>
+            </div>
+        </div>
+    </Section>
+</StarlightPage>

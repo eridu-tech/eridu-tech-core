@@ -18,8 +18,8 @@ import {
     cleanTitle,
     decodeHtmlEntities,
     backgroundLayers,
-} from "./og-image.js";
-import { PACKAGE_NAME, PACKAGE_VERSION, COMPONENT_COUNT } from "./package-json-data.js";
+} from "./og-image.ts";
+import { PACKAGE_NAME, PACKAGE_VERSION, COMPONENT_COUNT } from "./package-json-data.ts";
 
 interface OgMetadata {
     title?: string;

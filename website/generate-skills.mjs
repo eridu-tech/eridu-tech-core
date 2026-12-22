@@ -79,7 +79,7 @@ const app = await Application.bootstrap(
     [new TSConfigReader()],
 );
 
-const zipOutDir = resolve(here, config.skillsZipOutDir ?? "static");
+const zipOutDir = resolve(here, config.skillsZipOutDir ?? "public");
 const zipName = config.skillsZipName ?? "eridu-tech-skills";
 const tempDir = resolve(here, ".tmp-skills");
 rmSync(tempDir, { recursive: true, force: true }); // clean stale temp output
@@ -97,10 +97,9 @@ if (config.skillsMaxTokens !== undefined) {
 // Converter-only run: writes SKILL.md + references into tempDir (no HTML).
 await app.convert();
 
-// --- Package everything into a single zip under static/ ---
+// --- Package everything into a single zip under public/ ---
 const zipPath = join(zipOutDir, `${zipName}.zip`);
-rmSync(zipPath, { force: true }); // drop stale zip (do NOT wipe other static assets)
-rmSync(resolve(here, "static/skills"), { recursive: true, force: true }); // drop old loose output layout
+rmSync(zipPath, { force: true }); // drop stale zip (do NOT wipe other public assets)
 mkdirSync(zipOutDir, { recursive: true });
 
 // Rename the inner package folder (e.g. "eridu-tech") to the configured zip name
