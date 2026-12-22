@@ -1,4 +1,8 @@
-on: pull_request
+on:
+    pull_request:
+    push:
+        branches:
+            - changeset-release/main
 
 concurrency:
     group: ${{ github.workflow }}-${{ github.ref }}
@@ -87,6 +91,7 @@ jobs:
                   fetch-depth: 0
 
             - name: Fetch Base Branch
+              if: github.event_name == 'pull_request'
               run: git fetch origin ${{ github.base_ref }}:${{ github.base_ref }}
 
             - name: Clear node-gyp cache
