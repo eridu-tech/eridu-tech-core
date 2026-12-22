@@ -21,8 +21,14 @@ jobs:
                   node-version: "24"
                   cache: true
 
+            - name: Build eridu-tech package
+              run: vp -C packages/eridu-tech run build
+
             - name: Checking
               run: vp check
+
+            - name: Type checking website
+              run: vp -C website run check
 
     package_json_exports_check:
         name: Package json exports check
