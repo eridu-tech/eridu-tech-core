@@ -3,7 +3,7 @@ import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from "vite-plus/test";
 import { createClient } from "webdav";
 
-import { WebdavFileStorageAdapter } from "@/file-storage/impl/adapters/webdav-file-storage-adapter/webdav-file-storage-adapter.js";
+import { WebdavFileStorageAdapter } from "@/file-storage/impl/adapters/webdav-file-storage-adapter/webdav-file-storage.adapter.js";
 import { withFileStoragePrefix } from "@/file-storage/impl/plugins/_module-exports.js";
 import { fileStorageAdapterTestSuite } from "@/file-storage/impl/test-utilities/_module-exports.js";
 import { withPlugin } from "@/middleware/impl/core/_module-exports.js";

@@ -31,13 +31,13 @@ Set up the memory and Redis lock adapters, create the container, then register t
 
 #### 1. Set up the memory lock adapter
 
-```ts file=./samples/memory-lock-adapter.ts
+```ts file=./samples/memory-lock.adapter.ts
 
 ```
 
 #### 2. Set up the Redis lock adapter
 
-```ts file=./samples/redis-lock-adapter.ts
+```ts file=./samples/redis-lock.adapter.ts
 
 ```
 

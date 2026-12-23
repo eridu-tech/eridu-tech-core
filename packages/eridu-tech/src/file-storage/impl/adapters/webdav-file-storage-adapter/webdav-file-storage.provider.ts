@@ -2,14 +2,14 @@
  * @module FileStorage
  */
 
-import { WebdavFileStorageAdapter } from "@/file-storage/impl/adapters/webdav-file-storage-adapter/webdav-file-storage-adapter.js";
+import { WebdavFileStorageAdapter } from "@/file-storage/impl/adapters/webdav-file-storage-adapter/webdav-file-storage.adapter.js";
 
 import type {
     EnhancerSetting,
     ProviderFactory,
     ToTokenDeps,
 } from "@/di/contracts/_module-exports.js";
-import type { WebdavFileStorageAdapterSettings } from "@/file-storage/impl/adapters/webdav-file-storage-adapter/webdav-file-storage-adapter.js";
+import type { WebdavFileStorageAdapterSettings } from "@/file-storage/impl/adapters/webdav-file-storage-adapter/webdav-file-storage.adapter.js";
 
 /**
  * Settings for {@link webdavFileStorageProvider}.

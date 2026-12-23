@@ -1,4 +1,4 @@
-export * from "@/circuit-breaker/impl/adapters/kysely-circuit-breaker-adapter/kysely-circuit-breaker-adapter.js";
+export * from "@/circuit-breaker/impl/adapters/kysely-circuit-breaker-adapter/kysely-circuit-breaker.adapter.js";
 export type {
     KyselyCircuitBreakerEntryTable,
     KyselyCircuitBreakerTables,

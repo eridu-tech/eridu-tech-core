@@ -2,14 +2,14 @@
  * @module FileStorage
  */
 
-import { S3FileStorageAdapter } from "@/file-storage/impl/adapters/s3-file-storage-adapter/s3-file-storage-adapter.js";
+import { S3FileStorageAdapter } from "@/file-storage/impl/adapters/s3-file-storage-adapter/s3-file-storage.adapter.js";
 
 import type {
     EnhancerSetting,
     ProviderFactory,
     ToTokenDeps,
 } from "@/di/contracts/_module-exports.js";
-import type { S3FileStorageAdapterSettings } from "@/file-storage/impl/adapters/s3-file-storage-adapter/s3-file-storage-adapter.js";
+import type { S3FileStorageAdapterSettings } from "@/file-storage/impl/adapters/s3-file-storage-adapter/s3-file-storage.adapter.js";
 
 /**
  * Settings for {@link s3FileStorageProvider}.

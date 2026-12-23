@@ -2,7 +2,7 @@
  * @module Log
  */
 
-import { NoOpLogAdapter } from "@/log/impl/adapters/no-op-log-adapter/no-op-log-adapter.js";
+import { NoOpLogAdapter } from "@/log/impl/adapters/no-op-log-adapter/no-op-log.adapter.js";
 
 import type { ProviderFactory } from "@/di/contracts/_module-exports.js";
 

@@ -2,14 +2,14 @@
  * @module SharedLock
  */
 
-import { RedisSharedLockAdapter } from "@/shared-lock/impl/adapters/redis-shared-lock-adapter/redis-shared-lock-adapter.js";
+import { RedisSharedLockAdapter } from "@/shared-lock/impl/adapters/redis-shared-lock-adapter/redis-shared-lock.adapter.js";
 
 import type {
     EnhancerSetting,
     ProviderFactory,
     ToTokenDeps,
 } from "@/di/contracts/_module-exports.js";
-import type { RedisSharedLockAdapterSettings } from "@/shared-lock/impl/adapters/redis-shared-lock-adapter/redis-shared-lock-adapter.js";
+import type { RedisSharedLockAdapterSettings } from "@/shared-lock/impl/adapters/redis-shared-lock-adapter/redis-shared-lock.adapter.js";
 
 /**
  * Settings for {@link redisSharedLockProvider}.

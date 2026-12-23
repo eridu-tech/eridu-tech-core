@@ -2,14 +2,14 @@
  * @module Lock
  */
 
-import { MongodbLockAdapter } from "@/lock/impl/adapters/mongodb-lock-adapter/mongodb-lock-adapter.js";
+import { MongodbLockAdapter } from "@/lock/impl/adapters/mongodb-lock-adapter/mongodb-lock.adapter.js";
 
 import type {
     EnhancerSetting,
     ProviderFactory,
     ToTokenDeps,
 } from "@/di/contracts/_module-exports.js";
-import type { MongodbLockAdapterSettings } from "@/lock/impl/adapters/mongodb-lock-adapter/mongodb-lock-adapter.js";
+import type { MongodbLockAdapterSettings } from "@/lock/impl/adapters/mongodb-lock-adapter/mongodb-lock.adapter.js";
 
 /**
  * Settings for {@link mongodbLockProvider}.

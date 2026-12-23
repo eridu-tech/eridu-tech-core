@@ -3,7 +3,7 @@
  */
 
 import { optionalDiToken } from "@/di/contracts/_module-exports.js";
-import { MongodbEventBusAdapter } from "@/event-bus/impl/adapters/mongodb-event-bus-adapter/mongodb-event-bus-adapter.js";
+import { MongodbEventBusAdapter } from "@/event-bus/impl/adapters/mongodb-event-bus-adapter/mongodb-event-bus.adapter.js";
 
 import type {
     DiToken,
@@ -11,7 +11,7 @@ import type {
     ProviderFactory,
     ToTokenDeps,
 } from "@/di/contracts/_module-exports.js";
-import type { MongodbEventBusAdapterSettings } from "@/event-bus/impl/adapters/mongodb-event-bus-adapter/mongodb-event-bus-adapter.js";
+import type { MongodbEventBusAdapterSettings } from "@/event-bus/impl/adapters/mongodb-event-bus-adapter/mongodb-event-bus.adapter.js";
 import type { IExecutionContext } from "@/execution-context/contracts/_module-exports.js";
 import type { ITransactionHooks } from "@/transaction-context/contracts/_module-exports.js";
 

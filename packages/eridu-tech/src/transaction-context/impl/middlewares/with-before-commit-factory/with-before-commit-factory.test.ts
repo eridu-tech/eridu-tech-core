@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, test, vi } from "vite-plus/test";
 import { AlsExecutionContextAdapter } from "@/execution-context/impl/adapters/als-execution-context-adapter/_module-exports.js";
 import { ExecutionContext } from "@/execution-context/impl/core/_module-exports.js";
 import { use } from "@/middleware/impl/core/_module-exports.js";
-import { NoOpTransactionAdapter } from "@/transaction-context/impl/adapters/no-op-transaction-adapter/no-op-transaction-adapter.js";
+import { NoOpTransactionAdapter } from "@/transaction-context/impl/adapters/no-op-transaction-adapter/no-op-transaction.adapter.js";
 import { TransactionContextResolver } from "@/transaction-context/impl/core/_module-exports.js";
 import { TransactionContext } from "@/transaction-context/impl/core/transaction-context/transaction-context.js";
 import { withBeforeCommitFactory } from "@/transaction-context/impl/middlewares/with-before-commit-factory/with-before-commit-factory.js";

@@ -2,7 +2,7 @@
  * @module Lock
  */
 
-import { NoOpLockAdapter } from "@/lock/impl/adapters/no-op-lock-adapter/no-op-lock-adapter.js";
+import { NoOpLockAdapter } from "@/lock/impl/adapters/no-op-lock-adapter/no-op-lock.adapter.js";
 
 import type { ProviderFactory } from "@/di/contracts/_module-exports.js";
 

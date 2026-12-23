@@ -2,7 +2,7 @@
  * @module Semaphore
  */
 
-import { MemorySemaphoreAdapter } from "@/semaphore/impl/adapters/memory-semaphore-adapter/memory-semaphore-adapter.js";
+import { MemorySemaphoreAdapter } from "@/semaphore/impl/adapters/memory-semaphore-adapter/memory-semaphore.adapter.js";
 
 import type { EnhancerSetting, ProviderFactory } from "@/di/contracts/_module-exports.js";
 import type { ISemaphoreAdapterState } from "@/semaphore/contracts/_module-exports.js";

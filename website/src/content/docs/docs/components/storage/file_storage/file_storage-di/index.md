@@ -31,13 +31,13 @@ Set up the memory and filesystem file-storage adapters, create the container, th
 
 #### 1. Set up the memory file-storage adapter
 
-```ts file=./samples/memory-file-storage-adapter.ts
+```ts file=./samples/memory-file-storage.adapter.ts
 
 ```
 
 #### 2. Set up the filesystem file-storage adapter
 
-```ts file=./samples/fs-file-storage-adapter.ts
+```ts file=./samples/fs-file-storage.adapter.ts
 
 ```
 

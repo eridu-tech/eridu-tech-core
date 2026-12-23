@@ -4,7 +4,7 @@ import { EagerContainerAdapter } from "@/di/impl/adapters/eager-container-adapte
 import { Container } from "@/di/impl/core/_module-exports.js";
 import { MemoryFileStorageAdapter } from "@/file-storage/impl/adapters/memory-file-storage-adapter/_module-exports.js";
 import { SignedFileStorageAdapter } from "@/file-storage/impl/adapters/signed-file-storage-adapter/_module-exports.js";
-import { NoOpFileUrlAdapter } from "@/file-storage/impl/adapters/signed-file-storage-adapter/no-op-file-url-adapter.js";
+import { NoOpFileUrlAdapter } from "@/file-storage/impl/adapters/signed-file-storage-adapter/no-op-file-url.adapter.js";
 import { FileStorageResolver } from "@/file-storage/impl/core/file-storage-resolver/file-storage-resolver.js";
 import { ProxyFileStorageResolver } from "@/file-storage/impl/core/proxy-file-storage-resolver/proxy-file-storage-resolver.js";
 import { fileStorageSerdeTestSuite } from "@/file-storage/impl/test-utilities/_module-exports.js";

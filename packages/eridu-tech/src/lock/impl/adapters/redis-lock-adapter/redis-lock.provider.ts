@@ -2,14 +2,14 @@
  * @module Lock
  */
 
-import { RedisLockAdapter } from "@/lock/impl/adapters/redis-lock-adapter/redis-lock-adapter.js";
+import { RedisLockAdapter } from "@/lock/impl/adapters/redis-lock-adapter/redis-lock.adapter.js";
 
 import type {
     EnhancerSetting,
     ProviderFactory,
     ToTokenDeps,
 } from "@/di/contracts/_module-exports.js";
-import type { RedisLockAdapterSettings } from "@/lock/impl/adapters/redis-lock-adapter/redis-lock-adapter.js";
+import type { RedisLockAdapterSettings } from "@/lock/impl/adapters/redis-lock-adapter/redis-lock.adapter.js";
 
 /**
  * Settings for {@link redisLockProvider}.

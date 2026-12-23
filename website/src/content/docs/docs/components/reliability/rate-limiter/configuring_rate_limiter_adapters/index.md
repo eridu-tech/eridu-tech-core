@@ -45,7 +45,7 @@ Connect to Redis:
 
 Create the adapter:
 
-```ts file=./samples/redis-rate-limiter-adapter.ts
+```ts file=./samples/redis-rate-limiter.adapter.ts
 
 ```
 
@@ -77,7 +77,7 @@ The settings are the same as [rate-limiter policies](/docs/components/reliabilit
 
 The `MemoryRateLimiterAdapter` owns its storage, so it needs no external dependency:
 
-```ts file=./samples/memory-rate-limiter-adapter.ts
+```ts file=./samples/memory-rate-limiter.adapter.ts
 
 ```
 
@@ -122,7 +122,7 @@ Connect to MongoDB and wrap the `Db` instance in a [`TransactionContext`](/docs/
 
 ### Usage
 
-```ts file=./samples/mongodb-rate-limiter-adapter.ts
+```ts file=./samples/mongodb-rate-limiter.adapter.ts
 
 ```
 
@@ -175,7 +175,7 @@ Type the database with `KyselyRateLimiterTables` from `eridu-tech/rate-limiter/k
 
 The `NoOpRateLimiterAdapter` is a no-operation implementation, it performs no actions when called:
 
-```ts file=./samples/no-op-rate-limiter-adapter.ts
+```ts file=./samples/no-op-rate-limiter.adapter.ts
 
 ```
 

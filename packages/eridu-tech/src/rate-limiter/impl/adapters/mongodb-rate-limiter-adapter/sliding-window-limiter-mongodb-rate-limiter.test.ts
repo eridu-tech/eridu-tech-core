@@ -7,7 +7,7 @@ import { contextToken } from "@/execution-context/contracts/_module-exports.js";
 import { AlsExecutionContextAdapter } from "@/execution-context/impl/adapters/als-execution-context-adapter/_module-exports.js";
 import { ExecutionContext } from "@/execution-context/impl/core/_module-exports.js";
 import { LIMITER_POLICIES, RATE_LIMITER_STATE } from "@/rate-limiter/contracts/_module-exports.js";
-import { MongdobRateLimiter } from "@/rate-limiter/impl/adapters/mongodb-rate-limiter-adapter/mongodb-rate-limiter-adapter.js";
+import { MongdobRateLimiter } from "@/rate-limiter/impl/adapters/mongodb-rate-limiter-adapter/mongodb-rate-limiter.adapter.js";
 import { slidingWindowLimiterTestSuite } from "@/rate-limiter/impl/test-utilities/_module-exports.js";
 import { MongodbServer } from "@/test-utilities/impl/core/_module.js";
 import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";

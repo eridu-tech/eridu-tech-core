@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vite-plus/test";
 
 import { contextToken } from "@/execution-context/contracts/_module-exports.js";
-import { AlsExecutionContextAdapter } from "@/execution-context/impl/adapters/als-execution-context-adapter/als-execution-context-adapter.js";
+import { AlsExecutionContextAdapter } from "@/execution-context/impl/adapters/als-execution-context-adapter/als-execution-context.adapter.js";
 import { ExecutionContext } from "@/execution-context/impl/core/execution-context/execution-context.js";
 import { restoreContext } from "@/execution-context/impl/core/execution-context/restore-context.js";
 import { makeSerializableFactory } from "@/execution-context/impl/core/make-serializable-factory/make-serializable-factory.js";

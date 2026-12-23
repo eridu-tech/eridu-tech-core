@@ -2,7 +2,7 @@
  * @module RateLimiter
  */
 
-import { NoOpRateLimiterAdapter } from "@/rate-limiter/impl/adapters/no-op-rate-limiter-adapter/no-op-rate-limiter-adapter.js";
+import { NoOpRateLimiterAdapter } from "@/rate-limiter/impl/adapters/no-op-rate-limiter-adapter/no-op-rate-limiter.adapter.js";
 
 import type { ProviderFactory } from "@/di/contracts/_module-exports.js";
 

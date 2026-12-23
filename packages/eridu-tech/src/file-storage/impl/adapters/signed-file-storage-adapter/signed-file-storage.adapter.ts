@@ -2,7 +2,7 @@
  * @module FileStorage
  */
 
-import { MergedFileUrlAdapter } from "@/file-storage/impl/adapters/signed-file-storage-adapter/merged-file-url-adapter.js";
+import { MergedFileUrlAdapter } from "@/file-storage/impl/adapters/signed-file-storage-adapter/merged-file-url.adapter.js";
 
 import type {
     FileAdapterSignedDownloadUrlSettings,

@@ -2,14 +2,14 @@
  * @module Semaphore
  */
 
-import { KyselySemaphoreAdapter } from "@/semaphore/impl/adapters/kysely-semaphore-adapter/kysely-semaphore-adapter.js";
+import { KyselySemaphoreAdapter } from "@/semaphore/impl/adapters/kysely-semaphore-adapter/kysely-semaphore.adapter.js";
 
 import type {
     EnhancerSetting,
     ProviderFactory,
     ToTokenDeps,
 } from "@/di/contracts/_module-exports.js";
-import type { KyselySemaphoreAdapterSettings } from "@/semaphore/impl/adapters/kysely-semaphore-adapter/kysely-semaphore-adapter.js";
+import type { KyselySemaphoreAdapterSettings } from "@/semaphore/impl/adapters/kysely-semaphore-adapter/kysely-semaphore.adapter.js";
 
 /**
  * Settings for {@link kyselySemaphoreProvider}.

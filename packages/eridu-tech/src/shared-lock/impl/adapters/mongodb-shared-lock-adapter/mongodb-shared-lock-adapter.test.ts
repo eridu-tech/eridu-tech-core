@@ -6,7 +6,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, test } from "vite-pl
 import { contextToken } from "@/execution-context/contracts/_module-exports.js";
 import { AlsExecutionContextAdapter } from "@/execution-context/impl/adapters/als-execution-context-adapter/_module-exports.js";
 import { ExecutionContext } from "@/execution-context/impl/core/_module-exports.js";
-import { MongodbSharedLockAdapter } from "@/shared-lock/impl/adapters/mongodb-shared-lock-adapter/mongodb-shared-lock-adapter.js";
+import { MongodbSharedLockAdapter } from "@/shared-lock/impl/adapters/mongodb-shared-lock-adapter/mongodb-shared-lock.adapter.js";
 import { sharedLockAdapterTestSuite } from "@/shared-lock/impl/test-utilities/_module-exports.js";
 import { MongodbServer } from "@/test-utilities/impl/core/_module.js";
 import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
@@ -15,7 +15,7 @@ import { TransactionContext } from "@/transaction-context/impl/core/_module-expo
 
 import type { ClientSession, Db } from "mongodb";
 
-import type { MongodbSharedLockEntryDocument } from "@/shared-lock/impl/adapters/mongodb-shared-lock-adapter/mongodb-shared-lock-adapter.js";
+import type { MongodbSharedLockEntryDocument } from "@/shared-lock/impl/adapters/mongodb-shared-lock-adapter/mongodb-shared-lock.adapter.js";
 import type { ITransactionData } from "@/transaction-context/impl/core/_module-exports.js";
 
 const timeout = TimeSpan.fromMinutes(2);

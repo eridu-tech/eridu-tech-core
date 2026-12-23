@@ -5,7 +5,7 @@
 import { beforeEach, describe, expect, test, vi } from "vite-plus/test";
 
 import { diToken, optionalDiToken, ValidationDiError } from "@/di/contracts/_module-exports.js";
-import { EagerContainerAdapter } from "@/di/impl/adapters/eager-container-adapter/eager-container-adapter.js";
+import { EagerContainerAdapter } from "@/di/impl/adapters/eager-container-adapter/eager-container.adapter.js";
 import { containerAdapterTestSuite } from "@/di/impl/test-utilities/_module-exports.js";
 
 describe("class: EagerContainerAdapter", { tags: ["Memory", "Adapters", "Di"] }, () => {

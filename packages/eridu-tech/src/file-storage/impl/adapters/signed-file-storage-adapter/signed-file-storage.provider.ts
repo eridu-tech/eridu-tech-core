@@ -2,14 +2,14 @@
  * @module FileStorage
  */
 
-import { SignedFileStorageAdapter } from "@/file-storage/impl/adapters/signed-file-storage-adapter/signed-file-storage-adapter.js";
+import { SignedFileStorageAdapter } from "@/file-storage/impl/adapters/signed-file-storage-adapter/signed-file-storage.adapter.js";
 
 import type {
     EnhancerSetting,
     ProviderFactory,
     ToTokenDeps,
 } from "@/di/contracts/_module-exports.js";
-import type { SignedFileStorageAdapterSettings } from "@/file-storage/impl/adapters/signed-file-storage-adapter/signed-file-storage-adapter.js";
+import type { SignedFileStorageAdapterSettings } from "@/file-storage/impl/adapters/signed-file-storage-adapter/signed-file-storage.adapter.js";
 
 /**
  * Settings for {@link signedFileStorageProvider}.

@@ -3,7 +3,7 @@
  */
 
 import { optionalDiToken } from "@/di/contracts/_module-exports.js";
-import { MemoryEventBusAdapter } from "@/event-bus/impl/adapters/memory-event-bus-adapter/memory-event-bus-adapter.js";
+import { MemoryEventBusAdapter } from "@/event-bus/impl/adapters/memory-event-bus-adapter/memory-event-bus.adapter.js";
 
 import type {
     DiToken,
@@ -11,7 +11,7 @@ import type {
     ProviderFactory,
     ToTokenDeps,
 } from "@/di/contracts/_module-exports.js";
-import type { MemoryEventBusAdapterSettings } from "@/event-bus/impl/adapters/memory-event-bus-adapter/memory-event-bus-adapter.js";
+import type { MemoryEventBusAdapterSettings } from "@/event-bus/impl/adapters/memory-event-bus-adapter/memory-event-bus.adapter.js";
 import type { IExecutionContext } from "@/execution-context/contracts/_module-exports.js";
 import type { ITransactionHooks } from "@/transaction-context/contracts/_module-exports.js";
 

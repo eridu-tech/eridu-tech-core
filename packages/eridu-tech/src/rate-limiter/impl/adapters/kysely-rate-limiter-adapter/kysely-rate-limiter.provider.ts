@@ -2,14 +2,14 @@
  * @module RateLimiter
  */
 
-import { KyselyRateLimiterAdapter } from "@/rate-limiter/impl/adapters/kysely-rate-limiter-adapter/kysely-rate-limiter-adapter.js";
+import { KyselyRateLimiterAdapter } from "@/rate-limiter/impl/adapters/kysely-rate-limiter-adapter/kysely-rate-limiter.adapter.js";
 
 import type {
     EnhancerSetting,
     ProviderFactory,
     ToTokenDeps,
 } from "@/di/contracts/_module-exports.js";
-import type { KyselyRateLimiterAdapterSettings } from "@/rate-limiter/impl/adapters/kysely-rate-limiter-adapter/kysely-rate-limiter-adapter.js";
+import type { KyselyRateLimiterAdapterSettings } from "@/rate-limiter/impl/adapters/kysely-rate-limiter-adapter/kysely-rate-limiter.adapter.js";
 
 /**
  * Settings for {@link kyselyRateLimiterProvider}.

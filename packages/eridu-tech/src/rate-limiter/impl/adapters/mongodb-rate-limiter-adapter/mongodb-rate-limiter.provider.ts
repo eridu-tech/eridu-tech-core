@@ -2,14 +2,14 @@
  * @module RateLimiter
  */
 
-import { MongdobRateLimiter } from "@/rate-limiter/impl/adapters/mongodb-rate-limiter-adapter/mongodb-rate-limiter-adapter.js";
+import { MongdobRateLimiter } from "@/rate-limiter/impl/adapters/mongodb-rate-limiter-adapter/mongodb-rate-limiter.adapter.js";
 
 import type {
     EnhancerSetting,
     ProviderFactory,
     ToTokenDeps,
 } from "@/di/contracts/_module-exports.js";
-import type { MongodbRateLimiterSettings } from "@/rate-limiter/impl/adapters/mongodb-rate-limiter-adapter/mongodb-rate-limiter-adapter.js";
+import type { MongodbRateLimiterSettings } from "@/rate-limiter/impl/adapters/mongodb-rate-limiter-adapter/mongodb-rate-limiter.adapter.js";
 
 /**
  * Settings for {@link mongodbRateLimiterProvider}.

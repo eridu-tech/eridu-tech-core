@@ -14,7 +14,7 @@ import {
     afterAll,
 } from "vite-plus/test";
 
-import { MongodbEventBusAdapter } from "@/event-bus/impl/adapters/mongodb-event-bus-adapter/mongodb-event-bus-adapter.js";
+import { MongodbEventBusAdapter } from "@/event-bus/impl/adapters/mongodb-event-bus-adapter/mongodb-event-bus.adapter.js";
 import { withEventBusPrefix } from "@/event-bus/impl/plugins/_module-exports.js";
 import {
     eventBusAdapterExecutionContextTestSuite,
@@ -27,7 +27,7 @@ import { withPlugin } from "@/middleware/impl/core/_module-exports.js";
 import { SuperJsonSerde } from "@/serde/impl/adapters/super-json-serde/_module-exports.js";
 import { MongodbServer } from "@/test-utilities/impl/core/_module.js";
 import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
-import { KyselyTransactionAdapter } from "@/transaction-context/impl/adapters/kysely-transaction-adapter/kysely-transaction-adapter.js";
+import { KyselyTransactionAdapter } from "@/transaction-context/impl/adapters/kysely-transaction-adapter/kysely-transaction.adapter.js";
 import { MongodbTransactionAdapter } from "@/transaction-context/impl/adapters/mongodb-transaction-adapter/_module-exports.js";
 import { TransactionContext } from "@/transaction-context/impl/core/_module-exports.js";
 import { delay } from "@/utilities/impl/core/_module-exports.js";

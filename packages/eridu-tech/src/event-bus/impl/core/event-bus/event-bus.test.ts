@@ -8,7 +8,7 @@ import {
     UnableToDispatchEventBusError,
 } from "@/event-bus/contracts/_module-exports.js";
 import { eventToken } from "@/event-bus/contracts/event-bus.contract.js";
-import { MemoryEventBusAdapter } from "@/event-bus/impl/adapters/memory-event-bus-adapter/memory-event-bus-adapter.js";
+import { MemoryEventBusAdapter } from "@/event-bus/impl/adapters/memory-event-bus-adapter/memory-event-bus.adapter.js";
 import { NoOpEventBusAdapter } from "@/event-bus/impl/adapters/no-op-event-bus-adapter/_module-exports.js";
 import { EventBus } from "@/event-bus/impl/core/event-bus/event-bus.js";
 import { eventBusTestSuite } from "@/event-bus/impl/test-utilities/_module-exports.js";

@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, test, vi } from "vite-plus/test";
 
-import { NoOpCacheAdapter } from "@/cache/impl/adapters/no-op-cache-adapter/no-op-cache-adapter.js";
+import { NoOpCacheAdapter } from "@/cache/impl/adapters/no-op-cache-adapter/no-op-cache.adapter.js";
 import { CacheResolver } from "@/cache/impl/core/cache-resolver/cache-resolver.js";
 import { ProxyCacheResolver } from "@/cache/impl/core/proxy-cache-resolver/proxy-cache-resolver.js";
 import { EagerContainerAdapter } from "@/di/impl/adapters/eager-container-adapter/_module-exports.js";

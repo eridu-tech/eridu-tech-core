@@ -6,7 +6,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, test } from "vite-pl
 import { contextToken } from "@/execution-context/contracts/_module-exports.js";
 import { AlsExecutionContextAdapter } from "@/execution-context/impl/adapters/als-execution-context-adapter/_module-exports.js";
 import { ExecutionContext } from "@/execution-context/impl/core/_module-exports.js";
-import { MongodbSemaphoreAdapter } from "@/semaphore/impl/adapters/mongodb-semaphore-adapter/mongodb-semaphore-adapter.js";
+import { MongodbSemaphoreAdapter } from "@/semaphore/impl/adapters/mongodb-semaphore-adapter/mongodb-semaphore.adapter.js";
 import { semaphoreAdapterTestSuite } from "@/semaphore/impl/test-utilities/_module-exports.js";
 import { MongodbServer } from "@/test-utilities/impl/core/_module.js";
 import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
@@ -15,7 +15,7 @@ import { TransactionContext } from "@/transaction-context/impl/core/_module-expo
 
 import type { ClientSession, Db } from "mongodb";
 
-import type { MongodbSemaphoreEntryDocument } from "@/semaphore/impl/adapters/mongodb-semaphore-adapter/mongodb-semaphore-adapter.js";
+import type { MongodbSemaphoreEntryDocument } from "@/semaphore/impl/adapters/mongodb-semaphore-adapter/mongodb-semaphore.adapter.js";
 import type { ITransactionData } from "@/transaction-context/impl/core/_module-exports.js";
 
 const timeout = TimeSpan.fromMinutes(2);

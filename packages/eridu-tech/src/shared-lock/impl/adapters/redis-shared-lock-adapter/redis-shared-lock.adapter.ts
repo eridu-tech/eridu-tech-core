@@ -4,7 +4,10 @@
 
 import { removeRedisKeysByPrefix } from "@/redis-utilities/impl/core/_module.js";
 import { sharedLockFactoryLua } from "@/shared-lock/impl/adapters/redis-shared-lock-adapter/lua/_module.js";
-import { containsRedisClusterHashTag,UnexpectedError } from "@/utilities/impl/core/_module-exports.js";
+import {
+    containsRedisClusterHashTag,
+    UnexpectedError,
+} from "@/utilities/impl/core/_module-exports.js";
 
 import type { Cluster, Redis, Result } from "ioredis";
 

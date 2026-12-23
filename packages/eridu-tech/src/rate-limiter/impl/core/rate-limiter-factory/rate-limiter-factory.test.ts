@@ -8,7 +8,7 @@ import {
     UnableToResetRateLimiterError,
     UnableToUpdateStateRateLimiterError,
 } from "@/rate-limiter/contracts/_module-exports.js";
-import { MemoryRateLimiterAdapter } from "@/rate-limiter/impl/adapters/memory-rate-limiter-adapter/memory-rate-limiter-adapter.js";
+import { MemoryRateLimiterAdapter } from "@/rate-limiter/impl/adapters/memory-rate-limiter-adapter/memory-rate-limiter.adapter.js";
 import { NoOpRateLimiterAdapter } from "@/rate-limiter/impl/adapters/no-op-rate-limiter-adapter/_module-exports.js";
 import { RateLimiterFactory } from "@/rate-limiter/impl/core/rate-limiter-factory/rate-limiter-factory.js";
 import { SuperJsonSerde } from "@/serde/impl/adapters/super-json-serde/_module-exports.js";

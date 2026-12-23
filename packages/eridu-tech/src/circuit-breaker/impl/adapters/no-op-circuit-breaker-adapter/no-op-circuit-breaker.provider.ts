@@ -2,7 +2,7 @@
  * @module CircuitBreaker
  */
 
-import { NoOpCircuitBreakerAdapter } from "@/circuit-breaker/impl/adapters/no-op-circuit-breaker-adapter/no-op-circuit-breaker-adapter.js";
+import { NoOpCircuitBreakerAdapter } from "@/circuit-breaker/impl/adapters/no-op-circuit-breaker-adapter/no-op-circuit-breaker.adapter.js";
 
 import type { ProviderFactory } from "@/di/contracts/_module-exports.js";
 

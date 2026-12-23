@@ -2,14 +2,14 @@
  * @module Semaphore
  */
 
-import { MongodbSemaphoreAdapter } from "@/semaphore/impl/adapters/mongodb-semaphore-adapter/mongodb-semaphore-adapter.js";
+import { MongodbSemaphoreAdapter } from "@/semaphore/impl/adapters/mongodb-semaphore-adapter/mongodb-semaphore.adapter.js";
 
 import type {
     EnhancerSetting,
     ProviderFactory,
     ToTokenDeps,
 } from "@/di/contracts/_module-exports.js";
-import type { MongodbSemaphoreAdapterSettings } from "@/semaphore/impl/adapters/mongodb-semaphore-adapter/mongodb-semaphore-adapter.js";
+import type { MongodbSemaphoreAdapterSettings } from "@/semaphore/impl/adapters/mongodb-semaphore-adapter/mongodb-semaphore.adapter.js";
 
 /**
  * Settings for {@link mongodbSemaphoreProvider}.

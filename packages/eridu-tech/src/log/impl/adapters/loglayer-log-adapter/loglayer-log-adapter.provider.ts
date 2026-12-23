@@ -2,14 +2,14 @@
  * @module Log
  */
 
-import { LogLayerLogAdapter } from "@/log/impl/adapters/loglayer-log-adapter/loglayer-log-adapter.js";
+import { LogLayerLogAdapter } from "@/log/impl/adapters/loglayer-log-adapter/loglayer-log.adapter.js";
 
 import type {
     EnhancerSetting,
     ProviderFactory,
     ToTokenDeps,
 } from "@/di/contracts/_module-exports.js";
-import type { LogLayerLogAdapterSettings } from "@/log/impl/adapters/loglayer-log-adapter/loglayer-log-adapter.js";
+import type { LogLayerLogAdapterSettings } from "@/log/impl/adapters/loglayer-log-adapter/loglayer-log.adapter.js";
 
 /**
  * Settings for {@link loglayerLogAdapterProvider}.

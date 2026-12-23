@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, test, vi } from "vite-plus/test";
 
-import { SignedFileStorageAdapter } from "@/file-storage/impl/adapters/signed-file-storage-adapter/signed-file-storage-adapter.js";
+import { SignedFileStorageAdapter } from "@/file-storage/impl/adapters/signed-file-storage-adapter/signed-file-storage.adapter.js";
 
 import type {
     FileAdapterMetadata,

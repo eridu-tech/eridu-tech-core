@@ -4,7 +4,7 @@ import Sqlite from "better-sqlite3";
 import { Kysely, SqliteDialect } from "kysely";
 import { describe, test, beforeEach, expect, vi, afterEach } from "vite-plus/test";
 
-import { MemoryEventBusAdapter } from "@/event-bus/impl/adapters/memory-event-bus-adapter/memory-event-bus-adapter.js";
+import { MemoryEventBusAdapter } from "@/event-bus/impl/adapters/memory-event-bus-adapter/memory-event-bus.adapter.js";
 import {
     eventBusAdapterExecutionContextTestSuite,
     eventBusAdapterTestSuite,

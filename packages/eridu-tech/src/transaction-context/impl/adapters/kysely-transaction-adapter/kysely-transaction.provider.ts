@@ -2,7 +2,7 @@
  * @module TransactionContext
  */
 
-import { KyselyTransactionAdapter } from "@/transaction-context/impl/adapters/kysely-transaction-adapter/kysely-transaction-adapter.js";
+import { KyselyTransactionAdapter } from "@/transaction-context/impl/adapters/kysely-transaction-adapter/kysely-transaction.adapter.js";
 
 import type {
     EnhancerSetting,

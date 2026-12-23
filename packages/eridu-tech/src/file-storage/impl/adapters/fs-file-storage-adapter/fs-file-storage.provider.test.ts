@@ -6,7 +6,7 @@ import { beforeEach, describe, expect, test } from "vite-plus/test";
 
 import { EagerContainerAdapter } from "@/di/impl/adapters/eager-container-adapter/_module-exports.js";
 import { Container } from "@/di/impl/core/_module-exports.js";
-import { FsFileStorageAdapter } from "@/file-storage/impl/adapters/fs-file-storage-adapter/fs-file-storage-adapter.js";
+import { FsFileStorageAdapter } from "@/file-storage/impl/adapters/fs-file-storage-adapter/fs-file-storage.adapter.js";
 import { fsFileStorageProvider } from "@/file-storage/impl/adapters/fs-file-storage-adapter/fs-file-storage.provider.js";
 import { createFileAdapterContent, encode } from "@/test-utilities/impl/core/functions/_module.js";
 

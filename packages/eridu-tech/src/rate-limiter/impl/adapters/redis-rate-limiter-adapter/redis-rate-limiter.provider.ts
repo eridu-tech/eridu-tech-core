@@ -2,14 +2,14 @@
  * @module RateLimiter
  */
 
-import { RedisRateLimiterAdapter } from "@/rate-limiter/impl/adapters/redis-rate-limiter-adapter/redis-rate-limiter-adapter.js";
+import { RedisRateLimiterAdapter } from "@/rate-limiter/impl/adapters/redis-rate-limiter-adapter/redis-rate-limiter.adapter.js";
 
 import type {
     EnhancerSetting,
     ProviderFactory,
     ToTokenDeps,
 } from "@/di/contracts/_module-exports.js";
-import type { RedisRateLimiterAdapterSettings } from "@/rate-limiter/impl/adapters/redis-rate-limiter-adapter/redis-rate-limiter-adapter.js";
+import type { RedisRateLimiterAdapterSettings } from "@/rate-limiter/impl/adapters/redis-rate-limiter-adapter/redis-rate-limiter.adapter.js";
 
 /**
  * Settings for {@link redisRateLimiterProvider}.

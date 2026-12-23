@@ -2,7 +2,7 @@
  * @module Log
  */
 
-import { MemoryLogAdapter } from "@/log/impl/adapters/memory-log-adapter/memory-log-adapter.js";
+import { MemoryLogAdapter } from "@/log/impl/adapters/memory-log-adapter/memory-log.adapter.js";
 
 import type { EnhancerSetting, ProviderFactory } from "@/di/contracts/_module-exports.js";
 

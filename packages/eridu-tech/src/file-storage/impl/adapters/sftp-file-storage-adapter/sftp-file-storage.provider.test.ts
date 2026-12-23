@@ -4,7 +4,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, test } from "vite-pl
 
 import { EagerContainerAdapter } from "@/di/impl/adapters/eager-container-adapter/_module-exports.js";
 import { Container } from "@/di/impl/core/_module-exports.js";
-import { SftpFileStorageAdapter } from "@/file-storage/impl/adapters/sftp-file-storage-adapter/sftp-file-storage-adapter.js";
+import { SftpFileStorageAdapter } from "@/file-storage/impl/adapters/sftp-file-storage-adapter/sftp-file-storage.adapter.js";
 import { sftpFileStorageProvider } from "@/file-storage/impl/adapters/sftp-file-storage-adapter/sftp-file-storage.provider.js";
 import { sftpPool } from "@/infra/impl/adapters/sftp-pool/sftp-pool.js";
 import { SftpServer } from "@/test-utilities/impl/core/_module.js";

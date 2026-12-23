@@ -2,10 +2,10 @@
  * @module Log
  */
 
-import { OtelLogAdapter } from "@/log/impl/adapters/otel-log-adapter/otel-log-adapter.js";
+import { OtelLogAdapter } from "@/log/impl/adapters/otel-log-adapter/otel-log.adapter.js";
 
 import type { EnhancerSetting, ProviderFactory } from "@/di/contracts/_module-exports.js";
-import type { OtelLogAdapterSettings } from "@/log/impl/adapters/otel-log-adapter/otel-log-adapter.js";
+import type { OtelLogAdapterSettings } from "@/log/impl/adapters/otel-log-adapter/otel-log.adapter.js";
 
 /**
  * Settings for {@link otelLogAdapterProvider}.

@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, test, vi } from "vite-plus/test";
 import { z } from "zod";
 
 import { eventToken } from "@/event-bus/contracts/event-bus.contract.js";
-import { NoOpEventBusAdapter } from "@/event-bus/impl/adapters/no-op-event-bus-adapter/no-op-event-bus-adapter.js";
+import { NoOpEventBusAdapter } from "@/event-bus/impl/adapters/no-op-event-bus-adapter/no-op-event-bus.adapter.js";
 import { EventBus, EventBusResolver } from "@/event-bus/impl/core/_module-exports.js";
 import {
     DefaultAdapterNotDefinedError,

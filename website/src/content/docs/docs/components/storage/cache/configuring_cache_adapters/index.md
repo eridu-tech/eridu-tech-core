@@ -32,7 +32,7 @@ seo:
 
 To use the `MemoryCacheAdapter` you only need to create instance of it:
 
-```ts file=./samples/memory-cache-adapter.ts
+```ts file=./samples/memory-cache.adapter.ts
 
 ```
 
@@ -134,7 +134,7 @@ Connect to Redis and create the string serializer:
 
 Create the adapter:
 
-```ts file=./samples/redis-cache-adapter.ts
+```ts file=./samples/redis-cache.adapter.ts
 
 ```
 
@@ -204,7 +204,7 @@ To clean up expired cache keys, call `removeAllExpired` at a regular interval (f
 
 The `NoOpCacheAdapter` is a no-operation implementation, it performs no actions when called:
 
-```ts file=./samples/no-op-cache-adapter.ts
+```ts file=./samples/no-op-cache.adapter.ts
 
 ```
 

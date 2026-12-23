@@ -2,9 +2,9 @@
  * @module Cache
  */
 
-import { RedisCacheAdapter } from "@/cache/impl/adapters/redis-cache-adapter/redis-cache-adapter.js";
+import { RedisCacheAdapter } from "@/cache/impl/adapters/redis-cache-adapter/redis-cache.adapter.js";
 
-import type { RedisCacheAdapterSettings } from "@/cache/impl/adapters/redis-cache-adapter/redis-cache-adapter.js";
+import type { RedisCacheAdapterSettings } from "@/cache/impl/adapters/redis-cache-adapter/redis-cache.adapter.js";
 import type {
     EnhancerSetting,
     ProviderFactory,

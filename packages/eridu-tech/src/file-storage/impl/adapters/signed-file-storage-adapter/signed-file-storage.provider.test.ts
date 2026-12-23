@@ -2,8 +2,8 @@ import { beforeEach, describe, expect, test } from "vite-plus/test";
 
 import { EagerContainerAdapter } from "@/di/impl/adapters/eager-container-adapter/_module-exports.js";
 import { Container } from "@/di/impl/core/_module-exports.js";
-import { MemoryFileStorageAdapter } from "@/file-storage/impl/adapters/memory-file-storage-adapter/memory-file-storage-adapter.js";
-import { SignedFileStorageAdapter } from "@/file-storage/impl/adapters/signed-file-storage-adapter/signed-file-storage-adapter.js";
+import { MemoryFileStorageAdapter } from "@/file-storage/impl/adapters/memory-file-storage-adapter/memory-file-storage.adapter.js";
+import { SignedFileStorageAdapter } from "@/file-storage/impl/adapters/signed-file-storage-adapter/signed-file-storage.adapter.js";
 import { signedFileStorageProvider } from "@/file-storage/impl/adapters/signed-file-storage-adapter/signed-file-storage.provider.js";
 import { createFileAdapterContent, encode } from "@/test-utilities/impl/core/functions/_module.js";
 

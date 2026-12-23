@@ -2,14 +2,14 @@
  * @module SharedLock
  */
 
-import { KyselySharedLockAdapter } from "@/shared-lock/impl/adapters/kysely-shared-lock-adapter/kysely-shared-lock-adapter.js";
+import { KyselySharedLockAdapter } from "@/shared-lock/impl/adapters/kysely-shared-lock-adapter/kysely-shared-lock.adapter.js";
 
 import type {
     EnhancerSetting,
     ProviderFactory,
     ToTokenDeps,
 } from "@/di/contracts/_module-exports.js";
-import type { KyselySharedLockAdapterSettings } from "@/shared-lock/impl/adapters/kysely-shared-lock-adapter/kysely-shared-lock-adapter.js";
+import type { KyselySharedLockAdapterSettings } from "@/shared-lock/impl/adapters/kysely-shared-lock-adapter/kysely-shared-lock.adapter.js";
 
 /**
  * Settings for {@link kyselySharedLockProvider}.

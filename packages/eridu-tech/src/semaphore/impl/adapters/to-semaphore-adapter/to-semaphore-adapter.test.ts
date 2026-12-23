@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, test } from "vite-plus/test";
 
-import { ToSemaphoreAdapter } from "@/semaphore/impl/adapters/to-semaphore-adapter/to-semaphore-adapter.js";
+import { ToSemaphoreAdapter } from "@/semaphore/impl/adapters/to-semaphore-adapter/to-semaphore.adapter.js";
 import { semaphoreAdapterTestSuite } from "@/semaphore/impl/test-utilities/_module-exports.js";
 import { MemorySharedLockAdapter } from "@/shared-lock/impl/adapters/memory-shared-lock-adapter/_module-exports.js";
 

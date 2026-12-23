@@ -2,14 +2,14 @@
  * @module Lock
  */
 
-import { KyselyLockAdapter } from "@/lock/impl/adapters/kysely-lock-adapter/kysely-lock-adapter.js";
+import { KyselyLockAdapter } from "@/lock/impl/adapters/kysely-lock-adapter/kysely-lock.adapter.js";
 
 import type {
     EnhancerSetting,
     ProviderFactory,
     ToTokenDeps,
 } from "@/di/contracts/_module-exports.js";
-import type { KyselyLockAdapterSettings } from "@/lock/impl/adapters/kysely-lock-adapter/kysely-lock-adapter.js";
+import type { KyselyLockAdapterSettings } from "@/lock/impl/adapters/kysely-lock-adapter/kysely-lock.adapter.js";
 
 /**
  * Settings for {@link kyselyLockProvider}.

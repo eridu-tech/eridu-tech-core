@@ -2,14 +2,14 @@
  * @module Semaphore
  */
 
-import { RedisSemaphoreAdapter } from "@/semaphore/impl/adapters/redis-semaphore-adapter/redis-semaphore-adapter.js";
+import { RedisSemaphoreAdapter } from "@/semaphore/impl/adapters/redis-semaphore-adapter/redis-semaphore.adapter.js";
 
 import type {
     EnhancerSetting,
     ProviderFactory,
     ToTokenDeps,
 } from "@/di/contracts/_module-exports.js";
-import type { RedisSemaphoreAdapterSettings } from "@/semaphore/impl/adapters/redis-semaphore-adapter/redis-semaphore-adapter.js";
+import type { RedisSemaphoreAdapterSettings } from "@/semaphore/impl/adapters/redis-semaphore-adapter/redis-semaphore.adapter.js";
 
 /**
  * Settings for {@link redisSemaphoreProvider}.

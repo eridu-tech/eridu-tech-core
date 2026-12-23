@@ -2,9 +2,9 @@
  * @module Cache
  */
 
-import { MemoryCacheAdapter } from "@/cache/impl/adapters/memory-cache-adapter/memory-cache-adapter.js";
+import { MemoryCacheAdapter } from "@/cache/impl/adapters/memory-cache-adapter/memory-cache.adapter.js";
 
-import type { MemoryCacheEntryData } from "@/cache/impl/adapters/memory-cache-adapter/memory-cache-adapter.js";
+import type { MemoryCacheEntryData } from "@/cache/impl/adapters/memory-cache-adapter/memory-cache.adapter.js";
 import type { EnhancerSetting, ProviderFactory } from "@/di/contracts/_module-exports.js";
 
 /**

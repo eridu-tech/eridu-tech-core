@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 
 import { afterAll, beforeAll, beforeEach, describe, expect, test, vi } from "vite-plus/test";
 
-import { SftpFileStorageAdapter } from "@/file-storage/impl/adapters/sftp-file-storage-adapter/sftp-file-storage-adapter.js";
+import { SftpFileStorageAdapter } from "@/file-storage/impl/adapters/sftp-file-storage-adapter/sftp-file-storage.adapter.js";
 import { withFileStoragePrefix } from "@/file-storage/impl/plugins/_module-exports.js";
 import { fileStorageAdapterTestSuite } from "@/file-storage/impl/test-utilities/_module-exports.js";
 import { QueuePool } from "@/generic-pool/impl/core/_module-exports.js";

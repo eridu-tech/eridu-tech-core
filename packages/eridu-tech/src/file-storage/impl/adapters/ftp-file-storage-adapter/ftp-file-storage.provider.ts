@@ -2,14 +2,14 @@
  * @module FileStorage
  */
 
-import { FtpFileStorageAdapter } from "@/file-storage/impl/adapters/ftp-file-storage-adapter/ftp-file-storage-adapter.js";
+import { FtpFileStorageAdapter } from "@/file-storage/impl/adapters/ftp-file-storage-adapter/ftp-file-storage.adapter.js";
 
 import type {
     EnhancerSetting,
     ProviderFactory,
     ToTokenDeps,
 } from "@/di/contracts/_module-exports.js";
-import type { FtpFileStorageAdapterSettings } from "@/file-storage/impl/adapters/ftp-file-storage-adapter/ftp-file-storage-adapter.js";
+import type { FtpFileStorageAdapterSettings } from "@/file-storage/impl/adapters/ftp-file-storage-adapter/ftp-file-storage.adapter.js";
 
 /**
  * Settings for {@link ftpFileStorageProvider}.
