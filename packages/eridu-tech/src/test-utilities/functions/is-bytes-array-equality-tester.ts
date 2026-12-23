@@ -1,4 +1,4 @@
-import { resolveFileContent } from "@/file-storage/implementations/derivables/file-storage/resolve-file-content.js";
+import { resolveFileContent } from "@/file-storage/impl/derivables/file-storage/resolve-file-content.js";
 import { isBinaryData } from "@/test-utilities/functions/is-binary-data.js";
 
 /**

@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test, vi } from "vite-plus/test";
 
-import { TimeSpan } from "@/time-span/implementations/time-span.js";
+import { TimeSpan } from "@/time-span/impl/time-span.js";
 import { delay } from "@/utilities/functions/delay.js";
 
 describe("function: delay", { tags: ["Utilities"] }, () => {

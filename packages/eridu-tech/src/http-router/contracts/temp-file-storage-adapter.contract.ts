@@ -4,7 +4,7 @@
 
 import type { FileAdapterStream } from "@/file-storage/contracts/file-storage-adapter.contract.js";
 // oxlint-disable-next-line @typescript-eslint/no-unused-vars -- Referenced by the JSDoc @link below.
-import type { withTempFileStorage } from "@/http-router/implementations/middlewares/with-temp-file-storage/with-temp-file-storage.js";
+import type { withTempFileStorage } from "@/http-router/impl/middlewares/with-temp-file-storage/with-temp-file-storage.js";
 
 /**
  * Content written to a temp file storage adapter.

@@ -10,11 +10,11 @@ import {
     vi,
 } from "vite-plus/test";
 
-import { EagerContainerAdapter } from "@/di/implementations/adapters/eager-container-adapter/_module-exports.js";
-import { Container } from "@/di/implementations/derivables/_module-exports.js";
+import { EagerContainerAdapter } from "@/di/impl/adapters/eager-container-adapter/_module-exports.js";
+import { Container } from "@/di/impl/derivables/_module-exports.js";
 import { s3Provider } from "@/infra/s3-provider/_module-exports.js";
 import { S3Server } from "@/test-utilities/_module.js";
-import { TimeSpan } from "@/time-span/implementations/_module-exports.js";
+import { TimeSpan } from "@/time-span/impl/_module-exports.js";
 
 const timeout = TimeSpan.fromMinutes(2);
 

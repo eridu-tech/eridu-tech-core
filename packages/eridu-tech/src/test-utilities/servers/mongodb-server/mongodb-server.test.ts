@@ -2,7 +2,7 @@ import { MongoClient } from "mongodb";
 import { afterAll, beforeAll, describe, expect, test } from "vite-plus/test";
 
 import { MongodbServer } from "@/test-utilities/servers/mongodb-server/mongodb-server.js";
-import { TimeSpan } from "@/time-span/implementations/_module-exports.js";
+import { TimeSpan } from "@/time-span/impl/_module-exports.js";
 
 const timeout = TimeSpan.fromMinutes(3);
 

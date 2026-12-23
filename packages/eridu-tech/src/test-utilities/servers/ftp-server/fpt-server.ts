@@ -1,6 +1,6 @@
 import { GenericContainer, Wait } from "testcontainers";
 
-import { TimeSpan } from "@/time-span/implementations/_module-exports.js";
+import { TimeSpan } from "@/time-span/impl/_module-exports.js";
 import { UnexpectedError } from "@/utilities/_module-exports.js";
 
 import type { AccessOptions } from "basic-ftp";

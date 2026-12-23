@@ -4,7 +4,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, test } from "vite-pl
 
 import { removeRedisKeysByPrefix } from "@/redis-utilities/remove-redis-keys-by-prefix/_module.js";
 import { RedisClusterServer } from "@/test-utilities/servers/redis-cluster-server/_module.js";
-import { TimeSpan } from "@/time-span/implementations/_module-exports.js";
+import { TimeSpan } from "@/time-span/impl/_module-exports.js";
 
 import type { StartedRedisContainer } from "@testcontainers/redis";
 

@@ -1,4 +1,4 @@
-import { TimeSpan } from "@/time-span/implementations/_module-exports.js";
+import { TimeSpan } from "@/time-span/impl/_module-exports.js";
 
 import type { ITimeSpan } from "@/time-span/contracts/_module-exports.js";
 

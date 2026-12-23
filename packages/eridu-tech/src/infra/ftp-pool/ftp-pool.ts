@@ -2,7 +2,7 @@
  * @module Infra
  */
 
-import { QueuePool } from "@/generic-pool/implementations/_module-exports.js";
+import { QueuePool } from "@/generic-pool/impl/_module-exports.js";
 import { FtpFactory } from "@/infra/ftp-pool/ftp-factory.js";
 import { callInvocable } from "@/utilities/_module-exports.js";
 

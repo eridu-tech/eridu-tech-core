@@ -4,7 +4,7 @@
 
 import type { ILockState } from "@/lock/contracts/_module-exports.js";
 import type { ITimeSpan } from "@/time-span/contracts/_module-exports.js";
-import type { TimeSpan } from "@/time-span/implementations/_module-exports.js";
+import type { TimeSpan } from "@/time-span/impl/_module-exports.js";
 import type { AsyncLazy } from "@/utilities/_module-exports.js";
 
 /**

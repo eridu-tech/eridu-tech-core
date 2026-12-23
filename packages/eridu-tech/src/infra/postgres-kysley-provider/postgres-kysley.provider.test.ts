@@ -2,11 +2,11 @@ import { PostgreSqlContainer } from "@testcontainers/postgresql";
 import { sql } from "kysely";
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from "vite-plus/test";
 
-import { EagerContainerAdapter } from "@/di/implementations/adapters/eager-container-adapter/_module-exports.js";
-import { Container } from "@/di/implementations/derivables/_module-exports.js";
+import { EagerContainerAdapter } from "@/di/impl/adapters/eager-container-adapter/_module-exports.js";
+import { Container } from "@/di/impl/derivables/_module-exports.js";
 import { postgresKysleyProvider } from "@/infra/postgres-kysley-provider/_module-exports.js";
 import { postgresPoolProvider } from "@/infra/postgres-pool-provider/_module-exports.js";
-import { TimeSpan } from "@/time-span/implementations/_module-exports.js";
+import { TimeSpan } from "@/time-span/impl/_module-exports.js";
 
 import type { StartedPostgreSqlContainer } from "@testcontainers/postgresql";
 

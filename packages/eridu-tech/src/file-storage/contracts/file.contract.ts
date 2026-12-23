@@ -3,7 +3,7 @@
  */
 
 import type { IFileSize } from "@/file-size/contracts/_module-exports.js";
-import type { FileSize } from "@/file-size/implementations/_module-exports.js";
+import type { FileSize } from "@/file-size/impl/_module-exports.js";
 import type { ITimeSpan } from "@/time-span/contracts/_module-exports.js";
 
 /**

@@ -9,7 +9,7 @@ import {
     use,
     // oxlint-disable-next-line @typescript-eslint/no-unused-vars
     withPlugin,
-} from "@/middleware/implementations/_module-exports.js";
+} from "@/middleware/impl/_module-exports.js";
 
 // oxlint-disable-next-line @typescript-eslint/no-unused-vars
 import type { LateRegistrationDiError } from "@/di/contracts/container.errors.js";

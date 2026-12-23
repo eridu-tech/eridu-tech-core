@@ -5,7 +5,7 @@ import { afterAll, beforeAll, describe, expect, test } from "vite-plus/test";
 
 import { FtpFactory } from "@/infra/ftp-pool/ftp-factory.js";
 import { FtpServer } from "@/test-utilities/_module.js";
-import { TimeSpan } from "@/time-span/implementations/_module-exports.js";
+import { TimeSpan } from "@/time-span/impl/_module-exports.js";
 
 import type { AccessOptions } from "basic-ftp";
 

@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, test } from "vite-plus/test";
 
-import { EagerContainerAdapter } from "@/di/implementations/adapters/eager-container-adapter/_module-exports.js";
-import { Container } from "@/di/implementations/derivables/_module-exports.js";
+import { EagerContainerAdapter } from "@/di/impl/adapters/eager-container-adapter/_module-exports.js";
+import { Container } from "@/di/impl/derivables/_module-exports.js";
 import { sqliteProvider } from "@/infra/sqlite-provider/_module-exports.js";
 
 describe("function: sqliteProvider", { tags: ["Memory", "Implementations"] }, () => {

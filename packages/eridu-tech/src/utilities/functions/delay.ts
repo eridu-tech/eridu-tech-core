@@ -2,7 +2,7 @@
  * @module Utilities
  */
 
-import { TimeSpan } from "@/time-span/implementations/time-span.js";
+import { TimeSpan } from "@/time-span/impl/time-span.js";
 
 import type { ITimeSpan } from "@/time-span/contracts/_module-exports.js";
 

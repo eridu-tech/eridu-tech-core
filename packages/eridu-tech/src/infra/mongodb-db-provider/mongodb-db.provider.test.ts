@@ -1,11 +1,11 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from "vite-plus/test";
 
-import { EagerContainerAdapter } from "@/di/implementations/adapters/eager-container-adapter/_module-exports.js";
-import { Container } from "@/di/implementations/derivables/_module-exports.js";
+import { EagerContainerAdapter } from "@/di/impl/adapters/eager-container-adapter/_module-exports.js";
+import { Container } from "@/di/impl/derivables/_module-exports.js";
 import { mongodbDbProvider } from "@/infra/mongodb-db-provider/_module-exports.js";
 import { mongodbProvider } from "@/infra/mongodb-provider/_module-exports.js";
 import { MongodbServer } from "@/test-utilities/_module.js";
-import { TimeSpan } from "@/time-span/implementations/_module-exports.js";
+import { TimeSpan } from "@/time-span/impl/_module-exports.js";
 
 const timeout = TimeSpan.fromMinutes(2);
 
