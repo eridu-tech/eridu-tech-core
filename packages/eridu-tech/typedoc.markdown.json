@@ -1,0 +1,18 @@
+{
+    "plugin": ["typedoc-plugin-markdown"],
+    "entryPoints": ["./src/**/*.ts"],
+    "exclude": ["./src/**/*.test.ts", "./src/**/_module.ts", "./src/**/_module-exports.ts"],
+    "out": "./dist/__typedoc",
+    "cleanOutputDir": true,
+    "excludeInternal": true,
+    "excludePrivate": true,
+    "excludeProtected": true,
+    "disableSources": true,
+    "readme": "none",
+    "hidePageHeader": true,
+    "hideBreadcrumbs": true,
+    "useCodeBlocks": true,
+    "expandObjects": true,
+    "expandParameters": true,
+    "entryFileName": "index.md"
+}

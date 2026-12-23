@@ -10,6 +10,7 @@
         "build": "vp run -r build",
         "check": "vp check",
         "docs": "vp -C packages/eridu-tech run docs",
+        "docs:markdown": "vp -C packages/eridu-tech run docs:markdown",
         "package-json-exports-check": "vp -C packages/eridu-tech run package-json-exports-check",
         "module-exports-files-check": "vp -C packages/eridu-tech run module-exports-files-check",
         "test": "vp -C packages/eridu-tech test",
