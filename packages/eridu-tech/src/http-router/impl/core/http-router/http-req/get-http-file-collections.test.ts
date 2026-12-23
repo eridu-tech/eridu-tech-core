@@ -6,7 +6,7 @@ import { HttpFile } from "@/http-router/impl/core/http-router/http-req/http-file
 
 describe(
     "function: getHttpFileCollections",
-    { tags: ["Memory", "Derivables", "Implementations", "HttpRouter"] },
+    { tags: ["Memory", "Core", "Impl", "HttpRouter"] },
     () => {
         test("Should return an empty record when there are no fields", () => {
             expect(getHttpFileCollections(new FormData())).toEqual({});

@@ -12,7 +12,7 @@ import type {
 
 describe(
     "function: createRequestHandler",
-    { tags: ["Memory", "Derivables", "Implementations", "HttpRouter"] },
+    { tags: ["Memory", "Core", "Impl", "HttpRouter"] },
     () => {
         test("Should respond with 404 when no route matches", async () => {
             const handler = createWinterTcRequestHandler(new TrieRouter<RouterEntry>());

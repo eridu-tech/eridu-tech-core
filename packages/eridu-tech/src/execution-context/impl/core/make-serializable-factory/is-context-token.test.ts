@@ -6,7 +6,7 @@ import { isContextToken } from "@/execution-context/impl/core/make-serializable-
 describe(
     "function: isContextToken",
     {
-        tags: ["Memory", "Derivables", "Implementations", "ExecutionContext"],
+        tags: ["Memory", "Core", "Impl", "ExecutionContext"],
     },
     () => {
         test("Should return true for a context token", () => {

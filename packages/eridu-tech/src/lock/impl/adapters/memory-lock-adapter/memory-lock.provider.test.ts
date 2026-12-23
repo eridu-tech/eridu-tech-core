@@ -7,7 +7,7 @@ import {
     memoryLockProvider,
 } from "@/lock/impl/adapters/memory-lock-adapter/_module-exports.js";
 
-describe("function: memoryLockProvider", { tags: ["Memory", "Implementations", "Lock"] }, () => {
+describe("function: memoryLockProvider", { tags: ["Memory", "Impl", "Lock"] }, () => {
     let container: Container;
 
     beforeEach(() => {

@@ -31,7 +31,7 @@ type TestData = {
 
 describe(
     "file: with-http-semaphore-error.ts",
-    { tags: ["Memory", "Middlewares", "Implementations", "Semaphore"] },
+    { tags: ["Memory", "Middlewares", "Impl", "Semaphore"] },
     () => {
         describe("function: withHttpSemaphoreError", () => {
             let router: IHttpRouter;

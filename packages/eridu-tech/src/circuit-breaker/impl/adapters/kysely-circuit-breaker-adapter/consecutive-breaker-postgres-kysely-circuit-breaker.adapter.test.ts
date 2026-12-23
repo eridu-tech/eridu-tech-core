@@ -38,7 +38,7 @@ import type { ITransactionContext } from "@/transaction-context/contracts/_modul
 const timeout = TimeSpan.fromMinutes(2);
 describe(
     "postgres consecutive-breaker class: KyselyCircuitBreakerAdapter",
-    { tags: ["Postgres", "Adapters", "Implementations", "CircuitBreaker"] },
+    { tags: ["Postgres", "Adapters", "Impl", "CircuitBreaker"] },
     () => {
         let container: StartedPostgreSqlContainer;
         let client: Pool;

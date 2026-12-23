@@ -44,7 +44,7 @@ const timeout = TimeSpan.fromMinutes(2);
 const dispatchDelay = TimeSpan.fromMilliseconds(500);
 describe(
     "class: PostgresEventBusAdapter",
-    { tags: ["Postgres", "Adapters", "Implementations", "EventBus"] },
+    { tags: ["Postgres", "Adapters", "Impl", "EventBus"] },
     () => {
         let startedContainer: StartedPostgreSqlContainer;
         let client: Client;

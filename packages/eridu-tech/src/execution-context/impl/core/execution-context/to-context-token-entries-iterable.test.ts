@@ -12,7 +12,7 @@ import type { ContextEntry, ContextToken } from "@/execution-context/contracts/_
 describe(
     "class: ToContextTokenEntriesIterable",
     {
-        tags: ["Memory", "Derivables", "Implementations", "ExecutionContext"],
+        tags: ["Memory", "Core", "Impl", "ExecutionContext"],
     },
     () => {
         describe("method: [Symbol.iterator]", () => {

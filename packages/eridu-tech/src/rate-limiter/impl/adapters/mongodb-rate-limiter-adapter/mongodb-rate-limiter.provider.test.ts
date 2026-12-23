@@ -14,7 +14,7 @@ const timeout = TimeSpan.fromMinutes(2);
 
 describe(
     "function: mongodbRateLimiterProvider",
-    { tags: ["Mongodb", "Implementations", "RateLimiter"] },
+    { tags: ["Mongodb", "Impl", "RateLimiter"] },
     () => {
         const server = new MongodbServer();
         let client: MongoClient;

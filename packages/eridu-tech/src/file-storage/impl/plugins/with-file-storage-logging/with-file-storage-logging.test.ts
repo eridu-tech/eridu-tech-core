@@ -14,7 +14,7 @@ import {
 
 describe(
     "function: withFileStorageLogging",
-    { tags: ["Memory", "Plugins", "Implementations", "FileStorage"] },
+    { tags: ["Memory", "Plugins", "Impl", "FileStorage"] },
     () => {
         const commonSettings = {
             contentType: "text/plain",

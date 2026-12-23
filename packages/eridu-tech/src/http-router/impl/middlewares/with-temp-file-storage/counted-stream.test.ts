@@ -11,7 +11,7 @@ import {
     encode,
 } from "@/test-utilities/impl/core/functions/_module.js";
 
-describe("class: CountedStream", { tags: ["Middlewares", "Implementations", "HttpRouter"] }, () => {
+describe("class: CountedStream", { tags: ["Middlewares", "Impl", "HttpRouter"] }, () => {
     test("Should be an instance of CountedStream", () => {
         const counted = new CountedStream(createStream(encode("hello")));
 

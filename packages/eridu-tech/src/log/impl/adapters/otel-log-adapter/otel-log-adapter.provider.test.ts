@@ -10,7 +10,7 @@ import {
 
 import type { Logger } from "@opentelemetry/api";
 
-describe("function: otelLogAdapterProvider", { tags: ["Memory", "Implementations", "Log"] }, () => {
+describe("function: otelLogAdapterProvider", { tags: ["Memory", "Impl", "Log"] }, () => {
     let container: Container;
 
     beforeEach(() => {

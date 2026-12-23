@@ -9,7 +9,7 @@ import { SuperJsonSerde } from "@/serde/impl/adapters/super-json-serde/super-jso
 describe(
     "function: serializeContext",
     {
-        tags: ["Memory", "Derivables", "Implementations", "ExecutionContext"],
+        tags: ["Memory", "Core", "Impl", "ExecutionContext"],
     },
     () => {
         test("Should return an empty array for an empty context", () => {

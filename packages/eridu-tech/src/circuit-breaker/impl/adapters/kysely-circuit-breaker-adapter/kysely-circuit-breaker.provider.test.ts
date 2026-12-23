@@ -14,7 +14,7 @@ import type { KyselyCircuitBreakerTables } from "@/circuit-breaker/impl/adapters
 
 describe(
     "function: kyselyCircuitBreakerProvider",
-    { tags: ["Memory", "Implementations", "CircuitBreaker"] },
+    { tags: ["Memory", "Impl", "CircuitBreaker"] },
     () => {
         let container: Container;
 

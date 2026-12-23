@@ -8,7 +8,7 @@ import {
     redisLockProvider,
 } from "@/lock/impl/adapters/redis-lock-adapter/_module-exports.js";
 
-describe("function: redisLockProvider", { tags: ["Memory", "Implementations", "Lock"] }, () => {
+describe("function: redisLockProvider", { tags: ["Memory", "Impl", "Lock"] }, () => {
     let container: Container;
 
     beforeEach(() => {

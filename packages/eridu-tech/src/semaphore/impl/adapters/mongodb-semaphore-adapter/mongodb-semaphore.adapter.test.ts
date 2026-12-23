@@ -21,7 +21,7 @@ import type { ITransactionData } from "@/transaction-context/impl/core/_module-e
 const timeout = TimeSpan.fromMinutes(2);
 describe(
     "class: MongodbSemaphoreAdapter",
-    { tags: ["Mongodb", "Adapters", "Implementations", "Semaphore"] },
+    { tags: ["Mongodb", "Adapters", "Impl", "Semaphore"] },
     () => {
         let client: MongoClient;
         const mongodbServer = new MongodbServer();

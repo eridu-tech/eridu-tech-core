@@ -14,7 +14,7 @@ import type { FormDataEntryValue } from "undici-types";
 
 describe(
     "class: ParsedMultipartRequest",
-    { tags: ["Memory", "Middlewares", "Implementations", "HttpRouter"] },
+    { tags: ["Memory", "Middlewares", "Impl", "HttpRouter"] },
     () => {
         describe("instance", () => {
             test("Should be an instance of ParsedMultipartRequest", () => {

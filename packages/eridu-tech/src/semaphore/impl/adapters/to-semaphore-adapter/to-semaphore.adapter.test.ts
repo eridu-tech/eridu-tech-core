@@ -4,16 +4,12 @@ import { ToSemaphoreAdapter } from "@/semaphore/impl/adapters/to-semaphore-adapt
 import { semaphoreAdapterTestSuite } from "@/semaphore/impl/test-utilities/_module-exports.js";
 import { MemorySharedLockAdapter } from "@/shared-lock/impl/adapters/memory-shared-lock-adapter/_module-exports.js";
 
-describe(
-    "class: ToSemaphoreAdapter",
-    { tags: ["Memory", "Adapters", "Implementations", "Lock"] },
-    () => {
-        semaphoreAdapterTestSuite({
-            createAdapter: () => new ToSemaphoreAdapter(new MemorySharedLockAdapter()),
-            test,
-            beforeEach,
-            expect,
-            describe,
-        });
-    },
-);
+describe("class: ToSemaphoreAdapter", { tags: ["Memory", "Adapters", "Impl", "Lock"] }, () => {
+    semaphoreAdapterTestSuite({
+        createAdapter: () => new ToSemaphoreAdapter(new MemorySharedLockAdapter()),
+        test,
+        beforeEach,
+        expect,
+        describe,
+    });
+});

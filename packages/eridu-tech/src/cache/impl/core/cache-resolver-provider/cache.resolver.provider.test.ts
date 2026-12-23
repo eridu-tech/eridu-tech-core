@@ -6,7 +6,7 @@ import { cacheResolverProvider } from "@/cache/impl/core/cache-resolver-provider
 import { EagerContainerAdapter } from "@/di/impl/adapters/eager-container-adapter/_module-exports.js";
 import { Container } from "@/di/impl/core/_module-exports.js";
 
-describe("function: cacheResolverProvider", { tags: ["Memory", "Derivables", "Cache"] }, () => {
+describe("function: cacheResolverProvider", { tags: ["Memory", "Core", "Cache"] }, () => {
     let container: Container;
 
     beforeEach(() => {

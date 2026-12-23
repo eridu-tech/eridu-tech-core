@@ -4,7 +4,7 @@ import { defaultKeyValidator } from "@/file-storage/impl/plugins/with-file-stora
 
 describe(
     "function: defaultKeyValidator",
-    { tags: ["Memory", "Plugins", "Implementations", "FileStorage"] },
+    { tags: ["Memory", "Plugins", "Impl", "FileStorage"] },
     () => {
         test("Should return null for a valid key", () => {
             expect(defaultKeyValidator("folder/file.txt")).toBeNull();

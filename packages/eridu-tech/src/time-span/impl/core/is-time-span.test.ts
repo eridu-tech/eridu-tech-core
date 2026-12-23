@@ -8,7 +8,7 @@ import { TO_MILLISECONDS } from "@/time-span/contracts/_module-exports.js";
 import { isTimeSpan } from "@/time-span/impl/core/is-time-span.js";
 import { TimeSpan } from "@/time-span/impl/core/time-span.js";
 
-describe("function: isTimeSpan", { tags: ["Memory", "Implementations", "TimeSpan"] }, () => {
+describe("function: isTimeSpan", { tags: ["Memory", "Impl", "TimeSpan"] }, () => {
     test("Should return true for a TimeSpan instance", () => {
         expect(isTimeSpan(TimeSpan.fromSeconds(1))).toBe(true);
     });

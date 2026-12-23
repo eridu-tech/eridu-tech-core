@@ -12,7 +12,7 @@ import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
 
 type Adapters = "adapter1" | "adapter2";
 
-describe("class: ProxyLogResolver", { tags: ["Derivables", "Implementations", "Log"] }, () => {
+describe("class: ProxyLogResolver", { tags: ["Core", "Impl", "Log"] }, () => {
     afterEach(() => {
         vi.restoreAllMocks();
         vi.clearAllMocks();

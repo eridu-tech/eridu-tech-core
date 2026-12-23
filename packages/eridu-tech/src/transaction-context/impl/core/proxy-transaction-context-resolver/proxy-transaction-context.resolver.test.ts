@@ -14,7 +14,7 @@ import type { ITransactionAdapter } from "@/transaction-context/contracts/_modul
 
 describe(
     "class: ProxyTransactionContextResolver",
-    { tags: ["Derivables", "Implementations", "TransactionContext"] },
+    { tags: ["Core", "Impl", "TransactionContext"] },
     () => {
         type Adapters = "adapter1" | "adapter2";
         let transactionContext: ProxyTransactionContextResolver<Adapters>;

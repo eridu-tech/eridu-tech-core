@@ -13,7 +13,7 @@ import { handleUnexpectedRateLimiterAdapterError } from "@/rate-limiter/impl/cor
 
 describe(
     "function: handleUnexpectedRateLimiterAdapterError",
-    { tags: ["Derivables", "Implementations", "RateLimiter"] },
+    { tags: ["Core", "Impl", "RateLimiter"] },
     () => {
         const adapter = new NoOpRateLimiterAdapter();
         const withPlugin = withPluginFactory(enhanceFactory(useFactory()));

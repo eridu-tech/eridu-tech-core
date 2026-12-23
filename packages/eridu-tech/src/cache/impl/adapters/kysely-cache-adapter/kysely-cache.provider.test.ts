@@ -12,7 +12,7 @@ import { SuperJsonSerde } from "@/serde/impl/adapters/super-json-serde/_module-e
 
 import type { KyselyCacheTables } from "@/cache/impl/adapters/kysely-cache-adapter/_module-exports.js";
 
-describe("function: kyselyCacheProvider", { tags: ["Memory", "Implementations", "Cache"] }, () => {
+describe("function: kyselyCacheProvider", { tags: ["Memory", "Impl", "Cache"] }, () => {
     let container: Container;
 
     beforeEach(() => {

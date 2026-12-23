@@ -19,7 +19,7 @@ const timeout = TimeSpan.fromMinutes(2);
 
 describe(
     "class: WebdavFileStorageAdapter",
-    { tags: ["WebDAV", "Adapters", "Implementations", "FileStorage"] },
+    { tags: ["WebDAV", "Adapters", "Impl", "FileStorage"] },
     () => {
         let client: WebDAVClient;
         let adapter_: WebdavFileStorageAdapter;

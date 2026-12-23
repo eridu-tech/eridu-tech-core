@@ -15,7 +15,7 @@ import type { ISharedLockAdapter } from "@/shared-lock/contracts/_module-exports
 const timeout = TimeSpan.fromMinutes(3);
 describe(
     "class: RedisSharedLockAdapter",
-    { tags: ["Redis", "Adapters", "Implementations", "SharedLock"] },
+    { tags: ["Redis", "Adapters", "Impl", "SharedLock"] },
     () => {
         let cluster: Cluster;
         let adapter: ISharedLockAdapter;

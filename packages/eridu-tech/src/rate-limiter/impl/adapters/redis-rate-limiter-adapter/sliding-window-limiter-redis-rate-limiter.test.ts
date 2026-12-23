@@ -17,7 +17,7 @@ import type { IRateLimiterAdapter } from "@/rate-limiter/contracts/_module-expor
 const timeout = TimeSpan.fromMinutes(2);
 describe(
     "sliding-window-limiter class: RedisRateLimiterAdapter",
-    { tags: ["Redis", "Adapters", "Implementations", "RateLimiter"] },
+    { tags: ["Redis", "Adapters", "Impl", "RateLimiter"] },
     () => {
         let client: Redis;
         let startedContainer: StartedRedisContainer;

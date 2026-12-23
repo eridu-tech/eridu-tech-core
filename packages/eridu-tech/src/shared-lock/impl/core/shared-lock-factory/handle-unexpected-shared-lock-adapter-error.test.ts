@@ -18,7 +18,7 @@ import { handleUnexpectedSharedLockAdapterError } from "@/shared-lock/impl/core/
 
 describe(
     "function: handleUnexpectedSharedLockAdapterError",
-    { tags: ["Derivables", "Implementations", "SharedLock"] },
+    { tags: ["Core", "Impl", "SharedLock"] },
     () => {
         const adapter = new NoOpSharedLockAdapter();
         const withPlugin = withPluginFactory(enhanceFactory(useFactory()));

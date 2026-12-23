@@ -30,7 +30,7 @@ function toSlots(slots: Array<KyselySemaphoreSlotEntry> | string): Array<KyselyS
 
 describe(
     "sqlite class: KyselySemaphoreAdapter",
-    { tags: ["Memory", "Adapters", "Implementations", "Semaphore"] },
+    { tags: ["Memory", "Adapters", "Impl", "Semaphore"] },
     () => {
         let client: Database;
         let database: Kysely<KyselySemaphoreTables>;

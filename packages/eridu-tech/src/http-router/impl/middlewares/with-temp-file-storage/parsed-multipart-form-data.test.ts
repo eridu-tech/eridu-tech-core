@@ -13,7 +13,7 @@ import type { FormDataEntryValue } from "undici-types";
 
 describe(
     "class: ParsedMultipartFormData",
-    { tags: ["Memory", "Middlewares", "Implementations", "HttpRouter"] },
+    { tags: ["Memory", "Middlewares", "Impl", "HttpRouter"] },
     () => {
         describe("FormData instance", () => {
             test("Should be an instance of ParsedMultipartFormData", () => {
@@ -342,7 +342,7 @@ describe(
 
 describe(
     "class: ParsedMultipartFormData with LazyBlob and LazyFile values",
-    { tags: ["Memory", "Middlewares", "Implementations", "HttpRouter"] },
+    { tags: ["Memory", "Middlewares", "Impl", "HttpRouter"] },
     () => {
         describe("constructor", () => {
             test("Should expose the parsed fields in order", () => {

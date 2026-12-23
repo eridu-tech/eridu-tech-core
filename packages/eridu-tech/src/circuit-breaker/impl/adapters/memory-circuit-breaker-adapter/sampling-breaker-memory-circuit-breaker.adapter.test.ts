@@ -5,7 +5,7 @@ import { samplingBreakerTestSuite } from "@/circuit-breaker/impl/test-utilities/
 
 describe(
     "sampling-breaker class: MemoryCircuitBreakerAdapter",
-    { tags: ["Memory", "Adapters", "Implementations", "CircuitBreaker"] },
+    { tags: ["Memory", "Adapters", "Impl", "CircuitBreaker"] },
     () => {
         samplingBreakerTestSuite({
             createAdapter: () =>

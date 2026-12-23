@@ -17,65 +17,61 @@ import type { ITransactionHooks } from "@/transaction-context/contracts/_module-
 
 const timeout = TimeSpan.fromMinutes(2);
 
-describe(
-    "function: mongodbEventBusProvider",
-    { tags: ["Mongodb", "Implementations", "EventBus"] },
-    () => {
-        const server = new MongodbServer();
-        let client: MongoClient;
-        let container: Container;
+describe("function: mongodbEventBusProvider", { tags: ["Mongodb", "Impl", "EventBus"] }, () => {
+    const server = new MongodbServer();
+    let client: MongoClient;
+    let container: Container;
 
-        beforeAll(async () => {
-            await server.init();
-            client = new MongoClient(server.getSettings().url, {
-                directConnection: true,
-            });
-            await client.connect();
-        }, timeout.toMilliseconds());
-
-        afterAll(async () => {
-            await client.close();
-            await server.deInit();
-        }, timeout.toMilliseconds());
-
-        beforeEach(() => {
-            container = new Container({
-                adapter: new EagerContainerAdapter(),
-            });
+    beforeAll(async () => {
+        await server.init();
+        client = new MongoClient(server.getSettings().url, {
+            directConnection: true,
         });
+        await client.connect();
+    }, timeout.toMilliseconds());
 
-        test(
-            "Should register and resolve a MongoDB event bus adapter",
-            async () => {
-                const databaseToken = container.registerValue({
-                    label: "mongodb",
-                    value: client.db("test"),
-                });
-                const serdeToken = container.registerValue({
-                    label: "serde",
-                    value: new SuperJsonSerde(),
-                });
-                const executionContextToken = diToken<IExecutionContext>("executionContext");
-                const transactionContextToken = diToken<ITransactionHooks>("transactionContext");
-                const { mongodbEventBus } = container.registerProvider(
-                    mongodbEventBusProvider({
-                        database: databaseToken,
-                        serde: serdeToken,
-                        executionContext: executionContextToken,
-                        transactionContext: transactionContextToken,
-                    }),
-                );
+    afterAll(async () => {
+        await client.close();
+        await server.deInit();
+    }, timeout.toMilliseconds());
 
-                await container.init();
+    beforeEach(() => {
+        container = new Container({
+            adapter: new EagerContainerAdapter(),
+        });
+    });
 
-                const adapter = container.resolveOrFail(mongodbEventBus);
-                await adapter.dispatch("event", { value: 1 });
+    test(
+        "Should register and resolve a MongoDB event bus adapter",
+        async () => {
+            const databaseToken = container.registerValue({
+                label: "mongodb",
+                value: client.db("test"),
+            });
+            const serdeToken = container.registerValue({
+                label: "serde",
+                value: new SuperJsonSerde(),
+            });
+            const executionContextToken = diToken<IExecutionContext>("executionContext");
+            const transactionContextToken = diToken<ITransactionHooks>("transactionContext");
+            const { mongodbEventBus } = container.registerProvider(
+                mongodbEventBusProvider({
+                    database: databaseToken,
+                    serde: serdeToken,
+                    executionContext: executionContextToken,
+                    transactionContext: transactionContextToken,
+                }),
+            );
 
-                expect(adapter).toBeInstanceOf(MongodbEventBusAdapter);
+            await container.init();
 
-                await container.deInit();
-            },
-            timeout.toMilliseconds(),
-        );
-    },
-);
+            const adapter = container.resolveOrFail(mongodbEventBus);
+            await adapter.dispatch("event", { value: 1 });
+
+            expect(adapter).toBeInstanceOf(MongodbEventBusAdapter);
+
+            await container.deInit();
+        },
+        timeout.toMilliseconds(),
+    );
+});

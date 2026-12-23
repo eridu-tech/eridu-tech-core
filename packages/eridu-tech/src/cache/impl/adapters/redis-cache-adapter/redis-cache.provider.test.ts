@@ -9,7 +9,7 @@ import { EagerContainerAdapter } from "@/di/impl/adapters/eager-container-adapte
 import { Container } from "@/di/impl/core/_module-exports.js";
 import { SuperJsonSerde } from "@/serde/impl/adapters/super-json-serde/_module-exports.js";
 
-describe("function: redisCacheProvider", { tags: ["Memory", "Implementations", "Cache"] }, () => {
+describe("function: redisCacheProvider", { tags: ["Memory", "Impl", "Cache"] }, () => {
     let container: Container;
 
     beforeEach(() => {

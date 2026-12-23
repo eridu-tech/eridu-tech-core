@@ -31,7 +31,7 @@ type TestData = {
 
 describe(
     "file: with-http-circuit-breaker-error.ts",
-    { tags: ["Memory", "Middlewares", "Implementations", "CircuitBreaker"] },
+    { tags: ["Memory", "Middlewares", "Impl", "CircuitBreaker"] },
     () => {
         describe("function: withHttpCircuitBreakerError", () => {
             let router: IHttpRouter;

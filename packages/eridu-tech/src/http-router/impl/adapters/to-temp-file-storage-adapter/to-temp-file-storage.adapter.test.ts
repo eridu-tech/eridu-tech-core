@@ -17,7 +17,7 @@ import type { MemoryFile } from "@/file-storage/impl/adapters/memory-file-storag
 
 describe(
     "class: ToTempFileStorageAdapter",
-    { tags: ["Memory", "Adapters", "Implementations", "HttpRouter"] },
+    { tags: ["Memory", "Adapters", "Impl", "HttpRouter"] },
     () => {
         expect.addEqualityTesters([isUint8ByteArrayEqualityTester]);
 

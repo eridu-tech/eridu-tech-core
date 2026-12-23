@@ -16,7 +16,7 @@ import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
 
 import type { ICacheAdapter } from "@/cache/contracts/_module-exports.js";
 
-describe("class: Cache", { tags: ["Memory", "Derivables", "Implementations", "Cache"] }, () => {
+describe("class: Cache", { tags: ["Memory", "Core", "Impl", "Cache"] }, () => {
     cacheTestSuite({
         createCache: () =>
             new Cache({

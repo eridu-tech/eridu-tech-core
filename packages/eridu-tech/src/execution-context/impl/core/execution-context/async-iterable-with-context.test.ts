@@ -26,7 +26,7 @@ function toAsyncIterable(values: Array<number>): AsyncIterable<number> {
 describe(
     "class: AsyncIterableWithContext",
     {
-        tags: ["Memory", "Derivables", "Implementations", "ExecutionContext"],
+        tags: ["Memory", "Core", "Impl", "ExecutionContext"],
     },
     () => {
         test("Should yield all values of the source iterable", async () => {

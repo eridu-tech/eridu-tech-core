@@ -37,7 +37,7 @@ type TestData = {
 
 describe(
     "file: with-http-shared-lock-error.ts",
-    { tags: ["Memory", "Middlewares", "Implementations", "SharedLock"] },
+    { tags: ["Memory", "Middlewares", "Impl", "SharedLock"] },
     () => {
         describe("function: withHttpSharedLockError", () => {
             let router: IHttpRouter;

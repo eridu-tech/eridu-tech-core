@@ -11,7 +11,7 @@ import type { LogSpans } from "@/log/contracts/_module-exports.js";
 
 const LOGGED_AT = 1_700_000_000_000;
 
-describe("class: LogLayerLogAdapter", { tags: ["Implementations", "Log"] }, () => {
+describe("class: LogLayerLogAdapter", { tags: ["Impl", "Log"] }, () => {
     let captured: Array<LogLayerTransportParams>;
     let log: LogLayer;
     let logAdapter: LogLayerLogAdapter;

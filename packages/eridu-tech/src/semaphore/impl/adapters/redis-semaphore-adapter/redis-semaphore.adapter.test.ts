@@ -15,7 +15,7 @@ import type { ISemaphoreAdapter } from "@/semaphore/contracts/_module-exports.js
 const timeout = TimeSpan.fromMinutes(3);
 describe(
     "class: RedisSemaphoreAdapter",
-    { tags: ["Redis", "Adapters", "Implementations", "Semaphore"] },
+    { tags: ["Redis", "Adapters", "Impl", "Semaphore"] },
     () => {
         let cluster: Cluster;
         let adapter: ISemaphoreAdapter;

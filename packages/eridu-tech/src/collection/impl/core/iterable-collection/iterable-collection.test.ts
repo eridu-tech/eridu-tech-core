@@ -7,7 +7,7 @@ import {
 } from "@/collection/contracts/_module-exports.js";
 import { IterableCollection } from "@/collection/impl/core/iterable-collection/_module.js";
 
-describe("class: IterableCollection", { tags: ["Memory", "Implementations", "Collection"] }, () => {
+describe("class: IterableCollection", { tags: ["Memory", "Impl", "Collection"] }, () => {
     describe("method: filter", () => {
         test(`Should filter in all "a" of ["a", "bc", "c", "a", "d", "a"]`, () => {
             const arr = ["a", "bc", "c", "a", "d", "a"],

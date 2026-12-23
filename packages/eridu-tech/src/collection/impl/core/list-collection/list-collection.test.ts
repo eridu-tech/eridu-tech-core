@@ -7,7 +7,7 @@ import {
 } from "@/collection/contracts/_module-exports.js";
 import { ListCollection } from "@/collection/impl/core/list-collection/_module.js";
 
-describe("class: ListCollection", { tags: ["Memory", "Implementations", "Collection"] }, () => {
+describe("class: ListCollection", { tags: ["Memory", "Impl", "Collection"] }, () => {
     describe("method: filter", () => {
         test(`Should filter in all "a" of ["a", "bc", "c", "a", "d", "a"]`, () => {
             const arr = ["a", "bc", "c", "a", "d", "a"],

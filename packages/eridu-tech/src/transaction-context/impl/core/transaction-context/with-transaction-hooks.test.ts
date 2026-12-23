@@ -14,7 +14,7 @@ const transactionClient: Client = { value: "transaction" };
 
 describe(
     "function: withTransactionHooksAdapter",
-    { tags: ["Derivables", "Implementations", "TransactionContext"] },
+    { tags: ["Core", "Impl", "TransactionContext"] },
     () => {
         let adapter: NoOpTransactionAdapter<Client>;
 

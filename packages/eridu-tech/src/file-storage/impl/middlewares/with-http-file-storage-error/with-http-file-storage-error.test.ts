@@ -38,7 +38,7 @@ type TestData = {
 
 describe(
     "file: with-http-file-storage-error.ts",
-    { tags: ["Memory", "Middlewares", "Implementations", "FileStorage"] },
+    { tags: ["Memory", "Middlewares", "Impl", "FileStorage"] },
     () => {
         describe("function: withHttpFileStorageError", () => {
             let router: IHttpRouter;

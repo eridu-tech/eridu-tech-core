@@ -10,7 +10,7 @@ import type { StartedRedisContainer } from "@testcontainers/redis";
 
 const timeout = TimeSpan.fromMinutes(2);
 
-describe("function: redisProvider", { tags: ["Redis", "Implementations"] }, () => {
+describe("function: redisProvider", { tags: ["Redis", "Impl"] }, () => {
     let startedContainer: StartedRedisContainer;
     let container: Container;
 

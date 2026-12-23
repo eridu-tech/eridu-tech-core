@@ -11,46 +11,42 @@ import {
 
 import type { KyselyRateLimiterTables } from "@/rate-limiter/impl/adapters/kysely-rate-limiter-adapter/_module-exports.js";
 
-describe(
-    "function: kyselyRateLimiterProvider",
-    { tags: ["Memory", "Implementations", "RateLimiter"] },
-    () => {
-        let container: Container;
+describe("function: kyselyRateLimiterProvider", { tags: ["Memory", "Impl", "RateLimiter"] }, () => {
+    let container: Container;
 
-        beforeEach(() => {
-            container = new Container({
-                adapter: new EagerContainerAdapter(),
-            });
+    beforeEach(() => {
+        container = new Container({
+            adapter: new EagerContainerAdapter(),
         });
+    });
 
-        test("Should register and resolve a Kysely rate limiter adapter", async () => {
-            const sqlite = new Sqlite(":memory:");
-            const database = new Kysely<KyselyRateLimiterTables>({
-                dialect: new SqliteDialect({
-                    database: sqlite,
-                }),
-            });
-            const databaseToken = container.registerValue({
-                label: "kysely",
-                value: database,
-            });
-            const { kyselyRateLimiter } = container.registerProvider(
-                kyselyRateLimiterProvider({
-                    database: databaseToken,
-                }),
-            );
-
-            await container.init();
-
-            const adapter = container.resolveOrFail(kyselyRateLimiter);
-            const state = await adapter.updateState("key", 1);
-
-            expect(adapter).toBeInstanceOf(KyselyRateLimiterAdapter);
-            expect(state.success).toBe(true);
-
-            await container.deInit();
-            await database.destroy();
-            sqlite.close();
+    test("Should register and resolve a Kysely rate limiter adapter", async () => {
+        const sqlite = new Sqlite(":memory:");
+        const database = new Kysely<KyselyRateLimiterTables>({
+            dialect: new SqliteDialect({
+                database: sqlite,
+            }),
         });
-    },
-);
+        const databaseToken = container.registerValue({
+            label: "kysely",
+            value: database,
+        });
+        const { kyselyRateLimiter } = container.registerProvider(
+            kyselyRateLimiterProvider({
+                database: databaseToken,
+            }),
+        );
+
+        await container.init();
+
+        const adapter = container.resolveOrFail(kyselyRateLimiter);
+        const state = await adapter.updateState("key", 1);
+
+        expect(adapter).toBeInstanceOf(KyselyRateLimiterAdapter);
+        expect(state.success).toBe(true);
+
+        await container.deInit();
+        await database.destroy();
+        sqlite.close();
+    });
+});

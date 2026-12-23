@@ -16,7 +16,7 @@ type Database = {
 
 describe(
     "sqlite class: KyselyTransactionAdapter",
-    { tags: ["Memory", "Adapters", "Implementations", "TransactionContext"] },
+    { tags: ["Memory", "Adapters", "Impl", "TransactionContext"] },
     () => {
         let database: SqliteDatabase;
         let kysely: Kysely<Database>;

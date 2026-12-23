@@ -26,7 +26,7 @@ const timeout = TimeSpan.fromMinutes(2);
 describe(
     "class: FtpFileStorageAdapter",
     {
-        tags: ["FTP", "Adapters", "Implementations", "FileStorage"],
+        tags: ["FTP", "Adapters", "Impl", "FileStorage"],
         timeout: TimeSpan.fromSeconds(10).toMilliseconds(),
     },
     () => {

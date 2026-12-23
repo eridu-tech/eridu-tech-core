@@ -5,7 +5,7 @@ import { withBeforeHook } from "@/middleware/impl/core/hooks/with-before-hook/wi
 import type { Promisable } from "@/utilities/contracts/_module-exports.js";
 import type { InvocableFn } from "@/utilities/impl/core/_module-exports.js";
 
-describe("function: withBeforeHook", { tags: ["Memory", "Implementations", "Middleware"] }, () => {
+describe("function: withBeforeHook", { tags: ["Memory", "Impl", "Middleware"] }, () => {
     test("Should run the hook before the wrapped function", async () => {
         const order: Array<string> = [];
         const fn = use(

@@ -25,7 +25,7 @@ import type { ITransactionData } from "@/transaction-context/impl/core/_module-e
 
 describe(
     "sqlite class: KyselySharedLockAdapter",
-    { tags: ["Memory", "Adapters", "Implementations", "SharedLock"] },
+    { tags: ["Memory", "Adapters", "Impl", "SharedLock"] },
     () => {
         let client: Database;
         let database: Kysely<KyselySharedLockTables>;

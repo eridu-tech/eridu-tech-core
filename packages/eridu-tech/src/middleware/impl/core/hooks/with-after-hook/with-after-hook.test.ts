@@ -5,7 +5,7 @@ import { withAfterHook } from "@/middleware/impl/core/hooks/with-after-hook/with
 import type { Promisable } from "@/utilities/contracts/_module-exports.js";
 import type { InvocableFn } from "@/utilities/impl/core/_module-exports.js";
 
-describe("function: withAfterHook", { tags: ["Memory", "Implementations", "Middleware"] }, () => {
+describe("function: withAfterHook", { tags: ["Memory", "Impl", "Middleware"] }, () => {
     test("Should run the hook after the wrapped function", async () => {
         const order: Array<string> = [];
         const fn = use(

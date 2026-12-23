@@ -45,7 +45,7 @@ const timeout = TimeSpan.fromMinutes(2);
 const dispatchDelay = TimeSpan.fromMilliseconds(500);
 describe(
     "class: MongodbEventBusAdapter",
-    { tags: ["Mongodb", "Adapters", "Implementations", "EventBus"] },
+    { tags: ["Mongodb", "Adapters", "Impl", "EventBus"] },
     () => {
         const mongodbServer = new MongodbServer();
         let client: MongoClient;

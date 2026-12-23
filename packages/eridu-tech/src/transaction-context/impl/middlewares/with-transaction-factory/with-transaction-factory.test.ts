@@ -12,7 +12,7 @@ import { withTransactionFactory } from "@/transaction-context/impl/middlewares/w
 describe(
     "function: withTransactionFactory",
     {
-        tags: ["Memory", "Middlewares", "Implementations", "TransactionContext"],
+        tags: ["Memory", "Middlewares", "Impl", "TransactionContext"],
     },
     () => {
         const transactionContextResolver = new TransactionContextResolver<"memory">({

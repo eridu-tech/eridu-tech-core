@@ -23,7 +23,7 @@ import type { Promisable } from "@/utilities/contracts/_module-exports.js";
 
 describe(
     "function: bindHttpMiddlewareFactory",
-    { tags: ["Memory", "Derivables", "Implementations", "HttpRouter"] },
+    { tags: ["Memory", "Core", "Impl", "HttpRouter"] },
     () => {
         let router: HttpRouter;
 

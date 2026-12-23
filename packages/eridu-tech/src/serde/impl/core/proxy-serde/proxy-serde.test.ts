@@ -26,7 +26,7 @@ const moneyTransformer: ISerdeTransformer<number, SerializedMoney> = {
     },
 };
 
-describe("class: ProxySerde", { tags: ["Memory", "Implementations", "Serde"] }, () => {
+describe("class: ProxySerde", { tags: ["Memory", "Impl", "Serde"] }, () => {
     let serde: NoOpSerde<string>;
     let scheduledListeners: Array<() => void | PromiseLike<void>>;
     let proxy: ProxySerde<string>;

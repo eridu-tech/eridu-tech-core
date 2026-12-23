@@ -15,7 +15,7 @@ import type { PluginFn } from "@/middleware/contracts/_module-exports.js";
 
 describe(
     "function: withListenerTracking",
-    { tags: ["Memory", "Plugins", "Implementations", "EventBus"] },
+    { tags: ["Memory", "Plugins", "Impl", "EventBus"] },
     () => {
         let adapter: IEventBusAdapter;
         const withPlugin = withPluginFactory(enhanceFactory(useFactory()));

@@ -4,7 +4,7 @@ import { TO_MILLISECONDS } from "@/time-span/contracts/_module-exports.js";
 import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
 import { UnexpectedError } from "@/utilities/impl/core/_module-exports.js";
 
-describe("class: TimeSpan", { tags: ["Memory", "Implementations", "TimeSpan"] }, () => {
+describe("class: TimeSpan", { tags: ["Memory", "Impl", "TimeSpan"] }, () => {
     describe("static method: fromMilliseconds", () => {
         test("Should create a time span from milliseconds", () => {
             expect(TimeSpan.fromMilliseconds(1500).toMilliseconds()).toBe(1500);

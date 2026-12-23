@@ -13,62 +13,58 @@ import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
 
 const timeout = TimeSpan.fromMinutes(2);
 
-describe(
-    "function: mongodbCacheProvider",
-    { tags: ["Mongodb", "Implementations", "Cache"] },
-    () => {
-        const server = new MongodbServer();
-        let client: MongoClient;
-        let container: Container;
+describe("function: mongodbCacheProvider", { tags: ["Mongodb", "Impl", "Cache"] }, () => {
+    const server = new MongodbServer();
+    let client: MongoClient;
+    let container: Container;
 
-        beforeAll(async () => {
-            await server.init();
-            client = new MongoClient(server.getSettings().url, {
-                directConnection: true,
-            });
-            await client.connect();
-        }, timeout.toMilliseconds());
-
-        afterAll(async () => {
-            await client.close();
-            await server.deInit();
-        }, timeout.toMilliseconds());
-
-        beforeEach(() => {
-            container = new Container({
-                adapter: new EagerContainerAdapter(),
-            });
+    beforeAll(async () => {
+        await server.init();
+        client = new MongoClient(server.getSettings().url, {
+            directConnection: true,
         });
+        await client.connect();
+    }, timeout.toMilliseconds());
 
-        test(
-            "Should register and resolve a MongoDB cache adapter",
-            async () => {
-                const serdeToken = container.registerValue({
-                    label: "serde",
-                    value: new SuperJsonSerde(),
-                });
-                const databaseToken = container.registerValue({
-                    label: "mongodb",
-                    value: client.db("test"),
-                });
-                const { mongodbCache } = container.registerProvider(
-                    mongodbCacheProvider<number>({
-                        database: databaseToken,
-                        serde: serdeToken,
-                    }),
-                );
+    afterAll(async () => {
+        await client.close();
+        await server.deInit();
+    }, timeout.toMilliseconds());
 
-                await container.init();
+    beforeEach(() => {
+        container = new Container({
+            adapter: new EagerContainerAdapter(),
+        });
+    });
 
-                const adapter = container.resolveOrFail(mongodbCache);
-                await adapter.put("key", 1, null);
+    test(
+        "Should register and resolve a MongoDB cache adapter",
+        async () => {
+            const serdeToken = container.registerValue({
+                label: "serde",
+                value: new SuperJsonSerde(),
+            });
+            const databaseToken = container.registerValue({
+                label: "mongodb",
+                value: client.db("test"),
+            });
+            const { mongodbCache } = container.registerProvider(
+                mongodbCacheProvider<number>({
+                    database: databaseToken,
+                    serde: serdeToken,
+                }),
+            );
 
-                expect(adapter).toBeInstanceOf(MongodbCacheAdapter);
-                expect(await adapter.get("key")).toBe(1);
+            await container.init();
 
-                await container.deInit();
-            },
-            timeout.toMilliseconds(),
-        );
-    },
-);
+            const adapter = container.resolveOrFail(mongodbCache);
+            await adapter.put("key", 1, null);
+
+            expect(adapter).toBeInstanceOf(MongodbCacheAdapter);
+            expect(await adapter.get("key")).toBe(1);
+
+            await container.deInit();
+        },
+        timeout.toMilliseconds(),
+    );
+});

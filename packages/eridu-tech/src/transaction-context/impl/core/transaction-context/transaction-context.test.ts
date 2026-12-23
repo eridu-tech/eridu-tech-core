@@ -28,7 +28,7 @@ type Database = {
 
 describe(
     "class: TransactionContext",
-    { tags: ["Memory", "Derivables", "Implementations", "TransactionContext"] },
+    { tags: ["Memory", "Core", "Impl", "TransactionContext"] },
     () => {
         let database: SqliteDatabase;
         let kysely: Kysely<Database>;

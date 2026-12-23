@@ -8,7 +8,7 @@ import { rateLimiterFactoryResolverProvider } from "@/rate-limiter/impl/core/rat
 
 describe(
     "function: rateLimiterFactoryResolverProvider",
-    { tags: ["Memory", "Derivables", "RateLimiter"] },
+    { tags: ["Memory", "Core", "RateLimiter"] },
     () => {
         let container: Container;
 

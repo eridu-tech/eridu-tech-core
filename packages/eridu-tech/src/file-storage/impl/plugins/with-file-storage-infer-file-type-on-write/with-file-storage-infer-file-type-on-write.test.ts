@@ -18,7 +18,7 @@ import type {
 
 describe(
     "function: withFileStorageInferFileTypeOnWrite",
-    { tags: ["Memory", "Plugins", "Implementations", "FileStorage"] },
+    { tags: ["Memory", "Plugins", "Impl", "FileStorage"] },
     () => {
         const adapter = new NoOpFileStorageAdapter();
         const withPlugin = withPluginFactory(enhanceFactory(useFactory()));

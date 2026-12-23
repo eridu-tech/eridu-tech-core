@@ -7,7 +7,7 @@ import { use } from "@/middleware/impl/core/_module-exports.js";
 
 describe(
     "function: withInvalidationFactory",
-    { tags: ["Memory", "Middlewares", "Implementations", "Cache"] },
+    { tags: ["Memory", "Middlewares", "Impl", "Cache"] },
     () => {
         const cache = new Cache({
             adapter: new NoOpCacheAdapter(),

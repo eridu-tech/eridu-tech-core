@@ -30,7 +30,7 @@ vi.setConfig({ testTimeout: 30_000, hookTimeout: 30_000 });
 
 describe(
     "sampling-breaker class: MongodbCircuitBreakerAdapter",
-    { tags: ["Mongodb", "Adapters", "Implementations", "CircuitBreaker"] },
+    { tags: ["Mongodb", "Adapters", "Impl", "CircuitBreaker"] },
     () => {
         let client: MongoClient;
         const mongodbServer = new MongodbServer();

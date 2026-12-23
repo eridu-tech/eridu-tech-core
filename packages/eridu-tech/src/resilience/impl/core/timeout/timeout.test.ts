@@ -11,7 +11,7 @@ import type { ITimeSpan } from "@/time-span/contracts/_module-exports.js";
 import type { OnTimeoutData } from "@/resilience/impl/core/timeout/timeout.js";
 import type { InvocableFn } from "@/utilities/impl/core/_module-exports.js";
 
-describe("function: timeout", { tags: ["Memory", "Implementations", "Resilience"] }, () => {
+describe("function: timeout", { tags: ["Memory", "Impl", "Resilience"] }, () => {
     describe("basic timeout behavior", () => {
         test("Should return the result when function completes before timeout", async () => {
             const fn = use(

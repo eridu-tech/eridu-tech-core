@@ -10,42 +10,38 @@ import {
 
 import type { LogLayer } from "loglayer";
 
-describe(
-    "function: loglayerLogAdapterProvider",
-    { tags: ["Memory", "Implementations", "Log"] },
-    () => {
-        let container: Container;
+describe("function: loglayerLogAdapterProvider", { tags: ["Memory", "Impl", "Log"] }, () => {
+    let container: Container;
 
-        beforeEach(() => {
-            container = new Container({
-                adapter: new EagerContainerAdapter(),
-            });
+    beforeEach(() => {
+        container = new Container({
+            adapter: new EagerContainerAdapter(),
+        });
+    });
+
+    test("Should register and resolve a LogLayer log adapter", async () => {
+        const raw = vi.fn<(rawEntry: Parameters<LogLayer["raw"]>[0]) => void>();
+        const log = { raw } as unknown as LogLayer;
+        const logToken = container.registerValue({
+            label: "log",
+            value: log,
+        });
+        const { loglayerLogAdapter } = container.registerProvider(
+            loglayerLogAdapterProvider({ log: logToken }),
+        );
+
+        await container.init();
+
+        const adapter = container.resolveOrFail(loglayerLogAdapter);
+        adapter.log({
+            level: LOG_LEVEL.INFO,
+            loggedAt: Date.now(),
+            messages: ["hello"],
         });
 
-        test("Should register and resolve a LogLayer log adapter", async () => {
-            const raw = vi.fn<(rawEntry: Parameters<LogLayer["raw"]>[0]) => void>();
-            const log = { raw } as unknown as LogLayer;
-            const logToken = container.registerValue({
-                label: "log",
-                value: log,
-            });
-            const { loglayerLogAdapter } = container.registerProvider(
-                loglayerLogAdapterProvider({ log: logToken }),
-            );
+        expect(adapter).toBeInstanceOf(LogLayerLogAdapter);
+        expect(raw).toHaveBeenCalledTimes(1);
 
-            await container.init();
-
-            const adapter = container.resolveOrFail(loglayerLogAdapter);
-            adapter.log({
-                level: LOG_LEVEL.INFO,
-                loggedAt: Date.now(),
-                messages: ["hello"],
-            });
-
-            expect(adapter).toBeInstanceOf(LogLayerLogAdapter);
-            expect(raw).toHaveBeenCalledTimes(1);
-
-            await container.deInit();
-        });
-    },
-);
+        await container.deInit();
+    });
+});

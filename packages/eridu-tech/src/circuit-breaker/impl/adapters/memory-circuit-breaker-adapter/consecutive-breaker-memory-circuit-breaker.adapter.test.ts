@@ -5,7 +5,7 @@ import { consecutiveBreakerTestSuite } from "@/circuit-breaker/impl/test-utiliti
 
 describe(
     "consecutive-breaker class: MemoryCircuitBreakerAdapter",
-    { tags: ["Memory", "Adapters", "Implementations", "CircuitBreaker"] },
+    { tags: ["Memory", "Adapters", "Impl", "CircuitBreaker"] },
     () => {
         consecutiveBreakerTestSuite({
             createAdapter: () =>

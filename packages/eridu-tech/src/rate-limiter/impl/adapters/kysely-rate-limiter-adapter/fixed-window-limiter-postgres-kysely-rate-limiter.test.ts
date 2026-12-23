@@ -36,7 +36,7 @@ import type { ITransactionContext } from "@/transaction-context/contracts/_modul
 const timeout = TimeSpan.fromMinutes(2);
 describe(
     "postgres fixed-window-limiter class: KyselyRateLimiterAdapter",
-    { tags: ["Postgres", "Adapters", "Implementations", "RateLimiter"] },
+    { tags: ["Postgres", "Adapters", "Impl", "RateLimiter"] },
     () => {
         let container: StartedPostgreSqlContainer;
         let client: Pool;

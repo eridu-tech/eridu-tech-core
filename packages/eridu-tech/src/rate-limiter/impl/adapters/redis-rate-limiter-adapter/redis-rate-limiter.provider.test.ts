@@ -8,38 +8,34 @@ import {
     redisRateLimiterProvider,
 } from "@/rate-limiter/impl/adapters/redis-rate-limiter-adapter/_module-exports.js";
 
-describe(
-    "function: redisRateLimiterProvider",
-    { tags: ["Memory", "Implementations", "RateLimiter"] },
-    () => {
-        let container: Container;
+describe("function: redisRateLimiterProvider", { tags: ["Memory", "Impl", "RateLimiter"] }, () => {
+    let container: Container;
 
-        beforeEach(() => {
-            container = new Container({
-                adapter: new EagerContainerAdapter(),
-            });
+    beforeEach(() => {
+        container = new Container({
+            adapter: new EagerContainerAdapter(),
         });
+    });
 
-        test("Should register and resolve a Redis rate limiter adapter", async () => {
-            const client = new Redis({ lazyConnect: true });
-            const databaseToken = container.registerValue({
-                label: "redis",
-                value: client,
-            });
-            const { redisRateLimiter } = container.registerProvider(
-                redisRateLimiterProvider({
-                    database: databaseToken,
-                }),
-            );
-
-            await container.init();
-
-            const adapter = container.resolveOrFail(redisRateLimiter);
-
-            expect(adapter).toBeInstanceOf(RedisRateLimiterAdapter);
-
-            await container.deInit();
-            client.disconnect();
+    test("Should register and resolve a Redis rate limiter adapter", async () => {
+        const client = new Redis({ lazyConnect: true });
+        const databaseToken = container.registerValue({
+            label: "redis",
+            value: client,
         });
-    },
-);
+        const { redisRateLimiter } = container.registerProvider(
+            redisRateLimiterProvider({
+                database: databaseToken,
+            }),
+        );
+
+        await container.init();
+
+        const adapter = container.resolveOrFail(redisRateLimiter);
+
+        expect(adapter).toBeInstanceOf(RedisRateLimiterAdapter);
+
+        await container.deInit();
+        client.disconnect();
+    });
+});

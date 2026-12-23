@@ -77,7 +77,7 @@ function createNoNameTextPart(content: string): MultipartPart {
 
 describe(
     "function: collectMultipartFields",
-    { tags: ["Memory", "Middlewares", "Implementations", "HttpRouter"] },
+    { tags: ["Memory", "Middlewares", "Impl", "HttpRouter"] },
     () => {
         let adapter: ITempFileStorageAdapter;
         let map: Map<string, MemoryFile>;

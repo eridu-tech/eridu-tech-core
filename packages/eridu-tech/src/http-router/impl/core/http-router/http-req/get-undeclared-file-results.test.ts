@@ -6,7 +6,7 @@ import { HttpFile } from "@/http-router/impl/core/http-router/http-req/http-file
 
 describe(
     "function: getUndeclaredFileResults",
-    { tags: ["Memory", "Derivables", "Implementations", "HttpRouter"] },
+    { tags: ["Memory", "Core", "Impl", "HttpRouter"] },
     () => {
         test("Should return an empty record when every uploaded field is declared", () => {
             expect(

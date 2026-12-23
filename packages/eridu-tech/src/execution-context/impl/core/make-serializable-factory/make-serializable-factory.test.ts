@@ -11,7 +11,7 @@ import type { ContextToken } from "@/execution-context/contracts/_module-exports
 describe(
     "function: makeSerializableFactory",
     {
-        tags: ["Memory", "Derivables", "Implementations", "ExecutionContext"],
+        tags: ["Memory", "Core", "Impl", "ExecutionContext"],
     },
     () => {
         test("Should round-trip a token through a serde provided as an iterable", () => {

@@ -14,7 +14,7 @@ import type { SemaphoreFactoryCreateSettings } from "@/semaphore/contracts/_modu
 
 describe(
     "function: withSemaphoreFactory",
-    { tags: ["Memory", "Middlewares", "Implementations", "Semaphore"] },
+    { tags: ["Memory", "Middlewares", "Impl", "Semaphore"] },
     () => {
         const semaphoreFactoryResolver = new SemaphoreFactoryResolver<"memory">({
             adapters: { memory: new NoOpSemaphoreAdapter() },

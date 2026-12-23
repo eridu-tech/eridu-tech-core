@@ -13,44 +13,40 @@ import {
 
 import type { IContext } from "@/execution-context/contracts/_module-exports.js";
 
-describe(
-    "function: httpRouterProvider",
-    { tags: ["Memory", "Derivables", "Implementations", "HttpRouter"] },
-    () => {
-        let container: Container;
+describe("function: httpRouterProvider", { tags: ["Memory", "Core", "Impl", "HttpRouter"] }, () => {
+    let container: Container;
 
-        beforeEach(() => {
-            container = new Container({
-                adapter: new EagerContainerAdapter(),
-            });
+    beforeEach(() => {
+        container = new Container({
+            adapter: new EagerContainerAdapter(),
         });
+    });
 
-        test("Should register and resolve an HttpRouter", async () => {
-            const { executionContext } = container.registerProvider(
-                executionContextProvider({
-                    adapter: new NoOpExecutionContextAdapter<IContext>(),
-                }),
-            );
-            const { httpRouter } = container.registerProvider(
-                httpRouterProvider({
-                    router: defaultHttpRouterAdapter(),
-                    executionContext,
-                }),
-            );
+    test("Should register and resolve an HttpRouter", async () => {
+        const { executionContext } = container.registerProvider(
+            executionContextProvider({
+                adapter: new NoOpExecutionContextAdapter<IContext>(),
+            }),
+        );
+        const { httpRouter } = container.registerProvider(
+            httpRouterProvider({
+                router: defaultHttpRouterAdapter(),
+                executionContext,
+            }),
+        );
 
-            await container.init();
+        await container.init();
 
-            const router = container.resolveOrFail(httpRouter);
-            expect(router).toBeInstanceOf(HttpRouter);
+        const router = container.resolveOrFail(httpRouter);
+        expect(router).toBeInstanceOf(HttpRouter);
 
-            router.endpoint({
-                url: "/ping",
-                method: ["GET"],
-                handler: () => HttpRes.text("pong"),
-            });
-            const response = await router.fetch(new Request("https://example.com/ping"));
-
-            expect(await response.text()).toBe("pong");
+        router.endpoint({
+            url: "/ping",
+            method: ["GET"],
+            handler: () => HttpRes.text("pong"),
         });
-    },
-);
+        const response = await router.fetch(new Request("https://example.com/ping"));
+
+        expect(await response.text()).toBe("pong");
+    });
+});

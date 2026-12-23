@@ -9,7 +9,7 @@ import type { MemoryFile } from "@/file-storage/impl/adapters/memory-file-storag
 
 describe(
     "class: MemoryFileStorageAdapter",
-    { tags: ["Memory", "Adapters", "Implementations", "FileStorage"] },
+    { tags: ["Memory", "Adapters", "Impl", "FileStorage"] },
     () => {
         let map = new Map<string, MemoryFile>();
         let adapter: MemoryFileStorageAdapter;

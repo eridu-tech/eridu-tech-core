@@ -13,7 +13,7 @@ import type { TransactionHookSettings } from "@/transaction-context/contracts/_m
 describe(
     "function: withBeforeCommitFactory",
     {
-        tags: ["Memory", "Middlewares", "Implementations", "TransactionContext"],
+        tags: ["Memory", "Middlewares", "Impl", "TransactionContext"],
     },
     () => {
         const transactionContext = TransactionContext.noOp(null);

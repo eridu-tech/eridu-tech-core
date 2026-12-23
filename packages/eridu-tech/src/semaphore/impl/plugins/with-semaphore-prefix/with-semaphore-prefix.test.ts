@@ -10,7 +10,7 @@ import type { ISemaphoreAdapter } from "@/semaphore/contracts/_module-exports.js
 
 describe(
     "function: withSemaphorePrefix",
-    { tags: ["Memory", "Plugins", "Implementations", "Semaphore"] },
+    { tags: ["Memory", "Plugins", "Impl", "Semaphore"] },
     () => {
         const adapter = new NoOpSemaphoreAdapter();
         const prefix = "test-prefix:";

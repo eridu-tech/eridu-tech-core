@@ -5,7 +5,7 @@ import { fallback } from "@/resilience/impl/core/fallback/fallback.js";
 import type { OnFallbackData } from "@/resilience/impl/core/fallback/fallback.js";
 import type { InvocableFn } from "@/utilities/impl/core/_module-exports.js";
 
-describe("function: fallback", { tags: ["Memory", "Implementations", "Resilience"] }, () => {
+describe("function: fallback", { tags: ["Memory", "Impl", "Resilience"] }, () => {
     describe("basic fallback behavior", () => {
         test("Should return original value when function succeeds", async () => {
             const fn = use(

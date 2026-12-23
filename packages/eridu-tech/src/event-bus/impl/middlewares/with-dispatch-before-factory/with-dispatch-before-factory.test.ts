@@ -10,7 +10,7 @@ import type { WithDispatchBeforePayloadSettings } from "@/event-bus/impl/middlew
 
 describe(
     "function: withDispatchBeforeFactory",
-    { tags: ["Memory", "Middlewares", "Implementations", "EventBus"] },
+    { tags: ["Memory", "Middlewares", "Impl", "EventBus"] },
     () => {
         const adapter = new NoOpEventBusAdapter();
         const eventDispatcher = new EventBus({

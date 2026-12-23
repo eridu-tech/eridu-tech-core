@@ -28,7 +28,7 @@ type TestData = {
 
 describe(
     "file: with-http-rate-limiter-error.ts",
-    { tags: ["Memory", "Middlewares", "Implementations", "RateLimiter"] },
+    { tags: ["Memory", "Middlewares", "Impl", "RateLimiter"] },
     () => {
         describe("function: withHttpRateLimiterError", () => {
             let router: IHttpRouter;

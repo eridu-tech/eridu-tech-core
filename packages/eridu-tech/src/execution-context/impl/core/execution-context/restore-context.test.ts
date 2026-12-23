@@ -10,7 +10,7 @@ import { SuperJsonSerde } from "@/serde/impl/adapters/super-json-serde/super-jso
 describe(
     "function: restoreContext",
     {
-        tags: ["Memory", "Derivables", "Implementations", "ExecutionContext"],
+        tags: ["Memory", "Core", "Impl", "ExecutionContext"],
     },
     () => {
         test("Should restore serialized entries for the scope and return its result", () => {

@@ -16,7 +16,7 @@ const timeout = TimeSpan.fromMinutes(2);
 describe(
     "postgres class: KyselyTransactionAdapter",
     {
-        tags: ["Postgres", "Adapters", "Implementations", "TransactionContext"],
+        tags: ["Postgres", "Adapters", "Impl", "TransactionContext"],
     },
     () => {
         let container: StartedPostgreSqlContainer;

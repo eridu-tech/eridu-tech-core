@@ -17,7 +17,7 @@ import { withPluginFactory } from "@/middleware/impl/core/with-plugin-factory/_m
 
 describe(
     "function: handleUnexpectedCircuitBreakerAdapterError",
-    { tags: ["Derivables", "Implementations", "CircuitBreaker"] },
+    { tags: ["Core", "Impl", "CircuitBreaker"] },
     () => {
         const adapter = new NoOpCircuitBreakerAdapter();
         const withPlugin = withPluginFactory(enhanceFactory(useFactory()));

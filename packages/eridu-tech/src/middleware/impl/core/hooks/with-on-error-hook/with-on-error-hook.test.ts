@@ -5,7 +5,7 @@ import { withOnError } from "@/middleware/impl/core/hooks/with-on-error-hook/wit
 import type { Promisable } from "@/utilities/contracts/_module-exports.js";
 import type { InvocableFn } from "@/utilities/impl/core/_module-exports.js";
 
-describe("function: withOnError", { tags: ["Memory", "Implementations", "Middleware"] }, () => {
+describe("function: withOnError", { tags: ["Memory", "Impl", "Middleware"] }, () => {
     test("Should pass the original arguments and the error to the hook", async () => {
         const error = new Error("fail");
         const hook = vi.fn<InvocableFn<[args: [], error: unknown], Promisable<void>>>();

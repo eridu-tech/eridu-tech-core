@@ -12,63 +12,59 @@ import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
 
 const timeout = TimeSpan.fromMinutes(2);
 
-describe(
-    "function: mongodbSemaphoreProvider",
-    { tags: ["Mongodb", "Implementations", "Semaphore"] },
-    () => {
-        const server = new MongodbServer();
-        let client: MongoClient;
-        let container: Container;
+describe("function: mongodbSemaphoreProvider", { tags: ["Mongodb", "Impl", "Semaphore"] }, () => {
+    const server = new MongodbServer();
+    let client: MongoClient;
+    let container: Container;
 
-        beforeAll(async () => {
-            await server.init();
-            client = new MongoClient(server.getSettings().url, {
-                directConnection: true,
-            });
-            await client.connect();
-        }, timeout.toMilliseconds());
-
-        afterAll(async () => {
-            await client.close();
-            await server.deInit();
-        }, timeout.toMilliseconds());
-
-        beforeEach(() => {
-            container = new Container({
-                adapter: new EagerContainerAdapter(),
-            });
+    beforeAll(async () => {
+        await server.init();
+        client = new MongoClient(server.getSettings().url, {
+            directConnection: true,
         });
+        await client.connect();
+    }, timeout.toMilliseconds());
 
-        test(
-            "Should register and resolve a MongoDB semaphore adapter",
-            async () => {
-                const databaseToken = container.registerValue({
-                    label: "mongodb",
-                    value: client.db("test"),
-                });
-                const { mongodbSemaphore } = container.registerProvider(
-                    mongodbSemaphoreProvider({
-                        database: databaseToken,
-                    }),
-                );
+    afterAll(async () => {
+        await client.close();
+        await server.deInit();
+    }, timeout.toMilliseconds());
 
-                await container.init();
+    beforeEach(() => {
+        container = new Container({
+            adapter: new EagerContainerAdapter(),
+        });
+    });
 
-                const adapter = container.resolveOrFail(mongodbSemaphore);
+    test(
+        "Should register and resolve a MongoDB semaphore adapter",
+        async () => {
+            const databaseToken = container.registerValue({
+                label: "mongodb",
+                value: client.db("test"),
+            });
+            const { mongodbSemaphore } = container.registerProvider(
+                mongodbSemaphoreProvider({
+                    database: databaseToken,
+                }),
+            );
 
-                expect(adapter).toBeInstanceOf(MongodbSemaphoreAdapter);
-                expect(
-                    await adapter.acquire({
-                        key: "key",
-                        slotId: "slotId",
-                        limit: 1,
-                        ttl: null,
-                    }),
-                ).toBe(true);
+            await container.init();
 
-                await container.deInit();
-            },
-            timeout.toMilliseconds(),
-        );
-    },
-);
+            const adapter = container.resolveOrFail(mongodbSemaphore);
+
+            expect(adapter).toBeInstanceOf(MongodbSemaphoreAdapter);
+            expect(
+                await adapter.acquire({
+                    key: "key",
+                    slotId: "slotId",
+                    limit: 1,
+                    ttl: null,
+                }),
+            ).toBe(true);
+
+            await container.deInit();
+        },
+        timeout.toMilliseconds(),
+    );
+});

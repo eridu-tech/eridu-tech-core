@@ -8,7 +8,7 @@ import {
 } from "@/lock/impl/adapters/to-lock-adapter/_module-exports.js";
 import { NoOpSharedLockAdapter } from "@/shared-lock/impl/adapters/no-op-shared-lock-adapter/_module-exports.js";
 
-describe("function: toLockProvider", { tags: ["Memory", "Implementations", "Lock"] }, () => {
+describe("function: toLockProvider", { tags: ["Memory", "Impl", "Lock"] }, () => {
     let container: Container;
 
     beforeEach(() => {

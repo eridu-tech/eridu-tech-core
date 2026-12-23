@@ -2,7 +2,7 @@ import { describe, expect, test } from "vite-plus/test";
 
 import { SecretSerdeTransformer, secret } from "@/secret/impl/core/_module-exports.js";
 
-describe("class: SecretSerdeTransformer", { tags: ["Memory", "Implementations", "Secret"] }, () => {
+describe("class: SecretSerdeTransformer", { tags: ["Memory", "Impl", "Secret"] }, () => {
     describe("method: isApplicable", () => {
         test("Should return true for secrets created by secret()", () => {
             const transformer = new SecretSerdeTransformer<string>();

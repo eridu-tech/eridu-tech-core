@@ -14,7 +14,7 @@ import { ValidationError } from "@/utilities/impl/core/_module-exports.js";
 
 describe(
     "function: handleUnexpectedEventBusAdapterError",
-    { tags: ["Derivables", "Implementations", "EventBus"] },
+    { tags: ["Core", "Impl", "EventBus"] },
     () => {
         const adapter = new NoOpEventBusAdapter();
         const withPlugin = withPluginFactory(enhanceFactory(useFactory()));

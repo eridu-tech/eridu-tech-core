@@ -11,45 +11,41 @@ import {
 
 import type { KyselySharedLockTables } from "@/shared-lock/impl/adapters/kysely-shared-lock-adapter/_module-exports.js";
 
-describe(
-    "function: kyselySharedLockProvider",
-    { tags: ["Memory", "Implementations", "SharedLock"] },
-    () => {
-        let container: Container;
+describe("function: kyselySharedLockProvider", { tags: ["Memory", "Impl", "SharedLock"] }, () => {
+    let container: Container;
 
-        beforeEach(() => {
-            container = new Container({
-                adapter: new EagerContainerAdapter(),
-            });
+    beforeEach(() => {
+        container = new Container({
+            adapter: new EagerContainerAdapter(),
         });
+    });
 
-        test("Should register and resolve a Kysely shared lock adapter", async () => {
-            const sqlite = new Sqlite(":memory:");
-            const database = new Kysely<KyselySharedLockTables>({
-                dialect: new SqliteDialect({
-                    database: sqlite,
-                }),
-            });
-            const databaseToken = container.registerValue({
-                label: "kysely",
-                value: database,
-            });
-            const { kyselySharedLock } = container.registerProvider(
-                kyselySharedLockProvider({
-                    database: databaseToken,
-                }),
-            );
-
-            await container.init();
-
-            const adapter = container.resolveOrFail(kyselySharedLock);
-
-            expect(adapter).toBeInstanceOf(KyselySharedLockAdapter);
-            expect(await adapter.acquireWriter("key", "lockId", null)).toBe(true);
-
-            await container.deInit();
-            await database.destroy();
-            sqlite.close();
+    test("Should register and resolve a Kysely shared lock adapter", async () => {
+        const sqlite = new Sqlite(":memory:");
+        const database = new Kysely<KyselySharedLockTables>({
+            dialect: new SqliteDialect({
+                database: sqlite,
+            }),
         });
-    },
-);
+        const databaseToken = container.registerValue({
+            label: "kysely",
+            value: database,
+        });
+        const { kyselySharedLock } = container.registerProvider(
+            kyselySharedLockProvider({
+                database: databaseToken,
+            }),
+        );
+
+        await container.init();
+
+        const adapter = container.resolveOrFail(kyselySharedLock);
+
+        expect(adapter).toBeInstanceOf(KyselySharedLockAdapter);
+        expect(await adapter.acquireWriter("key", "lockId", null)).toBe(true);
+
+        await container.deInit();
+        await database.destroy();
+        sqlite.close();
+    });
+});
