@@ -2,14 +2,14 @@
  * @module TransactionContext
  */
 
-import { mongodbDbProvider } from "@/infra/mongodb-db-provider/_module-exports.js";
+import { mongodbDbProvider } from "@/infra/impl/adapters/mongodb-db-provider/_module-exports.js";
 import { mongodbTransactionProvider } from "@/transaction-context/impl/adapters/mongodb-transaction-adapter/_module-exports.js";
 
 import type { ProviderFactory } from "@/di/contracts/_module-exports.js";
 import type {
     MongodbDbExports,
     MongodbDbProviderSettings,
-} from "@/infra/mongodb-db-provider/_module-exports.js";
+} from "@/infra/impl/adapters/mongodb-db-provider/_module-exports.js";
 import type {
     MongodbTransactionExports,
     MongodbTransactionProviderSettings,

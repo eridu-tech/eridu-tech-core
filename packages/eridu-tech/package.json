@@ -799,152 +799,152 @@
         },
         "./infra/ftp-pool": {
             "import": {
-                "types": "./dist/infra/ftp-pool/_module-exports.d.ts",
-                "default": "./dist/infra/ftp-pool/_module-exports.js"
+                "types": "./dist/infra/impl/adapters/ftp-pool/_module-exports.d.ts",
+                "default": "./dist/infra/impl/adapters/ftp-pool/_module-exports.js"
             },
             "require": {
-                "types": "./dist/infra/ftp-pool/_module-exports.d.cts",
-                "default": "./dist/infra/ftp-pool/_module-exports.cjs"
+                "types": "./dist/infra/impl/adapters/ftp-pool/_module-exports.d.cts",
+                "default": "./dist/infra/impl/adapters/ftp-pool/_module-exports.cjs"
             }
         },
         "./infra/ftp-provider": {
             "import": {
-                "types": "./dist/infra/ftp-provider/_module-exports.d.ts",
-                "default": "./dist/infra/ftp-provider/_module-exports.js"
+                "types": "./dist/infra/impl/adapters/ftp-provider/_module-exports.d.ts",
+                "default": "./dist/infra/impl/adapters/ftp-provider/_module-exports.js"
             },
             "require": {
-                "types": "./dist/infra/ftp-provider/_module-exports.d.cts",
-                "default": "./dist/infra/ftp-provider/_module-exports.cjs"
+                "types": "./dist/infra/impl/adapters/ftp-provider/_module-exports.d.cts",
+                "default": "./dist/infra/impl/adapters/ftp-provider/_module-exports.cjs"
             }
         },
         "./infra/mongodb-db-provider": {
             "import": {
-                "types": "./dist/infra/mongodb-db-provider/_module-exports.d.ts",
-                "default": "./dist/infra/mongodb-db-provider/_module-exports.js"
+                "types": "./dist/infra/impl/adapters/mongodb-db-provider/_module-exports.d.ts",
+                "default": "./dist/infra/impl/adapters/mongodb-db-provider/_module-exports.js"
             },
             "require": {
-                "types": "./dist/infra/mongodb-db-provider/_module-exports.d.cts",
-                "default": "./dist/infra/mongodb-db-provider/_module-exports.cjs"
+                "types": "./dist/infra/impl/adapters/mongodb-db-provider/_module-exports.d.cts",
+                "default": "./dist/infra/impl/adapters/mongodb-db-provider/_module-exports.cjs"
             }
         },
         "./infra/mongodb-provider": {
             "import": {
-                "types": "./dist/infra/mongodb-provider/_module-exports.d.ts",
-                "default": "./dist/infra/mongodb-provider/_module-exports.js"
+                "types": "./dist/infra/impl/adapters/mongodb-provider/_module-exports.d.ts",
+                "default": "./dist/infra/impl/adapters/mongodb-provider/_module-exports.js"
             },
             "require": {
-                "types": "./dist/infra/mongodb-provider/_module-exports.d.cts",
-                "default": "./dist/infra/mongodb-provider/_module-exports.cjs"
+                "types": "./dist/infra/impl/adapters/mongodb-provider/_module-exports.d.cts",
+                "default": "./dist/infra/impl/adapters/mongodb-provider/_module-exports.cjs"
             }
         },
         "./infra/postgres-client-provider": {
             "import": {
-                "types": "./dist/infra/postgres-client-provider/_module-exports.d.ts",
-                "default": "./dist/infra/postgres-client-provider/_module-exports.js"
+                "types": "./dist/infra/impl/adapters/postgres-client-provider/_module-exports.d.ts",
+                "default": "./dist/infra/impl/adapters/postgres-client-provider/_module-exports.js"
             },
             "require": {
-                "types": "./dist/infra/postgres-client-provider/_module-exports.d.cts",
-                "default": "./dist/infra/postgres-client-provider/_module-exports.cjs"
+                "types": "./dist/infra/impl/adapters/postgres-client-provider/_module-exports.d.cts",
+                "default": "./dist/infra/impl/adapters/postgres-client-provider/_module-exports.cjs"
             }
         },
         "./infra/postgres-kysley-provider": {
             "import": {
-                "types": "./dist/infra/postgres-kysley-provider/_module-exports.d.ts",
-                "default": "./dist/infra/postgres-kysley-provider/_module-exports.js"
+                "types": "./dist/infra/impl/adapters/postgres-kysley-provider/_module-exports.d.ts",
+                "default": "./dist/infra/impl/adapters/postgres-kysley-provider/_module-exports.js"
             },
             "require": {
-                "types": "./dist/infra/postgres-kysley-provider/_module-exports.d.cts",
-                "default": "./dist/infra/postgres-kysley-provider/_module-exports.cjs"
+                "types": "./dist/infra/impl/adapters/postgres-kysley-provider/_module-exports.d.cts",
+                "default": "./dist/infra/impl/adapters/postgres-kysley-provider/_module-exports.cjs"
             }
         },
         "./infra/postgres-pool-provider": {
             "import": {
-                "types": "./dist/infra/postgres-pool-provider/_module-exports.d.ts",
-                "default": "./dist/infra/postgres-pool-provider/_module-exports.js"
+                "types": "./dist/infra/impl/adapters/postgres-pool-provider/_module-exports.d.ts",
+                "default": "./dist/infra/impl/adapters/postgres-pool-provider/_module-exports.js"
             },
             "require": {
-                "types": "./dist/infra/postgres-pool-provider/_module-exports.d.cts",
-                "default": "./dist/infra/postgres-pool-provider/_module-exports.cjs"
+                "types": "./dist/infra/impl/adapters/postgres-pool-provider/_module-exports.d.cts",
+                "default": "./dist/infra/impl/adapters/postgres-pool-provider/_module-exports.cjs"
             }
         },
         "./infra/redis-cluster-provider": {
             "import": {
-                "types": "./dist/infra/redis-cluster-provider/_module-exports.d.ts",
-                "default": "./dist/infra/redis-cluster-provider/_module-exports.js"
+                "types": "./dist/infra/impl/adapters/redis-cluster-provider/_module-exports.d.ts",
+                "default": "./dist/infra/impl/adapters/redis-cluster-provider/_module-exports.js"
             },
             "require": {
-                "types": "./dist/infra/redis-cluster-provider/_module-exports.d.cts",
-                "default": "./dist/infra/redis-cluster-provider/_module-exports.cjs"
+                "types": "./dist/infra/impl/adapters/redis-cluster-provider/_module-exports.d.cts",
+                "default": "./dist/infra/impl/adapters/redis-cluster-provider/_module-exports.cjs"
             }
         },
         "./infra/redis-provider": {
             "import": {
-                "types": "./dist/infra/redis-provider/_module-exports.d.ts",
-                "default": "./dist/infra/redis-provider/_module-exports.js"
+                "types": "./dist/infra/impl/adapters/redis-provider/_module-exports.d.ts",
+                "default": "./dist/infra/impl/adapters/redis-provider/_module-exports.js"
             },
             "require": {
-                "types": "./dist/infra/redis-provider/_module-exports.d.cts",
-                "default": "./dist/infra/redis-provider/_module-exports.cjs"
+                "types": "./dist/infra/impl/adapters/redis-provider/_module-exports.d.cts",
+                "default": "./dist/infra/impl/adapters/redis-provider/_module-exports.cjs"
             }
         },
         "./infra/s3-provider": {
             "import": {
-                "types": "./dist/infra/s3-provider/_module-exports.d.ts",
-                "default": "./dist/infra/s3-provider/_module-exports.js"
+                "types": "./dist/infra/impl/adapters/s3-provider/_module-exports.d.ts",
+                "default": "./dist/infra/impl/adapters/s3-provider/_module-exports.js"
             },
             "require": {
-                "types": "./dist/infra/s3-provider/_module-exports.d.cts",
-                "default": "./dist/infra/s3-provider/_module-exports.cjs"
+                "types": "./dist/infra/impl/adapters/s3-provider/_module-exports.d.cts",
+                "default": "./dist/infra/impl/adapters/s3-provider/_module-exports.cjs"
             }
         },
         "./infra/sftp-pool": {
             "import": {
-                "types": "./dist/infra/sftp-pool/_module-exports.d.ts",
-                "default": "./dist/infra/sftp-pool/_module-exports.js"
+                "types": "./dist/infra/impl/adapters/sftp-pool/_module-exports.d.ts",
+                "default": "./dist/infra/impl/adapters/sftp-pool/_module-exports.js"
             },
             "require": {
-                "types": "./dist/infra/sftp-pool/_module-exports.d.cts",
-                "default": "./dist/infra/sftp-pool/_module-exports.cjs"
+                "types": "./dist/infra/impl/adapters/sftp-pool/_module-exports.d.cts",
+                "default": "./dist/infra/impl/adapters/sftp-pool/_module-exports.cjs"
             }
         },
         "./infra/sftp-provider": {
             "import": {
-                "types": "./dist/infra/sftp-provider/_module-exports.d.ts",
-                "default": "./dist/infra/sftp-provider/_module-exports.js"
+                "types": "./dist/infra/impl/adapters/sftp-provider/_module-exports.d.ts",
+                "default": "./dist/infra/impl/adapters/sftp-provider/_module-exports.js"
             },
             "require": {
-                "types": "./dist/infra/sftp-provider/_module-exports.d.cts",
-                "default": "./dist/infra/sftp-provider/_module-exports.cjs"
+                "types": "./dist/infra/impl/adapters/sftp-provider/_module-exports.d.cts",
+                "default": "./dist/infra/impl/adapters/sftp-provider/_module-exports.cjs"
             }
         },
         "./infra/sqlite-kysley-provider": {
             "import": {
-                "types": "./dist/infra/sqlite-kysley-provider/_module-exports.d.ts",
-                "default": "./dist/infra/sqlite-kysley-provider/_module-exports.js"
+                "types": "./dist/infra/impl/adapters/sqlite-kysley-provider/_module-exports.d.ts",
+                "default": "./dist/infra/impl/adapters/sqlite-kysley-provider/_module-exports.js"
             },
             "require": {
-                "types": "./dist/infra/sqlite-kysley-provider/_module-exports.d.cts",
-                "default": "./dist/infra/sqlite-kysley-provider/_module-exports.cjs"
+                "types": "./dist/infra/impl/adapters/sqlite-kysley-provider/_module-exports.d.cts",
+                "default": "./dist/infra/impl/adapters/sqlite-kysley-provider/_module-exports.cjs"
             }
         },
         "./infra/sqlite-provider": {
             "import": {
-                "types": "./dist/infra/sqlite-provider/_module-exports.d.ts",
-                "default": "./dist/infra/sqlite-provider/_module-exports.js"
+                "types": "./dist/infra/impl/adapters/sqlite-provider/_module-exports.d.ts",
+                "default": "./dist/infra/impl/adapters/sqlite-provider/_module-exports.js"
             },
             "require": {
-                "types": "./dist/infra/sqlite-provider/_module-exports.d.cts",
-                "default": "./dist/infra/sqlite-provider/_module-exports.cjs"
+                "types": "./dist/infra/impl/adapters/sqlite-provider/_module-exports.d.cts",
+                "default": "./dist/infra/impl/adapters/sqlite-provider/_module-exports.cjs"
             }
         },
         "./infra/webdav-provider": {
             "import": {
-                "types": "./dist/infra/webdav-provider/_module-exports.d.ts",
-                "default": "./dist/infra/webdav-provider/_module-exports.js"
+                "types": "./dist/infra/impl/adapters/webdav-provider/_module-exports.d.ts",
+                "default": "./dist/infra/impl/adapters/webdav-provider/_module-exports.js"
             },
             "require": {
-                "types": "./dist/infra/webdav-provider/_module-exports.d.cts",
-                "default": "./dist/infra/webdav-provider/_module-exports.cjs"
+                "types": "./dist/infra/impl/adapters/webdav-provider/_module-exports.d.cts",
+                "default": "./dist/infra/impl/adapters/webdav-provider/_module-exports.cjs"
             }
         },
         "./lazy-file": {

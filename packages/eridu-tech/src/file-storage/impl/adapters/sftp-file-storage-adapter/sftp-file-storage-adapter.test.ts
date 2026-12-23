@@ -6,7 +6,7 @@ import { SftpFileStorageAdapter } from "@/file-storage/impl/adapters/sftp-file-s
 import { withFileStoragePrefix } from "@/file-storage/impl/plugins/_module-exports.js";
 import { fileStorageAdapterTestSuite } from "@/file-storage/impl/test-utilities/_module-exports.js";
 import { QueuePool } from "@/generic-pool/impl/core/_module-exports.js";
-import { sftpPool } from "@/infra/sftp-pool/sftp-pool.js";
+import { sftpPool } from "@/infra/impl/adapters/sftp-pool/sftp-pool.js";
 import { withPlugin } from "@/middleware/impl/core/_module-exports.js";
 import { SftpServer } from "@/test-utilities/impl/core/_module.js";
 import {

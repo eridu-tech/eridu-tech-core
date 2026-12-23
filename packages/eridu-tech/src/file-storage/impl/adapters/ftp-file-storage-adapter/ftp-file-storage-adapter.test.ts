@@ -6,7 +6,7 @@ import { FtpFileStorageAdapter } from "@/file-storage/impl/adapters/ftp-file-sto
 import { withFileStoragePrefix } from "@/file-storage/impl/plugins/_module-exports.js";
 import { fileStorageAdapterTestSuite } from "@/file-storage/impl/test-utilities/_module-exports.js";
 import { QueuePool } from "@/generic-pool/impl/core/_module-exports.js";
-import { ftpPool } from "@/infra/ftp-pool/ftp-pool.js";
+import { ftpPool } from "@/infra/impl/adapters/ftp-pool/ftp-pool.js";
 import { withPlugin } from "@/middleware/impl/core/_module-exports.js";
 import { FtpServer } from "@/test-utilities/impl/core/_module.js";
 import {
