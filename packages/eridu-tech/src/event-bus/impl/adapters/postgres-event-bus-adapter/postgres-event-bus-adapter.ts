@@ -16,7 +16,7 @@ import {
 } from "@/serde/impl/adapters/super-json-serde/_module-exports.js";
 import { TransactionContext } from "@/transaction-context/impl/core/_module-exports.js";
 import { callInvocable } from "@/utilities/_module-exports.js";
-import { UnexpectedError } from "@/utilities/errors.js";
+import { UnexpectedError } from "@/utilities/impl/core/_module.js";
 
 import type { Client, Notification } from "pg";
 

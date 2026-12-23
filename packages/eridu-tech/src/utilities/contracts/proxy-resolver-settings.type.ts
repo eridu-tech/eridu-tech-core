@@ -2,7 +2,7 @@
  * @module Utilities
  */
 
-import type { InvocableFn } from "@/utilities/functions/invocable.js";
+import type { InvocableFn } from "@/utilities/impl/core/functions/invocable.js";
 
 /**
  * Settings for a proxy that resolves a target through a callback.
