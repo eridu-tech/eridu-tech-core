@@ -5,7 +5,7 @@ import { withEventBusLogging } from "@/event-bus/impl/plugins/with-event-bus-log
 import { AlsExecutionContextAdapter } from "@/execution-context/impl/adapters/als-execution-context-adapter/_module-exports.js";
 import { ExecutionContext } from "@/execution-context/impl/core/_module-exports.js";
 import { Log } from "@/log/impl/core/_module-exports.js";
-import { NoOpLogTransport } from "@/log/impl/transports/no-op-log-transport/_module-exports.js";
+import { NoOpLogAdapter } from "@/log/impl/adapters/no-op-log-adapter/_module-exports.js";
 import { withPlugin } from "@/middleware/impl/core/with-plugin-factory/_module.js";
 
 import type { EventListenerFn } from "@/event-bus/contracts/_module-exports.js";
@@ -25,11 +25,11 @@ describe(
                 const executionContext = new ExecutionContext({
                     adapter: new AlsExecutionContextAdapter(),
                 });
-                const transport = new NoOpLogTransport();
-                const logSpy = vi.spyOn(transport, "log");
+                const logAdapter = new NoOpLogAdapter();
+                const logSpy = vi.spyOn(logAdapter, "log");
                 const listener: EventListenerFn<Record<string, unknown>> =
                     vi.fn<EventListenerFn<Record<string, unknown>>>();
-                const log = new Log({ transport, executionContext });
+                const log = new Log({ adapter: logAdapter, executionContext });
                 const enhanced = withPlugin(adapter, withEventBusLogging(log));
 
                 await enhanced.addListener("myEvent", listener);
@@ -49,9 +49,9 @@ describe(
                 const executionContext = new ExecutionContext({
                     adapter: new AlsExecutionContextAdapter(),
                 });
-                const transport = new NoOpLogTransport();
-                const logSpy = vi.spyOn(transport, "log");
-                const log = new Log({ transport, executionContext });
+                const logAdapter = new NoOpLogAdapter();
+                const logSpy = vi.spyOn(logAdapter, "log");
+                const log = new Log({ adapter: logAdapter, executionContext });
                 const enhanced = withPlugin(adapter, withEventBusLogging(log));
 
                 await enhanced.dispatch("myEvent", { id: 1 });
@@ -72,11 +72,11 @@ describe(
                 const executionContext = new ExecutionContext({
                     adapter: new AlsExecutionContextAdapter(),
                 });
-                const transport = new NoOpLogTransport();
-                const logSpy = vi.spyOn(transport, "log");
+                const logAdapter = new NoOpLogAdapter();
+                const logSpy = vi.spyOn(logAdapter, "log");
                 const error = new Error("dispatch failed");
                 vi.spyOn(adapter, "dispatch").mockRejectedValueOnce(error);
-                const log = new Log({ transport, executionContext });
+                const log = new Log({ adapter: logAdapter, executionContext });
                 const enhanced = withPlugin(adapter, withEventBusLogging(log));
 
                 await expect(enhanced.dispatch("myEvent", { id: 1 })).rejects.toThrow(error);
@@ -93,7 +93,7 @@ describe(
             test("Should log a debug entry with the event name but without the listener", async () => {
                 const adapter = new NoOpEventBusAdapter();
                 const log = new Log({
-                    transport: new NoOpLogTransport(),
+                    adapter: new NoOpLogAdapter(),
                     executionContext: new ExecutionContext({
                         adapter: new AlsExecutionContextAdapter(),
                     }),
@@ -117,7 +117,7 @@ describe(
             test("Should log an error entry and rethrow when the call fails", async () => {
                 const adapter = new NoOpEventBusAdapter();
                 const log = new Log({
-                    transport: new NoOpLogTransport(),
+                    adapter: new NoOpLogAdapter(),
                     executionContext: new ExecutionContext({
                         adapter: new AlsExecutionContextAdapter(),
                     }),
@@ -141,7 +141,7 @@ describe(
             test("Should log a debug entry with the event data", async () => {
                 const adapter = new NoOpEventBusAdapter();
                 const log = new Log({
-                    transport: new NoOpLogTransport(),
+                    adapter: new NoOpLogAdapter(),
                     executionContext: new ExecutionContext({
                         adapter: new AlsExecutionContextAdapter(),
                     }),
@@ -164,7 +164,7 @@ describe(
             test("Should log an error entry and rethrow when the call fails", async () => {
                 const adapter = new NoOpEventBusAdapter();
                 const log = new Log({
-                    transport: new NoOpLogTransport(),
+                    adapter: new NoOpLogAdapter(),
                     executionContext: new ExecutionContext({
                         adapter: new AlsExecutionContextAdapter(),
                     }),
@@ -186,7 +186,7 @@ describe(
             test("Should log a debug entry with the event name but without the listener", async () => {
                 const adapter = new NoOpEventBusAdapter();
                 const log = new Log({
-                    transport: new NoOpLogTransport(),
+                    adapter: new NoOpLogAdapter(),
                     executionContext: new ExecutionContext({
                         adapter: new AlsExecutionContextAdapter(),
                     }),
@@ -210,7 +210,7 @@ describe(
             test("Should log an error entry and rethrow when the call fails", async () => {
                 const adapter = new NoOpEventBusAdapter();
                 const log = new Log({
-                    transport: new NoOpLogTransport(),
+                    adapter: new NoOpLogAdapter(),
                     executionContext: new ExecutionContext({
                         adapter: new AlsExecutionContextAdapter(),
                     }),

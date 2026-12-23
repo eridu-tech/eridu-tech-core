@@ -10,20 +10,20 @@ import type { MiddlewareFn } from "@/middleware/contracts/_module-exports.js";
  * A narrowed form of `ILogResolver`: `use()` only has to return a log that
  * exposes `run`.
  *
- * @typeParam TTransports - Union type of the registered transport names.
+ * @typeParam TAdapters - Union type of the registered adapter names.
  *
  * IMPORT_PATH: `"eridu-tech/log/middlewares"`
  * @group Middlewares
  */
-export type LogSpanResolver<TTransports extends string = string> = {
+export type LogSpanResolver<TAdapters extends string = string> = {
     /**
-     * Selects the transport whose log opens the span.
+     * Selects the adapter whose log opens the span.
      *
-     * @param transportName - The transport to use. Defaults to the resolver's
-     * default transport.
+     * @param adapterName - The adapter to use. Defaults to the resolver's
+     * default adapter.
      * @returns The resolved log, limited to `run`.
      */
-    use(transportName?: TTransports): Pick<ILog, "run">;
+    use(adapterName?: TAdapters): Pick<ILog, "run">;
 };
 
 /**
@@ -47,31 +47,31 @@ export type WithLogSpan = <TParameters extends Array<unknown>, TReturn>(
  * Resolver-facing API returned by {@link withLogSpanFactory}.
  *
  * Calling `use()` returns a {@link WithLogSpan} bound to the selected
- * transport.
+ * adapter.
  *
- * @typeParam TTransports - Union type of the registered transport names.
+ * @typeParam TAdapters - Union type of the registered adapter names.
  *
  * IMPORT_PATH: `"eridu-tech/log/middlewares"`
  * @group Middlewares
  */
-export type WithLogSpanResolver<TTransports extends string = string> = {
+export type WithLogSpanResolver<TAdapters extends string = string> = {
     /**
-     * Selects the transport the returned middleware factory uses.
+     * Selects the adapter the returned middleware factory uses.
      *
-     * @param transportName - The transport to use. Defaults to the resolver's
-     * default transport.
-     * @returns A {@link WithLogSpan} bound to the selected transport.
+     * @param adapterName - The adapter to use. Defaults to the resolver's
+     * default adapter.
+     * @returns A {@link WithLogSpan} bound to the selected adapter.
      */
-    use(transportName?: TTransports): WithLogSpan;
+    use(adapterName?: TAdapters): WithLogSpan;
 };
 
 /**
  * Creates a `WithLogSpan` factory bound to `logResolver`.
  *
- * Calling the returned function uses the resolver's default transport, while
+ * Calling the returned function uses the resolver's default adapter, while
  * `use()` selects a specific one.
  *
- * @typeParam TTransports - Union type of the registered transport names.
+ * @typeParam TAdapters - Union type of the registered adapter names.
  * @param logResolver - Resolver used to select the log that opens the span.
  * @returns A {@link WithLogSpan} that is also a
  *          {@link WithLogSpanResolver}.
@@ -79,20 +79,20 @@ export type WithLogSpanResolver<TTransports extends string = string> = {
  * IMPORT_PATH: `"eridu-tech/log/middlewares"`
  * @group Middlewares
  */
-export function withLogSpanFactory<TTransports extends string = string>(
-    logResolver: LogSpanResolver<TTransports>,
-): WithLogSpan & WithLogSpanResolver<TTransports> {
-    const withLogSpanResolver: WithLogSpanResolver<TTransports>["use"] = (transportName) => {
+export function withLogSpanFactory<TAdapters extends string = string>(
+    logResolver: LogSpanResolver<TAdapters>,
+): WithLogSpan & WithLogSpanResolver<TAdapters> {
+    const withLogSpanResolver: WithLogSpanResolver<TAdapters>["use"] = (adapterName) => {
         return (name) => {
             return ({ next }) => {
-                return logResolver.use(transportName).run(next, {
+                return logResolver.use(adapterName).run(next, {
                     span: name,
                 });
             };
         };
     };
 
-    const middleware = withLogSpanResolver() as WithLogSpan & WithLogSpanResolver<TTransports>;
+    const middleware = withLogSpanResolver() as WithLogSpan & WithLogSpanResolver<TAdapters>;
     middleware.use = withLogSpanResolver;
     return middleware;
 }

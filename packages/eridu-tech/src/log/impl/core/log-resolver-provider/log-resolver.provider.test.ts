@@ -6,7 +6,7 @@ import { NoOpExecutionContextAdapter } from "@/execution-context/impl/adapters/n
 import { executionContextProvider } from "@/execution-context/impl/core/_module-exports.js";
 import { LogResolver } from "@/log/impl/core/log-resolver/_module.js";
 import { logResolverProvider } from "@/log/impl/core/log-resolver-provider/log-resolver.provider.js";
-import { NoOpLogTransport } from "@/log/impl/transports/no-op-log-transport/_module-exports.js";
+import { NoOpLogAdapter } from "@/log/impl/adapters/no-op-log-adapter/_module-exports.js";
 
 import type { IContext } from "@/execution-context/contracts/_module-exports.js";
 
@@ -19,23 +19,23 @@ describe("function: logResolverProvider", { tags: ["Memory", "Derivables", "Log"
         });
     });
 
-    test("Should register and initialize a resolver from tokenized transports", async () => {
+    test("Should register and initialize a resolver from tokenized adapters", async () => {
         const { executionContext } = container.registerProvider(
             executionContextProvider({
                 adapter: new NoOpExecutionContextAdapter<IContext>(),
             }),
         );
-        const transportToken = container.registerValue({
-            label: "primaryTransport",
-            value: new NoOpLogTransport(),
+        const adapterToken = container.registerValue({
+            label: "primaryAdapter",
+            value: new NoOpLogAdapter(),
         });
         const { logResolver } = container.registerProvider(
             logResolverProvider({
-                transports: {
-                    primary: transportToken,
+                adapters: {
+                    primary: adapterToken,
                 },
                 executionContext,
-                defaultTransport: "primary",
+                defaultAdapter: "primary",
             }),
         );
 

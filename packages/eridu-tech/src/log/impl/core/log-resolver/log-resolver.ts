@@ -14,7 +14,7 @@ import type {
     FailureLogExtraInfo,
     ILog,
     ILogResolver,
-    ILogTransport,
+    ILogAdapter,
     LogExtraInfo,
     RunLogSettings,
 } from "@/log/contracts/_module-exports.js";
@@ -23,35 +23,35 @@ import type { IInitizable } from "@/utilities/contracts/_module-exports.js";
 import type { Lazy, OneOrMore } from "@/utilities/impl/core/_module-exports.js";
 
 /**
- * Named registry of log transports. Each key is a transport alias and the
- * corresponding value is one transport or an iterable of transports that are
+ * Named registry of log adapters. Each key is an adapter alias and the
+ * corresponding value is one adapter or an iterable of adapters that are
  * merged for that alias.
  *
  * IMPORT_PATH: `"eridu-tech/log"`
  * @group Derivables
  */
-export type LogTransports<TTransports extends string = string> = Partial<
-    Record<TTransports, ILogTransport>
+export type LogAdapters<TAdapters extends string = string> = Partial<
+    Record<TAdapters, ILogAdapter>
 >;
 
 /**
  * Configuration for `LogResolver`.
- * Registers named log transports and designates a default.
+ * Registers named log adapters and designates a default.
  *
  * IMPORT_PATH: `"eridu-tech/log"`
  * @group Derivables
  */
-export type LogResolverSettings<TTransports extends string = string> = LogSettingsBase & {
+export type LogResolverSettings<TAdapters extends string = string> = LogSettingsBase & {
     /**
-     * Named registry of log transports.
+     * Named registry of log adapters.
      */
-    transports: LogTransports<TTransports>;
+    adapters: LogAdapters<TAdapters>;
 
     /**
      * The alias to use when none is explicitly specified. Must be a key in
-     * the `transports` map.
+     * the `adapters` map.
      */
-    defaultTransport?: NoInfer<OneOrMore<TTransports>>;
+    defaultAdapter?: NoInfer<OneOrMore<TAdapters>>;
 
     /**
      * @default true
@@ -60,55 +60,53 @@ export type LogResolverSettings<TTransports extends string = string> = LogSettin
 };
 
 /**
- * Creates a log for each registered transport alias.
+ * Creates a log for each registered adapter alias.
  * Call `init()` before selecting a log.
  *
  * IMPORT_PATH: `"eridu-tech/log"`
  * @group Derivables
  */
-export class LogResolver<TTransports extends string = string>
-    implements ILogResolver<TTransports>, IInitizable
+export class LogResolver<TAdapters extends string = string>
+    implements ILogResolver<TAdapters>, IInitizable
 {
-    readonly #factories = {} as Partial<Record<TTransports, Log>>;
+    readonly #factories = {} as Partial<Record<TAdapters, Log>>;
 
-    readonly #settings: LogResolverSettings<TTransports>;
+    readonly #settings: LogResolverSettings<TAdapters>;
 
-    constructor(settings: LogResolverSettings<TTransports>) {
+    constructor(settings: LogResolverSettings<TAdapters>) {
         this.#settings = settings;
     }
 
     init(): void {
-        const { transports, ...rest } = this.#settings;
-        for (const transportName in transports) {
-            const transport = this.#settings.transports[transportName];
-            if (transport === undefined) {
+        const { adapters, ...rest } = this.#settings;
+        for (const adapterName in adapters) {
+            const adapter = this.#settings.adapters[adapterName];
+            if (adapter === undefined) {
                 continue;
             }
             const factory = new Log({
                 ...rest,
-                transport,
+                adapter,
             });
-            this.#factories[transportName] = factory;
+            this.#factories[adapterName] = factory;
         }
     }
 
-    use(
-        transportNames: OneOrMore<TTransports> | undefined = this.#settings.defaultTransport,
-    ): ILog {
-        if (transportNames === undefined) {
+    use(adapterNames: OneOrMore<TAdapters> | undefined = this.#settings.defaultAdapter): ILog {
+        if (adapterNames === undefined) {
             throw DefaultAdapterNotDefinedError.create(
                 Log.name,
-                Object.keys(this.#settings.transports),
+                Object.keys(this.#settings.adapters),
             );
         }
-        const resolvedTransportNames = resolveOneOrMore(transportNames);
+        const resolvedAdapterNames = resolveOneOrMore(adapterNames);
 
-        const logs = resolvedTransportNames.map<ILog>((transportName) => {
-            const log = this.#factories[transportName];
+        const logs = resolvedAdapterNames.map<ILog>((adapterName) => {
+            const log = this.#factories[adapterName];
             if (log === undefined) {
                 throw UnregisteredAdapterError.create(
-                    transportName,
-                    Object.keys(this.#settings.transports),
+                    adapterName,
+                    Object.keys(this.#settings.adapters),
                 );
             }
             return log;

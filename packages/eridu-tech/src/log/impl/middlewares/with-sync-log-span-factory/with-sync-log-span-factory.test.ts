@@ -4,7 +4,7 @@ import { AlsExecutionContextAdapter } from "@/execution-context/impl/adapters/al
 import { ExecutionContext } from "@/execution-context/impl/core/_module-exports.js";
 import { Log } from "@/log/impl/core/_module-exports.js";
 import { withSyncLogSpanFactory } from "@/log/impl/middlewares/with-sync-log-span-factory/with-sync-log-span-factory.js";
-import { NoOpLogTransport } from "@/log/impl/transports/no-op-log-transport/_module-exports.js";
+import { NoOpLogAdapter } from "@/log/impl/adapters/no-op-log-adapter/_module-exports.js";
 import { use } from "@/middleware/impl/core/_module-exports.js";
 import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
 
@@ -14,27 +14,27 @@ describe(
     "function: withSyncLogSpanFactory",
     { tags: ["Memory", "Middlewares", "Implementations", "Log"] },
     () => {
-        const transport = new NoOpLogTransport();
+        const adapter = new NoOpLogAdapter();
         const log = new Log({
-            transport,
+            adapter,
             executionContext: new ExecutionContext({
                 adapter: new AlsExecutionContextAdapter(),
             }),
         });
-        let logSpy: Mock<NoOpLogTransport["log"]>;
+        let logSpy: Mock<NoOpLogAdapter["log"]>;
 
         beforeEach(() => {
             vi.restoreAllMocks();
             vi.clearAllMocks();
 
-            logSpy = vi.spyOn(transport, "log");
+            logSpy = vi.spyOn(adapter, "log");
         });
 
-        test("Should select the transport passed to use", () => {
+        test("Should select the adapter passed to use", () => {
             const runSpy = vi.spyOn(log, "run");
             const logResolver = {
-                use: vi.fn<(_transportName?: "primary" | "secondary") => Log>(
-                    (_transportName?: "primary" | "secondary") => log,
+                use: vi.fn<(_adapterName?: "primary" | "secondary") => Log>(
+                    (_adapterName?: "primary" | "secondary") => log,
                 ),
             };
             const fn = use(

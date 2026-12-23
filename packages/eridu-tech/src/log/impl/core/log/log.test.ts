@@ -5,7 +5,7 @@ import { AlsExecutionContextAdapter } from "@/execution-context/impl/adapters/al
 import { ExecutionContext } from "@/execution-context/impl/core/_module-exports.js";
 import { LOG_LEVEL } from "@/log/contracts/_module-exports.js";
 import { Log } from "@/log/impl/core/_module-exports.js";
-import { NoOpLogTransport } from "@/log/impl/transports/no-op-log-transport/_module-exports.js";
+import { NoOpLogAdapter } from "@/log/impl/adapters/no-op-log-adapter/_module-exports.js";
 import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
 import { delay } from "@/utilities/impl/core/_module-exports.js";
 
@@ -18,12 +18,12 @@ describe("class: Log", { tags: ["Derivables", "Implementations", "Log"] }, () =>
         vi.restoreAllMocks();
     });
 
-    describe("transport", () => {
-        test("Should forward every level to the transport instance", () => {
-            const transport = new NoOpLogTransport();
-            const logSpy = vi.spyOn(transport, "log");
+    describe("adapter", () => {
+        test("Should forward every level to the adapter instance", () => {
+            const adapter = new NoOpLogAdapter();
+            const logSpy = vi.spyOn(adapter, "log");
             const log = new Log({
-                transport,
+                adapter,
                 executionContext: new ExecutionContext({
                     adapter: new AlsExecutionContextAdapter(),
                 }),
@@ -49,11 +49,11 @@ describe("class: Log", { tags: ["Derivables", "Implementations", "Log"] }, () =>
             ]);
         });
 
-        test("Should forward the same entry object to the transport", () => {
-            const transport = new NoOpLogTransport();
-            const logSpy = vi.spyOn(transport, "log");
+        test("Should forward the same entry object to the adapter", () => {
+            const adapter = new NoOpLogAdapter();
+            const logSpy = vi.spyOn(adapter, "log");
             const log = new Log({
-                transport,
+                adapter,
                 executionContext: new ExecutionContext({
                     adapter: new AlsExecutionContextAdapter(),
                 }),
@@ -72,10 +72,10 @@ describe("class: Log", { tags: ["Derivables", "Implementations", "Log"] }, () =>
     describe("method: run", () => {
         describe("span", () => {
             test("Should attach the span to entries logged while it runs", () => {
-                const transport = new NoOpLogTransport();
-                const logSpy = vi.spyOn(transport, "log");
+                const adapter = new NoOpLogAdapter();
+                const logSpy = vi.spyOn(adapter, "log");
                 const log = new Log({
-                    transport,
+                    adapter,
                     executionContext: new ExecutionContext({
                         adapter: new AlsExecutionContextAdapter(),
                     }),
@@ -94,10 +94,10 @@ describe("class: Log", { tags: ["Derivables", "Implementations", "Log"] }, () =>
             });
 
             test("Should not attach the span to entries logged after it returns", () => {
-                const transport = new NoOpLogTransport();
-                const logSpy = vi.spyOn(transport, "log");
+                const adapter = new NoOpLogAdapter();
+                const logSpy = vi.spyOn(adapter, "log");
                 const log = new Log({
-                    transport,
+                    adapter,
                     executionContext: new ExecutionContext({
                         adapter: new AlsExecutionContextAdapter(),
                     }),
@@ -111,10 +111,10 @@ describe("class: Log", { tags: ["Derivables", "Implementations", "Log"] }, () =>
             });
 
             test("Should attach every enclosing span when nested", () => {
-                const transport = new NoOpLogTransport();
-                const logSpy = vi.spyOn(transport, "log");
+                const adapter = new NoOpLogAdapter();
+                const logSpy = vi.spyOn(adapter, "log");
                 const log = new Log({
-                    transport,
+                    adapter,
                     executionContext: new ExecutionContext({
                         adapter: new AlsExecutionContextAdapter(),
                     }),
@@ -137,10 +137,10 @@ describe("class: Log", { tags: ["Derivables", "Implementations", "Log"] }, () =>
             });
 
             test("Should report the elapsed time of the span", async () => {
-                const transport = new NoOpLogTransport();
-                const logSpy = vi.spyOn(transport, "log");
+                const adapter = new NoOpLogAdapter();
+                const logSpy = vi.spyOn(adapter, "log");
                 const log = new Log({
-                    transport,
+                    adapter,
                     executionContext: new ExecutionContext({
                         adapter: new AlsExecutionContextAdapter(),
                     }),
@@ -162,9 +162,9 @@ describe("class: Log", { tags: ["Derivables", "Implementations", "Log"] }, () =>
                 const executionContext = new ExecutionContext({
                     adapter: new AlsExecutionContextAdapter(),
                 });
-                const transport = new NoOpLogTransport();
-                const logSpy = vi.spyOn(transport, "log");
-                const log = new Log({ transport, executionContext });
+                const adapter = new NoOpLogAdapter();
+                const logSpy = vi.spyOn(adapter, "log");
+                const log = new Log({ adapter, executionContext });
 
                 await Promise.all([
                     executionContext.run(async () => {
@@ -203,10 +203,10 @@ describe("class: Log", { tags: ["Derivables", "Implementations", "Log"] }, () =>
 
         describe("metadata", () => {
             test("Should attach the metadata to entries logged while it runs", () => {
-                const transport = new NoOpLogTransport();
-                const logSpy = vi.spyOn(transport, "log");
+                const adapter = new NoOpLogAdapter();
+                const logSpy = vi.spyOn(adapter, "log");
                 const log = new Log({
-                    transport,
+                    adapter,
                     executionContext: new ExecutionContext({
                         adapter: new AlsExecutionContextAdapter(),
                     }),
@@ -224,10 +224,10 @@ describe("class: Log", { tags: ["Derivables", "Implementations", "Log"] }, () =>
             });
 
             test("Should not attach the metadata to entries logged after it returns", () => {
-                const transport = new NoOpLogTransport();
-                const logSpy = vi.spyOn(transport, "log");
+                const adapter = new NoOpLogAdapter();
+                const logSpy = vi.spyOn(adapter, "log");
                 const log = new Log({
-                    transport,
+                    adapter,
                     executionContext: new ExecutionContext({
                         adapter: new AlsExecutionContextAdapter(),
                     }),
@@ -241,10 +241,10 @@ describe("class: Log", { tags: ["Derivables", "Implementations", "Log"] }, () =>
             });
 
             test("Should merge nested metadata and restore the outer metadata", () => {
-                const transport = new NoOpLogTransport();
-                const logSpy = vi.spyOn(transport, "log");
+                const adapter = new NoOpLogAdapter();
+                const logSpy = vi.spyOn(adapter, "log");
                 const log = new Log({
-                    transport,
+                    adapter,
                     executionContext: new ExecutionContext({
                         adapter: new AlsExecutionContextAdapter(),
                     }),
@@ -271,10 +271,10 @@ describe("class: Log", { tags: ["Derivables", "Implementations", "Log"] }, () =>
             });
 
             test("Should let inner metadata override an outer key", () => {
-                const transport = new NoOpLogTransport();
-                const logSpy = vi.spyOn(transport, "log");
+                const adapter = new NoOpLogAdapter();
+                const logSpy = vi.spyOn(adapter, "log");
                 const log = new Log({
-                    transport,
+                    adapter,
                     executionContext: new ExecutionContext({
                         adapter: new AlsExecutionContextAdapter(),
                     }),
@@ -299,10 +299,10 @@ describe("class: Log", { tags: ["Derivables", "Implementations", "Log"] }, () =>
 
         describe("group", () => {
             test("Should attach the group to entries logged while it runs", () => {
-                const transport = new NoOpLogTransport();
-                const logSpy = vi.spyOn(transport, "log");
+                const adapter = new NoOpLogAdapter();
+                const logSpy = vi.spyOn(adapter, "log");
                 const log = new Log({
-                    transport,
+                    adapter,
                     executionContext: new ExecutionContext({
                         adapter: new AlsExecutionContextAdapter(),
                     }),
@@ -320,10 +320,10 @@ describe("class: Log", { tags: ["Derivables", "Implementations", "Log"] }, () =>
             });
 
             test("Should not attach the group to entries logged after it returns", () => {
-                const transport = new NoOpLogTransport();
-                const logSpy = vi.spyOn(transport, "log");
+                const adapter = new NoOpLogAdapter();
+                const logSpy = vi.spyOn(adapter, "log");
                 const log = new Log({
-                    transport,
+                    adapter,
                     executionContext: new ExecutionContext({
                         adapter: new AlsExecutionContextAdapter(),
                     }),
@@ -337,10 +337,10 @@ describe("class: Log", { tags: ["Derivables", "Implementations", "Log"] }, () =>
             });
 
             test("Should restore the outer group after a nested group", () => {
-                const transport = new NoOpLogTransport();
-                const logSpy = vi.spyOn(transport, "log");
+                const adapter = new NoOpLogAdapter();
+                const logSpy = vi.spyOn(adapter, "log");
                 const log = new Log({
-                    transport,
+                    adapter,
                     executionContext: new ExecutionContext({
                         adapter: new AlsExecutionContextAdapter(),
                     }),
@@ -368,10 +368,10 @@ describe("class: Log", { tags: ["Derivables", "Implementations", "Log"] }, () =>
         });
 
         test("Should attach the span, the metadata and the group to the same entry", () => {
-            const transport = new NoOpLogTransport();
-            const logSpy = vi.spyOn(transport, "log");
+            const adapter = new NoOpLogAdapter();
+            const logSpy = vi.spyOn(adapter, "log");
             const log = new Log({
-                transport,
+                adapter,
                 executionContext: new ExecutionContext({
                     adapter: new AlsExecutionContextAdapter(),
                 }),
@@ -395,9 +395,9 @@ describe("class: Log", { tags: ["Derivables", "Implementations", "Log"] }, () =>
         });
 
         test("Should return the value of the invocable", () => {
-            const transport = new NoOpLogTransport();
+            const adapter = new NoOpLogAdapter();
             const log = new Log({
-                transport,
+                adapter,
                 executionContext: new ExecutionContext({
                     adapter: new AlsExecutionContextAdapter(),
                 }),
@@ -414,9 +414,9 @@ describe("class: Log", { tags: ["Derivables", "Implementations", "Log"] }, () =>
         });
 
         test("Should return the value of an async invocable", async () => {
-            const transport = new NoOpLogTransport();
+            const adapter = new NoOpLogAdapter();
             const log = new Log({
-                transport,
+                adapter,
                 executionContext: new ExecutionContext({
                     adapter: new AlsExecutionContextAdapter(),
                 }),
@@ -430,9 +430,9 @@ describe("class: Log", { tags: ["Derivables", "Implementations", "Log"] }, () =>
         });
 
         test("Should propagate a synchronous error", () => {
-            const transport = new NoOpLogTransport();
+            const adapter = new NoOpLogAdapter();
             const log = new Log({
-                transport,
+                adapter,
                 executionContext: new ExecutionContext({
                     adapter: new AlsExecutionContextAdapter(),
                 }),
@@ -447,9 +447,9 @@ describe("class: Log", { tags: ["Derivables", "Implementations", "Log"] }, () =>
         });
 
         test("Should propagate a rejection", async () => {
-            const transport = new NoOpLogTransport();
+            const adapter = new NoOpLogAdapter();
             const log = new Log({
-                transport,
+                adapter,
                 executionContext: new ExecutionContext({
                     adapter: new AlsExecutionContextAdapter(),
                 }),
@@ -466,12 +466,12 @@ describe("class: Log", { tags: ["Derivables", "Implementations", "Log"] }, () =>
 
     describe("method: putMetadata", () => {
         test("Should merge the values into the current scope", () => {
-            const transport = new NoOpLogTransport();
-            const logSpy = vi.spyOn(transport, "log");
+            const adapter = new NoOpLogAdapter();
+            const logSpy = vi.spyOn(adapter, "log");
             const executionContext = new ExecutionContext({
                 adapter: new AlsExecutionContextAdapter(),
             });
-            const log = new Log({ transport, executionContext });
+            const log = new Log({ adapter, executionContext });
 
             executionContext.run(() => {
                 log.putMetadata({ requestId: "r1" });
@@ -483,12 +483,12 @@ describe("class: Log", { tags: ["Derivables", "Implementations", "Log"] }, () =>
         });
 
         test("Should not restore the values after the scope ends", () => {
-            const transport = new NoOpLogTransport();
-            const logSpy = vi.spyOn(transport, "log");
+            const adapter = new NoOpLogAdapter();
+            const logSpy = vi.spyOn(adapter, "log");
             const executionContext = new ExecutionContext({
                 adapter: new AlsExecutionContextAdapter(),
             });
-            const log = new Log({ transport, executionContext });
+            const log = new Log({ adapter, executionContext });
 
             executionContext.run(() => {
                 log.putMetadata({ requestId: "r1" });
@@ -502,12 +502,12 @@ describe("class: Log", { tags: ["Derivables", "Implementations", "Log"] }, () =>
         });
 
         test("Should merge a single key-value pair into the current scope", () => {
-            const transport = new NoOpLogTransport();
-            const logSpy = vi.spyOn(transport, "log");
+            const adapter = new NoOpLogAdapter();
+            const logSpy = vi.spyOn(adapter, "log");
             const executionContext = new ExecutionContext({
                 adapter: new AlsExecutionContextAdapter(),
             });
-            const log = new Log({ transport, executionContext });
+            const log = new Log({ adapter, executionContext });
 
             executionContext.run(() => {
                 log.putMetadata("requestId", "r1");
@@ -519,12 +519,12 @@ describe("class: Log", { tags: ["Derivables", "Implementations", "Log"] }, () =>
         });
 
         test("Should override an existing key with a single key-value pair", () => {
-            const transport = new NoOpLogTransport();
-            const logSpy = vi.spyOn(transport, "log");
+            const adapter = new NoOpLogAdapter();
+            const logSpy = vi.spyOn(adapter, "log");
             const executionContext = new ExecutionContext({
                 adapter: new AlsExecutionContextAdapter(),
             });
-            const log = new Log({ transport, executionContext });
+            const log = new Log({ adapter, executionContext });
 
             executionContext.run(() => {
                 log.putMetadata({ requestId: "r1" });
@@ -537,10 +537,10 @@ describe("class: Log", { tags: ["Derivables", "Implementations", "Log"] }, () =>
         });
 
         test("Should merge with the metadata of the enclosing run scope", () => {
-            const transport = new NoOpLogTransport();
-            const logSpy = vi.spyOn(transport, "log");
+            const adapter = new NoOpLogAdapter();
+            const logSpy = vi.spyOn(adapter, "log");
             const log = new Log({
-                transport,
+                adapter,
                 executionContext: new ExecutionContext({
                     adapter: new AlsExecutionContextAdapter(),
                 }),
@@ -561,10 +561,10 @@ describe("class: Log", { tags: ["Derivables", "Implementations", "Log"] }, () =>
 
     describe("extra info", () => {
         test("Should attach the group and the metadata to the entry", () => {
-            const transport = new NoOpLogTransport();
-            const logSpy = vi.spyOn(transport, "log");
+            const adapter = new NoOpLogAdapter();
+            const logSpy = vi.spyOn(adapter, "log");
             const log = new Log({
-                transport,
+                adapter,
                 executionContext: new ExecutionContext({
                     adapter: new AlsExecutionContextAdapter(),
                 }),
@@ -581,10 +581,10 @@ describe("class: Log", { tags: ["Derivables", "Implementations", "Log"] }, () =>
         });
 
         test("Should merge the metadata over the metadata of the run scope", () => {
-            const transport = new NoOpLogTransport();
-            const logSpy = vi.spyOn(transport, "log");
+            const adapter = new NoOpLogAdapter();
+            const logSpy = vi.spyOn(adapter, "log");
             const log = new Log({
-                transport,
+                adapter,
                 executionContext: new ExecutionContext({
                     adapter: new AlsExecutionContextAdapter(),
                 }),
@@ -605,10 +605,10 @@ describe("class: Log", { tags: ["Derivables", "Implementations", "Log"] }, () =>
         });
 
         test("Should let the group of the entry override the group of the run scope", () => {
-            const transport = new NoOpLogTransport();
-            const logSpy = vi.spyOn(transport, "log");
+            const adapter = new NoOpLogAdapter();
+            const logSpy = vi.spyOn(adapter, "log");
             const log = new Log({
-                transport,
+                adapter,
                 executionContext: new ExecutionContext({
                     adapter: new AlsExecutionContextAdapter(),
                 }),
@@ -626,10 +626,10 @@ describe("class: Log", { tags: ["Derivables", "Implementations", "Log"] }, () =>
         });
 
         test("Should attach the error details on a failure level", () => {
-            const transport = new NoOpLogTransport();
-            const logSpy = vi.spyOn(transport, "log");
+            const adapter = new NoOpLogAdapter();
+            const logSpy = vi.spyOn(adapter, "log");
             const log = new Log({
-                transport,
+                adapter,
                 executionContext: new ExecutionContext({
                     adapter: new AlsExecutionContextAdapter(),
                 }),
@@ -650,10 +650,10 @@ describe("class: Log", { tags: ["Derivables", "Implementations", "Log"] }, () =>
 
     describe("execution context", () => {
         test("Should attach no metadata and no spans to a plain entry", () => {
-            const transport = new NoOpLogTransport();
-            const logSpy = vi.spyOn(transport, "log");
+            const adapter = new NoOpLogAdapter();
+            const logSpy = vi.spyOn(adapter, "log");
             const log = new Log({
-                transport,
+                adapter,
                 executionContext: new ExecutionContext({
                     adapter: new AlsExecutionContextAdapter(),
                 }),
@@ -670,10 +670,10 @@ describe("class: Log", { tags: ["Derivables", "Implementations", "Log"] }, () =>
         });
 
         test("Should attach the spans, metadata, and group of the run scope", () => {
-            const transport = new NoOpLogTransport();
-            const logSpy = vi.spyOn(transport, "log");
+            const adapter = new NoOpLogAdapter();
+            const logSpy = vi.spyOn(adapter, "log");
             const log = new Log({
-                transport,
+                adapter,
                 executionContext: new ExecutionContext({
                     adapter: new AlsExecutionContextAdapter(),
                 }),
@@ -698,15 +698,15 @@ describe("class: Log", { tags: ["Derivables", "Implementations", "Log"] }, () =>
             const executionContext = new ExecutionContext({
                 adapter: new AlsExecutionContextAdapter(),
             });
-            const transport = new NoOpLogTransport();
-            const logSpy = vi.spyOn(transport, "log");
+            const adapter = new NoOpLogAdapter();
+            const logSpy = vi.spyOn(adapter, "log");
             const first = new Log({
-                transport,
+                adapter,
                 executionContext,
                 metadataToken: contextToken<LogMetadata>("first.metadata"),
             });
             const second = new Log({
-                transport,
+                adapter,
                 executionContext,
                 metadataToken: contextToken<LogMetadata>("second.metadata"),
             });

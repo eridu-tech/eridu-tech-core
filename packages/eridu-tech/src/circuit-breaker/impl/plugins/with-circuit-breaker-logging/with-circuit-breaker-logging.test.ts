@@ -6,7 +6,7 @@ import { withCircuitBreakerLogging } from "@/circuit-breaker/impl/plugins/with-c
 import { AlsExecutionContextAdapter } from "@/execution-context/impl/adapters/als-execution-context-adapter/_module-exports.js";
 import { ExecutionContext } from "@/execution-context/impl/core/_module-exports.js";
 import { Log } from "@/log/impl/core/_module-exports.js";
-import { NoOpLogTransport } from "@/log/impl/transports/no-op-log-transport/_module-exports.js";
+import { NoOpLogAdapter } from "@/log/impl/adapters/no-op-log-adapter/_module-exports.js";
 import { withPlugin } from "@/middleware/impl/core/with-plugin-factory/_module.js";
 
 describe(
@@ -24,9 +24,9 @@ describe(
                 const executionContext = new ExecutionContext({
                     adapter: new AlsExecutionContextAdapter(),
                 });
-                const transport = new NoOpLogTransport();
-                const logSpy = vi.spyOn(transport, "log");
-                const log = new Log({ transport, executionContext });
+                const logAdapter = new NoOpLogAdapter();
+                const logSpy = vi.spyOn(logAdapter, "log");
+                const log = new Log({ adapter: logAdapter, executionContext });
                 const enhanced = withPlugin(adapter, withCircuitBreakerLogging(log));
 
                 await enhanced.getState("myKey");
@@ -47,9 +47,9 @@ describe(
                 const executionContext = new ExecutionContext({
                     adapter: new AlsExecutionContextAdapter(),
                 });
-                const transport = new NoOpLogTransport();
-                const logSpy = vi.spyOn(transport, "log");
-                const log = new Log({ transport, executionContext });
+                const logAdapter = new NoOpLogAdapter();
+                const logSpy = vi.spyOn(logAdapter, "log");
+                const log = new Log({ adapter: logAdapter, executionContext });
                 const enhanced = withPlugin(adapter, withCircuitBreakerLogging(log));
 
                 await enhanced.updateState("myKey");
@@ -73,9 +73,9 @@ describe(
                 const executionContext = new ExecutionContext({
                     adapter: new AlsExecutionContextAdapter(),
                 });
-                const transport = new NoOpLogTransport();
-                const logSpy = vi.spyOn(transport, "log");
-                const log = new Log({ transport, executionContext });
+                const logAdapter = new NoOpLogAdapter();
+                const logSpy = vi.spyOn(logAdapter, "log");
+                const log = new Log({ adapter: logAdapter, executionContext });
                 const error = new Error("getState failed");
                 vi.spyOn(adapter, "getState").mockRejectedValueOnce(error);
                 const enhanced = withPlugin(adapter, withCircuitBreakerLogging(log));
@@ -94,7 +94,7 @@ describe(
             test("Should log a debug entry when the call succeeds", async () => {
                 const adapter = new NoOpCircuitBreakerAdapter();
                 const log = new Log({
-                    transport: new NoOpLogTransport(),
+                    adapter: new NoOpLogAdapter(),
                     executionContext: new ExecutionContext({
                         adapter: new AlsExecutionContextAdapter(),
                     }),
@@ -118,7 +118,7 @@ describe(
             test("Should log an error entry and rethrow when the call fails", async () => {
                 const adapter = new NoOpCircuitBreakerAdapter();
                 const log = new Log({
-                    transport: new NoOpLogTransport(),
+                    adapter: new NoOpLogAdapter(),
                     executionContext: new ExecutionContext({
                         adapter: new AlsExecutionContextAdapter(),
                     }),
@@ -140,7 +140,7 @@ describe(
             test("Should log a debug entry when the call succeeds", async () => {
                 const adapter = new NoOpCircuitBreakerAdapter();
                 const log = new Log({
-                    transport: new NoOpLogTransport(),
+                    adapter: new NoOpLogAdapter(),
                     executionContext: new ExecutionContext({
                         adapter: new AlsExecutionContextAdapter(),
                     }),
@@ -162,7 +162,7 @@ describe(
             test("Should log an error entry and rethrow when the call fails", async () => {
                 const adapter = new NoOpCircuitBreakerAdapter();
                 const log = new Log({
-                    transport: new NoOpLogTransport(),
+                    adapter: new NoOpLogAdapter(),
                     executionContext: new ExecutionContext({
                         adapter: new AlsExecutionContextAdapter(),
                     }),
@@ -184,7 +184,7 @@ describe(
             test("Should log a debug entry when the call succeeds", async () => {
                 const adapter = new NoOpCircuitBreakerAdapter();
                 const log = new Log({
-                    transport: new NoOpLogTransport(),
+                    adapter: new NoOpLogAdapter(),
                     executionContext: new ExecutionContext({
                         adapter: new AlsExecutionContextAdapter(),
                     }),
@@ -206,7 +206,7 @@ describe(
             test("Should log an error entry and rethrow when the call fails", async () => {
                 const adapter = new NoOpCircuitBreakerAdapter();
                 const log = new Log({
-                    transport: new NoOpLogTransport(),
+                    adapter: new NoOpLogAdapter(),
                     executionContext: new ExecutionContext({
                         adapter: new AlsExecutionContextAdapter(),
                     }),
@@ -230,7 +230,7 @@ describe(
             test("Should log a debug entry when the call succeeds", async () => {
                 const adapter = new NoOpCircuitBreakerAdapter();
                 const log = new Log({
-                    transport: new NoOpLogTransport(),
+                    adapter: new NoOpLogAdapter(),
                     executionContext: new ExecutionContext({
                         adapter: new AlsExecutionContextAdapter(),
                     }),
@@ -252,7 +252,7 @@ describe(
             test("Should log an error entry and rethrow when the call fails", async () => {
                 const adapter = new NoOpCircuitBreakerAdapter();
                 const log = new Log({
-                    transport: new NoOpLogTransport(),
+                    adapter: new NoOpLogAdapter(),
                     executionContext: new ExecutionContext({
                         adapter: new AlsExecutionContextAdapter(),
                     }),
@@ -276,7 +276,7 @@ describe(
             test("Should log a debug entry when the call succeeds", async () => {
                 const adapter = new NoOpCircuitBreakerAdapter();
                 const log = new Log({
-                    transport: new NoOpLogTransport(),
+                    adapter: new NoOpLogAdapter(),
                     executionContext: new ExecutionContext({
                         adapter: new AlsExecutionContextAdapter(),
                     }),
@@ -298,7 +298,7 @@ describe(
             test("Should log an error entry and rethrow when the call fails", async () => {
                 const adapter = new NoOpCircuitBreakerAdapter();
                 const log = new Log({
-                    transport: new NoOpLogTransport(),
+                    adapter: new NoOpLogAdapter(),
                     executionContext: new ExecutionContext({
                         adapter: new AlsExecutionContextAdapter(),
                     }),
@@ -322,7 +322,7 @@ describe(
             test("Should log a debug entry when the call succeeds", async () => {
                 const adapter = new NoOpCircuitBreakerAdapter();
                 const log = new Log({
-                    transport: new NoOpLogTransport(),
+                    adapter: new NoOpLogAdapter(),
                     executionContext: new ExecutionContext({
                         adapter: new AlsExecutionContextAdapter(),
                     }),
@@ -352,7 +352,7 @@ describe(
             test("Should log an error entry and rethrow when the call fails", async () => {
                 const adapter = new NoOpCircuitBreakerAdapter();
                 const log = new Log({
-                    transport: new NoOpLogTransport(),
+                    adapter: new NoOpLogAdapter(),
                     executionContext: new ExecutionContext({
                         adapter: new AlsExecutionContextAdapter(),
                     }),

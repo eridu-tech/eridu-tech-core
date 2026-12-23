@@ -22,8 +22,8 @@ import type { Lazy } from "@/utilities/impl/core/_module-exports.js";
  * IMPORT_PATH: `"eridu-tech/log"`
  * @group Derivables
  */
-export type ProxyLogResolverSettings<TTransports extends string = string> = ProxyResolverSettings<
-    ILogResolver<TTransports>
+export type ProxyLogResolverSettings<TAdapters extends string = string> = ProxyResolverSettings<
+    ILogResolver<TAdapters>
 >;
 
 /**
@@ -33,24 +33,24 @@ export type ProxyLogResolverSettings<TTransports extends string = string> = Prox
  * This class can be used as a container proxy.
  *
  * `use()` returns a lightweight {@link ILog} that resolves the resolver on
- * each call and forwards to the log of the selected transport alias.
+ * each call and forwards to the log of the selected adapter alias.
  *
- * @template TTransports - Union type of the registered transport names.
+ * @template TAdapters - Union type of the registered adapter names.
  *
  * IMPORT_PATH: `"eridu-tech/log"`
  * @group Derivables
  */
 export class ProxyLogResolver<
-    TTransports extends string = string,
-> implements ILogResolver<TTransports> {
-    readonly #settings: Required<ProxyLogResolverSettings<TTransports>>;
+    TAdapters extends string = string,
+> implements ILogResolver<TAdapters> {
+    readonly #settings: Required<ProxyLogResolverSettings<TAdapters>>;
 
-    constructor(settings: ProxyLogResolverSettings<TTransports>) {
+    constructor(settings: ProxyLogResolverSettings<TAdapters>) {
         this.#settings = settings;
     }
 
-    use(transportName?: TTransports): ILog {
-        return new ProxyLog(this.#settings, transportName);
+    use(adapterName?: TAdapters): ILog {
+        return new ProxyLog(this.#settings, adapterName);
     }
 
     debug(messages: Array<unknown>, extraInfo?: LogExtraInfo): void {

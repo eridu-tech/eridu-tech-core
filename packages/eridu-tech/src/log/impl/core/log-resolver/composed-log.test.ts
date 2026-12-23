@@ -5,7 +5,7 @@ import { ExecutionContext } from "@/execution-context/impl/core/_module-exports.
 import { UnableToLogError } from "@/log/contracts/_module-exports.js";
 import { Log } from "@/log/impl/core/log/_module.js";
 import { ComposedLog } from "@/log/impl/core/log-resolver/composed-log.js";
-import { NoOpLogTransport } from "@/log/impl/transports/no-op-log-transport/_module-exports.js";
+import { NoOpLogAdapter } from "@/log/impl/adapters/no-op-log-adapter/_module-exports.js";
 
 const LEVELS = ["debug", "verbose", "info", "warn", "error", "fatal"] as const;
 const FAILURE_LEVELS = ["warn", "error", "fatal"] as const;
@@ -13,13 +13,13 @@ const FAILURE_LEVELS = ["warn", "error", "fatal"] as const;
 describe("class: ComposedLog", { tags: ["Derivables", "Implementations", "Log"] }, () => {
     test.each(LEVELS)("Should forward %s to each log", (method) => {
         const first = new Log({
-            transport: new NoOpLogTransport(),
+            adapter: new NoOpLogAdapter(),
             executionContext: new ExecutionContext({
                 adapter: new AlsExecutionContextAdapter(),
             }),
         });
         const second = new Log({
-            transport: new NoOpLogTransport(),
+            adapter: new NoOpLogAdapter(),
             executionContext: new ExecutionContext({
                 adapter: new AlsExecutionContextAdapter(),
             }),
@@ -43,13 +43,13 @@ describe("class: ComposedLog", { tags: ["Derivables", "Implementations", "Log"] 
 
     test.each(FAILURE_LEVELS)("Should forward the failure details of %s to each log", (method) => {
         const first = new Log({
-            transport: new NoOpLogTransport(),
+            adapter: new NoOpLogAdapter(),
             executionContext: new ExecutionContext({
                 adapter: new AlsExecutionContextAdapter(),
             }),
         });
         const second = new Log({
-            transport: new NoOpLogTransport(),
+            adapter: new NoOpLogAdapter(),
             executionContext: new ExecutionContext({
                 adapter: new AlsExecutionContextAdapter(),
             }),
@@ -67,13 +67,13 @@ describe("class: ComposedLog", { tags: ["Derivables", "Implementations", "Log"] 
 
     test("Should forward putMetadata values to each log", () => {
         const first = new Log({
-            transport: new NoOpLogTransport(),
+            adapter: new NoOpLogAdapter(),
             executionContext: new ExecutionContext({
                 adapter: new AlsExecutionContextAdapter(),
             }),
         });
         const second = new Log({
-            transport: new NoOpLogTransport(),
+            adapter: new NoOpLogAdapter(),
             executionContext: new ExecutionContext({
                 adapter: new AlsExecutionContextAdapter(),
             }),
@@ -91,13 +91,13 @@ describe("class: ComposedLog", { tags: ["Derivables", "Implementations", "Log"] 
 
     test("Should forward a putMetadata pair to each log", () => {
         const first = new Log({
-            transport: new NoOpLogTransport(),
+            adapter: new NoOpLogAdapter(),
             executionContext: new ExecutionContext({
                 adapter: new AlsExecutionContextAdapter(),
             }),
         });
         const second = new Log({
-            transport: new NoOpLogTransport(),
+            adapter: new NoOpLogAdapter(),
             executionContext: new ExecutionContext({
                 adapter: new AlsExecutionContextAdapter(),
             }),
@@ -114,7 +114,7 @@ describe("class: ComposedLog", { tags: ["Derivables", "Implementations", "Log"] 
 
     test("Should return the result of the invocation", () => {
         const log = new Log({
-            transport: new NoOpLogTransport(),
+            adapter: new NoOpLogAdapter(),
             executionContext: new ExecutionContext({
                 adapter: new AlsExecutionContextAdapter(),
             }),
@@ -126,13 +126,13 @@ describe("class: ComposedLog", { tags: ["Derivables", "Implementations", "Log"] 
 
     test("Should invoke the invocation once for all logs", () => {
         const first = new Log({
-            transport: new NoOpLogTransport(),
+            adapter: new NoOpLogAdapter(),
             executionContext: new ExecutionContext({
                 adapter: new AlsExecutionContextAdapter(),
             }),
         });
         const second = new Log({
-            transport: new NoOpLogTransport(),
+            adapter: new NoOpLogAdapter(),
             executionContext: new ExecutionContext({
                 adapter: new AlsExecutionContextAdapter(),
             }),
@@ -146,13 +146,13 @@ describe("class: ComposedLog", { tags: ["Derivables", "Implementations", "Log"] 
 
     test("Should apply the run settings to each log", () => {
         const first = new Log({
-            transport: new NoOpLogTransport(),
+            adapter: new NoOpLogAdapter(),
             executionContext: new ExecutionContext({
                 adapter: new AlsExecutionContextAdapter(),
             }),
         });
         const second = new Log({
-            transport: new NoOpLogTransport(),
+            adapter: new NoOpLogAdapter(),
             executionContext: new ExecutionContext({
                 adapter: new AlsExecutionContextAdapter(),
             }),
@@ -177,13 +177,13 @@ describe("class: ComposedLog", { tags: ["Derivables", "Implementations", "Log"] 
         "Should throw=$shouldThrow when $failingLogs of 2 logs fail and throwWhenAllFail=$throwWhenAllFail",
         ({ throwWhenAllFail, failingLogs, shouldThrow }) => {
             const first = new Log({
-                transport: new NoOpLogTransport(),
+                adapter: new NoOpLogAdapter(),
                 executionContext: new ExecutionContext({
                     adapter: new AlsExecutionContextAdapter(),
                 }),
             });
             const second = new Log({
-                transport: new NoOpLogTransport(),
+                adapter: new NoOpLogAdapter(),
                 executionContext: new ExecutionContext({
                     adapter: new AlsExecutionContextAdapter(),
                 }),
@@ -219,13 +219,13 @@ describe("class: ComposedLog", { tags: ["Derivables", "Implementations", "Log"] 
         "Should aggregate the failures of every log when throwWhenAllFail is %s",
         (throwWhenAllFail) => {
             const first = new Log({
-                transport: new NoOpLogTransport(),
+                adapter: new NoOpLogAdapter(),
                 executionContext: new ExecutionContext({
                     adapter: new AlsExecutionContextAdapter(),
                 }),
             });
             const second = new Log({
-                transport: new NoOpLogTransport(),
+                adapter: new NoOpLogAdapter(),
                 executionContext: new ExecutionContext({
                     adapter: new AlsExecutionContextAdapter(),
                 }),
@@ -258,13 +258,13 @@ describe("class: ComposedLog", { tags: ["Derivables", "Implementations", "Log"] 
         "Should unwrap the causes of log failures when throwWhenAllFail is %s",
         (throwWhenAllFail) => {
             const first = new Log({
-                transport: new NoOpLogTransport(),
+                adapter: new NoOpLogAdapter(),
                 executionContext: new ExecutionContext({
                     adapter: new AlsExecutionContextAdapter(),
                 }),
             });
             const second = new Log({
-                transport: new NoOpLogTransport(),
+                adapter: new NoOpLogAdapter(),
                 executionContext: new ExecutionContext({
                     adapter: new AlsExecutionContextAdapter(),
                 }),

@@ -14,21 +14,18 @@ import type { Lazy } from "@/utilities/impl/core/_module-exports.js";
 /**
  * @internal
  */
-export class ProxyLog<TTransports extends string = string> implements ILog {
-    readonly #settings: Pick<Required<ProxyLogResolverSettings<TTransports>>, "get">;
-    readonly #transportName: TTransports | undefined;
+export class ProxyLog<TAdapters extends string = string> implements ILog {
+    readonly #settings: Pick<Required<ProxyLogResolverSettings<TAdapters>>, "get">;
+    readonly #adapterName: TAdapters | undefined;
 
-    constructor(
-        settings: ProxyLogResolverSettings<TTransports>,
-        transportName: TTransports | undefined,
-    ) {
+    constructor(settings: ProxyLogResolverSettings<TAdapters>, adapterName: TAdapters | undefined) {
         this.#settings = settings;
-        this.#transportName = transportName;
+        this.#adapterName = adapterName;
     }
 
     #getLogger(): ILog {
         const logResolver = this.#settings.get();
-        return logResolver.use(this.#transportName);
+        return logResolver.use(this.#adapterName);
     }
 
     debug(messages: Array<unknown>, extraInfo?: LogExtraInfo): void {

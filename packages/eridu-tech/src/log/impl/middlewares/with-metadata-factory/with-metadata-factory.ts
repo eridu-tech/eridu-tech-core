@@ -15,20 +15,20 @@ import type { Invocable } from "@/utilities/impl/core/_module-exports.js";
  * A narrowed form of `ILogResolver`: `use()` only has to return a log that
  * exposes `run`.
  *
- * @typeParam TTransports - Union type of the registered transport names.
+ * @typeParam TAdapters - Union type of the registered adapter names.
  *
  * IMPORT_PATH: `"eridu-tech/log/middlewares"`
  * @group Middlewares
  */
-export type MetadataResolver<TTransports extends string = string> = {
+export type MetadataResolver<TAdapters extends string = string> = {
     /**
-     * Selects the transport whose log scopes the metadata.
+     * Selects the adapter whose log scopes the metadata.
      *
-     * @param transportName - The transport to use. Defaults to the resolver's
-     * default transport.
+     * @param adapterName - The adapter to use. Defaults to the resolver's
+     * default adapter.
      * @returns The resolved log, limited to `run`.
      */
-    use(transportName?: TTransports): Pick<ILog, "run">;
+    use(adapterName?: TAdapters): Pick<ILog, "run">;
 };
 
 /**
@@ -105,22 +105,22 @@ export type WithMetadata = <TParameters extends Array<unknown>, TReturn>(
  * Resolver-facing API returned by {@link withMetadataFactory}.
  *
  * Calling `use()` returns a {@link WithMetadata} bound to the selected
- * transport.
+ * adapter.
  *
- * @typeParam TTransports - Union type of the registered transport names.
+ * @typeParam TAdapters - Union type of the registered adapter names.
  *
  * IMPORT_PATH: `"eridu-tech/log/middlewares"`
  * @group Middlewares
  */
-export type WithMetadataResolver<TTransports extends string = string> = {
+export type WithMetadataResolver<TAdapters extends string = string> = {
     /**
-     * Selects the transport the returned middleware factory uses.
+     * Selects the adapter the returned middleware factory uses.
      *
-     * @param transportName - The transport to use. Defaults to the resolver's
-     * default transport.
-     * @returns A {@link WithMetadata} bound to the selected transport.
+     * @param adapterName - The adapter to use. Defaults to the resolver's
+     * default adapter.
+     * @returns A {@link WithMetadata} bound to the selected adapter.
      */
-    use(transportName?: TTransports): WithMetadata;
+    use(adapterName?: TAdapters): WithMetadata;
 };
 
 /**
@@ -129,10 +129,10 @@ export type WithMetadataResolver<TTransports extends string = string> = {
  * The metadata is attached through the selected log's `run`, so it is
  * visible only to entries logged while the wrapped function runs.
  *
- * Calling the returned function uses the resolver's default transport, while
+ * Calling the returned function uses the resolver's default adapter, while
  * `use()` selects a specific one.
  *
- * @typeParam TTransports - Union type of the registered transport names.
+ * @typeParam TAdapters - Union type of the registered adapter names.
  * @param logResolver - Resolver used to select the log that scopes the
  * metadata.
  *
@@ -141,10 +141,10 @@ export type WithMetadataResolver<TTransports extends string = string> = {
  * IMPORT_PATH: `"eridu-tech/log/middlewares"`
  * @group Middlewares
  */
-export function withMetadataFactory<TTransports extends string = string>(
-    logResolver: MetadataResolver<TTransports>,
-): WithMetadata & WithMetadataResolver<TTransports> {
-    const withMetadataResolver: WithMetadataResolver<TTransports>["use"] = (transportName) => {
+export function withMetadataFactory<TAdapters extends string = string>(
+    logResolver: MetadataResolver<TAdapters>,
+): WithMetadata & WithMetadataResolver<TAdapters> {
+    const withMetadataResolver: WithMetadataResolver<TAdapters>["use"] = (adapterName) => {
         return (settings = {}) => {
             const {
                 getCurrentFilePath = () => fileURLToPath(import.meta.url),
@@ -152,7 +152,7 @@ export function withMetadataFactory<TTransports extends string = string>(
                 className,
             } = settings;
             return async ({ next, name, args }) => {
-                const log = logResolver.use(transportName);
+                const log = logResolver.use(adapterName);
                 return log.run(next, {
                     metadata: {
                         ...callInvocable(metadata, {
@@ -168,7 +168,7 @@ export function withMetadataFactory<TTransports extends string = string>(
         };
     };
 
-    const middleware = withMetadataResolver() as WithMetadata & WithMetadataResolver<TTransports>;
+    const middleware = withMetadataResolver() as WithMetadata & WithMetadataResolver<TAdapters>;
     middleware.use = withMetadataResolver;
     return middleware;
 }

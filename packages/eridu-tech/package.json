@@ -1087,54 +1087,54 @@
                 "default": "./dist/log/contracts/_module-exports.cjs"
             }
         },
-        "./log/console-log-transport": {
+        "./log/console-log-adapter": {
             "import": {
-                "types": "./dist/log/impl/transports/console-log-transport/_module-exports.d.ts",
-                "default": "./dist/log/impl/transports/console-log-transport/_module-exports.js"
+                "types": "./dist/log/impl/adapters/console-log-adapter/_module-exports.d.ts",
+                "default": "./dist/log/impl/adapters/console-log-adapter/_module-exports.js"
             },
             "require": {
-                "types": "./dist/log/impl/transports/console-log-transport/_module-exports.d.cts",
-                "default": "./dist/log/impl/transports/console-log-transport/_module-exports.cjs"
+                "types": "./dist/log/impl/adapters/console-log-adapter/_module-exports.d.cts",
+                "default": "./dist/log/impl/adapters/console-log-adapter/_module-exports.cjs"
             }
         },
-        "./log/loglayer-log-transport": {
+        "./log/loglayer-log-adapter": {
             "import": {
-                "types": "./dist/log/impl/transports/loglayer-log-transport/_module-exports.d.ts",
-                "default": "./dist/log/impl/transports/loglayer-log-transport/_module-exports.js"
+                "types": "./dist/log/impl/adapters/loglayer-log-adapter/_module-exports.d.ts",
+                "default": "./dist/log/impl/adapters/loglayer-log-adapter/_module-exports.js"
             },
             "require": {
-                "types": "./dist/log/impl/transports/loglayer-log-transport/_module-exports.d.cts",
-                "default": "./dist/log/impl/transports/loglayer-log-transport/_module-exports.cjs"
+                "types": "./dist/log/impl/adapters/loglayer-log-adapter/_module-exports.d.cts",
+                "default": "./dist/log/impl/adapters/loglayer-log-adapter/_module-exports.cjs"
             }
         },
-        "./log/memory-log-transport": {
+        "./log/memory-log-adapter": {
             "import": {
-                "types": "./dist/log/impl/transports/memory-log-transport/_module-exports.d.ts",
-                "default": "./dist/log/impl/transports/memory-log-transport/_module-exports.js"
+                "types": "./dist/log/impl/adapters/memory-log-adapter/_module-exports.d.ts",
+                "default": "./dist/log/impl/adapters/memory-log-adapter/_module-exports.js"
             },
             "require": {
-                "types": "./dist/log/impl/transports/memory-log-transport/_module-exports.d.cts",
-                "default": "./dist/log/impl/transports/memory-log-transport/_module-exports.cjs"
+                "types": "./dist/log/impl/adapters/memory-log-adapter/_module-exports.d.cts",
+                "default": "./dist/log/impl/adapters/memory-log-adapter/_module-exports.cjs"
             }
         },
-        "./log/no-op-log-transport": {
+        "./log/no-op-log-adapter": {
             "import": {
-                "types": "./dist/log/impl/transports/no-op-log-transport/_module-exports.d.ts",
-                "default": "./dist/log/impl/transports/no-op-log-transport/_module-exports.js"
+                "types": "./dist/log/impl/adapters/no-op-log-adapter/_module-exports.d.ts",
+                "default": "./dist/log/impl/adapters/no-op-log-adapter/_module-exports.js"
             },
             "require": {
-                "types": "./dist/log/impl/transports/no-op-log-transport/_module-exports.d.cts",
-                "default": "./dist/log/impl/transports/no-op-log-transport/_module-exports.cjs"
+                "types": "./dist/log/impl/adapters/no-op-log-adapter/_module-exports.d.cts",
+                "default": "./dist/log/impl/adapters/no-op-log-adapter/_module-exports.cjs"
             }
         },
-        "./log/otel-log-transport": {
+        "./log/otel-log-adapter": {
             "import": {
-                "types": "./dist/log/impl/transports/otel-log-transport/_module-exports.d.ts",
-                "default": "./dist/log/impl/transports/otel-log-transport/_module-exports.js"
+                "types": "./dist/log/impl/adapters/otel-log-adapter/_module-exports.d.ts",
+                "default": "./dist/log/impl/adapters/otel-log-adapter/_module-exports.js"
             },
             "require": {
-                "types": "./dist/log/impl/transports/otel-log-transport/_module-exports.d.cts",
-                "default": "./dist/log/impl/transports/otel-log-transport/_module-exports.cjs"
+                "types": "./dist/log/impl/adapters/otel-log-adapter/_module-exports.d.cts",
+                "default": "./dist/log/impl/adapters/otel-log-adapter/_module-exports.cjs"
             }
         },
         "./middleware": {

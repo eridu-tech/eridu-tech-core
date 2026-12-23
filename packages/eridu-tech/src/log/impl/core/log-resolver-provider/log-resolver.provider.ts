@@ -6,40 +6,40 @@ import { LogResolver } from "@/log/impl/core/log-resolver/_module.js";
 
 import type { DiToken, EnhancerSetting, ProviderFactory } from "@/di/contracts/_module-exports.js";
 import type { IExecutionContext } from "@/execution-context/contracts/_module-exports.js";
-import type { ILogTransport } from "@/log/contracts/_module-exports.js";
+import type { ILogAdapter } from "@/log/contracts/_module-exports.js";
 import type { LogResolverSettings } from "@/log/impl/core/log-resolver/_module.js";
 
 /**
- * Named registry of log transport tokens.
+ * Named registry of log adapter tokens.
  *
- * @typeParam TTransports - The transport aliases.
+ * @typeParam TAdapters - The adapter aliases.
  *
  * IMPORT_PATH: `"eridu-tech/log"`
  * @group Derivables
  */
-export type LogTransportTokens<TTransports extends string = string> = Partial<
-    Record<TTransports, DiToken<ILogTransport>>
+export type LogAdapterTokens<TAdapters extends string = string> = Partial<
+    Record<TAdapters, DiToken<ILogAdapter>>
 >;
 
 /**
  * Settings for {@link logResolverProvider}.
  *
- * The execution context and every transport are DI tokens resolved from the
+ * The execution context and every adapter are DI tokens resolved from the
  * container.
  *
- * @typeParam TTransports - The transport aliases.
+ * @typeParam TAdapters - The adapter aliases.
  *
  * IMPORT_PATH: `"eridu-tech/log"`
  * @group Derivables
  */
-export type LogResolverProviderSettings<TTransports extends string = string> = EnhancerSetting<
-    LogResolver<TTransports>
+export type LogResolverProviderSettings<TAdapters extends string = string> = EnhancerSetting<
+    LogResolver<TAdapters>
 > &
-    Omit<LogResolverSettings<TTransports>, "transports" | "executionContext"> & {
+    Omit<LogResolverSettings<TAdapters>, "adapters" | "executionContext"> & {
         /**
-         * Named registry of log transport tokens.
+         * Named registry of log adapter tokens.
          */
-        transports: LogTransportTokens<TTransports>;
+        adapters: LogAdapterTokens<TAdapters>;
 
         /**
          * The token of the execution context used by every log.
@@ -50,13 +50,13 @@ export type LogResolverProviderSettings<TTransports extends string = string> = E
 /**
  * The tokens exposed by {@link logResolverProvider}.
  *
- * @typeParam TTransports - The transport aliases.
+ * @typeParam TAdapters - The adapter aliases.
  *
  * IMPORT_PATH: `"eridu-tech/log"`
  * @group Derivables
  */
-export type LogResolverExports<TTransports extends string = string> = {
-    logResolver: LogResolver<TTransports>;
+export type LogResolverExports<TAdapters extends string = string> = {
+    logResolver: LogResolver<TAdapters>;
 };
 
 /**
@@ -65,17 +65,17 @@ export type LogResolverExports<TTransports extends string = string> = {
  * The resolver is initialized automatically after the container is
  * initialized.
  *
- * @typeParam TTransports - The transport aliases.
+ * @typeParam TAdapters - The adapter aliases.
  * @param settings - The provider settings.
  * @returns A provider factory exposing the `logResolver` token.
  *
  * IMPORT_PATH: `"eridu-tech/log"`
  * @group Derivables
  */
-export function logResolverProvider<TTransports extends string = string>(
-    settings: LogResolverProviderSettings<TTransports>,
-): ProviderFactory<LogResolverExports<TTransports>> {
-    const { transports, executionContext, enhance, ...rest } = settings;
+export function logResolverProvider<TAdapters extends string = string>(
+    settings: LogResolverProviderSettings<TAdapters>,
+): ProviderFactory<LogResolverExports<TAdapters>> {
+    const { adapters, executionContext, enhance, ...rest } = settings;
     return (container) => {
         return {
             logResolver: container.registerFactory({
@@ -83,14 +83,13 @@ export function logResolverProvider<TTransports extends string = string>(
                 enhance,
                 deps: {
                     executionContext,
-                    ...transports,
+                    ...adapters,
                 },
                 factory: (deps) => {
-                    const { executionContext: executionContextService, ...transportServices } =
-                        deps;
-                    return new LogResolver<TTransports>({
+                    const { executionContext: executionContextService, ...adapterServices } = deps;
+                    return new LogResolver<TAdapters>({
                         ...rest,
-                        transports: transportServices,
+                        adapters: adapterServices,
                         executionContext: executionContextService,
                     });
                 },

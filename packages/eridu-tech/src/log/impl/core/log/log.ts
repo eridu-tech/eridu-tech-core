@@ -18,7 +18,7 @@ import type {
     AllLogLevels,
     FailureLogExtraInfo,
     ILog,
-    ILogTransport,
+    ILogAdapter,
     LogData,
     LogExtraInfo,
     LogMetadata,
@@ -27,10 +27,10 @@ import type {
 import type { Lazy } from "@/utilities/impl/core/_module-exports.js";
 
 /**
- * Settings shared by {@link Log} instances, without the transport.
+ * Settings shared by {@link Log} instances, without the adapter.
  *
  * IMPORT_PATH: `"eridu-tech/log"`
- * @group Transports
+ * @group Adapters
  */
 export type LogSettingsBase = {
     /**
@@ -44,14 +44,14 @@ export type LogSettingsBase = {
  * Settings for {@link Log}.
  *
  * IMPORT_PATH: `"eridu-tech/log"`
- * @group Transports
+ * @group Adapters
  */
 export type LogSettings = LogSettingsBase & {
     /**
-     * One transport or an iterable of transports. Multiple transports are
+     * One adapter or an iterable of adapters. Multiple adapters are
      * merged, and every entry is forwarded to each of them in order.
      */
-    transport: ILogTransport;
+    adapter: ILogAdapter;
 
     spansToken?: ContextToken<Array<Frame>>;
 
@@ -72,9 +72,9 @@ type Frame = {
 };
 
 /**
- * Backend-agnostic log that forwards entries to its transports.
+ * Backend-agnostic log that forwards entries to its adapters.
  *
- * The configured transports are merged, so every entry reaches each of them in
+ * The configured adapters are merged, so every entry reaches each of them in
  * order.
  *
  * `span`, `scopedMetadata`, and `putMetadata` read and write through the
@@ -82,10 +82,10 @@ type Frame = {
  * entries logged afterwards do not.
  *
  * IMPORT_PATH: `"eridu-tech/log"`
- * @group Transports
+ * @group Adapters
  */
 export class Log implements ILog {
-    readonly #transport: ILogTransport;
+    readonly #adapter: ILogAdapter;
     readonly #executionContext: IExecutionContext;
     readonly #spansToken: ContextToken<Array<Frame>>;
     readonly #metadataToken: ContextToken<LogMetadata>;
@@ -93,17 +93,17 @@ export class Log implements ILog {
 
     constructor(settings: LogSettings) {
         const {
-            transport,
+            adapter,
             executionContext,
-            spansToken = contextToken(`Log.${getConstructorName(transport)}.spans`),
-            metadataToken = contextToken(`Log.${getConstructorName(transport)}.metadata`),
-            groupNameToken = contextToken(`Log.${getConstructorName(transport)}.groupName`),
+            spansToken = contextToken(`Log.${getConstructorName(adapter)}.spans`),
+            metadataToken = contextToken(`Log.${getConstructorName(adapter)}.metadata`),
+            groupNameToken = contextToken(`Log.${getConstructorName(adapter)}.groupName`),
         } = settings;
 
         this.#spansToken = spansToken;
         this.#metadataToken = metadataToken;
         this.#groupNameToken = groupNameToken;
-        this.#transport = transport;
+        this.#adapter = adapter;
         this.#executionContext = executionContext;
     }
 
@@ -144,7 +144,7 @@ export class Log implements ILog {
                 ...scopedMetadata,
                 ...metadata,
             };
-            this.#transport.log({
+            this.#adapter.log({
                 level,
                 loggedAt: Log.#getCurrentDateAsUnixTimestampInMs(),
                 messages,

@@ -10,20 +10,20 @@ import type { MiddlewareFn } from "@/middleware/contracts/_module-exports.js";
  * A narrowed form of `ILogResolver`: `use()` only has to return a log that
  * exposes `verbose`, `error`, and `fatal`.
  *
- * @typeParam TTransports - Union type of the registered transport names.
+ * @typeParam TAdapters - Union type of the registered adapter names.
  *
  * IMPORT_PATH: `"eridu-tech/log/middlewares"`
  * @group Middlewares
  */
-export type SyncLoggingResolver<TTransports extends string = string> = {
+export type SyncLoggingResolver<TAdapters extends string = string> = {
     /**
-     * Selects the transport whose log writes the entries.
+     * Selects the adapter whose log writes the entries.
      *
-     * @param transportName - The transport to use. Defaults to the resolver's
-     * default transport.
+     * @param adapterName - The adapter to use. Defaults to the resolver's
+     * default adapter.
      * @returns The resolved log, limited to `verbose`, `error`, and `fatal`.
      */
-    use(transportName?: TTransports): Pick<ILog, "verbose" | "error" | "fatal">;
+    use(adapterName?: TAdapters): Pick<ILog, "verbose" | "error" | "fatal">;
 };
 
 /**
@@ -67,22 +67,22 @@ export type WithSyncLogging = <TParameters extends Array<unknown>, TReturn>(
  * Resolver-facing API returned by {@link withSyncLoggingFactory}.
  *
  * Calling `use()` returns a {@link WithSyncLogging} bound to the selected
- * transport.
+ * adapter.
  *
- * @typeParam TTransports - Union type of the registered transport names.
+ * @typeParam TAdapters - Union type of the registered adapter names.
  *
  * IMPORT_PATH: `"eridu-tech/log/middlewares"`
  * @group Middlewares
  */
-export type WithSyncLoggingResolver<TTransports extends string = string> = {
+export type WithSyncLoggingResolver<TAdapters extends string = string> = {
     /**
-     * Selects the transport the returned middleware factory uses.
+     * Selects the adapter the returned middleware factory uses.
      *
-     * @param transportName - The transport to use. Defaults to the resolver's
-     * default transport.
-     * @returns A {@link WithSyncLogging} bound to the selected transport.
+     * @param adapterName - The adapter to use. Defaults to the resolver's
+     * default adapter.
+     * @returns A {@link WithSyncLogging} bound to the selected adapter.
      */
-    use(transportName?: TTransports): WithSyncLogging;
+    use(adapterName?: TAdapters): WithSyncLogging;
 };
 
 /**
@@ -92,10 +92,10 @@ export type WithSyncLoggingResolver<TTransports extends string = string> = {
  * every call. Failures are logged as `error:`, or `fatal:` when
  * `useFatalLevel` is enabled, and then rethrown untouched.
  *
- * Calling the returned function uses the resolver's default transport, while
+ * Calling the returned function uses the resolver's default adapter, while
  * `use()` selects a specific one.
  *
- * @typeParam TTransports - Union type of the registered transport names.
+ * @typeParam TAdapters - Union type of the registered adapter names.
  * @param logResolver - Resolver used to select the log that writes the
  * entries.
  *
@@ -105,17 +105,15 @@ export type WithSyncLoggingResolver<TTransports extends string = string> = {
  * IMPORT_PATH: `"eridu-tech/log/middlewares"`
  * @group Middlewares
  */
-export function withSyncLoggingFactory<TTransports extends string = string>(
-    logResolver: SyncLoggingResolver<TTransports>,
-): WithSyncLogging & WithSyncLoggingResolver<TTransports> {
-    const withSyncLoggingResolver: WithSyncLoggingResolver<TTransports>["use"] = (
-        transportName,
-    ) => {
+export function withSyncLoggingFactory<TAdapters extends string = string>(
+    logResolver: SyncLoggingResolver<TAdapters>,
+): WithSyncLogging & WithSyncLoggingResolver<TAdapters> {
+    const withSyncLoggingResolver: WithSyncLoggingResolver<TAdapters>["use"] = (adapterName) => {
         return (settings = {}) => {
             const { useFatalLevel = false, className } = settings;
 
             return ({ next, args, name }) => {
-                const log = logResolver.use(transportName);
+                const log = logResolver.use(adapterName);
                 try {
                     if (className !== undefined) {
                         log.verbose(["class:", className]);
@@ -138,7 +136,7 @@ export function withSyncLoggingFactory<TTransports extends string = string>(
     };
 
     const middleware = withSyncLoggingResolver() as WithSyncLogging &
-        WithSyncLoggingResolver<TTransports>;
+        WithSyncLoggingResolver<TAdapters>;
     middleware.use = withSyncLoggingResolver;
     return middleware;
 }

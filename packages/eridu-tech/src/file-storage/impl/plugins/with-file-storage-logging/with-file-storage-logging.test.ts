@@ -5,7 +5,7 @@ import { ExecutionContext } from "@/execution-context/impl/core/_module-exports.
 import { NoOpFileStorageAdapter } from "@/file-storage/impl/adapters/no-op-file-storage-adapter/_module-exports.js";
 import { withFileStorageLogging } from "@/file-storage/impl/plugins/with-file-storage-logging/with-file-storage-logging.js";
 import { Log } from "@/log/impl/core/_module-exports.js";
-import { NoOpLogTransport } from "@/log/impl/transports/no-op-log-transport/_module-exports.js";
+import { NoOpLogAdapter } from "@/log/impl/adapters/no-op-log-adapter/_module-exports.js";
 import { withPlugin } from "@/middleware/impl/core/with-plugin-factory/_module.js";
 import {
     createFileAdapterContent,
@@ -35,9 +35,9 @@ describe(
                 const executionContext = new ExecutionContext({
                     adapter: new AlsExecutionContextAdapter(),
                 });
-                const transport = new NoOpLogTransport();
-                const logSpy = vi.spyOn(transport, "log");
-                const log = new Log({ transport, executionContext });
+                const logAdapter = new NoOpLogAdapter();
+                const logSpy = vi.spyOn(logAdapter, "log");
+                const log = new Log({ adapter: logAdapter, executionContext });
                 const enhanced = withPlugin(adapter, withFileStorageLogging(log));
 
                 await enhanced.exists("myKey");
@@ -57,9 +57,9 @@ describe(
                 const executionContext = new ExecutionContext({
                     adapter: new AlsExecutionContextAdapter(),
                 });
-                const transport = new NoOpLogTransport();
-                const logSpy = vi.spyOn(transport, "log");
-                const log = new Log({ transport, executionContext });
+                const logAdapter = new NoOpLogAdapter();
+                const logSpy = vi.spyOn(logAdapter, "log");
+                const log = new Log({ adapter: logAdapter, executionContext });
                 const enhanced = withPlugin(adapter, withFileStorageLogging(log));
 
                 await enhanced.put("myKey", createFileAdapterContent(new Uint8Array([1, 2, 3])));
@@ -83,11 +83,11 @@ describe(
                 const executionContext = new ExecutionContext({
                     adapter: new AlsExecutionContextAdapter(),
                 });
-                const transport = new NoOpLogTransport();
-                const logSpy = vi.spyOn(transport, "log");
+                const logAdapter = new NoOpLogAdapter();
+                const logSpy = vi.spyOn(logAdapter, "log");
                 const error = new Error("exists failed");
                 vi.spyOn(adapter, "exists").mockRejectedValueOnce(error);
-                const log = new Log({ transport, executionContext });
+                const log = new Log({ adapter: logAdapter, executionContext });
                 const enhanced = withPlugin(adapter, withFileStorageLogging(log));
 
                 await expect(enhanced.exists("myKey")).rejects.toThrow(error);
@@ -104,7 +104,7 @@ describe(
             test("Should log a debug entry when the call succeeds", async () => {
                 const adapter = new NoOpFileStorageAdapter();
                 const log = new Log({
-                    transport: new NoOpLogTransport(),
+                    adapter: new NoOpLogAdapter(),
                     executionContext: new ExecutionContext({
                         adapter: new AlsExecutionContextAdapter(),
                     }),
@@ -128,7 +128,7 @@ describe(
             test("Should log an error entry and rethrow when the call fails", async () => {
                 const adapter = new NoOpFileStorageAdapter();
                 const log = new Log({
-                    transport: new NoOpLogTransport(),
+                    adapter: new NoOpLogAdapter(),
                     executionContext: new ExecutionContext({
                         adapter: new AlsExecutionContextAdapter(),
                     }),
@@ -152,7 +152,7 @@ describe(
             test("Should log a debug entry when the call succeeds", async () => {
                 const adapter = new NoOpFileStorageAdapter();
                 const log = new Log({
-                    transport: new NoOpLogTransport(),
+                    adapter: new NoOpLogAdapter(),
                     executionContext: new ExecutionContext({
                         adapter: new AlsExecutionContextAdapter(),
                     }),
@@ -175,7 +175,7 @@ describe(
             test("Should log an error entry and rethrow when the call fails", async () => {
                 const adapter = new NoOpFileStorageAdapter();
                 const log = new Log({
-                    transport: new NoOpLogTransport(),
+                    adapter: new NoOpLogAdapter(),
                     executionContext: new ExecutionContext({
                         adapter: new AlsExecutionContextAdapter(),
                     }),
@@ -197,7 +197,7 @@ describe(
             test("Should log a debug entry without the returned bytes", async () => {
                 const adapter = new NoOpFileStorageAdapter();
                 const log = new Log({
-                    transport: new NoOpLogTransport(),
+                    adapter: new NoOpLogAdapter(),
                     executionContext: new ExecutionContext({
                         adapter: new AlsExecutionContextAdapter(),
                     }),
@@ -219,7 +219,7 @@ describe(
             test("Should log an error entry and rethrow when the call fails", async () => {
                 const adapter = new NoOpFileStorageAdapter();
                 const log = new Log({
-                    transport: new NoOpLogTransport(),
+                    adapter: new NoOpLogAdapter(),
                     executionContext: new ExecutionContext({
                         adapter: new AlsExecutionContextAdapter(),
                     }),
@@ -241,7 +241,7 @@ describe(
             test("Should log a debug entry with the returned metadata", async () => {
                 const adapter = new NoOpFileStorageAdapter();
                 const log = new Log({
-                    transport: new NoOpLogTransport(),
+                    adapter: new NoOpLogAdapter(),
                     executionContext: new ExecutionContext({
                         adapter: new AlsExecutionContextAdapter(),
                     }),
@@ -264,7 +264,7 @@ describe(
             test("Should log an error entry and rethrow when the call fails", async () => {
                 const adapter = new NoOpFileStorageAdapter();
                 const log = new Log({
-                    transport: new NoOpLogTransport(),
+                    adapter: new NoOpLogAdapter(),
                     executionContext: new ExecutionContext({
                         adapter: new AlsExecutionContextAdapter(),
                     }),
@@ -286,7 +286,7 @@ describe(
             test("Should log a debug entry without the returned stream", async () => {
                 const adapter = new NoOpFileStorageAdapter();
                 const log = new Log({
-                    transport: new NoOpLogTransport(),
+                    adapter: new NoOpLogAdapter(),
                     executionContext: new ExecutionContext({
                         adapter: new AlsExecutionContextAdapter(),
                     }),
@@ -308,7 +308,7 @@ describe(
             test("Should log an error entry and rethrow when the call fails", async () => {
                 const adapter = new NoOpFileStorageAdapter();
                 const log = new Log({
-                    transport: new NoOpLogTransport(),
+                    adapter: new NoOpLogAdapter(),
                     executionContext: new ExecutionContext({
                         adapter: new AlsExecutionContextAdapter(),
                     }),
@@ -330,7 +330,7 @@ describe(
             test("Should log a debug entry when the call succeeds", async () => {
                 const adapter = new NoOpFileStorageAdapter();
                 const log = new Log({
-                    transport: new NoOpLogTransport(),
+                    adapter: new NoOpLogAdapter(),
                     executionContext: new ExecutionContext({
                         adapter: new AlsExecutionContextAdapter(),
                     }),
@@ -354,7 +354,7 @@ describe(
             test("Should log an error entry and rethrow when the call fails", async () => {
                 const adapter = new NoOpFileStorageAdapter();
                 const log = new Log({
-                    transport: new NoOpLogTransport(),
+                    adapter: new NoOpLogAdapter(),
                     executionContext: new ExecutionContext({
                         adapter: new AlsExecutionContextAdapter(),
                     }),
@@ -378,7 +378,7 @@ describe(
             test("Should log a debug entry without the data payload", async () => {
                 const adapter = new NoOpFileStorageAdapter();
                 const log = new Log({
-                    transport: new NoOpLogTransport(),
+                    adapter: new NoOpLogAdapter(),
                     executionContext: new ExecutionContext({
                         adapter: new AlsExecutionContextAdapter(),
                     }),
@@ -404,7 +404,7 @@ describe(
             test("Should log an error entry and rethrow when the call fails", async () => {
                 const adapter = new NoOpFileStorageAdapter();
                 const log = new Log({
-                    transport: new NoOpLogTransport(),
+                    adapter: new NoOpLogAdapter(),
                     executionContext: new ExecutionContext({
                         adapter: new AlsExecutionContextAdapter(),
                     }),
@@ -430,7 +430,7 @@ describe(
             test("Should log a debug entry without the data payload", async () => {
                 const adapter = new NoOpFileStorageAdapter();
                 const log = new Log({
-                    transport: new NoOpLogTransport(),
+                    adapter: new NoOpLogAdapter(),
                     executionContext: new ExecutionContext({
                         adapter: new AlsExecutionContextAdapter(),
                     }),
@@ -459,7 +459,7 @@ describe(
             test("Should log an error entry and rethrow when the call fails", async () => {
                 const adapter = new NoOpFileStorageAdapter();
                 const log = new Log({
-                    transport: new NoOpLogTransport(),
+                    adapter: new NoOpLogAdapter(),
                     executionContext: new ExecutionContext({
                         adapter: new AlsExecutionContextAdapter(),
                     }),
@@ -483,7 +483,7 @@ describe(
             test("Should log a debug entry when the call succeeds", async () => {
                 const adapter = new NoOpFileStorageAdapter();
                 const log = new Log({
-                    transport: new NoOpLogTransport(),
+                    adapter: new NoOpLogAdapter(),
                     executionContext: new ExecutionContext({
                         adapter: new AlsExecutionContextAdapter(),
                     }),
@@ -505,7 +505,7 @@ describe(
             test("Should log an error entry and rethrow when the call fails", async () => {
                 const adapter = new NoOpFileStorageAdapter();
                 const log = new Log({
-                    transport: new NoOpLogTransport(),
+                    adapter: new NoOpLogAdapter(),
                     executionContext: new ExecutionContext({
                         adapter: new AlsExecutionContextAdapter(),
                     }),
@@ -529,7 +529,7 @@ describe(
             test("Should log a debug entry when the call succeeds", async () => {
                 const adapter = new NoOpFileStorageAdapter();
                 const log = new Log({
-                    transport: new NoOpLogTransport(),
+                    adapter: new NoOpLogAdapter(),
                     executionContext: new ExecutionContext({
                         adapter: new AlsExecutionContextAdapter(),
                     }),
@@ -551,7 +551,7 @@ describe(
             test("Should log an error entry and rethrow when the call fails", async () => {
                 const adapter = new NoOpFileStorageAdapter();
                 const log = new Log({
-                    transport: new NoOpLogTransport(),
+                    adapter: new NoOpLogAdapter(),
                     executionContext: new ExecutionContext({
                         adapter: new AlsExecutionContextAdapter(),
                     }),

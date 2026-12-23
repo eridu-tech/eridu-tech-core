@@ -67,7 +67,7 @@ export type RunLogSettings = LogExtraInfo & {
  * (`span`) and attaching metadata (`scopedMetadata`, `putMetadata`). Every
  * level takes the values to log plus optional {@link LogExtraInfo} for
  * per-entry grouping and metadata; failure levels also accept error details.
- * The contract is backend agnostic: `ILogTransport` describes how entries
+ * The contract is backend agnostic: `ILogAdapter` describes how entries
  * are forwarded to an actual logging system.
  *
  * IMPORT_PATH: `"eridu-tech/log/contracts"`

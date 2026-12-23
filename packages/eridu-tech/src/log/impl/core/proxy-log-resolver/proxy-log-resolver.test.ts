@@ -7,10 +7,10 @@ import { ExecutionContext } from "@/execution-context/impl/core/execution-contex
 import { LOG_LEVEL } from "@/log/contracts/_module-exports.js";
 import { LogResolver } from "@/log/impl/core/log-resolver/log-resolver.js";
 import { ProxyLogResolver } from "@/log/impl/core/proxy-log-resolver/proxy-log-resolver.js";
-import { NoOpLogTransport } from "@/log/impl/transports/no-op-log-transport/_module-exports.js";
+import { NoOpLogAdapter } from "@/log/impl/adapters/no-op-log-adapter/_module-exports.js";
 import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
 
-type Transports = "transport1" | "transport2";
+type Adapters = "adapter1" | "adapter2";
 
 describe("class: ProxyLogResolver", { tags: ["Derivables", "Implementations", "Log"] }, () => {
     afterEach(() => {
@@ -19,16 +19,16 @@ describe("class: ProxyLogResolver", { tags: ["Derivables", "Implementations", "L
     });
 
     let executionContext: ExecutionContext;
-    let transport1: NoOpLogTransport;
-    let transport2: NoOpLogTransport;
-    let proxyLogResolver: ProxyLogResolver<Transports>;
+    let adapter1: NoOpLogAdapter;
+    let adapter2: NoOpLogAdapter;
+    let proxyLogResolver: ProxyLogResolver<Adapters>;
 
     beforeEach(async () => {
         executionContext = new ExecutionContext({
             adapter: new AlsExecutionContextAdapter(),
         });
-        transport1 = new NoOpLogTransport();
-        transport2 = new NoOpLogTransport();
+        adapter1 = new NoOpLogAdapter();
+        adapter2 = new NoOpLogAdapter();
 
         const container = new Container({
             adapter: new EagerContainerAdapter(),
@@ -36,12 +36,12 @@ describe("class: ProxyLogResolver", { tags: ["Derivables", "Implementations", "L
         const token = container.registerFactory({
             label: "logResolver",
             factory: () => {
-                return new LogResolver<Transports>({
-                    transports: {
-                        transport1,
-                        transport2,
+                return new LogResolver<Adapters>({
+                    adapters: {
+                        adapter1,
+                        adapter2,
                     },
-                    defaultTransport: "transport1",
+                    defaultAdapter: "adapter1",
                     executionContext,
                 });
             },
@@ -50,7 +50,7 @@ describe("class: ProxyLogResolver", { tags: ["Derivables", "Implementations", "L
             },
             deps: {},
         });
-        proxyLogResolver = new ProxyLogResolver<Transports>({
+        proxyLogResolver = new ProxyLogResolver<Adapters>({
             get: () => {
                 return container.resolveOrFail(token);
             },
@@ -59,8 +59,8 @@ describe("class: ProxyLogResolver", { tags: ["Derivables", "Implementations", "L
         await container.init();
     });
 
-    test("Should delegate every level method to the default transport:", () => {
-        const logSpy = vi.spyOn(transport1, "log");
+    test("Should delegate every level method to the default adapter:", () => {
+        const logSpy = vi.spyOn(adapter1, "log");
 
         proxyLogResolver.debug(["a"]);
         proxyLogResolver.verbose(["b"]);
@@ -82,11 +82,11 @@ describe("class: ProxyLogResolver", { tags: ["Derivables", "Implementations", "L
         ]);
     });
 
-    test("Should use the selected transport:", () => {
-        const log1 = vi.spyOn(transport1, "log");
-        const log2 = vi.spyOn(transport2, "log");
+    test("Should use the selected adapter:", () => {
+        const log1 = vi.spyOn(adapter1, "log");
+        const log2 = vi.spyOn(adapter2, "log");
 
-        proxyLogResolver.use("transport2").info(["hello"]);
+        proxyLogResolver.use("adapter2").info(["hello"]);
 
         expect(log2).toHaveBeenCalledExactlyOnceWith(
             expect.objectContaining({ messages: ["hello"] }),
@@ -99,7 +99,7 @@ describe("class: ProxyLogResolver", { tags: ["Derivables", "Implementations", "L
     });
 
     test("Should attach the span of the run scope:", () => {
-        const logSpy = vi.spyOn(transport1, "log");
+        const logSpy = vi.spyOn(adapter1, "log");
 
         proxyLogResolver.run(
             () => {
@@ -117,7 +117,7 @@ describe("class: ProxyLogResolver", { tags: ["Derivables", "Implementations", "L
     });
 
     test("Should attach the metadata of the run scope:", () => {
-        const logSpy = vi.spyOn(transport1, "log");
+        const logSpy = vi.spyOn(adapter1, "log");
 
         proxyLogResolver.run(
             () => {
@@ -135,7 +135,7 @@ describe("class: ProxyLogResolver", { tags: ["Derivables", "Implementations", "L
     });
 
     test("Should attach the group of the run scope:", () => {
-        const logSpy = vi.spyOn(transport1, "log");
+        const logSpy = vi.spyOn(adapter1, "log");
 
         proxyLogResolver.run(
             () => {
@@ -153,7 +153,7 @@ describe("class: ProxyLogResolver", { tags: ["Derivables", "Implementations", "L
     });
 
     test("Should not attach the span to entries logged after the run returns:", () => {
-        const logSpy = vi.spyOn(transport1, "log");
+        const logSpy = vi.spyOn(adapter1, "log");
 
         proxyLogResolver.run(() => {}, { span: "db" });
         proxyLogResolver.info(["after"]);
@@ -167,7 +167,7 @@ describe("class: ProxyLogResolver", { tags: ["Derivables", "Implementations", "L
     });
 
     test("Should forward the extra info of the entry:", () => {
-        const logSpy = vi.spyOn(transport1, "log");
+        const logSpy = vi.spyOn(adapter1, "log");
 
         proxyLogResolver.info(["inside"], {
             group: "auth",
@@ -184,7 +184,7 @@ describe("class: ProxyLogResolver", { tags: ["Derivables", "Implementations", "L
     });
 
     test("Should forward the error details of a failure level:", () => {
-        const logSpy = vi.spyOn(transport1, "log");
+        const logSpy = vi.spyOn(adapter1, "log");
         const error = new Error("timeout");
 
         proxyLogResolver.error(["failed"], { error });
@@ -198,7 +198,7 @@ describe("class: ProxyLogResolver", { tags: ["Derivables", "Implementations", "L
     });
 
     test("Should delegate putMetadata with both forms:", () => {
-        const logSpy = vi.spyOn(transport1, "log");
+        const logSpy = vi.spyOn(adapter1, "log");
 
         executionContext.run(() => {
             proxyLogResolver.putMetadata({ requestId: "r1" });

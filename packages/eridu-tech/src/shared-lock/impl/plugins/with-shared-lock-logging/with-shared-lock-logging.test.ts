@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, test, vi } from "vite-plus/test";
 import { AlsExecutionContextAdapter } from "@/execution-context/impl/adapters/als-execution-context-adapter/_module-exports.js";
 import { ExecutionContext } from "@/execution-context/impl/core/_module-exports.js";
 import { Log } from "@/log/impl/core/_module-exports.js";
-import { NoOpLogTransport } from "@/log/impl/transports/no-op-log-transport/_module-exports.js";
+import { NoOpLogAdapter } from "@/log/impl/adapters/no-op-log-adapter/_module-exports.js";
 import { withPlugin } from "@/middleware/impl/core/with-plugin-factory/_module.js";
 import { NoOpSharedLockAdapter } from "@/shared-lock/impl/adapters/no-op-shared-lock-adapter/_module-exports.js";
 import { withSharedLockLogging } from "@/shared-lock/impl/plugins/with-shared-lock-logging/with-shared-lock-logging.js";
@@ -27,9 +27,9 @@ describe(
                 const executionContext = new ExecutionContext({
                     adapter: new AlsExecutionContextAdapter(),
                 });
-                const transport = new NoOpLogTransport();
-                const logSpy = vi.spyOn(transport, "log");
-                const log = new Log({ transport, executionContext });
+                const logAdapter = new NoOpLogAdapter();
+                const logSpy = vi.spyOn(logAdapter, "log");
+                const log = new Log({ adapter: logAdapter, executionContext });
                 const enhanced = withPlugin(adapter, withSharedLockLogging(log));
 
                 await enhanced.releaseWriter("myKey", "lockId");
@@ -51,11 +51,11 @@ describe(
                 const executionContext = new ExecutionContext({
                     adapter: new AlsExecutionContextAdapter(),
                 });
-                const transport = new NoOpLogTransport();
-                const logSpy = vi.spyOn(transport, "log");
+                const logAdapter = new NoOpLogAdapter();
+                const logSpy = vi.spyOn(logAdapter, "log");
                 const error = new Error("releaseWriter failed");
                 vi.spyOn(adapter, "releaseWriter").mockRejectedValueOnce(error);
-                const log = new Log({ transport, executionContext });
+                const log = new Log({ adapter: logAdapter, executionContext });
                 const enhanced = withPlugin(adapter, withSharedLockLogging(log));
 
                 await expect(enhanced.releaseWriter("myKey", "lockId")).rejects.toThrow(error);
@@ -72,7 +72,7 @@ describe(
             test("Should log a debug entry when the call succeeds", async () => {
                 const adapter = new NoOpSharedLockAdapter();
                 const log = new Log({
-                    transport: new NoOpLogTransport(),
+                    adapter: new NoOpLogAdapter(),
                     executionContext: new ExecutionContext({
                         adapter: new AlsExecutionContextAdapter(),
                     }),
@@ -101,7 +101,7 @@ describe(
             test("Should log an error entry and rethrow when the call fails", async () => {
                 const adapter = new NoOpSharedLockAdapter();
                 const log = new Log({
-                    transport: new NoOpLogTransport(),
+                    adapter: new NoOpLogAdapter(),
                     executionContext: new ExecutionContext({
                         adapter: new AlsExecutionContextAdapter(),
                     }),
@@ -131,7 +131,7 @@ describe(
             test("Should log a debug entry when the call succeeds", async () => {
                 const adapter = new NoOpSharedLockAdapter();
                 const log = new Log({
-                    transport: new NoOpLogTransport(),
+                    adapter: new NoOpLogAdapter(),
                     executionContext: new ExecutionContext({
                         adapter: new AlsExecutionContextAdapter(),
                     }),
@@ -156,7 +156,7 @@ describe(
             test("Should log an error entry and rethrow when the call fails", async () => {
                 const adapter = new NoOpSharedLockAdapter();
                 const log = new Log({
-                    transport: new NoOpLogTransport(),
+                    adapter: new NoOpLogAdapter(),
                     executionContext: new ExecutionContext({
                         adapter: new AlsExecutionContextAdapter(),
                     }),
@@ -182,7 +182,7 @@ describe(
             test("Should log a debug entry when the call succeeds", async () => {
                 const adapter = new NoOpSharedLockAdapter();
                 const log = new Log({
-                    transport: new NoOpLogTransport(),
+                    adapter: new NoOpLogAdapter(),
                     executionContext: new ExecutionContext({
                         adapter: new AlsExecutionContextAdapter(),
                     }),
@@ -205,7 +205,7 @@ describe(
             test("Should log an error entry and rethrow when the call fails", async () => {
                 const adapter = new NoOpSharedLockAdapter();
                 const log = new Log({
-                    transport: new NoOpLogTransport(),
+                    adapter: new NoOpLogAdapter(),
                     executionContext: new ExecutionContext({
                         adapter: new AlsExecutionContextAdapter(),
                     }),
@@ -229,7 +229,7 @@ describe(
             test("Should log a debug entry with the returned state", async () => {
                 const adapter = new NoOpSharedLockAdapter();
                 const log = new Log({
-                    transport: new NoOpLogTransport(),
+                    adapter: new NoOpLogAdapter(),
                     executionContext: new ExecutionContext({
                         adapter: new AlsExecutionContextAdapter(),
                     }),
@@ -252,7 +252,7 @@ describe(
             test("Should log an error entry and rethrow when the call fails", async () => {
                 const adapter = new NoOpSharedLockAdapter();
                 const log = new Log({
-                    transport: new NoOpLogTransport(),
+                    adapter: new NoOpLogAdapter(),
                     executionContext: new ExecutionContext({
                         adapter: new AlsExecutionContextAdapter(),
                     }),
@@ -274,7 +274,7 @@ describe(
             test("Should log a debug entry when the call succeeds", async () => {
                 const adapter = new NoOpSharedLockAdapter();
                 const log = new Log({
-                    transport: new NoOpLogTransport(),
+                    adapter: new NoOpLogAdapter(),
                     executionContext: new ExecutionContext({
                         adapter: new AlsExecutionContextAdapter(),
                     }),
@@ -299,7 +299,7 @@ describe(
             test("Should log an error entry and rethrow when the call fails", async () => {
                 const adapter = new NoOpSharedLockAdapter();
                 const log = new Log({
-                    transport: new NoOpLogTransport(),
+                    adapter: new NoOpLogAdapter(),
                     executionContext: new ExecutionContext({
                         adapter: new AlsExecutionContextAdapter(),
                     }),
@@ -325,7 +325,7 @@ describe(
             test("Should log a debug entry when the call succeeds", async () => {
                 const adapter = new NoOpSharedLockAdapter();
                 const log = new Log({
-                    transport: new NoOpLogTransport(),
+                    adapter: new NoOpLogAdapter(),
                     executionContext: new ExecutionContext({
                         adapter: new AlsExecutionContextAdapter(),
                     }),
@@ -350,7 +350,7 @@ describe(
             test("Should log an error entry and rethrow when the call fails", async () => {
                 const adapter = new NoOpSharedLockAdapter();
                 const log = new Log({
-                    transport: new NoOpLogTransport(),
+                    adapter: new NoOpLogAdapter(),
                     executionContext: new ExecutionContext({
                         adapter: new AlsExecutionContextAdapter(),
                     }),
@@ -376,7 +376,7 @@ describe(
             test("Should log a debug entry when the call succeeds", async () => {
                 const adapter = new NoOpSharedLockAdapter();
                 const log = new Log({
-                    transport: new NoOpLogTransport(),
+                    adapter: new NoOpLogAdapter(),
                     executionContext: new ExecutionContext({
                         adapter: new AlsExecutionContextAdapter(),
                     }),
@@ -400,7 +400,7 @@ describe(
             test("Should log an error entry and rethrow when the call fails", async () => {
                 const adapter = new NoOpSharedLockAdapter();
                 const log = new Log({
-                    transport: new NoOpLogTransport(),
+                    adapter: new NoOpLogAdapter(),
                     executionContext: new ExecutionContext({
                         adapter: new AlsExecutionContextAdapter(),
                     }),
@@ -424,7 +424,7 @@ describe(
             test("Should log a debug entry when the call succeeds", async () => {
                 const adapter = new NoOpSharedLockAdapter();
                 const log = new Log({
-                    transport: new NoOpLogTransport(),
+                    adapter: new NoOpLogAdapter(),
                     executionContext: new ExecutionContext({
                         adapter: new AlsExecutionContextAdapter(),
                     }),
@@ -448,7 +448,7 @@ describe(
             test("Should log an error entry and rethrow when the call fails", async () => {
                 const adapter = new NoOpSharedLockAdapter();
                 const log = new Log({
-                    transport: new NoOpLogTransport(),
+                    adapter: new NoOpLogAdapter(),
                     executionContext: new ExecutionContext({
                         adapter: new AlsExecutionContextAdapter(),
                     }),
