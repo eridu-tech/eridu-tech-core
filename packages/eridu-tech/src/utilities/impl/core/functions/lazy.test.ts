@@ -8,7 +8,7 @@ import {
 } from "@/utilities/impl/core/functions/lazy.js";
 
 import type { IInvocableObject, InvocableFn } from "@/utilities/impl/core/functions/_module.js";
-import type { Promisable } from "@/utilities/contracts/_module.js";
+import type { Promisable } from "@/utilities/contracts/_module-exports.js";
 
 describe("file: lazy.ts", { tags: ["Utilities"] }, () => {
     describe("function: isLazy", () => {

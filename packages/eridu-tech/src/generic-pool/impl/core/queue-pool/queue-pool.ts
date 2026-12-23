@@ -3,11 +3,11 @@
  */
 
 import { UnableToAcquireError } from "@/generic-pool/contracts/_module-exports.js";
-import { callInvocable } from "@/utilities/_module-exports.js";
-import { OnStreamLifeCycle } from "@/utilities/impl/core/_module.js";
+import { callInvocable,OnStreamLifeCycle } from "@/utilities/impl/core/_module-exports.js";
 
 import type { IGenericPool, IResourceFactory } from "@/generic-pool/contracts/_module-exports.js";
-import type { Invocable, Promisable } from "@/utilities/_module-exports.js";
+import type { Promisable } from "@/utilities/contracts/_module-exports.js";
+import type { Invocable } from "@/utilities/impl/core/_module-exports.js";
 
 /**
  * Options for setting the pool size and the number of waiting callers.

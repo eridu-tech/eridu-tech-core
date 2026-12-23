@@ -19,7 +19,7 @@ import type {
     TestReqBody,
     TestReqMultipartFormDataBody,
 } from "@/http-router/impl/core/http-router/http-req/build-test-body.js";
-import type { InvocableFn, OneOrArray } from "@/utilities/_module-exports.js";
+import type { InvocableFn, OneOrArray } from "@/utilities/impl/core/_module-exports.js";
 
 /** @internal */
 type TestReqSettings = {

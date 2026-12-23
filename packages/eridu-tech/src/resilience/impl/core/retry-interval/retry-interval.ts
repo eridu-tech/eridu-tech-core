@@ -13,7 +13,7 @@ import {
     callErrorPolicyOnValue,
     delay,
     UnexpectedError,
-} from "@/utilities/_module-exports.js";
+} from "@/utilities/impl/core/_module-exports.js";
 
 import type { MiddlewareFn, NextFn } from "@/middleware/contracts/_module-exports.js";
 import type {
@@ -22,7 +22,7 @@ import type {
     RetryCallbacks,
 } from "@/resilience/impl/core/retry/_module.js";
 import type { ITimeSpan } from "@/time-span/contracts/_module-exports.js";
-import type { ErrorPolicy, ErrorPolicySettings } from "@/utilities/_module-exports.js";
+import type { ErrorPolicy, ErrorPolicySettings } from "@/utilities/impl/core/_module-exports.js";
 
 /**
  * IMPORT_PATH: `"eridu-tech/resilience"`

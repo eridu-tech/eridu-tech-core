@@ -1,7 +1,8 @@
 /**
  * @module Utilities
  */
-import type { InvocableFn, Promisable } from "@/utilities/_module-exports.js";
+import type { Promisable } from "@/utilities/contracts/_module-exports.js";
+import type { InvocableFn } from "@/utilities/impl/core/_module-exports.js";
 
 /**
  * Settings for the {@link OnStreamLifeCycle} stream wrapper.

@@ -14,7 +14,7 @@ import type {
     SemaphoreFactoryCreateSettings,
 } from "@/semaphore/contracts/_module-exports.js";
 import type { SemaphoreFactorySettingsBase } from "@/semaphore/impl/core/semaphore-factory/semaphore-factory.js";
-import type { ProxyResolverSettings } from "@/utilities/_module-exports.js";
+import type { ProxyResolverSettings } from "@/utilities/contracts/_module-exports.js";
 
 /**
  * Settings used to construct a {@link ProxySemaphoreFactoryResolver}.

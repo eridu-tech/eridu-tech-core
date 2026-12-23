@@ -3,7 +3,7 @@ import { z } from "zod";
 
 import { cacheToken } from "@/cache/contracts/_module-exports.js";
 import { validateCacheToken } from "@/cache/impl/core/cache/validate-cache-token.js";
-import { ValidationError } from "@/utilities/_module-exports.js";
+import { ValidationError } from "@/utilities/impl/core/_module-exports.js";
 
 describe(
     "function: validateCacheToken",

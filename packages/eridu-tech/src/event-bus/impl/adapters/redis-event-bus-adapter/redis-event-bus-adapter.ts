@@ -16,7 +16,7 @@ import {
     SuperJsonSerde,
 } from "@/serde/impl/adapters/super-json-serde/_module-exports.js";
 import { TransactionContext } from "@/transaction-context/impl/core/_module-exports.js";
-import { containsRedisClusterHashTag } from "@/utilities/_module-exports.js";
+import { containsRedisClusterHashTag } from "@/utilities/impl/core/_module-exports.js";
 
 import type {
     BaseEvent,
@@ -27,7 +27,7 @@ import type { EventWithContext } from "@/event-bus/impl/adapters/_shared/_module
 import type { IExecutionContext } from "@/execution-context/contracts/_module-exports.js";
 import type { ISerde } from "@/serde/contracts/_module-exports.js";
 import type { ITransactionHooks } from "@/transaction-context/contracts/_module-exports.js";
-import type { IAsyncDeinitizable } from "@/utilities/_module-exports.js";
+import type { IAsyncDeinitizable } from "@/utilities/contracts/_module-exports.js";
 
 /**
  * Configuration for `RedisEventBusAdapter`.

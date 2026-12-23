@@ -27,7 +27,7 @@ import type {
     SlidingWindowLimiterMetrics,
 } from "@/rate-limiter/contracts/_module-exports.js";
 import type { IRateLimiterPolicy } from "@/rate-limiter/impl/adapters/memory-rate-limiter-adapter/rate-limiter-policy.contract.js";
-import type { IDeinitizable, IPrunable } from "@/utilities/_module-exports.js";
+import type { IDeinitizable, IPrunable } from "@/utilities/contracts/_module-exports.js";
 
 /**
  * Configuration for `MemoryRateLimiterAdapter`.

@@ -20,7 +20,7 @@ import {
     parseRateLimiterData,
     toRateLimiterExpiration,
 } from "@/rate-limiter/impl/adapters/kysely-rate-limiter-adapter/kysely-rate-limiter-tables.js";
-import { UnexpectedError } from "@/utilities/_module-exports.js";
+import { UnexpectedError } from "@/utilities/impl/core/_module-exports.js";
 
 import type { Kysely, RawBuilder } from "kysely";
 

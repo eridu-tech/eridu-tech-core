@@ -7,7 +7,7 @@ import {
     UnableToDispatchEventBusError,
     UnableToRemoveListenerEventBusError,
 } from "@/event-bus/contracts/_module-exports.js";
-import { ValidationError } from "@/utilities/_module-exports.js";
+import { ValidationError } from "@/utilities/impl/core/_module-exports.js";
 
 import type { IEventBusAdapter } from "@/event-bus/contracts/_module-exports.js";
 import type { PluginFn } from "@/middleware/contracts/_module-exports.js";

@@ -2,7 +2,7 @@
  * @module HttpRouter
  */
 
-import { isInvocable } from "@/utilities/_module-exports.js";
+import { isInvocable } from "@/utilities/impl/core/_module-exports.js";
 
 import type {
     HttpMiddleware,
@@ -11,7 +11,8 @@ import type {
     IHttpRouterBase,
     WinterTcRequestHandler,
 } from "@/http-router/contracts/_module-exports.js";
-import type { Invocable, ProxyResolverSettings } from "@/utilities/_module-exports.js";
+import type { ProxyResolverSettings } from "@/utilities/contracts/_module-exports.js";
+import type { Invocable } from "@/utilities/impl/core/_module-exports.js";
 
 /**
  * Settings used to construct a {@link ProxyHttpRouter}.

@@ -7,7 +7,11 @@ import { handleUnexpectedRateLimiterAdapterError } from "@/rate-limiter/impl/cor
 import { RateLimiterSerdeTransformer } from "@/rate-limiter/impl/core/rate-limiter-factory/rate-limiter-serde-transformer.js";
 import { RateLimiter } from "@/rate-limiter/impl/core/rate-limiter-factory/rate-limiter.js";
 import { NoOpSerde } from "@/serde/impl/adapters/no-op-serde/_module-exports.js";
-import { CORE, resolveOneOrMore, resolveSerializationId } from "@/utilities/_module-exports.js";
+import {
+    CORE,
+    resolveOneOrMore,
+    resolveSerializationId,
+} from "@/utilities/impl/core/_module-exports.js";
 
 import type {
     IRateLimiter,
@@ -16,7 +20,8 @@ import type {
     RateLimiterFactoryCreateSettings,
 } from "@/rate-limiter/contracts/_module-exports.js";
 import type { ISerdeRegister } from "@/serde/contracts/_module-exports.js";
-import type { ErrorPolicy, IInitizable, OneOrMore } from "@/utilities/_module-exports.js";
+import type { IInitizable } from "@/utilities/contracts/_module-exports.js";
+import type { ErrorPolicy, OneOrMore } from "@/utilities/impl/core/_module-exports.js";
 
 /**
  * Base configuration shared by all `RateLimiterFactory` variants.

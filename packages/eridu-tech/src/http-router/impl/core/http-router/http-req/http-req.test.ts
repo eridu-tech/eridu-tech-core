@@ -17,7 +17,7 @@ import {
     defaultHttpRouterAdapter,
 } from "@/http-router/impl/core/http-router/http-router/_module.js";
 import { encode, resolveStream } from "@/test-utilities/impl/core/functions/_module.js";
-import { ValidationError } from "@/utilities/_module-exports.js";
+import { ValidationError } from "@/utilities/impl/core/_module-exports.js";
 
 import type {
     HttpHandlerFn,

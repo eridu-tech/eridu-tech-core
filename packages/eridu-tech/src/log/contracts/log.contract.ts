@@ -4,7 +4,7 @@
 
 // oxlint-disable-next-line @typescript-eslint/no-unused-vars
 import type { UnableToLogError } from "@/log/contracts/log.errors.js";
-import type { Lazy } from "@/utilities/_module-exports.js";
+import type { Lazy } from "@/utilities/impl/core/_module-exports.js";
 
 /**
  * IMPORT_PATH: `"eridu-tech/log/contracts"`

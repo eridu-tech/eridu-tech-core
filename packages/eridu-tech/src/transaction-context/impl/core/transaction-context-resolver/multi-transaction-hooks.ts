@@ -2,7 +2,7 @@
  * @module TransactionContext
  */
 
-import { callInvocable } from "@/utilities/_module-exports.js";
+import { callInvocable } from "@/utilities/impl/core/_module-exports.js";
 
 import type {
     TransactionHookSettings,
@@ -10,7 +10,7 @@ import type {
     ITransactionHooks,
 } from "@/transaction-context/contracts/_module-exports.js";
 import type { TransactionHooks } from "@/transaction-context/impl/core/transaction-context/with-transaction-hooks.js";
-import type { AsyncLazy } from "@/utilities/_module-exports.js";
+import type { AsyncLazy } from "@/utilities/impl/core/_module-exports.js";
 
 /**
  * @internal

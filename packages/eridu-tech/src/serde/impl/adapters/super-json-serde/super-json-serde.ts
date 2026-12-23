@@ -8,7 +8,7 @@ import {
     UnableToDeserializeSerdeError,
     UnableToSerializeSerdeError,
 } from "@/serde/contracts/_module-exports.js";
-import { resolveOneOrMoreStr } from "@/utilities/_module-exports.js";
+import { resolveOneOrMoreStr } from "@/utilities/impl/core/_module-exports.js";
 
 import type {
     IFlexibleSerde,

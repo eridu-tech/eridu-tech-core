@@ -4,8 +4,7 @@
 
 import { removeRedisKeysByPrefix } from "@/redis-utilities/impl/core/_module.js";
 import { sharedLockFactoryLua } from "@/shared-lock/impl/adapters/redis-shared-lock-adapter/lua/_module.js";
-import { containsRedisClusterHashTag } from "@/utilities/_module-exports.js";
-import { UnexpectedError } from "@/utilities/impl/core/_module.js";
+import { containsRedisClusterHashTag,UnexpectedError } from "@/utilities/impl/core/_module-exports.js";
 
 import type { Cluster, Redis, Result } from "ioredis";
 
@@ -14,7 +13,7 @@ import type {
     ISharedLockAdapterState,
     SharedLockAcquireSettings,
 } from "@/shared-lock/contracts/_module-exports.js";
-import type { IInitizable } from "@/utilities/_module-exports.js";
+import type { IInitizable } from "@/utilities/contracts/_module-exports.js";
 
 /**
  * @internal

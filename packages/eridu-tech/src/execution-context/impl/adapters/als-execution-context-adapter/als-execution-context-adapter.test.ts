@@ -1,7 +1,7 @@
 import { describe, test, expect, vi } from "vite-plus/test";
 
 import { AlsExecutionContextAdapter } from "@/execution-context/impl/adapters/als-execution-context-adapter/als-execution-context-adapter.js";
-import type { InvocableFn } from "@/utilities/_module-exports.js";
+import type { InvocableFn } from "@/utilities/impl/core/_module-exports.js";
 
 describe(
     "class: AlsExecutionContextAdapter",

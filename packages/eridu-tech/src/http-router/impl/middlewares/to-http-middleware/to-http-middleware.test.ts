@@ -21,7 +21,8 @@ import type {
     IHttpRes,
 } from "@/http-router/contracts/_module-exports.js";
 import type { MiddlewareFn } from "@/middleware/contracts/_module-exports.js";
-import type { InvocableFn, Promisable } from "@/utilities/_module-exports.js";
+import type { Promisable } from "@/utilities/contracts/_module-exports.js";
+import type { InvocableFn } from "@/utilities/impl/core/_module-exports.js";
 
 type ConvertibleMiddleware = MiddlewareFn<[HttpHandlerArgs], Promise<IHttpRes>>;
 

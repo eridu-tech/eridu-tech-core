@@ -19,7 +19,7 @@ import {
     optionSome,
     resolveLazyable,
     UnexpectedError,
-} from "@/utilities/_module-exports.js";
+} from "@/utilities/impl/core/_module-exports.js";
 
 import type {
     ISharedLock,
@@ -29,7 +29,11 @@ import type {
     ISharedLockState,
 } from "@/shared-lock/contracts/_module-exports.js";
 import type { ITimeSpan } from "@/time-span/contracts/_module-exports.js";
-import type { AsyncLazy, InternalSerdeIdentifiable, Option } from "@/utilities/_module-exports.js";
+import type {
+    AsyncLazy,
+    InternalSerdeIdentifiable,
+    Option,
+} from "@/utilities/impl/core/_module-exports.js";
 
 /**
  * @internal

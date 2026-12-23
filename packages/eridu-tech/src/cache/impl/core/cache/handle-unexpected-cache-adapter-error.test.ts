@@ -11,7 +11,7 @@ import { handleUnexpectedCacheAdapterError } from "@/cache/impl/core/cache/handl
 import { enhanceFactory } from "@/middleware/impl/core/enhance-factory/_module.js";
 import { useFactory } from "@/middleware/impl/core/use-factory/_module.js";
 import { withPluginFactory } from "@/middleware/impl/core/with-plugin-factory/_module.js";
-import { ValidationError } from "@/utilities/_module-exports.js";
+import { ValidationError } from "@/utilities/impl/core/_module-exports.js";
 
 describe(
     "function: handleUnexpectedCacheAdapterError",

@@ -13,7 +13,7 @@ import { LazyFile } from "@/lazy-file/impl/core/_module-export.js";
 
 import type { MemoryFile } from "@/file-storage/impl/adapters/memory-file-storage-adapter/_module-exports.js";
 import type { ITempFileStorageAdapter } from "@/http-router/contracts/_module-exports.js";
-import type { InvocableFn } from "@/utilities/_module-exports.js";
+import type { InvocableFn } from "@/utilities/impl/core/_module-exports.js";
 
 const BOUNDARY = "test-boundary";
 

@@ -11,7 +11,7 @@ import {
     optionSome,
     resolveLazyable,
     validateSync,
-} from "@/utilities/_module-exports.js";
+} from "@/utilities/impl/core/_module-exports.js";
 
 import type {
     ContainsPredicate,
@@ -24,7 +24,7 @@ import type {
     PutIncrementSettings,
     WhenInvocable,
 } from "@/execution-context/contracts/_module-exports.js";
-import type { Lazyable, Option } from "@/utilities/_module-exports.js";
+import type { Lazyable, Option } from "@/utilities/impl/core/_module-exports.js";
 
 /**
  * Mutable in-memory implementation of {@link IContext}.

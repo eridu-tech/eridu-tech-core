@@ -3,11 +3,11 @@
  */
 
 import { isContextToken } from "@/execution-context/impl/core/make-serializable-factory/is-context-token.js";
-import { UnexpectedError } from "@/utilities/_module-exports.js";
+import { UnexpectedError } from "@/utilities/impl/core/_module-exports.js";
 
 import type { ContextToken } from "@/execution-context/contracts/_module-exports.js";
 import type { ISerdeTransformer } from "@/serde/contracts/_module-exports.js";
-import type { OneOrMore } from "@/utilities/_module-exports.js";
+import type { OneOrMore } from "@/utilities/impl/core/_module-exports.js";
 
 /**
  * Serialized form of a serializable {@link ContextToken}.

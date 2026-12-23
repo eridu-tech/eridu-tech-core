@@ -2,10 +2,11 @@
  * @module Middleware
  */
 
-import { callInvocable } from "@/utilities/_module-exports.js";
+import { callInvocable } from "@/utilities/impl/core/_module-exports.js";
 
 import type { MiddlewareFn } from "@/middleware/contracts/_module-exports.js";
-import type { Invocable, Promisable } from "@/utilities/_module-exports.js";
+import type { Promisable } from "@/utilities/contracts/_module-exports.js";
+import type { Invocable } from "@/utilities/impl/core/_module-exports.js";
 
 /**
  * Called before the wrapped function executes.

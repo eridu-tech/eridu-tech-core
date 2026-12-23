@@ -20,7 +20,7 @@ import type {
     IInvocableObject,
     // oxlint-disable-next-line @typescript-eslint/no-unused-vars
     ValidationError,
-} from "@/utilities/_module-exports.js";
+} from "@/utilities/impl/core/_module-exports.js";
 
 /**
  * A typed token that identifies an event by name and payload type.

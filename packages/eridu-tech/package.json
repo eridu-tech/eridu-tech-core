@@ -1669,12 +1669,22 @@
         },
         "./utilities": {
             "import": {
-                "types": "./dist/utilities/_module-exports.d.ts",
-                "default": "./dist/utilities/_module-exports.js"
+                "types": "./dist/utilities/impl/core/_module-exports.d.ts",
+                "default": "./dist/utilities/impl/core/_module-exports.js"
             },
             "require": {
-                "types": "./dist/utilities/_module-exports.d.cts",
-                "default": "./dist/utilities/_module-exports.cjs"
+                "types": "./dist/utilities/impl/core/_module-exports.d.cts",
+                "default": "./dist/utilities/impl/core/_module-exports.cjs"
+            }
+        },
+        "./utilities/contracts": {
+            "import": {
+                "types": "./dist/utilities/contracts/_module-exports.d.ts",
+                "default": "./dist/utilities/contracts/_module-exports.js"
+            },
+            "require": {
+                "types": "./dist/utilities/contracts/_module-exports.d.cts",
+                "default": "./dist/utilities/contracts/_module-exports.cjs"
             }
         }
     },

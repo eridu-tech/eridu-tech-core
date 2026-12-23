@@ -11,7 +11,7 @@ import { CtxAwareHttpRouterBase } from "@/http-router/impl/core/http-router/http
 import { handleErrors } from "@/http-router/impl/core/http-router/http-router/handle-errors.js";
 import { HttpRouterBase } from "@/http-router/impl/core/http-router/http-router/http-router-base.js";
 import { use } from "@/http-router/impl/core/http-router/use/_module.js";
-import { isInvocable, resolveOneOrMore } from "@/utilities/_module-exports.js";
+import { isInvocable, resolveOneOrMore } from "@/utilities/impl/core/_module-exports.js";
 
 import type { Router } from "hono/router";
 
@@ -26,7 +26,7 @@ import type {
     HttpHandlerFn,
 } from "@/http-router/contracts/_module-exports.js";
 import type { RouterEntry } from "@/http-router/impl/core/http-router/http-router/types.js";
-import type { Invocable, OneOrMore } from "@/utilities/_module-exports.js";
+import type { Invocable, OneOrMore } from "@/utilities/impl/core/_module-exports.js";
 
 /**
  * Configuration options for {@link HttpRouter}.

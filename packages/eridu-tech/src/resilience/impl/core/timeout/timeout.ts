@@ -5,11 +5,11 @@
 import { TimeoutResilienceError } from "@/resilience/impl/core/resilience.errors.js";
 import { TO_MILLISECONDS } from "@/time-span/contracts/_module-exports.js";
 import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
-import { callInvocable } from "@/utilities/_module-exports.js";
+import { callInvocable } from "@/utilities/impl/core/_module-exports.js";
 
 import type { MiddlewareFn } from "@/middleware/contracts/_module-exports.js";
 import type { ITimeSpan } from "@/time-span/contracts/_module-exports.js";
-import type { Invocable } from "@/utilities/_module-exports.js";
+import type { Invocable } from "@/utilities/impl/core/_module-exports.js";
 
 /**
  * IMPORT_PATH: `"eridu-tech/resilience"`

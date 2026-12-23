@@ -19,11 +19,11 @@ import type {
     CoercibleMultiStringInputs,
 } from "@/http-router/contracts/_shared.js";
 import type { IHttpReqFiles } from "@/http-router/contracts/http-req-files.contract.js";
+import type { StrIntellisense } from "@/utilities/contracts/_module-exports.js";
 import type {
-    StrIntellisense,
     // oxlint-disable-next-line @typescript-eslint/no-unused-vars
     ValidationError,
-} from "@/utilities/_module-exports.js";
+} from "@/utilities/impl/core/_module-exports.js";
 
 /**
  * Represents the HTTP request method: common verbs autocomplete, any string is

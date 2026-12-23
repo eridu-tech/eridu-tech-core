@@ -2,7 +2,7 @@
  * @module FileStorage
  */
 
-import type { InferInstance } from "@/utilities/_module-exports.js";
+import type { InferInstance } from "@/utilities/contracts/_module-exports.js";
 
 /**
  * The error is thrown when a file key is not found

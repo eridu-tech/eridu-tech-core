@@ -8,7 +8,7 @@ import {
     CIRCUIT_BREAKER_STATE,
 } from "@/circuit-breaker/contracts/_module-exports.js";
 import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
-import { delay } from "@/utilities/_module-exports.js";
+import { delay } from "@/utilities/impl/core/_module-exports.js";
 
 import type { TestAPI, SuiteAPI, ExpectStatic, beforeEach } from "vite-plus/test";
 
@@ -19,7 +19,7 @@ import type {
     ConsecutiveBreakerSettingsEnum,
 } from "@/circuit-breaker/contracts/_module-exports.js";
 import type { ITimeSpan } from "@/time-span/contracts/_module-exports.js";
-import type { Promisable } from "@/utilities/_module-exports.js";
+import type { Promisable } from "@/utilities/contracts/_module-exports.js";
 
 /**
  * IMPORT_PATH: `"eridu-tech/circuit-breaker/test-utilities"`

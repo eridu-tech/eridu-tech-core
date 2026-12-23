@@ -12,7 +12,7 @@ import {
     isUnableToSharedLockError,
     LimitReachedReaderSemaphoreError,
 } from "@/shared-lock/contracts/_module-exports.js";
-import { UnexpectedError } from "@/utilities/_module-exports.js";
+import { UnexpectedError } from "@/utilities/impl/core/_module-exports.js";
 
 import type { HttpMiddlewareFn } from "@/http-router/contracts/_module-exports.js";
 import type { AllSharedLockErrors } from "@/shared-lock/contracts/_module-exports.js";

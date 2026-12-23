@@ -14,7 +14,7 @@ import type {
     LockFactoryCreateSettings,
 } from "@/lock/contracts/_module-exports.js";
 import type { LockFactorySettingsBase } from "@/lock/impl/core/lock-factory/lock-factory.js";
-import type { ProxyResolverSettings } from "@/utilities/_module-exports.js";
+import type { ProxyResolverSettings } from "@/utilities/contracts/_module-exports.js";
 
 /**
  * Settings used to construct a {@link ProxyLockFactoryResolver}.

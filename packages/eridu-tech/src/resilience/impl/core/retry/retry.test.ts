@@ -7,7 +7,7 @@ import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
 
 import type { NextFn } from "@/middleware/contracts/_module-exports.js";
 import type { ITimeSpan } from "@/time-span/contracts/_module-exports.js";
-import type { InvocableFn } from "@/utilities/_module-exports.js";
+import type { InvocableFn } from "@/utilities/impl/core/_module-exports.js";
 import type { OnRetryAttemptData, OnRetryDelayData } from "@/resilience/impl/core/retry/retry.js";
 
 describe("function: retry", { tags: ["Memory", "Implementations", "Resilience"] }, () => {

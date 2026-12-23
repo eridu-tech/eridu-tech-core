@@ -7,12 +7,8 @@ import type {
     ISerdeTransformer,
     SerializedValueBase,
 } from "@/serde/contracts/_module-exports.js";
-import type {
-    InvocableFn,
-    OneOrMore,
-    Promisable,
-    ProxyResolverSettings,
-} from "@/utilities/_module-exports.js";
+import type { Promisable, ProxyResolverSettings } from "@/utilities/contracts/_module-exports.js";
+import type { InvocableFn, OneOrMore } from "@/utilities/impl/core/_module-exports.js";
 
 /**
  * Settings used to construct a {@link ProxySerde}.

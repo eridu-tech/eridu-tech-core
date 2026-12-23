@@ -9,7 +9,7 @@ import type {
 } from "@/cache/contracts/_module-exports.js";
 import type { ProxyCacheResolverSettings } from "@/cache/impl/core/proxy-cache-resolver/proxy-cache-resolver.js";
 import type { ITimeSpan } from "@/time-span/contracts/_module-exports.js";
-import type { AsyncLazyable, OneOrMore } from "@/utilities/_module-exports.js";
+import type { AsyncLazyable, OneOrMore } from "@/utilities/impl/core/_module-exports.js";
 
 /**
  * Cache bound to an adapter name that resolves the current `ICacheResolver`

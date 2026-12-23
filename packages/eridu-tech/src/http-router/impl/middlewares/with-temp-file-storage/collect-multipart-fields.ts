@@ -12,7 +12,7 @@ import type { MultipartParserOptions, MultipartPart } from "@remix-run/multipart
 
 import type { FileAdapterStream } from "@/file-storage/contracts/file-storage-adapter.contract.js";
 import type { ITempFileStorageAdapter } from "@/http-router/contracts/temp-file-storage-adapter.contract.js";
-import type { InvocableFn } from "@/utilities/_module-exports.js";
+import type { InvocableFn } from "@/utilities/impl/core/_module-exports.js";
 
 /**
  * @internal

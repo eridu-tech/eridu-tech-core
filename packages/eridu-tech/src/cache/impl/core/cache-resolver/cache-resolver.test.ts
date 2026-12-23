@@ -5,7 +5,7 @@ import { Cache, CacheResolver } from "@/cache/impl/core/_module-exports.js";
 import {
     DefaultAdapterNotDefinedError,
     UnregisteredAdapterError,
-} from "@/utilities/_module-exports.js";
+} from "@/utilities/impl/core/_module-exports.js";
 
 describe("class: CacheResolver", { tags: ["Derivables", "Implementations", "Cache"] }, () => {
     type Adapters = "adapter1" | "adapter2" | "adapter3";

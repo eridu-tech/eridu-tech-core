@@ -23,7 +23,7 @@ import {
     getConstructorName,
     isInvocable,
     resolveOneOrMore,
-} from "@/utilities/_module-exports.js";
+} from "@/utilities/impl/core/_module-exports.js";
 
 import type {
     ContextToken,
@@ -41,7 +41,7 @@ import type {
     TransactionSettings,
 } from "@/transaction-context/contracts/_module-exports.js";
 import type { TransactionHooks } from "@/transaction-context/impl/core/transaction-context/with-transaction-hooks.js";
-import type { AsyncLazy } from "@/utilities/_module-exports.js";
+import type { AsyncLazy } from "@/utilities/impl/core/_module-exports.js";
 
 /**
  * Configuration for the `TransactionContext` derivable.

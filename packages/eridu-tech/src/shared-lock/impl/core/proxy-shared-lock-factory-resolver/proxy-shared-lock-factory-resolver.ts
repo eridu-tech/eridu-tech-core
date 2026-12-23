@@ -14,7 +14,7 @@ import type {
     SharedLockFactoryCreateSettings,
 } from "@/shared-lock/contracts/_module-exports.js";
 import type { SharedLockFactorySettingsBase } from "@/shared-lock/impl/core/shared-lock-factory/shared-lock-factory.js";
-import type { ProxyResolverSettings } from "@/utilities/_module-exports.js";
+import type { ProxyResolverSettings } from "@/utilities/contracts/_module-exports.js";
 
 /**
  * Settings used to construct a {@link ProxySharedLockFactoryResolver}.

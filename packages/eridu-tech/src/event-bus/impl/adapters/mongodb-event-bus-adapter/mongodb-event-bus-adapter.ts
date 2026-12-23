@@ -20,7 +20,7 @@ import {
     resolveTransactionAware,
     TransactionContext,
 } from "@/transaction-context/impl/core/_module-exports.js";
-import { UnexpectedError } from "@/utilities/_module-exports.js";
+import { UnexpectedError } from "@/utilities/impl/core/_module-exports.js";
 
 import type {
     ChangeStream,
@@ -46,7 +46,10 @@ import type {
     ITransactionHooks,
     TransactionAware,
 } from "@/transaction-context/contracts/_module-exports.js";
-import type { IAsyncDeinitizable, IAsyncInitizable } from "@/utilities/_module-exports.js";
+import type {
+    IAsyncDeinitizable,
+    IAsyncInitizable,
+} from "@/utilities/contracts/_module-exports.js";
 
 /**
  * Configuration for `MongodbEventBusAdapter`.

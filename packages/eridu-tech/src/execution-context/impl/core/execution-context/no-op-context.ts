@@ -3,7 +3,7 @@
  */
 
 import { NotFoundExecutionContextError } from "@/execution-context/contracts/execution-context.errors.js";
-import { resolveLazyable } from "@/utilities/_module-exports.js";
+import { resolveLazyable } from "@/utilities/impl/core/_module-exports.js";
 
 import type {
     ContainsPredicate,
@@ -16,7 +16,7 @@ import type {
     PutIncrementSettings,
     WhenInvocable,
 } from "@/execution-context/contracts/_module-exports.js";
-import type { Lazyable } from "@/utilities/_module-exports.js";
+import type { Lazyable } from "@/utilities/impl/core/_module-exports.js";
 
 /**
  * Empty context implementation that ignores all writes.

@@ -16,7 +16,7 @@ import type {
     FileAdapterMetadata,
     IFileStorageAdapter,
 } from "@/file-storage/contracts/_module-exports.js";
-import type { Promisable } from "@/utilities/_module-exports.js";
+import type { Promisable } from "@/utilities/contracts/_module-exports.js";
 
 /**
  * IMPORT_PATH: `"eridu-tech/file-storage/test-utilities"`

@@ -10,7 +10,7 @@ import { TransactionContextResolver } from "@/transaction-context/impl/core/tran
 import {
     DefaultAdapterNotDefinedError,
     UnregisteredAdapterError,
-} from "@/utilities/_module-exports.js";
+} from "@/utilities/impl/core/_module-exports.js";
 
 import type { Database as SqliteDatabase } from "better-sqlite3";
 import type { ITransactionContextBase } from "@/transaction-context/contracts/_module-exports.js";

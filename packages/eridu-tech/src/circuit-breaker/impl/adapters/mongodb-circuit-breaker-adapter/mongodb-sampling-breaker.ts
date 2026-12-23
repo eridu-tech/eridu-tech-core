@@ -18,7 +18,7 @@ import {
     resolveUpdateStateStage,
     resolveWriteStage,
 } from "@/circuit-breaker/impl/adapters/mongodb-circuit-breaker-adapter/mongodb-circuit-breaker-pipeline.js";
-import { UnexpectedError } from "@/utilities/_module-exports.js";
+import { UnexpectedError } from "@/utilities/impl/core/_module-exports.js";
 
 import type { ClientSession, Collection, Db, Document } from "mongodb";
 

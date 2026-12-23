@@ -17,7 +17,7 @@ import { CircuitBreakerFactory } from "@/circuit-breaker/impl/core/circuit-break
 import { withPlugin } from "@/middleware/impl/core/_module-exports.js";
 import { SuperJsonSerde } from "@/serde/impl/adapters/super-json-serde/_module-exports.js";
 import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
-import { delay } from "@/utilities/_module-exports.js";
+import { delay } from "@/utilities/impl/core/_module-exports.js";
 
 import type {
     CircuitBreakerStateTransition,
@@ -26,7 +26,8 @@ import type {
     ICircuitBreaker,
 } from "@/circuit-breaker/contracts/_module-exports.js";
 import type { PluginFn } from "@/middleware/contracts/_module-exports.js";
-import type { InvocableFn, Promisable } from "@/utilities/_module-exports.js";
+import type { Promisable } from "@/utilities/contracts/_module-exports.js";
+import type { InvocableFn } from "@/utilities/impl/core/_module-exports.js";
 
 describe(
     "class: CircuitBreakerFactory",

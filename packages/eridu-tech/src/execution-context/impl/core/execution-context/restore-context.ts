@@ -6,7 +6,7 @@ import type {
     ContextEntry,
     IExecutionContext,
 } from "@/execution-context/contracts/_module-exports.js";
-import type { InvocableFn } from "@/utilities/_module-exports.js";
+import type { InvocableFn } from "@/utilities/impl/core/_module-exports.js";
 
 /**
  * Restores serialized context entries into `executionContext` for the duration

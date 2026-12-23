@@ -15,7 +15,7 @@ import type {
 } from "@/http-router/contracts/_shared.js";
 import type { IHttpReqFiles } from "@/http-router/contracts/http-req-files.contract.js";
 import type { HttpMethod, IHttpReq } from "@/http-router/contracts/http-req.contract.js";
-import type { ProxyResolverSettings } from "@/utilities/_module-exports.js";
+import type { ProxyResolverSettings } from "@/utilities/contracts/_module-exports.js";
 
 /**
  * Settings used to construct a {@link ProxyHttpReq}.

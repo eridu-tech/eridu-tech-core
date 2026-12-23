@@ -3,12 +3,12 @@
  */
 import { fileURLToPath } from "node:url";
 
-import { callInvocable } from "@/utilities/_module-exports.js";
+import { callInvocable } from "@/utilities/impl/core/_module-exports.js";
 
 import type { ILog } from "@/log/contracts/_module-exports.js";
 import type { MetadataSettings } from "@/log/impl/middlewares/with-metadata-factory/with-metadata-factory.js";
 import type { MiddlewareFn } from "@/middleware/contracts/_module-exports.js";
-import type { Invocable } from "@/utilities/_module-exports.js";
+import type { Invocable } from "@/utilities/impl/core/_module-exports.js";
 
 /**
  * Minimal resolver contract required by {@link withSyncMetadataFactory}.

@@ -11,7 +11,8 @@ import type {
     LogExtraInfo,
     RunLogSettings,
 } from "@/log/contracts/_module-exports.js";
-import type { Lazy, ProxyResolverSettings } from "@/utilities/_module-exports.js";
+import type { ProxyResolverSettings } from "@/utilities/contracts/_module-exports.js";
+import type { Lazy } from "@/utilities/impl/core/_module-exports.js";
 
 /**
  * Settings used to construct a {@link ProxyLogResolver}.

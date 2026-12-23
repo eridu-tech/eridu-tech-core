@@ -3,7 +3,7 @@
  */
 
 import type { ILog } from "@/log/contracts/log.contract.js";
-import type { OneOrMore } from "@/utilities/_module-exports.js";
+import type { OneOrMore } from "@/utilities/impl/core/_module-exports.js";
 
 /**
  * Log resolver contract for dynamically selecting and switching between

@@ -5,7 +5,7 @@
 import type { ISemaphoreState } from "@/semaphore/contracts/_module-exports.js";
 import type { ITimeSpan } from "@/time-span/contracts/_module-exports.js";
 import type { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
-import type { AsyncLazy } from "@/utilities/_module-exports.js";
+import type { AsyncLazy } from "@/utilities/impl/core/_module-exports.js";
 
 /**
  * State and metadata methods for a semaphore instance.

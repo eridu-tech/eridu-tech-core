@@ -1,7 +1,7 @@
 /**
  * @module HttpRouter
  */
-import { callInvocable } from "@/utilities/_module-exports.js";
+import { callInvocable } from "@/utilities/impl/core/_module-exports.js";
 
 import type {
     HttpHandlerArgs,
@@ -13,7 +13,8 @@ import type {
     EndpointMatch,
     MiddlewareMatch,
 } from "@/http-router/impl/core/http-router/http-router/resolve-route.js";
-import type { InvocableFn, Promisable } from "@/utilities/_module-exports.js";
+import type { Promisable } from "@/utilities/contracts/_module-exports.js";
+import type { InvocableFn } from "@/utilities/impl/core/_module-exports.js";
 
 /**
  * @internal

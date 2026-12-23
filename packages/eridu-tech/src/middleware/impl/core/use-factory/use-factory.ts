@@ -7,7 +7,7 @@ import {
     isInvocableObject,
     resolveInvocable,
     getInvocableName,
-} from "@/utilities/_module-exports.js";
+} from "@/utilities/impl/core/_module-exports.js";
 
 import type {
     IMiddlewareObject,
@@ -15,7 +15,7 @@ import type {
     NextFn,
     Use,
 } from "@/middleware/contracts/_module-exports.js";
-import type { InvocableFn, OneOrMore, Invocable } from "@/utilities/_module-exports.js";
+import type { InvocableFn, OneOrMore, Invocable } from "@/utilities/impl/core/_module-exports.js";
 
 /**
  * @internal

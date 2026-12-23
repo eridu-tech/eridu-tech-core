@@ -2,7 +2,11 @@
  * @module HttpRouter
  */
 
-import { callInvocable, isInvocable, UnexpectedError } from "@/utilities/_module-exports.js";
+import {
+    callInvocable,
+    isInvocable,
+    UnexpectedError,
+} from "@/utilities/impl/core/_module-exports.js";
 
 import type { ConditionalPick } from "type-fest";
 

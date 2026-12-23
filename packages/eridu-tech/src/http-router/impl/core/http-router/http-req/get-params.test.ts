@@ -2,7 +2,7 @@ import { describe, expect, test } from "vite-plus/test";
 import { z } from "zod";
 
 import { getParams } from "@/http-router/impl/core/http-router/http-req/get-params.js";
-import { ValidationError } from "@/utilities/_module-exports.js";
+import { ValidationError } from "@/utilities/impl/core/_module-exports.js";
 
 describe(
     "function: getParams",

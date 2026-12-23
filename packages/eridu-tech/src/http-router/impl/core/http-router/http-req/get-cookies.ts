@@ -3,7 +3,7 @@
  */
 
 import { deserializeCookies } from "@/http-router/impl/core/http-router/http-req/deserialize-cookies.js";
-import { validateSync } from "@/utilities/_module-exports.js";
+import { validateSync } from "@/utilities/impl/core/_module-exports.js";
 
 import type { StandardSchemaV1 } from "@standard-schema/spec";
 

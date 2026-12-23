@@ -3,7 +3,7 @@
  */
 
 import { ProxySharedLock } from "@/shared-lock/impl/core/proxy-shared-lock-factory-resolver/proxy-shared-lock.js";
-import { callInvocable } from "@/utilities/_module-exports.js";
+import { callInvocable } from "@/utilities/impl/core/_module-exports.js";
 
 import type {
     ISharedLock,

@@ -8,7 +8,7 @@ import { NoOpLogTransport } from "@/log/impl/transports/no-op-log-transport/_mod
 import {
     DefaultAdapterNotDefinedError,
     UnregisteredAdapterError,
-} from "@/utilities/_module-exports.js";
+} from "@/utilities/impl/core/_module-exports.js";
 
 describe("class: LogResolver", { tags: ["Derivables", "Implementations", "Log"] }, () => {
     type Transports = "transport1" | "transport2" | "transport3";

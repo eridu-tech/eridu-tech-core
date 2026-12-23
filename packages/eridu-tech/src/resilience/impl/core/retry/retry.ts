@@ -13,7 +13,7 @@ import {
     UnexpectedError,
     optionSome,
     optionNone,
-} from "@/utilities/_module-exports.js";
+} from "@/utilities/impl/core/_module-exports.js";
 
 import type { BackoffPolicy } from "@/backoff-policies/contracts/_module.js";
 import type { MiddlewareFn, NextFn } from "@/middleware/contracts/_module-exports.js";
@@ -23,7 +23,7 @@ import type {
     ErrorPolicySettings,
     ErrorPolicy,
     Option,
-} from "@/utilities/_module-exports.js";
+} from "@/utilities/impl/core/_module-exports.js";
 
 /**
  * IMPORT_PATH: `"eridu-tech/resilience"`

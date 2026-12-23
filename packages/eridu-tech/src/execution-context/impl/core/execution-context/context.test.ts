@@ -4,7 +4,7 @@ import { z } from "zod";
 import { contextToken } from "@/execution-context/contracts/_module-exports.js";
 import { NotFoundExecutionContextError } from "@/execution-context/contracts/execution-context.errors.js";
 import { Context } from "@/execution-context/impl/core/execution-context/context.js";
-import { ValidationError } from "@/utilities/_module-exports.js";
+import { ValidationError } from "@/utilities/impl/core/_module-exports.js";
 
 describe(
     "class: Context",

@@ -4,7 +4,7 @@ import { z } from "zod";
 import { contextToken } from "@/execution-context/contracts/_module-exports.js";
 import { makeSerializableFactory } from "@/execution-context/impl/core/make-serializable-factory/make-serializable-factory.js";
 import { SuperJsonSerde } from "@/serde/impl/adapters/super-json-serde/super-json-serde.js";
-import { UnexpectedError } from "@/utilities/_module-exports.js";
+import { UnexpectedError } from "@/utilities/impl/core/_module-exports.js";
 
 import type { ContextToken } from "@/execution-context/contracts/_module-exports.js";
 

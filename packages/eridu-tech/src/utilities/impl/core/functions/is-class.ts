@@ -2,7 +2,7 @@
  * @module Utilities
  */
 
-import type { AnyClass } from "@/utilities/contracts/_module.js";
+import type { AnyClass } from "@/utilities/contracts/_module-exports.js";
 
 /**
  *

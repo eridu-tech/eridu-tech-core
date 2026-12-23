@@ -11,11 +11,8 @@ import type {
     ICacheResolver,
 } from "@/cache/contracts/_module-exports.js";
 import type { ITimeSpan } from "@/time-span/contracts/_module-exports.js";
-import type {
-    AsyncLazyable,
-    OneOrMore,
-    ProxyResolverSettings,
-} from "@/utilities/_module-exports.js";
+import type { ProxyResolverSettings } from "@/utilities/contracts/_module-exports.js";
+import type { AsyncLazyable, OneOrMore } from "@/utilities/impl/core/_module-exports.js";
 
 /**
  * Settings used to construct a {@link ProxyCacheResolver}.

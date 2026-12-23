@@ -15,8 +15,7 @@ import {
     SuperJsonSerde,
 } from "@/serde/impl/adapters/super-json-serde/_module-exports.js";
 import { TransactionContext } from "@/transaction-context/impl/core/_module-exports.js";
-import { callInvocable } from "@/utilities/_module-exports.js";
-import { UnexpectedError } from "@/utilities/impl/core/_module.js";
+import { callInvocable,UnexpectedError } from "@/utilities/impl/core/_module-exports.js";
 
 import type { Client, Notification } from "pg";
 
@@ -29,7 +28,8 @@ import type { EventWithContext } from "@/event-bus/impl/adapters/_shared/_module
 import type { IExecutionContext } from "@/execution-context/contracts/_module-exports.js";
 import type { ISerde } from "@/serde/contracts/_module-exports.js";
 import type { ITransactionHooks } from "@/transaction-context/contracts/_module-exports.js";
-import type { IAsyncDeinitizable, Invocable, Promisable } from "@/utilities/_module-exports.js";
+import type { IAsyncDeinitizable, Promisable } from "@/utilities/contracts/_module-exports.js";
+import type { Invocable } from "@/utilities/impl/core/_module-exports.js";
 
 /**
  * Configuration for `PostgresEventBusAdapter`.

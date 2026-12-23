@@ -3,7 +3,10 @@
  */
 
 import { RATE_LIMITER_CLASS_TAG } from "@/rate-limiter/impl/core/rate-limiter-factory/rate-limiter.js";
-import { isInternalSerdeIdentifiable, UnexpectedError } from "@/utilities/_module-exports.js";
+import {
+    isInternalSerdeIdentifiable,
+    UnexpectedError,
+} from "@/utilities/impl/core/_module-exports.js";
 
 import type {
     IRateLimiter,
@@ -11,7 +14,7 @@ import type {
     RateLimiterState,
 } from "@/rate-limiter/contracts/_module-exports.js";
 import type { ProxyRateLimiterFactoryResolverSettings } from "@/rate-limiter/impl/core/proxy-rate-limiter-factory-resolver/proxy-rate-limiter-factory-resolver.js";
-import type { AsyncLazy } from "@/utilities/_module-exports.js";
+import type { AsyncLazy } from "@/utilities/impl/core/_module-exports.js";
 
 /**
  * @internal

@@ -11,7 +11,7 @@ import type {
     ServiceFactory,
     ToTokenDeps,
 } from "@/di/contracts/container.contract.js";
-import type { IDeinitizable, IInitizable } from "@/utilities/_module-exports.js";
+import type { IDeinitizable, IInitizable } from "@/utilities/contracts/_module-exports.js";
 
 /**
  * Resolves services from the container.

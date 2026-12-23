@@ -4,7 +4,11 @@
  */
 import { MiddlewareBuilder } from "@/http-router/impl/core/http-router/http-router/middleware-builder.js";
 import { withPrefix } from "@/http-router/impl/core/http-router/http-router/with-prefix.js";
-import { callInvocable, isInvocable, resolveOneOrMore } from "@/utilities/_module-exports.js";
+import {
+    callInvocable,
+    isInvocable,
+    resolveOneOrMore,
+} from "@/utilities/impl/core/_module-exports.js";
 
 import type { Router } from "hono/router";
 
@@ -15,7 +19,7 @@ import type {
     IHttpRouterBase,
 } from "@/http-router/contracts/_module-exports.js";
 import type { RouterEntry } from "@/http-router/impl/core/http-router/http-router/types.js";
-import type { Invocable } from "@/utilities/_module-exports.js";
+import type { Invocable } from "@/utilities/impl/core/_module-exports.js";
 
 /**
  * @internal

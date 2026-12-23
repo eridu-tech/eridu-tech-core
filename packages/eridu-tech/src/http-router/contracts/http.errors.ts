@@ -3,7 +3,7 @@
  */
 
 import type { HttpErrorStatus } from "@/http-router/contracts/http-status.js";
-import type { InferInstance } from "@/utilities/_module-exports.js";
+import type { InferInstance } from "@/utilities/contracts/_module-exports.js";
 
 /**
  * Settings for creating an {@link HttpError}.

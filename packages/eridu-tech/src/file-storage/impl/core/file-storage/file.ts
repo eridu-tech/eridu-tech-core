@@ -11,7 +11,7 @@ import type {
     FileUploadUrlSettings,
     IFileStorageBase,
 } from "@/file-storage/contracts/_module-exports.js";
-import type { InternalSerdeIdentifiable } from "@/utilities/_module-exports.js";
+import type { InternalSerdeIdentifiable } from "@/utilities/impl/core/_module-exports.js";
 
 /**
  * @internal

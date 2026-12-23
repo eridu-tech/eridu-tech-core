@@ -10,7 +10,7 @@ import type { beforeEach, ExpectStatic, SuiteAPI, TestAPI } from "vite-plus/test
 
 import type { IFile, IFileStorage } from "@/file-storage/contracts/_module-exports.js";
 import type { ISerde } from "@/serde/contracts/_module-exports.js";
-import type { Promisable } from "@/utilities/_module-exports.js";
+import type { Promisable } from "@/utilities/contracts/_module-exports.js";
 
 /**
  * IMPORT_PATH: `"eridu-tech/file-storage/test-utilities"`

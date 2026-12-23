@@ -8,7 +8,7 @@ import {
     DefaultAdapterNotDefinedError,
     UnregisteredAdapterError,
     ValidationError,
-} from "@/utilities/_module-exports.js";
+} from "@/utilities/impl/core/_module-exports.js";
 
 describe("class: EventBusResolver", { tags: ["Derivables", "Implementations", "EventBus"] }, () => {
     type Adapters = "adapter1" | "adapter2" | "adapter3";

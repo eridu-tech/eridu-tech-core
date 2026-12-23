@@ -8,7 +8,7 @@ import { KeyNotFoundFileError } from "@/file-storage/contracts/_module-exports.j
 import { resolveFileContent } from "@/file-storage/impl/core/file-storage/resolve-file-content.js";
 import { ResolveFileStream } from "@/file-storage/impl/core/file-storage/resolve-file-stream.js";
 import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
-import { resolveOneOrMore } from "@/utilities/_module-exports.js";
+import { resolveOneOrMore } from "@/utilities/impl/core/_module-exports.js";
 
 import type {
     FileDownloadUrlSettings,
@@ -20,7 +20,7 @@ import type {
     WritableFileStream,
 } from "@/file-storage/contracts/_module-exports.js";
 import type { ISerdeRegister } from "@/serde/contracts/_module-exports.js";
-import type { OneOrMore } from "@/utilities/_module-exports.js";
+import type { OneOrMore } from "@/utilities/impl/core/_module-exports.js";
 
 /**
  * IMPORT_PATH: `"eridu-tech/file-storage"`

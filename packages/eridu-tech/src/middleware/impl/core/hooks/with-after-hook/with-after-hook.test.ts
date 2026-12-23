@@ -2,7 +2,8 @@ import { describe, expect, test, vi } from "vite-plus/test";
 
 import { use } from "@/middleware/impl/core/_module-exports.js";
 import { withAfterHook } from "@/middleware/impl/core/hooks/with-after-hook/with-after-hook.js";
-import type { InvocableFn, Promisable } from "@/utilities/_module-exports.js";
+import type { Promisable } from "@/utilities/contracts/_module-exports.js";
+import type { InvocableFn } from "@/utilities/impl/core/_module-exports.js";
 
 describe("function: withAfterHook", { tags: ["Memory", "Implementations", "Middleware"] }, () => {
     test("Should run the hook after the wrapped function", async () => {

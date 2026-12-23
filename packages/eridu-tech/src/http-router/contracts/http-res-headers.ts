@@ -2,7 +2,7 @@
  * @module HttpRouter
  */
 
-import type { StrIntellisense } from "@/utilities/_module-exports.js";
+import type { StrIntellisense } from "@/utilities/contracts/_module-exports.js";
 
 /**
  * Well-known `Cache-Control` directive values for HTTP responses.

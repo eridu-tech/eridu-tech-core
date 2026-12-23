@@ -2,10 +2,10 @@
  * @module Middleware
  */
 
-import { callInvocable } from "@/utilities/_module-exports.js";
+import { callInvocable } from "@/utilities/impl/core/_module-exports.js";
 
 import type { MiddlewareFn } from "@/middleware/contracts/_module-exports.js";
-import type { Invocable } from "@/utilities/_module-exports.js";
+import type { Invocable } from "@/utilities/impl/core/_module-exports.js";
 
 /**
  * Synchronous version of {@link BeforeHook}.

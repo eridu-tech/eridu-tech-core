@@ -30,7 +30,7 @@ import type {
     SamplingBreakerMetrics,
 } from "@/circuit-breaker/contracts/_module-exports.js";
 import type { ICircuitBreakerPolicy } from "@/circuit-breaker/impl/adapters/_shared/_module.js";
-import type { IDeinitizable } from "@/utilities/_module-exports.js";
+import type { IDeinitizable } from "@/utilities/contracts/_module-exports.js";
 
 /**
  * Configuration for `MemoryCircuitBreakerAdapter`.

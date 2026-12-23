@@ -3,7 +3,7 @@
  * @module HttpRouter
  */
 import { contextToken } from "@/execution-context/contracts/_module-exports.js";
-import { callInvocable, isInvocable } from "@/utilities/_module-exports.js";
+import { callInvocable, isInvocable } from "@/utilities/impl/core/_module-exports.js";
 
 import type { IExecutionContext } from "@/execution-context/contracts/_module-exports.js";
 import type {
@@ -12,7 +12,7 @@ import type {
     IHttpRouterBase,
 } from "@/http-router/contracts/_module-exports.js";
 import type { HttpRouterBase } from "@/http-router/impl/core/http-router/http-router/http-router-base.js";
-import type { Invocable } from "@/utilities/_module-exports.js";
+import type { Invocable } from "@/utilities/impl/core/_module-exports.js";
 
 /**
  * A context aware {@link IHttpRouterBase} that keeps a group's prefix and

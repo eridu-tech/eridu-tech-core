@@ -7,12 +7,12 @@ import {
     SEMAPHORE_CLASS_TAG,
 } from "@/semaphore/impl/core/semaphore-factory/semaphore.js";
 import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
-import { isInternalSerdeIdentifiable } from "@/utilities/_module-exports.js";
+import { isInternalSerdeIdentifiable } from "@/utilities/impl/core/_module-exports.js";
 
 import type { ISemaphore, ISemaphoreAdapter } from "@/semaphore/contracts/_module-exports.js";
 import type { ISerializedSemaphore } from "@/semaphore/impl/core/semaphore-factory/semaphore.js";
 import type { ISerdeTransformer } from "@/serde/contracts/_module-exports.js";
-import type { OneOrMore } from "@/utilities/_module-exports.js";
+import type { OneOrMore } from "@/utilities/impl/core/_module-exports.js";
 
 /**
  * @internal

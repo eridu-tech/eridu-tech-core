@@ -5,7 +5,7 @@ import { SemaphoreFactory } from "@/semaphore/impl/core/semaphore-factory/_modul
 import {
     DefaultAdapterNotDefinedError,
     UnregisteredAdapterError,
-} from "@/utilities/_module-exports.js";
+} from "@/utilities/impl/core/_module-exports.js";
 
 import type {
     ISemaphoreFactoryResolver,
@@ -15,7 +15,7 @@ import type {
     SemaphoreFactoryCreateSettings,
 } from "@/semaphore/contracts/_module-exports.js";
 import type { SemaphoreFactorySettingsBase } from "@/semaphore/impl/core/semaphore-factory/_module.js";
-import type { IInitizable } from "@/utilities/_module-exports.js";
+import type { IInitizable } from "@/utilities/contracts/_module-exports.js";
 
 /**
  * Configuration for `SemaphoreFactoryResolver`.

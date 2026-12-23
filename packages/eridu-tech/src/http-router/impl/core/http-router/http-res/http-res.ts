@@ -8,7 +8,7 @@ import { hasCookies } from "@/http-router/impl/core/http-router/http-res/has-coo
 import { putCookie } from "@/http-router/impl/core/http-router/http-res/put-cookie.js";
 import { removeCookie } from "@/http-router/impl/core/http-router/http-res/remove-cookie.js";
 import { withoutCookies } from "@/http-router/impl/core/http-router/http-res/without-cookies.js";
-import { validateSync } from "@/utilities/_module-exports.js";
+import { validateSync } from "@/utilities/impl/core/_module-exports.js";
 
 import type { StandardSchemaV1 } from "@standard-schema/spec";
 

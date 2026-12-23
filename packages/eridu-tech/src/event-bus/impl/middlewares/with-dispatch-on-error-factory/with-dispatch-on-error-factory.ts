@@ -3,7 +3,7 @@
  */
 
 import { withOnError } from "@/middleware/impl/core/hooks/_module.js";
-import { callInvocable } from "@/utilities/_module-exports.js";
+import { callInvocable } from "@/utilities/impl/core/_module-exports.js";
 
 import type {
     BaseEvent,
@@ -11,7 +11,7 @@ import type {
     IEventDispatcher,
 } from "@/event-bus/contracts/_module-exports.js";
 import type { MiddlewareFn } from "@/middleware/contracts/_module-exports.js";
-import type { Invocable } from "@/utilities/_module-exports.js";
+import type { Invocable } from "@/utilities/impl/core/_module-exports.js";
 
 /**
  * Minimal resolver contract required by {@link withDispatchOnErrorFactory}.

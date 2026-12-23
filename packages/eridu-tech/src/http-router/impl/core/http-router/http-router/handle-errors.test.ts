@@ -7,7 +7,7 @@ import {
     ValidationFileHttpError,
 } from "@/http-router/contracts/_module-exports.js";
 import { handleErrors } from "@/http-router/impl/core/http-router/http-router/handle-errors.js";
-import { ValidationError } from "@/utilities/_module-exports.js";
+import { ValidationError } from "@/utilities/impl/core/_module-exports.js";
 
 describe(
     "function: handleErrors",

@@ -16,7 +16,7 @@ import {
     isPositiveNbr,
     resolveOneOrMore,
     resolveSerializationId,
-} from "@/utilities/_module-exports.js";
+} from "@/utilities/impl/core/_module-exports.js";
 
 import type {
     ISemaphore,
@@ -26,7 +26,8 @@ import type {
 } from "@/semaphore/contracts/_module-exports.js";
 import type { ISerdeRegister } from "@/serde/contracts/_module-exports.js";
 import type { ITimeSpan } from "@/time-span/contracts/_module-exports.js";
-import type { IInitizable, Invocable, OneOrMore } from "@/utilities/_module-exports.js";
+import type { IInitizable } from "@/utilities/contracts/_module-exports.js";
+import type { Invocable, OneOrMore } from "@/utilities/impl/core/_module-exports.js";
 
 /**
  * Base configuration shared by all `SemaphoreFactory` variants.

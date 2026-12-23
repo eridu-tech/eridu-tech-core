@@ -5,11 +5,11 @@
 import { parse, format } from "@lukeed/ms";
 
 import { TO_MILLISECONDS } from "@/time-span/contracts/_module-exports.js";
-import { UnexpectedError } from "@/utilities/_module-exports.js";
+import { UnexpectedError } from "@/utilities/impl/core/_module-exports.js";
 
 import type { ISerdeTransformer } from "@/serde/contracts/_module-exports.js";
 import type { ITimeSpan } from "@/time-span/contracts/_module-exports.js";
-import type { IComparable } from "@/utilities/_module-exports.js";
+import type { IComparable } from "@/utilities/contracts/_module-exports.js";
 
 /**
  * IMPORT_PATH: `"eridu-tech/time-span"`

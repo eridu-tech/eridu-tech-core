@@ -13,7 +13,7 @@ import {
     isPromiseLike,
     resolveLazyable,
     resolveOneOrMore,
-} from "@/utilities/_module-exports.js";
+} from "@/utilities/impl/core/_module-exports.js";
 
 import type {
     Deps,
@@ -33,7 +33,8 @@ import type {
     ServiceEnhancer,
     ProviderFactory,
 } from "@/di/contracts/_module-exports.js";
-import type { EmptyObj, Lazyable, OneOrMore } from "@/utilities/_module-exports.js";
+import type { EmptyObj } from "@/utilities/contracts/_module-exports.js";
+import type { Lazyable, OneOrMore } from "@/utilities/impl/core/_module-exports.js";
 
 /**
  * Settings for creating a {@link Container}.

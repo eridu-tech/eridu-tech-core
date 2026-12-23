@@ -2,7 +2,7 @@
  * @module Collection
  */
 
-import { resolveInvocable } from "@/utilities/_module-exports.js";
+import { resolveInvocable } from "@/utilities/impl/core/_module-exports.js";
 
 import type { Comparator } from "@/collection/contracts/_module-exports.js";
 

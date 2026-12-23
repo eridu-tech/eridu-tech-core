@@ -5,7 +5,7 @@
 import { BACKOFFS } from "@/backoff-policies/impl/core/_module-exports.js";
 import { LIMITER_POLICIES } from "@/rate-limiter/contracts/_module-exports.js";
 import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
-import { delay } from "@/utilities/_module-exports.js";
+import { delay } from "@/utilities/impl/core/_module-exports.js";
 
 import type { TestAPI, SuiteAPI, ExpectStatic, beforeEach } from "vite-plus/test";
 
@@ -16,7 +16,7 @@ import type {
     SlidingWindowLimiterSettingsEnum,
 } from "@/rate-limiter/contracts/_module-exports.js";
 import type { ITimeSpan } from "@/time-span/contracts/_module-exports.js";
-import type { Promisable } from "@/utilities/_module-exports.js";
+import type { Promisable } from "@/utilities/contracts/_module-exports.js";
 
 /**
  * IMPORT_PATH: `"eridu-tech/rate-limiter/test-utilities"`

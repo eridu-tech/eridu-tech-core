@@ -30,7 +30,7 @@ import { RedisClusterServer } from "@/test-utilities/impl/core/servers/redis-clu
 import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
 import { KyselyTransactionAdapter } from "@/transaction-context/impl/adapters/kysely-transaction-adapter/kysely-transaction-adapter.js";
 import { TransactionContext } from "@/transaction-context/impl/core/_module-exports.js";
-import { delay } from "@/utilities/_module-exports.js";
+import { delay } from "@/utilities/impl/core/_module-exports.js";
 
 import type { StartedRedisContainer } from "@testcontainers/redis";
 

@@ -2,7 +2,7 @@
  * @module SharedLock
  */
 
-import { UnexpectedError } from "@/utilities/_module-exports.js";
+import { UnexpectedError } from "@/utilities/impl/core/_module-exports.js";
 
 import type {
     // oxlint-disable-next-line @typescript-eslint/no-unused-vars
@@ -13,7 +13,7 @@ import type {
     IWriterLockAdapterState,
     IReaderSemaphoreAdapterState,
 } from "@/shared-lock/contracts/_module-exports.js";
-import type { IAsyncDeinitizable, IAsyncPrunable } from "@/utilities/_module-exports.js";
+import type { IAsyncDeinitizable, IAsyncPrunable } from "@/utilities/contracts/_module-exports.js";
 
 /**
  * IMPORT_PATH: `"eridu-tech/shared-lock/memory-shared-lock-adapter"`

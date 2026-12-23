@@ -15,7 +15,7 @@ import { HttpReqFiles } from "@/http-router/impl/core/http-router/http-req/http-
 import { resolveFileInputs } from "@/http-router/impl/core/http-router/http-req/resolve-file-inputs.js";
 import { TestHttpReqBuilder } from "@/http-router/impl/core/http-router/http-req/test-http-req-builder.js";
 import { validateFiles } from "@/http-router/impl/core/http-router/http-req/validate-files.js";
-import { removeUndefinedProperties } from "@/utilities/_module-exports.js";
+import { removeUndefinedProperties } from "@/utilities/impl/core/_module-exports.js";
 
 import type { StandardSchemaV1 } from "@standard-schema/spec";
 

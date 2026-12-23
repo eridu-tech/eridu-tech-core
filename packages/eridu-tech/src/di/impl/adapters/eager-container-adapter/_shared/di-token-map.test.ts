@@ -6,7 +6,7 @@ import { describe, expect, test } from "vite-plus/test";
 
 import { diToken } from "@/di/contracts/_module-exports.js";
 import { DiTokenMap } from "@/di/impl/adapters/eager-container-adapter/_shared/di-token-map.js";
-import { UnexpectedError } from "@/utilities/_module-exports.js";
+import { UnexpectedError } from "@/utilities/impl/core/_module-exports.js";
 
 describe(
     "class: DiTokenMap",

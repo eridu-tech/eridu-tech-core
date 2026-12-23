@@ -4,7 +4,10 @@
 
 import { SEMAPHORE_CLASS_TAG } from "@/semaphore/impl/core/semaphore-factory/semaphore.js";
 import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
-import { isInternalSerdeIdentifiable, UnexpectedError } from "@/utilities/_module-exports.js";
+import {
+    isInternalSerdeIdentifiable,
+    UnexpectedError,
+} from "@/utilities/impl/core/_module-exports.js";
 
 import type {
     ISemaphore,
@@ -13,7 +16,7 @@ import type {
 } from "@/semaphore/contracts/_module-exports.js";
 import type { ProxySemaphoreFactoryResolverSettings } from "@/semaphore/impl/core/proxy-semaphore-factory-resolver/proxy-semaphore-factory-resolver.js";
 import type { ITimeSpan } from "@/time-span/contracts/time-span.contract.js";
-import type { AsyncLazy } from "@/utilities/_module-exports.js";
+import type { AsyncLazy } from "@/utilities/impl/core/_module-exports.js";
 
 /**
  * @internal

@@ -7,7 +7,7 @@ import { isEventToken } from "@/event-bus/impl/core/event-bus/is-event-token.js"
 import {
     DefaultAdapterNotDefinedError,
     UnregisteredAdapterError,
-} from "@/utilities/_module-exports.js";
+} from "@/utilities/impl/core/_module-exports.js";
 
 import type {
     BaseEvent,
@@ -20,7 +20,7 @@ import type {
     InferEvents,
     ToEventTokenDeps,
 } from "@/event-bus/contracts/_module-exports.js";
-import type { IInitizable } from "@/utilities/_module-exports.js";
+import type { IInitizable } from "@/utilities/contracts/_module-exports.js";
 
 /**
  * IMPORT_PATH: `"eridu-tech/event-bus"`

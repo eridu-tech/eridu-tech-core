@@ -1,7 +1,7 @@
 /**
  * @module Collection
  */
-import { validate, ValidationError } from "@/utilities/_module-exports.js";
+import { validate, ValidationError } from "@/utilities/impl/core/_module-exports.js";
 
 import type { StandardSchemaV1 } from "@standard-schema/spec";
 

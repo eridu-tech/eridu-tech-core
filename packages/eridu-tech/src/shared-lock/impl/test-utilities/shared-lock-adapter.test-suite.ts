@@ -2,7 +2,7 @@
  * @module SharedLock
  */
 import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
-import { delay } from "@/utilities/_module-exports.js";
+import { delay } from "@/utilities/impl/core/_module-exports.js";
 
 import type { TestAPI, SuiteAPI, ExpectStatic, beforeEach } from "vite-plus/test";
 
@@ -11,7 +11,7 @@ import type {
     ISharedLockAdapterState,
 } from "@/shared-lock/contracts/_module-exports.js";
 import type { ITimeSpan } from "@/time-span/contracts/_module-exports.js";
-import type { Promisable } from "@/utilities/_module-exports.js";
+import type { Promisable } from "@/utilities/contracts/_module-exports.js";
 
 /**
  * IMPORT_PATH: `"eridu-tech/shared-lock/test-utilities"`

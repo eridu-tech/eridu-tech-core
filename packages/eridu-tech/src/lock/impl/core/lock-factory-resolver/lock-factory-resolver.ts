@@ -5,7 +5,7 @@ import { LockFactory } from "@/lock/impl/core/lock-factory/_module.js";
 import {
     DefaultAdapterNotDefinedError,
     UnregisteredAdapterError,
-} from "@/utilities/_module-exports.js";
+} from "@/utilities/impl/core/_module-exports.js";
 
 import type {
     ILock,
@@ -15,7 +15,7 @@ import type {
     LockFactoryCreateSettings,
 } from "@/lock/contracts/_module-exports.js";
 import type { LockFactorySettingsBase } from "@/lock/impl/core/lock-factory/_module.js";
-import type { IInitizable } from "@/utilities/_module-exports.js";
+import type { IInitizable } from "@/utilities/contracts/_module-exports.js";
 
 /**
  * Configuration for `LockFactoryResolver`.

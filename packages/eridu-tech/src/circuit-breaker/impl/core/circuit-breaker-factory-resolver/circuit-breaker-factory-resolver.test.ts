@@ -8,7 +8,7 @@ import {
 import {
     DefaultAdapterNotDefinedError,
     UnregisteredAdapterError,
-} from "@/utilities/_module-exports.js";
+} from "@/utilities/impl/core/_module-exports.js";
 
 describe(
     "class: CircuitBreakerFactoryResolver",

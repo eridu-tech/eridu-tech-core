@@ -6,7 +6,7 @@ import {
     RATE_LIMITER_CLASS_TAG,
     RateLimiter,
 } from "@/rate-limiter/impl/core/rate-limiter-factory/rate-limiter.js";
-import { isInternalSerdeIdentifiable } from "@/utilities/_module-exports.js";
+import { isInternalSerdeIdentifiable } from "@/utilities/impl/core/_module-exports.js";
 
 import type {
     IRateLimiter,
@@ -14,7 +14,7 @@ import type {
 } from "@/rate-limiter/contracts/_module-exports.js";
 import type { ISerializedRateLimiter } from "@/rate-limiter/impl/core/rate-limiter-factory/rate-limiter.js";
 import type { ISerdeTransformer } from "@/serde/contracts/_module-exports.js";
-import type { ErrorPolicy, OneOrMore } from "@/utilities/_module-exports.js";
+import type { ErrorPolicy, OneOrMore } from "@/utilities/impl/core/_module-exports.js";
 
 /**
  * @internal

@@ -16,7 +16,7 @@ import type {
     IAsyncDeinitizable,
     IAsyncInitizable,
     IAsyncPrunable,
-} from "@/utilities/_module-exports.js";
+} from "@/utilities/contracts/_module-exports.js";
 
 /**
  * Row shape of the Kysely cache table.

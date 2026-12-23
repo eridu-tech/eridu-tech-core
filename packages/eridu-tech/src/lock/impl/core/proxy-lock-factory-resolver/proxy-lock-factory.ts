@@ -3,7 +3,7 @@
  */
 
 import { ProxyLock } from "@/lock/impl/core/proxy-lock-factory-resolver/proxy-lock.js";
-import { callInvocable } from "@/utilities/_module-exports.js";
+import { callInvocable } from "@/utilities/impl/core/_module-exports.js";
 
 import type {
     ILock,

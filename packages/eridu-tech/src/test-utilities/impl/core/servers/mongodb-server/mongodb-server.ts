@@ -2,7 +2,7 @@ import { MongoDBContainer } from "@testcontainers/mongodb";
 import { MongoClient, MongoError } from "mongodb";
 
 import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
-import { UnexpectedError } from "@/utilities/_module-exports.js";
+import { UnexpectedError } from "@/utilities/impl/core/_module-exports.js";
 
 import type { StartedMongoDBContainer } from "@testcontainers/mongodb";
 

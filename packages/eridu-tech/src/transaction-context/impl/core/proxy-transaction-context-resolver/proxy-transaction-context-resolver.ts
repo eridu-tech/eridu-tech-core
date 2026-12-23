@@ -11,7 +11,8 @@ import type {
     TransactionRunSettings,
     TransactionStreamSettings,
 } from "@/transaction-context/contracts/_module-exports.js";
-import type { AsyncLazy, ProxyResolverSettings } from "@/utilities/_module-exports.js";
+import type { ProxyResolverSettings } from "@/utilities/contracts/_module-exports.js";
+import type { AsyncLazy } from "@/utilities/impl/core/_module-exports.js";
 
 /**
  * Settings used to construct a {@link ProxyTransactionContextResolver}.

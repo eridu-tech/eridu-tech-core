@@ -5,7 +5,7 @@ import { NotFoundExecutionContextError } from "@/execution-context/contracts/exe
 import { AlsExecutionContextAdapter } from "@/execution-context/impl/adapters/als-execution-context-adapter/als-execution-context-adapter.js";
 import { ExecutionContext } from "@/execution-context/impl/core/execution-context/execution-context.js";
 
-import type { InvocableFn } from "@/utilities/_module-exports.js";
+import type { InvocableFn } from "@/utilities/impl/core/_module-exports.js";
 
 describe(
     "class: ExecutionContext",

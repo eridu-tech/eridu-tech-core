@@ -8,7 +8,11 @@ import { File } from "@/file-storage/impl/core/file-storage/file.js";
 import { handleUnexpectedFileStorageAdapterError } from "@/file-storage/impl/core/file-storage/handle-unexpected-file-storage-adapter-error.js";
 import { withPlugin } from "@/middleware/impl/core/_module-exports.js";
 import { NoOpSerde } from "@/serde/impl/adapters/no-op-serde/_module-exports.js";
-import { CORE, resolveOneOrMore, resolveSerializationId } from "@/utilities/_module-exports.js";
+import {
+    CORE,
+    resolveOneOrMore,
+    resolveSerializationId,
+} from "@/utilities/impl/core/_module-exports.js";
 
 import type {
     FileDownloadUrlSettings,
@@ -22,7 +26,8 @@ import type {
     WritableFileStream,
 } from "@/file-storage/contracts/_module-exports.js";
 import type { ISerdeRegister } from "@/serde/contracts/_module-exports.js";
-import type { IInitizable, OneOrMore } from "@/utilities/_module-exports.js";
+import type { IInitizable } from "@/utilities/contracts/_module-exports.js";
+import type { OneOrMore } from "@/utilities/impl/core/_module-exports.js";
 
 /**
  * IMPORT_PATH: `"eridu-tech/file-storage"`

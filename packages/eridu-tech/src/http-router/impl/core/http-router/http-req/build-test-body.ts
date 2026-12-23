@@ -7,7 +7,7 @@ import { buildMultipartFormDataTestBody } from "@/http-router/impl/core/http-rou
 import { buildUrlEncodedTestBody } from "@/http-router/impl/core/http-router/http-req/build-url-encoded-test-body.js";
 
 import type { StringInputs } from "@/http-router/contracts/_module-exports.js";
-import type { OneOrArray } from "@/utilities/_module-exports.js";
+import type { OneOrArray } from "@/utilities/impl/core/_module-exports.js";
 
 /** @internal */
 export type TestReqJsonBody = {

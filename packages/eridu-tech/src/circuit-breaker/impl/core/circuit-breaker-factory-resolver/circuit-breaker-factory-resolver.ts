@@ -8,7 +8,7 @@ import {
     UnregisteredAdapterError,
     // oxlint-disable-next-line @typescript-eslint/no-unused-vars
     DefaultAdapterNotDefinedError,
-} from "@/utilities/_module-exports.js";
+} from "@/utilities/impl/core/_module-exports.js";
 
 import type {
     ICircuitBreaker,
@@ -18,7 +18,7 @@ import type {
     CircuitBreakerFactoryCreateSettings,
 } from "@/circuit-breaker/contracts/_module-exports.js";
 import type { CircuitBreakerFactorySettingsBase } from "@/circuit-breaker/impl/core/circuit-breaker-factory/_module.js";
-import type { IInitizable } from "@/utilities/_module-exports.js";
+import type { IInitizable } from "@/utilities/contracts/_module-exports.js";
 
 /**
  * Configuration for `CircuitBreakerFactoryResolver`.

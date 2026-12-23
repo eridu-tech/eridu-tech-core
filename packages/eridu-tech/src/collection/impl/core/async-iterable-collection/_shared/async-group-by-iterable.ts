@@ -2,10 +2,10 @@
  * @module Collection
  */
 
-import { resolveInvocable } from "@/utilities/_module-exports.js";
+import { resolveInvocable } from "@/utilities/impl/core/_module-exports.js";
 
 import type { AsyncMap, IAsyncCollection } from "@/collection/contracts/_module-exports.js";
-import type { AsyncIterableValue } from "@/utilities/_module-exports.js";
+import type { AsyncIterableValue } from "@/utilities/contracts/_module-exports.js";
 
 /**
  * @internal

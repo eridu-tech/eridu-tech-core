@@ -8,7 +8,7 @@ import { MultiTransactionHooks } from "@/transaction-context/impl/core/transacti
 import {
     DefaultAdapterNotDefinedError,
     UnregisteredAdapterError,
-} from "@/utilities/_module-exports.js";
+} from "@/utilities/impl/core/_module-exports.js";
 
 import type { IExecutionContext } from "@/execution-context/contracts/_module-exports.js";
 import type {
@@ -19,7 +19,8 @@ import type {
     ITransactionContextBase,
 } from "@/transaction-context/contracts/_module-exports.js";
 import type { ITransactionData } from "@/transaction-context/impl/core/transaction-context/transaction-context.js";
-import type { AsyncLazy, IInitizable } from "@/utilities/_module-exports.js";
+import type { IInitizable } from "@/utilities/contracts/_module-exports.js";
+import type { AsyncLazy } from "@/utilities/impl/core/_module-exports.js";
 
 /**
  * IMPORT_PATH: `"eridu-tech/transaction-context"`

@@ -8,7 +8,7 @@ import {
     DefaultAdapterNotDefinedError,
     resolveOneOrMore,
     UnregisteredAdapterError,
-} from "@/utilities/_module-exports.js";
+} from "@/utilities/impl/core/_module-exports.js";
 
 import type {
     FailureLogExtraInfo,
@@ -19,7 +19,8 @@ import type {
     RunLogSettings,
 } from "@/log/contracts/_module-exports.js";
 import type { LogSettingsBase } from "@/log/impl/core/log/_module.js";
-import type { IInitizable, Lazy, OneOrMore } from "@/utilities/_module-exports.js";
+import type { IInitizable } from "@/utilities/contracts/_module-exports.js";
+import type { Lazy, OneOrMore } from "@/utilities/impl/core/_module-exports.js";
 
 /**
  * Named registry of log transports. Each key is a transport alias and the

@@ -17,13 +17,15 @@ import type {
     EmptyObj,
     IAsyncDeinitizable,
     IAsyncInitizable,
+    Promisable,
+} from "@/utilities/contracts/_module-exports.js";
+import type {
     IInvocableObject,
     Invocable,
     InvocableFn,
     Lazyable,
     OneOrMore,
-    Promisable,
-} from "@/utilities/_module-exports.js";
+} from "@/utilities/impl/core/_module-exports.js";
 
 /**
  * Identifies a service in the container.

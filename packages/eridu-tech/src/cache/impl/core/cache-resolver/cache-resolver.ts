@@ -6,7 +6,7 @@ import { Cache } from "@/cache/impl/core/cache/_module.js";
 import {
     DefaultAdapterNotDefinedError,
     UnregisteredAdapterError,
-} from "@/utilities/_module-exports.js";
+} from "@/utilities/impl/core/_module-exports.js";
 
 import type {
     CacheTokenAware,
@@ -17,7 +17,8 @@ import type {
 } from "@/cache/contracts/_module-exports.js";
 import type { CacheSettingsBase } from "@/cache/impl/core/cache/_module.js";
 import type { ITimeSpan } from "@/time-span/contracts/_module-exports.js";
-import type { AsyncLazyable, IInitizable, OneOrMore } from "@/utilities/_module-exports.js";
+import type { IInitizable } from "@/utilities/contracts/_module-exports.js";
+import type { AsyncLazyable, OneOrMore } from "@/utilities/impl/core/_module-exports.js";
 
 /**
  * Named registry of cache adapters.

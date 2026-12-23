@@ -12,7 +12,7 @@ import { MemoryEventBusAdapter } from "@/event-bus/impl/adapters/memory-event-bu
 import { NoOpEventBusAdapter } from "@/event-bus/impl/adapters/no-op-event-bus-adapter/_module-exports.js";
 import { EventBus } from "@/event-bus/impl/core/event-bus/event-bus.js";
 import { eventBusTestSuite } from "@/event-bus/impl/test-utilities/_module-exports.js";
-import { ValidationError } from "@/utilities/_module-exports.js";
+import { ValidationError } from "@/utilities/impl/core/_module-exports.js";
 
 describe(
     "class: EventBus",

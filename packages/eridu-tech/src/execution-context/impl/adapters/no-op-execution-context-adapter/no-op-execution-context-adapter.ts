@@ -2,10 +2,10 @@
  * @module ExecutionContext
  */
 
-import { callInvocable } from "@/utilities/_module-exports.js";
+import { callInvocable } from "@/utilities/impl/core/_module-exports.js";
 
 import type { IExecutionContextAdapter } from "@/execution-context/contracts/_module-exports.js";
-import type { InvocableFn } from "@/utilities/_module-exports.js";
+import type { InvocableFn } from "@/utilities/impl/core/_module-exports.js";
 
 /**
  * Execution context adapter that stores no context.

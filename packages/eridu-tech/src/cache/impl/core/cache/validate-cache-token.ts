@@ -3,7 +3,7 @@
  */
 
 import { resolveCacheTokenAware } from "@/cache/impl/core/cache/resolve-cache-token-aware.js";
-import { validateSync } from "@/utilities/_module-exports.js";
+import { validateSync } from "@/utilities/impl/core/_module-exports.js";
 
 import type { CacheTokenAware } from "@/cache/contracts/_module-exports.js";
 

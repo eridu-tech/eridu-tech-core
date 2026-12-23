@@ -9,7 +9,7 @@ import {
     LOCK_STATE,
 } from "@/lock/contracts/_module-exports.js";
 import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
-import { OnStreamLifeCycle, resolveLazyable } from "@/utilities/_module-exports.js";
+import { OnStreamLifeCycle, resolveLazyable } from "@/utilities/impl/core/_module-exports.js";
 
 import type {
     ILock,
@@ -20,7 +20,10 @@ import type {
     ILockUnavailableState,
 } from "@/lock/contracts/_module-exports.js";
 import type { ITimeSpan } from "@/time-span/contracts/_module-exports.js";
-import type { AsyncLazy, InternalSerdeIdentifiable } from "@/utilities/_module-exports.js";
+import type {
+    AsyncLazy,
+    InternalSerdeIdentifiable,
+} from "@/utilities/impl/core/_module-exports.js";
 
 /**
  * @internal

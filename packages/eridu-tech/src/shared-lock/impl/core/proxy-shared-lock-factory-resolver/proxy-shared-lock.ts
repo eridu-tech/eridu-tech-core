@@ -4,7 +4,10 @@
 
 import { SHARED_LOCK_CLASS_TAG } from "@/shared-lock/impl/core/shared-lock-factory/shared-lock.js";
 import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
-import { isInternalSerdeIdentifiable, UnexpectedError } from "@/utilities/_module-exports.js";
+import {
+    isInternalSerdeIdentifiable,
+    UnexpectedError,
+} from "@/utilities/impl/core/_module-exports.js";
 
 import type {
     ISharedLock,
@@ -13,7 +16,7 @@ import type {
 } from "@/shared-lock/contracts/_module-exports.js";
 import type { ProxySharedLockFactoryResolverSettings } from "@/shared-lock/impl/core/proxy-shared-lock-factory-resolver/proxy-shared-lock-factory-resolver.js";
 import type { ITimeSpan } from "@/time-span/contracts/time-span.contract.js";
-import type { AsyncLazy } from "@/utilities/_module-exports.js";
+import type { AsyncLazy } from "@/utilities/impl/core/_module-exports.js";
 
 /**
  * @internal

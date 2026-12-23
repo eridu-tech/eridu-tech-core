@@ -3,14 +3,14 @@
  */
 
 import { withPlugin } from "@/middleware/impl/core/_module-exports.js";
-import { callInvocable } from "@/utilities/impl/core/functions/_module.js";
+import { callInvocable } from "@/utilities/impl/core/_module-exports.js";
 
 import type { PluginFn } from "@/middleware/contracts/_module-exports.js";
 import type {
     ITransaction,
     ITransactionAdapter,
 } from "@/transaction-context/contracts/_module-exports.js";
-import type { AsyncLazy, InvocableFn } from "@/utilities/impl/core/_module.js";
+import type { AsyncLazy, InvocableFn } from "@/utilities/impl/core/_module-exports.js";
 
 /**
  * @internal

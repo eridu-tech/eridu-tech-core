@@ -3,7 +3,7 @@
  */
 
 import { UnableToLogError } from "@/log/contracts/_module-exports.js";
-import { callInvocable } from "@/utilities/_module-exports.js";
+import { callInvocable } from "@/utilities/impl/core/_module-exports.js";
 
 import type {
     FailureLogExtraInfo,
@@ -12,7 +12,7 @@ import type {
     LogMetadata,
     RunLogSettings,
 } from "@/log/contracts/_module-exports.js";
-import type { InvocableFn, Lazy } from "@/utilities/_module-exports.js";
+import type { InvocableFn, Lazy } from "@/utilities/impl/core/_module-exports.js";
 
 /**
  * @internal

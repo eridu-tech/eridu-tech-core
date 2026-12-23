@@ -7,7 +7,7 @@ import type {
     ISerdeTransformer,
     SerializedValueBase,
 } from "@/serde/contracts/_module-exports.js";
-import type { OneOrMore } from "@/utilities/_module-exports.js";
+import type { OneOrMore } from "@/utilities/impl/core/_module-exports.js";
 
 /**
  * A serde implementation that returns values unchanged.

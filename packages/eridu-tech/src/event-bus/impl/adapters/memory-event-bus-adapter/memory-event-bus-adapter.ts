@@ -21,7 +21,7 @@ import type {
 } from "@/event-bus/contracts/_module-exports.js";
 import type { IExecutionContext } from "@/execution-context/contracts/_module-exports.js";
 import type { ITransactionHooks } from "@/transaction-context/contracts/_module-exports.js";
-import type { IDeinitizable } from "@/utilities/_module-exports.js";
+import type { IDeinitizable } from "@/utilities/contracts/_module-exports.js";
 
 /**
  * Configuration for the `MemoryEventBusAdapter`.

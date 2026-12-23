@@ -2,7 +2,7 @@
  * @module CircuitBreaker
  */
 
-import type { IDeinitizable } from "@/utilities/_module-exports.js";
+import type { IDeinitizable } from "@/utilities/contracts/_module-exports.js";
 
 /**
  * @internal

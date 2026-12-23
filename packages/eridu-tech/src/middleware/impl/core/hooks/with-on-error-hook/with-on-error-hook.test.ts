@@ -2,7 +2,8 @@ import { describe, expect, test, vi } from "vite-plus/test";
 
 import { use } from "@/middleware/impl/core/_module-exports.js";
 import { withOnError } from "@/middleware/impl/core/hooks/with-on-error-hook/with-on-error-hook.js";
-import type { InvocableFn, Promisable } from "@/utilities/_module-exports.js";
+import type { Promisable } from "@/utilities/contracts/_module-exports.js";
+import type { InvocableFn } from "@/utilities/impl/core/_module-exports.js";
 
 describe("function: withOnError", { tags: ["Memory", "Implementations", "Middleware"] }, () => {
     test("Should pass the original arguments and the error to the hook", async () => {

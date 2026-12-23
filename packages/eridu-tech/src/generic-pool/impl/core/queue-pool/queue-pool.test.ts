@@ -1,7 +1,7 @@
 import { describe, expect, test, vi } from "vite-plus/test";
 
 import { QueuePool } from "@/generic-pool/impl/core/queue-pool/_module.js";
-import { iterableToAsyncIterable } from "@/utilities/impl/core/_module.js";
+import { iterableToAsyncIterable } from "@/utilities/impl/core/_module-exports.js";
 
 import type { Mock } from "vite-plus/test";
 

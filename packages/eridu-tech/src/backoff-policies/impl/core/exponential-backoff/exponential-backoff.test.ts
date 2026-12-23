@@ -6,7 +6,7 @@ import {
 } from "@/backoff-policies/impl/core/exponential-backoff/exponential-backoff.js";
 import { TO_MILLISECONDS } from "@/time-span/contracts/_module-exports.js";
 import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
-import { callInvocable } from "@/utilities/_module-exports.js";
+import { callInvocable } from "@/utilities/impl/core/_module-exports.js";
 
 describe(
     "function: resolveExponentialBackoffSettings",

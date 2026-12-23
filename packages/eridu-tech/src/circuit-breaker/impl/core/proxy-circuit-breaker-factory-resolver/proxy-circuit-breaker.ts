@@ -3,7 +3,10 @@
  */
 
 import { CIRCUIT_BREAKER_CLASS_TAG } from "@/circuit-breaker/impl/core/circuit-breaker-factory/circuit-breaker.js";
-import { isInternalSerdeIdentifiable, UnexpectedError } from "@/utilities/_module-exports.js";
+import {
+    isInternalSerdeIdentifiable,
+    UnexpectedError,
+} from "@/utilities/impl/core/_module-exports.js";
 
 import type {
     CircuitBreakerFactoryCreateSettings,
@@ -11,7 +14,10 @@ import type {
     ICircuitBreaker,
 } from "@/circuit-breaker/contracts/_module-exports.js";
 import type { ProxyCircuitBreakerFactoryResolverSettings } from "@/circuit-breaker/impl/core/proxy-circuit-breaker-factory-resolver/proxy-circuit-breaker-factory-resolver.js";
-import type { AsyncLazy, InternalSerdeIdentifiable } from "@/utilities/_module-exports.js";
+import type {
+    AsyncLazy,
+    InternalSerdeIdentifiable,
+} from "@/utilities/impl/core/_module-exports.js";
 
 /**
  * @internal

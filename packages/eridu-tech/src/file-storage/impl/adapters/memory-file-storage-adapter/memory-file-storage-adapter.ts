@@ -15,7 +15,7 @@ import type {
     WritableFileAdapterContent,
     WritableFileAdapterStream,
 } from "@/file-storage/contracts/_module-exports.js";
-import type { IAsyncDeinitizable } from "@/utilities/_module-exports.js";
+import type { IAsyncDeinitizable } from "@/utilities/contracts/_module-exports.js";
 
 /**
  * IMPORT_PATH: `"eridu-tech/file-storage/memory-file-storage-adapter"`

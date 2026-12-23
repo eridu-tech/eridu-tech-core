@@ -15,7 +15,7 @@ import type {
     ISignedFileStorageAdapter,
     WritableFileAdapterContent,
 } from "@/file-storage/contracts/_module-exports.js";
-import type { InvocableFn } from "@/utilities/_module-exports.js";
+import type { InvocableFn } from "@/utilities/impl/core/_module-exports.js";
 
 describe(
     "function: withFileStorageKeyValidator",

@@ -2,7 +2,7 @@ import { describe, expect, test } from "vite-plus/test";
 
 import { TO_MILLISECONDS } from "@/time-span/contracts/_module-exports.js";
 import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
-import { UnexpectedError } from "@/utilities/_module-exports.js";
+import { UnexpectedError } from "@/utilities/impl/core/_module-exports.js";
 
 describe("class: TimeSpan", { tags: ["Memory", "Implementations", "TimeSpan"] }, () => {
     describe("static method: fromMilliseconds", () => {

@@ -15,7 +15,7 @@ import {
     resolveOneOrMore,
     resolveSerializationId,
     callInvocable,
-} from "@/utilities/_module-exports.js";
+} from "@/utilities/impl/core/_module-exports.js";
 
 import type { ISerdeRegister } from "@/serde/contracts/_module-exports.js";
 import type {
@@ -25,7 +25,8 @@ import type {
     ISharedLockFactory,
 } from "@/shared-lock/contracts/_module-exports.js";
 import type { ITimeSpan } from "@/time-span/contracts/_module-exports.js";
-import type { IInitizable, Invocable, OneOrMore } from "@/utilities/_module-exports.js";
+import type { IInitizable } from "@/utilities/contracts/_module-exports.js";
+import type { Invocable, OneOrMore } from "@/utilities/impl/core/_module-exports.js";
 
 /**
  * Base configuration shared by all `SharedLockFactory` variants.

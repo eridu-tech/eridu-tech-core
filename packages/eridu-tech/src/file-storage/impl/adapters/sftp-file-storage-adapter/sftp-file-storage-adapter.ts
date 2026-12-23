@@ -11,7 +11,7 @@ import { etag } from "etag";
 
 import { Base64UrlCodec } from "@/codec/impl/core/base-64-url-codec/_module-exports.js";
 import { FsKeyPathMapper } from "@/file-storage/impl/adapters/_shared/_module.js";
-import { UnexpectedError } from "@/utilities/_module-exports.js";
+import { UnexpectedError } from "@/utilities/impl/core/_module-exports.js";
 
 import type { StatsLike } from "etag";
 import type SftpClient from "ssh2-sftp-client";

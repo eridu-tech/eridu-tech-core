@@ -6,7 +6,7 @@ import { SharedLockFactory } from "@/shared-lock/impl/core/shared-lock-factory/_
 import {
     DefaultAdapterNotDefinedError,
     UnregisteredAdapterError,
-} from "@/utilities/_module-exports.js";
+} from "@/utilities/impl/core/_module-exports.js";
 
 import type {
     ISharedLock,
@@ -16,7 +16,7 @@ import type {
     SharedLockFactoryCreateSettings,
 } from "@/shared-lock/contracts/_module-exports.js";
 import type { SharedLockFactorySettingsBase } from "@/shared-lock/impl/core/shared-lock-factory/_module.js";
-import type { IInitizable } from "@/utilities/_module-exports.js";
+import type { IInitizable } from "@/utilities/contracts/_module-exports.js";
 
 /**
  * Configuration for `SharedLockFactoryResolver`.

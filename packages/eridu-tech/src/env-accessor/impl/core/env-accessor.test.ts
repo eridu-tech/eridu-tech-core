@@ -3,7 +3,7 @@ import { z } from "zod";
 
 import { UninitializedEnvAccessorError } from "@/env-accessor/contracts/_module-exports.js";
 import { EnvAccessor } from "@/env-accessor/impl/core/_module-exports.js";
-import { ValidationError } from "@/utilities/_module-exports.js";
+import { ValidationError } from "@/utilities/impl/core/_module-exports.js";
 
 describe("class: EnvAccessor", { tags: ["Memory", "Implementations", "EnvAccessor"] }, () => {
     describe("method: init", () => {

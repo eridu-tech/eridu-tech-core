@@ -2,7 +2,7 @@
  * @module HttpRouter
  */
 
-import { isAsyncIterable } from "@/utilities/_module-exports.js";
+import { isAsyncIterable } from "@/utilities/impl/core/_module-exports.js";
 
 /**
  * @internal

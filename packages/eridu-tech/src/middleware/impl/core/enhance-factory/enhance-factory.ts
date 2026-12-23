@@ -3,7 +3,7 @@
  */
 
 import { use } from "@/middleware/impl/core/use-factory/_module.js";
-import { keysOf } from "@/utilities/_module-exports.js";
+import { keysOf } from "@/utilities/impl/core/_module-exports.js";
 
 import type {
     Enhance,
@@ -13,7 +13,7 @@ import type {
     Middleware,
     Use,
 } from "@/middleware/contracts/_module-exports.js";
-import type { InvocableFn, OneOrMore } from "@/utilities/_module-exports.js";
+import type { InvocableFn, OneOrMore } from "@/utilities/impl/core/_module-exports.js";
 
 /**
  * @internal

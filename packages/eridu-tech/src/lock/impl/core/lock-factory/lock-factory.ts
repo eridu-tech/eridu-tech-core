@@ -15,7 +15,7 @@ import {
     resolveOneOrMore,
     resolveSerializationId,
     callInvocable,
-} from "@/utilities/_module-exports.js";
+} from "@/utilities/impl/core/_module-exports.js";
 
 import type {
     ILock,
@@ -25,7 +25,8 @@ import type {
 } from "@/lock/contracts/_module-exports.js";
 import type { ISerdeRegister } from "@/serde/contracts/_module-exports.js";
 import type { ITimeSpan } from "@/time-span/contracts/_module-exports.js";
-import type { OneOrMore, Invocable, IInitizable } from "@/utilities/_module-exports.js";
+import type { IInitizable } from "@/utilities/contracts/_module-exports.js";
+import type { OneOrMore, Invocable } from "@/utilities/impl/core/_module-exports.js";
 
 /**
  * Base configuration shared by all `LockFactory` variants.

@@ -9,7 +9,7 @@ import {
     SEMAPHORE_STATE,
 } from "@/semaphore/contracts/_module-exports.js";
 import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
-import { OnStreamLifeCycle, resolveLazyable } from "@/utilities/_module-exports.js";
+import { OnStreamLifeCycle, resolveLazyable } from "@/utilities/impl/core/_module-exports.js";
 
 import type {
     ISemaphoreAdapter,
@@ -17,7 +17,10 @@ import type {
     ISemaphoreState,
 } from "@/semaphore/contracts/_module-exports.js";
 import type { ITimeSpan } from "@/time-span/contracts/_module-exports.js";
-import type { AsyncLazy, InternalSerdeIdentifiable } from "@/utilities/_module-exports.js";
+import type {
+    AsyncLazy,
+    InternalSerdeIdentifiable,
+} from "@/utilities/impl/core/_module-exports.js";
 
 /**
  * @internal

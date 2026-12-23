@@ -6,7 +6,7 @@ import { FileStorage } from "@/file-storage/impl/core/file-storage/_module.js";
 import {
     DefaultAdapterNotDefinedError,
     UnregisteredAdapterError,
-} from "@/utilities/_module-exports.js";
+} from "@/utilities/impl/core/_module-exports.js";
 
 import type {
     FileDownloadUrlSettings,
@@ -20,7 +20,8 @@ import type {
     WritableFileStream,
 } from "@/file-storage/contracts/_module-exports.js";
 import type { FileStorageSettingsBase } from "@/file-storage/impl/core/file-storage/_module.js";
-import type { IInitizable, OneOrMore } from "@/utilities/_module-exports.js";
+import type { IInitizable } from "@/utilities/contracts/_module-exports.js";
+import type { OneOrMore } from "@/utilities/impl/core/_module-exports.js";
 
 /**
  * Configuration for `FileStorageResolver`.

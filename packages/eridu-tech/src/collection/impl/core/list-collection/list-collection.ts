@@ -20,7 +20,7 @@ import {
     optionNone,
     ValidationError,
     validateSync,
-} from "@/utilities/_module-exports.js";
+} from "@/utilities/impl/core/_module-exports.js";
 
 import type { StandardSchemaV1 } from "@standard-schema/spec";
 
@@ -41,7 +41,8 @@ import type {
     SerializedCollection,
 } from "@/collection/contracts/_module-exports.js";
 import type { ISerdeTransformer } from "@/serde/contracts/_module-exports.js";
-import type { IterableValue, Lazyable, Option } from "@/utilities/_module-exports.js";
+import type { IterableValue } from "@/utilities/contracts/_module-exports.js";
+import type { Lazyable, Option } from "@/utilities/impl/core/_module-exports.js";
 
 /**
  * All methods in `ListCollection` are executed eagerly.

@@ -15,7 +15,7 @@ import type {
     IAsyncDeinitizable,
     IAsyncInitizable,
     IAsyncPrunable,
-} from "@/utilities/_module-exports.js";
+} from "@/utilities/contracts/_module-exports.js";
 
 /**
  * IMPORT_PATH: `"eridu-tech/lock/kysely-lock-adapter"`

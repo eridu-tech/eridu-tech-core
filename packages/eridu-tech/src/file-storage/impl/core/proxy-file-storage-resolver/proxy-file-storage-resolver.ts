@@ -14,7 +14,8 @@ import type {
     WritableFileContent,
     WritableFileStream,
 } from "@/file-storage/contracts/_module-exports.js";
-import type { OneOrMore, ProxyResolverSettings } from "@/utilities/_module-exports.js";
+import type { ProxyResolverSettings } from "@/utilities/contracts/_module-exports.js";
+import type { OneOrMore } from "@/utilities/impl/core/_module-exports.js";
 
 /**
  * Settings used to construct a {@link ProxyFileStorageResolver}.

@@ -3,14 +3,11 @@ import { beforeEach, describe, expect, test, vi } from "vite-plus/test";
 import { MemoryFileStorageAdapter } from "@/file-storage/impl/adapters/memory-file-storage-adapter/_module-exports.js";
 import { SignedFileStorageAdapter } from "@/file-storage/impl/adapters/signed-file-storage-adapter/_module-exports.js";
 import { NoOpFileUrlAdapter } from "@/file-storage/impl/adapters/signed-file-storage-adapter/no-op-file-url-adapter.js";
-import {
-    FileStorage,
-    FileStorageResolver,
-} from "@/file-storage/impl/core/_module-exports.js";
+import { FileStorage, FileStorageResolver } from "@/file-storage/impl/core/_module-exports.js";
 import {
     DefaultAdapterNotDefinedError,
     UnregisteredAdapterError,
-} from "@/utilities/_module-exports.js";
+} from "@/utilities/impl/core/_module-exports.js";
 
 describe(
     "class: FileStorageResolver",

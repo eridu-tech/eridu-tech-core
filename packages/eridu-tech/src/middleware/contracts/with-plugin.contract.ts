@@ -3,7 +3,11 @@
  */
 
 import type { Enhance } from "@/middleware/contracts/enhance.contract.js";
-import type { InvocableFn, IInvocableObject, OneOrMore } from "@/utilities/_module-exports.js";
+import type {
+    InvocableFn,
+    IInvocableObject,
+    OneOrMore,
+} from "@/utilities/impl/core/_module-exports.js";
 
 /**
  * Arguments passed to every plugin.

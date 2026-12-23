@@ -5,13 +5,13 @@ import {
     attachContext,
     readContext,
 } from "@/http-router/impl/core/http-router/http-req/http-req.js";
-import { callInvocable, resolveOneOrMore } from "@/utilities/_module-exports.js";
+import { callInvocable, resolveOneOrMore } from "@/utilities/impl/core/_module-exports.js";
 
 import type {
     WinterTcMiddleware,
     WinterTcRequestHandler,
 } from "@/http-router/contracts/_module-exports.js";
-import type { OneOrMore } from "@/utilities/_module-exports.js";
+import type { OneOrMore } from "@/utilities/impl/core/_module-exports.js";
 
 /**
  * Wraps the `next` handler so the execution context attached to the incoming

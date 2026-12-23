@@ -9,14 +9,14 @@ import { MongoClient } from "mongodb";
 import { describe, expect, test } from "vite-plus/test";
 
 import { isTransactionContext } from "@/transaction-context/impl/core/transaction-context/is-transaction-context.js";
-import { callInvocable } from "@/utilities/_module-exports.js";
+import { callInvocable } from "@/utilities/impl/core/_module-exports.js";
 
 import type {
     ITransactionContext,
     TransactionRunSettings,
     TransactionStreamSettings,
 } from "@/transaction-context/contracts/_module-exports.js";
-import type { EmptyObj } from "@/utilities/_module-exports.js";
+import type { EmptyObj } from "@/utilities/contracts/_module-exports.js";
 
 describe(
     "function: isTransactionContext",

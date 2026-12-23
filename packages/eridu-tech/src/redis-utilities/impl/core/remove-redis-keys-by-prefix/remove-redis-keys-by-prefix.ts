@@ -4,7 +4,10 @@
 
 import { Cluster } from "ioredis";
 
-import { UnexpectedError, containsRedisClusterHashTag } from "@/utilities/_module-exports.js";
+import {
+    UnexpectedError,
+    containsRedisClusterHashTag,
+} from "@/utilities/impl/core/_module-exports.js";
 
 import type { Redis } from "ioredis";
 

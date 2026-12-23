@@ -1,7 +1,7 @@
 /**
  * @module HttpRouter
  */
-import type { IInvocableObject, InvocableFn } from "@/utilities/_module-exports.js";
+import type { IInvocableObject, InvocableFn } from "@/utilities/impl/core/_module-exports.js";
 
 /**
  * A function that handles an HTTP request using the WinterTC fetch signature.

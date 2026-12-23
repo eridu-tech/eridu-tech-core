@@ -23,7 +23,8 @@ import type {
     RateLimiterBlockedState,
     IRateLimiter,
 } from "@/rate-limiter/contracts/_module-exports.js";
-import type { InvocableFn, Promisable } from "@/utilities/_module-exports.js";
+import type { Promisable } from "@/utilities/contracts/_module-exports.js";
+import type { InvocableFn } from "@/utilities/impl/core/_module-exports.js";
 
 describe(
     "class: RateLimiterFactory",

@@ -4,7 +4,7 @@ import { FileSize } from "@/file-size/impl/core/_module-exports.js";
 import { HttpFileCollection } from "@/http-router/impl/core/http-router/http-req/http-file-collection.js";
 import { HttpFile } from "@/http-router/impl/core/http-router/http-req/http-file.js";
 import { toDynamicFileDef } from "@/http-router/impl/core/http-router/http-req/to-dynamic-file-def.js";
-import { callInvocable } from "@/utilities/_module-exports.js";
+import { callInvocable } from "@/utilities/impl/core/_module-exports.js";
 
 describe(
     "function: toDynamicFileDef",

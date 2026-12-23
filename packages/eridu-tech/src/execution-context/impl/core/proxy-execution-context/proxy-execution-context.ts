@@ -2,7 +2,7 @@
  * @module ExecutionContext
  */
 
-import { isAsyncIterable } from "@/utilities/_module-exports.js";
+import { isAsyncIterable } from "@/utilities/impl/core/_module-exports.js";
 
 import type {
     ContainsPredicate,
@@ -15,12 +15,8 @@ import type {
     PutDecrementSettings,
     PutIncrementSettings,
 } from "@/execution-context/contracts/_module-exports.js";
-import type {
-    Lazyable,
-    Invocable,
-    InvocableFn,
-    ProxyResolverSettings,
-} from "@/utilities/_module-exports.js";
+import type { ProxyResolverSettings } from "@/utilities/contracts/_module-exports.js";
+import type { Lazyable, Invocable, InvocableFn } from "@/utilities/impl/core/_module-exports.js";
 
 /**
  * Settings for {@link ProxyExecutionContext}.

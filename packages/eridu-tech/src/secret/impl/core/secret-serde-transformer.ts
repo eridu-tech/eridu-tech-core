@@ -6,7 +6,7 @@ import { secret } from "@/secret/impl/core/secret.js";
 
 import type { ISecret } from "@/secret/contracts/_module-exports.js";
 import type { ISerdeTransformer } from "@/serde/contracts/_module-exports.js";
-import type { OneOrMore } from "@/utilities/_module-exports.js";
+import type { OneOrMore } from "@/utilities/impl/core/_module-exports.js";
 
 /**
  * Serialized form of a secret, holding the raw value plus a format version.

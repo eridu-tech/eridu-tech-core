@@ -17,7 +17,7 @@ import {
 } from "@/circuit-breaker/impl/adapters/_shared/_module.js";
 import { circuitBreakerFactoryLua } from "@/circuit-breaker/impl/adapters/redis-circuit-breaker-adapter/lua/_module.js";
 import { removeRedisKeysByPrefix } from "@/redis-utilities/impl/core/_module.js";
-import { containsRedisClusterHashTag } from "@/utilities/_module-exports.js";
+import { containsRedisClusterHashTag } from "@/utilities/impl/core/_module-exports.js";
 
 import type { Cluster, Redis, Result } from "ioredis";
 
@@ -29,7 +29,7 @@ import type {
     ICircuitBreakerAdapter,
     AllCircuitBreakerState,
 } from "@/circuit-breaker/contracts/_module-exports.js";
-import type { IInitizable } from "@/utilities/_module-exports.js";
+import type { IInitizable } from "@/utilities/contracts/_module-exports.js";
 
 /**
  * Configuration for `RedisCircuitBreakerAdapter`.

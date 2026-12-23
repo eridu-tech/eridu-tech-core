@@ -3,7 +3,7 @@
  */
 import { HttpError } from "@/http-router/contracts/_module-exports.js";
 
-import type { ValidationError } from "@/utilities/_module-exports.js";
+import type { ValidationError } from "@/utilities/impl/core/_module-exports.js";
 
 /**
  * Converts a {@link ValidationError} into a 400 {@link HttpError} carrying the

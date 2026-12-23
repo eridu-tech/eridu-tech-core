@@ -18,7 +18,7 @@ import {
 } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 
-import { callInvocable, UnexpectedError } from "@/utilities/_module-exports.js";
+import { callInvocable, UnexpectedError } from "@/utilities/impl/core/_module-exports.js";
 
 import type { S3Client, ServerSideEncryption } from "@aws-sdk/client-s3";
 
@@ -34,8 +34,8 @@ import type {
 import type {
     IAsyncDeinitizable,
     IAsyncInitizable,
-    Invocable,
-} from "@/utilities/_module-exports.js";
+} from "@/utilities/contracts/_module-exports.js";
+import type { Invocable } from "@/utilities/impl/core/_module-exports.js";
 
 /**
  * IMPORT_PATH: `"eridu-tech/file-storage/aws-file-storage-adapter"`

@@ -4,7 +4,10 @@
 
 import { LOCK_CLASS_TAG } from "@/lock/impl/core/lock-factory/lock.js";
 import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
-import { isInternalSerdeIdentifiable, UnexpectedError } from "@/utilities/_module-exports.js";
+import {
+    isInternalSerdeIdentifiable,
+    UnexpectedError,
+} from "@/utilities/impl/core/_module-exports.js";
 
 import type {
     ILock,
@@ -13,7 +16,7 @@ import type {
 } from "@/lock/contracts/_module-exports.js";
 import type { ProxyLockFactoryResolverSettings } from "@/lock/impl/core/proxy-lock-factory-resolver/proxy-lock-factory-resolver.js";
 import type { ITimeSpan } from "@/time-span/contracts/time-span.contract.js";
-import type { AsyncLazy } from "@/utilities/_module-exports.js";
+import type { AsyncLazy } from "@/utilities/impl/core/_module-exports.js";
 
 /**
  * @internal

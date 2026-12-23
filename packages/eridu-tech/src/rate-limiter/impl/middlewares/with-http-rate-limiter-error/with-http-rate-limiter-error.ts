@@ -7,7 +7,7 @@ import {
     isRateLimiterError,
     isUnableToRateLimiterError,
 } from "@/rate-limiter/contracts/_module-exports.js";
-import { UnexpectedError } from "@/utilities/_module-exports.js";
+import { UnexpectedError } from "@/utilities/impl/core/_module-exports.js";
 
 import type { HttpMiddlewareFn } from "@/http-router/contracts/_module-exports.js";
 import type { AllRateLimiterErrors } from "@/rate-limiter/contracts/_module-exports.js";

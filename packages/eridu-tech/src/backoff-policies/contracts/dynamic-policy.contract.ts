@@ -2,7 +2,7 @@
  * @module BackoffPolicy
  */
 
-import type { Invocable } from "@/utilities/_module-exports.js";
+import type { Invocable } from "@/utilities/impl/core/_module-exports.js";
 
 /**
  * IMPORT_PATH: `"eridu-tech/backoff-policies/contracts"`

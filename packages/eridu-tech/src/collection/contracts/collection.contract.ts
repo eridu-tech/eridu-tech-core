@@ -25,7 +25,8 @@ import type {
     // oxlint-disable-next-line @typescript-eslint/no-unused-vars
     EmptyCollectionError,
 } from "@/collection/contracts/collection.errors.js";
-import type { IterableValue, Lazyable } from "@/utilities/_module-exports.js";
+import type { IterableValue } from "@/utilities/contracts/_module-exports.js";
+import type { Lazyable } from "@/utilities/impl/core/_module-exports.js";
 
 /**
  * Collapses 1 layer of nested array, iterable, or collection types into their element type.

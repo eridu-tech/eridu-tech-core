@@ -9,7 +9,7 @@ import type {
     WritableFileContent,
     WritableFileStream,
 } from "@/file-storage/contracts/file.contract.js";
-import type { OneOrMore } from "@/utilities/_module-exports.js";
+import type { OneOrMore } from "@/utilities/impl/core/_module-exports.js";
 
 /**
  * IMPORT_PATH: `"eridu-tech/file-storage/contracts"`

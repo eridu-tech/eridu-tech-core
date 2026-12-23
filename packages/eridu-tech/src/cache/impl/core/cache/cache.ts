@@ -16,7 +16,7 @@ import {
     isInvocable,
     resolveAsyncLazyable,
     resolveOneOrMore,
-} from "@/utilities/_module-exports.js";
+} from "@/utilities/impl/core/_module-exports.js";
 
 import type {
     CacheTokenAware,
@@ -26,7 +26,7 @@ import type {
 } from "@/cache/contracts/_module-exports.js";
 import type { ILockFactory } from "@/lock/contracts/lock-factory.contract.js";
 import type { ITimeSpan } from "@/time-span/contracts/_module-exports.js";
-import type { AsyncLazy, AsyncLazyable, OneOrMore } from "@/utilities/_module-exports.js";
+import type { AsyncLazy, AsyncLazyable, OneOrMore } from "@/utilities/impl/core/_module-exports.js";
 
 /**
  * Base settings shared by cache implementations.

@@ -33,7 +33,10 @@ import type {
     ITransactionContext,
     TransactionAware,
 } from "@/transaction-context/contracts/_module-exports.js";
-import type { IAsyncDeinitizable, IAsyncInitizable } from "@/utilities/_module-exports.js";
+import type {
+    IAsyncDeinitizable,
+    IAsyncInitizable,
+} from "@/utilities/contracts/_module-exports.js";
 
 /**
  * Configuration for `KyselyCircuitBreakerAdapter`.

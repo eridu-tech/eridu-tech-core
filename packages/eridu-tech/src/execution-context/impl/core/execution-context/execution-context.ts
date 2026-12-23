@@ -6,7 +6,7 @@ import { AsyncIterableWithContext } from "@/execution-context/impl/core/executio
 import { Context } from "@/execution-context/impl/core/execution-context/context.js";
 import { IterableWithContext } from "@/execution-context/impl/core/execution-context/iterable-with-context.js";
 import { NoOpContext } from "@/execution-context/impl/core/execution-context/no-op-context.js";
-import { callInvocable, isAsyncIterable } from "@/utilities/_module-exports.js";
+import { callInvocable, isAsyncIterable } from "@/utilities/impl/core/_module-exports.js";
 
 import type {
     ContainsPredicate,
@@ -20,7 +20,7 @@ import type {
     PutDecrementSettings,
     PutIncrementSettings,
 } from "@/execution-context/contracts/_module-exports.js";
-import type { Invocable, InvocableFn, Lazyable } from "@/utilities/_module-exports.js";
+import type { Invocable, InvocableFn, Lazyable } from "@/utilities/impl/core/_module-exports.js";
 
 /**
  * Settings for creating an {@link ExecutionContext}.

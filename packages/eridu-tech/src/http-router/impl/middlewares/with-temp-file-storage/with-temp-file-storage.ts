@@ -10,14 +10,14 @@ import { FileSize } from "@/file-size/impl/core/_module-exports.js";
 import { MultipartParsingHttpError } from "@/http-router/contracts/_module-exports.js";
 import { collectMultipartFields } from "@/http-router/impl/middlewares/with-temp-file-storage/collect-multipart-fields.js";
 import { ParsedMultipartRequest } from "@/http-router/impl/middlewares/with-temp-file-storage/parsed-multipart-request.js";
-import { resolveInvocable } from "@/utilities/_module-exports.js";
+import { resolveInvocable } from "@/utilities/impl/core/_module-exports.js";
 
 import type { IFileSize } from "@/file-size/contracts/_module-exports.js";
 import type {
     ITempFileStorageAdapter,
     WinterTcMiddleware,
 } from "@/http-router/contracts/_module-exports.js";
-import type { Invocable } from "@/utilities/_module-exports.js";
+import type { Invocable } from "@/utilities/impl/core/_module-exports.js";
 
 /**
  * Limits applied to a `multipart/form-data` request. The defaults match

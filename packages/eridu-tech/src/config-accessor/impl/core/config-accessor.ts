@@ -1,7 +1,7 @@
 /**
  * @module ConfigAccessor
  */
-import { validateSync, UnexpectedError } from "@/utilities/_module-exports.js";
+import { validateSync, UnexpectedError } from "@/utilities/impl/core/_module-exports.js";
 
 import type { StandardSchemaV1 } from "@standard-schema/spec";
 

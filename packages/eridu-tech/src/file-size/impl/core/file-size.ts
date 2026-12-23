@@ -6,7 +6,7 @@ import { TO_BYTES } from "@/file-size/contracts/_module-exports.js";
 
 import type { IFileSize } from "@/file-size/contracts/_module-exports.js";
 import type { ISerdeTransformer } from "@/serde/contracts/_module-exports.js";
-import type { IComparable } from "@/utilities/_module-exports.js";
+import type { IComparable } from "@/utilities/contracts/_module-exports.js";
 
 /**
  * IMPORT_PATH: `"eridu-tech/file-size"`

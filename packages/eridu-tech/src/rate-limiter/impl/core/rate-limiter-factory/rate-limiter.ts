@@ -7,7 +7,10 @@ import {
     RATE_LIMITER_STATE,
 } from "@/rate-limiter/contracts/_module-exports.js";
 import { TimeSpan } from "@/time-span/impl/core/time-span.js";
-import { callErrorPolicyOnThrow, resolveAsyncLazyable } from "@/utilities/_module-exports.js";
+import {
+    callErrorPolicyOnThrow,
+    resolveAsyncLazyable,
+} from "@/utilities/impl/core/_module-exports.js";
 
 import type {
     IRateLimiter,
@@ -21,7 +24,7 @@ import type {
     AsyncLazy,
     ErrorPolicy,
     InternalSerdeIdentifiable,
-} from "@/utilities/_module-exports.js";
+} from "@/utilities/impl/core/_module-exports.js";
 
 /**
  * @internal

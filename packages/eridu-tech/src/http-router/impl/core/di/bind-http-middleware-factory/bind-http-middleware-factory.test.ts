@@ -10,7 +10,7 @@ import {
     HttpRouter,
     defaultHttpRouterAdapter,
 } from "@/http-router/impl/core/http-router/http-router/_module.js";
-import { UnexpectedError } from "@/utilities/_module-exports.js";
+import { UnexpectedError } from "@/utilities/impl/core/_module-exports.js";
 
 import type {
     HttpMiddleware,
@@ -19,7 +19,7 @@ import type {
     HttpNextFn,
     IHttpRes,
 } from "@/http-router/contracts/_module-exports.js";
-import type { Promisable } from "@/utilities/_module-exports.js";
+import type { Promisable } from "@/utilities/contracts/_module-exports.js";
 
 describe(
     "function: bindHttpMiddlewareFactory",

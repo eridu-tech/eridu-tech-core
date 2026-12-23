@@ -17,7 +17,7 @@ import {
     resolveJsonTextExpression,
     resolveNumberLiteral,
 } from "@/circuit-breaker/impl/adapters/kysely-circuit-breaker-adapter/kysely-json-expression.js";
-import { UnexpectedError } from "@/utilities/_module-exports.js";
+import { UnexpectedError } from "@/utilities/impl/core/_module-exports.js";
 
 import type { Kysely, RawBuilder } from "kysely";
 

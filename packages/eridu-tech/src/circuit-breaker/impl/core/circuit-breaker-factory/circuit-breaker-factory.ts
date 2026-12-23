@@ -14,7 +14,7 @@ import {
     defaultWaitUntil,
     resolveOneOrMore,
     resolveSerializationId,
-} from "@/utilities/_module-exports.js";
+} from "@/utilities/impl/core/_module-exports.js";
 
 import type {
     CircuitBreakerFactoryCreateSettings,
@@ -25,12 +25,8 @@ import type {
 } from "@/circuit-breaker/contracts/_module-exports.js";
 import type { ISerdeRegister } from "@/serde/contracts/_module-exports.js";
 import type { ITimeSpan } from "@/time-span/contracts/_module-exports.js";
-import type {
-    ErrorPolicy,
-    IInitizable,
-    OneOrMore,
-    WaitUntil,
-} from "@/utilities/_module-exports.js";
+import type { IInitizable, WaitUntil } from "@/utilities/contracts/_module-exports.js";
+import type { ErrorPolicy, OneOrMore } from "@/utilities/impl/core/_module-exports.js";
 
 /**
  * Base configuration shared by all `CircuitBreakerFactory` variants.

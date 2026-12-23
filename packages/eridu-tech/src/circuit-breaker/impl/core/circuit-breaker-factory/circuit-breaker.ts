@@ -13,7 +13,7 @@ import {
     callErrorPolicyOnThrow,
     callInvocable,
     resolveAsyncLazyable,
-} from "@/utilities/_module-exports.js";
+} from "@/utilities/impl/core/_module-exports.js";
 
 import type {
     CircuitBreakerState,
@@ -21,13 +21,13 @@ import type {
     ICircuitBreaker,
     ICircuitBreakerAdapter,
 } from "@/circuit-breaker/contracts/_module-exports.js";
+import type { WaitUntil } from "@/utilities/contracts/_module-exports.js";
 import type {
     AsyncLazy,
     ErrorPolicy,
     InternalSerdeIdentifiable,
     InvocableFn,
-    WaitUntil,
-} from "@/utilities/_module-exports.js";
+} from "@/utilities/impl/core/_module-exports.js";
 
 /**
  * @internal

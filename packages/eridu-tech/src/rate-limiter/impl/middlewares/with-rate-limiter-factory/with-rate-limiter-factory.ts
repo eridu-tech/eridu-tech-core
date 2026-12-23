@@ -2,14 +2,14 @@
  * @module RateLimiter
  */
 
-import { callInvocable } from "@/utilities/_module-exports.js";
+import { callInvocable } from "@/utilities/impl/core/_module-exports.js";
 
 import type { MiddlewareFn } from "@/middleware/contracts/_module-exports.js";
 import type {
     IRateLimiter,
     IRateLimiterFactory,
 } from "@/rate-limiter/contracts/_module-exports.js";
-import type { ErrorPolicySettings, Invocable } from "@/utilities/_module-exports.js";
+import type { ErrorPolicySettings, Invocable } from "@/utilities/impl/core/_module-exports.js";
 
 /**
  * Minimal resolver contract required by {@link withRateLimiterFactory}.

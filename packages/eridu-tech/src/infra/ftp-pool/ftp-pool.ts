@@ -4,13 +4,13 @@
 
 import { QueuePool } from "@/generic-pool/impl/core/_module-exports.js";
 import { FtpFactory } from "@/infra/ftp-pool/ftp-factory.js";
-import { callInvocable } from "@/utilities/_module-exports.js";
+import { callInvocable } from "@/utilities/impl/core/_module-exports.js";
 
 import type { Client } from "basic-ftp";
 
 import type { IGenericPool, IResourceFactory } from "@/generic-pool/contracts/_module-exports.js";
 import type { FtpFactorySettings } from "@/infra/ftp-pool/ftp-factory.js";
-import type { Invocable } from "@/utilities/_module-exports.js";
+import type { Invocable } from "@/utilities/impl/core/_module-exports.js";
 
 /**
  * Settings for `ftpPool`.
