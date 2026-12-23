@@ -13,7 +13,7 @@ import {
 import { EagerContainerAdapter } from "@/di/impl/adapters/eager-container-adapter/_module-exports.js";
 import { Container } from "@/di/impl/core/_module-exports.js";
 import { s3Provider } from "@/infra/s3-provider/_module-exports.js";
-import { S3Server } from "@/test-utilities/_module.js";
+import { S3Server } from "@/test-utilities/impl/core/_module.js";
 import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
 
 const timeout = TimeSpan.fromMinutes(2);

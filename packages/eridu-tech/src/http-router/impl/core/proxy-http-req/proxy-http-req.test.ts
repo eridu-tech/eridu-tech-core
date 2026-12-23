@@ -15,7 +15,7 @@ import { AlsExecutionContextAdapter } from "@/execution-context/impl/adapters/al
 import { ExecutionContext } from "@/execution-context/impl/core/execution-context/execution-context.js";
 import { HttpReq } from "@/http-router/impl/core/http-router/http-req/http-req.js";
 import { ProxyHttpReq } from "@/http-router/impl/core/proxy-http-req/proxy-http-req.js";
-import { resolveStream } from "@/test-utilities/functions/resolve-stream.js";
+import { resolveStream } from "@/test-utilities/impl/core/functions/resolve-stream.js";
 
 import type { DiToken } from "@/di/contracts/_module-exports.js";
 import type { IExecutionContext } from "@/execution-context/contracts/_module-exports.js";

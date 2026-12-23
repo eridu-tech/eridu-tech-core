@@ -5,7 +5,7 @@ import { Container } from "@/di/impl/core/_module-exports.js";
 import { UnableToAcquireError } from "@/generic-pool/contracts/_module-exports.js";
 import { QueuePool } from "@/generic-pool/impl/core/_module-exports.js";
 import { sftpProvider } from "@/infra/sftp-provider/_module-exports.js";
-import { SftpServer } from "@/test-utilities/_module.js";
+import { SftpServer } from "@/test-utilities/impl/core/_module.js";
 import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
 
 const timeout = TimeSpan.fromMinutes(2);

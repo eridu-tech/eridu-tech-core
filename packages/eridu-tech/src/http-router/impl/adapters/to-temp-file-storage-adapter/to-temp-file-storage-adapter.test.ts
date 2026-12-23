@@ -11,7 +11,7 @@ import {
     encode,
     isUint8ByteArrayEqualityTester,
     resolveStream,
-} from "@/test-utilities/functions/_module.js";
+} from "@/test-utilities/impl/core/functions/_module.js";
 
 import type { MemoryFile } from "@/file-storage/impl/adapters/memory-file-storage-adapter/_module-exports.js";
 

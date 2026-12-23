@@ -7,8 +7,8 @@ import { S3FileStorageAdapter } from "@/file-storage/impl/adapters/s3-file-stora
 import { withFileStoragePrefix } from "@/file-storage/impl/plugins/_module-exports.js";
 import { fileStorageAdapterTestSuite } from "@/file-storage/impl/test-utilities/_module-exports.js";
 import { withPlugin } from "@/middleware/impl/core/_module-exports.js";
-import { S3Server } from "@/test-utilities/_module.js";
-import { createFileAdapterContent, encode } from "@/test-utilities/functions/_module.js";
+import { S3Server } from "@/test-utilities/impl/core/_module.js";
+import { createFileAdapterContent, encode } from "@/test-utilities/impl/core/functions/_module.js";
 import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
 
 const timeout = TimeSpan.fromMinutes(2);

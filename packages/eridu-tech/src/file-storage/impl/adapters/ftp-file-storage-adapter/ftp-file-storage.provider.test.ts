@@ -7,8 +7,8 @@ import { Container } from "@/di/impl/core/_module-exports.js";
 import { FtpFileStorageAdapter } from "@/file-storage/impl/adapters/ftp-file-storage-adapter/ftp-file-storage-adapter.js";
 import { ftpFileStorageProvider } from "@/file-storage/impl/adapters/ftp-file-storage-adapter/ftp-file-storage.provider.js";
 import { ftpPool } from "@/infra/ftp-pool/ftp-pool.js";
-import { FtpServer } from "@/test-utilities/_module.js";
-import { createFileAdapterContent, encode } from "@/test-utilities/functions/_module.js";
+import { FtpServer } from "@/test-utilities/impl/core/_module.js";
+import { createFileAdapterContent, encode } from "@/test-utilities/impl/core/functions/_module.js";
 import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
 
 import type { Client } from "basic-ftp";

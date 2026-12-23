@@ -4,7 +4,7 @@ import { EagerContainerAdapter } from "@/di/impl/adapters/eager-container-adapte
 import { Container } from "@/di/impl/core/_module-exports.js";
 import { MemoryFileStorageAdapter } from "@/file-storage/impl/adapters/memory-file-storage-adapter/memory-file-storage-adapter.js";
 import { memoryFileStorageProvider } from "@/file-storage/impl/adapters/memory-file-storage-adapter/memory-file-storage.provider.js";
-import { createFileAdapterContent, encode } from "@/test-utilities/functions/_module.js";
+import { createFileAdapterContent, encode } from "@/test-utilities/impl/core/functions/_module.js";
 
 describe(
     "function: memoryFileStorageProvider",

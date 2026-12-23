@@ -7,7 +7,7 @@ import {
     MongodbLockAdapter,
     mongodbLockProvider,
 } from "@/lock/impl/adapters/mongodb-lock-adapter/_module-exports.js";
-import { MongodbServer } from "@/test-utilities/_module.js";
+import { MongodbServer } from "@/test-utilities/impl/core/_module.js";
 import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
 
 const timeout = TimeSpan.fromMinutes(2);

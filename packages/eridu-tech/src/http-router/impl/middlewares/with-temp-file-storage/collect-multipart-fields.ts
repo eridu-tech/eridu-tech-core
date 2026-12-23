@@ -6,7 +6,7 @@ import { parseMultipartRequest } from "@remix-run/multipart-parser/future";
 
 import { TempFileNotFoundHttpError } from "@/http-router/contracts/_module-exports.js";
 import { CountedStream } from "@/http-router/impl/middlewares/with-temp-file-storage/counted-stream.js";
-import { LazyFile } from "@/lazy-file/_module-export.js";
+import { LazyFile } from "@/lazy-file/impl/core/_module-export.js";
 
 import type { MultipartParserOptions, MultipartPart } from "@remix-run/multipart-parser/future";
 

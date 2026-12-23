@@ -8,7 +8,7 @@ import { AlsExecutionContextAdapter } from "@/execution-context/impl/adapters/al
 import { ExecutionContext } from "@/execution-context/impl/core/_module-exports.js";
 import { MongodbSharedLockAdapter } from "@/shared-lock/impl/adapters/mongodb-shared-lock-adapter/mongodb-shared-lock-adapter.js";
 import { sharedLockAdapterTestSuite } from "@/shared-lock/impl/test-utilities/_module-exports.js";
-import { MongodbServer } from "@/test-utilities/_module.js";
+import { MongodbServer } from "@/test-utilities/impl/core/_module.js";
 import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
 import { MongodbTransactionAdapter } from "@/transaction-context/impl/adapters/mongodb-transaction-adapter/_module-exports.js";
 import { TransactionContext } from "@/transaction-context/impl/core/_module-exports.js";

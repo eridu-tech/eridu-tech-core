@@ -939,12 +939,12 @@
         },
         "./lazy-file": {
             "import": {
-                "types": "./dist/lazy-file/_module-export.d.ts",
-                "default": "./dist/lazy-file/_module-export.js"
+                "types": "./dist/lazy-file/impl/core/_module-export.d.ts",
+                "default": "./dist/lazy-file/impl/core/_module-export.js"
             },
             "require": {
-                "types": "./dist/lazy-file/_module-export.d.cts",
-                "default": "./dist/lazy-file/_module-export.cjs"
+                "types": "./dist/lazy-file/impl/core/_module-export.d.cts",
+                "default": "./dist/lazy-file/impl/core/_module-export.cjs"
             }
         },
         "./lock": {
@@ -1259,12 +1259,12 @@
         },
         "./redis-utilities": {
             "import": {
-                "types": "./dist/redis-utilities/_module.d.ts",
-                "default": "./dist/redis-utilities/_module.js"
+                "types": "./dist/redis-utilities/impl/core/_module.d.ts",
+                "default": "./dist/redis-utilities/impl/core/_module.js"
             },
             "require": {
-                "types": "./dist/redis-utilities/_module.d.cts",
-                "default": "./dist/redis-utilities/_module.cjs"
+                "types": "./dist/redis-utilities/impl/core/_module.d.cts",
+                "default": "./dist/redis-utilities/impl/core/_module.cjs"
             }
         },
         "./resilience": {

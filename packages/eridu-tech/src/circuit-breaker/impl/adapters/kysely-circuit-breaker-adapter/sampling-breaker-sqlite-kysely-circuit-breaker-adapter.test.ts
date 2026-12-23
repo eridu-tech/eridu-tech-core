@@ -13,7 +13,7 @@ import { parseCircuitBreakerData } from "@/circuit-breaker/impl/adapters/kysely-
 import { samplingBreakerTestSuite } from "@/circuit-breaker/impl/test-utilities/_module-exports.js";
 import { AlsExecutionContextAdapter } from "@/execution-context/impl/adapters/als-execution-context-adapter/_module-exports.js";
 import { ExecutionContext } from "@/execution-context/impl/core/_module-exports.js";
-import { WithKyselyTableName } from "@/test-utilities/functions/_module.js";
+import { WithKyselyTableName } from "@/test-utilities/impl/core/functions/_module.js";
 import { KyselyTransactionAdapter } from "@/transaction-context/impl/adapters/kysely-transaction-adapter/_module-exports.js";
 import { TransactionContext } from "@/transaction-context/impl/core/_module-exports.js";
 

@@ -9,7 +9,7 @@ import { MemoryFileStorageAdapter } from "@/file-storage/impl/adapters/memory-fi
 import { TempFileNotFoundHttpError } from "@/http-router/contracts/_module-exports.js";
 import { ToTempFileStorageAdapter } from "@/http-router/impl/adapters/to-temp-file-storage-adapter/_module-exports.js";
 import { collectMultipartFields } from "@/http-router/impl/middlewares/with-temp-file-storage/collect-multipart-fields.js";
-import { LazyFile } from "@/lazy-file/_module-export.js";
+import { LazyFile } from "@/lazy-file/impl/core/_module-export.js";
 
 import type { MemoryFile } from "@/file-storage/impl/adapters/memory-file-storage-adapter/_module-exports.js";
 import type { ITempFileStorageAdapter } from "@/http-router/contracts/_module-exports.js";

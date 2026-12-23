@@ -1,7 +1,10 @@
 /**
  * @module FileStorage
  */
-import { encode, isBytesArrayEqualityTester } from "@/test-utilities/functions/_module.js";
+import {
+    encode,
+    isBytesArrayEqualityTester,
+} from "@/test-utilities/impl/core/functions/_module.js";
 
 import type { beforeEach, ExpectStatic, SuiteAPI, TestAPI } from "vite-plus/test";
 

@@ -10,7 +10,7 @@ import { LIMITER_POLICIES, RATE_LIMITER_STATE } from "@/rate-limiter/contracts/_
 import { KyselyRateLimiterAdapter } from "@/rate-limiter/impl/adapters/kysely-rate-limiter-adapter/_module-exports.js";
 import { parseRateLimiterData } from "@/rate-limiter/impl/adapters/kysely-rate-limiter-adapter/kysely-rate-limiter-tables.js";
 import { slidingWindowLimiterTestSuite } from "@/rate-limiter/impl/test-utilities/_module-exports.js";
-import { WithKyselyTableName } from "@/test-utilities/functions/_module.js";
+import { WithKyselyTableName } from "@/test-utilities/impl/core/functions/_module.js";
 import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
 import { KyselyTransactionAdapter } from "@/transaction-context/impl/adapters/kysely-transaction-adapter/_module-exports.js";
 import { TransactionContext } from "@/transaction-context/impl/core/_module-exports.js";

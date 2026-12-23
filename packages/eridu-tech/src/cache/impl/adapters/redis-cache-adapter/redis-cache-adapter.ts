@@ -3,7 +3,7 @@
  */
 
 import { cacheFactoryLua } from "@/cache/impl/adapters/redis-cache-adapter/lua/_module.js";
-import { removeRedisKeysByPrefix } from "@/redis-utilities/_module.js";
+import { removeRedisKeysByPrefix } from "@/redis-utilities/impl/core/_module.js";
 import { containsRedisClusterHashTag } from "@/utilities/_module-exports.js";
 
 import type { Cluster, Redis, Result } from "ioredis";

@@ -5,8 +5,8 @@
 import { describe, expect, test, vi } from "vite-plus/test";
 
 import { ParsedMultipartFormData } from "@/http-router/impl/middlewares/with-temp-file-storage/parsed-multipart-form-data.js";
-import { LazyBlob } from "@/lazy-file/lazy-blob.js";
-import { LazyFile } from "@/lazy-file/lazy-file.js";
+import { LazyBlob } from "@/lazy-file/impl/core/lazy-blob.js";
+import { LazyFile } from "@/lazy-file/impl/core/lazy-file.js";
 
 import type { MultipartKeyValue } from "@/http-router/impl/middlewares/with-temp-file-storage/collect-multipart-fields.js";
 import type { FormDataEntryValue } from "undici-types";

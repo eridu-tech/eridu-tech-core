@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vite-plus/test";
 
 import { buildWebRes } from "@/http-router/impl/core/http-router/http-res/build-web-res.js";
-import { encode } from "@/test-utilities/functions/_module.js";
+import { encode } from "@/test-utilities/impl/core/functions/_module.js";
 
 describe(
     "function: buildWebRes",

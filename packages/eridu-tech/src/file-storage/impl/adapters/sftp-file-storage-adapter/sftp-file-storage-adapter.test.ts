@@ -8,12 +8,12 @@ import { fileStorageAdapterTestSuite } from "@/file-storage/impl/test-utilities/
 import { QueuePool } from "@/generic-pool/impl/core/_module-exports.js";
 import { sftpPool } from "@/infra/sftp-pool/sftp-pool.js";
 import { withPlugin } from "@/middleware/impl/core/_module-exports.js";
-import { SftpServer } from "@/test-utilities/_module.js";
+import { SftpServer } from "@/test-utilities/impl/core/_module.js";
 import {
     collectAsync,
     createFileAdapterContent,
     encode,
-} from "@/test-utilities/functions/_module.js";
+} from "@/test-utilities/impl/core/functions/_module.js";
 import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
 
 import type SftpClient from "ssh2-sftp-client";

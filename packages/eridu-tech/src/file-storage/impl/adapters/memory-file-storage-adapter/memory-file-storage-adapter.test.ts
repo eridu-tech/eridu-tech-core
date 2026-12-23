@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, test } from "vite-plus/test";
 
 import { MemoryFileStorageAdapter } from "@/file-storage/impl/adapters/memory-file-storage-adapter/_module-exports.js";
 import { fileStorageAdapterTestSuite } from "@/file-storage/impl/test-utilities/_module-exports.js";
-import { createFileAdapterContent, encode } from "@/test-utilities/functions/_module.js";
+import { createFileAdapterContent, encode } from "@/test-utilities/impl/core/functions/_module.js";
 
 import type { WritableFileAdapterContent } from "@/file-storage/contracts/_module-exports.js";
 import type { MemoryFile } from "@/file-storage/impl/adapters/memory-file-storage-adapter/_module-exports.js";

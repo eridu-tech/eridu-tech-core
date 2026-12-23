@@ -13,7 +13,7 @@ import {
     collectAsync,
     createIsTimeSpanEqualityTester,
     createStream,
-} from "@/test-utilities/functions/_module.js";
+} from "@/test-utilities/impl/core/functions/_module.js";
 import { TO_MILLISECONDS } from "@/time-span/contracts/_module-exports.js";
 import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
 import { delay } from "@/utilities/_module-exports.js";

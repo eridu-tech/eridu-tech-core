@@ -2,7 +2,7 @@
  * @module Lock
  */
 import { LOCK_STATE } from "@/lock/contracts/_module-exports.js";
-import { createIsTimeSpanEqualityTester } from "@/test-utilities/functions/_module.js";
+import { createIsTimeSpanEqualityTester } from "@/test-utilities/impl/core/functions/_module.js";
 import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
 import { delay } from "@/utilities/_module-exports.js";
 

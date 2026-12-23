@@ -8,7 +8,7 @@ import {
     encode,
     isUint8ByteArrayEqualityTester,
     resolveStream,
-} from "@/test-utilities/functions/_module.js";
+} from "@/test-utilities/impl/core/functions/_module.js";
 
 import type { beforeEach, ExpectStatic, SuiteAPI, TestAPI } from "vite-plus/test";
 

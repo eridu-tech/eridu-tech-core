@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from "vite-plus/tes
 import { contextToken } from "@/execution-context/contracts/_module-exports.js";
 import { AlsExecutionContextAdapter } from "@/execution-context/impl/adapters/als-execution-context-adapter/_module-exports.js";
 import { ExecutionContext } from "@/execution-context/impl/core/_module-exports.js";
-import { collectAsync } from "@/test-utilities/functions/_module.js";
+import { collectAsync } from "@/test-utilities/impl/core/functions/_module.js";
 import {
     CommitTransactionError,
     MandatoryPropagationError,

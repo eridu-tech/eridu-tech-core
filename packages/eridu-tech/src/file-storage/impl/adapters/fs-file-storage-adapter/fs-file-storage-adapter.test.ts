@@ -7,7 +7,7 @@ import { afterEach, beforeEach, describe, expect, test } from "vite-plus/test";
 
 import { FsFileStorageAdapter } from "@/file-storage/impl/adapters/fs-file-storage-adapter/_module-exports.js";
 import { fileStorageAdapterTestSuite } from "@/file-storage/impl/test-utilities/_module-exports.js";
-import { createFileAdapterContent, encode } from "@/test-utilities/functions/_module.js";
+import { createFileAdapterContent, encode } from "@/test-utilities/impl/core/functions/_module.js";
 
 import type { FileAdapterMetadata } from "@/file-storage/contracts/_module-exports.js";
 

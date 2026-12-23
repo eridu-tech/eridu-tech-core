@@ -5,7 +5,10 @@ import { withFileStorageLowerCase } from "@/file-storage/impl/plugins/with-file-
 import { enhanceFactory } from "@/middleware/impl/core/enhance-factory/enhance-factory.js";
 import { useFactory } from "@/middleware/impl/core/use-factory/_module.js";
 import { withPluginFactory } from "@/middleware/impl/core/with-plugin-factory/_module.js";
-import { createFileAdapterContent, createStream } from "@/test-utilities/functions/_module.js";
+import {
+    createFileAdapterContent,
+    createStream,
+} from "@/test-utilities/impl/core/functions/_module.js";
 
 import type {
     ISignedFileStorageAdapter,

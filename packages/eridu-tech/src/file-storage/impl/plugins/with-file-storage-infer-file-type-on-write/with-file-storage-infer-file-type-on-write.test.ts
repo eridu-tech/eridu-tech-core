@@ -9,7 +9,7 @@ import {
     createFileAdapterContent,
     createFileStreamAdapter,
     resolveStream,
-} from "@/test-utilities/functions/_module.js";
+} from "@/test-utilities/impl/core/functions/_module.js";
 
 import type {
     ISignedFileStorageAdapter,

@@ -22,7 +22,7 @@ import {
     HttpRouter,
     defaultHttpRouterAdapter,
 } from "@/http-router/impl/core/http-router/http-router/_module.js";
-import { encode } from "@/test-utilities/functions/_module.js";
+import { encode } from "@/test-utilities/impl/core/functions/_module.js";
 
 import type {
     HttpMiddlewareFn,

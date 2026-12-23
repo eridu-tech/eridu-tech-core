@@ -7,8 +7,8 @@ import { EagerContainerAdapter } from "@/di/impl/adapters/eager-container-adapte
 import { Container } from "@/di/impl/core/_module-exports.js";
 import { S3FileStorageAdapter } from "@/file-storage/impl/adapters/s3-file-storage-adapter/s3-file-storage-adapter.js";
 import { s3FileStorageProvider } from "@/file-storage/impl/adapters/s3-file-storage-adapter/s3-file-storage.provider.js";
-import { S3Server } from "@/test-utilities/_module.js";
-import { createFileAdapterContent, encode } from "@/test-utilities/functions/_module.js";
+import { S3Server } from "@/test-utilities/impl/core/_module.js";
+import { createFileAdapterContent, encode } from "@/test-utilities/impl/core/functions/_module.js";
 import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
 
 const timeout = TimeSpan.fromMinutes(2);

@@ -2,7 +2,7 @@
  * @module Semaphore
  */
 
-import { removeRedisKeysByPrefix } from "@/redis-utilities/_module.js";
+import { removeRedisKeysByPrefix } from "@/redis-utilities/impl/core/_module.js";
 import { semaphoreFactoryLua } from "@/semaphore/impl/adapters/redis-semaphore-adapter/lua/_module.js";
 import { containsRedisClusterHashTag } from "@/utilities/_module-exports.js";
 

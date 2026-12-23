@@ -9,7 +9,7 @@ import {
     mongodbEventBusProvider,
 } from "@/event-bus/impl/adapters/mongodb-event-bus-adapter/_module-exports.js";
 import { SuperJsonSerde } from "@/serde/impl/adapters/super-json-serde/_module-exports.js";
-import { MongodbServer } from "@/test-utilities/_module.js";
+import { MongodbServer } from "@/test-utilities/impl/core/_module.js";
 import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
 
 import type { IExecutionContext } from "@/execution-context/contracts/_module-exports.js";

@@ -10,7 +10,7 @@ import { withPlugin } from "@/middleware/impl/core/with-plugin-factory/_module.j
 import {
     createFileAdapterContent,
     createFileStreamAdapter,
-} from "@/test-utilities/functions/_module.js";
+} from "@/test-utilities/impl/core/functions/_module.js";
 
 describe(
     "function: withFileStorageLogging",

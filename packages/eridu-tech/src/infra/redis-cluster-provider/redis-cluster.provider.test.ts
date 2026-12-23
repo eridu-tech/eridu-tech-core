@@ -3,7 +3,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, test } from "vite-pl
 import { EagerContainerAdapter } from "@/di/impl/adapters/eager-container-adapter/_module-exports.js";
 import { Container } from "@/di/impl/core/_module-exports.js";
 import { redisClusterProvider } from "@/infra/redis-cluster-provider/_module-exports.js";
-import { RedisClusterServer } from "@/test-utilities/servers/redis-cluster-server/_module.js";
+import { RedisClusterServer } from "@/test-utilities/impl/core/servers/redis-cluster-server/_module.js";
 import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
 
 const timeout = TimeSpan.fromMinutes(3);

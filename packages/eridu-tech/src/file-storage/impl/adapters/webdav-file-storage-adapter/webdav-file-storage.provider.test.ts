@@ -7,8 +7,8 @@ import { EagerContainerAdapter } from "@/di/impl/adapters/eager-container-adapte
 import { Container } from "@/di/impl/core/_module-exports.js";
 import { WebdavFileStorageAdapter } from "@/file-storage/impl/adapters/webdav-file-storage-adapter/webdav-file-storage-adapter.js";
 import { webdavFileStorageProvider } from "@/file-storage/impl/adapters/webdav-file-storage-adapter/webdav-file-storage.provider.js";
-import { WebdavServer } from "@/test-utilities/_module.js";
-import { createFileAdapterContent, encode } from "@/test-utilities/functions/_module.js";
+import { WebdavServer } from "@/test-utilities/impl/core/_module.js";
+import { createFileAdapterContent, encode } from "@/test-utilities/impl/core/functions/_module.js";
 import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
 
 import type { WebDAVClient } from "webdav";

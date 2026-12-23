@@ -5,7 +5,11 @@
 import { describe, expect, test } from "vite-plus/test";
 
 import { CountedStream } from "@/http-router/impl/middlewares/with-temp-file-storage/counted-stream.js";
-import { collectAsync, createStream, encode } from "@/test-utilities/functions/_module.js";
+import {
+    collectAsync,
+    createStream,
+    encode,
+} from "@/test-utilities/impl/core/functions/_module.js";
 
 describe("class: CountedStream", { tags: ["Middlewares", "Implementations", "HttpRouter"] }, () => {
     test("Should be an instance of CountedStream", () => {

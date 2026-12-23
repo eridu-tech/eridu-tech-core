@@ -16,7 +16,7 @@ import {
     serializeCircuitBreakerPolicySettingsEnum,
 } from "@/circuit-breaker/impl/adapters/_shared/_module.js";
 import { circuitBreakerFactoryLua } from "@/circuit-breaker/impl/adapters/redis-circuit-breaker-adapter/lua/_module.js";
-import { removeRedisKeysByPrefix } from "@/redis-utilities/_module.js";
+import { removeRedisKeysByPrefix } from "@/redis-utilities/impl/core/_module.js";
 import { containsRedisClusterHashTag } from "@/utilities/_module-exports.js";
 
 import type { Cluster, Redis, Result } from "ioredis";

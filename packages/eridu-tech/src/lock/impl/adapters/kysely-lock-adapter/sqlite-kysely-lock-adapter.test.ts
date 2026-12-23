@@ -8,7 +8,7 @@ import { AlsExecutionContextAdapter } from "@/execution-context/impl/adapters/al
 import { ExecutionContext } from "@/execution-context/impl/core/_module-exports.js";
 import { KyselyLockAdapter } from "@/lock/impl/adapters/kysely-lock-adapter/_module-exports.js";
 import { lockAdapterTestSuite } from "@/lock/impl/test-utilities/_module-exports.js";
-import { WithKyselyTableName } from "@/test-utilities/functions/_module.js";
+import { WithKyselyTableName } from "@/test-utilities/impl/core/functions/_module.js";
 import { KyselyTransactionAdapter } from "@/transaction-context/impl/adapters/kysely-transaction-adapter/_module-exports.js";
 import { TransactionContext } from "@/transaction-context/impl/core/_module-exports.js";
 
