@@ -10,7 +10,7 @@ import type { StandardSchemaV1 } from "@standard-schema/spec";
 
 import type { Invocable } from "@/utilities/functions/invocable.js";
 import type { OneOrMore } from "@/utilities/functions/resolve-one-or-more.js";
-import type { AnyClass } from "@/utilities/types/_module.js";
+import type { AnyClass } from "@/utilities/contracts/_module.js";
 
 /**
  * IMPORT_PATH: `"eridu-tech/utilities"`

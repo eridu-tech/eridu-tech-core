@@ -5,7 +5,7 @@
 import { isInvocable, resolveInvocable } from "@/utilities/functions/invocable.js";
 
 import type { Invocable } from "@/utilities/functions/invocable.js";
-import type { Promisable } from "@/utilities/types/promisable.type.js";
+import type { Promisable } from "@/utilities/contracts/promisable.type.js";
 
 /**
  * IMPORT_PATH: `"eridu-tech/utilities"`
