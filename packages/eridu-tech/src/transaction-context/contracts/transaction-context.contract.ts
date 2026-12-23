@@ -4,7 +4,7 @@
 
 // oxlint-disable-next-line @typescript-eslint/no-unused-vars
 import type { MandatoryPropagationError } from "@/transaction-context/contracts/transaction.errors.js";
-import type { AsyncLazy, OneOrMore } from "@/utilities/_module-exports.js";
+import type { AsyncLazy, OneOrMore } from "@/utilities/impl/core/_module-exports.js";
 
 /**
  * Exposes the current connection state of a transaction context: the base

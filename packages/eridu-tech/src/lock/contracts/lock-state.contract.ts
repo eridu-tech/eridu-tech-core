@@ -2,7 +2,7 @@
  * @module Lock
  */
 
-import type { TimeSpan } from "@/time-span/implementations/_module-exports.js";
+import type { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
 
 /**
  * Enumeration of lock operational states.

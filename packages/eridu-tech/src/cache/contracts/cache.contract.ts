@@ -6,7 +6,7 @@
 import type { StandardSchemaV1 } from "@standard-schema/spec";
 
 import type { ITimeSpan } from "@/time-span/contracts/_module-exports.js";
-import type { AsyncLazyable, OneOrMore } from "@/utilities/_module-exports.js";
+import type { AsyncLazyable, OneOrMore } from "@/utilities/impl/core/_module-exports.js";
 
 /**
  * A cache key that carries the type of the value stored under it.

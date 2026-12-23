@@ -77,7 +77,7 @@ To use the `MongodbTransactionAdapter`, you'll need to install the required depe
 
 The `client` setting is the `MongoClient` used to start sessions and transactions, while `database` is the `Db` instance exposed as the base (non-transactional) client:
 
-```ts file=./samples/mongodb-transaction-adapter.ts
+```ts file=./samples/mongodb-transaction.adapter.ts
 
 ```
 

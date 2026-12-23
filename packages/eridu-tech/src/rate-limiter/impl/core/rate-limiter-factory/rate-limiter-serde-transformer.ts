@@ -1,0 +1,77 @@
+/**
+ * @module RateLimiter
+ */
+
+import {
+    RATE_LIMITER_CLASS_TAG,
+    RateLimiter,
+} from "@/rate-limiter/impl/core/rate-limiter-factory/rate-limiter.js";
+import { isInternalSerdeIdentifiable } from "@/utilities/impl/core/_module-exports.js";
+
+import type {
+    IRateLimiter,
+    IRateLimiterAdapter,
+} from "@/rate-limiter/contracts/_module-exports.js";
+import type { ISerializedRateLimiter } from "@/rate-limiter/impl/core/rate-limiter-factory/rate-limiter.js";
+import type { ISerdeTransformer } from "@/serde/contracts/_module-exports.js";
+import type { ErrorPolicy, OneOrMore } from "@/utilities/impl/core/_module-exports.js";
+
+/**
+ * @internal
+ */
+export type RateLimiterSerdeTransformerSettings = {
+    adapter: IRateLimiterAdapter;
+    errorPolicy: ErrorPolicy;
+    onlyError: boolean;
+    serializationId: string;
+};
+
+/**
+ * @internal
+ */
+export class RateLimiterSerdeTransformer implements ISerdeTransformer<
+    IRateLimiter,
+    ISerializedRateLimiter
+> {
+    readonly #adapter: IRateLimiterAdapter;
+    readonly #errorPolicy: ErrorPolicy;
+    readonly #serializationId: string;
+    readonly #onlyError: boolean;
+
+    constructor(settings: RateLimiterSerdeTransformerSettings) {
+        const { adapter, serializationId, errorPolicy, onlyError } = settings;
+
+        this.#onlyError = onlyError;
+        this.#serializationId = serializationId;
+        this.#adapter = adapter;
+        this.#errorPolicy = errorPolicy;
+    }
+
+    get name(): OneOrMore<string> {
+        return ["rateLimiter", this.#serializationId];
+    }
+    isApplicable(value: unknown): value is IRateLimiter {
+        return (
+            isInternalSerdeIdentifiable(value) &&
+            value.internalClassTag() === RATE_LIMITER_CLASS_TAG &&
+            value.internalSerializationId() === this.#serializationId
+        );
+    }
+
+    deserialize(serializedValue: ISerializedRateLimiter): IRateLimiter {
+        const { key, limit } = serializedValue;
+
+        return new RateLimiter({
+            adapter: this.#adapter,
+            key,
+            limit,
+            onlyError: this.#onlyError,
+            errorPolicy: this.#errorPolicy,
+            serializationId: this.#serializationId,
+        });
+    }
+
+    serialize(deserializedValue: IRateLimiter): ISerializedRateLimiter {
+        return RateLimiter.internalSerialize(deserializedValue);
+    }
+}

@@ -7,7 +7,7 @@ import type {
     IInvocableObject,
     OneOrMore,
     Invocable,
-} from "@/utilities/_module-exports.js";
+} from "@/utilities/impl/core/_module-exports.js";
 
 /**
  * Continues the chain to the next middleware, or to the wrapped function for the last one.

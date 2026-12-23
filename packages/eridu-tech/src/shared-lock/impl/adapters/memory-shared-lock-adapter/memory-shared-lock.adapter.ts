@@ -1,0 +1,321 @@
+/**
+ * @module SharedLock
+ */
+
+import { UnexpectedError } from "@/utilities/impl/core/_module-exports.js";
+
+import type {
+    // oxlint-disable-next-line @typescript-eslint/no-unused-vars
+    ISharedLockFactory,
+    ISharedLockAdapter,
+    ISharedLockAdapterState,
+    SharedLockAcquireSettings,
+    IWriterLockAdapterState,
+    IReaderSemaphoreAdapterState,
+} from "@/shared-lock/contracts/_module-exports.js";
+import type { IAsyncDeinitizable, IAsyncPrunable } from "@/utilities/contracts/_module-exports.js";
+
+/**
+ * IMPORT_PATH: `"eridu-tech/shared-lock/memory-shared-lock-adapter"`
+ * @group Adapters
+ */
+export type MemorySharedWriterLockEntryData = {
+    owner: string;
+    expiration: Date | null;
+};
+
+/**
+ * IMPORT_PATH: `"eridu-tech/shared-lock/memory-shared-lock-adapter"`
+ * @group Adapters
+ */
+export type MemorySharedReaderSemaphoreEntryData = {
+    limit: number;
+    slots: Map<string, Date | null>;
+};
+
+/**
+ * IMPORT_PATH: `"eridu-tech/shared-lock/memory-shared-lock-adapter"`
+ * @group Adapters
+ */
+export type MemorySharedLockData = {
+    writerLock: MemorySharedWriterLockEntryData | null;
+    readerSemaphore: MemorySharedReaderSemaphoreEntryData | null;
+};
+
+/**
+ * Note the `MemorySharedLockAdapter` is limited to single process usage and cannot be shared across multiple servers or different processes.
+ * This adapter is meant for easily faking{@link ISharedLockFactory | `ISharedLockFactory`} for testing.
+ *
+ * IMPORT_PATH: `"eridu-tech/shared-lock/memory-shared-lock-adapter"`
+ * @group Adapters
+ */
+export class MemorySharedLockAdapter
+    implements ISharedLockAdapter, IAsyncDeinitizable, IAsyncPrunable
+{
+    readonly #map: Map<string, MemorySharedLockData>;
+
+    /**
+     * You can also provide an `Map`.
+     */
+    constructor(map = new Map<string, MemorySharedLockData>()) {
+        this.#map = map;
+    }
+
+    #getWriter(key: string): MemorySharedWriterLockEntryData | "not-found" | "reader-active" {
+        const sharedLockEntry = this.#map.get(key);
+        if (sharedLockEntry === undefined) {
+            return "not-found";
+        }
+        const { writerLock, readerSemaphore } = sharedLockEntry;
+        if (readerSemaphore !== null && writerLock !== null) {
+            throw UnexpectedError.create(
+                "Invalid ISharedLockAdapterState, expected either a reader semaphore or a writer lock to be defined, but not both.",
+            );
+        }
+        if (readerSemaphore !== null) {
+            return "reader-active";
+        }
+        if (writerLock === null) {
+            return "not-found";
+        }
+        if (writerLock.expiration === null) {
+            return writerLock;
+        }
+        if (writerLock.expiration <= new Date()) {
+            return "not-found";
+        }
+        return writerLock;
+    }
+
+    static #isSlotExpired(expiration: Date | null): boolean {
+        return expiration !== null && expiration <= new Date();
+    }
+
+    static #removeExpiredSlots(sharedLock: MemorySharedReaderSemaphoreEntryData): void {
+        for (const [key, slot] of sharedLock.slots) {
+            if (!MemorySharedLockAdapter.#isSlotExpired(slot)) {
+                continue;
+            }
+            sharedLock.slots.delete(key);
+        }
+    }
+
+    #getReader(key: string): MemorySharedReaderSemaphoreEntryData | "not-found" | "writer-active" {
+        const sharedLock = this.#map.get(key);
+        if (sharedLock === undefined) {
+            return "not-found";
+        }
+        const { writerLock, readerSemaphore } = sharedLock;
+        if (readerSemaphore !== null && writerLock !== null) {
+            throw UnexpectedError.create(
+                "Invalid ISharedLockAdapterState, expected either a reader semaphore or a writer lock to be defined, but not both.",
+            );
+        }
+        if (writerLock !== null) {
+            return "writer-active";
+        }
+        if (readerSemaphore === null) {
+            return "not-found";
+        }
+        MemorySharedLockAdapter.#removeExpiredSlots(readerSemaphore);
+        if (readerSemaphore.slots.size === 0) {
+            return "not-found";
+        }
+        return readerSemaphore;
+    }
+
+    removeAllExpired(): Promise<void> {
+        for (const key of this.#map.keys()) {
+            if (this.#getWriter(key) === "not-found") {
+                this.#map.delete(key);
+            }
+
+            if (this.#getReader(key) === "not-found") {
+                this.#map.delete(key);
+            }
+        }
+        return Promise.resolve();
+    }
+
+    deInit(): Promise<void> {
+        this.#map.clear();
+        return Promise.resolve();
+    }
+
+    acquireWriter(key: string, lockId: string, ttl: Date | null): Promise<boolean> {
+        const lockEntry = this.#getWriter(key);
+        if (lockEntry === "reader-active") {
+            return Promise.resolve(false);
+        }
+        if (lockEntry !== "not-found" && lockEntry.owner !== lockId) {
+            return Promise.resolve(false);
+        }
+        this.#map.set(key, {
+            readerSemaphore: null,
+            writerLock: {
+                owner: lockId,
+                expiration: ttl ?? null,
+            },
+        });
+        return Promise.resolve(true);
+    }
+
+    releaseWriter(key: string, lockId: string): Promise<boolean> {
+        const lockEntry = this.#getWriter(key);
+        if (lockEntry === "not-found" || lockEntry === "reader-active") {
+            return Promise.resolve(false);
+        }
+        if (lockEntry.owner !== lockId) {
+            return Promise.resolve(false);
+        }
+        this.#map.delete(key);
+        return Promise.resolve(true);
+    }
+
+    refreshWriter(key: string, lockId: string, ttl: Date): Promise<boolean> {
+        const lockEntry = this.#getWriter(key);
+        if (lockEntry === "not-found" || lockEntry == "reader-active") {
+            return Promise.resolve(false);
+        }
+        if (lockEntry.owner !== lockId) {
+            return Promise.resolve(false);
+        }
+        if (lockEntry.expiration === null) {
+            return Promise.resolve(false);
+        }
+        lockEntry.expiration = ttl;
+        return Promise.resolve(true);
+    }
+
+    acquireReader(settings: SharedLockAcquireSettings): Promise<boolean> {
+        const { key, lockId, limit, ttl } = settings;
+        let semaphoreEntry = this.#getReader(key);
+        if (semaphoreEntry === "writer-active") {
+            return Promise.resolve(false);
+        }
+        if (semaphoreEntry === "not-found") {
+            semaphoreEntry = {
+                limit,
+                slots: new Map(),
+            };
+            this.#map.set(key, {
+                writerLock: null,
+                readerSemaphore: semaphoreEntry,
+            });
+        }
+
+        if (semaphoreEntry.slots.size >= semaphoreEntry.limit) {
+            return Promise.resolve(false);
+        }
+
+        if (semaphoreEntry.slots.has(lockId)) {
+            return Promise.resolve(true);
+        }
+
+        if (ttl === null) {
+            semaphoreEntry.slots.set(lockId, null);
+        } else {
+            semaphoreEntry.slots.set(lockId, ttl);
+        }
+
+        return Promise.resolve(true);
+    }
+
+    releaseReader(key: string, slotId: string): Promise<boolean> {
+        const semaphoreEntry = this.#getReader(key);
+        if (semaphoreEntry === "not-found" || semaphoreEntry === "writer-active") {
+            return Promise.resolve(false);
+        }
+
+        const slot = semaphoreEntry.slots.get(slotId);
+        if (slot === undefined) {
+            return Promise.resolve(false);
+        }
+
+        semaphoreEntry.slots.delete(slotId);
+
+        if (semaphoreEntry.slots.size === 0) {
+            this.#map.delete(key);
+        }
+
+        return Promise.resolve(true);
+    }
+
+    refreshReader(key: string, slotId: string, ttl: Date): Promise<boolean> {
+        const semaphoreEntry = this.#getReader(key);
+        if (semaphoreEntry === "not-found" || semaphoreEntry === "writer-active") {
+            return Promise.resolve(false);
+        }
+        const expiratoin = semaphoreEntry.slots.get(slotId);
+        if (expiratoin === undefined) {
+            return Promise.resolve(false);
+        }
+        if (expiratoin === null) {
+            return Promise.resolve(false);
+        }
+
+        semaphoreEntry.slots.set(slotId, ttl);
+
+        return Promise.resolve(true);
+    }
+
+    forceRelease(key: string): Promise<boolean> {
+        const reader = this.#getReader(key);
+        const writer = this.#getWriter(key);
+        const hasSharedLock = typeof reader !== "string" || typeof writer !== "string";
+        this.#map.delete(key);
+
+        return Promise.resolve(hasSharedLock);
+    }
+
+    #getWriterState(key: string): IWriterLockAdapterState | null {
+        const lockEntry = this.#getWriter(key);
+        if (lockEntry === "not-found" || lockEntry === "reader-active") {
+            return null;
+        }
+        return {
+            owner: lockEntry.owner,
+            expiration: lockEntry.expiration,
+        };
+    }
+
+    #getReaderState(key: string): IReaderSemaphoreAdapterState | null {
+        const semaphoreEntry = this.#getReader(key);
+        if (semaphoreEntry === "not-found" || semaphoreEntry === "writer-active") {
+            return null;
+        }
+        if (semaphoreEntry.slots.size === 0) {
+            return null;
+        }
+        return {
+            limit: semaphoreEntry.limit,
+            acquiredSlots: semaphoreEntry.slots,
+        };
+    }
+
+    getState(key: string): Promise<ISharedLockAdapterState | null> {
+        const writerState = this.#getWriterState(key);
+        const readerState = this.#getReaderState(key);
+        if (writerState === null && readerState === null) {
+            return Promise.resolve(null);
+        }
+        return Promise.resolve({
+            writer: writerState,
+            reader: readerState,
+        });
+    }
+
+    removeByPrefix(prefix: string): Promise<void> {
+        if (prefix === "") {
+            this.#map.clear();
+            return Promise.resolve();
+        }
+        for (const key of this.#map.keys()) {
+            if (!key.startsWith(prefix)) {
+                continue;
+            }
+            this.#map.delete(key);
+        }
+        return Promise.resolve();
+    }
+}

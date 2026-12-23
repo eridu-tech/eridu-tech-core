@@ -1,4 +1,4 @@
-import { Base64Codec } from "eridu-tech/codec/base-64-codec";
+import { Base64CodecAdapter } from "eridu-tech/codec/base-64-codec-adapter";
 import { WebdavFileStorageAdapter } from "eridu-tech/file-storage/webdav-file-storage-adapter";
 import { createClient } from "webdav";
 
@@ -15,5 +15,5 @@ const webdavClient = createClient("https://webdav.example.com", {
 const webdavFileStorageAdapter = new WebdavFileStorageAdapter({
     client: webdavClient,
     delimiter: "/",
-    codec: new Base64Codec(),
+    codec: new Base64CodecAdapter(),
 });

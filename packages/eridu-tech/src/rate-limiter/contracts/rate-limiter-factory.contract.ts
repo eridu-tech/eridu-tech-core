@@ -6,7 +6,7 @@
 import { BlockedRateLimiterError } from "@/rate-limiter/contracts/rate-limiter.errors.js";
 
 import type { IRateLimiter } from "@/rate-limiter/contracts/rate-limiter.contract.js";
-import type { ErrorPolicySettings } from "@/utilities/_module-exports.js";
+import type { ErrorPolicySettings } from "@/utilities/impl/core/_module-exports.js";
 
 /**
  * Settings passed to {@link IRateLimiterFactory.create | `IRateLimiterFactory.create`}.

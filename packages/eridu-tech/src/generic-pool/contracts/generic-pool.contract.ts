@@ -4,7 +4,8 @@
 
 // oxlint-disable-next-line @typescript-eslint/no-unused-vars
 import type { UnableToAcquireError } from "@/generic-pool/contracts/generic-pool.errors.js";
-import type { Invocable, Promisable } from "@/utilities/_module-exports.js";
+import type { Promisable } from "@/utilities/contracts/_module-exports.js";
+import type { Invocable } from "@/utilities/impl/core/_module-exports.js";
 
 /**
  * Defines operations for creating, destroying, and validating resources.

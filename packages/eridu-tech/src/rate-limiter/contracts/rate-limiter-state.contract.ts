@@ -2,7 +2,7 @@
  * @module RateLimiter
  */
 
-import type { TimeSpan } from "@/time-span/implementations/_module-exports.js";
+import type { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
 
 /**
  * Rate limiter state discriminators.

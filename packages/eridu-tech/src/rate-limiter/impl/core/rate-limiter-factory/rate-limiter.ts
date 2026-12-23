@@ -1,0 +1,192 @@
+/**
+ * @module RateLimiter
+ */
+
+import {
+    BlockedRateLimiterError,
+    RATE_LIMITER_STATE,
+} from "@/rate-limiter/contracts/_module-exports.js";
+import { TimeSpan } from "@/time-span/impl/core/time-span.js";
+import {
+    callErrorPolicyOnThrow,
+    resolveAsyncLazyable,
+} from "@/utilities/impl/core/_module-exports.js";
+
+import type {
+    IRateLimiter,
+    IRateLimiterAdapter,
+    IRateLimiterAdapterState,
+    RateLimiterAllowedState,
+    RateLimiterBlockedState,
+    RateLimiterState,
+} from "@/rate-limiter/contracts/_module-exports.js";
+import type {
+    AsyncLazy,
+    ErrorPolicy,
+    InternalSerdeIdentifiable,
+} from "@/utilities/impl/core/_module-exports.js";
+
+/**
+ * @internal
+ */
+export type RateLimiterSettings = {
+    limit: number;
+    adapter: IRateLimiterAdapter;
+    key: string;
+    errorPolicy: ErrorPolicy;
+    onlyError: boolean;
+    serializationId: string;
+};
+
+/**
+ * @internal
+ */
+export type ISerializedRateLimiter = {
+    version: "1";
+    key: string;
+    limit: number;
+};
+
+/**
+ * @internal
+ */
+export const RATE_LIMITER_CLASS_TAG = Symbol("Class:RateLimiter");
+
+/**
+ * @internal
+ */
+export class RateLimiter implements IRateLimiter, InternalSerdeIdentifiable {
+    /**
+     * @internal
+     */
+    static internalSerialize(deserializedValue: IRateLimiter): ISerializedRateLimiter {
+        return {
+            version: "1",
+            key: deserializedValue.key,
+            limit: deserializedValue.limit,
+        };
+    }
+
+    readonly #internalKey: string;
+    readonly #limit: number;
+    readonly #errorPolicy: ErrorPolicy;
+    readonly #onlyError: boolean;
+    readonly #adapter: IRateLimiterAdapter;
+    readonly #serializationId: string;
+
+    constructor(settings: RateLimiterSettings) {
+        const { limit, key, errorPolicy, onlyError, adapter, serializationId } = settings;
+
+        this.#serializationId = serializationId;
+        this.#limit = limit;
+        this.#internalKey = key;
+        this.#errorPolicy = errorPolicy;
+        this.#onlyError = onlyError;
+        this.#adapter = adapter;
+    }
+
+    /**
+     * @internal
+     */
+    internalClassTag(): symbol {
+        return RATE_LIMITER_CLASS_TAG;
+    }
+
+    /**
+     * @internal
+     */
+    internalSerializationId(): string {
+        return this.#serializationId;
+    }
+
+    #toRateLimiterState(state: IRateLimiterAdapterState | null): RateLimiterState {
+        if (state === null) {
+            return {
+                type: RATE_LIMITER_STATE.EXPIRED,
+            };
+        }
+        if (state.success) {
+            return {
+                type: RATE_LIMITER_STATE.ALLOWED,
+                usedAttempts: state.attempt,
+                remainingAttempts: this.limit - state.attempt,
+                limit: this.limit,
+                resetAfter: TimeSpan.fromDateRange({
+                    end: state.resetTime,
+                }),
+            } satisfies RateLimiterAllowedState;
+        }
+
+        return {
+            type: RATE_LIMITER_STATE.BLOCKED,
+            limit: this.limit,
+            totalAttempts: state.attempt,
+            exceedAttempts: state.attempt - this.limit,
+            retryAfter: TimeSpan.fromDateRange({
+                end: state.resetTime,
+            }),
+        } satisfies RateLimiterBlockedState;
+    }
+
+    async getState(): Promise<RateLimiterState> {
+        const state = await this.#adapter.getState(this.#internalKey);
+
+        return this.#toRateLimiterState(state);
+    }
+
+    get key(): string {
+        return this.#internalKey;
+    }
+
+    get limit(): number {
+        return this.#limit;
+    }
+
+    async #trackErrorWrapper<TValue>(asyncInvocable: AsyncLazy<TValue>): Promise<TValue> {
+        const state = this.#toRateLimiterState(await this.#adapter.getState(this.#internalKey));
+
+        if (state.type === RATE_LIMITER_STATE.BLOCKED) {
+            const { type: _type, ...rest } = state;
+            throw BlockedRateLimiterError.create(rest, this.#internalKey);
+        }
+
+        try {
+            return await resolveAsyncLazyable(asyncInvocable);
+        } catch (error: unknown) {
+            const isErrorMatching = await callErrorPolicyOnThrow(this.#errorPolicy, error);
+
+            if (isErrorMatching) {
+                const fn = async () => {
+                    await this.#adapter.updateState(this.#internalKey, this.limit);
+                };
+                await fn();
+            }
+
+            throw error;
+        }
+    }
+
+    async #trackWrapper<TValue>(asyncInvocable: AsyncLazy<TValue>): Promise<TValue> {
+        const state = this.#toRateLimiterState(
+            await this.#adapter.updateState(this.#internalKey, this.limit),
+        );
+
+        if (state.type === RATE_LIMITER_STATE.BLOCKED) {
+            const { type: _type, ...rest } = state;
+            throw BlockedRateLimiterError.create(rest, this.#internalKey);
+        }
+
+        return await resolveAsyncLazyable(asyncInvocable);
+    }
+
+    async runOrFail<TValue = void>(asyncInvocable: AsyncLazy<TValue>): Promise<TValue> {
+        if (this.#onlyError) {
+            return await this.#trackErrorWrapper(asyncInvocable);
+        }
+        return await this.#trackWrapper(asyncInvocable);
+    }
+
+    async reset(): Promise<void> {
+        await this.#adapter.reset(this.#internalKey);
+    }
+}

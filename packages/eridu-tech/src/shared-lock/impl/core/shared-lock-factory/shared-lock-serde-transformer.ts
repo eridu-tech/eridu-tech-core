@@ -1,0 +1,73 @@
+/**
+ * @module SharedLock
+ */
+
+import {
+    SHARED_LOCK_CLASS_TAG,
+    SharedLock,
+} from "@/shared-lock/impl/core/shared-lock-factory/shared-lock.js";
+import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
+import { isInternalSerdeIdentifiable } from "@/utilities/impl/core/_module-exports.js";
+
+import type { ISerdeTransformer } from "@/serde/contracts/_module-exports.js";
+import type { ISharedLock, ISharedLockAdapter } from "@/shared-lock/contracts/_module-exports.js";
+import type { ISerializedSharedLock } from "@/shared-lock/impl/core/shared-lock-factory/shared-lock.js";
+import type { OneOrMore } from "@/utilities/impl/core/_module-exports.js";
+
+/**
+ * @internal
+ */
+export type SharedLockSerdeTransformerSettings = {
+    adapter: ISharedLockAdapter;
+    defaultRefreshTime: TimeSpan;
+    serializationId: string;
+};
+
+/**
+ * @internal
+ */
+export class SharedLockSerdeTransformer implements ISerdeTransformer<
+    ISharedLock,
+    ISerializedSharedLock
+> {
+    readonly #adapter: ISharedLockAdapter;
+    readonly #defaultRefreshTime: TimeSpan;
+    readonly #serializationId: string;
+
+    constructor(settings: SharedLockSerdeTransformerSettings) {
+        const { adapter, defaultRefreshTime, serializationId } = settings;
+
+        this.#serializationId = serializationId;
+        this.#adapter = adapter;
+        this.#defaultRefreshTime = defaultRefreshTime;
+    }
+
+    get name(): OneOrMore<string> {
+        return ["shared-lock", this.#serializationId];
+    }
+
+    isApplicable(value: unknown): value is ISharedLock {
+        return (
+            isInternalSerdeIdentifiable(value) &&
+            value.internalClassTag() === SHARED_LOCK_CLASS_TAG &&
+            value.internalSerializationId() === this.#serializationId
+        );
+    }
+
+    deserialize(serializedValue: ISerializedSharedLock): ISharedLock {
+        const { key, lockId, limit, ttlInMs } = serializedValue;
+        return new SharedLock({
+            lockId,
+            adapter: this.#adapter,
+            key,
+            limit,
+            serializationId: this.#serializationId,
+            ttl: ttlInMs === null ? null : TimeSpan.fromMilliseconds(ttlInMs),
+            defaultRefreshTime: this.#defaultRefreshTime,
+        });
+    }
+
+    serialize(deserializedValue: ISharedLock): ISerializedSharedLock {
+        return SharedLock.internalSerialize(deserializedValue);
+    }
+}

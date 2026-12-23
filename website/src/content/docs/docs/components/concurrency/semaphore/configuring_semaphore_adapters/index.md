@@ -32,7 +32,7 @@ seo:
 
 To use the `MemorySemaphoreAdapter` you only need to create instance of it:
 
-```ts file=./samples/memory-semaphore-adapter.ts
+```ts file=./samples/memory-semaphore.adapter.ts
 
 ```
 
@@ -88,7 +88,7 @@ Connect to MongoDB:
 
 Create the adapter:
 
-```ts file=./samples/mongodb-semaphore-adapter.ts
+```ts file=./samples/mongodb-semaphore.adapter.ts
 
 ```
 
@@ -134,7 +134,7 @@ Connect to Redis:
 
 Create the adapter:
 
-```ts file=./samples/redis-semaphore-adapter.ts
+```ts file=./samples/redis-semaphore.adapter.ts
 
 ```
 
@@ -211,7 +211,7 @@ To clean up expired semaphore keys, call `removeAllExpired` at a regular interva
 
 The `NoOpSemaphoreAdapter` is a no-operation implementation, it performs no actions when called:
 
-```ts file=./samples/no-op-semaphore-adapter.ts
+```ts file=./samples/no-op-semaphore.adapter.ts
 
 ```
 
@@ -223,7 +223,7 @@ The `NoOpSemaphoreAdapter` is a no-operation implementation, it performs no acti
 
 The `ToSemaphoreAdapter` exposes a shared lock adapter as a semaphore adapter by using the reader side of the shared lock:
 
-```ts file=./samples/to-semaphore-adapter.ts
+```ts file=./samples/to-semaphore.adapter.ts
 
 ```
 

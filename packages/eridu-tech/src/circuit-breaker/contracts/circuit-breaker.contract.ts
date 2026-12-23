@@ -3,7 +3,7 @@
  */
 
 import type { CircuitBreakerState } from "@/circuit-breaker/contracts/_module-exports.js";
-import type { AsyncLazy } from "@/utilities/_module-exports.js";
+import type { AsyncLazy } from "@/utilities/impl/core/_module-exports.js";
 
 /**
  * State and metadata methods for a circuit breaker instance.

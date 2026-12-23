@@ -1,4 +1,4 @@
-import { Base64Codec } from "eridu-tech/codec/base-64-codec";
+import { Base64CodecAdapter } from "eridu-tech/codec/base-64-codec-adapter";
 import { FtpFileStorageAdapter, PATH_TYPE } from "eridu-tech/file-storage/ftp-file-storage-adapter";
 import { ftpPool } from "eridu-tech/infra/ftp-pool";
 
@@ -23,6 +23,6 @@ const ftpFileStorageAdapter = new FtpFileStorageAdapter({
     // Writable root folder within the FTP user's chroot
     location: "/uploads",
     delimiter: "/",
-    codec: new Base64Codec(),
+    codec: new Base64CodecAdapter(),
     pathType: PATH_TYPE.POSIX,
 });

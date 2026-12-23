@@ -1,0 +1,35 @@
+import { beforeEach, describe, expect, test } from "vite-plus/test";
+
+import { EagerContainerAdapter } from "@/di/impl/adapters/eager-container-adapter/_module-exports.js";
+import { Container } from "@/di/impl/core/_module-exports.js";
+import {
+    NoOpSharedLockAdapter,
+    noOpSharedLockProvider,
+} from "@/shared-lock/impl/adapters/no-op-shared-lock-adapter/_module-exports.js";
+
+describe(
+    "function: noOpSharedLockProvider",
+    { tags: ["Memory", "Implementations", "SharedLock"] },
+    () => {
+        let container: Container;
+
+        beforeEach(() => {
+            container = new Container({
+                adapter: new EagerContainerAdapter(),
+            });
+        });
+
+        test("Should register and resolve a no-op shared lock adapter", async () => {
+            const { noOpSharedLock } = container.registerProvider(noOpSharedLockProvider());
+
+            await container.init();
+
+            const adapter = container.resolveOrFail(noOpSharedLock);
+
+            expect(adapter).toBeInstanceOf(NoOpSharedLockAdapter);
+            expect(await adapter.acquireWriter("key", "lockId", null)).toBe(true);
+
+            await container.deInit();
+        });
+    },
+);

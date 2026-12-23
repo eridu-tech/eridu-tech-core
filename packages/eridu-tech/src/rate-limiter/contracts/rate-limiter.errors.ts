@@ -3,7 +3,7 @@
  */
 
 import type { RateLimiterBlockedState } from "@/rate-limiter/contracts/rate-limiter-state.contract.js";
-import type { InferInstance } from "@/utilities/_module-exports.js";
+import type { InferInstance } from "@/utilities/contracts/_module-exports.js";
 
 /**
  * Thrown when the rate limiter blocks an attempt because the limit is reached.

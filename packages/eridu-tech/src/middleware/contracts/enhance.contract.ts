@@ -3,7 +3,7 @@
  */
 
 import type { Middleware } from "@/middleware/contracts/use.contract.js";
-import type { InvocableFn, OneOrMore } from "@/utilities/_module-exports.js";
+import type { InvocableFn, OneOrMore } from "@/utilities/impl/core/_module-exports.js";
 
 /**
  * Method names of `TInstance` whose values are invocable.

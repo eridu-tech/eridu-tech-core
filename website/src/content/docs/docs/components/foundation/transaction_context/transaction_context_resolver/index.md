@@ -39,7 +39,7 @@ Set up the SQLite and MongoDB databases and their transaction adapters, then reg
 
 #### 4. Create the MongoDB transaction adapter
 
-```ts file=./samples/mongodb-transaction-adapter.ts
+```ts file=./samples/mongodb-transaction.adapter.ts
 
 ```
 

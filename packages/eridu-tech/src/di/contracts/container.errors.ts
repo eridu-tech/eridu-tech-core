@@ -3,7 +3,7 @@
  */
 
 import type { DiToken } from "@/di/contracts/container.contract.js";
-import type { InferInstance } from "@/utilities/_module-exports.js";
+import type { InferInstance } from "@/utilities/contracts/_module-exports.js";
 
 /**
  * Error thrown when a required service is not registered, for example by

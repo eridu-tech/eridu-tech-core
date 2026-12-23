@@ -1,0 +1,75 @@
+/**
+ * @module LazyFile
+ */
+
+import { getOffsetSize } from "@/lazy-file/impl/core/get-offset-size.js";
+import { ToSlicedStream } from "@/lazy-file/impl/core/to-sliced-stream.js";
+
+import type { LazyBlob } from "@/lazy-file/impl/core/lazy-blob.js";
+import type { LazyFileContent } from "@/lazy-file/impl/core/types.js";
+import type { InvocableFn } from "@/utilities/impl/core/_module-exports.js";
+
+/**
+ * @internal
+ */
+export class BlobContent {
+    readonly #content: LazyFileContent;
+    readonly #createLazyBlob: InvocableFn<ConstructorParameters<typeof LazyBlob>, LazyBlob>;
+
+    constructor(
+        content: LazyFileContent,
+        createLazyBlob: InvocableFn<ConstructorParameters<typeof LazyBlob>, LazyBlob>,
+    ) {
+        this.#content = content;
+        this.#createLazyBlob = createLazyBlob;
+    }
+
+    async #bytes(): Promise<Uint8Array<ArrayBuffer>> {
+        const bytes = new Uint8Array(this.size);
+        let offset = 0;
+        for await (const chunk of this.#content.stream) {
+            bytes.set(chunk, offset);
+            offset += chunk.length;
+        }
+        return bytes;
+    }
+
+    async arrayBuffer(): Promise<ArrayBuffer> {
+        return (await this.#bytes()).buffer;
+    }
+
+    async bytes(): Promise<Uint8Array<ArrayBuffer>> {
+        return this.#bytes();
+    }
+
+    get size(): number {
+        return this.#content.byteLength;
+    }
+
+    slice(start = 0, end?: number, contentType = ""): LazyBlob {
+        const newSize = getOffsetSize(this.#content.byteLength, start, end);
+
+        return this.#createLazyBlob(
+            {
+                byteLength: newSize,
+                stream: new ToSlicedStream(
+                    this.#content.stream,
+                    this.#content.byteLength,
+                    start,
+                    end,
+                ),
+            },
+            {
+                type: contentType,
+            },
+        );
+    }
+
+    stream(): ReadableStream<Uint8Array<ArrayBuffer>> {
+        return ReadableStream.from(this.#content.stream);
+    }
+
+    async text(): Promise<string> {
+        return new TextDecoder("utf-8").decode(await this.#bytes());
+    }
+}

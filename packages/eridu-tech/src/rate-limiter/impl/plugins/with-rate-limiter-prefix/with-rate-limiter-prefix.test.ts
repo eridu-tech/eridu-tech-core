@@ -1,0 +1,64 @@
+import { beforeEach, describe, expect, test, vi } from "vite-plus/test";
+
+import { enhanceFactory } from "@/middleware/impl/core/enhance-factory/enhance-factory.js";
+import { useFactory } from "@/middleware/impl/core/use-factory/_module.js";
+import { withPluginFactory } from "@/middleware/impl/core/with-plugin-factory/_module.js";
+import { NoOpRateLimiterAdapter } from "@/rate-limiter/impl/adapters/no-op-rate-limiter-adapter/_module-exports.js";
+import { withRateLimiterPrefix } from "@/rate-limiter/impl/plugins/with-rate-limiter-prefix/with-rate-limiter-prefix.js";
+
+import type { IRateLimiterAdapter } from "@/rate-limiter/contracts/_module-exports.js";
+
+describe(
+    "function: withRateLimiterPrefix",
+    { tags: ["Memory", "Plugins", "Implementations", "RateLimiter"] },
+    () => {
+        const adapter = new NoOpRateLimiterAdapter();
+        const prefix = "test-prefix:";
+        const withPlugin = withPluginFactory(enhanceFactory(useFactory()));
+
+        beforeEach(() => {
+            vi.restoreAllMocks();
+            vi.clearAllMocks();
+        });
+
+        describe("method: getState", () => {
+            test("Should prefix the key", async () => {
+                const spy = vi.spyOn(adapter, "getState");
+
+                const enhanced = withPlugin(adapter, withRateLimiterPrefix(prefix));
+
+                await enhanced.getState("myKey");
+
+                expect(spy).toHaveBeenCalledExactlyOnceWith<
+                    Parameters<IRateLimiterAdapter["getState"]>
+                >(`${prefix}myKey`);
+            });
+        });
+        describe("method: reset", () => {
+            test("Should prefix the key", async () => {
+                const spy = vi.spyOn(adapter, "reset");
+
+                const enhanced = withPlugin(adapter, withRateLimiterPrefix(prefix));
+
+                await enhanced.reset("myKey");
+
+                expect(spy).toHaveBeenCalledExactlyOnceWith<
+                    Parameters<IRateLimiterAdapter["reset"]>
+                >(`${prefix}myKey`);
+            });
+        });
+        describe("method: updateState", () => {
+            test("Should prefix the key", async () => {
+                const spy = vi.spyOn(adapter, "updateState");
+
+                const enhanced = withPlugin(adapter, withRateLimiterPrefix(prefix));
+
+                await enhanced.updateState("myKey", 10);
+
+                expect(spy).toHaveBeenCalledExactlyOnceWith<
+                    Parameters<IRateLimiterAdapter["updateState"]>
+                >(`${prefix}myKey`, 10);
+            });
+        });
+    },
+);

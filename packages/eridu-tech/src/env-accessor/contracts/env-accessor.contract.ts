@@ -4,7 +4,7 @@
 
 // oxlint-disable-next-line @typescript-eslint/no-unused-vars
 import type { UninitializedEnvAccessorError } from "@/env-accessor/contracts/env-accessor.errors.js";
-import type { IAsyncInitizable, UndefinedToNull } from "@/utilities/_module-exports.js";
+import type { IAsyncInitizable, UndefinedToNull } from "@/utilities/contracts/_module-exports.js";
 
 /**
  * @group Contracts

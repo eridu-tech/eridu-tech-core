@@ -31,13 +31,13 @@ Set up the memory and Redis semaphore adapters, create the container, then regis
 
 #### 1. Set up the memory semaphore adapter
 
-```ts file=./samples/memory-semaphore-adapter.ts
+```ts file=./samples/memory-semaphore.adapter.ts
 
 ```
 
 #### 2. Set up the Redis semaphore adapter
 
-```ts file=./samples/redis-semaphore-adapter.ts
+```ts file=./samples/redis-semaphore.adapter.ts
 
 ```
 

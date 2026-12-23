@@ -1,0 +1,72 @@
+/**
+ * @module RateLimiter
+ */
+import { BACKOFFS } from "@/backoff-policies/impl/core/_module-exports.js";
+import { backoffsLua } from "@/backoff-policies/impl/core/backoffs-lua.js";
+import { LIMITER_POLICIES } from "@/rate-limiter/contracts/_module-exports.js";
+import { fixedWindowLimiterLua } from "@/rate-limiter/impl/adapters/redis-rate-limiter-adapter/lua/fixed-window-limiter-lua.js";
+import { rateLimiterPolicyLua } from "@/rate-limiter/impl/adapters/redis-rate-limiter-adapter/lua/internal-rate-limiter-policy-lua.js";
+import { rateLimiterStateManagerLua } from "@/rate-limiter/impl/adapters/redis-rate-limiter-adapter/lua/rate-limiter-state-manager-lua.js";
+import { rateLimterStorageLua } from "@/rate-limiter/impl/adapters/redis-rate-limiter-adapter/lua/rate-limiter-storage-lua.js";
+import { slidingWindowLimiterLua } from "@/rate-limiter/impl/adapters/redis-rate-limiter-adapter/lua/sliding-window-limiter-lua.js";
+
+/**
+ * @internal
+ */
+export const rateLimiterFactoryLua = `
+${backoffsLua}
+
+-- @param settings Required<SerializedBackoffSettingsEnum>
+-- @return BackoffPolicy
+local function backoffPolicyFactory(settings)
+    if settings.type == "${BACKOFFS.CONSTANT}" then
+        return constantBackoff(settings)
+    end
+
+    if settings.type == "${BACKOFFS.EXPONENTIAL}" then
+        return exponentialBackoff(settings)
+    end
+
+    if settings.type == "${BACKOFFS.LINEAR}" then
+        return linearBackoff(settings)
+    end
+
+    if settings.type == "${BACKOFFS.POLYNOMIAL}" then
+        return polynomialBackoff(settings)
+    end
+end
+
+${fixedWindowLimiterLua}
+${slidingWindowLimiterLua}
+
+-- @param settings Required<RateLimiterPolicySettingsEnum>
+-- @return IRateLimiterPolicy
+local function rateLimiterPolicyFactory(settings)
+    if settings.type == "${LIMITER_POLICIES.FIXED_WINDOW}" then
+        return FixedWindowLimiter(settings)
+    end
+
+    if settings.type == "${LIMITER_POLICIES.SLIDING_WINDOW}" then
+        return SlidingWindowLimiter(settings)
+    end
+end
+
+${rateLimiterPolicyLua}
+${rateLimterStorageLua}
+${rateLimiterStateManagerLua}
+
+-- Mirrors the MemoryRateLimiterAdapter constructor.
+-- @param backoffSettings Required<SerializedBackoffSettingsEnum>
+-- @param policySettings Required<RateLimiterPolicySettingsEnum>
+-- @param currentDate number
+-- @return { storage RateLimiterStorage, stateManager RateLimiterStateManager }
+local function rateLimiterFactory(backoffSettings, policySettings, currentDate)
+    local rateLimiterPolicy = InternalRateLimiterPolicy(rateLimiterPolicyFactory(policySettings))
+    local backoffPolicy = backoffPolicyFactory(backoffSettings)
+
+    return {
+        storage = RateLimiterStorage(rateLimiterPolicy, backoffPolicy, currentDate),
+        stateManager = RateLimiterStateManager(rateLimiterPolicy, backoffPolicy),
+    }
+end
+`;

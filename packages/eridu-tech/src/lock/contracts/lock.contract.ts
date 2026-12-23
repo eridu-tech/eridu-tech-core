@@ -4,8 +4,8 @@
 
 import type { ILockState } from "@/lock/contracts/_module-exports.js";
 import type { ITimeSpan } from "@/time-span/contracts/_module-exports.js";
-import type { TimeSpan } from "@/time-span/implementations/_module-exports.js";
-import type { AsyncLazy } from "@/utilities/_module-exports.js";
+import type { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
+import type { AsyncLazy } from "@/utilities/impl/core/_module-exports.js";
 
 /**
  * State and metadata methods for a lock instance.

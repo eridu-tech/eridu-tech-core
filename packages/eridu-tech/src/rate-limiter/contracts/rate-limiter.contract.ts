@@ -7,7 +7,7 @@ import { BlockedRateLimiterError } from "@/rate-limiter/contracts/rate-limiter.e
 
 import type { RateLimiterState } from "@/rate-limiter/contracts/_module-exports.js";
 // oxlint-disable-next-line @typescript-eslint/no-unused-vars
-import type { AsyncLazy } from "@/utilities/_module-exports.js";
+import type { AsyncLazy } from "@/utilities/impl/core/_module-exports.js";
 
 /**
  * State and configuration of a rate limiter instance.

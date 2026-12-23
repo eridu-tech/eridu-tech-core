@@ -9,7 +9,7 @@ import {
     use,
     // oxlint-disable-next-line @typescript-eslint/no-unused-vars
     withPlugin,
-} from "@/middleware/implementations/_module-exports.js";
+} from "@/middleware/impl/core/_module-exports.js";
 
 // oxlint-disable-next-line @typescript-eslint/no-unused-vars
 import type { LateRegistrationDiError } from "@/di/contracts/container.errors.js";
@@ -17,13 +17,15 @@ import type {
     EmptyObj,
     IAsyncDeinitizable,
     IAsyncInitizable,
+    Promisable,
+} from "@/utilities/contracts/_module-exports.js";
+import type {
     IInvocableObject,
     Invocable,
     InvocableFn,
     Lazyable,
     OneOrMore,
-    Promisable,
-} from "@/utilities/_module-exports.js";
+} from "@/utilities/impl/core/_module-exports.js";
 
 /**
  * Identifies a service in the container.

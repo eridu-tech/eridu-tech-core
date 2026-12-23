@@ -1,0 +1,129 @@
+/**
+ * @module ConfigAccessor
+ */
+import { validateSync, UnexpectedError } from "@/utilities/impl/core/_module-exports.js";
+
+import type { StandardSchemaV1 } from "@standard-schema/spec";
+
+import type {
+    BaseConfig,
+    IConfigAccessor,
+    RestrictedPaths,
+    PathValue,
+} from "@/config-accessor/contracts/_module-exports.js";
+
+/**
+ * Settings for configuring an {@link  ConfigAccessor | `ConfigAccessor`} instance.
+ *
+ * @template TConfig The configuration object type.
+ * @group Implementations
+ */
+export type ConfigAccessorSettings<
+    TOutputConfig extends BaseConfig = BaseConfig,
+    TInputConfig = TOutputConfig,
+> = {
+    /**
+     * The configuration object to be accessed.
+     * This is the raw config that will be used directly or validated against the schema if provided.
+     */
+    config: TInputConfig;
+
+    /**
+     * The optional schema used to validate and type the config.
+     */
+    schema?: StandardSchemaV1<TInputConfig, TOutputConfig>;
+};
+
+/**
+ * @internal
+ */
+type PathSegments = {
+    root: string;
+    nested?: string;
+};
+
+/**
+ * `ConfigAccessor` provides type-safe access to configuration objects, with optional schema validation.
+ *
+ * **Note:** Only exactly 1 level of nesting is supported for config fields (e.g., "app.foo").
+ * Paths with more than 1 level of nesting are not supported.
+ *
+ * @template TOutputConfig The configuration object type.
+ * @group Implementations
+ */
+export class ConfigAccessor<
+    TInputConfig extends BaseConfig,
+    TOutputConfig extends BaseConfig = TInputConfig,
+> implements IConfigAccessor<TOutputConfig> {
+    readonly #configObject: TOutputConfig;
+
+    constructor(settings: ConfigAccessorSettings<TOutputConfig, TInputConfig>) {
+        const { config: configObject, schema } = settings;
+
+        if (schema !== undefined) {
+            this.#configObject = validateSync(schema, configObject);
+        } else {
+            this.#configObject = configObject as unknown as TOutputConfig;
+        }
+    }
+
+    #extractPathSegments(path: string): PathSegments {
+        const path_ = path;
+        const [root, nested, ...rest] = path_.split(".");
+        if (rest.length > 0) {
+            throw UnexpectedError.create("Config path supports at most one nested path segment.");
+        }
+        if (root === undefined) {
+            throw UnexpectedError.create(
+                "BUG: Config path must specify a field name (received undefined). This is an internal error and should be reported.",
+            );
+        }
+        return {
+            root,
+            nested,
+        };
+    }
+
+    get<TPath extends RestrictedPaths<TOutputConfig>>(
+        path: TPath,
+    ): PathValue<TOutputConfig, TPath> {
+        const { root: field, nested: nestedField } = this.#extractPathSegments(path);
+
+        const configObject_: BaseConfig = this.#configObject;
+
+        if (
+            // Is array
+            Array.isArray(configObject_[field]) &&
+            // Nested field exists
+            nestedField !== undefined
+        ) {
+            const nestedValue = configObject_[field][Number(nestedField)] ?? null;
+            return nestedValue as PathValue<TOutputConfig, TPath>;
+        }
+
+        if (
+            // Is object
+            typeof configObject_[field] === "object" &&
+            !Array.isArray(configObject_[field]) &&
+            // Nested field exists
+            nestedField !== undefined
+        ) {
+            const nestedValue = configObject_[field][nestedField] ?? null;
+            return nestedValue as PathValue<TOutputConfig, TPath>;
+        }
+
+        const rootValue = configObject_[field] ?? null;
+        return rootValue as PathValue<TOutputConfig, TPath>;
+    }
+
+    getOr<TPath extends RestrictedPaths<TOutputConfig>>(
+        path: TPath,
+        defaultValue: NonNullable<PathValue<TOutputConfig, TPath>>,
+    ): NonNullable<PathValue<TOutputConfig, TPath>> {
+        const value = this.get(path);
+        if (value === null) {
+            return defaultValue;
+        }
+        return value as NonNullable<PathValue<TOutputConfig, TPath>>;
+    }
+}

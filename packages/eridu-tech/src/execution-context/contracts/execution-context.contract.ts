@@ -10,7 +10,7 @@ import type {
     Lazyable,
     // oxlint-disable-next-line @typescript-eslint/no-unused-vars
     ValidationError,
-} from "@/utilities/_module-exports.js";
+} from "@/utilities/impl/core/_module-exports.js";
 
 /**
  * A typed key for storing and retrieving a value in an execution context.

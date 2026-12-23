@@ -4,7 +4,8 @@
 
 import type { IHttpReq } from "@/http-router/contracts/http-req.contract.js";
 import type { IHttpRes } from "@/http-router/contracts/http-res.contract.js";
-import type { IInvocableObject, InvocableFn, Promisable } from "@/utilities/_module-exports.js";
+import type { Promisable } from "@/utilities/contracts/_module-exports.js";
+import type { IInvocableObject, InvocableFn } from "@/utilities/impl/core/_module-exports.js";
 
 /**
  * The arguments passed to a request handler function or object.

@@ -2,7 +2,7 @@
  * @module SharedLock
  */
 
-import type { TimeSpan } from "@/time-span/implementations/_module-exports.js";
+import type { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
 
 /**
  * IMPORT_PATH: `"eridu-tech/shared-lock/contracts"`

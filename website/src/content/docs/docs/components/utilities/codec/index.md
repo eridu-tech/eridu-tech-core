@@ -30,7 +30,7 @@ The library includes 4 additional contracts:
 
 ## Existing Codec:s
 
-Currently the library only included `Base64Codec` class.
+Currently the library only included `Base64CodecAdapter` class.
 
 ## Further information
 

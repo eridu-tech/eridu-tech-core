@@ -2,7 +2,7 @@
  * @module EventBus
  */
 
-import type { InferInstance } from "@/utilities/_module-exports.js";
+import type { InferInstance } from "@/utilities/contracts/_module-exports.js";
 
 /**
  * The error is thrown when the underlying event bus adapter fails with an unexpected error while dispatching an event.

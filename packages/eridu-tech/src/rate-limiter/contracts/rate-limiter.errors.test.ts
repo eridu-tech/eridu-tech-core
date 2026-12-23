@@ -8,7 +8,7 @@ import {
     UnableToResetRateLimiterError,
     UnableToUpdateStateRateLimiterError,
 } from "@/rate-limiter/contracts/rate-limiter.errors.js";
-import { TimeSpan } from "@/time-span/implementations/_module-exports.js";
+import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
 
 describe("file: rate-limiter.errors.ts", { tags: ["Contracts", "RateLimiter"] }, () => {
     describe("function: isRateLimiterError", () => {

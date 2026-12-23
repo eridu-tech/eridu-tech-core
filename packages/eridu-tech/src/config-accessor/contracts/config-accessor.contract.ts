@@ -5,7 +5,8 @@
 import type { Get, Paths } from "type-fest";
 
 // eslint-disable-next-line import/order
-import type { OneOrArray, UndefinedToNull } from "@/utilities/_module-exports.js";
+import type { UndefinedToNull } from "@/utilities/contracts/_module-exports.js";
+import type { OneOrArray } from "@/utilities/impl/core/_module-exports.js";
 
 /**
  * @group Contracts

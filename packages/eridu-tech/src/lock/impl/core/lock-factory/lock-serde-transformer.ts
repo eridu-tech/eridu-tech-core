@@ -1,0 +1,67 @@
+/**
+ * @module Lock
+ */
+
+import { Lock, LOCK_CLASS_TAG } from "@/lock/impl/core/lock-factory/lock.js";
+import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
+import { isInternalSerdeIdentifiable } from "@/utilities/impl/core/_module-exports.js";
+
+import type { ILock, ILockAdapter } from "@/lock/contracts/_module-exports.js";
+import type { ISerializedLock } from "@/lock/impl/core/lock-factory/lock.js";
+import type { ISerdeTransformer } from "@/serde/contracts/_module-exports.js";
+import type { OneOrMore } from "@/utilities/impl/core/_module-exports.js";
+
+/**
+ * @internal
+ */
+export type LockSerdeTransformerSettings = {
+    adapter: ILockAdapter;
+    defaultRefreshTime: TimeSpan;
+    serializationId: string;
+};
+
+/**
+ * @internal
+ */
+export class LockSerdeTransformer implements ISerdeTransformer<ILock, ISerializedLock> {
+    readonly #adapter: ILockAdapter;
+    readonly #defaultRefreshTime: TimeSpan;
+    readonly #serializationId: string;
+
+    constructor(settings: LockSerdeTransformerSettings) {
+        const { adapter, defaultRefreshTime, serializationId } = settings;
+
+        this.#serializationId = serializationId;
+        this.#adapter = adapter;
+        this.#defaultRefreshTime = defaultRefreshTime;
+    }
+
+    get name(): OneOrMore<string> {
+        return ["lock", this.#serializationId];
+    }
+
+    isApplicable(value: unknown): value is ILock {
+        return (
+            isInternalSerdeIdentifiable(value) &&
+            value.internalClassTag() === LOCK_CLASS_TAG &&
+            value.internalSerializationId() === this.#serializationId
+        );
+    }
+
+    deserialize(serializedValue: ISerializedLock): ILock {
+        const { key, ttlInMs, lockId } = serializedValue;
+
+        return new Lock({
+            adapter: this.#adapter,
+            key,
+            lockId,
+            serializationId: this.#serializationId,
+            ttl: ttlInMs === null ? null : TimeSpan.fromMilliseconds(ttlInMs),
+            defaultRefreshTime: this.#defaultRefreshTime,
+        });
+    }
+
+    serialize(deserializedValue: ILock): ISerializedLock {
+        return Lock.internalSerialize(deserializedValue);
+    }
+}

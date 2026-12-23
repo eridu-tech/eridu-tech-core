@@ -2,7 +2,7 @@
  * @module Cache
  */
 
-import type { InferInstance } from "@/utilities/_module-exports.js";
+import type { InferInstance } from "@/utilities/contracts/_module-exports.js";
 
 /**
  * The error is thrown when a cache entry with the given key is missing or has
