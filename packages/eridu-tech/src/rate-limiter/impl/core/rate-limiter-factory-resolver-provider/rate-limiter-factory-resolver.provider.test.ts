@@ -4,7 +4,7 @@ import { EagerContainerAdapter } from "@/di/impl/adapters/eager-container-adapte
 import { Container } from "@/di/impl/core/_module-exports.js";
 import { NoOpRateLimiterAdapter } from "@/rate-limiter/impl/adapters/no-op-rate-limiter-adapter/_module-exports.js";
 import { RateLimiterFactoryResolver } from "@/rate-limiter/impl/core/rate-limiter-factory-resolver/_module.js";
-import { rateLimiterFactoryResolverProvider } from "@/rate-limiter/impl/core/rate-limiter-factory-resolver-provider/rate-limiter-factory-resolver.provider.js";
+import { rateLimiterFactoryResolverProvider } from "@/rate-limiter/impl/core/rate-limiter-factory-resolver-provider/rate-limiter-factory.resolver.provider.js";
 
 describe(
     "function: rateLimiterFactoryResolverProvider",

@@ -4,7 +4,7 @@ import { EagerContainerAdapter } from "@/di/impl/adapters/eager-container-adapte
 import { Container } from "@/di/impl/core/_module-exports.js";
 import { NoOpLockAdapter } from "@/lock/impl/adapters/no-op-lock-adapter/_module-exports.js";
 import { LockFactoryResolver } from "@/lock/impl/core/lock-factory-resolver/_module.js";
-import { lockFactoryResolverProvider } from "@/lock/impl/core/lock-factory-resolver-provider/lock-factory-resolver.provider.js";
+import { lockFactoryResolverProvider } from "@/lock/impl/core/lock-factory-resolver-provider/lock-factory.resolver.provider.js";
 
 describe(
     "function: lockFactoryResolverProvider",

@@ -4,7 +4,7 @@ import { EagerContainerAdapter } from "@/di/impl/adapters/eager-container-adapte
 import { Container } from "@/di/impl/core/_module-exports.js";
 import { NoOpSharedLockAdapter } from "@/shared-lock/impl/adapters/no-op-shared-lock-adapter/_module-exports.js";
 import { SharedLockFactoryResolver } from "@/shared-lock/impl/core/shared-lock-factory-resolver/_module.js";
-import { sharedLockFactoryResolverProvider } from "@/shared-lock/impl/core/shared-lock-factory-resolver-provider/shared-lock-factory-resolver.provider.js";
+import { sharedLockFactoryResolverProvider } from "@/shared-lock/impl/core/shared-lock-factory-resolver-provider/shared-lock-factory.resolver.provider.js";
 
 describe(
     "function: sharedLockFactoryResolverProvider",

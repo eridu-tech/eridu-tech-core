@@ -4,7 +4,7 @@ import { EagerContainerAdapter } from "@/di/impl/adapters/eager-container-adapte
 import { Container } from "@/di/impl/core/_module-exports.js";
 import { NoOpEventBusAdapter } from "@/event-bus/impl/adapters/no-op-event-bus-adapter/_module-exports.js";
 import { EventBusResolver } from "@/event-bus/impl/core/event-bus-resolver/_module.js";
-import { eventBusResolverProvider } from "@/event-bus/impl/core/event-bus-resolver-provider/event-bus-resolver.provider.js";
+import { eventBusResolverProvider } from "@/event-bus/impl/core/event-bus-resolver-provider/event-bus.resolver.provider.js";
 
 describe(
     "function: eventBusResolverProvider",

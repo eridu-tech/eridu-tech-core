@@ -5,7 +5,7 @@ import { Container } from "@/di/impl/core/_module-exports.js";
 import { NoOpExecutionContextAdapter } from "@/execution-context/impl/adapters/no-op-execution-context-adapter/_module-exports.js";
 import { executionContextProvider } from "@/execution-context/impl/core/_module-exports.js";
 import { LogResolver } from "@/log/impl/core/log-resolver/_module.js";
-import { logResolverProvider } from "@/log/impl/core/log-resolver-provider/log-resolver.provider.js";
+import { logResolverProvider } from "@/log/impl/core/log-resolver-provider/log.resolver.provider.js";
 import { NoOpLogAdapter } from "@/log/impl/adapters/no-op-log-adapter/_module-exports.js";
 
 import type { IContext } from "@/execution-context/contracts/_module-exports.js";
