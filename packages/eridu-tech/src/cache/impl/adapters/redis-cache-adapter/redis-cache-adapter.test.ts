@@ -7,9 +7,9 @@ import { afterAll, beforeAll, beforeEach, describe, expect, test } from "vite-pl
 import { RedisCacheAdapter } from "@/cache/impl/adapters/redis-cache-adapter/_module-exports.js";
 import { withCachePrefix } from "@/cache/impl/plugins/_module-exports.js";
 import { cacheAdapterTestSuite } from "@/cache/impl/test-utilities/_module-exports.js";
-import { withPlugin } from "@/middleware/impl/_module-exports.js";
+import { withPlugin } from "@/middleware/impl/core/_module-exports.js";
 import { SuperJsonSerde } from "@/serde/impl/adapters/super-json-serde/_module-exports.js";
-import { TimeSpan } from "@/time-span/impl/_module-exports.js";
+import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
 
 import type { StartedRedisContainer } from "@testcontainers/redis";
 

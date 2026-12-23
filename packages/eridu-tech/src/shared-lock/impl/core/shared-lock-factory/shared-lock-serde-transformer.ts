@@ -6,7 +6,7 @@ import {
     SHARED_LOCK_CLASS_TAG,
     SharedLock,
 } from "@/shared-lock/impl/core/shared-lock-factory/shared-lock.js";
-import { TimeSpan } from "@/time-span/impl/_module-exports.js";
+import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
 import { isInternalSerdeIdentifiable } from "@/utilities/_module-exports.js";
 
 import type { ISerdeTransformer } from "@/serde/contracts/_module-exports.js";

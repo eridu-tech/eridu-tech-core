@@ -3,7 +3,7 @@
  */
 
 import { SHARED_LOCK_CLASS_TAG } from "@/shared-lock/impl/core/shared-lock-factory/shared-lock.js";
-import { TimeSpan } from "@/time-span/impl/_module-exports.js";
+import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
 import { isInternalSerdeIdentifiable, UnexpectedError } from "@/utilities/_module-exports.js";
 
 import type {

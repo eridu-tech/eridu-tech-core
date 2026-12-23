@@ -2,11 +2,11 @@
  * @module CircuitBreaker
  */
 
-import { BACKOFFS } from "@/backoff-policies/impl/_module-exports.js";
+import { BACKOFFS } from "@/backoff-policies/impl/core/_module-exports.js";
 
 import type { Document } from "mongodb";
 
-import type { SerializedBackoffSettingsEnum } from "@/backoff-policies/impl/_module-exports.js";
+import type { SerializedBackoffSettingsEnum } from "@/backoff-policies/impl/core/_module-exports.js";
 
 /**
  * Builds an aggregation-pipeline expression that evaluates the configured backoff

@@ -14,7 +14,7 @@ import {
     UnableToUpdateStateRateLimiterError,
 } from "@/rate-limiter/contracts/_module-exports.js";
 import { withHttpRateLimiterError } from "@/rate-limiter/impl/middlewares/with-http-rate-limiter-error/with-http-rate-limiter-error.js";
-import { TimeSpan } from "@/time-span/impl/_module-exports.js";
+import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
 
 import type { IHttpRouter } from "@/http-router/contracts/_module-exports.js";
 import type { AllRateLimiterErrors } from "@/rate-limiter/contracts/_module-exports.js";

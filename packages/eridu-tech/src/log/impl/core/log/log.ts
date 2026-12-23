@@ -3,7 +3,7 @@
  */
 import { contextToken } from "@/execution-context/contracts/_module-exports.js";
 import { LOG_LEVEL, UnableToLogError } from "@/log/contracts/_module-exports.js";
-import { TimeSpan } from "@/time-span/impl/time-span.js";
+import { TimeSpan } from "@/time-span/impl/core/time-span.js";
 import { callInvocable, getConstructorName, isObjectEmpty } from "@/utilities/_module-exports.js";
 
 import type {

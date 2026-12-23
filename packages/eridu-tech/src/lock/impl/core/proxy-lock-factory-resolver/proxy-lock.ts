@@ -3,7 +3,7 @@
  */
 
 import { LOCK_CLASS_TAG } from "@/lock/impl/core/lock-factory/lock.js";
-import { TimeSpan } from "@/time-span/impl/_module-exports.js";
+import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
 import { isInternalSerdeIdentifiable, UnexpectedError } from "@/utilities/_module-exports.js";
 
 import type {

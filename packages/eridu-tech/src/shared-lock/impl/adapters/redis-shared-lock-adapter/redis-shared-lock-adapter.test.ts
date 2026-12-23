@@ -3,12 +3,12 @@ import { randomUUID } from "node:crypto";
 import { Cluster } from "ioredis";
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from "vite-plus/test";
 
-import { withPlugin } from "@/middleware/impl/_module-exports.js";
+import { withPlugin } from "@/middleware/impl/core/_module-exports.js";
 import { RedisSharedLockAdapter } from "@/shared-lock/impl/adapters/redis-shared-lock-adapter/_module-exports.js";
 import { withSharedLockPrefix } from "@/shared-lock/impl/plugins/_module-exports.js";
 import { sharedLockAdapterTestSuite } from "@/shared-lock/impl/test-utilities/_module-exports.js";
 import { RedisClusterServer } from "@/test-utilities/servers/redis-cluster-server/_module.js";
-import { TimeSpan } from "@/time-span/impl/_module-exports.js";
+import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
 
 import type { ISharedLockAdapter } from "@/shared-lock/contracts/_module-exports.js";
 

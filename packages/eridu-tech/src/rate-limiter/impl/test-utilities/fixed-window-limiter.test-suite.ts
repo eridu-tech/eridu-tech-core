@@ -2,14 +2,14 @@
  * @module RateLimiter
  */
 
-import { BACKOFFS } from "@/backoff-policies/impl/_module-exports.js";
+import { BACKOFFS } from "@/backoff-policies/impl/core/_module-exports.js";
 import { LIMITER_POLICIES } from "@/rate-limiter/contracts/_module-exports.js";
-import { TimeSpan } from "@/time-span/impl/_module-exports.js";
+import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
 import { delay } from "@/utilities/_module-exports.js";
 
 import type { TestAPI, SuiteAPI, ExpectStatic, beforeEach } from "vite-plus/test";
 
-import type { ConstantBackoffSettingsEnum } from "@/backoff-policies/impl/_module-exports.js";
+import type { ConstantBackoffSettingsEnum } from "@/backoff-policies/impl/core/_module-exports.js";
 import type {
     FixedWindowLimiterSettingsEnum,
     IRateLimiterAdapter,

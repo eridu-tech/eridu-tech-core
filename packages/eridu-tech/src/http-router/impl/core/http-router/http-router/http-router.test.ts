@@ -15,7 +15,7 @@ import { z } from "zod";
 import { contextToken } from "@/execution-context/contracts/_module-exports.js";
 import { AlsExecutionContextAdapter } from "@/execution-context/impl/adapters/als-execution-context-adapter/_module-exports.js";
 import { ExecutionContext } from "@/execution-context/impl/core/_module-exports.js";
-import { FileSize } from "@/file-size/impl/_module-exports.js";
+import { FileSize } from "@/file-size/impl/core/_module-exports.js";
 import { HttpError } from "@/http-router/contracts/_module-exports.js";
 import { HttpRes } from "@/http-router/impl/core/http-router/http-res/_module.js";
 import {

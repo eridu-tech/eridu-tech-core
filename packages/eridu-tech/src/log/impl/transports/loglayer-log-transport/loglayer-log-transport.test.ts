@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from "vite-plus/tes
 
 import { LOG_LEVEL } from "@/log/contracts/_module-exports.js";
 import { LogLayerLogTransport } from "@/log/impl/transports/loglayer-log-transport/_module-exports.js";
-import { TimeSpan } from "@/time-span/impl/_module-exports.js";
+import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
 
 import type { LogLayerTransportParams } from "loglayer";
 

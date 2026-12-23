@@ -2,7 +2,7 @@
  * @module TransactionContext
  */
 
-import { withPlugin } from "@/middleware/impl/_module-exports.js";
+import { withPlugin } from "@/middleware/impl/core/_module-exports.js";
 import { callInvocable } from "@/utilities/functions/_module.js";
 
 import type { PluginFn } from "@/middleware/contracts/_module-exports.js";

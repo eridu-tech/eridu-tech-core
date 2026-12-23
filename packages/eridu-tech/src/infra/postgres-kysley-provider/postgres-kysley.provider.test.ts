@@ -6,7 +6,7 @@ import { EagerContainerAdapter } from "@/di/impl/adapters/eager-container-adapte
 import { Container } from "@/di/impl/core/_module-exports.js";
 import { postgresKysleyProvider } from "@/infra/postgres-kysley-provider/_module-exports.js";
 import { postgresPoolProvider } from "@/infra/postgres-pool-provider/_module-exports.js";
-import { TimeSpan } from "@/time-span/impl/_module-exports.js";
+import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
 
 import type { StartedPostgreSqlContainer } from "@testcontainers/postgresql";
 

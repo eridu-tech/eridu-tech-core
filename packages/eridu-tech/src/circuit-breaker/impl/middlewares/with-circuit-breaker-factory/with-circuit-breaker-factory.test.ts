@@ -6,8 +6,8 @@ import { CircuitBreakerFactoryResolver } from "@/circuit-breaker/impl/core/_modu
 import { CircuitBreakerFactory } from "@/circuit-breaker/impl/core/circuit-breaker-factory/_module.js";
 import { CircuitBreaker } from "@/circuit-breaker/impl/core/circuit-breaker-factory/circuit-breaker.js";
 import { withCircuitBreakerFactory } from "@/circuit-breaker/impl/middlewares/with-circuit-breaker-factory/with-circuit-breaker-factory.js";
-import { use } from "@/middleware/impl/_module-exports.js";
-import { TimeSpan } from "@/time-span/impl/_module-exports.js";
+import { use } from "@/middleware/impl/core/_module-exports.js";
+import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
 
 import type { CircuitBreakerFactoryCreateSettings } from "@/circuit-breaker/contracts/_module-exports.js";
 

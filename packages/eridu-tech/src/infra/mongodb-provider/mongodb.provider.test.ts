@@ -4,7 +4,7 @@ import { EagerContainerAdapter } from "@/di/impl/adapters/eager-container-adapte
 import { Container } from "@/di/impl/core/_module-exports.js";
 import { mongodbProvider } from "@/infra/mongodb-provider/_module-exports.js";
 import { MongodbServer } from "@/test-utilities/_module.js";
-import { TimeSpan } from "@/time-span/impl/_module-exports.js";
+import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
 
 const timeout = TimeSpan.fromMinutes(2);
 

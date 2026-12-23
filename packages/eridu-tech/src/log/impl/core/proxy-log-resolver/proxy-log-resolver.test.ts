@@ -8,7 +8,7 @@ import { LOG_LEVEL } from "@/log/contracts/_module-exports.js";
 import { LogResolver } from "@/log/impl/core/log-resolver/log-resolver.js";
 import { ProxyLogResolver } from "@/log/impl/core/proxy-log-resolver/proxy-log-resolver.js";
 import { NoOpLogTransport } from "@/log/impl/transports/no-op-log-transport/_module-exports.js";
-import { TimeSpan } from "@/time-span/impl/_module-exports.js";
+import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
 
 type Transports = "transport1" | "transport2";
 

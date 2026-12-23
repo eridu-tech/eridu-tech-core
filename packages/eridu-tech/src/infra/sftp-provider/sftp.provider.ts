@@ -2,7 +2,7 @@
  * @module Infra
  */
 
-import { QueuePool } from "@/generic-pool/impl/_module-exports.js";
+import { QueuePool } from "@/generic-pool/impl/core/_module-exports.js";
 import { sftpPool } from "@/infra/sftp-pool/sftp-pool.js";
 
 import type SftpClient from "ssh2-sftp-client";

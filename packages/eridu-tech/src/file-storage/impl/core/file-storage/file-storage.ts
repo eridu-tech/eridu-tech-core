@@ -6,7 +6,7 @@ import { FileSerdeTransformer } from "@/file-storage/impl/core/file-storage/file
 import { FileStorageBase } from "@/file-storage/impl/core/file-storage/file-storage-base.js";
 import { File } from "@/file-storage/impl/core/file-storage/file.js";
 import { handleUnexpectedFileStorageAdapterError } from "@/file-storage/impl/core/file-storage/handle-unexpected-file-storage-adapter-error.js";
-import { withPlugin } from "@/middleware/impl/_module-exports.js";
+import { withPlugin } from "@/middleware/impl/core/_module-exports.js";
 import { NoOpSerde } from "@/serde/impl/adapters/no-op-serde/_module-exports.js";
 import { CORE, resolveOneOrMore, resolveSerializationId } from "@/utilities/_module-exports.js";
 

@@ -10,9 +10,9 @@ import {
     lockFactorySerdeTestSuite,
     lockFactoryTestSuite,
 } from "@/lock/impl/test-utilities/_module-exports.js";
-import { withPlugin } from "@/middleware/impl/_module-exports.js";
+import { withPlugin } from "@/middleware/impl/core/_module-exports.js";
 import { SuperJsonSerde } from "@/serde/impl/adapters/super-json-serde/_module-exports.js";
-import { TimeSpan } from "@/time-span/impl/_module-exports.js";
+import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
 
 import type { ILock } from "@/lock/contracts/_module-exports.js";
 import type { KyselyLockTables } from "@/lock/impl/adapters/kysely-lock-adapter/_module-exports.js";

@@ -5,8 +5,8 @@ import { ExecutionContext } from "@/execution-context/impl/core/_module-exports.
 import { Log } from "@/log/impl/core/_module-exports.js";
 import { withSyncLogSpanFactory } from "@/log/impl/middlewares/with-sync-log-span-factory/with-sync-log-span-factory.js";
 import { NoOpLogTransport } from "@/log/impl/transports/no-op-log-transport/_module-exports.js";
-import { use } from "@/middleware/impl/_module-exports.js";
-import { TimeSpan } from "@/time-span/impl/_module-exports.js";
+import { use } from "@/middleware/impl/core/_module-exports.js";
+import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
 
 import type { Mock } from "vite-plus/test";
 

@@ -9,7 +9,7 @@ import {
     linearBackoff,
     polynomialBackoff,
     resolveBackoffSettingsEnum,
-} from "@/backoff-policies/impl/_module-exports.js";
+} from "@/backoff-policies/impl/core/_module-exports.js";
 import { LIMITER_POLICIES } from "@/rate-limiter/contracts/_module-exports.js";
 import { InternalRateLimiterPolicy } from "@/rate-limiter/impl/adapters/memory-rate-limiter-adapter/internal-rate-limiter-policy.js";
 import { FixedWindowLimiter } from "@/rate-limiter/impl/adapters/memory-rate-limiter-adapter/policies/fixed-window-limiter/fixed-window-limiter.js";
@@ -18,7 +18,7 @@ import { RateLimiterStateManager } from "@/rate-limiter/impl/adapters/memory-rat
 import { RateLimiterStorage } from "@/rate-limiter/impl/adapters/memory-rate-limiter-adapter/rate-limiter-storage.js";
 
 import type { BackoffPolicy } from "@/backoff-policies/contracts/_module.js";
-import type { BackoffSettingsEnum } from "@/backoff-policies/impl/_module-exports.js";
+import type { BackoffSettingsEnum } from "@/backoff-policies/impl/core/_module-exports.js";
 import type {
     FixedWindowLimiterMetrics,
     IRateLimiterAdapter,

@@ -8,7 +8,7 @@ import {
     FailedReleaseSemaphoreError,
     SEMAPHORE_STATE,
 } from "@/semaphore/contracts/_module-exports.js";
-import { TimeSpan } from "@/time-span/impl/_module-exports.js";
+import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
 import { OnStreamLifeCycle, resolveLazyable } from "@/utilities/_module-exports.js";
 
 import type {

@@ -4,8 +4,8 @@ import { NoOpLockAdapter } from "@/lock/impl/adapters/no-op-lock-adapter/_module
 import { LockFactory, LockFactoryResolver } from "@/lock/impl/core/_module-exports.js";
 import { Lock } from "@/lock/impl/core/lock-factory/lock.js";
 import { withLockFactory } from "@/lock/impl/middlewares/with-lock-factory/with-lock-factory.js";
-import { use } from "@/middleware/impl/_module-exports.js";
-import { TimeSpan } from "@/time-span/impl/_module-exports.js";
+import { use } from "@/middleware/impl/core/_module-exports.js";
+import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
 
 import type { LockFactoryCreateSettings } from "@/lock/contracts/_module-exports.js";
 

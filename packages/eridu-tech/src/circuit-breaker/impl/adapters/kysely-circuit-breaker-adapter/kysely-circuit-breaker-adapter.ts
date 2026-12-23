@@ -4,7 +4,10 @@
 
 import { PostgresAdapter } from "kysely";
 
-import { BACKOFFS, serializeBackoffSettingsEnum } from "@/backoff-policies/impl/_module-exports.js";
+import {
+    BACKOFFS,
+    serializeBackoffSettingsEnum,
+} from "@/backoff-policies/impl/core/_module-exports.js";
 import { BREAKER_POLICIES } from "@/circuit-breaker/contracts/_module-exports.js";
 import { serializeCircuitBreakerPolicySettingsEnum } from "@/circuit-breaker/impl/adapters/_shared/_module.js";
 import { KyselyConsecutiveBreaker } from "@/circuit-breaker/impl/adapters/kysely-circuit-breaker-adapter/kysely-consecutive-breaker.js";
@@ -17,7 +20,7 @@ import type { Kysely } from "kysely";
 import type {
     BackoffSettingsEnum,
     SerializedBackoffSettingsEnum,
-} from "@/backoff-policies/impl/_module-exports.js";
+} from "@/backoff-policies/impl/core/_module-exports.js";
 import type {
     CircuitBreakerPolicySettingsEnum,
     CircuitBreakerState,

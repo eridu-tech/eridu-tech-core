@@ -9,7 +9,7 @@ import { WebdavFileStorageAdapter } from "@/file-storage/impl/adapters/webdav-fi
 import { webdavFileStorageProvider } from "@/file-storage/impl/adapters/webdav-file-storage-adapter/webdav-file-storage.provider.js";
 import { WebdavServer } from "@/test-utilities/_module.js";
 import { createFileAdapterContent, encode } from "@/test-utilities/functions/_module.js";
-import { TimeSpan } from "@/time-span/impl/_module-exports.js";
+import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
 
 import type { WebDAVClient } from "webdav";
 

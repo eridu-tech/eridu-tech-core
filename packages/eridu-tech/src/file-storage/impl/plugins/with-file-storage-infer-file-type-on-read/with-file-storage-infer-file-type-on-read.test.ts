@@ -2,9 +2,9 @@ import { beforeEach, describe, expect, test, vi } from "vite-plus/test";
 
 import { NoOpFileStorageAdapter } from "@/file-storage/impl/adapters/no-op-file-storage-adapter/_module-exports.js";
 import { withFileStorageInferFileTypeOnRead } from "@/file-storage/impl/plugins/with-file-storage-infer-file-type-on-read/with-file-storage-infer-file-type-on-read.js";
-import { enhanceFactory } from "@/middleware/impl/enhance-factory/enhance-factory.js";
-import { useFactory } from "@/middleware/impl/use-factory/_module.js";
-import { withPluginFactory } from "@/middleware/impl/with-plugin-factory/_module.js";
+import { enhanceFactory } from "@/middleware/impl/core/enhance-factory/enhance-factory.js";
+import { useFactory } from "@/middleware/impl/core/use-factory/_module.js";
+import { withPluginFactory } from "@/middleware/impl/core/with-plugin-factory/_module.js";
 import { createStream } from "@/test-utilities/functions/_module.js";
 
 import type {

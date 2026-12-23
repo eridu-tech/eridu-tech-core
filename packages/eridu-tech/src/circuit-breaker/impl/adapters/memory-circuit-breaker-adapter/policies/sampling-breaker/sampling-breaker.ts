@@ -7,7 +7,7 @@ import {
     HALF_OPEN_TRANSITIONS,
     resolveSamplingBreakerSettings,
 } from "@/circuit-breaker/impl/adapters/_shared/_module.js";
-import { TimeSpan } from "@/time-span/impl/_module-exports.js";
+import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
 
 import type {
     Sample,

@@ -2,9 +2,9 @@ import { beforeEach, describe, expect, test, vi } from "vite-plus/test";
 
 import { NoOpEventBusAdapter } from "@/event-bus/impl/adapters/no-op-event-bus-adapter/_module-exports.js";
 import { withEventBusPrefix } from "@/event-bus/impl/plugins/with-event-bus-prefix/with-event-bus-prefix.js";
-import { enhanceFactory } from "@/middleware/impl/enhance-factory/enhance-factory.js";
-import { useFactory } from "@/middleware/impl/use-factory/_module.js";
-import { withPluginFactory } from "@/middleware/impl/with-plugin-factory/_module.js";
+import { enhanceFactory } from "@/middleware/impl/core/enhance-factory/enhance-factory.js";
+import { useFactory } from "@/middleware/impl/core/use-factory/_module.js";
+import { withPluginFactory } from "@/middleware/impl/core/with-plugin-factory/_module.js";
 
 import type {
     IEventBusAdapter,

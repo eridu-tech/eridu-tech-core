@@ -11,9 +11,9 @@ import {
 } from "@/circuit-breaker/contracts/_module-exports.js";
 import { NoOpCircuitBreakerAdapter } from "@/circuit-breaker/impl/adapters/no-op-circuit-breaker-adapter/_module-exports.js";
 import { handleUnexpectedCircuitBreakerAdapterError } from "@/circuit-breaker/impl/core/circuit-breaker-factory/handle-unexpected-circuit-breaker-adapter-error.js";
-import { enhanceFactory } from "@/middleware/impl/enhance-factory/_module.js";
-import { useFactory } from "@/middleware/impl/use-factory/_module.js";
-import { withPluginFactory } from "@/middleware/impl/with-plugin-factory/_module.js";
+import { enhanceFactory } from "@/middleware/impl/core/enhance-factory/_module.js";
+import { useFactory } from "@/middleware/impl/core/use-factory/_module.js";
+import { withPluginFactory } from "@/middleware/impl/core/with-plugin-factory/_module.js";
 
 describe(
     "function: handleUnexpectedCircuitBreakerAdapterError",

@@ -6,7 +6,7 @@ import { LOG_LEVEL } from "@/log/contracts/_module-exports.js";
 import { Log } from "@/log/impl/core/_module-exports.js";
 import { withSyncLoggingFactory } from "@/log/impl/middlewares/with-sync-logging-factory/with-sync-logging-factory.js";
 import { NoOpLogTransport } from "@/log/impl/transports/no-op-log-transport/_module-exports.js";
-import { use } from "@/middleware/impl/_module-exports.js";
+import { use } from "@/middleware/impl/core/_module-exports.js";
 
 import type { Mock } from "vite-plus/test";
 

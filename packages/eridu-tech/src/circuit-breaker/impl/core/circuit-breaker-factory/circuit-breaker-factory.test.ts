@@ -14,9 +14,9 @@ import {
 import { MemoryCircuitBreakerAdapter } from "@/circuit-breaker/impl/adapters/memory-circuit-breaker-adapter/_module-exports.js";
 import { NoOpCircuitBreakerAdapter } from "@/circuit-breaker/impl/adapters/no-op-circuit-breaker-adapter/_module-exports.js";
 import { CircuitBreakerFactory } from "@/circuit-breaker/impl/core/circuit-breaker-factory/circuit-breaker-factory.js";
-import { withPlugin } from "@/middleware/impl/_module-exports.js";
+import { withPlugin } from "@/middleware/impl/core/_module-exports.js";
 import { SuperJsonSerde } from "@/serde/impl/adapters/super-json-serde/_module-exports.js";
-import { TimeSpan } from "@/time-span/impl/_module-exports.js";
+import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
 import { delay } from "@/utilities/_module-exports.js";
 
 import type {

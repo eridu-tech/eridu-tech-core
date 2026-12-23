@@ -9,7 +9,7 @@ import { ExecutionContext } from "@/execution-context/impl/core/_module-exports.
 import { MongodbSemaphoreAdapter } from "@/semaphore/impl/adapters/mongodb-semaphore-adapter/mongodb-semaphore-adapter.js";
 import { semaphoreAdapterTestSuite } from "@/semaphore/impl/test-utilities/_module-exports.js";
 import { MongodbServer } from "@/test-utilities/_module.js";
-import { TimeSpan } from "@/time-span/impl/_module-exports.js";
+import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
 import { MongodbTransactionAdapter } from "@/transaction-context/impl/adapters/mongodb-transaction-adapter/_module-exports.js";
 import { TransactionContext } from "@/transaction-context/impl/core/_module-exports.js";
 

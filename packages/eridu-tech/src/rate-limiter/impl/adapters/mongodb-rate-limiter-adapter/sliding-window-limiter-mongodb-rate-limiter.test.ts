@@ -10,7 +10,7 @@ import { LIMITER_POLICIES, RATE_LIMITER_STATE } from "@/rate-limiter/contracts/_
 import { MongdobRateLimiter } from "@/rate-limiter/impl/adapters/mongodb-rate-limiter-adapter/mongodb-rate-limiter-adapter.js";
 import { slidingWindowLimiterTestSuite } from "@/rate-limiter/impl/test-utilities/_module-exports.js";
 import { MongodbServer } from "@/test-utilities/_module.js";
-import { TimeSpan } from "@/time-span/impl/_module-exports.js";
+import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
 import { MongodbTransactionAdapter } from "@/transaction-context/impl/adapters/mongodb-transaction-adapter/_module-exports.js";
 import { TransactionContext } from "@/transaction-context/impl/core/_module-exports.js";
 

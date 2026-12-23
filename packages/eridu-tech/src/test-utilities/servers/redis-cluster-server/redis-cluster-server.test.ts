@@ -2,7 +2,7 @@ import { Cluster } from "ioredis";
 import { afterAll, beforeAll, describe, expect, test } from "vite-plus/test";
 
 import { RedisClusterServer } from "@/test-utilities/servers/redis-cluster-server/_module.js";
-import { TimeSpan } from "@/time-span/impl/_module-exports.js";
+import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
 
 const timeout = TimeSpan.fromMinutes(3);
 

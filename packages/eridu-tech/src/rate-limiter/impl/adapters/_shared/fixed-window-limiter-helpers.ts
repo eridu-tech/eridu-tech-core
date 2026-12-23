@@ -4,7 +4,7 @@
 
 import { RATE_LIMITER_STATE } from "@/rate-limiter/contracts/_module-exports.js";
 import { TO_MILLISECONDS } from "@/time-span/contracts/_module-exports.js";
-import { TimeSpan } from "@/time-span/impl/_module-exports.js";
+import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
 
 import type {
     FixedWindowLimiterSettings,

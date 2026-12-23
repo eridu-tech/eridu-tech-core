@@ -4,7 +4,7 @@ import Sqlite from "better-sqlite3";
 import { Kysely, SqliteDialect } from "kysely";
 import { afterEach, beforeEach, describe, expect, test } from "vite-plus/test";
 
-import { BACKOFFS } from "@/backoff-policies/impl/_module-exports.js";
+import { BACKOFFS } from "@/backoff-policies/impl/core/_module-exports.js";
 import { AlsExecutionContextAdapter } from "@/execution-context/impl/adapters/als-execution-context-adapter/_module-exports.js";
 import { ExecutionContext } from "@/execution-context/impl/core/_module-exports.js";
 import { LIMITER_POLICIES, RATE_LIMITER_STATE } from "@/rate-limiter/contracts/_module-exports.js";
@@ -12,7 +12,7 @@ import { KyselyRateLimiterAdapter } from "@/rate-limiter/impl/adapters/kysely-ra
 import { parseRateLimiterData } from "@/rate-limiter/impl/adapters/kysely-rate-limiter-adapter/kysely-rate-limiter-tables.js";
 import { fixedWindowLimiterTestSuite } from "@/rate-limiter/impl/test-utilities/_module-exports.js";
 import { WithKyselyTableName } from "@/test-utilities/functions/_module.js";
-import { TimeSpan } from "@/time-span/impl/_module-exports.js";
+import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
 import { KyselyTransactionAdapter } from "@/transaction-context/impl/adapters/kysely-transaction-adapter/_module-exports.js";
 import { TransactionContext } from "@/transaction-context/impl/core/_module-exports.js";
 

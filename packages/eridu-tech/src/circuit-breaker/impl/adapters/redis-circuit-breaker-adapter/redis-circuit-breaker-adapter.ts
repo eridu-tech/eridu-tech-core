@@ -6,7 +6,7 @@ import {
     BACKOFFS,
     resolveBackoffSettingsEnum,
     serializeBackoffSettingsEnum,
-} from "@/backoff-policies/impl/_module-exports.js";
+} from "@/backoff-policies/impl/core/_module-exports.js";
 import {
     CIRCUIT_BREAKER_STATE,
     BREAKER_POLICIES,
@@ -21,7 +21,7 @@ import { containsRedisClusterHashTag } from "@/utilities/_module-exports.js";
 
 import type { Cluster, Redis, Result } from "ioredis";
 
-import type { BackoffSettingsEnum } from "@/backoff-policies/impl/_module-exports.js";
+import type { BackoffSettingsEnum } from "@/backoff-policies/impl/core/_module-exports.js";
 import type {
     CircuitBreakerPolicySettingsEnum,
     CircuitBreakerState,

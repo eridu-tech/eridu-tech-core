@@ -9,7 +9,11 @@ import {
     HttpRouter,
 } from "@/http-router/impl/core/_module-exports.js";
 import { toHttpMiddleware } from "@/http-router/impl/middlewares/to-http-middleware/to-http-middleware.js";
-import { withAfterHook, withBeforeHook, withOnError } from "@/middleware/impl/_module-exports.js";
+import {
+    withAfterHook,
+    withBeforeHook,
+    withOnError,
+} from "@/middleware/impl/core/_module-exports.js";
 
 import type {
     HttpHandlerArgs,

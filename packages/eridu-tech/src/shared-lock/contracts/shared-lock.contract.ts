@@ -4,7 +4,7 @@
 
 import type { ISharedLockState } from "@/shared-lock/contracts/_module-exports.js";
 import type { ITimeSpan } from "@/time-span/contracts/_module-exports.js";
-import type { TimeSpan } from "@/time-span/impl/_module-exports.js";
+import type { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
 // oxlint-disable-next-line @typescript-eslint/no-unused-vars
 import type { AsyncLazy, Invocable } from "@/utilities/_module-exports.js";
 

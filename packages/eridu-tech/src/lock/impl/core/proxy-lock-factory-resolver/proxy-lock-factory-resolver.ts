@@ -5,7 +5,7 @@
 import { v4 } from "uuid";
 
 import { ProxyLockFactory } from "@/lock/impl/core/proxy-lock-factory-resolver/proxy-lock-factory.js";
-import { TimeSpan } from "@/time-span/impl/_module-exports.js";
+import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
 
 import type {
     ILock,

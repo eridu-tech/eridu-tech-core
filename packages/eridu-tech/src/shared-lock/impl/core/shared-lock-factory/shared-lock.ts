@@ -11,7 +11,7 @@ import {
     LimitReachedReaderSemaphoreError,
     SHARED_LOCK_STATE,
 } from "@/shared-lock/contracts/_module-exports.js";
-import { TimeSpan } from "@/time-span/impl/_module-exports.js";
+import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
 import {
     OnStreamLifeCycle,
     OPTION,

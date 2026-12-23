@@ -9,8 +9,8 @@ import { RequiredCacheAdapter } from "@/cache/impl/core/cache/required-cache-ada
 import { validateCacheToken } from "@/cache/impl/core/cache/validate-cache-token.js";
 import { NoOpLockAdapter } from "@/lock/impl/adapters/no-op-lock-adapter/_module-exports.js";
 import { LockFactory } from "@/lock/impl/core/_module-exports.js";
-import { withPlugin } from "@/middleware/impl/_module-exports.js";
-import { TimeSpan } from "@/time-span/impl/_module-exports.js";
+import { withPlugin } from "@/middleware/impl/core/_module-exports.js";
+import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
 import {
     callInvocable,
     isInvocable,

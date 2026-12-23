@@ -2,7 +2,7 @@
  * @module RateLimiter
  */
 
-import { TimeSpan } from "@/time-span/impl/time-span.js";
+import { TimeSpan } from "@/time-span/impl/core/time-span.js";
 
 import type {
     // oxlint-disable-next-line @typescript-eslint/no-unused-vars

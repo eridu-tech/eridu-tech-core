@@ -4,10 +4,10 @@
 
 import { describe, expect, test, vi } from "vite-plus/test";
 
-import { FileSize } from "@/file-size/impl/_module-exports.js";
+import { FileSize } from "@/file-size/impl/core/_module-exports.js";
 import { HttpRes } from "@/http-router/impl/core/http-router/http-res/_module.js";
 import { encode } from "@/test-utilities/functions/_module.js";
-import { TimeSpan } from "@/time-span/impl/_module-exports.js";
+import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
 
 describe(
     "class: HttpRes",

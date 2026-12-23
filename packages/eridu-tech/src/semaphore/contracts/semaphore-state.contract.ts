@@ -2,7 +2,7 @@
  * @module Semaphore
  */
 
-import type { TimeSpan } from "@/time-span/impl/_module-exports.js";
+import type { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
 
 /**
  * Enumeration of semaphore operational states.

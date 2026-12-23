@@ -2,7 +2,10 @@
  * @module CircuitBreaker
  */
 
-import { BACKOFFS, serializeBackoffSettingsEnum } from "@/backoff-policies/impl/_module-exports.js";
+import {
+    BACKOFFS,
+    serializeBackoffSettingsEnum,
+} from "@/backoff-policies/impl/core/_module-exports.js";
 import { BREAKER_POLICIES } from "@/circuit-breaker/contracts/_module-exports.js";
 import { serializeCircuitBreakerPolicySettingsEnum } from "@/circuit-breaker/impl/adapters/_shared/_module.js";
 import { MongodbConsecutiveBreaker } from "@/circuit-breaker/impl/adapters/mongodb-circuit-breaker-adapter/mongodb-consecutive-breaker.js";
@@ -15,7 +18,7 @@ import type { ClientSession, Collection, CollectionOptions, Db } from "mongodb";
 import type {
     BackoffSettingsEnum,
     SerializedBackoffSettingsEnum,
-} from "@/backoff-policies/impl/_module-exports.js";
+} from "@/backoff-policies/impl/core/_module-exports.js";
 import type {
     CircuitBreakerPolicySettingsEnum,
     CircuitBreakerState,

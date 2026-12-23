@@ -9,7 +9,7 @@ import { sftpFileStorageProvider } from "@/file-storage/impl/adapters/sftp-file-
 import { sftpPool } from "@/infra/sftp-pool/sftp-pool.js";
 import { SftpServer } from "@/test-utilities/_module.js";
 import { createFileAdapterContent, encode } from "@/test-utilities/functions/_module.js";
-import { TimeSpan } from "@/time-span/impl/_module-exports.js";
+import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
 
 import type SftpClient from "ssh2-sftp-client";
 

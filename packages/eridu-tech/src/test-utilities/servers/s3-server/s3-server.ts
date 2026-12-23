@@ -1,6 +1,6 @@
 import { GenericContainer, Wait } from "testcontainers";
 
-import { TimeSpan } from "@/time-span/impl/_module-exports.js";
+import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
 import { UnexpectedError } from "@/utilities/_module-exports.js";
 
 import type { S3ClientConfig } from "@aws-sdk/client-s3";

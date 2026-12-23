@@ -5,16 +5,16 @@ import { beforeEach, beforeAll, describe, expect, test, vi, afterAll } from "vit
 import { FtpFileStorageAdapter } from "@/file-storage/impl/adapters/ftp-file-storage-adapter/ftp-file-storage-adapter.js";
 import { withFileStoragePrefix } from "@/file-storage/impl/plugins/_module-exports.js";
 import { fileStorageAdapterTestSuite } from "@/file-storage/impl/test-utilities/_module-exports.js";
-import { QueuePool } from "@/generic-pool/impl/_module-exports.js";
+import { QueuePool } from "@/generic-pool/impl/core/_module-exports.js";
 import { ftpPool } from "@/infra/ftp-pool/ftp-pool.js";
-import { withPlugin } from "@/middleware/impl/_module-exports.js";
+import { withPlugin } from "@/middleware/impl/core/_module-exports.js";
 import { FtpServer } from "@/test-utilities/_module.js";
 import {
     collectAsync,
     createFileAdapterContent,
     encode,
 } from "@/test-utilities/functions/_module.js";
-import { TimeSpan } from "@/time-span/impl/_module-exports.js";
+import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
 
 import type { Client } from "basic-ftp";
 

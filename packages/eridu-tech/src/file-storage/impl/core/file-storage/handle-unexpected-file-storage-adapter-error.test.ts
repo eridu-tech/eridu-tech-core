@@ -17,9 +17,9 @@ import {
 } from "@/file-storage/contracts/_module-exports.js";
 import { NoOpFileStorageAdapter } from "@/file-storage/impl/adapters/no-op-file-storage-adapter/_module-exports.js";
 import { handleUnexpectedFileStorageAdapterError } from "@/file-storage/impl/core/file-storage/handle-unexpected-file-storage-adapter-error.js";
-import { enhanceFactory } from "@/middleware/impl/enhance-factory/_module.js";
-import { useFactory } from "@/middleware/impl/use-factory/_module.js";
-import { withPluginFactory } from "@/middleware/impl/with-plugin-factory/_module.js";
+import { enhanceFactory } from "@/middleware/impl/core/enhance-factory/_module.js";
+import { useFactory } from "@/middleware/impl/core/use-factory/_module.js";
+import { withPluginFactory } from "@/middleware/impl/core/with-plugin-factory/_module.js";
 
 import type { ISignedFileStorageAdapter } from "@/file-storage/contracts/_module-exports.js";
 

@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, test, vi } from "vite-plus/test";
 import { NoOpCacheAdapter } from "@/cache/impl/adapters/no-op-cache-adapter/_module-exports.js";
 import { Cache } from "@/cache/impl/core/_module-exports.js";
 import { withInvalidationFactory } from "@/cache/impl/middlewares/with-invalidation-factory/with-invalidation-factory.js";
-import { use } from "@/middleware/impl/_module-exports.js";
+import { use } from "@/middleware/impl/core/_module-exports.js";
 
 describe(
     "function: withInvalidationFactory",

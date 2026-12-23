@@ -21,7 +21,7 @@ import { UnexpectedError } from "@/utilities/_module-exports.js";
 
 import type { ClientSession, Collection, Db, Document } from "mongodb";
 
-import type { SerializedBackoffSettingsEnum } from "@/backoff-policies/impl/_module-exports.js";
+import type { SerializedBackoffSettingsEnum } from "@/backoff-policies/impl/core/_module-exports.js";
 import type {
     CircuitBreakerState,
     CircuitBreakerStateTransition,

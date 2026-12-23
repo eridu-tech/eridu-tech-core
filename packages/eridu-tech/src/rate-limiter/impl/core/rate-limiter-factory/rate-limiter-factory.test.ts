@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, test, vi } from "vite-plus/test";
 
-import { withPlugin } from "@/middleware/impl/_module-exports.js";
+import { withPlugin } from "@/middleware/impl/core/_module-exports.js";
 import {
     BlockedRateLimiterError,
     RATE_LIMITER_STATE,
@@ -12,7 +12,7 @@ import { MemoryRateLimiterAdapter } from "@/rate-limiter/impl/adapters/memory-ra
 import { NoOpRateLimiterAdapter } from "@/rate-limiter/impl/adapters/no-op-rate-limiter-adapter/_module-exports.js";
 import { RateLimiterFactory } from "@/rate-limiter/impl/core/rate-limiter-factory/rate-limiter-factory.js";
 import { SuperJsonSerde } from "@/serde/impl/adapters/super-json-serde/_module-exports.js";
-import { TimeSpan } from "@/time-span/impl/_module-exports.js";
+import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
 
 import type { PluginFn } from "@/middleware/contracts/_module-exports.js";
 import type {

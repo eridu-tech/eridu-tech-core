@@ -2,9 +2,9 @@ import { beforeEach, describe, expect, test, vi } from "vite-plus/test";
 
 import { NoOpLockAdapter } from "@/lock/impl/adapters/no-op-lock-adapter/_module-exports.js";
 import { withLockPrefix } from "@/lock/impl/plugins/with-lock-prefix/with-lock-prefix.js";
-import { enhanceFactory } from "@/middleware/impl/enhance-factory/enhance-factory.js";
-import { useFactory } from "@/middleware/impl/use-factory/_module.js";
-import { withPluginFactory } from "@/middleware/impl/with-plugin-factory/_module.js";
+import { enhanceFactory } from "@/middleware/impl/core/enhance-factory/enhance-factory.js";
+import { useFactory } from "@/middleware/impl/core/use-factory/_module.js";
+import { withPluginFactory } from "@/middleware/impl/core/with-plugin-factory/_module.js";
 
 import type { ILockAdapter } from "@/lock/contracts/_module-exports.js";
 

@@ -2,7 +2,7 @@
  * @module Infra
  */
 
-import { QueuePool } from "@/generic-pool/impl/_module-exports.js";
+import { QueuePool } from "@/generic-pool/impl/core/_module-exports.js";
 import { ftpPool } from "@/infra/ftp-pool/ftp-pool.js";
 
 import type { Client } from "basic-ftp";

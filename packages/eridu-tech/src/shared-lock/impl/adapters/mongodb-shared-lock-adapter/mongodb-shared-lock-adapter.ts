@@ -4,7 +4,7 @@
 
 import escapeStringRegexp from "escape-string-regexp";
 
-import { TimeSpan } from "@/time-span/impl/_module-exports.js";
+import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
 import { resolveTransactionAware } from "@/transaction-context/impl/core/_module-exports.js";
 import { OPTION, optionNone, optionSome, UnexpectedError } from "@/utilities/_module-exports.js";
 

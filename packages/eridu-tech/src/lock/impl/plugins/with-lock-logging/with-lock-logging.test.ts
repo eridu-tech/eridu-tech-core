@@ -6,7 +6,7 @@ import { NoOpLockAdapter } from "@/lock/impl/adapters/no-op-lock-adapter/_module
 import { withLockLogging } from "@/lock/impl/plugins/with-lock-logging/with-lock-logging.js";
 import { Log } from "@/log/impl/core/_module-exports.js";
 import { NoOpLogTransport } from "@/log/impl/transports/no-op-log-transport/_module-exports.js";
-import { withPlugin } from "@/middleware/impl/with-plugin-factory/_module.js";
+import { withPlugin } from "@/middleware/impl/core/with-plugin-factory/_module.js";
 
 describe(
     "function: withLockLogging",

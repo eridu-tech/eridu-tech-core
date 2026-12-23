@@ -6,7 +6,7 @@ import { ExecutionContext } from "@/execution-context/impl/core/_module-exports.
 import { LOG_LEVEL } from "@/log/contracts/_module-exports.js";
 import { Log } from "@/log/impl/core/_module-exports.js";
 import { NoOpLogTransport } from "@/log/impl/transports/no-op-log-transport/_module-exports.js";
-import { TimeSpan } from "@/time-span/impl/_module-exports.js";
+import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
 import { delay } from "@/utilities/_module-exports.js";
 
 import type { LogMetadata } from "@/log/contracts/_module-exports.js";

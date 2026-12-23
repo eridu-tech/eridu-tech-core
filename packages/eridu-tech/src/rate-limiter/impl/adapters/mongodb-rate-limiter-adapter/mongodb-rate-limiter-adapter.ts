@@ -2,7 +2,10 @@
  * @module RateLimiter
  */
 
-import { BACKOFFS, serializeBackoffSettingsEnum } from "@/backoff-policies/impl/_module-exports.js";
+import {
+    BACKOFFS,
+    serializeBackoffSettingsEnum,
+} from "@/backoff-policies/impl/core/_module-exports.js";
 import { LIMITER_POLICIES } from "@/rate-limiter/contracts/_module-exports.js";
 import {
     serializeFixedWindowLimiterSettings,
@@ -17,7 +20,7 @@ import type { ClientSession, Collection, CollectionOptions, Db } from "mongodb";
 import type {
     BackoffSettingsEnum,
     SerializedBackoffSettingsEnum,
-} from "@/backoff-policies/impl/_module-exports.js";
+} from "@/backoff-policies/impl/core/_module-exports.js";
 import type {
     IRateLimiterAdapter,
     IRateLimiterAdapterState,

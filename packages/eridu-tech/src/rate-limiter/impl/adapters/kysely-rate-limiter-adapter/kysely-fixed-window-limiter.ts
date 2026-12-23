@@ -22,7 +22,7 @@ import { UnexpectedError } from "@/utilities/_module-exports.js";
 
 import type { Kysely, RawBuilder } from "kysely";
 
-import type { SerializedBackoffSettingsEnum } from "@/backoff-policies/impl/_module-exports.js";
+import type { SerializedBackoffSettingsEnum } from "@/backoff-policies/impl/core/_module-exports.js";
 import type {
     FixedWindowLimiterStateEnum,
     IRateLimiterAdapter,

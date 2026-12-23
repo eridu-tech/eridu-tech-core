@@ -2,10 +2,10 @@ import { beforeEach, describe, expect, test, vi } from "vite-plus/test";
 
 import { NoOpCacheAdapter } from "@/cache/impl/adapters/no-op-cache-adapter/_module-exports.js";
 import { withCacheJitter } from "@/cache/impl/plugins/with-cache-jitter/with-cache-jitter.js";
-import { enhanceFactory } from "@/middleware/impl/enhance-factory/enhance-factory.js";
-import { useFactory } from "@/middleware/impl/use-factory/_module.js";
-import { withPluginFactory } from "@/middleware/impl/with-plugin-factory/_module.js";
-import { TimeSpan } from "@/time-span/impl/_module-exports.js";
+import { enhanceFactory } from "@/middleware/impl/core/enhance-factory/enhance-factory.js";
+import { useFactory } from "@/middleware/impl/core/use-factory/_module.js";
+import { withPluginFactory } from "@/middleware/impl/core/with-plugin-factory/_module.js";
+import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
 
 import type { ICacheAdapter } from "@/cache/contracts/_module-exports.js";
 

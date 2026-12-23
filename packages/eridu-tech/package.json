@@ -89,12 +89,12 @@
     "exports": {
         "./backoff-policies": {
             "import": {
-                "types": "./dist/backoff-policies/impl/_module-exports.d.ts",
-                "default": "./dist/backoff-policies/impl/_module-exports.js"
+                "types": "./dist/backoff-policies/impl/core/_module-exports.d.ts",
+                "default": "./dist/backoff-policies/impl/core/_module-exports.js"
             },
             "require": {
-                "types": "./dist/backoff-policies/impl/_module-exports.d.cts",
-                "default": "./dist/backoff-policies/impl/_module-exports.cjs"
+                "types": "./dist/backoff-policies/impl/core/_module-exports.d.cts",
+                "default": "./dist/backoff-policies/impl/core/_module-exports.cjs"
             }
         },
         "./cache": {
@@ -209,22 +209,22 @@
         },
         "./codec/base-64-codec": {
             "import": {
-                "types": "./dist/codec/impl/base-64-codec/_module-exports.d.ts",
-                "default": "./dist/codec/impl/base-64-codec/_module-exports.js"
+                "types": "./dist/codec/impl/core/base-64-codec/_module-exports.d.ts",
+                "default": "./dist/codec/impl/core/base-64-codec/_module-exports.js"
             },
             "require": {
-                "types": "./dist/codec/impl/base-64-codec/_module-exports.d.cts",
-                "default": "./dist/codec/impl/base-64-codec/_module-exports.cjs"
+                "types": "./dist/codec/impl/core/base-64-codec/_module-exports.d.cts",
+                "default": "./dist/codec/impl/core/base-64-codec/_module-exports.cjs"
             }
         },
         "./codec/base-64-url-codec": {
             "import": {
-                "types": "./dist/codec/impl/base-64-url-codec/_module-exports.d.ts",
-                "default": "./dist/codec/impl/base-64-url-codec/_module-exports.js"
+                "types": "./dist/codec/impl/core/base-64-url-codec/_module-exports.d.ts",
+                "default": "./dist/codec/impl/core/base-64-url-codec/_module-exports.js"
             },
             "require": {
-                "types": "./dist/codec/impl/base-64-url-codec/_module-exports.d.cts",
-                "default": "./dist/codec/impl/base-64-url-codec/_module-exports.cjs"
+                "types": "./dist/codec/impl/core/base-64-url-codec/_module-exports.d.cts",
+                "default": "./dist/codec/impl/core/base-64-url-codec/_module-exports.cjs"
             }
         },
         "./circuit-breaker": {
@@ -329,12 +329,12 @@
         },
         "./collection": {
             "import": {
-                "types": "./dist/collection/impl/_module-exports.d.ts",
-                "default": "./dist/collection/impl/_module-exports.js"
+                "types": "./dist/collection/impl/core/_module-exports.d.ts",
+                "default": "./dist/collection/impl/core/_module-exports.js"
             },
             "require": {
-                "types": "./dist/collection/impl/_module-exports.d.cts",
-                "default": "./dist/collection/impl/_module-exports.cjs"
+                "types": "./dist/collection/impl/core/_module-exports.d.cts",
+                "default": "./dist/collection/impl/core/_module-exports.cjs"
             }
         },
         "./collection/contracts": {
@@ -349,12 +349,12 @@
         },
         "./config-accessor": {
             "import": {
-                "types": "./dist/config-accessor/impl/_module-exports.d.ts",
-                "default": "./dist/config-accessor/impl/_module-exports.js"
+                "types": "./dist/config-accessor/impl/core/_module-exports.d.ts",
+                "default": "./dist/config-accessor/impl/core/_module-exports.js"
             },
             "require": {
-                "types": "./dist/config-accessor/impl/_module-exports.d.cts",
-                "default": "./dist/config-accessor/impl/_module-exports.cjs"
+                "types": "./dist/config-accessor/impl/core/_module-exports.d.cts",
+                "default": "./dist/config-accessor/impl/core/_module-exports.cjs"
             }
         },
         "./config-accessor/contracts": {
@@ -409,12 +409,12 @@
         },
         "./env-accessor": {
             "import": {
-                "types": "./dist/env-accessor/impl/_module-exports.d.ts",
-                "default": "./dist/env-accessor/impl/_module-exports.js"
+                "types": "./dist/env-accessor/impl/core/_module-exports.d.ts",
+                "default": "./dist/env-accessor/impl/core/_module-exports.js"
             },
             "require": {
-                "types": "./dist/env-accessor/impl/_module-exports.d.cts",
-                "default": "./dist/env-accessor/impl/_module-exports.cjs"
+                "types": "./dist/env-accessor/impl/core/_module-exports.d.cts",
+                "default": "./dist/env-accessor/impl/core/_module-exports.cjs"
             }
         },
         "./env-accessor/contracts": {
@@ -579,12 +579,12 @@
         },
         "./file-size": {
             "import": {
-                "types": "./dist/file-size/impl/_module-exports.d.ts",
-                "default": "./dist/file-size/impl/_module-exports.js"
+                "types": "./dist/file-size/impl/core/_module-exports.d.ts",
+                "default": "./dist/file-size/impl/core/_module-exports.js"
             },
             "require": {
-                "types": "./dist/file-size/impl/_module-exports.d.cts",
-                "default": "./dist/file-size/impl/_module-exports.cjs"
+                "types": "./dist/file-size/impl/core/_module-exports.d.cts",
+                "default": "./dist/file-size/impl/core/_module-exports.cjs"
             }
         },
         "./file-size/contracts": {
@@ -729,12 +729,12 @@
         },
         "./generic-pool": {
             "import": {
-                "types": "./dist/generic-pool/impl/_module-exports.d.ts",
-                "default": "./dist/generic-pool/impl/_module-exports.js"
+                "types": "./dist/generic-pool/impl/core/_module-exports.d.ts",
+                "default": "./dist/generic-pool/impl/core/_module-exports.js"
             },
             "require": {
-                "types": "./dist/generic-pool/impl/_module-exports.d.cts",
-                "default": "./dist/generic-pool/impl/_module-exports.cjs"
+                "types": "./dist/generic-pool/impl/core/_module-exports.d.cts",
+                "default": "./dist/generic-pool/impl/core/_module-exports.cjs"
             }
         },
         "./generic-pool/contracts": {
@@ -1139,12 +1139,12 @@
         },
         "./middleware": {
             "import": {
-                "types": "./dist/middleware/impl/_module-exports.d.ts",
-                "default": "./dist/middleware/impl/_module-exports.js"
+                "types": "./dist/middleware/impl/core/_module-exports.d.ts",
+                "default": "./dist/middleware/impl/core/_module-exports.js"
             },
             "require": {
-                "types": "./dist/middleware/impl/_module-exports.d.cts",
-                "default": "./dist/middleware/impl/_module-exports.cjs"
+                "types": "./dist/middleware/impl/core/_module-exports.d.cts",
+                "default": "./dist/middleware/impl/core/_module-exports.cjs"
             }
         },
         "./middleware/contracts": {
@@ -1269,22 +1269,22 @@
         },
         "./resilience": {
             "import": {
-                "types": "./dist/resilience/impl/_module-exports.d.ts",
-                "default": "./dist/resilience/impl/_module-exports.js"
+                "types": "./dist/resilience/impl/core/_module-exports.d.ts",
+                "default": "./dist/resilience/impl/core/_module-exports.js"
             },
             "require": {
-                "types": "./dist/resilience/impl/_module-exports.d.cts",
-                "default": "./dist/resilience/impl/_module-exports.cjs"
+                "types": "./dist/resilience/impl/core/_module-exports.d.cts",
+                "default": "./dist/resilience/impl/core/_module-exports.cjs"
             }
         },
         "./secret": {
             "import": {
-                "types": "./dist/secret/impl/_module-exports.d.ts",
-                "default": "./dist/secret/impl/_module-exports.js"
+                "types": "./dist/secret/impl/core/_module-exports.d.ts",
+                "default": "./dist/secret/impl/core/_module-exports.js"
             },
             "require": {
-                "types": "./dist/secret/impl/_module-exports.d.cts",
-                "default": "./dist/secret/impl/_module-exports.cjs"
+                "types": "./dist/secret/impl/core/_module-exports.d.cts",
+                "default": "./dist/secret/impl/core/_module-exports.cjs"
             }
         },
         "./secret/contracts": {
@@ -1559,12 +1559,12 @@
         },
         "./time-span": {
             "import": {
-                "types": "./dist/time-span/impl/_module-exports.d.ts",
-                "default": "./dist/time-span/impl/_module-exports.js"
+                "types": "./dist/time-span/impl/core/_module-exports.d.ts",
+                "default": "./dist/time-span/impl/core/_module-exports.js"
             },
             "require": {
-                "types": "./dist/time-span/impl/_module-exports.d.cts",
-                "default": "./dist/time-span/impl/_module-exports.cjs"
+                "types": "./dist/time-span/impl/core/_module-exports.d.cts",
+                "default": "./dist/time-span/impl/core/_module-exports.cjs"
             }
         },
         "./time-span/contracts": {

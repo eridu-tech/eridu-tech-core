@@ -7,7 +7,7 @@ import { resolveBackoffDelayExpression } from "@/circuit-breaker/impl/adapters/m
 
 import type { Document } from "mongodb";
 
-import type { SerializedBackoffSettingsEnum } from "@/backoff-policies/impl/_module-exports.js";
+import type { SerializedBackoffSettingsEnum } from "@/backoff-policies/impl/core/_module-exports.js";
 
 /**
  * Fields a pipeline uses while it computes the next state. They are removed before the

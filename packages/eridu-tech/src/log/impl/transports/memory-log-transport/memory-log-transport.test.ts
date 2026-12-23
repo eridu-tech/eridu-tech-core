@@ -5,7 +5,7 @@ import { ExecutionContext } from "@/execution-context/impl/core/_module-exports.
 import { LOG_LEVEL } from "@/log/contracts/_module-exports.js";
 import { Log } from "@/log/impl/core/_module-exports.js";
 import { MemoryLogTransport } from "@/log/impl/transports/memory-log-transport/_module-exports.js";
-import { TimeSpan } from "@/time-span/impl/_module-exports.js";
+import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
 
 const LOGGED_AT = 1_700_000_000_000;
 

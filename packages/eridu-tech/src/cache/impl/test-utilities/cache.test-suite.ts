@@ -5,7 +5,7 @@
 import { z } from "zod";
 
 import { cacheToken, KeyNotFoundCacheError } from "@/cache/contracts/_module-exports.js";
-import { TimeSpan } from "@/time-span/impl/_module-exports.js";
+import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
 import { delay, ValidationError } from "@/utilities/_module-exports.js";
 
 import type { TestAPI, SuiteAPI, ExpectStatic, beforeEach } from "vite-plus/test";

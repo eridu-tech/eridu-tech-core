@@ -1,8 +1,8 @@
 /**
  * @module CircuitBreaker
  */
-import { BACKOFFS } from "@/backoff-policies/impl/_module-exports.js";
-import { backoffsLua } from "@/backoff-policies/impl/backoffs-lua.js";
+import { BACKOFFS } from "@/backoff-policies/impl/core/_module-exports.js";
+import { backoffsLua } from "@/backoff-policies/impl/core/backoffs-lua.js";
 import { BREAKER_POLICIES } from "@/circuit-breaker/contracts/_module-exports.js";
 import { circuitBreakerLua } from "@/circuit-breaker/impl/adapters/redis-circuit-breaker-adapter/lua/circuit-breaker-lua.js";
 import { circuitBreakerStateManagerLua } from "@/circuit-breaker/impl/adapters/redis-circuit-breaker-adapter/lua/circuit-breaker-state-manager-lua.js";

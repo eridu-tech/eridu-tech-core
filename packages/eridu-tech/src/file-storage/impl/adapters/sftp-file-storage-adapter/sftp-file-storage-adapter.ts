@@ -9,7 +9,7 @@ import { pipeline } from "node:stream/promises";
 
 import { etag } from "etag";
 
-import { Base64UrlCodec } from "@/codec/impl/base-64-url-codec/_module-exports.js";
+import { Base64UrlCodec } from "@/codec/impl/core/base-64-url-codec/_module-exports.js";
 import { FsKeyPathMapper } from "@/file-storage/impl/adapters/_shared/_module.js";
 import { UnexpectedError } from "@/utilities/_module-exports.js";
 

@@ -7,7 +7,7 @@ import {
     CLOSED_TRANSITIONS,
     HALF_OPEN_TRANSITIONS,
 } from "@/circuit-breaker/impl/adapters/_shared/_module.js";
-import { TimeSpan } from "@/time-span/impl/_module-exports.js";
+import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
 import { callInvocable } from "@/utilities/_module-exports.js";
 
 import type { BackoffPolicy } from "@/backoff-policies/contracts/_module.js";

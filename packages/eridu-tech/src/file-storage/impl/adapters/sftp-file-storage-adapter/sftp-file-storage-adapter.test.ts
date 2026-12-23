@@ -5,16 +5,16 @@ import { afterAll, beforeAll, beforeEach, describe, expect, test, vi } from "vit
 import { SftpFileStorageAdapter } from "@/file-storage/impl/adapters/sftp-file-storage-adapter/sftp-file-storage-adapter.js";
 import { withFileStoragePrefix } from "@/file-storage/impl/plugins/_module-exports.js";
 import { fileStorageAdapterTestSuite } from "@/file-storage/impl/test-utilities/_module-exports.js";
-import { QueuePool } from "@/generic-pool/impl/_module-exports.js";
+import { QueuePool } from "@/generic-pool/impl/core/_module-exports.js";
 import { sftpPool } from "@/infra/sftp-pool/sftp-pool.js";
-import { withPlugin } from "@/middleware/impl/_module-exports.js";
+import { withPlugin } from "@/middleware/impl/core/_module-exports.js";
 import { SftpServer } from "@/test-utilities/_module.js";
 import {
     collectAsync,
     createFileAdapterContent,
     encode,
 } from "@/test-utilities/functions/_module.js";
-import { TimeSpan } from "@/time-span/impl/_module-exports.js";
+import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
 
 import type SftpClient from "ssh2-sftp-client";
 

@@ -3,7 +3,7 @@
  */
 
 import { TO_MILLISECONDS } from "@/time-span/contracts/_module-exports.js";
-import { TimeSpan } from "@/time-span/impl/_module-exports.js";
+import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
 
 import type { SamplingBreakerSettings } from "@/circuit-breaker/contracts/_module-exports.js";
 

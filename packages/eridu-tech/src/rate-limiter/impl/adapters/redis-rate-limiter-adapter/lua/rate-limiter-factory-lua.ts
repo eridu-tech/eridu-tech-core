@@ -1,8 +1,8 @@
-﻿/**
+/**
  * @module RateLimiter
  */
-import { BACKOFFS } from "@/backoff-policies/impl/_module-exports.js";
-import { backoffsLua } from "@/backoff-policies/impl/backoffs-lua.js";
+import { BACKOFFS } from "@/backoff-policies/impl/core/_module-exports.js";
+import { backoffsLua } from "@/backoff-policies/impl/core/backoffs-lua.js";
 import { LIMITER_POLICIES } from "@/rate-limiter/contracts/_module-exports.js";
 import { fixedWindowLimiterLua } from "@/rate-limiter/impl/adapters/redis-rate-limiter-adapter/lua/fixed-window-limiter-lua.js";
 import { rateLimiterPolicyLua } from "@/rate-limiter/impl/adapters/redis-rate-limiter-adapter/lua/internal-rate-limiter-policy-lua.js";

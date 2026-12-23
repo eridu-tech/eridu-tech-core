@@ -7,7 +7,7 @@ import { beforeEach, describe, expect, test } from "vite-plus/test";
 
 import { AlsExecutionContextAdapter } from "@/execution-context/impl/adapters/als-execution-context-adapter/_module-exports.js";
 import { ExecutionContext } from "@/execution-context/impl/core/_module-exports.js";
-import { FileSize } from "@/file-size/impl/_module-exports.js";
+import { FileSize } from "@/file-size/impl/core/_module-exports.js";
 import { MemoryFileStorageAdapter } from "@/file-storage/impl/adapters/memory-file-storage-adapter/_module-exports.js";
 import { MultipartParsingHttpError } from "@/http-router/contracts/_module-exports.js";
 import { ToTempFileStorageAdapter } from "@/http-router/impl/adapters/to-temp-file-storage-adapter/_module-exports.js";

@@ -4,12 +4,12 @@
 
 import { v4 } from "uuid";
 
-import { withPlugin } from "@/middleware/impl/_module-exports.js";
+import { withPlugin } from "@/middleware/impl/core/_module-exports.js";
 import { NoOpSerde } from "@/serde/impl/adapters/no-op-serde/_module-exports.js";
 import { handleUnexpectedSharedLockAdapterError } from "@/shared-lock/impl/core/shared-lock-factory/handle-unexpected-shared-lock-adapter-error.js";
 import { SharedLockSerdeTransformer } from "@/shared-lock/impl/core/shared-lock-factory/shared-lock-serde-transformer.js";
 import { SharedLock } from "@/shared-lock/impl/core/shared-lock-factory/shared-lock.js";
-import { TimeSpan } from "@/time-span/impl/_module-exports.js";
+import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
 import {
     CORE,
     resolveOneOrMore,

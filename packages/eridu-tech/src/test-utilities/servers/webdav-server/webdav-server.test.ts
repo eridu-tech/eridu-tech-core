@@ -4,7 +4,7 @@ import { afterAll, beforeAll, describe, expect, test } from "vite-plus/test";
 import { createClient } from "webdav";
 
 import { WebdavServer } from "@/test-utilities/servers/webdav-server/webdav-server.js";
-import { TimeSpan } from "@/time-span/impl/_module-exports.js";
+import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
 
 import type { WebDAVClient } from "webdav";
 

@@ -9,7 +9,7 @@ import { ExecutionContext } from "@/execution-context/impl/core/_module-exports.
 import { MongodbLockAdapter } from "@/lock/impl/adapters/mongodb-lock-adapter/mongodb-lock-adapter.js";
 import { lockAdapterTestSuite } from "@/lock/impl/test-utilities/_module-exports.js";
 import { MongodbServer } from "@/test-utilities/_module.js";
-import { TimeSpan } from "@/time-span/impl/_module-exports.js";
+import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
 import { MongodbTransactionAdapter } from "@/transaction-context/impl/adapters/mongodb-transaction-adapter/_module-exports.js";
 import { TransactionContext } from "@/transaction-context/impl/core/_module-exports.js";
 

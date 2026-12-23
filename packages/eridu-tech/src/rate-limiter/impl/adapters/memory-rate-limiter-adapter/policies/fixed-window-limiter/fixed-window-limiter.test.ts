@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vite-plus/test";
 
 import { FixedWindowLimiter } from "@/rate-limiter/impl/adapters/memory-rate-limiter-adapter/policies/fixed-window-limiter/fixed-window-limiter.js";
-import { TimeSpan } from "@/time-span/impl/time-span.js";
+import { TimeSpan } from "@/time-span/impl/core/time-span.js";
 
 import type { FixedWindowLimiterMetrics } from "@/rate-limiter/contracts/_module-exports.js";
 

@@ -2,7 +2,7 @@
  * @module TransactionContext
  */
 
-import { withOnError, withPlugin } from "@/middleware/impl/_module-exports.js";
+import { withOnError, withPlugin } from "@/middleware/impl/core/_module-exports.js";
 import {
     AbortTransactionError,
     CommitTransactionError,

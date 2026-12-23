@@ -12,7 +12,7 @@ import { cacheTestSuite } from "@/cache/impl/test-utilities/_module-exports.js";
 import { NoOpLockAdapter } from "@/lock/impl/adapters/no-op-lock-adapter/_module-exports.js";
 import { LockFactory } from "@/lock/impl/core/_module-exports.js";
 import { Lock } from "@/lock/impl/core/lock-factory/lock.js";
-import { TimeSpan } from "@/time-span/impl/_module-exports.js";
+import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
 
 import type { ICacheAdapter } from "@/cache/contracts/_module-exports.js";
 

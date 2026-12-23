@@ -9,7 +9,7 @@ import {
     linearBackoff,
     polynomialBackoff,
     resolveBackoffSettingsEnum,
-} from "@/backoff-policies/impl/_module-exports.js";
+} from "@/backoff-policies/impl/core/_module-exports.js";
 import { BREAKER_POLICIES } from "@/circuit-breaker/contracts/_module-exports.js";
 import { CircuitBreakerStateManager } from "@/circuit-breaker/impl/adapters/memory-circuit-breaker-adapter/circuit-breaker-state-manager.js";
 import { CircuitBreakerStorage } from "@/circuit-breaker/impl/adapters/memory-circuit-breaker-adapter/circuit-breaker-storage.js";
@@ -19,7 +19,7 @@ import { CountBreaker } from "@/circuit-breaker/impl/adapters/memory-circuit-bre
 import { SamplingBreaker } from "@/circuit-breaker/impl/adapters/memory-circuit-breaker-adapter/policies/sampling-breaker/_module.js";
 
 import type { BackoffPolicy } from "@/backoff-policies/contracts/_module.js";
-import type { BackoffSettingsEnum } from "@/backoff-policies/impl/_module-exports.js";
+import type { BackoffSettingsEnum } from "@/backoff-policies/impl/core/_module-exports.js";
 import type {
     CircuitBreakerPolicySettingsEnum,
     CircuitBreakerState,

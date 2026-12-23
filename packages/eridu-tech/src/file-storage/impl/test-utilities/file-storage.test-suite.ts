@@ -2,7 +2,7 @@
  * @module FileStorage
  */
 
-import { FileSize } from "@/file-size/impl/_module-exports.js";
+import { FileSize } from "@/file-size/impl/core/_module-exports.js";
 import { KeyNotFoundFileError } from "@/file-storage/contracts/_module-exports.js";
 import {
     createStream,

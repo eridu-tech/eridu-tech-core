@@ -9,7 +9,7 @@ import { ftpFileStorageProvider } from "@/file-storage/impl/adapters/ftp-file-st
 import { ftpPool } from "@/infra/ftp-pool/ftp-pool.js";
 import { FtpServer } from "@/test-utilities/_module.js";
 import { createFileAdapterContent, encode } from "@/test-utilities/functions/_module.js";
-import { TimeSpan } from "@/time-span/impl/_module-exports.js";
+import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
 
 import type { Client } from "basic-ftp";
 

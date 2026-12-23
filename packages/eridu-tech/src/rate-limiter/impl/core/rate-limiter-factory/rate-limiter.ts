@@ -6,7 +6,7 @@ import {
     BlockedRateLimiterError,
     RATE_LIMITER_STATE,
 } from "@/rate-limiter/contracts/_module-exports.js";
-import { TimeSpan } from "@/time-span/impl/time-span.js";
+import { TimeSpan } from "@/time-span/impl/core/time-span.js";
 import { callErrorPolicyOnThrow, resolveAsyncLazyable } from "@/utilities/_module-exports.js";
 
 import type {

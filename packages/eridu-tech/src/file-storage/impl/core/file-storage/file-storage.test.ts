@@ -10,7 +10,7 @@ import {
     fileStorageSerdeTestSuite,
     fileStorageTestSuite,
 } from "@/file-storage/impl/test-utilities/_module-exports.js";
-import { withPlugin } from "@/middleware/impl/_module-exports.js";
+import { withPlugin } from "@/middleware/impl/core/_module-exports.js";
 import { SuperJsonSerde } from "@/serde/impl/adapters/super-json-serde/_module-exports.js";
 
 import type {

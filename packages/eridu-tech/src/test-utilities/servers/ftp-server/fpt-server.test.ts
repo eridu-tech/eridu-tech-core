@@ -5,7 +5,7 @@ import { Client } from "basic-ftp";
 import { afterAll, beforeAll, describe, expect, test } from "vite-plus/test";
 
 import { FtpServer } from "@/test-utilities/servers/ftp-server/fpt-server.js";
-import { TimeSpan } from "@/time-span/impl/_module-exports.js";
+import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
 
 const timeout = TimeSpan.fromMinutes(3);
 

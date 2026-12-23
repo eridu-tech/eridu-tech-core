@@ -19,7 +19,7 @@ import { ExecutionContext } from "@/execution-context/impl/core/_module-exports.
 import { KyselyLockAdapter } from "@/lock/impl/adapters/kysely-lock-adapter/_module-exports.js";
 import { lockAdapterTestSuite } from "@/lock/impl/test-utilities/_module-exports.js";
 import { WithKyselyTableName } from "@/test-utilities/functions/_module.js";
-import { TimeSpan } from "@/time-span/impl/_module-exports.js";
+import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
 import { KyselyTransactionAdapter } from "@/transaction-context/impl/adapters/kysely-transaction-adapter/_module-exports.js";
 import { TransactionContext } from "@/transaction-context/impl/core/_module-exports.js";
 

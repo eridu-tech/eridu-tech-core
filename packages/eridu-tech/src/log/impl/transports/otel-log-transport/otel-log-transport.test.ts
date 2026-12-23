@@ -8,7 +8,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from "vite-plus/tes
 
 import { LOG_LEVEL } from "@/log/contracts/_module-exports.js";
 import { OtelLogTransport } from "@/log/impl/transports/otel-log-transport/_module-exports.js";
-import { TimeSpan } from "@/time-span/impl/_module-exports.js";
+import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
 
 import type { Logger } from "@opentelemetry/api";
 

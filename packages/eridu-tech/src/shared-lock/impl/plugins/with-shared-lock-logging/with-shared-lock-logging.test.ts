@@ -4,7 +4,7 @@ import { AlsExecutionContextAdapter } from "@/execution-context/impl/adapters/al
 import { ExecutionContext } from "@/execution-context/impl/core/_module-exports.js";
 import { Log } from "@/log/impl/core/_module-exports.js";
 import { NoOpLogTransport } from "@/log/impl/transports/no-op-log-transport/_module-exports.js";
-import { withPlugin } from "@/middleware/impl/with-plugin-factory/_module.js";
+import { withPlugin } from "@/middleware/impl/core/with-plugin-factory/_module.js";
 import { NoOpSharedLockAdapter } from "@/shared-lock/impl/adapters/no-op-shared-lock-adapter/_module-exports.js";
 import { withSharedLockLogging } from "@/shared-lock/impl/plugins/with-shared-lock-logging/with-shared-lock-logging.js";
 

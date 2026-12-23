@@ -6,7 +6,7 @@ import { NoOpFileStorageAdapter } from "@/file-storage/impl/adapters/no-op-file-
 import { withFileStorageLogging } from "@/file-storage/impl/plugins/with-file-storage-logging/with-file-storage-logging.js";
 import { Log } from "@/log/impl/core/_module-exports.js";
 import { NoOpLogTransport } from "@/log/impl/transports/no-op-log-transport/_module-exports.js";
-import { withPlugin } from "@/middleware/impl/with-plugin-factory/_module.js";
+import { withPlugin } from "@/middleware/impl/core/with-plugin-factory/_module.js";
 import {
     createFileAdapterContent,
     createFileStreamAdapter,

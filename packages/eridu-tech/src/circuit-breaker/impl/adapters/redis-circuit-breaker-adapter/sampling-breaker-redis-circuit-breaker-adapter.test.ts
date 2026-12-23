@@ -7,8 +7,8 @@ import { afterAll, beforeAll, beforeEach, describe, expect, test } from "vite-pl
 import { RedisCircuitBreakerAdapter } from "@/circuit-breaker/impl/adapters/redis-circuit-breaker-adapter/_module-exports.js";
 import { withCircuitBreakerPrefix } from "@/circuit-breaker/impl/plugins/_module-exports.js";
 import { samplingBreakerTestSuite } from "@/circuit-breaker/impl/test-utilities/_module-exports.js";
-import { withPlugin } from "@/middleware/impl/_module-exports.js";
-import { TimeSpan } from "@/time-span/impl/_module-exports.js";
+import { withPlugin } from "@/middleware/impl/core/_module-exports.js";
+import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
 
 import type { StartedRedisContainer } from "@testcontainers/redis";
 

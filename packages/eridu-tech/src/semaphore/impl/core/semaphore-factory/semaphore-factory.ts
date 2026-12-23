@@ -4,12 +4,12 @@
 
 import { v4 } from "uuid";
 
-import { withPlugin } from "@/middleware/impl/_module-exports.js";
+import { withPlugin } from "@/middleware/impl/core/_module-exports.js";
 import { handleUnexpectedSemaphoreAdapterError } from "@/semaphore/impl/core/semaphore-factory/handle-unexpected-semaphore-adapter-error.js";
 import { SemaphoreSerdeTransformer } from "@/semaphore/impl/core/semaphore-factory/semaphore-serde-transformer.js";
 import { Semaphore } from "@/semaphore/impl/core/semaphore-factory/semaphore.js";
 import { NoOpSerde } from "@/serde/impl/adapters/no-op-serde/_module-exports.js";
-import { TimeSpan } from "@/time-span/impl/_module-exports.js";
+import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
 import {
     callInvocable,
     CORE,

@@ -8,9 +8,9 @@ import {
 } from "@/cache/contracts/_module-exports.js";
 import { NoOpCacheAdapter } from "@/cache/impl/adapters/no-op-cache-adapter/_module-exports.js";
 import { handleUnexpectedCacheAdapterError } from "@/cache/impl/core/cache/handle-unexpected-cache-adapter-error.js";
-import { enhanceFactory } from "@/middleware/impl/enhance-factory/_module.js";
-import { useFactory } from "@/middleware/impl/use-factory/_module.js";
-import { withPluginFactory } from "@/middleware/impl/with-plugin-factory/_module.js";
+import { enhanceFactory } from "@/middleware/impl/core/enhance-factory/_module.js";
+import { useFactory } from "@/middleware/impl/core/use-factory/_module.js";
+import { withPluginFactory } from "@/middleware/impl/core/with-plugin-factory/_module.js";
 import { ValidationError } from "@/utilities/_module-exports.js";
 
 describe(

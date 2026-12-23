@@ -2,7 +2,7 @@
  * @module RateLimiter
  */
 
-import { withPlugin } from "@/middleware/impl/_module-exports.js";
+import { withPlugin } from "@/middleware/impl/core/_module-exports.js";
 import { handleUnexpectedRateLimiterAdapterError } from "@/rate-limiter/impl/core/rate-limiter-factory/handle-unexpected-rate-limiter-adapter-error.js";
 import { RateLimiterSerdeTransformer } from "@/rate-limiter/impl/core/rate-limiter-factory/rate-limiter-serde-transformer.js";
 import { RateLimiter } from "@/rate-limiter/impl/core/rate-limiter-factory/rate-limiter.js";

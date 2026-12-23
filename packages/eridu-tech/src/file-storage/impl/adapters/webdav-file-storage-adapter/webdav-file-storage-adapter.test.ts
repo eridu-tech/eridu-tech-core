@@ -6,10 +6,10 @@ import { createClient } from "webdav";
 import { WebdavFileStorageAdapter } from "@/file-storage/impl/adapters/webdav-file-storage-adapter/webdav-file-storage-adapter.js";
 import { withFileStoragePrefix } from "@/file-storage/impl/plugins/_module-exports.js";
 import { fileStorageAdapterTestSuite } from "@/file-storage/impl/test-utilities/_module-exports.js";
-import { withPlugin } from "@/middleware/impl/_module-exports.js";
+import { withPlugin } from "@/middleware/impl/core/_module-exports.js";
 import { WebdavServer } from "@/test-utilities/_module.js";
 import { createFileAdapterContent, encode } from "@/test-utilities/functions/_module.js";
-import { TimeSpan } from "@/time-span/impl/_module-exports.js";
+import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
 
 import type { WebDAVClient } from "webdav";
 

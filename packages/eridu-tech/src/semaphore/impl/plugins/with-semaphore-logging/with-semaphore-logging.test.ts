@@ -4,7 +4,7 @@ import { AlsExecutionContextAdapter } from "@/execution-context/impl/adapters/al
 import { ExecutionContext } from "@/execution-context/impl/core/_module-exports.js";
 import { Log } from "@/log/impl/core/_module-exports.js";
 import { NoOpLogTransport } from "@/log/impl/transports/no-op-log-transport/_module-exports.js";
-import { withPlugin } from "@/middleware/impl/with-plugin-factory/_module.js";
+import { withPlugin } from "@/middleware/impl/core/with-plugin-factory/_module.js";
 import { NoOpSemaphoreAdapter } from "@/semaphore/impl/adapters/no-op-semaphore-adapter/_module-exports.js";
 import { withSemaphoreLogging } from "@/semaphore/impl/plugins/with-semaphore-logging/with-semaphore-logging.js";
 

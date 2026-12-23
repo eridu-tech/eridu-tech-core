@@ -3,11 +3,11 @@
  */
 
 import { TO_BYTES } from "@/file-size/contracts/_module-exports.js";
-import { FileSize } from "@/file-size/impl/_module-exports.js";
+import { FileSize } from "@/file-size/impl/core/_module-exports.js";
 import { KeyNotFoundFileError } from "@/file-storage/contracts/_module-exports.js";
 import { resolveFileContent } from "@/file-storage/impl/core/file-storage/resolve-file-content.js";
 import { ResolveFileStream } from "@/file-storage/impl/core/file-storage/resolve-file-stream.js";
-import { TimeSpan } from "@/time-span/impl/_module-exports.js";
+import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
 import { resolveOneOrMore } from "@/utilities/_module-exports.js";
 
 import type {

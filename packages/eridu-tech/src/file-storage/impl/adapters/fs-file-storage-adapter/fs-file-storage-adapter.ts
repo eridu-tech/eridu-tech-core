@@ -10,7 +10,7 @@ import { fileURLToPath } from "node:url";
 
 import { etag } from "etag";
 
-import { Base64UrlCodec } from "@/codec/impl/base-64-url-codec/_module-exports.js";
+import { Base64UrlCodec } from "@/codec/impl/core/base-64-url-codec/_module-exports.js";
 import { FsKeyPathMapper } from "@/file-storage/impl/adapters/_shared/_module.js";
 
 import type { ICodec } from "@/codec/contracts/_module-exports.js";

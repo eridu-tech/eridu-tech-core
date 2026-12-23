@@ -6,9 +6,9 @@ import { CIRCUIT_BREAKER_TRIGGER } from "@/circuit-breaker/contracts/_module-exp
 import { CircuitBreakerSerdeTransformer } from "@/circuit-breaker/impl/core/circuit-breaker-factory/circuit-breaker-serde-transformer.js";
 import { CircuitBreaker } from "@/circuit-breaker/impl/core/circuit-breaker-factory/circuit-breaker.js";
 import { handleUnexpectedCircuitBreakerAdapterError } from "@/circuit-breaker/impl/core/circuit-breaker-factory/handle-unexpected-circuit-breaker-adapter-error.js";
-import { withPlugin } from "@/middleware/impl/_module-exports.js";
+import { withPlugin } from "@/middleware/impl/core/_module-exports.js";
 import { NoOpSerde } from "@/serde/impl/adapters/no-op-serde/_module-exports.js";
-import { TimeSpan } from "@/time-span/impl/_module-exports.js";
+import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
 import {
     CORE,
     defaultWaitUntil,

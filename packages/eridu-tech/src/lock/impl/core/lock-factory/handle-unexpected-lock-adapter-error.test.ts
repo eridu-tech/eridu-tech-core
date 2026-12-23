@@ -9,9 +9,9 @@ import {
 } from "@/lock/contracts/_module-exports.js";
 import { NoOpLockAdapter } from "@/lock/impl/adapters/no-op-lock-adapter/_module-exports.js";
 import { handleUnexpectedLockAdapterError } from "@/lock/impl/core/lock-factory/handle-unexpected-lock-adapter-error.js";
-import { enhanceFactory } from "@/middleware/impl/enhance-factory/_module.js";
-import { useFactory } from "@/middleware/impl/use-factory/_module.js";
-import { withPluginFactory } from "@/middleware/impl/with-plugin-factory/_module.js";
+import { enhanceFactory } from "@/middleware/impl/core/enhance-factory/_module.js";
+import { useFactory } from "@/middleware/impl/core/use-factory/_module.js";
+import { withPluginFactory } from "@/middleware/impl/core/with-plugin-factory/_module.js";
 
 describe(
     "function: handleUnexpectedLockAdapterError",

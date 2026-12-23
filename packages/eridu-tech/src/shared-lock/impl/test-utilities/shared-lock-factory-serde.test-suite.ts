@@ -3,7 +3,7 @@
  */
 import { SHARED_LOCK_STATE } from "@/shared-lock/contracts/_module-exports.js";
 import { createIsTimeSpanEqualityTester } from "@/test-utilities/functions/_module.js";
-import { TimeSpan } from "@/time-span/impl/_module-exports.js";
+import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
 import { delay } from "@/utilities/_module-exports.js";
 
 import type { TestAPI, SuiteAPI, ExpectStatic, beforeEach } from "vite-plus/test";

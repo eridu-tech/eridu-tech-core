@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, test, vi } from "vite-plus/test";
 
-import { withPlugin } from "@/middleware/impl/_module-exports.js";
+import { withPlugin } from "@/middleware/impl/core/_module-exports.js";
 import { NoOpTransactionAdapter } from "@/transaction-context/impl/adapters/no-op-transaction-adapter/_module-exports.js";
 import { withTransactionHooksAdapter } from "@/transaction-context/impl/core/transaction-context/with-transaction-hooks.js";
 

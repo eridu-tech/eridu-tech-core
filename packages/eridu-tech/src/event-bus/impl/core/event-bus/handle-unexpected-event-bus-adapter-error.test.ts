@@ -7,9 +7,9 @@ import {
 } from "@/event-bus/contracts/_module-exports.js";
 import { NoOpEventBusAdapter } from "@/event-bus/impl/adapters/no-op-event-bus-adapter/_module-exports.js";
 import { handleUnexpectedEventBusAdapterError } from "@/event-bus/impl/core/event-bus/handle-unexpected-event-bus-adapter-error.js";
-import { enhanceFactory } from "@/middleware/impl/enhance-factory/_module.js";
-import { useFactory } from "@/middleware/impl/use-factory/_module.js";
-import { withPluginFactory } from "@/middleware/impl/with-plugin-factory/_module.js";
+import { enhanceFactory } from "@/middleware/impl/core/enhance-factory/_module.js";
+import { useFactory } from "@/middleware/impl/core/use-factory/_module.js";
+import { withPluginFactory } from "@/middleware/impl/core/with-plugin-factory/_module.js";
 import { ValidationError } from "@/utilities/_module-exports.js";
 
 describe(

@@ -15,7 +15,7 @@ import type {
 } from "@/circuit-breaker/contracts/_module-exports.js";
 import type { ISerializedCircuitBreaker } from "@/circuit-breaker/impl/core/circuit-breaker-factory/circuit-breaker.js";
 import type { ISerdeTransformer } from "@/serde/contracts/_module-exports.js";
-import type { TimeSpan } from "@/time-span/impl/_module-exports.js";
+import type { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
 import type { ErrorPolicy, OneOrMore, WaitUntil } from "@/utilities/_module-exports.js";
 
 /**

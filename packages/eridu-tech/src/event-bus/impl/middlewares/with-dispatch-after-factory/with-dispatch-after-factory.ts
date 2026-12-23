@@ -2,7 +2,7 @@
  * @module EventBus
  */
 
-import { withAfterHook } from "@/middleware/impl/hooks/_module.js";
+import { withAfterHook } from "@/middleware/impl/core/hooks/_module.js";
 import { callInvocable } from "@/utilities/_module-exports.js";
 
 import type {

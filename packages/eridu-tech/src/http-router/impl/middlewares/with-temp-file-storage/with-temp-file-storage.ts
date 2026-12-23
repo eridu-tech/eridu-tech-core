@@ -6,7 +6,7 @@ import { isMultipartRequest, MultipartParseError } from "@remix-run/multipart-pa
 import { v4 } from "uuid";
 
 import { TO_BYTES } from "@/file-size/contracts/_module-exports.js";
-import { FileSize } from "@/file-size/impl/_module-exports.js";
+import { FileSize } from "@/file-size/impl/core/_module-exports.js";
 import { MultipartParsingHttpError } from "@/http-router/contracts/_module-exports.js";
 import { collectMultipartFields } from "@/http-router/impl/middlewares/with-temp-file-storage/collect-multipart-fields.js";
 import { ParsedMultipartRequest } from "@/http-router/impl/middlewares/with-temp-file-storage/parsed-multipart-request.js";
