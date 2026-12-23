@@ -9,7 +9,7 @@ import { PassThrough, Readable } from "node:stream";
 import { FileType, FTPError } from "basic-ftp";
 import { etag } from "etag";
 
-import { Base64UrlCodec } from "@/codec/impl/core/base-64-url-codec/_module-exports.js";
+import { Base64UrlCodec } from "@/codec/impl/adapters/base-64-url-codec/_module-exports.js";
 import { FsKeyPathMapper } from "@/file-storage/impl/adapters/_shared/_module.js";
 import { OnStreamLifeCycle, UnexpectedError } from "@/utilities/impl/core/_module-exports.js";
 

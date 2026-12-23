@@ -10,7 +10,7 @@ import {
 import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
 import { callInvocable } from "@/utilities/impl/core/_module-exports.js";
 
-import type { BackoffPolicy } from "@/backoff-policies/contracts/_module.js";
+import type { BackoffPolicy } from "@/backoff-policies/contracts/_module-exports.js";
 import type {
     AllCircuitBreakerState,
     ClosedState,

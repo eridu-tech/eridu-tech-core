@@ -17,7 +17,7 @@ import { SlidingWindowLimiter } from "@/rate-limiter/impl/adapters/memory-rate-l
 import { RateLimiterStateManager } from "@/rate-limiter/impl/adapters/memory-rate-limiter-adapter/rate-limiter-state-manager.js";
 import { RateLimiterStorage } from "@/rate-limiter/impl/adapters/memory-rate-limiter-adapter/rate-limiter-storage.js";
 
-import type { BackoffPolicy } from "@/backoff-policies/contracts/_module.js";
+import type { BackoffPolicy } from "@/backoff-policies/contracts/_module-exports.js";
 import type { BackoffSettingsEnum } from "@/backoff-policies/impl/core/_module-exports.js";
 import type {
     FixedWindowLimiterMetrics,

@@ -15,7 +15,7 @@ import {
     optionNone,
 } from "@/utilities/impl/core/_module-exports.js";
 
-import type { BackoffPolicy } from "@/backoff-policies/contracts/_module.js";
+import type { BackoffPolicy } from "@/backoff-policies/contracts/_module-exports.js";
 import type { MiddlewareFn, NextFn } from "@/middleware/contracts/_module-exports.js";
 import type { ITimeSpan } from "@/time-span/contracts/_module-exports.js";
 import type {
