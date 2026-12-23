@@ -12,12 +12,12 @@ import {
 } from "@/circuit-breaker/contracts/_module-exports.js";
 import { withHttpCircuitBreakerError } from "@/circuit-breaker/impl/middlewares/with-http-circuit-breaker-error/with-http-circuit-breaker-error.js";
 import { AlsExecutionContextAdapter } from "@/execution-context/impl/adapters/als-execution-context-adapter/_module-exports.js";
-import { ExecutionContext } from "@/execution-context/impl/derivables/_module-exports.js";
+import { ExecutionContext } from "@/execution-context/impl/core/_module-exports.js";
 import {
     defaultHttpRouterAdapter,
     HttpRes,
     HttpRouter,
-} from "@/http-router/impl/derivables/_module-exports.js";
+} from "@/http-router/impl/core/_module-exports.js";
 
 import type { AllCircuitBreakerErrors } from "@/circuit-breaker/contracts/_module-exports.js";
 import type { IHttpRouter } from "@/http-router/contracts/_module-exports.js";

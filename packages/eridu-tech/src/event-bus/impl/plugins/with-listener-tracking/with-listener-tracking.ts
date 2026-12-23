@@ -2,7 +2,7 @@
  * @module EventBus
  */
 
-import { ListenerStore } from "@/event-bus/impl/derivables/event-bus/listener-store.js";
+import { ListenerStore } from "@/event-bus/impl/core/event-bus/listener-store.js";
 import { callInvocable } from "@/utilities/_module-exports.js";
 
 import type { IEventBusAdapter } from "@/event-bus/contracts/_module-exports.js";

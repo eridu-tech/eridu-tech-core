@@ -2,9 +2,9 @@ import { beforeEach, describe, expect, test, vi } from "vite-plus/test";
 
 import { use } from "@/middleware/impl/_module-exports.js";
 import { NoOpRateLimiterAdapter } from "@/rate-limiter/impl/adapters/no-op-rate-limiter-adapter/_module-exports.js";
-import { RateLimiterFactoryResolver } from "@/rate-limiter/impl/derivables/_module-exports.js";
-import { RateLimiterFactory } from "@/rate-limiter/impl/derivables/rate-limiter-factory/_module.js";
-import { RateLimiter } from "@/rate-limiter/impl/derivables/rate-limiter-factory/rate-limiter.js";
+import { RateLimiterFactoryResolver } from "@/rate-limiter/impl/core/_module-exports.js";
+import { RateLimiterFactory } from "@/rate-limiter/impl/core/rate-limiter-factory/_module.js";
+import { RateLimiter } from "@/rate-limiter/impl/core/rate-limiter-factory/rate-limiter.js";
 import { withRateLimiterFactory } from "@/rate-limiter/impl/middlewares/with-rate-limiter-factory/with-rate-limiter-factory.js";
 
 import type { RateLimiterFactoryCreateSettings } from "@/rate-limiter/contracts/_module-exports.js";

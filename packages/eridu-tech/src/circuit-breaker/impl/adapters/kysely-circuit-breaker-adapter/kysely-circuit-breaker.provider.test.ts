@@ -8,7 +8,7 @@ import {
     kyselyCircuitBreakerProvider,
 } from "@/circuit-breaker/impl/adapters/kysely-circuit-breaker-adapter/_module-exports.js";
 import { EagerContainerAdapter } from "@/di/impl/adapters/eager-container-adapter/_module-exports.js";
-import { Container } from "@/di/impl/derivables/_module-exports.js";
+import { Container } from "@/di/impl/core/_module-exports.js";
 
 import type { KyselyCircuitBreakerTables } from "@/circuit-breaker/impl/adapters/kysely-circuit-breaker-adapter/_module-exports.js";
 

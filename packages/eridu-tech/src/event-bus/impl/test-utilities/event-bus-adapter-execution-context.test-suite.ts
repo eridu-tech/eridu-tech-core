@@ -5,7 +5,7 @@
 import { vi } from "vite-plus/test";
 
 import { contextToken } from "@/execution-context/contracts/_module-exports.js";
-import { makeSerializableFactory } from "@/execution-context/impl/derivables/_module-exports.js";
+import { makeSerializableFactory } from "@/execution-context/impl/core/_module-exports.js";
 import { TimeSpan } from "@/time-span/impl/_module-exports.js";
 import { delay } from "@/utilities/_module-exports.js";
 

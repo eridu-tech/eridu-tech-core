@@ -10,12 +10,12 @@ import {
     ExecutionContext,
     restoreContext,
     serializeContext,
-} from "@/execution-context/impl/derivables/_module-exports.js";
+} from "@/execution-context/impl/core/_module-exports.js";
 import {
     // oxlint-disable-next-line @typescript-eslint/no-unused-vars
     SuperJsonSerde,
 } from "@/serde/impl/adapters/super-json-serde/_module-exports.js";
-import { TransactionContext } from "@/transaction-context/impl/derivables/_module-exports.js";
+import { TransactionContext } from "@/transaction-context/impl/core/_module-exports.js";
 import { containsRedisClusterHashTag } from "@/utilities/_module-exports.js";
 
 import type {

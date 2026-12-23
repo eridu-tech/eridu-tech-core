@@ -11,16 +11,16 @@ import { MongodbCircuitBreakerAdapter } from "@/circuit-breaker/impl/adapters/mo
 import { consecutiveBreakerTestSuite } from "@/circuit-breaker/impl/test-utilities/_module-exports.js";
 import { contextToken } from "@/execution-context/contracts/_module-exports.js";
 import { AlsExecutionContextAdapter } from "@/execution-context/impl/adapters/als-execution-context-adapter/_module-exports.js";
-import { ExecutionContext } from "@/execution-context/impl/derivables/_module-exports.js";
+import { ExecutionContext } from "@/execution-context/impl/core/_module-exports.js";
 import { MongodbServer } from "@/test-utilities/_module.js";
 import { TimeSpan } from "@/time-span/impl/_module-exports.js";
 import { MongodbTransactionAdapter } from "@/transaction-context/impl/adapters/mongodb-transaction-adapter/_module-exports.js";
-import { TransactionContext } from "@/transaction-context/impl/derivables/_module-exports.js";
+import { TransactionContext } from "@/transaction-context/impl/core/_module-exports.js";
 
 import type { ClientSession, Db } from "mongodb";
 
 import type { MongodbCircuitBreakerEntryDocument } from "@/circuit-breaker/impl/adapters/mongodb-circuit-breaker-adapter/mongodb-circuit-breaker-entry-document.js";
-import type { ITransactionData } from "@/transaction-context/impl/derivables/_module-exports.js";
+import type { ITransactionData } from "@/transaction-context/impl/core/_module-exports.js";
 
 const timeout = TimeSpan.fromMinutes(2);
 describe(

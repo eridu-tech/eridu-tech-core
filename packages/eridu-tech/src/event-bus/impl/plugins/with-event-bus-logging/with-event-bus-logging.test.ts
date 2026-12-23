@@ -3,8 +3,8 @@ import { beforeEach, describe, expect, test, vi } from "vite-plus/test";
 import { NoOpEventBusAdapter } from "@/event-bus/impl/adapters/no-op-event-bus-adapter/_module-exports.js";
 import { withEventBusLogging } from "@/event-bus/impl/plugins/with-event-bus-logging/with-event-bus-logging.js";
 import { AlsExecutionContextAdapter } from "@/execution-context/impl/adapters/als-execution-context-adapter/_module-exports.js";
-import { ExecutionContext } from "@/execution-context/impl/derivables/_module-exports.js";
-import { Log } from "@/log/impl/derivables/_module-exports.js";
+import { ExecutionContext } from "@/execution-context/impl/core/_module-exports.js";
+import { Log } from "@/log/impl/core/_module-exports.js";
 import { NoOpLogTransport } from "@/log/impl/transports/no-op-log-transport/_module-exports.js";
 import { withPlugin } from "@/middleware/impl/with-plugin-factory/_module.js";
 

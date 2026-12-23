@@ -10,7 +10,7 @@ import {
 } from "@/rate-limiter/impl/adapters/_shared/_module.js";
 import { MongodbFixedWindowLimiter } from "@/rate-limiter/impl/adapters/mongodb-rate-limiter-adapter/mongodb-fixed-window-limiter.js";
 import { MongodbSlidingWindowLimiter } from "@/rate-limiter/impl/adapters/mongodb-rate-limiter-adapter/mongodb-sliding-window-limiter.js";
-import { resolveTransactionAware } from "@/transaction-context/impl/derivables/_module-exports.js";
+import { resolveTransactionAware } from "@/transaction-context/impl/core/_module-exports.js";
 
 import type { ClientSession, Collection, CollectionOptions, Db } from "mongodb";
 

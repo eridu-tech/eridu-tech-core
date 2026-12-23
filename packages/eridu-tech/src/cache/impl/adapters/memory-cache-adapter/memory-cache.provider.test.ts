@@ -5,7 +5,7 @@ import {
     memoryCacheProvider,
 } from "@/cache/impl/adapters/memory-cache-adapter/_module-exports.js";
 import { EagerContainerAdapter } from "@/di/impl/adapters/eager-container-adapter/_module-exports.js";
-import { Container } from "@/di/impl/derivables/_module-exports.js";
+import { Container } from "@/di/impl/core/_module-exports.js";
 
 describe("function: memoryCacheProvider", { tags: ["Memory", "Implementations", "Cache"] }, () => {
     let container: Container;

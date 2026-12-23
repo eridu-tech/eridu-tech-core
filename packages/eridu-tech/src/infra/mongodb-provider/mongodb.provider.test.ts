@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from "vite-plus/test";
 
 import { EagerContainerAdapter } from "@/di/impl/adapters/eager-container-adapter/_module-exports.js";
-import { Container } from "@/di/impl/derivables/_module-exports.js";
+import { Container } from "@/di/impl/core/_module-exports.js";
 import { mongodbProvider } from "@/infra/mongodb-provider/_module-exports.js";
 import { MongodbServer } from "@/test-utilities/_module.js";
 import { TimeSpan } from "@/time-span/impl/_module-exports.js";

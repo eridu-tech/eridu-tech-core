@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from "vite-plus/test";
 
 import { EagerContainerAdapter } from "@/di/impl/adapters/eager-container-adapter/_module-exports.js";
-import { Container } from "@/di/impl/derivables/_module-exports.js";
+import { Container } from "@/di/impl/core/_module-exports.js";
 import { UnableToAcquireError } from "@/generic-pool/contracts/_module-exports.js";
 import { QueuePool } from "@/generic-pool/impl/_module-exports.js";
 import { sftpProvider } from "@/infra/sftp-provider/_module-exports.js";

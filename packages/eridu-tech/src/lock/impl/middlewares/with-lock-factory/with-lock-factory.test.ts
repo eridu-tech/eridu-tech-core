@@ -1,8 +1,8 @@
 import { beforeEach, describe, expect, test, vi } from "vite-plus/test";
 
 import { NoOpLockAdapter } from "@/lock/impl/adapters/no-op-lock-adapter/_module-exports.js";
-import { LockFactory, LockFactoryResolver } from "@/lock/impl/derivables/_module-exports.js";
-import { Lock } from "@/lock/impl/derivables/lock-factory/lock.js";
+import { LockFactory, LockFactoryResolver } from "@/lock/impl/core/_module-exports.js";
+import { Lock } from "@/lock/impl/core/lock-factory/lock.js";
 import { withLockFactory } from "@/lock/impl/middlewares/with-lock-factory/with-lock-factory.js";
 import { use } from "@/middleware/impl/_module-exports.js";
 import { TimeSpan } from "@/time-span/impl/_module-exports.js";

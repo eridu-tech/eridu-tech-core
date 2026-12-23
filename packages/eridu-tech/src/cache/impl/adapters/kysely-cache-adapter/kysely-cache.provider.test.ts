@@ -7,7 +7,7 @@ import {
     kyselyCacheProvider,
 } from "@/cache/impl/adapters/kysely-cache-adapter/_module-exports.js";
 import { EagerContainerAdapter } from "@/di/impl/adapters/eager-container-adapter/_module-exports.js";
-import { Container } from "@/di/impl/derivables/_module-exports.js";
+import { Container } from "@/di/impl/core/_module-exports.js";
 import { SuperJsonSerde } from "@/serde/impl/adapters/super-json-serde/_module-exports.js";
 
 import type { KyselyCacheTables } from "@/cache/impl/adapters/kysely-cache-adapter/_module-exports.js";

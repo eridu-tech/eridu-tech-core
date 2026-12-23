@@ -99,12 +99,12 @@
         },
         "./cache": {
             "import": {
-                "types": "./dist/cache/impl/derivables/_module-exports.d.ts",
-                "default": "./dist/cache/impl/derivables/_module-exports.js"
+                "types": "./dist/cache/impl/core/_module-exports.d.ts",
+                "default": "./dist/cache/impl/core/_module-exports.js"
             },
             "require": {
-                "types": "./dist/cache/impl/derivables/_module-exports.d.cts",
-                "default": "./dist/cache/impl/derivables/_module-exports.cjs"
+                "types": "./dist/cache/impl/core/_module-exports.d.cts",
+                "default": "./dist/cache/impl/core/_module-exports.cjs"
             }
         },
         "./cache/middlewares": {
@@ -229,12 +229,12 @@
         },
         "./circuit-breaker": {
             "import": {
-                "types": "./dist/circuit-breaker/impl/derivables/_module-exports.d.ts",
-                "default": "./dist/circuit-breaker/impl/derivables/_module-exports.js"
+                "types": "./dist/circuit-breaker/impl/core/_module-exports.d.ts",
+                "default": "./dist/circuit-breaker/impl/core/_module-exports.js"
             },
             "require": {
-                "types": "./dist/circuit-breaker/impl/derivables/_module-exports.d.cts",
-                "default": "./dist/circuit-breaker/impl/derivables/_module-exports.cjs"
+                "types": "./dist/circuit-breaker/impl/core/_module-exports.d.cts",
+                "default": "./dist/circuit-breaker/impl/core/_module-exports.cjs"
             }
         },
         "./circuit-breaker/middlewares": {
@@ -369,12 +369,12 @@
         },
         "./di": {
             "import": {
-                "types": "./dist/di/impl/derivables/_module-exports.d.ts",
-                "default": "./dist/di/impl/derivables/_module-exports.js"
+                "types": "./dist/di/impl/core/_module-exports.d.ts",
+                "default": "./dist/di/impl/core/_module-exports.js"
             },
             "require": {
-                "types": "./dist/di/impl/derivables/_module-exports.d.cts",
-                "default": "./dist/di/impl/derivables/_module-exports.cjs"
+                "types": "./dist/di/impl/core/_module-exports.d.cts",
+                "default": "./dist/di/impl/core/_module-exports.cjs"
             }
         },
         "./di/contracts": {
@@ -429,12 +429,12 @@
         },
         "./event-bus": {
             "import": {
-                "types": "./dist/event-bus/impl/derivables/_module-exports.d.ts",
-                "default": "./dist/event-bus/impl/derivables/_module-exports.js"
+                "types": "./dist/event-bus/impl/core/_module-exports.d.ts",
+                "default": "./dist/event-bus/impl/core/_module-exports.js"
             },
             "require": {
-                "types": "./dist/event-bus/impl/derivables/_module-exports.d.cts",
-                "default": "./dist/event-bus/impl/derivables/_module-exports.cjs"
+                "types": "./dist/event-bus/impl/core/_module-exports.d.cts",
+                "default": "./dist/event-bus/impl/core/_module-exports.cjs"
             }
         },
         "./event-bus/middlewares": {
@@ -529,12 +529,12 @@
         },
         "./execution-context": {
             "import": {
-                "types": "./dist/execution-context/impl/derivables/_module-exports.d.ts",
-                "default": "./dist/execution-context/impl/derivables/_module-exports.js"
+                "types": "./dist/execution-context/impl/core/_module-exports.d.ts",
+                "default": "./dist/execution-context/impl/core/_module-exports.js"
             },
             "require": {
-                "types": "./dist/execution-context/impl/derivables/_module-exports.d.cts",
-                "default": "./dist/execution-context/impl/derivables/_module-exports.cjs"
+                "types": "./dist/execution-context/impl/core/_module-exports.d.cts",
+                "default": "./dist/execution-context/impl/core/_module-exports.cjs"
             }
         },
         "./execution-context/contracts": {
@@ -569,12 +569,12 @@
         },
         "./execution-context/execution-context-provider": {
             "import": {
-                "types": "./dist/execution-context/impl/derivables/execution-context-provider/_module.d.ts",
-                "default": "./dist/execution-context/impl/derivables/execution-context-provider/_module.js"
+                "types": "./dist/execution-context/impl/core/execution-context-provider/_module.d.ts",
+                "default": "./dist/execution-context/impl/core/execution-context-provider/_module.js"
             },
             "require": {
-                "types": "./dist/execution-context/impl/derivables/execution-context-provider/_module.d.cts",
-                "default": "./dist/execution-context/impl/derivables/execution-context-provider/_module.cjs"
+                "types": "./dist/execution-context/impl/core/execution-context-provider/_module.d.cts",
+                "default": "./dist/execution-context/impl/core/execution-context-provider/_module.cjs"
             }
         },
         "./file-size": {
@@ -599,12 +599,12 @@
         },
         "./file-storage": {
             "import": {
-                "types": "./dist/file-storage/impl/derivables/_module-exports.d.ts",
-                "default": "./dist/file-storage/impl/derivables/_module-exports.js"
+                "types": "./dist/file-storage/impl/core/_module-exports.d.ts",
+                "default": "./dist/file-storage/impl/core/_module-exports.js"
             },
             "require": {
-                "types": "./dist/file-storage/impl/derivables/_module-exports.d.cts",
-                "default": "./dist/file-storage/impl/derivables/_module-exports.cjs"
+                "types": "./dist/file-storage/impl/core/_module-exports.d.cts",
+                "default": "./dist/file-storage/impl/core/_module-exports.cjs"
             }
         },
         "./file-storage/middlewares": {
@@ -749,12 +749,12 @@
         },
         "./http-router": {
             "import": {
-                "types": "./dist/http-router/impl/derivables/_module-exports.d.ts",
-                "default": "./dist/http-router/impl/derivables/_module-exports.js"
+                "types": "./dist/http-router/impl/core/_module-exports.d.ts",
+                "default": "./dist/http-router/impl/core/_module-exports.js"
             },
             "require": {
-                "types": "./dist/http-router/impl/derivables/_module-exports.d.cts",
-                "default": "./dist/http-router/impl/derivables/_module-exports.cjs"
+                "types": "./dist/http-router/impl/core/_module-exports.d.cts",
+                "default": "./dist/http-router/impl/core/_module-exports.cjs"
             }
         },
         "./http-router/contracts": {
@@ -949,12 +949,12 @@
         },
         "./lock": {
             "import": {
-                "types": "./dist/lock/impl/derivables/_module-exports.d.ts",
-                "default": "./dist/lock/impl/derivables/_module-exports.js"
+                "types": "./dist/lock/impl/core/_module-exports.d.ts",
+                "default": "./dist/lock/impl/core/_module-exports.js"
             },
             "require": {
-                "types": "./dist/lock/impl/derivables/_module-exports.d.cts",
-                "default": "./dist/lock/impl/derivables/_module-exports.cjs"
+                "types": "./dist/lock/impl/core/_module-exports.d.cts",
+                "default": "./dist/lock/impl/core/_module-exports.cjs"
             }
         },
         "./lock/middlewares": {
@@ -1059,12 +1059,12 @@
         },
         "./log": {
             "import": {
-                "types": "./dist/log/impl/derivables/_module-exports.d.ts",
-                "default": "./dist/log/impl/derivables/_module-exports.js"
+                "types": "./dist/log/impl/core/_module-exports.d.ts",
+                "default": "./dist/log/impl/core/_module-exports.js"
             },
             "require": {
-                "types": "./dist/log/impl/derivables/_module-exports.d.cts",
-                "default": "./dist/log/impl/derivables/_module-exports.cjs"
+                "types": "./dist/log/impl/core/_module-exports.d.cts",
+                "default": "./dist/log/impl/core/_module-exports.cjs"
             }
         },
         "./log/middlewares": {
@@ -1159,12 +1159,12 @@
         },
         "./rate-limiter": {
             "import": {
-                "types": "./dist/rate-limiter/impl/derivables/_module-exports.d.ts",
-                "default": "./dist/rate-limiter/impl/derivables/_module-exports.js"
+                "types": "./dist/rate-limiter/impl/core/_module-exports.d.ts",
+                "default": "./dist/rate-limiter/impl/core/_module-exports.js"
             },
             "require": {
-                "types": "./dist/rate-limiter/impl/derivables/_module-exports.d.cts",
-                "default": "./dist/rate-limiter/impl/derivables/_module-exports.cjs"
+                "types": "./dist/rate-limiter/impl/core/_module-exports.d.cts",
+                "default": "./dist/rate-limiter/impl/core/_module-exports.cjs"
             }
         },
         "./rate-limiter/middlewares": {
@@ -1299,12 +1299,12 @@
         },
         "./semaphore": {
             "import": {
-                "types": "./dist/semaphore/impl/derivables/_module-exports.d.ts",
-                "default": "./dist/semaphore/impl/derivables/_module-exports.js"
+                "types": "./dist/semaphore/impl/core/_module-exports.d.ts",
+                "default": "./dist/semaphore/impl/core/_module-exports.js"
             },
             "require": {
-                "types": "./dist/semaphore/impl/derivables/_module-exports.d.cts",
-                "default": "./dist/semaphore/impl/derivables/_module-exports.cjs"
+                "types": "./dist/semaphore/impl/core/_module-exports.d.cts",
+                "default": "./dist/semaphore/impl/core/_module-exports.cjs"
             }
         },
         "./semaphore/middlewares": {
@@ -1409,12 +1409,12 @@
         },
         "./serde": {
             "import": {
-                "types": "./dist/serde/impl/derivables/_module-exports.d.ts",
-                "default": "./dist/serde/impl/derivables/_module-exports.js"
+                "types": "./dist/serde/impl/core/_module-exports.d.ts",
+                "default": "./dist/serde/impl/core/_module-exports.js"
             },
             "require": {
-                "types": "./dist/serde/impl/derivables/_module-exports.d.cts",
-                "default": "./dist/serde/impl/derivables/_module-exports.cjs"
+                "types": "./dist/serde/impl/core/_module-exports.d.cts",
+                "default": "./dist/serde/impl/core/_module-exports.cjs"
             }
         },
         "./serde/contracts": {
@@ -1429,12 +1429,12 @@
         },
         "./serde/proxy-serde": {
             "import": {
-                "types": "./dist/serde/impl/derivables/proxy-serde/_module.d.ts",
-                "default": "./dist/serde/impl/derivables/proxy-serde/_module.js"
+                "types": "./dist/serde/impl/core/proxy-serde/_module.d.ts",
+                "default": "./dist/serde/impl/core/proxy-serde/_module.js"
             },
             "require": {
-                "types": "./dist/serde/impl/derivables/proxy-serde/_module.d.cts",
-                "default": "./dist/serde/impl/derivables/proxy-serde/_module.cjs"
+                "types": "./dist/serde/impl/core/proxy-serde/_module.d.cts",
+                "default": "./dist/serde/impl/core/proxy-serde/_module.cjs"
             }
         },
         "./serde/super-json-serde": {
@@ -1459,12 +1459,12 @@
         },
         "./shared-lock": {
             "import": {
-                "types": "./dist/shared-lock/impl/derivables/_module-exports.d.ts",
-                "default": "./dist/shared-lock/impl/derivables/_module-exports.js"
+                "types": "./dist/shared-lock/impl/core/_module-exports.d.ts",
+                "default": "./dist/shared-lock/impl/core/_module-exports.js"
             },
             "require": {
-                "types": "./dist/shared-lock/impl/derivables/_module-exports.d.cts",
-                "default": "./dist/shared-lock/impl/derivables/_module-exports.cjs"
+                "types": "./dist/shared-lock/impl/core/_module-exports.d.cts",
+                "default": "./dist/shared-lock/impl/core/_module-exports.cjs"
             }
         },
         "./shared-lock/middlewares": {
@@ -1579,12 +1579,12 @@
         },
         "./transaction-context": {
             "import": {
-                "types": "./dist/transaction-context/impl/derivables/_module-exports.d.ts",
-                "default": "./dist/transaction-context/impl/derivables/_module-exports.js"
+                "types": "./dist/transaction-context/impl/core/_module-exports.d.ts",
+                "default": "./dist/transaction-context/impl/core/_module-exports.js"
             },
             "require": {
-                "types": "./dist/transaction-context/impl/derivables/_module-exports.d.cts",
-                "default": "./dist/transaction-context/impl/derivables/_module-exports.cjs"
+                "types": "./dist/transaction-context/impl/core/_module-exports.d.cts",
+                "default": "./dist/transaction-context/impl/core/_module-exports.cjs"
             }
         },
         "./transaction-context/middlewares": {

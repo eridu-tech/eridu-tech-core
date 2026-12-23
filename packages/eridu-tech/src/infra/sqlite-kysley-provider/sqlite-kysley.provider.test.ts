@@ -2,7 +2,7 @@ import { sql } from "kysely";
 import { beforeEach, describe, expect, test } from "vite-plus/test";
 
 import { EagerContainerAdapter } from "@/di/impl/adapters/eager-container-adapter/_module-exports.js";
-import { Container } from "@/di/impl/derivables/_module-exports.js";
+import { Container } from "@/di/impl/core/_module-exports.js";
 import { sqliteKysleyProvider } from "@/infra/sqlite-kysley-provider/_module-exports.js";
 import { sqliteProvider } from "@/infra/sqlite-provider/_module-exports.js";
 

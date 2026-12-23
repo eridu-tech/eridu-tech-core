@@ -12,7 +12,7 @@ import {
 } from "@/rate-limiter/impl/adapters/_shared/_module.js";
 import { KyselyFixedWindowLimiter } from "@/rate-limiter/impl/adapters/kysely-rate-limiter-adapter/kysely-fixed-window-limiter.js";
 import { KyselySlidingWindowLimiter } from "@/rate-limiter/impl/adapters/kysely-rate-limiter-adapter/kysely-sliding-window-limiter.js";
-import { resolveTransactionAware } from "@/transaction-context/impl/derivables/_module-exports.js";
+import { resolveTransactionAware } from "@/transaction-context/impl/core/_module-exports.js";
 
 import type { Kysely } from "kysely";
 

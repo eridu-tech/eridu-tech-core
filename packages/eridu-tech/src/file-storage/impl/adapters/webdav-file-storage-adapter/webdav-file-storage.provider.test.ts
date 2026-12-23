@@ -4,7 +4,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, test } from "vite-pl
 import { createClient } from "webdav";
 
 import { EagerContainerAdapter } from "@/di/impl/adapters/eager-container-adapter/_module-exports.js";
-import { Container } from "@/di/impl/derivables/_module-exports.js";
+import { Container } from "@/di/impl/core/_module-exports.js";
 import { WebdavFileStorageAdapter } from "@/file-storage/impl/adapters/webdav-file-storage-adapter/webdav-file-storage-adapter.js";
 import { webdavFileStorageProvider } from "@/file-storage/impl/adapters/webdav-file-storage-adapter/webdav-file-storage.provider.js";
 import { WebdavServer } from "@/test-utilities/_module.js";

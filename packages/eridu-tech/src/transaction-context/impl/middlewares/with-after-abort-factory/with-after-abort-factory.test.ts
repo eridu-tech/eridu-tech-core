@@ -1,11 +1,11 @@
 import { beforeEach, describe, expect, test, vi } from "vite-plus/test";
 
 import { AlsExecutionContextAdapter } from "@/execution-context/impl/adapters/als-execution-context-adapter/_module-exports.js";
-import { ExecutionContext } from "@/execution-context/impl/derivables/_module-exports.js";
+import { ExecutionContext } from "@/execution-context/impl/core/_module-exports.js";
 import { use } from "@/middleware/impl/_module-exports.js";
 import { NoOpTransactionAdapter } from "@/transaction-context/impl/adapters/no-op-transaction-adapter/no-op-transaction-adapter.js";
-import { TransactionContextResolver } from "@/transaction-context/impl/derivables/_module-exports.js";
-import { TransactionContext } from "@/transaction-context/impl/derivables/transaction-context/transaction-context.js";
+import { TransactionContextResolver } from "@/transaction-context/impl/core/_module-exports.js";
+import { TransactionContext } from "@/transaction-context/impl/core/transaction-context/transaction-context.js";
 import { withAfterAbortFactory } from "@/transaction-context/impl/middlewares/with-after-abort-factory/with-after-abort-factory.js";
 
 import type { TransactionHookSettings } from "@/transaction-context/contracts/_module-exports.js";

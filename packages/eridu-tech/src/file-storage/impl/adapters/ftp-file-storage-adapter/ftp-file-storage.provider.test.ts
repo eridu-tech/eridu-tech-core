@@ -3,7 +3,7 @@ import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from "vite-plus/test";
 
 import { EagerContainerAdapter } from "@/di/impl/adapters/eager-container-adapter/_module-exports.js";
-import { Container } from "@/di/impl/derivables/_module-exports.js";
+import { Container } from "@/di/impl/core/_module-exports.js";
 import { FtpFileStorageAdapter } from "@/file-storage/impl/adapters/ftp-file-storage-adapter/ftp-file-storage-adapter.js";
 import { ftpFileStorageProvider } from "@/file-storage/impl/adapters/ftp-file-storage-adapter/ftp-file-storage.provider.js";
 import { ftpPool } from "@/infra/ftp-pool/ftp-pool.js";

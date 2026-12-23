@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, test, vi } from "vite-plus/test";
 
 import { diToken } from "@/di/contracts/_module-exports.js";
 import { EagerContainerAdapter } from "@/di/impl/adapters/eager-container-adapter/_module-exports.js";
-import { Container } from "@/di/impl/derivables/_module-exports.js";
+import { Container } from "@/di/impl/core/_module-exports.js";
 import {
     MemoryEventBusAdapter,
     memoryEventBusProvider,
@@ -12,9 +12,9 @@ import { AlsExecutionContextAdapter } from "@/execution-context/impl/adapters/al
 import {
     ExecutionContext,
     makeSerializableFactory,
-} from "@/execution-context/impl/derivables/_module-exports.js";
+} from "@/execution-context/impl/core/_module-exports.js";
 import { SuperJsonSerde } from "@/serde/impl/adapters/super-json-serde/_module-exports.js";
-import { TransactionContext } from "@/transaction-context/impl/derivables/_module-exports.js";
+import { TransactionContext } from "@/transaction-context/impl/core/_module-exports.js";
 
 import type { IExecutionContext } from "@/execution-context/contracts/_module-exports.js";
 import type { ITransactionHooks } from "@/transaction-context/contracts/_module-exports.js";

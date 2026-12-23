@@ -10,7 +10,7 @@ import { serializeCircuitBreakerPolicySettingsEnum } from "@/circuit-breaker/imp
 import { KyselyConsecutiveBreaker } from "@/circuit-breaker/impl/adapters/kysely-circuit-breaker-adapter/kysely-consecutive-breaker.js";
 import { KyselyCountBreaker } from "@/circuit-breaker/impl/adapters/kysely-circuit-breaker-adapter/kysely-count-breaker.js";
 import { KyselySamplingBreaker } from "@/circuit-breaker/impl/adapters/kysely-circuit-breaker-adapter/kysely-sampling-breaker.js";
-import { resolveTransactionAware } from "@/transaction-context/impl/derivables/_module-exports.js";
+import { resolveTransactionAware } from "@/transaction-context/impl/core/_module-exports.js";
 
 import type { Kysely } from "kysely";
 

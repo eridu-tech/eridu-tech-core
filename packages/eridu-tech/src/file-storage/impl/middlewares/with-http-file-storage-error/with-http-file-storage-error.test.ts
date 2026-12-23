@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, test } from "vite-plus/test";
 
 import { AlsExecutionContextAdapter } from "@/execution-context/impl/adapters/als-execution-context-adapter/_module-exports.js";
-import { ExecutionContext } from "@/execution-context/impl/derivables/_module-exports.js";
+import { ExecutionContext } from "@/execution-context/impl/core/_module-exports.js";
 import {
     InvalidKeyFileError,
     KeyNotFoundFileError,
@@ -24,7 +24,7 @@ import {
     defaultHttpRouterAdapter,
     HttpRes,
     HttpRouter,
-} from "@/http-router/impl/derivables/_module-exports.js";
+} from "@/http-router/impl/core/_module-exports.js";
 
 import type { AllFileErrors } from "@/file-storage/contracts/_module-exports.js";
 import type { IHttpRouter } from "@/http-router/contracts/_module-exports.js";

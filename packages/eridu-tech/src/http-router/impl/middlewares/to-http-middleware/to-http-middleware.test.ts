@@ -2,12 +2,12 @@ import { beforeEach, describe, expect, test, vi } from "vite-plus/test";
 
 import { contextToken } from "@/execution-context/contracts/_module-exports.js";
 import { AlsExecutionContextAdapter } from "@/execution-context/impl/adapters/als-execution-context-adapter/_module-exports.js";
-import { ExecutionContext } from "@/execution-context/impl/derivables/_module-exports.js";
+import { ExecutionContext } from "@/execution-context/impl/core/_module-exports.js";
 import {
     defaultHttpRouterAdapter,
     HttpRes,
     HttpRouter,
-} from "@/http-router/impl/derivables/_module-exports.js";
+} from "@/http-router/impl/core/_module-exports.js";
 import { toHttpMiddleware } from "@/http-router/impl/middlewares/to-http-middleware/to-http-middleware.js";
 import { withAfterHook, withBeforeHook, withOnError } from "@/middleware/impl/_module-exports.js";
 

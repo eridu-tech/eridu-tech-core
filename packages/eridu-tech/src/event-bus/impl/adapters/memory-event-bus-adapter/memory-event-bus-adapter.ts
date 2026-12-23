@@ -9,8 +9,8 @@ import {
     ExecutionContext,
     restoreContext,
     serializeContext,
-} from "@/execution-context/impl/derivables/_module-exports.js";
-import { TransactionContext } from "@/transaction-context/impl/derivables/_module-exports.js";
+} from "@/execution-context/impl/core/_module-exports.js";
+import { TransactionContext } from "@/transaction-context/impl/core/_module-exports.js";
 
 import type {
     BaseEvent,

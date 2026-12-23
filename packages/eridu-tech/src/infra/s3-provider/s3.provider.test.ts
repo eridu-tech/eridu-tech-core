@@ -11,7 +11,7 @@ import {
 } from "vite-plus/test";
 
 import { EagerContainerAdapter } from "@/di/impl/adapters/eager-container-adapter/_module-exports.js";
-import { Container } from "@/di/impl/derivables/_module-exports.js";
+import { Container } from "@/di/impl/core/_module-exports.js";
 import { s3Provider } from "@/infra/s3-provider/_module-exports.js";
 import { S3Server } from "@/test-utilities/_module.js";
 import { TimeSpan } from "@/time-span/impl/_module-exports.js";

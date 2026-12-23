@@ -5,7 +5,7 @@ import {
     noOpCacheProvider,
 } from "@/cache/impl/adapters/no-op-cache-adapter/_module-exports.js";
 import { EagerContainerAdapter } from "@/di/impl/adapters/eager-container-adapter/_module-exports.js";
-import { Container } from "@/di/impl/derivables/_module-exports.js";
+import { Container } from "@/di/impl/core/_module-exports.js";
 
 describe("function: noOpCacheProvider", { tags: ["Memory", "Implementations", "Cache"] }, () => {
     let container: Container;

@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, test, vi } from "vite-plus/test";
 
 import { NoOpCacheAdapter } from "@/cache/impl/adapters/no-op-cache-adapter/_module-exports.js";
-import { Cache, CacheResolver } from "@/cache/impl/derivables/_module-exports.js";
+import { Cache, CacheResolver } from "@/cache/impl/core/_module-exports.js";
 import { withCacheFactory } from "@/cache/impl/middlewares/with-cache-factory/with-cache-factory.js";
 import { use } from "@/middleware/impl/_module-exports.js";
 import { TimeSpan } from "@/time-span/impl/_module-exports.js";

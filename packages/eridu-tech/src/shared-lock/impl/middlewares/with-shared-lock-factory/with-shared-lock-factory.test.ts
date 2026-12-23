@@ -5,8 +5,8 @@ import { NoOpSharedLockAdapter } from "@/shared-lock/impl/adapters/no-op-shared-
 import {
     SharedLockFactory,
     SharedLockFactoryResolver,
-} from "@/shared-lock/impl/derivables/_module-exports.js";
-import { SharedLock } from "@/shared-lock/impl/derivables/shared-lock-factory/shared-lock.js";
+} from "@/shared-lock/impl/core/_module-exports.js";
+import { SharedLock } from "@/shared-lock/impl/core/shared-lock-factory/shared-lock.js";
 import {
     SHARED_LOCK_WHEN,
     withSharedLockFactory,

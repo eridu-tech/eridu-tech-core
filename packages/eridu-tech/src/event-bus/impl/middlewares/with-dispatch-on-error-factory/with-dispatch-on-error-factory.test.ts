@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, test, vi } from "vite-plus/test";
 
 import { eventToken } from "@/event-bus/contracts/event-bus.contract.js";
 import { NoOpEventBusAdapter } from "@/event-bus/impl/adapters/no-op-event-bus-adapter/_module-exports.js";
-import { EventBus } from "@/event-bus/impl/derivables/_module-exports.js";
+import { EventBus } from "@/event-bus/impl/core/_module-exports.js";
 import { withDispatchOnErrorFactory } from "@/event-bus/impl/middlewares/with-dispatch-on-error-factory/with-dispatch-on-error-factory.js";
 import { use } from "@/middleware/impl/_module-exports.js";
 

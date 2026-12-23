@@ -6,7 +6,7 @@ import {
     redisCircuitBreakerProvider,
 } from "@/circuit-breaker/impl/adapters/redis-circuit-breaker-adapter/_module-exports.js";
 import { EagerContainerAdapter } from "@/di/impl/adapters/eager-container-adapter/_module-exports.js";
-import { Container } from "@/di/impl/derivables/_module-exports.js";
+import { Container } from "@/di/impl/core/_module-exports.js";
 
 describe(
     "function: redisCircuitBreakerProvider",

@@ -15,13 +15,13 @@ import {
 } from "vite-plus/test";
 
 import { AlsExecutionContextAdapter } from "@/execution-context/impl/adapters/als-execution-context-adapter/_module-exports.js";
-import { ExecutionContext } from "@/execution-context/impl/derivables/_module-exports.js";
+import { ExecutionContext } from "@/execution-context/impl/core/_module-exports.js";
 import { KyselyLockAdapter } from "@/lock/impl/adapters/kysely-lock-adapter/_module-exports.js";
 import { lockAdapterTestSuite } from "@/lock/impl/test-utilities/_module-exports.js";
 import { WithKyselyTableName } from "@/test-utilities/functions/_module.js";
 import { TimeSpan } from "@/time-span/impl/_module-exports.js";
 import { KyselyTransactionAdapter } from "@/transaction-context/impl/adapters/kysely-transaction-adapter/_module-exports.js";
-import { TransactionContext } from "@/transaction-context/impl/derivables/_module-exports.js";
+import { TransactionContext } from "@/transaction-context/impl/core/_module-exports.js";
 
 import type { StartedPostgreSqlContainer } from "@testcontainers/postgresql";
 import type { ColumnMetadata, TableMetadata } from "kysely";

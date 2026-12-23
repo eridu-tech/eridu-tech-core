@@ -12,7 +12,7 @@ import {
     jsonBuildObject as jsonBuildObjectSqlite,
 } from "kysely/helpers/sqlite";
 
-import { resolveTransactionAware } from "@/transaction-context/impl/derivables/_module-exports.js";
+import { resolveTransactionAware } from "@/transaction-context/impl/core/_module-exports.js";
 
 import type { Expression, ExpressionBuilder, Kysely, RawBuilder, SqlBool } from "kysely";
 

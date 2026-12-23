@@ -8,7 +8,7 @@ import { serializeCircuitBreakerPolicySettingsEnum } from "@/circuit-breaker/imp
 import { MongodbConsecutiveBreaker } from "@/circuit-breaker/impl/adapters/mongodb-circuit-breaker-adapter/mongodb-consecutive-breaker.js";
 import { MongodbCountBreaker } from "@/circuit-breaker/impl/adapters/mongodb-circuit-breaker-adapter/mongodb-count-breaker.js";
 import { MongodbSamplingBreaker } from "@/circuit-breaker/impl/adapters/mongodb-circuit-breaker-adapter/mongodb-sampling-breaker.js";
-import { resolveTransactionAware } from "@/transaction-context/impl/derivables/_module-exports.js";
+import { resolveTransactionAware } from "@/transaction-context/impl/core/_module-exports.js";
 
 import type { ClientSession, Collection, CollectionOptions, Db } from "mongodb";
 

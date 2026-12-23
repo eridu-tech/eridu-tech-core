@@ -3,7 +3,7 @@ import { Kysely, SqliteDialect } from "kysely";
 import { beforeEach, describe, expect, test } from "vite-plus/test";
 
 import { EagerContainerAdapter } from "@/di/impl/adapters/eager-container-adapter/_module-exports.js";
-import { Container } from "@/di/impl/derivables/_module-exports.js";
+import { Container } from "@/di/impl/core/_module-exports.js";
 import {
     KyselyLockAdapter,
     kyselyLockProvider,

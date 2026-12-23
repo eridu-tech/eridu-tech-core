@@ -5,8 +5,8 @@ import { NoOpSemaphoreAdapter } from "@/semaphore/impl/adapters/no-op-semaphore-
 import {
     SemaphoreFactory,
     SemaphoreFactoryResolver,
-} from "@/semaphore/impl/derivables/_module-exports.js";
-import { Semaphore } from "@/semaphore/impl/derivables/semaphore-factory/semaphore.js";
+} from "@/semaphore/impl/core/_module-exports.js";
+import { Semaphore } from "@/semaphore/impl/core/semaphore-factory/semaphore.js";
 import { withSemaphoreFactory } from "@/semaphore/impl/middlewares/with-semaphore-factory/with-semaphore-factory.js";
 import { TimeSpan } from "@/time-span/impl/_module-exports.js";
 

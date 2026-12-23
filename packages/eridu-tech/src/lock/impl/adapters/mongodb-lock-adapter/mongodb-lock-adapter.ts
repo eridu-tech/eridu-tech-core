@@ -4,7 +4,7 @@
 
 import escapeStringRegexp from "escape-string-regexp";
 
-import { resolveTransactionAware } from "@/transaction-context/impl/derivables/_module-exports.js";
+import { resolveTransactionAware } from "@/transaction-context/impl/core/_module-exports.js";
 
 import type { ClientSession, Collection, CollectionOptions, Db, ObjectId } from "mongodb";
 

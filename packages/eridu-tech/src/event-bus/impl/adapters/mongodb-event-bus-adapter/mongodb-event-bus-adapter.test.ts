@@ -22,20 +22,20 @@ import {
 } from "@/event-bus/impl/test-utilities/_module-exports.js";
 import { contextToken } from "@/execution-context/contracts/_module-exports.js";
 import { AlsExecutionContextAdapter } from "@/execution-context/impl/adapters/als-execution-context-adapter/_module-exports.js";
-import { ExecutionContext } from "@/execution-context/impl/derivables/_module-exports.js";
+import { ExecutionContext } from "@/execution-context/impl/core/_module-exports.js";
 import { withPlugin } from "@/middleware/impl/_module-exports.js";
 import { SuperJsonSerde } from "@/serde/impl/adapters/super-json-serde/_module-exports.js";
 import { MongodbServer } from "@/test-utilities/_module.js";
 import { TimeSpan } from "@/time-span/impl/_module-exports.js";
 import { KyselyTransactionAdapter } from "@/transaction-context/impl/adapters/kysely-transaction-adapter/kysely-transaction-adapter.js";
 import { MongodbTransactionAdapter } from "@/transaction-context/impl/adapters/mongodb-transaction-adapter/_module-exports.js";
-import { TransactionContext } from "@/transaction-context/impl/derivables/_module-exports.js";
+import { TransactionContext } from "@/transaction-context/impl/core/_module-exports.js";
 import { delay } from "@/utilities/_module-exports.js";
 
 import type { ClientSession, Db } from "mongodb";
 
 import type { EventWithContext } from "@/event-bus/impl/adapters/_shared/event-with-context.js";
-import type { ITransactionData } from "@/transaction-context/impl/derivables/_module-exports.js";
+import type { ITransactionData } from "@/transaction-context/impl/core/_module-exports.js";
 import type {
     BaseEvent,
     EventListenerFn,

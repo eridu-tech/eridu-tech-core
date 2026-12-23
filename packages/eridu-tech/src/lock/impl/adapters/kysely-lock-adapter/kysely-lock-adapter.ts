@@ -2,7 +2,7 @@
  * @module Lock
  */
 
-import { resolveTransactionAware } from "@/transaction-context/impl/derivables/_module-exports.js";
+import { resolveTransactionAware } from "@/transaction-context/impl/core/_module-exports.js";
 
 import type { Kysely } from "kysely";
 

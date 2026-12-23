@@ -1,8 +1,8 @@
 import { beforeEach, describe, expect, test, vi } from "vite-plus/test";
 
 import { AlsExecutionContextAdapter } from "@/execution-context/impl/adapters/als-execution-context-adapter/_module-exports.js";
-import { ExecutionContext } from "@/execution-context/impl/derivables/_module-exports.js";
-import { Log } from "@/log/impl/derivables/_module-exports.js";
+import { ExecutionContext } from "@/execution-context/impl/core/_module-exports.js";
+import { Log } from "@/log/impl/core/_module-exports.js";
 import { withLogSpanFactory } from "@/log/impl/middlewares/with-log-span-factory/with-log-span-factory.js";
 import { NoOpLogTransport } from "@/log/impl/transports/no-op-log-transport/_module-exports.js";
 import { use } from "@/middleware/impl/_module-exports.js";

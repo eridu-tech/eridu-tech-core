@@ -10,7 +10,7 @@ import {
     ExecutionContext,
     restoreContext,
     serializeContext,
-} from "@/execution-context/impl/derivables/_module-exports.js";
+} from "@/execution-context/impl/core/_module-exports.js";
 import {
     // oxlint-disable-next-line @typescript-eslint/no-unused-vars
     SuperJsonSerde,
@@ -19,7 +19,7 @@ import { TimeSpan } from "@/time-span/impl/_module-exports.js";
 import {
     resolveTransactionAware,
     TransactionContext,
-} from "@/transaction-context/impl/derivables/_module-exports.js";
+} from "@/transaction-context/impl/core/_module-exports.js";
 import { UnexpectedError } from "@/utilities/_module-exports.js";
 
 import type {
