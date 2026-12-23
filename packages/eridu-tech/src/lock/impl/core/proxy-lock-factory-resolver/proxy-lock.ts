@@ -14,7 +14,7 @@ import type {
     ILockState,
     LockFactoryCreateSettings,
 } from "@/lock/contracts/_module-exports.js";
-import type { ProxyLockFactoryResolverSettings } from "@/lock/impl/core/proxy-lock-factory-resolver/proxy-lock-factory-resolver.js";
+import type { ProxyLockFactoryResolverSettings } from "@/lock/impl/core/proxy-lock-factory-resolver/proxy-lock-factory.resolver.js";
 import type { ITimeSpan } from "@/time-span/contracts/time-span.contract.js";
 import type { AsyncLazy } from "@/utilities/impl/core/_module-exports.js";
 

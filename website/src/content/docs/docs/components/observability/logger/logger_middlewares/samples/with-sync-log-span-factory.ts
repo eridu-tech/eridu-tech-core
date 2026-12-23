@@ -1,6 +1,6 @@
 import { withSyncLogSpanFactory } from "eridu-tech/log/middlewares";
 import { use } from "eridu-tech/middleware";
-import { logResolver } from "./log-resolver.js";
+import { logResolver } from "./log.resolver.js";
 
 const withSyncLogSpan = withSyncLogSpanFactory<"console" | "no-op">(logResolver);
 

@@ -9,7 +9,7 @@ import type {
     IRateLimiterFactory,
     RateLimiterFactoryCreateSettings,
 } from "@/rate-limiter/contracts/_module-exports.js";
-import type { ProxyRateLimiterFactoryResolverSettings } from "@/rate-limiter/impl/core/proxy-rate-limiter-factory-resolver/proxy-rate-limiter-factory-resolver.js";
+import type { ProxyRateLimiterFactoryResolverSettings } from "@/rate-limiter/impl/core/proxy-rate-limiter-factory-resolver/proxy-rate-limiter-factory.resolver.js";
 
 /**
  * @internal

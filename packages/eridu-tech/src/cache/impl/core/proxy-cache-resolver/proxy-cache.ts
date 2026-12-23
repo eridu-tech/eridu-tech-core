@@ -7,7 +7,7 @@ import type {
     GetOrPutSettings,
     ICache,
 } from "@/cache/contracts/_module-exports.js";
-import type { ProxyCacheResolverSettings } from "@/cache/impl/core/proxy-cache-resolver/proxy-cache-resolver.js";
+import type { ProxyCacheResolverSettings } from "@/cache/impl/core/proxy-cache-resolver/proxy-cache.resolver.js";
 import type { ITimeSpan } from "@/time-span/contracts/_module-exports.js";
 import type { AsyncLazyable, OneOrMore } from "@/utilities/impl/core/_module-exports.js";
 

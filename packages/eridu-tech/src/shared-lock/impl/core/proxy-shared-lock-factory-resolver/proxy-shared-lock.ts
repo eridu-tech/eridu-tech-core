@@ -14,7 +14,7 @@ import type {
     ISharedLockState,
     SharedLockFactoryCreateSettings,
 } from "@/shared-lock/contracts/_module-exports.js";
-import type { ProxySharedLockFactoryResolverSettings } from "@/shared-lock/impl/core/proxy-shared-lock-factory-resolver/proxy-shared-lock-factory-resolver.js";
+import type { ProxySharedLockFactoryResolverSettings } from "@/shared-lock/impl/core/proxy-shared-lock-factory-resolver/proxy-shared-lock-factory.resolver.js";
 import type { ITimeSpan } from "@/time-span/contracts/time-span.contract.js";
 import type { AsyncLazy } from "@/utilities/impl/core/_module-exports.js";
 

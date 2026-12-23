@@ -8,7 +8,7 @@ import type {
     LogExtraInfo,
     RunLogSettings,
 } from "@/log/contracts/_module-exports.js";
-import type { ProxyLogResolverSettings } from "@/log/impl/core/proxy-log-resolver/proxy-log-resolver.js";
+import type { ProxyLogResolverSettings } from "@/log/impl/core/proxy-log-resolver/proxy-log.resolver.js";
 import type { Lazy } from "@/utilities/impl/core/_module-exports.js";
 
 /**

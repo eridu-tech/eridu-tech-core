@@ -8,8 +8,8 @@ import { EagerContainerAdapter } from "@/di/impl/adapters/eager-container-adapte
 import { Container } from "@/di/impl/core/_module-exports.js";
 import { eventToken } from "@/event-bus/contracts/event-bus.contract.js";
 import { MemoryEventBusAdapter } from "@/event-bus/impl/adapters/memory-event-bus-adapter/_module-exports.js";
-import { EventBusResolver } from "@/event-bus/impl/core/event-bus-resolver/event-bus-resolver.js";
-import { ProxyEventBusResolver } from "@/event-bus/impl/core/proxy-event-bus-resolver/proxy-event-bus-resolver.js";
+import { EventBusResolver } from "@/event-bus/impl/core/event-bus-resolver/event-bus.resolver.js";
+import { ProxyEventBusResolver } from "@/event-bus/impl/core/proxy-event-bus-resolver/proxy-event-bus.resolver.js";
 import { ValidationError } from "@/utilities/impl/core/_module-exports.js";
 
 import type { Mock } from "vite-plus/test";

@@ -19,7 +19,7 @@ seo:
 
 To begin using the log middlewares, you'll need to create and configure a `LogResolver` instance:
 
-```ts file=./samples/log-resolver.ts
+```ts file=./samples/log.resolver.ts
 
 ```
 

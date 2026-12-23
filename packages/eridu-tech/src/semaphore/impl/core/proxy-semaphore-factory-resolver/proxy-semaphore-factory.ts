@@ -10,7 +10,7 @@ import type {
     ISemaphoreFactory,
     SemaphoreFactoryCreateSettings,
 } from "@/semaphore/contracts/_module-exports.js";
-import type { ProxySemaphoreFactoryResolverSettings } from "@/semaphore/impl/core/proxy-semaphore-factory-resolver/proxy-semaphore-factory-resolver.js";
+import type { ProxySemaphoreFactoryResolverSettings } from "@/semaphore/impl/core/proxy-semaphore-factory-resolver/proxy-semaphore-factory.resolver.js";
 
 /**
  * @internal

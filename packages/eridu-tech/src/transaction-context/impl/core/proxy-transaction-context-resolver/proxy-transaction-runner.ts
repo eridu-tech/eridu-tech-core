@@ -7,7 +7,7 @@ import type {
     TransactionRunSettings,
     TransactionStreamSettings,
 } from "@/transaction-context/contracts/_module-exports.js";
-import type { ProxyTransactionContextResolverSettings } from "@/transaction-context/impl/core/proxy-transaction-context-resolver/proxy-transaction-context-resolver.js";
+import type { ProxyTransactionContextResolverSettings } from "@/transaction-context/impl/core/proxy-transaction-context-resolver/proxy-transaction-context.resolver.js";
 
 /**
  * @internal

@@ -1,1 +1,1 @@
-export * from "@/log/impl/core/proxy-log-resolver/proxy-log-resolver.js";
+export * from "@/log/impl/core/proxy-log-resolver/proxy-log.resolver.js";

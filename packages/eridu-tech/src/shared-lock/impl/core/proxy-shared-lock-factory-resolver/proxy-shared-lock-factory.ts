@@ -10,7 +10,7 @@ import type {
     ISharedLockFactory,
     SharedLockFactoryCreateSettings,
 } from "@/shared-lock/contracts/_module-exports.js";
-import type { ProxySharedLockFactoryResolverSettings } from "@/shared-lock/impl/core/proxy-shared-lock-factory-resolver/proxy-shared-lock-factory-resolver.js";
+import type { ProxySharedLockFactoryResolverSettings } from "@/shared-lock/impl/core/proxy-shared-lock-factory-resolver/proxy-shared-lock-factory.resolver.js";
 
 /**
  * @internal

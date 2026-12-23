@@ -43,7 +43,7 @@ The resolver is resolved through the proxy's `get` callback on every operation, 
 
 Create the resolver, call its `init()`, and register it on the container before the proxy is used:
 
-```ts file=./samples/proxy-log-resolver.ts
+```ts file=./samples/proxy-log.resolver.ts
 
 ```
 
@@ -67,7 +67,7 @@ Because the proxy implements `ILogResolver`, it can be passed straight to the [l
 
 ```ts
 import { withLogSpanFactory } from "eridu-tech/log/middlewares";
-import { log } from "./proxy-log-resolver.js";
+import { log } from "./proxy-log.resolver.js";
 
 const withLogSpan = withLogSpanFactory(log);
 ```

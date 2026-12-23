@@ -3,8 +3,8 @@ import { beforeEach, describe, expect, test, vi } from "vite-plus/test";
 import { EagerContainerAdapter } from "@/di/impl/adapters/eager-container-adapter/_module-exports.js";
 import { Container } from "@/di/impl/core/_module-exports.js";
 import { MemorySemaphoreAdapter } from "@/semaphore/impl/adapters/memory-semaphore-adapter/_module-exports.js";
-import { ProxySemaphoreFactoryResolver } from "@/semaphore/impl/core/proxy-semaphore-factory-resolver/proxy-semaphore-factory-resolver.js";
-import { SemaphoreFactoryResolver } from "@/semaphore/impl/core/semaphore-factory-resolver/semaphore-factory-resolver.js";
+import { ProxySemaphoreFactoryResolver } from "@/semaphore/impl/core/proxy-semaphore-factory-resolver/proxy-semaphore-factory.resolver.js";
+import { SemaphoreFactoryResolver } from "@/semaphore/impl/core/semaphore-factory-resolver/semaphore-factory.resolver.js";
 import { semaphoreFactorySerdeTestSuite } from "@/semaphore/impl/test-utilities/_module-exports.js";
 import { SuperJsonSerde } from "@/serde/impl/adapters/super-json-serde/_module-exports.js";
 

@@ -7,7 +7,7 @@ import type {
     EventToken,
     IEventDispatcher,
 } from "@/event-bus/contracts/_module-exports.js";
-import type { ProxyEventBusResolverSettings } from "@/event-bus/impl/core/proxy-event-bus-resolver/proxy-event-bus-resolver.js";
+import type { ProxyEventBusResolverSettings } from "@/event-bus/impl/core/proxy-event-bus-resolver/proxy-event-bus.resolver.js";
 
 /**
  * @internal

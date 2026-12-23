@@ -13,7 +13,7 @@ import type {
     CircuitBreakerState,
     ICircuitBreaker,
 } from "@/circuit-breaker/contracts/_module-exports.js";
-import type { ProxyCircuitBreakerFactoryResolverSettings } from "@/circuit-breaker/impl/core/proxy-circuit-breaker-factory-resolver/proxy-circuit-breaker-factory-resolver.js";
+import type { ProxyCircuitBreakerFactoryResolverSettings } from "@/circuit-breaker/impl/core/proxy-circuit-breaker-factory-resolver/proxy-circuit-breaker-factory.resolver.js";
 import type {
     AsyncLazy,
     InternalSerdeIdentifiable,

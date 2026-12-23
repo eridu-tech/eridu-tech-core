@@ -4,8 +4,8 @@ import { EagerContainerAdapter } from "@/di/impl/adapters/eager-container-adapte
 import { Container } from "@/di/impl/core/_module-exports.js";
 import { SuperJsonSerde } from "@/serde/impl/adapters/super-json-serde/_module-exports.js";
 import { MemorySharedLockAdapter } from "@/shared-lock/impl/adapters/memory-shared-lock-adapter/_module-exports.js";
-import { ProxySharedLockFactoryResolver } from "@/shared-lock/impl/core/proxy-shared-lock-factory-resolver/proxy-shared-lock-factory-resolver.js";
-import { SharedLockFactoryResolver } from "@/shared-lock/impl/core/shared-lock-factory-resolver/shared-lock-factory-resolver.js";
+import { ProxySharedLockFactoryResolver } from "@/shared-lock/impl/core/proxy-shared-lock-factory-resolver/proxy-shared-lock-factory.resolver.js";
+import { SharedLockFactoryResolver } from "@/shared-lock/impl/core/shared-lock-factory-resolver/shared-lock-factory.resolver.js";
 import { sharedLockFactorySerdeTestSuite } from "@/shared-lock/impl/test-utilities/_module-exports.js";
 
 import type { Mock } from "vite-plus/test";

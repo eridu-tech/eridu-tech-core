@@ -1,8 +1,8 @@
 import { beforeEach, describe, expect, test, vi } from "vite-plus/test";
 
 import { NoOpCircuitBreakerAdapter } from "@/circuit-breaker/impl/adapters/no-op-circuit-breaker-adapter/no-op-circuit-breaker.adapter.js";
-import { CircuitBreakerFactoryResolver } from "@/circuit-breaker/impl/core/circuit-breaker-factory-resolver/circuit-breaker-factory-resolver.js";
-import { ProxyCircuitBreakerFactoryResolver } from "@/circuit-breaker/impl/core/proxy-circuit-breaker-factory-resolver/proxy-circuit-breaker-factory-resolver.js";
+import { CircuitBreakerFactoryResolver } from "@/circuit-breaker/impl/core/circuit-breaker-factory-resolver/circuit-breaker-factory.resolver.js";
+import { ProxyCircuitBreakerFactoryResolver } from "@/circuit-breaker/impl/core/proxy-circuit-breaker-factory-resolver/proxy-circuit-breaker-factory.resolver.js";
 import { EagerContainerAdapter } from "@/di/impl/adapters/eager-container-adapter/_module-exports.js";
 import { Container } from "@/di/impl/core/_module-exports.js";
 import { SuperJsonSerde } from "@/serde/impl/adapters/super-json-serde/_module-exports.js";
