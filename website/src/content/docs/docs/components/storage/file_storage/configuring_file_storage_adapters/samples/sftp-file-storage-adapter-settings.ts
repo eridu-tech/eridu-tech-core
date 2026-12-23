@@ -1,4 +1,4 @@
-import { Base64Codec } from "eridu-tech/codec/base-64-codec";
+import { Base64CodecAdapter } from "eridu-tech/codec/base-64-codec-adapter";
 import {
     PATH_TYPE,
     SftpFileStorageAdapter,
@@ -19,6 +19,6 @@ const sftpFileStorageAdapter = new SftpFileStorageAdapter({
     // Writable root folder within the SFTP user's chroot
     location: "/uploads",
     delimiter: "/",
-    codec: new Base64Codec(),
+    codec: new Base64CodecAdapter(),
     pathType: PATH_TYPE.POSIX,
 });

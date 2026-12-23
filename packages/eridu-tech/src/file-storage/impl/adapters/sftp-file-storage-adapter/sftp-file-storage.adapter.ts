@@ -9,7 +9,7 @@ import { pipeline } from "node:stream/promises";
 
 import { etag } from "etag";
 
-import { Base64UrlCodec } from "@/codec/impl/adapters/base-64-url-codec/_module-exports.js";
+import { Base64UrlCodecAdapter } from "@/codec/impl/adapters/base-64-url-codec-adapter/_module-exports.js";
 import { FsKeyPathMapper } from "@/file-storage/impl/adapters/_shared/_module.js";
 import { UnexpectedError } from "@/utilities/impl/core/_module-exports.js";
 
@@ -88,7 +88,7 @@ export type SftpFileStorageAdapterSettings = {
      *
      * @default
      * ```ts
-     * new Base64UrlCodec()
+     * new Base64UrlCodecAdapter()
      * ```
      */
     codec?: ICodec<string, string>;
@@ -147,7 +147,7 @@ export class SftpFileStorageAdapter implements IFileStorageAdapter {
     constructor(settings: SftpFileStorageAdapterSettings) {
         const {
             pool,
-            codec = new Base64UrlCodec(),
+            codec = new Base64UrlCodecAdapter(),
             delimiter = "/",
             location = "/",
             pathType = PATH_TYPE.POSIX,

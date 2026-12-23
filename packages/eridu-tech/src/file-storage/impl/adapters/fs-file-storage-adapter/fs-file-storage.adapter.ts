@@ -10,7 +10,7 @@ import { fileURLToPath } from "node:url";
 
 import { etag } from "etag";
 
-import { Base64UrlCodec } from "@/codec/impl/adapters/base-64-url-codec/_module-exports.js";
+import { Base64UrlCodecAdapter } from "@/codec/impl/adapters/base-64-url-codec-adapter/_module-exports.js";
 import { FsKeyPathMapper } from "@/file-storage/impl/adapters/_shared/_module.js";
 
 import type { ICodec } from "@/codec/contracts/_module-exports.js";
@@ -62,7 +62,7 @@ export type FsFileStorageAdapterSettings = {
      *
      * @default
      * ```ts
-     * new Base64UrlCodec()
+     * new Base64UrlCodecAdapter()
      * ```
      */
     codec?: ICodec<string, string>;
@@ -110,7 +110,7 @@ export class FsFileStorageAdapter
         const {
             location = fileURLToPath(new URL("./uploads", import.meta.url)),
             delimiter = "/",
-            codec = new Base64UrlCodec(),
+            codec = new Base64UrlCodecAdapter(),
         } = settings;
         this.#location = location;
         this.#keyPathMapper = new FsKeyPathMapper(delimiter, codec);

@@ -7,7 +7,7 @@ import { pipeline } from "node:stream/promises";
 
 import { etag } from "etag";
 
-import { Base64UrlCodec } from "@/codec/impl/adapters/base-64-url-codec/_module-exports.js";
+import { Base64UrlCodecAdapter } from "@/codec/impl/adapters/base-64-url-codec-adapter/_module-exports.js";
 import { FsKeyPathMapper } from "@/file-storage/impl/adapters/_shared/_module.js";
 import { UnexpectedError } from "@/utilities/impl/core/_module-exports.js";
 
@@ -56,7 +56,7 @@ export type WebdavFileStorageAdapterSettings = {
      *
      * @default
      * ```ts
-     * new Base64UrlCodec()
+     * new Base64UrlCodecAdapter()
      * ```
      */
     codec?: ICodec<string, string>;
@@ -71,7 +71,7 @@ export class WebdavFileStorageAdapter implements IFileStorageAdapter {
     readonly #keyPathMapper: FsKeyPathMapper;
 
     constructor(settings: WebdavFileStorageAdapterSettings) {
-        const { client, codec = new Base64UrlCodec(), delimiter = "/" } = settings;
+        const { client, codec = new Base64UrlCodecAdapter(), delimiter = "/" } = settings;
         this.#client = client;
         this.#keyPathMapper = new FsKeyPathMapper(delimiter, codec);
     }
