@@ -8,7 +8,7 @@ import {
 import type { IInvocableObject, InvocableFn } from "@/utilities/impl/core/functions/_module.js";
 import type { Promisable } from "@/utilities/contracts/_module-exports.js";
 
-describe("file: lazy.ts", { tags: ["Utilities"] }, () => {
+describe("file: lazy.ts", { tags: ["Impl", "Utilities"] }, () => {
     describe("function: isLazy", () => {
         test("Should return true when given a InvocableFn", () => {
             const invocable: InvocableFn<[], string> = () => "";

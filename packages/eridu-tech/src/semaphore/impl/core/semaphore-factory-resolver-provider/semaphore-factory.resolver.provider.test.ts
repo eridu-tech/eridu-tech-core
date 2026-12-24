@@ -7,7 +7,7 @@ import { semaphoreFactoryResolverProvider } from "@/semaphore/impl/core/semaphor
 
 describe(
     "function: semaphoreFactoryResolverProvider",
-    { tags: ["Memory", "Core", "Semaphore"] },
+    { tags: ["Memory", "Core", "Impl", "Semaphore"] },
     () => {
         let container: Container;
 

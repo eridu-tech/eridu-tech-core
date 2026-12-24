@@ -7,7 +7,7 @@ import { Container } from "@/di/impl/core/_module-exports.js";
 
 describe(
     "function: circuitBreakerFactoryResolverProvider",
-    { tags: ["Memory", "Core", "CircuitBreaker"] },
+    { tags: ["Memory", "Core", "Impl", "CircuitBreaker"] },
     () => {
         let container: Container;
 

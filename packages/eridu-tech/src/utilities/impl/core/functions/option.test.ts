@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vite-plus/test";
 import { OPTION, optionNone, optionSome } from "@/utilities/impl/core/functions/option.js";
 
-describe("file: option.ts", { tags: ["Utilities"] }, () => {
+describe("file: option.ts", { tags: ["Impl", "Utilities"] }, () => {
     describe("constant: OPTION", () => {
         test("Should expose the some type", () => {
             expect(OPTION.SOME).toBe("some");

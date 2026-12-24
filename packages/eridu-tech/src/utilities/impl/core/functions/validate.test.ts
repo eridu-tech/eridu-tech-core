@@ -31,7 +31,7 @@ function createAsyncSchema<TValue>(
     };
 }
 
-describe("class: ValidationError", { tags: ["Utilities"] }, () => {
+describe("class: ValidationError", { tags: ["Impl", "Utilities"] }, () => {
     test("Should expose the issues", () => {
         const issues: ReadonlyArray<StandardSchemaV1.Issue> = [{ message: "invalid" }];
 

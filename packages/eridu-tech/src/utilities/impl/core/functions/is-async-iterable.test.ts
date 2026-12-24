@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vite-plus/test";
 import { isAsyncIterable } from "@/utilities/impl/core/functions/is-async-iterable.js";
 
-describe("function: isAsyncIterable", { tags: ["Utilities"] }, () => {
+describe("function: isAsyncIterable", { tags: ["Impl", "Utilities"] }, () => {
     test("Should return true when AsyncIterable", () => {
         const asyncIterable: AsyncIterable<unknown> = {
             async *[Symbol.asyncIterator](): AsyncIterator<unknown> {

@@ -4,7 +4,7 @@ import { Container } from "@/di/impl/core/_module-exports.js";
 import { NoOpSerde } from "@/serde/impl/adapters/no-op-serde/no-op-serde.js";
 import { noOpSerdeProvider } from "@/serde/impl/adapters/no-op-serde/no-op-serde.provider.js";
 
-describe("function: noOpSerdeProvider", { tags: ["Serde"] }, () => {
+describe("function: noOpSerdeProvider", { tags: ["Impl", "Serde"] }, () => {
     let container: Container;
 
     beforeEach(() => {

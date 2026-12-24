@@ -3,7 +3,7 @@ import { diToken, optionalDiToken, ValidationDiError } from "@/di/contracts/_mod
 import { EagerContainerAdapter } from "@/di/impl/adapters/eager-container-adapter/eager-container.adapter.js";
 import { containerAdapterTestSuite } from "@/di/impl/test-utilities/_module-exports.js";
 
-describe("class: EagerContainerAdapter", { tags: ["Memory", "Adapters", "Di"] }, () => {
+describe("class: EagerContainerAdapter", { tags: ["Memory", "Adapters", "Impl", "Di"] }, () => {
     let adapter: EagerContainerAdapter;
 
     beforeEach(() => {

@@ -8,7 +8,7 @@ import type { StartedRedisContainer } from "@testcontainers/redis";
 
 const timeout = TimeSpan.fromMinutes(3);
 
-describe("function: removeRedisKeysByPrefix", { tags: ["Redis", "Utilities"] }, () => {
+describe("function: removeRedisKeysByPrefix", { tags: ["Redis", "Impl", "Utilities"] }, () => {
     describe("standalone Redis", () => {
         let client: Redis;
         let startedContainer: StartedRedisContainer;

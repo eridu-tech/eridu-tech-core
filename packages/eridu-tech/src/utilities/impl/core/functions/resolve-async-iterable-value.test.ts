@@ -9,7 +9,7 @@ async function toArray<TItem>(iterable: AsyncIterable<TItem>): Promise<Array<TIt
     return items;
 }
 
-describe("function: resolveAsyncIterableValue", { tags: ["Utilities"] }, () => {
+describe("function: resolveAsyncIterableValue", { tags: ["Impl", "Utilities"] }, () => {
     test("Should return an async iterable as is", () => {
         const values: AsyncIterable<number> = {
             async *[Symbol.asyncIterator](): AsyncIterator<number> {

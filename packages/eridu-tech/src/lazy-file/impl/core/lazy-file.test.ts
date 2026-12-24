@@ -8,7 +8,7 @@ import {
 } from "@/test-utilities/impl/core/functions/_module.js";
 import type { LazyFileContent } from "@/lazy-file/impl/core/types.js";
 
-describe("class: LazyFile", { tags: ["Memory", "Core", "LazyFile"] }, () => {
+describe("class: LazyFile", { tags: ["Memory", "Core", "Impl", "LazyFile"] }, () => {
     describe("instanceof", () => {
         test("Should be an instance of LazyFile", () => {
             const file = new LazyFile(["hello"], "hello.txt");

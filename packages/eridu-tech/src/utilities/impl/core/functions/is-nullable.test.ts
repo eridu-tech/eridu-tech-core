@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vite-plus/test";
 import { isNullable } from "@/utilities/impl/core/functions/is-nullable.js";
 
-describe("function: isNullable", { tags: ["Utilities"] }, () => {
+describe("function: isNullable", { tags: ["Impl", "Utilities"] }, () => {
     test("Should return true when null", () => {
         expect(isNullable(null)).toBe(true);
     });

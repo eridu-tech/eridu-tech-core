@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vite-plus/test";
 import { isPositiveNbr } from "@/utilities/impl/core/functions/is-positive-nbr.js";
 
-describe("function: isPositiveNbr", { tags: ["Utilities"] }, () => {
+describe("function: isPositiveNbr", { tags: ["Impl", "Utilities"] }, () => {
     test("Should not throw when the number is 1", () => {
         expect(() => {
             isPositiveNbr(1);

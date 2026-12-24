@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vite-plus/test";
 import { isArrayLike } from "@/utilities/impl/core/functions/is-array-like.js";
 
-describe("function: isArrayLike", { tags: ["Utilities"] }, () => {
+describe("function: isArrayLike", { tags: ["Impl", "Utilities"] }, () => {
     test("Should return true when ArrayLike", () => {
         const arrayLike: ArrayLike<unknown> = {
             0: "a",

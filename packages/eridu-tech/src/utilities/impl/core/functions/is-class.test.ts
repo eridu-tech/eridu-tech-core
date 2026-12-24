@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vite-plus/test";
 import { isClass } from "@/utilities/impl/core/functions/is-class.js";
 
-describe("function: isClass", { tags: ["Utilities"] }, () => {
+describe("function: isClass", { tags: ["Impl", "Utilities"] }, () => {
     test("Should return true when a class declaration", () => {
         class Example {
             readonly value = 1;

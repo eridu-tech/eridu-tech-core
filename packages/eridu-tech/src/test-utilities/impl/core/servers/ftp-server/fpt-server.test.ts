@@ -7,7 +7,7 @@ import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
 
 const timeout = TimeSpan.fromMinutes(3);
 
-describe("class: FtpServer", { tags: ["FTP", "TestUtilities"] }, () => {
+describe("class: FtpServer", { tags: ["FTP", "Impl", "TestUtilities"] }, () => {
     const server = new FtpServer();
     let client: Client;
     beforeAll(async () => {

@@ -11,7 +11,7 @@ import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
 
 const timeout = TimeSpan.fromMinutes(3);
 
-describe("class: S3Server", { tags: ["S3", "TestUtilities"] }, () => {
+describe("class: S3Server", { tags: ["S3", "Impl", "TestUtilities"] }, () => {
     const server = new S3Server();
     let client: S3Client;
     beforeAll(async () => {

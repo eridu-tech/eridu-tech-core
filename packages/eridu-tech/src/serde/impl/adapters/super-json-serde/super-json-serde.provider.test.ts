@@ -4,7 +4,7 @@ import { Container } from "@/di/impl/core/_module-exports.js";
 import { SuperJsonSerde } from "@/serde/impl/adapters/super-json-serde/super-json-serde.js";
 import { superJsonSerdeProvider } from "@/serde/impl/adapters/super-json-serde/super-json-serde.provider.js";
 
-describe("function: superJsonSerdeProvider", { tags: ["Serde"] }, () => {
+describe("function: superJsonSerdeProvider", { tags: ["Impl", "Serde"] }, () => {
     let container: Container;
 
     beforeEach(() => {

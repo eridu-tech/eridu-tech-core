@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vite-plus/test";
 import { withJitter } from "@/utilities/impl/core/functions/with-jitter.js";
 
-describe("function: withJitter", { tags: ["Utilities"] }, () => {
+describe("function: withJitter", { tags: ["Impl", "Utilities"] }, () => {
     test("Should return the value unchanged when jitter is null", () => {
         const result = withJitter({
             jitter: null,
