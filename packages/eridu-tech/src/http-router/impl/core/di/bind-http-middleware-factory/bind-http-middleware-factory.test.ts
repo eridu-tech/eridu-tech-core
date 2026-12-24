@@ -1,5 +1,4 @@
 import { beforeEach, describe, expect, test, vi } from "vite-plus/test";
-
 import { EagerContainerAdapter } from "@/di/impl/adapters/eager-container-adapter/_module-exports.js";
 import { Container } from "@/di/impl/core/_module-exports.js";
 import { AlsExecutionContextAdapter } from "@/execution-context/impl/adapters/als-execution-context-adapter/_module-exports.js";
@@ -11,7 +10,6 @@ import {
     defaultHttpRouterAdapter,
 } from "@/http-router/impl/core/http-router/http-router/_module.js";
 import { UnexpectedError } from "@/utilities/impl/core/_module-exports.js";
-
 import type {
     HttpMiddleware,
     HttpMiddlewareArgs,

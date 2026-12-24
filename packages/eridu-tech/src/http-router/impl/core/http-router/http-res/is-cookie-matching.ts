@@ -1,8 +1,4 @@
 /**
- * @module HttpRouter
- */
-
-/**
  * Whether the given `Set-Cookie` header value belongs to the cookie with the
  * given name.
  *

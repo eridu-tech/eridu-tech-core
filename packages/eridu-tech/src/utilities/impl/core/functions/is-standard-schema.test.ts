@@ -1,8 +1,6 @@
 import { describe, expect, test } from "vite-plus/test";
 import { z } from "zod";
-
 import { isStandardSchema } from "@/utilities/impl/core/functions/is-standard-schema.js";
-
 import type { StandardSchemaV1 } from "@standard-schema/spec";
 
 describe("function: isStandardSchema", { tags: ["Utilities"] }, () => {

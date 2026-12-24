@@ -1,7 +1,3 @@
-/**
- * @module Log
- */
-
 import { Log } from "@/log/impl/core/log/_module.js";
 import { ComposedLog } from "@/log/impl/core/log-resolver/composed-log.js";
 import {
@@ -9,7 +5,6 @@ import {
     resolveOneOrMore,
     UnregisteredAdapterError,
 } from "@/utilities/impl/core/_module-exports.js";
-
 import type {
     FailureLogExtraInfo,
     ILog,
@@ -26,9 +21,6 @@ import type { Lazy, OneOrMore } from "@/utilities/impl/core/_module-exports.js";
  * Named registry of log adapters. Each key is an adapter alias and the
  * corresponding value is one adapter or an iterable of adapters that are
  * merged for that alias.
- *
- * IMPORT_PATH: `"eridu-tech/log"`
- * @group Derivables
  */
 export type LogAdapters<TAdapters extends string = string> = Partial<
     Record<TAdapters, ILogAdapter>
@@ -37,9 +29,6 @@ export type LogAdapters<TAdapters extends string = string> = Partial<
 /**
  * Configuration for `LogResolver`.
  * Registers named log adapters and designates a default.
- *
- * IMPORT_PATH: `"eridu-tech/log"`
- * @group Derivables
  */
 export type LogResolverSettings<TAdapters extends string = string> = LogSettingsBase & {
     /**
@@ -62,9 +51,6 @@ export type LogResolverSettings<TAdapters extends string = string> = LogSettings
 /**
  * Creates a log for each registered adapter alias.
  * Call `init()` before selecting a log.
- *
- * IMPORT_PATH: `"eridu-tech/log"`
- * @group Derivables
  */
 export class LogResolver<TAdapters extends string = string>
     implements ILogResolver<TAdapters>, IInitizable

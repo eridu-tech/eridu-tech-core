@@ -1,10 +1,5 @@
-/**
- * @module HttpRouter
- */
-
 import { toFileStringValidator } from "@/http-router/impl/core/http-router/http-req/to-file-string-validator.js";
 import { callInvocable } from "@/utilities/impl/core/_module-exports.js";
-
 import type { DynamicFileDef, StaticFileDef } from "@/http-router/contracts/_module-exports.js";
 
 /**

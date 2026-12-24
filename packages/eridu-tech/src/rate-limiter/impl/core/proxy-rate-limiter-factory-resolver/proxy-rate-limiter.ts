@@ -1,13 +1,8 @@
-/**
- * @module RateLimiter
- */
-
 import { RATE_LIMITER_CLASS_TAG } from "@/rate-limiter/impl/core/rate-limiter-factory/rate-limiter.js";
 import {
     isInternalSerdeIdentifiable,
     UnexpectedError,
 } from "@/utilities/impl/core/_module-exports.js";
-
 import type {
     IRateLimiter,
     RateLimiterFactoryCreateSettings,

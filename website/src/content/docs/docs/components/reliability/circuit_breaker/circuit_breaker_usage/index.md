@@ -25,7 +25,7 @@ To begin using the `CircuitBreakerFactory` class, you'll need to create and conf
 
 > [!NOTE]
 >
-> Here is a complete list of settings for the [`CircuitBreakerFactory`](https://eridu-tech.github.io/eridu-tech-core/types/CircuitBreaker.CircuitBreakerFactorySettingsBase.html) class.
+> Here is a complete list of settings for the [`CircuitBreakerFactory`](/api/circuit-breaker/type-aliases/circuitbreakerfactorysettingsbase/) class.
 
 ## CircuitBreaker basics
 
@@ -122,7 +122,7 @@ You can manually hold circuit-breaker in open state until reseted.
 
 ### Checking circuit-breaker state
 
-You can get the circuit-breaker state by using the `getState` method, it returns [`CircuitBreakerState`](https://eridu-tech.github.io/eridu-tech-core/types/CircuitBreaker.CircuitBreakerState.html).
+You can get the circuit-breaker state by using the `getState` method, it returns [`CircuitBreakerState`](/api/circuit-breaker/contracts/type-aliases/circuitbreakerstate/).
 
 ```ts file=./samples/circuit-breaker-get-state.ts
 
@@ -166,4 +166,4 @@ As long you pass the same `Serde` instances with all other components you dont n
 
 ## Further information
 
-For further information refer to [`eridu-tech/circuit-breaker`](https://eridu-tech.github.io/eridu-tech-core/modules/CircuitBreaker.html) API docs.
+For further information refer to [`eridu-tech/circuit-breaker`](/api/circuit-breaker/) API docs.

@@ -1,13 +1,6 @@
-/**
- * @module Lock
- */
-
 import escapeStringRegexp from "escape-string-regexp";
-
 import { resolveTransactionAware } from "@/transaction-context/impl/core/_module-exports.js";
-
 import type { ClientSession, Collection, CollectionOptions, Db, ObjectId } from "mongodb";
-
 import type { ILockAdapter, ILockAdapterState } from "@/lock/contracts/_module-exports.js";
 import type {
     ITransactionConnection,
@@ -21,9 +14,6 @@ import type {
 /**
  * Configuration for `MongodbLockAdapter`.
  * Requires a MongoDB `Db` instance.
- *
- * IMPORT_PATH: `"eridu-tech/lock/mongodb-lock-adapter"`
- * @group Adapters
  */
 export type MongodbLockAdapterSettings = {
     /**
@@ -44,8 +34,8 @@ export type MongodbLockAdapterSettings = {
 };
 
 /**
- * IMPORT_PATH: `"eridu-tech/lock/mongodb-lock-adapter"`
- * @group Adapters
+ *
+ *
  */
 export type MongodbLockEntryDocument = {
     _id: ObjectId;
@@ -58,9 +48,6 @@ export type MongodbLockEntryDocument = {
  * To utilize the `MongodbLockAdapter`, you must install the [`"mongodb"`](https://www.npmjs.com/package/mongodb) package.
  *
  * Note in order to use `MongodbLockAdapter` correctly, ensure you use a single, consistent database across all server instances.
- *
- * IMPORT_PATH: `"eridu-tech/lock/mongodb-lock-adapter"`
- * @group Adapters
  */
 export class MongodbLockAdapter implements ILockAdapter, IAsyncDeinitizable, IAsyncInitizable {
     readonly #trxCtx: Pick<ITransactionConnection<Db, ClientSession>, "client" | "transaction">;

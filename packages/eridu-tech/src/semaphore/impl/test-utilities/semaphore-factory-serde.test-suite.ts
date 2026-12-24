@@ -1,13 +1,8 @@
-/**
- * @module Semaphore
- */
 import { SEMAPHORE_STATE } from "@/semaphore/contracts/_module-exports.js";
 import { createIsTimeSpanEqualityTester } from "@/test-utilities/impl/core/functions/_module.js";
 import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
 import { delay } from "@/utilities/impl/core/_module-exports.js";
-
 import type { TestAPI, SuiteAPI, ExpectStatic, beforeEach } from "vite-plus/test";
-
 import type {
     ISemaphore,
     ISemaphoreAcquiredState,
@@ -21,8 +16,8 @@ import type { ITimeSpan } from "@/time-span/contracts/_module-exports.js";
 import type { Promisable } from "@/utilities/contracts/_module-exports.js";
 
 /**
- * IMPORT_PATH: `"eridu-tech/semaphore/test-utilities"`
- * @group Utilities
+ *
+ *
  */
 export type SemaphoreFactorySerdeTestSuiteSettings = {
     expect: ExpectStatic;
@@ -57,9 +52,6 @@ export type SemaphoreFactorySerdeTestSuiteSettings = {
 
 /**
  * The `semaphoreFactorySerdeTestSuite` function simplifies the process of testing the serde behavior of your custom implementation of {@link ISemaphoreFactory | `ISemaphoreFactory`} with `vitest`.
- *
- * IMPORT_PATH: `"eridu-tech/semaphore/test-utilities"`
- * @group Utilities
  */
 export function semaphoreFactorySerdeTestSuite(
     settings: SemaphoreFactorySerdeTestSuiteSettings,

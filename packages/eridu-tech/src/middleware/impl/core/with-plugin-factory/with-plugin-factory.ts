@@ -1,7 +1,3 @@
-/**
- * @module Middleware
- */
-
 import { enhance } from "@/middleware/impl/core/enhance-factory/_module.js";
 import {
     callInvocable,
@@ -9,7 +5,6 @@ import {
     getConstructorName,
     resolveOneOrMore,
 } from "@/utilities/impl/core/_module-exports.js";
-
 import type { Plugin, WithPlugin, Enhance } from "@/middleware/contracts/_module-exports.js";
 import type { InvocableFn, OneOrMore } from "@/utilities/impl/core/_module-exports.js";
 
@@ -65,6 +60,6 @@ export function withPluginFactory(enhance_: Enhance): WithPlugin {
  * in reverse order so the first listed plugin wraps outermost.
  *
  * IMPORT_PATH: `eridu-tech/middleware`
- * @group Implementations
+ *
  */
 export const withPlugin = withPluginFactory(enhance);

@@ -1,5 +1,4 @@
 import { beforeEach, describe, expect, test, vi } from "vite-plus/test";
-
 import {
     UnableToCopyFileError,
     UnableToExistsFileError,
@@ -20,7 +19,6 @@ import { handleUnexpectedFileStorageAdapterError } from "@/file-storage/impl/cor
 import { enhanceFactory } from "@/middleware/impl/core/enhance-factory/_module.js";
 import { useFactory } from "@/middleware/impl/core/use-factory/_module.js";
 import { withPluginFactory } from "@/middleware/impl/core/with-plugin-factory/_module.js";
-
 import type { ISignedFileStorageAdapter } from "@/file-storage/contracts/_module-exports.js";
 
 type FileStorageAdapterMethod = keyof ISignedFileStorageAdapter;

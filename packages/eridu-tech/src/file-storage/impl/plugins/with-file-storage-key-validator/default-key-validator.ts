@@ -1,7 +1,3 @@
-/**
- * @module FileStorage
- */
-
 import type { Invocable } from "@/utilities/impl/core/_module-exports.js";
 
 /**
@@ -9,9 +5,6 @@ import type { Invocable } from "@/utilities/impl/core/_module-exports.js";
  *
  * It receives a file key and returns an error message describing why the key
  * is invalid, or `null` when the key is valid.
- *
- * IMPORT_PATH: `"eridu-tech/file-storage/plugins"`
- * @group Plugins
  */
 export type FileKeyValidator = Invocable<[key: string], string | null>;
 
@@ -23,9 +16,6 @@ export type FileKeyValidator = Invocable<[key: string], string | null>;
  *
  * @param key - The file key to validate.
  * @returns An error message describing why the key is invalid, or `null` when the key is valid.
- *
- * IMPORT_PATH: `"eridu-tech/file-storage/plugins"`
- * @group Plugins
  */
 export function defaultKeyValidator(key: string): string | null {
     const hasFileTraversel = key.split(/[\\/]/u).some((segment) => segment === "..");

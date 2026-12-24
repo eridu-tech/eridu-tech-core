@@ -161,37 +161,89 @@ For the remaining of the documentation, we'll discuss each method available on t
 
 ### Instance methods
 
-| Method                          | Method                         | Method                          |
-| ------------------------------- | ------------------------------ | ------------------------------- |
-| [after](#after)                 | [insertAfter](#insert_after)   | [set](#set)                     |
-| [afterOr](#after_or)            | [insertBefore](#insert_before) | [shuffle](#shuffle)             |
-| [afterOrFail](#after_or_fail)   | [isEmpty](#is_empty)           | [size](#size)                   |
-| [append](#append)               | [isNotEmpty](#is_not_empty)    | [skip](#skip)                   |
-| [average](#average)             | [join](#join)                  | [skipUntil](#skip_until)        |
-| [before](#before)               | [keys](#keys)                  | [skipWhile](#skip_while)        |
-| [beforeOr](#before_or)          | [last](#last)                  | [slice](#slice)                 |
-| [beforeOrFail](#before_or_fail) | [lastOr](#last_or)             | [sliding](#sliding)             |
-| [change](#change)               | [lastOrFail](#last_or_fail)    | [sole](#sole)                   |
-| [chunk](#chunk)                 | [map](#map)                    | [some](#some)                   |
-| [chunkWhile](#chunk_while)      | [max](#max)                    | [sort](#sort)                   |
-| [collapse](#collapse)           | [median](#median)              | [split](#split)                 |
-| [count](#count)                 | [min](#min)                    | [sum](#sum)                     |
-| [countBy](#count_by)            | [nth](#nth)                    | [take](#take)                   |
-| [crossJoin](#cross_join)        | [padEnd](#pad_end)             | [takeUntil](#take_until)        |
-| [difference](#difference)       | [padStart](#pad_start)         | [takeWhile](#take_while)        |
-| [entries](#entries)             | [page](#page)                  | [tap](#tap)                     |
-| [every](#every)                 | [partition](#partition)        | [toArray](#to_array)            |
-| [filter](#filter)               | [percentage](#percentage)      | [toIterator](#to_iterator)      |
-| [filter](#validate)             | [pipe](#pipe)                  | [toMap](#to_map)                |
-| [first](#first)                 | [prepend](#prepend)            | [toRecord](#to_record)          |
-| [firstOr](#first_or)            | [reduce](#reduce)              | [unique](#unique)               |
-| [firstOrFail](#first_or_fail)   | [reject](#reject)              |                                 |
-| [flatMap](#flat_map)            | [repeat](#repeat)              | [when](#when)                   |
-| [forEach](#for_each)            | [reverse](#reverse)            | [whenEmpty](#when_empty)        |
-| [get](#get)                     | [searchFirst](#search_first)   | [whenNot](#when_not)            |
-| [getOr](#get_or)                | [searchLast](#search_last)     | [whenNotEmpty](#when_not_empty) |
-| [getOrFail](#get_or_fail)       |                                | [zip](#zip)                     |
-| [groupBy](#group_by)            |                                |                                 |
+- [after](#after)
+- [afterOr](#after_or)
+- [afterOrFail](#after_or_fail)
+- [append](#append)
+- [average](#average)
+- [before](#before)
+- [beforeOr](#before_or)
+- [beforeOrFail](#before_or_fail)
+- [change](#change)
+- [chunk](#chunk)
+- [chunkWhile](#chunk_while)
+- [collapse](#collapse)
+- [count](#count)
+- [countBy](#count_by)
+- [crossJoin](#cross_join)
+- [difference](#difference)
+- [entries](#entries)
+- [every](#every)
+- [filter](#filter)
+- [first](#first)
+- [firstOr](#first_or)
+- [firstOrFail](#first_or_fail)
+- [flatMap](#flat_map)
+- [forEach](#for_each)
+- [get](#get)
+- [getOr](#get_or)
+- [getOrFail](#get_or_fail)
+- [groupBy](#group_by)
+- [insertAfter](#insert_after)
+- [insertBefore](#insert_before)
+- [isEmpty](#is_empty)
+- [isNotEmpty](#is_not_empty)
+- [join](#join)
+- [keys](#keys)
+- [last](#last)
+- [lastOr](#last_or)
+- [lastOrFail](#last_or_fail)
+- [map](#map)
+- [max](#max)
+- [median](#median)
+- [min](#min)
+- [nth](#nth)
+- [padEnd](#pad_end)
+- [padStart](#pad_start)
+- [page](#page)
+- [partition](#partition)
+- [percentage](#percentage)
+- [pipe](#pipe)
+- [prepend](#prepend)
+- [reduce](#reduce)
+- [reject](#reject)
+- [repeat](#repeat)
+- [reverse](#reverse)
+- [searchFirst](#search_first)
+- [searchLast](#search_last)
+- [set](#set)
+- [shuffle](#shuffle)
+- [size](#size)
+- [skip](#skip)
+- [skipUntil](#skip_until)
+- [skipWhile](#skip_while)
+- [slice](#slice)
+- [sliding](#sliding)
+- [sole](#sole)
+- [some](#some)
+- [sort](#sort)
+- [split](#split)
+- [sum](#sum)
+- [take](#take)
+- [takeUntil](#take_until)
+- [takeWhile](#take_while)
+- [tap](#tap)
+- [toArray](#to_array)
+- [toIterator](#to_iterator)
+- [toMap](#to_map)
+- [toRecord](#to_record)
+- [unique](#unique)
+- [validate](#validate)
+- [when](#when)
+- [whenEmpty](#when_empty)
+- [whenNot](#when_not)
+- [whenNotEmpty](#when_not_empty)
+- [zip](#zip)
 
 ### Static methods
 
@@ -951,4 +1003,4 @@ The returned collection has size of the shortest collection. The `zip` method is
 
 ## Further information
 
-For further information refer to [`eridu-tech/collection`](https://eridu-tech.github.io/eridu-tech-core/modules/Collection.html) API docs.
+For further information refer to [`eridu-tech/collection`](/api/collection/) API docs.

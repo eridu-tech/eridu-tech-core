@@ -1,11 +1,5 @@
-/**
- * @module RateLimiter
- */
-
 import { BACKOFFS } from "@/backoff-policies/impl/core/_module-exports.js";
-
 import type { Document } from "mongodb";
-
 import type { SerializedBackoffSettingsEnum } from "@/backoff-policies/impl/core/_module-exports.js";
 
 /**

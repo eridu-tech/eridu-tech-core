@@ -1,9 +1,4 @@
-/**
- * @module FileStorage
- */
-
 import { lookup } from "mime-types";
-
 import type { IFileStorageAdapter } from "@/file-storage/contracts/_module-exports.js";
 import type { PluginFn } from "@/middleware/contracts/_module-exports.js";
 
@@ -20,9 +15,6 @@ import type { PluginFn } from "@/middleware/contracts/_module-exports.js";
  * through.
  *
  * @returns A middleware plugin that wraps a file-storage adapter.
- *
- * IMPORT_PATH: `"eridu-tech/file-storage/plugins"`
- * @group Plugins
  */
 export function withFileStorageInferContentTypeOnRead(): PluginFn<IFileStorageAdapter> {
     function inferContentType(key: string): string {

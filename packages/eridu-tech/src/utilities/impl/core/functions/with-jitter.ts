@@ -1,8 +1,4 @@
 /**
- * @module Utilities
- */
-
-/**
  * @internal
  */
 export type WithJitterArgs = {

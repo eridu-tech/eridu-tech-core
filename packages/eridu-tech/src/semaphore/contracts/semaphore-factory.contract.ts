@@ -1,15 +1,8 @@
-/**
- * @module Semaphore
- */
-
 import type { ISemaphore } from "@/semaphore/contracts/semaphore.contract.js";
 import type { ITimeSpan } from "@/time-span/contracts/_module-exports.js";
 
 /**
  * Configuration settings for creating a semaphore instance through the factory.
- *
- * IMPORT_PATH: `"eridu-tech/semaphore/contracts"`
- * @group Contracts
  */
 export type SemaphoreFactoryCreateSettings = {
     /**
@@ -37,9 +30,6 @@ export type SemaphoreFactoryCreateSettings = {
 /**
  * The `ISemaphoreFactory` contract defines a way for managing semaphores independent of the underlying technology.
  * It comes with more convenient methods compared to `ISemaphoreAdapter`.
- *
- * IMPORT_PATH: `"eridu-tech/semaphore/contracts"`
- * @group Contracts
  */
 export type ISemaphoreFactory = {
     /**

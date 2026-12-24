@@ -1,7 +1,3 @@
-/**
- * @module Secret
- */
-
 import type { ISecret } from "@/secret/contracts/_module-exports.js";
 
 /**
@@ -13,9 +9,6 @@ import type { ISecret } from "@/secret/contracts/_module-exports.js";
  * @template TValue - Type of the wrapped value.
  * @param value - The sensitive value to hide.
  * @returns A secret wrapping `value`.
- *
- * IMPORT_PATH: `"eridu-tech/secret"`
- * @group Implementations
  */
 export function secret<TValue>(value: TValue): ISecret<TValue> {
     return {

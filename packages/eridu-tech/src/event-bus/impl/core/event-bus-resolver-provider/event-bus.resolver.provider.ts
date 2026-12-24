@@ -1,9 +1,4 @@
-/**
- * @module EventBus
- */
-
 import { EventBusResolver } from "@/event-bus/impl/core/event-bus-resolver/_module.js";
-
 import type { DiToken, EnhancerSetting, ProviderFactory } from "@/di/contracts/_module-exports.js";
 import type { IEventBusAdapter } from "@/event-bus/contracts/_module-exports.js";
 import type { EventBusResolverSettings } from "@/event-bus/impl/core/event-bus-resolver/_module.js";
@@ -12,9 +7,6 @@ import type { EventBusResolverSettings } from "@/event-bus/impl/core/event-bus-r
  * Named registry of event-bus adapter tokens.
  *
  * @typeParam TAdapters - The adapter aliases.
- *
- * IMPORT_PATH: `"eridu-tech/event-bus"`
- * @group Derivables
  */
 export type EventBusAdapterTokens<TAdapters extends string = string> = Partial<
     Record<TAdapters, DiToken<IEventBusAdapter>>
@@ -27,9 +19,6 @@ export type EventBusAdapterTokens<TAdapters extends string = string> = Partial<
  *
  * @typeParam TAdapters - The adapter aliases.
  * @typeParam TEventMap - Event map used by the event bus.
- *
- * IMPORT_PATH: `"eridu-tech/event-bus"`
- * @group Derivables
  */
 export type EventBusResolverProviderSettings<TAdapters extends string = string> = EnhancerSetting<
     EventBusResolver<TAdapters>
@@ -46,9 +35,6 @@ export type EventBusResolverProviderSettings<TAdapters extends string = string> 
  *
  * @typeParam TAdapters - The adapter aliases.
  * @typeParam TEventMap - Event map used by the event bus.
- *
- * IMPORT_PATH: `"eridu-tech/event-bus"`
- * @group Derivables
  */
 export type EventBusResolverExports<TAdapters extends string = string> = {
     eventBusResolver: EventBusResolver<TAdapters>;
@@ -64,9 +50,6 @@ export type EventBusResolverExports<TAdapters extends string = string> = {
  * @typeParam TEventMap - Event map used by the event bus.
  * @param settings - The provider settings.
  * @returns A provider factory exposing the `eventBusResolver` token.
- *
- * IMPORT_PATH: `"eridu-tech/event-bus"`
- * @group Derivables
  */
 export function eventBusResolverProvider<TAdapters extends string = string>(
     settings: EventBusResolverProviderSettings<TAdapters>,

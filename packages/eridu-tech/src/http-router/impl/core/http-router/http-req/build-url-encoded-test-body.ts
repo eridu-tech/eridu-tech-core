@@ -1,7 +1,3 @@
-/**
- * @module HttpRouter
- */
-
 import type { TestReqUrlEncodedBody } from "@/http-router/impl/core/http-router/http-req/build-test-body.js";
 
 /**

@@ -1,8 +1,6 @@
 import { EventEmitter } from "eventemitter3";
-
 import { beforeEach, describe, expect, test, vi } from "vite-plus/test";
 import { z } from "zod";
-
 import { LateRegistrationDiError } from "@/di/contracts/_module-exports.js";
 import { EagerContainerAdapter } from "@/di/impl/adapters/eager-container-adapter/_module-exports.js";
 import { Container } from "@/di/impl/core/_module-exports.js";
@@ -11,9 +9,7 @@ import { MemoryEventBusAdapter } from "@/event-bus/impl/adapters/memory-event-bu
 import { EventBusResolver } from "@/event-bus/impl/core/event-bus-resolver/event-bus.resolver.js";
 import { ProxyEventBusResolver } from "@/event-bus/impl/core/proxy-event-bus-resolver/proxy-event-bus.resolver.js";
 import { ValidationError } from "@/utilities/impl/core/_module-exports.js";
-
 import type { Mock } from "vite-plus/test";
-
 import type { DiToken } from "@/di/contracts/_module-exports.js";
 import type { EventListenerFn, IEventBusAdapter } from "@/event-bus/contracts/_module-exports.js";
 

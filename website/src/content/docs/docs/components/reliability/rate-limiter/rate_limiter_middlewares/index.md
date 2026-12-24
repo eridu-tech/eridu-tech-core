@@ -37,16 +37,7 @@ Calling `withRateLimiter()` directly uses the resolver's default adapter (`memor
 
 > [!NOTE]
 >
-> Here is a complete list of settings for the [`withRateLimiter`](https://eridu-tech.github.io/eridu-tech-core/types/RateLimiter.WithRateLimiterSettings.html) function.
-
-### Settings
-
-| Option        | Type                             | Description                                                                                                                          |
-| ------------- | -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| `key`         | `Invocable<TParameters, string>` | A function that produces the rate-limiter key from the wrapped function's arguments. Each unique key gets its own rate-limit counter |
-| `limit`       | `number`                         | Maximum number of invocations allowed within the configured window                                                                   |
-| `onlyError`   | `boolean`                        | When `true`, only failed (errored) invocations count toward the rate limit. Defaults to `false`                                      |
-| `errorPolicy` | `ErrorPolicy`                    | Determines which errors count toward the rate limit. Defaults to treating all errors as failures                                     |
+> Here is a complete list of settings for the [`withRateLimiter`](/api/rate-limiter/middlewares/type-aliases/withratelimitersettings/) function.
 
 ## withHttpRateLimiterError middleware {#with_http_rate_limiter_error_middleware}
 
@@ -60,20 +51,16 @@ The `withHttpRateLimiterError` middleware converts every rate-limiter error thro
 
 ### Status codes
 
-| Errors                                                                                                     | Status |
-| ---------------------------------------------------------------------------------------------------------- | ------ |
-| `BlockedRateLimiterError`                                                                                  | `429`  |
-| `UnableToGetStateRateLimiterError`, `UnableToUpdateStateRateLimiterError`, `UnableToResetRateLimiterError` | `503`  |
+- `429` — `BlockedRateLimiterError`
+- `503` — `UnableToGetStateRateLimiterError`, `UnableToUpdateStateRateLimiterError`, `UnableToResetRateLimiterError`
 
 A `429` response means the rate limiter is blocking requests until the quota resets. The response carries the standard rate-limit headers:
 
-| Header        | Meaning                                  |
-| ------------- | ---------------------------------------- |
-| `RateLimit`   | The request quota for the current policy |
-| `Retry-After` | How many seconds to wait before retrying |
+- `RateLimit` — the request quota for the current policy
+- `Retry-After` — how many seconds to wait before retrying
 
 A `503` response means the rate-limiter adapter failed, so the same request can be retried later.
 
 ## Further information
 
-For further information refer to [`eridu-tech/rate-limiter`](https://eridu-tech.github.io/eridu-tech-core/modules/RateLimiter.html) API docs.
+For further information refer to [`eridu-tech/rate-limiter`](/api/rate-limiter/) API docs.

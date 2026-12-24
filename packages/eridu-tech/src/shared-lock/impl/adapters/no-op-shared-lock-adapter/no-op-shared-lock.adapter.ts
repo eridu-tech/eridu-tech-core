@@ -1,7 +1,3 @@
-/**
- * @module SharedLock
- */
-
 import type {
     ISharedLockAdapter,
     ISharedLockAdapterState,
@@ -12,9 +8,6 @@ import type {
 
 /**
  * The `NoOpSharedLockAdapter` will do nothing and is used for easily mocking {@link ISharedLockFactory | `ISharedLockFactory`} for testing.
- *
- * IMPORT_PATH: `"eridu-tech/shared-lock/no-op-shared-lock-adapter"`
- * @group Adapters
  */
 export class NoOpSharedLockAdapter implements ISharedLockAdapter {
     acquireWriter(_key: string, _lockId: string, _ttl: Date | null): Promise<boolean> {

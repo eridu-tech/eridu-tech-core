@@ -1,9 +1,4 @@
-/**
- * @module SharedLock
- */
-
 import { UnexpectedError } from "@/utilities/impl/core/_module-exports.js";
-
 import type {
     // oxlint-disable-next-line @typescript-eslint/no-unused-vars
     ISharedLockFactory,
@@ -16,8 +11,8 @@ import type {
 import type { IAsyncDeinitizable, IAsyncPrunable } from "@/utilities/contracts/_module-exports.js";
 
 /**
- * IMPORT_PATH: `"eridu-tech/shared-lock/memory-shared-lock-adapter"`
- * @group Adapters
+ *
+ *
  */
 export type MemorySharedWriterLockEntryData = {
     owner: string;
@@ -25,8 +20,8 @@ export type MemorySharedWriterLockEntryData = {
 };
 
 /**
- * IMPORT_PATH: `"eridu-tech/shared-lock/memory-shared-lock-adapter"`
- * @group Adapters
+ *
+ *
  */
 export type MemorySharedReaderSemaphoreEntryData = {
     limit: number;
@@ -34,8 +29,8 @@ export type MemorySharedReaderSemaphoreEntryData = {
 };
 
 /**
- * IMPORT_PATH: `"eridu-tech/shared-lock/memory-shared-lock-adapter"`
- * @group Adapters
+ *
+ *
  */
 export type MemorySharedLockData = {
     writerLock: MemorySharedWriterLockEntryData | null;
@@ -45,9 +40,6 @@ export type MemorySharedLockData = {
 /**
  * Note the `MemorySharedLockAdapter` is limited to single process usage and cannot be shared across multiple servers or different processes.
  * This adapter is meant for easily faking{@link ISharedLockFactory | `ISharedLockFactory`} for testing.
- *
- * IMPORT_PATH: `"eridu-tech/shared-lock/memory-shared-lock-adapter"`
- * @group Adapters
  */
 export class MemorySharedLockAdapter
     implements ISharedLockAdapter, IAsyncDeinitizable, IAsyncPrunable

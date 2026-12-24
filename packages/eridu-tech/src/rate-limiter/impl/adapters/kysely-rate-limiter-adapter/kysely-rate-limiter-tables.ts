@@ -1,14 +1,7 @@
-/**
- * @module RateLimiter
- */
-
 import type { RateLimiterStateEnum } from "@/rate-limiter/contracts/_module-exports.js";
 
 /**
  * Stored rate limiter row.
- *
- * IMPORT_PATH: `"eridu-tech/rate-limiter/kysely-rate-limiter-adapter"`
- * @group Adapters
  */
 export type KyselyRateLimiterEntryTable = {
     /**
@@ -31,8 +24,8 @@ export type KyselyRateLimiterEntryTable = {
 };
 
 /**
- * IMPORT_PATH: `"eridu-tech/rate-limiter/kysely-rate-limiter-adapter"`
- * @group Adapters
+ *
+ *
  */
 export type KyselyRateLimiterTables = {
     rateLimiter: KyselyRateLimiterEntryTable;

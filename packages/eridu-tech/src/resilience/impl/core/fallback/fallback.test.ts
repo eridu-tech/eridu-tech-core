@@ -1,5 +1,4 @@
 import { describe, expect, test, vi } from "vite-plus/test";
-
 import { use } from "@/middleware/impl/core/_module-exports.js";
 import { fallback } from "@/resilience/impl/core/fallback/fallback.js";
 import type { OnFallbackData } from "@/resilience/impl/core/fallback/fallback.js";

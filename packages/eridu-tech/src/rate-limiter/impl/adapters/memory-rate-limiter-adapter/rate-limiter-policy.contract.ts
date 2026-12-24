@@ -1,8 +1,4 @@
 /**
- * @module RateLimiter
- */
-
-/**
  * Policy contract defining the rate limiting algorithm and metrics tracking.
  * Implements the algorithm logic that determines when requests should be allowed or blocked.
  *

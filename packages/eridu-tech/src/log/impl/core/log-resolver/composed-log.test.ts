@@ -1,5 +1,4 @@
 import { describe, expect, test, vi } from "vite-plus/test";
-
 import { AlsExecutionContextAdapter } from "@/execution-context/impl/adapters/als-execution-context-adapter/_module-exports.js";
 import { ExecutionContext } from "@/execution-context/impl/core/_module-exports.js";
 import { UnableToLogError } from "@/log/contracts/_module-exports.js";

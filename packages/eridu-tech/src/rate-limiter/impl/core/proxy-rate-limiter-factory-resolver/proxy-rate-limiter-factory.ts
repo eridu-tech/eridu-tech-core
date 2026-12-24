@@ -1,9 +1,4 @@
-/**
- * @module RateLimiter
- */
-
 import { ProxyRateLimiter } from "@/rate-limiter/impl/core/proxy-rate-limiter-factory-resolver/proxy-rate-limiter.js";
-
 import type {
     IRateLimiter,
     IRateLimiterFactory,

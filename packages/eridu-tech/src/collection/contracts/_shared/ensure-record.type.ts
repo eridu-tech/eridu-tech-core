@@ -1,10 +1,3 @@
-/**
- * @module Collection
- */
-
-/**
- * IMPORT_PATH: `"eridu-tech/collection/contracts"`
- */
 export type EnsureRecord<TInput> = TInput extends
     | [infer TKey, infer TValue]
     | readonly [infer TKey, infer TValue]

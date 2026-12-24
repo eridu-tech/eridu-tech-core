@@ -1,9 +1,4 @@
-/**
- * @module FileStorage
- */
-
 import { fileTypeFromBuffer, fileTypeStream } from "file-type";
-
 import type { IFileStorageAdapter } from "@/file-storage/contracts/_module-exports.js";
 import type { PluginFn } from "@/middleware/contracts/_module-exports.js";
 
@@ -19,9 +14,6 @@ import type { PluginFn } from "@/middleware/contracts/_module-exports.js";
  * `put`, and `putStream`.
  *
  * @returns A middleware plugin that wraps a file-storage adapter.
- *
- * IMPORT_PATH: `"eridu-tech/file-storage/plugins"`
- * @group Plugins
  */
 export function withFileStorageInferFileTypeOnWrite(): PluginFn<IFileStorageAdapter> {
     async function inferContentTypeFromBuffer(data: Uint8Array): Promise<string> {

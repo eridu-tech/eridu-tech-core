@@ -283,4 +283,4 @@ The synchronous counterpart is `withOnErrorSync`, which takes a hook that must b
 
 ## Further information
 
-For further information refer to [`eridu-tech/middleware`](https://eridu-tech.github.io/eridu-tech-core/modules/Middleware.html) API docs.
+For further information refer to [`eridu-tech/middleware`](/api/middleware/) API docs.

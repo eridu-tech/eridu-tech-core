@@ -1,9 +1,4 @@
-/**
- * @module RateLimiter
- */
-
 import { callInvocable } from "@/utilities/impl/core/_module-exports.js";
-
 import type { MiddlewareFn } from "@/middleware/contracts/_module-exports.js";
 import type {
     IRateLimiter,
@@ -18,9 +13,6 @@ import type { ErrorPolicySettings, Invocable } from "@/utilities/impl/core/_modu
  * a factory that exposes `create`.
  *
  * @typeParam TAdapters - Union type of the registered adapter names.
- *
- * IMPORT_PATH: `"eridu-tech/rate-limiter/middlewares"`
- * @group Middlewares
  */
 export type CreateRateLimiterResolver<TAdapters extends string = string> = {
     /**
@@ -39,9 +31,6 @@ export type CreateRateLimiterResolver<TAdapters extends string = string> = {
  * Settings for the rate-limiter middleware.
  *
  * @typeParam TParameters - Tuple type of the wrapped function's parameters.
- *
- * IMPORT_PATH: `"eridu-tech/rate-limiter/middlewares"`
- * @group Middlewares
  */
 export type WithRateLimiterSettings<TParameters extends Array<unknown> = Array<unknown>> =
     ErrorPolicySettings & {
@@ -74,9 +63,6 @@ export type WithRateLimiterSettings<TParameters extends Array<unknown> = Array<u
  *
  * @typeParam TParameters - Tuple type of the wrapped function's parameters.
  * @typeParam TReturn - Return type of the wrapped function.
- *
- * IMPORT_PATH: `"eridu-tech/rate-limiter/middlewares"`
- * @group Middlewares
  */
 export type WithRateLimiter = <TParameters extends Array<unknown>, TReturn>(
     settings: WithRateLimiterSettings<TParameters>,
@@ -89,9 +75,6 @@ export type WithRateLimiter = <TParameters extends Array<unknown>, TReturn>(
  * adapter.
  *
  * @typeParam TAdapters - Union type of the registered adapter names.
- *
- * IMPORT_PATH: `"eridu-tech/rate-limiter/middlewares"`
- * @group Middlewares
  */
 export type WithRateLimiterResolver<TAdapters extends string = string> = {
     /**
@@ -120,9 +103,6 @@ export type WithRateLimiterResolver<TAdapters extends string = string> = {
  * rate-limiter factory.
  * @returns A {@link WithRateLimiter} that is also a
  *          {@link WithRateLimiterResolver}.
- *
- * IMPORT_PATH: `"eridu-tech/rate-limiter/middlewares"`
- * @group Middlewares
  */
 export function withRateLimiterFactory<TAdapters extends string = string>(
     rateLimiterFactoryResolver: CreateRateLimiterResolver<TAdapters>,

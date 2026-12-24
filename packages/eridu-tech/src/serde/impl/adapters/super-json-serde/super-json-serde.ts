@@ -1,15 +1,9 @@
-/**
- * @module Serde
- */
-
 import SuperJson from "superjson";
-
 import {
     UnableToDeserializeSerdeError,
     UnableToSerializeSerdeError,
 } from "@/serde/contracts/_module-exports.js";
 import { resolveOneOrMoreStr } from "@/utilities/impl/core/_module-exports.js";
-
 import type {
     IFlexibleSerde,
     ISerdeTransformer,
@@ -22,7 +16,7 @@ import type {
  * Supports standard structured data plus custom transformers for runtime-specific
  * values that need stable serialization across boundaries.
  *
- * @group Serde
+ *
  */
 export class SuperJsonSerde implements IFlexibleSerde<string> {
     readonly #superJson = new SuperJson();

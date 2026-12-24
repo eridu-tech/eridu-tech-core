@@ -37,15 +37,7 @@ Calling `withLock()` directly uses the resolver's default adapter (`memory`). Us
 
 > [!NOTE]
 >
-> Here is a complete list of settings for the [`withLock`](https://eridu-tech.github.io/eridu-tech-core/types/Lock.WithLockSettings.html) function.
-
-### Settings
-
-| Option   | Type                             | Description                                                                                                                                                                |
-| -------- | -------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `key`    | `Invocable<TParameters, string>` | A function that produces the lock key from the wrapped function's arguments. The lock is acquired on this key, ensuring mutual exclusion across processes for the same key |
-| `lockId` | `Invocable<TParameters, string>` | Optional function that produces a unique identifier for the current lock acquisition attempt. Defaults to a UUID (`v4`)                                                    |
-| `ttl`    | `ITimeSpan \| null`              | Time-to-live for the lock. `null` means the lock never expires automatically; if omitted the factory's default TTL is used                                                 |
+> Here is a complete list of settings for the [`withLock`](/api/lock/middlewares/type-aliases/withlocksettings/) function.
 
 ## withHttpLockError middleware {#with_http_lock_error_middleware}
 
@@ -59,13 +51,11 @@ The `withHttpLockError` middleware converts every lock error thrown by the wrapp
 
 ### Status codes
 
-| Errors                                                                                                                                           | Status |
-| ------------------------------------------------------------------------------------------------------------------------------------------------ | ------ |
-| `FailedAcquireLockError`, `FailedRefreshLockError`, `FailedReleaseLockError`                                                                     | `409`  |
-| `UnableToAcquireLockError`, `UnableToReleaseLockError`, `UnableToForceReleaseLockError`, `UnableToRefreshLockError`, `UnableToGetStateLockError` | `503`  |
+- `409` — `FailedAcquireLockError`, `FailedRefreshLockError`, `FailedReleaseLockError`
+- `503` — `UnableToAcquireLockError`, `UnableToReleaseLockError`, `UnableToForceReleaseLockError`, `UnableToRefreshLockError`, `UnableToGetStateLockError`
 
 A `409` response means the lock is owned by another caller or is no longer valid. A `503` response means the lock adapter failed, so the same request can be retried later. The original error is preserved as the `cause`, and no identifiers are exposed in the response body.
 
 ## Further information
 
-For further information refer to [`eridu-tech/lock`](https://eridu-tech.github.io/eridu-tech-core/modules/Lock.html) API docs.
+For further information refer to [`eridu-tech/lock`](/api/lock/) API docs.

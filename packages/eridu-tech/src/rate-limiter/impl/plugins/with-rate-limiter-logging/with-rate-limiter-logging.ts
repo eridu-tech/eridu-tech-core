@@ -1,7 +1,3 @@
-/**
- * @module RateLimiter
- */
-
 import type { ILog } from "@/log/contracts/_module-exports.js";
 import type { PluginFn } from "@/middleware/contracts/_module-exports.js";
 import type { IRateLimiterAdapter } from "@/rate-limiter/contracts/_module-exports.js";
@@ -18,9 +14,6 @@ import type { IRateLimiterAdapter } from "@/rate-limiter/contracts/_module-expor
  * @param log - The log that receives the entries. Only `debug` and
  * `error` are used.
  * @returns A middleware plugin that wraps an `IRateLimiterAdapter`.
- *
- * IMPORT_PATH: `"eridu-tech/rate-limiter/plugins"`
- * @group Plugins
  */
 export function withRateLimiterLogging(log: ILog): PluginFn<IRateLimiterAdapter> {
     return ({ enhance, instance, className: adapterName }) => {

@@ -1,7 +1,3 @@
-/**
- * @module Semaphore
- */
-
 import type { PluginFn } from "@/middleware/contracts/_module-exports.js";
 import type { ISemaphoreAdapter } from "@/semaphore/contracts/_module-exports.js";
 
@@ -15,9 +11,6 @@ import type { ISemaphoreAdapter } from "@/semaphore/contracts/_module-exports.js
  *
  * @param prefix - The string to prepend to every semaphore key.
  * @returns A middleware plugin that wraps an `ISemaphoreAdapter`.
- *
- * IMPORT_PATH: `"eridu-tech/semaphore/plugins"`
- * @group Plugins
  */
 export function withSemaphorePrefix(prefix: string): PluginFn<ISemaphoreAdapter> {
     function withPrefix(key: string): string {

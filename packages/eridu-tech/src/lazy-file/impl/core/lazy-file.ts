@@ -1,16 +1,11 @@
-/**
- * @module LazyFile
- */
-
 import { BlobContent } from "@/lazy-file/impl/core/blob-content.js";
 import { LazyBlob } from "@/lazy-file/impl/core/lazy-blob.js";
 import { resolveLazyableFileContent } from "@/lazy-file/impl/core/resolve-lazyable-file-content.js";
-
 import type { LazyableFileContent } from "@/lazy-file/impl/core/types.js";
 
 /**
- * IMPORT_PATH: `"eridu-tech/lazy-file"`
- * @group Derivables
+ *
+ *
  */
 export class LazyFile extends File {
     readonly #content: BlobContent;

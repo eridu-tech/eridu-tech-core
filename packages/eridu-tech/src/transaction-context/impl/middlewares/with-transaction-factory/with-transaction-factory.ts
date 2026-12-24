@@ -1,9 +1,4 @@
-/**
- * @module TransactionContext
- */
-
 import { TRANSACTION_PROPAGATION } from "@/transaction-context/contracts/_module-exports.js";
-
 import type { MiddlewareFn } from "@/middleware/contracts/_module-exports.js";
 import type {
     ITransactionRunner,
@@ -17,9 +12,6 @@ import type {
  * runner that exposes `run`.
  *
  * @typeParam TAdapters - Union type of the registered adapter names.
- *
- * IMPORT_PATH: `"eridu-tech/transaction-context/middlewares"`
- * @group Middlewares
  */
 export type RunTransactionResolver<TAdapters extends string = string> = {
     /**
@@ -34,9 +26,6 @@ export type RunTransactionResolver<TAdapters extends string = string> = {
 
 /**
  * Settings for the transaction middleware.
- *
- * IMPORT_PATH: `"eridu-tech/transaction-context/middlewares"`
- * @group Middlewares
  */
 export type WithTransactionSettings = {
     /**
@@ -55,9 +44,6 @@ export type WithTransactionSettings = {
  *
  * @typeParam TParameters - Tuple type of the wrapped function's parameters.
  * @typeParam TReturn - Return type of the wrapped function.
- *
- * IMPORT_PATH: `"eridu-tech/transaction-context/middlewares"`
- * @group Middlewares
  */
 export type WithTransaction = <TParameters extends Array<unknown>, TReturn>(
     settings?: WithTransactionSettings,
@@ -70,9 +56,6 @@ export type WithTransaction = <TParameters extends Array<unknown>, TReturn>(
  * adapter.
  *
  * @typeParam TAdapters - Union type of the registered adapter names.
- *
- * IMPORT_PATH: `"eridu-tech/transaction-context/middlewares"`
- * @group Middlewares
  */
 export type WithTransactionResolver<TAdapters extends string = string> = {
     /**
@@ -99,9 +82,6 @@ export type WithTransactionResolver<TAdapters extends string = string> = {
  * context.
  * @returns A {@link WithTransaction} that is also a
  *          {@link WithTransactionResolver}.
- *
- * IMPORT_PATH: `"eridu-tech/transaction-context/middlewares"`
- * @group Middlewares
  */
 export function withTransactionFactory<TAdapters extends string = string>(
     transactionResolver: RunTransactionResolver<TAdapters>,

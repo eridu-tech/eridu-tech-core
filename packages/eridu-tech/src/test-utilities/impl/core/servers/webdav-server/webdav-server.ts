@@ -1,10 +1,7 @@
 import { GenericContainer, Wait } from "testcontainers";
-
 import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
 import { UnexpectedError } from "@/utilities/impl/core/_module-exports.js";
-
 import type { StartedTestContainer } from "testcontainers";
-
 import type { ITestServer } from "@/test-utilities/impl/core/servers/_shared.js";
 
 /**

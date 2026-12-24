@@ -1,11 +1,6 @@
-/**
- * @module BackoffPolicy
- */
-
 import { TO_MILLISECONDS } from "@/time-span/contracts/_module-exports.js";
 import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
 import { callInvocable, isInvocable, withJitter } from "@/utilities/impl/core/_module-exports.js";
-
 import type {
     BackoffPolicy,
     DynamicBackoffPolicy,
@@ -17,9 +12,6 @@ import type { ITimeSpan } from "@/time-span/contracts/_module-exports.js";
  * The wait time increases linearly with each retry attempt and is capped at
  * `maxDelay`. An optional `jitter` factor randomises the delay
  * to spread out concurrent retries.
- *
- * IMPORT_PATH: `"eridu-tech/backoff-policies"`
- * @group Implementations
  */
 export type LinearBackoffSettings = {
     /**
@@ -91,9 +83,6 @@ export function resolveLinearBackoffSettings(
 
 /**
  * Linear backoff policy with jitter
- *
- * IMPORT_PATH: `"eridu-tech/backoff-policies"`
- * @group Implementations
  */
 export function linearBackoff(
     settings: DynamicBackoffPolicy<LinearBackoffSettings> = {},

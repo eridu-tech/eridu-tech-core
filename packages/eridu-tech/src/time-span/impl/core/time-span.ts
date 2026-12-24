@@ -1,19 +1,13 @@
-/**
- * @module TimeSpan
- */
-
 import { parse, format } from "@lukeed/ms";
-
 import { TO_MILLISECONDS } from "@/time-span/contracts/_module-exports.js";
 import { UnexpectedError } from "@/utilities/impl/core/_module-exports.js";
-
 import type { ISerdeTransformer } from "@/serde/contracts/_module-exports.js";
 import type { ITimeSpan } from "@/time-span/contracts/_module-exports.js";
 import type { IComparable } from "@/utilities/contracts/_module-exports.js";
 
 /**
- * IMPORT_PATH: `"eridu-tech/time-span"`
- * @group Implementations
+ *
+ *
  */
 export type SerializedTimeSpan = {
     version: "1";
@@ -21,8 +15,8 @@ export type SerializedTimeSpan = {
 };
 
 /**
- * IMPORT_PATH: `"eridu-tech/time-span"`
- * @group Implementations
+ *
+ *
  */
 export type TimeSpanFromDateRangeSettings = {
     /**
@@ -45,9 +39,6 @@ export type TimeSpanFromDateRangeSettings = {
 /**
  * The `TimeSpan` class is used for representing time interval.
  * `TimeSpan` class cannot be negative, if you pass negative number it will be converted to 0.
- *
- * IMPORT_PATH: `"eridu-tech/time-span"`
- * @group Implementations
  */
 export class TimeSpan implements ITimeSpan, IComparable<ITimeSpan> {
     static readonly serdeTransformer: ISerdeTransformer<TimeSpan, SerializedTimeSpan> = {

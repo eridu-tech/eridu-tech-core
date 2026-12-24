@@ -1,14 +1,9 @@
 import { MongoClient } from "mongodb";
-
 import type { MongoClientOptions } from "mongodb";
-
 import type { ProviderFactory } from "@/di/contracts/_module-exports.js";
 
 /**
  * Settings for {@link mongodbProvider}.
- *
- * IMPORT_PATH: `"eridu-tech/infra/mongodb-provider"`
- * @group Implementations
  */
 export type MongodbProviderSettings = Partial<MongoClientOptions> & {
     url: string;
@@ -23,9 +18,6 @@ export type MongodbProviderSettings = Partial<MongoClientOptions> & {
 
 /**
  * The tokens exposed by {@link mongodbProvider}.
- *
- * IMPORT_PATH: `"eridu-tech/infra/mongodb-provider"`
- * @group Implementations
  */
 export type MongodbExports = {
     mongodb: MongoClient;
@@ -36,9 +28,6 @@ export type MongodbExports = {
  *
  * @param settings - The provider settings.
  * @returns A provider factory exposing the `mongodb` token.
- *
- * IMPORT_PATH: `"eridu-tech/infra/mongodb-provider"`
- * @group Implementations
  */
 export function mongodbProvider(
     settings: MongodbProviderSettings,

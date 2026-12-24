@@ -1,11 +1,6 @@
-/**
- * @module SharedLock
- */
 import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
 import { delay } from "@/utilities/impl/core/_module-exports.js";
-
 import type { TestAPI, SuiteAPI, ExpectStatic, beforeEach } from "vite-plus/test";
-
 import type {
     ISharedLockAdapter,
     ISharedLockAdapterState,
@@ -14,8 +9,8 @@ import type { ITimeSpan } from "@/time-span/contracts/_module-exports.js";
 import type { Promisable } from "@/utilities/contracts/_module-exports.js";
 
 /**
- * IMPORT_PATH: `"eridu-tech/shared-lock/test-utilities"`
- * @group Utilities
+ *
+ *
  */
 export type SharedLockAdapterTestSuiteSettings = {
     expect: ExpectStatic;
@@ -37,9 +32,6 @@ export type SharedLockAdapterTestSuiteSettings = {
 
 /**
  * The `sharedLockAdapterTestSuite` function simplifies the process of testing your custom implementation of {@link ISharedLockAdapter | `ISharedLockAdapter`} with `vitest`.
- *
- * IMPORT_PATH: `"eridu-tech/shared-lock/test-utilities"`
- * @group Utilities
  */
 export function sharedLockAdapterTestSuite(settings: SharedLockAdapterTestSuiteSettings): void {
     const {

@@ -1,11 +1,6 @@
-/**
- * @module BackoffPolicy
- */
-
 import { TO_MILLISECONDS } from "@/time-span/contracts/_module-exports.js";
 import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
 import { callInvocable, isInvocable, withJitter } from "@/utilities/impl/core/_module-exports.js";
-
 import type {
     BackoffPolicy,
     DynamicBackoffPolicy,
@@ -17,9 +12,6 @@ import type { ITimeSpan } from "@/time-span/contracts/_module-exports.js";
  * The wait time grows by `multiplier` after each failed attempt until capped by
  * `maxDelay`. An optional `jitter` factor randomises the delay to
  * avoid thundering-herd effects when multiple clients retry simultaneously.
- *
- * IMPORT_PATH: `"eridu-tech/backoff-policies"`
- * @group Implementations
  */
 export type ExponentialBackoffSettings = {
     /**
@@ -103,9 +95,6 @@ export function resolveExponentialBackoffSettings(
 
 /**
  * Exponential backoff policy with jitter
- *
- * IMPORT_PATH: `"eridu-tech/backoff-policies"`
- * @group Implementations
  */
 export function exponentialBackoff(
     settings: DynamicBackoffPolicy<ExponentialBackoffSettings> = {},

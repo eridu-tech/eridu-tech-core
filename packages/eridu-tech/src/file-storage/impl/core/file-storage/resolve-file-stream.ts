@@ -1,9 +1,4 @@
-/**
- * @module FileStorage
- */
-
 import { resolveFileContent } from "@/file-storage/impl/core/file-storage/resolve-file-content.js";
-
 import type { FileContent } from "@/file-storage/contracts/_module-exports.js";
 
 /**

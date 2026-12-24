@@ -1,9 +1,4 @@
-/**
- * @module EventBus
- */
-
 import type { StandardSchemaV1 } from "@standard-schema/spec";
-
 import type {
     BaseEvent,
     EventListenerFn,
@@ -26,9 +21,6 @@ import type {
  * A typed token that identifies an event by name and payload type.
  *
  * @typeParam TEvent - The type of the event payload.
- *
- * IMPORT_PATH: `"eridu-tech/event-bus/contracts"`
- * @group Contracts
  */
 export type EventToken<TEvent extends BaseEvent = BaseEvent> = {
     /**
@@ -51,9 +43,6 @@ export type EventToken<TEvent extends BaseEvent = BaseEvent> = {
  * Options for creating an {@link EventToken}.
  *
  * @typeParam TEvent - The type of the event payload.
- *
- * IMPORT_PATH: `"eridu-tech/event-bus/contracts"`
- * @group Contracts
  */
 export type EventTokenSettings<TEvent extends BaseEvent = BaseEvent> = {
     /**
@@ -69,9 +58,6 @@ export type EventTokenSettings<TEvent extends BaseEvent = BaseEvent> = {
  * @param eventName - The event name.
  * @param settings - Optional token settings.
  * @returns A new {@link EventToken} for `eventName`.
- *
- * IMPORT_PATH: `"eridu-tech/event-bus/contracts"`
- * @group Contracts
  */
 export function eventToken<TEvent extends BaseEvent>(
     eventName: string,
@@ -88,9 +74,6 @@ export function eventToken<TEvent extends BaseEvent>(
  * Maps an event map to the tokens used to subscribe to each event.
  *
  * @typeParam TDeps - Record of event names to event payload types.
- *
- * IMPORT_PATH: `"eridu-tech/event-bus/contracts"`
- * @group Contracts
  */
 export type ToEventTokenDeps<TDeps extends Record<string, BaseEvent> = Record<string, BaseEvent>> =
     {
@@ -99,9 +82,6 @@ export type ToEventTokenDeps<TDeps extends Record<string, BaseEvent> = Record<st
 
 /**
  * A map of event names to their event payloads.
- *
- * IMPORT_PATH: `"eridu-tech/event-bus/contracts"`
- * @group Contracts
  */
 export type Events = Record<string, BaseEvent>;
 
@@ -110,9 +90,6 @@ export type Events = Record<string, BaseEvent>;
  * `type`.
  *
  * @typeParam TEvents - Event map to infer from.
- *
- * IMPORT_PATH: `"eridu-tech/event-bus/contracts"`
- * @group Contracts
  */
 export type InferEvents<TEvents extends Events = Events> = {
     [K in keyof TEvents]: TEvents[K] & {
@@ -124,9 +101,6 @@ export type InferEvents<TEvents extends Events = Events> = {
  * Object-form event listener with an `invoke` method.
  *
  * @typeParam TEvent - The type of the event payload.
- *
- * IMPORT_PATH: `"eridu-tech/event-bus/contracts"`
- * @group Contracts
  */
 export type IEventListenerObject<TEvent> = IInvocableObject<[event: TEvent]>;
 
@@ -134,26 +108,17 @@ export type IEventListenerObject<TEvent> = IInvocableObject<[event: TEvent]>;
  * Event listener: either a function or an object with an `invoke` method.
  *
  * @typeParam TEvent - The type of the event payload.
- *
- * IMPORT_PATH: `"eridu-tech/event-bus/contracts"`
- * @group Contracts
  */
 export type EventListener<TEvent> = IEventListenerObject<TEvent> | EventListenerFn<TEvent>;
 
 /**
  * Removes a subscription and cleans up its listener.
- *
- * IMPORT_PATH: `"eridu-tech/event-bus/contracts"`
- * @group Contracts
  */
 export type Unsubscribe = () => Promise<void>;
 
 /**
  * Token-based event bus contract for subscribing to and unsubscribing from
  * events, independent of the underlying adapter.
- *
- * IMPORT_PATH: `"eridu-tech/event-bus/contracts"`
- * @group Contracts
  */
 export type IEventListenable = {
     /**
@@ -321,9 +286,6 @@ export type IEventListenable = {
 /**
  * Token-based event bus contract for dispatching events, independent of the
  * underlying adapter.
- *
- * IMPORT_PATH: `"eridu-tech/event-bus/contracts"`
- * @group Contracts
  */
 export type IEventDispatcher = {
     /**
@@ -341,8 +303,5 @@ export type IEventDispatcher = {
 
 /**
  * Token-based event bus contract combining listening and dispatching.
- *
- * IMPORT_PATH: `"eridu-tech/event-bus/contracts"`
- * @group Contracts
  */
 export type IEventBus = IEventListenable & IEventDispatcher;

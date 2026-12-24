@@ -1,13 +1,9 @@
-/**
- * @module ExecutionContext
- */
-
 import type { ContextToken } from "@/execution-context/contracts/execution-context.contract.js";
 
 /**
  * Error thrown when a context value is not found (e.g. by `getOrFail()`).
  *
- * IMPORT_PATH: `"eridu-tech/execution-context/contracts"`
+ *
  */
 export class NotFoundExecutionContextError extends Error {
     /**

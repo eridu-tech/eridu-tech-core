@@ -1,13 +1,8 @@
-/**
- * @module CircuitBreaker
- */
-
 import {
     CLOSED_TRANSITIONS,
     HALF_OPEN_TRANSITIONS,
     resolveCountBreakerSettings,
 } from "@/circuit-breaker/impl/adapters/_shared/_module.js";
-
 import type {
     CountBreakerMetrics,
     CountBreakerSettings,

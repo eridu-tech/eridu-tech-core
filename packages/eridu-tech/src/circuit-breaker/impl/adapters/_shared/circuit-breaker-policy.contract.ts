@@ -1,7 +1,3 @@
-/**
- * @module CircuitBreaker
- */
-
 import type {
     CIRCUIT_BREAKER_STATE,
     ClosedState,

@@ -1,9 +1,4 @@
-/**
- * @module EventBus
- */
-
 import { EventEmitter } from "eventemitter3";
-
 import { NoOpExecutionContextAdapter } from "@/execution-context/impl/adapters/no-op-execution-context-adapter/_module-exports.js";
 import {
     ExecutionContext,
@@ -11,7 +6,6 @@ import {
     serializeContext,
 } from "@/execution-context/impl/core/_module-exports.js";
 import { TransactionContext } from "@/transaction-context/impl/core/_module-exports.js";
-
 import type {
     BaseEvent,
     EventListenerFn,
@@ -25,9 +19,6 @@ import type { IDeinitizable } from "@/utilities/contracts/_module-exports.js";
 
 /**
  * Configuration for the `MemoryEventBusAdapter`.
- *
- * IMPORT_PATH: `"eridu-tech/event-bus/memory-event-bus"`
- * @group Adapters
  */
 export type MemoryEventBusAdapterSettings = {
     /**
@@ -53,9 +44,6 @@ export type MemoryEventBusAdapterSettings = {
 
 /**
  * The `MemoryEventBusAdapter` is used for easily faking{@link IEventBus | `IEventBus`} for testing.
- *
- * IMPORT_PATH: `"eridu-tech/event-bus/memory-event-bus"`
- * @group Adapters
  */
 export class MemoryEventBusAdapter implements IEventBusAdapter, IDeinitizable {
     readonly #eventEmitter: EventEmitter;

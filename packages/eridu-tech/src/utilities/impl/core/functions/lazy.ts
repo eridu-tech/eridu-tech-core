@@ -1,30 +1,13 @@
-/**
- * @module Utilities
- */
-
 import { isInvocable, resolveInvocable } from "@/utilities/impl/core/functions/invocable.js";
-
 import type { Invocable } from "@/utilities/impl/core/functions/invocable.js";
 import type { Promisable } from "@/utilities/contracts/promisable.type.js";
 
-/**
- * IMPORT_PATH: `"eridu-tech/utilities"`
- */
 export type Lazy<TValue> = Invocable<[], TValue>;
 
-/**
- * IMPORT_PATH: `"eridu-tech/utilities"`
- */
 export type Lazyable<TValue> = TValue | Lazy<TValue>;
 
-/**
- * IMPORT_PATH: `"eridu-tech/utilities"`
- */
 export type AsyncLazy<TValue> = Invocable<[], Promisable<TValue>>;
 
-/**
- * IMPORT_PATH: `"eridu-tech/utilities"`
- */
 export type AsyncLazyable<TValue> = TValue | AsyncLazy<TValue>;
 
 /**

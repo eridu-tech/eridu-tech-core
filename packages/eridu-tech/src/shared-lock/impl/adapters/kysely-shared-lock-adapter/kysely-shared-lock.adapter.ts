@@ -1,7 +1,3 @@
-/**
- * @module SharedLock
- */
-
 import { PostgresAdapter, sql } from "kysely";
 import {
     jsonArrayFrom as jsonArrayFromPostgres,
@@ -11,11 +7,8 @@ import {
     jsonArrayFrom as jsonArrayFromSqlite,
     jsonBuildObject as jsonBuildObjectSqlite,
 } from "kysely/helpers/sqlite";
-
 import { resolveTransactionAware } from "@/transaction-context/impl/core/_module-exports.js";
-
 import type { Expression, ExpressionBuilder, Kysely, RawBuilder, SqlBool } from "kysely";
-
 import type {
     IReaderSemaphoreAdapterState,
     ISharedLockAdapter,
@@ -34,8 +27,8 @@ import type {
 } from "@/utilities/contracts/_module-exports.js";
 
 /**
- * IMPORT_PATH: `"eridu-tech/shared-lock/kysely-shared-lock-adapter"`
- * @group Adapters
+ *
+ *
  */
 export type KyselyWriterLockEntry = {
     owner: string;
@@ -44,8 +37,8 @@ export type KyselyWriterLockEntry = {
 };
 
 /**
- * IMPORT_PATH: `"eridu-tech/shared-lock/kysely-shared-lock-adapter"`
- * @group Adapters
+ *
+ *
  */
 export type KyselyReaderSemaphoreSlotEntry = {
     id: string;
@@ -54,8 +47,8 @@ export type KyselyReaderSemaphoreSlotEntry = {
 };
 
 /**
- * IMPORT_PATH: `"eridu-tech/shared-lock/kysely-shared-lock-adapter"`
- * @group Adapters
+ *
+ *
  */
 export type KyselyReaderSemaphoreEntry = {
     limit: number;
@@ -65,9 +58,6 @@ export type KyselyReaderSemaphoreEntry = {
 /**
  * Some sql database drivers (e.g. postgres) return json columns parsed while
  * others (e.g. sqlite) return them as strings.
- *
- * IMPORT_PATH: `"eridu-tech/shared-lock/kysely-shared-lock-adapter"`
- * @group Adapters
  */
 export type KyselySharedLockTable = {
     key: string;
@@ -81,8 +71,8 @@ export type KyselySharedLockTable = {
 };
 
 /**
- * IMPORT_PATH: `"eridu-tech/shared-lock/kysely-shared-lock-adapter"`
- * @group Adapters
+ *
+ *
  */
 export type KyselySharedLockTables = {
     sharedLock: KyselySharedLockTable;
@@ -92,9 +82,6 @@ export type KyselySharedLockTables = {
  * Configuration for `KyselySharedLockAdapter`.
  * Requires a Kysely instance typed with the shared-lock schema.
  * Call `init()` before using the adapter.
- *
- * IMPORT_PATH: `"eridu-tech/shared-lock/kysely-shared-lock-adapter"`
- * @group Adapters
  */
 export type KyselySharedLockAdapterSettings = {
     /**
@@ -111,9 +98,6 @@ export type KyselySharedLockAdapterSettings = {
  * Note in order to use `KyselySharedLockAdapter` correctly, ensure you use a single, consistent database across all server instances.
  * Every operation is a single sql statement, so the adapter does not require transactions to stay consistent.
  * The adapter have been tested with `sqlite` and `postgres` databases.
- *
- * IMPORT_PATH: `"eridu-tech/shared-lock/kysely-shared-lock-adapter"`
- * @group Adapters
  */
 export class KyselySharedLockAdapter
     implements ISharedLockAdapter, IAsyncDeinitizable, IAsyncInitizable, IAsyncPrunable

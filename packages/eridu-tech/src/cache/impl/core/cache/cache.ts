@@ -1,7 +1,3 @@
-/**
- * @module Cache
- */
-
 import { KeyNotFoundCacheError } from "@/cache/contracts/_module-exports.js";
 import { cacheTokenToString } from "@/cache/impl/core/cache/cache-token-to-string.js";
 import { handleUnexpectedCacheAdapterError } from "@/cache/impl/core/cache/handle-unexpected-cache-adapter-error.js";
@@ -17,7 +13,6 @@ import {
     resolveAsyncLazyable,
     resolveOneOrMore,
 } from "@/utilities/impl/core/_module-exports.js";
-
 import type {
     CacheTokenAware,
     GetOrPutSettings,
@@ -30,9 +25,6 @@ import type { AsyncLazy, AsyncLazyable, OneOrMore } from "@/utilities/impl/core/
 
 /**
  * Base settings shared by cache implementations.
- *
- * IMPORT_PATH: `"eridu-tech/cache"`
- * @group Derivables
  */
 export type CacheSettingsBase = {
     /**
@@ -76,9 +68,6 @@ export type CacheSettingsBase = {
 /**
  * Configuration for the `Cache` class.
  * Extends {@link CacheSettingsBase | `CacheSettingsBase`} with a required adapter.
- *
- * IMPORT_PATH: `"eridu-tech/cache"`
- * @group Derivables
  */
 export type CacheSettings = CacheSettingsBase & {
     /**
@@ -93,9 +82,6 @@ export type CacheSettings = CacheSettingsBase & {
  * Fills in optional adapter methods, maps unexpected adapter errors to
  * `UnableTo*CacheError`, validates values read through cache tokens with
  * schemas, and coordinates `getOrPut` misses with a `LockFactory`.
- *
- * IMPORT_PATH: `"eridu-tech/cache"`
- * @group Derivables
  */
 export class Cache implements ICache {
     readonly #adapter: Required<ICacheAdapter>;

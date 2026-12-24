@@ -1,7 +1,3 @@
-/**
- * @module EventBus
- */
-
 import type {
     BaseEvent,
     EventListenerFn,
@@ -12,9 +8,6 @@ import type {
 
 /**
  * The `NoOpEventBusAdapter` will do nothing and is used for easily mocking {@link IEventBus | `IEventBus`} for testing.
- *
- * IMPORT_PATH: `"eridu-tech/event-bus/no-op-event-bus-adapter"`
- * @group Adapters
  */
 export class NoOpEventBusAdapter implements IEventBusAdapter {
     addListener(_eventName: string, _listener: EventListenerFn<BaseEvent>): Promise<void> {

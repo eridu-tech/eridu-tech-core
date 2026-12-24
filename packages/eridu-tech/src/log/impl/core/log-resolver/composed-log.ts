@@ -1,10 +1,5 @@
-/**
- * @module Log
- */
-
 import { UnableToLogError } from "@/log/contracts/_module-exports.js";
 import { callInvocable } from "@/utilities/impl/core/_module-exports.js";
-
 import type {
     FailureLogExtraInfo,
     ILog,

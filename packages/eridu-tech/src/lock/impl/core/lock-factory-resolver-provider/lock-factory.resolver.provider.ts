@@ -1,9 +1,4 @@
-/**
- * @module Lock
- */
-
 import { LockFactoryResolver } from "@/lock/impl/core/lock-factory-resolver/_module.js";
-
 import type { DiToken, EnhancerSetting, ProviderFactory } from "@/di/contracts/_module-exports.js";
 import type { ILockAdapter } from "@/lock/contracts/_module-exports.js";
 import type { LockFactoryResolverSettings } from "@/lock/impl/core/lock-factory-resolver/_module.js";
@@ -12,9 +7,6 @@ import type { LockFactoryResolverSettings } from "@/lock/impl/core/lock-factory-
  * Named registry of lock adapter tokens.
  *
  * @typeParam TAdapters - The adapter aliases.
- *
- * IMPORT_PATH: `"eridu-tech/lock"`
- * @group Derivables
  */
 export type LockAdapterTokens<TAdapters extends string = string> = Partial<
     Record<TAdapters, DiToken<ILockAdapter>>
@@ -26,9 +18,6 @@ export type LockAdapterTokens<TAdapters extends string = string> = Partial<
  * Every adapter is a DI token resolved from the container.
  *
  * @typeParam TAdapters - The adapter aliases.
- *
- * IMPORT_PATH: `"eridu-tech/lock"`
- * @group Derivables
  */
 export type LockFactoryResolverProviderSettings<TAdapters extends string = string> =
     EnhancerSetting<LockFactoryResolver<TAdapters>> &
@@ -43,9 +32,6 @@ export type LockFactoryResolverProviderSettings<TAdapters extends string = strin
  * The tokens exposed by {@link lockFactoryResolverProvider}.
  *
  * @typeParam TAdapters - The adapter aliases.
- *
- * IMPORT_PATH: `"eridu-tech/lock"`
- * @group Derivables
  */
 export type LockFactoryResolverExports<TAdapters extends string = string> = {
     lockFactoryResolver: LockFactoryResolver<TAdapters>;
@@ -60,9 +46,6 @@ export type LockFactoryResolverExports<TAdapters extends string = string> = {
  * @typeParam TAdapters - The adapter aliases.
  * @param settings - The provider settings.
  * @returns A provider factory exposing the `lockFactoryResolver` token.
- *
- * IMPORT_PATH: `"eridu-tech/lock"`
- * @group Derivables
  */
 export function lockFactoryResolverProvider<TAdapters extends string = string>(
     settings: LockFactoryResolverProviderSettings<TAdapters>,

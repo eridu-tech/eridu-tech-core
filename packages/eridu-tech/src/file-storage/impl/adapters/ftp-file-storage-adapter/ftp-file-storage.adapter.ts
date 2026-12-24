@@ -1,21 +1,13 @@
-/**
- * @module FileStorage
- */
-
 import * as posix from "node:path/posix";
 import * as win32 from "node:path/win32";
 import { PassThrough, Readable } from "node:stream";
-
 import { FileType, FTPError } from "basic-ftp";
 import { etag } from "etag";
-
 import { Base64UrlCodecAdapter } from "@/codec/impl/adapters/base-64-url-codec-adapter/_module-exports.js";
 import { FsKeyPathMapper } from "@/file-storage/impl/adapters/_shared/_module.js";
 import { OnStreamLifeCycle, UnexpectedError } from "@/utilities/impl/core/_module-exports.js";
-
 import type { Client } from "basic-ftp";
 import type { StatsLike } from "etag";
-
 import type { ICodec } from "@/codec/contracts/_module-exports.js";
 import type {
     FileAdapterMetadata,
@@ -27,8 +19,8 @@ import type {
 import type { IGenericPoolBase } from "@/generic-pool/contracts/_module-exports.js";
 
 /**
- * IMPORT_PATH: `"eridu-tech/file-storage/Ftp-file-storage-adapter"`
- * @group Adapters
+ *
+ *
  */
 export const PATH_TYPE = {
     POSIX: "posix",
@@ -36,17 +28,14 @@ export const PATH_TYPE = {
 } as const;
 
 /**
- * IMPORT_PATH: `"eridu-tech/file-storage/Ftp-file-storage-adapter"`
- * @group Adapters
+ *
+ *
  */
 export type PathType = (typeof PATH_TYPE)[keyof typeof PATH_TYPE];
 
 /**
  * Configuration for `FtpFileStorageAdapter`.
  * Provides local filesystem-based file storage.
- *
- * IMPORT_PATH: `"eridu-tech/file-storage/Ftp-file-storage-adapter"`
- * @group Adapters
  */
 export type FtpFileStorageAdapterSettings = {
     pool: IGenericPoolBase<Client>;
@@ -168,8 +157,8 @@ class FtpRecursiveFileWalker implements AsyncIterable<string> {
 }
 
 /**
- * IMPORT_PATH: `"eridu-tech/file-storage/Ftp-file-storage-adapter"`
- * @group Adapters
+ *
+ *
  */
 export class FtpFileStorageAdapter implements IFileStorageAdapter {
     readonly #keyPathMapper: FsKeyPathMapper;

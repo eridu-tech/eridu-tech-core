@@ -1,6 +1,3 @@
-/**
- * @module RateLimiter
- */
 import { HttpError } from "@/http-router/contracts/_module-exports.js";
 import {
     BlockedRateLimiterError,
@@ -8,7 +5,6 @@ import {
     isUnableToRateLimiterError,
 } from "@/rate-limiter/contracts/_module-exports.js";
 import { UnexpectedError } from "@/utilities/impl/core/_module-exports.js";
-
 import type { HttpMiddlewareFn } from "@/http-router/contracts/_module-exports.js";
 import type { AllRateLimiterErrors } from "@/rate-limiter/contracts/_module-exports.js";
 
@@ -49,9 +45,6 @@ function toHttpError(rateLimiterError: AllRateLimiterErrors): HttpError {
  * that are not rate limiter errors are rethrown untouched.
  *
  * @returns The HTTP middleware.
- *
- * IMPORT_PATH: `"eridu-tech/rate-limiter/middlewares"`
- * @group Middlewares
  */
 export function withHttpRateLimiterError(): HttpMiddlewareFn {
     return async ({ next }) => {

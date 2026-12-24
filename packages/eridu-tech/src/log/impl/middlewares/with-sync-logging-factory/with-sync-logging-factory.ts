@@ -1,6 +1,3 @@
-/**
- * @module Log
- */
 import type { ILog } from "@/log/contracts/_module-exports.js";
 import type { MiddlewareFn } from "@/middleware/contracts/_module-exports.js";
 
@@ -11,9 +8,6 @@ import type { MiddlewareFn } from "@/middleware/contracts/_module-exports.js";
  * exposes `verbose`, `error`, and `fatal`.
  *
  * @typeParam TAdapters - Union type of the registered adapter names.
- *
- * IMPORT_PATH: `"eridu-tech/log/middlewares"`
- * @group Middlewares
  */
 export type SyncLoggingResolver<TAdapters extends string = string> = {
     /**
@@ -28,9 +22,6 @@ export type SyncLoggingResolver<TAdapters extends string = string> = {
 
 /**
  * Settings for {@link WithSyncLogging}.
- *
- * IMPORT_PATH: `"eridu-tech/log/middlewares"`
- * @group Middlewares
  */
 export type WithSyncLoggingSettings = {
     /**
@@ -55,9 +46,6 @@ export type WithSyncLoggingSettings = {
  *
  * @typeParam TParameters - Arguments of the wrapped function.
  * @typeParam TReturn - Return type of the wrapped function.
- *
- * IMPORT_PATH: `"eridu-tech/log/middlewares"`
- * @group Middlewares
  */
 export type WithSyncLogging = <TParameters extends Array<unknown>, TReturn>(
     settings?: WithSyncLoggingSettings,
@@ -70,9 +58,6 @@ export type WithSyncLogging = <TParameters extends Array<unknown>, TReturn>(
  * adapter.
  *
  * @typeParam TAdapters - Union type of the registered adapter names.
- *
- * IMPORT_PATH: `"eridu-tech/log/middlewares"`
- * @group Middlewares
  */
 export type WithSyncLoggingResolver<TAdapters extends string = string> = {
     /**
@@ -101,9 +86,6 @@ export type WithSyncLoggingResolver<TAdapters extends string = string> = {
  *
  * @returns A {@link WithSyncLogging} that is also a
  *          {@link WithSyncLoggingResolver}.
- *
- * IMPORT_PATH: `"eridu-tech/log/middlewares"`
- * @group Middlewares
  */
 export function withSyncLoggingFactory<TAdapters extends string = string>(
     logResolver: SyncLoggingResolver<TAdapters>,

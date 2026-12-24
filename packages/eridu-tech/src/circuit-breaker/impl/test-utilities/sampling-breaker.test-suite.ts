@@ -1,7 +1,3 @@
-/**
- * @module CircuitBreaker
- */
-
 import { BACKOFFS } from "@/backoff-policies/impl/core/_module-exports.js";
 import {
     BREAKER_POLICIES,
@@ -9,9 +5,7 @@ import {
 } from "@/circuit-breaker/contracts/_module-exports.js";
 import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
 import { delay } from "@/utilities/impl/core/_module-exports.js";
-
 import type { TestAPI, SuiteAPI, ExpectStatic, beforeEach } from "vite-plus/test";
-
 import type { ConstantBackoffSettingsEnum } from "@/backoff-policies/impl/core/_module-exports.js";
 import type {
     CircuitBreakerStateTransition,
@@ -22,8 +16,8 @@ import type { ITimeSpan } from "@/time-span/contracts/_module-exports.js";
 import type { Promisable } from "@/utilities/contracts/_module-exports.js";
 
 /**
- * IMPORT_PATH: `"eridu-tech/circuit-breaker/test-utilities"`
- * @group TestUtilities
+ *
+ *
  */
 export type SamplingBreakerTestSuiteSettings = {
     expect: ExpectStatic;
@@ -43,9 +37,6 @@ export type SamplingBreakerTestSuiteSettings = {
     delayBuffer?: ITimeSpan;
 };
 
-/**
- * @group TestUtilities
- */
 const circuitBreakerPolicySettings: Required<SamplingBreakerSettingsEnum> = {
     type: BREAKER_POLICIES.SAMPLING,
     failureThreshold: 0.2,
@@ -55,9 +46,6 @@ const circuitBreakerPolicySettings: Required<SamplingBreakerSettingsEnum> = {
     minimumRps: 5,
 };
 
-/**
- * @group TestUtilities
- */
 const backoffPolicySettings: Required<ConstantBackoffSettingsEnum> = {
     type: BACKOFFS.CONSTANT,
     delay: TimeSpan.fromMilliseconds(50),
@@ -68,7 +56,7 @@ const backoffPolicySettings: Required<ConstantBackoffSettingsEnum> = {
  * The policy does not evaluate the thresholds until the sampled calls reach
  * `timeSpan (in seconds) * minimumRps` calls.
  *
- * @group TestUtilities
+ *
  */
 const minimumCallCount = Math.ceil(
     TimeSpan.fromTimeSpan(circuitBreakerPolicySettings.timeSpan).toSeconds() *
@@ -79,7 +67,7 @@ const minimumCallCount = Math.ceil(
  * The number of failures the policy considers to be within
  * `failureThreshold` for `minimumCallCount` calls.
  *
- * @group TestUtilities
+ *
  */
 const failureThresholdCallCount = Math.ceil(
     circuitBreakerPolicySettings.failureThreshold * minimumCallCount,
@@ -89,15 +77,15 @@ const failureThresholdCallCount = Math.ceil(
  * The number of successes the policy considers to be within
  * `successThreshold` for `minimumCallCount` calls.
  *
- * @group TestUtilities
+ *
  */
 const successThresholdCallCount = Math.ceil(
     circuitBreakerPolicySettings.successThreshold * minimumCallCount,
 );
 
 /**
- * IMPORT_PATH: `"eridu-tech/circuit-breaker/test-utilities"`
- * @group TestUtilities
+ *
+ *
  */
 export function samplingBreakerTestSuite(settings: SamplingBreakerTestSuiteSettings): void {
     const {

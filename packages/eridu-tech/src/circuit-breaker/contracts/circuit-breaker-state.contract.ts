@@ -1,16 +1,9 @@
 /**
- * @module CircuitBreaker
- */
-
-/**
  * Enumerated states for circuit breaker operation.
  * - CLOSED: Circuit is operating normally, requests pass through
  * - OPEN: Circuit has detected failures, all requests are blocked
  * - HALF_OPEN: Testing if the service has recovered, limited requests allowed
  * - ISOLATED: Manually isolated, all requests are blocked until reset
- *
- * IMPORT_PATH: `"eridu-tech/circuit-breaker/contracts"`
- * @group Contracts
  */
 export const CIRCUIT_BREAKER_STATE = {
     /**
@@ -37,9 +30,6 @@ export const CIRCUIT_BREAKER_STATE = {
 /**
  * Union type of all possible circuit breaker states.
  * Represents the current operational state of a circuit breaker instance.
- *
- * IMPORT_PATH: `"eridu-tech/circuit-breaker/contracts"`
- * @group Contracts
  */
 export type CircuitBreakerState =
     (typeof CIRCUIT_BREAKER_STATE)[keyof typeof CIRCUIT_BREAKER_STATE];

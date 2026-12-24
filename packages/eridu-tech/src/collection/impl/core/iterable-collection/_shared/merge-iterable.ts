@@ -1,9 +1,4 @@
-/**
- * @module Collection
- */
-
 import { resolveIterableValue } from "@/utilities/impl/core/_module-exports.js";
-
 import type { IterableValue } from "@/utilities/contracts/_module-exports.js";
 
 /**

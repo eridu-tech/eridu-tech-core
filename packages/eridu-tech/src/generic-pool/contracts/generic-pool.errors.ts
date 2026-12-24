@@ -1,12 +1,5 @@
 /**
- * @module GenericPool
- */
-
-/**
  * The error is thrown when a client cannot be acquired from a generic pool.
- *
- * IMPORT_PATH: `"eridu-tech/generic-pool/contracts"`
- * @group Errors
  */
 export class UnableToAcquireError extends Error {
     /**

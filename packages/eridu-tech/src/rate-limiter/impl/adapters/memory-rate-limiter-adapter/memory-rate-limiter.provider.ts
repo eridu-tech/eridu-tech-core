@@ -1,26 +1,15 @@
-/**
- * @module RateLimiter
- */
-
 import { MemoryRateLimiterAdapter } from "@/rate-limiter/impl/adapters/memory-rate-limiter-adapter/memory-rate-limiter.adapter.js";
-
 import type { EnhancerSetting, ProviderFactory } from "@/di/contracts/_module-exports.js";
 import type { MemoryRateLimiterAdapterSettings } from "@/rate-limiter/impl/adapters/memory-rate-limiter-adapter/memory-rate-limiter.adapter.js";
 
 /**
  * Settings for {@link memoryRateLimiterProvider}.
- *
- * IMPORT_PATH: `"eridu-tech/rate-limiter/memory-rate-limiter-adapter"`
- * @group Implementations
  */
 export type MemoryRateLimiterProviderSettings = EnhancerSetting<MemoryRateLimiterAdapter> &
     MemoryRateLimiterAdapterSettings;
 
 /**
  * The tokens exposed by {@link memoryRateLimiterProvider}.
- *
- * IMPORT_PATH: `"eridu-tech/rate-limiter/memory-rate-limiter-adapter"`
- * @group Implementations
  */
 export type MemoryRateLimiterExports = {
     memoryRateLimiter: MemoryRateLimiterAdapter;
@@ -34,9 +23,6 @@ export type MemoryRateLimiterExports = {
  *
  * @param settings - The provider settings.
  * @returns A provider factory exposing the `memoryRateLimiter` token.
- *
- * IMPORT_PATH: `"eridu-tech/rate-limiter/memory-rate-limiter-adapter"`
- * @group Implementations
  */
 export function memoryRateLimiterProvider(
     settings: MemoryRateLimiterProviderSettings = {},

@@ -1,7 +1,3 @@
-/**
- * @module FileStorage
- */
-
 import { TO_BYTES } from "@/file-size/contracts/_module-exports.js";
 import { FileSize } from "@/file-size/impl/core/_module-exports.js";
 import { KeyNotFoundFileError } from "@/file-storage/contracts/_module-exports.js";
@@ -9,7 +5,6 @@ import { resolveFileContent } from "@/file-storage/impl/core/file-storage/resolv
 import { ResolveFileStream } from "@/file-storage/impl/core/file-storage/resolve-file-stream.js";
 import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
 import { resolveOneOrMore } from "@/utilities/impl/core/_module-exports.js";
-
 import type {
     FileDownloadUrlSettings,
     FileMetadata,
@@ -23,8 +18,8 @@ import type { ISerdeRegister } from "@/serde/contracts/_module-exports.js";
 import type { OneOrMore } from "@/utilities/impl/core/_module-exports.js";
 
 /**
- * IMPORT_PATH: `"eridu-tech/file-storage"`
- * @group Derivables
+ *
+ *
  */
 export type FileStorageSettingsBase = {
     /**
@@ -79,8 +74,8 @@ export type FileStorageSettingsBase = {
 };
 
 /**
- * IMPORT_PATH: `"eridu-tech/file-storage"`
- * @group Derivables
+ *
+ *
  */
 export type FileStorageSettings = {
     adapter: ISignedFileStorageAdapter;

@@ -1,6 +1,3 @@
-/**
- * @module SharedLock
- */
 import { HttpError } from "@/http-router/contracts/_module-exports.js";
 import {
     FailedAcquireWriterLockError,
@@ -13,7 +10,6 @@ import {
     LimitReachedReaderSemaphoreError,
 } from "@/shared-lock/contracts/_module-exports.js";
 import { UnexpectedError } from "@/utilities/impl/core/_module-exports.js";
-
 import type { HttpMiddlewareFn } from "@/http-router/contracts/_module-exports.js";
 import type { AllSharedLockErrors } from "@/shared-lock/contracts/_module-exports.js";
 
@@ -83,9 +79,6 @@ function toHttpError(sharedLockError: AllSharedLockErrors): HttpError {
  * shared-lock errors are rethrown untouched.
  *
  * @returns The HTTP middleware.
- *
- * IMPORT_PATH: `"eridu-tech/shared-lock/middlewares"`
- * @group Middlewares
  */
 export function withHttpSharedLockError(): HttpMiddlewareFn {
     return async ({ next }) => {

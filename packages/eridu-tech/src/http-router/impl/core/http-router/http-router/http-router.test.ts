@@ -1,17 +1,16 @@
-/**
- * @module HttpRouter
- */
-
 /*
  * The handler args expose stateless response helpers (`text`, `json`, ...) that are
  * documented to be destructured, and the router's route patterns are naturally typed
  * with array shorthand. Both are stylistic-only concerns in a test file.
  */
-/* oxlint-disable @typescript-eslint/unbound-method, @typescript-eslint/array-type */
-
-import { beforeEach, describe, expect, test, vi } from "vite-plus/test";
+/* oxlint-disable @typescript-eslint/unbound-method, @typescript-eslint/array-type */ import {
+    beforeEach,
+    describe,
+    expect,
+    test,
+    vi,
+} from "vite-plus/test";
 import { z } from "zod";
-
 import { contextToken } from "@/execution-context/contracts/_module-exports.js";
 import { AlsExecutionContextAdapter } from "@/execution-context/impl/adapters/als-execution-context-adapter/_module-exports.js";
 import { ExecutionContext } from "@/execution-context/impl/core/_module-exports.js";
@@ -23,7 +22,6 @@ import {
     defaultHttpRouterAdapter,
 } from "@/http-router/impl/core/http-router/http-router/_module.js";
 import { encode } from "@/test-utilities/impl/core/functions/_module.js";
-
 import type {
     HttpMiddlewareFn,
     IHttpRouter,

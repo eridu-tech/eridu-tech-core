@@ -1,8 +1,4 @@
 /**
- * @module Utilities
- */
-
-/**
  * Pruning contract for objects storing time-limited or expiring data.
  * Implementers provide a way to clean up expired entries.
  *
@@ -14,9 +10,6 @@
  * - File storage: delete old temporary files
  *
  * Typically called periodically (on timer) or on-demand during maintenance.
- *
- * IMPORT_PATH: `"eridu-tech/utilities/contracts"`
- * @group Contracts
  */
 export type IAsyncPrunable = {
     /**
@@ -40,9 +33,6 @@ export type IAsyncPrunable = {
  * - File storage: delete old temporary files
  *
  * Typically called periodically (on timer) or on-demand during maintenance.
- *
- * IMPORT_PATH: `"eridu-tech/utilities/contracts"`
- * @group Contracts
  */
 export type IPrunable = {
     /**

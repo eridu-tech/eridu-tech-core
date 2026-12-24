@@ -1,7 +1,3 @@
-/**
- * @module DI
- */
-
 import type { ToTokenDeps } from "@/di/contracts/container.contract.js";
 import type { DiTokenMap } from "@/di/impl/adapters/eager-container-adapter/_shared/di-token-map.js";
 

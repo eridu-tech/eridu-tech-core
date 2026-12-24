@@ -1,7 +1,3 @@
-/**
- * @module FileStorage
- */
-
 import {
     UnableToCopyFileError,
     UnableToExistsFileError,
@@ -17,7 +13,6 @@ import {
     UnableToRemoveByPrefixFileError,
     UnableToRemoveManyFileError,
 } from "@/file-storage/contracts/_module-exports.js";
-
 import type { ISignedFileStorageAdapter } from "@/file-storage/contracts/_module-exports.js";
 import type { PluginFn } from "@/middleware/contracts/_module-exports.js";
 
@@ -42,8 +37,8 @@ import type { PluginFn } from "@/middleware/contracts/_module-exports.js";
  *
  * @returns A middleware plugin that wraps an `ISignedFileStorageAdapter`.
  *
- * IMPORT_PATH: `"eridu-tech/file-storage"`
- * @group Derivables
+ *
+ *
  * @internal
  */
 export function handleUnexpectedFileStorageAdapterError(): PluginFn<ISignedFileStorageAdapter> {

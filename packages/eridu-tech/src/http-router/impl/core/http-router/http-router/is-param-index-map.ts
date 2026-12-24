@@ -1,7 +1,3 @@
-/**
- * @module HttpRouter
- */
-
 import type { ParamIndexMap, Params } from "hono/router";
 
 /**

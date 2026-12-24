@@ -1,9 +1,4 @@
-/**
- * @module HttpRouter
- */
-
 import { ParsedMultipartFormData } from "@/http-router/impl/middlewares/with-temp-file-storage/parsed-multipart-form-data.js";
-
 import type { MultipartKeyValue } from "@/http-router/impl/middlewares/with-temp-file-storage/collect-multipart-fields.js";
 
 /**

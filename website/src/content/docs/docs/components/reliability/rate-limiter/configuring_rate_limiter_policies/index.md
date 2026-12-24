@@ -32,4 +32,4 @@ The sliding-window policy counts attempts per window and weights the previous on
 
 ## Further information
 
-For further information refer to [`eridu-tech/rate-limiter`](https://eridu-tech.github.io/eridu-tech-core/modules/RateLimiter.html) API docs.
+For further information refer to [`eridu-tech/rate-limiter`](/api/rate-limiter/) API docs.

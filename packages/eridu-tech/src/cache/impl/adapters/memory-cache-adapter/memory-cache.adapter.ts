@@ -1,7 +1,3 @@
-/**
- * @module Cache
- */
-
 import type { ICacheAdapter } from "@/cache/contracts/_module-exports.js";
 import type { IAsyncDeinitizable, IAsyncPrunable } from "@/utilities/contracts/_module-exports.js";
 
@@ -9,9 +5,6 @@ import type { IAsyncDeinitizable, IAsyncPrunable } from "@/utilities/contracts/_
  * A cache entry stored in the memory adapter.
  *
  * @typeParam TValue - The type of the stored value.
- *
- * IMPORT_PATH: `"eridu-tech/cache/memory-cache-adapter"`
- * @group Adapters
  */
 export type MemoryCacheEntryData<TValue = unknown> = {
     /**
@@ -32,9 +25,6 @@ export type MemoryCacheEntryData<TValue = unknown> = {
  * `removeAllExpired()` removes only expired entries.
  *
  * @typeParam TType - The type of the cached values.
- *
- * IMPORT_PATH: `"eridu-tech/cache/memory-cache-adapter"`
- * @group Adapters
  */
 export class MemoryCacheAdapter<TType = unknown>
     implements ICacheAdapter<TType>, IAsyncDeinitizable, IAsyncPrunable

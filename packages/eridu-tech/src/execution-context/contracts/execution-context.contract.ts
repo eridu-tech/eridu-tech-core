@@ -1,9 +1,4 @@
-/**
- * @module ExecutionContext
- */
-
 import type { StandardSchemaV1 } from "@standard-schema/spec";
-
 import type {
     Invocable,
     InvocableFn,
@@ -20,9 +15,6 @@ import type {
  * a token as serializable.
  *
  * @typeParam TType - The type of the value stored under the token.
- *
- * IMPORT_PATH: `"eridu-tech/execution-context/contracts"`
- * @group Contracts
  */
 export type ContextToken<TType = unknown> = {
     /**
@@ -52,9 +44,6 @@ export type ContextToken<TType = unknown> = {
  * Options for creating a {@link ContextToken}.
  *
  * @typeParam TType - The type of the value stored under the token.
- *
- * IMPORT_PATH: `"eridu-tech/execution-context/contracts"`
- * @group Contracts
  */
 export type ContextTokenSettings<TType> = {
     /**
@@ -71,9 +60,6 @@ export type ContextTokenSettings<TType> = {
  * @param settings - Optional token settings.
  * @returns A new {@link ContextToken} for `TType`. Each call creates a distinct
  * token, so create it once and reuse it.
- *
- * IMPORT_PATH: `"eridu-tech/execution-context/contracts"`
- * @group Contracts
  */
 export function contextToken<TType>(
     id: string,
@@ -89,9 +75,6 @@ export function contextToken<TType>(
 
 /**
  * Settings for incrementing a numeric context value.
- *
- * IMPORT_PATH: `"eridu-tech/execution-context/contracts"`
- * @group Contracts
  */
 export type IncrementSettings = {
     /**
@@ -109,9 +92,6 @@ export type IncrementSettings = {
 
 /**
  * Settings for putting and incrementing a numeric context value.
- *
- * IMPORT_PATH: `"eridu-tech/execution-context/contracts"`
- * @group Contracts
  */
 export type PutIncrementSettings = IncrementSettings & {
     /**
@@ -123,9 +103,6 @@ export type PutIncrementSettings = IncrementSettings & {
 
 /**
  * Settings for decrementing a numeric context value.
- *
- * IMPORT_PATH: `"eridu-tech/execution-context/contracts"`
- * @group Contracts
  */
 export type DecrementSettings = {
     /**
@@ -143,9 +120,6 @@ export type DecrementSettings = {
 
 /**
  * Settings for putting and decrementing a numeric context value.
- *
- * IMPORT_PATH: `"eridu-tech/execution-context/contracts"`
- * @group Contracts
  */
 export type PutDecrementSettings = DecrementSettings & {
     /**
@@ -157,9 +131,6 @@ export type PutDecrementSettings = DecrementSettings & {
 
 /**
  * A `[token, value]` pair yielded when iterating a context.
- *
- * IMPORT_PATH: `"eridu-tech/execution-context/contracts"`
- * @group Contracts
  */
 export type ContextEntry = [token: ContextToken, value: unknown];
 
@@ -167,9 +138,6 @@ export type ContextEntry = [token: ContextToken, value: unknown];
  * Predicate used by `contains()` to test an array item.
  *
  * @typeParam TValue - The array item type.
- *
- * IMPORT_PATH: `"eridu-tech/execution-context/contracts"`
- * @group Contracts
  */
 export type ContainsPredicate<TValue> = Invocable<[value: NoInfer<TValue>], boolean>;
 
@@ -177,9 +145,6 @@ export type ContainsPredicate<TValue> = Invocable<[value: NoInfer<TValue>], bool
  * Read-only view of execution context values.
  *
  * Iterable over stored `[token, value]` entries.
- *
- * IMPORT_PATH: `"eridu-tech/execution-context/contracts"`
- * @group Contracts
  */
 export type IReadableContext = Iterable<ContextEntry> & {
     /**
@@ -240,9 +205,6 @@ export type IReadableContext = Iterable<ContextEntry> & {
 
 /**
  * Callback invoked by `when()` with the current context.
- *
- * IMPORT_PATH: `"eridu-tech/execution-context/contracts"`
- * @group Contracts
  */
 export type WhenInvocable = Invocable<[context: IContext], IContext>;
 
@@ -250,9 +212,6 @@ export type WhenInvocable = Invocable<[context: IContext], IContext>;
  * Write-only contract for mutating execution context values.
  *
  * Methods mutate the active context in place and return `void`.
- *
- * IMPORT_PATH: `"eridu-tech/execution-context/contracts"`
- * @group Contracts
  */
 export type IWritableContext = {
     /**
@@ -339,17 +298,11 @@ export type IWritableContext = {
 /**
  * Read/write execution context contract: {@link IReadableContext} plus
  * {@link IWritableContext}.
- *
- * IMPORT_PATH: `"eridu-tech/execution-context/contracts"`
- * @group Contracts
  */
 export type IContext = IReadableContext & IWritableContext;
 
 /**
  * Contract for running code within an execution context.
- *
- * IMPORT_PATH: `"eridu-tech/execution-context/contracts"`
- * @group Contracts
  */
 export type IExecutionContextBase = {
     /**
@@ -385,8 +338,5 @@ export type IExecutionContextBase = {
 /**
  * Full execution context contract combining {@link IExecutionContextBase} and
  * {@link IContext}.
- *
- * IMPORT_PATH: `"eridu-tech/execution-context/contracts"`
- * @group Contracts
  */
 export type IExecutionContext = IExecutionContextBase & IContext;

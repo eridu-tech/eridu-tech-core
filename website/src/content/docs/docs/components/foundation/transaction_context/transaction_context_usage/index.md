@@ -43,7 +43,7 @@ Then create a `TransactionContext` using the database and execution context:
 
 > [!NOTE]
 >
-> Here is a complete list of settings for the [`TransactionContext`](https://eridu-tech.github.io/eridu-tech-core/types/TransactionContext.ITransactionContextSettings.html) class.
+> Here is a complete list of settings for the [`TransactionContext`](/api/transaction-context/type-aliases/itransactioncontextsettings/) class.
 
 ## Transaction basics
 
@@ -172,12 +172,10 @@ The iterable runs while the stream is read, so it resolves the transaction throu
 
 `run()` and `runStream()` accept a propagation mode that decides how they behave in relation to an existing transaction:
 
-| Mode        | Transaction is active          | No transaction is active           |
-| ----------- | ------------------------------ | ---------------------------------- |
-| `REQUIRED`  | Joins the existing transaction | Starts a new transaction           |
-| `SUPPORTS`  | Joins the existing transaction | Runs without a transaction         |
-| `MANDATORY` | Joins the existing transaction | Throws `MandatoryPropagationError` |
-| `NEVER`     | Throws `NeverPropagationError` | Runs without a transaction         |
+- `REQUIRED` — joins the active transaction, or starts a new transaction when none is active
+- `SUPPORTS` — joins the active transaction, or runs without a transaction when none is active
+- `MANDATORY` — joins the active transaction, or throws `MandatoryPropagationError` when none is active
+- `NEVER` — throws `NeverPropagationError` when a transaction is active, or runs without a transaction when none is active
 
 `REQUIRED` is the default when no propagation mode is provided:
 
@@ -193,7 +191,7 @@ The iterable runs while the stream is read, so it resolves the transaction throu
 
 > [!NOTE]
 >
-> Here is a complete list of propagation modes for the [`TRANSACTION_PROPAGATION`](https://eridu-tech.github.io/eridu-tech-core/variables/TransactionContext.TRANSACTION_PROPAGATION.html) constant.
+> Here is a complete list of propagation modes for the [`TRANSACTION_PROPAGATION`](/api/transaction-context/contracts/variables/transaction_propagation/) constant.
 
 ### After commit hooks
 
@@ -239,4 +237,4 @@ You can fan out after-commit hooks to several transaction contexts with `MultiTr
 
 ## Further information
 
-For further information refer to [`eridu-tech/transaction-context`](https://eridu-tech.github.io/eridu-tech-core/modules/TransactionContext.html) API docs.
+For further information refer to [`eridu-tech/transaction-context`](/api/transaction-context/) API docs.

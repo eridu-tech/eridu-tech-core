@@ -1,8 +1,4 @@
 /**
- * @module Utilities
- */
-
-/**
  * Equality comparison contract.
  * Implementers support checking if two values are equal in meaning/value.
  *
@@ -12,9 +8,6 @@
  * - Useful for domain-specific comparisons
  *
  * @template TValue - Type of value being compared to
- *
- * IMPORT_PATH: `"eridu-tech/utilities"`
- * @group Contracts
  */
 export type IEquals<TValue> = {
     /**
@@ -32,9 +25,6 @@ export type IEquals<TValue> = {
  * Implementers support checking if one value is greater/larger/after another.
  *
  * @template TValue - Type of value being compared to
- *
- * IMPORT_PATH: `"eridu-tech/utilities"`
- * @group Contracts
  */
 export type IGreaterThan<TValue> = {
     /**
@@ -51,9 +41,6 @@ export type IGreaterThan<TValue> = {
  * Implementers support checking if one value is greater/larger/after or equal to another.
  *
  * @template TValue - Type of value being compared to
- *
- * IMPORT_PATH: `"eridu-tech/utilities"`
- * @group Contracts
  */
 export type IGreaterThanOrEquals<TValue> = {
     /**
@@ -70,9 +57,6 @@ export type IGreaterThanOrEquals<TValue> = {
  * Implementers support checking if one value is less/smaller/before another.
  *
  * @template TValue - Type of value being compared to
- *
- * IMPORT_PATH: `"eridu-tech/utilities"`
- * @group Contracts
  */
 export type ILessThan<TValue> = {
     /**
@@ -89,9 +73,6 @@ export type ILessThan<TValue> = {
  * Implementers support checking if one value is less/smaller/before or equal to another.
  *
  * @template TValue - Type of value being compared to
- *
- * IMPORT_PATH: `"eridu-tech/utilities"`
- * @group Contracts
  */
 export type ILessThanOrEquals<TValue> = {
     /**
@@ -113,9 +94,6 @@ export type ILessThanOrEquals<TValue> = {
  * - Validated for consistent ordering (transitive relations)
  *
  * @template TValue - Type of value being compared to
- *
- * IMPORT_PATH: `"eridu-tech/utilities"`
- * @group Contracts
  */
 export type IComparable<TValue> = IEquals<TValue> &
     IGreaterThan<TValue> &

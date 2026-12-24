@@ -1,10 +1,5 @@
-/**
- * @module DI
- */
-
 // oxlint-disable-next-line @typescript-eslint/no-unused-vars
 import { ValidationDiError } from "@/di/contracts/container.errors.js";
-
 import type {
     Deps,
     DiToken,
@@ -17,9 +12,6 @@ import type { IDeinitizable, IInitizable } from "@/utilities/contracts/_module-e
  * Resolves services from the container.
  *
  * Any method may throw {@link ValidationDiError} when validation fails.
- *
- * IMPORT_PATH: `"eridu-tech/di/contracts"`
- * @group Contracts
  */
 export type IServiceResolverAdapter = {
     /**
@@ -37,9 +29,6 @@ export type IServiceResolverAdapter = {
  *
  * @typeParam TService - The type the factory produces.
  * @typeParam TDeps - The dependencies passed to the factory.
- *
- * IMPORT_PATH: `"eridu-tech/di/contracts"`
- * @group Contracts
  */
 export type RegisterFactoryAdapterSettings<TService = unknown, TDeps extends Deps = Deps> = {
     /**
@@ -62,9 +51,6 @@ export type RegisterFactoryAdapterSettings<TService = unknown, TDeps extends Dep
  * Registers services in the container.
  *
  * Any method may throw {@link ValidationDiError} when validation fails.
- *
- * IMPORT_PATH: `"eridu-tech/di/contracts"`
- * @group Contracts
  */
 export type IServiceRegisterAdapter = {
     /**
@@ -83,9 +69,6 @@ export type IServiceRegisterAdapter = {
 
 /**
  * Creates isolated copies of a container adapter.
- *
- * IMPORT_PATH: `"eridu-tech/di/contracts"`
- * @group Contracts
  */
 export type IContainerAdapterFork = {
     /**
@@ -103,9 +86,6 @@ export type IContainerAdapterFork = {
  * `init` is optional; `deInit` is always available.
  *
  * Any method may throw {@link ValidationDiError} when validation fails.
- *
- * IMPORT_PATH: `"eridu-tech/di/contracts"`
- * @group Contracts
  */
 export type IContainerAdapter = IServiceResolverAdapter &
     IServiceRegisterAdapter &

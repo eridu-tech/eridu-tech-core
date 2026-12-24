@@ -1,11 +1,5 @@
-/**
- * @module HttpRouter
- */
-
 import { describe, expect, test, vi } from "vite-plus/test";
-
 import { MiddlewareBuilder } from "@/http-router/impl/core/http-router/http-router/middleware-builder.js";
-
 import type { HttpMiddleware, HttpMiddlewareFn } from "@/http-router/contracts/_module-exports.js";
 
 describe("class: MiddlewareBuilder", { tags: ["Memory", "Core", "Impl", "HttpRouter"] }, () => {

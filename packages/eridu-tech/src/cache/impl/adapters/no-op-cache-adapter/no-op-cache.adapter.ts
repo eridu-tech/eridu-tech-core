@@ -1,7 +1,3 @@
-/**
- * @module Cache
- */
-
 import type {
     ICacheAdapter,
     // oxlint-disable-next-line @typescript-eslint/no-unused-vars
@@ -15,9 +11,6 @@ import type {
  * ignored.
  *
  * @typeParam TType - The type of the cached values.
- *
- * IMPORT_PATH: `"eridu-tech/cache/no-op-cache-adapter"`
- * @group Adapters
  */
 export class NoOpCacheAdapter<TType = unknown> implements ICacheAdapter<TType> {
     get(_key: string): Promise<TType | null> {

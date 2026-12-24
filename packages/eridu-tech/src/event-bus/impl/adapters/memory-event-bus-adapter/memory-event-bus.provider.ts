@@ -1,10 +1,5 @@
-/**
- * @module EventBus
- */
-
 import { optionalDiToken } from "@/di/contracts/_module-exports.js";
 import { MemoryEventBusAdapter } from "@/event-bus/impl/adapters/memory-event-bus-adapter/memory-event-bus.adapter.js";
-
 import type {
     DiToken,
     EnhancerSetting,
@@ -20,9 +15,6 @@ import type { ITransactionHooks } from "@/transaction-context/contracts/_module-
  *
  * The optional `executionContext` and `transactionContext` settings are DI
  * tokens resolved from the container.
- *
- * IMPORT_PATH: `"eridu-tech/event-bus/memory-event-bus-adapter"`
- * @group Implementations
  */
 export type MemoryEventBusProviderSettings = EnhancerSetting<MemoryEventBusAdapter> &
     Omit<MemoryEventBusAdapterSettings, "executionContext" | "transactionHooks"> & {
@@ -49,9 +41,6 @@ type MemoryEventBusProviderDeps = {
 
 /**
  * The tokens exposed by {@link memoryEventBusProvider}.
- *
- * IMPORT_PATH: `"eridu-tech/event-bus/memory-event-bus-adapter"`
- * @group Implementations
  */
 export type MemoryEventBusExports = {
     memoryEventBus: MemoryEventBusAdapter;
@@ -64,9 +53,6 @@ export type MemoryEventBusExports = {
  *
  * @param settings - The provider settings.
  * @returns A provider factory exposing the `memoryEventBus` token.
- *
- * IMPORT_PATH: `"eridu-tech/event-bus/memory-event-bus-adapter"`
- * @group Implementations
  */
 export function memoryEventBusProvider(
     settings: MemoryEventBusProviderSettings = {},

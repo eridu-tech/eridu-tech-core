@@ -1,9 +1,4 @@
-/**
- * @module RateLimiter
- */
-
 import { sql } from "kysely";
-
 import type { RawBuilder } from "kysely";
 
 /**

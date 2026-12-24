@@ -77,4 +77,4 @@ The resolver's `afterCommit()` registers a callback with the configured transact
 
 ## Further information
 
-For further information refer to [`eridu-tech/transaction-context`](https://eridu-tech.github.io/eridu-tech-core/modules/TransactionContext.html) API docs.
+For further information refer to [`eridu-tech/transaction-context`](/api/transaction-context/) API docs.

@@ -167,8 +167,8 @@ The `NoOpCircuitBreakerAdapter` is a no-operation implementation, it performs no
 
 > [!NOTE]
 >
-> The `NoOpCircuitBreakerAdapter` is useful when you want to mock out or disable your [`CircuitBreakerFactory`](https://eridu-tech.github.io/eridu-tech-core/classes/CircuitBreaker.CircuitBreakerFactory.html) instance.
+> The `NoOpCircuitBreakerAdapter` is useful when you want to mock out or disable your [`CircuitBreakerFactory`](/api/circuit-breaker/classes/circuitbreakerfactory/) instance.
 
 ## Further information
 
-For further information refer to [`eridu-tech/circuit-breaker`](https://eridu-tech.github.io/eridu-tech-core/modules/CircuitBreaker.html) API docs.
+For further information refer to [`eridu-tech/circuit-breaker`](/api/circuit-breaker/) API docs.

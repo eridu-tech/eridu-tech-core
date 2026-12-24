@@ -1,5 +1,4 @@
 import { beforeEach, describe, expect, test, vi } from "vite-plus/test";
-
 import { contextToken } from "@/execution-context/contracts/_module-exports.js";
 import { AlsExecutionContextAdapter } from "@/execution-context/impl/adapters/als-execution-context-adapter/_module-exports.js";
 import { ExecutionContext } from "@/execution-context/impl/core/_module-exports.js";
@@ -14,7 +13,6 @@ import {
     withBeforeHook,
     withOnError,
 } from "@/middleware/impl/core/_module-exports.js";
-
 import type {
     HttpHandlerArgs,
     HttpMiddlewareFn,

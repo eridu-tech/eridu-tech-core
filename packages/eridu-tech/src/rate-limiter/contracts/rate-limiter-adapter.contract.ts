@@ -1,15 +1,8 @@
-/**
- * @module RateLimiter
- */
-
 // oxlint-disable-next-line @typescript-eslint/no-unused-vars
 import type { IRateLimiterFactory } from "@/rate-limiter/contracts/rate-limiter-factory.contract.js";
 
 /**
  * State snapshot of a stored rate limiter entry.
- *
- * IMPORT_PATH: `"eridu-tech/rate-limiter/contracts"`
- * @group Contracts
  */
 export type IRateLimiterAdapterState = {
     /**
@@ -33,9 +26,6 @@ export type IRateLimiterAdapterState = {
  *
  * Adapters persist the state machine of a configured policy (fixed or sliding window).
  * Use {@link IRateLimiterFactory | `IRateLimiterFactory`} instead of this contract directly.
- *
- * IMPORT_PATH: `"eridu-tech/rate-limiter/contracts"`
- * @group Contracts
  */
 export type IRateLimiterAdapter = {
     /**

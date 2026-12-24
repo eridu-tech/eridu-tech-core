@@ -1,14 +1,9 @@
-/**
- * @module Utilities
- */
-
 import { TimeSpan } from "@/time-span/impl/core/time-span.js";
-
 import type { ITimeSpan } from "@/time-span/contracts/_module-exports.js";
 
 /**
- * IMPORT_PATH: `"eridu-tech/utilities"`
- * @group Utilities
+ *
+ *
  */
 export async function delay(
     time: ITimeSpan,

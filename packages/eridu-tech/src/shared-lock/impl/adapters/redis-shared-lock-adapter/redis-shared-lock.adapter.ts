@@ -1,16 +1,10 @@
-/**
- * @module SharedLock
- */
-
 import { removeRedisKeysByPrefix } from "@/redis-utilities/impl/core/_module.js";
 import { sharedLockFactoryLua } from "@/shared-lock/impl/adapters/redis-shared-lock-adapter/lua/_module.js";
 import {
     containsRedisClusterHashTag,
     UnexpectedError,
 } from "@/utilities/impl/core/_module-exports.js";
-
 import type { Cluster, Redis, Result } from "ioredis";
-
 import type {
     ISharedLockAdapter,
     ISharedLockAdapterState,
@@ -187,9 +181,6 @@ declare module "ioredis" {
 /**
  * Configuration for `RedisSharedLockAdapter`.
  * Requires a Redis client.
- *
- * IMPORT_PATH: `"eridu-tech/shared-lock/redis-shared-lock-adapter"`
- * @group Adapters
  */
 export type RedisSharedLockAdapterSettings = {
     /**
@@ -212,9 +203,6 @@ export type RedisSharedLockAdapterSettings = {
  * To utilize the `RedisSharedLockAdapter`, you must install the [`"ioredis"`](https://www.npmjs.com/package/ioredis) package.
  *
  * Both a standalone `Redis` client and an ioredis `Cluster` client are supported.
- *
- * IMPORT_PATH: `"eridu-tech/shared-lock/redis-shared-lock-adapter"`
- * @group Adapters
  */
 export class RedisSharedLockAdapter implements ISharedLockAdapter, IInitizable {
     readonly #database: Redis | Cluster;

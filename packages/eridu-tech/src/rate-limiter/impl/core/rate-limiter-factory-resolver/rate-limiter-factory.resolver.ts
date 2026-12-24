@@ -1,7 +1,3 @@
-/**
- * @module RateLimiter
- */
-
 import { RateLimiterFactory } from "@/rate-limiter/impl/core/rate-limiter-factory/_module.js";
 import {
     // oxlint-disable-next-line @typescript-eslint/no-unused-vars
@@ -9,7 +5,6 @@ import {
     // oxlint-disable-next-line @typescript-eslint/no-unused-vars
     DefaultAdapterNotDefinedError,
 } from "@/utilities/impl/core/_module-exports.js";
-
 import type {
     IRateLimiterFactoryResolver,
     IRateLimiterFactory,
@@ -23,9 +18,6 @@ import type { IInitizable } from "@/utilities/contracts/_module-exports.js";
 /**
  * Configuration for `RateLimiterFactoryResolver`.
  * Provide named adapters and optionally select a default.
- *
- * IMPORT_PATH: `"eridu-tech/rate-limiter"`
- * @group Derivables
  */
 export type RateLimiterAdapters<TAdapters extends string> = Partial<
     Record<TAdapters, IRateLimiterAdapter>
@@ -34,9 +26,6 @@ export type RateLimiterAdapters<TAdapters extends string> = Partial<
 /**
  * Configuration for `RateLimiterFactoryResolver`.
  * Registers named rate-limiter adapters and optionally designates a default.
- *
- * IMPORT_PATH: `"eridu-tech/rate-limiter"`
- * @group Derivables
  */
 export type RateLimiterFactoryResolverSettings<TAdapters extends string> =
     RateLimiterFactorySettingsBase & {
@@ -54,9 +43,6 @@ export type RateLimiterFactoryResolverSettings<TAdapters extends string> =
 /**
  * Resolves named rate-limiter adapters to factories.
  * Call `init()` before selecting a factory.
- *
- * IMPORT_PATH: `"eridu-tech/rate-limiter"`
- * @group Derivables
  */
 export class RateLimiterFactoryResolver<TAdapters extends string = string>
     implements IRateLimiterFactoryResolver<TAdapters>, IInitizable

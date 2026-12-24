@@ -1,10 +1,5 @@
-/**
- * @module HttpRouter
- */
-
 import { beforeEach, describe, expect, test } from "vite-plus/test";
 import { z } from "zod";
-
 import { EagerContainerAdapter } from "@/di/impl/adapters/eager-container-adapter/_module-exports.js";
 import { Container } from "@/di/impl/core/_module-exports.js";
 import {
@@ -16,7 +11,6 @@ import { ExecutionContext } from "@/execution-context/impl/core/execution-contex
 import { HttpReq } from "@/http-router/impl/core/http-router/http-req/http-req.js";
 import { ProxyHttpReq } from "@/http-router/impl/core/proxy-http-req/proxy-http-req.js";
 import { resolveStream } from "@/test-utilities/impl/core/functions/resolve-stream.js";
-
 import type { DiToken } from "@/di/contracts/_module-exports.js";
 import type { IExecutionContext } from "@/execution-context/contracts/_module-exports.js";
 import type { IHttpReq } from "@/http-router/contracts/_module-exports.js";

@@ -1,9 +1,4 @@
-/**
- * @module TransactionContext
- */
-
 import { TO_MILLISECONDS } from "@/time-span/contracts/_module-exports.js";
-
 import type {
     ClientSession,
     ClientSessionOptions,
@@ -12,7 +7,6 @@ import type {
     MongoClient,
     TransactionOptions,
 } from "mongodb";
-
 import type { ITimeSpan } from "@/time-span/contracts/_module-exports.js";
 import type {
     ITransaction,
@@ -22,7 +16,7 @@ import type {
 /**
  * Configuration for `MongodbTransactionAdapter`.
  *
- * @group Adapters
+ *
  */
 export type MongodbTransactionAdapterSettings = {
     /**
@@ -120,7 +114,7 @@ export class MongodbTransaction implements ITransaction<ClientSession> {
  * The configured `Db` instance is exposed as the base client used outside of any
  * transaction.
  *
- * @group Adapters
+ *
  */
 export class MongodbTransactionAdapter implements ITransactionAdapter<Db, ClientSession> {
     readonly #rawClient: MongoClient;

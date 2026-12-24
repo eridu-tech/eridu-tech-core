@@ -213,8 +213,8 @@ The `NoOpSharedLockAdapter` is a no-operation implementation, it performs no act
 
 > [!NOTE]
 >
-> The `NoOpSharedLockAdapter` is useful when you want to mock out or disable your [`SharedLockFactory`](https://eridu-tech.github.io/eridu-tech-core/classes/SharedLock.SharedLockFactory.html) instance.
+> The `NoOpSharedLockAdapter` is useful when you want to mock out or disable your [`SharedLockFactory`](/api/shared-lock/classes/sharedlockfactory/) instance.
 
 ## Further information
 
-For further information refer to [`eridu-tech/shared-lock`](https://eridu-tech.github.io/eridu-tech-core/modules/SharedLock.html) API docs.
+For further information refer to [`eridu-tech/shared-lock`](/api/shared-lock/) API docs.

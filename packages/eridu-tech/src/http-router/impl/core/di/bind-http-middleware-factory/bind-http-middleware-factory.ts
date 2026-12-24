@@ -1,13 +1,8 @@
-/**
- * @module HttpRouter
- */
-
 import {
     callInvocable,
     isInvocable,
     UnexpectedError,
 } from "@/utilities/impl/core/_module-exports.js";
-
 import type { DiToken, IContainer } from "@/di/contracts/_module-exports.js";
 import type { HttpMiddleware, HttpMiddlewareFn } from "@/http-router/contracts/_module-exports.js";
 
@@ -23,9 +18,6 @@ import type { HttpMiddleware, HttpMiddlewareFn } from "@/http-router/contracts/_
  * @param container - The container the middleware is resolved from.
  * @returns A binder that maps a middleware token to an {@link HttpMiddlewareFn}.
  * @throws {@link UnexpectedError} When the resolved middleware is not invocable.
- *
- * IMPORT_PATH: `"eridu-tech/http-router/di"`
- * @group Implementations
  */
 export function bindHttpMiddlewareFactory(container: IContainer) {
     return (token: DiToken<HttpMiddleware>): HttpMiddlewareFn => {

@@ -1,10 +1,5 @@
-/**
- * @module EventBus
- */
-
 import { optionalDiToken } from "@/di/contracts/_module-exports.js";
 import { MongodbEventBusAdapter } from "@/event-bus/impl/adapters/mongodb-event-bus-adapter/mongodb-event-bus.adapter.js";
-
 import type {
     DiToken,
     EnhancerSetting,
@@ -21,9 +16,6 @@ import type { ITransactionHooks } from "@/transaction-context/contracts/_module-
  * The `database`, `serde`, `executionContext` and `transactionContext`
  * settings are DI tokens resolved from the container. The latter two are
  * optional.
- *
- * IMPORT_PATH: `"eridu-tech/event-bus/mongodb-event-bus-adapter"`
- * @group Implementations
  */
 export type MongodbEventBusProviderSettings = EnhancerSetting<MongodbEventBusAdapter> &
     ToTokenDeps<Pick<MongodbEventBusAdapterSettings, "database" | "serde">> &
@@ -56,9 +48,6 @@ type MongodbEventBusProviderDeps = {
 
 /**
  * The tokens exposed by {@link mongodbEventBusProvider}.
- *
- * IMPORT_PATH: `"eridu-tech/event-bus/mongodb-event-bus-adapter"`
- * @group Implementations
  */
 export type MongodbEventBusExports = {
     mongodbEventBus: MongodbEventBusAdapter;
@@ -72,9 +61,6 @@ export type MongodbEventBusExports = {
  *
  * @param settings - The provider settings.
  * @returns A provider factory exposing the `mongodbEventBus` token.
- *
- * IMPORT_PATH: `"eridu-tech/event-bus/mongodb-event-bus-adapter"`
- * @group Implementations
  */
 export function mongodbEventBusProvider(
     settings: MongodbEventBusProviderSettings,

@@ -49,4 +49,4 @@ To begin using the `RateLimiterFactoryResolver`, You will need to register all r
 
 ## Further information
 
-For further information refer to [`eridu-tech/rate-limiter`](https://eridu-tech.github.io/eridu-tech-core/modules/RateLimiter.html) API docs.
+For further information refer to [`eridu-tech/rate-limiter`](/api/rate-limiter/) API docs.

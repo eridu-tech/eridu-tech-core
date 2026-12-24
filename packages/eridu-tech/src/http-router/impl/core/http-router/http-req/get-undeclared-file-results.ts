@@ -1,7 +1,3 @@
-/**
- * @module HttpRouter
- */
-
 import type { RawHttpFileCollections } from "@/http-router/impl/core/http-router/http-req/get-http-file-collections.js";
 import type { ResolvedFileInputs } from "@/http-router/impl/core/http-router/http-req/resolve-file-inputs.js";
 

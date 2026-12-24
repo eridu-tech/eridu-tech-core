@@ -1,9 +1,4 @@
-/**
- * @module CircuitBreaker
- */
-
 import { callInvocable } from "@/utilities/impl/core/_module-exports.js";
-
 import type {
     CircuitBreakerTrigger,
     ICircuitBreaker,
@@ -20,9 +15,6 @@ import type { Invocable, ErrorPolicySettings } from "@/utilities/impl/core/_modu
  * return a factory that exposes `create`.
  *
  * @typeParam TAdapters - Union type of the registered adapter names.
- *
- * IMPORT_PATH: `"eridu-tech/circuit-breaker/middlewares"`
- * @group Middlewares
  */
 export type CreateCircuitBreakerResolver<TAdapters extends string = string> = {
     /**
@@ -43,9 +35,6 @@ export type CreateCircuitBreakerResolver<TAdapters extends string = string> = {
  * Settings for the circuit-breaker middleware.
  *
  * @typeParam TParameters - Tuple type of the wrapped function's parameters.
- *
- * IMPORT_PATH: `"eridu-tech/circuit-breaker/middlewares"`
- * @group Middlewares
  */
 export type WithCircuitBreakerSettings<TParameters extends Array<unknown> = Array<unknown>> =
     ErrorPolicySettings & {
@@ -78,9 +67,6 @@ export type WithCircuitBreakerSettings<TParameters extends Array<unknown> = Arra
  *
  * @typeParam TParameters - Tuple type of the wrapped function's parameters.
  * @typeParam TReturn - Return type of the wrapped function.
- *
- * IMPORT_PATH: `"eridu-tech/circuit-breaker/middlewares"`
- * @group Middlewares
  */
 export type WithCircuitBreaker = <TParameters extends Array<unknown>, TReturn>(
     settings: WithCircuitBreakerSettings<TParameters>,
@@ -93,9 +79,6 @@ export type WithCircuitBreaker = <TParameters extends Array<unknown>, TReturn>(
  * adapter.
  *
  * @typeParam TAdapters - Union type of the registered adapter names.
- *
- * IMPORT_PATH: `"eridu-tech/circuit-breaker/middlewares"`
- * @group Middlewares
  */
 export type WithCircuitBreakerResolver<TAdapters extends string = string> = {
     /**
@@ -123,9 +106,6 @@ export type WithCircuitBreakerResolver<TAdapters extends string = string> = {
  * circuit-breaker factory.
  * @returns A {@link WithCircuitBreaker} that is also a
  *          {@link WithCircuitBreakerResolver}.
- *
- * IMPORT_PATH: `"eridu-tech/circuit-breaker/middlewares"`
- * @group Middlewares
  */
 export function withCircuitBreakerFactory<TAdapters extends string = string>(
     circuitBreakerFactoryResolver: CreateCircuitBreakerResolver<TAdapters>,

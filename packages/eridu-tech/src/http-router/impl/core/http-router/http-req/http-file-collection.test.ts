@@ -1,13 +1,7 @@
-/**
- * @module HttpRouter
- */
-
 import { describe, expect, test } from "vite-plus/test";
-
 import { IndexOutOfBoundFileHttpError } from "@/http-router/contracts/_module-exports.js";
 import { HttpFileCollection } from "@/http-router/impl/core/http-router/http-req/http-file-collection.js";
 import { HttpFile } from "@/http-router/impl/core/http-router/http-req/http-file.js";
-
 import type { IHttpFile } from "@/http-router/contracts/_module-exports.js";
 
 describe("class: HttpFileCollection", { tags: ["Memory", "Core", "Impl", "HttpRouter"] }, () => {

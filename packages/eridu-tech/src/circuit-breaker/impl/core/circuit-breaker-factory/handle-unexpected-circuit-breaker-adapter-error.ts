@@ -1,7 +1,3 @@
-/**
- * @module CircuitBreaker
- */
-
 import {
     UnableToGetStateCircuitBreakerError,
     UnableToIsolateCircuitBreakerError,
@@ -10,7 +6,6 @@ import {
     UnableToTrackSuccessCircuitBreakerError,
     UnableToUpdateStateCircuitBreakerError,
 } from "@/circuit-breaker/contracts/_module-exports.js";
-
 import type { ICircuitBreakerAdapter } from "@/circuit-breaker/contracts/_module-exports.js";
 import type { PluginFn } from "@/middleware/contracts/_module-exports.js";
 
@@ -28,8 +23,8 @@ import type { PluginFn } from "@/middleware/contracts/_module-exports.js";
  *
  * @returns A middleware plugin that wraps an `ICircuitBreakerAdapter`.
  *
- * IMPORT_PATH: `"eridu-tech/circuit-breaker"`
- * @group Derivables
+ *
+ *
  * @internal
  */
 export function handleUnexpectedCircuitBreakerAdapterError(): PluginFn<ICircuitBreakerAdapter> {

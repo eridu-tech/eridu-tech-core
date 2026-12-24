@@ -1,15 +1,10 @@
 import { Kysely, PostgresDialect } from "kysely";
-
 import type { KyselyConfig, PostgresDialectConfig } from "kysely";
 import type { Pool } from "pg";
-
 import type { DiToken, ProviderFactory } from "@/di/contracts/_module-exports.js";
 
 /**
  * Settings for {@link postgresKysleyProvider}.
- *
- * IMPORT_PATH: `"eridu-tech/infra/postgres-kysley-provider"`
- * @group Implementations
  */
 export type PostgresKysleyProviderSettings = Omit<KyselyConfig, "dialect"> & {
     postgres: DiToken<Pool>;
@@ -22,9 +17,6 @@ export type PostgresKysleyProviderSettings = Omit<KyselyConfig, "dialect"> & {
 
 /**
  * The tokens exposed by {@link postgresKysleyProvider}.
- *
- * IMPORT_PATH: `"eridu-tech/infra/postgres-kysley-provider"`
- * @group Implementations
  */
 export type PostgresKysleyExports<TDatabase = unknown> = {
     postgresKysley: Kysely<TDatabase>;
@@ -35,9 +27,6 @@ export type PostgresKysleyExports<TDatabase = unknown> = {
  *
  * @param settings - The provider settings.
  * @returns A provider factory exposing the `postgresKysley` token.
- *
- * IMPORT_PATH: `"eridu-tech/infra/postgres-kysley-provider"`
- * @group Implementations
  */
 export function postgresKysleyProvider<TDatabase = unknown>(
     settings: PostgresKysleyProviderSettings,

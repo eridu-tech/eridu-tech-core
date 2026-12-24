@@ -1,7 +1,6 @@
 import Sqlite from "better-sqlite3";
 import { Kysely, SqliteDialect } from "kysely";
 import { beforeEach, describe, expect, test } from "vite-plus/test";
-
 import { CIRCUIT_BREAKER_STATE } from "@/circuit-breaker/contracts/_module-exports.js";
 import {
     KyselyCircuitBreakerAdapter,
@@ -9,7 +8,6 @@ import {
 } from "@/circuit-breaker/impl/adapters/kysely-circuit-breaker-adapter/_module-exports.js";
 import { EagerContainerAdapter } from "@/di/impl/adapters/eager-container-adapter/_module-exports.js";
 import { Container } from "@/di/impl/core/_module-exports.js";
-
 import type { KyselyCircuitBreakerTables } from "@/circuit-breaker/impl/adapters/kysely-circuit-breaker-adapter/_module-exports.js";
 
 describe(

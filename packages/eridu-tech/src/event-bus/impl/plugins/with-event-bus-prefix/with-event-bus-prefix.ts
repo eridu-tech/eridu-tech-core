@@ -1,7 +1,3 @@
-/**
- * @module EventBus
- */
-
 import type { IEventBusAdapter } from "@/event-bus/contracts/_module-exports.js";
 import type { PluginFn } from "@/middleware/contracts/_module-exports.js";
 
@@ -15,9 +11,6 @@ import type { PluginFn } from "@/middleware/contracts/_module-exports.js";
  *
  * @param prefix - The string to prepend to every event name.
  * @returns A middleware plugin that wraps an `IEventBusAdapter`.
- *
- * IMPORT_PATH: `"eridu-tech/event-bus/plugins"`
- * @group Plugins
  */
 export function withEventBusPrefix(prefix: string): PluginFn<IEventBusAdapter> {
     function withPrefix(key: string): string {

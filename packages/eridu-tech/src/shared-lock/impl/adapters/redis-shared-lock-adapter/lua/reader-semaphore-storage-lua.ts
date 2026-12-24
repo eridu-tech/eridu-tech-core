@@ -1,8 +1,4 @@
 /**
- * @module SharedLock
- */
-
-/**
  * Mirrors the reader semaphore part of the `MemorySharedLockAdapter`: slot
  * expirations are stored as unix timestamps in milliseconds (`+inf` means the
  * slot never expires), expired slots are treated as missing and the TTL of the

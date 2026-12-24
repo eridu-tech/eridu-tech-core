@@ -1,7 +1,3 @@
-/**
- * @module RateLimiter
- */
-
 import type { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
 
 /**
@@ -10,9 +6,6 @@ import type { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
  * - BLOCKED: attempts are rejected until the block ends
  * - ALLOWED: attempts are within the limit
  * - EXPIRED: nothing is stored, so a fresh quota applies
- *
- * IMPORT_PATH: `"eridu-tech/rate-limiter/contracts"`
- * @group Contracts
  */
 export const RATE_LIMITER_STATE = {
     BLOCKED: "BLOCKED",
@@ -22,17 +15,11 @@ export const RATE_LIMITER_STATE = {
 
 /**
  * Union of the {@link RATE_LIMITER_STATE | `RATE_LIMITER_STATE`} values.
- *
- * IMPORT_PATH: `"eridu-tech/rate-limiter/contracts"`
- * @group Contracts
  */
 export type RateLimiterStateLiterals = (typeof RATE_LIMITER_STATE)[keyof typeof RATE_LIMITER_STATE];
 
 /**
  * A rate limiter with no stored state, e.g. before the first attempt or after expiry.
- *
- * IMPORT_PATH: `"eridu-tech/rate-limiter/contracts"`
- * @group Contracts
  */
 export type RateLimiterExpiredState = {
     /**
@@ -43,9 +30,6 @@ export type RateLimiterExpiredState = {
 
 /**
  * A rate limiter that is still allowing attempts.
- *
- * IMPORT_PATH: `"eridu-tech/rate-limiter/contracts"`
- * @group Contracts
  */
 export type RateLimiterAllowedState = {
     /**
@@ -76,9 +60,6 @@ export type RateLimiterAllowedState = {
 
 /**
  * A rate limiter that is rejecting attempts.
- *
- * IMPORT_PATH: `"eridu-tech/rate-limiter/contracts"`
- * @group Contracts
  */
 export type RateLimiterBlockedState = {
     /**
@@ -109,9 +90,6 @@ export type RateLimiterBlockedState = {
 
 /**
  * Any rate limiter state, discriminated by `type`.
- *
- * IMPORT_PATH: `"eridu-tech/rate-limiter/contracts"`
- * @group Contracts
  */
 export type RateLimiterState =
     | RateLimiterExpiredState

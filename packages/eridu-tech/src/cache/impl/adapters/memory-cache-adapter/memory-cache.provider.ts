@@ -1,9 +1,4 @@
-/**
- * @module Cache
- */
-
 import { MemoryCacheAdapter } from "@/cache/impl/adapters/memory-cache-adapter/memory-cache.adapter.js";
-
 import type { MemoryCacheEntryData } from "@/cache/impl/adapters/memory-cache-adapter/memory-cache.adapter.js";
 import type { EnhancerSetting, ProviderFactory } from "@/di/contracts/_module-exports.js";
 
@@ -11,9 +6,6 @@ import type { EnhancerSetting, ProviderFactory } from "@/di/contracts/_module-ex
  * Settings for {@link memoryCacheProvider}.
  *
  * @typeParam TType - The type of the cached values.
- *
- * IMPORT_PATH: `"eridu-tech/cache/memory-cache-adapter"`
- * @group Implementations
  */
 export type MemoryCacheProviderSettings<TType = unknown> = EnhancerSetting<
     MemoryCacheAdapter<TType>
@@ -28,9 +20,6 @@ export type MemoryCacheProviderSettings<TType = unknown> = EnhancerSetting<
  * The tokens exposed by {@link memoryCacheProvider}.
  *
  * @typeParam TType - The type of the cached values.
- *
- * IMPORT_PATH: `"eridu-tech/cache/memory-cache-adapter"`
- * @group Implementations
  */
 export type MemoryCacheExports<TType = unknown> = {
     memoryCache: MemoryCacheAdapter<TType>;
@@ -42,9 +31,6 @@ export type MemoryCacheExports<TType = unknown> = {
  * @typeParam TType - The type of the cached values.
  * @param settings - The provider settings.
  * @returns A provider factory exposing the `memoryCache` token.
- *
- * IMPORT_PATH: `"eridu-tech/cache/memory-cache-adapter"`
- * @group Implementations
  */
 export function memoryCacheProvider<TType = unknown>(
     settings: MemoryCacheProviderSettings<TType> = {},

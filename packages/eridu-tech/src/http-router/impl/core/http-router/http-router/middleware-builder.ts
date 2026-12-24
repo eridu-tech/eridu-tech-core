@@ -1,6 +1,3 @@
-/**
- * @module HttpRouter
- */
 import type {
     HttpMiddleware,
     IMiddlewareBuilder,

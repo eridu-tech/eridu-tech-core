@@ -1,8 +1,4 @@
 /**
- * @module Cache
- */
-
-/**
  * Mirrors the `MemoryCacheAdapter` storage: the cache entry is stored together
  * with its expiration as a unix timestamp in milliseconds, expired entries are
  * treated as missing and the key TTL is relative so it never depends on the

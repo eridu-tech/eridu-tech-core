@@ -1,7 +1,3 @@
-/**
- * @module CircuitBreaker
- */
-
 import type { CountBreakerSettings } from "@/circuit-breaker/contracts/_module-exports.js";
 
 /**

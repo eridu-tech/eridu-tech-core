@@ -1,9 +1,4 @@
-/**
- * @module Log
- */
-
 import { LogLayerLogAdapter } from "@/log/impl/adapters/loglayer-log-adapter/loglayer-log.adapter.js";
-
 import type {
     EnhancerSetting,
     ProviderFactory,
@@ -15,9 +10,6 @@ import type { LogLayerLogAdapterSettings } from "@/log/impl/adapters/loglayer-lo
  * Settings for {@link loglayerLogAdapterProvider}.
  *
  * The `log` setting is a DI token resolved from the container.
- *
- * IMPORT_PATH: `"eridu-tech/log/loglayer-log-adapter"`
- * @group Adapters
  */
 export type LogLayerLogAdapterProviderSettings = EnhancerSetting<LogLayerLogAdapter> &
     ToTokenDeps<Pick<LogLayerLogAdapterSettings, "log">> &
@@ -25,9 +17,6 @@ export type LogLayerLogAdapterProviderSettings = EnhancerSetting<LogLayerLogAdap
 
 /**
  * The tokens exposed by {@link loglayerLogAdapterProvider}.
- *
- * IMPORT_PATH: `"eridu-tech/log/loglayer-log-adapter"`
- * @group Adapters
  */
 export type LogLayerLogAdapterExports = {
     loglayerLogAdapter: LogLayerLogAdapter;
@@ -38,9 +27,6 @@ export type LogLayerLogAdapterExports = {
  *
  * @param settings - The provider settings.
  * @returns A provider factory exposing the `loglayerLogAdapter` token.
- *
- * IMPORT_PATH: `"eridu-tech/log/loglayer-log-adapter"`
- * @group Adapters
  */
 export function loglayerLogAdapterProvider(
     settings: LogLayerLogAdapterProviderSettings,

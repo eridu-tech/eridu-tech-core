@@ -1,9 +1,4 @@
-/**
- * @module FileStorage
- */
-
 import { ProxyFileStorage } from "@/file-storage/impl/core/proxy-file-storage-resolver/proxy-file-storage.js";
-
 import type {
     FileDownloadUrlSettings,
     FileMetadata,
@@ -21,9 +16,6 @@ import type { OneOrMore } from "@/utilities/impl/core/_module-exports.js";
  * Settings used to construct a {@link ProxyFileStorageResolver}.
  *
  * `get` is invoked to obtain the underlying resolver on every operation.
- *
- * IMPORT_PATH: `"eridu-tech/file-storage"`
- * @group Derivables
  */
 export type ProxyFileStorageResolverSettings<TAdapters extends string = string> =
     ProxyResolverSettings<IFileStorageResolver<TAdapters>>;
@@ -38,9 +30,6 @@ export type ProxyFileStorageResolverSettings<TAdapters extends string = string> 
  * resolver when one of their operations is invoked.
  *
  * @template TAdapters - Union type of the registered adapter names.
- *
- * IMPORT_PATH: `"eridu-tech/file-storage"`
- * @group Derivables
  */
 export class ProxyFileStorageResolver<
     TAdapters extends string = string,

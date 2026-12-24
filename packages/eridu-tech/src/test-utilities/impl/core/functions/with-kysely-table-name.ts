@@ -1,5 +1,4 @@
 import { IdentifierNode, OperationNodeTransformer } from "kysely";
-
 import type {
     AliasNode,
     CommonTableExpressionNameNode,

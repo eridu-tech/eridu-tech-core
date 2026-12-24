@@ -1,7 +1,3 @@
-/**
- * @module HttpRouter
- */
-
 import type { StringInputs } from "@/http-router/contracts/_module-exports.js";
 
 /**

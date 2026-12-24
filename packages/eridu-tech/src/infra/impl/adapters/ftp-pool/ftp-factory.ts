@@ -1,20 +1,13 @@
-/**
- * @module Infra
- */
-
 import { Client } from "basic-ftp";
-
 import { callInvocable } from "@/utilities/impl/core/_module-exports.js";
-
 import type { AccessOptions, ClientOptions } from "basic-ftp";
 import type { Promisable } from "type-fest";
-
 import type { IResourceFactory } from "@/generic-pool/contracts/_module-exports.js";
 import type { Invocable } from "@/utilities/impl/core/_module-exports.js";
 
 /**
- * IMPORT_PATH: `"eridu-tech/infra/ftp-pool"`
- * @group Implementations
+ *
+ *
  */
 export type FtpFactorySettingsBase = {
     /**
@@ -38,9 +31,6 @@ export type FtpFactorySettingsBase = {
 
 /**
  * Settings for `FtpFactory`.
- *
- * IMPORT_PATH: `"eridu-tech/infra/ftp-pool"`
- * @group Implementations
  */
 export type FtpFactorySettings = FtpFactorySettingsBase & {
     /**
@@ -62,9 +52,6 @@ export type FtpFactorySettings = FtpFactorySettingsBase & {
  * `create` opens a client, upgrades it to TLS when configured, and logs in,
  * `validate` reports whether an existing client still responds, and `destroy`
  * closes the connection.
- *
- * IMPORT_PATH: `"eridu-tech/infra/ftp-pool"`
- * @group Implementations
  */
 export class FtpFactory implements IResourceFactory<Client> {
     readonly #settings: FtpFactorySettings;

@@ -69,4 +69,4 @@ Set up the memory and Redis adapters, then create the container and register the
 
 ## Further information
 
-For further information refer to [`eridu-tech/event-bus`](https://eridu-tech.github.io/eridu-tech-core/modules/EventBus.html) API docs.
+For further information refer to [`eridu-tech/event-bus`](/api/event-bus/) API docs.

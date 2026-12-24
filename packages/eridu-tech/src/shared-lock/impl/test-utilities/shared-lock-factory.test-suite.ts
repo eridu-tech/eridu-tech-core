@@ -1,8 +1,4 @@
-/**
- * @module SharedLock
- */
 import { vi } from "vite-plus/test";
-
 import {
     FailedAcquireWriterLockError,
     FailedRefreshReaderSemaphoreError,
@@ -19,9 +15,7 @@ import {
 } from "@/test-utilities/impl/core/functions/_module.js";
 import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
 import { delay } from "@/utilities/impl/core/_module-exports.js";
-
 import type { TestAPI, SuiteAPI, ExpectStatic, beforeEach } from "vite-plus/test";
-
 import type { ISerde } from "@/serde/contracts/_module-exports.js";
 import type {
     ISharedLockExpiredState,
@@ -36,8 +30,8 @@ import type { ITimeSpan } from "@/time-span/contracts/_module-exports.js";
 import type { Promisable } from "@/utilities/contracts/_module-exports.js";
 
 /**
- * IMPORT_PATH: `"eridu-tech/shared-lock/test-utilities"`
- * @group Utilities
+ *
+ *
  */
 export type SharedLockFactoryTestSuiteSettings = {
     expect: ExpectStatic;
@@ -88,9 +82,6 @@ export type SharedLockFactoryTestSuiteSettings = {
 
 /**
  * The `sharedLockFactoryTestSuite` function simplifies the process of testing your custom implementation of {@link ISharedLockFactory | `ISharedLockFactory`} with `vitest`.
- *
- * IMPORT_PATH: `"eridu-tech/shared-lock/test-utilities"`
- * @group Utilities
  */
 export function sharedLockFactoryTestSuite(settings: SharedLockFactoryTestSuiteSettings): void {
     const {

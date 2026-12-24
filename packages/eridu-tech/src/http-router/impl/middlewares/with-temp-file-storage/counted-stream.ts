@@ -1,7 +1,3 @@
-/**
- * @module HttpRouter
- */
-
 import type { FileAdapterStream } from "@/file-storage/contracts/file-storage-adapter.contract.js";
 
 /**

@@ -1,6 +1,3 @@
-/**
- * @module Log
- */
 import { contextToken } from "@/execution-context/contracts/_module-exports.js";
 import { LOG_LEVEL, UnableToLogError } from "@/log/contracts/_module-exports.js";
 import { TimeSpan } from "@/time-span/impl/core/time-span.js";
@@ -9,7 +6,6 @@ import {
     getConstructorName,
     isObjectEmpty,
 } from "@/utilities/impl/core/_module-exports.js";
-
 import type {
     ContextToken,
     IExecutionContext,
@@ -28,9 +24,6 @@ import type { Lazy } from "@/utilities/impl/core/_module-exports.js";
 
 /**
  * Settings shared by {@link Log} instances, without the adapter.
- *
- * IMPORT_PATH: `"eridu-tech/log"`
- * @group Adapters
  */
 export type LogSettingsBase = {
     /**
@@ -42,9 +35,6 @@ export type LogSettingsBase = {
 
 /**
  * Settings for {@link Log}.
- *
- * IMPORT_PATH: `"eridu-tech/log"`
- * @group Adapters
  */
 export type LogSettings = LogSettingsBase & {
     /**
@@ -80,9 +70,6 @@ type Frame = {
  * `span`, `scopedMetadata`, and `putMetadata` read and write through the
  * execution context, so entries logged inside a scope carry its data and
  * entries logged afterwards do not.
- *
- * IMPORT_PATH: `"eridu-tech/log"`
- * @group Adapters
  */
 export class Log implements ILog {
     readonly #adapter: ILogAdapter;

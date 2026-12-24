@@ -1,9 +1,4 @@
-/**
- * @module Middleware
- */
-
 import { callInvocable } from "@/utilities/impl/core/_module-exports.js";
-
 import type { MiddlewareFn } from "@/middleware/contracts/_module-exports.js";
 import type { Promisable } from "@/utilities/contracts/_module-exports.js";
 import type { Invocable } from "@/utilities/impl/core/_module-exports.js";
@@ -19,7 +14,7 @@ import type { Invocable } from "@/utilities/impl/core/_module-exports.js";
  * @see {@link withBeforeHook | `withBeforeHook`}
  *
  * IMPORT_PATH: `eridu-tech/middleware`
- * @group Implementations
+ *
  */
 export type BeforeHook<TParameters extends Array<unknown> = Array<unknown>> =
     // oxlint-disable-next-line @typescript-eslint/no-invalid-void-type
@@ -40,7 +35,7 @@ export type BeforeHook<TParameters extends Array<unknown> = Array<unknown>> =
  * @see {@link withBeforeHookSync | `withBeforeHookSync`} — synchronous variant
  *
  * IMPORT_PATH: `eridu-tech/middleware`
- * @group Implementations
+ *
  */
 export function withBeforeHook<TParameters extends Array<unknown>, TReturn>(
     callback: BeforeHook<NoInfer<TParameters>>,

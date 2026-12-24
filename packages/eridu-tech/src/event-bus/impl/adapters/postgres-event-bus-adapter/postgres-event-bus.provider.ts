@@ -1,10 +1,5 @@
-/**
- * @module EventBus
- */
-
 import { optionalDiToken } from "@/di/contracts/_module-exports.js";
 import { PostgresEventBusAdapter } from "@/event-bus/impl/adapters/postgres-event-bus-adapter/postgres-event-bus.adapter.js";
-
 import type {
     DiToken,
     EnhancerSetting,
@@ -20,9 +15,6 @@ import type { ITransactionHooks } from "@/transaction-context/contracts/_module-
  *
  * The `client`, `serde`, `executionContext` and `transactionContext` settings
  * are DI tokens resolved from the container. The latter two are optional.
- *
- * IMPORT_PATH: `"eridu-tech/event-bus/postgres-event-bus-adapter"`
- * @group Implementations
  */
 export type PostgresEventBusProviderSettings = EnhancerSetting<PostgresEventBusAdapter> &
     ToTokenDeps<Pick<PostgresEventBusAdapterSettings, "client" | "serde">> &
@@ -55,9 +47,6 @@ type PostgresEventBusProviderDeps = {
 
 /**
  * The tokens exposed by {@link postgresEventBusProvider}.
- *
- * IMPORT_PATH: `"eridu-tech/event-bus/postgres-event-bus-adapter"`
- * @group Implementations
  */
 export type PostgresEventBusExports = {
     postgresEventBus: PostgresEventBusAdapter;
@@ -71,9 +60,6 @@ export type PostgresEventBusExports = {
  *
  * @param settings - The provider settings.
  * @returns A provider factory exposing the `postgresEventBus` token.
- *
- * IMPORT_PATH: `"eridu-tech/event-bus/postgres-event-bus-adapter"`
- * @group Implementations
  */
 export function postgresEventBusProvider(
     settings: PostgresEventBusProviderSettings,

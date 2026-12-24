@@ -1,15 +1,8 @@
-/**
- * @module Serde
- */
-
 import type { ISerde } from "@/serde/contracts/serde.contract.js";
 import type { OneOrMore } from "@/utilities/impl/core/_module-exports.js";
 
 /**
  * Base shape for versioned serialized values.
- *
- * IMPORT_PATH: `"eridu-tech/serde/contracts"`
- * @group Contracts
  */
 export type SerializedValueBase = {
     /**
@@ -23,9 +16,6 @@ export type SerializedValueBase = {
  *
  * @typeParam TDeserializedValue - The runtime value type.
  * @typeParam TSerializedValue - The serialized representation type.
- *
- * IMPORT_PATH: `"eridu-tech/serde/contracts"`
- * @group Contracts
  */
 export type ISerdeTransformer<TDeserializedValue, TSerializedValue extends SerializedValueBase> = {
     /**
@@ -54,9 +44,6 @@ export type ISerdeTransformer<TDeserializedValue, TSerializedValue extends Seria
 
 /**
  * Registers custom serde transformers.
- *
- * IMPORT_PATH: `"eridu-tech/serde/contracts"`
- * @group Contracts
  */
 export interface ISerdeRegister {
     /**
@@ -78,8 +65,5 @@ export interface ISerdeRegister {
  * An {@link ISerde} that also supports registering custom transformers.
  *
  * @typeParam TSerializedValue - The serialized format.
- *
- * IMPORT_PATH: `"eridu-tech/serde/contracts"`
- * @group Contracts
  */
 export type IFlexibleSerde<TSerializedValue = unknown> = ISerde<TSerializedValue> & ISerdeRegister;

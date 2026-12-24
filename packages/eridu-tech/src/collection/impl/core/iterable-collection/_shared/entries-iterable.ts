@@ -1,8 +1,4 @@
 /**
- * @module Collection
- */
-
-/**
  * @internal
  */
 export class EntriesIterable<TInput> implements Iterable<[number, TInput]> {

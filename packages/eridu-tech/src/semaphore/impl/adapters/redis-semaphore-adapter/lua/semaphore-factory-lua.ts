@@ -1,6 +1,3 @@
-/**
- * @module Semaphore
- */
 import { semaphoreLua } from "@/semaphore/impl/adapters/redis-semaphore-adapter/lua/semaphore-lua.js";
 import { semaphoreStorageLua } from "@/semaphore/impl/adapters/redis-semaphore-adapter/lua/semaphore-storage-lua.js";
 

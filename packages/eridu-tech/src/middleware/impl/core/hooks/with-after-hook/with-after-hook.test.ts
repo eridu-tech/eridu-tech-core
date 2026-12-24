@@ -1,5 +1,4 @@
 import { describe, expect, test, vi } from "vite-plus/test";
-
 import { use } from "@/middleware/impl/core/_module-exports.js";
 import { withAfterHook } from "@/middleware/impl/core/hooks/with-after-hook/with-after-hook.js";
 import type { Promisable } from "@/utilities/contracts/_module-exports.js";

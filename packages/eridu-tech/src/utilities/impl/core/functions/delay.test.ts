@@ -1,5 +1,4 @@
 import { afterEach, describe, expect, test, vi } from "vite-plus/test";
-
 import { TimeSpan } from "@/time-span/impl/core/time-span.js";
 import { delay } from "@/utilities/impl/core/functions/delay.js";
 

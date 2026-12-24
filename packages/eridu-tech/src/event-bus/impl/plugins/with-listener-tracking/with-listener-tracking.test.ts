@@ -1,11 +1,9 @@
 import { beforeEach, describe, expect, test, vi } from "vite-plus/test";
-
 import { MemoryEventBusAdapter } from "@/event-bus/impl/adapters/memory-event-bus-adapter/_module-exports.js";
 import { withListenerTracking } from "@/event-bus/impl/plugins/with-listener-tracking/with-listener-tracking.js";
 import { enhanceFactory } from "@/middleware/impl/core/enhance-factory/enhance-factory.js";
 import { useFactory } from "@/middleware/impl/core/use-factory/_module.js";
 import { withPluginFactory } from "@/middleware/impl/core/with-plugin-factory/_module.js";
-
 import type {
     IEventBusAdapter,
     BaseEvent,

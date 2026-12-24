@@ -215,7 +215,7 @@ The `NoOpLockAdapter` is a no-operation implementation, it performs no actions w
 
 > [!NOTE]
 >
-> The `NoOpLockAdapter` is useful when you want to mock out or disable your [`LockFactory`](https://eridu-tech.github.io/eridu-tech-core/classes/Lock.LockFactory.html) instance.
+> The `NoOpLockAdapter` is useful when you want to mock out or disable your [`LockFactory`](/api/lock/classes/lockfactory/) instance.
 
 ## ToLockAdapter
 
@@ -225,14 +225,14 @@ The `ToLockAdapter` exposes a shared lock adapter as a lock adapter by using the
 
 ```
 
-- `acquire`, `release` and `refresh` map to `acquireWriter`, `releaseWriter` and `refreshWriter` of the wrapped [`ISharedLockAdapter`](https://eridu-tech.github.io/eridu-tech-core/types/SharedLock.ISharedLockAdapter.html).
+- `acquire`, `release` and `refresh` map to `acquireWriter`, `releaseWriter` and `refreshWriter` of the wrapped [`ISharedLockAdapter`](/api/shared-lock/contracts/type-aliases/isharedlockadapter/).
 - `forceRelease` releases the entire shared lock.
 - `getState` reports the writer lock, so a shared lock held only by readers is reported as `null`.
 
 > [!NOTE]
 >
-> Use the `ToLockAdapter` when you want to reuse an existing [`ISharedLockAdapter`](https://eridu-tech.github.io/eridu-tech-core/types/SharedLock.ISharedLockAdapter.html) where an [`ILockAdapter`](https://eridu-tech.github.io/eridu-tech-core/types/Lock.ILockAdapter.html) is expected.
+> Use the `ToLockAdapter` when you want to reuse an existing [`ISharedLockAdapter`](/api/shared-lock/contracts/type-aliases/isharedlockadapter/) where an [`ILockAdapter`](/api/lock/contracts/type-aliases/ilockadapter/) is expected.
 
 ## Further information
 
-For further information refer to [`eridu-tech/lock`](https://eridu-tech.github.io/eridu-tech-core/modules/Lock.html) API docs.
+For further information refer to [`eridu-tech/lock`](/api/lock/) API docs.

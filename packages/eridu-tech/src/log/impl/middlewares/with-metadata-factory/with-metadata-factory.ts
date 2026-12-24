@@ -1,10 +1,5 @@
-/**
- * @module Log
- */
 import { fileURLToPath } from "node:url";
-
 import { callInvocable } from "@/utilities/impl/core/_module-exports.js";
-
 import type { ILog } from "@/log/contracts/_module-exports.js";
 import type { MiddlewareFn } from "@/middleware/contracts/_module-exports.js";
 import type { Invocable } from "@/utilities/impl/core/_module-exports.js";
@@ -16,9 +11,6 @@ import type { Invocable } from "@/utilities/impl/core/_module-exports.js";
  * exposes `run`.
  *
  * @typeParam TAdapters - Union type of the registered adapter names.
- *
- * IMPORT_PATH: `"eridu-tech/log/middlewares"`
- * @group Middlewares
  */
 export type MetadataResolver<TAdapters extends string = string> = {
     /**
@@ -34,9 +26,6 @@ export type MetadataResolver<TAdapters extends string = string> = {
 /**
  * Details passed to the `metadata` callback of
  * {@link WithMetadataSettings}.
- *
- * IMPORT_PATH: `"eridu-tech/log/middlewares"`
- * @group Middlewares
  */
 export type MetadataSettings<TParameters extends Array<unknown> = Array<unknown>> = {
     /**
@@ -52,9 +41,6 @@ export type MetadataSettings<TParameters extends Array<unknown> = Array<unknown>
 
 /**
  * Settings for the middleware created by {@link withMetadataFactory}.
- *
- * IMPORT_PATH: `"eridu-tech/log/middlewares"`
- * @group Middlewares
  */
 export type WithMetadataSettings<TParameters extends Array<unknown> = Array<unknown>> = {
     /**
@@ -93,9 +79,6 @@ export type WithMetadataSettings<TParameters extends Array<unknown> = Array<unkn
  *
  * @typeParam TParameters - Arguments of the wrapped function.
  * @typeParam TReturn - Resolved return type of the wrapped function.
- *
- * IMPORT_PATH: `"eridu-tech/log/middlewares"`
- * @group Middlewares
  */
 export type WithMetadata = <TParameters extends Array<unknown>, TReturn>(
     settings?: WithMetadataSettings<TParameters>,
@@ -108,9 +91,6 @@ export type WithMetadata = <TParameters extends Array<unknown>, TReturn>(
  * adapter.
  *
  * @typeParam TAdapters - Union type of the registered adapter names.
- *
- * IMPORT_PATH: `"eridu-tech/log/middlewares"`
- * @group Middlewares
  */
 export type WithMetadataResolver<TAdapters extends string = string> = {
     /**
@@ -137,9 +117,6 @@ export type WithMetadataResolver<TAdapters extends string = string> = {
  * metadata.
  *
  * @returns A {@link WithMetadata} that is also a {@link WithMetadataResolver}.
- *
- * IMPORT_PATH: `"eridu-tech/log/middlewares"`
- * @group Middlewares
  */
 export function withMetadataFactory<TAdapters extends string = string>(
     logResolver: MetadataResolver<TAdapters>,

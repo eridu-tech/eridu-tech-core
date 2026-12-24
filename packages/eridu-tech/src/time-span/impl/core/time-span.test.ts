@@ -1,5 +1,4 @@
 import { describe, expect, test } from "vite-plus/test";
-
 import { TO_MILLISECONDS } from "@/time-span/contracts/_module-exports.js";
 import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
 import { UnexpectedError } from "@/utilities/impl/core/_module-exports.js";

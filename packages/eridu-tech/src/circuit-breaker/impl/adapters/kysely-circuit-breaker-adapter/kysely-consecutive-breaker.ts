@@ -1,9 +1,4 @@
-/**
- * @module CircuitBreaker
- */
-
 import { sql } from "kysely";
-
 import {
     BREAKER_POLICIES,
     CIRCUIT_BREAKER_STATE,
@@ -18,9 +13,7 @@ import {
     resolveNumberLiteral,
 } from "@/circuit-breaker/impl/adapters/kysely-circuit-breaker-adapter/kysely-json-expression.js";
 import { UnexpectedError } from "@/utilities/impl/core/_module-exports.js";
-
 import type { Kysely, RawBuilder } from "kysely";
-
 import type { SerializedBackoffSettingsEnum } from "@/backoff-policies/impl/core/_module-exports.js";
 import type {
     CircuitBreakerState,

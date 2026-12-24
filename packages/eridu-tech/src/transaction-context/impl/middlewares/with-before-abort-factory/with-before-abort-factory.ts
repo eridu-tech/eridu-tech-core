@@ -1,7 +1,3 @@
-/**
- * @module TransactionContext
- */
-
 import type { MiddlewareFn } from "@/middleware/contracts/_module-exports.js";
 import type {
     TransactionHookSettings,
@@ -13,9 +9,6 @@ import type {
  * {@link withBeforeAbortFactory}.
  *
  * A narrowed form of `ITransactionHooks`: only `beforeAbort` is required.
- *
- * IMPORT_PATH: `"eridu-tech/transaction-context/middlewares"`
- * @group Middlewares
  */
 export type BeforeAbortTransactionHooks = Pick<ITransactionHooks, "beforeAbort">;
 
@@ -33,9 +26,6 @@ export type BeforeAbortTransactionHooks = Pick<ITransactionHooks, "beforeAbort">
  * wrapped function.
  * @returns A function that accepts {@link TransactionHookSettings} and returns a middleware
  * that runs `next` before the active transaction aborts.
- *
- * IMPORT_PATH: `"eridu-tech/transaction-context/middlewares"`
- * @group Middlewares
  */
 export function withBeforeAbortFactory(transactionContext: BeforeAbortTransactionHooks) {
     return <TParameters extends Array<unknown>>(

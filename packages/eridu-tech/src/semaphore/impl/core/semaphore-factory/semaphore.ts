@@ -1,7 +1,3 @@
-/**
- * @module Semaphore
- */
-
 import {
     FailedRefreshSemaphoreError,
     LimitReachedSemaphoreError,
@@ -10,7 +6,6 @@ import {
 } from "@/semaphore/contracts/_module-exports.js";
 import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
 import { OnStreamLifeCycle, resolveLazyable } from "@/utilities/impl/core/_module-exports.js";
-
 import type {
     ISemaphoreAdapter,
     ISemaphore,

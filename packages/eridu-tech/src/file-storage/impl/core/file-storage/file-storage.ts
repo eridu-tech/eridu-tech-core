@@ -1,7 +1,3 @@
-/**
- * @module FileStorage
- */
-
 import { FileSerdeTransformer } from "@/file-storage/impl/core/file-storage/file-serde-transformer.js";
 import { FileStorageBase } from "@/file-storage/impl/core/file-storage/file-storage-base.js";
 import { File } from "@/file-storage/impl/core/file-storage/file.js";
@@ -13,7 +9,6 @@ import {
     resolveOneOrMore,
     resolveSerializationId,
 } from "@/utilities/impl/core/_module-exports.js";
-
 import type {
     FileDownloadUrlSettings,
     FileMetadata,
@@ -30,8 +25,8 @@ import type { IInitizable } from "@/utilities/contracts/_module-exports.js";
 import type { OneOrMore } from "@/utilities/impl/core/_module-exports.js";
 
 /**
- * IMPORT_PATH: `"eridu-tech/file-storage"`
- * @group Derivables
+ *
+ *
  */
 export type FileStorageSettingsBase = {
     /**
@@ -86,8 +81,8 @@ export type FileStorageSettingsBase = {
 };
 
 /**
- * IMPORT_PATH: `"eridu-tech/file-storage"`
- * @group Derivables
+ *
+ *
  */
 export type FileStorageSettings = FileStorageSettingsBase & {
     /**
@@ -105,9 +100,6 @@ export type FileStorageSettings = FileStorageSettingsBase & {
  * Note the {@link IFile | `IFile`} instances created by the `FileStorage` class are serializable and deserializable,
  * allowing them to be seamlessly transferred across different servers, processes, and databases.
  * This can be done directly using {@link ISerdeRegister | `ISerderRegister`} or indirectly through components that rely on {@link ISerdeRegister | `ISerderRegister`} internally.
- *
- * IMPORT_PATH: `"eridu-tech/file-storage"`
- * @group Derivables
  */
 export class FileStorage implements IFileStorage, IInitizable {
     readonly #adapter: ISignedFileStorageAdapter;

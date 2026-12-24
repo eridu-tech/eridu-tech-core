@@ -1,9 +1,4 @@
-/**
- * @module Cache
- */
-
 import { RedisCacheAdapter } from "@/cache/impl/adapters/redis-cache-adapter/redis-cache.adapter.js";
-
 import type { RedisCacheAdapterSettings } from "@/cache/impl/adapters/redis-cache-adapter/redis-cache.adapter.js";
 import type {
     EnhancerSetting,
@@ -18,9 +13,6 @@ import type {
  * container.
  *
  * @typeParam TType - The type of the cached values.
- *
- * IMPORT_PATH: `"eridu-tech/cache/redis-cache-adapter"`
- * @group Implementations
  */
 export type RedisCacheProviderSettings<TType = unknown> = EnhancerSetting<
     RedisCacheAdapter<TType>
@@ -32,9 +24,6 @@ export type RedisCacheProviderSettings<TType = unknown> = EnhancerSetting<
  * The tokens exposed by {@link redisCacheProvider}.
  *
  * @typeParam TType - The type of the cached values.
- *
- * IMPORT_PATH: `"eridu-tech/cache/redis-cache-adapter"`
- * @group Implementations
  */
 export type RedisCacheExports<TType = unknown> = {
     redisCache: RedisCacheAdapter<TType>;
@@ -46,9 +35,6 @@ export type RedisCacheExports<TType = unknown> = {
  * @typeParam TType - The type of the cached values.
  * @param settings - The provider settings.
  * @returns A provider factory exposing the `redisCache` token.
- *
- * IMPORT_PATH: `"eridu-tech/cache/redis-cache-adapter"`
- * @group Implementations
  */
 export function redisCacheProvider<TType = unknown>(
     settings: RedisCacheProviderSettings<TType>,

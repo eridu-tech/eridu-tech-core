@@ -1,7 +1,3 @@
-/**
- * @module FileStorage
- */
-
 import {
     createFileAdapterContent,
     createFileStreamAdapter,
@@ -9,9 +5,7 @@ import {
     isUint8ByteArrayEqualityTester,
     resolveStream,
 } from "@/test-utilities/impl/core/functions/_module.js";
-
 import type { beforeEach, ExpectStatic, SuiteAPI, TestAPI } from "vite-plus/test";
-
 import type {
     FileAdapterMetadata,
     IFileStorageAdapter,
@@ -19,8 +13,8 @@ import type {
 import type { Promisable } from "@/utilities/contracts/_module-exports.js";
 
 /**
- * IMPORT_PATH: `"eridu-tech/file-storage/test-utilities"`
- * @group TestUtilities
+ *
+ *
  */
 export type FileStorageAdapterTestSuiteSettings = {
     expect: ExpectStatic;
@@ -36,9 +30,6 @@ export type FileStorageAdapterTestSuiteSettings = {
 
 /**
  * The `fileStorageAdapterTestSuite` function simplifies the process of testing your custom implementation of {@link IFileStorageAdapter | `IFileStorageAdapter`} with `vitest`.
- *
- * IMPORT_PATH: `"eridu-tech/file-storage/test-utilities"`
- * @group TestUtilities
  */
 export function fileStorageAdapterTestSuite(settings: FileStorageAdapterTestSuiteSettings): void {
     const {

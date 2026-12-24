@@ -1,14 +1,9 @@
 import Sqlite from "better-sqlite3";
-
 import type { Database as SqliteDatabase, Options as SqliteOptions } from "better-sqlite3";
-
 import type { ProviderFactory } from "@/di/contracts/_module-exports.js";
 
 /**
  * Settings for {@link sqliteProvider}.
- *
- * IMPORT_PATH: `"eridu-tech/infra/sqlite-provider"`
- * @group Implementations
  */
 export type SqliteProviderSettings = SqliteOptions & {
     filename?: string | Buffer;
@@ -16,9 +11,6 @@ export type SqliteProviderSettings = SqliteOptions & {
 
 /**
  * The tokens exposed by {@link sqliteProvider}.
- *
- * IMPORT_PATH: `"eridu-tech/infra/sqlite-provider"`
- * @group Implementations
  */
 export type SqliteExports = {
     sqlite: SqliteDatabase;
@@ -29,9 +21,6 @@ export type SqliteExports = {
  *
  * @param settings - The provider settings.
  * @returns A provider factory exposing the `sqlite` token.
- *
- * IMPORT_PATH: `"eridu-tech/infra/sqlite-provider"`
- * @group Implementations
  */
 export function sqliteProvider(
     settings: SqliteProviderSettings = {},

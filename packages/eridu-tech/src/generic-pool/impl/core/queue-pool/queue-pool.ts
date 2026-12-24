@@ -1,19 +1,11 @@
-/**
- * @module GenericPool
- */
-
 import { UnableToAcquireError } from "@/generic-pool/contracts/_module-exports.js";
 import { callInvocable, OnStreamLifeCycle } from "@/utilities/impl/core/_module-exports.js";
-
 import type { IGenericPool, IResourceFactory } from "@/generic-pool/contracts/_module-exports.js";
 import type { Promisable } from "@/utilities/contracts/_module-exports.js";
 import type { Invocable } from "@/utilities/impl/core/_module-exports.js";
 
 /**
  * Options for setting the pool size and the number of waiting callers.
- *
- * IMPORT_PATH: `"eridu-tech/generic-pool"`
- * @group Implementations
  */
 export type QueuePoolSettings = {
     /**
@@ -47,9 +39,6 @@ type WaitingCaller<TClient> = {
  *
  * A recycled resource is checked with `IResourceFactory.validate` before it is handed to a
  * caller. An unusable resource is destroyed and replaced.
- *
- * IMPORT_PATH: `"eridu-tech/generic-pool"`
- * @group Implementations
  */
 export class QueuePool<TClient> implements IGenericPool<TClient> {
     readonly #maxResources: number;

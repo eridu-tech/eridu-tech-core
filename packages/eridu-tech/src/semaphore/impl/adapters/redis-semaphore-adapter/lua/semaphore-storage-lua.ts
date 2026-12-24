@@ -1,8 +1,4 @@
 /**
- * @module Semaphore
- */
-
-/**
  * Mirrors the `MemorySemaphoreAdapter` storage: slot expirations are stored as
  * unix timestamps in milliseconds (`+inf` means the slot never expires),
  * expired slots are treated as missing and the TTL of the keys is relative so

@@ -1,9 +1,4 @@
-/**
- * @module CircuitBreaker
- */
-
 import escapeStringRegexp from "escape-string-regexp";
-
 import {
     BREAKER_POLICIES,
     CIRCUIT_BREAKER_STATE,
@@ -19,9 +14,7 @@ import {
     resolveWriteStage,
 } from "@/circuit-breaker/impl/adapters/mongodb-circuit-breaker-adapter/mongodb-circuit-breaker-pipeline.js";
 import { UnexpectedError } from "@/utilities/impl/core/_module-exports.js";
-
 import type { ClientSession, Collection, Db, Document } from "mongodb";
-
 import type { SerializedBackoffSettingsEnum } from "@/backoff-policies/impl/core/_module-exports.js";
 import type {
     CircuitBreakerState,

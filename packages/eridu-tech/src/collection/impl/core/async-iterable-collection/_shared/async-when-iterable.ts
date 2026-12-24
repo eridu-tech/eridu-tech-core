@@ -1,9 +1,4 @@
-/**
- * @module Collection
- */
-
 import { resolveInvocable } from "@/utilities/impl/core/_module-exports.js";
-
 import type { AsyncModifier, IAsyncCollection } from "@/collection/contracts/_module-exports.js";
 
 /**

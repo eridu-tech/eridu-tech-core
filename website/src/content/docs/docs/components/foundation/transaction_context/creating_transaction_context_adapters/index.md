@@ -15,12 +15,12 @@ seo:
 
 ## Implementing your custom ITransactionAdapter
 
-In order to create an adapter you need to implement the [`ITransactionAdapter`](https://eridu-tech.github.io/eridu-tech-core/types/TransactionContext.ITransactionAdapter.html) contract.
+In order to create an adapter you need to implement the [`ITransactionAdapter`](/api/transaction-context/contracts/type-aliases/itransactionadapter/) contract.
 
 ## Implementing your custom ITransactionContext class
 
-In some cases, you may need to implement a custom [`TransactionContext`](https://eridu-tech.github.io/eridu-tech-core/classes/TransactionContext.TransactionContext.html) class to optimize performance for your specific technology stack. You can then directly implement the [`ITransactionContext`](https://eridu-tech.github.io/eridu-tech-core/types/TransactionContext.ITransactionContext.html) contract.
+In some cases, you may need to implement a custom [`TransactionContext`](/api/transaction-context/classes/transactioncontext/) class to optimize performance for your specific technology stack. You can then directly implement the [`ITransactionContext`](/api/transaction-context/contracts/type-aliases/itransactioncontext/) contract.
 
 ## Further information
 
-For further information refer to [`eridu-tech/transaction-context`](https://eridu-tech.github.io/eridu-tech-core/modules/TransactionContext.html) API docs.
+For further information refer to [`eridu-tech/transaction-context`](/api/transaction-context/) API docs.

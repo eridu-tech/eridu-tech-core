@@ -1,13 +1,7 @@
-/**
- * @module Lock
- */
-
 import { lockFactoryLua } from "@/lock/impl/adapters/redis-lock-adapter/lua/_module.js";
 import { removeRedisKeysByPrefix } from "@/redis-utilities/impl/core/_module.js";
 import { containsRedisClusterHashTag } from "@/utilities/impl/core/_module-exports.js";
-
 import type { Cluster, Result, Redis } from "ioredis";
-
 import type { ILockAdapter, ILockAdapterState } from "@/lock/contracts/_module-exports.js";
 import type { IInitizable } from "@/utilities/contracts/_module-exports.js";
 
@@ -86,9 +80,6 @@ declare module "ioredis" {
 /**
  * Configuration for `RedisLockAdapter`.
  * Requires a Redis client.
- *
- * IMPORT_PATH: `"eridu-tech/lock/redis-lock-adapter"`
- * @group Adapters
  */
 export type RedisLockAdapterSettings = {
     /**
@@ -111,9 +102,6 @@ export type RedisLockAdapterSettings = {
  * To utilize the `RedisLockAdapter`, you must install the [`"ioredis"`](https://www.npmjs.com/package/ioredis) package.
  *
  * Both a standalone `Redis` client and an ioredis `Cluster` client are supported.
- *
- * IMPORT_PATH: `"eridu-tech/lock/redis-lock-adapter"`
- * @group Adapters
  */
 export class RedisLockAdapter implements ILockAdapter, IInitizable {
     readonly #database: Redis | Cluster;

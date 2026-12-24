@@ -1,7 +1,3 @@
-/**
- * @module RateLimiter
- */
-
 import { withPlugin } from "@/middleware/impl/core/_module-exports.js";
 import { handleUnexpectedRateLimiterAdapterError } from "@/rate-limiter/impl/core/rate-limiter-factory/handle-unexpected-rate-limiter-adapter-error.js";
 import { RateLimiterSerdeTransformer } from "@/rate-limiter/impl/core/rate-limiter-factory/rate-limiter-serde-transformer.js";
@@ -12,7 +8,6 @@ import {
     resolveOneOrMore,
     resolveSerializationId,
 } from "@/utilities/impl/core/_module-exports.js";
-
 import type {
     IRateLimiter,
     IRateLimiterAdapter,
@@ -25,9 +20,6 @@ import type { ErrorPolicy, OneOrMore } from "@/utilities/impl/core/_module-expor
 
 /**
  * Base configuration shared by all `RateLimiterFactory` variants.
- *
- * IMPORT_PATH: `"eridu-tech/rate-limiter"`
- * @group Derivables
  */
 export type RateLimiterFactorySettingsBase = {
     /**
@@ -72,9 +64,6 @@ export type RateLimiterFactorySettingsBase = {
 /**
  * Configuration for `RateLimiterFactory`.
  * Extends {@link RateLimiterFactorySettingsBase | `RateLimiterFactorySettingsBase`} with a required adapter.
- *
- * IMPORT_PATH: `"eridu-tech/rate-limiter"`
- * @group Derivables
  */
 export type RateLimiterFactorySettings = RateLimiterFactorySettingsBase & {
     /**
@@ -88,9 +77,6 @@ export type RateLimiterFactorySettings = RateLimiterFactorySettingsBase & {
  *
  * Unexpected errors thrown by the adapter are converted into the matching `UnableTo*RateLimiterError`
  * with the original error preserved as `cause`, so `IRateLimiter` methods only reject with rate limiter errors.
- *
- * IMPORT_PATH: `"eridu-tech/rate-limiter"`
- * @group Derivables
  */
 export class RateLimiterFactory implements IRateLimiterFactory, IInitizable {
     readonly #adapter: IRateLimiterAdapter;

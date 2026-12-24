@@ -1,3 +1,6 @@
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
 import { satteri } from "@astrojs/markdown-satteri";
 import sitemap from "@astrojs/sitemap";
 import starlight from "@astrojs/starlight";
@@ -15,7 +18,6 @@ import starlightSeo from "starlight-seo";
 import starlightSidebarTopics from "starlight-sidebar-topics";
 import starlightTags from "starlight-tags";
 import starlightTypeDoc, { typeDocSidebarGroup } from "starlight-typedoc";
-import type {} from "typedoc-plugin-merge-modules";
 
 import ogImagesPlugin from "./plugins/og-plugin";
 import ogSocialCardPlugin from "./plugins/og-social-card";
@@ -26,6 +28,10 @@ import packageJson from "../packages/eridu-tech/package.json" with { type: "json
 
 const SITE_URL = "https://www.eridu-tech.dev";
 const PACKAGE_NAME = packageJson.name;
+const TYPEDOC_PACKAGE_EXPORTS_PLUGIN = path.resolve(
+    path.dirname(fileURLToPath(import.meta.url)),
+    "plugins/typedoc-package-exports.mjs",
+);
 const SITE_DESCRIPTION =
     "Write business logic once. Replace infrastructure anytime. The adapter-first backend toolkit for TypeScript with interchangeable components — cache, locks, file storage, event bus, and more.";
 
@@ -86,24 +92,20 @@ const plugins = [
         },
     ),
     starlightTypeDoc({
-        entryPoints: ["../packages/eridu-tech/src/**/*.ts"],
+        entryPoints: ["../packages/eridu-tech/src/**/_module-exports.ts"],
         tsconfig: "../packages/eridu-tech/tsconfig.json",
         output: "api",
         sidebar: {
             label: "Modules",
         },
         typeDoc: {
-            plugin: ["typedoc-plugin-merge-modules"],
-            exclude: [
-                "../packages/eridu-tech/src/**/*.test.ts",
-                "../packages/eridu-tech/src/**/_module.ts",
-                "../packages/eridu-tech/src/**/_module-exports.ts",
-            ],
+            plugin: [TYPEDOC_PACKAGE_EXPORTS_PLUGIN],
+            excludePrivate: true,
+            excludeInternal: true,
             disableSources: true,
             entryFileName: "index",
             expandObjects: true,
             expandParameters: true,
-            mergeModulesMergeMode: "module",
             useCodeBlocks: true,
         },
     }),

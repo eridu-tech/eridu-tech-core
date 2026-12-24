@@ -1,5 +1,4 @@
 import { describe, expect, test } from "vite-plus/test";
-
 import { putCookie } from "@/http-router/impl/core/http-router/http-res/put-cookie.js";
 
 describe("function: putCookie", { tags: ["Memory", "Core", "Impl", "HttpRouter"] }, () => {

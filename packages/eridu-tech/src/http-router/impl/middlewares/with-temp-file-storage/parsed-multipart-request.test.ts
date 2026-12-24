@@ -1,11 +1,9 @@
-/**
- * @module HttpRouter
- */
-
-/* oxlint-disable @typescript-eslint/no-deprecated -- ParsedMultipartRequest overrides Request.formData; the Node deprecation about parsing multipart bodies does not apply here. */
-
-import { describe, expect, test, vi } from "vite-plus/test";
-
+/* oxlint-disable @typescript-eslint/no-deprecated -- ParsedMultipartRequest overrides Request.formData; the Node deprecation about parsing multipart bodies does not apply here. */ import {
+    describe,
+    expect,
+    test,
+    vi,
+} from "vite-plus/test";
 import { ParsedMultipartFormData } from "@/http-router/impl/middlewares/with-temp-file-storage/parsed-multipart-form-data.js";
 import { ParsedMultipartRequest } from "@/http-router/impl/middlewares/with-temp-file-storage/parsed-multipart-request.js";
 import { LazyBlob } from "@/lazy-file/impl/core/lazy-blob.js";

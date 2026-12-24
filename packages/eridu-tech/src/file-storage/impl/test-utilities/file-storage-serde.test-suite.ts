@@ -1,20 +1,15 @@
-/**
- * @module FileStorage
- */
 import {
     encode,
     isBytesArrayEqualityTester,
 } from "@/test-utilities/impl/core/functions/_module.js";
-
 import type { beforeEach, ExpectStatic, SuiteAPI, TestAPI } from "vite-plus/test";
-
 import type { IFile, IFileStorage } from "@/file-storage/contracts/_module-exports.js";
 import type { ISerde } from "@/serde/contracts/_module-exports.js";
 import type { Promisable } from "@/utilities/contracts/_module-exports.js";
 
 /**
- * IMPORT_PATH: `"eridu-tech/file-storage/test-utilities"`
- * @group TestUtilities
+ *
+ *
  */
 export type FileStorageSerdeTestSuiteSettings = {
     expect: ExpectStatic;
@@ -29,9 +24,6 @@ export type FileStorageSerdeTestSuiteSettings = {
 
 /**
  * The `fileStorageSerdeTestSuite` function simplifies the process of testing the serde behavior of your custom implementation of {@link IFileStorage | `IFileStorage`} with `vitest`.
- *
- * IMPORT_PATH: `"eridu-tech/file-storage/test-utilities"`
- * @group TestUtilities
  */
 export function fileStorageSerdeTestSuite(settings: FileStorageSerdeTestSuiteSettings): void {
     const { expect, test, describe, createFileStorage, beforeEach: beforeEach_ } = settings;

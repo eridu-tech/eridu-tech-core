@@ -1,10 +1,5 @@
-/**
- * @module Log
- */
 import { fileURLToPath } from "node:url";
-
 import { callInvocable } from "@/utilities/impl/core/_module-exports.js";
-
 import type { ILog } from "@/log/contracts/_module-exports.js";
 import type { MetadataSettings } from "@/log/impl/middlewares/with-metadata-factory/with-metadata-factory.js";
 import type { MiddlewareFn } from "@/middleware/contracts/_module-exports.js";
@@ -17,9 +12,6 @@ import type { Invocable } from "@/utilities/impl/core/_module-exports.js";
  * exposes `run`.
  *
  * @typeParam TAdapters - Union type of the registered adapter names.
- *
- * IMPORT_PATH: `"eridu-tech/log/middlewares"`
- * @group Middlewares
  */
 export type SyncMetadataResolver<TAdapters extends string = string> = {
     /**
@@ -34,9 +26,6 @@ export type SyncMetadataResolver<TAdapters extends string = string> = {
 
 /**
  * Settings for the middleware created by {@link withSyncMetadataFactory}.
- *
- * IMPORT_PATH: `"eridu-tech/log/middlewares"`
- * @group Middlewares
  */
 export type WithSyncMetadataSettings<TParameters extends Array<unknown> = Array<unknown>> = {
     /**
@@ -76,9 +65,6 @@ export type WithSyncMetadataSettings<TParameters extends Array<unknown> = Array<
  *
  * @typeParam TParameters - Arguments of the wrapped function.
  * @typeParam TReturn - Return type of the wrapped function.
- *
- * IMPORT_PATH: `"eridu-tech/log/middlewares"`
- * @group Middlewares
  */
 export type WithSyncMetadata = <TParameters extends Array<unknown>, TReturn>(
     settings?: WithSyncMetadataSettings<TParameters>,
@@ -91,9 +77,6 @@ export type WithSyncMetadata = <TParameters extends Array<unknown>, TReturn>(
  * adapter.
  *
  * @typeParam TAdapters - Union type of the registered adapter names.
- *
- * IMPORT_PATH: `"eridu-tech/log/middlewares"`
- * @group Middlewares
  */
 export type WithSyncMetadataResolver<TAdapters extends string = string> = {
     /**
@@ -121,9 +104,6 @@ export type WithSyncMetadataResolver<TAdapters extends string = string> = {
  *
  * @returns A {@link WithSyncMetadata} that is also a
  *          {@link WithSyncMetadataResolver}.
- *
- * IMPORT_PATH: `"eridu-tech/log/middlewares"`
- * @group Middlewares
  */
 export function withSyncMetadataFactory<TAdapters extends string = string>(
     logResolver: SyncMetadataResolver<TAdapters>,

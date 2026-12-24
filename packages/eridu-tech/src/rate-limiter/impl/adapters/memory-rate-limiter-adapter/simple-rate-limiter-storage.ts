@@ -1,7 +1,3 @@
-/**
- * @module RateLimiter
- */
-
 import type { IDeinitizable, IPrunable } from "@/utilities/contracts/_module-exports.js";
 
 /**

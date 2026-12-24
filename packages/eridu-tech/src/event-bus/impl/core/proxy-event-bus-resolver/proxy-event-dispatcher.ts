@@ -1,7 +1,3 @@
-/**
- * @module EventBus
- */
-
 import type {
     BaseEvent,
     EventToken,

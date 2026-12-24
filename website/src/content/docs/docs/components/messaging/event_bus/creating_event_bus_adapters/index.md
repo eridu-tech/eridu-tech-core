@@ -15,11 +15,11 @@ seo:
 
 ## Implementing your custom IEventBusAdapter
 
-In order to create an adapter you need to implement the [`IEventBusAdapter`](https://eridu-tech.github.io/eridu-tech-core/types/EventBus.IEventBusAdapter.html) contract.
+In order to create an adapter you need to implement the [`IEventBusAdapter`](/api/event-bus/contracts/type-aliases/ieventbusadapter/) contract.
 
 ## Testing your custom IEventBusAdapter
 
-We provide a complete test suite to verify your event-bus adapter implementation. Simply use the [`eventBusAdapterTestSuite`](https://eridu-tech.github.io/eridu-tech-core/functions/EventBus.eventBusAdapterTestSuite.html) function:
+We provide a complete test suite to verify your event-bus adapter implementation. Simply use the [`eventBusAdapterTestSuite`](/api/event-bus/test-utilities/functions/eventbusadaptertestsuite/) function:
 
 The suite provides preconfigured Vitest test cases with common edge
 case coverage and standardized event-bus adapter contract conformance
@@ -33,11 +33,11 @@ Usage example:
 
 ## Implementing your custom IEventBus class
 
-In some cases, you may need to implement a custom [`EventBus`](https://eridu-tech.github.io/eridu-tech-core/modules/EventBus.html) class to optimize performance for your specific technology stack. You can then directly implement the [`IEventBus`](https://eridu-tech.github.io/eridu-tech-core/types/EventBus.IEventBus.html) contract.
+In some cases, you may need to implement a custom [`EventBus`](/api/event-bus/) class to optimize performance for your specific technology stack. You can then directly implement the [`IEventBus`](/api/event-bus/contracts/type-aliases/ieventbus/) contract.
 
 ## Testing your custom IEventBus class
 
-We provide a complete test suite to verify your custom event-bus class implementation. Simply use the [`eventBusTestSuite`](https://eridu-tech.github.io/eridu-tech-core/functions/EventBus.eventBusTestSuite.html) function:
+We provide a complete test suite to verify your custom event-bus class implementation. Simply use the [`eventBusTestSuite`](/api/event-bus/test-utilities/functions/eventbustestsuite/) function:
 
 The suite provides preconfigured Vitest test cases with common edge
 case coverage and standardized event-bus contract conformance testing.
@@ -50,4 +50,4 @@ Usage example:
 
 ## Further information
 
-For further information refer to [`eridu-tech/event-bus`](https://eridu-tech.github.io/eridu-tech-core/modules/EventBus.html) API docs.
+For further information refer to [`eridu-tech/event-bus`](/api/event-bus/) API docs.

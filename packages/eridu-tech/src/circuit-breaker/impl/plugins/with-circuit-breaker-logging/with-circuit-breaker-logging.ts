@@ -1,7 +1,3 @@
-/**
- * @module CircuitBreaker
- */
-
 import type { ICircuitBreakerAdapter } from "@/circuit-breaker/contracts/_module-exports.js";
 import type { ILog } from "@/log/contracts/_module-exports.js";
 import type { PluginFn } from "@/middleware/contracts/_module-exports.js";
@@ -17,9 +13,6 @@ import type { PluginFn } from "@/middleware/contracts/_module-exports.js";
  *
  * @param log - The log that receives the entries. Only `debug`, `error` and `putMetadata` are used.
  * @returns A middleware plugin that wraps an `ICircuitBreakerAdapter`.
- *
- * IMPORT_PATH: `"eridu-tech/circuit-breaker/plugins"`
- * @group Plugins
  */
 export function withCircuitBreakerLogging(
     log: Pick<ILog, "debug" | "error">,

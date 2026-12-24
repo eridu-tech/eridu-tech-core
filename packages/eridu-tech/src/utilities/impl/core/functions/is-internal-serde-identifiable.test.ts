@@ -1,7 +1,5 @@
 import { describe, expect, test } from "vite-plus/test";
-
 import { isInternalSerdeIdentifiable } from "@/utilities/impl/core/functions/is-internal-serde-identifiable.js";
-
 import type { InternalSerdeIdentifiable } from "@/utilities/impl/core/functions/is-internal-serde-identifiable.js";
 
 class Identifiable implements InternalSerdeIdentifiable {

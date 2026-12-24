@@ -25,7 +25,7 @@ To begin using the `LockFactory` class, you'll need to create and configure an i
 
 > [!NOTE]
 >
-> Here is a complete list of settings for the [`LockFactory`](https://eridu-tech.github.io/eridu-tech-core/types/Lock.LockFactorySettingsBase.html) class.
+> Here is a complete list of settings for the [`LockFactory`](/api/lock/type-aliases/lockfactorysettingsbase/) class.
 
 ## Lock basics
 
@@ -61,7 +61,7 @@ You can provide a custom TTL for the lock.
 
 ### Checking lock state
 
-You can get the lock state by using the `getState` method, it returns [`ILockState`](https://eridu-tech.github.io/eridu-tech-core/types/Lock.ILockState.html).
+You can get the lock state by using the `getState` method, it returns [`ILockState`](/api/lock/contracts/type-aliases/ilockstate/).
 
 ```ts file=./samples/lock-get-state.ts
 
@@ -246,10 +246,10 @@ As long you pass the same `Serde` instances with all other components you dont n
 
 The library includes 2 additional contracts:
 
-- [`ILock`](https://eridu-tech.github.io/eridu-tech-core/types/Lock.ILock.html) - Allows only for manipulating of the lock.
+- [`ILock`](/api/lock/contracts/type-aliases/ilock/) - Allows only for manipulating of the lock.
 
-- [`ILockFactory`](https://eridu-tech.github.io/eridu-tech-core/types/Lock.ILockFactory.html) - Allows only for creation of locks.
+- [`ILockFactory`](/api/lock/contracts/type-aliases/ilockfactory/) - Allows only for creation of locks.
 
 ## Further information
 
-For further information refer to [`eridu-tech/lock`](https://eridu-tech.github.io/eridu-tech-core/modules/Lock.html) API docs.
+For further information refer to [`eridu-tech/lock`](/api/lock/) API docs.

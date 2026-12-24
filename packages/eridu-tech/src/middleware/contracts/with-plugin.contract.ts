@@ -1,7 +1,3 @@
-/**
- * @module Middleware
- */
-
 import type { Enhance } from "@/middleware/contracts/enhance.contract.js";
 import type {
     InvocableFn,
@@ -15,7 +11,7 @@ import type {
  * @typeParam TInstance - Type of the instance being configured
  *
  * IMPORT_PATH: `eridu-tech/middleware/contracts`
- * @group Contracts
+ *
  */
 export type PluginArgs<TInstance = unknown> = [
     arg: {
@@ -39,7 +35,7 @@ export type PluginArgs<TInstance = unknown> = [
  * @typeParam TInstance - Type of the instance being configured
  *
  * IMPORT_PATH: `eridu-tech/middleware/contracts`
- * @group Contracts
+ *
  */
 export type PluginFn<TInstance> = InvocableFn<PluginArgs<TInstance>, void>;
 
@@ -51,7 +47,7 @@ export type PluginFn<TInstance> = InvocableFn<PluginArgs<TInstance>, void>;
  * @typeParam TInstance - Type of the instance being configured
  *
  * IMPORT_PATH: `eridu-tech/middleware/contracts`
- * @group Contracts
+ *
  */
 export type IPluginObject<TInstance> = IInvocableObject<PluginArgs<TInstance>, void>;
 
@@ -61,7 +57,7 @@ export type IPluginObject<TInstance> = IInvocableObject<PluginArgs<TInstance>, v
  * @typeParam TInstance - Type of the instance being configured
  *
  * IMPORT_PATH: `eridu-tech/middleware/contracts`
- * @group Contracts
+ *
  */
 export type Plugin<TInstance> = PluginFn<TInstance> | IPluginObject<TInstance>;
 
@@ -75,7 +71,7 @@ export type Plugin<TInstance> = PluginFn<TInstance> | IPluginObject<TInstance>;
  * @see {@link PluginEnhance | `PluginEnhance`}
  *
  * IMPORT_PATH: `eridu-tech/middleware/contracts`
- * @group Contracts
+ *
  */
 export type WithPlugin = {
     /**

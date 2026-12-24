@@ -77,4 +77,4 @@ Because the proxy implements `ICacheResolver`, it can be passed straight to the 
 
 ## Further information
 
-For further information refer to [`eridu-tech/cache`](https://eridu-tech.github.io/eridu-tech-core/modules/Cache.html) API docs.
+For further information refer to [`eridu-tech/cache`](/api/cache/) API docs.

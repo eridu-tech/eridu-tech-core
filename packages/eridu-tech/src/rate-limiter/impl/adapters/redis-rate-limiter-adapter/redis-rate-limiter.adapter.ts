@@ -1,7 +1,3 @@
-/**
- * @module RateLimiter
- */
-
 import {
     BACKOFFS,
     resolveBackoffSettingsEnum,
@@ -15,9 +11,7 @@ import {
 import { rateLimiterFactoryLua } from "@/rate-limiter/impl/adapters/redis-rate-limiter-adapter/lua/_module.js";
 import { removeRedisKeysByPrefix } from "@/redis-utilities/impl/core/_module.js";
 import { containsRedisClusterHashTag } from "@/utilities/impl/core/_module-exports.js";
-
 import type { Cluster, Redis, Result } from "ioredis";
-
 import type { BackoffSettingsEnum } from "@/backoff-policies/impl/core/_module-exports.js";
 import type {
     IRateLimiterAdapter,
@@ -66,9 +60,6 @@ declare module "ioredis" {
 /**
  * Configuration for `RedisRateLimiterAdapter`.
  * Requires a Redis client and handles serialization internally with JSON.stringify/JSON.parse.
- *
- * IMPORT_PATH: `"eridu-tech/rate-limiter/redis-rate-limiter-adapter"`
- * @group Adapters
  */
 export type RedisRateLimiterAdapterSettings = {
     /**
@@ -106,8 +97,8 @@ export type RedisRateLimiterAdapterSettings = {
 };
 
 /**
- * IMPORT_PATH: `"eridu-tech/rate-limiter/redis-rate-limiter-adapter"`
- * @group Adapters
+ *
+ *
  */
 export class RedisRateLimiterAdapter implements IRateLimiterAdapter, IInitizable {
     readonly #backoff: Required<BackoffSettingsEnum>;

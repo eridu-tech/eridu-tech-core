@@ -1,5 +1,4 @@
 import { beforeEach, describe, expect, test, vi } from "vite-plus/test";
-
 import { CIRCUIT_BREAKER_STATE } from "@/circuit-breaker/contracts/_module-exports.js";
 import { NoOpCircuitBreakerAdapter } from "@/circuit-breaker/impl/adapters/no-op-circuit-breaker-adapter/_module-exports.js";
 import { withCircuitBreakerLogging } from "@/circuit-breaker/impl/plugins/with-circuit-breaker-logging/with-circuit-breaker-logging.js";

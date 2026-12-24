@@ -30,18 +30,6 @@ The SharedLock prefix plugin intercepts calls to a shared-lock adapter and trans
 
 The `withSharedLockPrefix` function returns a [`PluginFn`](/docs/components/foundation/middleware/) that calls `enhance` on each adapter method that accepts a shared-lock key. When an enhanced method is invoked, the plugin intercepts the call, prepends the configured prefix to the key argument, and forwards the modified arguments to the original method.
 
-The plugin prefixes keys for the following methods:
-
-| Method          | Key argument                 | Pattern        |
-| --------------- | ---------------------------- | -------------- |
-| `forceRelease`  | First argument (`key`)       | `prefix + key` |
-| `getState`      | First argument (`key`)       | `prefix + key` |
-| `acquireWriter` | First argument (`key`)       | `prefix + key` |
-| `refreshWriter` | First argument (`key`)       | `prefix + key` |
-| `releaseWriter` | First argument (`key`)       | `prefix + key` |
-| `acquireReader` | `key` within settings object | `prefix + key` |
-| `refreshReader` | First argument (`key`)       | `prefix + key` |
-
 ### Usage
 
 ```ts file=./samples/with-shared-lock-prefix.ts
@@ -85,17 +73,6 @@ The SharedLock logging plugin intercepts every call to a shared lock adapter and
 The `withSharedLockLogging` function returns a [`PluginFn`](/docs/components/foundation/middleware/) that calls `enhance` on every adapter method. It only uses the `debug` and `error` methods of the log, so any [`ILog`](/docs/components/observability/logger/logger_usage/) can be passed in.
 
 A successful call logs a `debug` entry named `shared-lock.<methodName> succeeded`, after merging the call arguments and the returned value into the metadata as `shared-lock.args` and `shared-lock.result`. A failed call logs an `error` entry named `shared-lock.<methodName> failed` with the call arguments and the thrown value, then re-throws the error so the adapter keeps failing exactly as it did before. Every call also runs inside the `shared-lock.adapter` scoped metadata, which holds the adapter class name, so entries from several adapters sharing one log stay distinguishable.
-
-| Method          | Logged arguments |
-| --------------- | ---------------- |
-| `acquireReader` | All arguments    |
-| `acquireWriter` | All arguments    |
-| `forceRelease`  | All arguments    |
-| `getState`      | All arguments    |
-| `refreshReader` | All arguments    |
-| `refreshWriter` | All arguments    |
-| `releaseReader` | All arguments    |
-| `releaseWriter` | All arguments    |
 
 ### Usage
 

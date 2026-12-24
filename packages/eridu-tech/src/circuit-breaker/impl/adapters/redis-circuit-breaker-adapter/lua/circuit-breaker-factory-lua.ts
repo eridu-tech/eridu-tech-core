@@ -1,6 +1,3 @@
-/**
- * @module CircuitBreaker
- */
 import { BACKOFFS } from "@/backoff-policies/impl/core/_module-exports.js";
 import { backoffsLua } from "@/backoff-policies/impl/core/backoffs-lua.js";
 import { BREAKER_POLICIES } from "@/circuit-breaker/contracts/_module-exports.js";

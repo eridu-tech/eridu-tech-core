@@ -1,7 +1,3 @@
-/**
- * @module Cache
- */
-
 import type { ICacheAdapter } from "@/cache/contracts/_module-exports.js";
 
 /**
@@ -9,8 +5,8 @@ import type { ICacheAdapter } from "@/cache/contracts/_module-exports.js";
  * `getAndRemove` and `getOrPut` methods with fallbacks, so callers always get a
  * complete adapter.
  *
- * IMPORT_PATH: `"eridu-tech/cache"`
- * @group Derivables
+ *
+ *
  * @internal
  */
 export class RequiredCacheAdapter<TType> implements Required<ICacheAdapter<TType>> {

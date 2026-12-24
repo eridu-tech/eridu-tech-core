@@ -69,7 +69,7 @@ Calling `withTransaction()` uses the transaction resolver's default adapter (`pr
 
 > [!NOTE]
 >
-> Here is a complete list of settings for the [`withTransactionFactory`](https://eridu-tech.github.io/eridu-tech-core/functions/TransactionContext.withTransactionFactory.html) function.
+> Here is a complete list of settings for the [`withTransactionFactory`](/api/transaction-context/middlewares/functions/withtransactionfactory/) function.
 
 ## withAfterCommitFactory middleware {#with_after_commit_factory_middleware}
 
@@ -87,13 +87,7 @@ When using a `TransactionContextResolver`, `afterCommit` can be called within a 
 
 > [!NOTE]
 >
-> Here is a complete list of settings for the [`withAfterCommitFactory`](https://eridu-tech.github.io/eridu-tech-core/functions/TransactionContext.withAfterCommitFactory.html) function.
-
-### Settings
-
-| Option               | Type      | Default | Description                                                                                                      |
-| -------------------- | --------- | ------- | ---------------------------------------------------------------------------------------------------------------- |
-| `runIfNoTransaction` | `boolean` | `true`  | Whether to invoke the wrapped function immediately when there is no active transaction, instead of discarding it |
+> Here is a complete list of settings for the [`withAfterCommitFactory`](/api/transaction-context/contracts/type-aliases/transactionhooksettings/) function.
 
 ## withBeforeCommitFactory middleware
 
@@ -121,4 +115,4 @@ The after-abort middleware registers the wrapped function to run after the activ
 
 ## Further information
 
-For further information refer to [`eridu-tech/transaction-context`](https://eridu-tech.github.io/eridu-tech-core/modules/TransactionContext.html) API docs.
+For further information refer to [`eridu-tech/transaction-context`](/api/transaction-context/) API docs.

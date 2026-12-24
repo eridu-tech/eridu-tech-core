@@ -1,6 +1,5 @@
 import { ContextSerdeTransformer } from "@/execution-context/impl/core/make-serializable-factory/context-serde-transformer.js";
 import { CORE, resolveOneOrMore } from "@/utilities/impl/core/_module-exports.js";
-
 import type { ContextToken } from "@/execution-context/contracts/_module-exports.js";
 import type { ISerdeRegister } from "@/serde/contracts/_module-exports.js";
 import type { OneOrMore } from "@/utilities/impl/core/_module-exports.js";
@@ -14,9 +13,6 @@ import type { OneOrMore } from "@/utilities/impl/core/_module-exports.js";
  *
  * @param serdes - Serde(s) used to register the context token transformer.
  * @returns A function that returns a serializable copy of a token.
- *
- * IMPORT_PATH: `"eridu-tech/execution-context"`
- * @group Derivables
  */
 export function makeSerializableFactory(serdes: OneOrMore<ISerdeRegister>) {
     const transformer = new ContextSerdeTransformer();

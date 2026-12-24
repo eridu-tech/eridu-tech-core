@@ -1,7 +1,3 @@
-/**
- * @module Lock
- */
-
 import type {
     ILockAdapter,
     ILockAdapterState,
@@ -11,9 +7,6 @@ import type {
 
 /**
  * The `NoOpLockAdapter` will do nothing and is used for easily mocking {@link ILockFactory | `ILockFactory`} for testing.
- *
- * IMPORT_PATH: `"eridu-tech/lock/no-op-lock-adapter"`
- * @group Adapters
  */
 export class NoOpLockAdapter implements ILockAdapter {
     acquire(_key: string, _lockId: string, _ttl: Date | null): Promise<boolean> {

@@ -1,11 +1,8 @@
-/**
- * @module HttpRouter
- */
 import type { HttpMiddleware, IHttpEndpoint } from "@/http-router/contracts/_module-exports.js";
 
 /**
- * IMPORT_PATH: `"eridu-tech/http-router"`
- * @group Implementations
+ *
+ *
  */
 export type MiddlewareEntry = {
     type: "middleware";
@@ -13,8 +10,8 @@ export type MiddlewareEntry = {
 };
 
 /**
- * IMPORT_PATH: `"eridu-tech/http-router"`
- * @group Implementations
+ *
+ *
  */
 export type EndpointEntry = {
     type: "endpoint";
@@ -22,7 +19,7 @@ export type EndpointEntry = {
 };
 
 /**
- * IMPORT_PATH: `"eridu-tech/http-router"`
- * @group Implementations
+ *
+ *
  */
 export type RouterEntry = MiddlewareEntry | EndpointEntry;

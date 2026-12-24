@@ -1,10 +1,5 @@
-/**
- * @module Semaphore
- */
-
 import { ProxySemaphore } from "@/semaphore/impl/core/proxy-semaphore-factory-resolver/proxy-semaphore.js";
 import { callInvocable } from "@/utilities/impl/core/_module-exports.js";
-
 import type {
     ISemaphore,
     ISemaphoreFactory,

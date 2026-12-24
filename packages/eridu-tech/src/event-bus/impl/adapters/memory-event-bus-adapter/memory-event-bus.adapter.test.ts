@@ -1,9 +1,7 @@
 import { EventEmitter } from "eventemitter3";
-
 import Sqlite from "better-sqlite3";
 import { Kysely, SqliteDialect } from "kysely";
 import { describe, test, beforeEach, expect, vi, afterEach } from "vite-plus/test";
-
 import { MemoryEventBusAdapter } from "@/event-bus/impl/adapters/memory-event-bus-adapter/memory-event-bus.adapter.js";
 import {
     eventBusAdapterExecutionContextTestSuite,
@@ -15,7 +13,6 @@ import { ExecutionContext } from "@/execution-context/impl/core/_module-exports.
 import { SuperJsonSerde } from "@/serde/impl/adapters/super-json-serde/_module-exports.js";
 import { KyselyTransactionAdapter } from "@/transaction-context/impl/adapters/kysely-transaction-adapter/_module-exports.js";
 import { TransactionContext } from "@/transaction-context/impl/core/_module-exports.js";
-
 import type { ITransactionData } from "@/transaction-context/impl/core/_module-exports.js";
 import type {
     BaseEvent,

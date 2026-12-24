@@ -50,5 +50,5 @@ sensitive; the transformer does not encrypt it.
 ## Further information
 
 For further information, refer to
-[`eridu-tech/secret`](https://eridu-tech.github.io/eridu-tech-core/modules/Secret.html)
+[`eridu-tech/secret`](/api/secret/)
 API docs.

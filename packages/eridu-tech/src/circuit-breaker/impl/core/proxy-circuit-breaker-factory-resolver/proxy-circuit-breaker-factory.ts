@@ -1,9 +1,4 @@
-/**
- * @module CircuitBreaker
- */
-
 import { ProxyCircuitBreaker } from "@/circuit-breaker/impl/core/proxy-circuit-breaker-factory-resolver/proxy-circuit-breaker.js";
-
 import type {
     CircuitBreakerFactoryCreateSettings,
     ICircuitBreaker,

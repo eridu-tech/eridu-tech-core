@@ -1,22 +1,9 @@
-/**
- * @module Utilities
- */
-
 import { isIterable } from "@/utilities/impl/core/functions/is-iterable.js";
 
-/**
- * IMPORT_PATH: `"eridu-tech/utilities"`
- */
 export type OneOrMore<TItem> = TItem | Iterable<TItem>;
 
-/**
- * IMPORT_PATH: `"eridu-tech/utilities"`
- */
 export type OneOrAtLeastOne<TItem> = TItem | [TItem, ...Array<TItem>];
 
-/**
- * IMPORT_PATH: `"eridu-tech/utilities"`
- */
 export type OneOrArray<TItem> = TItem | Array<TItem>;
 
 /**

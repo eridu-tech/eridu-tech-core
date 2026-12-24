@@ -1,8 +1,4 @@
 /**
- * @module HttpRouter
- */
-
-/**
  * Joins a router prefix with one or more sub-paths into a single absolute
  * route path.
  *

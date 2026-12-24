@@ -1,7 +1,3 @@
-/**
- * @module HttpRouter
- */
-
 import type {
     FileAdapterStream,
     IFileStorageAdapter,
@@ -17,9 +13,6 @@ import type {
  *
  * Uploaded file parts are written to the underlying storage, with the content
  * type defaulting to `application/octet-stream` when unknown.
- *
- * IMPORT_PATH: `"eridu-tech/http-router/to-temp-file-storage-adapter"`
- * @group Adapters
  */
 export class ToTempFileStorageAdapter implements ITempFileStorageAdapter {
     readonly #adapter: IFileStorageAdapter;

@@ -1,7 +1,3 @@
-/**
- * @module HttpRouter
- */
-
 import { Context } from "@/execution-context/impl/core/execution-context/context.js";
 import { getCookies } from "@/http-router/impl/core/http-router/http-req/get-cookies.js";
 import { getFields } from "@/http-router/impl/core/http-router/http-req/get-fields.js";
@@ -16,9 +12,7 @@ import { resolveFileInputs } from "@/http-router/impl/core/http-router/http-req/
 import { TestHttpReqBuilder } from "@/http-router/impl/core/http-router/http-req/test-http-req-builder.js";
 import { validateFiles } from "@/http-router/impl/core/http-router/http-req/validate-files.js";
 import { removeUndefinedProperties } from "@/utilities/impl/core/_module-exports.js";
-
 import type { StandardSchemaV1 } from "@standard-schema/spec";
-
 import type { IContext } from "@/execution-context/contracts/_module-exports.js";
 import type {
     HttpMethod,
@@ -74,9 +68,6 @@ export function readContext(request: Request): IContext | undefined {
  * path parameters, query parameters, headers, and the raw body.
  *
  * Use {@link HttpReq.fromWebReq} to create an instance from a standard Web API `Request` object.
- *
- * IMPORT_PATH: `"eridu-tech/http-router"`
- * @group Implementations
  */
 export class HttpReq implements IHttpReq {
     /**

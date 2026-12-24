@@ -25,7 +25,7 @@ To begin using the `RateLimiterFactory` class, you'll need to create and configu
 
 > [!NOTE]
 >
-> Here is a complete list of settings for the [`RateLimiterFactory`](https://eridu-tech.github.io/eridu-tech-core/types/RateLimiter.RateLimiterFactorySettingsBase.html) class.
+> Here is a complete list of settings for the [`RateLimiterFactory`](/api/rate-limiter/type-aliases/ratelimiterfactorysettingsbase/) class.
 
 ## RateLimiter basics
 
@@ -73,7 +73,7 @@ You can reset rate-limiter state to the allowed state manually.
 
 ### Checking rate-limiter state
 
-You can get the rate-limiter state by using the `getState` method, it returns [`RateLimiterState`](https://eridu-tech.github.io/eridu-tech-core/types/RateLimiter.RateLimiterState.html).
+You can get the rate-limiter state by using the `getState` method, it returns [`RateLimiterState`](/api/rate-limiter/contracts/type-aliases/ratelimiterstate/).
 
 ```ts file=./samples/rate-limiter-get-state.ts
 
@@ -119,10 +119,10 @@ As long you pass the same `Serde` instances with all other components you dont n
 
 The library includes 2 additional contracts:
 
-- [`IRateLimiter`](https://eridu-tech.github.io/eridu-tech-core/types/RateLimiter.IRateLimiter.html) - Allows only for manipulating of the rate-limiter.
+- [`IRateLimiter`](/api/rate-limiter/contracts/type-aliases/iratelimiter/) - Allows only for manipulating of the rate-limiter.
 
-- [`IRateLimiterFactory`](https://eridu-tech.github.io/eridu-tech-core/types/RateLimiter.IRateLimiterFactory.html) - Allows only for creation of rate-limiters.
+- [`IRateLimiterFactory`](/api/rate-limiter/contracts/type-aliases/iratelimiterfactory/) - Allows only for creation of rate-limiters.
 
 ## Further information
 
-For further information refer to [`eridu-tech/rate-limiter`](https://eridu-tech.github.io/eridu-tech-core/modules/RateLimiter.html) API docs.
+For further information refer to [`eridu-tech/rate-limiter`](/api/rate-limiter/) API docs.

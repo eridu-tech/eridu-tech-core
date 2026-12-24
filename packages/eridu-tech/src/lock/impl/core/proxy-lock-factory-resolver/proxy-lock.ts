@@ -1,14 +1,9 @@
-/**
- * @module Lock
- */
-
 import { LOCK_CLASS_TAG } from "@/lock/impl/core/lock-factory/lock.js";
 import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
 import {
     isInternalSerdeIdentifiable,
     UnexpectedError,
 } from "@/utilities/impl/core/_module-exports.js";
-
 import type {
     ILock,
     ILockState,

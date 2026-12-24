@@ -212,7 +212,7 @@ Other settings:
 
 ## SignedFileStorageAdapter
 
-The `SignedFileStorageAdapter` merges a regular file storage adapter with a URL adapter into a single [`ISignedFileStorageAdapter`](https://eridu-tech.github.io/eridu-tech-core/types/FileStorage.ISignedFileStorageAdapter.html).
+The `SignedFileStorageAdapter` merges a regular file storage adapter with a URL adapter into a single [`ISignedFileStorageAdapter`](/api/file-storage/contracts/type-aliases/isignedfilestorageadapter/).
 
 The `adapter` handles all file CRUD operations (create, read, update, delete, copy and move), while the `urlAdapter` handles public and signed URL generation.
 
@@ -257,4 +257,4 @@ The `NoOpFileStorageAdapter` is a no-operation implementation, it performs no ac
 
 ## Further information
 
-For further information refer to [`eridu-tech/file-storage`](https://eridu-tech.github.io/eridu-tech-core/modules/file-storage.html) API docs.
+For further information refer to [`eridu-tech/file-storage`](/api/file-storage/) API docs.

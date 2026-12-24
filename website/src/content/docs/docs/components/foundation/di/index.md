@@ -336,12 +336,10 @@ The methods `get()`, `has()` and `getOrFail()` only consider a token as existing
 
 The container validates the lifetime relationships between a service and its declared dependencies, enforcing the rules described below. Any relationship not listed above throws `InvalidGraphDiError`.
 
-| Service lifetime | Can depend on service lifetimes             |
-| ---------------- | ------------------------------------------- |
-| **Singleton**    | **Singleton**                               |
-| **Scoped**       | **Singleton**, **Scoped** or **Dynamic**    |
-| **Transient**    | **Singleton**, **Scoped**                   |
-| **Dynamic**      | **None** — Dynamic can not depend on others |
+- **Singleton** can depend on **Singleton**
+- **Scoped** can depend on **Singleton**, **Scoped** or **Dynamic**
+- **Transient** can depend on **Singleton**, **Scoped**
+- **Dynamic** cannot depend on any other service lifetime
 
 > [!NOTE]
 >
@@ -421,23 +419,19 @@ The `fork()` method creates a child container that inherits all registrations an
 
 Most errors expose an error flag via the `flag` class field, along with detailed context via the `info` class field.
 
-| Error                                                                | Description                                                             |
-| -------------------------------------------------------------------- | ----------------------------------------------------------------------- |
-| [`CanNotResolveServiceDiError`](#can_not_resolve_service_di_error)   | Thrown when a service cannot be resolved.                               |
-| [`InvalidGraphDiError`](#invalid_graph_di_error)                     | Thrown when the service graph is invalid.                               |
-| [`CanNotRegisterServiceDiError`](#can_not_register_service_di_error) | Thrown when a service cannot be registered.                             |
-| [`CanNotOverrideServiceDiError`](#can_not_override_service_di_error) | Thrown when a registration cannot be overridden.                        |
-| [`InvalidMethodCallDiError`](#invalid_method_call_di_error)          | Thrown when a container method is called at an invalid time or context. |
+- [`CanNotResolveServiceDiError`](#can_not_resolve_service_di_error) — thrown when a service cannot be resolved.
+- [`InvalidGraphDiError`](#invalid_graph_di_error) — thrown when the service graph is invalid.
+- [`CanNotRegisterServiceDiError`](#can_not_register_service_di_error) — thrown when a service cannot be registered.
+- [`CanNotOverrideServiceDiError`](#can_not_override_service_di_error) — thrown when a registration cannot be overridden.
+- [`InvalidMethodCallDiError`](#invalid_method_call_di_error) — thrown when a container method is called at an invalid time or context.
 
 #### `CanNotRegisterServiceDiError` {#can_not_register_service_di_error}
 
 Thrown when a service cannot be registered. It has the following flags:
 
-| Flag                                                         | Description                                                                          |
-| ------------------------------------------------------------ | ------------------------------------------------------------------------------------ |
-| `ALREADY_REGISTERED`                                         | Thrown when the token already has a registration.                                    |
-| `DYNAMIC_SERVICE_PROVIDER_REGISTRATION_TOKEN_IS_NOT_DYNAMIC` | Thrown when the token provided to a dynamic service provider is not a dynamic token. |
-| `DYNAMIC_SERVICE_PROVIDER_REGISTRATION_TOKEN_DO_NOT_EXIST`   | Thrown when the token provided to a dynamic service provider does not exist.         |
+- `ALREADY_REGISTERED` — thrown when the token already has a registration.
+- `DYNAMIC_SERVICE_PROVIDER_REGISTRATION_TOKEN_IS_NOT_DYNAMIC` — thrown when the token provided to a dynamic service provider is not a dynamic token.
+- `DYNAMIC_SERVICE_PROVIDER_REGISTRATION_TOKEN_DO_NOT_EXIST` — thrown when the token provided to a dynamic service provider does not exist.
 
 Here is an example where `CanNotRegisterServiceDiError` is thrown.
 
@@ -449,11 +443,9 @@ Here is an example where `CanNotRegisterServiceDiError` is thrown.
 
 Thrown when the service graph is invalid. It has the following flags:
 
-| Flag                        | Description                                                                     |
-| --------------------------- | ------------------------------------------------------------------------------- |
-| `INVALID_EDGE_RELATIONSHIP` | Thrown when a service depends on another service with an incompatible lifetime. |
-| `CYCLE_DEPENDENCY`          | Thrown when there is a dependency cycle among services.                         |
-| `UNDECLARED_DEPENDENCIES`   | Thrown when a declared dependency is not registered.                            |
+- `INVALID_EDGE_RELATIONSHIP` — thrown when a service depends on another service with an incompatible lifetime.
+- `CYCLE_DEPENDENCY` — thrown when there is a dependency cycle among services.
+- `UNDECLARED_DEPENDENCIES` — thrown when a declared dependency is not registered.
 
 Here is an example where `InvalidGraphDiError` is thrown.
 
@@ -465,15 +457,13 @@ Here is an example where `InvalidGraphDiError` is thrown.
 
 Thrown when a service cannot be resolved. It has the following flags:
 
-| Flag                                                        | Description                                                                                                     |
-| ----------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| `NOT_REGISTERED_TOKEN`                                      | Thrown when the token is not registered.                                                                        |
-| `SCOPED_SERVICE_OUTSIDE_RUN`                                | Thrown when a scoped service is resolved outside a [`run()`](#scoped) scope.                                    |
-| `DYNAMIC_SERVICE_OUTSIDE_RUN`                               | Thrown when a dynamic service is resolved outside a [`run()`](#scoped) scope.                                   |
-| `TRANSIENT_SERVICE_DEPEND_ON_SCOPED_WHO_CALLED_OUTSIDE_RUN` | Thrown when a transient service depends on a scoped service and is resolved outside a [`run()`](#scoped) scope. |
-| `RESOLVED_VALUE_IS_NULL`                                    | Thrown when the resolved value is `null`.                                                                       |
-| `NO_DYNAMIC_VALUE_SET_FOR_TOKENS`                           | Thrown when a dynamic token has no value set.                                                                   |
-| `DYNAMIC_SERVICE_PROVIDER_NOT_DYNAMIC_TOKEN`                | Thrown when the token provided to a dynamic service provider is not a dynamic token.                            |
+- `NOT_REGISTERED_TOKEN` — thrown when the token is not registered.
+- `SCOPED_SERVICE_OUTSIDE_RUN` — thrown when a scoped service is resolved outside a [`run()`](#scoped) scope.
+- `DYNAMIC_SERVICE_OUTSIDE_RUN` — thrown when a dynamic service is resolved outside a [`run()`](#scoped) scope.
+- `TRANSIENT_SERVICE_DEPEND_ON_SCOPED_WHO_CALLED_OUTSIDE_RUN` — thrown when a transient service depends on a scoped service and is resolved outside a [`run()`](#scoped) scope.
+- `RESOLVED_VALUE_IS_NULL` — thrown when the resolved value is `null`.
+- `NO_DYNAMIC_VALUE_SET_FOR_TOKENS` — thrown when a dynamic token has no value set.
+- `DYNAMIC_SERVICE_PROVIDER_NOT_DYNAMIC_TOKEN` — thrown when the token provided to a dynamic service provider is not a dynamic token.
 
 ```ts file=./samples/error-can-not-resolve-service.ts
 
@@ -483,11 +473,9 @@ Thrown when a service cannot be resolved. It has the following flags:
 
 Thrown when a registration cannot be overridden. It has the following flags:
 
-| Flag                   | Description                                                              |
-| ---------------------- | ------------------------------------------------------------------------ |
-| `TOKEN_NOT_REGISTERED` | Thrown when the token is not registered.                                 |
-| `DYNAMIC_TOKEN`        | Thrown when the token is registered as dynamic and cannot be overridden. |
-| `ALREADY_OVERRIDDEN`   | Thrown when the service has already been overridden.                     |
+- `TOKEN_NOT_REGISTERED` — thrown when the token is not registered.
+- `DYNAMIC_TOKEN` — thrown when the token is registered as dynamic and cannot be overridden.
+- `ALREADY_OVERRIDDEN` — thrown when the service has already been overridden.
 
 Here is an example where `CanNotOverrideServiceDiError` is thrown.
 
@@ -499,13 +487,11 @@ Here is an example where `CanNotOverrideServiceDiError` is thrown.
 
 Thrown when a container method is called at an invalid time or context. It has the following flags:
 
-| Flag                          | Description                                                                                  |
-| ----------------------------- | -------------------------------------------------------------------------------------------- |
-| `NOT_ACTIVE`                  | Thrown when a method is called while the container is not active (not initialized).          |
-| `ALREADY_INITIALIZED`         | Thrown when a registration method is called after the container was initialized.             |
-| `INSIDE_RUN`                  | Thrown when a method is called inside a [`run()`](#scoped) scope where it is not allowed.    |
-| `INSIDE_DYNAMIC_REGISTRATION` | Thrown when a method is called inside the dynamic `registration` callback.                   |
-| `OUTSIDE_RUN`                 | Thrown when a method is called outside a [`run()`](#scoped) scope where a scope is required. |
+- `NOT_ACTIVE` — thrown when a method is called while the container is not active (not initialized).
+- `ALREADY_INITIALIZED` — thrown when a registration method is called after the container was initialized.
+- `INSIDE_RUN` — thrown when a method is called inside a [`run()`](#scoped) scope where it is not allowed.
+- `INSIDE_DYNAMIC_REGISTRATION` — thrown when a method is called inside the dynamic `registration` callback.
+- `OUTSIDE_RUN` — thrown when a method is called outside a [`run()`](#scoped) scope where a scope is required.
 
 Here is an example where `InvalidMethodCallDiError` is thrown.
 
@@ -557,4 +543,4 @@ The container exposes several contracts that separate concerns for different use
 
 ## Further information
 
-For further information refer to [`eridu-tech/di`](https://eridu-tech.github.io/eridu-tech-core/modules/DI.html) API docs.
+For further information refer to [`eridu-tech/di`](/api/di/) API docs.

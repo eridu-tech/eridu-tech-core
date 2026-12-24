@@ -1,10 +1,5 @@
-/**
- * @module HttpRouter
- */
-
 import { HttpFileCollection } from "@/http-router/impl/core/http-router/http-req/http-file-collection.js";
 import { HttpFile } from "@/http-router/impl/core/http-router/http-req/http-file.js";
-
 import type { IHttpFileCollection } from "@/http-router/contracts/_module-exports.js";
 
 /**

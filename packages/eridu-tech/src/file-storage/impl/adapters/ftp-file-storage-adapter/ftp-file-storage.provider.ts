@@ -1,9 +1,4 @@
-/**
- * @module FileStorage
- */
-
 import { FtpFileStorageAdapter } from "@/file-storage/impl/adapters/ftp-file-storage-adapter/ftp-file-storage.adapter.js";
-
 import type {
     EnhancerSetting,
     ProviderFactory,
@@ -15,9 +10,6 @@ import type { FtpFileStorageAdapterSettings } from "@/file-storage/impl/adapters
  * Settings for {@link ftpFileStorageProvider}.
  *
  * The `pool` setting is a DI token resolved from the container.
- *
- * IMPORT_PATH: `"eridu-tech/file-storage/ftp-file-storage-adapter"`
- * @group Implementations
  */
 export type FtpFileStorageProviderSettings = EnhancerSetting<FtpFileStorageAdapter> &
     ToTokenDeps<Pick<FtpFileStorageAdapterSettings, "pool">> &
@@ -25,9 +17,6 @@ export type FtpFileStorageProviderSettings = EnhancerSetting<FtpFileStorageAdapt
 
 /**
  * The tokens exposed by {@link ftpFileStorageProvider}.
- *
- * IMPORT_PATH: `"eridu-tech/file-storage/ftp-file-storage-adapter"`
- * @group Implementations
  */
 export type FtpFileStorageExports = {
     ftpFileStorage: FtpFileStorageAdapter;
@@ -38,9 +27,6 @@ export type FtpFileStorageExports = {
  *
  * @param settings - The provider settings.
  * @returns A provider factory exposing the `ftpFileStorage` token.
- *
- * IMPORT_PATH: `"eridu-tech/file-storage/ftp-file-storage-adapter"`
- * @group Implementations
  */
 export function ftpFileStorageProvider(
     settings: FtpFileStorageProviderSettings,

@@ -1,7 +1,3 @@
-/**
- * @module TransactionContext
- */
-
 import type { ITransactionConnection } from "@/transaction-context/contracts/_module-exports.js";
 
 /**

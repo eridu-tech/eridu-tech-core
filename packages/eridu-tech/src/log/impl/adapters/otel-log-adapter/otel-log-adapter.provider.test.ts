@@ -1,5 +1,4 @@
 import { beforeEach, describe, expect, test, vi } from "vite-plus/test";
-
 import { EagerContainerAdapter } from "@/di/impl/adapters/eager-container-adapter/_module-exports.js";
 import { Container } from "@/di/impl/core/_module-exports.js";
 import { LOG_LEVEL } from "@/log/contracts/_module-exports.js";
@@ -7,7 +6,6 @@ import {
     OtelLogAdapter,
     otelLogAdapterProvider,
 } from "@/log/impl/adapters/otel-log-adapter/_module-exports.js";
-
 import type { Logger } from "@opentelemetry/api";
 
 describe("function: otelLogAdapterProvider", { tags: ["Memory", "Impl", "Log"] }, () => {

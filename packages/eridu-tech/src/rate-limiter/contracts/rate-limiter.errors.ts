@@ -1,16 +1,9 @@
-/**
- * @module RateLimiter
- */
-
 import type { RateLimiterBlockedState } from "@/rate-limiter/contracts/rate-limiter-state.contract.js";
 import type { InferInstance } from "@/utilities/contracts/_module-exports.js";
 
 /**
  * Thrown when the rate limiter blocks an attempt because the limit is reached.
  * The state that triggered the block is exposed through `state`.
- *
- * IMPORT_PATH: `"eridu-tech/rate-limiter/contracts"`
- * @group Errors
  */
 export class BlockedRateLimiterError extends Error {
     /**
@@ -58,9 +51,6 @@ export class BlockedRateLimiterError extends Error {
 /**
  * Thrown when the adapter fails unexpectedly while reading the rate limiter state.
  * The adapter error is preserved in `cause`.
- *
- * IMPORT_PATH: `"eridu-tech/rate-limiter/contracts"`
- * @group Errors
  */
 export class UnableToGetStateRateLimiterError extends Error {
     /**
@@ -95,9 +85,6 @@ export class UnableToGetStateRateLimiterError extends Error {
 /**
  * Thrown when the adapter fails unexpectedly while recording an attempt.
  * The adapter error is preserved in `cause`.
- *
- * IMPORT_PATH: `"eridu-tech/rate-limiter/contracts"`
- * @group Errors
  */
 export class UnableToUpdateStateRateLimiterError extends Error {
     /**
@@ -132,9 +119,6 @@ export class UnableToUpdateStateRateLimiterError extends Error {
 /**
  * Thrown when the adapter fails unexpectedly while resetting the rate limiter.
  * The adapter error is preserved in `cause`.
- *
- * IMPORT_PATH: `"eridu-tech/rate-limiter/contracts"`
- * @group Errors
  */
 export class UnableToResetRateLimiterError extends Error {
     /**
@@ -168,9 +152,6 @@ export class UnableToResetRateLimiterError extends Error {
 
 /**
  * Adapter failure errors, keyed by the operation that failed.
- *
- * IMPORT_PATH: `"eridu-tech/rate-limiter/contracts"`
- * @group Errors
  */
 export const UNABLE_RATE_LIMITER_ERRORS = {
     UnableToGetState: UnableToGetStateRateLimiterError,
@@ -180,9 +161,6 @@ export const UNABLE_RATE_LIMITER_ERRORS = {
 
 /**
  * Any error from {@link UNABLE_RATE_LIMITER_ERRORS | `UNABLE_RATE_LIMITER_ERRORS`}.
- *
- * IMPORT_PATH: `"eridu-tech/rate-limiter/contracts"`
- * @group Errors
  */
 export type AllUnableRateLimiterErrors = InferInstance<
     (typeof UNABLE_RATE_LIMITER_ERRORS)[keyof typeof UNABLE_RATE_LIMITER_ERRORS]
@@ -190,9 +168,6 @@ export type AllUnableRateLimiterErrors = InferInstance<
 
 /**
  * Returns `true` when `value` is one of {@link AllUnableRateLimiterErrors | `AllUnableRateLimiterErrors`}.
- *
- * IMPORT_PATH: `"eridu-tech/rate-limiter/contracts"`
- * @group Errors
  */
 export function isUnableToRateLimiterError(value: unknown): value is AllUnableRateLimiterErrors {
     for (const errorClass of Object.values(UNABLE_RATE_LIMITER_ERRORS)) {
@@ -206,9 +181,6 @@ export function isUnableToRateLimiterError(value: unknown): value is AllUnableRa
 /**
  * Every rate limiter error: {@link BlockedRateLimiterError | `BlockedRateLimiterError`} plus
  * {@link UNABLE_RATE_LIMITER_ERRORS | `UNABLE_RATE_LIMITER_ERRORS`}.
- *
- * IMPORT_PATH: `"eridu-tech/rate-limiter/contracts"`
- * @group Errors
  */
 export const RATE_LIMITER_ERRORS = {
     Blocked: BlockedRateLimiterError,
@@ -217,9 +189,6 @@ export const RATE_LIMITER_ERRORS = {
 
 /**
  * Any error raised by the rate limiter.
- *
- * IMPORT_PATH: `"eridu-tech/rate-limiter/contracts"`
- * @group Errors
  */
 export type AllRateLimiterErrors = InferInstance<
     (typeof RATE_LIMITER_ERRORS)[keyof typeof RATE_LIMITER_ERRORS]
@@ -227,9 +196,6 @@ export type AllRateLimiterErrors = InferInstance<
 
 /**
  * Returns `true` when `value` is one of {@link AllRateLimiterErrors | `AllRateLimiterErrors`}.
- *
- * IMPORT_PATH: `"eridu-tech/rate-limiter/contracts"`
- * @group Errors
  */
 export function isRateLimiterError(value: unknown): value is AllRateLimiterErrors {
     for (const errorClass of Object.values(RATE_LIMITER_ERRORS)) {

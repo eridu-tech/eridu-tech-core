@@ -26,14 +26,12 @@ The `withHttpFileStorageError` middleware converts every file error thrown by th
 
 ### Status codes
 
-| Errors                                                                                              | Status |
-| --------------------------------------------------------------------------------------------------- | ------ |
-| `InvalidKeyFileError`                                                                               | `400`  |
-| `KeyNotFoundFileError`                                                                              | `404`  |
-| Every `UnableTo*FileError`, for example `UnableToGetPublicUrlFileError` and `UnableToCopyFileError` | `503`  |
+- `400` — `InvalidKeyFileError`
+- `404` — `KeyNotFoundFileError`
+- `503` — every `UnableTo*FileError`, for example `UnableToGetPublicUrlFileError` and `UnableToCopyFileError`
 
 A `400` response means the file key is invalid. A `404` response means the file key does not exist. A `503` response means the file storage adapter failed, so the same request can be retried later. The original error is preserved as the `cause`, and no identifiers are exposed in the response body.
 
 ## Further information
 
-For further information refer to [`eridu-tech/file-storage`](https://eridu-tech.github.io/eridu-tech-core/modules/FileStorage.html) API docs.
+For further information refer to [`eridu-tech/file-storage`](/api/file-storage/) API docs.

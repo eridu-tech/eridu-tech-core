@@ -1,14 +1,7 @@
-/**
- * @module CircuitBreaker
- */
-
 import type { InferInstance } from "@/utilities/contracts/_module-exports.js";
 
 /**
  * The error is thrown when circuit breaker is in open state and will not allow any attempts.
- *
- * IMPORT_PATH: `"eridu-tech/circuit-breaker/contracts"`
- * @group Errors
  */
 export class OpenCircuitBreakerError extends Error {
     static create(key: string, cause?: unknown): OpenCircuitBreakerError {
@@ -33,7 +26,6 @@ export class OpenCircuitBreakerError extends Error {
         this.name = OpenCircuitBreakerError.name;
     }
 }
-
 export class IsolatedCircuitBreakerError extends Error {
     static create(key: string, cause?: unknown): IsolatedCircuitBreakerError {
         return new IsolatedCircuitBreakerError(
@@ -62,9 +54,6 @@ export class IsolatedCircuitBreakerError extends Error {
 /**
  * The error is thrown when the underlying circuit breaker adapter fails with an unexpected error while retrieving the state.
  * The original adapter error is preserved in the `cause` property.
- *
- * IMPORT_PATH: `"eridu-tech/circuit-breaker/contracts"`
- * @group Errors
  */
 export class UnableToGetStateCircuitBreakerError extends Error {
     static create(key: string, cause?: unknown): UnableToGetStateCircuitBreakerError {
@@ -93,9 +82,6 @@ export class UnableToGetStateCircuitBreakerError extends Error {
 /**
  * The error is thrown when the underlying circuit breaker adapter fails with an unexpected error while updating the state.
  * The original adapter error is preserved in the `cause` property.
- *
- * IMPORT_PATH: `"eridu-tech/circuit-breaker/contracts"`
- * @group Errors
  */
 export class UnableToUpdateStateCircuitBreakerError extends Error {
     static create(key: string, cause?: unknown): UnableToUpdateStateCircuitBreakerError {
@@ -124,9 +110,6 @@ export class UnableToUpdateStateCircuitBreakerError extends Error {
 /**
  * The error is thrown when the underlying circuit breaker adapter fails with an unexpected error while isolating the circuit breaker.
  * The original adapter error is preserved in the `cause` property.
- *
- * IMPORT_PATH: `"eridu-tech/circuit-breaker/contracts"`
- * @group Errors
  */
 export class UnableToIsolateCircuitBreakerError extends Error {
     static create(key: string, cause?: unknown): UnableToIsolateCircuitBreakerError {
@@ -155,9 +138,6 @@ export class UnableToIsolateCircuitBreakerError extends Error {
 /**
  * The error is thrown when the underlying circuit breaker adapter fails with an unexpected error while tracking a failure.
  * The original adapter error is preserved in the `cause` property.
- *
- * IMPORT_PATH: `"eridu-tech/circuit-breaker/contracts"`
- * @group Errors
  */
 export class UnableToTrackFailureCircuitBreakerError extends Error {
     static create(key: string, cause?: unknown): UnableToTrackFailureCircuitBreakerError {
@@ -186,9 +166,6 @@ export class UnableToTrackFailureCircuitBreakerError extends Error {
 /**
  * The error is thrown when the underlying circuit breaker adapter fails with an unexpected error while tracking a success.
  * The original adapter error is preserved in the `cause` property.
- *
- * IMPORT_PATH: `"eridu-tech/circuit-breaker/contracts"`
- * @group Errors
  */
 export class UnableToTrackSuccessCircuitBreakerError extends Error {
     static create(key: string, cause?: unknown): UnableToTrackSuccessCircuitBreakerError {
@@ -217,9 +194,6 @@ export class UnableToTrackSuccessCircuitBreakerError extends Error {
 /**
  * The error is thrown when the underlying circuit breaker adapter fails with an unexpected error while resetting the circuit breaker.
  * The original adapter error is preserved in the `cause` property.
- *
- * IMPORT_PATH: `"eridu-tech/circuit-breaker/contracts"`
- * @group Errors
  */
 export class UnableToResetCircuitBreakerError extends Error {
     static create(key: string, cause?: unknown): UnableToResetCircuitBreakerError {
@@ -246,8 +220,8 @@ export class UnableToResetCircuitBreakerError extends Error {
 }
 
 /**
- * IMPORT_PATH: `"eridu-tech/circuit-breaker/contracts"`
- * @group Errors
+ *
+ *
  */
 export const UNABLE_CIRCUIT_BREAKER_ERRORS = {
     UnableToGetState: UnableToGetStateCircuitBreakerError,
@@ -259,16 +233,16 @@ export const UNABLE_CIRCUIT_BREAKER_ERRORS = {
 } as const;
 
 /**
- * IMPORT_PATH: `"eridu-tech/circuit-breaker/contracts"`
- * @group Errors
+ *
+ *
  */
 export type AllUnableCircuitBreakerErrors = InferInstance<
     (typeof UNABLE_CIRCUIT_BREAKER_ERRORS)[keyof typeof UNABLE_CIRCUIT_BREAKER_ERRORS]
 >;
 
 /**
- * IMPORT_PATH: `"eridu-tech/circuit-breaker/contracts"`
- * @group Errors
+ *
+ *
  */
 export function isUnableToCircuitBreakerError(
     value: unknown,
@@ -282,8 +256,8 @@ export function isUnableToCircuitBreakerError(
 }
 
 /**
- * IMPORT_PATH: `"eridu-tech/circuit-breaker/contracts"`
- * @group Errors
+ *
+ *
  */
 export const CIRCUIT_BREAKER_ERRORS = {
     Open: OpenCircuitBreakerError,
@@ -292,16 +266,16 @@ export const CIRCUIT_BREAKER_ERRORS = {
 } as const;
 
 /**
- * IMPORT_PATH: `"eridu-tech/circuit-breaker/contracts"`
- * @group Errors
+ *
+ *
  */
 export type AllCircuitBreakerErrors = InferInstance<
     (typeof CIRCUIT_BREAKER_ERRORS)[keyof typeof CIRCUIT_BREAKER_ERRORS]
 >;
 
 /**
- * IMPORT_PATH: `"eridu-tech/circuit-breaker/contracts"`
- * @group Errors
+ *
+ *
  */
 export function isCircuitBreakerError(value: unknown): value is AllCircuitBreakerErrors {
     for (const errorClass of Object.values(CIRCUIT_BREAKER_ERRORS)) {

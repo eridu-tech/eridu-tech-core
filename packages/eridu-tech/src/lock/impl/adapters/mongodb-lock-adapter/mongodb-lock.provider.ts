@@ -1,9 +1,4 @@
-/**
- * @module Lock
- */
-
 import { MongodbLockAdapter } from "@/lock/impl/adapters/mongodb-lock-adapter/mongodb-lock.adapter.js";
-
 import type {
     EnhancerSetting,
     ProviderFactory,
@@ -15,9 +10,6 @@ import type { MongodbLockAdapterSettings } from "@/lock/impl/adapters/mongodb-lo
  * Settings for {@link mongodbLockProvider}.
  *
  * The `database` setting is a DI token resolved from the container.
- *
- * IMPORT_PATH: `"eridu-tech/lock/mongodb-lock-adapter"`
- * @group Implementations
  */
 export type MongodbLockProviderSettings = EnhancerSetting<MongodbLockAdapter> &
     ToTokenDeps<Pick<MongodbLockAdapterSettings, "database">> &
@@ -25,9 +17,6 @@ export type MongodbLockProviderSettings = EnhancerSetting<MongodbLockAdapter> &
 
 /**
  * The tokens exposed by {@link mongodbLockProvider}.
- *
- * IMPORT_PATH: `"eridu-tech/lock/mongodb-lock-adapter"`
- * @group Implementations
  */
 export type MongodbLockExports = {
     mongodbLock: MongodbLockAdapter;
@@ -40,9 +29,6 @@ export type MongodbLockExports = {
  *
  * @param settings - The provider settings.
  * @returns A provider factory exposing the `mongodbLock` token.
- *
- * IMPORT_PATH: `"eridu-tech/lock/mongodb-lock-adapter"`
- * @group Implementations
  */
 export function mongodbLockProvider(
     settings: MongodbLockProviderSettings,

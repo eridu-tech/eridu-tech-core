@@ -1,9 +1,4 @@
-/**
- * @module Collection
- */
-
 import type { StandardSchemaV1 } from "@standard-schema/spec";
-
 import type {
     AsyncReduce,
     CrossJoinResult,
@@ -35,7 +30,7 @@ import type { AsyncLazyable } from "@/utilities/impl/core/_module-exports.js";
  *
  * @template TValue - The value type to collapse.
  *
- * IMPORT_PATH: `"eridu-tech/collection/contracts"`
+ *
  */
 export type AsyncCollapse<TValue> = TValue extends string
     ? string
@@ -49,9 +44,6 @@ export type AsyncCollapse<TValue> = TValue extends string
 /**
  * The `IAsyncCollection` contract offers a fluent and efficient approach to working with {@link AsyncIterable | `AsyncIterable`} objects.
  * `IAsyncCollection` is immutable.
- *
- * IMPORT_PATH: `"eridu-tech/collection/contracts"`
- * @group Contracts
  */
 export interface IAsyncCollection<TInput = unknown> extends AsyncIterable<TInput> {
     /**

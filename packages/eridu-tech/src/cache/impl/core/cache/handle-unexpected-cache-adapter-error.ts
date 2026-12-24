@@ -1,7 +1,3 @@
-/**
- * @module Cache
- */
-
 import {
     UnableToGetCacheError,
     UnableToPutCacheError,
@@ -9,7 +5,6 @@ import {
     UnableToRemoveManyCacheError,
 } from "@/cache/contracts/_module-exports.js";
 import { ValidationError } from "@/utilities/impl/core/_module-exports.js";
-
 import type { ICacheAdapter } from "@/cache/contracts/_module-exports.js";
 import type { PluginFn } from "@/middleware/contracts/_module-exports.js";
 
@@ -32,8 +27,8 @@ import type { PluginFn } from "@/middleware/contracts/_module-exports.js";
  *
  * @returns A middleware plugin that wraps an `ICacheAdapter`.
  *
- * IMPORT_PATH: `"eridu-tech/cache"`
- * @group Derivables
+ *
+ *
  * @internal
  */
 export function handleUnexpectedCacheAdapterError<TType = unknown>(): PluginFn<

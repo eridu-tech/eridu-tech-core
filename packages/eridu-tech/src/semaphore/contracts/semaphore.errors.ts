@@ -1,14 +1,7 @@
-/**
- * @module Semaphore
- */
-
 import type { InferInstance } from "@/utilities/contracts/_module-exports.js";
 
 /**
  * The error is thrown when trying to acquire a semaphore slot, but all slots are already taken.
- *
- * IMPORT_PATH: `"eridu-tech/semaphore/contracts"`
- * @group Errors
  */
 export class LimitReachedSemaphoreError extends Error {
     static create(key: string, cause?: unknown): LimitReachedSemaphoreError {
@@ -32,9 +25,6 @@ export class LimitReachedSemaphoreError extends Error {
 
 /**
  * The error is thrown when trying to refresh a semaphore slot that is already expired.
- *
- * IMPORT_PATH: `"eridu-tech/semaphore/contracts"`
- * @group Errors
  */
 export class FailedRefreshSemaphoreError extends Error {
     static create(key: string, slotId: string, cause?: unknown): FailedRefreshSemaphoreError {
@@ -64,9 +54,6 @@ export class FailedRefreshSemaphoreError extends Error {
 
 /**
  * The error is thrown when trying to release a semaphore slot that is already expired.
- *
- * IMPORT_PATH: `"eridu-tech/semaphore/contracts"`
- * @group Errors
  */
 export class FailedReleaseSemaphoreError extends Error {
     static create(key: string, slotId: string, cause?: unknown): FailedReleaseSemaphoreError {
@@ -97,9 +84,6 @@ export class FailedReleaseSemaphoreError extends Error {
 /**
  * The error is thrown when the underlying semaphore adapter fails with an unexpected error while acquiring a slot.
  * The original adapter error is preserved in the `cause` property.
- *
- * IMPORT_PATH: `"eridu-tech/semaphore/contracts"`
- * @group Errors
  */
 export class UnableToAcquireSemaphoreError extends Error {
     static create(key: string, cause?: unknown): UnableToAcquireSemaphoreError {
@@ -128,9 +112,6 @@ export class UnableToAcquireSemaphoreError extends Error {
 /**
  * The error is thrown when the underlying semaphore adapter fails with an unexpected error while releasing a slot.
  * The original adapter error is preserved in the `cause` property.
- *
- * IMPORT_PATH: `"eridu-tech/semaphore/contracts"`
- * @group Errors
  */
 export class UnableToReleaseSemaphoreError extends Error {
     static create(key: string, slotId: string, cause?: unknown): UnableToReleaseSemaphoreError {
@@ -161,9 +142,6 @@ export class UnableToReleaseSemaphoreError extends Error {
 /**
  * The error is thrown when the underlying semaphore adapter fails with an unexpected error while force releasing all slots.
  * The original adapter error is preserved in the `cause` property.
- *
- * IMPORT_PATH: `"eridu-tech/semaphore/contracts"`
- * @group Errors
  */
 export class UnableToForceReleaseAllSemaphoreError extends Error {
     static create(key: string, cause?: unknown): UnableToForceReleaseAllSemaphoreError {
@@ -192,9 +170,6 @@ export class UnableToForceReleaseAllSemaphoreError extends Error {
 /**
  * The error is thrown when the underlying semaphore adapter fails with an unexpected error while refreshing a slot.
  * The original adapter error is preserved in the `cause` property.
- *
- * IMPORT_PATH: `"eridu-tech/semaphore/contracts"`
- * @group Errors
  */
 export class UnableToRefreshSemaphoreError extends Error {
     static create(key: string, slotId: string, cause?: unknown): UnableToRefreshSemaphoreError {
@@ -225,9 +200,6 @@ export class UnableToRefreshSemaphoreError extends Error {
 /**
  * The error is thrown when the underlying semaphore adapter fails with an unexpected error while retrieving the state of a semaphore.
  * The original adapter error is preserved in the `cause` property.
- *
- * IMPORT_PATH: `"eridu-tech/semaphore/contracts"`
- * @group Errors
  */
 export class UnableToGetStateSemaphoreError extends Error {
     static create(key: string, cause?: unknown): UnableToGetStateSemaphoreError {
@@ -254,8 +226,8 @@ export class UnableToGetStateSemaphoreError extends Error {
 }
 
 /**
- * IMPORT_PATH: `"eridu-tech/semaphore/contracts"`
- * @group Errors
+ *
+ *
  */
 export const UNABLE_SEMAPHORE_ERRORS = {
     UnableToAcquire: UnableToAcquireSemaphoreError,
@@ -266,16 +238,16 @@ export const UNABLE_SEMAPHORE_ERRORS = {
 } as const;
 
 /**
- * IMPORT_PATH: `"eridu-tech/semaphore/contracts"`
- * @group Errors
+ *
+ *
  */
 export type AllUnableSemaphoreErrors = InferInstance<
     (typeof UNABLE_SEMAPHORE_ERRORS)[keyof typeof UNABLE_SEMAPHORE_ERRORS]
 >;
 
 /**
- * IMPORT_PATH: `"eridu-tech/semaphore/contracts"`
- * @group Errors
+ *
+ *
  */
 export function isUnableToSemaphoreError(value: unknown): value is AllUnableSemaphoreErrors {
     for (const errorClass of Object.values(UNABLE_SEMAPHORE_ERRORS)) {
@@ -287,8 +259,8 @@ export function isUnableToSemaphoreError(value: unknown): value is AllUnableSema
 }
 
 /**
- * IMPORT_PATH: `"eridu-tech/semaphore/contracts"`
- * @group Errors
+ *
+ *
  */
 export const SEMAPHORE_ERRORS = {
     ReachedLimit: LimitReachedSemaphoreError,
@@ -298,16 +270,16 @@ export const SEMAPHORE_ERRORS = {
 } as const;
 
 /**
- * IMPORT_PATH: `"eridu-tech/semaphore/contracts"`
- * @group Errors
+ *
+ *
  */
 export type AllSemaphoreErrors = InferInstance<
     (typeof SEMAPHORE_ERRORS)[keyof typeof SEMAPHORE_ERRORS]
 >;
 
 /**
- * IMPORT_PATH: `"eridu-tech/semaphore/contracts"`
- * @group Errors
+ *
+ *
  */
 export function isSemaphoreError(value: unknown): value is AllSemaphoreErrors {
     for (const errorClass of Object.values(SEMAPHORE_ERRORS)) {

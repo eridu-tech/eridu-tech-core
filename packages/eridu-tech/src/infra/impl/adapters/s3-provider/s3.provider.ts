@@ -1,18 +1,9 @@
-/**
- * @module Infra
- */
-
 import { S3Client } from "@aws-sdk/client-s3";
-
 import type { S3ClientConfig } from "@aws-sdk/client-s3";
-
 import type { ProviderFactory } from "@/di/contracts/_module-exports.js";
 
 /**
  * Settings for {@link s3Provider}.
- *
- * IMPORT_PATH: `"eridu-tech/infra/s3-provider"`
- * @group Implementations
  */
 export type S3ProviderSettings = S3ClientConfig & {
     /**
@@ -25,9 +16,6 @@ export type S3ProviderSettings = S3ClientConfig & {
 
 /**
  * The tokens exposed by {@link s3Provider}.
- *
- * IMPORT_PATH: `"eridu-tech/infra/s3-provider"`
- * @group Implementations
  */
 export type S3Exports = {
     s3: S3Client;
@@ -41,9 +29,6 @@ export type S3Exports = {
  *
  * @param settings - The S3 client settings.
  * @returns A provider factory exposing the `s3` token.
- *
- * IMPORT_PATH: `"eridu-tech/infra/s3-provider"`
- * @group Implementations
  */
 export function s3Provider(settings: S3ProviderSettings): ProviderFactory<S3Exports> {
     const { destroyOnDeInit = false, ...clientSettings } = settings;

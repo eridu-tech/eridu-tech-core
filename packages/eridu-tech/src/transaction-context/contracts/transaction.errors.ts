@@ -1,14 +1,7 @@
 /**
- * @module TransactionContext
- */
-
-/**
  * The error is thrown when an invocable is run with `TRANSACTION_PROPAGATION.MANDATORY`
  * propagation (or `getTransactionOrFail()` is called) while no transaction is currently
  * active.
- *
- * IMPORT_PATH: `"eridu-tech/transaction-context/contracts"`
- * @group Errors
  */
 export class MandatoryPropagationError extends Error {
     static create(cause?: unknown): MandatoryPropagationError {
@@ -32,9 +25,6 @@ export class MandatoryPropagationError extends Error {
 /**
  * The error is thrown when an invocable is run with `TRANSACTION_PROPAGATION.NEVER`
  * propagation while a transaction is currently active.
- *
- * IMPORT_PATH: `"eridu-tech/transaction-context/contracts"`
- * @group Errors
  */
 export class NeverPropagationError extends Error {
     static create(cause?: unknown): NeverPropagationError {
@@ -57,9 +47,6 @@ export class NeverPropagationError extends Error {
 
 /**
  * The error is thrown when starting a transaction fails.
- *
- * IMPORT_PATH: `"eridu-tech/transaction-context/contracts"`
- * @group Errors
  */
 export class StartTransactionError extends Error {
     static create(cause?: unknown): StartTransactionError {
@@ -79,9 +66,6 @@ export class StartTransactionError extends Error {
 
 /**
  * The error is thrown when committing a transaction fails.
- *
- * IMPORT_PATH: `"eridu-tech/transaction-context/contracts"`
- * @group Errors
  */
 export class CommitTransactionError extends Error {
     static create(cause?: unknown): CommitTransactionError {
@@ -101,9 +85,6 @@ export class CommitTransactionError extends Error {
 
 /**
  * The error is thrown when aborting a transaction fails.
- *
- * IMPORT_PATH: `"eridu-tech/transaction-context/contracts"`
- * @group Errors
  */
 export class AbortTransactionError extends Error {
     static create(cause?: unknown): AbortTransactionError {

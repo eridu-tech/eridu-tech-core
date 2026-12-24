@@ -1,7 +1,3 @@
-/**
- * @module LazyFile
- */
-
 import { normalizeSliceIndex } from "@/lazy-file/impl/core/get-offset-size.js";
 
 /**

@@ -1,7 +1,3 @@
-/**
- * @module Codec
- */
-
 import type { IDecoder } from "@/codec/contracts/decoder.contract.js";
 import type { IEncoder } from "@/codec/contracts/encoder.contract.js";
 
@@ -17,9 +13,6 @@ import type { IEncoder } from "@/codec/contracts/encoder.contract.js";
  *
  * @template TDecodedValue - The original/human-readable data format
  * @template TEncodedValue - The transportable/storage data format
- *
- * IMPORT_PATH: `"eridu-tech/codec/contracts"`
- * @group Contracts
  */
 export type ICodec<TDecodedValue, TEncodedValue> = IEncoder<TDecodedValue, TEncodedValue> &
     IDecoder<TDecodedValue, TEncodedValue>;

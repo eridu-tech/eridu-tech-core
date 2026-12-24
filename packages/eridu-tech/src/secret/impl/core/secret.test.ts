@@ -1,5 +1,4 @@
 import { describe, expect, test } from "vite-plus/test";
-
 import { secret } from "@/secret/impl/core/_module-exports.js";
 
 describe("function: secret", { tags: ["Memory", "Impl", "Secret"] }, () => {

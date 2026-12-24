@@ -1,7 +1,3 @@
-/**
- * @module Semaphore
- */
-
 import {
     UnableToAcquireSemaphoreError,
     UnableToForceReleaseAllSemaphoreError,
@@ -9,7 +5,6 @@ import {
     UnableToRefreshSemaphoreError,
     UnableToReleaseSemaphoreError,
 } from "@/semaphore/contracts/_module-exports.js";
-
 import type { PluginFn } from "@/middleware/contracts/_module-exports.js";
 import type { ISemaphoreAdapter } from "@/semaphore/contracts/_module-exports.js";
 
@@ -42,8 +37,8 @@ import type { ISemaphoreAdapter } from "@/semaphore/contracts/_module-exports.js
  *
  * @returns A middleware plugin that wraps an `ISemaphoreAdapter`.
  *
- * IMPORT_PATH: `"eridu-tech/semaphore"`
- * @group Derivables
+ *
+ *
  * @internal
  */
 export function handleUnexpectedSemaphoreAdapterError(): PluginFn<ISemaphoreAdapter> {

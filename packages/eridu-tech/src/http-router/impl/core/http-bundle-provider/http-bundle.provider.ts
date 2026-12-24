@@ -1,10 +1,5 @@
-/**
- * @module HttpRouter
- */
-
 import { httpReqProvider } from "@/http-router/impl/core/http-req-provider/_module.js";
 import { httpRouterProvider } from "@/http-router/impl/core/http-router-provider/_module.js";
-
 import type { ProviderFactory } from "@/di/contracts/_module-exports.js";
 import type { HttpReqExports } from "@/http-router/impl/core/http-req-provider/_module.js";
 import type {
@@ -14,9 +9,6 @@ import type {
 
 /**
  * Tokens exposed by {@link httpBundleProvider}.
- *
- * IMPORT_PATH: `"eridu-tech/http-router"`
- * @group Derivables
  */
 export type HttpBundleExports = HttpRouterExports & HttpReqExports;
 
@@ -27,9 +19,6 @@ export type HttpBundleExports = HttpRouterExports & HttpReqExports;
  *
  * @param settings - Router provider settings.
  * @returns A provider factory exposing the `httpRouter` and `httpReq` tokens.
- *
- * IMPORT_PATH: `"eridu-tech/http-router"`
- * @group Derivables
  */
 export function httpBundleProvider(
     settings: HttpRouterProviderSettings,

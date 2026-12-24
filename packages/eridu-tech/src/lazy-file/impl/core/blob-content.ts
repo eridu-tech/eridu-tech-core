@@ -1,10 +1,5 @@
-/**
- * @module LazyFile
- */
-
 import { getOffsetSize } from "@/lazy-file/impl/core/get-offset-size.js";
 import { ToSlicedStream } from "@/lazy-file/impl/core/to-sliced-stream.js";
-
 import type { LazyBlob } from "@/lazy-file/impl/core/lazy-blob.js";
 import type { LazyFileContent } from "@/lazy-file/impl/core/types.js";
 import type { InvocableFn } from "@/utilities/impl/core/_module-exports.js";

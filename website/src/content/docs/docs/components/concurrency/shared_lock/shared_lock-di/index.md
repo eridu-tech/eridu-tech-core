@@ -77,4 +77,4 @@ Because the proxy implements `ISharedLockFactoryResolver`, it can be passed stra
 
 ## Further information
 
-For further information refer to [`eridu-tech/shared-lock`](https://eridu-tech.github.io/eridu-tech-core/modules/SharedLock.html) API docs.
+For further information refer to [`eridu-tech/shared-lock`](/api/shared-lock/) API docs.

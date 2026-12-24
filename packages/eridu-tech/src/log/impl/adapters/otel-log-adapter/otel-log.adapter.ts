@@ -1,11 +1,5 @@
-/**
- * @module Log
- */
-
 import { logs, SeverityNumber } from "@opentelemetry/api";
-
 import type { Logger } from "@opentelemetry/api";
-
 import type {
     AllLogLevels,
     ILogAdapter,
@@ -15,9 +9,6 @@ import type {
 
 /**
  * Configuration for `OtelLogAdapter`.
- *
- * IMPORT_PATH: `"eridu-tech/log/otel-log-adapter"`
- * @group Adapters
  */
 export type OtelLogAdapterSettings = {
     /**
@@ -39,9 +30,6 @@ export type OtelLogAdapterSettings = {
  * Levels map to OTel severities (`verbose` maps to `TRACE`), messages become
  * the record `body`, and `group`, `metadata`, `error`, and spans in
  * milliseconds are attached as attributes.
- *
- * IMPORT_PATH: `"eridu-tech/log/otel-log-adapter"`
- * @group Adapters
  */
 export class OtelLogAdapter implements ILogAdapter {
     static #logLayerLevels: Record<AllLogLevels, SeverityNumber> = {

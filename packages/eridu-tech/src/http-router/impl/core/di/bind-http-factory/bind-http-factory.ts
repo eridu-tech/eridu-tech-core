@@ -1,15 +1,9 @@
-/**
- * @module HttpRouter
- */
-
 import {
     callInvocable,
     isInvocable,
     UnexpectedError,
 } from "@/utilities/impl/core/_module-exports.js";
-
 import type { ConditionalPick } from "type-fest";
-
 import type { DiToken, IContainer } from "@/di/contracts/_module-exports.js";
 import type { HttpHandlerFn, HttpHandler } from "@/http-router/contracts/_module-exports.js";
 
@@ -24,9 +18,6 @@ import type { HttpHandlerFn, HttpHandler } from "@/http-router/contracts/_module
  * @param container - The container the controller is resolved from.
  * @returns A binder that maps a controller method to an {@link HttpHandlerFn}.
  * @throws {@link UnexpectedError} When the bound member is not invocable.
- *
- * IMPORT_PATH: `"eridu-tech/http-router/di"`
- * @group Implementations
  */
 export function bindHttpFactory(container: IContainer) {
     return <TInstance extends object>(

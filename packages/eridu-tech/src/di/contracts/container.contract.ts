@@ -1,7 +1,3 @@
-/**
- * @module DI
- */
-
 // oxlint-disable-next-line @typescript-eslint/no-unused-vars
 import { ValidationDiError } from "@/di/contracts/container.errors.js";
 import {
@@ -34,9 +30,6 @@ import type {
  * token.
  *
  * @typeParam TService - The type of the service the token resolves to.
- *
- * IMPORT_PATH: `"eridu-tech/di/contracts"`
- * @group Contracts
  */
 export type DiToken<TService = unknown> = {
     /**
@@ -59,9 +52,6 @@ export type DiToken<TService = unknown> = {
 
 /**
  * A record of dependency names mapped to their resolved service types.
- *
- * IMPORT_PATH: `"eridu-tech/di/contracts"`
- * @group Contracts
  */
 export type Deps = Partial<Record<string, unknown>>;
 
@@ -72,9 +62,6 @@ export type Deps = Partial<Record<string, unknown>>;
  *
  * @typeParam TService - The type the factory produces.
  * @typeParam TDeps - The dependencies passed to the factory.
- *
- * IMPORT_PATH: `"eridu-tech/di/contracts"`
- * @group Contracts
  */
 export type ServiceFactoryFn<TService = unknown, TDeps extends Deps = Deps> = InvocableFn<
     [deps: TDeps],
@@ -88,9 +75,6 @@ export type ServiceFactoryFn<TService = unknown, TDeps extends Deps = Deps> = In
  *
  * @typeParam TService - The type the factory produces.
  * @typeParam TDeps - The dependencies passed to the factory.
- *
- * IMPORT_PATH: `"eridu-tech/di/contracts"`
- * @group Contracts
  */
 export type IServiceFactoryObject<TService = unknown, TDeps extends Deps = Deps> = IInvocableObject<
     [deps: TDeps],
@@ -105,9 +89,6 @@ export type IServiceFactoryObject<TService = unknown, TDeps extends Deps = Deps>
  *
  * @typeParam TService - The type the factory produces.
  * @typeParam TDeps - The dependencies passed to the factory.
- *
- * IMPORT_PATH: `"eridu-tech/di/contracts"`
- * @group Contracts
  */
 export type ServiceFactory<TService = unknown, TDeps extends Deps = Deps> =
     | ServiceFactoryFn<TService, TDeps>
@@ -117,9 +98,6 @@ export type ServiceFactory<TService = unknown, TDeps extends Deps = Deps> =
  * Maps a dependency record to the tokens used to resolve each dependency.
  *
  * @typeParam TDeps - The dependency record.
- *
- * IMPORT_PATH: `"eridu-tech/di/contracts"`
- * @group Contracts
  */
 export type ToTokenDeps<TDeps extends Deps = Deps> = {
     [K in keyof TDeps]: DiToken<TDeps[K]>;
@@ -134,9 +112,6 @@ export type ToTokenDeps<TDeps extends Deps = Deps> = {
  * @typeParam TService - The type of the service the token resolves to.
  * @param token - The token to make optional.
  * @returns A new token whose service type includes `null`.
- *
- * IMPORT_PATH: `"eridu-tech/di/contracts"`
- * @group Contracts
  */
 export function optionalDiToken<TService>(token: DiToken<TService>): DiToken<TService | null> {
     return {
@@ -151,9 +126,6 @@ export function optionalDiToken<TService>(token: DiToken<TService>): DiToken<TSe
  * @typeParam TService - The type of the service the token resolves to.
  * @param label - Human-readable name used in error messages.
  * @returns A new token with `optional` set to `false`.
- *
- * IMPORT_PATH: `"eridu-tech/di/contracts"`
- * @group Contracts
  */
 export function diToken<TService>(label: string): DiToken<TService> {
     return {
@@ -169,9 +141,6 @@ export function diToken<TService>(label: string): DiToken<TService> {
  * `TService` is awaited, so async services are unwrapped before the call.
  *
  * @typeParam TService - The type of the service passed to the listener.
- *
- * IMPORT_PATH: `"eridu-tech/di/contracts"`
- * @group Contracts
  */
 export type ServiceListener<TService = unknown> = Invocable<
     [service: Awaited<TService>],
@@ -182,9 +151,6 @@ export type ServiceListener<TService = unknown> = Invocable<
  * Optional lifecycle listeners for a service registration.
  *
  * @typeParam TService - The type of the registered service.
- *
- * IMPORT_PATH: `"eridu-tech/di/contracts"`
- * @group Contracts
  */
 export type ServiceListeners<TService = unknown> = {
     /**
@@ -200,9 +166,6 @@ export type ServiceListeners<TService = unknown> = {
 
 /**
  * Identifies a service by a human-readable label.
- *
- * IMPORT_PATH: `"eridu-tech/di/contracts"`
- * @group Contracts
  */
 export type ServiceLabel = {
     /**
@@ -218,9 +181,6 @@ export type ServiceLabel = {
  * decorate or wrap the service, for example with `withPlugin` or `use`.
  *
  * @typeParam TService - The type of the service being enhanced.
- *
- * IMPORT_PATH: `"eridu-tech/di/contracts"`
- * @group Contracts
  */
 export type ServiceEnhancer<TService = unknown> = InvocableFn<[service: TService], TService>;
 
@@ -231,9 +191,6 @@ export type ServiceEnhancer<TService = unknown> = InvocableFn<[service: TService
  * registered service.
  *
  * @typeParam TService - The type of the service being enhanced.
- *
- * IMPORT_PATH: `"eridu-tech/di/contracts"`
- * @group Contracts
  */
 export type EnhancerSetting<TService = unknown> = {
     /**
@@ -249,9 +206,6 @@ export type EnhancerSetting<TService = unknown> = {
  *
  * @typeParam TService - The type the factory produces.
  * @typeParam TDeps - The dependencies passed to the factory.
- *
- * IMPORT_PATH: `"eridu-tech/di/contracts"`
- * @group Contracts
  */
 export type RegisterFactorySettingsBase<TService = unknown, TDeps extends Deps = Deps> = {
     /**
@@ -281,9 +235,6 @@ export type RegisterFactorySettingsBase<TService = unknown, TDeps extends Deps =
  *
  * @typeParam TService - The type the factory produces.
  * @typeParam TDeps - The dependencies passed to the factory.
- *
- * IMPORT_PATH: `"eridu-tech/di/contracts"`
- * @group Contracts
  */
 export type RegisterFactorySettings<TService = unknown, TDeps extends Deps = Deps> = ServiceLabel &
     ServiceListeners<TService> &
@@ -293,9 +244,6 @@ export type RegisterFactorySettings<TService = unknown, TDeps extends Deps = Dep
  * The value part of a registration: the pre-constructed service.
  *
  * @typeParam TService - The type of the registered value.
- *
- * IMPORT_PATH: `"eridu-tech/di/contracts"`
- * @group Contracts
  */
 export type RegisterValueSettingsBase<TService = unknown> = {
     /**
@@ -318,9 +266,6 @@ export type RegisterValueSettingsBase<TService = unknown> = {
  * Combines the service label, optional lifecycle listeners, and the value.
  *
  * @typeParam TService - The type of the value.
- *
- * IMPORT_PATH: `"eridu-tech/di/contracts"`
- * @group Contracts
  */
 export type RegisterValueSettings<TService = unknown> = ServiceLabel &
     ServiceListeners<TService> &
@@ -333,9 +278,6 @@ export type RegisterValueSettings<TService = unknown> = ServiceLabel &
  * registered under its own token.
  *
  * Any method may throw {@link ValidationDiError} when validation fails.
- *
- * IMPORT_PATH: `"eridu-tech/di/contracts"`
- * @group Contracts
  */
 export type IServiceRegister = {
     /**
@@ -388,9 +330,6 @@ export type IServiceRegister = {
  *
  * Combines service registration with nested provider registration, so a
  * provider can register services and further providers.
- *
- * IMPORT_PATH: `"eridu-tech/di/contracts"`
- * @group Contracts
  */
 export type ProviderFactoryRegister = IServiceRegister & IProviderRegister & IContainerListeners;
 
@@ -401,9 +340,6 @@ export type ProviderFactoryRegister = IServiceRegister & IProviderRegister & ICo
  * registered, so they can be used as dependencies.
  *
  * @typeParam TOutputDeps - The dependency record the factory exposes.
- *
- * IMPORT_PATH: `"eridu-tech/di/contracts"`
- * @group Contracts
  */
 export type ProviderFactoryFn<TOutputDeps extends Deps = Deps> = InvocableFn<
     [register: ProviderFactoryRegister],
@@ -416,9 +352,6 @@ export type ProviderFactoryFn<TOutputDeps extends Deps = Deps> = InvocableFn<
  * Use it when the provider carries state, configuration or dependencies.
  *
  * @typeParam TOutputDeps - The dependency record the factory exposes.
- *
- * IMPORT_PATH: `"eridu-tech/di/contracts"`
- * @group Contracts
  */
 export type IProviderFactoryObject<TOutputDeps extends Deps = Deps> = IInvocableObject<
     [register: ProviderFactoryRegister],
@@ -430,9 +363,6 @@ export type IProviderFactoryObject<TOutputDeps extends Deps = Deps> = IInvocable
  * or an object ({@link IProviderFactoryObject}).
  *
  * @typeParam TOutputDeps - The dependency record the factory exposes.
- *
- * IMPORT_PATH: `"eridu-tech/di/contracts"`
- * @group Contracts
  */
 export type ProviderFactory<TOutputDeps extends Deps = Deps> =
     | ProviderFactoryFn<TOutputDeps>
@@ -448,9 +378,6 @@ export type ProviderFactory<TOutputDeps extends Deps = Deps> =
  * @typeParam TOutputDeps - The dependency record the factory exposes.
  * @param factory - The provider factory implementation.
  * @returns The same provider factory.
- *
- * IMPORT_PATH: `"eridu-tech/di/contracts"`
- * @group Contracts
  */
 export function defineProviderFactory<TOutputDeps extends Deps = Deps>(
     factory: ProviderFactory<TOutputDeps>,
@@ -464,9 +391,6 @@ export function defineProviderFactory<TOutputDeps extends Deps = Deps>(
  * A provider receives {@link ProviderFactoryRegister}, registers its
  * own services, and returns their tokens so they can be used as dependencies
  * elsewhere.
- *
- * IMPORT_PATH: `"eridu-tech/di/contracts"`
- * @group Contracts
  */
 export type IProviderRegister = {
     /**
@@ -485,9 +409,6 @@ export type IProviderRegister = {
  * Settings common to all override operations.
  *
  * @typeParam TService - The type of the overridden service.
- *
- * IMPORT_PATH: `"eridu-tech/di/contracts"`
- * @group Contracts
  */
 export type OverrideSettingsBase<TService = unknown> = {
     /**
@@ -504,9 +425,6 @@ export type OverrideSettingsBase<TService = unknown> = {
  *
  * @typeParam TService - The type the factory produces.
  * @typeParam TDeps - The dependencies passed to the factory.
- *
- * IMPORT_PATH: `"eridu-tech/di/contracts"`
- * @group Contracts
  */
 export type OverrideFactorySettings<
     TService = unknown,
@@ -522,9 +440,6 @@ export type OverrideFactorySettings<
  * listeners, and the new value.
  *
  * @typeParam TService - The type of the value.
- *
- * IMPORT_PATH: `"eridu-tech/di/contracts"`
- * @group Contracts
  */
 export type OverrideValueSettings<TService = unknown> = OverrideSettingsBase<TService> &
     ServiceListeners<TService> &
@@ -536,9 +451,6 @@ export type OverrideValueSettings<TService = unknown> = OverrideSettingsBase<TSe
  * This is test tooling: use it in test code only, never in production.
  *
  * Any method may throw {@link ValidationDiError} when validation fails.
- *
- * IMPORT_PATH: `"eridu-tech/di/contracts"`
- * @group Contracts
  */
 export type IServiceOverrider = {
     /**
@@ -580,9 +492,6 @@ export type IServiceOverrider = {
  *
  * The child inherits the parent's registrations and state at the moment of
  * forking; afterward, the two containers are fully isolated.
- *
- * IMPORT_PATH: `"eridu-tech/di/contracts"`
- * @group Contracts
  */
 export type IContainerFork = {
     /**
@@ -600,9 +509,6 @@ export type IContainerFork = {
  * Resolves services from a container.
  *
  * Any method may throw {@link ValidationDiError} when validation fails.
- *
- * IMPORT_PATH: `"eridu-tech/di/contracts"`
- * @group Contracts
  */
 export type IServiceResolver = {
     /**
@@ -656,9 +562,6 @@ export type IServiceResolver = {
  * awaited, so async dependencies are unwrapped to their result type.
  *
  * @typeParam TDeps - The dependency record to resolve.
- *
- * IMPORT_PATH: `"eridu-tech/di/contracts"`
- * @group Contracts
  */
 export type AwaitedDeps<TDeps extends Deps = Deps> = {
     [K in keyof TDeps]: Awaited<TDeps[K]>;
@@ -668,9 +571,6 @@ export type AwaitedDeps<TDeps extends Deps = Deps> = {
  * Callback invoked with resolved dependencies during the container lifecycle.
  *
  * @typeParam TDeps - The dependencies passed to the listener.
- *
- * IMPORT_PATH: `"eridu-tech/di/contracts"`
- * @group Contracts
  */
 export type IContainerListener<TDeps extends Deps = Deps> = Invocable<
     [deps: AwaitedDeps<TDeps>],
@@ -682,9 +582,6 @@ export type IContainerListener<TDeps extends Deps = Deps> = Invocable<
  *
  * Registering a listener after the container has been initialized throws
  * {@link LateRegistrationDiError}.
- *
- * IMPORT_PATH: `"eridu-tech/di/contracts"`
- * @group Contracts
  */
 export type IContainerListeners = {
     /**
@@ -737,9 +634,6 @@ export type IContainerListeners = {
  * Everything registered in the container has a singleton lifetime.
  *
  * Any method may throw {@link ValidationDiError} when validation fails.
- *
- * IMPORT_PATH: `"eridu-tech/di/contracts"`
- * @group Contracts
  */
 export type IContainer = IServiceResolver &
     IServiceRegister &

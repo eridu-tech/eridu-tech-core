@@ -1,9 +1,4 @@
-/**
- * @module Semaphore
- */
-
 import { v4 } from "uuid";
-
 import { withPlugin } from "@/middleware/impl/core/_module-exports.js";
 import { handleUnexpectedSemaphoreAdapterError } from "@/semaphore/impl/core/semaphore-factory/handle-unexpected-semaphore-adapter-error.js";
 import { SemaphoreSerdeTransformer } from "@/semaphore/impl/core/semaphore-factory/semaphore-serde-transformer.js";
@@ -17,7 +12,6 @@ import {
     resolveOneOrMore,
     resolveSerializationId,
 } from "@/utilities/impl/core/_module-exports.js";
-
 import type {
     ISemaphore,
     ISemaphoreAdapter,
@@ -31,9 +25,6 @@ import type { Invocable, OneOrMore } from "@/utilities/impl/core/_module-exports
 
 /**
  * Base configuration shared by all `SemaphoreFactory` variants.
- *
- * IMPORT_PATH: `"eridu-tech/semaphore"`
- * @group Derivables
  */
 export type SemaphoreFactorySettingsBase = {
     /**
@@ -93,9 +84,6 @@ export type SemaphoreFactorySettingsBase = {
 /**
  * Configuration for `SemaphoreFactory`.
  * Extends {@link SemaphoreFactorySettingsBase | `SemaphoreFactorySettingsBase`} with a required adapter.
- *
- * IMPORT_PATH: `"eridu-tech/semaphore"`
- * @group Derivables
  */
 export type SemaphoreFactorySettings = SemaphoreFactorySettingsBase & {
     /**
@@ -113,9 +101,6 @@ export type SemaphoreFactorySettings = SemaphoreFactorySettingsBase & {
  * Note the {@link ISemaphore | `ISemaphore`} instances created by the `SemaphoreFactory` class are serializable and deserializable,
  * allowing them to be seamlessly transferred across different servers, processes, and databases.
  * This can be done directly using {@link ISerdeRegister | `ISerderRegister`} or indirectly through components that rely on {@link ISerdeRegister | `ISerderRegister`} internally.
- *
- * IMPORT_PATH: `"eridu-tech/semaphore"`
- * @group Derivables
  */
 export class SemaphoreFactory implements ISemaphoreFactory, IInitizable {
     readonly #adapter: ISemaphoreAdapter;

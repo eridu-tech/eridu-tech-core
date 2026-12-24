@@ -1,9 +1,4 @@
-/**
- * @module DI
- */
-
 import { UnexpectedError } from "@/utilities/impl/core/_module-exports.js";
-
 import type { DiToken } from "@/di/contracts/_module-exports.js";
 
 /**

@@ -1,6 +1,3 @@
-/**
- * @module RateLimiter
- */
 import { BACKOFFS } from "@/backoff-policies/impl/core/_module-exports.js";
 import { backoffsLua } from "@/backoff-policies/impl/core/backoffs-lua.js";
 import { LIMITER_POLICIES } from "@/rate-limiter/contracts/_module-exports.js";

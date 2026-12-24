@@ -1,7 +1,3 @@
-/**
- * @module EnvAccessor
- */
-
 import { UninitializedEnvAccessorError } from "@/env-accessor/contracts/_module-exports.js";
 import {
     resolveOneOrMore,
@@ -9,9 +5,7 @@ import {
     callInvocable,
     validate,
 } from "@/utilities/impl/core/_module-exports.js";
-
 import type { StandardSchemaV1 } from "@standard-schema/spec";
-
 import type {
     BaseEnvConfig,
     IEnvAccessor,
@@ -43,7 +37,7 @@ export type EnvAccessorSettings<TEnvConfig extends BaseEnvConfig = BaseEnvConfig
  * It supports multiple sources (sync/async/lazy), schema validation, and convenient access patterns.
  *
  * @template TEnvConfig The environment config type.
- * @group Implementations
+ *
  */
 export class EnvAccessor<TEnvConfig extends BaseEnvConfig> implements IEnvAccessor<TEnvConfig> {
     #envConfig: TEnvConfig | null = null;

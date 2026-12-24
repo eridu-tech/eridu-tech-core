@@ -1,7 +1,3 @@
-/**
- * @module SharedLock
- */
-
 import type { ILog } from "@/log/contracts/_module-exports.js";
 import type { PluginFn } from "@/middleware/contracts/_module-exports.js";
 import type { ISharedLockAdapter } from "@/shared-lock/contracts/_module-exports.js";
@@ -19,9 +15,6 @@ import type { ISharedLockAdapter } from "@/shared-lock/contracts/_module-exports
  * @param log - The log that receives the entries. Only `debug` and
  * `error` are used.
  * @returns A middleware plugin that wraps an `ISharedLockAdapter`.
- *
- * IMPORT_PATH: `"eridu-tech/shared-lock/plugins"`
- * @group Plugins
  */
 export function withSharedLockLogging(log: ILog): PluginFn<ISharedLockAdapter> {
     return ({ enhance, instance, className: adapterName }) => {

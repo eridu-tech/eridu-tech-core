@@ -1,5 +1,4 @@
 import { describe, expect, test } from "vite-plus/test";
-
 import { resolveFileContent } from "@/file-storage/impl/core/file-storage/resolve-file-content.js";
 
 describe("function: resolveFileContent", { tags: ["Core", "Impl", "FileStorage"] }, () => {

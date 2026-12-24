@@ -1,6 +1,3 @@
-/**
- * @module SharedLock
- */
 import { readerSemaphoreStorageLua } from "@/shared-lock/impl/adapters/redis-shared-lock-adapter/lua/reader-semaphore-storage-lua.js";
 import { sharedLockLua } from "@/shared-lock/impl/adapters/redis-shared-lock-adapter/lua/shared-lock-lua.js";
 import { writerLockStorageLua } from "@/shared-lock/impl/adapters/redis-shared-lock-adapter/lua/writer-lock-storage-lua.js";

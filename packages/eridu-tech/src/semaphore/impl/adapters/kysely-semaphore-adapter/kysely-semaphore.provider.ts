@@ -1,9 +1,4 @@
-/**
- * @module Semaphore
- */
-
 import { KyselySemaphoreAdapter } from "@/semaphore/impl/adapters/kysely-semaphore-adapter/kysely-semaphore.adapter.js";
-
 import type {
     EnhancerSetting,
     ProviderFactory,
@@ -15,9 +10,6 @@ import type { KyselySemaphoreAdapterSettings } from "@/semaphore/impl/adapters/k
  * Settings for {@link kyselySemaphoreProvider}.
  *
  * The `database` setting is a DI token resolved from the container.
- *
- * IMPORT_PATH: `"eridu-tech/semaphore/kysely-semaphore-adapter"`
- * @group Implementations
  */
 export type KyselySemaphoreProviderSettings = EnhancerSetting<KyselySemaphoreAdapter> &
     ToTokenDeps<Pick<KyselySemaphoreAdapterSettings, "database">> &
@@ -25,9 +17,6 @@ export type KyselySemaphoreProviderSettings = EnhancerSetting<KyselySemaphoreAda
 
 /**
  * The tokens exposed by {@link kyselySemaphoreProvider}.
- *
- * IMPORT_PATH: `"eridu-tech/semaphore/kysely-semaphore-adapter"`
- * @group Implementations
  */
 export type KyselySemaphoreExports = {
     kyselySemaphore: KyselySemaphoreAdapter;
@@ -40,9 +29,6 @@ export type KyselySemaphoreExports = {
  *
  * @param settings - The provider settings.
  * @returns A provider factory exposing the `kyselySemaphore` token.
- *
- * IMPORT_PATH: `"eridu-tech/semaphore/kysely-semaphore-adapter"`
- * @group Implementations
  */
 export function kyselySemaphoreProvider(
     settings: KyselySemaphoreProviderSettings,

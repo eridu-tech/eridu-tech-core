@@ -1,12 +1,8 @@
-/**
- * @module HttpRouter
- */
 import {
     attachContext,
     readContext,
 } from "@/http-router/impl/core/http-router/http-req/http-req.js";
 import { callInvocable, resolveOneOrMore } from "@/utilities/impl/core/_module-exports.js";
-
 import type {
     WinterTcMiddleware,
     WinterTcRequestHandler,
@@ -51,9 +47,6 @@ function withForwardedContext(
  * @param middlewares - One or more WinterTC middleware functions or
  *   objects to wrap around the core handler.
  * @returns A new `WinterTcRequestHandler` with the middlewares applied.
- *
- * IMPORT_PATH: `"eridu-tech/http-router"`
- * @group Derivables
  */
 export function use(
     coreHandler: WinterTcRequestHandler,

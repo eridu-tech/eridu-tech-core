@@ -1,6 +1,3 @@
-/**
- * @module HttpRouter
- */
 import {
     HttpError,
     IndexOutOfBoundFileHttpError,
@@ -11,7 +8,6 @@ import { HttpRes } from "@/http-router/impl/core/http-router/http-res/_module.js
 import { httpErrorToRes } from "@/http-router/impl/core/http-router/http-router/http-error-to-res.js";
 import { validationErrorToHttpError } from "@/http-router/impl/core/http-router/http-router/validation-error-to-http-error.js";
 import { ValidationError } from "@/utilities/impl/core/_module-exports.js";
-
 import type { WinterTcMiddlewareFn } from "@/http-router/contracts/_module-exports.js";
 
 /**

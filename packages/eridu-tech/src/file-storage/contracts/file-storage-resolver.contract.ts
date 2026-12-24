@@ -1,7 +1,3 @@
-/**
- * @module FileStorage
- */
-
 import type { IFileStorage } from "@/file-storage/contracts/_module-exports.js";
 
 /**
@@ -15,9 +11,6 @@ import type { IFileStorage } from "@/file-storage/contracts/_module-exports.js";
  * All without changing application code (just switch the configured adapter).
  *
  * @template TAdapters - Union type of registered adapter names (e.g., "memory" | "s3" | "fs")
- *
- * IMPORT_PATH: `"eridu-tech/file-storage/contracts"`
- * @group Contracts
  */
 export type IFileStorageResolver<TAdapters extends string = string> = IFileStorage & {
     /**

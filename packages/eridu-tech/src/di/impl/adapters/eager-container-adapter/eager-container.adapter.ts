@@ -1,14 +1,9 @@
-/**
- * @module DI
- */
-
 import { ValidationDiError } from "@/di/contracts/_module-exports.js";
 import {
     DiTokenMap,
     toServiceArgs,
 } from "@/di/impl/adapters/eager-container-adapter/_shared/_module.js";
 import { callInvocable, UnexpectedError } from "@/utilities/impl/core/_module-exports.js";
-
 import type {
     Deps,
     DiToken,
@@ -25,9 +20,6 @@ import type {
  * their placeholder service is built, and cyclic dependencies throw
  * {@link ValidationDiError}. `deInit()` clears all registrations and built
  * services, and `fork()` copies both into a new adapter.
- *
- * IMPORT_PATH: `"eridu-tech/di/eager-container-adapter"`
- * @group Adapters
  */
 export class EagerContainerAdapter implements IContainerAdapter {
     readonly #factoryAdapterSettingsRegistry = new DiTokenMap<RegisterFactoryAdapterSettings>();

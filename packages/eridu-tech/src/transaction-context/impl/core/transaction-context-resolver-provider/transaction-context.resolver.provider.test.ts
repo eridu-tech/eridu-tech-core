@@ -1,5 +1,4 @@
 import { beforeEach, describe, expect, test } from "vite-plus/test";
-
 import { EagerContainerAdapter } from "@/di/impl/adapters/eager-container-adapter/_module-exports.js";
 import { Container } from "@/di/impl/core/_module-exports.js";
 import { NoOpExecutionContextAdapter } from "@/execution-context/impl/adapters/no-op-execution-context-adapter/_module-exports.js";
@@ -7,7 +6,6 @@ import { executionContextProvider } from "@/execution-context/impl/core/_module-
 import { NoOpTransactionAdapter } from "@/transaction-context/impl/adapters/no-op-transaction-adapter/_module-exports.js";
 import { TransactionContextResolver } from "@/transaction-context/impl/core/transaction-context-resolver/_module.js";
 import { transactionContextResolverProvider } from "@/transaction-context/impl/core/transaction-context-resolver-provider/transaction-context.resolver.provider.js";
-
 import type { IContext } from "@/execution-context/contracts/_module-exports.js";
 
 describe(

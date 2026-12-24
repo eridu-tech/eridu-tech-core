@@ -1,7 +1,3 @@
-/**
- * @module TransactionContext
- */
-
 // oxlint-disable-next-line @typescript-eslint/no-unused-vars
 import type { MandatoryPropagationError } from "@/transaction-context/contracts/transaction.errors.js";
 import type { AsyncLazy, OneOrMore } from "@/utilities/impl/core/_module-exports.js";
@@ -12,9 +8,6 @@ import type { AsyncLazy, OneOrMore } from "@/utilities/impl/core/_module-exports
  *
  * @typeParam TClient - The type of the base (non-transactional) client.
  * @typeParam TTransactionClient - The type of the transaction-scoped client. Defaults to `TClient`.
- *
- * IMPORT_PATH: `"eridu-tech/transaction-context/contracts"`
- * @group Contracts
  */
 export type ITransactionConnection<TClient, TTransactionClient = TClient> = {
     /**
@@ -53,9 +46,6 @@ export type ITransactionConnection<TClient, TTransactionClient = TClient> = {
 
 /**
  * Settings for {@link ITransactionHooks.afterCommit | `afterCommit()`}.
- *
- * IMPORT_PATH: `"eridu-tech/transaction-context/contracts"`
- * @group Contracts
  */
 export type TransactionHookSettings = {
     /**
@@ -69,9 +59,6 @@ export type TransactionHookSettings = {
 
 /**
  * A transaction hook with its own settings.
- *
- * IMPORT_PATH: `"eridu-tech/transaction-context/contracts"`
- * @group Contracts
  */
 export type ITransactionHookObject = TransactionHookSettings & {
     /**
@@ -83,25 +70,16 @@ export type ITransactionHookObject = TransactionHookSettings & {
 /**
  * A transaction hook: an invocable or an
  * {@link ITransactionHookObject | object} with settings.
- *
- * IMPORT_PATH: `"eridu-tech/transaction-context/contracts"`
- * @group Contracts
  */
 export type TransactionHook = AsyncLazy<void> | ITransactionHookObject;
 
 /**
  * One or more transaction hooks, as accepted by {@link TransactionSettings}.
- *
- * IMPORT_PATH: `"eridu-tech/transaction-context/contracts"`
- * @group Contracts
  */
 export type TransactionHooksInput = OneOrMore<TransactionHook>;
 
 /**
  * Settings shared by transaction-aware operations.
- *
- * IMPORT_PATH: `"eridu-tech/transaction-context/contracts"`
- * @group Contracts
  */
 export type TransactionSettings = {
     /**
@@ -127,9 +105,6 @@ export type TransactionSettings = {
  * the invocable to execute within the transaction.
  *
  * @typeParam TValue - The value returned by the invocable.
- *
- * IMPORT_PATH: `"eridu-tech/transaction-context/contracts"`
- * @group Contracts
  */
 export type TransactionRunSettings<TValue = unknown> = TransactionSettings & {
     scope: AsyncLazy<TValue>;
@@ -140,9 +115,6 @@ export type TransactionRunSettings<TValue = unknown> = TransactionSettings & {
  * iterable to wrap with a transaction.
  *
  * @typeParam TValue - The type of the iterable's values.
- *
- * IMPORT_PATH: `"eridu-tech/transaction-context/contracts"`
- * @group Contracts
  */
 export type TransactionStreamSettings<TValue = unknown> = TransactionSettings & {
     iterable: AsyncIterable<TValue>;
@@ -150,9 +122,6 @@ export type TransactionStreamSettings<TValue = unknown> = TransactionSettings & 
 
 /**
  * Runs an invocable inside a transaction scope.
- *
- * IMPORT_PATH: `"eridu-tech/transaction-context/contracts"`
- * @group Contracts
  */
 export type ITransactionRunner = {
     /**
@@ -185,9 +154,6 @@ export type ITransactionRunner = {
  *
  * @typeParam TClient - The type of the base (non-transactional) client.
  * @typeParam TTransactionClient - The type of the transaction-scoped client. Defaults to `TClient`.
- *
- * IMPORT_PATH: `"eridu-tech/transaction-context/contracts"`
- * @group Contracts
  */
 export type ITransactionContextBase<
     TClient = unknown,
@@ -201,9 +167,6 @@ export type ITransactionContextBase<
  * same phase run in registration order. When no transaction is active,
  * {@link TransactionHookSettings.runIfNoTransaction | `runIfNoTransaction`} decides whether
  * the invocable runs immediately or is discarded.
- *
- * IMPORT_PATH: `"eridu-tech/transaction-context/contracts"`
- * @group Contracts
  */
 export type ITransactionHooks = {
     /**
@@ -270,9 +233,6 @@ export type ITransactionHooks = {
  * - `"SUPPORTS"`: uses the existing transaction if available, otherwise executes non-transactionally.
  * - `"MANDATORY"`: requires an existing transaction, throwing an error if none exists.
  * - `"NEVER"`: must execute without a transaction, throwing an error if one exists.
- *
- * IMPORT_PATH: `"eridu-tech/transaction-context/contracts"`
- * @group Contracts
  */
 export const TRANSACTION_PROPAGATION = {
     /**
@@ -300,9 +260,6 @@ export const TRANSACTION_PROPAGATION = {
  * A propagation mode from {@link TRANSACTION_PROPAGATION} that controls how
  * {@link ITransactionRunner.run | `run()`} and
  * {@link ITransactionRunner.runStream | `runStream()`} relate to an existing transaction.
- *
- * IMPORT_PATH: `"eridu-tech/transaction-context/contracts"`
- * @group Contracts
  */
 export type TransactionPropagation =
     (typeof TRANSACTION_PROPAGATION)[keyof typeof TRANSACTION_PROPAGATION];
@@ -313,9 +270,6 @@ export type TransactionPropagation =
  *
  * @typeParam TClient - The type of the base (non-transactional) client.
  * @typeParam TTransactionClient - The type of the transaction-scoped client. Defaults to `TClient`.
- *
- * IMPORT_PATH: `"eridu-tech/transaction-context/contracts"`
- * @group Contracts
  */
 export type ITransactionContext<
     TClient = unknown,
@@ -328,9 +282,6 @@ export type ITransactionContext<
  *
  * @typeParam TClient - The type of the base (non-transactional) client.
  * @typeParam TTransactionClient - The type of the transaction-scoped client. Defaults to `TClient`.
- *
- * IMPORT_PATH: `"eridu-tech/transaction-context/contracts"`
- * @group Contracts
  */
 export type TransactionAware<TClient, TTransactionClient = TClient> =
     | TClient
@@ -343,9 +294,6 @@ export type TransactionAware<TClient, TTransactionClient = TClient> =
  * the resolver instead of on a resolved runner.
  *
  * @typeParam TAdapters - Union of registered adapter names.
- *
- * IMPORT_PATH: `"eridu-tech/transaction-context/contracts"`
- * @group Contracts
  */
 export type ITransactionContextResolver<TAdapters extends string = string> = ITransactionHooks & {
     /**

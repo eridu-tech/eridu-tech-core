@@ -1,7 +1,3 @@
-/**
- * @module TransactionContext
- */
-
 import type {
     ITransactionContext,
     TransactionAware,

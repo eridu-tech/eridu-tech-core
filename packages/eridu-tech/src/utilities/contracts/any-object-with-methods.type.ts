@@ -1,7 +1,3 @@
-/**
- * @module Utilities
- */
-
 import type { AnyFunction } from "@/utilities/contracts/any-function.type.js";
 
 /**

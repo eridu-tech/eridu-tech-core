@@ -1,9 +1,4 @@
-/**
- * @module HttpRouter
- */
-
 import { describe, expect, test } from "vite-plus/test";
-
 import { withPrefix } from "@/http-router/impl/core/http-router/http-router/with-prefix.js";
 
 describe("function: withPrefix", { tags: ["Memory", "Core", "Impl", "HttpRouter"] }, () => {

@@ -1,6 +1,3 @@
-/**
- * @module ConfigAccessor
- */
 // eslint-disable-next-line import/consistent-type-specifier-style, import/order
 import type { Get, Paths } from "type-fest";
 
@@ -8,39 +5,24 @@ import type { Get, Paths } from "type-fest";
 import type { UndefinedToNull } from "@/utilities/contracts/_module-exports.js";
 import type { OneOrArray } from "@/utilities/impl/core/_module-exports.js";
 
-/**
- * @group Contracts
- */
 export type FieldConfigValue = string | number | boolean;
 
-/**
- * @group Contracts
- */
 export type BaseConfig = Partial<
     Record<string, OneOrArray<FieldConfigValue | Partial<Record<string, FieldConfigValue>>>>
 >;
 
-/**
- * @group Contracts
- */
 export function defineConfig<TConfig extends BaseConfig>(config: TConfig): TConfig {
     return config;
 }
 
-/**
- * @group contracts
- */
 export type RestrictedPaths<TConfig> = Paths<TConfig, { maxRecursionDepth: 1 }>;
 
-/**
- * @group contracts
- */
 export type PathValue<TConfig, TPath extends string> = UndefinedToNull<Get<TConfig, TPath>>;
 
 /**
  * `IConfigAccessor` provides type-safe access to configuration objects.
  *
- * @group Contracts
+ *
  */
 export type IConfigAccessor<TConfig extends BaseConfig = BaseConfig> = {
     /**

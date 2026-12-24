@@ -1,15 +1,8 @@
-/**
- * @module HttpRouter
- */
-
 import type { StrIntellisense } from "@/utilities/contracts/_module-exports.js";
 
 /**
  * Well-known `Cache-Control` directive values for HTTP responses.
  * Controls how browsers and intermediate caches store and revalidate the response.
- *
- * IMPORT_PATH: `"eridu-tech/http-router/contracts"`
- * @group Contracts
  */
 export type HttpResCacheControl = StrIntellisense<
     | "no-cache"
@@ -29,18 +22,12 @@ export type HttpResCacheControl = StrIntellisense<
 /**
  * `Content-Disposition` header values for HTTP responses.
  * Controls whether the content is displayed inline or downloaded as an attachment.
- *
- * IMPORT_PATH: `"eridu-tech/http-router/contracts"`
- * @group Contracts
  */
 export type HttpResContentDisposition = StrIntellisense<"inline" | "attachment">;
 
 /**
  * `Content-Encoding` header values for HTTP responses.
  * Indicates the compression algorithm applied to the response body.
- *
- * IMPORT_PATH: `"eridu-tech/http-router/contracts"`
- * @group Contracts
  */
 export type HttpResContentEncoding = StrIntellisense<
     "gzip" | "br" | "deflate" | "compress" | "identity"
@@ -49,9 +36,6 @@ export type HttpResContentEncoding = StrIntellisense<
 /**
  * `Content-Language` header values for HTTP responses.
  * Specifies the natural language of the response content using BCP 47 language tags.
- *
- * IMPORT_PATH: `"eridu-tech/http-router/contracts"`
- * @group Contracts
  */
 export type HttpResContentLanguage = StrIntellisense<
     | "en"
@@ -97,17 +81,11 @@ export type HttpResContentLanguage = StrIntellisense<
 /**
  * `Content-Range` header format for HTTP partial content responses.
  * Follows the pattern `<unit> <range-start>-<range-end>/<size>`.
- *
- * IMPORT_PATH: `"eridu-tech/http-router/contracts"`
- * @group Contracts
  */
 export type HttpResContentRange = `${string} ${string}/${string}`;
 
 /**
  * Well-known `application/*` media type subtypes.
- *
- * IMPORT_PATH: `"eridu-tech/http-router/contracts"`
- * @group Contracts
  */
 export type HttpApplicationSubtype =
     | "json"
@@ -131,9 +109,6 @@ export type HttpApplicationSubtype =
 
 /**
  * Well-known `text/*` media type subtypes.
- *
- * IMPORT_PATH: `"eridu-tech/http-router/contracts"`
- * @group Contracts
  */
 export type HttpTextSubtype =
     | "plain"
@@ -149,9 +124,6 @@ export type HttpTextSubtype =
 
 /**
  * Well-known `multipart/*` media type subtypes.
- *
- * IMPORT_PATH: `"eridu-tech/http-router/contracts"`
- * @group Contracts
  */
 export type HttpMultipartSubtype =
     | "form-data"
@@ -162,9 +134,6 @@ export type HttpMultipartSubtype =
 
 /**
  * Well-known `image/*` media type subtypes.
- *
- * IMPORT_PATH: `"eridu-tech/http-router/contracts"`
- * @group Contracts
  */
 export type HttpImageSubtype =
     | "png"
@@ -181,90 +150,57 @@ export type HttpImageSubtype =
 
 /**
  * Well-known `audio/*` media type subtypes.
- *
- * IMPORT_PATH: `"eridu-tech/http-router/contracts"`
- * @group Contracts
  */
 export type HttpAudioSubtype = "mpeg" | "ogg" | "wav" | "webm" | "aac" | "flac" | "mp4";
 
 /**
  * Well-known `video/*` media type subtypes.
- *
- * IMPORT_PATH: `"eridu-tech/http-router/contracts"`
- * @group Contracts
  */
 export type HttpVideoSubtype = "mp4" | "webm" | "ogg" | "x-msvideo" | "mpeg" | "quicktime";
 
 /**
  * Well-known `font/*` media type subtypes.
- *
- * IMPORT_PATH: `"eridu-tech/http-router/contracts"`
- * @group Contracts
  */
 export type HttpFontSubtype = "ttf" | "otf" | "woff" | "woff2";
 
 /**
  * Well-known `application/*` media type strings.
- *
- * IMPORT_PATH: `"eridu-tech/http-router/contracts"`
- * @group Contracts
  */
 export type HttpApplicationMediaType = `application/${HttpApplicationSubtype}`;
 
 /**
  * Well-known `text/*` media type strings.
- *
- * IMPORT_PATH: `"eridu-tech/http-router/contracts"`
- * @group Contracts
  */
 export type HttpTextMediaType = `text/${HttpTextSubtype}`;
 
 /**
  * Well-known `multipart/*` media type strings.
- *
- * IMPORT_PATH: `"eridu-tech/http-router/contracts"`
- * @group Contracts
  */
 export type HttpMultipartMediaType = `multipart/${HttpMultipartSubtype}`;
 
 /**
  * Well-known `image/*` media type strings.
- *
- * IMPORT_PATH: `"eridu-tech/http-router/contracts"`
- * @group Contracts
  */
 export type HttpImageMediaType = `image/${HttpImageSubtype}`;
 
 /**
  * Well-known `audio/*` media type strings.
- *
- * IMPORT_PATH: `"eridu-tech/http-router/contracts"`
- * @group Contracts
  */
 export type HttpAudioMediaType = `audio/${HttpAudioSubtype}`;
 
 /**
  * Well-known `video/*` media type strings.
- *
- * IMPORT_PATH: `"eridu-tech/http-router/contracts"`
- * @group Contracts
  */
 export type HttpVideoMediaType = `video/${HttpVideoSubtype}`;
 
 /**
  * Well-known `font/*` media type strings.
- *
- * IMPORT_PATH: `"eridu-tech/http-router/contracts"`
- * @group Contracts
  */
 export type HttpFontMediaType = `font/${HttpFontSubtype}`;
 
 /**
  * Union of all well-known `Content-Type` header values for HTTP responses.
  * Provides autocompletion for common media types while accepting any string.
- *
- * IMPORT_PATH: `"eridu-tech/http-router/contracts"`
- * @group Contracts
  */
 export type HttpResContentType = StrIntellisense<
     | HttpApplicationMediaType
@@ -279,8 +215,5 @@ export type HttpResContentType = StrIntellisense<
 /**
  * `ETag` header values for HTTP conditional responses.
  * Supports both strong (`"value"`) and weak (`W/"value"`) validators.
- *
- * IMPORT_PATH: `"eridu-tech/http-router/contracts"`
- * @group Contracts
  */
 export type HttpResETag = `"${string}"` | `W/"${string}"`;

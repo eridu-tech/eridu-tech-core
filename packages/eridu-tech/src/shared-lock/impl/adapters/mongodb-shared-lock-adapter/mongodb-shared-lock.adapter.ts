@@ -1,9 +1,4 @@
-/**
- * @module SharedLock
- */
-
 import escapeStringRegexp from "escape-string-regexp";
-
 import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
 import { resolveTransactionAware } from "@/transaction-context/impl/core/_module-exports.js";
 import {
@@ -12,9 +7,7 @@ import {
     optionSome,
     UnexpectedError,
 } from "@/utilities/impl/core/_module-exports.js";
-
 import type { ClientSession, Collection, CollectionOptions, Db, Document, ObjectId } from "mongodb";
-
 import type {
     ISharedLockAdapter,
     ISharedLockAdapterState,
@@ -33,9 +26,6 @@ import type { Option } from "@/utilities/impl/core/_module-exports.js";
 /**
  * Configuration for `MongodbSharedLockAdapter`.
  * Requires a MongoDB `Db` instance.
- *
- * IMPORT_PATH: `"eridu-tech/shared-lock/mongodb-shared-lock-adapter"`
- * @group Adapters
  */
 export type MongodbSharedLockAdapterSettings = {
     /**
@@ -56,8 +46,8 @@ export type MongodbSharedLockAdapterSettings = {
 };
 
 /**
- * IMPORT_PATH: `"eridu-tech/shared-lock/mongodb-shared-lock"`
- * @group Adapters
+ *
+ *
  */
 export type MongodbWriterLockEntryDocument = {
     owner: string;
@@ -65,8 +55,8 @@ export type MongodbWriterLockEntryDocument = {
 };
 
 /**
- * IMPORT_PATH: `"eridu-tech/semaphore/mongodb-shared-lock"`
- * @group Adapters
+ *
+ *
  */
 export type MongodbReaderSemaphoreSlotEntryDocument = {
     id: string;
@@ -74,8 +64,8 @@ export type MongodbReaderSemaphoreSlotEntryDocument = {
 };
 
 /**
- * IMPORT_PATH: `"eridu-tech/semaphore/mongodb-shared-lock"`
- * @group Adapters
+ *
+ *
  */
 export type MongodbReaderSemaphoreEntryDocument = {
     limit: number;
@@ -83,8 +73,8 @@ export type MongodbReaderSemaphoreEntryDocument = {
 };
 
 /**
- * IMPORT_PATH: `"eridu-tech/shared-lock/mongodb-shared-lock-adapter"`
- * @group Adapters
+ *
+ *
  */
 export type MongodbSharedLockEntryDocument = {
     _id: ObjectId;
@@ -98,9 +88,6 @@ export type MongodbSharedLockEntryDocument = {
  * To utilize the `MongodbSharedLockAdapter`, you must install the [`"mongodb"`](https://www.npmjs.com/package/mongodb) package.
  *
  * Note in order to use `MongodbSharedLockAdapter` correctly, ensure you use a single, consistent database across all server instances.
- *
- * IMPORT_PATH: `"eridu-tech/shared-lock/mongodb-shared-lock-adapter"`
- * @group Adapters
  */
 export class MongodbSharedLockAdapter
     implements ISharedLockAdapter, IAsyncDeinitizable, IAsyncInitizable

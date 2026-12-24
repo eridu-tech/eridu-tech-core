@@ -1,7 +1,3 @@
-/**
- * @module DI
- */
-
 import {
     diToken,
     ForbiddenDepDiError,
@@ -14,7 +10,6 @@ import {
     resolveLazyable,
     resolveOneOrMore,
 } from "@/utilities/impl/core/_module-exports.js";
-
 import type {
     Deps,
     DiToken,
@@ -38,9 +33,6 @@ import type { Lazyable, OneOrMore } from "@/utilities/impl/core/_module-exports.
 
 /**
  * Settings for creating a {@link Container}.
- *
- * IMPORT_PATH: `"eridu-tech/di"`
- * @group Derivables
  */
 export type ContainerSettings = {
     /**
@@ -63,9 +55,6 @@ type ContainerListenerEntry = {
  * Registers services with fresh tokens, delegates storage and instantiation to
  * the configured adapter, and manages lifecycle listeners and forbidden
  * dependencies. `init()` and `deInit()` are idempotent.
- *
- * IMPORT_PATH: `"eridu-tech/di"`
- * @group Derivables
  */
 export class Container implements IContainer {
     readonly #adapter: IContainerAdapter;

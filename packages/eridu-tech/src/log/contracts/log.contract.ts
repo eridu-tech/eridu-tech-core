@@ -1,22 +1,15 @@
-/**
- * @module Log
- */
-
 // oxlint-disable-next-line @typescript-eslint/no-unused-vars
 import type { UnableToLogError } from "@/log/contracts/log.errors.js";
 import type { Lazy } from "@/utilities/impl/core/_module-exports.js";
 
 /**
- * IMPORT_PATH: `"eridu-tech/log/contracts"`
- * @group Contracts
+ *
+ *
  */
 export type LogMetadata = Partial<Record<string, unknown>>;
 
 /**
  * Extra information attached to a single log entry, alongside its messages.
- *
- * IMPORT_PATH: `"eridu-tech/log/contracts"`
- * @group Contracts
  */
 export type LogExtraInfo = {
     /**
@@ -33,9 +26,6 @@ export type LogExtraInfo = {
 /**
  * Extra information for failure entries logged by `warn`, `error`, and
  * `fatal`. Extends {@link LogExtraInfo | `LogExtraInfo`} with error details.
- *
- * IMPORT_PATH: `"eridu-tech/log/contracts"`
- * @group Contracts
  */
 export type FailureLogExtraInfo = LogExtraInfo & {
     /**
@@ -48,9 +38,6 @@ export type FailureLogExtraInfo = LogExtraInfo & {
  * Logging scope for a single `ILog.run` invocation. `group` and `metadata`
  * apply to every entry logged inside the invocation, and `span` names the span
  * that measures its duration.
- *
- * IMPORT_PATH: `"eridu-tech/log/contracts"`
- * @group Contracts
  */
 export type RunLogSettings = LogExtraInfo & {
     /**
@@ -69,9 +56,6 @@ export type RunLogSettings = LogExtraInfo & {
  * per-entry grouping and metadata; failure levels also accept error details.
  * The contract is backend agnostic: `ILogAdapter` describes how entries
  * are forwarded to an actual logging system.
- *
- * IMPORT_PATH: `"eridu-tech/log/contracts"`
- * @group Contracts
  */
 export type ILog = {
     /**

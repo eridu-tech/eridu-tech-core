@@ -1,9 +1,4 @@
-/**
- * @module Cache
- */
-
 import { CacheResolver } from "@/cache/impl/core/cache-resolver/_module.js";
-
 import type { ICacheAdapter } from "@/cache/contracts/_module-exports.js";
 import type { CacheResolverSettings } from "@/cache/impl/core/cache-resolver/_module.js";
 import type { DiToken, EnhancerSetting, ProviderFactory } from "@/di/contracts/_module-exports.js";
@@ -13,9 +8,6 @@ import type { DiToken, EnhancerSetting, ProviderFactory } from "@/di/contracts/_
  *
  * @typeParam TAdapters - The adapter aliases.
  * @typeParam TType - The type of the cached values.
- *
- * IMPORT_PATH: `"eridu-tech/cache"`
- * @group Derivables
  */
 export type CacheAdapterTokens<TAdapters extends string = string, TType = unknown> = Partial<
     Record<TAdapters, DiToken<ICacheAdapter<TType>>>
@@ -28,9 +20,6 @@ export type CacheAdapterTokens<TAdapters extends string = string, TType = unknow
  *
  * @typeParam TAdapters - The adapter aliases.
  * @typeParam TType - The type of the cached values.
- *
- * IMPORT_PATH: `"eridu-tech/cache"`
- * @group Derivables
  */
 export type CacheResolverProviderSettings<
     TAdapters extends string = string,
@@ -48,9 +37,6 @@ export type CacheResolverProviderSettings<
  *
  * @typeParam TAdapters - The adapter aliases.
  * @typeParam TType - The type of the cached values.
- *
- * IMPORT_PATH: `"eridu-tech/cache"`
- * @group Derivables
  */
 export type CacheResolverExports<TAdapters extends string = string, TType = unknown> = {
     cacheResolver: CacheResolver<TAdapters, TType>;
@@ -66,9 +52,6 @@ export type CacheResolverExports<TAdapters extends string = string, TType = unkn
  * @typeParam TType - The type of the cached values.
  * @param settings - The provider settings.
  * @returns A provider factory exposing the `cacheResolver` token.
- *
- * IMPORT_PATH: `"eridu-tech/cache"`
- * @group Derivables
  */
 export function cacheResolverProvider<TAdapters extends string = string, TType = unknown>(
     settings: CacheResolverProviderSettings<TAdapters, TType>,

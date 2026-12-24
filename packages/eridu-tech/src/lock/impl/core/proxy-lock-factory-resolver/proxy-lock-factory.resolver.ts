@@ -1,12 +1,6 @@
-/**
- * @module Lock
- */
-
 import { v4 } from "uuid";
-
 import { ProxyLockFactory } from "@/lock/impl/core/proxy-lock-factory-resolver/proxy-lock-factory.js";
 import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
-
 import type {
     ILock,
     ILockFactory,
@@ -24,9 +18,6 @@ import type { ProxyResolverSettings } from "@/utilities/contracts/_module-export
  * The optional `defaultTtl` and `createLockId` settings mirror
  * {@link LockFactorySettingsBase} and fall back to the same defaults as
  * {@link LockFactory} when omitted.
- *
- * IMPORT_PATH: `"eridu-tech/lock"`
- * @group Derivables
  */
 export type ProxyLockFactoryResolverSettings<TAdapters extends string = string> = Pick<
     LockFactorySettingsBase,
@@ -44,9 +35,6 @@ export type ProxyLockFactoryResolverSettings<TAdapters extends string = string> 
  * resolver when one of their operations is invoked.
  *
  * @template TAdapters - Union type of the registered adapter names.
- *
- * IMPORT_PATH: `"eridu-tech/lock"`
- * @group Derivables
  */
 export class ProxyLockFactoryResolver<
     TAdapters extends string = string,

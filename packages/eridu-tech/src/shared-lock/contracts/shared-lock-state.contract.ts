@@ -1,12 +1,8 @@
-/**
- * @module SharedLock
- */
-
 import type { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
 
 /**
- * IMPORT_PATH: `"eridu-tech/shared-lock/contracts"`
- * @group Contracts
+ *
+ *
  */
 export const SHARED_LOCK_WRITER_STATE = {
     WRITER_UNAVAILABLE: "WRITER_UNAVAILABLE",
@@ -14,15 +10,15 @@ export const SHARED_LOCK_WRITER_STATE = {
 } as const;
 
 /**
- * IMPORT_PATH: `"eridu-tech/shared-lock/contracts"`
- * @group Contracts
+ *
+ *
  */
 export type SharedLockWriterStateLiterals =
     (typeof SHARED_LOCK_WRITER_STATE)[keyof typeof SHARED_LOCK_WRITER_STATE];
 
 /**
- * IMPORT_PATH: `"eridu-tech/shared-lock/contracts"`
- * @group Contracts
+ *
+ *
  */
 export const SHARED_LOCK_READER_STATE = {
     READER_LIMIT_REACHED: "READER_LIMIT_REACHED",
@@ -31,15 +27,15 @@ export const SHARED_LOCK_READER_STATE = {
 } as const;
 
 /**
- * IMPORT_PATH: `"eridu-tech/shared-lock/contracts"`
- * @group Contracts
+ *
+ *
  */
 export type SharedLockReaderStateLiterals =
     (typeof SHARED_LOCK_READER_STATE)[keyof typeof SHARED_LOCK_READER_STATE];
 
 /**
- * IMPORT_PATH: `"eridu-tech/shared-lock/contracts"`
- * @group Contracts
+ *
+ *
  */
 export const SHARED_LOCK_STATE = {
     EXPIRED: "EXPIRED",
@@ -48,22 +44,22 @@ export const SHARED_LOCK_STATE = {
 } as const;
 
 /**
- * IMPORT_PATH: `"eridu-tech/shared-lock/contracts"`
- * @group Contracts
+ *
+ *
  */
 export type SharedLockState = (typeof SHARED_LOCK_STATE)[keyof typeof SHARED_LOCK_STATE];
 
 /**
- * IMPORT_PATH: `"eridu-tech/shared-lock/contracts"`
- * @group Contracts
+ *
+ *
  */
 export type ISharedLockExpiredState = {
     type: (typeof SHARED_LOCK_STATE)["EXPIRED"];
 };
 
 /**
- * IMPORT_PATH: `"eridu-tech/shared-lock/contracts"`
- * @group Contracts
+ *
+ *
  */
 export type ISharedLockWriterUnavailableState = {
     type: (typeof SHARED_LOCK_WRITER_STATE)["WRITER_UNAVAILABLE"];
@@ -72,8 +68,8 @@ export type ISharedLockWriterUnavailableState = {
 };
 
 /**
- * IMPORT_PATH: `"eridu-tech/shared-lock/contracts"`
- * @group Contracts
+ *
+ *
  */
 export type ISharedLockWriterAcquiredState = {
     type: (typeof SHARED_LOCK_WRITER_STATE)["WRITER_ACQUIRED"];
@@ -81,16 +77,16 @@ export type ISharedLockWriterAcquiredState = {
 };
 
 /**
- * IMPORT_PATH: `"eridu-tech/shared-lock/contracts"`
- * @group Contracts
+ *
+ *
  */
 export type ISharedLockWriterState =
     | ISharedLockWriterUnavailableState
     | ISharedLockWriterAcquiredState;
 
 /**
- * IMPORT_PATH: `"eridu-tech/shared-lock/contracts"`
- * @group Contracts
+ *
+ *
  */
 export type ISharedLockReaderUnacquiredState = {
     type: (typeof SHARED_LOCK_READER_STATE)["READER_UNACQUIRED"];
@@ -101,8 +97,8 @@ export type ISharedLockReaderUnacquiredState = {
 };
 
 /**
- * IMPORT_PATH: `"eridu-tech/shared-lock/contracts"`
- * @group Contracts
+ *
+ *
  */
 export type ISharedLockReaderAcquiredState = {
     type: (typeof SHARED_LOCK_READER_STATE)["READER_ACQUIRED"];
@@ -114,8 +110,8 @@ export type ISharedLockReaderAcquiredState = {
 };
 
 /**
- * IMPORT_PATH: `"eridu-tech/shared-lock/contracts"`
- * @group Contracts
+ *
+ *
  */
 export type ISharedLockReaderLimitReachedState = {
     type: (typeof SHARED_LOCK_READER_STATE)["READER_LIMIT_REACHED"];
@@ -124,8 +120,8 @@ export type ISharedLockReaderLimitReachedState = {
 };
 
 /**
- * IMPORT_PATH: `"eridu-tech/shared-lock/contracts"`
- * @group Contracts
+ *
+ *
  */
 export type ISharedLockReaderState =
     | ISharedLockReaderUnacquiredState
@@ -133,8 +129,8 @@ export type ISharedLockReaderState =
     | ISharedLockReaderLimitReachedState;
 
 /**
- * IMPORT_PATH: `"eridu-tech/shared-lock/contracts"`
- * @group Contracts
+ *
+ *
  */
 export type ISharedLockState =
     | ISharedLockExpiredState

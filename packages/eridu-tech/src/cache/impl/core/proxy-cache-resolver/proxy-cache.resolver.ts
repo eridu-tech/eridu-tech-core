@@ -1,9 +1,4 @@
-/**
- * @module Cache
- */
-
 import { ProxyCache } from "@/cache/impl/core/proxy-cache-resolver/proxy-cache.js";
-
 import type {
     CacheTokenAware,
     GetOrPutSettings,
@@ -18,9 +13,6 @@ import type { AsyncLazyable, OneOrMore } from "@/utilities/impl/core/_module-exp
  * Settings used to construct a {@link ProxyCacheResolver}.
  *
  * `get` is invoked to obtain the underlying resolver on every operation.
- *
- * IMPORT_PATH: `"eridu-tech/cache"`
- * @group Derivables
  */
 export type ProxyCacheResolverSettings<TAdapters extends string = string> = ProxyResolverSettings<
     ICacheResolver<TAdapters>
@@ -36,9 +28,6 @@ export type ProxyCacheResolverSettings<TAdapters extends string = string> = Prox
  * each call.
  *
  * @typeParam TAdapters - Union type of the registered adapter names.
- *
- * IMPORT_PATH: `"eridu-tech/cache"`
- * @group Derivables
  */
 export class ProxyCacheResolver<
     TAdapters extends string = string,

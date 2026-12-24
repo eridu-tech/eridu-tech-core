@@ -1,11 +1,9 @@
 import { beforeEach, describe, expect, test, vi } from "vite-plus/test";
-
 import { NoOpCircuitBreakerAdapter } from "@/circuit-breaker/impl/adapters/no-op-circuit-breaker-adapter/_module-exports.js";
 import { withCircuitBreakerPrefix } from "@/circuit-breaker/impl/plugins/with-circuit-breaker-prefix/with-circuit-breaker-prefix.js";
 import { enhanceFactory } from "@/middleware/impl/core/enhance-factory/enhance-factory.js";
 import { useFactory } from "@/middleware/impl/core/use-factory/_module.js";
 import { withPluginFactory } from "@/middleware/impl/core/with-plugin-factory/_module.js";
-
 import type { ICircuitBreakerAdapter } from "@/circuit-breaker/contracts/_module-exports.js";
 
 describe(

@@ -1,10 +1,6 @@
-/**
- * @module HttpRouter
- */
 import { RegExpRouter } from "hono/router/reg-exp-router";
 import { SmartRouter } from "hono/router/smart-router";
 import { TrieRouter } from "hono/router/trie-router";
-
 import { HttpRes } from "@/http-router/impl/core/http-router/http-res/_module.js";
 import { createWinterTcRequestHandler } from "@/http-router/impl/core/http-router/http-router/create-request-handler.js";
 import { CtxAwareHttpRouterBase } from "@/http-router/impl/core/http-router/http-router/ctx-aware-http-router-base.js";
@@ -12,9 +8,7 @@ import { handleErrors } from "@/http-router/impl/core/http-router/http-router/ha
 import { HttpRouterBase } from "@/http-router/impl/core/http-router/http-router/http-router-base.js";
 import { use } from "@/http-router/impl/core/http-router/use/_module.js";
 import { isInvocable, resolveOneOrMore } from "@/utilities/impl/core/_module-exports.js";
-
 import type { Router } from "hono/router";
-
 import type { IExecutionContext } from "@/execution-context/contracts/_module-exports.js";
 import type {
     HttpMiddleware,
@@ -30,9 +24,6 @@ import type { Invocable, OneOrMore } from "@/utilities/impl/core/_module-exports
 
 /**
  * Configuration options for {@link HttpRouter}.
- *
- * IMPORT_PATH: `"eridu-tech/http-router"`
- * @group Implementations
  */
 export type HttpRouterSettings = {
     /**
@@ -86,9 +77,6 @@ export type HttpRouterSettings = {
  * Equivalent to `new SmartRouter({ routers: [new RegExpRouter(), new TrieRouter()] })`.
  *
  * @returns The `SmartRouter` instance to pass as {@link HttpRouterSettings.router}.
- *
- * IMPORT_PATH: `"eridu-tech/http-router"`
- * @group Implementations
  */
 export function defaultHttpRouterAdapter(): Router<RouterEntry> {
     return new SmartRouter<RouterEntry>({
@@ -97,8 +85,8 @@ export function defaultHttpRouterAdapter(): Router<RouterEntry> {
 }
 
 /**
- * IMPORT_PATH: `"eridu-tech/http-router"`
- * @group Implementations
+ *
+ *
  */
 export class HttpRouter implements IHttpRouter {
     readonly #router: Router<RouterEntry>;

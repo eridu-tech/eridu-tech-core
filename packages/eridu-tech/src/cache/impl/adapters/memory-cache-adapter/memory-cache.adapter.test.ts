@@ -1,8 +1,6 @@
 import { beforeEach, describe, expect, test } from "vite-plus/test";
-
 import { MemoryCacheAdapter } from "@/cache/impl/adapters/memory-cache-adapter/_module-exports.js";
 import { cacheAdapterTestSuite } from "@/cache/impl/test-utilities/_module-exports.js";
-
 import type { MemoryCacheEntryData } from "@/cache/impl/adapters/memory-cache-adapter/_module-exports.js";
 
 const EXPIRED_AT = (): Date => new Date(Date.now() - 1_000);

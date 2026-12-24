@@ -1,5 +1,4 @@
 import { describe, expect, test } from "vite-plus/test";
-
 import { withoutCookies } from "@/http-router/impl/core/http-router/http-res/without-cookies.js";
 
 describe("function: withoutCookies", { tags: ["Memory", "Core", "Impl", "HttpRouter"] }, () => {

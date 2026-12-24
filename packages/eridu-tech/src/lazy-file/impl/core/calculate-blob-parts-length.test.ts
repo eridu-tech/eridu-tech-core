@@ -1,9 +1,4 @@
-/**
- * @module LazyFile
- */
-
 import { describe, expect, test } from "vite-plus/test";
-
 import { calculateBlobPartsLength } from "@/lazy-file/impl/core/calculate-blob-parts-length.js";
 
 describe("function: calculateBlobPartsLength", { tags: ["Memory", "Impl", "LazyFile"] }, () => {

@@ -1,14 +1,7 @@
-/**
- * @module Lock
- */
-
 import type { InferInstance } from "@/utilities/contracts/_module-exports.js";
 
 /**
  * The error is thrown when trying to acquire a lock that is owned by a different owner.
- *
- * IMPORT_PATH: `"eridu-tech/lock/contracts"`
- * @group Errors
  */
 export class FailedAcquireLockError extends Error {
     static create(key: string, cause?: unknown): FailedAcquireLockError {
@@ -32,9 +25,6 @@ export class FailedAcquireLockError extends Error {
 
 /**
  * The error is thrown when trying to release a lock that is owned by a different owner.
- *
- * IMPORT_PATH: `"eridu-tech/lock/contracts"`
- * @group Errors
  */
 export class FailedReleaseLockError extends Error {
     static create(key: string, lockId: string, cause?: unknown): FailedReleaseLockError {
@@ -64,9 +54,6 @@ export class FailedReleaseLockError extends Error {
 
 /**
  * The error is thrown when trying to refresh a lock that is owned by a different owner.
- *
- * IMPORT_PATH: `"eridu-tech/lock/contracts"`
- * @group Errors
  */
 export class FailedRefreshLockError extends Error {
     static create(key: string, lockId: string, cause?: unknown): FailedRefreshLockError {
@@ -97,9 +84,6 @@ export class FailedRefreshLockError extends Error {
 /**
  * The error is thrown when the underlying lock adapter fails with an unexpected error while acquiring a lock.
  * The original adapter error is preserved in the `cause` property.
- *
- * IMPORT_PATH: `"eridu-tech/lock/contracts"`
- * @group Errors
  */
 export class UnableToAcquireLockError extends Error {
     static create(key: string, cause?: unknown): UnableToAcquireLockError {
@@ -124,9 +108,6 @@ export class UnableToAcquireLockError extends Error {
 /**
  * The error is thrown when the underlying lock adapter fails with an unexpected error while releasing a lock.
  * The original adapter error is preserved in the `cause` property.
- *
- * IMPORT_PATH: `"eridu-tech/lock/contracts"`
- * @group Errors
  */
 export class UnableToReleaseLockError extends Error {
     static create(key: string, lockId: string, cause?: unknown): UnableToReleaseLockError {
@@ -157,9 +138,6 @@ export class UnableToReleaseLockError extends Error {
 /**
  * The error is thrown when the underlying lock adapter fails with an unexpected error while force releasing a lock.
  * The original adapter error is preserved in the `cause` property.
- *
- * IMPORT_PATH: `"eridu-tech/lock/contracts"`
- * @group Errors
  */
 export class UnableToForceReleaseLockError extends Error {
     static create(key: string, cause?: unknown): UnableToForceReleaseLockError {
@@ -188,9 +166,6 @@ export class UnableToForceReleaseLockError extends Error {
 /**
  * The error is thrown when the underlying lock adapter fails with an unexpected error while refreshing a lock.
  * The original adapter error is preserved in the `cause` property.
- *
- * IMPORT_PATH: `"eridu-tech/lock/contracts"`
- * @group Errors
  */
 export class UnableToRefreshLockError extends Error {
     static create(key: string, lockId: string, cause?: unknown): UnableToRefreshLockError {
@@ -221,9 +196,6 @@ export class UnableToRefreshLockError extends Error {
 /**
  * The error is thrown when the underlying lock adapter fails with an unexpected error while retrieving the state of a lock.
  * The original adapter error is preserved in the `cause` property.
- *
- * IMPORT_PATH: `"eridu-tech/lock/contracts"`
- * @group Errors
  */
 export class UnableToGetStateLockError extends Error {
     static create(key: string, cause?: unknown): UnableToGetStateLockError {
@@ -250,8 +222,8 @@ export class UnableToGetStateLockError extends Error {
 }
 
 /**
- * IMPORT_PATH: `"eridu-tech/lock/contracts"`
- * @group Errors
+ *
+ *
  */
 export const UNABLE_LOCK_ERRORS = {
     UnableToAcquire: UnableToAcquireLockError,
@@ -262,16 +234,16 @@ export const UNABLE_LOCK_ERRORS = {
 } as const;
 
 /**
- * IMPORT_PATH: `"eridu-tech/lock/contracts"`
- * @group Errors
+ *
+ *
  */
 export type AllUnableLockErrors = InferInstance<
     (typeof UNABLE_LOCK_ERRORS)[keyof typeof UNABLE_LOCK_ERRORS]
 >;
 
 /**
- * IMPORT_PATH: `"eridu-tech/lock/contracts"`
- * @group Errors
+ *
+ *
  */
 export function isUnableToLockError(value: unknown): value is AllUnableLockErrors {
     for (const errorClass of Object.values(UNABLE_LOCK_ERRORS)) {
@@ -283,8 +255,8 @@ export function isUnableToLockError(value: unknown): value is AllUnableLockError
 }
 
 /**
- * IMPORT_PATH: `"eridu-tech/lock/contracts"`
- * @group Errors
+ *
+ *
  */
 export const LOCK_ERRORS = {
     FailedAcquire: FailedAcquireLockError,
@@ -294,14 +266,14 @@ export const LOCK_ERRORS = {
 } as const;
 
 /**
- * IMPORT_PATH: `"eridu-tech/lock/contracts"`
- * @group Errors
+ *
+ *
  */
 export type AllLockErrors = InferInstance<(typeof LOCK_ERRORS)[keyof typeof LOCK_ERRORS]>;
 
 /**
- * IMPORT_PATH: `"eridu-tech/lock/contracts"`
- * @group Errors
+ *
+ *
  */
 export function isLockError(value: unknown): value is AllLockErrors {
     for (const errorClass of Object.values(LOCK_ERRORS)) {

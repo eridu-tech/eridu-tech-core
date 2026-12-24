@@ -1,17 +1,9 @@
-/**
- * @module FileStorage
- */
-
 import { MemoryFileStorageAdapter } from "@/file-storage/impl/adapters/memory-file-storage-adapter/memory-file-storage.adapter.js";
-
 import type { EnhancerSetting, ProviderFactory } from "@/di/contracts/_module-exports.js";
 import type { MemoryFile } from "@/file-storage/impl/adapters/memory-file-storage-adapter/memory-file-storage.adapter.js";
 
 /**
  * Settings for {@link memoryFileStorageProvider}.
- *
- * IMPORT_PATH: `"eridu-tech/file-storage/memory-file-storage-adapter"`
- * @group Implementations
  */
 export type MemoryFileStorageProviderSettings = EnhancerSetting<MemoryFileStorageAdapter> & {
     /**
@@ -22,9 +14,6 @@ export type MemoryFileStorageProviderSettings = EnhancerSetting<MemoryFileStorag
 
 /**
  * The tokens exposed by {@link memoryFileStorageProvider}.
- *
- * IMPORT_PATH: `"eridu-tech/file-storage/memory-file-storage-adapter"`
- * @group Implementations
  */
 export type MemoryFileStorageExports = {
     memoryFileStorage: MemoryFileStorageAdapter;
@@ -37,9 +26,6 @@ export type MemoryFileStorageExports = {
  *
  * @param settings - The provider settings.
  * @returns A provider factory exposing the `memoryFileStorage` token.
- *
- * IMPORT_PATH: `"eridu-tech/file-storage/memory-file-storage-adapter"`
- * @group Implementations
  */
 export function memoryFileStorageProvider(
     settings: MemoryFileStorageProviderSettings = {},

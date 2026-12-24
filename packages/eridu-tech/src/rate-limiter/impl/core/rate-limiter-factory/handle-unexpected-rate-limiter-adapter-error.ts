@@ -1,13 +1,8 @@
-/**
- * @module RateLimiter
- */
-
 import {
     UnableToGetStateRateLimiterError,
     UnableToResetRateLimiterError,
     UnableToUpdateStateRateLimiterError,
 } from "@/rate-limiter/contracts/_module-exports.js";
-
 import type { PluginFn } from "@/middleware/contracts/_module-exports.js";
 import type { IRateLimiterAdapter } from "@/rate-limiter/contracts/_module-exports.js";
 
@@ -22,8 +17,8 @@ import type { IRateLimiterAdapter } from "@/rate-limiter/contracts/_module-expor
  *
  * @returns A middleware plugin that wraps an `IRateLimiterAdapter`.
  *
- * IMPORT_PATH: `"eridu-tech/rate-limiter"`
- * @group Derivables
+ *
+ *
  * @internal
  */
 export function handleUnexpectedRateLimiterAdapterError(): PluginFn<IRateLimiterAdapter> {

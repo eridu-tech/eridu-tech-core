@@ -1,9 +1,4 @@
-/**
- * @module Collection
- */
-
 import type { StandardSchemaV1 } from "@standard-schema/spec";
-
 import type {
     Comparator,
     PredicateInvocable,
@@ -34,9 +29,6 @@ import type { Lazyable } from "@/utilities/impl/core/_module-exports.js";
  * the inner item type. Otherwise `TValue` is returned as-is.
  *
  * @template TValue - The value type to collapse.
- *
- * IMPORT_PATH: `"eridu-tech/collection/contracts"`
- * @group Contracts
  */
 export type Collapse<TValue> = TValue extends string
     ? string
@@ -50,9 +42,6 @@ export type Collapse<TValue> = TValue extends string
  * to support future format migrations.
  *
  * @template TInput - The element type of the serialized collection.
- *
- * IMPORT_PATH: `"eridu-tech/collection/contracts"`
- * @group Contracts
  */
 export type SerializedCollection<TInput = unknown> = {
     version: "1";
@@ -62,9 +51,6 @@ export type SerializedCollection<TInput = unknown> = {
 /**
  * The `ICollection` contract offers a fluent and efficient approach to working with {@link Iterable | `Iterable`} objects.
  * `ICollection` is immutable.
- *
- * IMPORT_PATH: `"eridu-tech/collection/contracts"`
- * @group Contracts
  */
 export interface ICollection<TInput = unknown> extends Iterable<TInput> {
     /**

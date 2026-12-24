@@ -1,7 +1,3 @@
-/**
- * @module Semaphore
- */
-
 import type {
     // oxlint-disable-next-line @typescript-eslint/no-unused-vars
     ISemaphoreFactory,
@@ -14,9 +10,6 @@ import type { IAsyncDeinitizable, IAsyncPrunable } from "@/utilities/contracts/_
 /**
  * Note the `MemorySemaphoreAdapter` is limited to single process usage and cannot be shared across multiple servers or different processes.
  * This adapter is meant for easily faking{@link ISemaphoreFactory | `ISemaphoreFactory`} for testing.
- *
- * IMPORT_PATH: `"eridu-tech/semaphore/memory-semaphore-adapter"`
- * @group Adapters
  */
 export class MemorySemaphoreAdapter
     implements ISemaphoreAdapter, IAsyncDeinitizable, IAsyncPrunable

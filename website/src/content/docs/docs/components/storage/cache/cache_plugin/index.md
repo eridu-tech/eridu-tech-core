@@ -31,17 +31,6 @@ The Cache prefix plugin intercepts calls to a cache adapter and transparently pr
 
 The `withCachePrefix` function returns a [`PluginFn`](/docs/components/foundation/middleware/) that calls `enhance` on each adapter method that accepts a cache key. When an enhanced method is invoked, the plugin intercepts the call, prepends the configured prefix to the key argument, and forwards the modified arguments to the original method.
 
-The plugin prefixes keys for the following methods:
-
-| Method           | Key argument             | Pattern                     |
-| ---------------- | ------------------------ | --------------------------- |
-| `get`            | Second argument (`key`)  | `prefix + key`              |
-| `getAndRemove`   | Second argument (`key`)  | `prefix + key`              |
-| `getOrPut`       | Second argument (`key`)  | `prefix + key`              |
-| `put`            | Second argument (`key`)  | `prefix + key`              |
-| `removeMany`     | Second argument (`keys`) | `keys.map(k => prefix + k)` |
-| `removeByPrefix` | Second argument (`key`)  | `prefix + key`              |
-
 Methods that do not accept a key (`removeAll`) are unaffected.
 
 ### Usage
@@ -96,10 +85,9 @@ The `withCacheJitter` function returns a [`PluginFn`](/docs/components/foundatio
 
 The jitter is calculated as a random percentage of the original TTL. For example, with the default `defaultJitter` of `0.2` (20 %), a TTL of 60 seconds will be randomly adjusted to somewhere between 48 and 72 seconds.
 
-| Method     | TTL argument   | Behaviour                        |
-| ---------- | -------------- | -------------------------------- |
-| `put`      | Third argument | Applies random jitter to the TTL |
-| `getOrPut` | Third argument | Applies random jitter to the TTL |
+> [!NOTE]
+>
+> The plugin enhances the `put` and `getOrPut` methods of the [`ICacheAdapter`](/api/cache/contracts/type-aliases/icacheadapter/) and applies random jitter to their third argument (`ttl`). See the [`withCacheJitter`](/api/cache/plugins/functions/withcachejitter/) API docs for details.
 
 ### Usage
 
@@ -107,11 +95,9 @@ The jitter is calculated as a random percentage of the original TTL. For example
 
 ```
 
-### Settings
-
-| Option          | Type     | Default | Description                                                                |
-| --------------- | -------- | ------- | -------------------------------------------------------------------------- |
-| `defaultJitter` | `number` | `0.2`   | The jitter factor as a ratio of the original TTL (e.g., `0.2` means ±20 %) |
+> [!NOTE]
+>
+> Here is a complete list of settings for the [`withCacheJitter`](/api/cache/plugins/type-aliases/withcachejittersettings/) function.
 
 > [!CAUTION]
 >

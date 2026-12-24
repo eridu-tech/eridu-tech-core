@@ -1,7 +1,3 @@
-/**
- * @module Middleware
- */
-
 import type {
     InvocableFn,
     IInvocableObject,
@@ -20,7 +16,7 @@ import type {
  * @see {@link MiddlewareArgs | `MiddlewareArgs`}
  *
  * IMPORT_PATH: `eridu-tech/middleware/contracts`
- * @group Contracts
+ *
  */
 export type NextFn<
     TParameters extends Array<unknown> = Array<unknown>,
@@ -36,7 +32,7 @@ export type NextFn<
  * @see {@link NextFn | `NextFn`}
  *
  * IMPORT_PATH: `eridu-tech/middleware/contracts`
- * @group Contracts
+ *
  */
 export type MiddlewareArgs<
     TParameters extends Array<unknown> = Array<unknown>,
@@ -63,7 +59,7 @@ export type MiddlewareArgs<
  * @see {@link Middleware | `Middleware`}
  *
  * IMPORT_PATH: `eridu-tech/middleware/contracts`
- * @group Contracts
+ *
  */
 export type IMiddlewareObject<
     TParameters extends Array<unknown> = Array<unknown>,
@@ -82,7 +78,7 @@ export type IMiddlewareObject<
  * @typeParam TReturn - Return type of the wrapped function
  *
  * IMPORT_PATH: `eridu-tech/middleware/contracts`
- * @group Contracts
+ *
  */
 export type MiddlewareFn<
     TParameters extends Array<unknown> = Array<unknown>,
@@ -101,7 +97,7 @@ export type MiddlewareFn<
  * @returns The same handler, typed as {@link MiddlewareFn}
  *
  * IMPORT_PATH: `eridu-tech/middleware/contracts`
- * @group Contracts
+ *
  */
 export function defineMiddleware<
     TParameters extends Array<unknown> = Array<unknown>,
@@ -122,7 +118,7 @@ export function defineMiddleware<
  * @see {@link MiddlewareArgs | `MiddlewareArgs`}
  *
  * IMPORT_PATH: `eridu-tech/middleware/contracts`
- * @group Contracts
+ *
  */
 export type Middleware<TParameters extends Array<unknown> = Array<unknown>, TReturn = unknown> =
     | MiddlewareFn<TParameters, TReturn>
@@ -137,7 +133,7 @@ export type Middleware<TParameters extends Array<unknown> = Array<unknown>, TRet
  * @see {@link Middleware | `Middleware`}
  *
  * IMPORT_PATH: `eridu-tech/middleware/contracts`
- * @group Contracts
+ *
  */
 export type Use = {
     /**

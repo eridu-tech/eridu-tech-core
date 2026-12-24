@@ -37,7 +37,7 @@ The log span middleware intercepts function calls and runs them inside a span na
 
 > [!NOTE]
 >
-> Here is a complete list of settings for the [`withLogSpanFactory`](https://eridu-tech.github.io/eridu-tech-core/functions/Log.withLogSpanFactory.html) function.
+> Here is a complete list of settings for the [`withLogSpanFactory`](/api/log/middlewares/functions/withlogspanfactory/) function.
 
 ## withSyncLogSpanFactory middleware {#with_sync_log_span_factory_middleware}
 
@@ -51,7 +51,7 @@ Synchronous variant of [`withLogSpanFactory`](#with_log_span_factory_middleware)
 
 > [!NOTE]
 >
-> Here is a complete list of settings for the [`withSyncLogSpanFactory`](https://eridu-tech.github.io/eridu-tech-core/functions/Log.withSyncLogSpanFactory.html) function.
+> Here is a complete list of settings for the [`withSyncLogSpanFactory`](/api/log/middlewares/functions/withsynclogspanfactory/) function.
 
 ## withLoggingFactory middleware {#with_logging_factory_middleware}
 
@@ -65,14 +65,7 @@ The logging middleware intercepts function calls and logs the class name (when c
 
 > [!NOTE]
 >
-> Here is a complete list of settings for the [`withLoggingFactory`](https://eridu-tech.github.io/eridu-tech-core/functions/Log.withLoggingFactory.html) function.
-
-### Settings
-
-| Option          | Type      | Default | Description                                                |
-| --------------- | --------- | ------- | ---------------------------------------------------------- |
-| `className`     | `string`  |         | Logged as `"class:"` before the function name when defined |
-| `useFatalLevel` | `boolean` | `false` | Logs failures at the `fatal` level instead of `error`      |
+> Here is a complete list of settings for the [`withLoggingFactory`](/api/log/middlewares/type-aliases/withloggingsettings/) function.
 
 ## withSyncLoggingFactory middleware {#with_sync_logging_factory_middleware}
 
@@ -86,7 +79,7 @@ Synchronous variant of [`withLoggingFactory`](#with_logging_factory_middleware) 
 
 > [!NOTE]
 >
-> Here is a complete list of settings for the [`withSyncLoggingFactory`](https://eridu-tech.github.io/eridu-tech-core/functions/Log.withSyncLoggingFactory.html) function.
+> Here is a complete list of settings for the [`withSyncLoggingFactory`](/api/log/middlewares/functions/withsyncloggingfactory/) function.
 
 ## withMetadataFactory middleware {#with_metadata_factory_middleware}
 
@@ -100,15 +93,7 @@ The metadata middleware scopes `filePath`, `class` and `function` metadata to th
 
 > [!NOTE]
 >
-> Here is a complete list of settings for the [`withMetadataFactory`](https://eridu-tech.github.io/eridu-tech-core/functions/Log.withMetadataFactory.html) function.
-
-### Settings
-
-| Option               | Type                                                                    | Default                                | Description                                                                            |
-| -------------------- | ----------------------------------------------------------------------- | -------------------------------------- | -------------------------------------------------------------------------------------- |
-| `className`          | `string`                                                                |                                        | Logged as the `class` metadata entry                                                   |
-| `getCurrentFilePath` | `Invocable<[], string \| null>`                                         | `() => fileURLToPath(import.meta.url)` | Resolves the path logged as the `filePath` metadata entry                              |
-| `metadata`           | `Invocable<[args: MetadataSettings], Partial<Record<string, unknown>>>` | `() => ({})`                           | Returns extra entries to merge into the metadata; the built-in entries take precedence |
+> Here is a complete list of settings for the [`withMetadataFactory`](/api/log/middlewares/type-aliases/withmetadatasettings/) function.
 
 ## withSyncMetadataFactory middleware {#with_sync_metadata_factory_middleware}
 
@@ -122,8 +107,8 @@ Synchronous variant of [`withMetadataFactory`](#with_metadata_factory_middleware
 
 > [!NOTE]
 >
-> Here is a complete list of settings for the [`withSyncMetadataFactory`](https://eridu-tech.github.io/eridu-tech-core/functions/Log.withSyncMetadataFactory.html) function.
+> Here is a complete list of settings for the [`withSyncMetadataFactory`](/api/log/middlewares/functions/withsyncmetadatafactory/) function.
 
 ## Further information
 
-For further information refer to [`eridu-tech/log`](https://eridu-tech.github.io/eridu-tech-core/modules/Logger.html) API docs.
+For further information refer to [`eridu-tech/log`](/api/log/) API docs.

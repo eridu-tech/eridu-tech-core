@@ -1,14 +1,9 @@
-/**
- * @module TransactionContext
- */
-
 import { withOnError, withPlugin } from "@/middleware/impl/core/_module-exports.js";
 import {
     AbortTransactionError,
     CommitTransactionError,
     StartTransactionError,
 } from "@/transaction-context/contracts/_module-exports.js";
-
 import type { PluginFn } from "@/middleware/contracts/_module-exports.js";
 import type {
     ITransaction,

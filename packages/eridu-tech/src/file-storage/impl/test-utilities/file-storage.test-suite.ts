@@ -1,7 +1,3 @@
-/**
- * @module FileStorage
- */
-
 import { FileSize } from "@/file-size/impl/core/_module-exports.js";
 import { KeyNotFoundFileError } from "@/file-storage/contracts/_module-exports.js";
 import {
@@ -10,16 +6,14 @@ import {
     isBytesArrayEqualityTester,
     resolveStream,
 } from "@/test-utilities/impl/core/functions/_module.js";
-
 import type { beforeEach, ExpectStatic, SuiteAPI, TestAPI } from "vite-plus/test";
-
 import type { FileMetadata, IFileStorage } from "@/file-storage/contracts/_module-exports.js";
 import type { ISerde } from "@/serde/contracts/_module-exports.js";
 import type { Promisable } from "@/utilities/contracts/_module-exports.js";
 
 /**
- * IMPORT_PATH: `"eridu-tech/file-storage/test-utilities"`
- * @group TestUtilities
+ *
+ *
  */
 export type FileStorageTestSuiteSettings = {
     expect: ExpectStatic;
@@ -34,9 +28,6 @@ export type FileStorageTestSuiteSettings = {
 
 /**
  * The `fileStorageTestSuite` function simplifies the process of testing your custom implementation of {@link IFileStorage | `IFileStorage`} with `vitest`.
- *
- * IMPORT_PATH: `"eridu-tech/file-storage/test-utilities"`
- * @group TestUtilities
  */
 export function fileStorageTestSuite(settings: FileStorageTestSuiteSettings): void {
     const { expect, test, createFileStorage, describe, beforeEach: beforeEach_ } = settings;

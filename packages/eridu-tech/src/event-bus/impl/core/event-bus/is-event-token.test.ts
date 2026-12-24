@@ -1,9 +1,4 @@
-/**
- * @module EventBus
- */
-
 import { describe, expect, test } from "vite-plus/test";
-
 import { eventToken } from "@/event-bus/contracts/event-bus.contract.js";
 import { isEventToken } from "@/event-bus/impl/core/event-bus/is-event-token.js";
 

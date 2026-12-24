@@ -1,22 +1,15 @@
-/**
- * @module EventBus
- */
-
 import { vi } from "vite-plus/test";
 import { z } from "zod";
-
 import { eventToken } from "@/event-bus/contracts/event-bus.contract.js";
 import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
 import { delay, ValidationError } from "@/utilities/impl/core/_module-exports.js";
-
 import type { TestAPI, SuiteAPI, ExpectStatic, beforeEach } from "vite-plus/test";
-
 import type { IEventBus } from "@/event-bus/contracts/_module-exports.js";
 import type { Promisable } from "@/utilities/contracts/_module-exports.js";
 
 /**
- * IMPORT_PATH: `"eridu-tech/event-bus/test-utilities"`
- * @group TestUtilities
+ *
+ *
  */
 export type EventBusTestSuiteSettings = {
     expect: ExpectStatic;
@@ -28,9 +21,6 @@ export type EventBusTestSuiteSettings = {
 
 /**
  * The `eventBusTestSuite` function simplifies the process of testing your custom implementation of {@link IEventBus | `IEventBus`} with vitest.
- *
- * IMPORT_PATH: `"eridu-tech/event-bus/test-utilities"`
- * @group TestUtilities
  */
 export function eventBusTestSuite(settings: EventBusTestSuiteSettings): void {
     const { expect, test, describe, createEventBus, beforeEach: beforeEach_ } = settings;

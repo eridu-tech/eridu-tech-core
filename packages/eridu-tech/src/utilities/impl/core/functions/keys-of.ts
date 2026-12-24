@@ -1,8 +1,4 @@
 /**
- * @module Utilities
- */
-
-/**
  * @internal
  */
 function isAccessor(obj: object, key: PropertyKey): boolean {
@@ -28,9 +24,6 @@ function isAccessor(obj: object, key: PropertyKey): boolean {
  * @param excludeAccessors - Omit getters and setters when `true`
  *
  * @returns Property keys of the fields, in discovery order
- *
- * IMPORT_PATH: `"eridu-tech/utilities"`
- * @group Utilities
  */
 export function keysOf(obj: object, excludeAccessors = false): Array<PropertyKey> {
     const keys = new Set<PropertyKey>();

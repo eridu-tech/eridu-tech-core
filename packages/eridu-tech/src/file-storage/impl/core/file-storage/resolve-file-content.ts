@@ -1,6 +1,3 @@
-/**
- * @module FileStorage
- */
 import type { FileContent } from "@/file-storage/contracts/_module-exports.js";
 
 /**

@@ -47,4 +47,4 @@ To begin using the `CacheResolver`, you will need to register all required adapt
 
 ## Further information
 
-For further information refer to [`eridu-tech/cache`](https://eridu-tech.github.io/eridu-tech-core/modules/Cache.html) API docs.
+For further information refer to [`eridu-tech/cache`](/api/cache/) API docs.

@@ -1,10 +1,5 @@
-/**
- * @module EventBus
- */
-
 import { withAfterHook } from "@/middleware/impl/core/hooks/_module.js";
 import { callInvocable } from "@/utilities/impl/core/_module-exports.js";
-
 import type {
     BaseEvent,
     EventToken,
@@ -17,9 +12,6 @@ import type { Invocable } from "@/utilities/impl/core/_module-exports.js";
  * Minimal resolver contract required by {@link withDispatchAfterFactory}.
  *
  * @typeParam TAdapters - Union of registered adapter names.
- *
- * IMPORT_PATH: `"eridu-tech/event-bus/middlewares"`
- * @group Middlewares
  */
 export type DispatchAfterResolver<TAdapters extends string = string> = {
     /**
@@ -36,9 +28,6 @@ export type DispatchAfterResolver<TAdapters extends string = string> = {
  *
  * @typeParam TParameters - Tuple type of the wrapped function's parameters.
  * @typeParam TReturn - Return type of the wrapped function.
- *
- * IMPORT_PATH: `"eridu-tech/event-bus/middlewares"`
- * @group Middlewares
  */
 export type WithDispatchAfterPayloadSettings<
     TParameters extends Array<unknown> = Array<unknown>,
@@ -61,9 +50,6 @@ export type WithDispatchAfterPayloadSettings<
  * @typeParam TEvent - Event payload type.
  * @typeParam TParameters - Tuple type of the wrapped function's parameters.
  * @typeParam TReturn - Return type of the wrapped function.
- *
- * IMPORT_PATH: `"eridu-tech/event-bus/middlewares"`
- * @group Middlewares
  */
 export type WithDispatchAfterSettings<
     TEvent extends BaseEvent = BaseEvent,
@@ -89,9 +75,6 @@ export type WithDispatchAfterSettings<
 /**
  * Middleware factory that dispatches an event after the wrapped function
  * resolves.
- *
- * IMPORT_PATH: `"eridu-tech/event-bus/middlewares"`
- * @group Middlewares
  */
 export type WithDispatchAfter = <
     TEvent extends BaseEvent,
@@ -105,9 +88,6 @@ export type WithDispatchAfter = <
  * Resolver-facing API returned by {@link withDispatchAfterFactory}.
  *
  * @typeParam TAdapters - Union of registered adapter names.
- *
- * IMPORT_PATH: `"eridu-tech/event-bus/middlewares"`
- * @group Middlewares
  */
 export type WithDispatchAfterResolver<TAdapters extends string = string> = {
     /**
@@ -129,9 +109,6 @@ export type WithDispatchAfterResolver<TAdapters extends string = string> = {
  * @param eventBusResolver - Resolver used to select the event bus.
  * @returns A {@link WithDispatchAfter} that also exposes `use()` to select an
  * adapter.
- *
- * IMPORT_PATH: `"eridu-tech/event-bus/middlewares"`
- * @group Middlewares
  */
 export function withDispatchAfterFactory<TAdapters extends string = string>(
     eventBusResolver: DispatchAfterResolver<TAdapters>,

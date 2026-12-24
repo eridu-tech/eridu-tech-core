@@ -47,4 +47,4 @@ To begin using the `ILockFactoryResolver`, you will need to register all require
 
 ## Further information
 
-For further information refer to [`eridu-tech/lock`](https://eridu-tech.github.io/eridu-tech-core/modules/Lock.html) API docs.
+For further information refer to [`eridu-tech/lock`](/api/lock/) API docs.

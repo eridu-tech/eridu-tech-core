@@ -1,14 +1,9 @@
-/**
- * @module Resilience
- */
-
 import {
     callErrorPolicyOnValue,
     resolveAsyncLazyable,
     callInvocable,
     callErrorPolicyOnThrow,
 } from "@/utilities/impl/core/_module-exports.js";
-
 import type { MiddlewareFn } from "@/middleware/contracts/_module-exports.js";
 import type {
     Invocable,
@@ -17,8 +12,8 @@ import type {
 } from "@/utilities/impl/core/_module-exports.js";
 
 /**
- * IMPORT_PATH: `"eridu-tech/resilience"`
- * @group Middlewares
+ *
+ *
  */
 export type OnFallbackData<
     TParameters extends Array<unknown> = Array<unknown>,
@@ -30,8 +25,8 @@ export type OnFallbackData<
 };
 
 /**
- * IMPORT_PATH: `"eridu-tech/resilience"`
- * @group Middlewares
+ *
+ *
  */
 export type OnFallback<
     TParameters extends Array<unknown> = Array<unknown>,
@@ -41,9 +36,6 @@ export type OnFallback<
 /**
  * Lifecycle callbacks for the `fallback` middleware.
  * Called when the fallback value is about to be returned instead of the original result.
- *
- * IMPORT_PATH: `"eridu-tech/resilience"`
- * @group Middlewares
  */
 export type FallbackCallbacks<
     TParameters extends Array<unknown> = Array<unknown>,
@@ -59,9 +51,6 @@ export type FallbackCallbacks<
  * Configuration for the `fallback` resilience middleware.
  * Returns a default value when the wrapped function throws or returns a value matching the error policy.
  * Supports error-policy filtering to only catch specific errors.
- *
- * IMPORT_PATH: `"eridu-tech/resilience"`
- * @group Middlewares
  */
 export type FallbackSettings<
     TParameters extends Array<unknown> = Array<unknown>,
@@ -72,8 +61,8 @@ export type FallbackSettings<
     };
 
 /**
- * IMPORT_PATH: `"eridu-tech/resilience"`
- * @group Middlewares
+ *
+ *
  */
 export function fallback<TParameters extends Array<unknown>, TReturn>(
     settings: NoInfer<FallbackSettings<TParameters, TReturn>>,

@@ -41,14 +41,7 @@ Use `withDispatchBefore()` to dispatch through the resolver's default adapter (`
 
 > [!NOTE]
 >
-> Here is a complete list of settings for the [`withDispatchBefore`](https://eridu-tech.github.io/eridu-tech-core/types/EventBus.WithDispatchBeforeSettings.html) function.
-
-### Settings
-
-| Option    | Type                                                                                                   | Description                                                                                                             |
-| --------- | ------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------- |
-| `type`    | `TEventName`                                                                                           | The event name to dispatch when the wrapped function is invoked                                                         |
-| `payload` | `Invocable<[settings: WithDispatchBeforePayloadSettings<TParameters>], TEventMap[TEventName] \| void>` | An invocable that produces the event payload from the wrapped function's arguments. Returning `null` skips the dispatch |
+> Here is a complete list of settings for the [`withDispatchBefore`](/api/event-bus/middlewares/type-aliases/withdispatchbeforesettings/) function.
 
 ## withDispatchAfterFactory middleware {#with_dispatch_after_factory_middleware}
 
@@ -66,14 +59,7 @@ Use `withDispatchAfter()` to dispatch through the resolver's default adapter (`m
 
 > [!NOTE]
 >
-> Here is a complete list of settings for the [`withDispatchAfter`](https://eridu-tech.github.io/eridu-tech-core/types/EventBus.WithDispatchAfterSettings.html) function.
-
-### Settings
-
-| Option    | Type                                                                                                           | Description                                                                                                                                  |
-| --------- | -------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| `type`    | `TEventName`                                                                                                   | The event name to dispatch after the wrapped function resolves                                                                               |
-| `payload` | `Invocable<[settings: WithDispatchAfterPayloadSettings<TParameters, TReturn>], TEventMap[TEventName] \| void>` | An invocable that produces the event payload from the wrapped function's arguments and its return value. Returning `null` skips the dispatch |
+> Here is a complete list of settings for the [`withDispatchAfter`](/api/event-bus/middlewares/type-aliases/withdispatchaftersettings/) function.
 
 ## withDispatchOnErrorFactory middleware {#with_dispatch_on_error_factory_middleware}
 
@@ -91,14 +77,7 @@ Use `withDispatchOnError()` to dispatch through the resolver's default adapter (
 
 > [!NOTE]
 >
-> Here is a complete list of settings for the [`withDispatchOnError`](https://eridu-tech.github.io/eridu-tech-core/types/EventBus.WithDispatchOnErrorSettings.html) function.
-
-### Settings
-
-| Option    | Type                                                                                                    | Description                                                                                                                                  |
-| --------- | ------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| `type`    | `TEventName`                                                                                            | The event name to dispatch when the wrapped function throws                                                                                  |
-| `payload` | `Invocable<[settings: WithDispatchOnErrorPayloadSettings<TParameters>], TEventMap[TEventName] \| void>` | An invocable that produces the event payload from the wrapped function's arguments and the caught error. Returning `null` skips the dispatch |
+> Here is a complete list of settings for the [`withDispatchOnError`](/api/event-bus/middlewares/type-aliases/withdispatchonerrorsettings/) function.
 
 ## withHttpEventBusError middleware {#with_http_event_bus_error_middleware}
 
@@ -112,12 +91,10 @@ The `withHttpEventBusError` middleware converts every event bus error thrown by 
 
 ### Status codes
 
-| Errors                                                                                                     | Status |
-| ---------------------------------------------------------------------------------------------------------- | ------ |
-| `UnableToDispatchEventBusError`, `UnableToAddListenerEventBusError`, `UnableToRemoveListenerEventBusError` | `503`  |
+- `503` — `UnableToDispatchEventBusError`, `UnableToAddListenerEventBusError`, `UnableToRemoveListenerEventBusError`
 
 Every event bus error is thrown when the underlying adapter fails, so they all map to `503` and the same request can be retried later. The original error is preserved as the `cause`, and no identifiers are exposed in the response body.
 
 ## Further information
 
-For further information refer to [`eridu-tech/event-bus`](https://eridu-tech.github.io/eridu-tech-core/modules/EventBus.html) API docs.
+For further information refer to [`eridu-tech/event-bus`](/api/event-bus/) API docs.

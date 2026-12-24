@@ -1,9 +1,4 @@
-/**
- * @module TransactionContext
- */
-
 import type { AccessMode, ControlledTransaction, IsolationLevel, Kysely } from "kysely";
-
 import type {
     ITransaction,
     ITransactionAdapter,
@@ -44,7 +39,7 @@ export class Transaction<TDatabase = unknown> implements ITransaction<Kysely<TDa
 /**
  * Configuration for `KyselyTransactionAdapter`.
  *
- * @group Adapters
+ *
  */
 export type KyselyTransactionAdapterSettings<TDatabase = unknown> = {
     /**
@@ -73,7 +68,7 @@ export type KyselyTransactionAdapterSettings<TDatabase = unknown> = {
  *
  * The base `Kysely` client is exposed for use outside of any transaction.
  *
- * @group Adapters
+ *
  */
 export class KyselyTransactionAdapter<TDatabase = unknown> implements ITransactionAdapter<
     Kysely<TDatabase>

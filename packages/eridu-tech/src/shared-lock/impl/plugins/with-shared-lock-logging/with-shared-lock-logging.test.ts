@@ -1,5 +1,4 @@
 import { beforeEach, describe, expect, test, vi } from "vite-plus/test";
-
 import { AlsExecutionContextAdapter } from "@/execution-context/impl/adapters/als-execution-context-adapter/_module-exports.js";
 import { ExecutionContext } from "@/execution-context/impl/core/_module-exports.js";
 import { Log } from "@/log/impl/core/_module-exports.js";
@@ -7,7 +6,6 @@ import { NoOpLogAdapter } from "@/log/impl/adapters/no-op-log-adapter/_module-ex
 import { withPlugin } from "@/middleware/impl/core/with-plugin-factory/_module.js";
 import { NoOpSharedLockAdapter } from "@/shared-lock/impl/adapters/no-op-shared-lock-adapter/_module-exports.js";
 import { withSharedLockLogging } from "@/shared-lock/impl/plugins/with-shared-lock-logging/with-shared-lock-logging.js";
-
 import type { SharedLockAcquireSettings } from "@/shared-lock/contracts/_module-exports.js";
 
 describe(

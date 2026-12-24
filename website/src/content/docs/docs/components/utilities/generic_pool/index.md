@@ -85,4 +85,4 @@ The FTP and SFTP clients in `eridu-tech/infra/ftp-pool` and `eridu-tech/infra/sf
 
 ## Further information
 
-For further information refer to [`eridu-tech/generic-pool`](https://eridu-tech.github.io/eridu-tech-core/modules/GenericPool.html) API docs.
+For further information refer to [`eridu-tech/generic-pool`](/api/generic-pool/) API docs.

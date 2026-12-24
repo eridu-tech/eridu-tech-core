@@ -37,16 +37,7 @@ Calling `withCircuitBreaker()` directly uses the resolver's default adapter (`me
 
 > [!NOTE]
 >
-> Here is a complete list of settings for the [`withCircuitBreaker`](https://eridu-tech.github.io/eridu-tech-core/types/CircuitBreaker.WithCircuitBreakerSettings.html) function.
-
-### Settings
-
-| Option         | Type                             | Description                                                                                                                                    |
-| -------------- | -------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| `key`          | `Invocable<TParameters, string>` | A function that produces a unique identifier for the circuit from the wrapped function's arguments. Each unique key gets its own circuit state |
-| `errorPolicy`  | `ErrorPolicy`                    | Determines which errors count toward opening the circuit. Defaults to treating all errors as failures                                          |
-| `trigger`      | `CircuitBreakerTrigger`          | Optional custom trigger that determines when the circuit should open. Defaults to the built-in trigger                                         |
-| `slowCallTime` | `ITimeSpan`                      | Optional duration above which a call is considered slow. Exceeding it counts toward opening the circuit (if configured in the trigger)         |
+> Here is a complete list of settings for the [`withCircuitBreaker`](/api/circuit-breaker/middlewares/type-aliases/withcircuitbreakersettings/) function.
 
 ## withHttpCircuitBreakerError middleware {#with_http_circuit_breaker_error_middleware}
 
@@ -60,13 +51,10 @@ The `withHttpCircuitBreakerError` middleware converts every circuit-breaker erro
 
 ### Status codes
 
-| Errors                                                                                                                                                                                                                                          | Status |
-| ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
-| `OpenCircuitBreakerError`, `IsolatedCircuitBreakerError`                                                                                                                                                                                        | `503`  |
-| `UnableToGetStateCircuitBreakerError`, `UnableToUpdateStateCircuitBreakerError`, `UnableToIsolateCircuitBreakerError`, `UnableToTrackFailureCircuitBreakerError`, `UnableToTrackSuccessCircuitBreakerError`, `UnableToResetCircuitBreakerError` | `503`  |
+- `503` — `OpenCircuitBreakerError`, `IsolatedCircuitBreakerError`, `UnableToGetStateCircuitBreakerError`, `UnableToUpdateStateCircuitBreakerError`, `UnableToIsolateCircuitBreakerError`, `UnableToTrackFailureCircuitBreakerError`, `UnableToTrackSuccessCircuitBreakerError`, `UnableToResetCircuitBreakerError`
 
 Every circuit-breaker error means the circuit is not accepting calls or the underlying adapter failed, so they all map to `503` and the same request can be retried later. The original error is preserved as the `cause`, and no identifiers are exposed in the response body.
 
 ## Further information
 
-For further information refer to [`eridu-tech/circuit-breaker`](https://eridu-tech.github.io/eridu-tech-core/modules/CircuitBreaker.html) API docs.
+For further information refer to [`eridu-tech/circuit-breaker`](/api/circuit-breaker/) API docs.

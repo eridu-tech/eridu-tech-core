@@ -1,15 +1,10 @@
 import { Kysely, SqliteDialect } from "kysely";
-
 import type { Database } from "better-sqlite3";
 import type { KyselyConfig, SqliteDialectConfig } from "kysely";
-
 import type { DiToken, ProviderFactory } from "@/di/contracts/_module-exports.js";
 
 /**
  * Settings for {@link sqliteKysleyProvider}.
- *
- * IMPORT_PATH: `"eridu-tech/infra/sqlite-kysley-provider"`
- * @group Implementations
  */
 export type SqliteKysleyProviderSettings = Omit<KyselyConfig, "dialect"> & {
     sqlite: DiToken<Database>;
@@ -22,9 +17,6 @@ export type SqliteKysleyProviderSettings = Omit<KyselyConfig, "dialect"> & {
 
 /**
  * The tokens exposed by {@link sqliteKysleyProvider}.
- *
- * IMPORT_PATH: `"eridu-tech/infra/sqlite-kysley-provider"`
- * @group Implementations
  */
 export type SqliteKysleyExports<TDatabase = unknown> = {
     sqliteKysley: Kysely<TDatabase>;
@@ -35,9 +27,6 @@ export type SqliteKysleyExports<TDatabase = unknown> = {
  *
  * @param settings - The provider settings.
  * @returns A provider factory exposing the `sqliteKysley` token.
- *
- * IMPORT_PATH: `"eridu-tech/infra/sqlite-kysley-provider"`
- * @group Implementations
  */
 export function sqliteKysleyProvider<TDatabase = unknown>(
     settings: SqliteKysleyProviderSettings,

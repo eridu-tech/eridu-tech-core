@@ -1,7 +1,3 @@
-/**
- * @module CircuitBreaker
- */
-
 import {
     BACKOFFS,
     serializeBackoffSettingsEnum,
@@ -12,9 +8,7 @@ import { MongodbConsecutiveBreaker } from "@/circuit-breaker/impl/adapters/mongo
 import { MongodbCountBreaker } from "@/circuit-breaker/impl/adapters/mongodb-circuit-breaker-adapter/mongodb-count-breaker.js";
 import { MongodbSamplingBreaker } from "@/circuit-breaker/impl/adapters/mongodb-circuit-breaker-adapter/mongodb-sampling-breaker.js";
 import { resolveTransactionAware } from "@/transaction-context/impl/core/_module-exports.js";
-
 import type { ClientSession, Collection, CollectionOptions, Db } from "mongodb";
-
 import type {
     BackoffSettingsEnum,
     SerializedBackoffSettingsEnum,
@@ -39,9 +33,6 @@ import type {
 /**
  * Configuration for `MongodbCircuitBreakerAdapter`.
  * Requires a MongoDB `Db` instance or a `TransactionContext`.
- *
- * IMPORT_PATH: `"eridu-tech/circuit-breaker/mongodb-circuit-breaker-adapter"`
- * @group Adapters
  */
 export type MongodbCircuitBreakerAdapterSettings = {
     /**
@@ -88,9 +79,6 @@ export type MongodbCircuitBreakerAdapterSettings = {
  *
  * Every method performs a single collection call and never starts a transaction, so the
  * adapter takes part in the surrounding transaction when one is active.
- *
- * IMPORT_PATH: `"eridu-tech/circuit-breaker/mongodb-circuit-breaker-adapter"`
- * @group Adapters
  */
 export class MongodbCircuitBreakerAdapter
     implements ICircuitBreakerAdapter, IAsyncInitizable, IAsyncDeinitizable

@@ -1,8 +1,4 @@
 /**
- * @module Semaphore
- */
-
-/**
  * Mirrors the `MemorySemaphoreAdapter` methods. Expiration arguments are unix
  * timestamps in milliseconds and `nil` means the slot never expires.
  *

@@ -1,7 +1,3 @@
-/**
- * @module Lock
- */
-
 import type { ILockAdapter } from "@/lock/contracts/_module-exports.js";
 import type { PluginFn } from "@/middleware/contracts/_module-exports.js";
 
@@ -15,9 +11,6 @@ import type { PluginFn } from "@/middleware/contracts/_module-exports.js";
  *
  * @param prefix - The string to prepend to every lock key.
  * @returns A middleware plugin that wraps an `ILockAdapter`.
- *
- * IMPORT_PATH: `"eridu-tech/lock/plugins"`
- * @group Plugins
  */
 export function withLockPrefix(prefix: string): PluginFn<ILockAdapter> {
     function withPrefix(key: string): string {

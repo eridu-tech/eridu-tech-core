@@ -1,9 +1,4 @@
-/**
- * @module CircuitBreaker
- */
-
 import { sql } from "kysely";
-
 import type { RawBuilder } from "kysely";
 
 type JsonPath = ReadonlyArray<string>;

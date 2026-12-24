@@ -1,7 +1,6 @@
 import { Kysely, PostgresDialect } from "kysely";
 import { Pool } from "pg";
 import { afterAll, describe, expect, test } from "vite-plus/test";
-
 import { WithKyselyTableName } from "@/test-utilities/impl/core/functions/with-kysely-table-name.js";
 
 type Database = {

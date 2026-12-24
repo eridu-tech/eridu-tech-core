@@ -25,7 +25,7 @@ To begin using the `SharedLockFactory` class, you'll need to create and configur
 
 > [!NOTE]
 >
-> Here is a complete list of settings for the [`SharedLockFactory`](https://eridu-tech.github.io/eridu-tech-core/types/SharedLock.SharedLockFactorySettingsBase.html) class.
+> Here is a complete list of settings for the [`SharedLockFactory`](/api/shared-lock/type-aliases/sharedlockfactorysettingsbase/) class.
 
 ## SharedLock basics
 
@@ -77,7 +77,7 @@ You can provide a custom TTL for the shared-lock.
 
 ### Checking shared-lock state
 
-You can get the shared-lock state by using the `getState` method, it returns [`ISharedLockState`](https://eridu-tech.github.io/eridu-tech-core/types/SharedLock.ISharedLockState.html).
+You can get the shared-lock state by using the `getState` method, it returns [`ISharedLockState`](/api/shared-lock/contracts/type-aliases/isharedlockstate/).
 
 ```ts file=./samples/shared-lock-get-state.ts
 
@@ -364,14 +364,14 @@ As long you pass the same `Serde` instances with all other components you dont n
 
 The library includes 4 additional contracts:
 
-- [`ISharedLock`](https://eridu-tech.github.io/eridu-tech-core/types/SharedLock.ISharedLock.html) - Allows only for manipulating of the shared-lock.
+- [`ISharedLock`](/api/shared-lock/contracts/type-aliases/isharedlock/) - Allows only for manipulating of the shared-lock.
 
-- [`IWriterLock`](https://eridu-tech.github.io/eridu-tech-core/types/SharedLock.IWriterLock.html) - Allows only for manipulating of the shared-lock as writer.
+- [`IWriterLock`](/api/shared-lock/contracts/type-aliases/iwriterlock/) - Allows only for manipulating of the shared-lock as writer.
 
-- [`IReaderSemaphore`](https://eridu-tech.github.io/eridu-tech-core/types/SharedLock.IReaderSemaphore.html) - Allows only for manipulating of the shared-lock as reader.
+- [`IReaderSemaphore`](/api/shared-lock/contracts/type-aliases/ireadersemaphore/) - Allows only for manipulating of the shared-lock as reader.
 
-- [`ISharedLockFactory`](https://eridu-tech.github.io/eridu-tech-core/types/SharedLock.ISharedLockFactory.html) - Allows only for creation of shared-locks.
+- [`ISharedLockFactory`](/api/shared-lock/contracts/type-aliases/isharedlockfactory/) - Allows only for creation of shared-locks.
 
 ## Further information
 
-For further information refer to [`eridu-tech/shared-lock`](https://eridu-tech.github.io/eridu-tech-core/modules/SharedLock.html) API docs.
+For further information refer to [`eridu-tech/shared-lock`](/api/shared-lock/) API docs.

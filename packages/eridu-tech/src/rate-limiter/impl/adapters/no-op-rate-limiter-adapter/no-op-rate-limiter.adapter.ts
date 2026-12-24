@@ -1,9 +1,4 @@
-/**
- * @module RateLimiter
- */
-
 import { TimeSpan } from "@/time-span/impl/core/time-span.js";
-
 import type {
     // oxlint-disable-next-line @typescript-eslint/no-unused-vars
     IRateLimiterFactory,
@@ -13,9 +8,6 @@ import type {
 
 /**
  * The `NoOpRateLimiterAdapter` will do nothing and is used for easily mocking {@link IRateLimiterFactory | `IRateLimiterFactory`} for testing.
- *
- * IMPORT_PATH: `"eridu-tech/rate-limiter/no-op-rate-limiter-adapter"`
- * @group Adapters
  */
 export class NoOpRateLimiterAdapter implements IRateLimiterAdapter {
     getState(_key: string): Promise<IRateLimiterAdapterState | null> {

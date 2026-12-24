@@ -1,9 +1,4 @@
-/**
- * @module TimeSpan
- */
-
 import { describe, expect, test } from "vite-plus/test";
-
 import { TO_MILLISECONDS } from "@/time-span/contracts/_module-exports.js";
 import { isTimeSpan } from "@/time-span/impl/core/is-time-span.js";
 import { TimeSpan } from "@/time-span/impl/core/time-span.js";

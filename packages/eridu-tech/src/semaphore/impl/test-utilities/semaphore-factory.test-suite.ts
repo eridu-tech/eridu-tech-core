@@ -1,8 +1,4 @@
-/**
- * @module Semaphore
- */
 import { vi } from "vite-plus/test";
-
 import {
     // oxlint-disable-next-line @typescript-eslint/no-unused-vars
 
@@ -19,9 +15,7 @@ import {
 import { TO_MILLISECONDS } from "@/time-span/contracts/_module-exports.js";
 import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
 import { delay } from "@/utilities/impl/core/_module-exports.js";
-
 import type { TestAPI, SuiteAPI, ExpectStatic, beforeEach } from "vite-plus/test";
-
 import type {
     ISemaphoreFactory,
     ISemaphoreExpiredState,
@@ -34,8 +28,8 @@ import type { ITimeSpan } from "@/time-span/contracts/_module-exports.js";
 import type { Promisable } from "@/utilities/contracts/_module-exports.js";
 
 /**
- * IMPORT_PATH: `"eridu-tech/semaphore/test-utilities"`
- * @group Utilities
+ *
+ *
  */
 export type SemaphoreFactoryTestSuiteSettings = {
     expect: ExpectStatic;
@@ -80,9 +74,6 @@ export type SemaphoreFactoryTestSuiteSettings = {
 
 /**
  * The `semaphoreFactoryTestSuite` function simplifies the process of testing your custom implementation of {@link ISemaphoreFactory | `ISemaphoreFactory`} with `vitest`.
- *
- * IMPORT_PATH: `"eridu-tech/semaphore/test-utilities"`
- * @group Utilities
  */
 export function semaphoreFactoryTestSuite(settings: SemaphoreFactoryTestSuiteSettings): void {
     const {

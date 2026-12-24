@@ -1,9 +1,4 @@
-/**
- * @module TransactionContext
- */
-
 import { KyselyTransactionAdapter } from "@/transaction-context/impl/adapters/kysely-transaction-adapter/kysely-transaction.adapter.js";
-
 import type {
     EnhancerSetting,
     ProviderFactory,
@@ -15,9 +10,6 @@ import type { KyselyTransactionAdapterSettings } from "@/transaction-context/imp
  * Settings for {@link kyselyTransactionProvider}.
  *
  * The `database` setting is a DI token resolved from the container.
- *
- * IMPORT_PATH: `"eridu-tech/transaction-context/kysely-transaction-adapter"`
- * @group Implementations
  */
 export type KyselyTransactionProviderSettings<TDatabase = unknown> = EnhancerSetting<
     KyselyTransactionAdapter<TDatabase>
@@ -27,9 +19,6 @@ export type KyselyTransactionProviderSettings<TDatabase = unknown> = EnhancerSet
 
 /**
  * The tokens exposed by {@link kyselyTransactionProvider}.
- *
- * IMPORT_PATH: `"eridu-tech/transaction-context/kysely-transaction-adapter"`
- * @group Implementations
  */
 export type KyselyTransactionExports<TDatabase = unknown> = {
     kyselyTransaction: KyselyTransactionAdapter<TDatabase>;
@@ -40,9 +29,6 @@ export type KyselyTransactionExports<TDatabase = unknown> = {
  *
  * @param settings - The provider settings.
  * @returns A provider factory exposing the `kyselyTransaction` token.
- *
- * IMPORT_PATH: `"eridu-tech/transaction-context/kysely-transaction-adapter"`
- * @group Implementations
  */
 export function kyselyTransactionProvider<TDatabase = unknown>(
     settings: KyselyTransactionProviderSettings<TDatabase>,

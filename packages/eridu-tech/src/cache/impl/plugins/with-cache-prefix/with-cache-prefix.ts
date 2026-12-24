@@ -1,7 +1,3 @@
-/**
- * @module Cache
- */
-
 import type { ICacheAdapter } from "@/cache/contracts/_module-exports.js";
 import type { PluginFn } from "@/middleware/contracts/_module-exports.js";
 
@@ -15,9 +11,6 @@ import type { PluginFn } from "@/middleware/contracts/_module-exports.js";
  *
  * @param prefix - The string to prepend to every cache key.
  * @returns A middleware plugin that wraps an `ICacheAdapter`.
- *
- * IMPORT_PATH: `"eridu-tech/cache/plugins"`
- * @group Plugins
  */
 export function withCachePrefix(prefix: string): PluginFn<ICacheAdapter> {
     function withPrefix(key: string): string {

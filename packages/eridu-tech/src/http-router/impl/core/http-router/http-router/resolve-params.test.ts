@@ -1,5 +1,4 @@
 import { describe, expect, test } from "vite-plus/test";
-
 import { resolveParams } from "@/http-router/impl/core/http-router/http-router/resolve-params.js";
 
 describe("function: resolveParams", { tags: ["Memory", "Core", "Impl", "HttpRouter"] }, () => {

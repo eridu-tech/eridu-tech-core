@@ -1,7 +1,3 @@
-/**
- * @module Cache
- */
-
 import type {
     CacheTokenAware,
     GetOrPutSettings,

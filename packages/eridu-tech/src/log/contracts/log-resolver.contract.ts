@@ -1,7 +1,3 @@
-/**
- * @module Log
- */
-
 import type { ILog } from "@/log/contracts/log.contract.js";
 import type { OneOrMore } from "@/utilities/impl/core/_module-exports.js";
 
@@ -16,9 +12,6 @@ import type { OneOrMore } from "@/utilities/impl/core/_module-exports.js";
  * All without changing application code (just switch the configured adapter).
  *
  * @template TAdapters - Union type of registered adapter names (e.g., "console" | "no-op")
- *
- * IMPORT_PATH: `"eridu-tech/log/contracts"`
- * @group Contracts
  */
 export type ILogResolver<TAdapters extends string = string> = ILog & {
     /**

@@ -272,4 +272,4 @@ Use the `isTimeSpan` guard to narrow an unknown value to `ITimeSpan` without an 
 
 ## Further information
 
-For further information refer to [`eridu-tech/time-span`](https://eridu-tech.github.io/eridu-tech-core/modules/TimeSpan.html) API docs.
+For further information refer to [`eridu-tech/time-span`](/api/time-span/) API docs.

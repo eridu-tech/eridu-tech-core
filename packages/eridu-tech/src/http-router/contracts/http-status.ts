@@ -1,22 +1,12 @@
 /**
- * @module HttpRouter
- */
-
-/**
  * HTTP informational status codes (1xx).
  * Indicates that the request was received and the process is continuing.
- *
- * IMPORT_PATH: `"eridu-tech/http-router/contracts"`
- * @group Contracts
  */
 export type HttpInformationalStatus = "100" | "101" | "102" | "103";
 
 /**
  * HTTP success status codes (2xx).
  * Indicates that the request was successfully received, understood, and accepted.
- *
- * IMPORT_PATH: `"eridu-tech/http-router/contracts"`
- * @group Contracts
  */
 export type HttpSuccessStatus =
     | "200"
@@ -33,18 +23,12 @@ export type HttpSuccessStatus =
 /**
  * HTTP redirection status codes (3xx).
  * Indicates that further action is needed to complete the request.
- *
- * IMPORT_PATH: `"eridu-tech/http-router/contracts"`
- * @group Contracts
  */
 export type HttpRedirectStatus = "300" | "301" | "302" | "303" | "304" | "305" | "307" | "308";
 
 /**
  * HTTP client error status codes (4xx).
  * Indicates that the request contains bad syntax or cannot be fulfilled.
- *
- * IMPORT_PATH: `"eridu-tech/http-router/contracts"`
- * @group Contracts
  */
 export type HttpClientErrorStatus =
     | "400"
@@ -80,9 +64,6 @@ export type HttpClientErrorStatus =
 /**
  * HTTP server error status codes (5xx).
  * Indicates that the server failed to fulfill a valid request.
- *
- * IMPORT_PATH: `"eridu-tech/http-router/contracts"`
- * @group Contracts
  */
 export type HttpServerErrorStatus =
     | "500"
@@ -100,17 +81,11 @@ export type HttpServerErrorStatus =
 
 /**
  * Union of all HTTP error status codes (4xx and 5xx).
- *
- * IMPORT_PATH: `"eridu-tech/http-router/contracts"`
- * @group Contracts
  */
 export type HttpErrorStatus = HttpClientErrorStatus | HttpServerErrorStatus;
 
 /**
  * Union of all HTTP status codes (1xx through 5xx).
- *
- * IMPORT_PATH: `"eridu-tech/http-router/contracts"`
- * @group Contracts
  */
 export type HttpStatus =
     | HttpInformationalStatus

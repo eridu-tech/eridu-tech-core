@@ -1,5 +1,4 @@
 import { beforeEach, describe, expect, test, vi } from "vite-plus/test";
-
 import { withPlugin } from "@/middleware/impl/core/_module-exports.js";
 import {
     AbortTransactionError,
@@ -8,7 +7,6 @@ import {
 } from "@/transaction-context/contracts/_module-exports.js";
 import { NoOpTransactionAdapter } from "@/transaction-context/impl/adapters/no-op-transaction-adapter/_module-exports.js";
 import { withCatchTransactionAdapterErrors } from "@/transaction-context/impl/core/transaction-context/with-catch-transaction-adapter-errors.js";
-
 import type { ITransaction } from "@/transaction-context/contracts/_module-exports.js";
 
 type Client = { readonly value: string };

@@ -1,5 +1,4 @@
 import { describe, expect, test } from "vite-plus/test";
-
 import { serializeCookiePut } from "@/http-router/impl/core/http-router/http-res/serialize-cookie-put.js";
 
 describe("function: serializeCookiePut", { tags: ["Memory", "Core", "Impl", "HttpRouter"] }, () => {

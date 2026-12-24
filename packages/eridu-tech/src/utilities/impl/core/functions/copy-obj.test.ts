@@ -1,5 +1,4 @@
 import { describe, expect, test, vi } from "vite-plus/test";
-
 import { copyObj } from "@/utilities/impl/core/functions/copy-obj.js";
 
 describe("function: copyObj", { tags: ["Utilities"] }, () => {

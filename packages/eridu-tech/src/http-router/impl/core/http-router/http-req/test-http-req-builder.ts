@@ -1,13 +1,8 @@
-/**
- * @module HttpRouter
- */
-
 import { Context } from "@/execution-context/impl/core/execution-context/context.js";
 import { buildTestBody } from "@/http-router/impl/core/http-router/http-req/build-test-body.js";
 import { buildTestHeaders } from "@/http-router/impl/core/http-router/http-req/build-test-headers.js";
 import { buildTestUrl } from "@/http-router/impl/core/http-router/http-req/build-test-url.js";
 import { HttpReq } from "@/http-router/impl/core/http-router/http-req/http-req.js";
-
 import type { IContext } from "@/execution-context/contracts/_module-exports.js";
 import type {
     HttpMethod,
@@ -51,9 +46,6 @@ type TestReqSettings = {
  * search params, headers, cookies, body, and context. Every chained call
  * returns a new builder and leaves the original untouched; call
  * {@link TestHttpReqBuilder.build} to get the request.
- *
- * IMPORT_PATH: `"eridu-tech/http-router"`
- * @group Implementations
  */
 export class TestHttpReqBuilder {
     /**

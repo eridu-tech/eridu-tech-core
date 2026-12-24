@@ -1,8 +1,4 @@
 /**
- * @module Utilities
- */
-
-/**
  * Builds a hint listing the adapters that are available, so error messages can
  * point to the valid names.
  */
@@ -15,9 +11,6 @@ function availableAdaptersHint(availableAdapters: Array<string>): string {
 
 /**
  * The error occurs when attempting to access the default adapter of the `Factory` class instance, which has not been defined.
- *
- * IMPORT_PATH: `"eridu-tech/utilities"`
- * @group Errors
  */
 export class DefaultAdapterNotDefinedError extends Error {
     static create(
@@ -45,9 +38,6 @@ export class DefaultAdapterNotDefinedError extends Error {
 
 /**
  * The error occurs when attempting to access an adapter of the `Factory` class instance, which has not been registered.
- *
- * IMPORT_PATH: `"eridu-tech/utilities"`
- * @group Errors
  */
 export class UnregisteredAdapterError extends Error {
     static create(
@@ -74,8 +64,8 @@ export class UnregisteredAdapterError extends Error {
 }
 
 /**
- * IMPORT_PATH: `"eridu-tech/utilities"`
- * @group Errors
+ *
+ *
  */
 export class UnexpectedError extends Error {
     static create(message: string, cause?: unknown): UnexpectedError {

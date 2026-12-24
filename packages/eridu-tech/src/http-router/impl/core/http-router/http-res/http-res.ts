@@ -1,7 +1,3 @@
-/**
- * @module HttpRouter
- */
-
 import { TO_BYTES } from "@/file-size/contracts/_module-exports.js";
 import { buildWebRes } from "@/http-router/impl/core/http-router/http-res/build-web-res.js";
 import { hasCookies } from "@/http-router/impl/core/http-router/http-res/has-cookies.js";
@@ -9,9 +5,7 @@ import { putCookie } from "@/http-router/impl/core/http-router/http-res/put-cook
 import { removeCookie } from "@/http-router/impl/core/http-router/http-res/remove-cookie.js";
 import { withoutCookies } from "@/http-router/impl/core/http-router/http-res/without-cookies.js";
 import { validateSync } from "@/utilities/impl/core/_module-exports.js";
-
 import type { StandardSchemaV1 } from "@standard-schema/spec";
-
 import type { IFileSize } from "@/file-size/contracts/_module-exports.js";
 import type {
     HttpResContentType,
@@ -29,9 +23,6 @@ import type {
 
 /**
  * Settings used to create an {@link HttpRes} instance directly.
- *
- * IMPORT_PATH: `"eridu-tech/http-router"`
- * @group Implementations
  */
 export type IHttpResSettings = {
     headers?: Headers;
@@ -48,9 +39,6 @@ export type IHttpResSettings = {
  * {@link HttpRes.redirect}, {@link HttpRes.permanentRedirect},
  * {@link HttpRes.fromWebRes}) to create a response; the constructor is
  * private.
- *
- * IMPORT_PATH: `"eridu-tech/http-router"`
- * @group Implementations
  */
 export class HttpRes implements IHttpRes {
     static create(): IHttpRes {

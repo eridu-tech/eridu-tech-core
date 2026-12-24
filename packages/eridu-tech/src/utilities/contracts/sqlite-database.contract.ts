@@ -1,14 +1,7 @@
 /**
- * @module Utilities
- */
-
-/**
  * Represents a prepared SQLite statement that can be executed with parameters.
  * Provides three execution modes: fetching all results, running a mutation,
  * or lazily iterating results one row at a time.
- *
- * IMPORT_PATH: `"eridu-tech/utilities"`
- * @group Contracts
  */
 export type ISqliteStatement = {
     /**
@@ -51,9 +44,6 @@ export type ISqliteStatement = {
 /**
  * Minimal abstraction over a SQLite database connection.
  * Allows preparing and executing SQL statements.
- *
- * IMPORT_PATH: `"eridu-tech/utilities"`
- * @group Contracts
  */
 export type ISqliteDatabase = {
     /**

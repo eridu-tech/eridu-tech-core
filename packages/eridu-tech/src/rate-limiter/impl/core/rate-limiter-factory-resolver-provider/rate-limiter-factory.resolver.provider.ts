@@ -1,9 +1,4 @@
-/**
- * @module RateLimiter
- */
-
 import { RateLimiterFactoryResolver } from "@/rate-limiter/impl/core/rate-limiter-factory-resolver/_module.js";
-
 import type { DiToken, EnhancerSetting, ProviderFactory } from "@/di/contracts/_module-exports.js";
 import type { IRateLimiterAdapter } from "@/rate-limiter/contracts/_module-exports.js";
 import type { RateLimiterFactoryResolverSettings } from "@/rate-limiter/impl/core/rate-limiter-factory-resolver/_module.js";
@@ -12,9 +7,6 @@ import type { RateLimiterFactoryResolverSettings } from "@/rate-limiter/impl/cor
  * Named registry of rate-limiter adapter tokens.
  *
  * @typeParam TAdapters - The adapter aliases.
- *
- * IMPORT_PATH: `"eridu-tech/rate-limiter"`
- * @group Derivables
  */
 export type RateLimiterAdapterTokens<TAdapters extends string = string> = Partial<
     Record<TAdapters, DiToken<IRateLimiterAdapter>>
@@ -26,9 +18,6 @@ export type RateLimiterAdapterTokens<TAdapters extends string = string> = Partia
  * Every adapter is a DI token resolved from the container.
  *
  * @typeParam TAdapters - The adapter aliases.
- *
- * IMPORT_PATH: `"eridu-tech/rate-limiter"`
- * @group Derivables
  */
 export type RateLimiterFactoryResolverProviderSettings<TAdapters extends string = string> =
     EnhancerSetting<RateLimiterFactoryResolver<TAdapters>> &
@@ -43,9 +32,6 @@ export type RateLimiterFactoryResolverProviderSettings<TAdapters extends string 
  * The tokens exposed by {@link rateLimiterFactoryResolverProvider}.
  *
  * @typeParam TAdapters - The adapter aliases.
- *
- * IMPORT_PATH: `"eridu-tech/rate-limiter"`
- * @group Derivables
  */
 export type RateLimiterFactoryResolverExports<TAdapters extends string = string> = {
     rateLimiterFactoryResolver: RateLimiterFactoryResolver<TAdapters>;
@@ -61,9 +47,6 @@ export type RateLimiterFactoryResolverExports<TAdapters extends string = string>
  * @typeParam TAdapters - The adapter aliases.
  * @param settings - The provider settings.
  * @returns A provider factory exposing the `rateLimiterFactoryResolver` token.
- *
- * IMPORT_PATH: `"eridu-tech/rate-limiter"`
- * @group Derivables
  */
 export function rateLimiterFactoryResolverProvider<TAdapters extends string = string>(
     settings: RateLimiterFactoryResolverProviderSettings<TAdapters>,

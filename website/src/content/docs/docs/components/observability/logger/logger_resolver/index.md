@@ -25,7 +25,7 @@ To begin using the `LogResolver`, you will need to register all required transpo
 
 > [!NOTE]
 >
-> Here is a complete list of settings for the [`LogResolver`](https://eridu-tech.github.io/eridu-tech-core/types/Logger.LogResolverSettings.html) class.
+> Here is a complete list of settings for the [`LogResolver`](/api/log/type-aliases/logresolversettings/) class.
 
 Two settings control how multiple transports behave:
 
@@ -81,12 +81,10 @@ In both modes the collected failure causes are wrapped in an `AggregateError`, a
 
 ## Errors
 
-| Error                           | When it is thrown                                                                     |
-| ------------------------------- | ------------------------------------------------------------------------------------- |
-| `DefaultAdapterNotDefinedError` | `use()` is called without arguments and no `defaultAdapter` is configured.            |
-| `UnregisteredAdapterError`      | `use()` receives an alias that is not registered in `transports`.                     |
-| `UnableToLogError`              | A composed log could not write to its transports, as described in `throwWhenAllFail`. |
+- `DefaultAdapterNotDefinedError` — `use()` is called without arguments and no `defaultAdapter` is configured.
+- `UnregisteredAdapterError` — `use()` receives an alias that is not registered in `transports`.
+- `UnableToLogError` — a composed log could not write to its transports, as described in `throwWhenAllFail`.
 
 ## Further information
 
-For further information refer to [`eridu-tech/log`](https://eridu-tech.github.io/eridu-tech-core/modules/Logger.html) API docs.
+For further information refer to [`eridu-tech/log`](/api/log/) API docs.

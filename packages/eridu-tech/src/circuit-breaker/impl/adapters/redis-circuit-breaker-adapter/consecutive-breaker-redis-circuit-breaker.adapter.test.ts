@@ -1,17 +1,13 @@
 import { randomUUID } from "node:crypto";
-
 import { RedisContainer } from "@testcontainers/redis";
 import { Redis } from "ioredis";
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from "vite-plus/test";
-
 import { RedisCircuitBreakerAdapter } from "@/circuit-breaker/impl/adapters/redis-circuit-breaker-adapter/_module-exports.js";
 import { withCircuitBreakerPrefix } from "@/circuit-breaker/impl/plugins/_module-exports.js";
 import { consecutiveBreakerTestSuite } from "@/circuit-breaker/impl/test-utilities/_module-exports.js";
 import { withPlugin } from "@/middleware/impl/core/_module-exports.js";
 import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
-
 import type { StartedRedisContainer } from "@testcontainers/redis";
-
 import type { ICircuitBreakerAdapter } from "@/circuit-breaker/contracts/_module-exports.js";
 
 const timeout = TimeSpan.fromMinutes(2);

@@ -1,9 +1,4 @@
-/**
- * @module Collection
- */
-
 import { isIterable } from "@/utilities/impl/core/_module-exports.js";
-
 import type { CrossJoinResult, ICollection } from "@/collection/contracts/_module-exports.js";
 
 /**

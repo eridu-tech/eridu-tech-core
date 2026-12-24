@@ -1,8 +1,4 @@
 /**
- * @module Utilities
- */
-
-/**
  * @internal
  */
 export function objectSize<TObject extends object>(object: TObject): number {

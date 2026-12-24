@@ -1,14 +1,7 @@
-/**
- * @module CircuitBreaker
- */
-
 import type { CircuitBreakerStateEnum } from "@/circuit-breaker/contracts/_module-exports.js";
 
 /**
  * Stored circuit breaker row.
- *
- * IMPORT_PATH: `"eridu-tech/circuit-breaker/kysely-circuit-breaker-adapter"`
- * @group Adapters
  */
 export type KyselyCircuitBreakerEntryTable = {
     /**
@@ -32,8 +25,8 @@ export type KyselyCircuitBreakerEntryTable = {
 };
 
 /**
- * IMPORT_PATH: `"eridu-tech/circuit-breaker/kysely-circuit-breaker-adapter"`
- * @group Adapters
+ *
+ *
  */
 export type KyselyCircuitBreakerTables = {
     circuitBreaker: KyselyCircuitBreakerEntryTable;

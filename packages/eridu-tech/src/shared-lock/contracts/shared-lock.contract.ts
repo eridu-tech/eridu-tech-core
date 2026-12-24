@@ -1,7 +1,3 @@
-/**
- * @module SharedLock
- */
-
 import type { ISharedLockState } from "@/shared-lock/contracts/_module-exports.js";
 import type { ITimeSpan } from "@/time-span/contracts/_module-exports.js";
 import type { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
@@ -10,9 +6,6 @@ import type { AsyncLazy, Invocable } from "@/utilities/impl/core/_module-exports
 
 /**
  * Reader-side operations of a shared lock.
- *
- * IMPORT_PATH: `"eridu-tech/shared-lock/contracts"`
- * @group Contracts
  */
 export type IReaderSemaphore = {
     /**
@@ -88,9 +81,6 @@ export type IReaderSemaphore = {
 
 /**
  * Writer-side operations of a shared lock.
- *
- * IMPORT_PATH: `"eridu-tech/shared-lock/contracts"`
- * @group Contracts
  */
 export type IWriterLock = {
     /**
@@ -169,9 +159,6 @@ export type IWriterLock = {
 
 /**
  * State and metadata methods for a shared lock instance.
- *
- * IMPORT_PATH: `"eridu-tech/shared-lock/contracts"`
- * @group Contracts
  */
 export type ISharedLockStateMethods = {
     /**
@@ -205,9 +192,6 @@ export type ISharedLockStateMethods = {
 
 /**
  * Reader, writer and force-release operations of a shared lock.
- *
- * IMPORT_PATH: `"eridu-tech/shared-lock/contracts"`
- * @group Contracts
  */
 export type ISharedLockBase = IReaderSemaphore &
     IWriterLock & {
@@ -219,8 +203,5 @@ export type ISharedLockBase = IReaderSemaphore &
 
 /**
  * A complete shared lock combining its operations and state methods.
- *
- * IMPORT_PATH: `"eridu-tech/shared-lock/contracts"`
- * @group Contracts
  */
 export type ISharedLock = ISharedLockBase & ISharedLockStateMethods;

@@ -1,9 +1,4 @@
-/**
- * @module Middleware
- */
-
 import { callInvocable } from "@/utilities/impl/core/_module-exports.js";
-
 import type { MiddlewareFn } from "@/middleware/contracts/_module-exports.js";
 import type { Promisable } from "@/utilities/contracts/_module-exports.js";
 import type { Invocable } from "@/utilities/impl/core/_module-exports.js";
@@ -19,7 +14,7 @@ import type { Invocable } from "@/utilities/impl/core/_module-exports.js";
  * @see {@link withOnError | `withOnError`}
  *
  * IMPORT_PATH: `eridu-tech/middleware`
- * @group Implementations
+ *
  */
 export type OnErrorHook<TParameters extends Array<unknown> = Array<unknown>> = Invocable<
     [args: TParameters, error: unknown],
@@ -40,7 +35,7 @@ export type OnErrorHook<TParameters extends Array<unknown> = Array<unknown>> = I
  * @see {@link withOnErrorSync | `withOnErrorSync`} — synchronous variant
  *
  * IMPORT_PATH: `eridu-tech/middleware`
- * @group Implementations
+ *
  */
 export function withOnError<TParameters extends Array<unknown>, TReturn>(
     callback: OnErrorHook<TParameters>,

@@ -1,7 +1,3 @@
-/**
- * @module SharedLock
- */
-
 import {
     UnableToAcquireReaderSemaphoreError,
     UnableToAcquireWriterLockError,
@@ -12,7 +8,6 @@ import {
     UnableToReleaseReaderSemaphoreError,
     UnableToReleaseWriterLockError,
 } from "@/shared-lock/contracts/_module-exports.js";
-
 import type { PluginFn } from "@/middleware/contracts/_module-exports.js";
 import type { ISharedLockAdapter } from "@/shared-lock/contracts/_module-exports.js";
 
@@ -32,8 +27,8 @@ import type { ISharedLockAdapter } from "@/shared-lock/contracts/_module-exports
  *
  * @returns A middleware plugin that wraps an `ISharedLockAdapter`.
  *
- * IMPORT_PATH: `"eridu-tech/shared-lock"`
- * @group Derivables
+ *
+ *
  * @internal
  */
 export function handleUnexpectedSharedLockAdapterError(): PluginFn<ISharedLockAdapter> {

@@ -30,7 +30,7 @@ To begin using the `EventBus` class, you'll need to create and configure an inst
 
 > [!NOTE]
 >
-> Here is a complete list of settings for the [`EventBus`](https://eridu-tech.github.io/eridu-tech-core/types/EventBus.EventBusSettingsBase.html) class.
+> Here is a complete list of settings for the [`EventBus`](/api/event-bus/type-aliases/eventbussettings/) class.
 
 ## Event handling basics
 
@@ -137,9 +137,9 @@ You can also use `subscribe` to get a single cleanup function that unsubscribes 
 
 The library includes two additional contracts:
 
-- [`IEventDispatcher`](https://eridu-tech.github.io/eridu-tech-core/types/EventBus.IEventDispatcher.html) - Allows only for event dispatching.
+- [`IEventDispatcher`](/api/event-bus/contracts/type-aliases/ieventdispatcher/) - Allows only for event dispatching.
 
-- [`IEventListenable`](https://eridu-tech.github.io/eridu-tech-core/types/EventBus.IEventListenable.html) - Allows only for event listening.
+- [`IEventListenable`](/api/event-bus/contracts/type-aliases/ieventlistenable/) - Allows only for event listening.
 
 This separation makes it easy to visually distinguish the two contracts, making it immediately obvious that they serve different purposes.
 
@@ -161,4 +161,4 @@ An event listener is `Invocable` meaning you can also pass in an object (class i
 
 ## Further information
 
-For further information refer to [`eridu-tech/event-bus`](https://eridu-tech.github.io/eridu-tech-core/modules/EventBus.html) API docs.
+For further information refer to [`eridu-tech/event-bus`](/api/event-bus/) API docs.

@@ -1,5 +1,4 @@
 import { beforeEach, describe, expect, test, vi } from "vite-plus/test";
-
 import {
     UnableToAddListenerEventBusError,
     UnableToDispatchEventBusError,

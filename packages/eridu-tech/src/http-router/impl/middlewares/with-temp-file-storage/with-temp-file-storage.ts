@@ -1,17 +1,11 @@
-/**
- * @module HttpRouter
- */
-
 import { isMultipartRequest, MultipartParseError } from "@remix-run/multipart-parser/future";
 import { v4 } from "uuid";
-
 import { TO_BYTES } from "@/file-size/contracts/_module-exports.js";
 import { FileSize } from "@/file-size/impl/core/_module-exports.js";
 import { MultipartParsingHttpError } from "@/http-router/contracts/_module-exports.js";
 import { collectMultipartFields } from "@/http-router/impl/middlewares/with-temp-file-storage/collect-multipart-fields.js";
 import { ParsedMultipartRequest } from "@/http-router/impl/middlewares/with-temp-file-storage/parsed-multipart-request.js";
 import { resolveInvocable } from "@/utilities/impl/core/_module-exports.js";
-
 import type { IFileSize } from "@/file-size/contracts/_module-exports.js";
 import type {
     ITempFileStorageAdapter,
@@ -22,9 +16,6 @@ import type { Invocable } from "@/utilities/impl/core/_module-exports.js";
 /**
  * Limits applied to a `multipart/form-data` request. The defaults match
  * `parseMultipartRequest` from `@remix-run/multipart-parser`.
- *
- * IMPORT_PATH: `"eridu-tech/http-router/middlewares"`
- * @group Implementations
  */
 export type MultipartParserSettings = {
     /**
@@ -74,9 +65,6 @@ export type MultipartParserSettings = {
 
 /**
  * Settings for {@link withTempFileStorage}.
- *
- * IMPORT_PATH: `"eridu-tech/http-router/middlewares"`
- * @group Implementations
  */
 export type WithTempFileStorageSettings = {
     /**
@@ -116,9 +104,6 @@ const MAX_TOTAL_SIZE_ALLOWANCE = 20;
  *   `request.formData()`.
  * @throws {MultipartParsingHttpError} When the multipart body can't be parsed. The
  *   original parser error is available on the error's `cause`.
- *
- * IMPORT_PATH: `"eridu-tech/http-router/middlewares"`
- * @group Implementations
  */
 export function withTempFileStorage(settings: WithTempFileStorageSettings): WinterTcMiddleware {
     const {

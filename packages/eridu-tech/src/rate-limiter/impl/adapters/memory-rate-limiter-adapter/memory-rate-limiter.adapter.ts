@@ -1,7 +1,3 @@
-/**
- * @module RateLimiter
- */
-
 import {
     BACKOFFS,
     constantBackoff,
@@ -16,7 +12,6 @@ import { FixedWindowLimiter } from "@/rate-limiter/impl/adapters/memory-rate-lim
 import { SlidingWindowLimiter } from "@/rate-limiter/impl/adapters/memory-rate-limiter-adapter/policies/sliding-window-limiter/sliding-window-limiter.js";
 import { RateLimiterStateManager } from "@/rate-limiter/impl/adapters/memory-rate-limiter-adapter/rate-limiter-state-manager.js";
 import { RateLimiterStorage } from "@/rate-limiter/impl/adapters/memory-rate-limiter-adapter/rate-limiter-storage.js";
-
 import type { BackoffPolicy } from "@/backoff-policies/contracts/_module-exports.js";
 import type { BackoffSettingsEnum } from "@/backoff-policies/impl/core/_module-exports.js";
 import type {
@@ -32,9 +27,6 @@ import type { IDeinitizable, IPrunable } from "@/utilities/contracts/_module-exp
 /**
  * Configuration for `MemoryRateLimiterAdapter`.
  * The adapter owns its in-memory storage, so the settings only choose the policies it applies.
- *
- * IMPORT_PATH: `"eridu-tech/rate-limiter/memory-rate-limiter-adapter"`
- * @group Adapters
  */
 export type MemoryRateLimiterAdapterSettings = {
     /**
@@ -61,9 +53,6 @@ type MemoryRateLimiterMetrics = FixedWindowLimiterMetrics | SlidingWindowLimiter
 /**
  * In-memory `IRateLimiterAdapter` that stores every key's state in the current process.
  * State is not shared between processes and is lost when the process restarts.
- *
- * IMPORT_PATH: `"eridu-tech/rate-limiter/memory-rate-limiter-adapter"`
- * @group Adapters
  */
 export class MemoryRateLimiterAdapter implements IRateLimiterAdapter, IDeinitizable, IPrunable {
     readonly #rateLimiterStorage: RateLimiterStorage<MemoryRateLimiterMetrics>;

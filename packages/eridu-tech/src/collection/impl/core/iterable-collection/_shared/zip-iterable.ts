@@ -1,8 +1,4 @@
 /**
- * @module Collection
- */
-
-/**
  * @internal
  */
 export class ZipIterable<TInput, TExtended> implements Iterable<[TInput, TExtended]> {

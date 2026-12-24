@@ -1,18 +1,10 @@
-/**
- * @module GenericPool
- */
-
 import { callInvocable } from "@/utilities/impl/core/_module-exports.js";
-
 import type { IGenericPool } from "@/generic-pool/contracts/_module-exports.js";
 import type { Promisable } from "@/utilities/contracts/_module-exports.js";
 import type { Invocable } from "@/utilities/impl/core/_module-exports.js";
 
 /**
  * Settings for a pool that always returns the same client.
- *
- * IMPORT_PATH: `"eridu-tech/generic-pool"`
- * @group Implementations
  */
 export type NoOpPoolSettings<TClient = unknown> = {
     client: TClient;
@@ -25,9 +17,6 @@ export type NoOpPoolSettings<TClient = unknown> = {
 
 /**
  * A pool that gives every caller the same client and ignores releases.
- *
- * IMPORT_PATH: `"eridu-tech/generic-pool"`
- * @group Implementations
  */
 export class NoOpPool<TClient> implements IGenericPool<TClient> {
     readonly #settings: NoOpPoolSettings<TClient>;

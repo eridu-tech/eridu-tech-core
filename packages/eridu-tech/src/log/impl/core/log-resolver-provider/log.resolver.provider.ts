@@ -1,9 +1,4 @@
-/**
- * @module Log
- */
-
 import { LogResolver } from "@/log/impl/core/log-resolver/_module.js";
-
 import type { DiToken, EnhancerSetting, ProviderFactory } from "@/di/contracts/_module-exports.js";
 import type { IExecutionContext } from "@/execution-context/contracts/_module-exports.js";
 import type { ILogAdapter } from "@/log/contracts/_module-exports.js";
@@ -13,9 +8,6 @@ import type { LogResolverSettings } from "@/log/impl/core/log-resolver/_module.j
  * Named registry of log adapter tokens.
  *
  * @typeParam TAdapters - The adapter aliases.
- *
- * IMPORT_PATH: `"eridu-tech/log"`
- * @group Derivables
  */
 export type LogAdapterTokens<TAdapters extends string = string> = Partial<
     Record<TAdapters, DiToken<ILogAdapter>>
@@ -28,9 +20,6 @@ export type LogAdapterTokens<TAdapters extends string = string> = Partial<
  * container.
  *
  * @typeParam TAdapters - The adapter aliases.
- *
- * IMPORT_PATH: `"eridu-tech/log"`
- * @group Derivables
  */
 export type LogResolverProviderSettings<TAdapters extends string = string> = EnhancerSetting<
     LogResolver<TAdapters>
@@ -51,9 +40,6 @@ export type LogResolverProviderSettings<TAdapters extends string = string> = Enh
  * The tokens exposed by {@link logResolverProvider}.
  *
  * @typeParam TAdapters - The adapter aliases.
- *
- * IMPORT_PATH: `"eridu-tech/log"`
- * @group Derivables
  */
 export type LogResolverExports<TAdapters extends string = string> = {
     logResolver: LogResolver<TAdapters>;
@@ -68,9 +54,6 @@ export type LogResolverExports<TAdapters extends string = string> = {
  * @typeParam TAdapters - The adapter aliases.
  * @param settings - The provider settings.
  * @returns A provider factory exposing the `logResolver` token.
- *
- * IMPORT_PATH: `"eridu-tech/log"`
- * @group Derivables
  */
 export function logResolverProvider<TAdapters extends string = string>(
     settings: LogResolverProviderSettings<TAdapters>,

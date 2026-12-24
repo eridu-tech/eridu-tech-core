@@ -1,5 +1,4 @@
 import { afterEach, describe, expect, test, vi } from "vite-plus/test";
-
 import { defaultWaitUntil } from "@/utilities/impl/core/functions/default-wait-until.js";
 import { callInvocable } from "@/utilities/impl/core/functions/invocable.js";
 

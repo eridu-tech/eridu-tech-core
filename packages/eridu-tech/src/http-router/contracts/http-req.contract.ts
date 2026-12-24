@@ -1,14 +1,8 @@
-/**
- * @module HttpRouter
- */
-
 import {
     // oxlint-disable-next-line @typescript-eslint/no-unused-vars
     ValidationFileHttpError,
 } from "@/http-router/contracts/http.errors.js";
-
 import type { StandardSchemaV1 } from "@standard-schema/spec";
-
 import type { IContext } from "@/execution-context/contracts/_module-exports.js";
 import type {
     StringInputs,
@@ -28,9 +22,6 @@ import type {
 /**
  * Represents the HTTP request method: common verbs autocomplete, any string is
  * accepted.
- *
- * IMPORT_PATH: `"eridu-tech/http-router/contracts"`
- * @group Contracts
  */
 export type HttpMethod = StrIntellisense<
     "GET" | "DELETE" | "POST" | "PUT" | "HEAD" | "PATCH" | "OPTIONS" | "TRACE" | "CONNECT"
@@ -45,9 +36,6 @@ export type HttpMethod = StrIntellisense<
  * then returns the validated value.
  *
  * Also async-iterates the raw body chunks.
- *
- * IMPORT_PATH: `"eridu-tech/http-router/contracts"`
- * @group Contracts
  */
 export type IHttpReq = AsyncIterable<unknown> & {
     /**

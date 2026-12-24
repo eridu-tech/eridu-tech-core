@@ -1,9 +1,4 @@
-/**
- * @module HttpRouter
- */
-
 import { callInvocable, isInvocable } from "@/utilities/impl/core/_module-exports.js";
-
 import type { FileStringValidator } from "@/http-router/contracts/_module-exports.js";
 
 /**

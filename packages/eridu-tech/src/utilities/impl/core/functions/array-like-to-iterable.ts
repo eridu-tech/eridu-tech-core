@@ -1,8 +1,4 @@
 /**
- * @module Utilities
- */
-
-/**
  * @internal
  */
 export function arrayLikeToIterable<TItem>(arrayLike: ArrayLike<TItem>): Iterable<TItem> {

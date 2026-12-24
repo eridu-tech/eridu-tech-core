@@ -1,9 +1,4 @@
-/**
- * @module HttpRouter
- */
-
 import { describe, expect, test } from "vite-plus/test";
-
 import { contextToken } from "@/execution-context/contracts/_module-exports.js";
 import { TestHttpReqBuilder } from "@/http-router/impl/core/http-router/http-req/test-http-req-builder.js";
 

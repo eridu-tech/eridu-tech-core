@@ -1,5 +1,4 @@
 import { describe, expect, test } from "vite-plus/test";
-
 import { withJitter } from "@/utilities/impl/core/functions/with-jitter.js";
 
 describe("function: withJitter", { tags: ["Utilities"] }, () => {

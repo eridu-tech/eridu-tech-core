@@ -1,7 +1,3 @@
-/**
- * @module Lock
- */
-
 import type { ILockAdapter, ILockAdapterState } from "@/lock/contracts/_module-exports.js";
 import type {
     ISharedLockAdapter,
@@ -16,9 +12,6 @@ import type {
  * `refreshWriter`, while `forceRelease` releases the entire shared lock.
  * `getState` reports the writer lock, so a shared lock held only by readers is
  * reported as `null`.
- *
- * IMPORT_PATH: `"eridu-tech/lock/to-lock-adapter"`
- * @group Adapters
  */
 export class ToLockAdapter implements ILockAdapter {
     readonly #adapter: ISharedLockAdapter;

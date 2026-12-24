@@ -1,5 +1,4 @@
 import { describe, expect, test } from "vite-plus/test";
-
 import { isClass } from "@/utilities/impl/core/functions/is-class.js";
 
 describe("function: isClass", { tags: ["Utilities"] }, () => {

@@ -1,5 +1,4 @@
 import { describe, expect, test } from "vite-plus/test";
-
 import { arrayLikeToIterable } from "@/utilities/impl/core/functions/array-like-to-iterable.js";
 import { isIterable } from "@/utilities/impl/core/functions/is-iterable.js";
 

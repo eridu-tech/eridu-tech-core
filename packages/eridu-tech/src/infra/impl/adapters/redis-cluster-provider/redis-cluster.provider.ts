@@ -1,14 +1,9 @@
 import { Cluster } from "ioredis";
-
 import type { ClusterNode, ClusterOptions } from "ioredis";
-
 import type { ProviderFactory } from "@/di/contracts/_module-exports.js";
 
 /**
  * Settings for {@link redisClusterProvider}.
- *
- * IMPORT_PATH: `"eridu-tech/infra/redis-cluster-provider"`
- * @group Implementations
  */
 export type RedisClusterProviderSettings = ClusterOptions & {
     startupNodes: Array<ClusterNode>;
@@ -16,9 +11,6 @@ export type RedisClusterProviderSettings = ClusterOptions & {
 
 /**
  * The tokens exposed by {@link redisClusterProvider}.
- *
- * IMPORT_PATH: `"eridu-tech/infra/redis-cluster-provider"`
- * @group Implementations
  */
 export type RedisClusterExports = {
     redis: Cluster;
@@ -29,9 +21,6 @@ export type RedisClusterExports = {
  *
  * @param settings - The provider settings.
  * @returns A provider factory exposing the `redis` token.
- *
- * IMPORT_PATH: `"eridu-tech/infra/redis-cluster-provider"`
- * @group Implementations
  */
 export function redisClusterProvider(
     settings: RedisClusterProviderSettings,

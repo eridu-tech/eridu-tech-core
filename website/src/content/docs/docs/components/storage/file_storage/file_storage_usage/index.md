@@ -25,7 +25,7 @@ To begin using the `FileStorage` class, you'll need to create and configure an i
 
 > [!NOTE]
 >
-> Here is a complete list of settings for the [`FileStorage`](https://eridu-tech.github.io/eridu-tech-core/types/file-storage.FileStorage.html) class.
+> Here is a complete list of settings for the [`FileStorage`](/api/file-storage/type-aliases/filestoragesettingsbase/) class.
 
 ## FileStorage basics
 
@@ -204,7 +204,7 @@ You can retrieve the file metadata. Null is returned if the file doesnt exists:
 
 ```
 
-The `getMetadata` returns [FileMetadata](https://eridu-tech.github.io/eridu-tech-core/types/file-storage.FileMetadata.html) type.
+The `getMetadata` returns [FileMetadata](/api/file-storage/contracts/type-aliases/filemetadata/) type.
 
 ## Patterns
 
@@ -311,14 +311,14 @@ As long you pass the same `Serde` instances with all other components you dont n
 
 The library includes 3 additional contracts:
 
-- [`IReadableFile`](https://eridu-tech.github.io/eridu-tech-core/types/file-storage.IReadableFile.html) - Allows only for reading a file.
+- [`IReadableFile`](/api/file-storage/contracts/type-aliases/ireadablefile/) - Allows only for reading a file.
 
-- [`IFile`](https://eridu-tech.github.io/eridu-tech-core/types/file-storage.IFile.html) - Allows for both reading and manipulating the file.
+- [`IFile`](/api/file-storage/contracts/type-aliases/ifile/) - Allows for both reading and manipulating the file.
 
-- [`IFileFactory`](https://eridu-tech.github.io/eridu-tech-core/types/file-storage.IFileFactory.html) - Allows only for creation of file.
+- [`IFileFactory`](/api/file-storage/contracts/type-aliases/ifilefactory/) - Allows only for creation of file.
 
-- [`IFileStorage`](https://eridu-tech.github.io/eridu-tech-core/types/file-storage.IFileStorage.html) - Allows for creation and removal of files.
+- [`IFileStorage`](/api/file-storage/contracts/type-aliases/ifilestorage/) - Allows for creation and removal of files.
 
 ## Further information
 
-For further information refer to [`eridu-tech/file-storage`](https://eridu-tech.github.io/eridu-tech-core/modules/file-storage.html) API docs.
+For further information refer to [`eridu-tech/file-storage`](/api/file-storage/) API docs.

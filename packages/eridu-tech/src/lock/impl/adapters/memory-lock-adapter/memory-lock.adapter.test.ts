@@ -1,8 +1,6 @@
 import { beforeEach, describe, expect, test } from "vite-plus/test";
-
 import { MemoryLockAdapter } from "@/lock/impl/adapters/memory-lock-adapter/_module-exports.js";
 import { lockAdapterTestSuite } from "@/lock/impl/test-utilities/_module-exports.js";
-
 import type { ILockAdapterState } from "@/lock/contracts/_module-exports.js";
 
 const EXPIRED_AT = (): Date => new Date(Date.now() - 1_000);

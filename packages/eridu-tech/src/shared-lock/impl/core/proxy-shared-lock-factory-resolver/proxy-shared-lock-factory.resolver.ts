@@ -1,12 +1,6 @@
-/**
- * @module SharedLock
- */
-
 import { v4 } from "uuid";
-
 import { ProxySharedLockFactory } from "@/shared-lock/impl/core/proxy-shared-lock-factory-resolver/proxy-shared-lock-factory.js";
 import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
-
 import type {
     ISharedLock,
     ISharedLockFactory,
@@ -24,9 +18,6 @@ import type { ProxyResolverSettings } from "@/utilities/contracts/_module-export
  * The optional `defaultTtl` and `createLockId` settings mirror
  * {@link SharedLockFactorySettingsBase} and fall back to the same defaults as
  * {@link SharedLockFactory} when omitted.
- *
- * IMPORT_PATH: `"eridu-tech/shared-lock"`
- * @group Derivables
  */
 export type ProxySharedLockFactoryResolverSettings<TAdapters extends string = string> = Pick<
     SharedLockFactorySettingsBase,
@@ -45,9 +36,6 @@ export type ProxySharedLockFactoryResolverSettings<TAdapters extends string = st
  * resolve the resolver when one of their operations is invoked.
  *
  * @template TAdapters - Union type of the registered adapter names.
- *
- * IMPORT_PATH: `"eridu-tech/shared-lock"`
- * @group Derivables
  */
 export class ProxySharedLockFactoryResolver<
     TAdapters extends string = string,

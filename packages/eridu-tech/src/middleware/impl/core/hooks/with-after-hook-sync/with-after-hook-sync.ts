@@ -1,9 +1,4 @@
-/**
- * @module Middleware
- */
-
 import { callInvocable } from "@/utilities/impl/core/_module-exports.js";
-
 import type { MiddlewareFn } from "@/middleware/contracts/_module-exports.js";
 import type { Invocable } from "@/utilities/impl/core/_module-exports.js";
 
@@ -19,7 +14,7 @@ import type { Invocable } from "@/utilities/impl/core/_module-exports.js";
  * @see {@link withAfterHookSync | `withAfterHookSync`}
  *
  * IMPORT_PATH: `eridu-tech/middleware`
- * @group Implementations
+ *
  */
 export type AfterHookSync<
     TParameters extends Array<unknown> = Array<unknown>,
@@ -42,7 +37,7 @@ export type AfterHookSync<
  * @see {@link withAfterHook | `withAfterHook`} — async variant
  *
  * IMPORT_PATH: `eridu-tech/middleware`
- * @group Implementations
+ *
  */
 export function withAfterHookSync<TParameters extends Array<unknown>, TReturn>(
     callback: AfterHookSync<TParameters, NoInfer<TReturn>>,

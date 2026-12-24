@@ -1,9 +1,4 @@
-/**
- * @module HttpRouter
- */
-
 import { IndexOutOfBoundFileHttpError } from "@/http-router/contracts/_module-exports.js";
-
 import type { IHttpFileCollection, IHttpFile } from "@/http-router/contracts/_module-exports.js";
 
 /**

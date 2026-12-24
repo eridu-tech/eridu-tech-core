@@ -1,7 +1,3 @@
-/**
- * @module TransactionContext
- */
-
 import type { MiddlewareFn } from "@/middleware/contracts/_module-exports.js";
 import type {
     TransactionHookSettings,
@@ -13,9 +9,6 @@ import type {
  * {@link withAfterCommitFactory}.
  *
  * A narrowed form of `ITransactionHooks`: only `afterCommit` is required.
- *
- * IMPORT_PATH: `"eridu-tech/transaction-context/middlewares"`
- * @group Middlewares
  */
 export type AfterCommitTransactionHooks = Pick<ITransactionHooks, "afterCommit">;
 
@@ -33,9 +26,6 @@ export type AfterCommitTransactionHooks = Pick<ITransactionHooks, "afterCommit">
  * wrapped function.
  * @returns A function that accepts {@link TransactionHookSettings} and returns a middleware
  * that runs `next` after the active transaction commits.
- *
- * IMPORT_PATH: `"eridu-tech/transaction-context/middlewares"`
- * @group Middlewares
  */
 export function withAfterCommitFactory(transactionContext: AfterCommitTransactionHooks) {
     return <TParameters extends Array<unknown>>(

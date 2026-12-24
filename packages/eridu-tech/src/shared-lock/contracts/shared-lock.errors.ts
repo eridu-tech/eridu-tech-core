@@ -1,14 +1,7 @@
-/**
- * @module SharedLock
- */
-
 import type { InferInstance } from "@/utilities/contracts/_module-exports.js";
 
 /**
  * The error is thrown when trying to acquire a semaphore slot, but all slots are already taken.
- *
- * IMPORT_PATH: `"eridu-tech/shared-lock/contracts"`
- * @group Errors
  */
 export class LimitReachedReaderSemaphoreError extends Error {
     static create(key: string, cause?: unknown): LimitReachedReaderSemaphoreError {
@@ -36,9 +29,6 @@ export class LimitReachedReaderSemaphoreError extends Error {
 
 /**
  * The error is thrown when trying to refresh a semaphore slot that is already expired.
- *
- * IMPORT_PATH: `"eridu-tech/shared-lock/contracts"`
- * @group Errors
  */
 export class FailedRefreshReaderSemaphoreError extends Error {
     static create(key: string, slotId: string, cause?: unknown): FailedRefreshReaderSemaphoreError {
@@ -68,9 +58,6 @@ export class FailedRefreshReaderSemaphoreError extends Error {
 
 /**
  * The error is thrown when trying to release a semaphore slot that is already expired.
- *
- * IMPORT_PATH: `"eridu-tech/shared-lock/contracts"`
- * @group Errors
  */
 export class FailedReleaseReaderSemaphoreError extends Error {
     static create(key: string, slotId: string, cause?: unknown): FailedReleaseReaderSemaphoreError {
@@ -101,9 +88,6 @@ export class FailedReleaseReaderSemaphoreError extends Error {
 /**
  * The error is thrown when the underlying shared-lock adapter fails with an unexpected error while acquiring a reader slot.
  * The original adapter error is preserved in the `cause` property.
- *
- * IMPORT_PATH: `"eridu-tech/shared-lock/contracts"`
- * @group Errors
  */
 export class UnableToAcquireReaderSemaphoreError extends Error {
     static create(key: string, cause?: unknown): UnableToAcquireReaderSemaphoreError {
@@ -132,9 +116,6 @@ export class UnableToAcquireReaderSemaphoreError extends Error {
 /**
  * The error is thrown when the underlying shared-lock adapter fails with an unexpected error while releasing a reader slot.
  * The original adapter error is preserved in the `cause` property.
- *
- * IMPORT_PATH: `"eridu-tech/shared-lock/contracts"`
- * @group Errors
  */
 export class UnableToReleaseReaderSemaphoreError extends Error {
     static create(
@@ -169,9 +150,6 @@ export class UnableToReleaseReaderSemaphoreError extends Error {
 /**
  * The error is thrown when the underlying shared-lock adapter fails with an unexpected error while refreshing a reader slot.
  * The original adapter error is preserved in the `cause` property.
- *
- * IMPORT_PATH: `"eridu-tech/shared-lock/contracts"`
- * @group Errors
  */
 export class UnableToRefreshReaderSemaphoreError extends Error {
     static create(
@@ -204,8 +182,8 @@ export class UnableToRefreshReaderSemaphoreError extends Error {
 }
 
 /**
- * IMPORT_PATH: `"eridu-tech/shared-lock/contracts"`
- * @group Errors
+ *
+ *
  */
 export const UNABLE_READER_SEMAPHORE_ERRORS = {
     UnableToAcquireReader: UnableToAcquireReaderSemaphoreError,
@@ -214,16 +192,16 @@ export const UNABLE_READER_SEMAPHORE_ERRORS = {
 } as const;
 
 /**
- * IMPORT_PATH: `"eridu-tech/shared-lock/contracts"`
- * @group Errors
+ *
+ *
  */
 export type AllUnableReaderSemaphoreErrors = InferInstance<
     (typeof UNABLE_READER_SEMAPHORE_ERRORS)[keyof typeof UNABLE_READER_SEMAPHORE_ERRORS]
 >;
 
 /**
- * IMPORT_PATH: `"eridu-tech/shared-lock/contracts"`
- * @group Errors
+ *
+ *
  */
 export function isUnableToReaderSemaphoreError(
     value: unknown,
@@ -237,8 +215,8 @@ export function isUnableToReaderSemaphoreError(
 }
 
 /**
- * IMPORT_PATH: `"eridu-tech/shared-lock/contracts"`
- * @group Errors
+ *
+ *
  */
 export const READER_SEMAPHORE_ERRORS = {
     ReachedLimitReader: LimitReachedReaderSemaphoreError,
@@ -248,16 +226,16 @@ export const READER_SEMAPHORE_ERRORS = {
 } as const;
 
 /**
- * IMPORT_PATH: `"eridu-tech/shared-lock/contracts"`
- * @group Errors
+ *
+ *
  */
 export type AllReaderSemaphoreErrors = InferInstance<
     (typeof READER_SEMAPHORE_ERRORS)[keyof typeof READER_SEMAPHORE_ERRORS]
 >;
 
 /**
- * IMPORT_PATH: `"eridu-tech/shared-lock/contracts"`
- * @group Errors
+ *
+ *
  */
 export function isReaderSemaphoreError(value: unknown): value is AllReaderSemaphoreErrors {
     for (const errorClass of Object.values(READER_SEMAPHORE_ERRORS)) {
@@ -270,9 +248,6 @@ export function isReaderSemaphoreError(value: unknown): value is AllReaderSemaph
 
 /**
  * The error is thrown when trying to acquire a shared-lock that is owned by a different owner.
- *
- * IMPORT_PATH: `"eridu-tech/shared-lock/contracts"`
- * @group Errors
  */
 export class FailedAcquireWriterLockError extends Error {
     static create(key: string, cause?: unknown): FailedAcquireWriterLockError {
@@ -296,9 +271,6 @@ export class FailedAcquireWriterLockError extends Error {
 
 /**
  * The error is thrown when trying to release a shared-lock that is owned by a different owner.
- *
- * IMPORT_PATH: `"eridu-tech/shared-lock/contracts"`
- * @group Errors
  */
 export class FailedReleaseWriterLockError extends Error {
     static create(key: string, lockId: string, cause?: unknown): FailedReleaseWriterLockError {
@@ -328,9 +300,6 @@ export class FailedReleaseWriterLockError extends Error {
 
 /**
  * The error is thrown when trying to refresh a shared-lock that is owned by a different owner.
- *
- * IMPORT_PATH: `"eridu-tech/shared-lock/contracts"`
- * @group Errors
  */
 export class FailedRefreshWriterLockError extends Error {
     static create(key: string, lockId: string, cause?: unknown): FailedRefreshWriterLockError {
@@ -361,9 +330,6 @@ export class FailedRefreshWriterLockError extends Error {
 /**
  * The error is thrown when the underlying shared-lock adapter fails with an unexpected error while acquiring a writer lock.
  * The original adapter error is preserved in the `cause` property.
- *
- * IMPORT_PATH: `"eridu-tech/shared-lock/contracts"`
- * @group Errors
  */
 export class UnableToAcquireWriterLockError extends Error {
     static create(key: string, lockId: string, cause?: unknown): UnableToAcquireWriterLockError {
@@ -394,9 +360,6 @@ export class UnableToAcquireWriterLockError extends Error {
 /**
  * The error is thrown when the underlying shared-lock adapter fails with an unexpected error while releasing a writer lock.
  * The original adapter error is preserved in the `cause` property.
- *
- * IMPORT_PATH: `"eridu-tech/shared-lock/contracts"`
- * @group Errors
  */
 export class UnableToReleaseWriterLockError extends Error {
     static create(key: string, lockId: string, cause?: unknown): UnableToReleaseWriterLockError {
@@ -427,9 +390,6 @@ export class UnableToReleaseWriterLockError extends Error {
 /**
  * The error is thrown when the underlying shared-lock adapter fails with an unexpected error while refreshing a writer lock.
  * The original adapter error is preserved in the `cause` property.
- *
- * IMPORT_PATH: `"eridu-tech/shared-lock/contracts"`
- * @group Errors
  */
 export class UnableToRefreshWriterLockError extends Error {
     static create(key: string, lockId: string, cause?: unknown): UnableToRefreshWriterLockError {
@@ -458,8 +418,8 @@ export class UnableToRefreshWriterLockError extends Error {
 }
 
 /**
- * IMPORT_PATH: `"eridu-tech/shared-lock/contracts"`
- * @group Errors
+ *
+ *
  */
 export const UNABLE_WRITER_LOCK_ERRORS = {
     UnableToAcquireWriter: UnableToAcquireWriterLockError,
@@ -468,16 +428,16 @@ export const UNABLE_WRITER_LOCK_ERRORS = {
 } as const;
 
 /**
- * IMPORT_PATH: `"eridu-tech/shared-lock/contracts"`
- * @group Errors
+ *
+ *
  */
 export type AllUnableWriterLockErrors = InferInstance<
     (typeof UNABLE_WRITER_LOCK_ERRORS)[keyof typeof UNABLE_WRITER_LOCK_ERRORS]
 >;
 
 /**
- * IMPORT_PATH: `"eridu-tech/shared-lock/contracts"`
- * @group Errors
+ *
+ *
  */
 export function isUnableToWriterLockError(value: unknown): value is AllUnableWriterLockErrors {
     for (const errorClass of Object.values(UNABLE_WRITER_LOCK_ERRORS)) {
@@ -489,8 +449,8 @@ export function isUnableToWriterLockError(value: unknown): value is AllUnableWri
 }
 
 /**
- * IMPORT_PATH: `"eridu-tech/shared-lock/contracts"`
- * @group Errors
+ *
+ *
  */
 export const WRITER_LOCK_ERRORS = {
     FailedAcquireWriter: FailedAcquireWriterLockError,
@@ -500,16 +460,16 @@ export const WRITER_LOCK_ERRORS = {
 } as const;
 
 /**
- * IMPORT_PATH: `"eridu-tech/shared-lock/contracts"`
- * @group Errors
+ *
+ *
  */
 export type AllWriterLockErrors = InferInstance<
     (typeof WRITER_LOCK_ERRORS)[keyof typeof WRITER_LOCK_ERRORS]
 >;
 
 /**
- * IMPORT_PATH: `"eridu-tech/shared-lock/contracts"`
- * @group Errors
+ *
+ *
  */
 export function isWriterLockError(value: unknown): value is AllWriterLockErrors {
     for (const errorClass of Object.values(WRITER_LOCK_ERRORS)) {
@@ -523,9 +483,6 @@ export function isWriterLockError(value: unknown): value is AllWriterLockErrors 
 /**
  * The error is thrown when the underlying shared-lock adapter fails with an unexpected error while force releasing the shared lock.
  * The original adapter error is preserved in the `cause` property.
- *
- * IMPORT_PATH: `"eridu-tech/shared-lock/contracts"`
- * @group Errors
  */
 export class UnableToForceReleaseSharedLockError extends Error {
     static create(key: string, cause?: unknown): UnableToForceReleaseSharedLockError {
@@ -554,9 +511,6 @@ export class UnableToForceReleaseSharedLockError extends Error {
 /**
  * The error is thrown when the underlying shared-lock adapter fails with an unexpected error while retrieving the state of a shared lock.
  * The original adapter error is preserved in the `cause` property.
- *
- * IMPORT_PATH: `"eridu-tech/shared-lock/contracts"`
- * @group Errors
  */
 export class UnableToGetStateSharedLockError extends Error {
     static create(key: string, cause?: unknown): UnableToGetStateSharedLockError {
@@ -583,8 +537,8 @@ export class UnableToGetStateSharedLockError extends Error {
 }
 
 /**
- * IMPORT_PATH: `"eridu-tech/shared-lock/contracts"`
- * @group Errors
+ *
+ *
  */
 export const UNABLE_SHARED_LOCK_ERRORS = {
     ...UNABLE_READER_SEMAPHORE_ERRORS,
@@ -594,16 +548,16 @@ export const UNABLE_SHARED_LOCK_ERRORS = {
 } as const;
 
 /**
- * IMPORT_PATH: `"eridu-tech/shared-lock/contracts"`
- * @group Errors
+ *
+ *
  */
 export type AllUnableSharedLockErrors = InferInstance<
     (typeof UNABLE_SHARED_LOCK_ERRORS)[keyof typeof UNABLE_SHARED_LOCK_ERRORS]
 >;
 
 /**
- * IMPORT_PATH: `"eridu-tech/shared-lock/contracts"`
- * @group Errors
+ *
+ *
  */
 export function isUnableToSharedLockError(value: unknown): value is AllUnableSharedLockErrors {
     return (
@@ -615,8 +569,8 @@ export function isUnableToSharedLockError(value: unknown): value is AllUnableSha
 }
 
 /**
- * IMPORT_PATH: `"eridu-tech/shared-lock/contracts"`
- * @group Errors
+ *
+ *
  */
 export const SHARED_LOCK_ERRORS = {
     ...READER_SEMAPHORE_ERRORS,
@@ -625,16 +579,16 @@ export const SHARED_LOCK_ERRORS = {
 } as const;
 
 /**
- * IMPORT_PATH: `"eridu-tech/shared-lock/contracts"`
- * @group Errors
+ *
+ *
  */
 export type AllSharedLockErrors = InferInstance<
     (typeof SHARED_LOCK_ERRORS)[keyof typeof SHARED_LOCK_ERRORS]
 >;
 
 /**
- * IMPORT_PATH: `"eridu-tech/shared-lock/contracts"`
- * @group Errors
+ *
+ *
  */
 export function isSharedLockError(value: unknown): value is AllSharedLockErrors {
     return (

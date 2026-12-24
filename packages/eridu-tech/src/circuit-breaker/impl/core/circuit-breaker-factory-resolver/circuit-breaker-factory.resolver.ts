@@ -1,7 +1,3 @@
-/**
- * @module CircuitBreaker
- */
-
 import { CircuitBreakerFactory } from "@/circuit-breaker/impl/core/circuit-breaker-factory/_module.js";
 import {
     // oxlint-disable-next-line @typescript-eslint/no-unused-vars
@@ -9,7 +5,6 @@ import {
     // oxlint-disable-next-line @typescript-eslint/no-unused-vars
     DefaultAdapterNotDefinedError,
 } from "@/utilities/impl/core/_module-exports.js";
-
 import type {
     ICircuitBreaker,
     ICircuitBreakerFactoryResolver,
@@ -23,9 +18,6 @@ import type { IInitizable } from "@/utilities/contracts/_module-exports.js";
 /**
  * Configuration for `CircuitBreakerFactoryResolver`.
  * Provide named adapters and optionally select a default.
- *
- * IMPORT_PATH: `"eridu-tech/circuit-breaker"`
- * @group Derivables
  */
 export type CircuitBreakerAdapters<TAdapters extends string> = Partial<
     Record<TAdapters, ICircuitBreakerAdapter>
@@ -34,9 +26,6 @@ export type CircuitBreakerAdapters<TAdapters extends string> = Partial<
 /**
  * Configuration for `CircuitBreakerFactoryResolver`.
  * Registers named circuit-breaker adapters and optionally designates a default.
- *
- * IMPORT_PATH: `"eridu-tech/circuit-breaker"`
- * @group Derivables
  */
 export type CircuitBreakerFactoryResolverSettings<TAdapters extends string> =
     CircuitBreakerFactorySettingsBase & {
@@ -54,9 +43,6 @@ export type CircuitBreakerFactoryResolverSettings<TAdapters extends string> =
 /**
  * Resolves named circuit-breaker adapters to factories.
  * Call `init()` before selecting a factory.
- *
- * IMPORT_PATH: `"eridu-tech/circuit-breaker"`
- * @group Derivables
  */
 export class CircuitBreakerFactoryResolver<TAdapters extends string = string>
     implements ICircuitBreakerFactoryResolver<TAdapters>, IInitizable

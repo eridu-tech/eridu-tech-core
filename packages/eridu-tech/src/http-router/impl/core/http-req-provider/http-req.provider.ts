@@ -1,10 +1,5 @@
-/**
- * @module HttpRouter
- */
-
 import { contextToken } from "@/execution-context/contracts/_module-exports.js";
 import { ProxyHttpReq } from "@/http-router/impl/core/proxy-http-req/_module.js";
-
 import type { DiToken, ProviderFactory } from "@/di/contracts/_module-exports.js";
 import type { IExecutionContext } from "@/execution-context/contracts/_module-exports.js";
 import type { IHttpReq, IHttpRouter } from "@/http-router/contracts/_module-exports.js";
@@ -14,9 +9,6 @@ import type { IHttpReq, IHttpRouter } from "@/http-router/contracts/_module-expo
  *
  * `executionContext` stores the current request, and `httpRouter` receives the
  * request-binding middleware. Both are DI tokens.
- *
- * IMPORT_PATH: `"eridu-tech/http-router"`
- * @group Derivables
  */
 export type HttpReqProviderSettings = {
     executionContext: DiToken<IExecutionContext>;
@@ -25,9 +17,6 @@ export type HttpReqProviderSettings = {
 
 /**
  * Tokens exposed by {@link httpReqProvider}.
- *
- * IMPORT_PATH: `"eridu-tech/http-router"`
- * @group Derivables
  */
 export type HttpReqExports = {
     httpReq: IHttpReq;
@@ -42,9 +31,6 @@ export type HttpReqExports = {
  *
  * @param settings - Provider settings.
  * @returns A provider factory exposing the `httpReq` token.
- *
- * IMPORT_PATH: `"eridu-tech/http-router"`
- * @group Derivables
  */
 export function httpReqProvider(
     settings: HttpReqProviderSettings,

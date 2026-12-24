@@ -1,9 +1,4 @@
-/**
- * @module ExecutionContext
- */
-
 import { isAsyncIterable } from "@/utilities/impl/core/_module-exports.js";
-
 import type {
     ContainsPredicate,
     ContextEntry,
@@ -22,9 +17,6 @@ import type { Lazyable, Invocable, InvocableFn } from "@/utilities/impl/core/_mo
  * Settings for {@link ProxyExecutionContext}.
  *
  * `get` resolves the underlying execution context on every operation.
- *
- * IMPORT_PATH: `"eridu-tech/execution-context"`
- * @group Derivables
  */
 export type ProxyExecutionContextSettings = ProxyResolverSettings<IExecutionContext>;
 
@@ -32,9 +24,6 @@ export type ProxyExecutionContextSettings = ProxyResolverSettings<IExecutionCont
  * Execution context proxy that delegates to a context resolved via `get`.
  *
  * Useful as a container-provided execution context.
- *
- * IMPORT_PATH: `"eridu-tech/execution-context"`
- * @group Derivables
  */
 export class ProxyExecutionContext implements IExecutionContext {
     readonly #settings: ProxyExecutionContextSettings;

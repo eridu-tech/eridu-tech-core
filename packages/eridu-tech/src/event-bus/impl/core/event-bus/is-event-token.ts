@@ -1,7 +1,3 @@
-/**
- * @module EventBus
- */
-
 import type { EventToken } from "@/event-bus/contracts/_module-exports.js";
 
 /**

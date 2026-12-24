@@ -1,18 +1,10 @@
-/**
- * @module RateLimiter
- */
-
 // oxlint-disable-next-line @typescript-eslint/no-unused-vars
 import { BlockedRateLimiterError } from "@/rate-limiter/contracts/rate-limiter.errors.js";
-
 import type { IRateLimiter } from "@/rate-limiter/contracts/rate-limiter.contract.js";
 import type { ErrorPolicySettings } from "@/utilities/impl/core/_module-exports.js";
 
 /**
  * Settings passed to {@link IRateLimiterFactory.create | `IRateLimiterFactory.create`}.
- *
- * IMPORT_PATH: `"eridu-tech/rate-limiter/contracts"`
- * @group Contracts
  */
 export type RateLimiterFactoryCreateSettings = ErrorPolicySettings & {
     /**
@@ -30,9 +22,6 @@ export type RateLimiterFactoryCreateSettings = ErrorPolicySettings & {
 
 /**
  * Creates rate limiter instances.
- *
- * IMPORT_PATH: `"eridu-tech/rate-limiter/contracts"`
- * @group Contracts
  */
 export type IRateLimiterFactory = {
     /**

@@ -1,26 +1,15 @@
-/**
- * @module FileStorage
- */
-
 import { FsFileStorageAdapter } from "@/file-storage/impl/adapters/fs-file-storage-adapter/fs-file-storage.adapter.js";
-
 import type { EnhancerSetting, ProviderFactory } from "@/di/contracts/_module-exports.js";
 import type { FsFileStorageAdapterSettings } from "@/file-storage/impl/adapters/fs-file-storage-adapter/fs-file-storage.adapter.js";
 
 /**
  * Settings for {@link fsFileStorageProvider}.
- *
- * IMPORT_PATH: `"eridu-tech/file-storage/fs-file-storage-adapter"`
- * @group Implementations
  */
 export type FsFileStorageProviderSettings = EnhancerSetting<FsFileStorageAdapter> &
     FsFileStorageAdapterSettings;
 
 /**
  * The tokens exposed by {@link fsFileStorageProvider}.
- *
- * IMPORT_PATH: `"eridu-tech/file-storage/fs-file-storage-adapter"`
- * @group Implementations
  */
 export type FsFileStorageExports = {
     fsFileStorage: FsFileStorageAdapter;
@@ -31,9 +20,6 @@ export type FsFileStorageExports = {
  *
  * @param settings - The provider settings.
  * @returns A provider factory exposing the `fsFileStorage` token.
- *
- * IMPORT_PATH: `"eridu-tech/file-storage/fs-file-storage-adapter"`
- * @group Implementations
  */
 export function fsFileStorageProvider(
     settings: FsFileStorageProviderSettings = {},
