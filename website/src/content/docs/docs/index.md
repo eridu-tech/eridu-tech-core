@@ -14,4 +14,3 @@ Start with [Getting started](/docs/getting_started/) to install and configure th
 - [Getting started](/docs/getting_started/) — installation and configuration
 - [Guides](/docs/guides/) — practical, step-by-step scenarios
 - [Components](/docs/components/) — every component, adapter, plugin, and middleware
-- [LLM](/docs/llm/) — machine-readable docs and the agent skill package

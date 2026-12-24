@@ -35,7 +35,7 @@ cd website
 vp run build
 ```
 
-The build generates skill archives and the social card, then outputs static files to `website/dist`.
+The build generates the API reference documentation and the social card, then outputs static files to `website/dist`.
 
 ## Preview
 
@@ -50,12 +50,3 @@ vp run preview
 cd website
 vp run check
 ```
-
-## Link Validation
-
-```sh
-cd website
-vp run linkcheck
-```
-
-Link validation runs a full Astro build with `starlight-links-validator` enabled.

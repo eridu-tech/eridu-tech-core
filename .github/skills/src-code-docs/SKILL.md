@@ -58,4 +58,4 @@ argument-hint: "[src file, module, or symbol]"
 ## Validation
 
 - Run `vp check` after changes.
-- Run `vp run docs` to verify TypeDoc processes the updated comments without errors.
+- Run `vp -C packages/eridu-tech run docs` to verify TypeDoc processes the updated comments without errors.

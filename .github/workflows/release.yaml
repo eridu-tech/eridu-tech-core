@@ -39,10 +39,9 @@ jobs:
               id: changesets
               uses: changesets/action@v1
               with:
-                  publish: npx vp -C packages/eridu-tech pack && npm run docs:markdown && changeset publish
+                  publish: npx vp -C packages/eridu-tech pack && changeset publish
               env:
                   # Use a PAT (not the default GITHUB_TOKEN) so the release it
-                  # creates propagates the `release` event to other workflows
-                  # (e.g. docs.yaml). Falls back to GITHUB_TOKEN if the secret
-                  # is not configured yet.
+                  # creates propagates the `release` event to other workflows.
+                  # Falls back to GITHUB_TOKEN if the secret is not configured yet.
                   GITHUB_TOKEN: ${{ secrets.CHANGESETS_PAT || secrets.GITHUB_TOKEN }}

@@ -1,5 +1,5 @@
 // Generated from the migrated documentation hierarchy.
-export const docsSidebar = ["docs/getting_started", "docs/guides", "docs/llm"];
+export const docsSidebar = ["docs/getting_started", "docs/guides"];
 
 export const componentsSidebar = [
     {

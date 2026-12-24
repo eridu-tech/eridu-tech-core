@@ -51,9 +51,6 @@ Set `OG_IMAGES=false` to skip per-page image generation during a build.
 
 ## Site-wide social card
 
-The default social card (`public/img/og-social-card.png`) is generated from
-the same branded generator:
-
-```sh
-vp run og:social-card
-```
+The site-wide social card (`dist/img/og-social-card.png`) is generated during
+the build by `plugins/og-social-card.ts`, which uses the same branded
+generator and package metadata as the per-page images.
