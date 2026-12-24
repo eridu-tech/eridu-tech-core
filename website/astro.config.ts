@@ -7,6 +7,7 @@ import starlight from "@astrojs/starlight";
 import { defineConfig } from "astro/config";
 import starlightAnnouncement from "starlight-announcement";
 import starlightBlog from "starlight-blog";
+import starlightChangelogs, { makeChangelogsSidebarLinks } from "starlight-changelogs";
 import starlightDiff from "starlight-diff";
 import starlightGitHubAlerts from "starlight-github-alerts";
 import starlightGroupPages from "starlight-group-pages";
@@ -81,6 +82,24 @@ const plugins = [
                 link: "/api/",
                 items: [typeDocSidebarGroup],
             },
+            {
+                label: "Changelog",
+                id: "changelog",
+                icon: "list-format",
+                link: "/changelog/",
+                items: makeChangelogsSidebarLinks([
+                    {
+                        type: "latest",
+                        base: "changelog",
+                        label: "Latest version",
+                    },
+                    {
+                        type: "all",
+                        base: "changelog",
+                        label: "All versions",
+                    },
+                ]),
+            },
         ],
         {
             exclude: generatedRouteExclusions,
@@ -88,6 +107,7 @@ const plugins = [
                 docs: ["/docs", "/docs/guides", "/docs/guides/**"],
                 components: ["/docs/components", "/docs/components/**"],
                 api: ["/api", "/api/**"],
+                changelog: ["/changelog", "/changelog/**"],
             },
         },
     ),
@@ -130,6 +150,7 @@ const plugins = [
         layout: "grid",
         sidebarLink: "item",
     }),
+    starlightChangelogs(),
     starlightGitHubAlerts({
         types: {
             note: "note",
