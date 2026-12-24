@@ -22,4 +22,5 @@ export interface PluginOptions {
     ogGenerator?: OgGenerator;
     assetsDir?: string;
     outputDir?: string;
+    exclude?: string[];
 }

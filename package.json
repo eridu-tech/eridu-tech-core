@@ -7,17 +7,7 @@
     ],
     "type": "module",
     "scripts": {
-        "build": "vp run -r build",
-        "check:package": "npx vp check",
-        "check:website": "npx vp -C website run check",
-        "check": "npm run check:package && npm run check:website",
-        "docs": "vp -C packages/eridu-tech run docs",
-        "docs:markdown:typedoc": "vp -C packages/eridu-tech run docs:markdown",
-        "docs:markdown:website": "vp -C website run docs:markdown",
-        "docs:markdown": "npm run docs:markdown:typedoc && npm run docs:markdown:website",
-        "package-json-exports-check": "vp -C packages/eridu-tech run package-json-exports-check",
-        "module-exports-files-check": "vp -C packages/eridu-tech run module-exports-files-check",
-        "test": "vp -C packages/eridu-tech test",
+        "check": "vp -C packages/eridu-tech run check && vp -C website run check",
         "commit": "git-cz",
         "prepare": "vp config"
     },
@@ -27,6 +17,7 @@
         "cz-conventional-changelog": "^3.3.0",
         "cz-customizable": "^7.5.4",
         "eslint-plugin-no-relative-import-paths": "^1.7.3",
+        "typedoc": "^0.28.20",
         "vite-plus": "1.11.1"
     },
     "config": {

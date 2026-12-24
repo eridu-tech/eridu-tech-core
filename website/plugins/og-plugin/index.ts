@@ -9,6 +9,20 @@ import type { OgGenerator, PluginOptions } from "./types";
 
 const SKIP_DIRS = new Set(["_astro", "pagefind", "preview_images"]);
 
+const SPECIAL = /[.+^${}()|[\]\\]/g;
+const DOUBLE_STAR_PLACEHOLDER = "\uE000";
+
+function matchesPattern(routePath: string, pattern: string): boolean {
+    const source = pattern
+        .replace(SPECIAL, "\\$&")
+        .replace(/\*\*/g, DOUBLE_STAR_PLACEHOLDER)
+        .replace(/\*/g, "[^/]*")
+        .split(DOUBLE_STAR_PLACEHOLDER)
+        .join(".*")
+        .replace(/\?/g, "[^/]");
+    return new RegExp(`^${source}$`).test(routePath);
+}
+
 function decodeHtmlEntities(text: string): string {
     return text
         .replace(/&amp;/g, "&")
@@ -85,6 +99,7 @@ export default function ogImagesPlugin(options: PluginOptions = {}): AstroIntegr
         ogGenerator = defaultOgGenerator,
         assetsDir = "og-assets",
         outputDir = "preview_images",
+        exclude = [],
     } = options;
 
     return {
@@ -97,12 +112,14 @@ export default function ogImagesPlugin(options: PluginOptions = {}): AstroIntegr
                 if (!existsSync(outDir)) return;
 
                 const htmlFiles = await collectHtmlFiles(outDir, outDir);
-                logger.info(
-                    `Generating Open Graph images for ${String(htmlFiles.length)} pages...`,
-                );
+                const pages = htmlFiles.filter((htmlPath) => {
+                    const routePath = routePathForHtmlFile(outDir, htmlPath);
+                    return !exclude.some((pattern) => matchesPattern(routePath, pattern));
+                });
+                logger.info(`Generating Open Graph images for ${String(pages.length)} pages...`);
 
                 let generated = 0;
-                for (const htmlPath of htmlFiles) {
+                for (const htmlPath of pages) {
                     const routePath = routePathForHtmlFile(outDir, htmlPath);
                     try {
                         const metadata = await extractMetadata(htmlPath, routePath);

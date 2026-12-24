@@ -2,7 +2,6 @@ import { satteri } from "@astrojs/markdown-satteri";
 import sitemap from "@astrojs/sitemap";
 import starlight from "@astrojs/starlight";
 import { defineConfig } from "astro/config";
-import { fileURLToPath } from "node:url";
 import starlightAnnouncement from "starlight-announcement";
 import starlightBlog from "starlight-blog";
 import starlightDiff from "starlight-diff";
@@ -15,10 +14,13 @@ import starlightRecipes from "starlight-recipes";
 import starlightSeo from "starlight-seo";
 import starlightSidebarTopics from "starlight-sidebar-topics";
 import starlightTags from "starlight-tags";
+import starlightTypeDoc, { typeDocSidebarGroup } from "starlight-typedoc";
+import type {} from "typedoc-plugin-merge-modules";
 
 import ogImagesPlugin from "./plugins/og-plugin";
 import satteriCodeImport from "./plugins/satteri-code-import";
 import { componentsSidebar, docsSidebar } from "./src/sidebar";
+import viteConfig from "./vite.config";
 import packageJson from "../packages/eridu-tech/package.json" with { type: "json" };
 
 const SITE_URL = "https://www.eridu-tech.dev";
@@ -67,8 +69,10 @@ const plugins = [
             },
             {
                 label: "API docs",
-                icon: "external",
-                link: "https://eridu-tech.github.io/eridu-tech-core/modules.html",
+                id: "api",
+                icon: "code",
+                link: "/api/",
+                items: [typeDocSidebarGroup],
             },
         ],
         {
@@ -76,9 +80,32 @@ const plugins = [
             topics: {
                 docs: ["/docs", "/docs/guides", "/docs/guides/**"],
                 components: ["/docs/components", "/docs/components/**"],
+                api: ["/api", "/api/**"],
             },
         },
     ),
+    starlightTypeDoc({
+        entryPoints: ["../packages/eridu-tech/src/**/*.ts"],
+        tsconfig: "../packages/eridu-tech/tsconfig.json",
+        output: "api",
+        sidebar: {
+            label: "Modules",
+        },
+        typeDoc: {
+            plugin: ["typedoc-plugin-merge-modules"],
+            exclude: [
+                "../packages/eridu-tech/src/**/*.test.ts",
+                "../packages/eridu-tech/src/**/_module.ts",
+                "../packages/eridu-tech/src/**/_module-exports.ts",
+            ],
+            disableSources: true,
+            entryFileName: "index",
+            expandObjects: true,
+            expandParameters: true,
+            mergeModulesMergeMode: "module",
+            useCodeBlocks: true,
+        },
+    }),
     starlightBlog({
         title: "Blog",
         navigation: "header-end",
@@ -142,6 +169,7 @@ const plugins = [
             height: 630,
             alt: SITE_DESCRIPTION,
         },
+        exclude: ["/api/**"],
         audit: {
             failOn: "error",
             rules: {
@@ -173,14 +201,8 @@ const plugins = [
             "eridu-tech is an adapter-first backend foundation toolkit for TypeScript. The documentation covers Foundation, Storage, Reliability, Concurrency, Messaging, Web, Observability, and Utilities components.",
         optionalLinks: [
             {
-                label: "Agent skill package",
-                url: `${SITE_URL}/eridu-tech-skills.zip`,
-                description:
-                    "Downloadable SKILL.md package generated from the library TypeScript source.",
-            },
-            {
                 label: "API docs",
-                url: "https://eridu-tech.github.io/eridu-tech-core/modules.html",
+                url: `${SITE_URL}/api/`,
                 description: "Generated TypeDoc API reference.",
             },
         ],
@@ -219,7 +241,7 @@ export default defineConfig({
     site: SITE_URL,
     trailingSlash: "always",
     integrations: [
-        ogImagesPlugin({ assetsDir: "og-assets" }),
+        ogImagesPlugin({ assetsDir: "og-assets", exclude: ["/api/**"] }),
         starlight({
             title: PACKAGE_NAME,
             description: SITE_DESCRIPTION,
@@ -260,11 +282,5 @@ export default defineConfig({
             mdastPlugins: [satteriCodeImport()],
         }),
     },
-    vite: {
-        resolve: {
-            alias: {
-                "@": fileURLToPath(new URL("./src", import.meta.url)),
-            },
-        },
-    },
+    vite: viteConfig,
 });

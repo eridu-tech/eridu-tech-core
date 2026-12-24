@@ -141,6 +141,4 @@ vp -C packages/eridu-tech test --tagsFilter "Cache && Memory"
 vp -C packages/eridu-tech test watch
 ```
 
-`vp run test` from the repository root also delegates to `vp -C packages/eridu-tech test`.
-
 Run `vp check` from the repository root after changing tests to verify formatting, linting, and type checking.

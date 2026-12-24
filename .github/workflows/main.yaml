@@ -29,10 +29,13 @@ jobs:
               run: vp -C packages/eridu-tech run build
 
             - name: Checking
-              run: npm run check:package
+              run: vp -C packages/eridu-tech run check
 
             - name: Type checking website
-              run: npm run check:website
+              run: vp -C website run check
+
+            - name: Checking website
+              run: vp -C website check
 
     package_json_exports_check:
         name: Package json exports check
@@ -51,7 +54,7 @@ jobs:
                   cache: true
 
             - name: Checking
-              run: vp run package-json-exports-check
+              run: vp -C packages/eridu-tech run package-json-exports-check
 
     module_exports_files_check:
         name: Module exports files check
@@ -70,7 +73,7 @@ jobs:
                   cache: true
 
             - name: Checking
-              run: vp run module-exports-files-check
+              run: vp -C packages/eridu-tech run module-exports-files-check
 
     test:
         name: Testing (${{ matrix.tag }})
