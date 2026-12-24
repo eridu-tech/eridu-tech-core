@@ -5,7 +5,7 @@ import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
 
 const timeout = TimeSpan.fromMinutes(3);
 
-describe("class: RedisClusterServer", { tags: ["Redis", "TestUtilities"] }, () => {
+describe("class: RedisClusterServer", { tags: ["Redis", "Impl", "TestUtilities"] }, () => {
     const server = new RedisClusterServer();
     let cluster: Cluster;
     beforeAll(async () => {

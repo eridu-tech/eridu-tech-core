@@ -6,7 +6,7 @@ import { toServiceArgs } from "@/di/impl/adapters/eager-container-adapter/_share
 describe(
     "function: toServiceArgs",
     {
-        tags: ["Memory", "Adapters", "Di"],
+        tags: ["Memory", "Adapters", "Impl", "Di"],
     },
     () => {
         test("Should return an empty object when there are no dependency tokens", () => {

@@ -3,7 +3,7 @@ import { EagerContainerAdapter } from "@/di/impl/adapters/eager-container-adapte
 import { Container } from "@/di/impl/core/_module-exports.js";
 import { containerTestSuite } from "@/di/impl/test-utilities/_module-exports.js";
 
-describe("class: Container", { tags: ["Memory", "Core", "Di"] }, () => {
+describe("class: Container", { tags: ["Memory", "Core", "Impl", "Di"] }, () => {
     containerTestSuite({
         createContainer: () => {
             return new Container({

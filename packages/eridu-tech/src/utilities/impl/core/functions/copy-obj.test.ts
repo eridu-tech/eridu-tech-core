@@ -1,7 +1,7 @@
 import { describe, expect, test, vi } from "vite-plus/test";
 import { copyObj } from "@/utilities/impl/core/functions/copy-obj.js";
 
-describe("function: copyObj", { tags: ["Utilities"] }, () => {
+describe("function: copyObj", { tags: ["Impl", "Utilities"] }, () => {
     test("Should return false for referential equality for object literals", () => {
         const obj = { a: 1, b: "hello", c: true };
         const copiedObj = copyObj(obj);

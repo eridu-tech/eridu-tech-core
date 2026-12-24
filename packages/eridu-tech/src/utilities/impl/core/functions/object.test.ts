@@ -5,7 +5,7 @@ import {
     removeUndefinedProperties,
 } from "@/utilities/impl/core/functions/object.js";
 
-describe("file: object.ts", { tags: ["Utilities"] }, () => {
+describe("file: object.ts", { tags: ["Impl", "Utilities"] }, () => {
     describe("function: objectSize", () => {
         test("Should return 0 when object is empty", () => {
             expect(objectSize({})).toBe(0);

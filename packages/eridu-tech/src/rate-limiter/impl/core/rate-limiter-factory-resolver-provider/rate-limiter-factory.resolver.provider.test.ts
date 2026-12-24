@@ -7,7 +7,7 @@ import { rateLimiterFactoryResolverProvider } from "@/rate-limiter/impl/core/rat
 
 describe(
     "function: rateLimiterFactoryResolverProvider",
-    { tags: ["Memory", "Core", "RateLimiter"] },
+    { tags: ["Memory", "Core", "Impl", "RateLimiter"] },
     () => {
         let container: Container;
 

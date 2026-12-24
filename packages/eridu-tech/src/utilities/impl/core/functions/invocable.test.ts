@@ -9,7 +9,7 @@ import {
 } from "@/utilities/impl/core/functions/_module.js";
 import type { IInvocableObject, InvocableFn } from "@/utilities/impl/core/functions/_module.js";
 
-describe("file: invocable.ts", { tags: ["Utilities"] }, () => {
+describe("file: invocable.ts", { tags: ["Impl", "Utilities"] }, () => {
     describe("function: isInvocableObject", () => {
         test("Should return false when given InvocableFn", () => {
             const invocable: InvocableFn<[], string> = () => "";

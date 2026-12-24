@@ -8,7 +8,7 @@ import { logResolverProvider } from "@/log/impl/core/log-resolver-provider/log.r
 import { NoOpLogAdapter } from "@/log/impl/adapters/no-op-log-adapter/_module-exports.js";
 import type { IContext } from "@/execution-context/contracts/_module-exports.js";
 
-describe("function: logResolverProvider", { tags: ["Memory", "Core", "Log"] }, () => {
+describe("function: logResolverProvider", { tags: ["Memory", "Core", "Impl", "Log"] }, () => {
     let container: Container;
 
     beforeEach(() => {

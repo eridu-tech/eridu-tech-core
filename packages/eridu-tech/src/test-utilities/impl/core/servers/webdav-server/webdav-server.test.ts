@@ -7,7 +7,7 @@ import type { WebDAVClient } from "webdav";
 
 const timeout = TimeSpan.fromMinutes(3);
 
-describe("class: WebdavServer", { tags: ["WebDAV", "TestUtilities"] }, () => {
+describe("class: WebdavServer", { tags: ["WebDAV", "Impl", "TestUtilities"] }, () => {
     const server = new WebdavServer();
     let client: WebDAVClient;
     beforeAll(async () => {

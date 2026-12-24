@@ -8,7 +8,7 @@ function flushPromises(): Promise<void> {
     });
 }
 
-describe("function: defaultWaitUntil", { tags: ["Utilities"] }, () => {
+describe("function: defaultWaitUntil", { tags: ["Impl", "Utilities"] }, () => {
     afterEach(() => {
         vi.restoreAllMocks();
     });

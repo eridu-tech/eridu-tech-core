@@ -6,7 +6,7 @@ import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
 
 const timeout = TimeSpan.fromMinutes(3);
 
-describe("class: SftpServer", { tags: ["SFTP", "TestUtilities"] }, () => {
+describe("class: SftpServer", { tags: ["SFTP", "Impl", "TestUtilities"] }, () => {
     const server = new SftpServer();
     let client: SftpClient;
     beforeAll(async () => {

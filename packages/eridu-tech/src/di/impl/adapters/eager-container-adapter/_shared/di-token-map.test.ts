@@ -6,7 +6,7 @@ import { UnexpectedError } from "@/utilities/impl/core/_module-exports.js";
 describe(
     "class: DiTokenMap",
     {
-        tags: ["Memory", "Adapters", "Di"],
+        tags: ["Memory", "Adapters", "Impl", "Di"],
     },
     () => {
         describe("constructor", () => {

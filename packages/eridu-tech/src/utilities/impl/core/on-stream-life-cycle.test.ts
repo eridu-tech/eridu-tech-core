@@ -4,7 +4,7 @@ import { OnStreamLifeCycle } from "@/utilities/impl/core/on-stream-life-cycle.js
 import type { Promisable } from "@/utilities/contracts/_module-exports.js";
 import type { InvocableFn } from "@/utilities/impl/core/_module-exports.js";
 
-describe("class: OnStreamLifeCycle", { tags: ["Utilities"] }, () => {
+describe("class: OnStreamLifeCycle", { tags: ["Impl", "Utilities"] }, () => {
     test("Should yield every value of the wrapped iterable in order", async () => {
         const result: Array<number> = [];
 

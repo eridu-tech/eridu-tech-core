@@ -10,7 +10,7 @@ type Database = {
     };
 };
 
-describe("class: WithKyselyTableName", { tags: ["Postgres", "TestUtilities"] }, () => {
+describe("class: WithKyselyTableName", { tags: ["Postgres", "Impl", "TestUtilities"] }, () => {
     const pool = new Pool();
     const kysely = new Kysely<Database>({
         dialect: new PostgresDialect({ pool }),

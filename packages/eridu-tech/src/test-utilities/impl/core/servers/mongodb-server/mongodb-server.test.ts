@@ -5,7 +5,7 @@ import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
 
 const timeout = TimeSpan.fromMinutes(3);
 
-describe("class: MongodbServer", { tags: ["Mongodb", "TestUtilities"] }, () => {
+describe("class: MongodbServer", { tags: ["Mongodb", "Impl", "TestUtilities"] }, () => {
     const server = new MongodbServer();
     let client: MongoClient;
     beforeAll(async () => {

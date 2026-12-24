@@ -4,7 +4,7 @@ import {
     resolveOneOrMoreStr,
 } from "@/utilities/impl/core/functions/resolve-one-or-more.js";
 
-describe("file: resolve-one-or-more.ts", { tags: ["Utilities"] }, () => {
+describe("file: resolve-one-or-more.ts", { tags: ["Impl", "Utilities"] }, () => {
     describe("function: resolveOneOrMore", () => {
         test("Should wrap a single value in an array", () => {
             expect(resolveOneOrMore(1)).toStrictEqual([1]);

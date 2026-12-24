@@ -3,7 +3,7 @@ import { z } from "zod";
 import { isStandardSchema } from "@/utilities/impl/core/functions/is-standard-schema.js";
 import type { StandardSchemaV1 } from "@standard-schema/spec";
 
-describe("function: isStandardSchema", { tags: ["Utilities"] }, () => {
+describe("function: isStandardSchema", { tags: ["Impl", "Utilities"] }, () => {
     test("Should return true when a zod schema", () => {
         expect(isStandardSchema(z.string())).toBe(true);
     });

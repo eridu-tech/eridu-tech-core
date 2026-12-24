@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vite-plus/test";
 import { resolveIterableValue } from "@/utilities/impl/core/functions/resolve-iterable-value.js";
 
-describe("function: resolveIterableValue", { tags: ["Utilities"] }, () => {
+describe("function: resolveIterableValue", { tags: ["Impl", "Utilities"] }, () => {
     test("Should return an array as is", () => {
         const values = [1, 2, 3];
 

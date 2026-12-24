@@ -2,7 +2,7 @@ import { afterEach, describe, expect, test, vi } from "vite-plus/test";
 import { TimeSpan } from "@/time-span/impl/core/time-span.js";
 import { delay } from "@/utilities/impl/core/functions/delay.js";
 
-describe("function: delay", { tags: ["Utilities"] }, () => {
+describe("function: delay", { tags: ["Impl", "Utilities"] }, () => {
     afterEach(() => {
         vi.useRealTimers();
     });

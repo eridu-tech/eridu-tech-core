@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vite-plus/test";
 import { resolveSerializationId } from "@/utilities/impl/core/functions/resolve-serialization-id.js";
 
-describe("function: resolveSerializationId", { tags: ["Utilities"] }, () => {
+describe("function: resolveSerializationId", { tags: ["Impl", "Utilities"] }, () => {
     test("Should return the constructor name when no serialization id", () => {
         class Example {
             readonly value = 1;

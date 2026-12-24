@@ -11,7 +11,7 @@ class Identifiable implements InternalSerdeIdentifiable {
     }
 }
 
-describe("function: isInternalSerdeIdentifiable", { tags: ["Utilities"] }, () => {
+describe("function: isInternalSerdeIdentifiable", { tags: ["Impl", "Utilities"] }, () => {
     test("Should return true when an object with both methods", () => {
         const value: InternalSerdeIdentifiable = {
             internalClassTag: () => Symbol("tag"),

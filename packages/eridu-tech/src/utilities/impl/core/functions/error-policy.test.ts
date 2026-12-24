@@ -8,7 +8,7 @@ import {
 import type { ErrorPolicyBoolSetting } from "@/utilities/impl/core/functions/error-policy.js";
 import type { IInvocableObject } from "@/utilities/impl/core/functions/invocable.js";
 
-describe("file: error-policy.ts", { tags: ["Utilities"] }, () => {
+describe("file: error-policy.ts", { tags: ["Impl", "Utilities"] }, () => {
     describe("function: isErrorPolicyBoolSetting", () => {
         test("Should return false when given Class", () => {
             // oxlint-disable-next-line @typescript-eslint/no-extraneous-class

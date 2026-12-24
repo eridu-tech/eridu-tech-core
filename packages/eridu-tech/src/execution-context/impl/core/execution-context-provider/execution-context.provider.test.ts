@@ -11,7 +11,7 @@ import type { IContext } from "@/execution-context/contracts/_module-exports.js"
 
 describe(
     "function: executionContextProvider",
-    { tags: ["Memory", "Core", "ExecutionContext"] },
+    { tags: ["Memory", "Core", "Impl", "ExecutionContext"] },
     () => {
         let container: Container;
 

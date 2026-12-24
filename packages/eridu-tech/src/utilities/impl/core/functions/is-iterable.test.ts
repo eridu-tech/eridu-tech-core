@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vite-plus/test";
 import { isIterable } from "@/utilities/impl/core/functions/is-iterable.js";
 
-describe("function: isIterable", { tags: ["Utilities"] }, () => {
+describe("function: isIterable", { tags: ["Impl", "Utilities"] }, () => {
     test("Should return true when Iterable", () => {
         const iterable: Iterable<unknown> = {
             *[Symbol.iterator](): Iterator<unknown> {
