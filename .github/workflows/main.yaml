@@ -29,10 +29,10 @@ jobs:
               run: vp -C packages/eridu-tech run build
 
             - name: Checking
-              run: vp check
+              run: npm run check:package
 
             - name: Type checking website
-              run: vp -C website run check
+              run: npm run check:website
 
     package_json_exports_check:
         name: Package json exports check
