@@ -12,7 +12,7 @@ import type { EventListenerFn } from "@/event-bus/contracts/_module-exports.js";
 
 describe(
     "function: withEventBusLogging",
-    { tags: ["Memory", "Plugins", "Implementations", "EventBus"] },
+    { tags: ["Memory", "Plugins", "Impl", "EventBus"] },
     () => {
         beforeEach(() => {
             vi.restoreAllMocks();

@@ -10,7 +10,7 @@ import { callInvocable } from "@/utilities/impl/core/_module-exports.js";
 
 describe(
     "function: resolveLinearBackoffSettings",
-    { tags: ["Memory", "Implementations", "BackoffPolicies"] },
+    { tags: ["Memory", "Impl", "BackoffPolicies"] },
     () => {
         test("Should use default values when no settings are provided", () => {
             const resolved = resolveLinearBackoffSettings({});

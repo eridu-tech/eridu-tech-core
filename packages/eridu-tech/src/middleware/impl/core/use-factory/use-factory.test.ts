@@ -8,7 +8,7 @@ import type {
     NextFn,
 } from "@/middleware/contracts/_module-exports.js";
 
-describe("function: useFactory", { tags: ["Memory", "Implementations", "Middleware"] }, () => {
+describe("function: useFactory", { tags: ["Memory", "Impl", "Middleware"] }, () => {
     test("Should call middleware before next function", () => {
         const order: Array<string> = [];
         const use = useFactory();

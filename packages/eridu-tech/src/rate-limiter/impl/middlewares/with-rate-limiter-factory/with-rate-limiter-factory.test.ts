@@ -11,7 +11,7 @@ import type { RateLimiterFactoryCreateSettings } from "@/rate-limiter/contracts/
 
 describe(
     "function: withRateLimiterFactory",
-    { tags: ["Memory", "Middlewares", "Implementations", "RateLimiter"] },
+    { tags: ["Memory", "Middlewares", "Impl", "RateLimiter"] },
     () => {
         const rateLimiterFactoryResolver = new RateLimiterFactoryResolver<"memory">({
             adapters: { memory: new NoOpRateLimiterAdapter() },

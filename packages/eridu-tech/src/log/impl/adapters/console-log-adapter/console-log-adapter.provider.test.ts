@@ -8,36 +8,32 @@ import {
     consoleLogAdapterProvider,
 } from "@/log/impl/adapters/console-log-adapter/_module-exports.js";
 
-describe(
-    "function: consoleLogAdapterProvider",
-    { tags: ["Memory", "Implementations", "Log"] },
-    () => {
-        let container: Container;
+describe("function: consoleLogAdapterProvider", { tags: ["Memory", "Impl", "Log"] }, () => {
+    let container: Container;
 
-        beforeEach(() => {
-            container = new Container({
-                adapter: new EagerContainerAdapter(),
-            });
+    beforeEach(() => {
+        container = new Container({
+            adapter: new EagerContainerAdapter(),
+        });
+    });
+
+    test("Should register and resolve a console log adapter", async () => {
+        const { consoleLogAdapter } = container.registerProvider(consoleLogAdapterProvider());
+
+        await container.init();
+
+        const adapter = container.resolveOrFail(consoleLogAdapter);
+        const infoSpy = vi.spyOn(console, "info").mockImplementation(() => undefined);
+        adapter.log({
+            level: LOG_LEVEL.INFO,
+            loggedAt: Date.now(),
+            messages: ["hello"],
         });
 
-        test("Should register and resolve a console log adapter", async () => {
-            const { consoleLogAdapter } = container.registerProvider(consoleLogAdapterProvider());
+        expect(adapter).toBeInstanceOf(ConsoleLogAdapter);
+        expect(infoSpy).toHaveBeenCalledTimes(1);
 
-            await container.init();
-
-            const adapter = container.resolveOrFail(consoleLogAdapter);
-            const infoSpy = vi.spyOn(console, "info").mockImplementation(() => undefined);
-            adapter.log({
-                level: LOG_LEVEL.INFO,
-                loggedAt: Date.now(),
-                messages: ["hello"],
-            });
-
-            expect(adapter).toBeInstanceOf(ConsoleLogAdapter);
-            expect(infoSpy).toHaveBeenCalledTimes(1);
-
-            infoSpy.mockRestore();
-            await container.deInit();
-        });
-    },
-);
+        infoSpy.mockRestore();
+        await container.deInit();
+    });
+});

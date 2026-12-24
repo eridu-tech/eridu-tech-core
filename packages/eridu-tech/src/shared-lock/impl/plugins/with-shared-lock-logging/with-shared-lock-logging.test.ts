@@ -12,7 +12,7 @@ import type { SharedLockAcquireSettings } from "@/shared-lock/contracts/_module-
 
 describe(
     "function: withSharedLockLogging",
-    { tags: ["Memory", "Plugins", "Implementations", "SharedLock"] },
+    { tags: ["Memory", "Plugins", "Impl", "SharedLock"] },
     () => {
         const currentDate = new Date();
 

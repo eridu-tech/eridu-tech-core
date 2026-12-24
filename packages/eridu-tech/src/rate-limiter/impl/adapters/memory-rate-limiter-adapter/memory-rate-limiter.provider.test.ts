@@ -7,30 +7,26 @@ import {
     memoryRateLimiterProvider,
 } from "@/rate-limiter/impl/adapters/memory-rate-limiter-adapter/_module-exports.js";
 
-describe(
-    "function: memoryRateLimiterProvider",
-    { tags: ["Memory", "Implementations", "RateLimiter"] },
-    () => {
-        let container: Container;
+describe("function: memoryRateLimiterProvider", { tags: ["Memory", "Impl", "RateLimiter"] }, () => {
+    let container: Container;
 
-        beforeEach(() => {
-            container = new Container({
-                adapter: new EagerContainerAdapter(),
-            });
+    beforeEach(() => {
+        container = new Container({
+            adapter: new EagerContainerAdapter(),
         });
+    });
 
-        test("Should register and resolve a memory rate limiter adapter", async () => {
-            const { memoryRateLimiter } = container.registerProvider(memoryRateLimiterProvider());
+    test("Should register and resolve a memory rate limiter adapter", async () => {
+        const { memoryRateLimiter } = container.registerProvider(memoryRateLimiterProvider());
 
-            await container.init();
+        await container.init();
 
-            const adapter = container.resolveOrFail(memoryRateLimiter);
-            const state = await adapter.updateState("key", 1);
+        const adapter = container.resolveOrFail(memoryRateLimiter);
+        const state = await adapter.updateState("key", 1);
 
-            expect(adapter).toBeInstanceOf(MemoryRateLimiterAdapter);
-            expect(state.success).toBe(true);
+        expect(adapter).toBeInstanceOf(MemoryRateLimiterAdapter);
+        expect(state.success).toBe(true);
 
-            await container.deInit();
-        });
-    },
-);
+        await container.deInit();
+    });
+});

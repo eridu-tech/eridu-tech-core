@@ -13,7 +13,7 @@ import type { CircuitBreakerFactoryCreateSettings } from "@/circuit-breaker/cont
 
 describe(
     "function: withCircuitBreakerFactory",
-    { tags: ["Memory", "Middlewares", "Implementations", "CircuitBreaker"] },
+    { tags: ["Memory", "Middlewares", "Impl", "CircuitBreaker"] },
     () => {
         const circuitBreakerFactoryResolver = new CircuitBreakerFactoryResolver<"memory">({
             adapters: { memory: new NoOpCircuitBreakerAdapter() },

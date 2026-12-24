@@ -19,7 +19,7 @@ import type { InvocableFn } from "@/utilities/impl/core/_module-exports.js";
 
 describe(
     "function: withFileStorageKeyValidator",
-    { tags: ["Memory", "Plugins", "Implementations", "FileStorage"] },
+    { tags: ["Memory", "Plugins", "Impl", "FileStorage"] },
     () => {
         const adapter = new NoOpFileStorageAdapter();
         const withPlugin = withPluginFactory(enhanceFactory(useFactory()));

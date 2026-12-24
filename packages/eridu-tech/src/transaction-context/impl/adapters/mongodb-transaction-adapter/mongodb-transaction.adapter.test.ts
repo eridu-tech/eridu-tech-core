@@ -12,7 +12,7 @@ import type { Db, TransactionOptions } from "mongodb";
 const timeout = TimeSpan.fromMinutes(2);
 describe(
     "class: MongodbTransactionAdapter",
-    { tags: ["Mongodb", "Adapters", "Implementations", "TransactionContext"] },
+    { tags: ["Mongodb", "Adapters", "Impl", "TransactionContext"] },
     () => {
         let client: MongoClient;
         const mongodbServer = new MongodbServer();

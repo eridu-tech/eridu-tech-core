@@ -15,7 +15,7 @@ const timeout = TimeSpan.fromMinutes(2);
 
 describe(
     "function: mongodbCircuitBreakerProvider",
-    { tags: ["Mongodb", "Implementations", "CircuitBreaker"] },
+    { tags: ["Mongodb", "Impl", "CircuitBreaker"] },
     () => {
         const server = new MongodbServer();
         let client: MongoClient;

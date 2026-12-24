@@ -10,7 +10,7 @@ import { ContextTokenMap } from "@/execution-context/impl/core/execution-context
 describe(
     "class: ContextTokenMap",
     {
-        tags: ["Memory", "Derivables", "Implementations", "ExecutionContext"],
+        tags: ["Memory", "Core", "Impl", "ExecutionContext"],
     },
     () => {
         describe("constructor", () => {

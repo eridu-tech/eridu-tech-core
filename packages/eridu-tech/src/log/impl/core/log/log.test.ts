@@ -13,7 +13,7 @@ import type { LogMetadata } from "@/log/contracts/_module-exports.js";
 
 const SPAN_TIME_BUFFER_IN_MS = 100;
 
-describe("class: Log", { tags: ["Derivables", "Implementations", "Log"] }, () => {
+describe("class: Log", { tags: ["Core", "Impl", "Log"] }, () => {
     afterEach(() => {
         vi.restoreAllMocks();
     });

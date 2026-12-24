@@ -10,7 +10,7 @@ import type { InvocableFn } from "@/utilities/impl/core/_module-exports.js";
 describe(
     "class: ExecutionContext",
     {
-        tags: ["Memory", "Derivables", "Implementations", "ExecutionContext"],
+        tags: ["Memory", "Core", "Impl", "ExecutionContext"],
     },
     () => {
         let context: ExecutionContext;

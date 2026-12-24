@@ -10,7 +10,7 @@ const FUTURE_AT = (): Date => new Date(Date.now() + 300_000);
 
 describe(
     "class: MemorySemaphoreAdapter",
-    { tags: ["Memory", "Adapters", "Implementations", "Semaphore"] },
+    { tags: ["Memory", "Adapters", "Impl", "Semaphore"] },
     () => {
         semaphoreAdapterTestSuite({
             createAdapter: () => new MemorySemaphoreAdapter(new Map()),

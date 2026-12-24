@@ -21,7 +21,7 @@ import type { ITransactionContext } from "@/transaction-context/contracts/_modul
 
 describe(
     "sqlite class: KyselyCacheAdapter",
-    { tags: ["Memory", "Adapters", "Implementations", "Cache"] },
+    { tags: ["Memory", "Adapters", "Impl", "Cache"] },
     () => {
         let client: Database;
         let database: Kysely<KyselyCacheTables>;

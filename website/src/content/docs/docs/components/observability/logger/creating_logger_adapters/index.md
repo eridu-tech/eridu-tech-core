@@ -1,6 +1,6 @@
 ---
 title: "Creating Log adapters"
-description: "In order to create an adapter you need to implement the ILogTransport contract. It declares a single log method that receives one fully built LogData re..."
+description: "In order to create an adapter you need to implement the ILogAdapter contract. It declares a single log method that receives one fully built LogData re..."
 sidebar:
     label: "Creating adapters"
     order: 4
@@ -13,13 +13,13 @@ seo:
         - "Logger"
         - "Creating adapters"
         - "Transports"
-        - "ILogTransport"
+        - "ILogAdapter"
         - "LogData"
 ---
 
-## Implementing your custom ILogTransport
+## Implementing your custom ILogAdapter
 
-In order to create an adapter you need to implement the [`ILogTransport`](https://eridu-tech.github.io/eridu-tech-core/types/Logger.ILogTransport.html) contract. It declares a single `log` method that receives one fully built [`LogData`](https://eridu-tech.github.io/eridu-tech-core/types/Logger.LogData.html) record, so your implementation only has to format and output it.
+In order to create an adapter you need to implement the [`ILogAdapter`](https://eridu-tech.github.io/eridu-tech-core/types/Logger.ILogAdapter.html) contract. It declares a single `log` method that receives one fully built [`LogData`](https://eridu-tech.github.io/eridu-tech-core/types/Logger.LogData.html) record, so your implementation only has to format and output it.
 
 Each entry carries:
 

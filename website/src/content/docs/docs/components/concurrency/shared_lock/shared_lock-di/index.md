@@ -31,13 +31,13 @@ Set up the memory and Redis shared-lock adapters, create the container, then reg
 
 #### 1. Set up the memory shared-lock adapter
 
-```ts file=./samples/memory-shared-lock.adapter.ts
+```ts file=./samples/memory-shared-lock-adapter.ts
 
 ```
 
 #### 2. Set up the Redis shared-lock adapter
 
-```ts file=./samples/redis-shared-lock.adapter.ts
+```ts file=./samples/redis-shared-lock-adapter.ts
 
 ```
 

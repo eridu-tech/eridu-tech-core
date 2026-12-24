@@ -9,7 +9,7 @@ const timeout = TimeSpan.fromMinutes(2);
 describe(
     "class: SftpFactory",
     {
-        tags: ["SFTP", "Implementations"],
+        tags: ["SFTP", "Impl"],
         concurrent: false,
         timeout: TimeSpan.fromSeconds(10).toMilliseconds(),
     },

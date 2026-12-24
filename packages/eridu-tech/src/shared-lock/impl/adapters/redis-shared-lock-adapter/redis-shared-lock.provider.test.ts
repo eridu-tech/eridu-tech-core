@@ -8,38 +8,34 @@ import {
     redisSharedLockProvider,
 } from "@/shared-lock/impl/adapters/redis-shared-lock-adapter/_module-exports.js";
 
-describe(
-    "function: redisSharedLockProvider",
-    { tags: ["Memory", "Implementations", "SharedLock"] },
-    () => {
-        let container: Container;
+describe("function: redisSharedLockProvider", { tags: ["Memory", "Impl", "SharedLock"] }, () => {
+    let container: Container;
 
-        beforeEach(() => {
-            container = new Container({
-                adapter: new EagerContainerAdapter(),
-            });
+    beforeEach(() => {
+        container = new Container({
+            adapter: new EagerContainerAdapter(),
         });
+    });
 
-        test("Should register and resolve a Redis shared lock adapter", async () => {
-            const client = new Redis({ lazyConnect: true });
-            const databaseToken = container.registerValue({
-                label: "redis",
-                value: client,
-            });
-            const { redisSharedLock } = container.registerProvider(
-                redisSharedLockProvider({
-                    database: databaseToken,
-                }),
-            );
-
-            await container.init();
-
-            const adapter = container.resolveOrFail(redisSharedLock);
-
-            expect(adapter).toBeInstanceOf(RedisSharedLockAdapter);
-
-            await container.deInit();
-            client.disconnect();
+    test("Should register and resolve a Redis shared lock adapter", async () => {
+        const client = new Redis({ lazyConnect: true });
+        const databaseToken = container.registerValue({
+            label: "redis",
+            value: client,
         });
-    },
-);
+        const { redisSharedLock } = container.registerProvider(
+            redisSharedLockProvider({
+                database: databaseToken,
+            }),
+        );
+
+        await container.init();
+
+        const adapter = container.resolveOrFail(redisSharedLock);
+
+        expect(adapter).toBeInstanceOf(RedisSharedLockAdapter);
+
+        await container.deInit();
+        client.disconnect();
+    });
+});

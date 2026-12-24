@@ -6,7 +6,7 @@ import { describe, expect, test } from "vite-plus/test";
 
 import { getOffsetSize } from "@/lazy-file/impl/core/get-offset-size.js";
 
-describe("function: getOffsetSize", { tags: ["Memory", "Implementations", "LazyFile"] }, () => {
+describe("function: getOffsetSize", { tags: ["Memory", "Impl", "LazyFile"] }, () => {
     describe("when start is omitted or positive", () => {
         test("Should return the whole size when start and end are omitted", () => {
             expect(getOffsetSize(10, 0, undefined)).toBe(10);

@@ -9,7 +9,7 @@ import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
 
 const timeout = TimeSpan.fromMinutes(2);
 
-describe("function: mongodbDbProvider", { tags: ["Mongodb", "Implementations"] }, () => {
+describe("function: mongodbDbProvider", { tags: ["Mongodb", "Impl"] }, () => {
     const server = new MongodbServer();
     let container: Container;
 

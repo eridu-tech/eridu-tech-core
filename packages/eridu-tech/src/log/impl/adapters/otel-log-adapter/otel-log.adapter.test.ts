@@ -16,7 +16,7 @@ import type { LogSpans } from "@/log/contracts/_module-exports.js";
 
 const LOGGED_AT = 1_700_000_000_000;
 
-describe("class: OtelLogAdapter", { tags: ["Implementations", "Log"] }, () => {
+describe("class: OtelLogAdapter", { tags: ["Impl", "Log"] }, () => {
     let exporter: InMemoryLogRecordExporter;
     let log: Logger;
     let adapter: OtelLogAdapter;

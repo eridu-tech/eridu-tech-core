@@ -10,7 +10,7 @@ import type { ITimeSpan } from "@/time-span/contracts/_module-exports.js";
 import type { InvocableFn } from "@/utilities/impl/core/_module-exports.js";
 import type { OnRetryAttemptData, OnRetryDelayData } from "@/resilience/impl/core/retry/retry.js";
 
-describe("function: retry", { tags: ["Memory", "Implementations", "Resilience"] }, () => {
+describe("function: retry", { tags: ["Memory", "Impl", "Resilience"] }, () => {
     describe("setting: maxAttempts", () => {
         test("Should throw TypeError when maxAttempts is less than 1", () => {
             expect(() => retry({ maxAttempts: 0 })).toThrow(TypeError);

@@ -7,7 +7,7 @@ import {
     noOpLockProvider,
 } from "@/lock/impl/adapters/no-op-lock-adapter/_module-exports.js";
 
-describe("function: noOpLockProvider", { tags: ["Memory", "Implementations", "Lock"] }, () => {
+describe("function: noOpLockProvider", { tags: ["Memory", "Impl", "Lock"] }, () => {
     let container: Container;
 
     beforeEach(() => {

@@ -9,7 +9,7 @@ import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
 
 const LOGGED_AT = 1_700_000_000_000;
 
-describe("class: MemoryLogAdapter", { tags: ["Memory", "Implementations", "Log"] }, () => {
+describe("class: MemoryLogAdapter", { tags: ["Memory", "Impl", "Log"] }, () => {
     beforeEach(() => {
         vi.useFakeTimers({
             now: LOGGED_AT,

@@ -10,7 +10,7 @@ import {
     UnregisteredAdapterError,
 } from "@/utilities/impl/core/_module-exports.js";
 
-describe("class: LogResolver", { tags: ["Derivables", "Implementations", "Log"] }, () => {
+describe("class: LogResolver", { tags: ["Core", "Impl", "Log"] }, () => {
     type Adapters = "adapter1" | "adapter2" | "adapter3";
     const adapter1 = new NoOpLogAdapter();
     const adapter2 = new NoOpLogAdapter();

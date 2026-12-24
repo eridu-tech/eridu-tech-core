@@ -22,7 +22,7 @@ import type { ITransactionData } from "@/transaction-context/impl/core/_module-e
 const timeout = TimeSpan.fromMinutes(2);
 describe(
     "sliding-window-limiter class: MongodbRateLimiterAdapter",
-    { tags: ["Mongodb", "Adapters", "Implementations", "RateLimiter"] },
+    { tags: ["Mongodb", "Adapters", "Impl", "RateLimiter"] },
     () => {
         let client: MongoClient;
         const mongodbServer = new MongodbServer();

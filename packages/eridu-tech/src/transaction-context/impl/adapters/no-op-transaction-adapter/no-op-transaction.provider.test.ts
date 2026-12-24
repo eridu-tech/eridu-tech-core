@@ -9,7 +9,7 @@ import {
 
 describe(
     "function: noOpTransactionProvider",
-    { tags: ["Memory", "Implementations", "TransactionContext"] },
+    { tags: ["Memory", "Impl", "TransactionContext"] },
     () => {
         let container: Container;
 

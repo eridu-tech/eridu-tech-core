@@ -13,7 +13,7 @@ import type { IContext } from "@/execution-context/contracts/_module-exports.js"
 
 describe(
     "function: executionContextProvider",
-    { tags: ["Memory", "Derivables", "ExecutionContext"] },
+    { tags: ["Memory", "Core", "ExecutionContext"] },
     () => {
         let container: Container;
 

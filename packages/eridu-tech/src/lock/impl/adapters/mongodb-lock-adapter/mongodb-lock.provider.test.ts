@@ -12,7 +12,7 @@ import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
 
 const timeout = TimeSpan.fromMinutes(2);
 
-describe("function: mongodbLockProvider", { tags: ["Mongodb", "Implementations", "Lock"] }, () => {
+describe("function: mongodbLockProvider", { tags: ["Mongodb", "Impl", "Lock"] }, () => {
     const server = new MongodbServer();
     let client: MongoClient;
     let container: Container;

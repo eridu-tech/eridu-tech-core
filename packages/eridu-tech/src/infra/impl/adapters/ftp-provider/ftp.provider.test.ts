@@ -10,7 +10,7 @@ import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
 
 const timeout = TimeSpan.fromMinutes(2);
 
-describe("function: ftpProvider", { tags: ["FTP", "Implementations"] }, () => {
+describe("function: ftpProvider", { tags: ["FTP", "Impl"] }, () => {
     const server = new FtpServer();
     let container: Container;
 

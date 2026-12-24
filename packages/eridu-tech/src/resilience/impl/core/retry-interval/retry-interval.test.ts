@@ -8,7 +8,7 @@ import type { NextFn } from "@/middleware/contracts/_module-exports.js";
 import type { OnRetryAttemptData, OnRetryDelayData } from "@/resilience/impl/core/retry/retry.js";
 import type { InvocableFn } from "@/utilities/impl/core/_module-exports.js";
 
-describe("function: retryInterval", { tags: ["Memory", "Implementations", "Resilience"] }, () => {
+describe("function: retryInterval", { tags: ["Memory", "Impl", "Resilience"] }, () => {
     describe("setting: time and interval", () => {
         test("Should retry within the time window until success", async () => {
             const nextFn: NextFn<Array<unknown>, Promise<unknown>> = vi

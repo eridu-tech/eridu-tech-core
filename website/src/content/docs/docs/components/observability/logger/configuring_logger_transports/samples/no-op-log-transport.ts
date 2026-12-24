@@ -1,3 +1,3 @@
-import { NoOpLogTransport } from "eridu-tech/log/no-op-log-transport";
+import { NoOpLogAdapter } from "eridu-tech/log/no-op-log-adapter";
 
-export const noOpLogTransport = new NoOpLogTransport();
+export const noOpLogAdapter = new NoOpLogAdapter();

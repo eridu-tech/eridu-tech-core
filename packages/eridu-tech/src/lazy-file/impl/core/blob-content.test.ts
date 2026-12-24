@@ -14,7 +14,7 @@ import {
 
 import type { LazyFileContent } from "@/lazy-file/impl/core/types.js";
 
-describe("class: BlobContent", { tags: ["Memory", "Implementations", "LazyFile"] }, () => {
+describe("class: BlobContent", { tags: ["Memory", "Impl", "LazyFile"] }, () => {
     describe("property: size", () => {
         test("Should return the content byte length", () => {
             const content = new BlobContent(

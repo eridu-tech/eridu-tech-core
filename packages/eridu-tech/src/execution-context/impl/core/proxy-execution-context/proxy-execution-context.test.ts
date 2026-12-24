@@ -16,7 +16,7 @@ import type { IExecutionContext } from "@/execution-context/contracts/_module-ex
 describe(
     "class: ProxyExecutionContext",
     {
-        tags: ["Memory", "Derivables", "Implementations", "ExecutionContext"],
+        tags: ["Memory", "Core", "Impl", "ExecutionContext"],
     },
     () => {
         let container: Container;

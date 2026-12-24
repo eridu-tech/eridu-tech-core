@@ -25,7 +25,7 @@ import type { IHttpFile } from "@/http-router/contracts/_module-exports.js";
 
 describe(
     "function: withTempFileStorage",
-    { tags: ["Memory", "Middlewares", "Implementations", "HttpRouter"] },
+    { tags: ["Memory", "Middlewares", "Impl", "HttpRouter"] },
     () => {
         let map: Map<string, MemoryFile>;
         let router: HttpRouter;

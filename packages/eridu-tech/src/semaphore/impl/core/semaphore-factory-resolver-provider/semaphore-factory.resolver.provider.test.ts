@@ -8,7 +8,7 @@ import { semaphoreFactoryResolverProvider } from "@/semaphore/impl/core/semaphor
 
 describe(
     "function: semaphoreFactoryResolverProvider",
-    { tags: ["Memory", "Derivables", "Semaphore"] },
+    { tags: ["Memory", "Core", "Semaphore"] },
     () => {
         let container: Container;
 

@@ -12,7 +12,7 @@ import type { IContext } from "@/execution-context/contracts/_module-exports.js"
 
 describe(
     "function: transactionContextResolverProvider",
-    { tags: ["Memory", "Derivables", "TransactionContext"] },
+    { tags: ["Memory", "Core", "TransactionContext"] },
     () => {
         let container: Container;
 

@@ -7,7 +7,7 @@ import {
     UnregisteredAdapterError,
 } from "@/utilities/impl/core/_module-exports.js";
 
-describe("class: LockFactoryResolver", { tags: ["Derivables", "Implementations", "Lock"] }, () => {
+describe("class: LockFactoryResolver", { tags: ["Core", "Impl", "Lock"] }, () => {
     type Adapters = "adapter1" | "adapter2" | "adapter3";
     const adapter1 = new NoOpLockAdapter();
     const adapter2 = new NoOpLockAdapter();

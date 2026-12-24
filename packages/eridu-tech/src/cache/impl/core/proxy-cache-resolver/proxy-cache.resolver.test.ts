@@ -10,7 +10,7 @@ import type { Mock } from "vite-plus/test";
 
 import type { ICacheResolver, ICache, ICacheAdapter } from "@/cache/contracts/_module-exports.js";
 
-describe("class: ProxyCacheResolver", { tags: ["Derivables", "Implementations", "Cache"] }, () => {
+describe("class: ProxyCacheResolver", { tags: ["Core", "Impl", "Cache"] }, () => {
     type Adapters = "adapter1" | "adapter2";
     let cache: ICacheResolver<Adapters> & ICache;
     let container: Container;

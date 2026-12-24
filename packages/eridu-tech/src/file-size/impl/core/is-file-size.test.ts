@@ -8,7 +8,7 @@ import { TO_BYTES } from "@/file-size/contracts/_module-exports.js";
 import { FileSize } from "@/file-size/impl/core/file-size.js";
 import { isFileSize } from "@/file-size/impl/core/is-file-size.js";
 
-describe("function: isFileSize", { tags: ["Memory", "Implementations", "FileSize"] }, () => {
+describe("function: isFileSize", { tags: ["Memory", "Impl", "FileSize"] }, () => {
     test("Should return true for a FileSize instance", () => {
         expect(isFileSize(FileSize.fromBytes(1_000))).toBe(true);
     });

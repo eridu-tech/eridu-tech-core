@@ -19,7 +19,7 @@ import type {
 
 describe(
     "class: ProxySharedLockFactoryResolver",
-    { tags: ["Memory", "Derivables", "Implementations", "SharedLock"] },
+    { tags: ["Memory", "Core", "Impl", "SharedLock"] },
     () => {
         type Adapters = "adapter1" | "adapter2";
         let sharedLockFactory: ISharedLockFactoryResolver<Adapters> & ISharedLockFactory;

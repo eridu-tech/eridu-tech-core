@@ -1,6 +1,6 @@
 import { logs } from "@opentelemetry/api";
-import { OtelLogTransport } from "eridu-tech/log/otel-log-transport";
+import { OtelLogAdapter } from "eridu-tech/log/otel-log-adapter";
 
-export const otelLogTransport = new OtelLogTransport({
+export const otelLogAdapter = new OtelLogAdapter({
     log: logs.getLogger("my-service"),
 });

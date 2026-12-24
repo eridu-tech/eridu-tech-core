@@ -25,7 +25,7 @@ import type { ITransactionData } from "@/transaction-context/impl/core/_module-e
 const timeout = TimeSpan.fromMinutes(2);
 describe(
     "count-breaker class: MongodbCircuitBreakerAdapter",
-    { tags: ["Mongodb", "Adapters", "Implementations", "CircuitBreaker"] },
+    { tags: ["Mongodb", "Adapters", "Impl", "CircuitBreaker"] },
     () => {
         let client: MongoClient;
         const mongodbServer = new MongodbServer();

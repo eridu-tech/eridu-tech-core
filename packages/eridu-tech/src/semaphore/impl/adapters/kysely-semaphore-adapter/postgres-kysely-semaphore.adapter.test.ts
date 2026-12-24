@@ -42,7 +42,7 @@ function toSlots(slots: Array<KyselySemaphoreSlotEntry> | string): Array<KyselyS
 const timeout = TimeSpan.fromMinutes(2);
 describe(
     "postgres class: KyselySemaphoreAdapter",
-    { tags: ["Postgres", "Adapters", "Implementations", "Semaphore"] },
+    { tags: ["Postgres", "Adapters", "Impl", "Semaphore"] },
     () => {
         let container: StartedPostgreSqlContainer;
         let client: Pool;

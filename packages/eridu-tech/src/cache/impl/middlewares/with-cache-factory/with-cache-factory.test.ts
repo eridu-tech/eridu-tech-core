@@ -6,56 +6,52 @@ import { withCacheFactory } from "@/cache/impl/middlewares/with-cache-factory/wi
 import { use } from "@/middleware/impl/core/_module-exports.js";
 import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
 
-describe(
-    "function: withCacheFactory",
-    { tags: ["Memory", "Middlewares", "Implementations", "Cache"] },
-    () => {
-        const cacheResolver = new CacheResolver<"memory">({
-            adapters: { memory: new NoOpCacheAdapter() },
-            defaultAdapter: "memory",
-        });
-        cacheResolver.init();
+describe("function: withCacheFactory", { tags: ["Memory", "Middlewares", "Impl", "Cache"] }, () => {
+    const cacheResolver = new CacheResolver<"memory">({
+        adapters: { memory: new NoOpCacheAdapter() },
+        defaultAdapter: "memory",
+    });
+    cacheResolver.init();
 
-        beforeEach(() => {
-            vi.restoreAllMocks();
-            vi.clearAllMocks();
-        });
+    beforeEach(() => {
+        vi.restoreAllMocks();
+        vi.clearAllMocks();
+    });
 
-        test("Should call getOrPut with the key, loader and ttl", async () => {
-            const spy = vi.spyOn(Cache.prototype, "getOrPut");
+    test("Should call getOrPut with the key, loader and ttl", async () => {
+        const spy = vi.spyOn(Cache.prototype, "getOrPut");
 
-            const withCache = withCacheFactory(cacheResolver);
+        const withCache = withCacheFactory(cacheResolver);
 
-            async function fn(_value: string): Promise<void> {}
-            const key = "key";
-            const ttl = TimeSpan.fromSeconds(20);
-            await use(
-                fn,
-                withCache({
-                    ttl,
-                    key: ([value]) => value,
-                }),
-            )(key);
+        async function fn(_value: string): Promise<void> {}
+        const key = "key";
+        const ttl = TimeSpan.fromSeconds(20);
+        await use(
+            fn,
+            withCache({
+                ttl,
+                key: ([value]) => value,
+            }),
+        )(key);
 
-            expect(spy).toHaveBeenCalledExactlyOnceWith(key, expect.any(Function), { ttl });
-        });
+        expect(spy).toHaveBeenCalledExactlyOnceWith(key, expect.any(Function), { ttl });
+    });
 
-        test("Should cache using the selected adapter", async () => {
-            const useSpy = vi.spyOn(cacheResolver, "use");
-            const getOrPutSpy = vi.spyOn(Cache.prototype, "getOrPut");
+    test("Should cache using the selected adapter", async () => {
+        const useSpy = vi.spyOn(cacheResolver, "use");
+        const getOrPutSpy = vi.spyOn(Cache.prototype, "getOrPut");
 
-            const withCache = withCacheFactory(cacheResolver);
+        const withCache = withCacheFactory(cacheResolver);
 
-            async function fn(_value: string): Promise<void> {}
-            await use(
-                fn,
-                withCache.use("memory")({
-                    key: ([value]) => value,
-                }),
-            )("key");
+        async function fn(_value: string): Promise<void> {}
+        await use(
+            fn,
+            withCache.use("memory")({
+                key: ([value]) => value,
+            }),
+        )("key");
 
-            expect(useSpy).toHaveBeenCalledExactlyOnceWith("memory");
-            expect(getOrPutSpy).toHaveBeenCalledOnce();
-        });
-    },
-);
+        expect(useSpy).toHaveBeenCalledExactlyOnceWith("memory");
+        expect(getOrPutSpy).toHaveBeenCalledOnce();
+    });
+});

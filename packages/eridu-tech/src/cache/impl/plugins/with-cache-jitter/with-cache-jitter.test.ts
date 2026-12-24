@@ -15,103 +15,99 @@ class NoOpCacheAdapterWithGetOrAdd extends NoOpCacheAdapter<string> {
     }
 }
 
-describe(
-    "function: withCacheJitter",
-    { tags: ["Memory", "Plugins", "Implementations", "Cache"] },
-    () => {
-        const adapter = new NoOpCacheAdapter<string>();
-        const adapterWithGetOrAdd = new NoOpCacheAdapterWithGetOrAdd();
-        const withPlugin = withPluginFactory(enhanceFactory(useFactory()));
+describe("function: withCacheJitter", { tags: ["Memory", "Plugins", "Impl", "Cache"] }, () => {
+    const adapter = new NoOpCacheAdapter<string>();
+    const adapterWithGetOrAdd = new NoOpCacheAdapterWithGetOrAdd();
+    const withPlugin = withPluginFactory(enhanceFactory(useFactory()));
 
-        beforeEach(() => {
-            vi.restoreAllMocks();
-            vi.clearAllMocks();
+    beforeEach(() => {
+        vi.restoreAllMocks();
+        vi.clearAllMocks();
+    });
+
+    describe("method: put", () => {
+        test("Should apply jitter to TTL", async () => {
+            const spy = vi.spyOn(adapter, "put");
+            const mathRandom = vi.fn<() => number>().mockReturnValue(0.3);
+
+            const enhanced = withPlugin(
+                adapter,
+                withCacheJitter({
+                    defaultJitter: 0.5,
+                    internalMathRandom: mathRandom,
+                }),
+            );
+
+            const ttl = TimeSpan.fromMinutes(1).toEndDate();
+            const expectedMs = (1 - 0.5 * 0.3) * ttl.getTime();
+
+            await enhanced.put("myKey", "value", ttl);
+
+            expect(spy).toHaveBeenCalledExactlyOnceWith<Parameters<ICacheAdapter["put"]>>(
+                "myKey",
+                "value",
+                new Date(expectedMs),
+            );
         });
+        test("Should not apply jitter when TTL is null", async () => {
+            const spy = vi.spyOn(adapter, "put");
+            const mathRandom = vi.fn<() => number>().mockReturnValue(0.5);
 
-        describe("method: put", () => {
-            test("Should apply jitter to TTL", async () => {
-                const spy = vi.spyOn(adapter, "put");
-                const mathRandom = vi.fn<() => number>().mockReturnValue(0.3);
+            const enhanced = withPlugin(
+                adapter,
+                withCacheJitter({ internalMathRandom: mathRandom }),
+            );
 
-                const enhanced = withPlugin(
-                    adapter,
-                    withCacheJitter({
-                        defaultJitter: 0.5,
-                        internalMathRandom: mathRandom,
-                    }),
-                );
+            await enhanced.put("myKey", "value", null);
 
-                const ttl = TimeSpan.fromMinutes(1).toEndDate();
-                const expectedMs = (1 - 0.5 * 0.3) * ttl.getTime();
-
-                await enhanced.put("myKey", "value", ttl);
-
-                expect(spy).toHaveBeenCalledExactlyOnceWith<Parameters<ICacheAdapter["put"]>>(
-                    "myKey",
-                    "value",
-                    new Date(expectedMs),
-                );
-            });
-            test("Should not apply jitter when TTL is null", async () => {
-                const spy = vi.spyOn(adapter, "put");
-                const mathRandom = vi.fn<() => number>().mockReturnValue(0.5);
-
-                const enhanced = withPlugin(
-                    adapter,
-                    withCacheJitter({ internalMathRandom: mathRandom }),
-                );
-
-                await enhanced.put("myKey", "value", null);
-
-                expect(spy).toHaveBeenCalledWith<Parameters<ICacheAdapter["put"]>>(
-                    "myKey",
-                    "value",
-                    null,
-                );
-                expect(mathRandom).not.toHaveBeenCalled();
-            });
+            expect(spy).toHaveBeenCalledWith<Parameters<ICacheAdapter["put"]>>(
+                "myKey",
+                "value",
+                null,
+            );
+            expect(mathRandom).not.toHaveBeenCalled();
         });
+    });
 
-        describe("method: getOrPut", () => {
-            test("Should apply jitter to TTL", async () => {
-                const spy = vi.spyOn(adapterWithGetOrAdd, "getOrPut");
-                const mathRandom = vi.fn<() => number>().mockReturnValue(0.3);
+    describe("method: getOrPut", () => {
+        test("Should apply jitter to TTL", async () => {
+            const spy = vi.spyOn(adapterWithGetOrAdd, "getOrPut");
+            const mathRandom = vi.fn<() => number>().mockReturnValue(0.3);
 
-                const enhanced = withPlugin(
-                    adapterWithGetOrAdd,
-                    withCacheJitter({
-                        defaultJitter: 0.5,
-                        internalMathRandom: mathRandom,
-                    }),
-                );
+            const enhanced = withPlugin(
+                adapterWithGetOrAdd,
+                withCacheJitter({
+                    defaultJitter: 0.5,
+                    internalMathRandom: mathRandom,
+                }),
+            );
 
-                const ttl = TimeSpan.fromMinutes(1).toEndDate();
-                const expectedMs = (1 - 0.5 * 0.3) * ttl.getTime();
+            const ttl = TimeSpan.fromMinutes(1).toEndDate();
+            const expectedMs = (1 - 0.5 * 0.3) * ttl.getTime();
 
-                await enhanced.getOrPut("myKey", "value", ttl);
+            await enhanced.getOrPut("myKey", "value", ttl);
 
-                expect(spy).toHaveBeenCalledExactlyOnceWith<
-                    Parameters<Required<ICacheAdapter>["getOrPut"]>
-                >("myKey", "value", new Date(expectedMs));
-            });
-            test("Should not apply jitter when TTL is null", async () => {
-                const spy = vi.spyOn(adapterWithGetOrAdd, "getOrPut");
-                const mathRandom = vi.fn<() => number>().mockReturnValue(0.5);
-
-                const enhanced = withPlugin(
-                    adapterWithGetOrAdd,
-                    withCacheJitter({ internalMathRandom: mathRandom }),
-                );
-
-                await enhanced.getOrPut("myKey", "value", null);
-
-                expect(spy).toHaveBeenCalledWith<Parameters<Required<ICacheAdapter>["getOrPut"]>>(
-                    "myKey",
-                    "value",
-                    null,
-                );
-                expect(mathRandom).not.toHaveBeenCalled();
-            });
+            expect(spy).toHaveBeenCalledExactlyOnceWith<
+                Parameters<Required<ICacheAdapter>["getOrPut"]>
+            >("myKey", "value", new Date(expectedMs));
         });
-    },
-);
+        test("Should not apply jitter when TTL is null", async () => {
+            const spy = vi.spyOn(adapterWithGetOrAdd, "getOrPut");
+            const mathRandom = vi.fn<() => number>().mockReturnValue(0.5);
+
+            const enhanced = withPlugin(
+                adapterWithGetOrAdd,
+                withCacheJitter({ internalMathRandom: mathRandom }),
+            );
+
+            await enhanced.getOrPut("myKey", "value", null);
+
+            expect(spy).toHaveBeenCalledWith<Parameters<Required<ICacheAdapter>["getOrPut"]>>(
+                "myKey",
+                "value",
+                null,
+            );
+            expect(mathRandom).not.toHaveBeenCalled();
+        });
+    });
+});

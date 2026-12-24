@@ -8,7 +8,9 @@
     "type": "module",
     "scripts": {
         "build": "vp run -r build",
-        "check": "vp check",
+        "check:package": "npx vp check",
+        "check:website": "npx vp -C website run check",
+        "check": "npm run check:package && npm run check:website",
         "docs": "vp -C packages/eridu-tech run docs",
         "docs:markdown:typedoc": "vp -C packages/eridu-tech run docs:markdown",
         "docs:markdown:website": "vp -C website run docs:markdown",

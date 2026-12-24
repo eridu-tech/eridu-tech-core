@@ -6,7 +6,7 @@ import { ValidationError } from "@/utilities/impl/core/_module-exports.js";
 
 describe(
     "function: validationErrorToHttpError",
-    { tags: ["Memory", "Derivables", "Implementations", "HttpRouter"] },
+    { tags: ["Memory", "Core", "Impl", "HttpRouter"] },
     () => {
         test("Should return a 400 HttpError", () => {
             const error = validationErrorToHttpError(

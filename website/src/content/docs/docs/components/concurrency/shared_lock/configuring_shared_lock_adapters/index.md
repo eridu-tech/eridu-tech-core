@@ -32,7 +32,7 @@ seo:
 
 To use the `MemorySharedLockAdapter` you only need to create instance of it:
 
-```ts file=./samples/memory-shared-lock.adapter.ts
+```ts file=./samples/memory-shared-lock-adapter.ts
 
 ```
 
@@ -86,7 +86,7 @@ Connect to MongoDB:
 
 Create the adapter:
 
-```ts file=./samples/mongodb-shared-lock.adapter.ts
+```ts file=./samples/mongodb-shared-lock-adapter.ts
 
 ```
 
@@ -132,7 +132,7 @@ Connect to Redis:
 
 Create the adapter:
 
-```ts file=./samples/redis-shared-lock.adapter.ts
+```ts file=./samples/redis-shared-lock-adapter.ts
 
 ```
 
@@ -207,7 +207,7 @@ To remove the shared-lock table and all stored shared-lock data, use `deInit` me
 
 The `NoOpSharedLockAdapter` is a no-operation implementation, it performs no actions when called:
 
-```ts file=./samples/no-op-shared-lock.adapter.ts
+```ts file=./samples/no-op-shared-lock-adapter.ts
 
 ```
 

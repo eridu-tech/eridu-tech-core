@@ -26,7 +26,7 @@ import type { ITransactionContext } from "@/transaction-context/contracts/_modul
 
 describe(
     "sqlite consecutive-breaker class: KyselyCircuitBreakerAdapter",
-    { tags: ["Memory", "Adapters", "Implementations", "CircuitBreaker"] },
+    { tags: ["Memory", "Adapters", "Impl", "CircuitBreaker"] },
     () => {
         let client: Database;
         let database: Kysely<KyselyCircuitBreakerTables>;

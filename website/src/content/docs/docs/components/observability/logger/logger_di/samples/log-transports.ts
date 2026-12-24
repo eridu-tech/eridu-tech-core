@@ -1,5 +1,5 @@
-import { ConsoleLogTransport } from "eridu-tech/log/console-log-transport";
-import { NoOpLogTransport } from "eridu-tech/log/no-op-log-transport";
+import { ConsoleLogAdapter } from "eridu-tech/log/console-log-adapter";
+import { NoOpLogAdapter } from "eridu-tech/log/no-op-log-adapter";
 
-export const consoleLogTransport = new ConsoleLogTransport();
-export const noOpLogTransport = new NoOpLogTransport();
+export const consoleLogAdapter = new ConsoleLogAdapter();
+export const noOpLogAdapter = new NoOpLogAdapter();

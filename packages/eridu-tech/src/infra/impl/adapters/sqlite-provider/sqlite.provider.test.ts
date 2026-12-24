@@ -4,7 +4,7 @@ import { EagerContainerAdapter } from "@/di/impl/adapters/eager-container-adapte
 import { Container } from "@/di/impl/core/_module-exports.js";
 import { sqliteProvider } from "@/infra/impl/adapters/sqlite-provider/_module-exports.js";
 
-describe("function: sqliteProvider", { tags: ["Memory", "Implementations"] }, () => {
+describe("function: sqliteProvider", { tags: ["Memory", "Impl"] }, () => {
     let container: Container;
 
     beforeEach(() => {

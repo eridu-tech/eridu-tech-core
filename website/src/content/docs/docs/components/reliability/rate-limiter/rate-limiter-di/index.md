@@ -31,13 +31,13 @@ Set up the memory and Redis rate-limiter adapters, create the container, then re
 
 #### 1. Set up the memory rate-limiter adapter
 
-```ts file=./samples/memory-rate-limiter.adapter.ts
+```ts file=./samples/memory-rate-limiter-adapter.ts
 
 ```
 
 #### 2. Set up the Redis rate-limiter adapter
 
-```ts file=./samples/redis-rate-limiter.adapter.ts
+```ts file=./samples/redis-rate-limiter-adapter.ts
 
 ```
 

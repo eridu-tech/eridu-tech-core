@@ -31,13 +31,13 @@ Set up the memory and Redis circuit-breaker adapters, create the container, then
 
 #### 1. Set up the memory circuit-breaker adapter
 
-```ts file=./samples/memory-circuit-breaker.adapter.ts
+```ts file=./samples/memory-circuit-breaker-adapter.ts
 
 ```
 
 #### 2. Set up the Redis circuit-breaker adapter
 
-```ts file=./samples/redis-circuit-breaker.adapter.ts
+```ts file=./samples/redis-circuit-breaker-adapter.ts
 
 ```
 

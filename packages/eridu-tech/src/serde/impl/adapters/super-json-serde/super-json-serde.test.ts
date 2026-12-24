@@ -30,7 +30,7 @@ const moneyTransformer: ISerdeTransformer<Money, SerializedMoney> = {
     },
 };
 
-describe("class: SuperJsonSerde", { tags: ["Memory", "Implementations", "Serde"] }, () => {
+describe("class: SuperJsonSerde", { tags: ["Memory", "Impl", "Serde"] }, () => {
     describe("method: serialize", () => {
         test("Should serialize plain objects to a string", () => {
             const serde = new SuperJsonSerde();

@@ -14,7 +14,7 @@ type ConsoleMethod = "debug" | "info" | "warn" | "error" | "trace";
 
 type ConsoleSpy = MockInstance<(...data: Array<unknown>) => void>;
 
-describe("class: ConsoleLogAdapter", { tags: ["Implementations", "Log"] }, () => {
+describe("class: ConsoleLogAdapter", { tags: ["Impl", "Log"] }, () => {
     let consoleSpy: Record<ConsoleMethod, ConsoleSpy>;
 
     beforeEach(() => {

@@ -9,7 +9,7 @@ import { createStream, resolveStream } from "@/test-utilities/impl/core/function
 
 const TOTAL_BYTE_LENGTH = 10;
 
-describe("class: ToSlicedStream", { tags: ["Memory", "Implementations", "LazyFile"] }, () => {
+describe("class: ToSlicedStream", { tags: ["Memory", "Impl", "LazyFile"] }, () => {
     describe("when start and end are within the content", () => {
         test("Should return the whole content when end is omitted", async () => {
             const stream = new ToSlicedStream(

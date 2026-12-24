@@ -22,7 +22,7 @@ type Database = {
 
 describe(
     "class: MultiTransactionHooks",
-    { tags: ["Memory", "Derivables", "Implementations", "TransactionContext"] },
+    { tags: ["Memory", "Core", "Impl", "TransactionContext"] },
     () => {
         let database1: SqliteDatabase;
         let database2: SqliteDatabase;

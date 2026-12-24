@@ -10,7 +10,7 @@ import {
     ValidationError,
 } from "@/utilities/impl/core/_module-exports.js";
 
-describe("class: EventBusResolver", { tags: ["Derivables", "Implementations", "EventBus"] }, () => {
+describe("class: EventBusResolver", { tags: ["Core", "Impl", "EventBus"] }, () => {
     type Adapters = "adapter1" | "adapter2" | "adapter3";
     const event1Token = eventToken<{ value: string }>("event1");
     const adapter1 = new NoOpEventBusAdapter();

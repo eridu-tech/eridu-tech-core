@@ -10,7 +10,7 @@ import { withSemaphoreLogging } from "@/semaphore/impl/plugins/with-semaphore-lo
 
 describe(
     "function: withSemaphoreLogging",
-    { tags: ["Memory", "Plugins", "Implementations", "Semaphore"] },
+    { tags: ["Memory", "Plugins", "Impl", "Semaphore"] },
     () => {
         const currentDate = new Date();
 

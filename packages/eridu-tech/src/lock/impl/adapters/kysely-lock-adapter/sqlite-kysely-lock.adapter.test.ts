@@ -20,7 +20,7 @@ import type { ITransactionContext } from "@/transaction-context/contracts/_modul
 
 describe(
     "sqlite class: KyselyLockAdapter",
-    { tags: ["Memory", "Adapters", "Implementations", "Lock"] },
+    { tags: ["Memory", "Adapters", "Impl", "Lock"] },
     () => {
         let client: Database;
         let database: Kysely<KyselyLockTables>;

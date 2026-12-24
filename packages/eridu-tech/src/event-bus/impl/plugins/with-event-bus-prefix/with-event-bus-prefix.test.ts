@@ -14,7 +14,7 @@ import type {
 
 describe(
     "function: withEventBusPrefix",
-    { tags: ["Memory", "Plugins", "Implementations", "EventBus"] },
+    { tags: ["Memory", "Plugins", "Impl", "EventBus"] },
     () => {
         const adapter = new NoOpEventBusAdapter();
         const prefix = "test-prefix:";

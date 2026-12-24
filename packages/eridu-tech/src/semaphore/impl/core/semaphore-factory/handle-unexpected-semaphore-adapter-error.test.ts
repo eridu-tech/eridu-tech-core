@@ -15,7 +15,7 @@ import { handleUnexpectedSemaphoreAdapterError } from "@/semaphore/impl/core/sem
 
 describe(
     "function: handleUnexpectedSemaphoreAdapterError",
-    { tags: ["Derivables", "Implementations", "Semaphore"] },
+    { tags: ["Core", "Impl", "Semaphore"] },
     () => {
         const adapter = new NoOpSemaphoreAdapter();
         const withPlugin = withPluginFactory(enhanceFactory(useFactory()));

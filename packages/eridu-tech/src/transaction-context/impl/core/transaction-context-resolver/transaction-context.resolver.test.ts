@@ -24,7 +24,7 @@ type Database = {
 
 describe(
     "class: TransactionContextResolver",
-    { tags: ["Memory", "Derivables", "Implementations", "TransactionContext"] },
+    { tags: ["Memory", "Core", "Impl", "TransactionContext"] },
     () => {
         type Adapters = "adapter1" | "adapter2" | "adapter3";
 

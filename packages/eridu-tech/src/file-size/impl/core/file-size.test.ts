@@ -3,7 +3,7 @@ import { describe, expect, test } from "vite-plus/test";
 import { TO_BYTES } from "@/file-size/contracts/_module-exports.js";
 import { FileSize } from "@/file-size/impl/core/_module-exports.js";
 
-describe("class: FileSize", { tags: ["Memory", "Implementations", "FileSize"] }, () => {
+describe("class: FileSize", { tags: ["Memory", "Impl", "FileSize"] }, () => {
     describe("static method: fromBytes", () => {
         test("Should create a file size from bytes", () => {
             expect(FileSize.fromBytes(1_500).toBytes()).toBe(1_500);

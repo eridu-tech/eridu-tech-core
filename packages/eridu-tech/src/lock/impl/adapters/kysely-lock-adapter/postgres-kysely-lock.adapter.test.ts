@@ -32,7 +32,7 @@ import type { ITransactionContext } from "@/transaction-context/contracts/_modul
 const timeout = TimeSpan.fromMinutes(2);
 describe(
     "postgres class: KyselyLockAdapter",
-    { tags: ["Postgres", "Adapters", "Implementations", "Lock"] },
+    { tags: ["Postgres", "Adapters", "Impl", "Lock"] },
     () => {
         let container: StartedPostgreSqlContainer;
         let client: Pool;

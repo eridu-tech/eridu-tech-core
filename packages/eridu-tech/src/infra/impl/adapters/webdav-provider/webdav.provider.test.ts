@@ -8,7 +8,7 @@ import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
 
 const timeout = TimeSpan.fromMinutes(2);
 
-describe("function: webdavProvider", { tags: ["WebDAV", "Implementations"] }, () => {
+describe("function: webdavProvider", { tags: ["WebDAV", "Impl"] }, () => {
     const server = new WebdavServer();
     let container: Container;
 

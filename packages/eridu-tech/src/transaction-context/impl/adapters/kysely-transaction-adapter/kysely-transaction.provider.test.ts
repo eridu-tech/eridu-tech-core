@@ -11,7 +11,7 @@ import {
 
 describe(
     "function: kyselyTransactionProvider",
-    { tags: ["Memory", "Implementations", "TransactionContext"] },
+    { tags: ["Memory", "Impl", "TransactionContext"] },
     () => {
         let container: Container;
 

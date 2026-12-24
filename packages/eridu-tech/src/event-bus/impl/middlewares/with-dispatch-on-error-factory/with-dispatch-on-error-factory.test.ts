@@ -10,7 +10,7 @@ import type { WithDispatchOnErrorPayloadSettings } from "@/event-bus/impl/middle
 
 describe(
     "function: withDispatchOnErrorFactory",
-    { tags: ["Memory", "Middlewares", "Implementations", "EventBus"] },
+    { tags: ["Memory", "Middlewares", "Impl", "EventBus"] },
     () => {
         const adapter = new NoOpEventBusAdapter();
         const eventDispatcher = new EventBus({

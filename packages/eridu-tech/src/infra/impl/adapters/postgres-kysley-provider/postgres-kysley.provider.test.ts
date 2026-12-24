@@ -12,7 +12,7 @@ import type { StartedPostgreSqlContainer } from "@testcontainers/postgresql";
 
 const timeout = TimeSpan.fromMinutes(2);
 
-describe("function: postgresKysleyProvider", { tags: ["Postgres", "Implementations"] }, () => {
+describe("function: postgresKysleyProvider", { tags: ["Postgres", "Impl"] }, () => {
     let startedContainer: StartedPostgreSqlContainer;
     let container: Container;
 

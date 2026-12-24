@@ -8,38 +8,34 @@ import {
     redisSemaphoreProvider,
 } from "@/semaphore/impl/adapters/redis-semaphore-adapter/_module-exports.js";
 
-describe(
-    "function: redisSemaphoreProvider",
-    { tags: ["Memory", "Implementations", "Semaphore"] },
-    () => {
-        let container: Container;
+describe("function: redisSemaphoreProvider", { tags: ["Memory", "Impl", "Semaphore"] }, () => {
+    let container: Container;
 
-        beforeEach(() => {
-            container = new Container({
-                adapter: new EagerContainerAdapter(),
-            });
+    beforeEach(() => {
+        container = new Container({
+            adapter: new EagerContainerAdapter(),
         });
+    });
 
-        test("Should register and resolve a Redis semaphore adapter", async () => {
-            const client = new Redis({ lazyConnect: true });
-            const databaseToken = container.registerValue({
-                label: "redis",
-                value: client,
-            });
-            const { redisSemaphore } = container.registerProvider(
-                redisSemaphoreProvider({
-                    database: databaseToken,
-                }),
-            );
-
-            await container.init();
-
-            const adapter = container.resolveOrFail(redisSemaphore);
-
-            expect(adapter).toBeInstanceOf(RedisSemaphoreAdapter);
-
-            await container.deInit();
-            client.disconnect();
+    test("Should register and resolve a Redis semaphore adapter", async () => {
+        const client = new Redis({ lazyConnect: true });
+        const databaseToken = container.registerValue({
+            label: "redis",
+            value: client,
         });
-    },
-);
+        const { redisSemaphore } = container.registerProvider(
+            redisSemaphoreProvider({
+                database: databaseToken,
+            }),
+        );
+
+        await container.init();
+
+        const adapter = container.resolveOrFail(redisSemaphore);
+
+        expect(adapter).toBeInstanceOf(RedisSemaphoreAdapter);
+
+        await container.deInit();
+        client.disconnect();
+    });
+});

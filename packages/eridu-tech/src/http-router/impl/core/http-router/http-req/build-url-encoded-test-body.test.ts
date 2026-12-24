@@ -4,7 +4,7 @@ import { buildUrlEncodedTestBody } from "@/http-router/impl/core/http-router/htt
 
 describe(
     "function: buildUrlEncodedTestBody",
-    { tags: ["Memory", "Derivables", "Implementations", "HttpRouter"] },
+    { tags: ["Memory", "Core", "Impl", "HttpRouter"] },
     () => {
         test("Should set the URL-encoded content type", () => {
             const headers = new Headers();

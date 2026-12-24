@@ -10,7 +10,7 @@ import { withRateLimiterLogging } from "@/rate-limiter/impl/plugins/with-rate-li
 
 describe(
     "function: withRateLimiterLogging",
-    { tags: ["Memory", "Plugins", "Implementations", "RateLimiter"] },
+    { tags: ["Memory", "Plugins", "Impl", "RateLimiter"] },
     () => {
         beforeEach(() => {
             vi.restoreAllMocks();

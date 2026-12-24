@@ -17,7 +17,7 @@ import type {
 
 describe(
     "function: withFileStoragePrefix",
-    { tags: ["Memory", "Plugins", "Implementations", "FileStorage"] },
+    { tags: ["Memory", "Plugins", "Impl", "FileStorage"] },
     () => {
         const adapter = new NoOpFileStorageAdapter();
         const prefix = "test-prefix:";

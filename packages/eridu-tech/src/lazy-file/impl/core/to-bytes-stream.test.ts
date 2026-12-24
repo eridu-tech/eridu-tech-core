@@ -7,7 +7,7 @@ import { describe, expect, test } from "vite-plus/test";
 import { ToBytesStream } from "@/lazy-file/impl/core/to-bytes-stream.js";
 import { collectAsync } from "@/test-utilities/impl/core/functions/_module.js";
 
-describe("class: ToBytesStream", { tags: ["Memory", "Derivables", "LazyFile"] }, () => {
+describe("class: ToBytesStream", { tags: ["Memory", "Core", "LazyFile"] }, () => {
     test("Should yield no chunks when content is empty", async () => {
         const stream = new ToBytesStream([]);
 

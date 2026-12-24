@@ -5,7 +5,7 @@ import { countBreakerTestSuite } from "@/circuit-breaker/impl/test-utilities/_mo
 
 describe(
     "count-breaker class: MemoryCircuitBreakerAdapter",
-    { tags: ["Memory", "Adapters", "Implementations", "CircuitBreaker"] },
+    { tags: ["Memory", "Adapters", "Impl", "CircuitBreaker"] },
     () => {
         countBreakerTestSuite({
             createAdapter: () =>

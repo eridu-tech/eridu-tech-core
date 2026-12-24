@@ -6,7 +6,7 @@ import { Container } from "@/di/impl/core/_module-exports.js";
 import { sqliteKysleyProvider } from "@/infra/impl/adapters/sqlite-kysley-provider/_module-exports.js";
 import { sqliteProvider } from "@/infra/impl/adapters/sqlite-provider/_module-exports.js";
 
-describe("function: sqliteKysleyProvider", { tags: ["Memory", "Implementations"] }, () => {
+describe("function: sqliteKysleyProvider", { tags: ["Memory", "Impl"] }, () => {
     let container: Container;
 
     beforeEach(() => {

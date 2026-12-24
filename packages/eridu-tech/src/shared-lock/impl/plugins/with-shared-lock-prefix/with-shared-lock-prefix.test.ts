@@ -10,7 +10,7 @@ import type { ISharedLockAdapter } from "@/shared-lock/contracts/_module-exports
 
 describe(
     "function: withSharedLockPrefix",
-    { tags: ["Memory", "Plugins", "Implementations", "SharedLock"] },
+    { tags: ["Memory", "Plugins", "Impl", "SharedLock"] },
     () => {
         const adapter = new NoOpSharedLockAdapter();
         const prefix = "test-prefix:";

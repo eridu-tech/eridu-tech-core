@@ -4,7 +4,7 @@ import { use } from "@/middleware/impl/core/_module-exports.js";
 import { withOnErrorSync } from "@/middleware/impl/core/hooks/with-on-error-hook-sync/with-on-error-hook-sync.js";
 import type { InvocableFn } from "@/utilities/impl/core/_module-exports.js";
 
-describe("function: withOnErrorSync", { tags: ["Memory", "Implementations", "Middleware"] }, () => {
+describe("function: withOnErrorSync", { tags: ["Memory", "Impl", "Middleware"] }, () => {
     test("Should pass the original arguments and the error to the hook", () => {
         const error = new Error("fail");
         const hook = vi.fn<InvocableFn<[args: [], error: unknown], void>>();

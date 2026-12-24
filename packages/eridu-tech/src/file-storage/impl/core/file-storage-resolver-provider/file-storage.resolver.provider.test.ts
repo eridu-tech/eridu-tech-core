@@ -8,7 +8,7 @@ import { fileStorageResolverProvider } from "@/file-storage/impl/core/file-stora
 
 describe(
     "function: fileStorageResolverProvider",
-    { tags: ["Memory", "Derivables", "FileStorage"] },
+    { tags: ["Memory", "Core", "FileStorage"] },
     () => {
         let container: Container;
 

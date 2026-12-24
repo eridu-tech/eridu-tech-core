@@ -7,7 +7,7 @@ import {
 import { EagerContainerAdapter } from "@/di/impl/adapters/eager-container-adapter/_module-exports.js";
 import { Container } from "@/di/impl/core/_module-exports.js";
 
-describe("function: noOpCacheProvider", { tags: ["Memory", "Implementations", "Cache"] }, () => {
+describe("function: noOpCacheProvider", { tags: ["Memory", "Impl", "Cache"] }, () => {
     let container: Container;
 
     beforeEach(() => {

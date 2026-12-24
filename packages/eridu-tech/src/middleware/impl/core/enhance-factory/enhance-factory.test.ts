@@ -5,7 +5,7 @@ import { useFactory } from "@/middleware/impl/core/use-factory/_module.js";
 
 import type { MiddlewareFn, NextFn, Use } from "@/middleware/contracts/_module-exports.js";
 
-describe("function: enhanceFactory", { tags: ["Memory", "Implementations", "Middleware"] }, () => {
+describe("function: enhanceFactory", { tags: ["Memory", "Impl", "Middleware"] }, () => {
     afterEach(() => {
         vi.restoreAllMocks();
         vi.clearAllMocks();

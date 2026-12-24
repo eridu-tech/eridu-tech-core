@@ -10,7 +10,7 @@ import { Container } from "@/di/impl/core/_module-exports.js";
 
 describe(
     "function: noOpCircuitBreakerProvider",
-    { tags: ["Memory", "Implementations", "CircuitBreaker"] },
+    { tags: ["Memory", "Impl", "CircuitBreaker"] },
     () => {
         let container: Container;
 

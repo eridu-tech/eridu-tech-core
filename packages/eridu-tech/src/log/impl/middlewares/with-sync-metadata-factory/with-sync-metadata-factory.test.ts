@@ -11,7 +11,7 @@ import type { Mock } from "vite-plus/test";
 
 describe(
     "function: withSyncMetadataFactory",
-    { tags: ["Memory", "Middlewares", "Implementations", "Log"] },
+    { tags: ["Memory", "Middlewares", "Impl", "Log"] },
     () => {
         const adapter = new NoOpLogAdapter();
         const log = new Log({

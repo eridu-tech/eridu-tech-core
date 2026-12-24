@@ -37,7 +37,7 @@ import type { ITransactionData } from "@/transaction-context/impl/core/_module-e
 const timeout = TimeSpan.fromMinutes(2);
 describe(
     "postgres class: KyselySharedLockAdapter",
-    { tags: ["Postgres", "Adapters", "Implementations", "SharedLock"] },
+    { tags: ["Postgres", "Adapters", "Impl", "SharedLock"] },
     () => {
         let container: StartedPostgreSqlContainer;
         let client: Pool;

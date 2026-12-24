@@ -19,69 +19,65 @@ import type { ITransactionHooks } from "@/transaction-context/contracts/_module-
 
 const timeout = TimeSpan.fromMinutes(2);
 
-describe(
-    "function: postgresEventBusProvider",
-    { tags: ["Postgres", "Implementations", "EventBus"] },
-    () => {
-        let startedContainer: StartedPostgreSqlContainer;
-        let client: Client;
-        let container: Container;
+describe("function: postgresEventBusProvider", { tags: ["Postgres", "Impl", "EventBus"] }, () => {
+    let startedContainer: StartedPostgreSqlContainer;
+    let client: Client;
+    let container: Container;
 
-        beforeAll(async () => {
-            startedContainer = await new PostgreSqlContainer("postgres:17.5").start();
-            client = new Client({
-                host: startedContainer.getHost(),
-                port: startedContainer.getPort(),
-                database: startedContainer.getDatabase(),
-                user: startedContainer.getUsername(),
-                password: startedContainer.getPassword(),
-            });
-            await client.connect();
-        }, timeout.toMilliseconds());
-
-        afterAll(async () => {
-            await client.end();
-            await startedContainer.stop();
-        }, timeout.toMilliseconds());
-
-        beforeEach(() => {
-            container = new Container({
-                adapter: new EagerContainerAdapter(),
-            });
+    beforeAll(async () => {
+        startedContainer = await new PostgreSqlContainer("postgres:17.5").start();
+        client = new Client({
+            host: startedContainer.getHost(),
+            port: startedContainer.getPort(),
+            database: startedContainer.getDatabase(),
+            user: startedContainer.getUsername(),
+            password: startedContainer.getPassword(),
         });
+        await client.connect();
+    }, timeout.toMilliseconds());
 
-        test(
-            "Should register and resolve a PostgreSQL event bus adapter",
-            async () => {
-                const clientToken = container.registerValue({
-                    label: "postgres",
-                    value: client,
-                });
-                const serdeToken = container.registerValue({
-                    label: "serde",
-                    value: new SuperJsonSerde(),
-                });
-                const executionContextToken = diToken<IExecutionContext>("executionContext");
-                const transactionContextToken = diToken<ITransactionHooks>("transactionContext");
-                const { postgresEventBus } = container.registerProvider(
-                    postgresEventBusProvider({
-                        client: clientToken,
-                        serde: serdeToken,
-                        executionContext: executionContextToken,
-                        transactionContext: transactionContextToken,
-                    }),
-                );
+    afterAll(async () => {
+        await client.end();
+        await startedContainer.stop();
+    }, timeout.toMilliseconds());
 
-                await container.init();
+    beforeEach(() => {
+        container = new Container({
+            adapter: new EagerContainerAdapter(),
+        });
+    });
 
-                const adapter = container.resolveOrFail(postgresEventBus);
-                await adapter.dispatch("event", { value: 1 });
+    test(
+        "Should register and resolve a PostgreSQL event bus adapter",
+        async () => {
+            const clientToken = container.registerValue({
+                label: "postgres",
+                value: client,
+            });
+            const serdeToken = container.registerValue({
+                label: "serde",
+                value: new SuperJsonSerde(),
+            });
+            const executionContextToken = diToken<IExecutionContext>("executionContext");
+            const transactionContextToken = diToken<ITransactionHooks>("transactionContext");
+            const { postgresEventBus } = container.registerProvider(
+                postgresEventBusProvider({
+                    client: clientToken,
+                    serde: serdeToken,
+                    executionContext: executionContextToken,
+                    transactionContext: transactionContextToken,
+                }),
+            );
 
-                expect(adapter).toBeInstanceOf(PostgresEventBusAdapter);
+            await container.init();
 
-                await container.deInit();
-            },
-            timeout.toMilliseconds(),
-        );
-    },
-);
+            const adapter = container.resolveOrFail(postgresEventBus);
+            await adapter.dispatch("event", { value: 1 });
+
+            expect(adapter).toBeInstanceOf(PostgresEventBusAdapter);
+
+            await container.deInit();
+        },
+        timeout.toMilliseconds(),
+    );
+});

@@ -11,7 +11,7 @@ import {
 
 import type { KyselyLockTables } from "@/lock/impl/adapters/kysely-lock-adapter/_module-exports.js";
 
-describe("function: kyselyLockProvider", { tags: ["Memory", "Implementations", "Lock"] }, () => {
+describe("function: kyselyLockProvider", { tags: ["Memory", "Impl", "Lock"] }, () => {
     let container: Container;
 
     beforeEach(() => {

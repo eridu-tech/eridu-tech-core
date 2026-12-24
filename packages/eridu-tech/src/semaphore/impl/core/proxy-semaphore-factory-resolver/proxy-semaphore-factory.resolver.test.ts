@@ -19,7 +19,7 @@ import type { IFlexibleSerde } from "@/serde/contracts/_module-exports.js";
 
 describe(
     "class: ProxySemaphoreFactoryResolver",
-    { tags: ["Memory", "Derivables", "Implementations", "Semaphore"] },
+    { tags: ["Memory", "Core", "Impl", "Semaphore"] },
     () => {
         type Adapters = "adapter1" | "adapter2";
         let semaphoreFactory: ISemaphoreFactoryResolver<Adapters> & ISemaphoreFactory;

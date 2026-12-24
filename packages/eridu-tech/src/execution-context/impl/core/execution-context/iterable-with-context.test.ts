@@ -13,7 +13,7 @@ import type { IContext } from "@/execution-context/contracts/_module-exports.js"
 describe(
     "class: IterableWithContext",
     {
-        tags: ["Memory", "Derivables", "Implementations", "ExecutionContext"],
+        tags: ["Memory", "Core", "Impl", "ExecutionContext"],
     },
     () => {
         test("Should yield all values of the source iterable", () => {

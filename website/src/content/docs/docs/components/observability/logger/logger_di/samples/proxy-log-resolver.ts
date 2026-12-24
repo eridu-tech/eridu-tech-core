@@ -1,31 +1,31 @@
 import { ProxyLogResolver, logResolverProvider } from "eridu-tech/log";
 import { container, executionContext } from "./container.js";
-import { consoleLogTransport, noOpLogTransport } from "./log-transports.js";
+import { consoleLogAdapter, noOpLogAdapter } from "./log-transports.js";
 
-type Transports = "console" | "no-op";
+type Adapters = "console" | "no-op";
 
 const console = container.registerValue({
-    label: "consoleLogTransport",
-    value: consoleLogTransport,
+    label: "consoleLogAdapter",
+    value: consoleLogAdapter,
 });
 
 const noOp = container.registerValue({
-    label: "noOpLogTransport",
-    value: noOpLogTransport,
+    label: "noOpLogAdapter",
+    value: noOpLogAdapter,
 });
 
 export const { logResolver: logResolverToken } = container.registerProvider(
-    logResolverProvider<Transports>({
-        transports: {
+    logResolverProvider<Adapters>({
+        adapters: {
             console,
             "no-op": noOp,
         },
-        defaultTransport: "console",
+        defaultAdapter: "console",
         executionContext,
     }),
 );
 
-export const log = new ProxyLogResolver<Transports>({
+export const log = new ProxyLogResolver<Adapters>({
     get: () => {
         return container.resolveOrFail(logResolverToken);
     },

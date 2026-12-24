@@ -18,7 +18,7 @@ const transactionClient: Client = { value: "transaction" };
 
 describe(
     "function: withCatchTransactionAdapterErrors",
-    { tags: ["Derivables", "Implementations", "TransactionContext"] },
+    { tags: ["Core", "Impl", "TransactionContext"] },
     () => {
         let adapter: NoOpTransactionAdapter<Client>;
 

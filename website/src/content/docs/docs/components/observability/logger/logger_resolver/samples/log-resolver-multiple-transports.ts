@@ -1,19 +1,19 @@
 import { LogResolver } from "eridu-tech/log";
-import { ConsoleLogTransport } from "eridu-tech/log/console-log-transport";
-import { MemoryLogTransport } from "eridu-tech/log/memory-log-transport";
+import { ConsoleLogAdapter } from "eridu-tech/log/console-log-adapter";
+import { MemoryLogAdapter } from "eridu-tech/log/memory-log-adapter";
 import { ExecutionContext } from "eridu-tech/execution-context";
 import { AlsExecutionContextAdapter } from "eridu-tech/execution-context/als-execution-context-adapter";
 
-const memoryTransport = new MemoryLogTransport();
+const memoryAdapter = new MemoryLogAdapter();
 const executionContext = new ExecutionContext({ adapter: new AlsExecutionContextAdapter() });
 
 export const logResolver = new LogResolver({
-    transports: {
-        console: new ConsoleLogTransport(),
-        memory: memoryTransport,
+    adapters: {
+        console: new ConsoleLogAdapter(),
+        memory: memoryAdapter,
     },
     // One or more aliases: every listed transport receives each entry
-    defaultTransport: ["console", "memory"],
+    defaultAdapter: ["console", "memory"],
     executionContext,
 });
 

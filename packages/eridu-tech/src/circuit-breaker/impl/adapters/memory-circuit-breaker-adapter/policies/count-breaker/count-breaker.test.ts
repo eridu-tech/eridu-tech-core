@@ -9,7 +9,7 @@ import { CountBreaker } from "@/circuit-breaker/impl/adapters/memory-circuit-bre
 
 import type { CountBreakerMetrics } from "@/circuit-breaker/contracts/_module-exports.js";
 
-describe("class: CountBreaker", { tags: ["Memory", "Implementations", "CircuitBreaker"] }, () => {
+describe("class: CountBreaker", { tags: ["Memory", "Impl", "CircuitBreaker"] }, () => {
     describe("method: initialMetrics", () => {
         test(`Should return an object with an empty "samples" array field`, () => {
             const policy = new CountBreaker({

@@ -2,7 +2,7 @@ import { describe, expect, test, vi } from "vite-plus/test";
 
 import { NoOpPool } from "@/generic-pool/impl/core/no-op-pool/_module.js";
 
-describe("class: NoOpPool", { tags: ["Implementations", "GenericPool"] }, () => {
+describe("class: NoOpPool", { tags: ["Impl", "GenericPool"] }, () => {
     describe("method: acquireOrFail", () => {
         test("Should return the same client on every call", async () => {
             const client = { query: () => Promise.resolve([]) };

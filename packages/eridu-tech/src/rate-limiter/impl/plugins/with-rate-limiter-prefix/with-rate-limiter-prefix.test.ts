@@ -10,7 +10,7 @@ import type { IRateLimiterAdapter } from "@/rate-limiter/contracts/_module-expor
 
 describe(
     "function: withRateLimiterPrefix",
-    { tags: ["Memory", "Plugins", "Implementations", "RateLimiter"] },
+    { tags: ["Memory", "Plugins", "Impl", "RateLimiter"] },
     () => {
         const adapter = new NoOpRateLimiterAdapter();
         const prefix = "test-prefix:";

@@ -19,7 +19,7 @@ seo:
         - "NoOp"
 ---
 
-## ConsoleLogTransport
+## ConsoleLogAdapter
 
 Writes entries to the JavaScript console. Each level maps to its console counterpart, `error` and `fatal` both use `console.error`, and `verbose` uses `console.trace`. `loggedAt` is rendered as a `Date` and spans in milliseconds. The remaining fields (`level`, `group`, `messages`, `metadata` and `error`) are forwarded unchanged.
 
@@ -27,7 +27,7 @@ Writes entries to the JavaScript console. Each level maps to its console counter
 
 ```
 
-## NoOpLogTransport
+## NoOpLogAdapter
 
 Drops every entry. Useful when logging is switched off or in tests.
 
@@ -37,9 +37,9 @@ Drops every entry. Useful when logging is switched off or in tests.
 
 > [!NOTE]
 >
-> `NoOpLogTransport` lets you test your app without emitting any output, ideal for unit, integration and E2E tests.
+> `NoOpLogAdapter` lets you test your app without emitting any output, ideal for unit, integration and E2E tests.
 
-## MemoryLogTransport
+## MemoryLogAdapter
 
 Stores every entry in memory so tests can assert on them. `entries` returns the stored entries in order, and `clear()` removes them.
 
@@ -49,11 +49,11 @@ Stores every entry in memory so tests can assert on them. `entries` returns the 
 
 > [!NOTE]
 >
-> Use `MemoryLogTransport` to inspect the entries a `Log` produced without writing to a real backend.
+> Use `MemoryLogAdapter` to inspect the entries a `Log` produced without writing to a real backend.
 
-## LogLayerLogTransport
+## LogLayerLogAdapter
 
-To utilize the `LogLayerLogTransport`, install the [`"loglayer"`](https://www.npmjs.com/package/loglayer) package and supply a configured `LogLayer` instance.
+To utilize the `LogLayerLogAdapter`, install the [`"loglayer"`](https://www.npmjs.com/package/loglayer) package and supply a configured `LogLayer` instance.
 
 Each entry is forwarded through `LogLayer.raw`, mapping the log's `verbose` level to LogLayer's `trace` level. A `group` is applied as a LogLayer prefix (`[group]`), and `error` is forwarded when present. Logged metadata is nested under `attributes`, so it cannot collide with the transport's own fields; `loggedAt` is rendered as a `Date` and spans in milliseconds, both added when available. `loggedAt` can be omitted with `includeLoggedAt: false`. Logged values are passed through untouched, leaving serialization to LogLayer.
 
@@ -72,9 +72,9 @@ Each entry is forwarded through `LogLayer.raw`, mapping the log's `verbose` leve
 | `log`             | `LogLayer` |         | The LogLayer instance that receives the entries      |
 | `includeLoggedAt` | `boolean`  | `true`  | Whether `loggedAt` is attached to the entry metadata |
 
-## OtelLogTransport
+## OtelLogAdapter
 
-To utilize the `OtelLogTransport`, install the optional [`"@opentelemetry/api"`](https://www.npmjs.com/package/@opentelemetry/api) peer dependency and pass a configured OTel `Log`; by default the transport uses `logs.getLogger("eridu-tech")`.
+To utilize the `OtelLogAdapter`, install the optional [`"@opentelemetry/api"`](https://www.npmjs.com/package/@opentelemetry/api) peer dependency and pass a configured OTel `Log`; by default the transport uses `logs.getLogger("eridu-tech")`.
 
 Each entry is emitted through the OTel `Log` with the matching severity number (`verbose` maps to `TRACE`) and the level name as `severityText`. Logged values become the record `body`, and `group`, `metadata`, `error` and spans in milliseconds are attached as attributes.
 
@@ -84,7 +84,7 @@ Each entry is emitted through the OTel `Log` with the matching severity number (
 
 ## Creating your own transport
 
-See [creating adapters](/docs/components/observability/logger/creating_logger_adapters/) for implementing `ILogTransport` and registering a custom transport.
+See [creating adapters](/docs/components/observability/logger/creating_logger_adapters/) for implementing `ILogAdapter` and registering a custom transport.
 
 ## Further information
 

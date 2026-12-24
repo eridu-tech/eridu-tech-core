@@ -19,7 +19,7 @@ import type { IFlexibleSerde } from "@/serde/contracts/_module-exports.js";
 
 describe(
     "class: ProxyRateLimiterFactoryResolver",
-    { tags: ["Derivables", "Implementations", "RateLimiter"] },
+    { tags: ["Core", "Impl", "RateLimiter"] },
     () => {
         type Adapters = "adapter1" | "adapter2";
         let rateLimiterFactory: IRateLimiterFactoryResolver<Adapters> & IRateLimiterFactory;

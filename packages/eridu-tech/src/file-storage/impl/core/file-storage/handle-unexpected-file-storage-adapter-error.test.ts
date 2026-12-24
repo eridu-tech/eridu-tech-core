@@ -27,7 +27,7 @@ type FileStorageAdapterMethod = keyof ISignedFileStorageAdapter;
 
 describe(
     "function: handleUnexpectedFileStorageAdapterError",
-    { tags: ["Derivables", "Implementations", "FileStorage"] },
+    { tags: ["Core", "Impl", "FileStorage"] },
     () => {
         const adapter = new NoOpFileStorageAdapter();
         const withPlugin = withPluginFactory(enhanceFactory(useFactory()));

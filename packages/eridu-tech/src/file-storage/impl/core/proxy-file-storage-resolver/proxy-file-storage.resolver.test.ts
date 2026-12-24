@@ -21,7 +21,7 @@ import type { IFlexibleSerde } from "@/serde/contracts/_module-exports.js";
 
 describe(
     "class: ProxyFileStorageResolver",
-    { tags: ["Memory", "Derivables", "Implementations", "FileStorage"] },
+    { tags: ["Memory", "Core", "Impl", "FileStorage"] },
     () => {
         type Adapters = "adapter1" | "adapter2";
         let fileStorage: IFileStorageResolver<Adapters> & IFileStorage;

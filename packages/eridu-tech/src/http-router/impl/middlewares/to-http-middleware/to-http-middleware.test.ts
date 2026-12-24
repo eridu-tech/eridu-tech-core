@@ -30,7 +30,7 @@ const USER = contextToken<string>("USER");
 
 describe(
     "function: toHttpMiddleware",
-    { tags: ["Memory", "Middlewares", "Implementations", "HttpRouter"] },
+    { tags: ["Memory", "Middlewares", "Impl", "HttpRouter"] },
     () => {
         let router: HttpRouter;
 

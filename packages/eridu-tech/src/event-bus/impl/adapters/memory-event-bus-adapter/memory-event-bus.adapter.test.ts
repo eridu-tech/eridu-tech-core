@@ -24,7 +24,7 @@ import type {
 
 describe(
     "class: MemoryEventBusAdapter",
-    { tags: ["Memory", "Adapters", "Implementations", "EventBus"] },
+    { tags: ["Memory", "Adapters", "Impl", "EventBus"] },
     () => {
         const serde = new SuperJsonSerde();
         const executionContext = new ExecutionContext({

@@ -11,145 +11,141 @@ import { createFileAdapterContent, encode } from "@/test-utilities/impl/core/fun
 
 import type { FileAdapterMetadata } from "@/file-storage/contracts/_module-exports.js";
 
-describe(
-    "class: FsFileStorageAdapter",
-    { tags: ["FS", "Adapters", "Implementations", "FileStorage"] },
-    () => {
-        let adapter_: FsFileStorageAdapter;
-        let folderPath_: string;
-        beforeEach(async () => {
-            folderPath_ = await mkdtemp(join(tmpdir(), "fs-file-storage-adapter-tests-"));
-            adapter_ = new FsFileStorageAdapter({
-                location: folderPath_,
-            });
-            await adapter_.init();
+describe("class: FsFileStorageAdapter", { tags: ["FS", "Adapters", "Impl", "FileStorage"] }, () => {
+    let adapter_: FsFileStorageAdapter;
+    let folderPath_: string;
+    beforeEach(async () => {
+        folderPath_ = await mkdtemp(join(tmpdir(), "fs-file-storage-adapter-tests-"));
+        adapter_ = new FsFileStorageAdapter({
+            location: folderPath_,
         });
-        afterEach(async () => {
-            await adapter_.deInit();
+        await adapter_.init();
+    });
+    afterEach(async () => {
+        await adapter_.deInit();
+    });
+    fileStorageAdapterTestSuite({
+        createAdapter: () => adapter_,
+        test,
+        beforeEach,
+        expect,
+        describe,
+        enableGetMetaData: false,
+    });
+    describe("method: getMetadata", () => {
+        test("Should return null when key does not exists", async () => {
+            const noneExistingKey = "a";
+
+            const result = await adapter_.getMetaData(noneExistingKey);
+
+            expect(result).toBeNull();
         });
-        fileStorageAdapterTestSuite({
-            createAdapter: () => adapter_,
-            test,
-            beforeEach,
-            expect,
-            describe,
-            enableGetMetaData: false,
+        test("Should return content-type null when file name contains json extension", async () => {
+            const key = "a.json";
+
+            const data = encode("CONTENT");
+            const contentType = "application/json";
+            await adapter_.put(
+                key,
+                createFileAdapterContent(data, {
+                    contentType,
+                }),
+            );
+            const result = await adapter_.getMetaData(key);
+
+            expect(result).toEqual({
+                etag: expect.any(String) as string,
+                contentType: null,
+                fileSizeInBytes: data.byteLength,
+                updatedAt: expect.any(Date) as Date,
+            } satisfies FileAdapterMetadata);
         });
-        describe("method: getMetadata", () => {
-            test("Should return null when key does not exists", async () => {
-                const noneExistingKey = "a";
+        test("Should return content-type null when file name contains txt extension", async () => {
+            const key = "a.txt";
 
-                const result = await adapter_.getMetaData(noneExistingKey);
+            const data = encode("CONTENT");
+            const contentType = "application/json";
+            await adapter_.put(
+                key,
+                createFileAdapterContent(data, {
+                    contentType,
+                }),
+            );
+            const result = await adapter_.getMetaData(key);
 
-                expect(result).toBeNull();
-            });
-            test("Should return content-type null when file name contains json extension", async () => {
-                const key = "a.json";
-
-                const data = encode("CONTENT");
-                const contentType = "application/json";
-                await adapter_.put(
-                    key,
-                    createFileAdapterContent(data, {
-                        contentType,
-                    }),
-                );
-                const result = await adapter_.getMetaData(key);
-
-                expect(result).toEqual({
-                    etag: expect.any(String) as string,
-                    contentType: null,
-                    fileSizeInBytes: data.byteLength,
-                    updatedAt: expect.any(Date) as Date,
-                } satisfies FileAdapterMetadata);
-            });
-            test("Should return content-type null when file name contains txt extension", async () => {
-                const key = "a.txt";
-
-                const data = encode("CONTENT");
-                const contentType = "application/json";
-                await adapter_.put(
-                    key,
-                    createFileAdapterContent(data, {
-                        contentType,
-                    }),
-                );
-                const result = await adapter_.getMetaData(key);
-
-                expect(result).toEqual({
-                    etag: expect.any(String) as string,
-                    contentType: null,
-                    fileSizeInBytes: data.byteLength,
-                    updatedAt: expect.any(Date) as Date,
-                } satisfies FileAdapterMetadata);
-            });
-            test("Should return content-type null when file name contains unknown extension", async () => {
-                const key = "a.unknown";
-
-                const data = encode("CONTENT");
-                const contentType = "application/json";
-                await adapter_.put(
-                    key,
-                    createFileAdapterContent(data, {
-                        contentType,
-                    }),
-                );
-                const result = await adapter_.getMetaData(key);
-
-                expect(result).toEqual({
-                    etag: expect.any(String) as string,
-                    contentType: null,
-                    fileSizeInBytes: data.byteLength,
-                    updatedAt: expect.any(Date) as Date,
-                } satisfies FileAdapterMetadata);
-            });
+            expect(result).toEqual({
+                etag: expect.any(String) as string,
+                contentType: null,
+                fileSizeInBytes: data.byteLength,
+                updatedAt: expect.any(Date) as Date,
+            } satisfies FileAdapterMetadata);
         });
-        describe("method: init", () => {
-            test("Should create the folder", async () => {
-                const folderPath = await mkdtemp(join(tmpdir(), "fs-file-storage-adapter-tests-"));
-                const adapter = new FsFileStorageAdapter({
-                    location: folderPath,
-                });
-                await adapter.init();
+        test("Should return content-type null when file name contains unknown extension", async () => {
+            const key = "a.unknown";
 
-                expect(existsSync(folderPath)).toBe(true);
-            });
-            test("Should not throw error when called multiple times", async () => {
-                const folderPath = await mkdtemp(join(tmpdir(), "fs-file-storage-adapter-tests-"));
-                const adapter = new FsFileStorageAdapter({
-                    location: folderPath,
-                });
-                await adapter.init();
+            const data = encode("CONTENT");
+            const contentType = "application/json";
+            await adapter_.put(
+                key,
+                createFileAdapterContent(data, {
+                    contentType,
+                }),
+            );
+            const result = await adapter_.getMetaData(key);
 
-                const promise = adapter.init();
-
-                await expect(promise).resolves.toBeUndefined();
-            });
+            expect(result).toEqual({
+                etag: expect.any(String) as string,
+                contentType: null,
+                fileSizeInBytes: data.byteLength,
+                updatedAt: expect.any(Date) as Date,
+            } satisfies FileAdapterMetadata);
         });
-        describe("method: deInit", () => {
-            test("Should remove the folder", async () => {
-                const folderPath = await mkdtemp(join(tmpdir(), "fs-file-storage-adapter-tests-"));
-                const adapter = new FsFileStorageAdapter({
-                    location: folderPath,
-                });
-                await adapter.init();
-
-                await adapter.deInit();
-
-                expect(existsSync(folderPath)).toBe(false);
+    });
+    describe("method: init", () => {
+        test("Should create the folder", async () => {
+            const folderPath = await mkdtemp(join(tmpdir(), "fs-file-storage-adapter-tests-"));
+            const adapter = new FsFileStorageAdapter({
+                location: folderPath,
             });
-            test("Should not throw error when called multiple times", async () => {
-                const folderPath = await mkdtemp(join(tmpdir(), "fs-file-storage-adapter-tests-"));
-                const adapter = new FsFileStorageAdapter({
-                    location: folderPath,
-                });
-                await adapter.init();
+            await adapter.init();
 
-                await adapter.deInit();
-                const promise = adapter.deInit();
-
-                await expect(promise).resolves.toBeUndefined();
-            });
+            expect(existsSync(folderPath)).toBe(true);
         });
-    },
-);
+        test("Should not throw error when called multiple times", async () => {
+            const folderPath = await mkdtemp(join(tmpdir(), "fs-file-storage-adapter-tests-"));
+            const adapter = new FsFileStorageAdapter({
+                location: folderPath,
+            });
+            await adapter.init();
+
+            const promise = adapter.init();
+
+            await expect(promise).resolves.toBeUndefined();
+        });
+    });
+    describe("method: deInit", () => {
+        test("Should remove the folder", async () => {
+            const folderPath = await mkdtemp(join(tmpdir(), "fs-file-storage-adapter-tests-"));
+            const adapter = new FsFileStorageAdapter({
+                location: folderPath,
+            });
+            await adapter.init();
+
+            await adapter.deInit();
+
+            expect(existsSync(folderPath)).toBe(false);
+        });
+        test("Should not throw error when called multiple times", async () => {
+            const folderPath = await mkdtemp(join(tmpdir(), "fs-file-storage-adapter-tests-"));
+            const adapter = new FsFileStorageAdapter({
+                location: folderPath,
+            });
+            await adapter.init();
+
+            await adapter.deInit();
+            const promise = adapter.deInit();
+
+            await expect(promise).resolves.toBeUndefined();
+        });
+    });
+});

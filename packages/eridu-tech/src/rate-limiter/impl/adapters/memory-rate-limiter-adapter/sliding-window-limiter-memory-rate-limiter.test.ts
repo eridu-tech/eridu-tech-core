@@ -7,7 +7,7 @@ import type { IRateLimiterAdapter } from "@/rate-limiter/contracts/_module-expor
 
 describe(
     "sliding-window-limiter class: MemoryRateLimiterAdapter",
-    { tags: ["Memory", "Adapters", "Implementations", "RateLimiter"] },
+    { tags: ["Memory", "Adapters", "Impl", "RateLimiter"] },
     () => {
         let adapter: IRateLimiterAdapter;
         beforeEach(() => {

@@ -26,7 +26,7 @@ type TestData = {
 
 describe(
     "file: with-http-event-bus-error.ts",
-    { tags: ["Memory", "Middlewares", "Implementations", "EventBus"] },
+    { tags: ["Memory", "Middlewares", "Impl", "EventBus"] },
     () => {
         describe("function: withHttpEventBusError", () => {
             let router: IHttpRouter;

@@ -17,7 +17,7 @@ import type { ICircuitBreakerAdapter } from "@/circuit-breaker/contracts/_module
 const timeout = TimeSpan.fromMinutes(2);
 describe(
     "consecutive-breaker class: RedisCircuitBreakerAdapter",
-    { tags: ["Redis", "Adapters", "Implementations", "CircuitBreaker"] },
+    { tags: ["Redis", "Adapters", "Impl", "CircuitBreaker"] },
     () => {
         let client: Redis;
         let startedContainer: StartedRedisContainer;

@@ -12,56 +12,52 @@ import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
 
 const timeout = TimeSpan.fromMinutes(2);
 
-describe(
-    "function: mongodbSharedLockProvider",
-    { tags: ["Mongodb", "Implementations", "SharedLock"] },
-    () => {
-        const server = new MongodbServer();
-        let client: MongoClient;
-        let container: Container;
+describe("function: mongodbSharedLockProvider", { tags: ["Mongodb", "Impl", "SharedLock"] }, () => {
+    const server = new MongodbServer();
+    let client: MongoClient;
+    let container: Container;
 
-        beforeAll(async () => {
-            await server.init();
-            client = new MongoClient(server.getSettings().url, {
-                directConnection: true,
-            });
-            await client.connect();
-        }, timeout.toMilliseconds());
-
-        afterAll(async () => {
-            await client.close();
-            await server.deInit();
-        }, timeout.toMilliseconds());
-
-        beforeEach(() => {
-            container = new Container({
-                adapter: new EagerContainerAdapter(),
-            });
+    beforeAll(async () => {
+        await server.init();
+        client = new MongoClient(server.getSettings().url, {
+            directConnection: true,
         });
+        await client.connect();
+    }, timeout.toMilliseconds());
 
-        test(
-            "Should register and resolve a MongoDB shared lock adapter",
-            async () => {
-                const databaseToken = container.registerValue({
-                    label: "mongodb",
-                    value: client.db("test"),
-                });
-                const { mongodbSharedLock } = container.registerProvider(
-                    mongodbSharedLockProvider({
-                        database: databaseToken,
-                    }),
-                );
+    afterAll(async () => {
+        await client.close();
+        await server.deInit();
+    }, timeout.toMilliseconds());
 
-                await container.init();
+    beforeEach(() => {
+        container = new Container({
+            adapter: new EagerContainerAdapter(),
+        });
+    });
 
-                const adapter = container.resolveOrFail(mongodbSharedLock);
+    test(
+        "Should register and resolve a MongoDB shared lock adapter",
+        async () => {
+            const databaseToken = container.registerValue({
+                label: "mongodb",
+                value: client.db("test"),
+            });
+            const { mongodbSharedLock } = container.registerProvider(
+                mongodbSharedLockProvider({
+                    database: databaseToken,
+                }),
+            );
 
-                expect(adapter).toBeInstanceOf(MongodbSharedLockAdapter);
-                expect(await adapter.acquireWriter("key", "lockId", null)).toBe(true);
+            await container.init();
 
-                await container.deInit();
-            },
-            timeout.toMilliseconds(),
-        );
-    },
-);
+            const adapter = container.resolveOrFail(mongodbSharedLock);
+
+            expect(adapter).toBeInstanceOf(MongodbSharedLockAdapter);
+            expect(await adapter.acquireWriter("key", "lockId", null)).toBe(true);
+
+            await container.deInit();
+        },
+        timeout.toMilliseconds(),
+    );
+});

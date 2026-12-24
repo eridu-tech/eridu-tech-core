@@ -39,7 +39,7 @@ Set up the MongoDB and SQLite databases and transaction adapters. Create the con
 
 #### 2. Create the MongoDB transaction adapter
 
-```ts file=./samples/mongodb-transaction.adapter.ts
+```ts file=./samples/mongodb-transaction-adapter.ts
 
 ```
 

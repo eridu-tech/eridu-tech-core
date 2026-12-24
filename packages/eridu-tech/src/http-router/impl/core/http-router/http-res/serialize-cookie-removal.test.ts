@@ -4,7 +4,7 @@ import { serializeCookieRemoval } from "@/http-router/impl/core/http-router/http
 
 describe(
     "function: serializeCookieRemoval",
-    { tags: ["Memory", "Derivables", "Implementations", "HttpRouter"] },
+    { tags: ["Memory", "Core", "Impl", "HttpRouter"] },
     () => {
         beforeEach(() => {
             vi.useFakeTimers();

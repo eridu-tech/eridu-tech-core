@@ -17,7 +17,7 @@ import type { SharedLockFactoryCreateSettings } from "@/shared-lock/contracts/_m
 
 describe(
     "function: withSharedLockFactory",
-    { tags: ["Memory", "Middlewares", "Implementations", "SharedLock"] },
+    { tags: ["Memory", "Middlewares", "Impl", "SharedLock"] },
     () => {
         const sharedLockFactoryResolver = new SharedLockFactoryResolver<"memory">({
             adapters: { memory: new NoOpSharedLockAdapter() },

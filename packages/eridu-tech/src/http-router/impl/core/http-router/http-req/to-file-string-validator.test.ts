@@ -5,7 +5,7 @@ import { callInvocable } from "@/utilities/impl/core/_module-exports.js";
 
 describe(
     "function: toFileStringValidator",
-    { tags: ["Memory", "Derivables", "Implementations", "HttpRouter"] },
+    { tags: ["Memory", "Core", "Impl", "HttpRouter"] },
     () => {
         test("Should return null when the value matches the expected string", () => {
             const validator = toFileStringValidator("image/png");

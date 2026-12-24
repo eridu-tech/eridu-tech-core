@@ -8,7 +8,7 @@ import {
     noOpLogAdapterProvider,
 } from "@/log/impl/adapters/no-op-log-adapter/_module-exports.js";
 
-describe("function: noOpLogAdapterProvider", { tags: ["Memory", "Implementations", "Log"] }, () => {
+describe("function: noOpLogAdapterProvider", { tags: ["Memory", "Impl", "Log"] }, () => {
     let container: Container;
 
     beforeEach(() => {

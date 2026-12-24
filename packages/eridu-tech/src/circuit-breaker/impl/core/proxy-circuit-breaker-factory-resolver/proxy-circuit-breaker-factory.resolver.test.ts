@@ -19,7 +19,7 @@ import type { IFlexibleSerde } from "@/serde/contracts/_module-exports.js";
 
 describe(
     "class: ProxyCircuitBreakerFactoryResolver",
-    { tags: ["Derivables", "Implementations", "CircuitBreaker"] },
+    { tags: ["Core", "Impl", "CircuitBreaker"] },
     () => {
         type Adapters = "adapter1" | "adapter2";
         let circuitBreakerFactory: ICircuitBreakerFactoryResolver<Adapters> &

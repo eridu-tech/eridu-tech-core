@@ -7,7 +7,7 @@ import {
     UnregisteredAdapterError,
 } from "@/utilities/impl/core/_module-exports.js";
 
-describe("class: CacheResolver", { tags: ["Derivables", "Implementations", "Cache"] }, () => {
+describe("class: CacheResolver", { tags: ["Core", "Impl", "Cache"] }, () => {
     type Adapters = "adapter1" | "adapter2" | "adapter3";
     const adapter1 = new NoOpCacheAdapter();
     const adapter2 = new NoOpCacheAdapter();

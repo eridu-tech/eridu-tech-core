@@ -10,7 +10,7 @@ import { NoOpLogAdapter } from "@/log/impl/adapters/no-op-log-adapter/_module-ex
 const LEVELS = ["debug", "verbose", "info", "warn", "error", "fatal"] as const;
 const FAILURE_LEVELS = ["warn", "error", "fatal"] as const;
 
-describe("class: ComposedLog", { tags: ["Derivables", "Implementations", "Log"] }, () => {
+describe("class: ComposedLog", { tags: ["Core", "Impl", "Log"] }, () => {
     test.each(LEVELS)("Should forward %s to each log", (method) => {
         const first = new Log({
             adapter: new NoOpLogAdapter(),

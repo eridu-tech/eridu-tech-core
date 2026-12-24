@@ -2,66 +2,62 @@ import { describe, expect, test } from "vite-plus/test";
 
 import { buildTestBody } from "@/http-router/impl/core/http-router/http-req/build-test-body.js";
 
-describe(
-    "function: buildTestBody",
-    { tags: ["Memory", "Derivables", "Implementations", "HttpRouter"] },
-    () => {
-        test("Should return undefined when there is no body", () => {
-            const headers = new Headers();
+describe("function: buildTestBody", { tags: ["Memory", "Core", "Impl", "HttpRouter"] }, () => {
+    test("Should return undefined when there is no body", () => {
+        const headers = new Headers();
 
-            const result: unknown = buildTestBody(headers, undefined);
+        const result: unknown = buildTestBody(headers, undefined);
 
-            expect(result).toBeUndefined();
-            expect(headers.has("content-type")).toBe(false);
+        expect(result).toBeUndefined();
+        expect(headers.has("content-type")).toBe(false);
+    });
+
+    test("Should build a JSON body", () => {
+        const headers = new Headers();
+
+        const result: unknown = buildTestBody(headers, {
+            type: "application/json",
+            data: { a: 1 },
         });
 
-        test("Should build a JSON body", () => {
-            const headers = new Headers();
+        expect(result).toBe('{"a":1}');
+        expect(headers.get("content-type")).toBe("application/json");
+    });
 
-            const result: unknown = buildTestBody(headers, {
-                type: "application/json",
-                data: { a: 1 },
-            });
+    test("Should build a URL-encoded body", () => {
+        const headers = new Headers();
 
-            expect(result).toBe('{"a":1}');
-            expect(headers.get("content-type")).toBe("application/json");
+        const result: unknown = buildTestBody(headers, {
+            type: "application/x-www-form-urlencoded",
+            data: { a: "1", b: "2" },
         });
 
-        test("Should build a URL-encoded body", () => {
-            const headers = new Headers();
+        expect(result).toBe("a=1&b=2");
+        expect(headers.get("content-type")).toBe("application/x-www-form-urlencoded");
+    });
 
-            const result: unknown = buildTestBody(headers, {
-                type: "application/x-www-form-urlencoded",
-                data: { a: "1", b: "2" },
-            });
+    test("Should build a multipart form data body", () => {
+        const headers = new Headers();
 
-            expect(result).toBe("a=1&b=2");
-            expect(headers.get("content-type")).toBe("application/x-www-form-urlencoded");
+        const result: unknown = buildTestBody(headers, {
+            type: "multipart/form-data",
+            data: { name: "Ada" },
         });
 
-        test("Should build a multipart form data body", () => {
-            const headers = new Headers();
+        expect(result).toBeInstanceOf(FormData);
+        expect((result as FormData).get("name")).toBe("Ada");
+        expect(headers.get("content-type")).toBeNull();
+    });
 
-            const result: unknown = buildTestBody(headers, {
-                type: "multipart/form-data",
-                data: { name: "Ada" },
-            });
+    test("Should return custom body data as-is", () => {
+        const data = { raw: true };
+        const headers = new Headers();
 
-            expect(result).toBeInstanceOf(FormData);
-            expect((result as FormData).get("name")).toBe("Ada");
-            expect(headers.get("content-type")).toBeNull();
+        const result: unknown = buildTestBody(headers, {
+            type: "custom",
+            data,
         });
 
-        test("Should return custom body data as-is", () => {
-            const data = { raw: true };
-            const headers = new Headers();
-
-            const result: unknown = buildTestBody(headers, {
-                type: "custom",
-                data,
-            });
-
-            expect(result).toBe(data);
-        });
-    },
-);
+        expect(result).toBe(data);
+    });
+});

@@ -31,7 +31,7 @@ import type { InvocableFn } from "@/utilities/impl/core/_module-exports.js";
 
 describe(
     "class: CircuitBreakerFactory",
-    { tags: ["Memory", "Derivables", "Implementations", "CircuitBreaker"] },
+    { tags: ["Memory", "Core", "Impl", "CircuitBreaker"] },
     () => {
         const adapter = new NoOpCircuitBreakerAdapter();
         const KEY = "A";

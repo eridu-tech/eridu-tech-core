@@ -8,36 +8,32 @@ import {
     memoryLogAdapterProvider,
 } from "@/log/impl/adapters/memory-log-adapter/_module-exports.js";
 
-describe(
-    "function: memoryLogAdapterProvider",
-    { tags: ["Memory", "Implementations", "Log"] },
-    () => {
-        let container: Container;
+describe("function: memoryLogAdapterProvider", { tags: ["Memory", "Impl", "Log"] }, () => {
+    let container: Container;
 
-        beforeEach(() => {
-            container = new Container({
-                adapter: new EagerContainerAdapter(),
-            });
+    beforeEach(() => {
+        container = new Container({
+            adapter: new EagerContainerAdapter(),
+        });
+    });
+
+    test("Should register and resolve a memory log adapter", async () => {
+        const { memoryLogAdapter } = container.registerProvider(memoryLogAdapterProvider());
+
+        await container.init();
+
+        const adapter = container.resolveOrFail(memoryLogAdapter);
+        adapter.log({
+            level: LOG_LEVEL.INFO,
+            loggedAt: Date.now(),
+            messages: ["hello"],
         });
 
-        test("Should register and resolve a memory log adapter", async () => {
-            const { memoryLogAdapter } = container.registerProvider(memoryLogAdapterProvider());
+        expect(adapter).toBeInstanceOf(MemoryLogAdapter);
+        expect(adapter.entries).toHaveLength(1);
 
-            await container.init();
+        await container.deInit();
 
-            const adapter = container.resolveOrFail(memoryLogAdapter);
-            adapter.log({
-                level: LOG_LEVEL.INFO,
-                loggedAt: Date.now(),
-                messages: ["hello"],
-            });
-
-            expect(adapter).toBeInstanceOf(MemoryLogAdapter);
-            expect(adapter.entries).toHaveLength(1);
-
-            await container.deInit();
-
-            expect(adapter.entries).toHaveLength(0);
-        });
-    },
-);
+        expect(adapter.entries).toHaveLength(0);
+    });
+});

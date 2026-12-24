@@ -10,7 +10,7 @@ import type { ICircuitBreakerAdapter } from "@/circuit-breaker/contracts/_module
 
 describe(
     "function: withCircuitBreakerPrefix",
-    { tags: ["Memory", "Plugins", "Implementations", "CircuitBreaker"] },
+    { tags: ["Memory", "Plugins", "Impl", "CircuitBreaker"] },
     () => {
         const adapter = new NoOpCircuitBreakerAdapter();
         const prefix = "test-prefix:";

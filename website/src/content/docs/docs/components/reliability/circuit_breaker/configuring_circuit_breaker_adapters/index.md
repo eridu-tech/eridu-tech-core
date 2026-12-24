@@ -45,7 +45,7 @@ Connect to Redis:
 
 Create the adapter:
 
-```ts file=./samples/redis-circuit-breaker.adapter.ts
+```ts file=./samples/redis-circuit-breaker-adapter.ts
 
 ```
 
@@ -77,7 +77,7 @@ The settings are the same as [circuit-breaker policies](/docs/components/reliabi
 
 The `MemoryCircuitBreakerAdapter` owns its storage, so it needs no external dependency:
 
-```ts file=./samples/memory-circuit-breaker.adapter.ts
+```ts file=./samples/memory-circuit-breaker-adapter.ts
 
 ```
 
@@ -114,7 +114,7 @@ Connect to MongoDB and wrap the `Db` instance in a [`TransactionContext`](/docs/
 
 ### Usage
 
-```ts file=./samples/mongodb-circuit-breaker.adapter.ts
+```ts file=./samples/mongodb-circuit-breaker-adapter.ts
 
 ```
 
@@ -161,7 +161,7 @@ Type the database with `KyselyCircuitBreakerTables` from `eridu-tech/circuit-bre
 
 The `NoOpCircuitBreakerAdapter` is a no-operation implementation, it performs no actions when called:
 
-```ts file=./samples/no-op-circuit-breaker.adapter.ts
+```ts file=./samples/no-op-circuit-breaker-adapter.ts
 
 ```
 

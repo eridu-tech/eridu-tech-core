@@ -12,7 +12,7 @@ import {
 
 describe(
     "class: CircuitBreakerFactoryResolver",
-    { tags: ["Derivables", "Implementations", "CircuitBreaker"] },
+    { tags: ["Core", "Impl", "CircuitBreaker"] },
     () => {
         type Adapters = "adapter1" | "adapter2" | "adapter3";
         const adapter1 = new NoOpCircuitBreakerAdapter();

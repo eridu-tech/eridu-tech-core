@@ -13,7 +13,7 @@ import {
 
 import type { LazyFileContent } from "@/lazy-file/impl/core/types.js";
 
-describe("class: LazyBlob", { tags: ["Memory", "Derivables", "LazyFile"] }, () => {
+describe("class: LazyBlob", { tags: ["Memory", "Core", "LazyFile"] }, () => {
     describe("instanceof", () => {
         test("Should be an instance of LazyBlob", () => {
             const blob = new LazyBlob(["hello"]);

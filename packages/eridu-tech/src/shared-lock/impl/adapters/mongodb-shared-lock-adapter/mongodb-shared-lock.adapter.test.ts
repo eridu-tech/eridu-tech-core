@@ -21,7 +21,7 @@ import type { ITransactionData } from "@/transaction-context/impl/core/_module-e
 const timeout = TimeSpan.fromMinutes(2);
 describe(
     "class: MongodbSharedLockAdapter",
-    { tags: ["Mongodb", "Adapters", "Implementations", "SharedLock"] },
+    { tags: ["Mongodb", "Adapters", "Impl", "SharedLock"] },
     () => {
         let client: MongoClient;
         const mongodbServer = new MongodbServer();

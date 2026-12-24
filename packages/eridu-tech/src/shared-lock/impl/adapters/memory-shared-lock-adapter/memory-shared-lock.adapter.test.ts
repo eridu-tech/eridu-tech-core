@@ -10,7 +10,7 @@ const FUTURE_AT = (): Date => new Date(Date.now() + 300_000);
 
 describe(
     "class: MemorySharedLockAdapter",
-    { tags: ["Memory", "Adapters", "Implementations", "SharedLock"] },
+    { tags: ["Memory", "Adapters", "Impl", "SharedLock"] },
     () => {
         sharedLockAdapterTestSuite({
             createAdapter: () => new MemorySharedLockAdapter(new Map()),

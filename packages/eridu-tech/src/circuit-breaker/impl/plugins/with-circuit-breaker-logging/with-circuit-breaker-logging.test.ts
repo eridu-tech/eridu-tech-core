@@ -11,7 +11,7 @@ import { withPlugin } from "@/middleware/impl/core/with-plugin-factory/_module.j
 
 describe(
     "function: withCircuitBreakerLogging",
-    { tags: ["Memory", "Plugins", "Implementations", "CircuitBreaker"] },
+    { tags: ["Memory", "Plugins", "Impl", "CircuitBreaker"] },
     () => {
         beforeEach(() => {
             vi.restoreAllMocks();

@@ -8,7 +8,7 @@ import { sharedLockFactoryResolverProvider } from "@/shared-lock/impl/core/share
 
 describe(
     "function: sharedLockFactoryResolverProvider",
-    { tags: ["Memory", "Derivables", "SharedLock"] },
+    { tags: ["Memory", "Core", "SharedLock"] },
     () => {
         let container: Container;
 

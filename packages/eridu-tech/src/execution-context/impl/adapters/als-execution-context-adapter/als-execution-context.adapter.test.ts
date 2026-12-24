@@ -5,7 +5,7 @@ import type { InvocableFn } from "@/utilities/impl/core/_module-exports.js";
 
 describe(
     "class: AlsExecutionContextAdapter",
-    { tags: ["Memory", "Adapters", "Implementations", "ExecutionContext"] },
+    { tags: ["Memory", "Adapters", "Impl", "ExecutionContext"] },
     () => {
         describe("method: get", () => {
             test("Should return null when no context is set", () => {

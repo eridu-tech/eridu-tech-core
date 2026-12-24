@@ -24,7 +24,7 @@ import type { ITransactionContext } from "@/transaction-context/contracts/_modul
 
 describe(
     "sqlite sliding-window-limiter class: KyselyRateLimiterAdapter",
-    { tags: ["Memory", "Adapters", "Implementations", "RateLimiter"] },
+    { tags: ["Memory", "Adapters", "Impl", "RateLimiter"] },
     () => {
         let client: Database;
         let database: Kysely<KyselyRateLimiterTables>;

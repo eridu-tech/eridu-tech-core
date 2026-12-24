@@ -31,7 +31,7 @@ type TestData = {
 
 describe(
     "file: with-http-lock-error.ts",
-    { tags: ["Memory", "Middlewares", "Implementations", "Lock"] },
+    { tags: ["Memory", "Middlewares", "Impl", "Lock"] },
     () => {
         describe("function: withHttpLockError", () => {
             let router: IHttpRouter;

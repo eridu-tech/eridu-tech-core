@@ -44,7 +44,7 @@ async function captureError(promise: Promise<unknown>): Promise<Error> {
     throw new Error("Expected the promise to reject");
 }
 
-describe("class: QueuePool", { tags: ["Implementations", "GenericPool"] }, () => {
+describe("class: QueuePool", { tags: ["Impl", "GenericPool"] }, () => {
     describe("constructor", () => {
         test("Should throw when maxResources is not a positive integer", () => {
             const { create, destroy } = createFactorySpies();
