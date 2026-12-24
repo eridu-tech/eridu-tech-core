@@ -81,11 +81,9 @@ In both modes the collected failure causes are wrapped in an `AggregateError`, a
 
 ## Errors
 
-| Error                           | When it is thrown                                                                     |
-| ------------------------------- | ------------------------------------------------------------------------------------- |
-| `DefaultAdapterNotDefinedError` | `use()` is called without arguments and no `defaultAdapter` is configured.            |
-| `UnregisteredAdapterError`      | `use()` receives an alias that is not registered in `transports`.                     |
-| `UnableToLogError`              | A composed log could not write to its transports, as described in `throwWhenAllFail`. |
+- `DefaultAdapterNotDefinedError` — `use()` is called without arguments and no `defaultAdapter` is configured.
+- `UnregisteredAdapterError` — `use()` receives an alias that is not registered in `transports`.
+- `UnableToLogError` — a composed log could not write to its transports, as described in `throwWhenAllFail`.
 
 ## Further information
 

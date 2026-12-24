@@ -30,14 +30,6 @@ The RateLimiter prefix plugin intercepts calls to a rate-limiter adapter and tra
 
 The `withRateLimiterPrefix` function returns a [`PluginFn`](/docs/components/foundation/middleware/) that calls `enhance` on each adapter method that accepts a rate-limiter key. When an enhanced method is invoked, the plugin intercepts the call, prepends the configured prefix to the key argument, and forwards the modified arguments to the original method.
 
-The plugin prefixes keys for the following methods:
-
-| Method        | Key argument           | Pattern        |
-| ------------- | ---------------------- | -------------- |
-| `getState`    | First argument (`key`) | `prefix + key` |
-| `reset`       | First argument (`key`) | `prefix + key` |
-| `updateState` | First argument (`key`) | `prefix + key` |
-
 ### Usage
 
 ```ts file=./samples/with-rate-limiter-prefix.ts
@@ -81,12 +73,6 @@ The RateLimiter logging plugin intercepts every call to a rate limiter adapter a
 The `withRateLimiterLogging` function returns a [`PluginFn`](/docs/components/foundation/middleware/) that calls `enhance` on every adapter method. It only uses the `debug` and `error` methods of the log, so any [`ILog`](/docs/components/observability/logger/logger_usage/) can be passed in.
 
 A successful call logs a `debug` entry named `rate-limiter.<methodName> succeeded`, after merging the call arguments and the returned value into the metadata as `rate-limiter.args` and `rate-limiter.result`. A failed call logs an `error` entry named `rate-limiter.<methodName> failed` with the call arguments and the thrown value, then re-throws the error so the adapter keeps failing exactly as it did before. Every call also runs inside the `rate-limiter.adapter` scoped metadata, which holds the adapter class name, so entries from several adapters sharing one log stay distinguishable.
-
-| Method        | Logged arguments |
-| ------------- | ---------------- |
-| `getState`    | All arguments    |
-| `reset`       | All arguments    |
-| `updateState` | All arguments    |
 
 ### Usage
 

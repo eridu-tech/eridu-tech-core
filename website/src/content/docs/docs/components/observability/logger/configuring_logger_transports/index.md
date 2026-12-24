@@ -61,16 +61,9 @@ Each entry is forwarded through `LogLayer.raw`, mapping the log's `verbose` leve
 
 ```
 
-### Settings
-
-```ts file=./samples/loglayer-log-transport-settings.ts
-
-```
-
-| Option            | Type       | Default | Description                                          |
-| ----------------- | ---------- | ------- | ---------------------------------------------------- |
-| `log`             | `LogLayer` |         | The LogLayer instance that receives the entries      |
-| `includeLoggedAt` | `boolean`  | `true`  | Whether `loggedAt` is attached to the entry metadata |
+> [!NOTE]
+>
+> Here is a complete list of settings for the [`LogLayerLogAdapter`](/api/log/loglayer-log-adapter/type-aliases/loglayerlogadaptersettings/) class.
 
 ## OtelLogAdapter
 

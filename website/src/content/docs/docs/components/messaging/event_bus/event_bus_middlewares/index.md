@@ -43,13 +43,6 @@ Use `withDispatchBefore()` to dispatch through the resolver's default adapter (`
 >
 > Here is a complete list of settings for the [`withDispatchBefore`](/api/event-bus/middlewares/type-aliases/withdispatchbeforesettings/) function.
 
-### Settings
-
-| Option    | Type                                                                                                   | Description                                                                                                             |
-| --------- | ------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------- |
-| `type`    | `TEventName`                                                                                           | The event name to dispatch when the wrapped function is invoked                                                         |
-| `payload` | `Invocable<[settings: WithDispatchBeforePayloadSettings<TParameters>], TEventMap[TEventName] \| void>` | An invocable that produces the event payload from the wrapped function's arguments. Returning `null` skips the dispatch |
-
 ## withDispatchAfterFactory middleware {#with_dispatch_after_factory_middleware}
 
 The after-dispatch middleware emits an event **after** the wrapped function resolves. When the wrapped function completes, the middleware resolves the event payload from the function's arguments and its return value, dispatches the configured event, and then returns the wrapped function's result unchanged. If the payload resolves to `null`, no event is dispatched and the wrapped function's result is returned unchanged.
@@ -67,13 +60,6 @@ Use `withDispatchAfter()` to dispatch through the resolver's default adapter (`m
 > [!NOTE]
 >
 > Here is a complete list of settings for the [`withDispatchAfter`](/api/event-bus/middlewares/type-aliases/withdispatchaftersettings/) function.
-
-### Settings
-
-| Option    | Type                                                                                                           | Description                                                                                                                                  |
-| --------- | -------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| `type`    | `TEventName`                                                                                                   | The event name to dispatch after the wrapped function resolves                                                                               |
-| `payload` | `Invocable<[settings: WithDispatchAfterPayloadSettings<TParameters, TReturn>], TEventMap[TEventName] \| void>` | An invocable that produces the event payload from the wrapped function's arguments and its return value. Returning `null` skips the dispatch |
 
 ## withDispatchOnErrorFactory middleware {#with_dispatch_on_error_factory_middleware}
 
@@ -93,13 +79,6 @@ Use `withDispatchOnError()` to dispatch through the resolver's default adapter (
 >
 > Here is a complete list of settings for the [`withDispatchOnError`](/api/event-bus/middlewares/type-aliases/withdispatchonerrorsettings/) function.
 
-### Settings
-
-| Option    | Type                                                                                                    | Description                                                                                                                                  |
-| --------- | ------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| `type`    | `TEventName`                                                                                            | The event name to dispatch when the wrapped function throws                                                                                  |
-| `payload` | `Invocable<[settings: WithDispatchOnErrorPayloadSettings<TParameters>], TEventMap[TEventName] \| void>` | An invocable that produces the event payload from the wrapped function's arguments and the caught error. Returning `null` skips the dispatch |
-
 ## withHttpEventBusError middleware {#with_http_event_bus_error_middleware}
 
 The `withHttpEventBusError` middleware converts every event bus error thrown by the wrapped endpoint or downstream middleware into an `HttpError`, so the request fails with a meaningful status code instead of a generic `500`. Errors that are not event bus errors are rethrown untouched, and the original error is preserved as the `cause`.
@@ -112,9 +91,7 @@ The `withHttpEventBusError` middleware converts every event bus error thrown by 
 
 ### Status codes
 
-| Errors                                                                                                     | Status |
-| ---------------------------------------------------------------------------------------------------------- | ------ |
-| `UnableToDispatchEventBusError`, `UnableToAddListenerEventBusError`, `UnableToRemoveListenerEventBusError` | `503`  |
+- `503` — `UnableToDispatchEventBusError`, `UnableToAddListenerEventBusError`, `UnableToRemoveListenerEventBusError`
 
 Every event bus error is thrown when the underlying adapter fails, so they all map to `503` and the same request can be retried later. The original error is preserved as the `cause`, and no identifiers are exposed in the response body.
 

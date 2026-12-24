@@ -87,13 +87,7 @@ When using a `TransactionContextResolver`, `afterCommit` can be called within a 
 
 > [!NOTE]
 >
-> Here is a complete list of settings for the [`withAfterCommitFactory`](/api/transaction-context/middlewares/functions/withaftercommitfactory/) function.
-
-### Settings
-
-| Option               | Type      | Default | Description                                                                                                      |
-| -------------------- | --------- | ------- | ---------------------------------------------------------------------------------------------------------------- |
-| `runIfNoTransaction` | `boolean` | `true`  | Whether to invoke the wrapped function immediately when there is no active transaction, instead of discarding it |
+> Here is a complete list of settings for the [`withAfterCommitFactory`](/api/transaction-context/contracts/type-aliases/transactionhooksettings/) function.
 
 ## withBeforeCommitFactory middleware
 

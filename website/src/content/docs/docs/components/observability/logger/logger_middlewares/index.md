@@ -65,14 +65,7 @@ The logging middleware intercepts function calls and logs the class name (when c
 
 > [!NOTE]
 >
-> Here is a complete list of settings for the [`withLoggingFactory`](/api/log/middlewares/functions/withloggingfactory/) function.
-
-### Settings
-
-| Option          | Type      | Default | Description                                                |
-| --------------- | --------- | ------- | ---------------------------------------------------------- |
-| `className`     | `string`  |         | Logged as `"class:"` before the function name when defined |
-| `useFatalLevel` | `boolean` | `false` | Logs failures at the `fatal` level instead of `error`      |
+> Here is a complete list of settings for the [`withLoggingFactory`](/api/log/middlewares/type-aliases/withloggingsettings/) function.
 
 ## withSyncLoggingFactory middleware {#with_sync_logging_factory_middleware}
 
@@ -100,15 +93,7 @@ The metadata middleware scopes `filePath`, `class` and `function` metadata to th
 
 > [!NOTE]
 >
-> Here is a complete list of settings for the [`withMetadataFactory`](/api/log/middlewares/functions/withmetadatafactory/) function.
-
-### Settings
-
-| Option               | Type                                                                    | Default                                | Description                                                                            |
-| -------------------- | ----------------------------------------------------------------------- | -------------------------------------- | -------------------------------------------------------------------------------------- |
-| `className`          | `string`                                                                |                                        | Logged as the `class` metadata entry                                                   |
-| `getCurrentFilePath` | `Invocable<[], string \| null>`                                         | `() => fileURLToPath(import.meta.url)` | Resolves the path logged as the `filePath` metadata entry                              |
-| `metadata`           | `Invocable<[args: MetadataSettings], Partial<Record<string, unknown>>>` | `() => ({})`                           | Returns extra entries to merge into the metadata; the built-in entries take precedence |
+> Here is a complete list of settings for the [`withMetadataFactory`](/api/log/middlewares/type-aliases/withmetadatasettings/) function.
 
 ## withSyncMetadataFactory middleware {#with_sync_metadata_factory_middleware}
 

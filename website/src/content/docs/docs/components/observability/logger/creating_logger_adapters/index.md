@@ -21,17 +21,9 @@ seo:
 
 In order to create an adapter you need to implement the [`ILogAdapter`](/api/log/contracts/type-aliases/ilogadapter/) contract. It declares a single `log` method that receives one fully built [`LogData`](/api/log/contracts/type-aliases/logdata/) record, so your implementation only has to format and output it.
 
-Each entry carries:
-
-| Field      | Type                                | Description                                                           |
-| ---------- | ----------------------------------- | --------------------------------------------------------------------- |
-| `level`    | `AllLogLevels`                      | `debug`, `verbose`, `info`, `warn`, `error` or `fatal`                |
-| `group`    | `string`                            | Group label from the logging method or the enclosing `run` scope      |
-| `loggedAt` | `number`                            | Unix timestamp in ms at which the entry was created                   |
-| `messages` | `Array<unknown>`                    | Logged values, in the order they were passed to the log               |
-| `metadata` | `Partial<Record<string, unknown>>`  | Metadata from the logging method, `run`, or `putMetadata`             |
-| `error`    | `unknown`                           | Error details attached by `warn`, `error`, and `fatal`                |
-| `spans`    | `Partial<Record<string, TimeSpan>>` | Elapsed time of each `run` span still open when the entry was created |
+> [!NOTE]
+>
+> Each entry is a [`LogData`](/api/log/contracts/type-aliases/logdata/) record. See the [API docs](/api/log/contracts/type-aliases/logdata/) for the complete list of fields.
 
 Transports may throw. When `log` fails, the `Log` wraps the error in `UnableToLogError`, preserving the original error as the `cause`.
 

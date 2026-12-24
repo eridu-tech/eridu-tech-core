@@ -36,24 +36,6 @@ The FileStorage prefix plugin intercepts calls to a file-storage adapter and tra
 
 The `withFileStoragePrefix` function returns a [`PluginFn`](/docs/components/foundation/middleware/) that calls `enhance` on each adapter method that accepts a file key. When an enhanced method is invoked, the plugin intercepts the call, prepends the configured prefix to the key argument, and forwards the modified arguments to the original method.
 
-The plugin prefixes keys for the following methods:
-
-| Method                 | Key argument                                        | Pattern                                   |
-| ---------------------- | --------------------------------------------------- | ----------------------------------------- |
-| `getPublicUrl`         | first argument (`key`)                              | `prefix + key`                            |
-| `getSignedDownloadUrl` | first argument (`key`)                              | `prefix + key`                            |
-| `getSignedUploadUrl`   | first argument (`key`)                              | `prefix + key`                            |
-| `exists`               | first argument (`key`)                              | `prefix + key`                            |
-| `getStream`            | first argument (`key`)                              | `prefix + key`                            |
-| `getBytes`             | first argument (`key`)                              | `prefix + key`                            |
-| `getMetaData`          | first argument (`key`)                              | `prefix + key`                            |
-| `put`                  | first argument (`key`)                              | `prefix + key`                            |
-| `putStream`            | first argument (`key`)                              | `prefix + key`                            |
-| `copy`                 | first and second argument (`source`, `destination`) | `prefix + source`, `prefix + destination` |
-| `move`                 | first and second argument (`source`, `destination`) | `prefix + source`, `prefix + destination` |
-| `removeMany`           | first argument (`keys`)                             | `keys.map(k => prefix + k)`               |
-| `removeByPrefix`       | first argument (`key`)                              | `prefix + key`                            |
-
 #### Copy and move behavior
 
 For the `copy` and `move` methods, both the **destination** and **source** keys are prefixed.
@@ -111,23 +93,9 @@ The `withFileStorageKeyValidator` function returns a [`PluginFn`](/docs/componen
 
 By default the plugin uses the built-in `defaultKeyValidator`, which rejects keys that contain `"../"`, a newline (`\n`), or a tab (`\t`), as well as keys that are empty or consist only of whitespace. A custom validator can be supplied as the first argument.
 
-The plugin validates keys for the following methods:
-
-| Method                 | Key argument           |
-| ---------------------- | ---------------------- |
-| `getPublicUrl`         | Single key             |
-| `getSignedDownloadUrl` | Single key             |
-| `getSignedUploadUrl`   | Single key             |
-| `exists`               | Single key             |
-| `getStream`            | Single key             |
-| `getBytes`             | Single key             |
-| `getMetaData`          | Single key             |
-| `put`                  | Single key             |
-| `putStream`            | Single key             |
-| `copy`                 | Source and destination |
-| `move`                 | Source and destination |
-| `removeMany`           | Multiple keys          |
-| `removeByPrefix`       | Single key (prefix)    |
+> [!NOTE]
+>
+> Every method that accepts a file key is validated with a [`FileKeyValidator`](/api/file-storage/plugins/type-aliases/filekeyvalidator/), which defaults to [`defaultKeyValidator`](/api/file-storage/plugins/functions/defaultkeyvalidator/). See the [`withFileStorageKeyValidator`](/api/file-storage/plugins/functions/withfilestoragekeyvalidator/) API docs for the complete list of validated methods.
 
 ### Usage
 
@@ -163,23 +131,7 @@ The FileStorage lowercase plugin intercepts calls to a file-storage adapter and 
 
 The `withFileStorageLowerCase` function returns a [`PluginFn`](/docs/components/foundation/middleware/) that calls `enhance` on every adapter method that accepts a file key. When an enhanced method is invoked, the plugin lowercases the key argument(s) and forwards the modified arguments to the original method.
 
-The plugin lowercases keys for the following methods:
-
-| Method                 | Key argument           | Pattern              |
-| ---------------------- | ---------------------- | -------------------- |
-| `getPublicUrl`         | Single key             | `key.toLowerCase()`  |
-| `getSignedDownloadUrl` | Single key             | `key.toLowerCase()`  |
-| `getSignedUploadUrl`   | Single key             | `key.toLowerCase()`  |
-| `exists`               | Single key             | `key.toLowerCase()`  |
-| `getStream`            | Single key             | `key.toLowerCase()`  |
-| `getBytes`             | Single key             | `key.toLowerCase()`  |
-| `getMetaData`          | Single key             | `key.toLowerCase()`  |
-| `put`                  | Single key             | `key.toLowerCase()`  |
-| `putStream`            | Single key             | `key.toLowerCase()`  |
-| `copy`                 | Source and destination | both keys lowercased |
-| `move`                 | Source and destination | both keys lowercased |
-| `removeMany`           | Multiple keys          | each key lowercased  |
-| `removeByPrefix`       | Single key (prefix)    | `key.toLowerCase()`  |
+The plugin lowercases single keys with `key.toLowerCase()`. For `copy` and `move` it lowercases both the `source` and `destination` keys, and for `removeMany` it lowercases each key in the array.
 
 ### Usage
 
@@ -209,14 +161,7 @@ The FileStorage write content-type plugin infers the content type from the file 
 
 The `withFileStorageInferContentTypeOnWrite` function returns a [`PluginFn`](/docs/components/foundation/middleware/) that calls `enhance` on the write and signed URL methods. When an enhanced method is invoked, the plugin resolves the `contentType` from the file key extension (via MIME lookup) and overrides the provided content type when a match is found. When the extension is unknown, the content type falls back to `application/octet-stream`, the most generic MIME type. Content type inference can be disabled per signed URL method through the plugin settings.
 
-The plugin infers the content type for the following methods:
-
-| Method                 | Behaviour                                     |
-| ---------------------- | --------------------------------------------- |
-| `getSignedDownloadUrl` | Infers unless `inferSignedDownloadUrl: false` |
-| `getSignedUploadUrl`   | Infers unless `inferSignedUploadUrl: false`   |
-| `put`                  | Infers always                                 |
-| `putStream`            | Infers always                                 |
+The plugin always infers the content type for `put` and `putStream`. For `getSignedDownloadUrl` and `getSignedUploadUrl` the content type is inferred unless it is disabled through the plugin settings (`inferSignedDownloadUrl: false` or `inferSignedUploadUrl: false`).
 
 ### Usage
 
@@ -230,12 +175,9 @@ The plugin infers the content type for the following methods:
 
 ```
 
-### Settings
-
-| Option                   | Type      | Default | Description                                                |
-| ------------------------ | --------- | ------- | ---------------------------------------------------------- |
-| `inferSignedDownloadUrl` | `boolean` | `true`  | Whether to infer the content type for signed download URLs |
-| `inferSignedUploadUrl`   | `boolean` | `true`  | Whether to infer the content type for signed upload URLs   |
+> [!NOTE]
+>
+> Here is a complete list of settings for the [`withFileStorageInferContentTypeOnWrite`](/api/file-storage/plugins/type-aliases/withfilestorageinfercontenttypeonwritesettings/) function.
 
 > [!CAUTION]
 >
@@ -284,12 +226,7 @@ The FileStorage write file-type plugin infers the content type from the actual f
 
 The `withFileStorageInferFileTypeOnWrite` function returns a [`PluginFn`](/docs/components/foundation/middleware/) that calls `enhance` on all write methods. When an enhanced method is invoked, the plugin detects the type of the provided data (via `file-type`) and replaces the provided content type with the detected MIME type when a match is found. When the file type cannot be detected, the content type falls back to `application/octet-stream`, the most generic MIME type. For streams, the plugin returns a transformed stream with the detected file type.
 
-The plugin infers the content type for the following methods:
-
-| Method      | Behaviour          |
-| ----------- | ------------------ |
-| `put`       | Infers from buffer |
-| `putStream` | Infers from stream |
+The plugin infers the content type for `put` (from the buffer) and `putStream` (from the stream).
 
 ### Usage
 
@@ -347,19 +284,6 @@ The FileStorage logging plugin intercepts every call to a file storage adapter a
 The `withFileStorageLogging` function returns a [`PluginFn`](/docs/components/foundation/middleware/) that calls `enhance` on every adapter method. It only uses the `debug` and `error` methods of the log, so any [`ILog`](/docs/components/observability/logger/logger_usage/) can be passed in.
 
 A successful call logs a `debug` entry named `file-storage.<methodName> succeeded`, after merging the logged arguments and the returned value into the metadata as `file-storage.args` and `file-storage.result`. A failed call logs an `error` entry named `file-storage.<methodName> failed`, then re-throws the error so the adapter keeps failing exactly as it did before. Every call also runs inside the `file-storage.adapter` scoped metadata, which holds the adapter class name, so entries from several adapters sharing one log stay distinguishable.
-
-| Method           | Logged arguments                          |
-| ---------------- | ----------------------------------------- |
-| `copy`           | All arguments                             |
-| `exists`         | All arguments                             |
-| `getBytes`       | All arguments                             |
-| `getMetaData`    | All arguments                             |
-| `getStream`      | All arguments                             |
-| `move`           | All arguments                             |
-| `put`            | The file key and settings, without `data` |
-| `putStream`      | The file key and settings, without `data` |
-| `removeByPrefix` | All arguments                             |
-| `removeMany`     | All arguments                             |
 
 ### Usage
 

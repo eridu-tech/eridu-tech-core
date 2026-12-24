@@ -30,16 +30,6 @@ The Semaphore prefix plugin intercepts calls to a semaphore adapter and transpar
 
 The `withSemaphorePrefix` function returns a [`PluginFn`](/docs/components/foundation/middleware/) that calls `enhance` on each adapter method that accepts a semaphore key. When an enhanced method is invoked, the plugin intercepts the call, prepends the configured prefix to the key argument, and forwards the modified arguments to the original method.
 
-The plugin prefixes keys for the following methods:
-
-| Method            | Key argument                 | Pattern        |
-| ----------------- | ---------------------------- | -------------- |
-| `acquire`         | `key` within settings object | `prefix + key` |
-| `forceReleaseAll` | First argument (`key`)       | `prefix + key` |
-| `getState`        | First argument (`key`)       | `prefix + key` |
-| `refresh`         | First argument (`key`)       | `prefix + key` |
-| `release`         | First argument (`key`)       | `prefix + key` |
-
 ### Usage
 
 ```ts file=./samples/with-semaphore-prefix.ts
@@ -83,14 +73,6 @@ The Semaphore logging plugin intercepts every call to a semaphore adapter and re
 The `withSemaphoreLogging` function returns a [`PluginFn`](/docs/components/foundation/middleware/) that calls `enhance` on every adapter method. It only uses the `debug` and `error` methods of the log, so any [`ILog`](/docs/components/observability/logger/logger_usage/) can be passed in.
 
 A successful call logs a `debug` entry named `semaphore.<methodName> succeeded`, after merging the call arguments and the returned value into the metadata as `semaphore.args` and `semaphore.result`. A failed call logs an `error` entry named `semaphore.<methodName> failed` with the call arguments and the thrown value, then re-throws the error so the adapter keeps failing exactly as it did before. Every call also runs inside the `semaphore.adapter` scoped metadata, which holds the adapter class name, so entries from several adapters sharing one log stay distinguishable.
-
-| Method            | Logged arguments |
-| ----------------- | ---------------- |
-| `acquire`         | All arguments    |
-| `forceReleaseAll` | All arguments    |
-| `getState`        | All arguments    |
-| `refresh`         | All arguments    |
-| `release`         | All arguments    |
 
 ### Usage
 

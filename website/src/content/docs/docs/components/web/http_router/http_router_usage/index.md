@@ -303,41 +303,23 @@ Each middleware receives a `next` function. Calling `await next()` passes contro
 
 ### Handling file uploads
 
-Uploaded files are accessed through the `files()` method. It returns an `IHttpReqFiles` value: an iterable of `[field, collection]` pairs with `get(field)`, `getOrFail(field)` and `has(field)` lookups:
+Uploaded files are accessed through the `files()` method. It returns an [`IHttpReqFiles`](/api/http-router/contracts/type-aliases/ihttpreqfiles/) value: an iterable of `[field, collection]` pairs with `get(field)`, `getOrFail(field)` and `has(field)` lookups:
 
 ```ts file=./samples/file-upload.ts
 
 ```
 
-An `IHttpFileCollection` handles zero, one, or many files with the same API:
+An `IHttpFileCollection` handles zero, one, or many files with the same API.
 
-| Method             | Description                                                                           |
-| ------------------ | ------------------------------------------------------------------------------------- |
-| `size()`           | Returns the number of files in the collection                                         |
-| `get(index)`       | Returns the file at a 0-based index, or `null` if out of bounds                       |
-| `getOrFail(index)` | Returns the file at a 0-based index, throws `IndexOutOfBoundFileHttpError` if missing |
-| `first()`          | Returns the first file, or `null` if the collection is empty                          |
-| `firstOrFail()`    | Returns the first file, throws `IndexOutOfBoundFileHttpError` if empty                |
-| `isEmpty()`        | Returns whether the collection has no files                                           |
+> [!NOTE]
+>
+> Here is a complete list of methods for the [`IHttpFileCollection`](/api/http-router/contracts/type-aliases/ihttpfilecollection/) type.
 
-#### File access methods
+Files are represented by [`IHttpFile`](/api/http-router/contracts/type-aliases/ihttpfile/), which exposes the file content access methods and properties.
 
-| Method               | Description                                          |
-| -------------------- | ---------------------------------------------------- |
-| `asText()`           | Reads the file content as a UTF-8 string             |
-| `asBytes()`          | Reads the file content as `Uint8Array`               |
-| `asArrayBuffer()`    | Reads the file content as `ArrayBuffer`              |
-| `asReadableStream()` | Returns a `ReadableStream<Uint8Array>` for streaming |
-| `asFile()`           | Returns the underlying Web API `File` object         |
-
-#### File properties
-
-| Property       | Type       | Description                                 |
-| -------------- | ---------- | ------------------------------------------- |
-| `name`         | `string`   | The original file name                      |
-| `contentType`  | `string`   | The MIME type                               |
-| `lastModified` | `Date`     | The last modified timestamp                 |
-| `fileSize`     | `FileSize` | The file size (from `eridu-tech/file-size`) |
+> [!NOTE]
+>
+> Here is a complete list of methods and properties for the [`IHttpFile`](/api/http-router/contracts/type-aliases/ihttpfile/) type.
 
 ### Validating request data
 

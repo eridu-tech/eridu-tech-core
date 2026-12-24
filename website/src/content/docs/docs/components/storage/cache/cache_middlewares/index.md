@@ -57,13 +57,6 @@ Use `withInvalidation()` to invalidate through the resolver's default adapter (`
 >
 > Here is a complete list of settings for the [`withInvalidation`](/api/cache/middlewares/type-aliases/withinvalidationsettings/) function.
 
-### Settings
-
-| Option             | Type                                                            | Description                                                                                                                                         |
-| ------------------ | --------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `key`              | `Invocable<TParameters, string>`                                | A function (or invocable object) that produces the cache key from the wrapped function's arguments                                                  |
-| `shouldInvalidate` | `Invocable<[args: TParameters, returnValue: TReturn], boolean>` | Determines whether to invalidate the cache entry after the wrapped function runs, based on its arguments and return value. Defaults to `() => true` |
-
 ## Further information
 
 For further information refer to [`eridu-tech/cache`](/api/cache/) API docs.

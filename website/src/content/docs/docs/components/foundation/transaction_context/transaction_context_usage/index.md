@@ -172,12 +172,10 @@ The iterable runs while the stream is read, so it resolves the transaction throu
 
 `run()` and `runStream()` accept a propagation mode that decides how they behave in relation to an existing transaction:
 
-| Mode        | Transaction is active          | No transaction is active           |
-| ----------- | ------------------------------ | ---------------------------------- |
-| `REQUIRED`  | Joins the existing transaction | Starts a new transaction           |
-| `SUPPORTS`  | Joins the existing transaction | Runs without a transaction         |
-| `MANDATORY` | Joins the existing transaction | Throws `MandatoryPropagationError` |
-| `NEVER`     | Throws `NeverPropagationError` | Runs without a transaction         |
+- `REQUIRED` — joins the active transaction, or starts a new transaction when none is active
+- `SUPPORTS` — joins the active transaction, or runs without a transaction when none is active
+- `MANDATORY` — joins the active transaction, or throws `MandatoryPropagationError` when none is active
+- `NEVER` — throws `NeverPropagationError` when a transaction is active, or runs without a transaction when none is active
 
 `REQUIRED` is the default when no propagation mode is provided:
 
