@@ -18,6 +18,7 @@ import starlightTypeDoc, { typeDocSidebarGroup } from "starlight-typedoc";
 import type {} from "typedoc-plugin-merge-modules";
 
 import ogImagesPlugin from "./plugins/og-plugin";
+import ogSocialCardPlugin from "./plugins/og-social-card";
 import satteriCodeImport from "./plugins/satteri-code-import";
 import { componentsSidebar, docsSidebar } from "./src/sidebar";
 import viteConfig from "./vite.config";
@@ -242,6 +243,7 @@ export default defineConfig({
     trailingSlash: "always",
     integrations: [
         ogImagesPlugin({ assetsDir: "og-assets", exclude: ["/api/**"] }),
+        ogSocialCardPlugin({ assetsDir: "og-assets" }),
         starlight({
             title: PACKAGE_NAME,
             description: SITE_DESCRIPTION,
