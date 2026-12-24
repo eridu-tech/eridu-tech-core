@@ -1,4 +1,5 @@
-import type { UndefinedToNull, Lazyable } from "eridu-tech/utilities";
+import type { Lazyable } from "eridu-tech/utilities";
+import type { UndefinedToNull } from "eridu-tech/utilities/contracts";
 
 type BaseEnvConfig = Partial<Record<string, string | number | boolean>>;
 

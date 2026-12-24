@@ -104,10 +104,6 @@ jobs:
                   cache: true
 
             - name: Testing
-              uses: nick-fields/retry@v3
-              with:
-                  timeout_minutes: 30
-                  max_attempts: 2
-                  command: vp -C packages/eridu-tech test --tags-filter="$TAGS_FILTER"
+              run: vp -C packages/eridu-tech test --tags-filter="$TAGS_FILTER"
               env:
                   TAGS_FILTER: ${{ matrix.tag }}

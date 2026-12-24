@@ -1,3 +1,3 @@
-import { MemoryLogTransport } from "eridu-tech/log/memory-log-transport";
+import { MemoryLogAdapter } from "eridu-tech/log/memory-log-adapter";
 
-export const memoryLogTransport = new MemoryLogTransport();
+export const memoryLogAdapter = new MemoryLogAdapter();

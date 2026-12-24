@@ -32,7 +32,7 @@ seo:
 
 To use the `MemoryLockAdapter` you only need to create instance of it:
 
-```ts file=./samples/memory-lock.adapter.ts
+```ts file=./samples/memory-lock-adapter.ts
 
 ```
 
@@ -88,7 +88,7 @@ Connect to MongoDB:
 
 Create the adapter:
 
-```ts file=./samples/mongodb-lock.adapter.ts
+```ts file=./samples/mongodb-lock-adapter.ts
 
 ```
 
@@ -134,7 +134,7 @@ Connect to Redis:
 
 Create the adapter:
 
-```ts file=./samples/redis-lock.adapter.ts
+```ts file=./samples/redis-lock-adapter.ts
 
 ```
 
@@ -209,7 +209,7 @@ To clean up expired lock keys, call `removeAllExpired` at a regular interval (fo
 
 The `NoOpLockAdapter` is a no-operation implementation, it performs no actions when called:
 
-```ts file=./samples/no-op-lock.adapter.ts
+```ts file=./samples/no-op-lock-adapter.ts
 
 ```
 
@@ -221,7 +221,7 @@ The `NoOpLockAdapter` is a no-operation implementation, it performs no actions w
 
 The `ToLockAdapter` exposes a shared lock adapter as a lock adapter by using the writer side of the shared lock:
 
-```ts file=./samples/to-lock.adapter.ts
+```ts file=./samples/to-lock-adapter.ts
 
 ```
 

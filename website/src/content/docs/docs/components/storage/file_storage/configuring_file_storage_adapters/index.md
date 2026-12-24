@@ -43,7 +43,7 @@ seo:
 
 To use the `MemoryFileStorageAdapter` you only need to create instance of it:
 
-```ts file=./samples/memory-file-storage.adapter.ts
+```ts file=./samples/memory-file-storage-adapter.ts
 
 ```
 
@@ -65,7 +65,7 @@ You can also provide an `Map` that will be used for storing the files in memory:
 
 To use the `FsFileStorageAdapter` you only need to create an instance of it, every setting is optional:
 
-```ts file=./samples/fs-file-storage.adapter.ts
+```ts file=./samples/fs-file-storage-adapter.ts
 
 ```
 
@@ -96,7 +96,7 @@ To use the `S3FileStorageAdapter`, you'll need to:
 
 1. Install the required dependency: [`@aws-sdk/client-s3`](https://www.npmjs.com/package/@aws-sdk/client-s3) package:
 
-```ts file=./samples/s3-file-storage.adapter.ts
+```ts file=./samples/s3-file-storage-adapter.ts
 
 ```
 
@@ -123,7 +123,7 @@ To use the `SftpFileStorageAdapter`, you'll need to:
 1. Install the required dependency: [`ssh2-sftp-client`](https://www.npmjs.com/package/ssh2-sftp-client) package.
 2. Create a pool of SFTP connections with `sftpPool` from `eridu-tech/infra/sftp-pool`, which combines `SftpFactory` with a `QueuePool`.
 
-```ts file=./samples/sftp-file-storage.adapter.ts
+```ts file=./samples/sftp-file-storage-adapter.ts
 
 ```
 
@@ -155,7 +155,7 @@ To use the `FtpFileStorageAdapter`, you'll need to:
 1. Install the required dependency: [`basic-ftp`](https://www.npmjs.com/package/basic-ftp) package.
 2. Create a pool of FTP connections with `ftpPool` from `eridu-tech/infra/ftp-pool`, which combines `FtpFactory` with a `QueuePool`.
 
-```ts file=./samples/ftp-file-storage.adapter.ts
+```ts file=./samples/ftp-file-storage-adapter.ts
 
 ```
 
@@ -191,7 +191,7 @@ To use the `WebdavFileStorageAdapter`, you'll need to:
 1. Install the required dependency: [`webdav`](https://www.npmjs.com/package/webdav) package.
 2. Create a client with `createClient` and pass it to the adapter.
 
-```ts file=./samples/webdav-file-storage.adapter.ts
+```ts file=./samples/webdav-file-storage-adapter.ts
 
 ```
 
@@ -225,7 +225,7 @@ To use the `SignedFileStorageAdapter` you need to provide:
 
 Basic usage:
 
-```ts file=./samples/signed-file-storage.adapter.ts
+```ts file=./samples/signed-file-storage-adapter.ts
 
 ```
 
@@ -247,7 +247,7 @@ You can provide the URL methods that your storage backend supports:
 
 The `NoOpFileStorageAdapter` is a no-operation implementation, it performs no actions when called:
 
-```ts file=./samples/no-op-file-storage.adapter.ts
+```ts file=./samples/no-op-file-storage-adapter.ts
 
 ```
 

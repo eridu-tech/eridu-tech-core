@@ -31,13 +31,13 @@ Set up the memory and Redis adapters, then create the container and register the
 
 #### 1. Set up the memory event-bus adapter
 
-```ts file=./samples/memory-event-bus.adapter.ts
+```ts file=./samples/memory-event-bus-adapter.ts
 
 ```
 
 #### 2. Set up the Redis event-bus adapter
 
-```ts file=./samples/redis-event-bus.adapter.ts
+```ts file=./samples/redis-event-bus-adapter.ts
 
 ```
 

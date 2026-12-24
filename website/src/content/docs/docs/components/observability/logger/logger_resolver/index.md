@@ -29,7 +29,7 @@ To begin using the `LogResolver`, you will need to register all required transpo
 
 Two settings control how multiple transports behave:
 
-- `defaultTransport` accepts a single alias or a list of aliases. When a list is configured, `use()` without arguments writes to every listed transport.
+- `defaultAdapter` accepts a single alias or a list of aliases. When a list is configured, `use()` without arguments writes to every listed transport.
 - `throwWhenAllFail` decides whether a transport failure is surfaced. It defaults to `true`.
 
 ## Usage
@@ -56,7 +56,7 @@ Two settings control how multiple transports behave:
 
 ### 3. Logging to multiple transports at once
 
-Pass a list of aliases, or configure a list as `defaultTransport`, to compose several logs into one:
+Pass a list of aliases, or configure a list as `defaultAdapter`, to compose several logs into one:
 
 ```ts file=./samples/log-resolver-multiple-transports.ts
 
@@ -83,7 +83,7 @@ In both modes the collected failure causes are wrapped in an `AggregateError`, a
 
 | Error                           | When it is thrown                                                                     |
 | ------------------------------- | ------------------------------------------------------------------------------------- |
-| `DefaultAdapterNotDefinedError` | `use()` is called without arguments and no `defaultTransport` is configured.          |
+| `DefaultAdapterNotDefinedError` | `use()` is called without arguments and no `defaultAdapter` is configured.            |
 | `UnregisteredAdapterError`      | `use()` receives an alias that is not registered in `transports`.                     |
 | `UnableToLogError`              | A composed log could not write to its transports, as described in `throwWhenAllFail`. |
 

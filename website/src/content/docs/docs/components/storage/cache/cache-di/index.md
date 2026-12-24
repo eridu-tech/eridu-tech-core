@@ -31,13 +31,13 @@ Set up the memory and Redis cache adapters, create the container, then register 
 
 #### 1. Set up the memory cache adapter
 
-```ts file=./samples/memory-cache.adapter.ts
+```ts file=./samples/memory-cache-adapter.ts
 
 ```
 
 #### 2. Set up the Redis cache adapter
 
-```ts file=./samples/redis-cache.adapter.ts
+```ts file=./samples/redis-cache-adapter.ts
 
 ```
 

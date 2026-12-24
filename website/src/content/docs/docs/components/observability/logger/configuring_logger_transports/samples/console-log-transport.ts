@@ -1,3 +1,3 @@
-import { ConsoleLogTransport } from "eridu-tech/log/console-log-transport";
+import { ConsoleLogAdapter } from "eridu-tech/log/console-log-adapter";
 
-export const consoleLogTransport = new ConsoleLogTransport();
+export const consoleLogAdapter = new ConsoleLogAdapter();
