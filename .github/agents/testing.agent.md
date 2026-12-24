@@ -1,7 +1,6 @@
 ---
 name: testing
 description: Repository testing conventions for Vitest through the Vite+ package (`vite-plus`). Use when creating, updating, reviewing, organizing, running, or debugging tests in this repository, including co-located unit tests, reusable contract test suites, mocks, fake timers, and test tags.
-argument-hint: "[test file or pattern]"
 ---
 
 # Vitest via Vite+
