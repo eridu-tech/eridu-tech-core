@@ -1,9 +1,4 @@
-/**
- * @module FileStorage
- */
-
 import { MergedFileUrlAdapter } from "@/file-storage/impl/adapters/signed-file-storage-adapter/merged-file-url.adapter.js";
-
 import type {
     FileAdapterSignedDownloadUrlSettings,
     FileAdapterSignedUploadUrlSettings,
@@ -20,9 +15,6 @@ import type {
  * Configuration for `SignedFileStorageAdapter`.
  * Combines a regular file storage adapter with a URL adapter to provide a complete signed file storage adapter.
  * The `adapter` handles all file CRUD operations while the `urlAdapter` handles public and signed URL generation.
- *
- * IMPORT_PATH: `"eridu-tech/file-storage/signed-file-storage-adapter"`
- * @group Adapters
  */
 export type SignedFileStorageAdapterSettings = {
     /**
@@ -51,9 +43,6 @@ export type SignedFileStorageAdapterSettings = {
  * for example a database-backed storage adapter combined with an S3 URL adapter.
  * All file CRUD methods are delegated to the underlying `adapter`, while URL methods are delegated
  * to the `urlAdapter`, falling back to a no-op implementation for any method that is not provided.
- *
- * IMPORT_PATH: `"eridu-tech/file-storage/signed-file-storage-adapter"`
- * @group Adapters
  */
 export class SignedFileStorageAdapter implements ISignedFileStorageAdapter {
     readonly #urlAdapter: IFileUrlAdapter;

@@ -1,13 +1,8 @@
-/**
- * @module FileStorage
- */
-
 import { FILE_CLASS_TAG } from "@/file-storage/impl/core/file-storage/file.js";
 import {
     isInternalSerdeIdentifiable,
     UnexpectedError,
 } from "@/utilities/impl/core/_module-exports.js";
-
 import type {
     FileDownloadUrlSettings,
     FileMetadata,

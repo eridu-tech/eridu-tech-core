@@ -1,7 +1,3 @@
-/**
- * @module FileStorage
- */
-
 import type {
     IFileUrlAdapter,
     IFileStorageAdapter,
@@ -18,9 +14,6 @@ import type { PluginFn } from "@/middleware/contracts/_module-exports.js";
  *
  * @param prefix - The string to prepend to every file key.
  * @returns A middleware plugin that wraps a file-storage adapter.
- *
- * IMPORT_PATH: `"eridu-tech/file-storage/plugins"`
- * @group Plugins
  */
 export function withFileStoragePrefix(
     prefix: string,

@@ -1,16 +1,8 @@
-/**
- * @module CircuitBreaker
- */
-
 import type { ObjectId } from "mongodb";
-
 import type { CircuitBreakerStateEnum } from "@/circuit-breaker/contracts/_module-exports.js";
 
 /**
  * Stored circuit breaker document.
- *
- * IMPORT_PATH: `"eridu-tech/circuit-breaker/mongodb-circuit-breaker-adapter"`
- * @group Adapters
  */
 export type MongodbCircuitBreakerEntryDocument = {
     _id?: ObjectId;

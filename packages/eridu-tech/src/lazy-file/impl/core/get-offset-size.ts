@@ -1,8 +1,4 @@
 /**
- * @module LazyFile
- */
-
-/**
  * @internal
  */
 export function normalizeSliceIndex(index: number, totalByteLength: number): number {

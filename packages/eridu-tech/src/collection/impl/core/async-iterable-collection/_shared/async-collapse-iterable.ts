@@ -1,9 +1,4 @@
-/**
- * @module Collection
- */
-
 import { isAsyncIterable, isIterable } from "@/utilities/impl/core/_module-exports.js";
-
 import type { AsyncCollapse, IAsyncCollection } from "@/collection/contracts/_module-exports.js";
 
 /**

@@ -1,5 +1,4 @@
 import { beforeEach, describe, expect, test, vi } from "vite-plus/test";
-
 import { CIRCUIT_BREAKER_TRIGGER } from "@/circuit-breaker/contracts/_module-exports.js";
 import { NoOpCircuitBreakerAdapter } from "@/circuit-breaker/impl/adapters/no-op-circuit-breaker-adapter/_module-exports.js";
 import { CircuitBreakerFactoryResolver } from "@/circuit-breaker/impl/core/_module-exports.js";
@@ -8,7 +7,6 @@ import { CircuitBreaker } from "@/circuit-breaker/impl/core/circuit-breaker-fact
 import { withCircuitBreakerFactory } from "@/circuit-breaker/impl/middlewares/with-circuit-breaker-factory/with-circuit-breaker-factory.js";
 import { use } from "@/middleware/impl/core/_module-exports.js";
 import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
-
 import type { CircuitBreakerFactoryCreateSettings } from "@/circuit-breaker/contracts/_module-exports.js";
 
 describe(

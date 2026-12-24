@@ -1,19 +1,11 @@
-/**
- * @module RateLimiter
- */
-
 // oxlint-disable-next-line @typescript-eslint/no-unused-vars
 import { BlockedRateLimiterError } from "@/rate-limiter/contracts/rate-limiter.errors.js";
-
 import type { RateLimiterState } from "@/rate-limiter/contracts/_module-exports.js";
 // oxlint-disable-next-line @typescript-eslint/no-unused-vars
 import type { AsyncLazy } from "@/utilities/impl/core/_module-exports.js";
 
 /**
  * State and configuration of a rate limiter instance.
- *
- * IMPORT_PATH: `"eridu-tech/rate-limiter/contracts"`
- * @group Contracts
  */
 export type IRateLimiterStateMethods = {
     /**
@@ -37,9 +29,6 @@ export type IRateLimiterStateMethods = {
 
 /**
  * Rate limiter operations.
- *
- * IMPORT_PATH: `"eridu-tech/rate-limiter/contracts"`
- * @group Contracts
  */
 export type IRateLimiter = IRateLimiterStateMethods & {
     /**

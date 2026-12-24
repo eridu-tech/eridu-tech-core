@@ -1,7 +1,3 @@
-/**
- * @module Cache
- */
-
 import type { CacheToken, CacheTokenAware } from "@/cache/contracts/_module-exports.js";
 
 /**

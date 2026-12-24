@@ -1,8 +1,4 @@
 /**
- * @module Utilities
- */
-
-/**
  * @internal
  */
 export function iterableToAsyncIterable<TItem>(iterable: Iterable<TItem>): AsyncIterable<TItem> {

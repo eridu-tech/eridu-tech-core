@@ -1,10 +1,5 @@
-/**
- * @module Utilities
- */
-
 import { arrayLikeToIterable } from "@/utilities/impl/core/functions/array-like-to-iterable.js";
 import { isIterable } from "@/utilities/impl/core/functions/is-iterable.js";
-
 import type { IterableValue } from "@/utilities/contracts/_module-exports.js";
 
 /**

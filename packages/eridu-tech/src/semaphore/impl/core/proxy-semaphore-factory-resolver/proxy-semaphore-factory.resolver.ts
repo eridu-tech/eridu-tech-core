@@ -1,12 +1,6 @@
-/**
- * @module Semaphore
- */
-
 import { v4 } from "uuid";
-
 import { ProxySemaphoreFactory } from "@/semaphore/impl/core/proxy-semaphore-factory-resolver/proxy-semaphore-factory.js";
 import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
-
 import type {
     ISemaphore,
     ISemaphoreFactory,
@@ -24,9 +18,6 @@ import type { ProxyResolverSettings } from "@/utilities/contracts/_module-export
  * The optional `defaultTtl` and `createSlotId` settings mirror
  * {@link SemaphoreFactorySettingsBase} and fall back to the same defaults as
  * {@link SemaphoreFactory} when omitted.
- *
- * IMPORT_PATH: `"eridu-tech/semaphore"`
- * @group Derivables
  */
 export type ProxySemaphoreFactoryResolverSettings<TAdapters extends string = string> = Pick<
     SemaphoreFactorySettingsBase,
@@ -45,9 +36,6 @@ export type ProxySemaphoreFactoryResolverSettings<TAdapters extends string = str
  * resolve the resolver when one of their operations is invoked.
  *
  * @template TAdapters - Union type of the registered adapter names.
- *
- * IMPORT_PATH: `"eridu-tech/semaphore"`
- * @group Derivables
  */
 export class ProxySemaphoreFactoryResolver<
     TAdapters extends string = string,

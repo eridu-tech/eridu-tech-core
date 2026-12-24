@@ -1,9 +1,4 @@
-/**
- * @module EventBus
- */
-
 import { EventEmitter } from "eventemitter3";
-
 import { NoOpExecutionContextAdapter } from "@/execution-context/impl/adapters/no-op-execution-context-adapter/_module-exports.js";
 import {
     ExecutionContext,
@@ -16,9 +11,7 @@ import {
 } from "@/serde/impl/adapters/super-json-serde/_module-exports.js";
 import { TransactionContext } from "@/transaction-context/impl/core/_module-exports.js";
 import { callInvocable, UnexpectedError } from "@/utilities/impl/core/_module-exports.js";
-
 import type { Client, Notification } from "pg";
-
 import type {
     BaseEvent,
     EventListenerFn,
@@ -34,9 +27,6 @@ import type { Invocable } from "@/utilities/impl/core/_module-exports.js";
 /**
  * Configuration for `PostgresEventBusAdapter`.
  * Requires a Postgres client and a serde for serialising event payloads.
- *
- * IMPORT_PATH: `"eridu-tech/event-bus/postgres-event-bus-adapter"`
- * @group Adapters
  */
 export type PostgresEventBusAdapterSettings = {
     /**
@@ -96,9 +86,6 @@ type PostgresEventBusMessage = {
  * The `PostgresEventBusAdapter` uses a single PostgreSQL `LISTEN`/`NOTIFY` channel to dispatch events.
  * The channel is only listened to while the adapter has at least one listener, and every notification carries the event name alongside the event payload.
  * To utilize the `PostgresEventBusAdapter`, you must install the [`"pg"`](https://www.npmjs.com/package/pg) package and supply a {@link ISerde | `ISerde`}, with a {@link SuperJsonSerde | `SuperJsonSerde`}.
- *
- * IMPORT_PATH: `"eridu-tech/event-bus/postgres-event-bus-adapter"`
- * @group Adapters
  */
 export class PostgresEventBusAdapter implements IEventBusAdapter, IAsyncDeinitizable {
     readonly #serde: ISerde<string>;

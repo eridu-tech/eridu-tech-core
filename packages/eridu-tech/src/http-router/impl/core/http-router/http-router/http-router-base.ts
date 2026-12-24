@@ -1,17 +1,11 @@
-/* oxlint-disable @typescript-eslint/prefer-return-this-type */
-/**
- * @module HttpRouter
- */
-import { MiddlewareBuilder } from "@/http-router/impl/core/http-router/http-router/middleware-builder.js";
+/* oxlint-disable @typescript-eslint/prefer-return-this-type */ import { MiddlewareBuilder } from "@/http-router/impl/core/http-router/http-router/middleware-builder.js";
 import { withPrefix } from "@/http-router/impl/core/http-router/http-router/with-prefix.js";
 import {
     callInvocable,
     isInvocable,
     resolveOneOrMore,
 } from "@/utilities/impl/core/_module-exports.js";
-
 import type { Router } from "hono/router";
-
 import type {
     HttpMethod,
     HttpMiddleware,

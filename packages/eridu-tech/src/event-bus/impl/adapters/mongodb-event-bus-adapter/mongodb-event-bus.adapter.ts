@@ -1,10 +1,5 @@
-/**
- * @module EventBus
- */
-
 import { EventEmitter } from "eventemitter3";
 import { ObjectId } from "mongodb";
-
 import { NoOpExecutionContextAdapter } from "@/execution-context/impl/adapters/no-op-execution-context-adapter/_module-exports.js";
 import {
     ExecutionContext,
@@ -21,7 +16,6 @@ import {
     TransactionContext,
 } from "@/transaction-context/impl/core/_module-exports.js";
 import { UnexpectedError } from "@/utilities/impl/core/_module-exports.js";
-
 import type {
     ChangeStream,
     ChangeStreamDocument,
@@ -31,7 +25,6 @@ import type {
     CollectionOptions,
     Db,
 } from "mongodb";
-
 import type {
     BaseEvent,
     EventListenerFn,
@@ -54,9 +47,6 @@ import type {
 /**
  * Configuration for `MongodbEventBusAdapter`.
  * Requires a MongoDB `Db` instance and a serde for serialising event payloads.
- *
- * IMPORT_PATH: `"eridu-tech/event-bus/mongodb-event-bus-adapter"`
- * @group Adapters
  */
 export type MongodbEventBusAdapterSettings = {
     /**
@@ -113,8 +103,8 @@ export type MongodbEventBusAdapterSettings = {
 };
 
 /**
- * IMPORT_PATH: `"eridu-tech/event-bus/mongodb-event-bus-adapter"`
- * @group Adapters
+ *
+ *
  */
 export type MongodbEventDocument = {
     _id: ObjectId;
@@ -129,9 +119,6 @@ export type MongodbEventDocument = {
  * notified through a change stream watching that collection, so every adapter
  * instance connected to the same database and collection receives the event.
  * To utilize the `MongodbEventBusAdapter`, you must install the [`"mongodb"`](https://www.npmjs.com/package/mongodb) package, run MongoDB as a replica set and supply a {@link ISerde | `ISerde`}, with a {@link SuperJsonSerde | `SuperJsonSerde`}.
- *
- * IMPORT_PATH: `"eridu-tech/event-bus/mongodb-event-bus-adapter"`
- * @group Adapters
  */
 export class MongodbEventBusAdapter
     implements IEventBusAdapter, IAsyncInitizable, IAsyncDeinitizable

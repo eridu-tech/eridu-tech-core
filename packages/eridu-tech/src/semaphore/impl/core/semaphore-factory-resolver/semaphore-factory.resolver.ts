@@ -1,12 +1,8 @@
-/**
- * @module Semaphore
- */
 import { SemaphoreFactory } from "@/semaphore/impl/core/semaphore-factory/_module.js";
 import {
     DefaultAdapterNotDefinedError,
     UnregisteredAdapterError,
 } from "@/utilities/impl/core/_module-exports.js";
-
 import type {
     ISemaphoreFactoryResolver,
     ISemaphoreFactory,
@@ -20,9 +16,6 @@ import type { IInitizable } from "@/utilities/contracts/_module-exports.js";
 /**
  * Configuration for `SemaphoreFactoryResolver`.
  * Provide named adapters and optionally select a default.
- *
- * IMPORT_PATH: `"eridu-tech/semaphore"`
- * @group Derivables
  */
 export type SemaphoreAdapters<TAdapters extends string> = Partial<
     Record<TAdapters, ISemaphoreAdapter>
@@ -31,9 +24,6 @@ export type SemaphoreAdapters<TAdapters extends string> = Partial<
 /**
  * Configuration for `SemaphoreFactoryResolver`.
  * Registers named semaphore adapters and optionally designates a default.
- *
- * IMPORT_PATH: `"eridu-tech/semaphore"`
- * @group Derivables
  */
 export type SemaphoreFactoryResolverSettings<TAdapters extends string> =
     SemaphoreFactorySettingsBase & {
@@ -51,9 +41,6 @@ export type SemaphoreFactoryResolverSettings<TAdapters extends string> =
 /**
  * Resolves named semaphore adapters to factories.
  * Call `init()` before selecting a factory.
- *
- * IMPORT_PATH: `"eridu-tech/semaphore"`
- * @group Derivables
  */
 export class SemaphoreFactoryResolver<TAdapters extends string = string>
     implements ISemaphoreFactoryResolver<TAdapters>, IInitizable

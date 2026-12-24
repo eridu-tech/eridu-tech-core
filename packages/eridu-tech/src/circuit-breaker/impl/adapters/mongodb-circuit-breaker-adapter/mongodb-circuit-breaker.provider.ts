@@ -1,9 +1,4 @@
-/**
- * @module CircuitBreaker
- */
-
 import { MongodbCircuitBreakerAdapter } from "@/circuit-breaker/impl/adapters/mongodb-circuit-breaker-adapter/mongodb-circuit-breaker.adapter.js";
-
 import type { MongodbCircuitBreakerAdapterSettings } from "@/circuit-breaker/impl/adapters/mongodb-circuit-breaker-adapter/mongodb-circuit-breaker.adapter.js";
 import type {
     EnhancerSetting,
@@ -15,9 +10,6 @@ import type {
  * Settings for {@link mongodbCircuitBreakerProvider}.
  *
  * The `database` setting is a DI token resolved from the container.
- *
- * IMPORT_PATH: `"eridu-tech/circuit-breaker/mongodb-circuit-breaker-adapter"`
- * @group Implementations
  */
 export type MongodbCircuitBreakerProviderSettings = EnhancerSetting<MongodbCircuitBreakerAdapter> &
     ToTokenDeps<Pick<MongodbCircuitBreakerAdapterSettings, "database">> &
@@ -25,9 +17,6 @@ export type MongodbCircuitBreakerProviderSettings = EnhancerSetting<MongodbCircu
 
 /**
  * The tokens exposed by {@link mongodbCircuitBreakerProvider}.
- *
- * IMPORT_PATH: `"eridu-tech/circuit-breaker/mongodb-circuit-breaker-adapter"`
- * @group Implementations
  */
 export type MongodbCircuitBreakerExports = {
     mongodbCircuitBreaker: MongodbCircuitBreakerAdapter;
@@ -41,9 +30,6 @@ export type MongodbCircuitBreakerExports = {
  *
  * @param settings - The provider settings.
  * @returns A provider factory exposing the `mongodbCircuitBreaker` token.
- *
- * IMPORT_PATH: `"eridu-tech/circuit-breaker/mongodb-circuit-breaker-adapter"`
- * @group Implementations
  */
 export function mongodbCircuitBreakerProvider(
     settings: MongodbCircuitBreakerProviderSettings,

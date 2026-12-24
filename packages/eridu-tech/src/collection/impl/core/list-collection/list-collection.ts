@@ -1,7 +1,3 @@
-/**
- * @module Collection
- */
-
 import {
     ItemNotFoundCollectionError,
     MultipleItemsFoundCollectionError,
@@ -21,9 +17,7 @@ import {
     ValidationError,
     validateSync,
 } from "@/utilities/impl/core/_module-exports.js";
-
 import type { StandardSchemaV1 } from "@standard-schema/spec";
-
 import type {
     Collapse,
     Comparator,
@@ -46,9 +40,6 @@ import type { Lazyable, Option } from "@/utilities/impl/core/_module-exports.js"
 
 /**
  * All methods in `ListCollection` are executed eagerly.
- *
- * IMPORT_PATH: `"eridu-tech/collection"`
- * @group Implementations
  */
 export class ListCollection<TInput = unknown> implements ICollection<TInput> {
     static readonly serdeTransformer: ISerdeTransformer<ICollection, SerializedCollection> = {

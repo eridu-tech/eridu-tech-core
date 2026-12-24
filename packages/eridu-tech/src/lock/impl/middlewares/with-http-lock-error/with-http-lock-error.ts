@@ -1,6 +1,3 @@
-/**
- * @module Lock
- */
 import { HttpError } from "@/http-router/contracts/_module-exports.js";
 import {
     FailedAcquireLockError,
@@ -10,7 +7,6 @@ import {
     isUnableToLockError,
 } from "@/lock/contracts/_module-exports.js";
 import { UnexpectedError } from "@/utilities/impl/core/_module-exports.js";
-
 import type { HttpMiddlewareFn } from "@/http-router/contracts/_module-exports.js";
 import type { AllLockErrors } from "@/lock/contracts/_module-exports.js";
 
@@ -59,9 +55,6 @@ function toHttpError(lockError: AllLockErrors): HttpError {
  * errors are rethrown untouched.
  *
  * @returns The HTTP middleware.
- *
- * IMPORT_PATH: `"eridu-tech/lock/middlewares"`
- * @group Middlewares
  */
 export function withHttpLockError(): HttpMiddlewareFn {
     return async ({ next }) => {

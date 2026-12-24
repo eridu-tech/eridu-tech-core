@@ -1,10 +1,5 @@
 /* oxlint-disable @typescript-eslint/unified-signatures */
-/**
- * @module Cache
- */
-
 import type { StandardSchemaV1 } from "@standard-schema/spec";
-
 import type { ITimeSpan } from "@/time-span/contracts/_module-exports.js";
 import type { AsyncLazyable, OneOrMore } from "@/utilities/impl/core/_module-exports.js";
 
@@ -15,9 +10,6 @@ import type { AsyncLazyable, OneOrMore } from "@/utilities/impl/core/_module-exp
  * TypeScript infer the cached value type from the key.
  *
  * @typeParam TType - The type of the value stored under the token.
- *
- * IMPORT_PATH: `"eridu-tech/cache/contracts"`
- * @group Contracts
  */
 export type CacheToken<TType = unknown> = {
     /**
@@ -40,9 +32,6 @@ export type CacheToken<TType = unknown> = {
  * Options for creating a {@link CacheToken}.
  *
  * @typeParam TType - The type of the value stored under the key.
- *
- * IMPORT_PATH: `"eridu-tech/cache/contracts"`
- * @group Contracts
  */
 export type CacheTokenSettings<TType> = {
     /**
@@ -55,9 +44,6 @@ export type CacheTokenSettings<TType> = {
  * A cache key, given either as a plain string or as a {@link CacheToken}.
  *
  * @typeParam TType - The type of the value stored under the key.
- *
- * IMPORT_PATH: `"eridu-tech/cache/contracts"`
- * @group Contracts
  */
 export type CacheTokenAware<TType = unknown> = string | CacheToken<TType>;
 
@@ -68,9 +54,6 @@ export type CacheTokenAware<TType = unknown> = string | CacheToken<TType>;
  * @param key - The cache key string.
  * @param settings - Optional token settings.
  * @returns A new {@link CacheToken} for `key`.
- *
- * IMPORT_PATH: `"eridu-tech/cache/contracts"`
- * @group Contracts
  */
 export function cacheToken<TType>(
     key: string,
@@ -85,9 +68,6 @@ export function cacheToken<TType>(
 
 /**
  * Read-only cache contract.
- *
- * IMPORT_PATH: `"eridu-tech/cache/contracts"`
- * @group Contracts
  */
 export type IReadableCache = {
     /**
@@ -133,9 +113,6 @@ export type IReadableCache = {
 /**
  * Settings for overriding how {@link IWritableCache.getOrPut} stores the entry
  * it writes.
- *
- * IMPORT_PATH: `"eridu-tech/cache/contracts"`
- * @group Contracts
  */
 export type GetOrPutSettings = {
     /**
@@ -155,9 +132,6 @@ export type GetOrPutSettings = {
 
 /**
  * Writable cache contract.
- *
- * IMPORT_PATH: `"eridu-tech/cache/contracts"`
- * @group Contracts
  */
 export type IWritableCache = {
     /**
@@ -218,8 +192,5 @@ export type IWritableCache = {
 
 /**
  * Full cache contract combining readable and writable cache operations.
- *
- * IMPORT_PATH: `"eridu-tech/cache/contracts"`
- * @group Contracts
  */
 export type ICache = IReadableCache & IWritableCache;

@@ -1,16 +1,9 @@
-/**
- * @module HttpRouter
- */
-
 import type { FileSize } from "@/file-size/impl/core/_module-exports.js";
 
 /**
  * Represents a file that was uploaded as part of an HTTP request (typically via `multipart/form-data`).
  * Provides multiple methods to access the file's content in various formats — text, binary,
  * ArrayBuffer, or as a stream for efficient handling of large files.
- *
- * IMPORT_PATH: `"eridu-tech/http-router/contracts"`
- * @group Contracts
  */
 export type IHttpFile = AsyncIterable<Uint8Array> & {
     /**

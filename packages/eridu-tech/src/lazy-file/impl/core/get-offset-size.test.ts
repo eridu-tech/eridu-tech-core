@@ -1,9 +1,4 @@
-/**
- * @module LazyFile
- */
-
 import { describe, expect, test } from "vite-plus/test";
-
 import { getOffsetSize } from "@/lazy-file/impl/core/get-offset-size.js";
 
 describe("function: getOffsetSize", { tags: ["Memory", "Impl", "LazyFile"] }, () => {

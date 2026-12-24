@@ -1,7 +1,3 @@
-/**
- * @module Semaphore
- */
-
 import type { ILog } from "@/log/contracts/_module-exports.js";
 import type { PluginFn } from "@/middleware/contracts/_module-exports.js";
 import type { ISemaphoreAdapter } from "@/semaphore/contracts/_module-exports.js";
@@ -19,9 +15,6 @@ import type { ISemaphoreAdapter } from "@/semaphore/contracts/_module-exports.js
  * @param log - The log that receives the entries. Only `debug` and
  * `error` are used.
  * @returns A middleware plugin that wraps an `ISemaphoreAdapter`.
- *
- * IMPORT_PATH: `"eridu-tech/semaphore/plugins"`
- * @group Plugins
  */
 export function withSemaphoreLogging(log: ILog): PluginFn<ISemaphoreAdapter> {
     return ({ enhance, instance, className: adapterName }) => {

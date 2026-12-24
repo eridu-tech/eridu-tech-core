@@ -1,11 +1,6 @@
-/**
- * @module HttpRouter
- */
 import { withPrefix } from "@/http-router/impl/core/http-router/http-router/with-prefix.js";
 import { UnexpectedError } from "@/utilities/impl/core/_module-exports.js";
-
 import type { ParamIndexMap, Params, ParamStash, Router } from "hono/router";
-
 import type {
     EndpointEntry,
     MiddlewareEntry,

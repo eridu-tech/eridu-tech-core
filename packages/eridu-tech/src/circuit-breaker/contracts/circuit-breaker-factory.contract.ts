@@ -1,14 +1,10 @@
-/**
- * @module CircuitBreaker
- */
-
 import type { ICircuitBreaker } from "@/circuit-breaker/contracts/circuit-breaker.contract.js";
 import type { ITimeSpan } from "@/time-span/contracts/time-span.contract.js";
 import type { ErrorPolicySettings } from "@/utilities/impl/core/_module-exports.js";
 
 /**
- * IMPORT_PATH: `"eridu-tech/circuit-breaker/contracts"`
- * @group Contracts
+ *
+ *
  */
 export const CIRCUIT_BREAKER_TRIGGER = {
     ONLY_ERROR: "ONLY_ERROR",
@@ -17,17 +13,14 @@ export const CIRCUIT_BREAKER_TRIGGER = {
 } as const;
 
 /**
- * IMPORT_PATH: `"eridu-tech/circuit-breaker/contracts"`
- * @group Contracts
+ *
+ *
  */
 export type CircuitBreakerTrigger =
     (typeof CIRCUIT_BREAKER_TRIGGER)[keyof typeof CIRCUIT_BREAKER_TRIGGER];
 
 /**
  * Configuration settings for creating a circuit breaker instance through the factory.
- *
- * IMPORT_PATH: `"eridu-tech/circuit-breaker/contracts"`
- * @group Contracts
  */
 export type CircuitBreakerFactoryCreateSettings = ErrorPolicySettings & {
     /**
@@ -47,8 +40,8 @@ export type CircuitBreakerFactoryCreateSettings = ErrorPolicySettings & {
 };
 
 /**
- * IMPORT_PATH: `"eridu-tech/circuit-breaker/contracts"`
- * @group Contracts
+ *
+ *
  */
 export type ICircuitBreakerFactory = {
     /**

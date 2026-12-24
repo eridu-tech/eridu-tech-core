@@ -1,9 +1,4 @@
-/**
- * @module SharedLock
- */
-
 import { SharedLockFactoryResolver } from "@/shared-lock/impl/core/shared-lock-factory-resolver/_module.js";
-
 import type { DiToken, EnhancerSetting, ProviderFactory } from "@/di/contracts/_module-exports.js";
 import type { ISharedLockAdapter } from "@/shared-lock/contracts/_module-exports.js";
 import type { SharedLockFactoryResolverSettings } from "@/shared-lock/impl/core/shared-lock-factory-resolver/_module.js";
@@ -12,9 +7,6 @@ import type { SharedLockFactoryResolverSettings } from "@/shared-lock/impl/core/
  * Named registry of shared-lock adapter tokens.
  *
  * @typeParam TAdapters - The adapter aliases.
- *
- * IMPORT_PATH: `"eridu-tech/shared-lock"`
- * @group Derivables
  */
 export type SharedLockAdapterTokens<TAdapters extends string = string> = Partial<
     Record<TAdapters, DiToken<ISharedLockAdapter>>
@@ -26,9 +18,6 @@ export type SharedLockAdapterTokens<TAdapters extends string = string> = Partial
  * Every adapter is a DI token resolved from the container.
  *
  * @typeParam TAdapters - The adapter aliases.
- *
- * IMPORT_PATH: `"eridu-tech/shared-lock"`
- * @group Derivables
  */
 export type SharedLockFactoryResolverProviderSettings<TAdapters extends string = string> =
     EnhancerSetting<SharedLockFactoryResolver<TAdapters>> &
@@ -43,9 +32,6 @@ export type SharedLockFactoryResolverProviderSettings<TAdapters extends string =
  * The tokens exposed by {@link sharedLockFactoryResolverProvider}.
  *
  * @typeParam TAdapters - The adapter aliases.
- *
- * IMPORT_PATH: `"eridu-tech/shared-lock"`
- * @group Derivables
  */
 export type SharedLockFactoryResolverExports<TAdapters extends string = string> = {
     sharedLockFactoryResolver: SharedLockFactoryResolver<TAdapters>;
@@ -61,9 +47,6 @@ export type SharedLockFactoryResolverExports<TAdapters extends string = string> 
  * @typeParam TAdapters - The adapter aliases.
  * @param settings - The provider settings.
  * @returns A provider factory exposing the `sharedLockFactoryResolver` token.
- *
- * IMPORT_PATH: `"eridu-tech/shared-lock"`
- * @group Derivables
  */
 export function sharedLockFactoryResolverProvider<TAdapters extends string = string>(
     settings: SharedLockFactoryResolverProviderSettings<TAdapters>,

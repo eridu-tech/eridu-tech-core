@@ -1,9 +1,4 @@
-/**
- * @module Lock
- */
-
 import { KyselyLockAdapter } from "@/lock/impl/adapters/kysely-lock-adapter/kysely-lock.adapter.js";
-
 import type {
     EnhancerSetting,
     ProviderFactory,
@@ -15,9 +10,6 @@ import type { KyselyLockAdapterSettings } from "@/lock/impl/adapters/kysely-lock
  * Settings for {@link kyselyLockProvider}.
  *
  * The `database` setting is a DI token resolved from the container.
- *
- * IMPORT_PATH: `"eridu-tech/lock/kysely-lock-adapter"`
- * @group Implementations
  */
 export type KyselyLockProviderSettings = EnhancerSetting<KyselyLockAdapter> &
     ToTokenDeps<Pick<KyselyLockAdapterSettings, "database">> &
@@ -25,9 +17,6 @@ export type KyselyLockProviderSettings = EnhancerSetting<KyselyLockAdapter> &
 
 /**
  * The tokens exposed by {@link kyselyLockProvider}.
- *
- * IMPORT_PATH: `"eridu-tech/lock/kysely-lock-adapter"`
- * @group Implementations
  */
 export type KyselyLockExports = {
     kyselyLock: KyselyLockAdapter;
@@ -40,9 +29,6 @@ export type KyselyLockExports = {
  *
  * @param settings - The provider settings.
  * @returns A provider factory exposing the `kyselyLock` token.
- *
- * IMPORT_PATH: `"eridu-tech/lock/kysely-lock-adapter"`
- * @group Implementations
  */
 export function kyselyLockProvider(
     settings: KyselyLockProviderSettings,

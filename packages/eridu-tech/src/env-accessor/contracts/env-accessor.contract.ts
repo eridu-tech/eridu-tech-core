@@ -1,25 +1,15 @@
-/**
- * @module EnvAccessor
- */
-
 // oxlint-disable-next-line @typescript-eslint/no-unused-vars
 import type { UninitializedEnvAccessorError } from "@/env-accessor/contracts/env-accessor.errors.js";
 import type { IAsyncInitizable, UndefinedToNull } from "@/utilities/contracts/_module-exports.js";
 
-/**
- * @group Contracts
- */
 export type RawEnvConfig = Partial<Record<string, string | number | boolean>>;
 
-/**
- * @group Contracts
- */
 export type BaseEnvConfig = Partial<Record<string, string | number | boolean>>;
 
 /**
  * `IEnvAccessor` provides type-safe access to env variables.
  *
- * @group Contracts
+ *
  */
 export type IEnvAccessor<TEnvConfig extends BaseEnvConfig = BaseEnvConfig> = IAsyncInitizable & {
     /**

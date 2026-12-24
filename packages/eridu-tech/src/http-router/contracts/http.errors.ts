@@ -1,15 +1,8 @@
-/**
- * @module HttpRouter
- */
-
 import type { HttpErrorStatus } from "@/http-router/contracts/http-status.js";
 import type { InferInstance } from "@/utilities/contracts/_module-exports.js";
 
 /**
  * Settings for creating an {@link HttpError}.
- *
- * IMPORT_PATH: `"eridu-tech/http-router/contracts"`
- * @group Errors
  */
 export type HttpErrorSettings = {
     /** The HTTP error status code (4xx or 5xx). */
@@ -37,9 +30,6 @@ export type HttpErrorSettings = {
  * Represents an HTTP error with a typed status code.
  *
  * Use the static {@link HttpError.create} factory method to instantiate.
- *
- * IMPORT_PATH: `"eridu-tech/http-router/contracts"`
- * @group Errors
  */
 export class HttpError extends Error {
     /**
@@ -86,9 +76,6 @@ export class HttpError extends Error {
 /**
  * The error is thrown when a file at a given index does not exist in the file
  * collection it was requested from.
- *
- * IMPORT_PATH: `"eridu-tech/http-router/contracts"`
- * @group Errors
  */
 export class IndexOutOfBoundFileHttpError extends Error {
     static create(fieldName: string, index: number, cause?: unknown): IndexOutOfBoundFileHttpError {
@@ -119,9 +106,6 @@ export class IndexOutOfBoundFileHttpError extends Error {
 /**
  * The error is thrown when a request has no file collection for the requested
  * file field.
- *
- * IMPORT_PATH: `"eridu-tech/http-router/contracts"`
- * @group Errors
  */
 export class NotFoundFileHttpError extends Error {
     static create(fieldName: string, cause?: unknown): NotFoundFileHttpError {
@@ -152,9 +136,6 @@ export class NotFoundFileHttpError extends Error {
  *
  * Each entry of {@link results} maps the failed field name to its error
  * message.
- *
- * IMPORT_PATH: `"eridu-tech/http-router/contracts"`
- * @group Errors
  */
 export class ValidationFileHttpError extends Error {
     static create(
@@ -185,9 +166,6 @@ export class ValidationFileHttpError extends Error {
  *
  * Stored temp files are removed by `ITempFileStorageAdapter.clear()`, so a file that was written
  * earlier can be gone by the time it's read.
- *
- * IMPORT_PATH: `"eridu-tech/http-router/contracts"`
- * @group Errors
  */
 export class TempFileNotFoundHttpError extends Error {
     static create(fileName: string, cause?: unknown): TempFileNotFoundHttpError {
@@ -218,9 +196,6 @@ export class TempFileNotFoundHttpError extends Error {
  * the `withTempFileStorage` middleware.
  *
  * The original parser error is preserved in the `cause` property.
- *
- * IMPORT_PATH: `"eridu-tech/http-router/contracts"`
- * @group Errors
  */
 export class MultipartParsingHttpError extends Error {
     static create(cause?: unknown): MultipartParsingHttpError {
@@ -239,8 +214,8 @@ export class MultipartParsingHttpError extends Error {
 }
 
 /**
- * IMPORT_PATH: `"eridu-tech/http-router/contracts"`
- * @group Errors
+ *
+ *
  */
 export const HTTP_ERRORS = {
     Http: HttpError,
@@ -252,16 +227,13 @@ export const HTTP_ERRORS = {
 } as const;
 
 /**
- * IMPORT_PATH: `"eridu-tech/http-router/contracts"`
- * @group Errors
+ *
+ *
  */
 export type AllHttpErrors = InferInstance<(typeof HTTP_ERRORS)[keyof typeof HTTP_ERRORS]>;
 
 /**
  * Checks whether a value is one of the HTTP router errors.
- *
- * IMPORT_PATH: `"eridu-tech/http-router/contracts"`
- * @group Errors
  */
 export function isHttpError(value: unknown): value is AllHttpErrors {
     for (const errorClass of Object.values(HTTP_ERRORS)) {

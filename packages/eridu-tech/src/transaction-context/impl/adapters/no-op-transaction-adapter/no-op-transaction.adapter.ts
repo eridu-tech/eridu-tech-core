@@ -1,7 +1,3 @@
-/**
- * @module TransactionContext
- */
-
 import type {
     ITransaction,
     ITransactionAdapter,
@@ -19,7 +15,7 @@ import type {
  * @typeParam TClient - The type of the base (non-transactional) client.
  * @typeParam TTransactionClient - The type of the transaction-scoped client. Defaults to `TClient`.
  *
- * @group Adapters
+ *
  */
 export class NoOpTransactionAdapter<
     TClient = unknown,

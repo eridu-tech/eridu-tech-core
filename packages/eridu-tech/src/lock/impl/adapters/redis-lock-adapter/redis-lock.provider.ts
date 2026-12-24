@@ -1,9 +1,4 @@
-/**
- * @module Lock
- */
-
 import { RedisLockAdapter } from "@/lock/impl/adapters/redis-lock-adapter/redis-lock.adapter.js";
-
 import type {
     EnhancerSetting,
     ProviderFactory,
@@ -15,9 +10,6 @@ import type { RedisLockAdapterSettings } from "@/lock/impl/adapters/redis-lock-a
  * Settings for {@link redisLockProvider}.
  *
  * The `database` setting is a DI token resolved from the container.
- *
- * IMPORT_PATH: `"eridu-tech/lock/redis-lock-adapter"`
- * @group Implementations
  */
 export type RedisLockProviderSettings = EnhancerSetting<RedisLockAdapter> &
     ToTokenDeps<Pick<RedisLockAdapterSettings, "database">> &
@@ -25,9 +17,6 @@ export type RedisLockProviderSettings = EnhancerSetting<RedisLockAdapter> &
 
 /**
  * The tokens exposed by {@link redisLockProvider}.
- *
- * IMPORT_PATH: `"eridu-tech/lock/redis-lock-adapter"`
- * @group Implementations
  */
 export type RedisLockExports = {
     redisLock: RedisLockAdapter;
@@ -38,9 +27,6 @@ export type RedisLockExports = {
  *
  * @param settings - The provider settings.
  * @returns A provider factory exposing the `redisLock` token.
- *
- * IMPORT_PATH: `"eridu-tech/lock/redis-lock-adapter"`
- * @group Implementations
  */
 export function redisLockProvider(
     settings: RedisLockProviderSettings,

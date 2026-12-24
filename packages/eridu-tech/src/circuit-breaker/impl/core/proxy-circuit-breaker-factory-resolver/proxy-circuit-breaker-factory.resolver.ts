@@ -1,9 +1,4 @@
-/**
- * @module CircuitBreaker
- */
-
 import { ProxyCircuitBreakerFactory } from "@/circuit-breaker/impl/core/proxy-circuit-breaker-factory-resolver/proxy-circuit-breaker-factory.js";
-
 import type {
     CircuitBreakerFactoryCreateSettings,
     ICircuitBreaker,
@@ -16,9 +11,6 @@ import type { ProxyResolverSettings } from "@/utilities/contracts/_module-export
  * Settings used to construct a {@link ProxyCircuitBreakerFactoryResolver}.
  *
  * `get` is invoked to obtain the underlying resolver on every operation.
- *
- * IMPORT_PATH: `"eridu-tech/circuit-breaker"`
- * @group Derivables
  */
 export type ProxyCircuitBreakerFactoryResolverSettings<TAdapters extends string = string> =
     ProxyResolverSettings<ICircuitBreakerFactoryResolver<TAdapters>>;
@@ -34,9 +26,6 @@ export type ProxyCircuitBreakerFactoryResolverSettings<TAdapters extends string 
  * breakers resolve the resolver when one of their operations is invoked.
  *
  * @template TAdapters - Union type of the registered adapter names.
- *
- * IMPORT_PATH: `"eridu-tech/circuit-breaker"`
- * @group Derivables
  */
 export class ProxyCircuitBreakerFactoryResolver<
     TAdapters extends string = string,

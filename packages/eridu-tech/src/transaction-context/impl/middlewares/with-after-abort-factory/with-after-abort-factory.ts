@@ -1,7 +1,3 @@
-/**
- * @module TransactionContext
- */
-
 import type { MiddlewareFn } from "@/middleware/contracts/_module-exports.js";
 import type {
     TransactionHookSettings,
@@ -13,9 +9,6 @@ import type {
  * {@link withAfterAbortFactory}.
  *
  * A narrowed form of `ITransactionHooks`: only `afterAbort` is required.
- *
- * IMPORT_PATH: `"eridu-tech/transaction-context/middlewares"`
- * @group Middlewares
  */
 export type AfterAbortTransactionHooks = Pick<ITransactionHooks, "afterAbort">;
 
@@ -33,9 +26,6 @@ export type AfterAbortTransactionHooks = Pick<ITransactionHooks, "afterAbort">;
  * wrapped function.
  * @returns A function that accepts {@link TransactionHookSettings} and returns a middleware
  * that runs `next` after the active transaction aborts.
- *
- * IMPORT_PATH: `"eridu-tech/transaction-context/middlewares"`
- * @group Middlewares
  */
 export function withAfterAbortFactory(transactionContext: AfterAbortTransactionHooks) {
     return <TParameters extends Array<unknown>>(

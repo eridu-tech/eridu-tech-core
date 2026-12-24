@@ -1,12 +1,6 @@
-/**
- * @module ExecutionContext
- */
-
 import { describe, expect, test } from "vite-plus/test";
-
 import { contextToken } from "@/execution-context/contracts/_module-exports.js";
 import { ToContextTokenEntriesIterable } from "@/execution-context/impl/core/execution-context/to-context-token-entries-iterable.js";
-
 import type { ContextEntry, ContextToken } from "@/execution-context/contracts/_module-exports.js";
 
 describe(

@@ -1,7 +1,3 @@
-/**
- * @module Lock
- */
-
 import type {
     // oxlint-disable-next-line @typescript-eslint/no-unused-vars
     ILockFactory,
@@ -13,9 +9,6 @@ import type { IAsyncDeinitizable, IAsyncPrunable } from "@/utilities/contracts/_
 /**
  * Note the `MemoryLockAdapter` is limited to single process usage and cannot be shared across multiple servers or different processes.
  * This adapter is meant for easily faking{@link ILockFactory | `ILockFactory`} for testing.
- *
- * IMPORT_PATH: `"eridu-tech/lock/memory-lock-adapter"`
- * @group Adapters
  */
 export class MemoryLockAdapter implements ILockAdapter, IAsyncDeinitizable, IAsyncPrunable {
     readonly #map: Map<string, ILockAdapterState>;

@@ -1,5 +1,4 @@
 import { describe, expect, test } from "vite-plus/test";
-
 import { isParamIndexMap } from "@/http-router/impl/core/http-router/http-router/is-param-index-map.js";
 
 describe("function: isParamIndexMap", { tags: ["Memory", "Core", "Impl", "HttpRouter"] }, () => {

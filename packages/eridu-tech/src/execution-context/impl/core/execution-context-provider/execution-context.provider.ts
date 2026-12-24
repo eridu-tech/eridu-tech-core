@@ -1,9 +1,4 @@
-/**
- * @module ExecutionContext
- */
-
 import { ExecutionContext } from "@/execution-context/impl/core/execution-context/execution-context.js";
-
 import type { EnhancerSetting, ProviderFactory } from "@/di/contracts/_module-exports.js";
 import type {
     IContext,
@@ -12,9 +7,6 @@ import type {
 
 /**
  * Settings for {@link executionContextProvider}.
- *
- * IMPORT_PATH: `"eridu-tech/execution-context"`
- * @group Derivables
  */
 export type ExecutionContextProviderSettings = EnhancerSetting<ExecutionContext> & {
     /**
@@ -25,9 +17,6 @@ export type ExecutionContextProviderSettings = EnhancerSetting<ExecutionContext>
 
 /**
  * Tokens exposed by {@link executionContextProvider}.
- *
- * IMPORT_PATH: `"eridu-tech/execution-context"`
- * @group Derivables
  */
 export type ExecutionContextExports = {
     executionContext: ExecutionContext;
@@ -38,9 +27,6 @@ export type ExecutionContextExports = {
  *
  * @param settings - Provider settings.
  * @returns A provider factory exposing the `executionContext` token.
- *
- * IMPORT_PATH: `"eridu-tech/execution-context"`
- * @group Derivables
  */
 export function executionContextProvider(
     settings: ExecutionContextProviderSettings,

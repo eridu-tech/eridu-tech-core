@@ -1,5 +1,4 @@
 import { describe, expect, test } from "vite-plus/test";
-
 import { EagerContainerAdapter } from "@/di/impl/adapters/eager-container-adapter/_module-exports.js";
 import { Container } from "@/di/impl/core/_module-exports.js";
 import { AlsExecutionContextAdapter } from "@/execution-context/impl/adapters/als-execution-context-adapter/_module-exports.js";
@@ -10,7 +9,6 @@ import {
     HttpRouter,
     defaultHttpRouterAdapter,
 } from "@/http-router/impl/core/http-router/http-router/_module.js";
-
 import type { HttpHandlerFn } from "@/http-router/contracts/_module-exports.js";
 
 describe("function: bindHttpFactory", { tags: ["Memory", "Core", "Impl", "HttpRouter"] }, () => {

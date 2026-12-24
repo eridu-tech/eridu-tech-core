@@ -1,14 +1,9 @@
-/**
- * @module EventBus
- */
-
 import { EventBus } from "@/event-bus/impl/core/event-bus/_module.js";
 import { isEventToken } from "@/event-bus/impl/core/event-bus/is-event-token.js";
 import {
     DefaultAdapterNotDefinedError,
     UnregisteredAdapterError,
 } from "@/utilities/impl/core/_module-exports.js";
-
 import type {
     BaseEvent,
     EventListener,
@@ -23,8 +18,8 @@ import type {
 import type { IInitizable } from "@/utilities/contracts/_module-exports.js";
 
 /**
- * IMPORT_PATH: `"eridu-tech/event-bus"`
- * @group Derivables
+ *
+ *
  */
 export type EventBusAdapters<TAdapters extends string = string> = Partial<
     Record<TAdapters, IEventBusAdapter>
@@ -33,9 +28,6 @@ export type EventBusAdapters<TAdapters extends string = string> = Partial<
 /**
  * Configuration for `EventBusResolver`. Provide named adapters and optionally
  * select the default adapter.
- *
- * IMPORT_PATH: `"eridu-tech/event-bus"`
- * @group Derivables
  */
 export type EventBusResolverSettings<TAdapters extends string = string> = {
     /**
@@ -52,9 +44,6 @@ export type EventBusResolverSettings<TAdapters extends string = string> = {
 /**
  * Creates an event bus for each registered adapter.
  * Call `init()` before registering listeners or selecting an event bus.
- *
- * IMPORT_PATH: `"eridu-tech/event-bus"`
- * @group Derivables
  */
 export class EventBusResolver<TAdapters extends string = string>
     implements IEventBusResolver<TAdapters>, IInitizable

@@ -1,18 +1,13 @@
-/**
- * @module Semaphore
- */
 import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
 import { delay } from "@/utilities/impl/core/_module-exports.js";
-
 import type { TestAPI, SuiteAPI, ExpectStatic, beforeEach } from "vite-plus/test";
-
 import type { ISemaphoreAdapter } from "@/semaphore/contracts/_module-exports.js";
 import type { ITimeSpan } from "@/time-span/contracts/_module-exports.js";
 import type { Promisable } from "@/utilities/contracts/_module-exports.js";
 
 /**
- * IMPORT_PATH: `"eridu-tech/semaphore/test-utilities"`
- * @group Utilities
+ *
+ *
  */
 export type SemaphoreAdapterTestSuiteSettings = {
     expect: ExpectStatic;
@@ -34,9 +29,6 @@ export type SemaphoreAdapterTestSuiteSettings = {
 
 /**
  * The `semaphoreAdapterTestSuite` function simplifies the process of testing your custom implementation of {@link ISemaphoreAdapter | `ISemaphoreAdapter`} with `vitest`.
- *
- * IMPORT_PATH: `"eridu-tech/semaphore/test-utilities"`
- * @group Utilities
  */
 export function semaphoreAdapterTestSuite(settings: SemaphoreAdapterTestSuiteSettings): void {
     const {

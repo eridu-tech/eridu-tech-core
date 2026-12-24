@@ -1,6 +1,3 @@
-/**
- * @module FileStorage
- */
 import type {
     FileAdapterSignedDownloadUrlSettings,
     FileAdapterSignedUploadUrlSettings,

@@ -1,13 +1,8 @@
-/**
- * @module FileStorage
- */
-
 import { FileStorage } from "@/file-storage/impl/core/file-storage/_module.js";
 import {
     DefaultAdapterNotDefinedError,
     UnregisteredAdapterError,
 } from "@/utilities/impl/core/_module-exports.js";
-
 import type {
     FileDownloadUrlSettings,
     FileMetadata,
@@ -26,9 +21,6 @@ import type { OneOrMore } from "@/utilities/impl/core/_module-exports.js";
 /**
  * Configuration for `FileStorageResolver`.
  * Provide named adapters and optionally select a default.
- *
- * IMPORT_PATH: `"eridu-tech/file-storage"`
- * @group Derivables
  */
 export type FileStorageAdapters<TAdapters extends string = string> = Partial<
     Record<TAdapters, ISignedFileStorageAdapter>
@@ -37,9 +29,6 @@ export type FileStorageAdapters<TAdapters extends string = string> = Partial<
 /**
  * Configuration for `FileStorageResolver`.
  * Registers named file-storage adapters and optionally designates a default.
- *
- * IMPORT_PATH: `"eridu-tech/file-storage"`
- * @group Derivables
  */
 export type FileStorageResolverSettings<TAdapters extends string = string> =
     FileStorageSettingsBase & {
@@ -57,9 +46,6 @@ export type FileStorageResolverSettings<TAdapters extends string = string> =
 /**
  * Resolves named file-storage adapters to storage instances.
  * Call `init()` before selecting a storage adapter.
- *
- * IMPORT_PATH: `"eridu-tech/file-storage"`
- * @group Derivables
  */
 export class FileStorageResolver<TAdapters extends string = string>
     implements IFileStorageResolver<TAdapters>, IInitizable

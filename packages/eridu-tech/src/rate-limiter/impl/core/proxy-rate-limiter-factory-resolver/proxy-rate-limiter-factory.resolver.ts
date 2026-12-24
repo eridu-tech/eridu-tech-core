@@ -1,9 +1,4 @@
-/**
- * @module RateLimiter
- */
-
 import { ProxyRateLimiterFactory } from "@/rate-limiter/impl/core/proxy-rate-limiter-factory-resolver/proxy-rate-limiter-factory.js";
-
 import type {
     IRateLimiter,
     IRateLimiterFactory,
@@ -16,9 +11,6 @@ import type { ProxyResolverSettings } from "@/utilities/contracts/_module-export
  * Settings used to construct a {@link ProxyRateLimiterFactoryResolver}.
  *
  * `get` is invoked to obtain the underlying resolver on every operation.
- *
- * IMPORT_PATH: `"eridu-tech/rate-limiter"`
- * @group Derivables
  */
 export type ProxyRateLimiterFactoryResolverSettings<TAdapters extends string = string> =
     ProxyResolverSettings<IRateLimiterFactoryResolver<TAdapters>>;
@@ -34,9 +26,6 @@ export type ProxyRateLimiterFactoryResolverSettings<TAdapters extends string = s
  * limiters resolve the resolver when one of their operations is invoked.
  *
  * @template TAdapters - Union type of the registered adapter names.
- *
- * IMPORT_PATH: `"eridu-tech/rate-limiter"`
- * @group Derivables
  */
 export class ProxyRateLimiterFactoryResolver<
     TAdapters extends string = string,

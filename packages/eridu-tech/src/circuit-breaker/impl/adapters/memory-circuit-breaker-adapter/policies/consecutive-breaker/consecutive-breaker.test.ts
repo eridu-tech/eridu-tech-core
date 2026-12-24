@@ -1,12 +1,10 @@
 import { describe, expect, test } from "vite-plus/test";
-
 import { CIRCUIT_BREAKER_STATE } from "@/circuit-breaker/contracts/_module-exports.js";
 import {
     CLOSED_TRANSITIONS,
     HALF_OPEN_TRANSITIONS,
 } from "@/circuit-breaker/impl/adapters/_shared/_module.js";
 import { ConsecutiveBreaker } from "@/circuit-breaker/impl/adapters/memory-circuit-breaker-adapter/policies/consecutive-breaker/consecutive-breaker.js";
-
 import type { ConsecutiveBreakerMetrics } from "@/circuit-breaker/contracts/_module-exports.js";
 
 describe("class: ConsecutiveBreaker", { tags: ["Memory", "Impl", "CircuitBreaker"] }, () => {

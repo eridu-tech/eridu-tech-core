@@ -1,9 +1,4 @@
-/**
- * @module HttpRouter
- */
-
 import { HttpFile } from "@/http-router/impl/core/http-router/http-req/http-file.js";
-
 import type { RawFormData } from "@/http-router/contracts/_module-exports.js";
 
 /**

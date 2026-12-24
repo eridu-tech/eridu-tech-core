@@ -1,7 +1,3 @@
-/**
- * @module Semaphore
- */
-
 import type {
     ISemaphoreAdapter,
     ISemaphoreAdapterState,
@@ -12,9 +8,6 @@ import type {
 
 /**
  * The `NoOpSemaphoreAdapter` will do nothing and is used for easily mocking {@link ISemaphoreFactory | `ISemaphoreFactory`} for testing.
- *
- * IMPORT_PATH: `"eridu-tech/semaphore/no-op-semaphore-adapter"`
- * @group Adapters
  */
 export class NoOpSemaphoreAdapter implements ISemaphoreAdapter {
     getState(_key: string): Promise<ISemaphoreAdapterState | null> {

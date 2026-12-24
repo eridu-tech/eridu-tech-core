@@ -1,5 +1,4 @@
 import { describe, expect, test } from "vite-plus/test";
-
 import { containsRedisClusterHashTag } from "@/utilities/impl/core/functions/contains-redis-cluster-hash-tag.js";
 
 describe("function: containsRedisClusterHashTag", { tags: ["Utilities"] }, () => {

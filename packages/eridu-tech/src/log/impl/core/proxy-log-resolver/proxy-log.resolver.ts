@@ -1,9 +1,4 @@
-/**
- * @module Log
- */
-
 import { ProxyLog } from "@/log/impl/core/proxy-log-resolver/proxy-log.js";
-
 import type {
     FailureLogExtraInfo,
     ILog,
@@ -18,9 +13,6 @@ import type { Lazy } from "@/utilities/impl/core/_module-exports.js";
  * Settings used to construct a {@link ProxyLogResolver}.
  *
  * `get` is invoked to obtain the underlying resolver on every operation.
- *
- * IMPORT_PATH: `"eridu-tech/log"`
- * @group Derivables
  */
 export type ProxyLogResolverSettings<TAdapters extends string = string> = ProxyResolverSettings<
     ILogResolver<TAdapters>
@@ -36,9 +28,6 @@ export type ProxyLogResolverSettings<TAdapters extends string = string> = ProxyR
  * each call and forwards to the log of the selected adapter alias.
  *
  * @template TAdapters - Union type of the registered adapter names.
- *
- * IMPORT_PATH: `"eridu-tech/log"`
- * @group Derivables
  */
 export class ProxyLogResolver<
     TAdapters extends string = string,

@@ -1,7 +1,3 @@
-/**
- * @module Serde
- */
-
 // oxlint-disable-next-line @typescript-eslint/no-unused-vars
 import { UnableToDeserializeSerdeError } from "@/serde/contracts/serde.errors.js";
 
@@ -9,9 +5,6 @@ import { UnableToDeserializeSerdeError } from "@/serde/contracts/serde.errors.js
  * Converts serialized data back into runtime values.
  *
  * @typeParam TSerializedValue - The serialized input format.
- *
- * IMPORT_PATH: `"eridu-tech/serde/contracts"`
- * @group Contracts
  */
 export type IDeserializer<TSerializedValue = unknown> = {
     /**

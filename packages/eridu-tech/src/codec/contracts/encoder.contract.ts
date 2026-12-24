@@ -1,8 +1,4 @@
 /**
- * @module Codec
- */
-
-/**
  * Encoder contract defining the interface for converting decoded data to encoded format.
  *
  * Common use cases:
@@ -13,9 +9,6 @@
  *
  * @template TDecodedValue - The type of data before encoding (original/source format)
  * @template TEncodedValue - The type of data after encoding (target/transport format)
- *
- * IMPORT_PATH: `"eridu-tech/codec/contracts"`
- * @group Contracts
  */
 export type IEncoder<TDecodedValue, TEncodedValue> = {
     /**

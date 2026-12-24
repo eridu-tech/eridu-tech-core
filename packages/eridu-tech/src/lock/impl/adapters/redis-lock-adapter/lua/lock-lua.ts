@@ -1,8 +1,4 @@
 /**
- * @module Lock
- */
-
-/**
  * Mirrors the `MemoryLockAdapter` methods. Expiration arguments are unix
  * timestamps in milliseconds and `nil` means the lock never expires.
  *

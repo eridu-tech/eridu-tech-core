@@ -1,8 +1,4 @@
 /**
- * @module Collection
- */
-
-/**
  * @internal
  */
 export class ShuffleIterable<TInput> implements Iterable<TInput> {

@@ -1,5 +1,4 @@
 import { beforeEach, describe, expect, test, vi } from "vite-plus/test";
-
 import { NoOpSharedLockAdapter } from "@/shared-lock/impl/adapters/no-op-shared-lock-adapter/no-op-shared-lock.adapter.js";
 import {
     SharedLockFactory,

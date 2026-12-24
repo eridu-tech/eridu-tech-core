@@ -1,9 +1,4 @@
-/**
- * @module TransactionContext
- */
-
 import { callInvocable } from "@/utilities/impl/core/_module-exports.js";
-
 import type {
     TransactionHookSettings,
     ITransactionContext,

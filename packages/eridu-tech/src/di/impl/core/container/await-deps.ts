@@ -1,9 +1,4 @@
-/**
- * @module DI
- */
-
 import { isPromiseLike } from "@/utilities/impl/core/_module-exports.js";
-
 import type { AwaitedDeps, Deps } from "@/di/contracts/_module-exports.js";
 
 /**
@@ -15,9 +10,6 @@ import type { AwaitedDeps, Deps } from "@/di/contracts/_module-exports.js";
  * @typeParam TDeps - The dependency record, which may hold promises.
  * @param deps - The dependencies to resolve.
  * @returns A copy of `deps` with every promise value awaited.
- *
- * IMPORT_PATH: `"eridu-tech/di"`
- * @group Derivables
  */
 export async function awaitDeps<TDeps extends Deps>(deps: TDeps): Promise<AwaitedDeps<TDeps>> {
     const promises = Object.entries(deps).map(([key, value]) => {

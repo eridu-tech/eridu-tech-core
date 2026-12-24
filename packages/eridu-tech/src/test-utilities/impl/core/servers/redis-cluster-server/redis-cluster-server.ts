@@ -1,13 +1,10 @@
 import { RedisContainer } from "@testcontainers/redis";
 import { Redis } from "ioredis";
 import { Network } from "testcontainers";
-
 import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
 import { UnexpectedError } from "@/utilities/impl/core/_module-exports.js";
-
 import type { StartedRedisContainer } from "@testcontainers/redis";
 import type { StartedNetwork } from "testcontainers";
-
 import type { ITestServer } from "@/test-utilities/impl/core/servers/_shared.js";
 
 /**

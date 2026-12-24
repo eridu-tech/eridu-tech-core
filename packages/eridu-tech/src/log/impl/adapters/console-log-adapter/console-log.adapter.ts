@@ -1,9 +1,4 @@
-/**
- * @module Log
- */
-
 import { LOG_LEVEL } from "@/log/contracts/_module-exports.js";
-
 import type {
     AllLogLevels,
     ILogAdapter,
@@ -17,9 +12,6 @@ import type {
  * Each level maps to its console counterpart, with `error` and `fatal` both
  * using `console.error` and `verbose` using `console.trace`. `loggedAt` is
  * rendered as a `Date` and spans in milliseconds.
- *
- * IMPORT_PATH: `"eridu-tech/log/console-log-adapter"`
- * @group Adapters
  */
 export class ConsoleLogAdapter implements ILogAdapter {
     #logToConsole(level: AllLogLevels, data: unknown) {

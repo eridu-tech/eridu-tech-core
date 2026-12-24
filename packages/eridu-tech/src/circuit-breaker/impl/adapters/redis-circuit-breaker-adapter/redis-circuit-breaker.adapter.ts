@@ -1,7 +1,3 @@
-/**
- * @module CircuitBreaker
- */
-
 import {
     BACKOFFS,
     resolveBackoffSettingsEnum,
@@ -18,9 +14,7 @@ import {
 import { circuitBreakerFactoryLua } from "@/circuit-breaker/impl/adapters/redis-circuit-breaker-adapter/lua/_module.js";
 import { removeRedisKeysByPrefix } from "@/redis-utilities/impl/core/_module.js";
 import { containsRedisClusterHashTag } from "@/utilities/impl/core/_module-exports.js";
-
 import type { Cluster, Redis, Result } from "ioredis";
-
 import type { BackoffSettingsEnum } from "@/backoff-policies/impl/core/_module-exports.js";
 import type {
     CircuitBreakerPolicySettingsEnum,
@@ -34,9 +28,6 @@ import type { IInitizable } from "@/utilities/contracts/_module-exports.js";
 /**
  * Configuration for `RedisCircuitBreakerAdapter`.
  * Requires a Redis client.
- *
- * IMPORT_PATH: `"eridu-tech/circuit-breaker/redis-circuit-breaker-adapter"`
- * @group Adapters
  */
 export type RedisCircuitBreakerAdapterSettings = {
     /**
@@ -103,8 +94,8 @@ declare module "ioredis" {
 }
 
 /**
- * IMPORT_PATH: `"eridu-tech/circuit-breaker/redis-circuit-breaker-adapter"`
- * @group Adapters
+ *
+ *
  */
 export class RedisCircuitBreakerAdapter implements ICircuitBreakerAdapter, IInitizable {
     readonly #backoff: Required<BackoffSettingsEnum>;

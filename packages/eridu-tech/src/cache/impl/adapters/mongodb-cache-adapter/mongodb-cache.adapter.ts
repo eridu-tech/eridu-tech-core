@@ -1,14 +1,7 @@
-/**
- * @module Cache
- */
-
 import escapeStringRegexp from "escape-string-regexp";
-
 import { MongodbCacheAdapterSerde } from "@/cache/impl/adapters/mongodb-cache-adapter/mongodb-cache-adapter-serde.js";
 import { resolveTransactionAware } from "@/transaction-context/impl/core/_module-exports.js";
-
 import type { ObjectId, Collection, CollectionOptions, Db, ClientSession } from "mongodb";
-
 import type { ICacheAdapter } from "@/cache/contracts/_module-exports.js";
 import type { ISerde } from "@/serde/contracts/_module-exports.js";
 import type {
@@ -23,9 +16,6 @@ import type {
 /**
  * Configuration for `MongodbCacheAdapter`.
  * Requires a MongoDB `Db` instance and a serde for serializing cache values to strings.
- *
- * IMPORT_PATH: `"eridu-tech/cache/mongodb-cache-adapter"`
- * @group Adapters
  */
 export type MongodbCacheAdapterSettings = {
     /**
@@ -54,9 +44,6 @@ export type MongodbCacheAdapterSettings = {
 
 /**
  * Document shape of a cache entry in the MongoDB collection.
- *
- * IMPORT_PATH: `"eridu-tech/cache/mongodb-cache-adapter"`
- * @group Adapters
  */
 export type MongodbCacheEntryDocument = {
     /**
@@ -87,9 +74,6 @@ export type MongodbCacheEntryDocument = {
  * and supply an {@link ISerde | `ISerde`}, such as `SuperJsonSerde`.
  * Call `init()` before using the adapter to create the unique key index and the
  * expiration TTL index; `deInit()` drops the collection.
- *
- * IMPORT_PATH: `"eridu-tech/cache/mongodb-cache-adapter"`
- * @group Adapters
  */
 export class MongodbCacheAdapter<TType = unknown>
     implements ICacheAdapter<TType>, IAsyncInitizable, IAsyncDeinitizable

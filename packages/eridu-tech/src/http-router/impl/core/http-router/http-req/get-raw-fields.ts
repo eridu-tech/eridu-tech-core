@@ -1,7 +1,3 @@
-/**
- * @module HttpRouter
- */
-
 import type { MultiStringInputs } from "@/http-router/contracts/_module-exports.js";
 
 /**

@@ -1,16 +1,9 @@
-/**
- * @module FileStorage
- */
-
 import type { IFileSize } from "@/file-size/contracts/_module-exports.js";
 import type { FileSize } from "@/file-size/impl/core/_module-exports.js";
 import type { ITimeSpan } from "@/time-span/contracts/_module-exports.js";
 
 /**
  * Configuration settings for generating signed download URLs.
- *
- * IMPORT_PATH: `"eridu-tech/file-storage/contracts"`
- * @group Contracts
  */
 export type FileDownloadUrlSettings = {
     /**
@@ -42,9 +35,6 @@ export type FileDownloadUrlSettings = {
 
 /**
  * Configuration settings for generating signed upload URLs.
- *
- * IMPORT_PATH: `"eridu-tech/file-storage/contracts"`
- * @group Contracts
  */
 export type FileUploadUrlSettings = {
     /**
@@ -68,9 +58,6 @@ export type FileUploadUrlSettings = {
 /**
  * Metadata information about a stored file.
  * Contains versioning, type, size, and modification tracking information.
- *
- * IMPORT_PATH: `"eridu-tech/file-storage/contracts"`
- * @group Contracts
  */
 export type FileMetadata = {
     /**
@@ -100,9 +87,6 @@ export type FileMetadata = {
  * Read-only interface for accessing file content and metadata.
  * Provides multiple data format settings (text, bytes, streams) and metadata retrieval.
  * All methods follow a pattern of returning null for missing files or throwing errors on OrFail variants.
- *
- * IMPORT_PATH: `"eridu-tech/file-storage/contracts"`
- * @group Contracts
  */
 export type IReadableFile = {
     /**
@@ -236,14 +220,14 @@ export type IReadableFile = {
 };
 
 /**
- * IMPORT_PATH: `"eridu-tech/file-storage/contracts"`
- * @group Contracts
+ *
+ *
  */
 export type FileContent = string | ArrayBufferLike | ArrayBufferView;
 
 /**
- * IMPORT_PATH: `"eridu-tech/file-storage/contracts"`
- * @group Contracts
+ *
+ *
  */
 export type WritableFileCommonSettings = {
     /**
@@ -274,16 +258,16 @@ export type WritableFileCommonSettings = {
 };
 
 /**
- * IMPORT_PATH: `"eridu-tech/file-storage/contracts"`
- * @group Contracts
+ *
+ *
  */
 export type WritableFileContent = WritableFileCommonSettings & {
     data: FileContent;
 };
 
 /**
- * IMPORT_PATH: `"eridu-tech/file-storage/contracts"`
- * @group Contracts
+ *
+ *
  */
 export type WritableFileStream = WritableFileCommonSettings & {
     data: AsyncIterable<FileContent>;
@@ -295,8 +279,8 @@ export type WritableFileStream = WritableFileCommonSettings & {
 };
 
 /**
- * IMPORT_PATH: `"eridu-tech/file-storage/contracts"`
- * @group Contracts
+ *
+ *
  */
 export type IWritableFile = {
     /**
@@ -343,7 +327,7 @@ export type IWritableFile = {
 };
 
 /**
- * IMPORT_PATH: `"eridu-tech/file-storage/contracts"`
- * @group Contracts
+ *
+ *
  */
 export type IFile = IWritableFile & IReadableFile;

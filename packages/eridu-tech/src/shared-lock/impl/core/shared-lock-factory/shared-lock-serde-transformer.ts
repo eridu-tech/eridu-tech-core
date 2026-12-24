@@ -1,14 +1,9 @@
-/**
- * @module SharedLock
- */
-
 import {
     SHARED_LOCK_CLASS_TAG,
     SharedLock,
 } from "@/shared-lock/impl/core/shared-lock-factory/shared-lock.js";
 import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
 import { isInternalSerdeIdentifiable } from "@/utilities/impl/core/_module-exports.js";
-
 import type { ISerdeTransformer } from "@/serde/contracts/_module-exports.js";
 import type { ISharedLock, ISharedLockAdapter } from "@/shared-lock/contracts/_module-exports.js";
 import type { ISerializedSharedLock } from "@/shared-lock/impl/core/shared-lock-factory/shared-lock.js";

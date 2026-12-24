@@ -1,6 +1,3 @@
-/**
- * @module CircuitBreaker
- */
 import type { AllCircuitBreakerState } from "@/circuit-breaker/contracts/_module-exports.js";
 import type { InvocableFn } from "@/utilities/impl/core/_module-exports.js";
 

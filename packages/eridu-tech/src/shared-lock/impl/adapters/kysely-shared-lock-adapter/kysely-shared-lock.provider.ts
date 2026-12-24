@@ -1,9 +1,4 @@
-/**
- * @module SharedLock
- */
-
 import { KyselySharedLockAdapter } from "@/shared-lock/impl/adapters/kysely-shared-lock-adapter/kysely-shared-lock.adapter.js";
-
 import type {
     EnhancerSetting,
     ProviderFactory,
@@ -15,9 +10,6 @@ import type { KyselySharedLockAdapterSettings } from "@/shared-lock/impl/adapter
  * Settings for {@link kyselySharedLockProvider}.
  *
  * The `database` setting is a DI token resolved from the container.
- *
- * IMPORT_PATH: `"eridu-tech/shared-lock/kysely-shared-lock-adapter"`
- * @group Implementations
  */
 export type KyselySharedLockProviderSettings = EnhancerSetting<KyselySharedLockAdapter> &
     ToTokenDeps<Pick<KyselySharedLockAdapterSettings, "database">> &
@@ -25,9 +17,6 @@ export type KyselySharedLockProviderSettings = EnhancerSetting<KyselySharedLockA
 
 /**
  * The tokens exposed by {@link kyselySharedLockProvider}.
- *
- * IMPORT_PATH: `"eridu-tech/shared-lock/kysely-shared-lock-adapter"`
- * @group Implementations
  */
 export type KyselySharedLockExports = {
     kyselySharedLock: KyselySharedLockAdapter;
@@ -41,9 +30,6 @@ export type KyselySharedLockExports = {
  *
  * @param settings - The provider settings.
  * @returns A provider factory exposing the `kyselySharedLock` token.
- *
- * IMPORT_PATH: `"eridu-tech/shared-lock/kysely-shared-lock-adapter"`
- * @group Implementations
  */
 export function kyselySharedLockProvider(
     settings: KyselySharedLockProviderSettings,

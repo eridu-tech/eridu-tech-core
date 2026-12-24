@@ -1,6 +1,3 @@
-/**
- * @module CircuitBreaker
- */
 import {
     isCircuitBreakerError,
     IsolatedCircuitBreakerError,
@@ -9,7 +6,6 @@ import {
 } from "@/circuit-breaker/contracts/_module-exports.js";
 import { HttpError } from "@/http-router/contracts/_module-exports.js";
 import { UnexpectedError } from "@/utilities/impl/core/_module-exports.js";
-
 import type { AllCircuitBreakerErrors } from "@/circuit-breaker/contracts/_module-exports.js";
 import type { HttpMiddlewareFn } from "@/http-router/contracts/_module-exports.js";
 
@@ -50,9 +46,6 @@ function toHttpError(circuitBreakerError: AllCircuitBreakerErrors): HttpError {
  * that are not circuit breaker errors are rethrown untouched.
  *
  * @returns The HTTP middleware.
- *
- * IMPORT_PATH: `"eridu-tech/circuit-breaker/middlewares"`
- * @group Middlewares
  */
 export function withHttpCircuitBreakerError(): HttpMiddlewareFn {
     return async ({ next }) => {

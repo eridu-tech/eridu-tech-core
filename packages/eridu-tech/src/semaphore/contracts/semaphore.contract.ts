@@ -1,7 +1,3 @@
-/**
- * @module Semaphore
- */
-
 import type { ISemaphoreState } from "@/semaphore/contracts/_module-exports.js";
 import type { ITimeSpan } from "@/time-span/contracts/_module-exports.js";
 import type { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
@@ -10,9 +6,6 @@ import type { AsyncLazy } from "@/utilities/impl/core/_module-exports.js";
 /**
  * State and metadata methods for a semaphore instance.
  * Provides read-only access to semaphore state and configuration properties.
- *
- * IMPORT_PATH: `"eridu-tech/semaphore/contracts"`
- * @group Contracts
  */
 export type ISemaphoreStateMethods = {
     /**
@@ -50,9 +43,6 @@ export type ISemaphoreStateMethods = {
 /**
  * Base operations for managing semaphore slot acquisition, release, and refresh cycles.
  * Provides both safe (boolean-returning) and strict (error-throwing) versions of slot operations.
- *
- * IMPORT_PATH: `"eridu-tech/semaphore/contracts"`
- * @group Contracts
  */
 export type ISemaphoreBase = {
     /**
@@ -151,8 +141,5 @@ export type ISemaphoreBase = {
 /**
  * High-level semaphore interface combining state methods and base operations.
  * Provides a complete counting semaphore API for managing concurrent resource access.
- *
- * IMPORT_PATH: `"eridu-tech/semaphore/contracts"`
- * @group Contracts
  */
 export type ISemaphore = ISemaphoreStateMethods & ISemaphoreBase;

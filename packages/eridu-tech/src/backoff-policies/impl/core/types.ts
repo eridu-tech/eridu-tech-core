@@ -1,7 +1,3 @@
-/**
- * @module BackoffPolicy
- */
-
 import type {
     ConstantBackoffSettings,
     SerializedConstantBackoffSettings,
@@ -22,9 +18,6 @@ import type {
 /**
  * Discriminant constants that identify the type of backoff algorithm.
  * Used as the `type` field in {@link BackoffSettingsEnum | `BackoffSettingsEnum`} discriminated unions.
- *
- * IMPORT_PATH: `"eridu-tech/backoff-policies"`
- * @group Implementations
  */
 export const BACKOFFS = {
     CONSTANT: "CONSTANT",
@@ -35,18 +28,12 @@ export const BACKOFFS = {
 
 /**
  * Union of all {@link BACKOFFS | `BACKOFFS`} discriminant string values.
- *
- * IMPORT_PATH: `"eridu-tech/backoff-policies"`
- * @group Implementations
  */
 export type BackoffsLiterals = (typeof BACKOFFS)[keyof typeof BACKOFFS];
 
 /**
  * {@link ConstantBackoffSettings | `ConstantBackoffSettings`} tagged with a `type` discriminant for use in
  * serialised backoff configuration unions.
- *
- * IMPORT_PATH: `"eridu-tech/backoff-policies"`
- * @group Implementations
  */
 export type ConstantBackoffSettingsEnum = Omit<ConstantBackoffSettings, "internalMathRandom"> & {
     /**
@@ -58,9 +45,6 @@ export type ConstantBackoffSettingsEnum = Omit<ConstantBackoffSettings, "interna
 /**
  * {@link ExponentialBackoffSettings | `ExponentialBackoffSettings`} tagged with a `type` discriminant for use in
  * serialised backoff configuration unions.
- *
- * IMPORT_PATH: `"eridu-tech/backoff-policies"`
- * @group Implementations
  */
 export type ExponentialBackoffSettingsEnum = Omit<
     ExponentialBackoffSettings,
@@ -75,9 +59,6 @@ export type ExponentialBackoffSettingsEnum = Omit<
 /**
  * {@link LinearBackoffSettings | `LinearBackoffSettings`} tagged with a `type` discriminant for use in
  * serialised backoff configuration unions.
- *
- * IMPORT_PATH: `"eridu-tech/backoff-policies"`
- * @group Implementations
  */
 export type LinearBackoffSettingsEnum = Omit<LinearBackoffSettings, "internalMathRandom"> & {
     /**
@@ -89,9 +70,6 @@ export type LinearBackoffSettingsEnum = Omit<LinearBackoffSettings, "internalMat
 /**
  * {@link PolynomialBackoffSettings | `PolynomialBackoffSettings`} tagged with a `type` discriminant for use in
  * serialised backoff configuration unions.
- *
- * IMPORT_PATH: `"eridu-tech/backoff-policies"`
- * @group Implementations
  */
 export type PolynomialBackoffSettingsEnum = Omit<
     PolynomialBackoffSettings,
@@ -106,9 +84,6 @@ export type PolynomialBackoffSettingsEnum = Omit<
 /**
  * Discriminated union of all backoff settings types.
  * Use the `type` field to narrow to a specific algorithm's settings.
- *
- * IMPORT_PATH: `"eridu-tech/backoff-policies"`
- * @group Implementations
  */
 export type BackoffSettingsEnum =
     | ConstantBackoffSettingsEnum

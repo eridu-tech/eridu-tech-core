@@ -1,7 +1,3 @@
-/**
- * @module TransactionContext
- */
-
 import { contextToken } from "@/execution-context/contracts/_module-exports.js";
 import { NoOpExecutionContextAdapter } from "@/execution-context/impl/adapters/no-op-execution-context-adapter/_module-exports.js";
 import { ExecutionContext } from "@/execution-context/impl/core/_module-exports.js";
@@ -24,7 +20,6 @@ import {
     isInvocable,
     resolveOneOrMore,
 } from "@/utilities/impl/core/_module-exports.js";
-
 import type {
     ContextToken,
     IExecutionContext,
@@ -48,9 +43,6 @@ import type { AsyncLazy } from "@/utilities/impl/core/_module-exports.js";
  *
  * @typeParam TClient - The type of the base (non-transactional) client.
  * @typeParam TTransactionClient - The type of the transaction-scoped client.
- *
- * IMPORT_PATH: `"eridu-tech/transaction-context"`
- * @group Derivables
  */
 export type ITransactionContextSettings<TClient = unknown, TTransactionClient = TClient> = {
     /**
@@ -88,9 +80,6 @@ export type ITransactionData<TTransactionClient = unknown> = TransactionHooks & 
  *
  * @typeParam TClient - The type of the base (non-transactional) client.
  * @typeParam TTransactionClient - The type of the transaction-scoped client.
- *
- * IMPORT_PATH: `"eridu-tech/transaction-context"`
- * @group Derivables
  */
 export class TransactionContext<
     TClient = unknown,

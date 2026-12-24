@@ -1,6 +1,3 @@
-/**
- * @module Utilities
- */
 import type { Promisable } from "@/utilities/contracts/_module-exports.js";
 import type { InvocableFn } from "@/utilities/impl/core/_module-exports.js";
 

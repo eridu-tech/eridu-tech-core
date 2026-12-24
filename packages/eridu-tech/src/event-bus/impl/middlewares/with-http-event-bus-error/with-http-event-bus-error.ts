@@ -1,9 +1,5 @@
-/**
- * @module EventBus
- */
 import { isEventBusError } from "@/event-bus/contracts/_module-exports.js";
 import { HttpError } from "@/http-router/contracts/_module-exports.js";
-
 import type { AllEventBusErrors } from "@/event-bus/contracts/_module-exports.js";
 import type { HttpMiddlewareFn } from "@/http-router/contracts/_module-exports.js";
 
@@ -28,9 +24,6 @@ function toHttpError(eventBusError: AllEventBusErrors): HttpError {
  * Errors that are not event bus errors are rethrown untouched.
  *
  * @returns The HTTP middleware.
- *
- * IMPORT_PATH: `"eridu-tech/event-bus/middlewares"`
- * @group Middlewares
  */
 export function withHttpEventBusError(): HttpMiddlewareFn {
     return async ({ next }) => {

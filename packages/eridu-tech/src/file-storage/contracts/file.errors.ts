@@ -1,14 +1,7 @@
-/**
- * @module FileStorage
- */
-
 import type { InferInstance } from "@/utilities/contracts/_module-exports.js";
 
 /**
  * The error is thrown when a file key is not found
- *
- * IMPORT_PATH: `"eridu-tech/file-storage/contracts"`
- * @group Errors
  */
 export class KeyNotFoundFileError extends Error {
     static create(key: string, cause?: unknown): KeyNotFoundFileError {
@@ -32,9 +25,6 @@ export class KeyNotFoundFileError extends Error {
 
 /**
  * The error is thrown when file key is invalid.
- *
- * IMPORT_PATH: `"eridu-tech/file-storage/contracts"`
- * @group Errors
  */
 export class InvalidKeyFileError extends Error {
     static create(key: string, message: string, cause?: unknown): InvalidKeyFileError {
@@ -59,9 +49,6 @@ export class InvalidKeyFileError extends Error {
 /**
  * The error is thrown when the underlying file storage adapter fails with an unexpected error while generating a public URL.
  * The original adapter error is preserved in the `cause` property.
- *
- * IMPORT_PATH: `"eridu-tech/file-storage/contracts"`
- * @group Errors
  */
 export class UnableToGetPublicUrlFileError extends Error {
     static create(key: string, cause?: unknown): UnableToGetPublicUrlFileError {
@@ -90,9 +77,6 @@ export class UnableToGetPublicUrlFileError extends Error {
 /**
  * The error is thrown when the underlying file storage adapter fails with an unexpected error while generating a signed download URL.
  * The original adapter error is preserved in the `cause` property.
- *
- * IMPORT_PATH: `"eridu-tech/file-storage/contracts"`
- * @group Errors
  */
 export class UnableToGetSignedDownloadUrlFileError extends Error {
     static create(key: string, cause?: unknown): UnableToGetSignedDownloadUrlFileError {
@@ -121,9 +105,6 @@ export class UnableToGetSignedDownloadUrlFileError extends Error {
 /**
  * The error is thrown when the underlying file storage adapter fails with an unexpected error while generating a signed upload URL.
  * The original adapter error is preserved in the `cause` property.
- *
- * IMPORT_PATH: `"eridu-tech/file-storage/contracts"`
- * @group Errors
  */
 export class UnableToGetSignedUploadUrlFileError extends Error {
     static create(key: string, cause?: unknown): UnableToGetSignedUploadUrlFileError {
@@ -152,9 +133,6 @@ export class UnableToGetSignedUploadUrlFileError extends Error {
 /**
  * The error is thrown when the underlying file storage adapter fails with an unexpected error while checking whether a file exists.
  * The original adapter error is preserved in the `cause` property.
- *
- * IMPORT_PATH: `"eridu-tech/file-storage/contracts"`
- * @group Errors
  */
 export class UnableToExistsFileError extends Error {
     static create(key: string, cause?: unknown): UnableToExistsFileError {
@@ -183,9 +161,6 @@ export class UnableToExistsFileError extends Error {
 /**
  * The error is thrown when the underlying file storage adapter fails with an unexpected error while retrieving a file stream.
  * The original adapter error is preserved in the `cause` property.
- *
- * IMPORT_PATH: `"eridu-tech/file-storage/contracts"`
- * @group Errors
  */
 export class UnableToGetStreamFileError extends Error {
     static create(key: string, cause?: unknown): UnableToGetStreamFileError {
@@ -214,9 +189,6 @@ export class UnableToGetStreamFileError extends Error {
 /**
  * The error is thrown when the underlying file storage adapter fails with an unexpected error while retrieving file bytes.
  * The original adapter error is preserved in the `cause` property.
- *
- * IMPORT_PATH: `"eridu-tech/file-storage/contracts"`
- * @group Errors
  */
 export class UnableToGetBytesFileError extends Error {
     static create(key: string, cause?: unknown): UnableToGetBytesFileError {
@@ -245,9 +217,6 @@ export class UnableToGetBytesFileError extends Error {
 /**
  * The error is thrown when the underlying file storage adapter fails with an unexpected error while retrieving file metadata.
  * The original adapter error is preserved in the `cause` property.
- *
- * IMPORT_PATH: `"eridu-tech/file-storage/contracts"`
- * @group Errors
  */
 export class UnableToGetMetaDataFileError extends Error {
     static create(key: string, cause?: unknown): UnableToGetMetaDataFileError {
@@ -276,9 +245,6 @@ export class UnableToGetMetaDataFileError extends Error {
 /**
  * The error is thrown when the underlying file storage adapter fails with an unexpected error while writing a file.
  * The original adapter error is preserved in the `cause` property.
- *
- * IMPORT_PATH: `"eridu-tech/file-storage/contracts"`
- * @group Errors
  */
 export class UnableToPutFileError extends Error {
     static create(key: string, cause?: unknown): UnableToPutFileError {
@@ -303,9 +269,6 @@ export class UnableToPutFileError extends Error {
 /**
  * The error is thrown when the underlying file storage adapter fails with an unexpected error while writing a file stream.
  * The original adapter error is preserved in the `cause` property.
- *
- * IMPORT_PATH: `"eridu-tech/file-storage/contracts"`
- * @group Errors
  */
 export class UnableToPutStreamFileError extends Error {
     static create(key: string, cause?: unknown): UnableToPutStreamFileError {
@@ -334,9 +297,6 @@ export class UnableToPutStreamFileError extends Error {
 /**
  * The error is thrown when the underlying file storage adapter fails with an unexpected error while copying a file.
  * The original adapter error is preserved in the `cause` property.
- *
- * IMPORT_PATH: `"eridu-tech/file-storage/contracts"`
- * @group Errors
  */
 export class UnableToCopyFileError extends Error {
     static create(source: string, destination: string, cause?: unknown): UnableToCopyFileError {
@@ -367,9 +327,6 @@ export class UnableToCopyFileError extends Error {
 /**
  * The error is thrown when the underlying file storage adapter fails with an unexpected error while moving a file.
  * The original adapter error is preserved in the `cause` property.
- *
- * IMPORT_PATH: `"eridu-tech/file-storage/contracts"`
- * @group Errors
  */
 export class UnableToMoveFileError extends Error {
     static create(source: string, destination: string, cause?: unknown): UnableToMoveFileError {
@@ -400,9 +357,6 @@ export class UnableToMoveFileError extends Error {
 /**
  * The error is thrown when the underlying file storage adapter fails with an unexpected error while removing multiple files.
  * The original adapter error is preserved in the `cause` property.
- *
- * IMPORT_PATH: `"eridu-tech/file-storage/contracts"`
- * @group Errors
  */
 export class UnableToRemoveManyFileError extends Error {
     static create(keys: Array<string>, cause?: unknown): UnableToRemoveManyFileError {
@@ -431,9 +385,6 @@ export class UnableToRemoveManyFileError extends Error {
 /**
  * The error is thrown when the underlying file storage adapter fails with an unexpected error while removing files by prefix.
  * The original adapter error is preserved in the `cause` property.
- *
- * IMPORT_PATH: `"eridu-tech/file-storage/contracts"`
- * @group Errors
  */
 export class UnableToRemoveByPrefixFileError extends Error {
     static create(prefix: string, cause?: unknown): UnableToRemoveByPrefixFileError {
@@ -460,8 +411,8 @@ export class UnableToRemoveByPrefixFileError extends Error {
 }
 
 /**
- * IMPORT_PATH: `"eridu-tech/file-storage/contracts"`
- * @group Errors
+ *
+ *
  */
 export const UNABLE_FILE_STORAGE_ERRORS = {
     UnableToGetPublicUrl: UnableToGetPublicUrlFileError,
@@ -480,16 +431,16 @@ export const UNABLE_FILE_STORAGE_ERRORS = {
 } as const;
 
 /**
- * IMPORT_PATH: `"eridu-tech/file-storage/contracts"`
- * @group Errors
+ *
+ *
  */
 export type AllUnableFileErrors = InferInstance<
     (typeof UNABLE_FILE_STORAGE_ERRORS)[keyof typeof UNABLE_FILE_STORAGE_ERRORS]
 >;
 
 /**
- * IMPORT_PATH: `"eridu-tech/file-storage/contracts"`
- * @group Errors
+ *
+ *
  */
 export function isUnableToFileError(value: unknown): value is AllUnableFileErrors {
     for (const errorClass of Object.values(UNABLE_FILE_STORAGE_ERRORS)) {
@@ -501,8 +452,8 @@ export function isUnableToFileError(value: unknown): value is AllUnableFileError
 }
 
 /**
- * IMPORT_PATH: `"eridu-tech/file-storage/contracts"`
- * @group Errors
+ *
+ *
  */
 export const FILE_STORAGE_ERRORS = {
     KeyNotFound: KeyNotFoundFileError,
@@ -511,16 +462,16 @@ export const FILE_STORAGE_ERRORS = {
 } as const;
 
 /**
- * IMPORT_PATH: `"eridu-tech/file-storage/contracts"`
- * @group Errors
+ *
+ *
  */
 export type AllFileErrors = InferInstance<
     (typeof FILE_STORAGE_ERRORS)[keyof typeof FILE_STORAGE_ERRORS]
 >;
 
 /**
- * IMPORT_PATH: `"eridu-tech/file-storage/contracts"`
- * @group Errors
+ *
+ *
  */
 export function isFileError(value: unknown): value is AllFileErrors {
     for (const errorClass of Object.values(FILE_STORAGE_ERRORS)) {

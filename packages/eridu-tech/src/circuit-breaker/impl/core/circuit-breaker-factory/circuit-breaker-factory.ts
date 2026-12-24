@@ -1,7 +1,3 @@
-/**
- * @module CircuitBreaker
- */
-
 import { CIRCUIT_BREAKER_TRIGGER } from "@/circuit-breaker/contracts/_module-exports.js";
 import { CircuitBreakerSerdeTransformer } from "@/circuit-breaker/impl/core/circuit-breaker-factory/circuit-breaker-serde-transformer.js";
 import { CircuitBreaker } from "@/circuit-breaker/impl/core/circuit-breaker-factory/circuit-breaker.js";
@@ -15,7 +11,6 @@ import {
     resolveOneOrMore,
     resolveSerializationId,
 } from "@/utilities/impl/core/_module-exports.js";
-
 import type {
     CircuitBreakerFactoryCreateSettings,
     ICircuitBreaker,
@@ -30,9 +25,6 @@ import type { ErrorPolicy, OneOrMore } from "@/utilities/impl/core/_module-expor
 
 /**
  * Base configuration shared by all `CircuitBreakerFactory` variants.
- *
- * IMPORT_PATH: `"eridu-tech/circuit-breaker"`
- * @group Derivables
  */
 export type CircuitBreakerFactorySettingsBase = {
     /**
@@ -112,9 +104,6 @@ export type CircuitBreakerFactorySettingsBase = {
 /**
  * Configuration for `CircuitBreakerFactory`.
  * Extends {@link CircuitBreakerFactorySettingsBase | `CircuitBreakerFactorySettingsBase`} with a required adapter.
- *
- * IMPORT_PATH: `"eridu-tech/circuit-breaker"`
- * @group Derivables
  */
 export type CircuitBreakerFactorySettings = CircuitBreakerFactorySettingsBase & {
     /**
@@ -132,9 +121,6 @@ export type CircuitBreakerFactorySettings = CircuitBreakerFactorySettingsBase & 
  * Note the {@link ICircuitBreaker | `ICircuitBreaker`} instances created by the `CircuitBreakerFactory` class are serializable and deserializable,
  * allowing them to be seamlessly transferred across different servers, processes, and databases.
  * This can be done directly using {@link ISerdeRegister | `ISerderRegister`} or indirectly through components that rely on {@link ISerdeRegister | `ISerderRegister`} internally.
- *
- * IMPORT_PATH: `"eridu-tech/circuit-breaker"`
- * @group Derivables
  */
 export class CircuitBreakerFactory implements ICircuitBreakerFactory, IInitizable {
     readonly #adapter: ICircuitBreakerAdapter;

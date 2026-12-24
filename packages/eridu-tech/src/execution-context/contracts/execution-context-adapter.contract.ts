@@ -1,7 +1,3 @@
-/**
- * @module ExecutionContext
- */
-
 import type { InvocableFn } from "@/utilities/impl/core/_module-exports.js";
 
 /**
@@ -11,9 +7,6 @@ import type { InvocableFn } from "@/utilities/impl/core/_module-exports.js";
  * in Node.js or thread-local storage).
  *
  * @typeParam TValue - The stored context value type.
- *
- * IMPORT_PATH: `"eridu-tech/execution-context/contracts"`
- * @group Contracts
  */
 export type IExecutionContextAdapter<TValue = unknown> = {
     /**

@@ -1,7 +1,3 @@
-/**
- * @module LazyFile
- */
-
 import type { BlobPart } from "node:buffer";
 
 /**

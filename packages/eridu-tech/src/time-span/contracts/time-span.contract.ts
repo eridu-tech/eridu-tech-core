@@ -1,16 +1,9 @@
 /**
- * @module TimeSpan
- */
-
-/**
  * Symbol key for TimeSpan conversion method.
  * Used to implement the `ITimeSpan` contract on duration/time objects.
  *
  * This symbol prevents naming conflicts by using a unique symbol as the property key.
  * Objects implementing ITimeSpan use this symbol to provide millisecond conversion.
- *
- * IMPORT_PATH: `"eridu-tech/time-span/contracts"`
- * @group Contracts
  */
 export const TO_MILLISECONDS = Symbol("TO_MILLISECONDS");
 
@@ -30,9 +23,6 @@ export const TO_MILLISECONDS = Symbol("TO_MILLISECONDS");
  * 1. Implement ITimeSpan on your duration class by computing the TO_MILLISECONDS method
  * 2. Pass instances to any eridu-tech function accepting ITimeSpan
  * 3. The library will call the method to get millisecond values for duration calculations
- *
- * IMPORT_PATH: `"eridu-tech/time-span/contracts"`
- * @group Contracts
  */
 export type ITimeSpan = {
     /**

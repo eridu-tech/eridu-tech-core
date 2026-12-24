@@ -1,12 +1,7 @@
-/**
- * @module CircuitBreaker
- */
-
 import {
     CIRCUIT_BREAKER_STATE,
     // oxlint-disable-next-line @typescript-eslint/no-unused-vars
 } from "@/circuit-breaker/contracts/_module-exports.js";
-
 import type {
     // oxlint-disable-next-line @typescript-eslint/no-unused-vars
     ICircuitBreakerFactory,
@@ -17,9 +12,6 @@ import type {
 
 /**
  * The `NoOpCircuitBreakerAdapter` will do nothing and is used for easily mocking {@link ICircuitBreakerFactory | `ICircuitBreakerFactory`} for testing.
- *
- * IMPORT_PATH: `"eridu-tech/circuit-breaker/no-op-circuit-breaker-adapter"`
- * @group Adapters
  */
 export class NoOpCircuitBreakerAdapter implements ICircuitBreakerAdapter {
     getState(_key: string): Promise<CircuitBreakerState> {

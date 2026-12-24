@@ -1,7 +1,3 @@
-/**
- * @module ExecutionContext
- */
-
 import { NotFoundExecutionContextError } from "@/execution-context/contracts/execution-context.errors.js";
 import { ContextTokenMap } from "@/execution-context/impl/core/execution-context/context-token-map.js";
 import {
@@ -12,7 +8,6 @@ import {
     resolveLazyable,
     validateSync,
 } from "@/utilities/impl/core/_module-exports.js";
-
 import type {
     ContainsPredicate,
     ContextEntry,

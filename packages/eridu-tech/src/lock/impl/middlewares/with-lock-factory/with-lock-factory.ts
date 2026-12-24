@@ -1,11 +1,5 @@
-/**
- * @module Lock
- */
-
 import { v4 } from "uuid";
-
 import { callInvocable } from "@/utilities/impl/core/_module-exports.js";
-
 import type { ILock, ILockFactory } from "@/lock/contracts/_module-exports.js";
 import type { MiddlewareFn } from "@/middleware/contracts/_module-exports.js";
 import type { ITimeSpan } from "@/time-span/contracts/_module-exports.js";
@@ -18,9 +12,6 @@ import type { Invocable } from "@/utilities/impl/core/_module-exports.js";
  * factory that exposes `create`.
  *
  * @typeParam TAdapters - Union type of the registered adapter names.
- *
- * IMPORT_PATH: `"eridu-tech/lock/middlewares"`
- * @group Middlewares
  */
 export type CreateLockResolver<TAdapters extends string = string> = {
     /**
@@ -39,9 +30,6 @@ export type CreateLockResolver<TAdapters extends string = string> = {
  * Settings for the distributed-lock middleware.
  *
  * @typeParam TParameters - Tuple type of the wrapped function's parameters.
- *
- * IMPORT_PATH: `"eridu-tech/lock/middlewares"`
- * @group Middlewares
  */
 export type WithLockSettings<TParameters extends Array<unknown> = Array<unknown>> = {
     /**
@@ -80,9 +68,6 @@ export type WithLockSettings<TParameters extends Array<unknown> = Array<unknown>
  *
  * @typeParam TParameters - Tuple type of the wrapped function's parameters.
  * @typeParam TReturn - Return type of the wrapped function.
- *
- * IMPORT_PATH: `"eridu-tech/lock/middlewares"`
- * @group Middlewares
  */
 export type WithLock = <TParameters extends Array<unknown>, TReturn>(
     settings: WithLockSettings<TParameters>,
@@ -94,9 +79,6 @@ export type WithLock = <TParameters extends Array<unknown>, TReturn>(
  * Calling `use()` returns a {@link WithLock} bound to the selected adapter.
  *
  * @typeParam TAdapters - Union type of the registered adapter names.
- *
- * IMPORT_PATH: `"eridu-tech/lock/middlewares"`
- * @group Middlewares
  */
 export type WithLockResolver<TAdapters extends string = string> = {
     /**
@@ -122,9 +104,6 @@ export type WithLockResolver<TAdapters extends string = string> = {
  * @typeParam TAdapters - Union type of the registered adapter names.
  * @param lockFactoryResolver - The resolver used to select the lock factory.
  * @returns A {@link WithLock} that is also a {@link WithLockResolver}.
- *
- * IMPORT_PATH: `"eridu-tech/lock/middlewares"`
- * @group Middlewares
  */
 export function withLockFactory<TAdapters extends string = string>(
     lockFactoryResolver: CreateLockResolver<TAdapters>,

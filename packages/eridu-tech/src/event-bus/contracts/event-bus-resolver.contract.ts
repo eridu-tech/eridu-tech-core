@@ -1,7 +1,3 @@
-/**
- * @module EventBus
- */
-
 import type {
     IEventDispatcher,
     IEventListenable,
@@ -23,9 +19,6 @@ import type {
  *
  * @template TAdapters - Union type of registered adapter names (e.g., "memory" | "redis" | "kafka")
  * @template TEventMap - Strongly-typed map of event names to event payloads
- *
- * IMPORT_PATH: `"eridu-tech/event-bus/contracts"`
- * @group Contracts
  */
 export type IEventBusResolver<TAdapters extends string = string> = Pick<
     IEventListenable,

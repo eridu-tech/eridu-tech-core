@@ -1,15 +1,8 @@
-/**
- * @module EventBus
- */
-
 import type { InferInstance } from "@/utilities/contracts/_module-exports.js";
 
 /**
  * The error is thrown when the underlying event bus adapter fails with an unexpected error while dispatching an event.
  * The original adapter error is preserved in the `cause` property.
- *
- * IMPORT_PATH: `"eridu-tech/event-bus/contracts"`
- * @group Errors
  */
 export class UnableToDispatchEventBusError extends Error {
     static create(eventName: string, cause?: unknown): UnableToDispatchEventBusError {
@@ -38,9 +31,6 @@ export class UnableToDispatchEventBusError extends Error {
 /**
  * The error is thrown when the underlying event bus adapter fails with an unexpected error while adding a listener.
  * The original adapter error is preserved in the `cause` property.
- *
- * IMPORT_PATH: `"eridu-tech/event-bus/contracts"`
- * @group Errors
  */
 export class UnableToAddListenerEventBusError extends Error {
     static create(eventName: string, cause?: unknown): UnableToAddListenerEventBusError {
@@ -69,9 +59,6 @@ export class UnableToAddListenerEventBusError extends Error {
 /**
  * The error is thrown when the underlying event bus adapter fails with an unexpected error while removing a listener.
  * The original adapter error is preserved in the `cause` property.
- *
- * IMPORT_PATH: `"eridu-tech/event-bus/contracts"`
- * @group Errors
  */
 export class UnableToRemoveListenerEventBusError extends Error {
     static create(eventName: string, cause?: unknown): UnableToRemoveListenerEventBusError {
@@ -98,8 +85,8 @@ export class UnableToRemoveListenerEventBusError extends Error {
 }
 
 /**
- * IMPORT_PATH: `"eridu-tech/event-bus/contracts"`
- * @group Errors
+ *
+ *
  */
 export const EVENT_BUS_ERRORS = {
     UnableToDispatch: UnableToDispatchEventBusError,
@@ -108,16 +95,16 @@ export const EVENT_BUS_ERRORS = {
 } as const;
 
 /**
- * IMPORT_PATH: `"eridu-tech/event-bus/contracts"`
- * @group Errors
+ *
+ *
  */
 export type AllEventBusErrors = InferInstance<
     (typeof EVENT_BUS_ERRORS)[keyof typeof EVENT_BUS_ERRORS]
 >;
 
 /**
- * IMPORT_PATH: `"eridu-tech/event-bus/contracts"`
- * @group Errors
+ *
+ *
  */
 export function isEventBusError(value: unknown): value is AllEventBusErrors {
     for (const errorClass of Object.values(EVENT_BUS_ERRORS)) {

@@ -1,7 +1,3 @@
-/**
- * @module Serde
- */
-
 import type {
     IFlexibleSerde,
     ISerdeTransformer,
@@ -18,7 +14,7 @@ import type { InvocableFn, OneOrMore } from "@/utilities/impl/core/_module-expor
  *
  * @typeParam TSerializedValue - The type of the serialized values.
  *
- * @group Serde
+ *
  */
 export type ProxySerdeSettings<TSerializedValue = unknown> = ProxyResolverSettings<
     IFlexibleSerde<TSerializedValue>
@@ -36,7 +32,7 @@ export type ProxySerdeSettings<TSerializedValue = unknown> = ProxyResolverSettin
  *
  * @typeParam TSerializedValue - The type of the serialized values.
  *
- * @group Serde
+ *
  */
 export class ProxySerde<TSerializedValue = unknown> implements IFlexibleSerde<TSerializedValue> {
     readonly #settings: ProxySerdeSettings<TSerializedValue>;

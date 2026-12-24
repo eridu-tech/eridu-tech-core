@@ -1,7 +1,3 @@
-/**
- * @module HttpRouter
- */
-
 import type { HttpHandler } from "@/http-router/contracts/http-handler.contract.js";
 import type { HttpMiddleware } from "@/http-router/contracts/http-middleware.contract.js";
 import type { HttpMethod } from "@/http-router/contracts/http-req.contract.js";
@@ -14,9 +10,6 @@ import type { OneOrAtLeastOne, Invocable } from "@/utilities/impl/core/_module-e
  * Used within {@link IHttpEndpoint.middlewares} to add middleware that applies
  * only to that specific endpoint. This keeps middleware isolated and prevents
  * it from affecting other routes.
- *
- * IMPORT_PATH: `"eridu-tech/http-router/contracts"`
- * @group Contracts
  */
 export type IMiddlewareBuilder = {
     /**
@@ -31,9 +24,6 @@ export type IMiddlewareBuilder = {
 
 /**
  * Defines a single HTTP endpoint registration.
- *
- * IMPORT_PATH: `"eridu-tech/http-router/contracts"`
- * @group Contracts
  */
 export type IHttpEndpoint = {
     /**
@@ -85,9 +75,6 @@ export type IHttpEndpoint = {
  *
  * @param endpoint - The endpoint definition.
  * @returns The same endpoint definition.
- *
- * IMPORT_PATH: `"eridu-tech/http-router/contracts"`
- * @group Contracts
  */
 export function defineHttpEndpoint(endpoint: IHttpEndpoint): IHttpEndpoint {
     return endpoint;
@@ -102,9 +89,6 @@ export function defineHttpEndpoint(endpoint: IHttpEndpoint): IHttpEndpoint {
  * Separated from {@link IHttpRouter} so a group callback can keep using the
  * same registration API without exposing a second `fetch` entry point. The
  * full router is `IHttpRouter = IHttpRouterBase & IWinterTcFetch`.
- *
- * IMPORT_PATH: `"eridu-tech/http-router/contracts"`
- * @group Contracts
  */
 export type IHttpRouterBase = {
     /**
@@ -169,8 +153,5 @@ export type IHttpRouterBase = {
  * {@link IHttpRouterBase.use | use}, {@link IHttpRouterBase.endpoint | endpoint},
  * {@link IHttpRouterBase.group | group} for defining routes, and
  * {@link IWinterTcFetch.fetch | fetch} for dispatching requests.
- *
- * IMPORT_PATH: `"eridu-tech/http-router/contracts"`
- * @group Contracts
  */
 export type IHttpRouter = IHttpRouterBase & IWinterTcFetch;

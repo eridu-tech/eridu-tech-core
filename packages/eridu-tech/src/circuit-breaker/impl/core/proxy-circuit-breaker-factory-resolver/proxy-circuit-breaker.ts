@@ -1,13 +1,8 @@
-/**
- * @module CircuitBreaker
- */
-
 import { CIRCUIT_BREAKER_CLASS_TAG } from "@/circuit-breaker/impl/core/circuit-breaker-factory/circuit-breaker.js";
 import {
     isInternalSerdeIdentifiable,
     UnexpectedError,
 } from "@/utilities/impl/core/_module-exports.js";
-
 import type {
     CircuitBreakerFactoryCreateSettings,
     CircuitBreakerState,

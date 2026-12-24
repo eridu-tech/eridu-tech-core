@@ -1,7 +1,3 @@
-/**
- * @module FileStorage
- */
-
 import type {
     IFileUrlAdapter,
     IFileStorageAdapter,
@@ -17,9 +13,6 @@ import type { PluginFn } from "@/middleware/contracts/_module-exports.js";
  * streaming, metadata, and all CRUD operations.
  *
  * @returns A middleware plugin that wraps a file-storage adapter.
- *
- * IMPORT_PATH: `"eridu-tech/file-storage/plugins"`
- * @group Plugins
  */
 export function withFileStorageLowerCase(): PluginFn<
     Partial<IFileUrlAdapter> & IFileStorageAdapter

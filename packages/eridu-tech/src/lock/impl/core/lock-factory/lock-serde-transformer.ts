@@ -1,11 +1,6 @@
-/**
- * @module Lock
- */
-
 import { Lock, LOCK_CLASS_TAG } from "@/lock/impl/core/lock-factory/lock.js";
 import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
 import { isInternalSerdeIdentifiable } from "@/utilities/impl/core/_module-exports.js";
-
 import type { ILock, ILockAdapter } from "@/lock/contracts/_module-exports.js";
 import type { ISerializedLock } from "@/lock/impl/core/lock-factory/lock.js";
 import type { ISerdeTransformer } from "@/serde/contracts/_module-exports.js";

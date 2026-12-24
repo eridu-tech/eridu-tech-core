@@ -1,9 +1,4 @@
-/**
- * @module Lock
- */
-
 import { v4 } from "uuid";
-
 import { handleUnexpectedLockAdapterError } from "@/lock/impl/core/lock-factory/handle-unexpected-lock-adapter-error.js";
 import { LockSerdeTransformer } from "@/lock/impl/core/lock-factory/lock-serde-transformer.js";
 import { Lock } from "@/lock/impl/core/lock-factory/lock.js";
@@ -16,7 +11,6 @@ import {
     resolveSerializationId,
     callInvocable,
 } from "@/utilities/impl/core/_module-exports.js";
-
 import type {
     ILock,
     LockFactoryCreateSettings,
@@ -30,9 +24,6 @@ import type { OneOrMore, Invocable } from "@/utilities/impl/core/_module-exports
 
 /**
  * Base configuration shared by all `LockFactory` variants.
- *
- * IMPORT_PATH: `"eridu-tech/lock"`
- * @group Derivables
  */
 export type LockFactorySettingsBase = {
     /**
@@ -92,9 +83,6 @@ export type LockFactorySettingsBase = {
 /**
  * Configuration for `LockFactory`.
  * Extends {@link LockFactorySettingsBase | `LockFactorySettingsBase`} with a required adapter.
- *
- * IMPORT_PATH: `"eridu-tech/lock"`
- * @group Derivables
  */
 export type LockFactorySettings = LockFactorySettingsBase & {
     /**
@@ -112,9 +100,6 @@ export type LockFactorySettings = LockFactorySettingsBase & {
  * Note the {@link ILock | `ILock`} instances created by the `LockFactory` class are serializable and deserializable,
  * allowing them to be seamlessly transferred across different servers, processes, and databases.
  * This can be done directly using {@link ISerdeRegister | `ISerderRegister`} or indirectly through components that rely on {@link ISerdeRegister | `ISerderRegister`} internally.
- *
- * IMPORT_PATH: `"eridu-tech/lock"`
- * @group Derivables
  */
 export class LockFactory implements ILockFactory, IInitizable {
     readonly #adapter: ILockAdapter;

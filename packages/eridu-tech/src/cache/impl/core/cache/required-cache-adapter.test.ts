@@ -1,9 +1,7 @@
 import { beforeEach, describe, expect, test, vi } from "vite-plus/test";
-
 import { MemoryCacheAdapter } from "@/cache/impl/adapters/memory-cache-adapter/_module-exports.js";
 import { RequiredCacheAdapter } from "@/cache/impl/core/cache/_module.js";
 import { cacheAdapterTestSuite } from "@/cache/impl/test-utilities/_module-exports.js";
-
 import type { ICacheAdapter } from "@/cache/contracts/_module-exports.js";
 
 class MinimalCacheAdapter<TType> implements ICacheAdapter<TType> {

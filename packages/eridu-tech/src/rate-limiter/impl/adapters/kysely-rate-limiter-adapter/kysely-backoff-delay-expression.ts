@@ -1,13 +1,6 @@
-/**
- * @module RateLimiter
- */
-
 import { sql } from "kysely";
-
 import { BACKOFFS } from "@/backoff-policies/impl/core/_module-exports.js";
-
 import type { RawBuilder } from "kysely";
-
 import type { SerializedBackoffSettingsEnum } from "@/backoff-policies/impl/core/_module-exports.js";
 
 /**

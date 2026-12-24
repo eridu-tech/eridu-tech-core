@@ -1,9 +1,4 @@
-/**
- * @module Cache
- */
-
 import { callInvocable } from "@/utilities/impl/core/_module-exports.js";
-
 import type { ICache } from "@/cache/contracts/_module-exports.js";
 import type { MiddlewareFn } from "@/middleware/contracts/_module-exports.js";
 import type { ITimeSpan } from "@/time-span/contracts/_module-exports.js";
@@ -16,9 +11,6 @@ import type { Invocable } from "@/utilities/impl/core/_module-exports.js";
  * exposes `getOrPut`.
  *
  * @typeParam TAdapters - Union type of the registered adapter names.
- *
- * IMPORT_PATH: `"eridu-tech/cache/middlewares"`
- * @group Middlewares
  */
 export type GetOrAddCacheResolver<TAdapters extends string = string> = {
     /**
@@ -35,9 +27,6 @@ export type GetOrAddCacheResolver<TAdapters extends string = string> = {
  * Settings for the cache middleware.
  *
  * @typeParam TParameters - Tuple type of the wrapped function's parameters.
- *
- * IMPORT_PATH: `"eridu-tech/cache/middlewares"`
- * @group Middlewares
  */
 export type WithCacheSettings<TParameters extends Array<unknown> = Array<unknown>> = {
     /**
@@ -60,9 +49,6 @@ export type WithCacheSettings<TParameters extends Array<unknown> = Array<unknown
  *
  * @typeParam TParameters - Tuple type of the wrapped function's parameters.
  * @typeParam TReturn - Return type of the wrapped function.
- *
- * IMPORT_PATH: `"eridu-tech/cache/middlewares"`
- * @group Middlewares
  */
 export type WithCache = <TParameters extends Array<unknown>, TReturn>(
     settings: WithCacheSettings<TParameters>,
@@ -74,9 +60,6 @@ export type WithCache = <TParameters extends Array<unknown>, TReturn>(
  * Calling `use()` returns a {@link WithCache} bound to the selected adapter.
  *
  * @typeParam TAdapters - Union type of the registered adapter names.
- *
- * IMPORT_PATH: `"eridu-tech/cache/middlewares"`
- * @group Middlewares
  */
 export type WitCacheResolver<TAdapters extends string = string> = {
     /**
@@ -101,9 +84,6 @@ export type WitCacheResolver<TAdapters extends string = string> = {
  * @typeParam TAdapters - Union type of the registered adapter names.
  * @param cache - The resolver used to select the cache adapter.
  * @returns A {@link WithCache} that is also a {@link WitCacheResolver}.
- *
- * IMPORT_PATH: `"eridu-tech/cache/middlewares"`
- * @group Middlewares
  */
 export function withCacheFactory<TAdapters extends string = string>(
     cache: GetOrAddCacheResolver<TAdapters>,

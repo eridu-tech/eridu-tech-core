@@ -1,7 +1,3 @@
-/**
- * @module Utilities
- */
-
 import { isIterable } from "@/utilities/impl/core/functions/is-iterable.js";
 
 /**

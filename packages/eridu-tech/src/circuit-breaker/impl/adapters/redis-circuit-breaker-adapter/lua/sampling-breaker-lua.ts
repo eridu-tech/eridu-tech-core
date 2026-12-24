@@ -1,7 +1,3 @@
-/**
- * @module CircuitBreaker
- */
-
 import {
     CLOSED_TRANSITIONS,
     HALF_OPEN_TRANSITIONS,

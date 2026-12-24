@@ -1,9 +1,4 @@
-/**
- * @module Semaphore
- */
-
 import { RedisSemaphoreAdapter } from "@/semaphore/impl/adapters/redis-semaphore-adapter/redis-semaphore.adapter.js";
-
 import type {
     EnhancerSetting,
     ProviderFactory,
@@ -15,9 +10,6 @@ import type { RedisSemaphoreAdapterSettings } from "@/semaphore/impl/adapters/re
  * Settings for {@link redisSemaphoreProvider}.
  *
  * The `database` setting is a DI token resolved from the container.
- *
- * IMPORT_PATH: `"eridu-tech/semaphore/redis-semaphore-adapter"`
- * @group Implementations
  */
 export type RedisSemaphoreProviderSettings = EnhancerSetting<RedisSemaphoreAdapter> &
     ToTokenDeps<Pick<RedisSemaphoreAdapterSettings, "database">> &
@@ -25,9 +17,6 @@ export type RedisSemaphoreProviderSettings = EnhancerSetting<RedisSemaphoreAdapt
 
 /**
  * The tokens exposed by {@link redisSemaphoreProvider}.
- *
- * IMPORT_PATH: `"eridu-tech/semaphore/redis-semaphore-adapter"`
- * @group Implementations
  */
 export type RedisSemaphoreExports = {
     redisSemaphore: RedisSemaphoreAdapter;
@@ -38,9 +27,6 @@ export type RedisSemaphoreExports = {
  *
  * @param settings - The provider settings.
  * @returns A provider factory exposing the `redisSemaphore` token.
- *
- * IMPORT_PATH: `"eridu-tech/semaphore/redis-semaphore-adapter"`
- * @group Implementations
  */
 export function redisSemaphoreProvider(
     settings: RedisSemaphoreProviderSettings,

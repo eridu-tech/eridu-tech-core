@@ -1,7 +1,3 @@
-/**
- * @module CircuitBreaker
- */
-
 import type { IDeinitizable } from "@/utilities/contracts/_module-exports.js";
 
 /**

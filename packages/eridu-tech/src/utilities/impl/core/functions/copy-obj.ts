@@ -1,7 +1,3 @@
-/**
- * @module Utilities
- */
-
 import { isClass } from "@/utilities/impl/core/functions/is-class.js";
 
 /**

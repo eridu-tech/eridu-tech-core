@@ -1,9 +1,4 @@
-/**
- * @module CircuitBreaker
- */
-
 import { PostgresAdapter } from "kysely";
-
 import {
     BACKOFFS,
     serializeBackoffSettingsEnum,
@@ -14,9 +9,7 @@ import { KyselyConsecutiveBreaker } from "@/circuit-breaker/impl/adapters/kysely
 import { KyselyCountBreaker } from "@/circuit-breaker/impl/adapters/kysely-circuit-breaker-adapter/kysely-count-breaker.js";
 import { KyselySamplingBreaker } from "@/circuit-breaker/impl/adapters/kysely-circuit-breaker-adapter/kysely-sampling-breaker.js";
 import { resolveTransactionAware } from "@/transaction-context/impl/core/_module-exports.js";
-
 import type { Kysely } from "kysely";
-
 import type {
     BackoffSettingsEnum,
     SerializedBackoffSettingsEnum,
@@ -41,9 +34,6 @@ import type {
 /**
  * Configuration for `KyselyCircuitBreakerAdapter`.
  * Requires a Kysely `Kysely` instance or a `TransactionContext`.
- *
- * IMPORT_PATH: `"eridu-tech/circuit-breaker/kysely-circuit-breaker-adapter"`
- * @group Adapters
  */
 export type KyselyCircuitBreakerAdapterSettings = {
     /**
@@ -80,9 +70,6 @@ export type KyselyCircuitBreakerAdapterSettings = {
  *
  * Every method is a single statement and never starts a transaction, so the adapter
  * takes part in the surrounding transaction when one is active.
- *
- * IMPORT_PATH: `"eridu-tech/circuit-breaker/kysely-circuit-breaker-adapter"`
- * @group Adapters
  */
 export class KyselyCircuitBreakerAdapter
     implements ICircuitBreakerAdapter, IAsyncInitizable, IAsyncDeinitizable

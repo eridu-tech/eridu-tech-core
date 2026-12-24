@@ -1,13 +1,6 @@
 /**
- * @module FileStorage
- */
-
-/**
  * Configuration for generating temporary signed download URLs for files.
  * These settings control how the presigned download URL behaves when accessed.
- *
- * IMPORT_PATH: `"eridu-tech/file-storage/contracts"`
- * @group Contracts
  */
 export type FileAdapterSignedDownloadUrlSettings = {
     /**
@@ -34,9 +27,6 @@ export type FileAdapterSignedDownloadUrlSettings = {
 /**
  * Configuration for generating temporary signed upload URLs for files.
  * These settings control how the presigned upload URL behaves and what files can be uploaded.
- *
- * IMPORT_PATH: `"eridu-tech/file-storage/contracts"`
- * @group Contracts
  */
 export type FileAdapterSignedUploadUrlSettings = {
     /**
@@ -64,9 +54,6 @@ export type FileAdapterSignedUploadUrlSettings = {
  * - URL adapters handle access control (signed URLs with expiration)
  *
  * All methods operate on files via `key` identifier.
- *
- * IMPORT_PATH: `"eridu-tech/file-storage/contracts"`
- * @group Contracts
  */
 export type IFileUrlAdapter = {
     /**
@@ -115,9 +102,6 @@ export type IFileUrlAdapter = {
  * File metadata object returned when reading file information.
  * Contains properties describing file state, size, and modification times.
  * Immutable snapshot used for cache validation and file information endpoints.
- *
- * IMPORT_PATH: `"eridu-tech/file-storage/contracts"`
- * @group Contracts
  */
 export type FileAdapterMetadata = {
     /**
@@ -154,9 +138,6 @@ export type FileAdapterMetadata = {
  *
  * Used for both reading (download) and writing (upload) operations.
  * Iterating the stream will fetch/produce chunks sequentially.
- *
- * IMPORT_PATH: `"eridu-tech/file-storage/contracts"`
- * @group Contracts
  */
 export type FileAdapterStream = AsyncIterable<Uint8Array>;
 
@@ -165,9 +146,6 @@ export type FileAdapterStream = AsyncIterable<Uint8Array>;
  * These settings control caching, compression, and client-side behavior for files.
  *
  * Shared between content (bytes) and stream write operations.
- *
- * IMPORT_PATH: `"eridu-tech/file-storage/contracts"`
- * @group Contracts
  */
 export type WritableFileAdapterCommonSettings = {
     /**
@@ -212,9 +190,6 @@ export type WritableFileAdapterCommonSettings = {
  *
  * Used when entire file content is available in memory (smaller files).
  * All content is provided upfront before write operation.
- *
- * IMPORT_PATH: `"eridu-tech/file-storage/contracts"`
- * @group Contracts
  */
 export type WritableFileAdapterContent = WritableFileAdapterCommonSettings & {
     /**
@@ -238,9 +213,6 @@ export type WritableFileAdapterContent = WritableFileAdapterCommonSettings & {
  *
  * Used when file content is too large for memory or comes from a streaming source.
  * Content is transmitted in chunks, allowing memory-efficient processing.
- *
- * IMPORT_PATH: `"eridu-tech/file-storage/contracts"`
- * @group Contracts
  */
 export type WritableFileAdapterStream = WritableFileAdapterCommonSettings & {
     /**
@@ -262,9 +234,6 @@ export type WritableFileAdapterStream = WritableFileAdapterCommonSettings & {
 /**
  * File storage adapter contract defining complete file operations.
  * Abstracts storage backend implementation (local filesystem, S3, database, memory, etc).
- *
- * IMPORT_PATH: `"eridu-tech/file-storage/contracts"`
- * @group Contracts
  */
 export type IFileStorageAdapter = {
     /**
@@ -378,8 +347,5 @@ export type IFileStorageAdapter = {
  * - Complete file lifecycle (create, read, update, delete, copy, move)
  * - Public URL generation for direct browser access
  * - Temporary signed URLs for secure download/upload without client credentials
- *
- * IMPORT_PATH: `"eridu-tech/file-storage/contracts"`
- * @group Contracts
  */
 export type ISignedFileStorageAdapter = IFileUrlAdapter & IFileStorageAdapter;

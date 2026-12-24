@@ -1,13 +1,7 @@
-/**
- * @module Cache
- */
-
 import { cacheFactoryLua } from "@/cache/impl/adapters/redis-cache-adapter/lua/_module.js";
 import { removeRedisKeysByPrefix } from "@/redis-utilities/impl/core/_module.js";
 import { containsRedisClusterHashTag } from "@/utilities/impl/core/_module-exports.js";
-
 import type { Cluster, Redis, Result } from "ioredis";
-
 import type { ICacheAdapter } from "@/cache/contracts/_module-exports.js";
 import type { ISerde } from "@/serde/contracts/_module-exports.js";
 import type { IInitizable } from "@/utilities/contracts/_module-exports.js";
@@ -68,9 +62,6 @@ declare module "ioredis" {
 /**
  * Configuration for `RedisCacheAdapter`.
  * Requires a Redis client and a serde for serializing cache values to strings.
- *
- * IMPORT_PATH: `"eridu-tech/cache/redis-cache-adapter"`
- * @group Adapters
  */
 export type RedisCacheAdapterSettings = {
     /**
@@ -100,9 +91,6 @@ export type RedisCacheAdapterSettings = {
  * and supply an {@link ISerde | `ISerde`}, such as `SuperJsonSerde`.
  * Call `init()` before using the adapter to define the Lua-backed commands on the
  * Redis client.
- *
- * IMPORT_PATH: `"eridu-tech/cache/redis-cache-adapter"`
- * @group Adapters
  */
 export class RedisCacheAdapter<TType = unknown> implements ICacheAdapter<TType>, IInitizable {
     readonly #serde: ISerde<string>;

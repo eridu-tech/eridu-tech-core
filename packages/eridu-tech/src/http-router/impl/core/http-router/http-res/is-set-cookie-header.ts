@@ -1,8 +1,4 @@
 /**
- * @module HttpRouter
- */
-
-/**
  * Whether the given header name is the `Set-Cookie` header.
  *
  * @internal

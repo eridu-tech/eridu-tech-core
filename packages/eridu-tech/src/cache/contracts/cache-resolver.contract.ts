@@ -1,7 +1,3 @@
-/**
- * @module Cache
- */
-
 import type { ICache } from "@/cache/contracts/cache.contract.js";
 
 /**
@@ -12,9 +8,6 @@ import type { ICache } from "@/cache/contracts/cache.contract.js";
  * default adapter.
  *
  * @typeParam TAdapters - Union of the registered adapter names.
- *
- * IMPORT_PATH: `"eridu-tech/cache/contracts"`
- * @group Contracts
  */
 export type ICacheResolver<TAdapters extends string = string> = ICache & {
     /**

@@ -1,7 +1,3 @@
-/**
- * @module RateLimiter
- */
-
 import type { IRateLimiterFactory } from "@/rate-limiter/contracts/rate-limiter-factory.contract.js";
 
 /**
@@ -11,9 +7,6 @@ import type { IRateLimiterFactory } from "@/rate-limiter/contracts/rate-limiter-
  * backend can vary at runtime.
  *
  * @template TAdapters - Registered adapter names
- *
- * IMPORT_PATH: `"eridu-tech/rate-limiter/contracts"`
- * @group Contracts
  */
 export type IRateLimiterFactoryResolver<TAdapters extends string = string> = IRateLimiterFactory & {
     /**

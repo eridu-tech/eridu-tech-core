@@ -1,7 +1,3 @@
-/**
- * @module HttpRouter
- */
-
 import type { IFileSize } from "@/file-size/contracts/_module-exports.js";
 import type {
     HttpResCacheControl,
@@ -18,9 +14,6 @@ import type { ITimeSpan } from "@/time-span/contracts/_module-exports.js";
 /**
  * Defines the scope of a cookie — the `Path`, `Secure`, and `Domain` attributes
  * that must match when reading or removing a previously set cookie.
- *
- * IMPORT_PATH: `"eridu-tech/http-router/contracts"`
- * @group Contracts
  */
 export type CookieScope = {
     /**
@@ -47,9 +40,6 @@ export type CookieScope = {
 
 /**
  * Settings for configuring a `Set-Cookie` header.
- *
- * IMPORT_PATH: `"eridu-tech/http-router/contracts"`
- * @group Contracts
  */
 export type CookieSetSettings = CookieScope & {
     /**
@@ -112,9 +102,6 @@ export type CookieSetSettings = CookieScope & {
  * Represents an outgoing HTTP response with a builder-style API: setter
  * methods return the instance for chaining, and {@link IHttpRes.buildWebRes |
  * buildWebRes} produces the final Web API `Response`.
- *
- * IMPORT_PATH: `"eridu-tech/http-router/contracts"`
- * @group Contracts
  */
 export type IHttpRes = {
     /**

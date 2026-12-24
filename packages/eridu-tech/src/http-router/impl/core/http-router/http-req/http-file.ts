@@ -1,9 +1,4 @@
-/**
- * @module HttpRouter
- */
-
 import { FileSize } from "@/file-size/impl/core/_module-exports.js";
-
 import type { IHttpFile } from "@/http-router/contracts/_module-exports.js";
 
 /**

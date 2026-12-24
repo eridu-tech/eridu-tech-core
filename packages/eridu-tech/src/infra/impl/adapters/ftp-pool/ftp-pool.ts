@@ -1,13 +1,7 @@
-/**
- * @module Infra
- */
-
 import { QueuePool } from "@/generic-pool/impl/core/_module-exports.js";
 import { FtpFactory } from "@/infra/impl/adapters/ftp-pool/ftp-factory.js";
 import { callInvocable } from "@/utilities/impl/core/_module-exports.js";
-
 import type { Client } from "basic-ftp";
-
 import type { IGenericPool, IResourceFactory } from "@/generic-pool/contracts/_module-exports.js";
 import type { FtpFactorySettings } from "@/infra/impl/adapters/ftp-pool/ftp-factory.js";
 import type { Invocable } from "@/utilities/impl/core/_module-exports.js";
@@ -17,9 +11,6 @@ import type { Invocable } from "@/utilities/impl/core/_module-exports.js";
  *
  * Combines the connection settings of `FtpFactorySettings` with an optional
  * `poolFactory` that controls how clients are pooled.
- *
- * IMPORT_PATH: `"eridu-tech/infra/ftp-pool"`
- * @group Implementations
  */
 export type FtpPoolSettings = FtpFactorySettings & {
     /**
@@ -40,9 +31,6 @@ export type FtpPoolSettings = FtpFactorySettings & {
  *
  * @param settings - Connection settings plus an optional `poolFactory`.
  * @returns A pool of connected `Client` instances.
- *
- * IMPORT_PATH: `"eridu-tech/infra/ftp-pool"`
- * @group Implementations
  */
 export function ftpPool(settings: FtpPoolSettings): IGenericPool<Client> {
     const { poolFactory = (resourceFactory) => new QueuePool(resourceFactory), ...rest } = settings;

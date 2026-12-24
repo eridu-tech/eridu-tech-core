@@ -1,13 +1,8 @@
-/**
- * @module Lock
- */
 import { LOCK_STATE } from "@/lock/contracts/_module-exports.js";
 import { createIsTimeSpanEqualityTester } from "@/test-utilities/impl/core/functions/_module.js";
 import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
 import { delay } from "@/utilities/impl/core/_module-exports.js";
-
 import type { TestAPI, SuiteAPI, ExpectStatic, beforeEach } from "vite-plus/test";
-
 import type {
     ILock,
     ILockAcquiredState,
@@ -20,8 +15,8 @@ import type { ITimeSpan } from "@/time-span/contracts/_module-exports.js";
 import type { Promisable } from "@/utilities/contracts/_module-exports.js";
 
 /**
- * IMPORT_PATH: `"eridu-tech/lock/test-utilities"`
- * @group Utilities
+ *
+ *
  */
 export type LockFactorySerdeTestSuiteSettings = {
     expect: ExpectStatic;
@@ -56,9 +51,6 @@ export type LockFactorySerdeTestSuiteSettings = {
 
 /**
  * The `lockFactorySerdeTestSuite` function simplifies the process of testing the serde behavior of your custom implementation of {@link ILockFactory | `ILockFactory`} with `vitest`.
- *
- * IMPORT_PATH: `"eridu-tech/lock/test-utilities"`
- * @group Utilities
  */
 export function lockFactorySerdeTestSuite(settings: LockFactorySerdeTestSuiteSettings): void {
     const {

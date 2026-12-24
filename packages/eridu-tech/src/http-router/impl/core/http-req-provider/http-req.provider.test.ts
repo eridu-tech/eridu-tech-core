@@ -1,5 +1,4 @@
 import { afterEach, beforeEach, describe, expect, test } from "vite-plus/test";
-
 import { EagerContainerAdapter } from "@/di/impl/adapters/eager-container-adapter/_module-exports.js";
 import { Container } from "@/di/impl/core/_module-exports.js";
 import { AlsExecutionContextAdapter } from "@/execution-context/impl/adapters/als-execution-context-adapter/_module-exports.js";
@@ -11,7 +10,6 @@ import {
     httpReqProvider,
     httpRouterProvider,
 } from "@/http-router/impl/core/_module-exports.js";
-
 import type { IHttpReq, IHttpRouter } from "@/http-router/contracts/_module-exports.js";
 
 describe("function: httpReqProvider", { tags: ["Memory", "Core", "Impl", "HttpRouter"] }, () => {

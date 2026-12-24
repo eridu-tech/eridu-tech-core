@@ -1,5 +1,4 @@
 import { describe, expect, test } from "vite-plus/test";
-
 import { OPTION, optionNone, optionSome } from "@/utilities/impl/core/functions/option.js";
 
 describe("file: option.ts", { tags: ["Utilities"] }, () => {

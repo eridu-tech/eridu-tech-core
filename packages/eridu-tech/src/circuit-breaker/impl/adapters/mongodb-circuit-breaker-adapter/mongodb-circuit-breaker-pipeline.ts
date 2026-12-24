@@ -1,12 +1,6 @@
-/**
- * @module CircuitBreaker
- */
-
 import { CIRCUIT_BREAKER_STATE } from "@/circuit-breaker/contracts/_module-exports.js";
 import { resolveBackoffDelayExpression } from "@/circuit-breaker/impl/adapters/mongodb-circuit-breaker-adapter/mongodb-backoff-delay-expression.js";
-
 import type { Document } from "mongodb";
-
 import type { SerializedBackoffSettingsEnum } from "@/backoff-policies/impl/core/_module-exports.js";
 
 /**

@@ -1,9 +1,4 @@
-/**
- * @module HttpRouter
- */
-
 import { isInvocable } from "@/utilities/impl/core/_module-exports.js";
-
 import type {
     HttpMiddleware,
     IHttpEndpoint,
@@ -18,9 +13,6 @@ import type { Invocable } from "@/utilities/impl/core/_module-exports.js";
  * Settings used to construct a {@link ProxyHttpRouter}.
  *
  * `get` is invoked to obtain the underlying router on every operation.
- *
- * IMPORT_PATH: `"eridu-tech/http-router"`
- * @group Derivables
  */
 export type ProxyHttpRouterSettings = ProxyResolverSettings<IHttpRouter>;
 
@@ -34,9 +26,6 @@ export type ProxyHttpRouterSettings = ProxyResolverSettings<IHttpRouter>;
  * return this proxy as an {@link IHttpRouterBase}, so a `use`, `endpoint`, or
  * `group` chain keeps resolving through the callback. `fetch` delegates to the
  * router resolved at request time.
- *
- * IMPORT_PATH: `"eridu-tech/http-router"`
- * @group Derivables
  */
 export class ProxyHttpRouter implements IHttpRouter {
     readonly #settings: ProxyHttpRouterSettings;

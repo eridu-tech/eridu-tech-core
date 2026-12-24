@@ -1,7 +1,3 @@
-/**
- * @module Resilience
- */
-
 import { RetryIntervalResilienceError } from "@/resilience/impl/core/resilience.errors.js";
 import {
     handleOnExecutionAttempt,
@@ -14,7 +10,6 @@ import {
     delay,
     UnexpectedError,
 } from "@/utilities/impl/core/_module-exports.js";
-
 import type { MiddlewareFn, NextFn } from "@/middleware/contracts/_module-exports.js";
 import type {
     OnExecutionAttempt,
@@ -25,8 +20,8 @@ import type { ITimeSpan } from "@/time-span/contracts/_module-exports.js";
 import type { ErrorPolicy, ErrorPolicySettings } from "@/utilities/impl/core/_module-exports.js";
 
 /**
- * IMPORT_PATH: `"eridu-tech/resilience"`
- * @group Middlewares
+ *
+ *
  */
 export type RetryIntervalSettings<TParameters extends Array<unknown> = Array<unknown>> =
     RetryCallbacks<TParameters> &
@@ -209,8 +204,8 @@ function throwErrors(settings: ThrowErrorsSettings): never {
 }
 
 /**
- * IMPORT_PATH: `"eridu-tech/resilience"`
- * @group Middlewares
+ *
+ *
  * @throws {RetryIntervalResilienceError}
  */
 export function retryInterval<TParameters extends Array<unknown>, TReturn>(

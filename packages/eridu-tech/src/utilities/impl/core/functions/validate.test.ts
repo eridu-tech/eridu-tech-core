@@ -1,12 +1,10 @@
 import { describe, expect, test } from "vite-plus/test";
 import { z } from "zod";
-
 import {
     ValidationError,
     validate,
     validateSync,
 } from "@/utilities/impl/core/functions/validate.js";
-
 import type { StandardSchemaV1 } from "@standard-schema/spec";
 
 function createSyncSchema<TValue>(

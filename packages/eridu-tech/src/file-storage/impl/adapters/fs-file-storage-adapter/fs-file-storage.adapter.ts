@@ -1,18 +1,11 @@
-/**
- * @module FileStorage
- */
-
 import { createReadStream, createWriteStream, statSync } from "node:fs";
 import { stat, writeFile, readFile, copyFile, mkdir, rm, readdir } from "node:fs/promises";
 import { join, normalize, relative } from "node:path";
 import { pipeline } from "node:stream/promises";
 import { fileURLToPath } from "node:url";
-
 import { etag } from "etag";
-
 import { Base64UrlCodecAdapter } from "@/codec/impl/adapters/base-64-url-codec-adapter/_module-exports.js";
 import { FsKeyPathMapper } from "@/file-storage/impl/adapters/_shared/_module.js";
-
 import type { ICodec } from "@/codec/contracts/_module-exports.js";
 import type {
     FileAdapterMetadata,
@@ -29,9 +22,6 @@ import type {
 /**
  * Configuration for `FsFileStorageAdapter`.
  * Provides local filesystem-based file storage.
- *
- * IMPORT_PATH: `"eridu-tech/file-storage/fs-file-storage-adapter"`
- * @group Adapters
  */
 export type FsFileStorageAdapterSettings = {
     /**
@@ -96,9 +86,6 @@ class FsRecursiveFileWalker implements AsyncIterable<string> {
 
 /**
  * The `FsFileStorageAdapter` is used for local development when persistence is needed when restarting the dev server.
- *
- * IMPORT_PATH: `"eridu-tech/file-storage/fs-file-storage-adapter"`
- * @group Adapters
  */
 export class FsFileStorageAdapter
     implements IFileStorageAdapter, IAsyncDeinitizable, IAsyncInitizable

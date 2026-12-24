@@ -1,20 +1,11 @@
-/**
- * @module Infra
- */
-
 import { Db } from "mongodb";
-
 import type { MongoClient } from "mongodb";
-
 import type { DiToken, ProviderFactory } from "@/di/contracts/_module-exports.js";
 
 /**
  * Settings for {@link mongodbDbProvider}.
  *
  * The `mongodb` setting is a DI token resolved from the container.
- *
- * IMPORT_PATH: `"eridu-tech/infra/mongodb-db-provider"`
- * @group Implementations
  */
 export type MongodbDbProviderSettings = {
     /**
@@ -30,9 +21,6 @@ export type MongodbDbProviderSettings = {
 
 /**
  * The tokens exposed by {@link mongodbDbProvider}.
- *
- * IMPORT_PATH: `"eridu-tech/infra/mongodb-db-provider"`
- * @group Implementations
  */
 export type MongodbDbExports = {
     mongodbDb: Db;
@@ -43,9 +31,6 @@ export type MongodbDbExports = {
  *
  * @param settings - The provider settings.
  * @returns A provider factory exposing the `mongodbDb` token.
- *
- * IMPORT_PATH: `"eridu-tech/infra/mongodb-db-provider"`
- * @group Implementations
  */
 export function mongodbDbProvider(
     settings: MongodbDbProviderSettings,

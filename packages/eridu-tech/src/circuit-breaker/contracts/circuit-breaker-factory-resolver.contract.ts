@@ -1,16 +1,9 @@
-/**
- * @module CircuitBreaker
- */
-
 import type { ICircuitBreakerFactory } from "@/circuit-breaker/contracts/circuit-breaker-factory.contract.js";
 
 /**
  * Factory resolver contract for dynamically selecting circuit breaker factory implementations.
  * Enables seamless switching between different storage backends, policies, and adapters at runtime.
  * Implementations typically use adapter registration patterns to manage multiple implementations.
- *
- * IMPORT_PATH: `"eridu-tech/circuit-breaker/contracts"`
- * @group Contracts
  */
 export type ICircuitBreakerFactoryResolver<TAdapters extends string = string> =
     ICircuitBreakerFactory & {

@@ -1,10 +1,5 @@
-/**
- * @module EventBus
- */
-
 import { optionalDiToken } from "@/di/contracts/_module-exports.js";
 import { RedisEventBusAdapter } from "@/event-bus/impl/adapters/redis-event-bus-adapter/redis-event-bus.adapter.js";
-
 import type {
     DiToken,
     EnhancerSetting,
@@ -20,9 +15,6 @@ import type { ITransactionHooks } from "@/transaction-context/contracts/_module-
  *
  * The `client`, `serde`, `executionContext` and `transactionContext` settings
  * are DI tokens resolved from the container. The latter two are optional.
- *
- * IMPORT_PATH: `"eridu-tech/event-bus/redis-event-bus-adapter"`
- * @group Implementations
  */
 export type RedisEventBusProviderSettings = EnhancerSetting<RedisEventBusAdapter> &
     ToTokenDeps<Pick<RedisEventBusAdapterSettings, "client" | "serde">> &
@@ -55,9 +47,6 @@ type RedisEventBusProviderDeps = {
 
 /**
  * The tokens exposed by {@link redisEventBusProvider}.
- *
- * IMPORT_PATH: `"eridu-tech/event-bus/redis-event-bus-adapter"`
- * @group Implementations
  */
 export type RedisEventBusExports = {
     redisEventBus: RedisEventBusAdapter;
@@ -71,9 +60,6 @@ export type RedisEventBusExports = {
  *
  * @param settings - The provider settings.
  * @returns A provider factory exposing the `redisEventBus` token.
- *
- * IMPORT_PATH: `"eridu-tech/event-bus/redis-event-bus-adapter"`
- * @group Implementations
  */
 export function redisEventBusProvider(
     settings: RedisEventBusProviderSettings,

@@ -1,7 +1,3 @@
-/**
- * @module CircuitBreaker
- */
-
 import { BREAKER_POLICIES } from "@/circuit-breaker/contracts/_module-exports.js";
 import { resolveConsecutiveBreakerSettings } from "@/circuit-breaker/impl/adapters/_shared/consecutive-breaker-helpers.js";
 import { resolveCountBreakerSettings } from "@/circuit-breaker/impl/adapters/_shared/count-breaker-helpers.js";
@@ -9,7 +5,6 @@ import {
     resolveSamplingBreakerSettings,
     serializeSamplingBreakerSettings,
 } from "@/circuit-breaker/impl/adapters/_shared/sampling-breaker-helpers.js";
-
 import type {
     CircuitBreakerPolicySettingsEnum,
     ConsecutiveBreakerSettingsEnum,

@@ -1,7 +1,3 @@
-/**
- * @module FileStorage
- */
-
 import type {
     ISignedFileStorageAdapter,
     FileAdapterMetadata,
@@ -14,9 +10,6 @@ import type {
 
 /**
  * The `NoOpFileStorageAdapter` will do nothing and is used for easily mocking {@link ISignedFileStorageAdapter | `ISignedFileStorageAdapter`} for testing.
- *
- * IMPORT_PATH: `"eridu-tech/file-storage/no-op-file-storage-adapter"`
- * @group Adapters
  */
 export class NoOpFileStorageAdapter implements ISignedFileStorageAdapter {
     getPublicUrl(_key: string): Promise<string> {

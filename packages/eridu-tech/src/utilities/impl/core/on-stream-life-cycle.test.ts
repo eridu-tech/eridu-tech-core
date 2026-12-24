@@ -1,5 +1,4 @@
 import { describe, expect, test, vi } from "vite-plus/test";
-
 import { iterableToAsyncIterable } from "@/utilities/impl/core/functions/iterable-to-async-iterable.js";
 import { OnStreamLifeCycle } from "@/utilities/impl/core/on-stream-life-cycle.js";
 import type { Promisable } from "@/utilities/contracts/_module-exports.js";

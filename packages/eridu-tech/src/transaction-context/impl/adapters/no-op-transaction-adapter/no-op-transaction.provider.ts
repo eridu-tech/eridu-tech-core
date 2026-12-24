@@ -1,9 +1,4 @@
-/**
- * @module TransactionContext
- */
-
 import { NoOpTransactionAdapter } from "@/transaction-context/impl/adapters/no-op-transaction-adapter/_module-exports.js";
-
 import type { DiToken, ProviderFactory } from "@/di/contracts/_module-exports.js";
 
 /**
@@ -12,9 +7,6 @@ import type { DiToken, ProviderFactory } from "@/di/contracts/_module-exports.js
  * The `client` setting is a DI token resolved from the container.
  *
  * @typeParam TClient - The type of the base (non-transactional) client.
- *
- * IMPORT_PATH: `"eridu-tech/transaction-context/no-op-transaction-adapter"`
- * @group Implementations
  */
 export type NoOpTransactionProviderSettings<TClient = unknown> = {
     /**
@@ -27,9 +19,6 @@ export type NoOpTransactionProviderSettings<TClient = unknown> = {
  * The tokens exposed by {@link noOpTransactionProvider}.
  *
  * @typeParam TClient - The type of the base (non-transactional) client.
- *
- * IMPORT_PATH: `"eridu-tech/transaction-context/no-op-transaction-adapter"`
- * @group Implementations
  */
 export type NoOpTransactionExports<TClient = unknown> = {
     noOpTransaction: NoOpTransactionAdapter<TClient>;
@@ -41,9 +30,6 @@ export type NoOpTransactionExports<TClient = unknown> = {
  * @typeParam TClient - The type of the base (non-transactional) client.
  * @param settings - The provider settings.
  * @returns A provider factory exposing the `noOpTransaction` token.
- *
- * IMPORT_PATH: `"eridu-tech/transaction-context/no-op-transaction-adapter"`
- * @group Implementations
  */
 export function noOpTransactionProvider<TClient = unknown>(
     settings: NoOpTransactionProviderSettings<TClient>,

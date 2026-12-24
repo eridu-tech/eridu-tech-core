@@ -1,7 +1,3 @@
-/**
- * @module CircuitBreaker
- */
-
 import type { CIRCUIT_BREAKER_STATE } from "@/circuit-breaker/contracts/circuit-breaker-state.contract.js";
 import type { ITimeSpan } from "@/time-span/contracts/_module-exports.js";
 
@@ -11,9 +7,6 @@ import type { ITimeSpan } from "@/time-span/contracts/_module-exports.js";
  * - CONSECUTIVE: opens after a number of consecutive failures
  * - COUNT: opens when the failure ratio of a count based window is exceeded
  * - SAMPLING: opens when the failure ratio of a time based window is exceeded
- *
- * IMPORT_PATH: `"eridu-tech/circuit-breaker/contracts"`
- * @group Contracts
  */
 export const BREAKER_POLICIES = {
     CONSECUTIVE: "CONSECUTIVE",
@@ -23,9 +16,6 @@ export const BREAKER_POLICIES = {
 
 /**
  * Settings for the consecutive policy.
- *
- * IMPORT_PATH: `"eridu-tech/circuit-breaker/contracts"`
- * @group Contracts
  */
 export type ConsecutiveBreakerSettings = {
     /**
@@ -45,9 +35,6 @@ export type ConsecutiveBreakerSettings = {
 
 /**
  * Settings for the count policy.
- *
- * IMPORT_PATH: `"eridu-tech/circuit-breaker/contracts"`
- * @group Contracts
  */
 export type CountBreakerSettings = {
     /**
@@ -87,9 +74,6 @@ export type CountBreakerSettings = {
 
 /**
  * Settings for the sampling policy.
- *
- * IMPORT_PATH: `"eridu-tech/circuit-breaker/contracts"`
- * @group Contracts
  */
 export type SamplingBreakerSettings = {
     /**
@@ -143,9 +127,6 @@ export type SamplingBreakerSettings = {
 
 /**
  * Settings of the consecutive policy including its discriminant.
- *
- * IMPORT_PATH: `"eridu-tech/circuit-breaker/contracts"`
- * @group Contracts
  */
 export type ConsecutiveBreakerSettingsEnum = ConsecutiveBreakerSettings & {
     /**
@@ -156,9 +137,6 @@ export type ConsecutiveBreakerSettingsEnum = ConsecutiveBreakerSettings & {
 
 /**
  * Settings of the count policy including its discriminant.
- *
- * IMPORT_PATH: `"eridu-tech/circuit-breaker/contracts"`
- * @group Contracts
  */
 export type CountBreakerSettingsEnum = CountBreakerSettings & {
     /**
@@ -169,9 +147,6 @@ export type CountBreakerSettingsEnum = CountBreakerSettings & {
 
 /**
  * Settings of the sampling policy including its discriminant.
- *
- * IMPORT_PATH: `"eridu-tech/circuit-breaker/contracts"`
- * @group Contracts
  */
 export type SamplingBreakerSettingsEnum = SamplingBreakerSettings & {
     /**
@@ -182,9 +157,6 @@ export type SamplingBreakerSettingsEnum = SamplingBreakerSettings & {
 
 /**
  * Union of every circuit breaker policy settings.
- *
- * IMPORT_PATH: `"eridu-tech/circuit-breaker/contracts"`
- * @group Contracts
  */
 export type CircuitBreakerPolicySettingsEnum =
     | ConsecutiveBreakerSettingsEnum
@@ -193,9 +165,6 @@ export type CircuitBreakerPolicySettingsEnum =
 
 /**
  * Metrics tracked by the consecutive policy.
- *
- * IMPORT_PATH: `"eridu-tech/circuit-breaker/contracts"`
- * @group Contracts
  */
 export type ConsecutiveBreakerMetrics = {
     failureCount: number;
@@ -204,9 +173,6 @@ export type ConsecutiveBreakerMetrics = {
 
 /**
  * Metrics tracked by the count policy.
- *
- * IMPORT_PATH: `"eridu-tech/circuit-breaker/contracts"`
- * @group Contracts
  */
 export type CountBreakerMetrics = {
     samples: Array<boolean>;
@@ -214,9 +180,6 @@ export type CountBreakerMetrics = {
 
 /**
  * A single time bucket of the sampling policy.
- *
- * IMPORT_PATH: `"eridu-tech/circuit-breaker/contracts"`
- * @group Contracts
  */
 export type Sample = {
     startedAt: number;
@@ -226,9 +189,6 @@ export type Sample = {
 
 /**
  * Metrics tracked by the sampling policy.
- *
- * IMPORT_PATH: `"eridu-tech/circuit-breaker/contracts"`
- * @group Contracts
  */
 export type SamplingBreakerMetrics = {
     samples: Array<Sample>;
@@ -236,9 +196,6 @@ export type SamplingBreakerMetrics = {
 
 /**
  * A circuit breaker that is operating normally.
- *
- * IMPORT_PATH: `"eridu-tech/circuit-breaker/contracts"`
- * @group Contracts
  */
 export type ClosedState<TMetrics = unknown> = {
     /**
@@ -254,9 +211,6 @@ export type ClosedState<TMetrics = unknown> = {
 
 /**
  * A circuit breaker that is testing if the service recovered.
- *
- * IMPORT_PATH: `"eridu-tech/circuit-breaker/contracts"`
- * @group Contracts
  */
 export type HalfOpenState<TMetrics = unknown> = {
     /**
@@ -277,9 +231,6 @@ export type HalfOpenState<TMetrics = unknown> = {
 
 /**
  * A circuit breaker that blocks every call until the backoff has elapsed.
- *
- * IMPORT_PATH: `"eridu-tech/circuit-breaker/contracts"`
- * @group Contracts
  */
 export type OpenState = {
     /**
@@ -300,9 +251,6 @@ export type OpenState = {
 
 /**
  * A circuit breaker that was manually isolated.
- *
- * IMPORT_PATH: `"eridu-tech/circuit-breaker/contracts"`
- * @group Contracts
  */
 export type IsolatedState = {
     /**
@@ -313,9 +261,6 @@ export type IsolatedState = {
 
 /**
  * Every state a stored circuit breaker entry can have.
- *
- * IMPORT_PATH: `"eridu-tech/circuit-breaker/contracts"`
- * @group Contracts
  */
 export type AllCircuitBreakerState<TMetrics = unknown> =
     | ClosedState<TMetrics>
@@ -325,9 +270,6 @@ export type AllCircuitBreakerState<TMetrics = unknown> =
 
 /**
  * Stored state of the consecutive policy.
- *
- * IMPORT_PATH: `"eridu-tech/circuit-breaker/contracts"`
- * @group Contracts
  */
 export type ConsecutiveBreakerStateEnum = {
     type: (typeof BREAKER_POLICIES)["CONSECUTIVE"];
@@ -336,9 +278,6 @@ export type ConsecutiveBreakerStateEnum = {
 
 /**
  * Stored state of the count policy.
- *
- * IMPORT_PATH: `"eridu-tech/circuit-breaker/contracts"`
- * @group Contracts
  */
 export type CountBreakerStateEnum = {
     type: (typeof BREAKER_POLICIES)["COUNT"];
@@ -347,9 +286,6 @@ export type CountBreakerStateEnum = {
 
 /**
  * Stored state of the sampling policy.
- *
- * IMPORT_PATH: `"eridu-tech/circuit-breaker/contracts"`
- * @group Contracts
  */
 export type SamplingBreakerStateEnum = {
     type: (typeof BREAKER_POLICIES)["SAMPLING"];
@@ -358,9 +294,6 @@ export type SamplingBreakerStateEnum = {
 
 /**
  * Union of every stored circuit breaker policy state.
- *
- * IMPORT_PATH: `"eridu-tech/circuit-breaker/contracts"`
- * @group Contracts
  */
 export type CircuitBreakerStateEnum =
     | ConsecutiveBreakerStateEnum

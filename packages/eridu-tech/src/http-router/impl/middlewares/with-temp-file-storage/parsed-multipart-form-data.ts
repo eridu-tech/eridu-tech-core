@@ -1,9 +1,4 @@
-/**
- * @module HttpRouter
- */
-
 import { LazyFile } from "@/lazy-file/impl/core/lazy-file.js";
-
 import type { MultipartKeyValue } from "@/http-router/impl/middlewares/with-temp-file-storage/collect-multipart-fields.js";
 
 /**

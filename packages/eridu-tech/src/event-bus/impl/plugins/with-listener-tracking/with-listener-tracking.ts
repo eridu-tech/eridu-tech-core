@@ -1,10 +1,5 @@
-/**
- * @module EventBus
- */
-
 import { ListenerStore } from "@/event-bus/impl/core/event-bus/listener-store.js";
 import { callInvocable } from "@/utilities/impl/core/_module-exports.js";
-
 import type { IEventBusAdapter } from "@/event-bus/contracts/_module-exports.js";
 import type { Plugin, PluginFn } from "@/middleware/contracts/_module-exports.js";
 
@@ -23,9 +18,6 @@ import type { Plugin, PluginFn } from "@/middleware/contracts/_module-exports.js
  *
  * @param plugin - The plugin to wrap with listener tracking.
  * @returns A plugin function that applies both the given plugin and listener tracking.
- *
- * IMPORT_PATH: `"eridu-tech/event-bus/plugins"`
- * @group Plugins
  */
 export function withListenerTracking(plugin: Plugin<IEventBusAdapter>): PluginFn<IEventBusAdapter> {
     const listenerStore = new ListenerStore(new Map());

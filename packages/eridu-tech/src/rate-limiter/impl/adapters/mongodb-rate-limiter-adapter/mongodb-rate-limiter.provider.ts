@@ -1,9 +1,4 @@
-/**
- * @module RateLimiter
- */
-
 import { MongdobRateLimiter } from "@/rate-limiter/impl/adapters/mongodb-rate-limiter-adapter/mongodb-rate-limiter.adapter.js";
-
 import type {
     EnhancerSetting,
     ProviderFactory,
@@ -15,9 +10,6 @@ import type { MongodbRateLimiterSettings } from "@/rate-limiter/impl/adapters/mo
  * Settings for {@link mongodbRateLimiterProvider}.
  *
  * The `database` setting is a DI token resolved from the container.
- *
- * IMPORT_PATH: `"eridu-tech/rate-limiter/mongodb-rate-limiter-adapter"`
- * @group Implementations
  */
 export type MongodbRateLimiterProviderSettings = EnhancerSetting<MongdobRateLimiter> &
     ToTokenDeps<Pick<MongodbRateLimiterSettings, "database">> &
@@ -25,9 +17,6 @@ export type MongodbRateLimiterProviderSettings = EnhancerSetting<MongdobRateLimi
 
 /**
  * The tokens exposed by {@link mongodbRateLimiterProvider}.
- *
- * IMPORT_PATH: `"eridu-tech/rate-limiter/mongodb-rate-limiter-adapter"`
- * @group Implementations
  */
 export type MongodbRateLimiterExports = {
     mongodbRateLimiter: MongdobRateLimiter;
@@ -41,9 +30,6 @@ export type MongodbRateLimiterExports = {
  *
  * @param settings - The provider settings.
  * @returns A provider factory exposing the `mongodbRateLimiter` token.
- *
- * IMPORT_PATH: `"eridu-tech/rate-limiter/mongodb-rate-limiter-adapter"`
- * @group Implementations
  */
 export function mongodbRateLimiterProvider(
     settings: MongodbRateLimiterProviderSettings,

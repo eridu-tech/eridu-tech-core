@@ -1,9 +1,4 @@
-/**
- * @module FileStorage
- */
-
 import { lookup } from "mime-types";
-
 import type {
     IFileUrlAdapter,
     IFileStorageAdapter,
@@ -13,9 +8,6 @@ import type { PluginFn } from "@/middleware/contracts/_module-exports.js";
 /**
  * Configuration for the {@link withFileStorageInferContentTypeOnWrite} plugin.
  * Allows disabling content type inference for the signed URL methods.
- *
- * IMPORT_PATH: `"eridu-tech/file-storage/plugins"`
- * @group Plugins
  */
 export type WithFileStorageInferContentTypeOnWriteSettings = {
     /**
@@ -48,9 +40,6 @@ export type WithFileStorageInferContentTypeOnWriteSettings = {
  *
  * @param settings - Optional configuration for the plugin.
  * @returns A middleware plugin that wraps a file-storage adapter.
- *
- * IMPORT_PATH: `"eridu-tech/file-storage/plugins"`
- * @group Plugins
  */
 export function withFileStorageInferContentTypeOnWrite(
     settings: WithFileStorageInferContentTypeOnWriteSettings = {},

@@ -1,12 +1,8 @@
-/**
- * @module Resilience
- */
-
 import type { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
 
 /**
- * IMPORT_PATH: `"eridu-tech/resilience"`
- * @group Errors
+ *
+ *
  */
 export class TimeoutResilienceError extends Error {
     static create(waitTime: TimeSpan): TimeoutResilienceError {
@@ -32,8 +28,8 @@ export class TimeoutResilienceError extends Error {
 }
 
 /**
- * IMPORT_PATH: `"eridu-tech/resilience"`
- * @group Errors
+ *
+ *
  */
 export class RetryResilienceError extends AggregateError {
     static create(allErrors: Array<unknown>, maxAttempts: number): RetryResilienceError {
@@ -59,8 +55,8 @@ export class RetryResilienceError extends AggregateError {
 }
 
 /**
- * IMPORT_PATH: `"eridu-tech/resilience"`
- * @group Errors
+ *
+ *
  */
 export class RetryIntervalResilienceError extends AggregateError {
     static create(
@@ -96,8 +92,8 @@ export class RetryIntervalResilienceError extends AggregateError {
 }
 
 /**
- * IMPORT_PATH: `"eridu-tech/resilience"`
- * @group Errors
+ *
+ *
  */
 export const RESILIENCE_ERRORS = {
     RetryInterval: RetryIntervalResilienceError,
@@ -107,9 +103,6 @@ export const RESILIENCE_ERRORS = {
 
 /**
  * Union of all error types that can be thrown by resilience middlewares.
- *
- * IMPORT_PATH: `"eridu-tech/resilience"`
- * @group Errors
  */
 export type AllResilienceErrors =
     | RetryIntervalResilienceError
@@ -117,8 +110,8 @@ export type AllResilienceErrors =
     | TimeoutResilienceError;
 
 /**
- * IMPORT_PATH: `"eridu-tech/resilience"`
- * @group Errors
+ *
+ *
  */
 export function isResilienceError(value: unknown): value is AllResilienceErrors {
     for (const errorClass of Object.values(RESILIENCE_ERRORS)) {

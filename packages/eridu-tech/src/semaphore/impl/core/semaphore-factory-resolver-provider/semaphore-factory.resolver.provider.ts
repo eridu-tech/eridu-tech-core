@@ -1,9 +1,4 @@
-/**
- * @module Semaphore
- */
-
 import { SemaphoreFactoryResolver } from "@/semaphore/impl/core/semaphore-factory-resolver/_module.js";
-
 import type { DiToken, EnhancerSetting, ProviderFactory } from "@/di/contracts/_module-exports.js";
 import type { ISemaphoreAdapter } from "@/semaphore/contracts/_module-exports.js";
 import type { SemaphoreFactoryResolverSettings } from "@/semaphore/impl/core/semaphore-factory-resolver/_module.js";
@@ -12,9 +7,6 @@ import type { SemaphoreFactoryResolverSettings } from "@/semaphore/impl/core/sem
  * Named registry of semaphore adapter tokens.
  *
  * @typeParam TAdapters - The adapter aliases.
- *
- * IMPORT_PATH: `"eridu-tech/semaphore"`
- * @group Derivables
  */
 export type SemaphoreAdapterTokens<TAdapters extends string = string> = Partial<
     Record<TAdapters, DiToken<ISemaphoreAdapter>>
@@ -26,9 +18,6 @@ export type SemaphoreAdapterTokens<TAdapters extends string = string> = Partial<
  * Every adapter is a DI token resolved from the container.
  *
  * @typeParam TAdapters - The adapter aliases.
- *
- * IMPORT_PATH: `"eridu-tech/semaphore"`
- * @group Derivables
  */
 export type SemaphoreFactoryResolverProviderSettings<TAdapters extends string = string> =
     EnhancerSetting<SemaphoreFactoryResolver<TAdapters>> &
@@ -43,9 +32,6 @@ export type SemaphoreFactoryResolverProviderSettings<TAdapters extends string = 
  * The tokens exposed by {@link semaphoreFactoryResolverProvider}.
  *
  * @typeParam TAdapters - The adapter aliases.
- *
- * IMPORT_PATH: `"eridu-tech/semaphore"`
- * @group Derivables
  */
 export type SemaphoreFactoryResolverExports<TAdapters extends string = string> = {
     semaphoreFactoryResolver: SemaphoreFactoryResolver<TAdapters>;
@@ -61,9 +47,6 @@ export type SemaphoreFactoryResolverExports<TAdapters extends string = string> =
  * @typeParam TAdapters - The adapter aliases.
  * @param settings - The provider settings.
  * @returns A provider factory exposing the `semaphoreFactoryResolver` token.
- *
- * IMPORT_PATH: `"eridu-tech/semaphore"`
- * @group Derivables
  */
 export function semaphoreFactoryResolverProvider<TAdapters extends string = string>(
     settings: SemaphoreFactoryResolverProviderSettings<TAdapters>,

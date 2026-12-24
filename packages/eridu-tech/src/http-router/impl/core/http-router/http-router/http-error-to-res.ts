@@ -1,8 +1,4 @@
-/**
- * @module HttpRouter
- */
 import { HttpRes } from "@/http-router/impl/core/http-router/http-res/_module.js";
-
 import type { HttpError } from "@/http-router/contracts/_module-exports.js";
 
 /**

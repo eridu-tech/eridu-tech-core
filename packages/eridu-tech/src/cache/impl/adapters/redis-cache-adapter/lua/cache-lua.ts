@@ -1,8 +1,4 @@
 /**
- * @module Cache
- */
-
-/**
  * Mirrors the `MemoryCacheAdapter` methods. `expiration` is a unix timestamp in
  * milliseconds and `nil` means the entry never expires.
  *

@@ -1,14 +1,7 @@
-/**
- * @module Collection
- */
-
 import type { InferInstance } from "@/utilities/contracts/_module-exports.js";
 
 /**
  * The error is thrown when the item is not found.
- *
- * IMPORT_PATH: `"eridu-tech/collection/contracts"`
- * @group Errors
  */
 export class ItemNotFoundCollectionError extends Error {
     static create(cause?: unknown): ItemNotFoundCollectionError {
@@ -28,9 +21,6 @@ export class ItemNotFoundCollectionError extends Error {
 
 /**
  * The error is thrown when multiple items are found.
- *
- * IMPORT_PATH: `"eridu-tech/collection/contracts"`
- * @group Errors
  */
 export class MultipleItemsFoundCollectionError extends Error {
     static create(cause?: unknown): MultipleItemsFoundCollectionError {
@@ -50,9 +40,6 @@ export class MultipleItemsFoundCollectionError extends Error {
 
 /**
  * The error is thrown when calling a method that needs the collection not to be empty. For example, the `average` method requires the collection not to be empty.
- *
- * IMPORT_PATH: `"eridu-tech/collection/contracts"`
- * @group Errors
  */
 export class EmptyCollectionError extends Error {
     static create(cause?: unknown): EmptyCollectionError {
@@ -74,8 +61,8 @@ export class EmptyCollectionError extends Error {
 }
 
 /**
- * IMPORT_PATH: `"eridu-tech/collection/contracts"`
- * @group Errors
+ *
+ *
  */
 export const COLLECTION_ERRORS = {
     ItemNotFound: ItemNotFoundCollectionError,
@@ -84,16 +71,16 @@ export const COLLECTION_ERRORS = {
 } as const;
 
 /**
- * IMPORT_PATH: `"eridu-tech/collection/contracts"`
- * @group Errors
+ *
+ *
  */
 export type AllCollectionErrors = InferInstance<
     (typeof COLLECTION_ERRORS)[keyof typeof COLLECTION_ERRORS]
 >;
 
 /**
- * IMPORT_PATH: `"eridu-tech/collection/contracts"`
- * @group Errors
+ *
+ *
  */
 export function isCollectionError(value: unknown): value is AllCollectionErrors {
     for (const errorClass of Object.values(COLLECTION_ERRORS)) {

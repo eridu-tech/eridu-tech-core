@@ -1,15 +1,8 @@
 /**
- * @module TransactionContext
- */
-
-/**
  * An active transaction. Provides the transaction-scoped client and the
  * operations used to finalize the transaction.
  *
  * @typeParam TClient - The type of the transaction-scoped client.
- *
- * IMPORT_PATH: `"eridu-tech/transaction-context/contracts"`
- * @group Contracts
  */
 export type ITransaction<TClient> = {
     /**
@@ -45,9 +38,6 @@ export type ITransaction<TClient> = {
  *
  * @typeParam TClient - The type of the base (non-transactional) client.
  * @typeParam TTransactionClient - The type of the transaction-scoped client. Defaults to `TClient`.
- *
- * IMPORT_PATH: `"eridu-tech/transaction-context/contracts"`
- * @group Contracts
  */
 export type ITransactionAdapter<TClient = unknown, TTransactionClient = TClient> = {
     /**

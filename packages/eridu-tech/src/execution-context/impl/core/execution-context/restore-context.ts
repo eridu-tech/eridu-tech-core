@@ -1,7 +1,3 @@
-/**
- * @module ExecutionContext
- */
-
 import type {
     ContextEntry,
     IExecutionContext,

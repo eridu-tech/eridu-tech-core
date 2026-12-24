@@ -1,10 +1,5 @@
-/**
- * @module FileStorage
- */
-
 import { File, FILE_CLASS_TAG } from "@/file-storage/impl/core/file-storage/file.js";
 import { isInternalSerdeIdentifiable } from "@/utilities/impl/core/_module-exports.js";
-
 import type { IFile, IFileStorageBase } from "@/file-storage/contracts/_module-exports.js";
 import type { ISerializedFile } from "@/file-storage/impl/core/file-storage/file.js";
 import type { ISerdeTransformer } from "@/serde/contracts/_module-exports.js";

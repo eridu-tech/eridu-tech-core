@@ -1,13 +1,8 @@
-/**
- * @module EventBus
- */
-
 import { handleUnexpectedEventBusAdapterError } from "@/event-bus/impl/core/event-bus/handle-unexpected-event-bus-adapter-error.js";
 import { isEventToken } from "@/event-bus/impl/core/event-bus/is-event-token.js";
 import { ListenerStore } from "@/event-bus/impl/core/event-bus/listener-store.js";
 import { withPlugin } from "@/middleware/impl/core/_module-exports.js";
 import { resolveInvocable, validate } from "@/utilities/impl/core/_module-exports.js";
-
 import type {
     BaseEvent,
     EventListener,
@@ -24,9 +19,6 @@ import type { InvocableFn } from "@/utilities/impl/core/_module-exports.js";
 
 /**
  * Configuration for the `EventBus` class.
- *
- * IMPORT_PATH: `"eridu-tech/event-bus"`
- * @group Derivables
  */
 export type EventBusSettings = {
     /**
@@ -47,9 +39,6 @@ export type EventBusSettings = {
  *
  * Unexpected errors thrown by the adapter are converted into the matching `UnableTo*EventBusError`
  * with the original error preserved as `cause`, so `IEventBus` methods only reject with event bus errors.
- *
- * IMPORT_PATH: `"eridu-tech/event-bus"`
- * @group Derivables
  */
 export class EventBus implements IEventBus {
     readonly #store = new ListenerStore();

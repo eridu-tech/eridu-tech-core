@@ -1,7 +1,6 @@
 import Sqlite from "better-sqlite3";
 import { Kysely, SqliteDialect } from "kysely";
 import { beforeEach, describe, expect, test, vi } from "vite-plus/test";
-
 import { withPlugin } from "@/middleware/impl/core/_module-exports.js";
 import { SuperJsonSerde } from "@/serde/impl/adapters/super-json-serde/_module-exports.js";
 import {
@@ -16,7 +15,6 @@ import {
     sharedLockFactoryTestSuite,
 } from "@/shared-lock/impl/test-utilities/_module-exports.js";
 import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
-
 import type { PluginFn } from "@/middleware/contracts/_module-exports.js";
 import type { ISharedLock } from "@/shared-lock/contracts/_module-exports.js";
 import type { KyselySharedLockTables } from "@/shared-lock/impl/adapters/kysely-shared-lock-adapter/_module-exports.js";

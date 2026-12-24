@@ -1,8 +1,4 @@
-/**
- * @module RateLimiter
- */
 import { sql } from "kysely";
-
 import { LIMITER_POLICIES, RATE_LIMITER_STATE } from "@/rate-limiter/contracts/_module-exports.js";
 import {
     resolveSlidingWindowAdapterState,
@@ -21,9 +17,7 @@ import {
     toRateLimiterExpiration,
 } from "@/rate-limiter/impl/adapters/kysely-rate-limiter-adapter/kysely-rate-limiter-tables.js";
 import { UnexpectedError } from "@/utilities/impl/core/_module-exports.js";
-
 import type { Kysely, RawBuilder } from "kysely";
-
 import type { SerializedBackoffSettingsEnum } from "@/backoff-policies/impl/core/_module-exports.js";
 import type {
     IRateLimiterAdapter,

@@ -1,7 +1,3 @@
-/**
- * @module ExecutionContext
- */
-
 import type { ContextToken } from "@/execution-context/contracts/_module-exports.js";
 
 /**

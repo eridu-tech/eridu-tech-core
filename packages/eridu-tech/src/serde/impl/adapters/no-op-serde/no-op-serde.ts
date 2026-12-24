@@ -1,7 +1,3 @@
-/**
- * @module Serde
- */
-
 import type {
     IFlexibleSerde,
     ISerdeTransformer,
@@ -14,7 +10,7 @@ import type { OneOrMore } from "@/utilities/impl/core/_module-exports.js";
  *
  * Useful for tests or environments where serialization is intentionally disabled.
  *
- * @group Serde
+ *
  */
 export class NoOpSerde<TSerializedValue> implements IFlexibleSerde<TSerializedValue> {
     serialize<TValue>(value: TValue): TSerializedValue {

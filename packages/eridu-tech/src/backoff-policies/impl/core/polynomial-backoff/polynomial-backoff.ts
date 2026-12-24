@@ -1,11 +1,6 @@
-/**
- * @module BackoffPolicy
- */
-
 import { TO_MILLISECONDS } from "@/time-span/contracts/_module-exports.js";
 import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
 import { callInvocable, isInvocable, withJitter } from "@/utilities/impl/core/_module-exports.js";
-
 import type {
     BackoffPolicy,
     DynamicBackoffPolicy,
@@ -16,9 +11,6 @@ import type { ITimeSpan } from "@/time-span/contracts/_module-exports.js";
  * Configuration for the polynomial backoff policy.
  * The wait time grows as `minDelay * attempt^degree`, clamped to `maxDelay`.
  * An optional `jitter` factor randomises the delay to reduce retry collisions.
- *
- * IMPORT_PATH: `"eridu-tech/backoff-policies"`
- * @group Implementations
  */
 export type PolynomialBackoffSettings = {
     /**
@@ -102,9 +94,6 @@ export function resolvePolynomialBackoffSettings(
 
 /**
  * Polynomial backoff policy with jitter
- *
- * IMPORT_PATH: `"eridu-tech/backoff-policies"`
- * @group Implementations
  */
 export function polynomialBackoff(
     settings: DynamicBackoffPolicy<PolynomialBackoffSettings> = {},

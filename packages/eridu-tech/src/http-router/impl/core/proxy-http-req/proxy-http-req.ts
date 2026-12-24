@@ -1,9 +1,4 @@
-/**
- * @module HttpRouter
- */
-
 import type { StandardSchemaV1 } from "@standard-schema/spec";
-
 import type { IContext } from "@/execution-context/contracts/execution-context.contract.js";
 import type {
     StringInputs,
@@ -21,9 +16,6 @@ import type { ProxyResolverSettings } from "@/utilities/contracts/_module-export
  * Settings used to construct a {@link ProxyHttpReq}.
  *
  * `get` is invoked to obtain the underlying request on every access.
- *
- * IMPORT_PATH: `"eridu-tech/http-router"`
- * @group Derivables
  */
 export type ProxyHttpReqSettings = ProxyResolverSettings<IHttpReq>;
 
@@ -34,9 +26,6 @@ export type ProxyHttpReqSettings = ProxyResolverSettings<IHttpReq>;
  *
  * Every property and method forwards to the request resolved at the time of
  * the call, so the proxy always uses the current request.
- *
- * IMPORT_PATH: `"eridu-tech/http-router"`
- * @group Derivables
  */
 export class ProxyHttpReq implements IHttpReq {
     readonly #settings: ProxyHttpReqSettings;

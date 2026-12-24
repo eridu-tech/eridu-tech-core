@@ -1,6 +1,3 @@
-/**
- * @module HttpRouter
- */
 import type { IInvocableObject, InvocableFn } from "@/utilities/impl/core/_module-exports.js";
 
 /**
@@ -10,9 +7,6 @@ import type { IInvocableObject, InvocableFn } from "@/utilities/impl/core/_modul
  * with a `Response`. This is the universal handler signature
  * used by WinterTC-compatible runtimes (Node.js, Bun, Deno, Cloudflare
  * Workers, etc.).
- *
- * IMPORT_PATH: `"eridu-tech/http-router/contracts"`
- * @group Contracts
  */
 export type WinterTcRequestHandler = InvocableFn<[request: Request], Promise<Response>>;
 
@@ -25,9 +19,6 @@ export type WinterTcRequestHandler = InvocableFn<[request: Request], Promise<Res
  *
  * This is the lightweight, functional alternative to
  * {@link IWinterTcMiddlewareObject}.
- *
- * IMPORT_PATH: `"eridu-tech/http-router/contracts"`
- * @group Contracts
  */
 export type WinterTcMiddlewareFn = InvocableFn<
     [request: Request, next: WinterTcRequestHandler],
@@ -42,9 +33,6 @@ export type WinterTcMiddlewareFn = InvocableFn<
  * and returns a promise that resolves with a `Response`.
  *
  * This is the object-oriented alternative to {@link WinterTcMiddlewareFn}.
- *
- * IMPORT_PATH: `"eridu-tech/http-router/contracts"`
- * @group Contracts
  */
 export type IWinterTcMiddlewareObject = IInvocableObject<
     [request: Request, next: WinterTcRequestHandler],
@@ -57,9 +45,6 @@ export type IWinterTcMiddlewareObject = IInvocableObject<
  * Accepts either a function-based ({@link WinterTcMiddlewareFn}) or
  * an object-based ({@link IWinterTcMiddlewareObject}) middleware,
  * allowing consumers to pass either form interchangeably.
- *
- * IMPORT_PATH: `"eridu-tech/http-router/contracts"`
- * @group Contracts
  */
 export type WinterTcMiddleware = WinterTcMiddlewareFn | IWinterTcMiddlewareObject;
 
@@ -72,9 +57,6 @@ export type WinterTcMiddleware = WinterTcMiddlewareFn | IWinterTcMiddlewareObjec
  *
  * @param handler - A function conforming to {@link WinterTcMiddlewareFn}.
  * @returns The same handler.
- *
- * IMPORT_PATH: `"eridu-tech/http-router/contracts"`
- * @group Contracts
  */
 export function defineWinterTcMiddleware(handler: WinterTcMiddlewareFn): WinterTcMiddlewareFn {
     return handler;
@@ -89,9 +71,6 @@ export function defineWinterTcMiddleware(handler: WinterTcMiddlewareFn): WinterT
  *
  * Implementing this interface ensures that a router can be used as a WinterTC-compatible
  * request handler, enabling seamless integration with WinterTC-based adapters and middleware.
- *
- * IMPORT_PATH: `"eridu-tech/http-router/contracts"`
- * @group Contracts
  */
 export type IWinterTcFetch = {
     /**

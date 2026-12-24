@@ -1,7 +1,3 @@
-/**
- * @module GenericPool
- */
-
 // oxlint-disable-next-line @typescript-eslint/no-unused-vars
 import type { UnableToAcquireError } from "@/generic-pool/contracts/generic-pool.errors.js";
 import type { Promisable } from "@/utilities/contracts/_module-exports.js";
@@ -9,9 +5,6 @@ import type { Invocable } from "@/utilities/impl/core/_module-exports.js";
 
 /**
  * Defines operations for creating, destroying, and validating resources.
- *
- * IMPORT_PATH: `"eridu-tech/generic-pool/contracts"`
- * @group Contracts
  */
 export type IResourceFactory<TClient> = {
     /**
@@ -34,9 +27,6 @@ export type IResourceFactory<TClient> = {
  * Defines how callers borrow a client from the pool.
  *
  * `IGenericPool` extends it with pool shutdown.
- *
- * IMPORT_PATH: `"eridu-tech/generic-pool/contracts"`
- * @group Contracts
  */
 export type IGenericPoolBase<TClient = unknown> = {
     /**
@@ -84,9 +74,6 @@ export type IGenericPoolBase<TClient = unknown> = {
 
 /**
  * Defines how callers borrow a client and how the pool is shut down.
- *
- * IMPORT_PATH: `"eridu-tech/generic-pool/contracts"`
- * @group Contracts
  */
 export type IGenericPool<TClient = unknown> = IGenericPoolBase<TClient> & {
     /**

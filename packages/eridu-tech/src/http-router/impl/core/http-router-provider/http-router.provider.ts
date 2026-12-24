@@ -1,9 +1,4 @@
-/**
- * @module HttpRouter
- */
-
 import { HttpRouter } from "@/http-router/impl/core/http-router/http-router/http-router.js";
-
 import type { ProviderFactory, ToTokenDeps } from "@/di/contracts/_module-exports.js";
 import type { HttpRouterSettings } from "@/http-router/impl/core/http-router/http-router/http-router.js";
 
@@ -12,18 +7,12 @@ import type { HttpRouterSettings } from "@/http-router/impl/core/http-router/htt
  *
  * `executionContext` is a DI token; the remaining settings configure the
  * router.
- *
- * IMPORT_PATH: `"eridu-tech/http-router"`
- * @group Derivables
  */
 export type HttpRouterProviderSettings = ToTokenDeps<Pick<HttpRouterSettings, "executionContext">> &
     Omit<HttpRouterSettings, "executionContext">;
 
 /**
  * Tokens exposed by {@link httpRouterProvider}.
- *
- * IMPORT_PATH: `"eridu-tech/http-router"`
- * @group Derivables
  */
 export type HttpRouterExports = {
     httpRouter: HttpRouter;
@@ -34,9 +23,6 @@ export type HttpRouterExports = {
  *
  * @param settings - Provider settings.
  * @returns A provider factory exposing the `httpRouter` token.
- *
- * IMPORT_PATH: `"eridu-tech/http-router"`
- * @group Derivables
  */
 export function httpRouterProvider(
     settings: HttpRouterProviderSettings,

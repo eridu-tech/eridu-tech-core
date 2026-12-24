@@ -1,9 +1,4 @@
-/**
- * @module HttpRouter
- */
-
 import { describe, expect, test, vi } from "vite-plus/test";
-
 import { FileSize } from "@/file-size/impl/core/_module-exports.js";
 import { HttpRes } from "@/http-router/impl/core/http-router/http-res/_module.js";
 import { encode } from "@/test-utilities/impl/core/functions/_module.js";

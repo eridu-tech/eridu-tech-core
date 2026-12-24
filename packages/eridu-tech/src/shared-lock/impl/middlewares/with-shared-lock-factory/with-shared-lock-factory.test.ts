@@ -1,5 +1,4 @@
 import { beforeEach, describe, expect, test, vi } from "vite-plus/test";
-
 import { use } from "@/middleware/impl/core/_module-exports.js";
 import { NoOpSharedLockAdapter } from "@/shared-lock/impl/adapters/no-op-shared-lock-adapter/_module-exports.js";
 import {
@@ -12,7 +11,6 @@ import {
     withSharedLockFactory,
 } from "@/shared-lock/impl/middlewares/with-shared-lock-factory/with-shared-lock-factory.js";
 import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
-
 import type { SharedLockFactoryCreateSettings } from "@/shared-lock/contracts/_module-exports.js";
 
 describe(

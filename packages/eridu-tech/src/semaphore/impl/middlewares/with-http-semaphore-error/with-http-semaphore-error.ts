@@ -1,6 +1,3 @@
-/**
- * @module Semaphore
- */
 import { HttpError } from "@/http-router/contracts/_module-exports.js";
 import {
     FailedRefreshSemaphoreError,
@@ -10,7 +7,6 @@ import {
     LimitReachedSemaphoreError,
 } from "@/semaphore/contracts/_module-exports.js";
 import { UnexpectedError } from "@/utilities/impl/core/_module-exports.js";
-
 import type { HttpMiddlewareFn } from "@/http-router/contracts/_module-exports.js";
 import type { AllSemaphoreErrors } from "@/semaphore/contracts/_module-exports.js";
 
@@ -59,9 +55,6 @@ function toHttpError(semaphoreError: AllSemaphoreErrors): HttpError {
  * errors are rethrown untouched.
  *
  * @returns The HTTP middleware.
- *
- * IMPORT_PATH: `"eridu-tech/semaphore/middlewares"`
- * @group Middlewares
  */
 export function withHttpSemaphoreError(): HttpMiddlewareFn {
     return async ({ next }) => {

@@ -1,8 +1,4 @@
 /**
- * @module CircuitBreaker
- */
-
-/**
  * @internal
  */
 export const backoffsLua = `

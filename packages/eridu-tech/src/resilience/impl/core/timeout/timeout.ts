@@ -1,19 +1,14 @@
-/**
- * @module Resilience
- */
-
 import { TimeoutResilienceError } from "@/resilience/impl/core/resilience.errors.js";
 import { TO_MILLISECONDS } from "@/time-span/contracts/_module-exports.js";
 import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
 import { callInvocable } from "@/utilities/impl/core/_module-exports.js";
-
 import type { MiddlewareFn } from "@/middleware/contracts/_module-exports.js";
 import type { ITimeSpan } from "@/time-span/contracts/_module-exports.js";
 import type { Invocable } from "@/utilities/impl/core/_module-exports.js";
 
 /**
- * IMPORT_PATH: `"eridu-tech/resilience"`
- * @group Middlewares
+ *
+ *
  */
 export type OnTimeoutData<TParameters extends Array<unknown> = Array<unknown>> = {
     waitTime: TimeSpan;
@@ -21,16 +16,16 @@ export type OnTimeoutData<TParameters extends Array<unknown> = Array<unknown>> =
 };
 
 /**
- * IMPORT_PATH: `"eridu-tech/resilience"`
- * @group Middlewares
+ *
+ *
  */
 export type OnTimeout<TParameters extends Array<unknown> = Array<unknown>> = Invocable<
     [data: OnTimeoutData<TParameters>]
 >;
 
 /**
- * IMPORT_PATH: `"eridu-tech/resilience"`
- * @group Middlewares
+ *
+ *
  */
 export type TimeoutCallbacks<TParameters extends Array<unknown> = Array<unknown>> = {
     /**
@@ -42,9 +37,6 @@ export type TimeoutCallbacks<TParameters extends Array<unknown> = Array<unknown>
 /**
  * Configuration for the `timeout` resilience middleware.
  * Rejects if the middleware result does not complete within the specified time; it does not cancel or abort next().
- *
- * IMPORT_PATH: `"eridu-tech/resilience"`
- * @group Middlewares
  */
 export type TimeoutSettings<TParameters extends Array<unknown> = Array<unknown>> =
     TimeoutCallbacks<TParameters> & {
@@ -64,8 +56,8 @@ export type TimeoutSettings<TParameters extends Array<unknown> = Array<unknown>>
 /**
  * The `timeout` middleware automatically cancels functions after a specified time period, throwing an error when aborted.
  *
- * IMPORT_PATH: `"eridu-tech/resilience"`
- * @group Middlewares
+ *
+ *
  * @throws {TimeoutResilienceError}
  */
 export function timeout<TParameters extends Array<unknown>, TReturn>(

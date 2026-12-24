@@ -1,7 +1,3 @@
-/**
- * @module CircuitBreaker
- */
-
 import type { ICircuitBreakerAdapter } from "@/circuit-breaker/contracts/_module-exports.js";
 import type { PluginFn } from "@/middleware/contracts/_module-exports.js";
 
@@ -15,9 +11,6 @@ import type { PluginFn } from "@/middleware/contracts/_module-exports.js";
  *
  * @param prefix - The string to prepend to every circuit-breaker key.
  * @returns A middleware plugin that wraps an `ICircuitBreakerAdapter`.
- *
- * IMPORT_PATH: `"eridu-tech/circuit-breaker/plugins"`
- * @group Plugins
  */
 export function withCircuitBreakerPrefix(prefix: string): PluginFn<ICircuitBreakerAdapter> {
     function withPrefix(key: string): string {

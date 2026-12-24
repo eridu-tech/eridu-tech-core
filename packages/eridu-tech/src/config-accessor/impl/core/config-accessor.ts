@@ -1,10 +1,5 @@
-/**
- * @module ConfigAccessor
- */
 import { validateSync, UnexpectedError } from "@/utilities/impl/core/_module-exports.js";
-
 import type { StandardSchemaV1 } from "@standard-schema/spec";
-
 import type {
     BaseConfig,
     IConfigAccessor,
@@ -16,7 +11,7 @@ import type {
  * Settings for configuring an {@link  ConfigAccessor | `ConfigAccessor`} instance.
  *
  * @template TConfig The configuration object type.
- * @group Implementations
+ *
  */
 export type ConfigAccessorSettings<
     TOutputConfig extends BaseConfig = BaseConfig,
@@ -49,7 +44,7 @@ type PathSegments = {
  * Paths with more than 1 level of nesting are not supported.
  *
  * @template TOutputConfig The configuration object type.
- * @group Implementations
+ *
  */
 export class ConfigAccessor<
     TInputConfig extends BaseConfig,

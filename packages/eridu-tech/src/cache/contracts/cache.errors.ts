@@ -1,15 +1,8 @@
-/**
- * @module Cache
- */
-
 import type { InferInstance } from "@/utilities/contracts/_module-exports.js";
 
 /**
  * The error is thrown when a cache entry with the given key is missing or has
  * expired.
- *
- * IMPORT_PATH: `"eridu-tech/cache/contracts"`
- * @group Errors
  */
 export class KeyNotFoundCacheError extends Error {
     /**
@@ -41,9 +34,6 @@ export class KeyNotFoundCacheError extends Error {
  * The error is thrown when the underlying cache adapter fails with an unexpected
  * error while reading an entry. The original adapter error is preserved in the
  * `cause` property.
- *
- * IMPORT_PATH: `"eridu-tech/cache/contracts"`
- * @group Errors
  */
 export class UnableToGetCacheError extends Error {
     /**
@@ -75,9 +65,6 @@ export class UnableToGetCacheError extends Error {
  * The error is thrown when the underlying cache adapter fails with an unexpected
  * error while writing an entry. The original adapter error is preserved in the
  * `cause` property.
- *
- * IMPORT_PATH: `"eridu-tech/cache/contracts"`
- * @group Errors
  */
 export class UnableToPutCacheError extends Error {
     /**
@@ -109,9 +96,6 @@ export class UnableToPutCacheError extends Error {
  * The error is thrown when the underlying cache adapter fails with an unexpected
  * error while removing multiple entries. The original adapter error is preserved
  * in the `cause` property.
- *
- * IMPORT_PATH: `"eridu-tech/cache/contracts"`
- * @group Errors
  */
 export class UnableToRemoveManyCacheError extends Error {
     /**
@@ -147,9 +131,6 @@ export class UnableToRemoveManyCacheError extends Error {
  * The error is thrown when the underlying cache adapter fails with an unexpected
  * error while removing entries by prefix. The original adapter error is preserved
  * in the `cause` property.
- *
- * IMPORT_PATH: `"eridu-tech/cache/contracts"`
- * @group Errors
  */
 export class UnableToRemoveByPrefixCacheError extends Error {
     /**
@@ -183,9 +164,6 @@ export class UnableToRemoveByPrefixCacheError extends Error {
 
 /**
  * All cache error classes.
- *
- * IMPORT_PATH: `"eridu-tech/cache/contracts"`
- * @group Errors
  */
 export const CACHE_ERRORS = {
     KeyNotFound: KeyNotFoundCacheError,
@@ -197,17 +175,11 @@ export const CACHE_ERRORS = {
 
 /**
  * Union of all cache errors.
- *
- * IMPORT_PATH: `"eridu-tech/cache/contracts"`
- * @group Errors
  */
 export type AllCacheErrors = InferInstance<(typeof CACHE_ERRORS)[keyof typeof CACHE_ERRORS]>;
 
 /**
  * Returns `true` when `value` is one of the cache errors.
- *
- * IMPORT_PATH: `"eridu-tech/cache/contracts"`
- * @group Errors
  */
 export function isCacheError(value: unknown): value is AllCacheErrors {
     for (const errorClass of Object.values(CACHE_ERRORS)) {

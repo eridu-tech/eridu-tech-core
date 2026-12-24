@@ -1,9 +1,4 @@
-/**
- * @module FileSize
- */
-
 import { describe, expect, test } from "vite-plus/test";
-
 import { TO_BYTES } from "@/file-size/contracts/_module-exports.js";
 import { FileSize } from "@/file-size/impl/core/file-size.js";
 import { isFileSize } from "@/file-size/impl/core/is-file-size.js";

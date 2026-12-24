@@ -1,9 +1,4 @@
-/**
- * @module TransactionContext
- */
-
 import { TransactionContextResolver } from "@/transaction-context/impl/core/transaction-context-resolver/_module.js";
-
 import type { DiToken, EnhancerSetting, ProviderFactory } from "@/di/contracts/_module-exports.js";
 import type { IExecutionContext } from "@/execution-context/contracts/_module-exports.js";
 import type { ITransactionAdapter } from "@/transaction-context/contracts/_module-exports.js";
@@ -12,9 +7,6 @@ import type { ITransactionAdapter } from "@/transaction-context/contracts/_modul
  * Named registry of transaction adapter tokens.
  *
  * @typeParam TAdapters - The adapter aliases.
- *
- * IMPORT_PATH: `"eridu-tech/transaction-context"`
- * @group Derivables
  */
 export type TransactionAdapterTokens<TAdapters extends string = string> = Partial<
     Record<TAdapters, DiToken<ITransactionAdapter>>
@@ -27,9 +19,6 @@ export type TransactionAdapterTokens<TAdapters extends string = string> = Partia
  * container.
  *
  * @typeParam TAdapters - The adapter aliases.
- *
- * IMPORT_PATH: `"eridu-tech/transaction-context"`
- * @group Derivables
  */
 export type TransactionContextResolverProviderSettings<TAdapters extends string = string> =
     EnhancerSetting<TransactionContextResolver<TAdapters>> & {
@@ -54,9 +43,6 @@ export type TransactionContextResolverProviderSettings<TAdapters extends string 
  * The tokens exposed by {@link transactionContextResolverProvider}.
  *
  * @typeParam TAdapters - The adapter aliases.
- *
- * IMPORT_PATH: `"eridu-tech/transaction-context"`
- * @group Derivables
  */
 export type TransactionContextResolverExports<TAdapters extends string = string> = {
     transactionContextResolver: TransactionContextResolver<TAdapters>;
@@ -72,9 +58,6 @@ export type TransactionContextResolverExports<TAdapters extends string = string>
  * @typeParam TAdapters - The adapter aliases.
  * @param settings - The provider settings.
  * @returns A provider factory exposing the `transactionContextResolver` token.
- *
- * IMPORT_PATH: `"eridu-tech/transaction-context"`
- * @group Derivables
  */
 export function transactionContextResolverProvider<TAdapters extends string = string>(
     settings: TransactionContextResolverProviderSettings<TAdapters>,

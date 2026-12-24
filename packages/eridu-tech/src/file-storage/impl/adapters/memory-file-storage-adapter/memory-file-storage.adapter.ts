@@ -1,11 +1,5 @@
-/**
- * @module FileStorage
- */
-
 import { Buffer } from "node:buffer";
-
 import { etag } from "etag";
-
 import type {
     // oxlint-disable-next-line @typescript-eslint/no-unused-vars
     IFileStorage,
@@ -18,8 +12,8 @@ import type {
 import type { IAsyncDeinitizable } from "@/utilities/contracts/_module-exports.js";
 
 /**
- * IMPORT_PATH: `"eridu-tech/file-storage/memory-file-storage-adapter"`
- * @group Adapters
+ *
+ *
  */
 export type MemoryFile = {
     data: Buffer;
@@ -32,9 +26,6 @@ export type MemoryFile = {
 
 /**
  * The `MemoryFileStorageAdapter` is used for easily facking {@link IFileStorage | `IFileStorage`} for testing.
- *
- * IMPORT_PATH: `"eridu-tech/file-storage/memory-file-storage-adapter"`
- * @group Adapters
  */
 export class MemoryFileStorageAdapter implements IFileStorageAdapter, IAsyncDeinitizable {
     readonly #map: Map<string, MemoryFile>;

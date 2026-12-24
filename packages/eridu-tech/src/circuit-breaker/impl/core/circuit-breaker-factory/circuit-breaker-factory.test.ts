@@ -1,5 +1,4 @@
 import { beforeEach, describe, expect, test, vi } from "vite-plus/test";
-
 import {
     BREAKER_POLICIES,
     IsolatedCircuitBreakerError,
@@ -18,7 +17,6 @@ import { withPlugin } from "@/middleware/impl/core/_module-exports.js";
 import { SuperJsonSerde } from "@/serde/impl/adapters/super-json-serde/_module-exports.js";
 import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
 import { delay } from "@/utilities/impl/core/_module-exports.js";
-
 import type {
     CircuitBreakerStateTransition,
     ICircuitBreakerAdapter,

@@ -1,6 +1,3 @@
-/**
- * @module FileStorage
- */
 import type {
     FileDownloadUrlSettings,
     FileMetadata,
@@ -12,16 +9,16 @@ import type {
 import type { OneOrMore } from "@/utilities/impl/core/_module-exports.js";
 
 /**
- * IMPORT_PATH: `"eridu-tech/file-storage/contracts"`
- * @group Contracts
+ *
+ *
  */
 export type IFileFactory = {
     create(key: string): IFile;
 };
 
 /**
- * IMPORT_PATH: `"eridu-tech/file-storage/contracts"`
- * @group Contracts
+ *
+ *
  */
 export type IReadableFileStorage = {
     /**
@@ -150,8 +147,8 @@ export type IReadableFileStorage = {
 };
 
 /**
- * IMPORT_PATH: `"eridu-tech/file-storage/contracts"`
- * @group Contracts
+ *
+ *
  */
 export type IWritableFileStorage = {
     /**
@@ -203,16 +200,13 @@ export type IWritableFileStorage = {
 };
 
 /**
- * IMPORT_PATH: `"eridu-tech/file-storage/contracts"`
- * @group Contracts
+ *
+ *
  */
 export type IFileStorageBase = IReadableFileStorage & IWritableFileStorage;
 
 /**
  * The `IFileStorage` contract defines a way for managing files independent of the underlying technology.
  * It commes with more convient methods compared to `IFileStorageAdapter`.
- *
- * IMPORT_PATH: `"eridu-tech/file-storage/contracts"`
- * @group Contracts
  */
 export type IFileStorage = IFileStorageBase & IFileFactory;

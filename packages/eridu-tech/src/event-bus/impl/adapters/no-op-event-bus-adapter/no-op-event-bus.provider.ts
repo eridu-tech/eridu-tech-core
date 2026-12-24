@@ -1,10 +1,5 @@
-/**
- * @module EventBus
- */
-
 import { optionalDiToken } from "@/di/contracts/_module-exports.js";
 import { NoOpEventBusAdapter } from "@/event-bus/impl/adapters/no-op-event-bus-adapter/no-op-event-bus.adapter.js";
-
 import type { DiToken, ProviderFactory, ToTokenDeps } from "@/di/contracts/_module-exports.js";
 import type { IExecutionContext } from "@/execution-context/contracts/_module-exports.js";
 import type { ITransactionHooks } from "@/transaction-context/contracts/_module-exports.js";
@@ -14,9 +9,6 @@ import type { ITransactionHooks } from "@/transaction-context/contracts/_module-
  *
  * The optional `executionContext` and `transactionContext` settings are DI
  * tokens resolved from the container.
- *
- * IMPORT_PATH: `"eridu-tech/event-bus/no-op-event-bus-adapter"`
- * @group Implementations
  */
 export type NoOpEventBusProviderSettings = {
     /**
@@ -40,9 +32,6 @@ type NoOpEventBusProviderDeps = {
 
 /**
  * The tokens exposed by {@link noOpEventBusProvider}.
- *
- * IMPORT_PATH: `"eridu-tech/event-bus/no-op-event-bus-adapter"`
- * @group Implementations
  */
 export type NoOpEventBusExports = {
     noOpEventBus: NoOpEventBusAdapter;
@@ -53,9 +42,6 @@ export type NoOpEventBusExports = {
  *
  * @param settings - The provider settings.
  * @returns A provider factory exposing the `noOpEventBus` token.
- *
- * IMPORT_PATH: `"eridu-tech/event-bus/no-op-event-bus-adapter"`
- * @group Implementations
  */
 export function noOpEventBusProvider(
     settings: NoOpEventBusProviderSettings = {},

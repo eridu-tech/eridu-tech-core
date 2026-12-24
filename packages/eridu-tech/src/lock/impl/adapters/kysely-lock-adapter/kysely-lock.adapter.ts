@@ -1,11 +1,5 @@
-/**
- * @module Lock
- */
-
 import { resolveTransactionAware } from "@/transaction-context/impl/core/_module-exports.js";
-
 import type { Kysely } from "kysely";
-
 import type { ILockAdapter, ILockAdapterState } from "@/lock/contracts/_module-exports.js";
 import type {
     ITransactionConnection,
@@ -18,8 +12,8 @@ import type {
 } from "@/utilities/contracts/_module-exports.js";
 
 /**
- * IMPORT_PATH: `"eridu-tech/lock/kysely-lock-adapter"`
- * @group Adapters
+ *
+ *
  */
 export type KyselyLockEntryTable = {
     key: string;
@@ -29,8 +23,8 @@ export type KyselyLockEntryTable = {
 };
 
 /**
- * IMPORT_PATH: `"eridu-tech/lock/kysely-lock-adapter"`
- * @group Adapters
+ *
+ *
  */
 export type KyselyLockTables = {
     lock: KyselyLockEntryTable;
@@ -39,9 +33,6 @@ export type KyselyLockTables = {
 /**
  * Configuration for `KyselyLockAdapter`.
  * Requires a Kysely database instance with the lock schema applied.
- *
- * IMPORT_PATH: `"eridu-tech/lock/kysely-lock-adapter"`
- * @group Adapters
  */
 export type KyselyLockAdapterSettings = {
     /**
@@ -57,9 +48,6 @@ export type KyselyLockAdapterSettings = {
  *
  * Note in order to use `KyselyLockAdapter` correctly, ensure you use a single, consistent database across all server instances.
  * The adapter have been tested with `sqlite` and `postgres` databases.
- *
- * IMPORT_PATH: `"eridu-tech/lock/kysely-lock-adapter"`
- * @group Adapters
  */
 export class KyselyLockAdapter
     implements ILockAdapter, IAsyncDeinitizable, IAsyncInitizable, IAsyncPrunable

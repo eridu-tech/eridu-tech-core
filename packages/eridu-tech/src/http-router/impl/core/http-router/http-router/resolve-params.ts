@@ -1,10 +1,5 @@
-/**
- * @module HttpRouter
- */
 import { isParamIndexMap } from "@/http-router/impl/core/http-router/http-router/is-param-index-map.js";
-
 import type { ParamIndexMap, Params, ParamStash } from "hono/router";
-
 import type { StringInputs } from "@/http-router/contracts/_module-exports.js";
 
 /**

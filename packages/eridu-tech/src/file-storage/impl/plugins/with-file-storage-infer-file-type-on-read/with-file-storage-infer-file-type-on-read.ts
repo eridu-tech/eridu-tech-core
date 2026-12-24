@@ -1,9 +1,4 @@
-/**
- * @module FileStorage
- */
-
 import { fileTypeFromStream } from "file-type";
-
 import type { IFileStorageAdapter } from "@/file-storage/contracts/_module-exports.js";
 import type { PluginFn } from "@/middleware/contracts/_module-exports.js";
 
@@ -27,9 +22,6 @@ import type { PluginFn } from "@/middleware/contracts/_module-exports.js";
  * key and performs no extra read.
  *
  * @returns A middleware plugin that wraps a file-storage adapter.
- *
- * IMPORT_PATH: `"eridu-tech/file-storage/plugins"`
- * @group Plugins
  */
 export function withFileStorageInferFileTypeOnRead(): PluginFn<IFileStorageAdapter> {
     return ({ enhance, instance: adapter }) => {

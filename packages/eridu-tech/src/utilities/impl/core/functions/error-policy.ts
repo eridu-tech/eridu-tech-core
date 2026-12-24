@@ -1,20 +1,14 @@
-/**
- * @module Utilities
- */
-
 import { callInvocable, isInvocable } from "@/utilities/impl/core/functions/invocable.js";
 import { isStandardSchema } from "@/utilities/impl/core/functions/is-standard-schema.js";
 import { resolveOneOrMore } from "@/utilities/impl/core/functions/resolve-one-or-more.js";
-
 import type { StandardSchemaV1 } from "@standard-schema/spec";
-
 import type { Invocable } from "@/utilities/impl/core/functions/invocable.js";
 import type { OneOrMore } from "@/utilities/impl/core/functions/resolve-one-or-more.js";
 import type { AnyClass } from "@/utilities/contracts/_module-exports.js";
 
 /**
- * IMPORT_PATH: `"eridu-tech/utilities"`
- * @group Utilities
+ *
+ *
  */
 export type ErrorPolicyBoolSetting = {
     /**
@@ -38,9 +32,6 @@ export function isErrorPolicyBoolSetting(value: unknown): value is ErrorPolicyBo
 
 /**
  * The `ErrorPolicy` can be a predicate function, {@link StandardSchemaV1 | `StandardSchemaV1`} and a class.
- *
- * IMPORT_PATH: `"eridu-tech/utilities"`
- * @group Utilities
  */
 export type ErrorPolicy<TError = unknown> =
     | Invocable<[error: TError], boolean>
@@ -49,8 +40,8 @@ export type ErrorPolicy<TError = unknown> =
     | ErrorPolicyBoolSetting;
 
 /**
- * IMPORT_PATH: `"eridu-tech/utilities"`
- * @group Utilities
+ *
+ *
  */
 export type ErrorPolicySettings<TError = unknown> = {
     /**

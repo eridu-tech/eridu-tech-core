@@ -1,7 +1,3 @@
-/**
- * @module FileStorage
- */
-
 import type {
     IFile,
     FileMetadata,

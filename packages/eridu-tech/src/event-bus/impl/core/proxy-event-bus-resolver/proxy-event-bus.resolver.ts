@@ -1,12 +1,6 @@
-/**
- * @module EventBus
- */
-
 import { isEventToken } from "@/event-bus/impl/core/event-bus/is-event-token.js";
 import { ProxyEventDispatcher } from "@/event-bus/impl/core/proxy-event-bus-resolver/proxy-event-dispatcher.js";
-
 import type { Promisable } from "type-fest";
-
 import type {
     BaseEvent,
     EventListener,
@@ -22,9 +16,6 @@ import type { InvocableFn } from "@/utilities/impl/core/_module-exports.js";
 
 /**
  * Settings used to construct a {@link ProxyEventBusResolver}.
- *
- * IMPORT_PATH: `"eridu-tech/event-bus"`
- * @group Derivables
  */
 export type ProxyEventBusResolverSettings<TAdapters extends string = string> =
     ProxyResolverSettings<IEventBusResolver<TAdapters>> & {
@@ -41,9 +32,6 @@ export type ProxyEventBusResolverSettings<TAdapters extends string = string> =
  * before the application starts.
  *
  * @typeParam TAdapters - Union type of the registered adapter names.
- *
- * IMPORT_PATH: `"eridu-tech/event-bus"`
- * @group Derivables
  */
 export class ProxyEventBusResolver<
     TAdapters extends string = string,

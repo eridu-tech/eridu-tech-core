@@ -1,7 +1,3 @@
-/**
- * @module Lock
- */
-
 import type { ILockState } from "@/lock/contracts/_module-exports.js";
 import type { ITimeSpan } from "@/time-span/contracts/_module-exports.js";
 import type { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
@@ -10,9 +6,6 @@ import type { AsyncLazy } from "@/utilities/impl/core/_module-exports.js";
 /**
  * State and metadata methods for a lock instance.
  * Provides read-only access to lock state and configuration properties.
- *
- * IMPORT_PATH: `"eridu-tech/lock/contracts"`
- * @group Contracts
  */
 export type ILockStateMethods = {
     /**
@@ -45,9 +38,6 @@ export type ILockStateMethods = {
 /**
  * Base operations for managing lock acquisition, release, and refresh cycles.
  * Provides both safe (boolean-returning) and strict (error-throwing) versions of lock operations.
- *
- * IMPORT_PATH: `"eridu-tech/lock/contracts"`
- * @group Contracts
  */
 export type ILockBase = {
     /**
@@ -146,8 +136,5 @@ export type ILockBase = {
 /**
  * High-level lock interface combining state methods and base operations.
  * Provides a complete distributed locking API for synchronizing resource access.
- *
- * IMPORT_PATH: `"eridu-tech/lock/contracts"`
- * @group Contracts
  */
 export type ILock = ILockBase & ILockStateMethods;

@@ -1,9 +1,4 @@
-/**
- * @module TransactionContext
- */
-
 import { NeverPropagationError } from "@/transaction-context/contracts/_module-exports.js";
-
 import type { ITransactionConnection } from "@/transaction-context/contracts/_module-exports.js";
 
 /**

@@ -1,18 +1,10 @@
-/**
- * @module Cache
- */
-
 import { callInvocable } from "@/utilities/impl/core/_module-exports.js";
-
 import type { ICache } from "@/cache/contracts/_module-exports.js";
 import type { MiddlewareFn } from "@/middleware/contracts/_module-exports.js";
 import type { Invocable } from "@/utilities/impl/core/_module-exports.js";
 
 /**
  * Minimal cache resolver contract required by {@link withInvalidationFactory}.
- *
- * IMPORT_PATH: `"eridu-tech/cache/middlewares"`
- * @group Middlewares
  */
 export type RemoveCacheResolver<TAdapters extends string = string> = {
     /**
@@ -29,9 +21,6 @@ export type RemoveCacheResolver<TAdapters extends string = string> = {
  *
  * @typeParam TParameters - Tuple type of the wrapped function's parameters.
  * @typeParam TReturn - Return type of the wrapped function.
- *
- * IMPORT_PATH: `"eridu-tech/cache/middlewares"`
- * @group Middlewares
  */
 export type WithInvalidationSettings<
     TParameters extends Array<unknown> = Array<unknown>,
@@ -61,9 +50,6 @@ export type WithInvalidationSettings<
 /**
  * A middleware factory that invalidates a cache entry after the wrapped
  * function has been invoked.
- *
- * IMPORT_PATH: `"eridu-tech/cache/middlewares"`
- * @group Middlewares
  */
 export type WithInvalidation = <TParameters extends Array<unknown>, TReturn>(
     settings: WithInvalidationSettings<TParameters, TReturn>,
@@ -71,9 +57,6 @@ export type WithInvalidation = <TParameters extends Array<unknown>, TReturn>(
 
 /**
  * Resolver-facing API returned by {@link withInvalidationFactory}.
- *
- * IMPORT_PATH: `"eridu-tech/cache/middlewares"`
- * @group Middlewares
  */
 export type WithInvalidationResolver<TAdapters extends string = string> = {
     /**
@@ -96,9 +79,6 @@ export type WithInvalidationResolver<TAdapters extends string = string> = {
  * @param cacheResolver - The resolver used to select the cache adapter.
  * @returns A {@link WithInvalidation} that is also a
  *          {@link WithInvalidationResolver}.
- *
- * IMPORT_PATH: `"eridu-tech/cache/middlewares"`
- * @group Middlewares
  */
 export function withInvalidationFactory<TAdapters extends string = string>(
     cacheResolver: RemoveCacheResolver<TAdapters>,

@@ -1,12 +1,7 @@
-/**
- * @module HttpRouter
- */
-
 import {
     // oxlint-disable-next-line @typescript-eslint/no-unused-vars
     IndexOutOfBoundFileHttpError,
 } from "@/http-router/contracts/http.errors.js";
-
 import type { IHttpFile } from "@/http-router/contracts/http-file.contract.js";
 
 /**
@@ -14,9 +9,6 @@ import type { IHttpFile } from "@/http-router/contracts/http-file.contract.js";
  *
  * Provides safe (`get`, `first`) and throwing (`getOrFail`, `firstOrFail`)
  * accessors, iteration via `for...of`, and inspection of the file count.
- *
- * IMPORT_PATH: `"eridu-tech/http-router/contracts"`
- * @group Contracts
  */
 export type IHttpFileCollection = Iterable<IHttpFile> & {
     /**

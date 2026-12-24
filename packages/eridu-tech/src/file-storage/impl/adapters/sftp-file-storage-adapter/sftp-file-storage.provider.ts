@@ -1,9 +1,4 @@
-/**
- * @module FileStorage
- */
-
 import { SftpFileStorageAdapter } from "@/file-storage/impl/adapters/sftp-file-storage-adapter/sftp-file-storage.adapter.js";
-
 import type {
     EnhancerSetting,
     ProviderFactory,
@@ -15,9 +10,6 @@ import type { SftpFileStorageAdapterSettings } from "@/file-storage/impl/adapter
  * Settings for {@link sftpFileStorageProvider}.
  *
  * The `pool` setting is a DI token resolved from the container.
- *
- * IMPORT_PATH: `"eridu-tech/file-storage/sftp-file-storage-adapter"`
- * @group Implementations
  */
 export type SftpFileStorageProviderSettings = EnhancerSetting<SftpFileStorageAdapter> &
     ToTokenDeps<Pick<SftpFileStorageAdapterSettings, "pool">> &
@@ -25,9 +17,6 @@ export type SftpFileStorageProviderSettings = EnhancerSetting<SftpFileStorageAda
 
 /**
  * The tokens exposed by {@link sftpFileStorageProvider}.
- *
- * IMPORT_PATH: `"eridu-tech/file-storage/sftp-file-storage-adapter"`
- * @group Implementations
  */
 export type SftpFileStorageExports = {
     sftpFileStorage: SftpFileStorageAdapter;
@@ -38,9 +27,6 @@ export type SftpFileStorageExports = {
  *
  * @param settings - The provider settings.
  * @returns A provider factory exposing the `sftpFileStorage` token.
- *
- * IMPORT_PATH: `"eridu-tech/file-storage/sftp-file-storage-adapter"`
- * @group Implementations
  */
 export function sftpFileStorageProvider(
     settings: SftpFileStorageProviderSettings,

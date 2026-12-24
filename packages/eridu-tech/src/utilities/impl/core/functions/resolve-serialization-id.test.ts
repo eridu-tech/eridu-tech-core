@@ -1,5 +1,4 @@
 import { describe, expect, test } from "vite-plus/test";
-
 import { resolveSerializationId } from "@/utilities/impl/core/functions/resolve-serialization-id.js";
 
 describe("function: resolveSerializationId", { tags: ["Utilities"] }, () => {

@@ -1,10 +1,5 @@
-/**
- * @module FileStorage
- */
-
 import { Readable } from "node:stream";
 import { buffer } from "node:stream/consumers";
-
 import {
     CopyObjectCommand,
     DeleteObjectsCommand,
@@ -17,11 +12,8 @@ import {
     DeleteBucketCommand,
 } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
-
 import { callInvocable, UnexpectedError } from "@/utilities/impl/core/_module-exports.js";
-
 import type { S3Client, ServerSideEncryption } from "@aws-sdk/client-s3";
-
 import type {
     FileAdapterSignedUploadUrlSettings,
     FileAdapterSignedDownloadUrlSettings,
@@ -38,8 +30,8 @@ import type {
 import type { Invocable } from "@/utilities/impl/core/_module-exports.js";
 
 /**
- * IMPORT_PATH: `"eridu-tech/file-storage/aws-file-storage-adapter"`
- * @group Adapters
+ *
+ *
  */
 export type S3FilePublicUrlGenerator = Invocable<
     [settings: { key: string; bucket: string; client: S3Client }],
@@ -49,9 +41,6 @@ export type S3FilePublicUrlGenerator = Invocable<
 /**
  * Configuration for `S3FileStorageAdapter`.
  * Provides AWS S3-backed file storage.
- *
- * IMPORT_PATH: `"eridu-tech/file-storage/aws-file-storage-adapter"`
- * @group Adapters
  */
 export type S3FileStorageAdapterSettings = {
     /**
@@ -90,8 +79,8 @@ export type S3FileStorageAdapterSettings = {
 };
 
 /**
- * IMPORT_PATH: `"eridu-tech/file-storage/aws-file-storage-adapter"`
- * @group Adapters
+ *
+ *
  */
 export const defaultPublicUrlGenerator: S3FilePublicUrlGenerator = async ({
     key,
@@ -113,8 +102,8 @@ export const defaultPublicUrlGenerator: S3FilePublicUrlGenerator = async ({
 };
 
 /**
- * IMPORT_PATH: `"eridu-tech/file-storage/aws-file-storage-adapter"`
- * @group Adapters
+ *
+ *
  */
 export class S3FileStorageAdapter
     implements ISignedFileStorageAdapter, IAsyncDeinitizable, IAsyncInitizable

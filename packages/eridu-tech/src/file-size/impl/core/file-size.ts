@@ -1,16 +1,11 @@
-/**
- * @module FileSize
- */
-
 import { TO_BYTES } from "@/file-size/contracts/_module-exports.js";
-
 import type { IFileSize } from "@/file-size/contracts/_module-exports.js";
 import type { ISerdeTransformer } from "@/serde/contracts/_module-exports.js";
 import type { IComparable } from "@/utilities/contracts/_module-exports.js";
 
 /**
- * IMPORT_PATH: `"eridu-tech/file-size"`
- * @group Implementations
+ *
+ *
  */
 export type SerializedFileSize = {
     version: "1";
@@ -20,9 +15,6 @@ export type SerializedFileSize = {
 /**
  * The `FileSize` class is used for representing file size.
  * `FileSize` class cannot be negative, if you pass negative number it will be converted to 0.
- *
- * IMPORT_PATH: `"eridu-tech/file-size"`
- * @group Implementations
  */
 export class FileSize implements IFileSize, IComparable<IFileSize> {
     static readonly serdeTransformer: ISerdeTransformer<FileSize, SerializedFileSize> = {

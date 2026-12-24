@@ -1,8 +1,4 @@
 /**
- * @module Utilities
- */
-
-/**
  * Asynchronous initialization contract for objects requiring async setup.
  *
  * Usage patterns:
@@ -16,9 +12,6 @@
  *
  * @see {@link IInitizable | `IInitizable`} for the synchronous variant.
  * @see {@link IAsyncDeinitizable | `IAsyncDeinitizable`} for teardown.
- *
- * IMPORT_PATH: `"eridu-tech/utilities"`
- * @group Contracts
  */
 export type IAsyncInitizable = {
     /**
@@ -36,9 +29,6 @@ export type IAsyncInitizable = {
  * belongs in {@link IAsyncInitizable | `IAsyncInitizable`}.
  *
  * @see {@link IDeinitizable | `IDeinitizable`} for teardown.
- *
- * IMPORT_PATH: `"eridu-tech/utilities"`
- * @group Contracts
  */
 export type IInitizable = {
     /**

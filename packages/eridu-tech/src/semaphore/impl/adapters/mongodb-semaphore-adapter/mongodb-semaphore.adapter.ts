@@ -1,14 +1,7 @@
-/**
- * @module Semaphore
- */
-
 import escapeStringRegexp from "escape-string-regexp";
-
 import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
 import { resolveTransactionAware } from "@/transaction-context/impl/core/_module-exports.js";
-
 import type { Document, Collection, CollectionOptions, Db, ObjectId, ClientSession } from "mongodb";
-
 import type {
     ISemaphoreAdapter,
     ISemaphoreAdapterState,
@@ -24,8 +17,8 @@ import type {
 } from "@/utilities/contracts/_module-exports.js";
 
 /**
- * IMPORT_PATH: `"eridu-tech/semaphore/mongodb-semaphore-adapter"`
- * @group Adapters
+ *
+ *
  */
 export type MongodbSemaphoreSlotEntryDocument = {
     id: string;
@@ -33,8 +26,8 @@ export type MongodbSemaphoreSlotEntryDocument = {
 };
 
 /**
- * IMPORT_PATH: `"eridu-tech/semaphore/mongodb-semaphore-adapter"`
- * @group Adapters
+ *
+ *
  */
 export type MongodbSemaphoreEntryDocument = {
     _id: ObjectId;
@@ -47,9 +40,6 @@ export type MongodbSemaphoreEntryDocument = {
 /**
  * Configuration for `MongodbSemaphoreAdapter`.
  * Requires a MongoDB `Db` instance.
- *
- * IMPORT_PATH: `"eridu-tech/semaphore/mongodb-semaphore-adapter"`
- * @group Adapters
  */
 export type MongodbSemaphoreAdapterSettings = {
     /**
@@ -73,9 +63,6 @@ export type MongodbSemaphoreAdapterSettings = {
  * To utilize the `MongodbSemaphoreAdapter`, you must install the `"mongodb"` package.
  *
  * Note in order to use `MongodbSemaphoreAdapter` correctly, ensure you use a single, consistent database across all server instances.
- *
- * IMPORT_PATH: `"eridu-tech/semaphore/mongodb-semaphore-adapter"`
- * @group Adapters
  */
 export class MongodbSemaphoreAdapter
     implements ISemaphoreAdapter, IAsyncDeinitizable, IAsyncInitizable

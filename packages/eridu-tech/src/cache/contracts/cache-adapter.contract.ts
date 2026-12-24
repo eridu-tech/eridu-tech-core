@@ -1,17 +1,10 @@
 /**
- * @module Cache
- */
-
-/**
  * Low-level adapter contract for cache storage operations.
  *
  * Abstracts the underlying storage technology (Redis, database, memory, etc.)
  * behind a minimal key-value API that the higher-level cache contracts build on.
  *
  * @typeParam TType - The type of the cached values.
- *
- * IMPORT_PATH: `"eridu-tech/cache/contracts"`
- * @group Contracts
  */
 export type ICacheAdapter<TType = unknown> = {
     /**

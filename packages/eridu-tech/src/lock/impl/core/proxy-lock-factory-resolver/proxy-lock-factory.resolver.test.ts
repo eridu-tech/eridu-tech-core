@@ -1,5 +1,4 @@
 import { beforeEach, describe, expect, test, vi } from "vite-plus/test";
-
 import { EagerContainerAdapter } from "@/di/impl/adapters/eager-container-adapter/_module-exports.js";
 import { Container } from "@/di/impl/core/_module-exports.js";
 import { MemoryLockAdapter } from "@/lock/impl/adapters/memory-lock-adapter/_module-exports.js";
@@ -7,9 +6,7 @@ import { LockFactoryResolver } from "@/lock/impl/core/lock-factory-resolver/lock
 import { ProxyLockFactoryResolver } from "@/lock/impl/core/proxy-lock-factory-resolver/proxy-lock-factory.resolver.js";
 import { lockFactorySerdeTestSuite } from "@/lock/impl/test-utilities/_module-exports.js";
 import { SuperJsonSerde } from "@/serde/impl/adapters/super-json-serde/_module-exports.js";
-
 import type { Mock } from "vite-plus/test";
-
 import type {
     ILockAdapter,
     ILockFactory,

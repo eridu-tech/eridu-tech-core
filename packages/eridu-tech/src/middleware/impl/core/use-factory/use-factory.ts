@@ -1,14 +1,9 @@
-/**
- * @module Middleware
- */
-
 import {
     resolveOneOrMore,
     isInvocableObject,
     resolveInvocable,
     getInvocableName,
 } from "@/utilities/impl/core/_module-exports.js";
-
 import type {
     IMiddlewareObject,
     Middleware,
@@ -141,6 +136,6 @@ export function useFactory(): Use {
  * given order. The innermost middleware calls the wrapped invocable through `next`.
  *
  * IMPORT_PATH: `eridu-tech/middleware`
- * @group Implementations
+ *
  */
 export const use = useFactory();

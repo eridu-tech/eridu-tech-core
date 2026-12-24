@@ -1,7 +1,3 @@
-/**
- * @module Semaphore
- */
-
 import { PostgresAdapter, sql } from "kysely";
 import {
     jsonArrayFrom as jsonArrayFromPostgres,
@@ -11,11 +7,8 @@ import {
     jsonArrayFrom as jsonArrayFromSqlite,
     jsonBuildObject as jsonBuildObjectSqlite,
 } from "kysely/helpers/sqlite";
-
 import { resolveTransactionAware } from "@/transaction-context/impl/core/_module-exports.js";
-
 import type { Expression, ExpressionBuilder, Kysely, RawBuilder, SqlBool } from "kysely";
-
 import type {
     ISemaphoreAdapter,
     ISemaphoreAdapterState,
@@ -32,8 +25,8 @@ import type {
 } from "@/utilities/contracts/_module-exports.js";
 
 /**
- * IMPORT_PATH: `"eridu-tech/semaphore/kysely-semaphore-adapter"`
- * @group Adapters
+ *
+ *
  */
 export type KyselySemaphoreSlotEntry = {
     id: string;
@@ -44,15 +37,12 @@ export type KyselySemaphoreSlotEntry = {
 /**
  * Some sql database drivers (e.g. postgres) return json columns parsed while
  * others (e.g. sqlite) return them as strings.
- *
- * IMPORT_PATH: `"eridu-tech/semaphore/kysely-semaphore-adapter"`
- * @group Adapters
  */
 export type KyselySemaphoreSlots = Array<KyselySemaphoreSlotEntry> | string;
 
 /**
- * IMPORT_PATH: `"eridu-tech/semaphore/kysely-semaphore-adapter"`
- * @group Adapters
+ *
+ *
  */
 export type KyselySemaphoreEntryTable = {
     key: string;
@@ -64,8 +54,8 @@ export type KyselySemaphoreEntryTable = {
 };
 
 /**
- * IMPORT_PATH: `"eridu-tech/semaphore/kysely-semaphore-adapter"`
- * @group Adapters
+ *
+ *
  */
 export type KyselySemaphoreTables = {
     semaphore: KyselySemaphoreEntryTable;
@@ -75,9 +65,6 @@ export type KyselySemaphoreTables = {
  * Configuration for `KyselySemaphoreAdapter`.
  * Requires a Kysely instance typed with the semaphore schema.
  * Call `init()` before using the adapter.
- *
- * IMPORT_PATH: `"eridu-tech/semaphore/kysely-semaphore-adapter"`
- * @group Adapters
  */
 export type KyselySemaphoreAdapterSettings = {
     /**
@@ -94,9 +81,6 @@ export type KyselySemaphoreAdapterSettings = {
  * Note in order to use `KyselySemaphoreAdapter` correctly, ensure you use a single, consistent database across all server instances.
  * Every operation is a single sql statement, so the adapter does not require transactions to stay consistent.
  * The adapter have been tested with `sqlite` and `postgres` databases.
- *
- * IMPORT_PATH: `"eridu-tech/semaphore/kysely-semaphore-adapter"`
- * @group Adapters
  */
 export class KyselySemaphoreAdapter
     implements ISemaphoreAdapter, IAsyncDeinitizable, IAsyncInitizable, IAsyncPrunable

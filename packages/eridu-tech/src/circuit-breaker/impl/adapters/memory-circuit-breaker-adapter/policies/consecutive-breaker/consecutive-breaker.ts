@@ -1,14 +1,9 @@
-/**
- * @module CircuitBreaker
- */
-
 import { CIRCUIT_BREAKER_STATE } from "@/circuit-breaker/contracts/_module-exports.js";
 import {
     CLOSED_TRANSITIONS,
     HALF_OPEN_TRANSITIONS,
     resolveConsecutiveBreakerSettings,
 } from "@/circuit-breaker/impl/adapters/_shared/_module.js";
-
 import type {
     ConsecutiveBreakerMetrics,
     ConsecutiveBreakerSettings,

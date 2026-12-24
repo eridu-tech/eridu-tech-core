@@ -1,10 +1,5 @@
-/**
- * @module EventBus
- */
-
 import { EventEmitter } from "eventemitter3";
 import { Cluster, Redis } from "ioredis";
-
 import { NoOpExecutionContextAdapter } from "@/execution-context/impl/adapters/no-op-execution-context-adapter/_module-exports.js";
 import {
     ExecutionContext,
@@ -17,7 +12,6 @@ import {
 } from "@/serde/impl/adapters/super-json-serde/_module-exports.js";
 import { TransactionContext } from "@/transaction-context/impl/core/_module-exports.js";
 import { containsRedisClusterHashTag } from "@/utilities/impl/core/_module-exports.js";
-
 import type {
     BaseEvent,
     EventListenerFn,
@@ -32,9 +26,6 @@ import type { IAsyncDeinitizable } from "@/utilities/contracts/_module-exports.j
 /**
  * Configuration for `RedisEventBusAdapter`.
  * Requires a Redis client and a serde for serialising event payloads.
- *
- * IMPORT_PATH: `"eridu-tech/event-bus/redis-event-bus-adapter"`
- * @group Adapters
  */
 export type RedisEventBusAdapterSettings = {
     /**
@@ -73,9 +64,6 @@ export type RedisEventBusAdapterSettings = {
 
 /**
  * To utilize the `RedisEventBusAdapter`, you must install the [`"ioredis"`](https://www.npmjs.com/package/ioredis) package and supply a {@link ISerde | `ISerde`}, with a {@link SuperJsonSerde | `SuperJsonSerde`}.
- *
- * IMPORT_PATH: `"eridu-tech/event-bus/redis-event-bus-adapter"`
- * @group Adapters
  */
 export class RedisEventBusAdapter implements IEventBusAdapter, IAsyncDeinitizable {
     readonly #serde: ISerde<string>;

@@ -1,11 +1,5 @@
-/**
- * @module Log
- */
-
 import { LOG_LEVEL } from "@/log/contracts/_module-exports.js";
-
 import type { LogLayer, LogLevelType } from "loglayer";
-
 import type {
     AllLogLevels,
     ILogAdapter,
@@ -32,9 +26,6 @@ const LOG_LAYER_LEVELS: Record<AllLogLevels, LogLevelType> = {
 /**
  * Configuration for `LogLayerLogAdapter`.
  * Requires a LogLayer instance that receives the entries.
- *
- * IMPORT_PATH: `"eridu-tech/log/loglayer-log-adapter"`
- * @group Adapters
  */
 export type LogLayerLogAdapterSettings = {
     /**
@@ -60,9 +51,6 @@ export type LogLayerLogAdapterSettings = {
  * `Date` and attached to the entry metadata when `includeLoggedAt` is enabled
  * (the default); spans are attached as milliseconds. Logged values are passed
  * through untouched, leaving serialization to LogLayer.
- *
- * IMPORT_PATH: `"eridu-tech/log/loglayer-log-adapter"`
- * @group Adapters
  */
 export class LogLayerLogAdapter implements ILogAdapter {
     readonly #logLayer: LogLayer;

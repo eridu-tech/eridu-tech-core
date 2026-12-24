@@ -1,11 +1,6 @@
-/**
- * @module FileStorage
- */
-
 import { InvalidKeyFileError } from "@/file-storage/contracts/_module-exports.js";
 import { defaultKeyValidator } from "@/file-storage/impl/plugins/with-file-storage-key-validator/default-key-validator.js";
 import { callInvocable } from "@/utilities/impl/core/_module-exports.js";
-
 import type {
     IFileUrlAdapter,
     IFileStorageAdapter,
@@ -26,9 +21,6 @@ import type { PluginFn } from "@/middleware/contracts/_module-exports.js";
  * @param keyValidator - The validator used to check each file key. Defaults to {@link defaultKeyValidator}.
  * @returns A middleware plugin that wraps a file-storage adapter.
  * @throws {InvalidKeyFileError} When any key fails validation.
- *
- * IMPORT_PATH: `"eridu-tech/file-storage/plugins"`
- * @group Plugins
  */
 export function withFileStorageKeyValidator(
     keyValidator: FileKeyValidator = defaultKeyValidator,

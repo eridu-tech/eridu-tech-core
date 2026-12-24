@@ -1,8 +1,4 @@
 /**
- * @module Utilities
- */
-
-/**
  * @internal
  */
 export function isIterable<TItem>(value: unknown): value is Iterable<TItem> {

@@ -1,7 +1,3 @@
-/**
- * @module CircuitBreaker
- */
-
 import { BACKOFFS } from "@/backoff-policies/impl/core/_module-exports.js";
 import {
     BREAKER_POLICIES,
@@ -9,9 +5,7 @@ import {
 } from "@/circuit-breaker/contracts/_module-exports.js";
 import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
 import { delay } from "@/utilities/impl/core/_module-exports.js";
-
 import type { TestAPI, SuiteAPI, ExpectStatic, beforeEach } from "vite-plus/test";
-
 import type { ConstantBackoffSettingsEnum } from "@/backoff-policies/impl/core/_module-exports.js";
 import type {
     CircuitBreakerStateTransition,
@@ -22,8 +16,8 @@ import type { ITimeSpan } from "@/time-span/contracts/_module-exports.js";
 import type { Promisable } from "@/utilities/contracts/_module-exports.js";
 
 /**
- * IMPORT_PATH: `"eridu-tech/circuit-breaker/test-utilities"`
- * @group TestUtilities
+ *
+ *
  */
 export type CountBreakerTestSuiteSettings = {
     expect: ExpectStatic;
@@ -43,9 +37,6 @@ export type CountBreakerTestSuiteSettings = {
     delayBuffer?: ITimeSpan;
 };
 
-/**
- * @group TestUtilities
- */
 const circuitBreakerPolicySettings: Required<CountBreakerSettingsEnum> = {
     type: BREAKER_POLICIES.COUNT,
     failureThreshold: 0.2,
@@ -54,9 +45,6 @@ const circuitBreakerPolicySettings: Required<CountBreakerSettingsEnum> = {
     minimumNumberOfCalls: 5,
 };
 
-/**
- * @group TestUtilities
- */
 const backoffPolicySettings: Required<ConstantBackoffSettingsEnum> = {
     type: BACKOFFS.CONSTANT,
     delay: TimeSpan.fromMilliseconds(50),
@@ -64,8 +52,8 @@ const backoffPolicySettings: Required<ConstantBackoffSettingsEnum> = {
 };
 
 /**
- * IMPORT_PATH: `"eridu-tech/circuit-breaker/test-utilities"`
- * @group TestUtilities
+ *
+ *
  */
 export function countBreakerTestSuite(settings: CountBreakerTestSuiteSettings): void {
     const {

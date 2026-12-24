@@ -1,22 +1,14 @@
-/**
- * @module FileStorage
- */
-
 import * as posix from "node:path/posix";
 import * as win32 from "node:path/win32";
 import { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
-
 import { etag } from "etag";
-
 import { Base64UrlCodecAdapter } from "@/codec/impl/adapters/base-64-url-codec-adapter/_module-exports.js";
 import { FsKeyPathMapper } from "@/file-storage/impl/adapters/_shared/_module.js";
 import { UnexpectedError } from "@/utilities/impl/core/_module-exports.js";
-
 import type { StatsLike } from "etag";
 import type SftpClient from "ssh2-sftp-client";
 import type { FileStats } from "ssh2-sftp-client";
-
 import type { ICodec } from "@/codec/contracts/_module-exports.js";
 import type {
     FileAdapterMetadata,
@@ -28,8 +20,8 @@ import type {
 import type { IGenericPoolBase } from "@/generic-pool/contracts/_module-exports.js";
 
 /**
- * IMPORT_PATH: `"eridu-tech/file-storage/sftp-file-storage-adapter"`
- * @group Adapters
+ *
+ *
  */
 export const PATH_TYPE = {
     POSIX: "posix",
@@ -37,17 +29,14 @@ export const PATH_TYPE = {
 } as const;
 
 /**
- * IMPORT_PATH: `"eridu-tech/file-storage/sftp-file-storage-adapter"`
- * @group Adapters
+ *
+ *
  */
 export type PathType = (typeof PATH_TYPE)[keyof typeof PATH_TYPE];
 
 /**
  * Configuration for `SftpFileStorageAdapter`.
  * Provides local filesystem-based file storage.
- *
- * IMPORT_PATH: `"eridu-tech/file-storage/sftp-file-storage-adapter"`
- * @group Adapters
  */
 export type SftpFileStorageAdapterSettings = {
     pool: IGenericPoolBase<SftpClient>;
@@ -135,8 +124,8 @@ class SftpRecursiveFileWalker implements AsyncIterable<string> {
 }
 
 /**
- * IMPORT_PATH: `"eridu-tech/file-storage/Sftp-file-storage-adapter"`
- * @group Adapters
+ *
+ *
  */
 export class SftpFileStorageAdapter implements IFileStorageAdapter {
     readonly #keyPathMapper: FsKeyPathMapper;

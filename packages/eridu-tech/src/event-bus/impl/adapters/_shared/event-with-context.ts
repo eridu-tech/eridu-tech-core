@@ -1,7 +1,3 @@
-/**
- * @module EventBus
- */
-
 import type { BaseEvent } from "@/event-bus/contracts/_module-exports.js";
 import type { ContextEntry } from "@/execution-context/contracts/_module-exports.js";
 

@@ -1,7 +1,6 @@
 import Sqlite from "better-sqlite3";
 import { Kysely, SqliteDialect } from "kysely";
 import { beforeEach, describe, expect, test, vi } from "vite-plus/test";
-
 import { LOCK_STATE, UnableToAcquireLockError } from "@/lock/contracts/_module-exports.js";
 import { KyselyLockAdapter } from "@/lock/impl/adapters/kysely-lock-adapter/_module-exports.js";
 import { MemoryLockAdapter } from "@/lock/impl/adapters/memory-lock-adapter/_module-exports.js";
@@ -13,7 +12,6 @@ import {
 import { withPlugin } from "@/middleware/impl/core/_module-exports.js";
 import { SuperJsonSerde } from "@/serde/impl/adapters/super-json-serde/_module-exports.js";
 import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
-
 import type { ILock } from "@/lock/contracts/_module-exports.js";
 import type { KyselyLockTables } from "@/lock/impl/adapters/kysely-lock-adapter/_module-exports.js";
 import type { PluginFn } from "@/middleware/contracts/_module-exports.js";

@@ -1,14 +1,7 @@
-/**
- * @module Codec
- */
-
 import type { InferInstance } from "@/utilities/contracts/_module-exports.js";
 
 /**
  * The error occurs when a value is unable to be encoded.
- *
- * IMPORT_PATH: `"eridu-tech/codec/contracts"`
- * @group Errors
  */
 export class UnableToEncodeCodecError extends Error {
     static create(error: unknown): UnableToEncodeCodecError {
@@ -28,9 +21,6 @@ export class UnableToEncodeCodecError extends Error {
 
 /**
  * The error occurs when a value is unable to be decoded.
- *
- * IMPORT_PATH: `"eridu-tech/codec/contracts"`
- * @group Errors
  */
 export class UnableToDecodeCodecError extends Error {
     static create(error: unknown): UnableToDecodeCodecError {
@@ -49,8 +39,8 @@ export class UnableToDecodeCodecError extends Error {
 }
 
 /**
- * IMPORT_PATH: `"eridu-tech/codec/contracts"`
- * @group Errors
+ *
+ *
  */
 export const CODEC_ERRORS = {
     UnableToEncode: UnableToEncodeCodecError,
@@ -58,14 +48,14 @@ export const CODEC_ERRORS = {
 } as const;
 
 /**
- * IMPORT_PATH: `"eridu-tech/codec/contracts"`
- * @group Errors
+ *
+ *
  */
 export type AllCodecErrors = InferInstance<(typeof CODEC_ERRORS)[keyof typeof CODEC_ERRORS]>;
 
 /**
- * IMPORT_PATH: `"eridu-tech/codec/contracts"`
- * @group Errors
+ *
+ *
  */
 export function isCodecError(value: unknown): value is AllCodecErrors {
     for (const errorClass of Object.values(CODEC_ERRORS)) {

@@ -1,8 +1,4 @@
 /**
- * @module SharedLock
- */
-
-/**
  * Mirrors the `MemorySharedLockAdapter` methods. Expiration arguments are unix
  * timestamps in milliseconds and `nil` means the lock never expires.
  *

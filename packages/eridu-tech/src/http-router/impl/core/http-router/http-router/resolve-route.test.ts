@@ -1,9 +1,7 @@
 import { TrieRouter } from "hono/router/trie-router";
 import { describe, expect, test } from "vite-plus/test";
-
 import { HttpRes } from "@/http-router/impl/core/http-router/http-res/_module.js";
 import { resolveRoute } from "@/http-router/impl/core/http-router/http-router/resolve-route.js";
-
 import type {
     EndpointEntry,
     MiddlewareEntry,

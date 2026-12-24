@@ -1,7 +1,3 @@
-/**
- * @module RateLimiter
- */
-
 import { LIMITER_POLICIES } from "@/rate-limiter/contracts/rate-limiter-policy.contract.js";
 import {
     resolveFixedWindowLimiterSettings,
@@ -11,7 +7,6 @@ import {
     resolveSlidingWindowLimiterSettings,
     serializeSlidingWindowLimiterSettings,
 } from "@/rate-limiter/impl/adapters/_shared/sliding-window-limiter-helpers.js";
-
 import type { RateLimiterPolicySettingsEnum } from "@/rate-limiter/contracts/rate-limiter-policy.contract.js";
 import type { SerializedFixedWindowLimiterSettings } from "@/rate-limiter/impl/adapters/_shared/fixed-window-limiter-helpers.js";
 import type { SerializedSlidingWindowLimiterSettings } from "@/rate-limiter/impl/adapters/_shared/sliding-window-limiter-helpers.js";

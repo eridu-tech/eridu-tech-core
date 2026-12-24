@@ -1,7 +1,3 @@
-/**
- * @module TransactionContext
- */
-
 import { contextToken } from "@/execution-context/contracts/_module-exports.js";
 import { TransactionContext } from "@/transaction-context/impl/core/transaction-context/_module.js";
 import { MultiTransactionHooks } from "@/transaction-context/impl/core/transaction-context-resolver/multi-transaction-hooks.js";
@@ -9,7 +5,6 @@ import {
     DefaultAdapterNotDefinedError,
     UnregisteredAdapterError,
 } from "@/utilities/impl/core/_module-exports.js";
-
 import type { IExecutionContext } from "@/execution-context/contracts/_module-exports.js";
 import type {
     TransactionHookSettings,
@@ -23,8 +18,8 @@ import type { IInitizable } from "@/utilities/contracts/_module-exports.js";
 import type { AsyncLazy } from "@/utilities/impl/core/_module-exports.js";
 
 /**
- * IMPORT_PATH: `"eridu-tech/transaction-context"`
- * @group Derivables
+ *
+ *
  */
 export type TransactionAdapters<TAdapters extends string = string> = Partial<
     Record<TAdapters, ITransactionAdapter>
@@ -33,9 +28,6 @@ export type TransactionAdapters<TAdapters extends string = string> = Partial<
 /**
  * Configuration for `TransactionContextResolver`.
  * Provide named transaction adapters and their shared execution context.
- *
- * IMPORT_PATH: `"eridu-tech/transaction-context"`
- * @group Derivables
  */
 export type TransactionContextResolverSettings<TAdapters extends string = string> = {
     /**
@@ -55,9 +47,6 @@ export type TransactionContextResolverSettings<TAdapters extends string = string
 /**
  * Resolves named transaction adapters into transaction contexts.
  * Call `init()` before using `use()` or `afterCommit()`.
- *
- * IMPORT_PATH: `"eridu-tech/transaction-context"`
- * @group Derivables
  */
 export class TransactionContextResolver<TAdapters extends string = string>
     implements ITransactionHooks, ITransactionContextResolver<TAdapters>, IInitizable

@@ -1,13 +1,8 @@
-/**
- * @module ExecutionContext
- */
-
 import { AsyncIterableWithContext } from "@/execution-context/impl/core/execution-context/async-iterable-with-context.js";
 import { Context } from "@/execution-context/impl/core/execution-context/context.js";
 import { IterableWithContext } from "@/execution-context/impl/core/execution-context/iterable-with-context.js";
 import { NoOpContext } from "@/execution-context/impl/core/execution-context/no-op-context.js";
 import { callInvocable, isAsyncIterable } from "@/utilities/impl/core/_module-exports.js";
-
 import type {
     ContainsPredicate,
     ContextEntry,
@@ -24,9 +19,6 @@ import type { Invocable, InvocableFn, Lazyable } from "@/utilities/impl/core/_mo
 
 /**
  * Settings for creating an {@link ExecutionContext}.
- *
- * @group Derivables
- * IMPORT_PATH: `"eridu-tech/execution-context"`
  */
 export type ExecutionContextSettings = {
     /**
@@ -44,9 +36,6 @@ export type ExecutionContextSettings = {
  *
  * Provides read/write access to values via {@link ContextToken}s, iteration
  * over entries, and helpers to run or bind functions to the current context.
- *
- * @group Derivables
- * IMPORT_PATH: `"eridu-tech/execution-context"`
  */
 export class ExecutionContext implements IExecutionContext {
     readonly #executionContextStorage: IExecutionContextAdapter<IContext>;

@@ -1,12 +1,7 @@
-/**
- * @module Collection
- */
-
 import {
     resolveAsyncIterableValue,
     resolveInvocable,
 } from "@/utilities/impl/core/_module-exports.js";
-
 import type { AsyncPredicate, IAsyncCollection } from "@/collection/contracts/_module-exports.js";
 import type { AsyncIterableValue } from "@/utilities/contracts/_module-exports.js";
 

@@ -1,13 +1,7 @@
-/**
- * @module Infra
- */
-
 import { QueuePool } from "@/generic-pool/impl/core/_module-exports.js";
 import { SftpFactory } from "@/infra/impl/adapters/sftp-pool/sftp-factory.js";
 import { callInvocable } from "@/utilities/impl/core/_module-exports.js";
-
 import type SftpClient from "ssh2-sftp-client";
-
 import type { IGenericPool, IResourceFactory } from "@/generic-pool/contracts/_module-exports.js";
 import type { SftpFactorySettings } from "@/infra/impl/adapters/sftp-pool/sftp-factory.js";
 import type { Invocable } from "@/utilities/impl/core/_module-exports.js";
@@ -17,9 +11,6 @@ import type { Invocable } from "@/utilities/impl/core/_module-exports.js";
  *
  * Combines the connection settings of `SftpFactorySettings` with an optional
  * `poolFactory` that controls how clients are pooled.
- *
- * IMPORT_PATH: `"eridu-tech/infra/sftp-pool"`
- * @group Implementations
  */
 export type SftpPoolSettings = SftpFactorySettings & {
     /**
@@ -43,9 +34,6 @@ export type SftpPoolSettings = SftpFactorySettings & {
  *
  * @param settings - Connection settings plus an optional `poolFactory`.
  * @returns A pool of connected `SftpClient` instances.
- *
- * IMPORT_PATH: `"eridu-tech/infra/sftp-pool"`
- * @group Implementations
  */
 export function sftpPool(settings: SftpPoolSettings): IGenericPool<SftpClient> {
     const { poolFactory = (resourceFactory) => new QueuePool(resourceFactory), ...rest } = settings;

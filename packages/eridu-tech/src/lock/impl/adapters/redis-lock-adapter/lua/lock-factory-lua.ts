@@ -1,6 +1,3 @@
-/**
- * @module Lock
- */
 import { lockLua } from "@/lock/impl/adapters/redis-lock-adapter/lua/lock-lua.js";
 import { lockStorageLua } from "@/lock/impl/adapters/redis-lock-adapter/lua/lock-storage-lua.js";
 

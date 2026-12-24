@@ -1,17 +1,9 @@
-/**
- * @module Cache
- */
-
 import { withJitter } from "@/utilities/impl/core/_module-exports.js";
-
 import type { ICacheAdapter } from "@/cache/contracts/_module-exports.js";
 import type { PluginFn } from "@/middleware/contracts/_module-exports.js";
 
 /**
  * Settings for the {@link withCacheJitter} plugin.
- *
- * IMPORT_PATH: `"eridu-tech/cache/plugins"`
- * @group Plugins
  */
 export type WithCacheJitterSettings = {
     /**
@@ -41,9 +33,6 @@ export type WithCacheJitterSettings = {
  *
  * @param settings - Configuration for the jitter behaviour.
  * @returns A middleware plugin that wraps an `ICacheAdapter`.
- *
- * IMPORT_PATH: `"eridu-tech/cache/plugins"`
- * @group Plugins
  */
 export function withCacheJitter(settings: WithCacheJitterSettings = {}): PluginFn<ICacheAdapter> {
     const { defaultJitter = 0.2, internalMathRandom = () => Math.random() } = settings;

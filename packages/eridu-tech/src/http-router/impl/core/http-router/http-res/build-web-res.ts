@@ -1,7 +1,3 @@
-/**
- * @module HttpRouter
- */
-
 import { isAsyncIterable } from "@/utilities/impl/core/_module-exports.js";
 
 /**

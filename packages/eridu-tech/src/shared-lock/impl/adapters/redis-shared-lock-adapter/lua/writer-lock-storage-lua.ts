@@ -1,8 +1,4 @@
 /**
- * @module SharedLock
- */
-
-/**
  * Mirrors the writer lock part of the `MemorySharedLockAdapter`: the state is
  * stored together with its expiration as a unix timestamp in milliseconds,
  * expired entries are treated as missing and the key TTL is relative so it

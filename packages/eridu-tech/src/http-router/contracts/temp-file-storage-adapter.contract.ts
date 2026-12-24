@@ -1,16 +1,9 @@
-/**
- * @module HttpRouter
- */
-
 import type { FileAdapterStream } from "@/file-storage/contracts/file-storage-adapter.contract.js";
 // oxlint-disable-next-line @typescript-eslint/no-unused-vars -- Referenced by the JSDoc @link below.
 import type { withTempFileStorage } from "@/http-router/impl/middlewares/with-temp-file-storage/with-temp-file-storage.js";
 
 /**
  * Content written to a temp file storage adapter.
- *
- * IMPORT_PATH: `"eridu-tech/http-router/contracts"`
- * @group Contracts
  */
 export type WritableTempFileAdapterContent = {
     /**
@@ -34,9 +27,6 @@ export type WritableTempFileAdapterContent = {
  * uploaded file parts while a request is being handled.
  *
  * Implement it to use memory, disk, or any external storage.
- *
- * IMPORT_PATH: `"eridu-tech/http-router/contracts"`
- * @group Contracts
  */
 export type ITempFileStorageAdapter = {
     /**

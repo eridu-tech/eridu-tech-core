@@ -1,7 +1,3 @@
-/**
- * @module HttpRouter
- */
-
 import type { IFileSize } from "@/file-size/contracts/file-size.contract.js";
 import type { IHttpFileCollection } from "@/http-router/contracts/http-file-collection.contract.js";
 import type { IHttpFile } from "@/http-router/contracts/http-file.contract.js";
@@ -10,18 +6,12 @@ import type { Invocable, OneOrArray } from "@/utilities/impl/core/_module-export
 /**
  * Raw request input values before parsing and validation.
  * Maps field names to optional unknown-typed values (e.g. from path parameters).
- *
- * IMPORT_PATH: `"eridu-tech/http-router/contracts"`
- * @group Contracts
  */
 export type ReqInputs = Partial<Record<string, unknown>>;
 
 /**
  * A record mapping string keys to optional string values.
  * Used for raw header, cookie, param, and query string inputs before parsing.
- *
- * IMPORT_PATH: `"eridu-tech/http-router/contracts"`
- * @group Contracts
  */
 export type StringInputs = Partial<Record<string, string>>;
 
@@ -29,9 +19,6 @@ export type StringInputs = Partial<Record<string, string>>;
  * A record mapping string keys to optional unknown values.
  * Used as the output type when validating string-based inputs (cookies,
  * params, headers) through a schema that may coerce values.
- *
- * IMPORT_PATH: `"eridu-tech/http-router/contracts"`
- * @group Contracts
  */
 export type CoercibleStringInputs = Partial<Record<string, unknown>>;
 
@@ -42,9 +29,6 @@ export type CoercibleStringInputs = Partial<Record<string, unknown>>;
  * URL query parameters (e.g. `?tag=a&tag=b`) or form fields with repeated names.
  * Each field resolves to a single `string` when the key appears once, or an
  * `Array<string>` when it appears multiple times.
- *
- * IMPORT_PATH: `"eridu-tech/http-router/contracts"`
- * @group Contracts
  */
 export type MultiStringInputs = Partial<Record<string, OneOrArray<string>>>;
 
@@ -52,27 +36,18 @@ export type MultiStringInputs = Partial<Record<string, OneOrArray<string>>>;
  * A record mapping string keys to optional unknown values.
  * Used as the output type when validating multi-value inputs (query params,
  * form fields) through a schema that may coerce values.
- *
- * IMPORT_PATH: `"eridu-tech/http-router/contracts"`
- * @group Contracts
  */
 export type CoercibleMultiStringInputs = Partial<Record<string, unknown>>;
 
 /**
  * Represents raw form fields input before parsing.
  * Each field is a string value.
- *
- * IMPORT_PATH: `"eridu-tech/http-router/contracts"`
- * @group Contracts
  */
 export type FormInputs = Partial<Record<string, string>>;
 
 /**
  * The result of a file validation: an error message when the value is
  * invalid, or `null` when it is valid.
- *
- * IMPORT_PATH: `"eridu-tech/http-router/contracts"`
- * @group Contracts
  */
 export type FileValidationResult = string | null;
 
@@ -82,9 +57,6 @@ export type FileValidationResult = string | null;
  *
  * It receives the string value and returns an error message describing why the
  * value is invalid, or `null` when the value is valid.
- *
- * IMPORT_PATH: `"eridu-tech/http-router/contracts"`
- * @group Contracts
  */
 export type FileStringValidator = Invocable<[value: string], FileValidationResult>;
 
@@ -95,9 +67,6 @@ export type FileStringValidator = Invocable<[value: string], FileValidationResul
  * and do not depend on the actual uploaded file. You can constrain the MIME
  * type, file size, filename pattern, whether the file is required or optional,
  * and how many files may be uploaded.
- *
- * IMPORT_PATH: `"eridu-tech/http-router/contracts"`
- * @group Contracts
  */
 export type StaticFileDef = {
     /**
@@ -160,9 +129,6 @@ export type StaticFileDef = {
  * upload — and returns an error message string when validation fails, or
  * `null` when the files pass. Use this when validation rules must be computed
  * dynamically based on the actual files.
- *
- * IMPORT_PATH: `"eridu-tech/http-router/contracts"`
- * @group Contracts
  */
 export type DynamicFileDef = Invocable<[file: IHttpFileCollection | null], FileValidationResult>;
 
@@ -172,18 +138,12 @@ export type DynamicFileDef = Invocable<[file: IHttpFileCollection | null], FileV
  * Represents any file field definition — either a static set of validation
  * rules or a function that performs custom validation and returns an error
  * message (or `null`) for the uploaded files.
- *
- * IMPORT_PATH: `"eridu-tech/http-router/contracts"`
- * @group Contracts
  */
 export type FileDef = StaticFileDef | DynamicFileDef;
 
 /**
  * A partial record mapping file field names to their expected {@link FileDef}.
  * Used to describe the expected file uploads in a request.
- *
- * IMPORT_PATH: `"eridu-tech/http-router/contracts"`
- * @group Contracts
  */
 export type FileInputs = Partial<Record<string, FileDef>>;
 
@@ -194,8 +154,5 @@ export type FileInputs = Partial<Record<string, FileDef>>;
  * when the field name appears multiple times. File upload fields map to an
  * {@link IHttpFile} instance, or an `Array<IHttpFile>` when the field name
  * appears multiple times.
- *
- * IMPORT_PATH: `"eridu-tech/http-router/contracts"`
- * @group Contracts
  */
 export type RawFormData = Partial<Record<string, OneOrArray<string | IHttpFile>>>;

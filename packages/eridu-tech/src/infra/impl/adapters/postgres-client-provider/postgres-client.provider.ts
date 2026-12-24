@@ -1,18 +1,9 @@
-/**
- * @module Infra
- */
-
 import { Client } from "pg";
-
 import type { ClientConfig } from "pg";
-
 import type { ProviderFactory } from "@/di/contracts/_module-exports.js";
 
 /**
  * The tokens exposed by {@link postgresClientProvider}.
- *
- * IMPORT_PATH: `"eridu-tech/infra/postgres-client-provider"`
- * @group Implementations
  */
 export type PostgresClientExports = {
     postgresClient: Client;
@@ -26,9 +17,6 @@ export type PostgresClientExports = {
  *
  * @param settings - The PostgreSQL client settings.
  * @returns A provider factory exposing the `postgresClient` token.
- *
- * IMPORT_PATH: `"eridu-tech/infra/postgres-client-provider"`
- * @group Implementations
  */
 export function postgresClientProvider(
     settings: ClientConfig,

@@ -1,6 +1,3 @@
-/**
- * @module Cache
- */
 import { cacheLua } from "@/cache/impl/adapters/redis-cache-adapter/lua/cache-lua.js";
 import { cacheStorageLua } from "@/cache/impl/adapters/redis-cache-adapter/lua/cache-storage-lua.js";
 

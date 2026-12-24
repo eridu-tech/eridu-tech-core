@@ -1,28 +1,15 @@
-/**
- * @module Utilities
- */
-
 import { getConstructorName } from "@/utilities/impl/core/functions/get-constructor-name.js";
 import { isClass } from "@/utilities/impl/core/functions/is-class.js";
 import { isNullable } from "@/utilities/impl/core/functions/is-nullable.js";
 
-/**
- * IMPORT_PATH: `"eridu-tech/utilities"`
- */
 export type InvocableFn<TArgs extends Array<unknown> = Array<unknown>, TReturn = unknown> = (
     ...args: TArgs
 ) => TReturn;
 
-/**
- * IMPORT_PATH: `"eridu-tech/utilities"`
- */
 export type IInvocableObject<TArgs extends Array<unknown> = Array<unknown>, TReturn = unknown> = {
     invoke(...args: TArgs): TReturn;
 };
 
-/**
- * IMPORT_PATH: `"eridu-tech/utilities"`
- */
 export type Invocable<TArgs extends Array<unknown> = Array<unknown>, TReturn = unknown> =
     | InvocableFn<TArgs, TReturn>
     | IInvocableObject<TArgs, TReturn>;

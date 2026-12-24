@@ -1,7 +1,3 @@
-/**
- * @module FileStorage
- */
-
 import type { ICodec } from "@/codec/contracts/_module-exports.js";
 
 /**

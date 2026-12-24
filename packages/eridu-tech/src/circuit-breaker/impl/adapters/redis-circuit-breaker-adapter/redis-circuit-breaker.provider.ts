@@ -1,9 +1,4 @@
-/**
- * @module CircuitBreaker
- */
-
 import { RedisCircuitBreakerAdapter } from "@/circuit-breaker/impl/adapters/redis-circuit-breaker-adapter/redis-circuit-breaker.adapter.js";
-
 import type { RedisCircuitBreakerAdapterSettings } from "@/circuit-breaker/impl/adapters/redis-circuit-breaker-adapter/redis-circuit-breaker.adapter.js";
 import type {
     EnhancerSetting,
@@ -15,9 +10,6 @@ import type {
  * Settings for {@link redisCircuitBreakerProvider}.
  *
  * The `database` setting is a DI token resolved from the container.
- *
- * IMPORT_PATH: `"eridu-tech/circuit-breaker/redis-circuit-breaker-adapter"`
- * @group Implementations
  */
 export type RedisCircuitBreakerProviderSettings = EnhancerSetting<RedisCircuitBreakerAdapter> &
     ToTokenDeps<Pick<RedisCircuitBreakerAdapterSettings, "database">> &
@@ -25,9 +17,6 @@ export type RedisCircuitBreakerProviderSettings = EnhancerSetting<RedisCircuitBr
 
 /**
  * The tokens exposed by {@link redisCircuitBreakerProvider}.
- *
- * IMPORT_PATH: `"eridu-tech/circuit-breaker/redis-circuit-breaker-adapter"`
- * @group Implementations
  */
 export type RedisCircuitBreakerExports = {
     redisCircuitBreaker: RedisCircuitBreakerAdapter;
@@ -39,9 +28,6 @@ export type RedisCircuitBreakerExports = {
  *
  * @param settings - The provider settings.
  * @returns A provider factory exposing the `redisCircuitBreaker` token.
- *
- * IMPORT_PATH: `"eridu-tech/circuit-breaker/redis-circuit-breaker-adapter"`
- * @group Implementations
  */
 export function redisCircuitBreakerProvider(
     settings: RedisCircuitBreakerProviderSettings,

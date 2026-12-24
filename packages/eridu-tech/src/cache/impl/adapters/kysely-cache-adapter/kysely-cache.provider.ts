@@ -1,9 +1,4 @@
-/**
- * @module Cache
- */
-
 import { KyselyCacheAdapter } from "@/cache/impl/adapters/kysely-cache-adapter/kysely-cache.adapter.js";
-
 import type { KyselyCacheAdapterSettings } from "@/cache/impl/adapters/kysely-cache-adapter/kysely-cache.adapter.js";
 import type {
     EnhancerSetting,
@@ -18,9 +13,6 @@ import type {
  * container.
  *
  * @typeParam TType - The type of the cached values.
- *
- * IMPORT_PATH: `"eridu-tech/cache/kysely-cache-adapter"`
- * @group Implementations
  */
 export type KyselyCacheProviderSettings<TType = unknown> = EnhancerSetting<
     KyselyCacheAdapter<TType>
@@ -32,9 +24,6 @@ export type KyselyCacheProviderSettings<TType = unknown> = EnhancerSetting<
  * The tokens exposed by {@link kyselyCacheProvider}.
  *
  * @typeParam TType - The type of the cached values.
- *
- * IMPORT_PATH: `"eridu-tech/cache/kysely-cache-adapter"`
- * @group Implementations
  */
 export type KyselyCacheExports<TType = unknown> = {
     kyselyCache: KyselyCacheAdapter<TType>;
@@ -49,9 +38,6 @@ export type KyselyCacheExports<TType = unknown> = {
  * @typeParam TType - The type of the cached values.
  * @param settings - The provider settings.
  * @returns A provider factory exposing the `kyselyCache` token.
- *
- * IMPORT_PATH: `"eridu-tech/cache/kysely-cache-adapter"`
- * @group Implementations
  */
 export function kyselyCacheProvider<TType = unknown>(
     settings: KyselyCacheProviderSettings<TType>,

@@ -1,12 +1,6 @@
-/**
- * @module HttpRouter
- */
-
 import { getRawSearchParams } from "@/http-router/impl/core/http-router/http-req/get-raw-search-params.js";
 import { validateSync } from "@/utilities/impl/core/_module-exports.js";
-
 import type { StandardSchemaV1 } from "@standard-schema/spec";
-
 import type {
     CoercibleMultiStringInputs,
     CoercibleStringInputs,

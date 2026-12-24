@@ -1,9 +1,4 @@
-/**
- * @module SharedLock
- */
-
 import { v4 } from "uuid";
-
 import { withPlugin } from "@/middleware/impl/core/_module-exports.js";
 import { NoOpSerde } from "@/serde/impl/adapters/no-op-serde/_module-exports.js";
 import { handleUnexpectedSharedLockAdapterError } from "@/shared-lock/impl/core/shared-lock-factory/handle-unexpected-shared-lock-adapter-error.js";
@@ -16,7 +11,6 @@ import {
     resolveSerializationId,
     callInvocable,
 } from "@/utilities/impl/core/_module-exports.js";
-
 import type { ISerdeRegister } from "@/serde/contracts/_module-exports.js";
 import type {
     ISharedLock,
@@ -30,9 +24,6 @@ import type { Invocable, OneOrMore } from "@/utilities/impl/core/_module-exports
 
 /**
  * Base configuration shared by all `SharedLockFactory` variants.
- *
- * IMPORT_PATH: `"eridu-tech/shared-lock"`
- * @group Derivables
  */
 export type SharedLockFactorySettingsBase = {
     /**
@@ -92,9 +83,6 @@ export type SharedLockFactorySettingsBase = {
 /**
  * Configuration for `SharedLockFactory`.
  * Extends {@link SharedLockFactorySettingsBase | `SharedLockFactorySettingsBase`} with a required adapter.
- *
- * IMPORT_PATH: `"eridu-tech/shared-lock"`
- * @group Derivables
  */
 export type SharedLockFactorySettings = SharedLockFactorySettingsBase & {
     /**
@@ -112,9 +100,6 @@ export type SharedLockFactorySettings = SharedLockFactorySettingsBase & {
  * Note the {@link ISharedLock | `ISharedLock`} instances created by the `SharedLockFactory` class are serializable and deserializable,
  * allowing them to be seamlessly transferred across different servers, processes, and databases.
  * This can be done directly using {@link ISerdeRegister | `ISerderRegister`} or indirectly through components that rely on {@link ISerdeRegister | `ISerderRegister`} internally.
- *
- * IMPORT_PATH: `"eridu-tech/shared-lock"`
- * @group Derivables
  */
 export class SharedLockFactory implements ISharedLockFactory, IInitizable {
     readonly #adapter: ISharedLockAdapter;

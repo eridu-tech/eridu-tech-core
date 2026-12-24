@@ -1,7 +1,3 @@
-/**
- * @module Log
- */
-
 import type {
     FailureLogExtraInfo,
     ILog,

@@ -1,7 +1,3 @@
-/**
- * @module Middleware
- */
-
 import type { Middleware } from "@/middleware/contracts/use.contract.js";
 import type { InvocableFn, OneOrMore } from "@/utilities/impl/core/_module-exports.js";
 
@@ -11,7 +7,7 @@ import type { InvocableFn, OneOrMore } from "@/utilities/impl/core/_module-expor
  * @typeParam TInstance - Object type to extract method names from
  *
  * IMPORT_PATH: `eridu-tech/middleware/contracts`
- * @group Contracts
+ *
  */
 export type InferMethodNames<TInstance> = {
     [TKey in keyof TInstance]: Exclude<TInstance[TKey], undefined> extends InvocableFn<Array<never>>
@@ -25,7 +21,7 @@ export type InferMethodNames<TInstance> = {
  * @typeParam TValue - Invocable type to extract parameters from
  *
  * IMPORT_PATH: `eridu-tech/middleware/contracts`
- * @group Contracts
+ *
  */
 export type InferParameters<TValue> = TValue extends InvocableFn<infer R> ? R : never;
 
@@ -35,7 +31,7 @@ export type InferParameters<TValue> = TValue extends InvocableFn<infer R> ? R : 
  * @typeParam TValue - Invocable type to extract the return type from
  *
  * IMPORT_PATH: `eridu-tech/middleware/contracts`
- * @group Contracts
+ *
  */
 export type InferReturn<TValue> = TValue extends InvocableFn<Array<never>, infer R> ? R : never;
 
@@ -47,7 +43,7 @@ export type InferReturn<TValue> = TValue extends InvocableFn<Array<never>, infer
  * @see {@link Use | `Use`} — returns a new wrapped function instead of mutating
  *
  * IMPORT_PATH: `eridu-tech/middleware/contracts`
- * @group Contracts
+ *
  */
 export type Enhance = {
     /**

@@ -1,13 +1,8 @@
-/**
- * @module SharedLock
- */
-
 import { SharedLockFactory } from "@/shared-lock/impl/core/shared-lock-factory/_module.js";
 import {
     DefaultAdapterNotDefinedError,
     UnregisteredAdapterError,
 } from "@/utilities/impl/core/_module-exports.js";
-
 import type {
     ISharedLock,
     ISharedLockFactoryResolver,
@@ -21,9 +16,6 @@ import type { IInitizable } from "@/utilities/contracts/_module-exports.js";
 /**
  * Configuration for `SharedLockFactoryResolver`.
  * Provide named adapters and optionally select a default.
- *
- * IMPORT_PATH: `"eridu-tech/shared-lock"`
- * @group Derivables
  */
 export type SharedLockAdapters<TAdapters extends string> = Partial<
     Record<TAdapters, ISharedLockAdapter>
@@ -32,9 +24,6 @@ export type SharedLockAdapters<TAdapters extends string> = Partial<
 /**
  * Configuration for `SharedLockFactoryResolver`.
  * Registers named shared-lock adapters and optionally designates a default.
- *
- * IMPORT_PATH: `"eridu-tech/shared-lock"`
- * @group Derivables
  */
 export type SharedLockFactoryResolverSettings<TAdapters extends string> =
     SharedLockFactorySettingsBase & {
@@ -52,9 +41,6 @@ export type SharedLockFactoryResolverSettings<TAdapters extends string> =
 /**
  * Resolves named shared-lock adapters to factories.
  * Call `init()` before selecting a factory.
- *
- * IMPORT_PATH: `"eridu-tech/shared-lock"`
- * @group Derivables
  */
 export class SharedLockFactoryResolver<TAdapters extends string = string>
     implements ISharedLockFactoryResolver<TAdapters>, IInitizable

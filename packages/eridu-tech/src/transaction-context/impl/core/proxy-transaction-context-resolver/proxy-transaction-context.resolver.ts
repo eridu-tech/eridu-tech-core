@@ -1,9 +1,4 @@
-/**
- * @module TransactionContext
- */
-
 import { ProxyTransactionRunner } from "@/transaction-context/impl/core/proxy-transaction-context-resolver/proxy-transaction-runner.js";
-
 import type {
     TransactionHookSettings,
     ITransactionContextResolver,
@@ -16,9 +11,6 @@ import type { AsyncLazy } from "@/utilities/impl/core/_module-exports.js";
 
 /**
  * Settings used to construct a {@link ProxyTransactionContextResolver}.
- *
- * IMPORT_PATH: `"eridu-tech/transaction-context"`
- * @group Derivables
  */
 export type ProxyTransactionContextResolverSettings<TAdapters extends string = string> =
     ProxyResolverSettings<ITransactionContextResolver<TAdapters>>;
@@ -34,9 +26,6 @@ export type ProxyTransactionContextResolverSettings<TAdapters extends string = s
  * resolver on each call.
  *
  * @template TAdapters - Union type of the registered adapter names.
- *
- * IMPORT_PATH: `"eridu-tech/transaction-context"`
- * @group Derivables
  */
 export class ProxyTransactionContextResolver<
     TAdapters extends string = string,

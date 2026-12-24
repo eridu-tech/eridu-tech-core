@@ -1,16 +1,9 @@
-/**
- * @module DI
- */
-
 import type { DiToken } from "@/di/contracts/container.contract.js";
 import type { InferInstance } from "@/utilities/contracts/_module-exports.js";
 
 /**
  * Error thrown when a required service is not registered, for example by
  * `resolveOrFail()` or when resolving a listener dependency.
- *
- * IMPORT_PATH: `"eridu-tech/di/contracts"`
- * @group Errors
  */
 export class ServiceNotFoundDiError extends Error {
     /**
@@ -47,9 +40,6 @@ export class ServiceNotFoundDiError extends Error {
 /**
  * Error thrown when lifecycle listener registration or `fork()` is called
  * after the container is initialized.
- *
- * IMPORT_PATH: `"eridu-tech/di/contracts"`
- * @group Errors
  */
 export class LateRegistrationDiError extends Error {
     /**
@@ -88,9 +78,6 @@ export class LateRegistrationDiError extends Error {
  * forbidden.
  *
  * Tokens are marked as forbidden with `forbid()`, which is test tooling.
- *
- * IMPORT_PATH: `"eridu-tech/di/contracts"`
- * @group Errors
  */
 export class ForbiddenDepDiError extends Error {
     /**
@@ -126,9 +113,6 @@ export class ForbiddenDepDiError extends Error {
 
 /**
  * Error thrown when a container validation check fails.
- *
- * IMPORT_PATH: `"eridu-tech/di/contracts"`
- * @group Errors
  */
 export class ValidationDiError extends Error {
     /**
@@ -154,9 +138,6 @@ export class ValidationDiError extends Error {
 
 /**
  * All DI error classes.
- *
- * IMPORT_PATH: `"eridu-tech/di/contracts"`
- * @group Errors
  */
 export const DI_ERRORS = {
     ServiceNotFound: ServiceNotFoundDiError,
@@ -167,17 +148,11 @@ export const DI_ERRORS = {
 
 /**
  * Union of all DI errors.
- *
- * IMPORT_PATH: `"eridu-tech/di/contracts"`
- * @group Errors
  */
 export type AllDiErrors = InferInstance<(typeof DI_ERRORS)[keyof typeof DI_ERRORS]>;
 
 /**
  * Returns `true` when `value` is one of the DI errors.
- *
- * IMPORT_PATH: `"eridu-tech/di/contracts"`
- * @group Errors
  */
 export function isDiError(value: unknown): value is AllDiErrors {
     for (const errorClass of Object.values(DI_ERRORS)) {

@@ -1,7 +1,3 @@
-/**
- * @module SharedLock
- */
-
 import {
     FailedAcquireWriterLockError,
     FailedRefreshReaderSemaphoreError,
@@ -20,7 +16,6 @@ import {
     resolveLazyable,
     UnexpectedError,
 } from "@/utilities/impl/core/_module-exports.js";
-
 import type {
     ISharedLock,
     ISharedLockAdapter,

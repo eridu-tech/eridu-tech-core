@@ -1,18 +1,10 @@
-/**
- * @module Log
- */
-
 import type { ReadonlyDeep } from "type-fest";
-
 import type { ILogAdapter, LogData } from "@/log/contracts/_module-exports.js";
 
 /**
  * Stores every entry in memory.
  *
  * Useful in tests to assert on the entries a log produced.
- *
- * IMPORT_PATH: `"eridu-tech/log/memory-log-adapter"`
- * @group Adapters
  */
 export class MemoryLogAdapter implements ILogAdapter {
     readonly #logEntries: Array<LogData> = [];

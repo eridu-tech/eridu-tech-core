@@ -1,11 +1,5 @@
-/**
- * @module Semaphore
- */
-
 import { v4 } from "uuid";
-
 import { callInvocable } from "@/utilities/impl/core/_module-exports.js";
-
 import type { MiddlewareFn } from "@/middleware/contracts/_module-exports.js";
 import type { ISemaphore, ISemaphoreFactory } from "@/semaphore/contracts/_module-exports.js";
 import type { ITimeSpan } from "@/time-span/contracts/_module-exports.js";
@@ -18,9 +12,6 @@ import type { Invocable } from "@/utilities/impl/core/_module-exports.js";
  * factory that exposes `create`.
  *
  * @typeParam TAdapters - Union type of the registered adapter names.
- *
- * IMPORT_PATH: `"eridu-tech/semaphore/middlewares"`
- * @group Middlewares
  */
 export type CreateSemaphoreResolver<TAdapters extends string = string> = {
     /**
@@ -39,9 +30,6 @@ export type CreateSemaphoreResolver<TAdapters extends string = string> = {
  * Settings for the distributed-semaphore middleware.
  *
  * @typeParam TParameters - Tuple type of the wrapped function's parameters.
- *
- * IMPORT_PATH: `"eridu-tech/semaphore/middlewares"`
- * @group Middlewares
  */
 export type WithSemaphoreSettings<TParameters extends Array<unknown> = Array<unknown>> = {
     /**
@@ -88,9 +76,6 @@ export type WithSemaphoreSettings<TParameters extends Array<unknown> = Array<unk
  *
  * @typeParam TParameters - Tuple type of the wrapped function's parameters.
  * @typeParam TReturn - Return type of the wrapped function.
- *
- * IMPORT_PATH: `"eridu-tech/semaphore/middlewares"`
- * @group Middlewares
  */
 export type WithSemaphore = <TParameters extends Array<unknown>, TReturn>(
     settings: WithSemaphoreSettings<TParameters>,
@@ -103,9 +88,6 @@ export type WithSemaphore = <TParameters extends Array<unknown>, TReturn>(
  * adapter.
  *
  * @typeParam TAdapters - Union type of the registered adapter names.
- *
- * IMPORT_PATH: `"eridu-tech/semaphore/middlewares"`
- * @group Middlewares
  */
 export type WithSemaphoreResolver<TAdapters extends string = string> = {
     /**
@@ -133,9 +115,6 @@ export type WithSemaphoreResolver<TAdapters extends string = string> = {
  * factory.
  * @returns A {@link WithSemaphore} that is also a
  *          {@link WithSemaphoreResolver}.
- *
- * IMPORT_PATH: `"eridu-tech/semaphore/middlewares"`
- * @group Middlewares
  */
 export function withSemaphoreFactory<TAdapters extends string = string>(
     semaphoreFactoryResolver: CreateSemaphoreResolver<TAdapters>,

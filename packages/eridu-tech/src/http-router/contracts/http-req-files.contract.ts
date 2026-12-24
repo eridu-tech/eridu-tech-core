@@ -1,12 +1,7 @@
-/**
- * @module HttpRouter
- */
-
 import {
     // oxlint-disable-next-line @typescript-eslint/no-unused-vars
     NotFoundFileHttpError,
 } from "@/http-router/contracts/http.errors.js";
-
 import type { IHttpFileCollection } from "@/http-router/contracts/http-file-collection.contract.js";
 import type {
     // oxlint-disable-next-line @typescript-eslint/no-unused-vars
@@ -20,9 +15,6 @@ import type {
  * Iterating it yields `[field, fileCollection]` pairs.
  *
  * @typeParam TFields - The declared file field names.
- *
- * IMPORT_PATH: `"eridu-tech/http-router/contracts"`
- * @group Contracts
  */
 export type IHttpReqFiles<TFields extends string = string> = Iterable<
     [field: TFields, fileCollection: IHttpFileCollection]

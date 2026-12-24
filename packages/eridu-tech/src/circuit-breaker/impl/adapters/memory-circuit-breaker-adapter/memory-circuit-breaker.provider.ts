@@ -1,9 +1,4 @@
-/**
- * @module CircuitBreaker
- */
-
 import { MemoryCircuitBreakerAdapter } from "@/circuit-breaker/impl/adapters/memory-circuit-breaker-adapter/memory-circuit-breaker.adapter.js";
-
 import type { MemoryCircuitBreakerAdapterSettings } from "@/circuit-breaker/impl/adapters/memory-circuit-breaker-adapter/memory-circuit-breaker.adapter.js";
 import type { EnhancerSetting, ProviderFactory } from "@/di/contracts/_module-exports.js";
 
@@ -11,9 +6,6 @@ import type { EnhancerSetting, ProviderFactory } from "@/di/contracts/_module-ex
  * Settings for {@link memoryCircuitBreakerProvider}.
  *
  * @typeParam TMetrics - The type of the metrics tracked by the adapter.
- *
- * IMPORT_PATH: `"eridu-tech/circuit-breaker/memory-circuit-breaker-adapter"`
- * @group Implementations
  */
 export type MemoryCircuitBreakerProviderSettings<TMetrics = unknown> = EnhancerSetting<
     MemoryCircuitBreakerAdapter<TMetrics>
@@ -24,9 +16,6 @@ export type MemoryCircuitBreakerProviderSettings<TMetrics = unknown> = EnhancerS
  * The tokens exposed by {@link memoryCircuitBreakerProvider}.
  *
  * @typeParam TMetrics - The type of the metrics tracked by the adapter.
- *
- * IMPORT_PATH: `"eridu-tech/circuit-breaker/memory-circuit-breaker-adapter"`
- * @group Implementations
  */
 export type MemoryCircuitBreakerExports<TMetrics = unknown> = {
     memoryCircuitBreaker: MemoryCircuitBreakerAdapter<TMetrics>;
@@ -41,9 +30,6 @@ export type MemoryCircuitBreakerExports<TMetrics = unknown> = {
  * @typeParam TMetrics - The type of the metrics tracked by the adapter.
  * @param settings - The provider settings.
  * @returns A provider factory exposing the `memoryCircuitBreaker` token.
- *
- * IMPORT_PATH: `"eridu-tech/circuit-breaker/memory-circuit-breaker-adapter"`
- * @group Implementations
  */
 export function memoryCircuitBreakerProvider<TMetrics = unknown>(
     settings: MemoryCircuitBreakerProviderSettings<TMetrics> = {},

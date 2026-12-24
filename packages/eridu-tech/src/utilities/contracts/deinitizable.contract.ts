@@ -1,8 +1,4 @@
 /**
- * @module Utilities
- */
-
-/**
  * Asynchronous deinitialization contract for objects requiring async cleanup.
  * Counterpart to {@link IAsyncInitizable | `IAsyncInitizable`}: tear down once at
  * shutdown, in reverse order of acquisition.
@@ -20,9 +16,6 @@
  *
  * @see {@link IDeinitizable | `IDeinitizable`} for the synchronous variant.
  * @see {@link IAsyncInitizable | `IAsyncInitizable`} for setup.
- *
- * IMPORT_PATH: `"eridu-tech/utilities"`
- * @group Contracts
  */
 export type IAsyncDeinitizable = {
     /**
@@ -40,9 +33,6 @@ export type IAsyncDeinitizable = {
  * {@link IAsyncDeinitizable | `IAsyncDeinitizable`}.
  *
  * @see {@link IInitizable | `IInitizable`} for setup.
- *
- * IMPORT_PATH: `"eridu-tech/utilities"`
- * @group Contracts
  */
 export type IDeinitizable = {
     /**

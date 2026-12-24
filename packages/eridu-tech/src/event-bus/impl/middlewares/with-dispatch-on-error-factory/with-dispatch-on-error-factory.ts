@@ -1,10 +1,5 @@
-/**
- * @module EventBus
- */
-
 import { withOnError } from "@/middleware/impl/core/hooks/_module.js";
 import { callInvocable } from "@/utilities/impl/core/_module-exports.js";
-
 import type {
     BaseEvent,
     EventToken,
@@ -17,9 +12,6 @@ import type { Invocable } from "@/utilities/impl/core/_module-exports.js";
  * Minimal resolver contract required by {@link withDispatchOnErrorFactory}.
  *
  * @typeParam TAdapters - Union of registered adapter names.
- *
- * IMPORT_PATH: `"eridu-tech/event-bus/middlewares"`
- * @group Middlewares
  */
 export type DispatchOnErrorResolver<TAdapters extends string = string> = {
     /**
@@ -35,9 +27,6 @@ export type DispatchOnErrorResolver<TAdapters extends string = string> = {
  * Data passed to the {@link WithDispatchOnErrorSettings.payload} invocable.
  *
  * @typeParam TParameters - Tuple type of the wrapped function's parameters.
- *
- * IMPORT_PATH: `"eridu-tech/event-bus/middlewares"`
- * @group Middlewares
  */
 export type WithDispatchOnErrorPayloadSettings<
     TParameters extends Array<unknown> = Array<unknown>,
@@ -58,9 +47,6 @@ export type WithDispatchOnErrorPayloadSettings<
  *
  * @typeParam TEvent - Event payload type.
  * @typeParam TParameters - Tuple type of the wrapped function's parameters.
- *
- * IMPORT_PATH: `"eridu-tech/event-bus/middlewares"`
- * @group Middlewares
  */
 export type WithDispatchOnErrorSettings<
     TEvent extends BaseEvent = BaseEvent,
@@ -81,9 +67,6 @@ export type WithDispatchOnErrorSettings<
 
 /**
  * Middleware factory that dispatches an event when the wrapped function throws.
- *
- * IMPORT_PATH: `"eridu-tech/event-bus/middlewares"`
- * @group Middlewares
  */
 export type WithDispatchOnError = <
     TEvent extends BaseEvent,
@@ -97,9 +80,6 @@ export type WithDispatchOnError = <
  * Resolver-facing API returned by {@link withDispatchOnErrorFactory}.
  *
  * @typeParam TAdapters - Union of registered adapter names.
- *
- * IMPORT_PATH: `"eridu-tech/event-bus/middlewares"`
- * @group Middlewares
  */
 export type WithDispatchOnErrorResolver<TAdapters extends string = string> = {
     /**
@@ -122,9 +102,6 @@ export type WithDispatchOnErrorResolver<TAdapters extends string = string> = {
  * @param eventBusResolver - Resolver used to select the event bus.
  * @returns A {@link WithDispatchOnError} that also exposes `use()` to select
  * an adapter.
- *
- * IMPORT_PATH: `"eridu-tech/event-bus/middlewares"`
- * @group Middlewares
  */
 export function withDispatchOnErrorFactory<TAdapters extends string = string>(
     eventBusResolver: DispatchOnErrorResolver<TAdapters>,

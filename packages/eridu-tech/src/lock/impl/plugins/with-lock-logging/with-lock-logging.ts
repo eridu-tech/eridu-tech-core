@@ -1,7 +1,3 @@
-/**
- * @module Lock
- */
-
 import type { ILockAdapter } from "@/lock/contracts/_module-exports.js";
 import type { ILog } from "@/log/contracts/_module-exports.js";
 import type { PluginFn } from "@/middleware/contracts/_module-exports.js";
@@ -18,9 +14,6 @@ import type { PluginFn } from "@/middleware/contracts/_module-exports.js";
  * @param log - The log that receives the entries. Only `debug` and
  * `error` are used.
  * @returns A middleware plugin that wraps an `ILockAdapter`.
- *
- * IMPORT_PATH: `"eridu-tech/lock/plugins"`
- * @group Plugins
  */
 export function withLockLogging(log: ILog): PluginFn<ILockAdapter> {
     return ({ enhance, instance, className: adapterName }) => {

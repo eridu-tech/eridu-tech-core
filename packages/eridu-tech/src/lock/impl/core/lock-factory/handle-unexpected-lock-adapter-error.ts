@@ -1,7 +1,3 @@
-/**
- * @module Lock
- */
-
 import {
     UnableToAcquireLockError,
     UnableToForceReleaseLockError,
@@ -9,7 +5,6 @@ import {
     UnableToRefreshLockError,
     UnableToReleaseLockError,
 } from "@/lock/contracts/_module-exports.js";
-
 import type { ILockAdapter } from "@/lock/contracts/_module-exports.js";
 import type { PluginFn } from "@/middleware/contracts/_module-exports.js";
 

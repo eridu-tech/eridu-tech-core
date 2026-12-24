@@ -1,5 +1,4 @@
 import { beforeEach, describe, expect, test } from "vite-plus/test";
-
 import { MemoryCircuitBreakerAdapter } from "@/circuit-breaker/impl/adapters/memory-circuit-breaker-adapter/_module-exports.js";
 import { consecutiveBreakerTestSuite } from "@/circuit-breaker/impl/test-utilities/_module-exports.js";
 

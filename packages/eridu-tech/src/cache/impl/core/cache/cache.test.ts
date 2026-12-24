@@ -1,5 +1,4 @@
 import { beforeEach, describe, expect, test, vi } from "vite-plus/test";
-
 import {
     UnableToGetCacheError,
     UnableToPutCacheError,
@@ -13,7 +12,6 @@ import { NoOpLockAdapter } from "@/lock/impl/adapters/no-op-lock-adapter/_module
 import { LockFactory } from "@/lock/impl/core/_module-exports.js";
 import { Lock } from "@/lock/impl/core/lock-factory/lock.js";
 import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
-
 import type { ICacheAdapter } from "@/cache/contracts/_module-exports.js";
 
 describe("class: Cache", { tags: ["Memory", "Core", "Impl", "Cache"] }, () => {

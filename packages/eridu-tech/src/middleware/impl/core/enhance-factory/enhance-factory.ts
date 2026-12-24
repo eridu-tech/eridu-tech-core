@@ -1,10 +1,5 @@
-/**
- * @module Middleware
- */
-
 import { use } from "@/middleware/impl/core/use-factory/_module.js";
 import { keysOf } from "@/utilities/impl/core/_module-exports.js";
-
 import type {
     Enhance,
     InferMethodNames,
@@ -77,6 +72,6 @@ export function enhanceFactory(use_: Use): Enhance {
  * `TypeError` when it is not a function.
  *
  * IMPORT_PATH: `eridu-tech/middleware`
- * @group Implementations
+ *
  */
 export const enhance = enhanceFactory(use);

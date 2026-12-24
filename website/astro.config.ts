@@ -86,7 +86,12 @@ const plugins = [
         },
     ),
     starlightTypeDoc({
-        entryPoints: ["../packages/eridu-tech/src/**/*.ts"],
+        entryPoints: [
+            "../packages/eridu-tech/src/**/_module-exports.ts",
+            "../packages/eridu-tech/src/execution-context/impl/core/execution-context-provider/_module.ts",
+            "../packages/eridu-tech/src/redis-utilities/impl/core/_module.ts",
+            "../packages/eridu-tech/src/serde/impl/core/proxy-serde/_module.ts",
+        ],
         tsconfig: "../packages/eridu-tech/tsconfig.json",
         output: "api",
         sidebar: {
@@ -94,11 +99,8 @@ const plugins = [
         },
         typeDoc: {
             plugin: ["typedoc-plugin-merge-modules"],
-            exclude: [
-                "../packages/eridu-tech/src/**/*.test.ts",
-                "../packages/eridu-tech/src/**/_module.ts",
-                "../packages/eridu-tech/src/**/_module-exports.ts",
-            ],
+            excludePrivate: true,
+            excludeInternal: true,
             disableSources: true,
             entryFileName: "index",
             expandObjects: true,

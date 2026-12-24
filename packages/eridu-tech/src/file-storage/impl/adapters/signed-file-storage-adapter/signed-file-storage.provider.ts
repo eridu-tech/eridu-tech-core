@@ -1,9 +1,4 @@
-/**
- * @module FileStorage
- */
-
 import { SignedFileStorageAdapter } from "@/file-storage/impl/adapters/signed-file-storage-adapter/signed-file-storage.adapter.js";
-
 import type {
     EnhancerSetting,
     ProviderFactory,
@@ -15,9 +10,6 @@ import type { SignedFileStorageAdapterSettings } from "@/file-storage/impl/adapt
  * Settings for {@link signedFileStorageProvider}.
  *
  * The `adapter` setting is a DI token resolved from the container.
- *
- * IMPORT_PATH: `"eridu-tech/file-storage/signed-file-storage-adapter"`
- * @group Implementations
  */
 export type SignedFileStorageProviderSettings = EnhancerSetting<SignedFileStorageAdapter> &
     ToTokenDeps<Pick<SignedFileStorageAdapterSettings, "adapter">> &
@@ -25,9 +17,6 @@ export type SignedFileStorageProviderSettings = EnhancerSetting<SignedFileStorag
 
 /**
  * The tokens exposed by {@link signedFileStorageProvider}.
- *
- * IMPORT_PATH: `"eridu-tech/file-storage/signed-file-storage-adapter"`
- * @group Implementations
  */
 export type SignedFileStorageExports = {
     signedFileStorage: SignedFileStorageAdapter;
@@ -38,9 +27,6 @@ export type SignedFileStorageExports = {
  *
  * @param settings - The provider settings.
  * @returns A provider factory exposing the `signedFileStorage` token.
- *
- * IMPORT_PATH: `"eridu-tech/file-storage/signed-file-storage-adapter"`
- * @group Implementations
  */
 export function signedFileStorageProvider(
     settings: SignedFileStorageProviderSettings,

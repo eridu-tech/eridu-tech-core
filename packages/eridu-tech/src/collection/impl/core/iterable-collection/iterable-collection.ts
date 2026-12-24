@@ -1,7 +1,3 @@
-/**
- * @module Collection
- */
-
 import {
     ItemNotFoundCollectionError,
     MultipleItemsFoundCollectionError,
@@ -53,9 +49,7 @@ import {
     optionNone,
     OPTION,
 } from "@/utilities/impl/core/_module-exports.js";
-
 import type { StandardSchemaV1 } from "@standard-schema/spec";
-
 import type {
     Collapse,
     Comparator,
@@ -78,9 +72,6 @@ import type { Lazyable, Option } from "@/utilities/impl/core/_module-exports.js"
 
 /**
  * All methods that return {@link ICollection | `ICollection`} are executed lazly, meaning the execution will occur iterating the items withthe `forEach` method or `for of` loop.
- *
- * IMPORT_PATH: `"eridu-tech/collection"`
- * @group Implementations
  */
 export class IterableCollection<TInput = unknown> implements ICollection<TInput> {
     static readonly serdeTransformer: ISerdeTransformer<ICollection, SerializedCollection> = {

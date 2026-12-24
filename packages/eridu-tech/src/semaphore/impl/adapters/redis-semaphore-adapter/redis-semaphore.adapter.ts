@@ -1,13 +1,7 @@
-/**
- * @module Semaphore
- */
-
 import { removeRedisKeysByPrefix } from "@/redis-utilities/impl/core/_module.js";
 import { semaphoreFactoryLua } from "@/semaphore/impl/adapters/redis-semaphore-adapter/lua/_module.js";
 import { containsRedisClusterHashTag } from "@/utilities/impl/core/_module-exports.js";
-
 import type { Cluster, Redis, Result } from "ioredis";
-
 import type {
     ISemaphoreAdapter,
     ISemaphoreAdapterState,
@@ -102,9 +96,6 @@ declare module "ioredis" {
 /**
  * Configuration for `RedisSemaphoreAdapter`.
  * Requires a Redis client.
- *
- * IMPORT_PATH: `"eridu-tech/semaphore/redis-semaphore-adapter"`
- * @group Adapters
  */
 export type RedisSemaphoreAdapterSettings = {
     /**
@@ -135,9 +126,6 @@ type SemaphoreKeys = {
  * To utilize the `RedisSemaphoreAdapter`, you must install the `"ioredis"` package.
  *
  * Both a standalone `Redis` client and an ioredis `Cluster` client are supported.
- *
- * IMPORT_PATH: `"eridu-tech/semaphore/redis-semaphore-adapter"`
- * @group Adapters
  */
 export class RedisSemaphoreAdapter implements ISemaphoreAdapter, IInitizable {
     readonly #database: Redis | Cluster;

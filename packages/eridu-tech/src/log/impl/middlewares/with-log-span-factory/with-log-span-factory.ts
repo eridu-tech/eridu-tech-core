@@ -1,6 +1,3 @@
-/**
- * @module Log
- */
 import type { ILog } from "@/log/contracts/_module-exports.js";
 import type { MiddlewareFn } from "@/middleware/contracts/_module-exports.js";
 
@@ -11,9 +8,6 @@ import type { MiddlewareFn } from "@/middleware/contracts/_module-exports.js";
  * exposes `run`.
  *
  * @typeParam TAdapters - Union type of the registered adapter names.
- *
- * IMPORT_PATH: `"eridu-tech/log/middlewares"`
- * @group Middlewares
  */
 export type LogSpanResolver<TAdapters extends string = string> = {
     /**
@@ -35,9 +29,6 @@ export type LogSpanResolver<TAdapters extends string = string> = {
  *
  * @typeParam TParameters - Arguments of the wrapped function.
  * @typeParam TReturn - Resolved return type of the wrapped function.
- *
- * IMPORT_PATH: `"eridu-tech/log/middlewares"`
- * @group Middlewares
  */
 export type WithLogSpan = <TParameters extends Array<unknown>, TReturn>(
     name: string,
@@ -50,9 +41,6 @@ export type WithLogSpan = <TParameters extends Array<unknown>, TReturn>(
  * adapter.
  *
  * @typeParam TAdapters - Union type of the registered adapter names.
- *
- * IMPORT_PATH: `"eridu-tech/log/middlewares"`
- * @group Middlewares
  */
 export type WithLogSpanResolver<TAdapters extends string = string> = {
     /**
@@ -75,9 +63,6 @@ export type WithLogSpanResolver<TAdapters extends string = string> = {
  * @param logResolver - Resolver used to select the log that opens the span.
  * @returns A {@link WithLogSpan} that is also a
  *          {@link WithLogSpanResolver}.
- *
- * IMPORT_PATH: `"eridu-tech/log/middlewares"`
- * @group Middlewares
  */
 export function withLogSpanFactory<TAdapters extends string = string>(
     logResolver: LogSpanResolver<TAdapters>,

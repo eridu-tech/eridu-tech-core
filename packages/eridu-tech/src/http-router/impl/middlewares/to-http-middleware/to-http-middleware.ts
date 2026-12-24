@@ -1,8 +1,4 @@
-/**
- * @module HttpRouter
- */
 import { callInvocable, getInvocableName } from "@/utilities/impl/core/_module-exports.js";
-
 import type {
     HttpHandlerArgs,
     HttpMiddlewareFn,
@@ -15,9 +11,6 @@ import type { Middleware } from "@/middleware/contracts/_module-exports.js";
  * an {@link HttpMiddlewareFn} with {@link toHttpMiddleware}.
  *
  * Receives {@link HttpHandlerArgs} and returns the response.
- *
- * IMPORT_PATH: `"eridu-tech/http-router/middlewares"`
- * @group Implementations
  */
 export type ConvertibleHttpMiddleware = Middleware<[args: HttpHandlerArgs], Promise<IHttpRes>>;
 
@@ -31,9 +24,6 @@ export type ConvertibleHttpMiddleware = Middleware<[args: HttpHandlerArgs], Prom
  *
  * @param middleware - The middleware to convert.
  * @returns The equivalent {@link HttpMiddlewareFn}.
- *
- * IMPORT_PATH: `"eridu-tech/http-router/middlewares"`
- * @group Implementations
  */
 export function toHttpMiddleware(middleware: ConvertibleHttpMiddleware): HttpMiddlewareFn {
     return ({ req, next }) => {

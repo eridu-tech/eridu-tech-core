@@ -1,7 +1,3 @@
-/**
- * @module Resilience
- */
-
 import { exponentialBackoff } from "@/backoff-policies/impl/core/_module-exports.js";
 import { RetryResilienceError } from "@/resilience/impl/core/resilience.errors.js";
 import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
@@ -14,7 +10,6 @@ import {
     optionSome,
     optionNone,
 } from "@/utilities/impl/core/_module-exports.js";
-
 import type { BackoffPolicy } from "@/backoff-policies/contracts/_module-exports.js";
 import type { MiddlewareFn, NextFn } from "@/middleware/contracts/_module-exports.js";
 import type { ITimeSpan } from "@/time-span/contracts/_module-exports.js";
@@ -26,8 +21,8 @@ import type {
 } from "@/utilities/impl/core/_module-exports.js";
 
 /**
- * IMPORT_PATH: `"eridu-tech/resilience"`
- * @group Middlewares
+ *
+ *
  */
 export type OnRetryAttemptData<TParameters extends Array<unknown> = Array<unknown>> = {
     attempt: number;
@@ -35,16 +30,16 @@ export type OnRetryAttemptData<TParameters extends Array<unknown> = Array<unknow
 };
 
 /**
- * IMPORT_PATH: `"eridu-tech/resilience"`
- * @group Middlewares
+ *
+ *
  */
 export type OnExecutionAttempt<TParameters extends Array<unknown> = Array<unknown>> = Invocable<
     [data: OnRetryAttemptData<TParameters>]
 >;
 
 /**
- * IMPORT_PATH: `"eridu-tech/resilience"`
- * @group Middlewares
+ *
+ *
  */
 export type OnRetryDelayData<TParameters extends Array<unknown> = Array<unknown>> = {
     error: unknown;
@@ -54,8 +49,8 @@ export type OnRetryDelayData<TParameters extends Array<unknown> = Array<unknown>
 };
 
 /**
- * IMPORT_PATH: `"eridu-tech/resilience"`
- * @group Middlewares
+ *
+ *
  */
 export type OnRetryDelay<TParameters extends Array<unknown> = Array<unknown>> = Invocable<
     [data: OnRetryDelayData<TParameters>]
@@ -64,9 +59,6 @@ export type OnRetryDelay<TParameters extends Array<unknown> = Array<unknown>> = 
 /**
  * Lifecycle callbacks for the `retry` middleware.
  * Invoked at key points during retry attempts: before execution and before the delay.
- *
- * IMPORT_PATH: `"eridu-tech/resilience"`
- * @group Middlewares
  */
 export type RetryCallbacks<TParameters extends Array<unknown> = Array<unknown>> = {
     /**
@@ -84,9 +76,6 @@ export type RetryCallbacks<TParameters extends Array<unknown> = Array<unknown>> 
  * Configuration for the `retry` resilience middleware.
  * Retries the wrapped function up to a maximum number of attempts.
  * Supports configurable backoff policies and lifecycle callbacks.
- *
- * IMPORT_PATH: `"eridu-tech/resilience"`
- * @group Middlewares
  */
 export type RetrySettings<TParameters extends Array<unknown> = Array<unknown>> =
     RetryCallbacks<TParameters> &
@@ -314,7 +303,7 @@ function throwErrors(settings: ThrowErrorsSettings): never {
 
 /**
  * IMPORT_PATH: `eridu-tech/resilience`
- * @group Middlewares
+ *
  * @throws {RetryResilienceError}
  */
 export function retry<TParameters extends Array<unknown>, TReturn>(

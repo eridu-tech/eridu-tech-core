@@ -1,13 +1,8 @@
-/**
- * @module Cache
- */
-
 import { Cache } from "@/cache/impl/core/cache/_module.js";
 import {
     DefaultAdapterNotDefinedError,
     UnregisteredAdapterError,
 } from "@/utilities/impl/core/_module-exports.js";
-
 import type {
     CacheTokenAware,
     GetOrPutSettings,
@@ -25,9 +20,6 @@ import type { AsyncLazyable, OneOrMore } from "@/utilities/impl/core/_module-exp
  *
  * @typeParam TAdapters - The adapter aliases.
  * @typeParam TType - The type of the cached values.
- *
- * IMPORT_PATH: `"eridu-tech/cache"`
- * @group Derivables
  */
 export type CacheAdapters<TAdapters extends string = string, TType = unknown> = Partial<
     Record<TAdapters, ICacheAdapter<TType>>
@@ -36,9 +28,6 @@ export type CacheAdapters<TAdapters extends string = string, TType = unknown> = 
 /**
  * Settings for `CacheResolver`.
  * Registers named cache adapters and optionally designates a default.
- *
- * IMPORT_PATH: `"eridu-tech/cache"`
- * @group Derivables
  */
 export type CacheResolverSettings<
     TAdapters extends string = string,
@@ -62,9 +51,6 @@ export type CacheResolverSettings<
  * `init()` and delegates cache operations to the default adapter.
  *
  * Call `init()` before `use()` or any cache method.
- *
- * IMPORT_PATH: `"eridu-tech/cache"`
- * @group Derivables
  */
 export class CacheResolver<TAdapters extends string = string, TType = unknown>
     implements ICacheResolver<TAdapters>, IInitizable

@@ -1,16 +1,9 @@
-/**
- * @module FileStorage
- */
-
 import { PassThrough, Readable, Writable } from "node:stream";
 import { pipeline } from "node:stream/promises";
-
 import { etag } from "etag";
-
 import { Base64UrlCodecAdapter } from "@/codec/impl/adapters/base-64-url-codec-adapter/_module-exports.js";
 import { FsKeyPathMapper } from "@/file-storage/impl/adapters/_shared/_module.js";
 import { UnexpectedError } from "@/utilities/impl/core/_module-exports.js";
-
 import type { StatsLike } from "etag";
 import type {
     BufferLike,
@@ -20,7 +13,6 @@ import type {
     WebDAVClient,
     WritableLike,
 } from "webdav";
-
 import type { ICodec } from "@/codec/contracts/_module-exports.js";
 import type {
     FileAdapterMetadata,
@@ -33,9 +25,6 @@ import type {
 /**
  * Configuration for `WebdavFileStorageAdapter`.
  * Provides local filesystem-based file storage.
- *
- * IMPORT_PATH: `"eridu-tech/file-storage/webdav-file-storage-adapter"`
- * @group Adapters
  */
 export type WebdavFileStorageAdapterSettings = {
     client: WebDAVClient;
@@ -63,8 +52,8 @@ export type WebdavFileStorageAdapterSettings = {
 };
 
 /**
- * IMPORT_PATH: `"eridu-tech/file-storage/webdav-file-storage-adapter"`
- * @group Adapters
+ *
+ *
  */
 export class WebdavFileStorageAdapter implements IFileStorageAdapter {
     readonly #client: WebDAVClient;

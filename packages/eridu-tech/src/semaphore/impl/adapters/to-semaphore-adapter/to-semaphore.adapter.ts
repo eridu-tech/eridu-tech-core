@@ -1,7 +1,3 @@
-/**
- * @module Semaphore
- */
-
 import type {
     ISemaphoreAdapter,
     ISemaphoreAdapterState,
@@ -20,9 +16,6 @@ import type {
  * `lockId` and `limit` is forwarded to the shared lock. `forceReleaseAll`
  * releases the entire shared lock, and `getState` reports the reader semaphore,
  * so a shared lock held by a writer is reported as `null`.
- *
- * IMPORT_PATH: `"eridu-tech/semaphore/to-semaphore-adapter"`
- * @group Adapters
  */
 export class ToSemaphoreAdapter implements ISemaphoreAdapter {
     readonly #adapter: ISharedLockAdapter;

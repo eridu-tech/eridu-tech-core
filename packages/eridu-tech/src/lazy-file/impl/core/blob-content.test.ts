@@ -1,9 +1,4 @@
-/**
- * @module LazyFile
- */
-
 import { describe, expect, test, vi } from "vite-plus/test";
-
 import { BlobContent } from "@/lazy-file/impl/core/blob-content.js";
 import { LazyBlob } from "@/lazy-file/impl/core/lazy-blob.js";
 import {
@@ -11,7 +6,6 @@ import {
     encode,
     resolveStream,
 } from "@/test-utilities/impl/core/functions/_module.js";
-
 import type { LazyFileContent } from "@/lazy-file/impl/core/types.js";
 
 describe("class: BlobContent", { tags: ["Memory", "Impl", "LazyFile"] }, () => {

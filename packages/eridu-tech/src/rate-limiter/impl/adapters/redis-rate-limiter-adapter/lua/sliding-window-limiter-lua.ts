@@ -1,8 +1,4 @@
 /**
- * @module RateLimiter
- */
-
-/**
  * @internal
  */
 export const slidingWindowLimiterLua = `

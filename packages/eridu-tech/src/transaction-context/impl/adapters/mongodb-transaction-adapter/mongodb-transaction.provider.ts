@@ -1,9 +1,4 @@
-/**
- * @module TransactionContext
- */
-
 import { MongodbTransactionAdapter } from "@/transaction-context/impl/adapters/mongodb-transaction-adapter/_module-exports.js";
-
 import type {
     EnhancerSetting,
     ProviderFactory,
@@ -16,9 +11,6 @@ import type { MongodbTransactionAdapterSettings } from "@/transaction-context/im
  *
  * The `client` and `database` settings are DI tokens resolved from the
  * container.
- *
- * IMPORT_PATH: `"eridu-tech/transaction-context/mongodb-transaction-adapter"`
- * @group Implementations
  */
 export type MongodbTransactionProviderSettings = EnhancerSetting<MongodbTransactionAdapter> &
     ToTokenDeps<Pick<MongodbTransactionAdapterSettings, "client" | "database">> &
@@ -26,9 +18,6 @@ export type MongodbTransactionProviderSettings = EnhancerSetting<MongodbTransact
 
 /**
  * The tokens exposed by {@link mongodbTransactionProvider}.
- *
- * IMPORT_PATH: `"eridu-tech/transaction-context/mongodb-transaction-adapter"`
- * @group Implementations
  */
 export type MongodbTransactionExports = {
     mongodbTransaction: MongodbTransactionAdapter;
@@ -39,9 +28,6 @@ export type MongodbTransactionExports = {
  *
  * @param settings - The provider settings.
  * @returns A provider factory exposing the `mongodbTransaction` token.
- *
- * IMPORT_PATH: `"eridu-tech/transaction-context/mongodb-transaction-adapter"`
- * @group Implementations
  */
 export function mongodbTransactionProvider(
     settings: MongodbTransactionProviderSettings,

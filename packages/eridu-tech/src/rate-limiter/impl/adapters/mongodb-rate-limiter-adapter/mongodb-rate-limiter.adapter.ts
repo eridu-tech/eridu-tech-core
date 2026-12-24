@@ -1,7 +1,3 @@
-/**
- * @module RateLimiter
- */
-
 import {
     BACKOFFS,
     serializeBackoffSettingsEnum,
@@ -14,9 +10,7 @@ import {
 import { MongodbFixedWindowLimiter } from "@/rate-limiter/impl/adapters/mongodb-rate-limiter-adapter/mongodb-fixed-window-limiter.js";
 import { MongodbSlidingWindowLimiter } from "@/rate-limiter/impl/adapters/mongodb-rate-limiter-adapter/mongodb-sliding-window-limiter.js";
 import { resolveTransactionAware } from "@/transaction-context/impl/core/_module-exports.js";
-
 import type { ClientSession, Collection, CollectionOptions, Db } from "mongodb";
-
 import type {
     BackoffSettingsEnum,
     SerializedBackoffSettingsEnum,
@@ -39,9 +33,6 @@ import type {
 /**
  * Configuration for `MongdobRateLimiter`.
  * Requires a MongoDB `Db` instance or a `TransactionContext`.
- *
- * IMPORT_PATH: `"eridu-tech/rate-limiter/mongodb-rate-limiter-adapter"`
- * @group Adapters
  */
 export type MongodbRateLimiterSettings = {
     /**
@@ -85,9 +76,6 @@ export type MongodbRateLimiterSettings = {
  * To utilize the `MongdobRateLimiter`, you must install the [`"mongodb"`](https://www.npmjs.com/package/mongodb) package.
  *
  * Call `init` once before using the adapter, and `deInit` to remove the collection and its indexes.
- *
- * IMPORT_PATH: `"eridu-tech/rate-limiter/mongodb-rate-limiter-adapter"`
- * @group Adapters
  */
 export class MongdobRateLimiter
     implements IRateLimiterAdapter, IAsyncInitizable, IAsyncDeinitizable

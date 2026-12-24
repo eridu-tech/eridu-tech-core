@@ -1,11 +1,6 @@
-/**
- * @module BackoffPolicy
- */
-
 import { TO_MILLISECONDS } from "@/time-span/contracts/_module-exports.js";
 import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
 import { callInvocable, isInvocable, withJitter } from "@/utilities/impl/core/_module-exports.js";
-
 import type {
     BackoffPolicy,
     DynamicBackoffPolicy,
@@ -17,9 +12,6 @@ import type { ITimeSpan } from "@/time-span/contracts/_module-exports.js";
  * Each retry waits for the same fixed `delay`, optionally randomised by a jitter
  * factor to spread out thundering-herd retries across multiple clients.
  *
- * IMPORT_PATH: `"eridu-tech/backoff-policies"`
- * @group Implementations
- * @group Implementations
  */
 export type ConstantBackoffSettings = {
     /**
@@ -75,9 +67,6 @@ export function resolveConstantBackoffSettings(
 
 /**
  * Constant backoff policy with jitter
- *
- * IMPORT_PATH: `"eridu-tech/backoff-policies"`
- * @group Implementations
  */
 export function constantBackoff(
     settings: DynamicBackoffPolicy<ConstantBackoffSettings> = {},

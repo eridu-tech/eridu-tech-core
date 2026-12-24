@@ -1,5 +1,4 @@
 import { describe, expect, test } from "vite-plus/test";
-
 import { CIRCUIT_BREAKER_STATE } from "@/circuit-breaker/contracts/_module-exports.js";
 import {
     CLOSED_TRANSITIONS,
@@ -7,7 +6,6 @@ import {
 } from "@/circuit-breaker/impl/adapters/_shared/_module.js";
 import { SamplingBreaker } from "@/circuit-breaker/impl/adapters/memory-circuit-breaker-adapter/policies/sampling-breaker/sampling-breaker.js";
 import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
-
 import type { SamplingBreakerMetrics } from "@/circuit-breaker/contracts/_module-exports.js";
 
 describe("class: SamplingBreaker", { tags: ["Memory", "Impl", "CircuitBreaker"] }, () => {

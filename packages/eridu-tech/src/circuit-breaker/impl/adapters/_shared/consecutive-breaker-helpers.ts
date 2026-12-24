@@ -1,7 +1,3 @@
-/**
- * @module CircuitBreaker
- */
-
 import type { ConsecutiveBreakerSettings } from "@/circuit-breaker/contracts/_module-exports.js";
 
 /**

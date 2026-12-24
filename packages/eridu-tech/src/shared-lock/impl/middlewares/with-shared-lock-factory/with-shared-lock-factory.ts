@@ -1,11 +1,5 @@
-/**
- * @module SharedLock
- */
-
 import { v4 } from "uuid";
-
 import { callInvocable } from "@/utilities/impl/core/_module-exports.js";
-
 import type { MiddlewareFn } from "@/middleware/contracts/_module-exports.js";
 import type { ISharedLock, ISharedLockFactory } from "@/shared-lock/contracts/_module-exports.js";
 import type { ITimeSpan } from "@/time-span/contracts/_module-exports.js";
@@ -16,7 +10,7 @@ import type { Invocable } from "@/utilities/impl/core/_module-exports.js";
  * in **reader** mode (concurrent readers allowed) or **writer** mode
  * (exclusive access).
  *
- * @group Middlewares
+ *
  */
 export const SHARED_LOCK_WHEN = {
     READER: "READER",
@@ -27,7 +21,7 @@ export const SHARED_LOCK_WHEN = {
  * Union type of the possible values for the `when` setting.
  *
  * @see {@link SHARED_LOCK_WHEN}
- * @group Middlewares
+ *
  */
 export type SharedLockWhenSetting = (typeof SHARED_LOCK_WHEN)[keyof typeof SHARED_LOCK_WHEN];
 
@@ -38,9 +32,6 @@ export type SharedLockWhenSetting = (typeof SHARED_LOCK_WHEN)[keyof typeof SHARE
  * a factory that exposes `create`.
  *
  * @typeParam TAdapters - Union type of the registered adapter names.
- *
- * IMPORT_PATH: `"eridu-tech/shared-lock/middlewares"`
- * @group Middlewares
  */
 export type CreateSharedLockResolver<TAdapters extends string = string> = {
     /**
@@ -61,9 +52,6 @@ export type CreateSharedLockResolver<TAdapters extends string = string> = {
  * Settings for the distributed shared-lock middleware.
  *
  * @typeParam TParameters - Tuple type of the wrapped function's parameters.
- *
- * IMPORT_PATH: `"eridu-tech/shared-lock/middlewares"`
- * @group Middlewares
  */
 export type WithSharedLockFactorySettings<TParameters extends Array<unknown> = Array<unknown>> = {
     /**
@@ -121,9 +109,6 @@ export type WithSharedLockFactorySettings<TParameters extends Array<unknown> = A
  *
  * @typeParam TParameters - Tuple type of the wrapped function's parameters.
  * @typeParam TReturn - Return type of the wrapped function.
- *
- * IMPORT_PATH: `"eridu-tech/shared-lock/middlewares"`
- * @group Middlewares
  */
 export type WithSharedLock = <TParameters extends Array<unknown>, TReturn>(
     settings: WithSharedLockFactorySettings<TParameters>,
@@ -136,9 +121,6 @@ export type WithSharedLock = <TParameters extends Array<unknown>, TReturn>(
  * adapter.
  *
  * @typeParam TAdapters - Union type of the registered adapter names.
- *
- * IMPORT_PATH: `"eridu-tech/shared-lock/middlewares"`
- * @group Middlewares
  */
 export type WithSharedLockResolver<TAdapters extends string = string> = {
     /**
@@ -166,9 +148,6 @@ export type WithSharedLockResolver<TAdapters extends string = string> = {
  * shared-lock factory.
  * @returns A {@link WithSharedLock} that is also a
  *          {@link WithSharedLockResolver}.
- *
- * IMPORT_PATH: `"eridu-tech/shared-lock/middlewares"`
- * @group Middlewares
  */
 export function withSharedLockFactory<TAdapters extends string = string>(
     sharedLockFactoryResolver: CreateSharedLockResolver<TAdapters>,

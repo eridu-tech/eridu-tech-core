@@ -1,9 +1,4 @@
-/**
- * @module RateLimiter
- */
-
 import { PostgresAdapter } from "kysely";
-
 import {
     BACKOFFS,
     serializeBackoffSettingsEnum,
@@ -16,9 +11,7 @@ import {
 import { KyselyFixedWindowLimiter } from "@/rate-limiter/impl/adapters/kysely-rate-limiter-adapter/kysely-fixed-window-limiter.js";
 import { KyselySlidingWindowLimiter } from "@/rate-limiter/impl/adapters/kysely-rate-limiter-adapter/kysely-sliding-window-limiter.js";
 import { resolveTransactionAware } from "@/transaction-context/impl/core/_module-exports.js";
-
 import type { Kysely } from "kysely";
-
 import type {
     BackoffSettingsEnum,
     SerializedBackoffSettingsEnum,
@@ -42,9 +35,6 @@ import type {
 /**
  * Configuration for `KyselyRateLimiterAdapter`.
  * Requires a Kysely `Kysely` instance or a `TransactionContext`.
- *
- * IMPORT_PATH: `"eridu-tech/rate-limiter/kysely-rate-limiter-adapter"`
- * @group Adapters
  */
 export type KyselyRateLimiterAdapterSettings = {
     /**
@@ -78,9 +68,6 @@ export type KyselyRateLimiterAdapterSettings = {
  *
  * Call `init` once before using the adapter, and `deInit` to remove the table and its index.
  * The adapter have been tested with `sqlite` and `postgres` databases.
- *
- * IMPORT_PATH: `"eridu-tech/rate-limiter/kysely-rate-limiter-adapter"`
- * @group Adapters
  */
 export class KyselyRateLimiterAdapter
     implements IRateLimiterAdapter, IAsyncInitizable, IAsyncDeinitizable, IAsyncPrunable

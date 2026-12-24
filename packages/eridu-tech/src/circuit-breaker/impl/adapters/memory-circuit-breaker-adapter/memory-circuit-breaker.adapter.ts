@@ -1,7 +1,3 @@
-/**
- * @module CircuitBreaker
- */
-
 import {
     BACKOFFS,
     constantBackoff,
@@ -17,7 +13,6 @@ import { InternalCircuitBreakerPolicy } from "@/circuit-breaker/impl/adapters/me
 import { ConsecutiveBreaker } from "@/circuit-breaker/impl/adapters/memory-circuit-breaker-adapter/policies/consecutive-breaker/_module.js";
 import { CountBreaker } from "@/circuit-breaker/impl/adapters/memory-circuit-breaker-adapter/policies/count-breaker/_module.js";
 import { SamplingBreaker } from "@/circuit-breaker/impl/adapters/memory-circuit-breaker-adapter/policies/sampling-breaker/_module.js";
-
 import type { BackoffPolicy } from "@/backoff-policies/contracts/_module-exports.js";
 import type { BackoffSettingsEnum } from "@/backoff-policies/impl/core/_module-exports.js";
 import type {
@@ -35,9 +30,6 @@ import type { IDeinitizable } from "@/utilities/contracts/_module-exports.js";
 /**
  * Configuration for `MemoryCircuitBreakerAdapter`.
  * The adapter owns its in-memory storage, so the settings only choose the policies it applies.
- *
- * IMPORT_PATH: `"eridu-tech/circuit-breaker/memory-circuit-breaker-adapter"`
- * @group Adapters
  */
 export type MemoryCircuitBreakerAdapterSettings = {
     /**
@@ -67,9 +59,6 @@ type MemoryCircuitBreakerMetrics =
 /**
  * In-memory `ICircuitBreakerAdapter` that stores every key's state in the current process.
  * State is not shared between processes and is lost when the process restarts.
- *
- * IMPORT_PATH: `"eridu-tech/circuit-breaker/memory-circuit-breaker-adapter"`
- * @group Adapters
  */
 export class MemoryCircuitBreakerAdapter<TMetrics = unknown>
     implements ICircuitBreakerAdapter, IDeinitizable

@@ -1,9 +1,4 @@
-/**
- * @module CircuitBreaker
- */
-
 import { SimpleCircuitBreakerStorage } from "@/circuit-breaker/impl/adapters/memory-circuit-breaker-adapter/simple-circuit-breaker-storage.js";
-
 import type {
     CircuitBreakerStateTransition,
     AllCircuitBreakerState,

@@ -1,11 +1,5 @@
-/**
- * @module Cache
- */
-
 import { resolveTransactionAware } from "@/transaction-context/impl/core/_module-exports.js";
-
 import type { Kysely } from "kysely";
-
 import type { ICacheAdapter } from "@/cache/contracts/_module-exports.js";
 import type { ISerde } from "@/serde/contracts/_module-exports.js";
 import type {
@@ -20,9 +14,6 @@ import type {
 
 /**
  * Row shape of the Kysely cache table.
- *
- * IMPORT_PATH: `"eridu-tech/cache/kysely-cache-adapter"`
- * @group Adapters
  */
 export type KyselyCacheEntryTable = {
     /**
@@ -44,9 +35,6 @@ export type KyselyCacheEntryTable = {
 
 /**
  * Tables used by `KyselyCacheAdapter`.
- *
- * IMPORT_PATH: `"eridu-tech/cache/kysely-cache-adapter"`
- * @group Adapters
  */
 export type KyselyCacheTables = {
     /**
@@ -58,9 +46,6 @@ export type KyselyCacheTables = {
 /**
  * Configuration for `KyselyCacheAdapter`.
  * Requires a Kysely database instance and a serde for serializing cache values to strings.
- *
- * IMPORT_PATH: `"eridu-tech/cache/kysely-cache-adapter"`
- * @group Adapters
  */
 export type KyselyCacheAdapterSettings = {
     /**
@@ -83,9 +68,6 @@ export type KyselyCacheAdapterSettings = {
  * and configure a `Kysely` instance. The adapter has been tested with `sqlite` and
  * `postgres` databases. Call `init()` before using the adapter to create the
  * table and expiration index.
- *
- * IMPORT_PATH: `"eridu-tech/cache/kysely-cache-adapter"`
- * @group Adapters
  */
 export class KyselyCacheAdapter<TType = unknown>
     implements ICacheAdapter<TType>, IAsyncInitizable, IAsyncDeinitizable, IAsyncPrunable
