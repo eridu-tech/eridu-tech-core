@@ -1,6 +1,45 @@
 ﻿import { defineConfig } from "vite-plus";
 
 export default defineConfig({
+    create: {
+        templates: [
+            {
+                name: "eridu-module",
+                description: "Scaffold a new eridu-tech module with contracts and impl/core",
+                template: "./generators/eridu-module",
+            },
+            {
+                name: "eridu-contracts",
+                description: "Scaffold contracts files in an eridu-tech module",
+                template: "./generators/eridu-contracts",
+            },
+            {
+                name: "eridu-core",
+                description: "Scaffold an impl/core component in an eridu-tech module",
+                template: "./generators/eridu-core",
+            },
+            {
+                name: "eridu-adapter",
+                description: "Scaffold an impl/adapters/<name>-adapter in an eridu-tech module",
+                template: "./generators/eridu-adapter",
+            },
+            {
+                name: "eridu-middleware",
+                description: "Scaffold an impl/middlewares component in an eridu-tech module",
+                template: "./generators/eridu-middleware",
+            },
+            {
+                name: "eridu-plugin",
+                description: "Scaffold an impl/plugins component in an eridu-tech module",
+                template: "./generators/eridu-plugin",
+            },
+            {
+                name: "eridu-test-utility",
+                description: "Scaffold an impl/test-utilities test suite in an eridu-tech module",
+                template: "./generators/eridu-test-utility",
+            },
+        ],
+    },
     staged: {
         "*": "sh .vite-hooks/auto-fix-staged.sh",
     },
