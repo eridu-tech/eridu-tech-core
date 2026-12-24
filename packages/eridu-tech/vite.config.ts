@@ -71,7 +71,7 @@ export default defineConfig({
                 description: "All adapter tests",
             },
             {
-                name: "Derivables",
+                name: "Core",
                 description: "All derivable tests",
             },
             {
@@ -83,7 +83,7 @@ export default defineConfig({
                 description: "All plugin tests",
             },
             {
-                name: "Implementations",
+                name: "Impl",
                 description: "All implementation tests",
             },
             {

@@ -3,7 +3,7 @@
  */
 
 import { UnableToAcquireError } from "@/generic-pool/contracts/_module-exports.js";
-import { callInvocable,OnStreamLifeCycle } from "@/utilities/impl/core/_module-exports.js";
+import { callInvocable, OnStreamLifeCycle } from "@/utilities/impl/core/_module-exports.js";
 
 import type { IGenericPool, IResourceFactory } from "@/generic-pool/contracts/_module-exports.js";
 import type { Promisable } from "@/utilities/contracts/_module-exports.js";
