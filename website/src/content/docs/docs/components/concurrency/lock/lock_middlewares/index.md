@@ -37,7 +37,7 @@ Calling `withLock()` directly uses the resolver's default adapter (`memory`). Us
 
 > [!NOTE]
 >
-> Here is a complete list of settings for the [`withLock`](https://eridu-tech.github.io/eridu-tech-core/types/Lock.WithLockSettings.html) function.
+> Here is a complete list of settings for the [`withLock`](/api/lock/middlewares/type-aliases/withlocksettings/) function.
 
 ### Settings
 
@@ -68,4 +68,4 @@ A `409` response means the lock is owned by another caller or is no longer valid
 
 ## Further information
 
-For further information refer to [`eridu-tech/lock`](https://eridu-tech.github.io/eridu-tech-core/modules/Lock.html) API docs.
+For further information refer to [`eridu-tech/lock`](/api/lock/) API docs.

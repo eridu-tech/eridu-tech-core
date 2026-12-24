@@ -217,7 +217,7 @@ The `NoOpSemaphoreAdapter` is a no-operation implementation, it performs no acti
 
 > [!NOTE]
 >
-> The `NoOpSemaphoreAdapter` is useful when you want to mock out or disable your [`SemaphoreFactory`](https://eridu-tech.github.io/eridu-tech-core/classes/Semaphore.SemaphoreFactory.html) instance.
+> The `NoOpSemaphoreAdapter` is useful when you want to mock out or disable your [`SemaphoreFactory`](/api/semaphore/classes/semaphorefactory/) instance.
 
 ## ToSemaphoreAdapter
 
@@ -227,14 +227,14 @@ The `ToSemaphoreAdapter` exposes a shared lock adapter as a semaphore adapter by
 
 ```
 
-- The semaphore `slotId` is used as the reader `lockId`, and `limit` is forwarded to the wrapped [`ISharedLockAdapter`](https://eridu-tech.github.io/eridu-tech-core/types/SharedLock.ISharedLockAdapter.html).
+- The semaphore `slotId` is used as the reader `lockId`, and `limit` is forwarded to the wrapped [`ISharedLockAdapter`](/api/shared-lock/contracts/type-aliases/isharedlockadapter/).
 - `forceReleaseAll` releases the entire shared lock.
 - `getState` reports the reader semaphore, so a shared lock held by a writer is reported as `null`.
 
 > [!NOTE]
 >
-> Use the `ToSemaphoreAdapter` when you want to reuse an existing [`ISharedLockAdapter`](https://eridu-tech.github.io/eridu-tech-core/types/SharedLock.ISharedLockAdapter.html) where an [`ISemaphoreAdapter`](https://eridu-tech.github.io/eridu-tech-core/types/Semaphore.ISemaphoreAdapter.html) is expected.
+> Use the `ToSemaphoreAdapter` when you want to reuse an existing [`ISharedLockAdapter`](/api/shared-lock/contracts/type-aliases/isharedlockadapter/) where an [`ISemaphoreAdapter`](/api/semaphore/contracts/type-aliases/isemaphoreadapter/) is expected.
 
 ## Further information
 
-For further information refer to [`eridu-tech/semaphore`](https://eridu-tech.github.io/eridu-tech-core/modules/Semaphore.html) API docs.
+For further information refer to [`eridu-tech/semaphore`](/api/semaphore/) API docs.

@@ -83,4 +83,4 @@ Set up the MongoDB and SQLite databases and transaction adapters. Create the con
 
 ## Further information
 
-For further information refer to [`eridu-tech/transaction-context`](https://eridu-tech.github.io/eridu-tech-core/modules/TransactionContext.html) API docs.
+For further information refer to [`eridu-tech/transaction-context`](/api/transaction-context/) API docs.

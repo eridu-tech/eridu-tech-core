@@ -43,7 +43,7 @@ Then create a `TransactionContext` using the database and execution context:
 
 > [!NOTE]
 >
-> Here is a complete list of settings for the [`TransactionContext`](https://eridu-tech.github.io/eridu-tech-core/types/TransactionContext.ITransactionContextSettings.html) class.
+> Here is a complete list of settings for the [`TransactionContext`](/api/transaction-context/type-aliases/itransactioncontextsettings/) class.
 
 ## Transaction basics
 
@@ -193,7 +193,7 @@ The iterable runs while the stream is read, so it resolves the transaction throu
 
 > [!NOTE]
 >
-> Here is a complete list of propagation modes for the [`TRANSACTION_PROPAGATION`](https://eridu-tech.github.io/eridu-tech-core/variables/TransactionContext.TRANSACTION_PROPAGATION.html) constant.
+> Here is a complete list of propagation modes for the [`TRANSACTION_PROPAGATION`](/api/transaction-context/contracts/variables/transaction_propagation/) constant.
 
 ### After commit hooks
 
@@ -239,4 +239,4 @@ You can fan out after-commit hooks to several transaction contexts with `MultiTr
 
 ## Further information
 
-For further information refer to [`eridu-tech/transaction-context`](https://eridu-tech.github.io/eridu-tech-core/modules/TransactionContext.html) API docs.
+For further information refer to [`eridu-tech/transaction-context`](/api/transaction-context/) API docs.

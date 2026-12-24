@@ -47,4 +47,4 @@ To begin using the `IFileStorageFactory`, You will need to register all required
 
 ## Further information
 
-For further information refer to [`eridu-tech/file-storage`](https://eridu-tech.github.io/eridu-tech-core/modules/file-storage.html) API docs.
+For further information refer to [`eridu-tech/file-storage`](/api/file-storage/) API docs.

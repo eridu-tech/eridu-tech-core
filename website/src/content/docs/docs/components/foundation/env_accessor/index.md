@@ -49,4 +49,4 @@ The `IEnvAccessor` contract defines the contract for environment variable access
 
 ## Further information
 
-For further information refer to [`eridu-tech/env-accessor`](https://eridu-tech.github.io/eridu-tech-core/modules/EnvAccessor.html) API docs.
+For further information refer to [`eridu-tech/env-accessor`](/api/env-accessor/) API docs.

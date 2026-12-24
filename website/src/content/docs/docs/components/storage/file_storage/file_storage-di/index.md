@@ -69,4 +69,4 @@ Set up the memory and filesystem file-storage adapters, create the container, th
 
 ## Further information
 
-For further information refer to [`eridu-tech/file-storage`](https://eridu-tech.github.io/eridu-tech-core/modules/FileStorage.html) API docs.
+For further information refer to [`eridu-tech/file-storage`](/api/file-storage/) API docs.

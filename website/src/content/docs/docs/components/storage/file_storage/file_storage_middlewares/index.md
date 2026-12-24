@@ -36,4 +36,4 @@ A `400` response means the file key is invalid. A `404` response means the file 
 
 ## Further information
 
-For further information refer to [`eridu-tech/file-storage`](https://eridu-tech.github.io/eridu-tech-core/modules/FileStorage.html) API docs.
+For further information refer to [`eridu-tech/file-storage`](/api/file-storage/) API docs.

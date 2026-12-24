@@ -34,4 +34,4 @@ The sampling policy breaks after a proportion of requests over a time period fai
 
 ## Further information
 
-For further information refer to [`eridu-tech/circuit-breaker`](https://eridu-tech.github.io/eridu-tech-core/modules/CircuitBreaker.html) API docs.
+For further information refer to [`eridu-tech/circuit-breaker`](/api/circuit-breaker/) API docs.

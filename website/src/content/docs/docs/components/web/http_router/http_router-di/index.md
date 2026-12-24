@@ -18,7 +18,7 @@ seo:
         - "bindHttpMiddlewareFactory"
 ---
 
-The `bindHttpFactory` function turns a controller method into an [`HttpHandlerFn`](https://eridu-tech.github.io/eridu-tech-core/types/HttpRouter.HttpHandlerFn.html). This lets you keep HTTP handlers on injectable controller classes and resolve them from a [DI container](/docs/components/foundation/di/) for every request, instead of wiring handler functions to service instances manually.
+The `bindHttpFactory` function turns a controller method into an [`HttpHandlerFn`](/api/http-router/contracts/type-aliases/httphandlerfn/). This lets you keep HTTP handlers on injectable controller classes and resolve them from a [DI container](/docs/components/foundation/di/) for every request, instead of wiring handler functions to service instances manually.
 
 `bindHttpFactory(container)` returns a binder with the signature `(token, method) => HttpHandlerFn`:
 
@@ -69,7 +69,7 @@ The bound handler is a regular handler, so it can be registered inside route gro
 
 ### Binding middlewares
 
-The `bindHttpMiddlewareFactory` function turns a middleware registered in the container into an [`HttpMiddlewareFn`](https://eridu-tech.github.io/eridu-tech-core/types/HttpRouter.HttpMiddlewareFn.html), so middlewares can be classes or values with their own dependencies instead of hand-wired instances.
+The `bindHttpMiddlewareFactory` function turns a middleware registered in the container into an [`HttpMiddlewareFn`](/api/http-router/contracts/type-aliases/httpmiddlewarefn/), so middlewares can be classes or values with their own dependencies instead of hand-wired instances.
 
 `bindHttpMiddlewareFactory(container)` returns a binder with the signature `(token) => HttpMiddlewareFn`, where `token` is the token of the middleware to resolve. For each request, the binder:
 
@@ -101,7 +101,7 @@ Or to the `middlewares` of a single endpoint:
 
 ## ProxyHttpRouter
 
-`ProxyHttpRouter` is an [`IHttpRouter`](https://eridu-tech.github.io/eridu-tech-core/types/HttpRouter.IHttpRouter.html) implementation that resolves the underlying router through a `get` callback on every operation, so it can be registered and used with the container's configured lifetimes:
+`ProxyHttpRouter` is an [`IHttpRouter`](/api/http-router/contracts/type-aliases/ihttprouter/) implementation that resolves the underlying router through a `get` callback on every operation, so it can be registered and used with the container's configured lifetimes:
 
 ```ts file=./samples/proxy-http-router.ts
 
@@ -111,5 +111,5 @@ Or to the `middlewares` of a single endpoint:
 
 For further information refer to:
 
-- [`eridu-tech/http-router`](https://eridu-tech.github.io/eridu-tech-core/modules/HttpRouter.html) API docs.
+- [`eridu-tech/http-router`](/api/http-router/) API docs.
 - [DI Container usage](/docs/components/foundation/di/) for the container lifecycle and registration methods.

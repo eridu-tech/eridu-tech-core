@@ -25,7 +25,7 @@ To begin using the `SemaphoreFactory` class, you'll need to create and configure
 
 > [!NOTE]
 >
-> Here is a complete list of settings for the [`SemaphoreFactory`](https://eridu-tech.github.io/eridu-tech-core/types/Semaphore.SemaphoreFactorySettingsBase.html) class.
+> Here is a complete list of settings for the [`SemaphoreFactory`](/api/semaphore/type-aliases/semaphorefactorysettingsbase/) class.
 
 ## Semaphore basics
 
@@ -61,7 +61,7 @@ You can provide a custom TTL for the semaphore.
 
 ### Checking semaphore state
 
-You can get the semaphore state by using the `getState` method, it returns [`ISemaphoreState`](https://eridu-tech.github.io/eridu-tech-core/types/Semaphore.ISemaphoreState.html).
+You can get the semaphore state by using the `getState` method, it returns [`ISemaphoreState`](/api/semaphore/contracts/type-aliases/isemaphorestate/).
 
 ```ts file=./samples/semaphore-get-state.ts
 
@@ -242,10 +242,10 @@ As long you pass the same `Serde` instances with all other components you dont n
 
 The library includes 2 additional contracts:
 
-- [`ISemaphore`](https://eridu-tech.github.io/eridu-tech-core/types/Semaphore.ISemaphore.html) - Allows only for manipulating of the semaphore.
+- [`ISemaphore`](/api/semaphore/contracts/type-aliases/isemaphore/) - Allows only for manipulating of the semaphore.
 
-- [`ISemaphoreFactory`](https://eridu-tech.github.io/eridu-tech-core/types/Semaphore.ISemaphoreFactory.html) - Allows only for creation of semaphores.
+- [`ISemaphoreFactory`](/api/semaphore/contracts/type-aliases/isemaphorefactory/) - Allows only for creation of semaphores.
 
 ## Further information
 
-For further information refer to [`eridu-tech/semaphore`](https://eridu-tech.github.io/eridu-tech-core/modules/Semaphore.html) API docs.
+For further information refer to [`eridu-tech/semaphore`](/api/semaphore/) API docs.

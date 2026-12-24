@@ -41,7 +41,7 @@ Use `withDispatchBefore()` to dispatch through the resolver's default adapter (`
 
 > [!NOTE]
 >
-> Here is a complete list of settings for the [`withDispatchBefore`](https://eridu-tech.github.io/eridu-tech-core/types/EventBus.WithDispatchBeforeSettings.html) function.
+> Here is a complete list of settings for the [`withDispatchBefore`](/api/event-bus/middlewares/type-aliases/withdispatchbeforesettings/) function.
 
 ### Settings
 
@@ -66,7 +66,7 @@ Use `withDispatchAfter()` to dispatch through the resolver's default adapter (`m
 
 > [!NOTE]
 >
-> Here is a complete list of settings for the [`withDispatchAfter`](https://eridu-tech.github.io/eridu-tech-core/types/EventBus.WithDispatchAfterSettings.html) function.
+> Here is a complete list of settings for the [`withDispatchAfter`](/api/event-bus/middlewares/type-aliases/withdispatchaftersettings/) function.
 
 ### Settings
 
@@ -91,7 +91,7 @@ Use `withDispatchOnError()` to dispatch through the resolver's default adapter (
 
 > [!NOTE]
 >
-> Here is a complete list of settings for the [`withDispatchOnError`](https://eridu-tech.github.io/eridu-tech-core/types/EventBus.WithDispatchOnErrorSettings.html) function.
+> Here is a complete list of settings for the [`withDispatchOnError`](/api/event-bus/middlewares/type-aliases/withdispatchonerrorsettings/) function.
 
 ### Settings
 
@@ -120,4 +120,4 @@ Every event bus error is thrown when the underlying adapter fails, so they all m
 
 ## Further information
 
-For further information refer to [`eridu-tech/event-bus`](https://eridu-tech.github.io/eridu-tech-core/modules/EventBus.html) API docs.
+For further information refer to [`eridu-tech/event-bus`](/api/event-bus/) API docs.

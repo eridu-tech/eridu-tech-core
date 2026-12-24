@@ -77,4 +77,4 @@ Because the proxy implements `ISemaphoreFactoryResolver`, it can be passed strai
 
 ## Further information
 
-For further information refer to [`eridu-tech/semaphore`](https://eridu-tech.github.io/eridu-tech-core/modules/Semaphore.html) API docs.
+For further information refer to [`eridu-tech/semaphore`](/api/semaphore/) API docs.

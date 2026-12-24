@@ -74,4 +74,4 @@ const withLogSpan = withLogSpanFactory(log);
 
 ## Further information
 
-For further information refer to [`eridu-tech/log`](https://eridu-tech.github.io/eridu-tech-core/modules/Logger.html) API docs.
+For further information refer to [`eridu-tech/log`](/api/log/) API docs.

@@ -42,7 +42,7 @@ The `executionContext` setting is required. The router uses it to carry the acti
 
 > [!NOTE]
 >
-> Here is a complete list of settings for the [`HttpRouter`](https://eridu-tech.github.io/eridu-tech-core/types/HttpRouter.HttpRouterSettings.html) class.
+> Here is a complete list of settings for the [`HttpRouter`](/api/http-router/type-aliases/httproutersettings/) class.
 
 ## HttpRouter basics
 

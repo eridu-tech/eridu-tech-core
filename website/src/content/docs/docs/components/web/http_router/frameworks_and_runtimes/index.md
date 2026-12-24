@@ -30,5 +30,5 @@ seo:
 ## Further information
 
 - [Hono documentation](https://hono.dev/docs/) — Primary reference for runtime adapters and integration patterns.
-- [`HttpRouter` API docs](https://eridu-tech.github.io/eridu-tech-core/classes/HttpRouter.HttpRouter.html)
+- [`HttpRouter` API docs](/api/http-router/classes/httprouter/)
 - [WinterTC fetch standard](https://wintertc.org/work)

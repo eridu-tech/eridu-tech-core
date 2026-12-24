@@ -37,7 +37,7 @@ Calling `withSemaphore()` directly uses the resolver's default adapter (`memory`
 
 > [!NOTE]
 >
-> Here is a complete list of settings for the [`withSemaphore`](https://eridu-tech.github.io/eridu-tech-core/types/Semaphore.WithSemaphoreSettings.html) function.
+> Here is a complete list of settings for the [`withSemaphore`](/api/semaphore/middlewares/type-aliases/withsemaphoresettings/) function.
 
 ### Settings
 
@@ -70,4 +70,4 @@ A `429` response means the semaphore has no free slot left. A `409` response mea
 
 ## Further information
 
-For further information refer to [`eridu-tech/semaphore`](https://eridu-tech.github.io/eridu-tech-core/modules/Semaphore.html) API docs.
+For further information refer to [`eridu-tech/semaphore`](/api/semaphore/) API docs.

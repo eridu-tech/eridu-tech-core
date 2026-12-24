@@ -33,7 +33,7 @@ To begin using the `Log` class, you'll need to create and configure an instance.
 
 > [!NOTE]
 >
-> Here is a complete list of settings for the [`Log`](https://eridu-tech.github.io/eridu-tech-core/types/Logger.LogSettings.html) class.
+> Here is a complete list of settings for the [`Log`](/api/log/type-aliases/logsettings/) class.
 
 ## Logging levels
 
@@ -89,4 +89,4 @@ Pass `metadata` to `run` to attach values to every entry logged while the invoca
 
 ## Further information
 
-For further information refer to [`eridu-tech/log`](https://eridu-tech.github.io/eridu-tech-core/modules/Logger.html) API docs.
+For further information refer to [`eridu-tech/log`](/api/log/) API docs.

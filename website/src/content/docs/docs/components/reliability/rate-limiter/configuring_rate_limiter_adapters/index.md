@@ -181,8 +181,8 @@ The `NoOpRateLimiterAdapter` is a no-operation implementation, it performs no ac
 
 > [!NOTE]
 >
-> The `NoOpRateLimiterAdapter` is useful when you want to mock out or disable your [`RateLimiterFactory`](https://eridu-tech.github.io/eridu-tech-core/classes/RateLimiter.RateLimiterFactory.html) instance.
+> The `NoOpRateLimiterAdapter` is useful when you want to mock out or disable your [`RateLimiterFactory`](/api/rate-limiter/classes/ratelimiterfactory/) instance.
 
 ## Further information
 
-For further information refer to [`eridu-tech/rate-limiter`](https://eridu-tech.github.io/eridu-tech-core/modules/RateLimiter.html) API docs.
+For further information refer to [`eridu-tech/rate-limiter`](/api/rate-limiter/) API docs.

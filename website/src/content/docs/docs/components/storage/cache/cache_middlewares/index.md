@@ -37,7 +37,7 @@ Calling `withCache()` directly uses the resolver's default adapter (`memory`). U
 
 > [!NOTE]
 >
-> Here is a complete list of settings for the [`withCache`](https://eridu-tech.github.io/eridu-tech-core/types/Cache.WithCacheSettings.html) function.
+> Here is a complete list of settings for the [`withCache`](/api/cache/middlewares/type-aliases/withcachesettings/) function.
 
 ## withInvalidationFactory middleware {#with_invalidation_factory_middleware}
 
@@ -55,7 +55,7 @@ Use `withInvalidation()` to invalidate through the resolver's default adapter (`
 
 > [!NOTE]
 >
-> Here is a complete list of settings for the [`withInvalidation`](https://eridu-tech.github.io/eridu-tech-core/types/Cache.WithInvalidationSettings.html) function.
+> Here is a complete list of settings for the [`withInvalidation`](/api/cache/middlewares/type-aliases/withinvalidationsettings/) function.
 
 ### Settings
 
@@ -66,4 +66,4 @@ Use `withInvalidation()` to invalidate through the resolver's default adapter (`
 
 ## Further information
 
-For further information refer to [`eridu-tech/cache`](https://eridu-tech.github.io/eridu-tech-core/modules/Cache.html) API docs.
+For further information refer to [`eridu-tech/cache`](/api/cache/) API docs.

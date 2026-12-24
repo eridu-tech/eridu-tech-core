@@ -77,4 +77,4 @@ Because the proxy implements `ICircuitBreakerFactoryResolver`, it can be passed 
 
 ## Further information
 
-For further information refer to [`eridu-tech/circuit-breaker`](https://eridu-tech.github.io/eridu-tech-core/modules/CircuitBreaker.html) API docs.
+For further information refer to [`eridu-tech/circuit-breaker`](/api/circuit-breaker/) API docs.

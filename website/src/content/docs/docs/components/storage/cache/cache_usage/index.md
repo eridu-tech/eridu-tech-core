@@ -29,7 +29,7 @@ To begin using the `Cache` class, you'll need to create and configure an instanc
 
 > [!NOTE]
 >
-> Here is a complete list of settings for the [`Cache`](https://eridu-tech.github.io/eridu-tech-core/types/Cache.CacheSettingsBase.html) class.
+> Here is a complete list of settings for the [`Cache`](/api/cache/type-aliases/cachesettingsbase/) class.
 
 ## Cache basics
 
@@ -154,9 +154,9 @@ You can retrieve the key and if it does not exist you can return a default value
 
 The library includes 2 additional contracts:
 
-- [`IReadableCache`](https://eridu-tech.github.io/eridu-tech-core/types/Cache.IReadableCache.html) - Allows only for reading cache.
+- [`IReadableCache`](/api/cache/contracts/type-aliases/ireadablecache/) - Allows only for reading cache.
 
-- [`ICache`](https://eridu-tech.github.io/eridu-tech-core/types/Cache.ICache.html) - Allows for both reading and manipulating the cache.
+- [`ICache`](/api/cache/contracts/type-aliases/icache/) - Allows for both reading and manipulating the cache.
 
 This separation makes it easy to visually distinguish the two contracts, making it immediately obvious that they serve different purposes.
 
@@ -166,4 +166,4 @@ This separation makes it easy to visually distinguish the two contracts, making 
 
 ## Further information
 
-For further information refer to [`eridu-tech/cache`](https://eridu-tech.github.io/eridu-tech-core/modules/Cache.html) API docs.
+For further information refer to [`eridu-tech/cache`](/api/cache/) API docs.

@@ -37,7 +37,7 @@ Calling `withCircuitBreaker()` directly uses the resolver's default adapter (`me
 
 > [!NOTE]
 >
-> Here is a complete list of settings for the [`withCircuitBreaker`](https://eridu-tech.github.io/eridu-tech-core/types/CircuitBreaker.WithCircuitBreakerSettings.html) function.
+> Here is a complete list of settings for the [`withCircuitBreaker`](/api/circuit-breaker/middlewares/type-aliases/withcircuitbreakersettings/) function.
 
 ### Settings
 
@@ -69,4 +69,4 @@ Every circuit-breaker error means the circuit is not accepting calls or the unde
 
 ## Further information
 
-For further information refer to [`eridu-tech/circuit-breaker`](https://eridu-tech.github.io/eridu-tech-core/modules/CircuitBreaker.html) API docs.
+For further information refer to [`eridu-tech/circuit-breaker`](/api/circuit-breaker/) API docs.

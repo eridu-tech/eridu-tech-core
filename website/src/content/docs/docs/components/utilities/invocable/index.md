@@ -10,7 +10,7 @@ seo:
         - "Utilities"
 ---
 
-An [`Invocable`](https://eridu-tech.github.io/eridu-tech-core/types/Utilities.Invocable.html) represents a callable entity, which can be either:
+An [`Invocable`](/api/utilities/type-aliases/invocable/) represents a callable entity, which can be either:
 
 1. A function `InvocableFn`
 2. An object with a specific invocation signature (`IInvocableObject`)
@@ -39,4 +39,4 @@ An object that implements a callable contract through an invoke method. This pat
 
 ## Further information
 
-For further information refer to [`eridu-tech/utilities`](https://eridu-tech.github.io/eridu-tech-core/types/Utilities.Invocable.html) API docs.
+For further information refer to [`eridu-tech/utilities`](/api/utilities/type-aliases/invocable/) API docs.

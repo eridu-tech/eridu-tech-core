@@ -19,7 +19,7 @@ seo:
 
 ## Implementing your custom ILogAdapter
 
-In order to create an adapter you need to implement the [`ILogAdapter`](https://eridu-tech.github.io/eridu-tech-core/types/Logger.ILogAdapter.html) contract. It declares a single `log` method that receives one fully built [`LogData`](https://eridu-tech.github.io/eridu-tech-core/types/Logger.LogData.html) record, so your implementation only has to format and output it.
+In order to create an adapter you need to implement the [`ILogAdapter`](/api/log/contracts/type-aliases/ilogadapter/) contract. It declares a single `log` method that receives one fully built [`LogData`](/api/log/contracts/type-aliases/logdata/) record, so your implementation only has to format and output it.
 
 Each entry carries:
 
@@ -41,4 +41,4 @@ Transports may throw. When `log` fails, the `Log` wraps the error in `UnableToLo
 
 ## Further information
 
-For further information refer to [`eridu-tech/log`](https://eridu-tech.github.io/eridu-tech-core/modules/Logger.html) API docs.
+For further information refer to [`eridu-tech/log`](/api/log/) API docs.

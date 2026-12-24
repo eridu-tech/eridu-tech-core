@@ -951,4 +951,4 @@ The returned collection has size of the shortest collection. The `zip` method is
 
 ## Further information
 
-For further information refer to [`eridu-tech/collection`](https://eridu-tech.github.io/eridu-tech-core/modules/Collection.html) API docs.
+For further information refer to [`eridu-tech/collection`](/api/collection/) API docs.
