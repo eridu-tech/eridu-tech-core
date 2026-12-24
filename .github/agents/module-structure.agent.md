@@ -108,25 +108,8 @@ Reusable test suites, factories, and helpers for testing the module's contracts 
 ## Scaffolding
 
 Use the Vite+ code generators registered in the root `vite.config.ts` instead of creating the
-folders by hand (see [`generators/README.md`](../../generators/README.md)):
-
-| Command              | Scaffolds                                                                  |
-| -------------------- | -------------------------------------------------------------------------- |
-| `eridu-module`       | New module: `contracts/` and `impl/core/<component>/` with its exports     |
-| `eridu-contracts`    | `<name>.contract.ts`, `<name>.type.ts`, `<name>.errors.ts` in `contracts/` |
-| `eridu-core`         | New `impl/core/<name>/` component                                          |
-| `eridu-adapter`      | New `impl/adapters/<name>-adapter/` adapter                                |
-| `eridu-middleware`   | New `impl/middlewares/<name>/` middleware                                  |
-| `eridu-plugin`       | New `impl/plugins/<name>/` plugin                                          |
-| `eridu-test-utility` | New `impl/test-utilities/<name>.test-suite.ts`                             |
-
-```sh
-vp create eridu-module --no-interactive -- --module payments
-vp create eridu-adapter --no-interactive -- --module payments --name redis
-```
-
-The generators create the files, update the relevant `_module-exports.ts` and `package.json`
-exports, and register the module tag in `vitest.shims.ts` and `vite.config.ts`.
+folders by hand. See [`generators/README.md`](../../generators/README.md) for the available
+generators, commands, and options.
 
 ## Validation
 
