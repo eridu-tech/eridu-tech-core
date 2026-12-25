@@ -19,6 +19,9 @@ export type RedisCircuitBreakerProviderSettings = EnhancerSetting<RedisCircuitBr
  * The tokens exposed by {@link redisCircuitBreakerProvider}.
  */
 export type RedisCircuitBreakerExports = {
+    /**
+     * The registered {@link RedisCircuitBreakerAdapter} instance.
+     */
     redisCircuitBreaker: RedisCircuitBreakerAdapter;
 };
 

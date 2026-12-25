@@ -19,6 +19,9 @@ export type MongodbSharedLockProviderSettings = EnhancerSetting<MongodbSharedLoc
  * The tokens exposed by {@link mongodbSharedLockProvider}.
  */
 export type MongodbSharedLockExports = {
+    /**
+     * The registered {@link MongodbSharedLockAdapter} instance.
+     */
     mongodbSharedLock: MongodbSharedLockAdapter;
 };
 

@@ -6,6 +6,9 @@ import type { ProviderFactory } from "@/di/contracts/_module-exports.js";
  * Settings for {@link redisClusterProvider}.
  */
 export type RedisClusterProviderSettings = ClusterOptions & {
+    /**
+     * Cluster nodes used to discover the Redis cluster.
+     */
     startupNodes: Array<ClusterNode>;
 };
 
@@ -13,6 +16,11 @@ export type RedisClusterProviderSettings = ClusterOptions & {
  * The tokens exposed by {@link redisClusterProvider}.
  */
 export type RedisClusterExports = {
+    /**
+     * Redis cluster client created with lazy connect enabled.
+     *
+     * The client connects after container initialization and quits before deinitialization.
+     */
     redis: Cluster;
 };
 

@@ -234,8 +234,7 @@ export const UNABLE_LOCK_ERRORS = {
 } as const;
 
 /**
- *
- *
+ * Union type of every lock error that wraps an unexpected lock adapter failure.
  */
 export type AllUnableLockErrors = InferInstance<
     (typeof UNABLE_LOCK_ERRORS)[keyof typeof UNABLE_LOCK_ERRORS]
@@ -266,8 +265,7 @@ export const LOCK_ERRORS = {
 } as const;
 
 /**
- *
- *
+ * Union type of every lock error, including ownership failures and unexpected lock adapter failures.
  */
 export type AllLockErrors = InferInstance<(typeof LOCK_ERRORS)[keyof typeof LOCK_ERRORS]>;
 

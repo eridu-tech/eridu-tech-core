@@ -9,17 +9,36 @@ import type { ITimeSpan } from "@/time-span/contracts/_module-exports.js";
 import type { Promisable } from "@/utilities/contracts/_module-exports.js";
 
 /**
- *
- *
+ * Settings that {@link sharedLockAdapterTestSuite} uses to register and run the adapter tests.
+ * The `expect`, `test`, `describe`, and `beforeEach` fields are the test runner APIs injected into the suite.
  */
 export type SharedLockAdapterTestSuiteSettings = {
+    /**
+     * Assertion API used by the test suite.
+     */
     expect: ExpectStatic;
+    /**
+     * Function used to register each test case.
+     */
     test: TestAPI;
+    /**
+     * Function used to register each test group.
+     */
     describe: SuiteAPI;
+    /**
+     * Hook function used to register the setup callback that calls {@link SharedLockAdapterTestSuiteSettings.createAdapter} before each test.
+     */
     beforeEach: typeof beforeEach;
+    /**
+     * Creates the adapter that is tested.
+     * The function is called before each test and may return a promise.
+     */
     createAdapter: () => Promisable<ISharedLockAdapter>;
 
     /**
+     * Extra time added to every TTL based wait performed by the suite.
+     * The suite waits for a TTL plus this buffer so that expired shared lock entries are reliably observed before an assertion runs.
+     *
      * @default
      * ```ts
      * import { TimeSpan } from "eridu-tech/time-span";

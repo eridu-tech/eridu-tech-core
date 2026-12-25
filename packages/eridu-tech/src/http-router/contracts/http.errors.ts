@@ -227,8 +227,9 @@ export const HTTP_ERRORS = {
 } as const;
 
 /**
+ * Union of all HTTP error instances created by the factories in {@link HTTP_ERRORS}.
  *
- *
+ * Use {@link isHttpError} to narrow an unknown value to this union.
  */
 export type AllHttpErrors = InferInstance<(typeof HTTP_ERRORS)[keyof typeof HTTP_ERRORS]>;
 

@@ -6,6 +6,9 @@ import type { ProviderFactory } from "@/di/contracts/_module-exports.js";
  * Settings for {@link mongodbProvider}.
  */
 export type MongodbProviderSettings = Partial<MongoClientOptions> & {
+    /**
+     * Connection string passed to the MongoDB client.
+     */
     url: string;
 
     /**
@@ -20,6 +23,12 @@ export type MongodbProviderSettings = Partial<MongoClientOptions> & {
  * The tokens exposed by {@link mongodbProvider}.
  */
 export type MongodbExports = {
+    /**
+     * MongoDB client created for the configured connection string and options.
+     *
+     * The client connects after container initialization when `eagerConnect` is
+     * enabled and closes before deinitialization.
+     */
     mongodb: MongoClient;
 };
 

@@ -4,6 +4,8 @@ import { isClass } from "@/utilities/impl/core/functions/is-class.js";
  * Only a class prototype can declare native private (`#`) members, so only the
  * members of a class prototype may need to keep operating on the original
  * instance.
+ *
+ * @internal
  */
 function isClassPrototype(proto: object | null): proto is object {
     return proto !== null && isClass(proto.constructor);
@@ -18,6 +20,8 @@ function isClassPrototype(proto: object | null): proto is object {
  * once that own member is removed again. The receiver is always the original
  * `instance`, so native private (`#`) members keep working and
  * `Function.prototype.bind` on the copy cannot strip that receiver.
+ *
+ * @internal
  */
 function forwardMethod(
     instance: object,
@@ -41,6 +45,8 @@ function forwardMethod(
 /**
  * Declares `key` on the copy as an accessor that reads from and writes to
  * `instance` with `instance` as receiver.
+ *
+ * @internal
  */
 function forwardAccessor(
     instance: object,
@@ -65,6 +71,8 @@ function forwardAccessor(
 /**
  * Builds the forwarding descriptor for a member of the class prototype, or
  * `null` when the member is a non-function value that needs no forwarding.
+ *
+ * @internal
  */
 function createForwardedDescriptor(
     instance: object,
@@ -89,6 +97,8 @@ function createForwardedDescriptor(
 /**
  * Forwards a direct member of the class prototype onto the copy, unless the
  * copy already declares the member itself.
+ *
+ * @internal
  */
 function forwardMember(instance: object, copy: object, proto: object, key: PropertyKey): void {
     if (key === "constructor" || Object.hasOwn(copy, key)) {
@@ -109,6 +119,8 @@ function forwardMember(instance: object, copy: object, proto: object, key: Prope
  * forwarded to the original instance when `shouldForward` is set, because own
  * members such as spies or redefined methods may rely on native private (`#`)
  * state that the copy never receives.
+ *
+ * @internal
  */
 function copyOwnMember(
     instance: object,

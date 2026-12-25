@@ -49,6 +49,9 @@ type PostgresEventBusProviderDeps = {
  * The tokens exposed by {@link postgresEventBusProvider}.
  */
 export type PostgresEventBusExports = {
+    /**
+     * The {@link PostgresEventBusAdapter} registered by {@link postgresEventBusProvider}.
+     */
     postgresEventBus: PostgresEventBusAdapter;
 };
 

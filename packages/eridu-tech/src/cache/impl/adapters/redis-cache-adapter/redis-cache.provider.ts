@@ -26,6 +26,9 @@ export type RedisCacheProviderSettings<TType = unknown> = EnhancerSetting<
  * @typeParam TType - The type of the cached values.
  */
 export type RedisCacheExports<TType = unknown> = {
+    /**
+     * The cache adapter instance registered by {@link redisCacheProvider}.
+     */
     redisCache: RedisCacheAdapter<TType>;
 };
 

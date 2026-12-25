@@ -26,6 +26,9 @@ export type MongodbCacheProviderSettings<TType = unknown> = EnhancerSetting<
  * @typeParam TType - The type of the cached values.
  */
 export type MongodbCacheExports<TType = unknown> = {
+    /**
+     * The cache adapter instance registered by {@link mongodbCacheProvider}.
+     */
     mongodbCache: MongodbCacheAdapter<TType>;
 };
 

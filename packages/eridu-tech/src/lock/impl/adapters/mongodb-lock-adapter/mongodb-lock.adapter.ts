@@ -34,13 +34,24 @@ export type MongodbLockAdapterSettings = {
 };
 
 /**
- *
- *
+ * Shape of a lock entry stored in the MongoDB collection.
  */
 export type MongodbLockEntryDocument = {
+    /**
+     * The MongoDB document identifier.
+     */
     _id: ObjectId;
+    /**
+     * The lock key. A unique index is created on this field.
+     */
     key: string;
+    /**
+     * The identifier of the lock holder.
+     */
     owner: string;
+    /**
+     * Expiration date. `null` means the lock never expires. An index removes expired entries.
+     */
     expiration: Date | null;
 };
 

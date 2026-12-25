@@ -220,14 +220,14 @@ export type IReadableFile = {
 };
 
 /**
- *
- *
+ * Accepted file content for write operations.
+ * Supports text, binary buffers, and views over binary data.
  */
 export type FileContent = string | ArrayBufferLike | ArrayBufferView;
 
 /**
- *
- *
+ * Common HTTP header settings shared by content and stream write operations.
+ * When a header is omitted the file storage applies its own default values.
  */
 export type WritableFileCommonSettings = {
     /**
@@ -258,76 +258,103 @@ export type WritableFileCommonSettings = {
 };
 
 /**
- *
- *
+ * File content together with optional HTTP header settings for non streaming writes.
  */
 export type WritableFileContent = WritableFileCommonSettings & {
+    /**
+     * The complete file content to write.
+     */
     data: FileContent;
 };
 
 /**
- *
- *
+ * Streamed file content together with optional HTTP header settings.
  */
 export type WritableFileStream = WritableFileCommonSettings & {
+    /**
+     * Async iterable that produces the file content in chunks.
+     */
     data: AsyncIterable<FileContent>;
 
     /**
+     * Total size of the streamed content when known in advance.
+     *
      * @default null
      */
     fileSize?: IFileSize | null;
 };
 
 /**
- *
- *
+ * Write contract for a single file handle bound to a storage key.
  */
 export type IWritableFile = {
     /**
+     * Creates or overwrites this file with the provided content.
+     *
      * @throws {UnableToPutFileError} If the file storage adapter fails with an unexpected error while writing the file
      */
     put(content: WritableFileContent): Promise<void>;
 
     /**
+     * Creates or overwrites this file by writing the provided stream of content chunks.
+     *
      * @throws {UnableToPutStreamFileError} If the file storage adapter fails with an unexpected error while writing the file stream
      */
     putStream(stream: WritableFileStream): Promise<void>;
 
     /**
+     * Removes this file from storage.
+     *
      * @throws {UnableToRemoveManyFileError} If the file storage adapter fails with an unexpected error while removing the file
      */
     remove(): Promise<void>;
 
     /**
+     * Copies this file to the destination key.
+     * Overwrites the destination when it already exists.
+     *
+     * @returns true when this file existed and was copied, false when this file was missing
      * @throws {UnableToCopyFileError} If the file storage adapter fails with an unexpected error while copying the file
      */
     copy(destination: string): Promise<boolean>;
 
     /**
+     * Copies this file to the destination key.
+     * Overwrites the destination when it already exists.
+     *
      * @throws {KeyNotFoundFileError}
      * @throws {UnableToCopyFileError} If the file storage adapter fails with an unexpected error while copying the file
      */
     copyOrFail(destination: string): Promise<void>;
 
     /**
+     * Moves this file to the destination key.
+     * Overwrites the destination when it already exists and removes this file after a successful move.
+     *
+     * @returns true when this file existed and was moved, false when this file was missing
      * @throws {UnableToMoveFileError} If the file storage adapter fails with an unexpected error while moving the file
      */
     move(destination: string): Promise<boolean>;
 
     /**
+     * Moves this file to the destination key.
+     * Overwrites the destination when it already exists and removes this file after a successful move.
+     *
      * @throws {KeyNotFoundFileError}
      * @throws {UnableToMoveFileError} If the file storage adapter fails with an unexpected error while moving the file
      */
     moveOrFail(destination: string): Promise<void>;
 
     /**
+     * Generates a signed URL that allows uploading content to this file key.
+     * The URL expires after the configured TTL and defaults to ten minutes when no settings are provided.
+     *
      * @throws {UnableToGetSignedUploadUrlFileError} If the file storage adapter fails with an unexpected error while generating the signed upload URL
      */
     getSignedUploadUrl(settings?: FileUploadUrlSettings): Promise<string>;
 };
 
 /**
- *
- *
+ * Complete file handle contract that combines read and write operations for a single key.
  */
 export type IFile = IWritableFile & IReadableFile;

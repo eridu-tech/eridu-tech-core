@@ -19,6 +19,9 @@ export type MongodbLockProviderSettings = EnhancerSetting<MongodbLockAdapter> &
  * The tokens exposed by {@link mongodbLockProvider}.
  */
 export type MongodbLockExports = {
+    /**
+     * The registered {@link MongodbLockAdapter} instance.
+     */
     mongodbLock: MongodbLockAdapter;
 };
 

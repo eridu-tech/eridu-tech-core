@@ -196,6 +196,9 @@ export type ISharedLockStateMethods = {
 export type ISharedLockBase = IReaderSemaphore &
     IWriterLock & {
         /**
+         * Forcibly releases the writer lock and all reader slots regardless of ownership.
+         *
+         * @returns Returns true if an active writer lock or reader slot existed and was released, otherwise false.
          * @throws {UnableToForceReleaseSharedLockError} If the shared-lock adapter fails with an unexpected error while force releasing the shared lock
          */
         forceRelease(): Promise<boolean>;

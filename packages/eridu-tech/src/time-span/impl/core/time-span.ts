@@ -6,20 +6,28 @@ import type { ITimeSpan } from "@/time-span/contracts/_module-exports.js";
 import type { IComparable } from "@/utilities/contracts/_module-exports.js";
 
 /**
- *
- *
+ * Serialized form of a {@link TimeSpan}, holding its duration in milliseconds
+ * plus a format version.
  */
 export type SerializedTimeSpan = {
+    /**
+     * Format version of the serialized data. Always `"1"`.
+     */
     version: "1";
+    /**
+     * Total duration in milliseconds.
+     */
     timeInMs: number;
 };
 
 /**
- *
- *
+ * Settings for {@link TimeSpan.fromDateRange}. Defines the start and end dates
+ * that the resulting span measures.
  */
 export type TimeSpanFromDateRangeSettings = {
     /**
+     * Start of the measured range.
+     *
      * @default
      * ```ts
      * new Date()
@@ -28,6 +36,9 @@ export type TimeSpanFromDateRangeSettings = {
     start?: Date;
 
     /**
+     * End of the measured range. A range that ends before `start` produces a
+     * span of zero milliseconds.
+     *
      * @default
      * ```ts
      * new Date()

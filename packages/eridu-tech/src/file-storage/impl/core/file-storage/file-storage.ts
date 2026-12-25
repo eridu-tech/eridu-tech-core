@@ -25,8 +25,9 @@ import type { IInitizable } from "@/utilities/contracts/_module-exports.js";
 import type { OneOrMore } from "@/utilities/impl/core/_module-exports.js";
 
 /**
+ * Settings shared by file storage configurations.
  *
- *
+ * Controls serialization and the default content metadata forwarded to adapters.
  */
 export type FileStorageSettingsBase = {
     /**
@@ -81,8 +82,7 @@ export type FileStorageSettingsBase = {
 };
 
 /**
- *
- *
+ * Settings required to construct a {@link FileStorage} instance.
  */
 export type FileStorageSettings = FileStorageSettingsBase & {
     /**

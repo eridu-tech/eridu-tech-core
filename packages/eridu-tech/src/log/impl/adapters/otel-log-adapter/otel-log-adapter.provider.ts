@@ -12,6 +12,7 @@ export type OtelLogAdapterProviderSettings = EnhancerSetting<OtelLogAdapter> &
  * The tokens exposed by {@link otelLogAdapterProvider}.
  */
 export type OtelLogAdapterExports = {
+    /** The {@link OtelLogAdapter} registered under the `otelLogAdapter` token. */
     otelLogAdapter: OtelLogAdapter;
 };
 

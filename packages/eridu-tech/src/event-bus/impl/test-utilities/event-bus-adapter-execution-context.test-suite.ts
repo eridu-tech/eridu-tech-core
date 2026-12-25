@@ -11,23 +11,46 @@ import type { ITimeSpan } from "@/time-span/contracts/_module-exports.js";
 import type { Promisable } from "@/utilities/contracts/_module-exports.js";
 
 /**
- *
- *
+ * Settings used by {@link eventBusAdapterExecutionContextTestSuite} to register
+ * execution context propagation tests.
  */
 export type EventBusAdapterExecutionContextTestSuiteSettings = {
+    /**
+     * Assertion function used by the generated tests.
+     */
     expect: ExpectStatic;
+    /**
+     * Test registration function used to declare individual test cases.
+     */
     test: TestAPI;
+    /**
+     * Suite registration function used to group related test cases.
+     */
     describe: SuiteAPI;
+    /**
+     * Hook registration function used to prepare each test.
+     */
     beforeEach: typeof beforeEach;
+    /**
+     * Execution context instance used to verify that serializable entries are
+     * propagated to listeners.
+     */
     executionContext: IExecutionContext;
 
     /**
      * Serde used by the adapter, so context tokens can be registered with it.
      */
     serde: ISerdeRegister;
+    /**
+     * Creates the adapter under test.
+     * Called once before every test, so each test starts with a fresh adapter.
+     */
     createAdapter: () => Promisable<IEventBusAdapter>;
 
     /**
+     * How long the generated tests wait for dispatched events to reach the
+     * listener before asserting.
+     *
      * @default
      * ```ts
      * import { TimeSpan } from "eridu-tech/time-span";

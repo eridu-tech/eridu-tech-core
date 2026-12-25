@@ -6,17 +6,36 @@ import type { ITimeSpan } from "@/time-span/contracts/_module-exports.js";
 import type { Promisable } from "@/utilities/contracts/_module-exports.js";
 
 /**
- *
- *
+ * Settings that {@link semaphoreAdapterTestSuite} uses to register and run the adapter tests.
+ * The `expect`, `test`, `describe`, and `beforeEach` fields are the test runner APIs injected into the suite.
  */
 export type SemaphoreAdapterTestSuiteSettings = {
+    /**
+     * Assertion API used by the test suite.
+     */
     expect: ExpectStatic;
+    /**
+     * Function used to register each test case.
+     */
     test: TestAPI;
+    /**
+     * Function used to register each test group.
+     */
     describe: SuiteAPI;
+    /**
+     * Hook function used to register the setup callback that calls {@link SemaphoreAdapterTestSuiteSettings.createAdapter} before each test.
+     */
     beforeEach: typeof beforeEach;
+    /**
+     * Creates the adapter that is tested.
+     * The function is called before each test and the returned adapter is reused for that test and all of its assertions. It may return a promise.
+     */
     createAdapter: () => Promisable<ISemaphoreAdapter>;
 
     /**
+     * Extra time added to every TTL based wait performed by the suite.
+     * The suite waits for a TTL plus this buffer so that expired slots are reliably observed before an assertion runs.
+     *
      * @default
      * ```ts
      * import { TimeSpan } from "eridu-tech/time-span";

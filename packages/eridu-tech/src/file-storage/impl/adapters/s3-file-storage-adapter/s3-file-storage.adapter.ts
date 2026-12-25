@@ -30,11 +30,21 @@ import type {
 import type { Invocable } from "@/utilities/impl/core/_module-exports.js";
 
 /**
+ * Generates a public URL for a stored S3 object.
  *
- *
+ * The generator receives the object key, bucket, and S3 client.
  */
 export type S3FilePublicUrlGenerator = Invocable<
-    [settings: { key: string; bucket: string; client: S3Client }],
+    [
+        settings: {
+            /** Key of the stored object. */
+            key: string;
+            /** Bucket that contains the object. */
+            bucket: string;
+            /** S3 client used to resolve the endpoint when needed. */
+            client: S3Client;
+        },
+    ],
     Promise<string>
 >;
 

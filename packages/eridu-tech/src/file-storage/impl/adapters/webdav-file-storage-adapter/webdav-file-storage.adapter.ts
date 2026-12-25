@@ -27,6 +27,9 @@ import type {
  * Provides local filesystem-based file storage.
  */
 export type WebdavFileStorageAdapterSettings = {
+    /**
+     * WebDAV client used to read, write, and manage files.
+     */
     client: WebDAVClient;
 
     /**

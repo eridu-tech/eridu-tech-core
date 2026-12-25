@@ -1,9 +1,25 @@
 import { isIterable } from "@/utilities/impl/core/functions/is-iterable.js";
 
+/**
+ * A single item or an iterable of items.
+ * Strings are treated as a single item instead of an iterable of characters.
+ *
+ * @template TItem - The item type.
+ */
 export type OneOrMore<TItem> = TItem | Iterable<TItem>;
 
+/**
+ * A single item or a tuple containing at least one item.
+ *
+ * @template TItem - The item type.
+ */
 export type OneOrAtLeastOne<TItem> = TItem | [TItem, ...Array<TItem>];
 
+/**
+ * A single item or an array of items.
+ *
+ * @template TItem - The item type.
+ */
 export type OneOrArray<TItem> = TItem | Array<TItem>;
 
 /**

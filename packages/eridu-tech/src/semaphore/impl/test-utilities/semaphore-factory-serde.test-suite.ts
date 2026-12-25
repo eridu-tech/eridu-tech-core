@@ -16,20 +16,45 @@ import type { ITimeSpan } from "@/time-span/contracts/_module-exports.js";
 import type { Promisable } from "@/utilities/contracts/_module-exports.js";
 
 /**
- *
- *
+ * Settings that {@link semaphoreFactorySerdeTestSuite} uses to register and run the serde tests.
+ * The `expect`, `test`, `describe`, and `beforeEach` fields are the test runner APIs injected into the suite.
  */
 export type SemaphoreFactorySerdeTestSuiteSettings = {
+    /**
+     * Assertion API used by the test suite.
+     */
     expect: ExpectStatic;
+    /**
+     * Function used to register each test case.
+     */
     test: TestAPI;
+    /**
+     * Function used to register each test group.
+     */
     describe: SuiteAPI;
+    /**
+     * Hook function used to register the setup callback that calls {@link SemaphoreFactorySerdeTestSuiteSettings.createSemaphoreFactory} before each test.
+     */
     beforeEach: typeof beforeEach;
+    /**
+     * Creates the semaphore factory and serde pair that is tested.
+     * The function is called before each test and may return a promise.
+     */
     createSemaphoreFactory: () => Promisable<{
+        /**
+         * Factory that creates the semaphore instances whose serde behavior is tested.
+         */
         semaphoreFactory: ISemaphoreFactory;
+        /**
+         * Serializer and deserializer used to round trip semaphore instances in the tests.
+         */
         serde: ISerde;
     }>;
 
     /**
+     * Extra time added to every TTL based wait performed by the suite.
+     * The suite waits for a TTL plus this buffer so that expired slots are reliably observed before an assertion runs.
+     *
      * @default
      * ```ts
      * import { TimeSpan } from "eridu-tech/time-span";
@@ -40,6 +65,9 @@ export type SemaphoreFactorySerdeTestSuiteSettings = {
     delayBuffer?: ITimeSpan;
 
     /**
+     * Tolerance used when comparing {@link ITimeSpan} values with the equality tester that the suite registers.
+     * It absorbs small differences between the expected and actual remaining time of a slot.
+     *
      * @default
      * ```ts
      * import { TimeSpan } from "eridu-tech/time-span";

@@ -34,6 +34,9 @@ export type LockFactoryResolverProviderSettings<TAdapters extends string = strin
  * @typeParam TAdapters - The adapter aliases.
  */
 export type LockFactoryResolverExports<TAdapters extends string = string> = {
+    /**
+     * The registered {@link LockFactoryResolver} instance.
+     */
     lockFactoryResolver: LockFactoryResolver<TAdapters>;
 };
 

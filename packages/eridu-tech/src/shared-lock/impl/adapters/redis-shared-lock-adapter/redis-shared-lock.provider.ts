@@ -19,6 +19,9 @@ export type RedisSharedLockProviderSettings = EnhancerSetting<RedisSharedLockAda
  * The tokens exposed by {@link redisSharedLockProvider}.
  */
 export type RedisSharedLockExports = {
+    /**
+     * The registered {@link RedisSharedLockAdapter} instance.
+     */
     redisSharedLock: RedisSharedLockAdapter;
 };
 

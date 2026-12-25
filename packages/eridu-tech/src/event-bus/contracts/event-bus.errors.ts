@@ -95,8 +95,7 @@ export const EVENT_BUS_ERRORS = {
 } as const;
 
 /**
- *
- *
+ * Union of the event bus error instances listed in {@link EVENT_BUS_ERRORS}.
  */
 export type AllEventBusErrors = InferInstance<
     (typeof EVENT_BUS_ERRORS)[keyof typeof EVENT_BUS_ERRORS]

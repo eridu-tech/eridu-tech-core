@@ -19,6 +19,7 @@ export type ExecutionContextProviderSettings = EnhancerSetting<ExecutionContext>
  * Tokens exposed by {@link executionContextProvider}.
  */
 export type ExecutionContextExports = {
+    /** The {@link ExecutionContext} registered under the `executionContext` token. */
     executionContext: ExecutionContext;
 };
 

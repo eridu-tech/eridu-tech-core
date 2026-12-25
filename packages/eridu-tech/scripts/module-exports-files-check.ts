@@ -4,6 +4,9 @@
 import * as fs from "node:fs/promises";
 import * as path from "node:path";
 
+/**
+ * @internal
+ */
 async function findModuleExportsFiles(dir: string): Promise<Array<string>> {
     let results: Array<string> = [];
     const entries = await fs.readdir(dir, { withFileTypes: true });
@@ -18,6 +21,9 @@ async function findModuleExportsFiles(dir: string): Promise<Array<string>> {
     return results;
 }
 
+/**
+ * @internal
+ */
 type ConditionalExport = {
     types?: string;
     default?: string;
@@ -39,6 +45,9 @@ export type PackageType = {
     exports?: PackageExportsType;
 };
 
+/**
+ * @internal
+ */
 // eslint-disable-next-line sonarjs/cyclomatic-complexity
 async function main() {
     try {

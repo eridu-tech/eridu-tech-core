@@ -19,6 +19,11 @@ import type { InvocableFn, OneOrMore } from "@/utilities/impl/core/_module-expor
 export type ProxySerdeSettings<TSerializedValue = unknown> = ProxyResolverSettings<
     IFlexibleSerde<TSerializedValue>
 > & {
+    /**
+     * Schedules a listener to run when the container initializes.
+     * {@link ProxySerde.registerCustom} uses it to defer transformer
+     * registration until the serde returned by `get` is ready.
+     */
     onAfterInit: InvocableFn<[listener: InvocableFn<[], Promisable<void>>], void>;
 };
 

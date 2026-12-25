@@ -7,8 +7,8 @@ import type { OneOrMore } from "@/utilities/impl/core/functions/resolve-one-or-m
 import type { AnyClass } from "@/utilities/contracts/_module-exports.js";
 
 /**
- *
- *
+ * Error policy setting that treats `false` return values as errors.
+ * When `treatFalseAsError` is true a `false` result is handled as an error by middleware such as `retry` and `fallback`.
  */
 export type ErrorPolicyBoolSetting = {
     /**
@@ -40,8 +40,10 @@ export type ErrorPolicy<TError = unknown> =
     | ErrorPolicyBoolSetting;
 
 /**
+ * Shared settings for APIs that decide which errors to handle.
+ * Resilience middleware, circuit breakers, and rate limiters extend this type.
  *
- *
+ * @template TError - The error type checked by the policy.
  */
 export type ErrorPolicySettings<TError = unknown> = {
     /**

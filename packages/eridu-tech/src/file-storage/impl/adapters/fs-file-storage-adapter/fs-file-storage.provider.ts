@@ -12,6 +12,7 @@ export type FsFileStorageProviderSettings = EnhancerSetting<FsFileStorageAdapter
  * The tokens exposed by {@link fsFileStorageProvider}.
  */
 export type FsFileStorageExports = {
+    /** The {@link FsFileStorageAdapter} registered under the `fsFileStorage` token. */
     fsFileStorage: FsFileStorageAdapter;
 };
 

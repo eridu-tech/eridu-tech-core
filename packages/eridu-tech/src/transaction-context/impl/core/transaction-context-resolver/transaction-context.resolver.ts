@@ -18,8 +18,8 @@ import type { IInitizable } from "@/utilities/contracts/_module-exports.js";
 import type { AsyncLazy } from "@/utilities/impl/core/_module-exports.js";
 
 /**
- *
- *
+ * Named registry of transaction adapters. Each key is an adapter alias and the
+ * corresponding value is the adapter instance.
  */
 export type TransactionAdapters<TAdapters extends string = string> = Partial<
     Record<TAdapters, ITransactionAdapter>

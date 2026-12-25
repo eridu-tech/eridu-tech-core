@@ -10,6 +10,7 @@ export type MemoryLogAdapterProviderSettings = EnhancerSetting<MemoryLogAdapter>
  * The tokens exposed by {@link memoryLogAdapterProvider}.
  */
 export type MemoryLogAdapterExports = {
+    /** The {@link MemoryLogAdapter} registered under the `memoryLogAdapter` token. */
     memoryLogAdapter: MemoryLogAdapter;
 };
 

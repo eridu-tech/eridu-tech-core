@@ -19,8 +19,7 @@ export const LOG_LEVEL = {
 export type AllLogLevels = (typeof LOG_LEVEL)[keyof typeof LOG_LEVEL];
 
 /**
- *
- *
+ * Elapsed time of each open span, keyed by span name.
  */
 export type LogSpans = Partial<Record<string, TimeSpan>>;
 

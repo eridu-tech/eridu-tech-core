@@ -16,6 +16,7 @@ export type MemoryFileStorageProviderSettings = EnhancerSetting<MemoryFileStorag
  * The tokens exposed by {@link memoryFileStorageProvider}.
  */
 export type MemoryFileStorageExports = {
+    /** The {@link MemoryFileStorageAdapter} registered under the `memoryFileStorage` token. */
     memoryFileStorage: MemoryFileStorageAdapter;
 };
 

@@ -5,6 +5,7 @@ import type { ProviderFactory } from "@/di/contracts/_module-exports.js";
  * The tokens exposed by {@link noOpFileStorageProvider}.
  */
 export type NoOpFileStorageExports = {
+    /** The {@link NoOpFileStorageAdapter} registered under the `noOpFileStorage` token. */
     noOpFileStorage: NoOpFileStorageAdapter;
 };
 

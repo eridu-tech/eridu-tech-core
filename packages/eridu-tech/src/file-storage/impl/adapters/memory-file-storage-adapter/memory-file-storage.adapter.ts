@@ -12,14 +12,18 @@ import type {
 import type { IAsyncDeinitizable } from "@/utilities/contracts/_module-exports.js";
 
 /**
- *
- *
+ * File entry stored in the memory map used by {@link MemoryFileStorageAdapter}.
  */
 export type MemoryFile = {
+    /** Raw file bytes stored in memory. */
     data: Buffer;
+    /** Metadata captured when the file was written. */
     metadata: {
+        /** ETag computed from the stored file bytes. */
         etag: string;
+        /** MIME type supplied when the file was written. */
         contentType: string;
+        /** Time when the file was last written. */
         updatedAt: Date;
     };
 };

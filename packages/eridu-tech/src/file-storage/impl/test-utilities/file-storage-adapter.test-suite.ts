@@ -13,16 +13,34 @@ import type {
 import type { Promisable } from "@/utilities/contracts/_module-exports.js";
 
 /**
- *
- *
+ * Settings used by {@link fileStorageAdapterTestSuite} to register the shared `vitest` tests for a custom {@link IFileStorageAdapter} implementation.
  */
 export type FileStorageAdapterTestSuiteSettings = {
+    /**
+     * Assertion function used by the generated tests.
+     */
     expect: ExpectStatic;
+    /**
+     * Test registration function used to declare individual test cases.
+     */
     test: TestAPI;
+    /**
+     * Suite registration function used to group related test cases.
+     */
     describe: SuiteAPI;
+    /**
+     * Hook registration function used to prepare the adapter before every test.
+     */
     beforeEach: typeof beforeEach;
+    /**
+     * Creates the adapter under test.
+     * Called once before every test, so each test starts with a fresh adapter.
+     */
     createAdapter: () => Promisable<IFileStorageAdapter>;
     /**
+     * Set to `true` to run the `getMetaData` tests.
+     * Set to `false` to skip them when the adapter does not implement metadata support.
+     *
      * @default true
      */
     enableGetMetaData?: boolean;

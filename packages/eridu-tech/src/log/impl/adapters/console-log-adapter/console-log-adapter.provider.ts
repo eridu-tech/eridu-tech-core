@@ -10,6 +10,7 @@ export type ConsoleLogAdapterProviderSettings = EnhancerSetting<ConsoleLogAdapte
  * The tokens exposed by {@link consoleLogAdapterProvider}.
  */
 export type ConsoleLogAdapterExports = {
+    /** The {@link ConsoleLogAdapter} registered under the `consoleLogAdapter` token. */
     consoleLogAdapter: ConsoleLogAdapter;
 };
 

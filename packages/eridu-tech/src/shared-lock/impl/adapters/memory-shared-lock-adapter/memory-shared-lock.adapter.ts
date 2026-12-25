@@ -11,29 +11,46 @@ import type {
 import type { IAsyncDeinitizable, IAsyncPrunable } from "@/utilities/contracts/_module-exports.js";
 
 /**
- *
- *
+ * Writer lock data stored for a shared lock key.
  */
 export type MemorySharedWriterLockEntryData = {
+    /**
+     * The lock ID of the current writer lock owner.
+     */
     owner: string;
+    /**
+     * Expiration date of the writer lock. `null` when the lock does not expire.
+     */
     expiration: Date | null;
 };
 
 /**
- *
- *
+ * Reader semaphore data stored for a shared lock key.
  */
 export type MemorySharedReaderSemaphoreEntryData = {
+    /**
+     * Maximum number of concurrent reader slots.
+     */
     limit: number;
+    /**
+     * Map of acquired reader slot IDs to their expiration dates.
+     * A `null` value means the slot does not expire.
+     */
     slots: Map<string, Date | null>;
 };
 
 /**
- *
- *
+ * Shared lock state stored for a single key.
+ * A valid entry holds either a writer lock or a reader semaphore, never both.
  */
 export type MemorySharedLockData = {
+    /**
+     * The active writer lock, or `null` when no writer lock is held.
+     */
     writerLock: MemorySharedWriterLockEntryData | null;
+    /**
+     * The active reader semaphore, or `null` when no reader semaphore exists.
+     */
     readerSemaphore: MemorySharedReaderSemaphoreEntryData | null;
 };
 

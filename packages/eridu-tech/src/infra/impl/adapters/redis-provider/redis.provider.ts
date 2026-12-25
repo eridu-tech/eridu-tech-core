@@ -6,6 +6,11 @@ import type { ProviderFactory } from "@/di/contracts/_module-exports.js";
  * The tokens exposed by {@link redisProvider}.
  */
 export type RedisExports = {
+    /**
+     * Redis client created with lazy connect enabled.
+     *
+     * The client connects after container initialization and quits before deinitialization.
+     */
     redis: Redis;
 };
 

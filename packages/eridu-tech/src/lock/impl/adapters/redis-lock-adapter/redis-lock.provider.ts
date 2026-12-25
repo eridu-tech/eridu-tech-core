@@ -19,6 +19,9 @@ export type RedisLockProviderSettings = EnhancerSetting<RedisLockAdapter> &
  * The tokens exposed by {@link redisLockProvider}.
  */
 export type RedisLockExports = {
+    /**
+     * The registered {@link RedisLockAdapter} instance.
+     */
     redisLock: RedisLockAdapter;
 };
 

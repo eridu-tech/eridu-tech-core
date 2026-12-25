@@ -9,16 +9,22 @@ import type {
 import type { OneOrMore } from "@/utilities/impl/core/_module-exports.js";
 
 /**
- *
- *
+ * Factory contract that creates {@link IFile | `IFile`} handles bound to a storage key.
  */
 export type IFileFactory = {
+    /**
+     * Creates a file handle for the given key.
+     * The handle does not touch the underlying storage until one of its methods is called.
+     *
+     * @param key - The file identifier in storage
+     * @returns A file handle bound to the key
+     */
     create(key: string): IFile;
 };
 
 /**
- *
- *
+ * Read only file storage contract for retrieving content, metadata, and URLs by key.
+ * Methods without the OrFail suffix return null when the file is missing, while the OrFail variants throw {@link KeyNotFoundFileError} instead.
  */
 export type IReadableFileStorage = {
     /**
@@ -147,61 +153,85 @@ export type IReadableFileStorage = {
 };
 
 /**
- *
- *
+ * Write file storage contract for storing, copying, moving, and removing files by key.
  */
 export type IWritableFileStorage = {
     /**
+     * Creates or overwrites the file at the given key with the provided content.
+     *
      * @throws {UnableToPutFileError} If the file storage adapter fails with an unexpected error while writing the file
      */
     put(key: string, content: WritableFileContent): Promise<void>;
 
     /**
+     * Creates or overwrites the file at the given key by writing the provided stream of content chunks.
+     *
      * @throws {UnableToPutStreamFileError} If the file storage adapter fails with an unexpected error while writing the file stream
      */
     putStream(key: string, stream: WritableFileStream): Promise<void>;
 
     /**
+     * Copies the file at the source key to the destination key.
+     * Overwrites the destination when it already exists.
+     *
+     * @returns true when the source file existed and was copied, false when the source file was missing
      * @throws {UnableToCopyFileError} If the file storage adapter fails with an unexpected error while copying the file
      */
     copy(source: string, destination: string): Promise<boolean>;
 
     /**
+     * Copies the file at the source key to the destination key.
+     * Overwrites the destination when it already exists.
+     *
      * @throws {KeyNotFoundFileError}
      * @throws {UnableToCopyFileError} If the file storage adapter fails with an unexpected error while copying the file
      */
     copyOrFail(source: string, destination: string): Promise<void>;
 
     /**
+     * Moves the file at the source key to the destination key.
+     * Overwrites the destination when it already exists and removes the source after a successful move.
+     *
+     * @returns true when the source file existed and was moved, false when the source file was missing
      * @throws {UnableToMoveFileError} If the file storage adapter fails with an unexpected error while moving the file
      */
     move(source: string, destination: string): Promise<boolean>;
 
     /**
+     * Moves the file at the source key to the destination key.
+     * Overwrites the destination when it already exists and removes the source after a successful move.
+     *
      * @throws {KeyNotFoundFileError}
      * @throws {UnableToMoveFileError} If the file storage adapter fails with an unexpected error while moving the file
      */
     moveOrFail(source: string, destination: string): Promise<void>;
 
     /**
+     * Generates a signed URL that allows uploading content to the given key.
+     * The URL expires after the configured TTL and defaults to ten minutes when no settings are provided.
+     *
      * @throws {UnableToGetSignedUploadUrlFileError} If the file storage adapter fails with an unexpected error while generating the signed upload URL
      */
     getSignedUploadUrl(key: string, settings?: FileUploadUrlSettings): Promise<string>;
 
     /**
+     * Removes every file in the storage.
+     * Silently succeeds when the storage is empty.
+     *
      * @throws {UnableToRemoveByPrefixFileError} If the file storage adapter fails with an unexpected error while removing the files
      */
     clear(): Promise<void>;
 
     /**
+     * Removes the specified files. Accepts a single key or an array of keys.
+     *
      * @throws {UnableToRemoveManyFileError} If the file storage adapter fails with an unexpected error while removing the files
      */
     removeMany(files: OneOrMore<string>): Promise<void>;
 };
 
 /**
- *
- *
+ * Combined file storage contract that provides both read and write operations.
  */
 export type IFileStorageBase = IReadableFileStorage & IWritableFileStorage;
 

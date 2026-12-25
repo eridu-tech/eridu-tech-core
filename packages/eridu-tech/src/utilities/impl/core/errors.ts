@@ -1,6 +1,8 @@
 /**
  * Builds a hint listing the adapters that are available, so error messages can
  * point to the valid names.
+ *
+ * @internal
  */
 function availableAdaptersHint(availableAdapters: Array<string>): string {
     if (availableAdapters.length === 0) {

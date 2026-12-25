@@ -19,6 +19,9 @@ export type MongodbSemaphoreProviderSettings = EnhancerSetting<MongodbSemaphoreA
  * The tokens exposed by {@link mongodbSemaphoreProvider}.
  */
 export type MongodbSemaphoreExports = {
+    /**
+     * The registered {@link MongodbSemaphoreAdapter}.
+     */
     mongodbSemaphore: MongodbSemaphoreAdapter;
 };
 

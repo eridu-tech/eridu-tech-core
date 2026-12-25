@@ -19,6 +19,7 @@ export type SignedFileStorageProviderSettings = EnhancerSetting<SignedFileStorag
  * The tokens exposed by {@link signedFileStorageProvider}.
  */
 export type SignedFileStorageExports = {
+    /** The {@link SignedFileStorageAdapter} registered under the `signedFileStorage` token. */
     signedFileStorage: SignedFileStorageAdapter;
 };
 

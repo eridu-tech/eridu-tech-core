@@ -103,13 +103,25 @@ export type MongodbEventBusAdapterSettings = {
 };
 
 /**
- *
- *
+ * Document stored in the MongoDB collection for each dispatched event.
  */
 export type MongodbEventDocument = {
+    /**
+     * The unique identifier of the event document.
+     */
     _id: ObjectId;
+    /**
+     * The name of the dispatched event.
+     */
     eventName: string;
+    /**
+     * The serialized event payload together with its execution context.
+     */
     eventData: string;
+    /**
+     * The time the event document was inserted. The TTL index on this field
+     * removes documents after `expireAfterSeconds`.
+     */
     sendAt: Date;
 };
 

@@ -5,8 +5,17 @@ import type { Get, Paths } from "type-fest";
 import type { UndefinedToNull } from "@/utilities/contracts/_module-exports.js";
 import type { OneOrArray } from "@/utilities/impl/core/_module-exports.js";
 
+/**
+ * Primitive value allowed in a configuration field.
+ */
 export type FieldConfigValue = string | number | boolean;
 
+/**
+ * Base shape of a configuration object.
+ *
+ * Each key maps to a {@link FieldConfigValue}, a record of field values, or an
+ * array of either.
+ */
 export type BaseConfig = Partial<
     Record<string, OneOrArray<FieldConfigValue | Partial<Record<string, FieldConfigValue>>>>
 >;
@@ -15,8 +24,28 @@ export function defineConfig<TConfig extends BaseConfig>(config: TConfig): TConf
     return config;
 }
 
-export type RestrictedPaths<TConfig> = Paths<TConfig, { maxRecursionDepth: 1 }>;
+/**
+ * Path strings accepted by {@link IConfigAccessor}. Root keys and their direct
+ * child keys are included.
+ *
+ * @typeParam TConfig - The configuration object type.
+ */
+export type RestrictedPaths<TConfig> = Paths<
+    TConfig,
+    {
+        /**
+         * Limits path recursion to a single nested level.
+         */
+        maxRecursionDepth: 1;
+    }
+>;
 
+/**
+ * Value stored at `TPath` in `TConfig`, with `undefined` converted to `null`.
+ *
+ * @typeParam TConfig - The configuration object type.
+ * @typeParam TPath - A path string within `TConfig`.
+ */
 export type PathValue<TConfig, TPath extends string> = UndefinedToNull<Get<TConfig, TPath>>;
 
 /**

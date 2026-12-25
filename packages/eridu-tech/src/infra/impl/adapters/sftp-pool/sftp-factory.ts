@@ -14,6 +14,9 @@ export type SftpFactorySettings = {
      */
     name?: string;
 
+    /**
+     * Connection settings passed to `client.connect()`. Defaults to an empty object.
+     */
     connectionSettings?: SftpConnectConfig;
 
     /**

@@ -2,8 +2,7 @@ import type { ILock } from "@/lock/contracts/lock.contract.js";
 import type { ITimeSpan } from "@/time-span/contracts/_module-exports.js";
 
 /**
- *
- *
+ * Settings for creating a single lock through an {@link ILockFactory}.
  */
 export type LockFactoryCreateSettings = {
     /**

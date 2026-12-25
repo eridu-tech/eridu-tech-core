@@ -28,8 +28,7 @@ export const PATH_TYPE = {
 } as const;
 
 /**
- *
- *
+ * Path parsing mode supported by {@link FtpFileStorageAdapter}.
  */
 export type PathType = (typeof PATH_TYPE)[keyof typeof PATH_TYPE];
 
@@ -38,9 +37,14 @@ export type PathType = (typeof PATH_TYPE)[keyof typeof PATH_TYPE];
  * Provides local filesystem-based file storage.
  */
 export type FtpFileStorageAdapterSettings = {
+    /**
+     * Pool used to acquire `basic-ftp` clients for each storage operation.
+     */
     pool: IGenericPoolBase<Client>;
 
     /**
+     * Path parser used when resolving and normalizing FTP paths.
+     *
      * @default
      * ```ts
      * import {PATH_TYPE} from "eridu-tech/file-storage/Ftp-file-storage-adapter";

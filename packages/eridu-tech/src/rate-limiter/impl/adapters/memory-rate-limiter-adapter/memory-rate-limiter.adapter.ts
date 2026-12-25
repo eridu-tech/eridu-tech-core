@@ -48,6 +48,11 @@ export type MemoryRateLimiterAdapterSettings = {
     rateLimiterPolicy?: RateLimiterPolicySettingsEnum;
 };
 
+/**
+ * Metrics stored by the memory rate limiter, depending on the configured policy.
+ *
+ * @internal
+ */
 type MemoryRateLimiterMetrics = FixedWindowLimiterMetrics | SlidingWindowLimiterMetrics;
 
 /**

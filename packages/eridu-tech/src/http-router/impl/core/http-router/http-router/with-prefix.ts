@@ -29,6 +29,8 @@ export function withPrefix(prefix: string, subPath: string, ...rest: Array<strin
  * Removes the trailing slashes from a path so the result can be registered as a
  * route pattern or compared against one. A path that is made only of slashes
  * resolves to the root path, so `"/"`, `"///"` and `""` all resolve to `"/"`.
+ *
+ * @internal
  */
 function withoutTrailingSlash(path: string): string {
     const trimmed = path.replace(/\/+$/g, "");

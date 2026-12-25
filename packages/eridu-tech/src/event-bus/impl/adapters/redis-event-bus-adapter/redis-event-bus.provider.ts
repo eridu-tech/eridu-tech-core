@@ -49,6 +49,9 @@ type RedisEventBusProviderDeps = {
  * The tokens exposed by {@link redisEventBusProvider}.
  */
 export type RedisEventBusExports = {
+    /**
+     * The {@link RedisEventBusAdapter} registered by {@link redisEventBusProvider}.
+     */
     redisEventBus: RedisEventBusAdapter;
 };
 

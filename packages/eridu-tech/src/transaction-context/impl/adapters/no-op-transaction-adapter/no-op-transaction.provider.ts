@@ -21,6 +21,7 @@ export type NoOpTransactionProviderSettings<TClient = unknown> = {
  * @typeParam TClient - The type of the base (non-transactional) client.
  */
 export type NoOpTransactionExports<TClient = unknown> = {
+    /** The {@link NoOpTransactionAdapter} registered under the `noOpTransaction` token. */
     noOpTransaction: NoOpTransactionAdapter<TClient>;
 };
 

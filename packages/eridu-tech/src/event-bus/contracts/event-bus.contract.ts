@@ -93,6 +93,9 @@ export type Events = Record<string, BaseEvent>;
  */
 export type InferEvents<TEvents extends Events = Events> = {
     [K in keyof TEvents]: TEvents[K] & {
+        /**
+         * The name of the event in the event map.
+         */
         type: K;
     };
 }[keyof TEvents];

@@ -233,8 +233,9 @@ export const UNABLE_CIRCUIT_BREAKER_ERRORS = {
 } as const;
 
 /**
+ * Union of every error instance for an unexpected circuit breaker adapter failure.
  *
- *
+ * Covers failures while getting state, updating state, isolating, tracking failures, tracking successes, or resetting.
  */
 export type AllUnableCircuitBreakerErrors = InferInstance<
     (typeof UNABLE_CIRCUIT_BREAKER_ERRORS)[keyof typeof UNABLE_CIRCUIT_BREAKER_ERRORS]
@@ -266,8 +267,9 @@ export const CIRCUIT_BREAKER_ERRORS = {
 } as const;
 
 /**
+ * Union of every error instance a circuit breaker can produce.
  *
- *
+ * Includes open and isolated circuit errors and every adapter failure error.
  */
 export type AllCircuitBreakerErrors = InferInstance<
     (typeof CIRCUIT_BREAKER_ERRORS)[keyof typeof CIRCUIT_BREAKER_ERRORS]

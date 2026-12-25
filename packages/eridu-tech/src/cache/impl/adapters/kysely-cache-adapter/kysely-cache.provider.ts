@@ -26,6 +26,9 @@ export type KyselyCacheProviderSettings<TType = unknown> = EnhancerSetting<
  * @typeParam TType - The type of the cached values.
  */
 export type KyselyCacheExports<TType = unknown> = {
+    /**
+     * The cache adapter instance registered by {@link kyselyCacheProvider}.
+     */
     kyselyCache: KyselyCacheAdapter<TType>;
 };
 

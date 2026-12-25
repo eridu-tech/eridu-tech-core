@@ -43,6 +43,9 @@ type MemoryEventBusProviderDeps = {
  * The tokens exposed by {@link memoryEventBusProvider}.
  */
 export type MemoryEventBusExports = {
+    /**
+     * The {@link MemoryEventBusAdapter} registered by {@link memoryEventBusProvider}.
+     */
     memoryEventBus: MemoryEventBusAdapter;
 };
 

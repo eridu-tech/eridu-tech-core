@@ -19,6 +19,9 @@ export type KyselyRateLimiterProviderSettings = EnhancerSetting<KyselyRateLimite
  * The tokens exposed by {@link kyselyRateLimiterProvider}.
  */
 export type KyselyRateLimiterExports = {
+    /**
+     * The registered {@link KyselyRateLimiterAdapter} instance.
+     */
     kyselyRateLimiter: KyselyRateLimiterAdapter;
 };
 

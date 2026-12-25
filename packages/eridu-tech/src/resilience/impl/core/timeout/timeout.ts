@@ -7,25 +7,31 @@ import type { ITimeSpan } from "@/time-span/contracts/_module-exports.js";
 import type { Invocable } from "@/utilities/impl/core/_module-exports.js";
 
 /**
- *
- *
+ * Information passed to the {@link OnTimeout} callback when the timeout expires.
  */
 export type OnTimeoutData<TParameters extends Array<unknown> = Array<unknown>> = {
+    /**
+     * The configured time limit that was exceeded.
+     */
     waitTime: TimeSpan;
+    /**
+     * The arguments passed to the wrapped function.
+     */
     args: TParameters;
 };
 
 /**
+ * Callback invoked with {@link OnTimeoutData} when the timeout expires.
  *
- *
+ * The callback is awaited before {@link TimeoutResilienceError} is thrown. Errors thrown by the callback are ignored.
  */
 export type OnTimeout<TParameters extends Array<unknown> = Array<unknown>> = Invocable<
     [data: OnTimeoutData<TParameters>]
 >;
 
 /**
- *
- *
+ * Lifecycle callbacks for the `timeout` middleware.
+ * Invoked after the timeout elapses and before the rejection is propagated.
  */
 export type TimeoutCallbacks<TParameters extends Array<unknown> = Array<unknown>> = {
     /**

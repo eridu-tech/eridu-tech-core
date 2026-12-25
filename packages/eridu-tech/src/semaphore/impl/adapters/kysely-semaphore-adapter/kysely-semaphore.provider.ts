@@ -19,6 +19,9 @@ export type KyselySemaphoreProviderSettings = EnhancerSetting<KyselySemaphoreAda
  * The tokens exposed by {@link kyselySemaphoreProvider}.
  */
 export type KyselySemaphoreExports = {
+    /**
+     * The registered {@link KyselySemaphoreAdapter}.
+     */
     kyselySemaphore: KyselySemaphoreAdapter;
 };
 

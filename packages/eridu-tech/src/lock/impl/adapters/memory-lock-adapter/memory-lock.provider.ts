@@ -16,6 +16,9 @@ export type MemoryLockProviderSettings = EnhancerSetting<MemoryLockAdapter> & {
  * The tokens exposed by {@link memoryLockProvider}.
  */
 export type MemoryLockExports = {
+    /**
+     * The registered {@link MemoryLockAdapter} instance.
+     */
     memoryLock: MemoryLockAdapter;
 };
 

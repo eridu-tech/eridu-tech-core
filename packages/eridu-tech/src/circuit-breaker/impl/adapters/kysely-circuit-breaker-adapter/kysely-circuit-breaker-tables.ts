@@ -25,10 +25,12 @@ export type KyselyCircuitBreakerEntryTable = {
 };
 
 /**
- *
- *
+ * Tables required by the Kysely circuit breaker adapter.
  */
 export type KyselyCircuitBreakerTables = {
+    /**
+     * Table that stores one row per circuit breaker key.
+     */
     circuitBreaker: KyselyCircuitBreakerEntryTable;
 };
 

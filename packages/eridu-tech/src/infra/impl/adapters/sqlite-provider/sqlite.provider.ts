@@ -6,6 +6,10 @@ import type { ProviderFactory } from "@/di/contracts/_module-exports.js";
  * Settings for {@link sqliteProvider}.
  */
 export type SqliteProviderSettings = SqliteOptions & {
+    /**
+     * Path to the SQLite database file. When omitted, better-sqlite3 opens a
+     * temporary anonymous database.
+     */
     filename?: string | Buffer;
 };
 
@@ -13,6 +17,11 @@ export type SqliteProviderSettings = SqliteOptions & {
  * The tokens exposed by {@link sqliteProvider}.
  */
 export type SqliteExports = {
+    /**
+     * SQLite database created with the provided options.
+     *
+     * The database is closed before container deinitialization.
+     */
     sqlite: SqliteDatabase;
 };
 

@@ -29,8 +29,7 @@ export const PATH_TYPE = {
 } as const;
 
 /**
- *
- *
+ * Path parsing mode supported by {@link SftpFileStorageAdapter}.
  */
 export type PathType = (typeof PATH_TYPE)[keyof typeof PATH_TYPE];
 
@@ -39,9 +38,14 @@ export type PathType = (typeof PATH_TYPE)[keyof typeof PATH_TYPE];
  * Provides local filesystem-based file storage.
  */
 export type SftpFileStorageAdapterSettings = {
+    /**
+     * Pool used to acquire `ssh2-sftp-client` clients for each storage operation.
+     */
     pool: IGenericPoolBase<SftpClient>;
 
     /**
+     * Path parser used when resolving and normalizing SFTP paths.
+     *
      * @default
      * ```ts
      * import {PATH_TYPE} from "eridu-tech/file-storage/sftp-file-storage-adapter";

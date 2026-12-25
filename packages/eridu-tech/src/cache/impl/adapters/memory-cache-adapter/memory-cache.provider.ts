@@ -22,6 +22,9 @@ export type MemoryCacheProviderSettings<TType = unknown> = EnhancerSetting<
  * @typeParam TType - The type of the cached values.
  */
 export type MemoryCacheExports<TType = unknown> = {
+    /**
+     * The cache adapter instance registered by {@link memoryCacheProvider}.
+     */
     memoryCache: MemoryCacheAdapter<TType>;
 };
 

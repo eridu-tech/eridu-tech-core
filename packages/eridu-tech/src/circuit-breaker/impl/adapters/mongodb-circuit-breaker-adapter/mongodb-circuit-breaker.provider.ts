@@ -19,6 +19,9 @@ export type MongodbCircuitBreakerProviderSettings = EnhancerSetting<MongodbCircu
  * The tokens exposed by {@link mongodbCircuitBreakerProvider}.
  */
 export type MongodbCircuitBreakerExports = {
+    /**
+     * The registered {@link MongodbCircuitBreakerAdapter} instance.
+     */
     mongodbCircuitBreaker: MongodbCircuitBreakerAdapter;
 };
 

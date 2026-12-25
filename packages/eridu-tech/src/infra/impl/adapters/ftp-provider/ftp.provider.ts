@@ -9,6 +9,11 @@ import type { FtpPoolSettings } from "@/infra/impl/adapters/ftp-pool/ftp-pool.js
  * The tokens exposed by {@link ftpProvider}.
  */
 export type FtpExports = {
+    /**
+     * Pool of FTP clients created on demand by {@link ftpPool}.
+     *
+     * The pool is closed before the container is deinitialized.
+     */
     ftp: IGenericPool<Client>;
 };
 

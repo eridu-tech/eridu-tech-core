@@ -22,6 +22,11 @@ export type CreateLockResolver<TAdapters extends string = string> = {
      * @returns The resolved factory, limited to `create`.
      */
     use(adapterName?: TAdapters): {
+        /**
+         * Creates a lock for the given key and settings.
+         *
+         * @returns A lock limited to its `runOrFail` method.
+         */
         create(...args: Parameters<ILockFactory["create"]>): Pick<ILock, "runOrFail">;
     };
 };

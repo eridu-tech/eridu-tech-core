@@ -30,16 +30,39 @@ import type { ITimeSpan } from "@/time-span/contracts/_module-exports.js";
 import type { Promisable } from "@/utilities/contracts/_module-exports.js";
 
 /**
- *
- *
+ * Settings that {@link sharedLockFactoryTestSuite} uses to register and run the factory tests.
+ * The `expect`, `test`, `describe`, and `beforeEach` fields are the test runner APIs injected into the suite.
  */
 export type SharedLockFactoryTestSuiteSettings = {
+    /**
+     * Assertion API used by the test suite.
+     */
     expect: ExpectStatic;
+    /**
+     * Function used to register each test case.
+     */
     test: TestAPI;
+    /**
+     * Function used to register each test group.
+     */
     describe: SuiteAPI;
+    /**
+     * Hook function used to register the setup callback that calls {@link SharedLockFactoryTestSuiteSettings.createSharedLockFactory} before each test.
+     */
     beforeEach: typeof beforeEach;
+    /**
+     * Creates the shared lock factory and serde pair that is tested.
+     * The function is called before each test and may return a promise.
+     */
     createSharedLockFactory: () => Promisable<{
+        /**
+         * Factory that creates the shared lock instances under test.
+         */
         sharedLockFactory: ISharedLockFactory;
+        /**
+         * Serializer and deserializer paired with the factory.
+         * The shared lock factory tests do not use this value directly. It is returned so the same factory can be reused with {@link sharedLockFactorySerdeTestSuite}.
+         */
         serde: ISerde;
     }>;
 
@@ -50,6 +73,9 @@ export type SharedLockFactoryTestSuiteSettings = {
     retry?: number;
 
     /**
+     * Extra time added to TTL based waits and short waits after operations.
+     * The suite waits for a TTL plus this buffer so that expired shared lock entries are reliably observed before an assertion runs. It also waits for this buffer to confirm that a handler function was not invoked asynchronously.
+     *
      * @default
      * ```ts
      * import { TimeSpan } from "eridu-tech/time-span";
@@ -60,6 +86,9 @@ export type SharedLockFactoryTestSuiteSettings = {
     delayBuffer?: ITimeSpan;
 
     /**
+     * Tolerance used when comparing {@link ITimeSpan} values with the equality tester that the suite registers.
+     * It absorbs small differences between the expected and actual remaining time of a shared lock.
+     *
      * @default
      * ```ts
      * import { TimeSpan } from "eridu-tech/time-span";
@@ -70,6 +99,9 @@ export type SharedLockFactoryTestSuiteSettings = {
     timeSpanEqualityBuffer?: ITimeSpan;
 
     /**
+     * Additional wait time reserved for event dispatch behavior.
+     * The current implementation does not read this setting.
+     *
      * @default
      * ```ts
      * import { TimeSpan } from "eridu-tech/time-span"

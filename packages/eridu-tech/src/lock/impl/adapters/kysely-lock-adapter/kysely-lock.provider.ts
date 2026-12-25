@@ -19,6 +19,9 @@ export type KyselyLockProviderSettings = EnhancerSetting<KyselyLockAdapter> &
  * The tokens exposed by {@link kyselyLockProvider}.
  */
 export type KyselyLockExports = {
+    /**
+     * The registered {@link KyselyLockAdapter} instance.
+     */
     kyselyLock: KyselyLockAdapter;
 };
 

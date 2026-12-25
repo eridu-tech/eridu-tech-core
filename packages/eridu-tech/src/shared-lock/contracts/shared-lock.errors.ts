@@ -192,8 +192,8 @@ export const UNABLE_READER_SEMAPHORE_ERRORS = {
 } as const;
 
 /**
- *
- *
+ * Union of every reader semaphore error instance that represents an unexpected adapter failure.
+ * Covers each constructor listed in {@link UNABLE_READER_SEMAPHORE_ERRORS}.
  */
 export type AllUnableReaderSemaphoreErrors = InferInstance<
     (typeof UNABLE_READER_SEMAPHORE_ERRORS)[keyof typeof UNABLE_READER_SEMAPHORE_ERRORS]
@@ -226,8 +226,8 @@ export const READER_SEMAPHORE_ERRORS = {
 } as const;
 
 /**
- *
- *
+ * Union of every reader semaphore error instance.
+ * Covers each constructor listed in {@link READER_SEMAPHORE_ERRORS}, including limit reached, failed release, and failed refresh errors.
  */
 export type AllReaderSemaphoreErrors = InferInstance<
     (typeof READER_SEMAPHORE_ERRORS)[keyof typeof READER_SEMAPHORE_ERRORS]
@@ -428,8 +428,8 @@ export const UNABLE_WRITER_LOCK_ERRORS = {
 } as const;
 
 /**
- *
- *
+ * Union of every writer lock error instance that represents an unexpected adapter failure.
+ * Covers each constructor listed in {@link UNABLE_WRITER_LOCK_ERRORS}.
  */
 export type AllUnableWriterLockErrors = InferInstance<
     (typeof UNABLE_WRITER_LOCK_ERRORS)[keyof typeof UNABLE_WRITER_LOCK_ERRORS]
@@ -460,8 +460,8 @@ export const WRITER_LOCK_ERRORS = {
 } as const;
 
 /**
- *
- *
+ * Union of every writer lock error instance.
+ * Covers each constructor listed in {@link WRITER_LOCK_ERRORS}, including failed acquire, failed release, and failed refresh errors.
  */
 export type AllWriterLockErrors = InferInstance<
     (typeof WRITER_LOCK_ERRORS)[keyof typeof WRITER_LOCK_ERRORS]
@@ -548,8 +548,8 @@ export const UNABLE_SHARED_LOCK_ERRORS = {
 } as const;
 
 /**
- *
- *
+ * Union of every shared lock error instance that represents an unexpected adapter failure.
+ * Covers each constructor listed in {@link UNABLE_SHARED_LOCK_ERRORS}.
  */
 export type AllUnableSharedLockErrors = InferInstance<
     (typeof UNABLE_SHARED_LOCK_ERRORS)[keyof typeof UNABLE_SHARED_LOCK_ERRORS]
@@ -579,8 +579,8 @@ export const SHARED_LOCK_ERRORS = {
 } as const;
 
 /**
- *
- *
+ * Union of every shared lock error instance, including reader semaphore, writer lock, and unexpected adapter errors.
+ * Covers each constructor listed in {@link SHARED_LOCK_ERRORS}.
  */
 export type AllSharedLockErrors = InferInstance<
     (typeof SHARED_LOCK_ERRORS)[keyof typeof SHARED_LOCK_ERRORS]

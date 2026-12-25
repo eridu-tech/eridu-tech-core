@@ -5,6 +5,9 @@ import type { ProviderFactory } from "@/di/contracts/_module-exports.js";
  * The tokens exposed by {@link noOpSemaphoreProvider}.
  */
 export type NoOpSemaphoreExports = {
+    /**
+     * The registered {@link NoOpSemaphoreAdapter}.
+     */
     noOpSemaphore: NoOpSemaphoreAdapter;
 };
 

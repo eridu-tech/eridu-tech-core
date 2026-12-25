@@ -34,6 +34,9 @@ export type SemaphoreFactoryResolverProviderSettings<TAdapters extends string = 
  * @typeParam TAdapters - The adapter aliases.
  */
 export type SemaphoreFactoryResolverExports<TAdapters extends string = string> = {
+    /**
+     * The registered {@link SemaphoreFactoryResolver}.
+     */
     semaphoreFactoryResolver: SemaphoreFactoryResolver<TAdapters>;
 };
 

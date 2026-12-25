@@ -24,10 +24,12 @@ export type KyselyRateLimiterEntryTable = {
 };
 
 /**
- *
- *
+ * Tables required by the Kysely rate limiter adapter.
  */
 export type KyselyRateLimiterTables = {
+    /**
+     * Table storing one entry per rate limiter key.
+     */
     rateLimiter: KyselyRateLimiterEntryTable;
 };
 

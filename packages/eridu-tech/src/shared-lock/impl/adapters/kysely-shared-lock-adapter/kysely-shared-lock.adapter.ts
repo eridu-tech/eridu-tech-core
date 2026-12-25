@@ -27,31 +27,48 @@ import type {
 } from "@/utilities/contracts/_module-exports.js";
 
 /**
- *
- *
+ * Writer lock data stored in the `writerLock` column.
  */
 export type KyselyWriterLockEntry = {
+    /**
+     * The lock ID of the current writer lock owner.
+     */
     owner: string;
     // In ms since unix epoch
+    /**
+     * Expiration timestamp in milliseconds since the Unix epoch.
+     * `null` when the lock does not expire.
+     */
     expiration: number | null;
 };
 
 /**
- *
- *
+ * A single acquired reader slot stored in a reader semaphore.
  */
 export type KyselyReaderSemaphoreSlotEntry = {
+    /**
+     * The slot ID of the reader that acquired the slot.
+     */
     id: string;
     // In ms since unix epoch
+    /**
+     * Expiration timestamp in milliseconds since the Unix epoch.
+     * `null` when the slot does not expire.
+     */
     expiration: number | null;
 };
 
 /**
- *
- *
+ * Reader semaphore data stored in the `readerSemaphore` column.
  */
 export type KyselyReaderSemaphoreEntry = {
+    /**
+     * Maximum number of concurrent reader slots.
+     */
     limit: number;
+    /**
+     * Currently acquired reader slots.
+     */
     slots: Array<KyselyReaderSemaphoreSlotEntry>;
 };
 
@@ -60,21 +77,38 @@ export type KyselyReaderSemaphoreEntry = {
  * others (e.g. sqlite) return them as strings.
  */
 export type KyselySharedLockTable = {
+    /**
+     * Unique key of the shared lock.
+     */
     key: string;
     // Null when no writer lock is held.
+    /**
+     * Writer lock data, or `null` when no writer lock is held.
+     * SQL drivers may return the JSON column as a string.
+     */
     writerLock: KyselyWriterLockEntry | string | null;
     // Null when no reader semaphore exists.
+    /**
+     * Reader semaphore data, or `null` when no reader semaphore exists.
+     * SQL drivers may return the JSON column as a string.
+     */
     readerSemaphore: KyselyReaderSemaphoreEntry | string | null;
     // In ms since unix epoch. The row can be pruned after this date.
     // Stored as a 64 bit float, the closest sql type to a js number.
+    /**
+     * Expiration timestamp in milliseconds since the Unix epoch.
+     * The row can be pruned after this date. `null` when an unexpirable lock or slot keeps the row active.
+     */
     expiration: number | null;
 };
 
 /**
- *
- *
+ * Database schema required by {@link KyselySharedLockAdapter}.
  */
 export type KyselySharedLockTables = {
+    /**
+     * Table that stores shared lock rows, keyed by the shared lock key.
+     */
     sharedLock: KyselySharedLockTable;
 };
 

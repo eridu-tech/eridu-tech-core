@@ -18,9 +18,16 @@ type IRedisJsonLockState = {
 };
 
 declare module "ioredis" {
+    /**
+     * Custom ioredis commands registered by {@link RedisLockAdapter} to run lock operations as Lua scripts.
+     *
+     * @internal
+     */
     // eslint-disable-next-line @typescript-eslint/naming-convention
     interface RedisCommander<Context> {
         /**
+         * Attempts to acquire a lock and returns `1` on success or `0` when an unexpired lock is owned by another holder.
+         *
          * @param key
          * @param lockId
          * @param expiration As unix timestamp in miliseconds, or `null` for an unexpireable lock
@@ -35,6 +42,8 @@ declare module "ioredis" {
         ): Result<1 | 0, Context>;
 
         /**
+         * Releases a lock only when it is held by the given owner and returns `1` on success or `0` otherwise.
+         *
          * @param key
          * @param lockId
          * @param currentDate As unix timestamp in miliseconds
@@ -47,6 +56,8 @@ declare module "ioredis" {
         ): Result<1 | 0, Context>;
 
         /**
+         * Removes a lock regardless of its owner and returns `1` when a lock existed or `0` otherwise.
+         *
          * @param key
          * @param currentDate As unix timestamp in miliseconds
          */
@@ -54,6 +65,8 @@ declare module "ioredis" {
         eridu_lock_force_release(key: string, currentDate: number): Result<1 | 0, Context>;
 
         /**
+         * Extends the expiration of a lock held by the given owner and returns `1` on success or `0` otherwise.
+         *
          * @param key
          * @param lockId
          * @param expiration As unix timestamp in miliseconds
@@ -68,6 +81,8 @@ declare module "ioredis" {
         ): Result<1 | 0, Context>;
 
         /**
+         * Returns the current lock state as a JSON string or `null` when no active lock exists.
+         *
          * @param key
          * @param currentDate As unix timestamp in miliseconds
          * @returns {string} {@link IRedisJsonLockState | `IRedisJsonLockState`} or `null` as json string.

@@ -6,8 +6,7 @@ import type { IResourceFactory } from "@/generic-pool/contracts/_module-exports.
 import type { Invocable } from "@/utilities/impl/core/_module-exports.js";
 
 /**
- *
- *
+ * Base settings used to create FTP clients. Shared by {@link FtpFactorySettings}.
  */
 export type FtpFactorySettingsBase = {
     /**
@@ -34,11 +33,17 @@ export type FtpFactorySettingsBase = {
  */
 export type FtpFactorySettings = FtpFactorySettingsBase & {
     /**
+     * Creates and connects the FTP client used by the resource factory.
+     *
+     * Receives the base settings without `clientFactory`. When omitted, a
+     * `basic-ftp` client is created from `timeout` and `clientSettings`, then
+     * logged in with `accessSettings`.
+     *
      * @default
      * ```ts
      * async (settings: FtpFactorySettingsBase) => {
      *   const client = new Client(settings.timeout, settings.clientSettings);
-     *   await client.access(accessSettings);
+     *   await client.access(settings.accessSettings);
      *   return client;
      * }
      * ```

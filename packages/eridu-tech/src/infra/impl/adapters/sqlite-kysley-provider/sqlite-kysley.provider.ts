@@ -7,6 +7,9 @@ import type { DiToken, ProviderFactory } from "@/di/contracts/_module-exports.js
  * Settings for {@link sqliteKysleyProvider}.
  */
 export type SqliteKysleyProviderSettings = Omit<KyselyConfig, "dialect"> & {
+    /**
+     * DI token that resolves the SQLite database used by the Kysely dialect.
+     */
     sqlite: DiToken<Database>;
 
     /**
@@ -19,6 +22,9 @@ export type SqliteKysleyProviderSettings = Omit<KyselyConfig, "dialect"> & {
  * The tokens exposed by {@link sqliteKysleyProvider}.
  */
 export type SqliteKysleyExports<TDatabase = unknown> = {
+    /**
+     * Kysely client backed by the injected SQLite database.
+     */
     sqliteKysley: Kysely<TDatabase>;
 };
 

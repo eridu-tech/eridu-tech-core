@@ -9,6 +9,11 @@ import type { SftpPoolSettings } from "@/infra/impl/adapters/sftp-pool/sftp-pool
  * The tokens exposed by {@link sftpProvider}.
  */
 export type SftpExports = {
+    /**
+     * Pool of SFTP clients created on demand by {@link sftpPool}.
+     *
+     * The pool is closed before the container is deinitialized.
+     */
     sftp: IGenericPool<SftpClient>;
 };
 

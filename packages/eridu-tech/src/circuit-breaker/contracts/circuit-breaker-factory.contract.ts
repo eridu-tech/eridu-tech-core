@@ -13,8 +13,9 @@ export const CIRCUIT_BREAKER_TRIGGER = {
 } as const;
 
 /**
+ * Conditions that count as a failure for a circuit breaker.
  *
- *
+ * The values come from {@link CIRCUIT_BREAKER_TRIGGER}.
  */
 export type CircuitBreakerTrigger =
     (typeof CIRCUIT_BREAKER_TRIGGER)[keyof typeof CIRCUIT_BREAKER_TRIGGER];
@@ -40,8 +41,9 @@ export type CircuitBreakerFactoryCreateSettings = ErrorPolicySettings & {
 };
 
 /**
+ * Contract for a factory that creates {@link ICircuitBreaker} instances.
  *
- *
+ * Circuit breakers created with the same key share failure tracking in the underlying adapter.
  */
 export type ICircuitBreakerFactory = {
     /**

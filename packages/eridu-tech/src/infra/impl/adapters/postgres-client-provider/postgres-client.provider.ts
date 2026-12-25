@@ -6,6 +6,11 @@ import type { ProviderFactory } from "@/di/contracts/_module-exports.js";
  * The tokens exposed by {@link postgresClientProvider}.
  */
 export type PostgresClientExports = {
+    /**
+     * PostgreSQL client created with the provided settings.
+     *
+     * The client connects after container initialization and ends before deinitialization.
+     */
     postgresClient: Client;
 };
 

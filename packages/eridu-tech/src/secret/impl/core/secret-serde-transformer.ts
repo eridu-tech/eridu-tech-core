@@ -9,7 +9,13 @@ import type { OneOrMore } from "@/utilities/impl/core/_module-exports.js";
  * @template TValue - Type of the wrapped value.
  */
 export type SerializedSecret<TValue = unknown> = {
+    /**
+     * Format version of the serialized secret. Always `"1"`.
+     */
     version: "1";
+    /**
+     * Raw value stored in the secret, as returned by {@link ISecret.get | `get()`}.
+     */
     value: TValue;
 };
 
