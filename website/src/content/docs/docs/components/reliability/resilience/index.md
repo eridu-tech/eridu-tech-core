@@ -28,7 +28,7 @@ The `fallback` middleware adds fallback value when an error occurs:
 
 > [!NOTE]
 >
-> You can provide synchronous or asynchronous [`Invocable<[], TValue | Promise<TValue>>`](/docs/components/utilities/invocable/) as fallback value.
+> You can provide synchronous or asynchronous [`Invocable`](/docs/components/utilities/invocable/) as fallback value.
 
 ### Custom ErrorPolicy
 

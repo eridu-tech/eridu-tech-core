@@ -165,11 +165,11 @@ To integrate a new library, its file-size objects must simply implement the `IFi
 >
 > Note `FileSize` class implements `IFileSize` contract.
 
-The `IFileSize` contract requires you to implement the `TO_BYTES` method on the file-size object, which must return the file-size in bytes.
+The `IFileSize` contract requires file-size objects to express their size in bytes through the `TO_BYTES` method.
 
-```ts file=./samples/implementing-ifile-size.ts
-
-```
+> [!NOTE]
+>
+> See the [`IFileSize`](/api/file-size/contracts/type-aliases/ifilesize/) API docs for the contract type signature and method signature.
 
 ### Narrowing IFileSize with `isFileSize`
 

@@ -16,15 +16,19 @@ seo:
         - "Dependency injection"
 ---
 
-The `ProxyLockFactoryResolver` class creates an [`ILockFactoryResolver`](/docs/components/concurrency/lock/lock_factory_resolver/) whose underlying resolver is resolved from a [DI container](/docs/components/foundation/di/) through its `get` callback. Import it from `eridu-tech/lock`.
+The `ProxyLockFactoryResolver` class creates an `ILockFactoryResolver` whose underlying resolver is resolved from a [DI container](/docs/components/foundation/di/) through its `get` callback. Import it from `eridu-tech/lock`.
 
-Its settings accept `get`, a plain callback typed as `InvocableFn<[], ILockFactoryResolver<TAdapters>>`, as well as the optional `defaultTtl` and `createLockId` settings; `ProxyLockFactoryResolverSettings` builds on `ProxyResolverSettings` from `eridu-tech/utilities/contracts`.
+Its settings accept the `get` callback as well as the optional `defaultTtl` and `createLockId` settings.
 
-The returned proxy implements `ILockFactoryResolver`, which extends `ILockFactory`:
+> [!NOTE]
+>
+> See the [`ProxyLockFactoryResolverSettings`](/api/lock/type-aliases/proxylockfactoryresolversettings/) API docs for the settings type signature, fields, and the [`ProxyResolverSettings`](/api/utilities/contracts/type-aliases/proxyresolversettings/) type it builds on.
 
-- `use(adapterName)` selects an adapter on the resolved `LockFactoryResolver` and returns a lightweight lock factory whose locks implement `ILock` (including `runStream`).
-- `create(key, settings)` creates a lock through the resolver's default adapter.
-- `clear()` removes every lock entry managed by the resolver's default adapter.
+The returned proxy implements `ILockFactoryResolver`, which extends `ILockFactory`. `use` selects an adapter on the resolved `LockFactoryResolver` and returns a lightweight lock factory whose locks implement `ILock` (including `runStream`). `create` creates a lock through the resolver's default adapter, and `clear` removes every lock entry managed by the resolver's default adapter.
+
+> [!NOTE]
+>
+> See the [`ILockFactoryResolver`](/api/lock/contracts/type-aliases/ilockfactoryresolver/) and [`ILockFactory`](/api/lock/contracts/type-aliases/ilockfactory/) API docs for the complete method signatures.
 
 The proxy is wired to the container during `container.init()`. Create it **before** calling `init()`; calling `use()` or `create()` before the container is initialized throws an error.
 

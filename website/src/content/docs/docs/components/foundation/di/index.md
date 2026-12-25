@@ -108,19 +108,15 @@ The container provides the following registration methods:
 
 #### `registerFactory` {#register_factory}
 
-Use `registerFactory()` to register a service using a factory. It takes the following arguments:
+Use `registerFactory()` to register a service using a factory. The `factory` is an [`invocable`](/docs/components/utilities/invocable/) that receives a record of resolved dependencies and returns the service instance. The factory may return a `Promise`; container lifecycle listeners await promise-valued dependencies before receiving them. To use the [`execution context`](/docs/components/foundation/execution_context/execution_context_usage/), inject its token as a dependency.
 
-- **`label`** — Human-readable name for the service, used in error messages.
-
-- **`deps`** — The dependencies required by the service, defined as a record where each value is a **token** identifying a dependency. This setting is optional and defaults to `{}`.
-
-- **`factory`** — [`invocable`](/docs/components/utilities/invocable/) (function or object with `invoke` method) that creates and returns the service instance. It receives a record of resolved dependencies as its argument. The factory may return any value, including a `Promise`; container lifecycle listeners await promise-valued dependencies before receiving them. To use the [`execution context`](/docs/components/foundation/execution_context/execution_context_usage/), inject its token as a dependency.
-
-- **`enhance`** — Optional synchronous callback that receives the instance the registration produces and returns the instance that replaces it. Hooks and injected dependencies see the enhanced instance. The curried `withPlugin(plugins)` and `use(middlewares)` forms both return the `(instance) => instance` shape that `enhance` expects.
-
-- **`onAfterInit`** / **`onBeforeDeInit`** — Optional service lifecycle listeners (one callback or an array) that receive the resolved singleton instance. `onAfterInit` runs after container initialization and `onBeforeDeInit` runs before de-initialization.
+Registrations can enhance the instance they produce through the optional `enhance` callback. Hooks and injected dependencies see the enhanced instance. The curried `withPlugin(plugins)` and `use(middlewares)` forms both return the `(instance) => instance` shape that `enhance` expects.
 
 `registerFactory()` returns the new `DiToken` for the service.
+
+> [!NOTE]
+>
+> See the [`registerFactory`](/api/di/classes/container/#registerfactory) API docs and [`RegisterFactorySettings`](/api/di/contracts/type-aliases/registerfactorysettings/) for the settings type signature, fields, defaults, and lifecycle listeners.
 
 Here is a simple example of `registerFactory()` with no dependencies:
 
@@ -178,7 +174,11 @@ Use `registerValue()` to register values as singletons.
 
 ```
 
-`registerValue()` accepts a `label`, the `value`, optional service lifecycle listeners, and the optional `enhance` callback. The `enhance` setting is shared with `registerFactory()` through `RegisterValueSettings` and `RegisterFactorySettings`.
+`registerValue()` accepts a label, a value, optional service lifecycle listeners, and the optional `enhance` callback. The `enhance` setting is shared with `registerFactory()`.
+
+> [!NOTE]
+>
+> See the [`registerValue`](/api/di/classes/container/#registervalue) API docs and [`RegisterValueSettings`](/api/di/contracts/type-aliases/registervaluesettings/) for the settings type signature, fields, defaults, and lifecycle listeners.
 
 #### Grouping Registrations {#grouping_registrations}
 
@@ -200,15 +200,19 @@ The `Log` services:
 
 #### Provider functions and provider factories {#providers}
 
-A **provider factory** registers related services and returns their tokens. It is a function (or object with an `invoke` method) that receives a `ProviderFactoryRegister` and returns a record of tokens. `ProviderFactoryRegister` combines service registration, nested provider registration, and container listener registration, so providers can register services, further providers, and lifecycle hooks.
+A **provider factory** registers related services and returns their tokens. It receives a `ProviderFactoryRegister` that combines service registration, nested provider registration, and container listener registration, so providers can register services, further providers, and lifecycle hooks.
 
-Use `defineProviderFactory(factory)` from `eridu-tech/di/contracts` to type inline provider factories while preserving their exported token types. Call `container.registerProvider(provider)` to run a provider and receive the tokens it returns.
+Use `defineProviderFactory()` from `eridu-tech/di/contracts` to type inline provider factories while preserving their exported token types. Call `container.registerProvider()` to run a provider and receive the tokens it returns.
+
+> [!NOTE]
+>
+> See the [`defineProviderFactory`](/api/di/contracts/functions/defineproviderfactory/), [`ProviderFactory`](/api/di/contracts/type-aliases/providerfactory/), [`ProviderFactoryRegister`](/api/di/contracts/type-aliases/providerfactoryregister/), and [`registerProvider`](/api/di/classes/container/#registerprovider) API docs for their signatures.
 
 Provider functions are exported for all built-in implementations from their module entrypoints. Examples relevant to these foundation components:
 
-- `executionContextProvider` — from `eridu-tech/execution-context/execution-context-provider` (and `eridu-tech/execution-context`); registers an `ExecutionContext` under the `executionContext` token.
-- `superJsonSerdeProvider` — from `eridu-tech/serde/super-json-serde`; registers a `SuperJsonSerde` under the `superJsonSerde` token.
-- `noOpSerdeProvider` — from `eridu-tech/serde/no-op-serde`; registers a `NoOpSerde` under the `noOpSerde` token.
+- [`executionContextProvider`](/api/execution-context/functions/executioncontextprovider/) — from `eridu-tech/execution-context/execution-context-provider` (and `eridu-tech/execution-context`); registers an `ExecutionContext` under the `executionContext` token.
+- [`superJsonSerdeProvider`](/api/serde/super-json-serde/functions/superjsonserdeprovider/) — from `eridu-tech/serde/super-json-serde`; registers a `SuperJsonSerde` under the `superJsonSerde` token.
+- [`noOpSerdeProvider`](/api/serde/no-op-serde/functions/noopserdeprovider/) — from `eridu-tech/serde/no-op-serde`; registers a `NoOpSerde` under the `noOpSerde` token.
 
 Provider settings usually accept the tokens a provider depends on and an optional `enhance` callback. Resolver providers (for example `cacheResolverProvider`) register resolver contracts that extend their target contract, such as `ICacheResolver` extending `ICache`; resolver classes implement the target contract methods by delegating to `use()`, so a resolved resolver can be used directly as the resolved cache, factory, log, or file storage.
 
@@ -403,56 +407,26 @@ Here is an example where `ValidationDiError` is thrown.
 
 The container exposes several contracts that separate concerns for different use cases:
 
-- `IServiceRegister` — for **registering** services ([`registerFactory`](#register_factory), [`registerValue`](#register_value), [`alias`](#register_alias)).
-- `IProviderRegister` — for **registering** provider factories and provider functions ([`registerProvider`](#providers)).
-- `IServiceResolver` — for **resolving** services ([`resolve`](#resolve), [`resolveOr`](#resolve_or), [`resolveOrFail`](#resolve_or_fail), [`has`](#has)).
-- `IServiceOverrider` — for **overriding** registrations and forbidding tokens ([`overrideFactory`](#overriding_registrations), [`overrideValue`](#overriding_registrations), [`forbid`](#forbidding_tokens)), useful for testing.
-- `IContainerListeners` — for **container lifecycle listeners** ([`onAfterInit`](#container_hooks), [`onBeforeDeInit`](#container_hooks)).
-- `IContainerFork` — for **forking** a child container ([`fork`](#forking_a_container)), useful for testing.
-- `IContainer` — combines all of the above with asynchronous `init()` and `deInit()`.
+- [`IServiceRegister`](/api/di/contracts/type-aliases/iserviceregister/) — for **registering** services ([`registerFactory`](#register_factory), [`registerValue`](#register_value), [`alias`](#register_alias)).
+- [`IProviderRegister`](/api/di/contracts/type-aliases/iproviderregister/) — for **registering** provider factories and provider functions ([`registerProvider`](#providers)).
+- [`IServiceResolver`](/api/di/contracts/type-aliases/iserviceresolver/) — for **resolving** services ([`resolve`](#resolve), [`resolveOr`](#resolve_or), [`resolveOrFail`](#resolve_or_fail), [`has`](#has)).
+- [`IServiceOverrider`](/api/di/contracts/type-aliases/iserviceoverrider/) — for **overriding** registrations and forbidding tokens ([`overrideFactory`](#overriding_registrations), [`overrideValue`](#overriding_registrations), [`forbid`](#forbidding_tokens)), useful for testing.
+- [`IContainerListeners`](/api/di/contracts/type-aliases/icontainerlisteners/) — for **container lifecycle listeners** ([`onAfterInit`](#container_hooks), [`onBeforeDeInit`](#container_hooks)).
+- [`IContainerFork`](/api/di/contracts/type-aliases/icontainerfork/) — for **forking** a child container ([`fork`](#forking_a_container)), useful for testing.
+- [`IContainer`](/api/di/contracts/type-aliases/icontainer/) — combines all of the above with asynchronous `init()` and `deInit()`.
 
-#### `IServiceRegister`
-
-- [`registerFactory(settings)`](#register_factory)
-- [`registerValue(settings)`](#register_value)
-- [`alias(label, service)`](#register_alias)
-
-#### `IProviderRegister`
-
-- [`registerProvider(provider)`](#providers)
-
-#### `IServiceResolver`
-
-- [`resolve(token)`](#resolve)
-- [`resolveOr(token, defaultValue)`](#resolve_or)
-- [`resolveOrFail(token)`](#resolve_or_fail)
-- [`has(token)`](#has)
-
-#### `IServiceOverrider`
-
-- [`forbid(tokens)`](#forbidding_tokens)
-- [`overrideFactory(settings)`](#overriding_registrations)
-- [`overrideValue(settings)`](#overriding_registrations)
-
-#### `IContainerListeners`
-
-- [`onAfterInit(listeners)`](#container_hooks)
-- [`onAfterInit(deps, listeners)`](#container_hooks)
-- [`onBeforeDeInit(listeners)`](#container_hooks)
-- [`onBeforeDeInit(deps, listeners)`](#container_hooks)
-
-#### `IContainerFork`
-
-- [`fork()`](#forking_a_container)
+> [!NOTE]
+>
+> See the API docs linked above for the complete method signatures of each contract.
 
 ### Related contracts and types
 
-- `DiToken`, `diToken()`, `optionalDiToken()` — typed service tokens and optional dependency tokens.
-- `ServiceFactory`, `IServiceFactoryObject`, `ServiceFactoryFn` — function and object service factories.
-- `ProviderFactory`, `ProviderFactoryFn`, `IProviderFactoryObject`, `ProviderFactoryRegister`, `defineProviderFactory()` — provider factories and their registration API.
-- `ServiceEnhancer`, `EnhancerSetting` — the `enhance` callback shape accepted by registrations and providers.
-- `ServiceListeners`, `ServiceListener` — service-level `onAfterInit` and `onBeforeDeInit` listeners.
-- `IContainerAdapter`, `IServiceRegisterAdapter`, `IServiceResolverAdapter`, `RegisterFactoryAdapterSettings` — the adapter contract used by `Container`.
+- [`DiToken`](/api/di/contracts/type-aliases/ditoken/), [`diToken`](/api/di/contracts/functions/ditoken/), [`optionalDiToken`](/api/di/contracts/functions/optionalditoken/) — typed service tokens and optional dependency tokens.
+- [`ServiceFactory`](/api/di/contracts/type-aliases/servicefactory/), [`IServiceFactoryObject`](/api/di/contracts/type-aliases/iservicefactoryobject/), [`ServiceFactoryFn`](/api/di/contracts/type-aliases/servicefactoryfn/) — function and object service factories.
+- [`ProviderFactory`](/api/di/contracts/type-aliases/providerfactory/), [`ProviderFactoryFn`](/api/di/contracts/type-aliases/providerfactoryfn/), [`IProviderFactoryObject`](/api/di/contracts/type-aliases/iproviderfactoryobject/), [`ProviderFactoryRegister`](/api/di/contracts/type-aliases/providerfactoryregister/), [`defineProviderFactory`](/api/di/contracts/functions/defineproviderfactory/) — provider factories and their registration API.
+- [`ServiceEnhancer`](/api/di/contracts/type-aliases/serviceenhancer/), [`EnhancerSetting`](/api/di/contracts/type-aliases/enhancersetting/) — the `enhance` callback shape accepted by registrations and providers.
+- [`ServiceListeners`](/api/di/contracts/type-aliases/servicelisteners/), [`ServiceListener`](/api/di/contracts/type-aliases/servicelistener/) — service-level `onAfterInit` and `onBeforeDeInit` listeners.
+- [`IContainerAdapter`](/api/di/contracts/type-aliases/icontaineradapter/), [`IServiceRegisterAdapter`](/api/di/contracts/type-aliases/iserviceregisteradapter/), [`IServiceResolverAdapter`](/api/di/contracts/type-aliases/iserviceresolveradapter/), [`RegisterFactoryAdapterSettings`](/api/di/contracts/type-aliases/registerfactoryadaptersettings/) — the adapter contract used by `Container`.
 
 ## Further information
 

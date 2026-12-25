@@ -34,10 +34,11 @@ The second argument is the usual `BlobPropertyBag`:
 
 ## Providing lazy content
 
-Instead of a list of parts, both `LazyBlob` and `LazyFile` accept a lazy content object with two properties:
+Instead of a list of parts, both `LazyBlob` and `LazyFile` accept a lazy content object with `byteLength` and `stream` properties. `byteLength` is the total number of bytes the stream will yield, backing `size` and used by `slice()`. `stream` yields the bytes.
 
-- `byteLength` - the total number of bytes the stream will yield. It backs `size` and is used by `slice()`.
-- `stream` - an `AsyncIterable<Uint8Array<ArrayBuffer>>` that yields the bytes.
+> [!NOTE]
+>
+> See the [`LazyFileContent`](/api/lazy-file/type-aliases/lazyfilecontent/) API docs for the content type signature and field types.
 
 ```ts file=./samples/lazy-content.ts
 
@@ -65,13 +66,11 @@ It also accepts lazy content:
 
 ## Reading content
 
-- `size` - the declared byte length of the content.
-- `type` - the MIME type from the options bag.
-- `bytes()` - resolves to a `Uint8Array<ArrayBuffer>`.
-- `arrayBuffer()` - resolves to an `ArrayBuffer`.
-- `text()` - resolves to the content decoded as UTF-8.
-- `stream()` - returns a `ReadableStream<Uint8Array<ArrayBuffer>>`.
-- `name` and `lastModified` - exposed by `LazyFile` in addition to the `Blob` members.
+`LazyBlob` and `LazyFile` expose the same reading members as the native classes, so `size`, `type`, `bytes()`, `arrayBuffer()`, `text()` and `stream()` work as expected. `LazyFile` adds `name` and `lastModified`.
+
+> [!NOTE]
+>
+> See the [`LazyBlob`](/api/lazy-file/classes/lazyblob/) and [`LazyFile`](/api/lazy-file/classes/lazyfile/) API docs for the method and property signatures.
 
 ```ts file=./samples/reading-bytes.ts
 

@@ -18,18 +18,17 @@ seo:
 
 The `ProxySemaphoreFactoryResolver` class creates an [`ISemaphoreFactoryResolver`](/docs/components/concurrency/semaphore/semaphore_factory_resolver/) whose underlying resolver is resolved from a [DI container](/docs/components/foundation/di/) through its `get` callback. `ProxySemaphoreFactoryResolver` and `SemaphoreFactoryResolver` are exported from `eridu-tech/semaphore`.
 
-`ProxySemaphoreFactoryResolverSettings` accepts:
+`ProxySemaphoreFactoryResolverSettings` accepts the `get` callback, and the optional `defaultTtl` and `createSlotId` settings that fall back to the same defaults as `SemaphoreFactory`. Pass a plain function as `get`, such as `() => container.resolveOrFail(token)`.
 
-- `get` — an `InvocableFn<[], ISemaphoreFactoryResolver<TAdapters>>`, so pass a plain function such as `() => container.resolveOrFail(token)`.
-- `defaultTtl` and `createSlotId` — optional settings that fall back to the same defaults as `SemaphoreFactory`.
+> [!NOTE]
+>
+> See the [`ProxySemaphoreFactoryResolverSettings`](/api/semaphore/type-aliases/proxysemaphorefactoryresolversettings/) API docs for the settings type signature, fields, and the [`ProxyResolverSettings`](/api/utilities/contracts/type-aliases/proxyresolversettings/) type it builds on.
 
-The settings type builds on the reusable `ProxyResolverSettings<TResolver>` type exported from `eridu-tech/utilities/contracts`.
+The returned proxy implements both `ISemaphoreFactoryResolver` and `ISemaphoreFactory`. `use` selects an adapter on the resolved `SemaphoreFactoryResolver`, `create` creates a semaphore through the resolver's default adapter, and `clear` removes every entry through the resolver's default adapter.
 
-The returned proxy implements both `ISemaphoreFactoryResolver` and `ISemaphoreFactory`:
-
-- `use(adapterName)` selects an adapter on the resolved `SemaphoreFactoryResolver`.
-- `create(key, settings)` creates a semaphore through the resolver's default adapter.
-- `clear()` removes every entry through the resolver's default adapter.
+> [!NOTE]
+>
+> See the [`ISemaphoreFactoryResolver`](/api/semaphore/contracts/type-aliases/isemaphorefactoryresolver/) and [`ISemaphoreFactory`](/api/semaphore/contracts/type-aliases/isemaphorefactory/) API docs for the complete method signatures.
 
 The proxy is wired to the container during `container.init()`. Create it **before** calling `init()`; calling `use()`, `create()` or `clear()` before the container is initialized throws an error.
 

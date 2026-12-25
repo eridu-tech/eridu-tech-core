@@ -54,6 +54,10 @@ Note [`kysely`](https://www.npmjs.com/package/kysely) has support for multiple [
 
 ### Settings
 
+> [!NOTE]
+>
+> See the [`KyselyTransactionAdapterSettings`](/api/transaction-context/kysely-transaction-adapter/type-aliases/kyselytransactionadaptersettings/) API docs for the settings type signature, fields, and defaults.
+
 ```ts file=./samples/kysely-transaction-adapter-settings.ts
 
 ```
@@ -75,11 +79,15 @@ Pass the adapter to the `TransactionContext` class, then read `current` to get t
 
 To use the `MongodbTransactionAdapter`, you'll need to install the required dependency: [`mongodb`](https://www.npmjs.com/package/mongodb) package.
 
-The `client` setting is the `MongoClient` used to start sessions and transactions, while `database` is the `Db` instance exposed as the base (non-transactional) client:
+The adapter starts sessions and transactions from the configured MongoDB client and exposes the configured database as the base (non-transactional) client:
 
 ```ts file=./samples/mongodb-transaction-adapter.ts
 
 ```
+
+> [!NOTE]
+>
+> See the [`MongodbTransactionAdapterSettings`](/api/transaction-context/mongodb-transaction-adapter/type-aliases/mongodbtransactionadaptersettings/) API docs for the settings type signature and fields.
 
 > [!CAUTION]
 >
@@ -87,6 +95,10 @@ The `client` setting is the `MongoClient` used to start sessions and transaction
 > will fail as soon as an operation runs inside a transaction.
 
 ### Settings
+
+> [!NOTE]
+>
+> See the [`MongodbTransactionAdapterSettings`](/api/transaction-context/mongodb-transaction-adapter/type-aliases/mongodbtransactionadaptersettings/) API docs for the settings type signature, fields, and defaults.
 
 ```ts file=./samples/mongodb-transaction-adapter-settings.ts
 

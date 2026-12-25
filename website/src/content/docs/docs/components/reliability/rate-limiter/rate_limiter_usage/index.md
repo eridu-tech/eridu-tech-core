@@ -47,7 +47,7 @@ To begin using the `RateLimiterFactory` class, you'll need to create and configu
 
 > [!NOTE]
 >
-> You can provide synchronous or asynchronous [`Invocable<[], TValue | Promise<TValue>>`](/docs/components/utilities/invocable/) as values for the `runOrFail` method.
+> You can provide synchronous or asynchronous [`Invocable`](/docs/components/utilities/invocable/) as values for the `runOrFail` method.
 
 ### Applying rate-limiter on only erros
 

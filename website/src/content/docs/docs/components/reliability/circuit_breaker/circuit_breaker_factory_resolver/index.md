@@ -17,7 +17,11 @@ seo:
 
 The `CircuitBreakerFactoryResolver` class provides a flexible way to configure and switch between different circuit-breaker adapters at runtime.
 
-`ICircuitBreakerFactoryResolver` extends `ICircuitBreakerFactory` with `use(adapterName?)`, so a resolver can be used directly as a factory. `CircuitBreakerFactoryResolver` implements `create(key, settings?)` and `clear()` by delegating to `use()`, which selects the default adapter.
+`ICircuitBreakerFactoryResolver` extends `ICircuitBreakerFactory` with `use`, so a resolver can be used directly as a factory. `CircuitBreakerFactoryResolver` implements `create` and `clear` by delegating to `use()`, which selects the default adapter.
+
+> [!NOTE]
+>
+> See the [`ICircuitBreakerFactoryResolver`](/api/circuit-breaker/contracts/type-aliases/icircuitbreakerfactoryresolver/) and [`ICircuitBreakerFactory`](/api/circuit-breaker/contracts/type-aliases/icircuitbreakerfactory/) API docs for the complete method signatures.
 
 ### Initial configuration
 
@@ -51,7 +55,7 @@ To begin using the `CircuitBreakerFactoryResolver`, You will need to register al
 
 #### 3. Creating through the resolver directly
 
-`create()` delegates to the default adapter.
+`create` delegates to the default adapter.
 
 ```ts file=./samples/circuit-breaker-factory-resolver-direct-create.ts
 
@@ -59,7 +63,7 @@ To begin using the `CircuitBreakerFactoryResolver`, You will need to register al
 
 #### 4. Clearing circuit breakers
 
-`clear()` removes every entry managed by the default adapter. Call `use(adapterName).clear()` to clear another registered adapter.
+`clear` removes every entry managed by the default adapter. Call `use(adapterName).clear()` to clear another registered adapter.
 
 ```ts file=./samples/circuit-breaker-factory-resolver-clear.ts
 

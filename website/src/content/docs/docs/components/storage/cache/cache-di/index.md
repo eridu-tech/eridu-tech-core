@@ -18,12 +18,13 @@ seo:
 
 The `ProxyCacheResolver` class creates an [`ICacheResolver`](/docs/components/storage/cache/cache_resolver/) whose underlying resolver is resolved from a [DI container](/docs/components/foundation/di/) through its `get` callback.
 
-The returned proxy implements both `ICacheResolver` and `ICache`:
+The returned proxy implements both `ICacheResolver` and `ICache`. `use` selects an adapter on the resolved `CacheResolver`, and the `ICache` methods such as `get`, `put` and `getOrPut` delegate to the resolver's default adapter.
 
-- `use(adapterName)` selects an adapter on the resolved `CacheResolver`.
-- The `ICache` methods such as `get`, `put` and `getOrPut` delegate to the resolver's default adapter.
+The `get` setting is a container-agnostic, plain function called on every operation. `ProxyCacheResolver` is exported from `eridu-tech/cache`.
 
-The `get` setting is a container-agnostic, plain function (`InvocableFn<[], ICacheResolver<TAdapters>>`) called on every operation. `ProxyCacheResolverSettings<TAdapters>` builds on the reusable `ProxyResolverSettings<ICacheResolver<TAdapters>>` type from `eridu-tech/utilities/contracts`. `ProxyCacheResolver` is exported from `eridu-tech/cache`.
+> [!NOTE]
+>
+> See the [`ICacheResolver`](/api/cache/contracts/type-aliases/icacheresolver/), [`ICache`](/api/cache/contracts/type-aliases/icache/), and [`ProxyCacheResolverSettings`](/api/cache/type-aliases/proxycacheresolversettings/) API docs for their signatures and the [`ProxyResolverSettings`](/api/utilities/contracts/type-aliases/proxyresolversettings/) type it builds on.
 
 The proxy is wired to the container during `container.init()`. Create it **before** calling `init()`; calling `use()` or a cache method before the container is initialized throws an error.
 

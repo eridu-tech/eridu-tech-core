@@ -42,10 +42,11 @@ sensitive; the transformer does not encrypt it.
 
 ## `ISecret` contract
 
-`ISecret<TValue>` exposes two methods:
+`ISecret` wraps a value, with a redacted string representation and explicit access to the wrapped value.
 
-- `toString()` returns `"[redacted]"`.
-- `get()` returns the wrapped value of type `TValue`.
+> [!NOTE]
+>
+> See the [`ISecret`](/api/secret/contracts/type-aliases/isecret/) API docs for the contract type signature and method signatures.
 
 ## Further information
 

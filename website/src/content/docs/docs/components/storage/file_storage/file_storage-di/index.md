@@ -18,12 +18,17 @@ seo:
 
 The `ProxyFileStorageResolver` class creates an [`IFileStorageResolver`](/docs/components/storage/file_storage/file_storage_resolver/) whose underlying resolver is resolved from a [DI container](/docs/components/foundation/di/) through its `get` callback.
 
-`ProxyFileStorageResolverSettings<TAdapters>` builds on the reusable `ProxyResolverSettings<IFileStorageResolver<TAdapters>>` type from `eridu-tech/utilities/contracts`. Its `get` setting is typed as `InvocableFn<[], IFileStorageResolver<TAdapters>>`, so it must be a plain function. The proxy is container-agnostic and calls `get` whenever a storage operation runs, so creating the proxy does not touch the container; operations fail until `get` can resolve the resolver. `ProxyFileStorageResolver` and `fileStorageResolverProvider` are exported from `eridu-tech/file-storage`.
+The `get` setting must be a plain function. The proxy is container-agnostic and calls `get` whenever a storage operation runs, so creating the proxy does not touch the container; operations fail until `get` can resolve the resolver. `ProxyFileStorageResolver` and `fileStorageResolverProvider` are exported from `eridu-tech/file-storage`.
 
-The proxy implements `IFileStorageResolver`, which extends `IFileStorage`:
+> [!NOTE]
+>
+> See the [`ProxyFileStorageResolverSettings`](/api/file-storage/type-aliases/proxyfilestorageresolversettings/) API docs for the settings type signature and the [`ProxyResolverSettings`](/api/utilities/contracts/type-aliases/proxyresolversettings/) type it builds on.
 
-- `use(adapterName)` selects an adapter on the resolved `FileStorageResolver`.
-- `create(key)` and the flat key-based methods (`getText`, `getBytes`, `put`, `putStream`, `copy`, `move`, `clear`, `removeMany`, the URL methods and the rest) delegate through the resolver to its default adapter.
+The proxy implements `IFileStorageResolver`, which extends `IFileStorage`. `use` selects an adapter on the resolved `FileStorageResolver`. `create` and the flat key-based methods (`getText`, `getBytes`, `put`, `putStream`, `copy`, `move`, `clear`, `removeMany`, the URL methods and the rest) delegate through the resolver to its default adapter.
+
+> [!NOTE]
+>
+> See the [`IFileStorageResolver`](/api/file-storage/contracts/type-aliases/ifilestorageresolver/) and [`IFileStorage`](/api/file-storage/contracts/type-aliases/ifilestorage/) API docs for the complete method signatures.
 
 The proxy can be created before `container.init()` as long as `get` resolves the resolver by the time a storage operation runs; calling an operation before the container can resolve it fails.
 

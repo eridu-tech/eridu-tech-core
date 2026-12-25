@@ -55,13 +55,21 @@ You can run an invocable inside a transaction scope with `run()`. It takes a set
 
 ```
 
-`run()` accepts `TransactionRunSettings` and `runStream()` accepts `TransactionStreamSettings`; both extend `TransactionSettings`, which provides `propagation`, `beforeStart` and `afterStart`. `TransactionContext` implements the `ITransactionRunner` contract exported from `eridu-tech/transaction-context/contracts`.
+`run()` and `runStream()` share the settings from `TransactionSettings`, and `TransactionContext` implements the `ITransactionRunner` contract exported from `eridu-tech/transaction-context/contracts`.
+
+> [!NOTE]
+>
+> See the [`TransactionRunSettings`](/api/transaction-context/contracts/type-aliases/transactionrunsettings/), [`TransactionStreamSettings`](/api/transaction-context/contracts/type-aliases/transactionstreamsettings/), and [`TransactionSettings`](/api/transaction-context/contracts/type-aliases/transactionsettings/) API docs for their type signatures, fields, and defaults.
 
 ### Start hooks
 
 `run()` and `runStream()` accept `beforeStart` and `afterStart` hooks. They run only when `REQUIRED` propagation starts a new transaction; when an active transaction is reused, or another propagation mode is used, they are skipped. For `runStream()`, they run when the stream is consumed and starts its own transaction.
 
-Each `beforeStart` and `afterStart` setting accepts one or more `TransactionHook` values (`TransactionHooksInput`): a plain invocable or an `ITransactionHookObject` (`{ hook, runIfNoTransaction? }`).
+Each `beforeStart` and `afterStart` setting accepts one or more hooks through `TransactionHooksInput`.
+
+> [!NOTE]
+>
+> See the [`TransactionHooksInput`](/api/transaction-context/contracts/type-aliases/transactionhooksinput/) and [`ITransactionHookObject`](/api/transaction-context/contracts/type-aliases/itransactionhookobject/) API docs for the hook input type signatures and fields.
 
 ```ts file=./samples/transaction-context-before-start.ts
 
@@ -124,11 +132,9 @@ Prefer it in application and repository code, so that code takes part in the cal
 
 > [!NOTE]
 >
-> `current` is typed as `TClient | TTransactionClient`, so what it can do depends on the two type parameters.
+> The type of `current` depends on the base client and transaction client types. When they are the same, as with `KyselyTransactionAdapter`, `current` is fully usable. When they differ, as with `MongodbTransactionAdapter`, only the members shared by both types are callable, so a MongoDB driver call cannot be made through `current`.
 >
-> When they are the same, as with `KyselyTransactionAdapter`, `current` is fully usable. When they differ, as with `MongodbTransactionAdapter` (an `ITransactionAdapter<Db, ClientSession>`), only the members shared by both types are callable, so a MongoDB driver call cannot be made through `current`.
->
-> In that case, read the `transaction` getter to obtain the `ClientSession` and pass it to the collection settings as `{ session }`.
+> In that case, read the `transaction` getter to obtain the `ClientSession` and pass it to the collection settings as `{ session }`. See the [`TransactionContext`](/api/transaction-context/classes/transactioncontext/) API docs for the `current` type signature.
 
 #### `isInTransaction`
 
@@ -229,7 +235,11 @@ On the commit path, hooks run in the order `beforeStart -> afterStart -> beforeC
 
 ### Hooks without a transaction
 
-When no transaction is active, every hook method decides what to do based on the `runIfNoTransaction` setting, which defaults to `true`:
+When no transaction is active, every hook method decides what to do based on the `runIfNoTransaction` setting:
+
+> [!NOTE]
+>
+> See the [`TransactionHookSettings`](/api/transaction-context/contracts/type-aliases/transactionhooksettings/) API docs for the setting type signature and default.
 
 ```ts file=./samples/transaction-context-after-commit-no-transaction.ts
 

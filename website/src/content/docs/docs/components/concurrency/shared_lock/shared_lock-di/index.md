@@ -18,15 +18,15 @@ seo:
 
 The `ProxySharedLockFactoryResolver` class creates an [`ISharedLockFactoryResolver`](/docs/components/concurrency/shared_lock/shared_lock_factory_resolver/) whose underlying resolver is resolved from a [DI container](/docs/components/foundation/di/) through its `get` callback.
 
-The returned proxy implements `ISharedLockFactoryResolver`, which extends `ISharedLockFactory`:
-
-- `use(adapterName)` selects an adapter on the resolved `SharedLockFactoryResolver`.
-- `create(key, settings)` creates a shared lock through the resolver's default adapter.
-- `clear()` removes every shared-lock entry managed by the resolver's default adapter.
+The returned proxy implements `ISharedLockFactoryResolver`, which extends `ISharedLockFactory`. `use` selects an adapter on the resolved `SharedLockFactoryResolver`, `create` creates a shared lock through the resolver's default adapter, and `clear` removes every shared-lock entry managed by the resolver's default adapter.
 
 Locks created through the proxy are `ProxySharedLock` instances and implement `ISharedLock`, including `runReaderStream` and `runWriterStream`.
 
-`ProxySharedLockFactoryResolverSettings` builds on the reusable `ProxyResolverSettings` type from `eridu-tech/utilities/contracts`. The `get` setting is a container-agnostic plain function (`InvocableFn<[], ISharedLockFactoryResolver<TAdapters>>`) called on every operation. The optional `defaultTtl` and `createLockId` settings are also accepted and fall back to the same defaults as `SharedLockFactory`. `ProxySharedLockFactoryResolver` is exported from `eridu-tech/shared-lock`.
+The `get` setting is a container-agnostic plain function called on every operation. The optional `defaultTtl` and `createLockId` settings are also accepted and fall back to the same defaults as `SharedLockFactory`. `ProxySharedLockFactoryResolver` is exported from `eridu-tech/shared-lock`.
+
+> [!NOTE]
+>
+> See the [`ISharedLockFactoryResolver`](/api/shared-lock/contracts/type-aliases/isharedlockfactoryresolver/), [`ISharedLockFactory`](/api/shared-lock/contracts/type-aliases/isharedlockfactory/), and [`ProxySharedLockFactoryResolverSettings`](/api/shared-lock/type-aliases/proxysharedlockfactoryresolversettings/) API docs for their signatures and the [`ProxyResolverSettings`](/api/utilities/contracts/type-aliases/proxyresolversettings/) type they build on.
 
 The proxy is wired to the container during `container.init()`. Create it **before** calling `init()`; calling a shared-lock operation or `clear()` before the container is initialized throws an error.
 

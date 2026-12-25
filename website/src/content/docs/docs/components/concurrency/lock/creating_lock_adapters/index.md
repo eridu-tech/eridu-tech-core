@@ -15,7 +15,11 @@ seo:
 
 ## Implementing your custom ILockAdapter
 
-In order to create an adapter you need to implement the [`ILockAdapter`](/api/lock/contracts/type-aliases/ilockadapter/) contract. Besides the lock operations, the contract requires `removeByPrefix(prefix: string): Promise<void>`, which removes every entry whose key starts with the literal `prefix`; an empty prefix removes every entry.
+In order to create an adapter you need to implement the [`ILockAdapter`](/api/lock/contracts/type-aliases/ilockadapter/) contract. Besides the lock operations, the contract requires `removeByPrefix`, which removes every entry whose key starts with the literal `prefix`; an empty prefix removes every entry.
+
+> [!NOTE]
+>
+> See the [`ILockAdapter`](/api/lock/contracts/type-aliases/ilockadapter/) API docs for the contract type signature and method signatures.
 
 ## Testing your custom ILockAdapter
 
@@ -33,7 +37,11 @@ Usage example:
 
 ## Implementing your custom ILockFactory class
 
-In some cases, you may need to implement a custom [`LockFactory`](/api/lock/classes/lockfactory/) class to optimize performance for your specific technology stack. You can then directly implement the [`ILockFactory`](/api/lock/contracts/type-aliases/ilockfactory/) contract, which requires `create(key, settings)` and `clear(): Promise<void>`. `clear` removes every entry managed by the factory's adapter.
+In some cases, you may need to implement a custom [`LockFactory`](/api/lock/classes/lockfactory/) class to optimize performance for your specific technology stack. You can then directly implement the [`ILockFactory`](/api/lock/contracts/type-aliases/ilockfactory/) contract. `clear` removes every entry managed by the factory's adapter.
+
+> [!NOTE]
+>
+> See the [`ILockFactory`](/api/lock/contracts/type-aliases/ilockfactory/) API docs for the contract type signature and method signatures.
 
 ## Testing your custom ILockFactory class
 

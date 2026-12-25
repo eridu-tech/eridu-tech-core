@@ -19,7 +19,11 @@ seo:
 
 Transaction-context middlewares wrap functions to run them within a transaction or defer them until a transaction commits. They let you apply transaction behavior without adding it to the function implementation.
 
-The hook middlewares delegate to the matching `ITransactionHooks` method (`beforeCommit`, `afterCommit`, `beforeAbort` or `afterAbort`). All of them accept `TransactionHookSettings`: when no transaction is active the wrapped function runs immediately unless `runIfNoTransaction` is `false`, and hooks registered for the same phase run in registration order.
+The hook middlewares delegate to the matching `ITransactionHooks` method (`beforeCommit`, `afterCommit`, `beforeAbort` or `afterAbort`). When no transaction is active the wrapped function runs immediately unless `runIfNoTransaction` is `false`, and hooks registered for the same phase run in registration order.
+
+> [!NOTE]
+>
+> See the [`TransactionHookSettings`](/api/transaction-context/contracts/type-aliases/transactionhooksettings/) API docs for the settings type signature and default.
 
 ## Initial configuration
 

@@ -15,7 +15,11 @@ seo:
 
 The `EventBusResolver` class creates an event bus for each configured adapter. Use it to dispatch through a default adapter or select a specific adapter at runtime.
 
-`EventBusResolver<TAdapters>` implements `IEventBusResolver<TAdapters>`, which picks `addListener` from `IEventListenable` and returns an `IEventDispatcher` from `use()`. For DI container integration, see [DI integration](/docs/components/messaging/event_bus/event_bus-di/).
+`EventBusResolver` implements `IEventBusResolver`, which picks `addListener` from `IEventListenable` and returns an `IEventDispatcher` from `use()`. For DI container integration, see [DI integration](/docs/components/messaging/event_bus/event_bus-di/).
+
+> [!NOTE]
+>
+> See the [`EventBusResolver`](/api/event-bus/classes/eventbusresolver/) and [`IEventBusResolver`](/api/event-bus/contracts/type-aliases/ieventbusresolver/) API docs for their type signatures and method signatures.
 
 ## Initial configuration
 

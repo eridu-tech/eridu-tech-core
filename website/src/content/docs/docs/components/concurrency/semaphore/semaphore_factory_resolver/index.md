@@ -47,7 +47,11 @@ To begin using the `ISemaphoreFactoryResolver`, you will need to register all re
 
 ## Using the resolver as a factory
 
-`ISemaphoreFactoryResolver` extends `ISemaphoreFactory` with `use()`, so a resolver can be used directly wherever an `ISemaphoreFactory` is expected. `SemaphoreFactoryResolver.create(key, settings)` and `clear()` delegate to `use()`, so they use the default adapter:
+`ISemaphoreFactoryResolver` extends `ISemaphoreFactory` with `use`, so a resolver can be used directly wherever an `ISemaphoreFactory` is expected. `SemaphoreFactoryResolver` delegates `create` and `clear` to `use()`, so they use the default adapter:
+
+> [!NOTE]
+>
+> See the [`ISemaphoreFactoryResolver`](/api/semaphore/contracts/type-aliases/isemaphorefactoryresolver/) and [`ISemaphoreFactory`](/api/semaphore/contracts/type-aliases/isemaphorefactory/) API docs for the complete method signatures.
 
 ```ts file=./samples/semaphore-factory-resolver-direct-factory.ts
 

@@ -82,6 +82,10 @@ Connect to MongoDB:
 >
 > The `database` setting also accepts a [`TransactionContext`](/docs/components/foundation/transaction_context/transaction_context_usage/), which makes the adapter transaction aware. Adapters given the same instance share the same transaction when available.
 
+> [!NOTE]
+>
+> See the [`MongodbSharedLockAdapterSettings`](/api/shared-lock/mongodb-shared-lock-adapter/type-aliases/mongodbsharedlockadaptersettings/) API docs for the settings type signature and fields.
+
 ### Usage
 
 Create the adapter:
@@ -140,7 +144,11 @@ Create the adapter:
 
 ```
 
-`RedisSharedLockAdapter` takes `RedisSharedLockAdapterSettings`, with the client passed as `database`. It implements `IInitizable`: call `init()` once to register its Redis commands before the first operation; calling `init()` more than once is a no-op.
+`RedisSharedLockAdapter` takes the client as its `database` setting. It implements `IInitizable`: call `init()` once to register its Redis commands before the first operation; calling `init()` more than once is a no-op.
+
+> [!NOTE]
+>
+> See the [`RedisSharedLockAdapterSettings`](/api/shared-lock/redis-shared-lock-adapter/type-aliases/redissharedlockadaptersettings/) API docs for the settings type signature and fields.
 
 The adapter accepts either a standalone ioredis `Redis` client or an ioredis `Cluster` client. Keys are wrapped in a Redis hash tag by default, so the state is stored in `{key}__writer`, `{key}__reader` and `{key}__reader__limit` and all keys share one hash slot in a cluster. Pass `useShardingKey: false` to store the plain keys; a key that already contains a hash tag is not wrapped again.
 
@@ -161,7 +169,11 @@ To use the `KyselySharedLockAdapter`, you'll need to:
 
 ### Setup
 
-`KyselySharedLockAdapterSettings` takes a transaction-aware `database` setting that accepts either a `Kysely` instance or an `ITransactionContext`. Passing a plain `Kysely` instance wraps it in a no-op transaction context. To make the adapter transaction aware, create a [`TransactionContext`](/docs/components/foundation/transaction_context/transaction_context_usage/) by wrapping a `Kysely` instance in a [`KyselyTransactionAdapter`](/docs/components/foundation/transaction_context/configuring_transaction_context_adapters/#kysely_transaction_adapter):
+The `KyselySharedLockAdapter` takes a transaction-aware `database` setting that accepts either a `Kysely` instance or an `ITransactionContext`. Passing a plain `Kysely` instance wraps it in a no-op transaction context. To make the adapter transaction aware, create a [`TransactionContext`](/docs/components/foundation/transaction_context/transaction_context_usage/) by wrapping a `Kysely` instance in a [`KyselyTransactionAdapter`](/docs/components/foundation/transaction_context/configuring_transaction_context_adapters/#kysely_transaction_adapter):
+
+> [!NOTE]
+>
+> See the [`KyselySharedLockAdapterSettings`](/api/shared-lock/kysely-shared-lock-adapter/type-aliases/kyselysharedlockadaptersettings/) API docs for the settings type signature and fields.
 
 ```ts file=./samples/kysely-shared-lock-adapter-setup.ts
 

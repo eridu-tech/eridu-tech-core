@@ -27,7 +27,11 @@ To begin using the cache middlewares, you'll need to create and configure a `Cac
 
 The Cache middleware intercepts function calls and caches their return values using a configurable cache store. When the wrapped function is invoked, the middleware derives a cache key from the function's arguments. If the key exists in the cache, the cached value is returned immediately without executing the function. Otherwise, the wrapped function runs and its result is stored in the cache via `getOrPut`, so concurrent misses are serialized by the cache lock; the result is returned. The `key` setting returns the cache key (an `Invocable` receiving the wrapped function's arguments), and `ttl` optionally overrides the cache default (`null` means no expiration).
 
-The factory accepts any resolver matching `GetOrAddCacheResolver<TAdapters>`, which only requires `use(adapterName?)` to return a cache with `getOrPut`, so `CacheResolver`, `ProxyCacheResolver` and narrowed resolver shapes all work.
+The factory accepts any resolver that can return a cache with `getOrPut`, so `CacheResolver`, `ProxyCacheResolver` and narrowed resolver shapes all work.
+
+> [!NOTE]
+>
+> See the [`GetOrAddCacheResolver`](/api/cache/middlewares/type-aliases/getoraddcacheresolver/) API docs for the resolver type signature.
 
 ### Usage
 
@@ -47,7 +51,11 @@ The Cache invalidation middleware intercepts function calls and invalidates a ca
 
 This is useful for write-invalidation caching patterns, where stale cached data must be cleared after a mutation.
 
-The factory accepts any resolver matching `RemoveCacheResolver<TAdapters>`, which only requires `use(adapterName?)` to return a cache with `removeMany`.
+The factory accepts any resolver that can return a cache with `removeMany`.
+
+> [!NOTE]
+>
+> See the [`RemoveCacheResolver`](/api/cache/middlewares/type-aliases/removecacheresolver/) API docs for the resolver type signature.
 
 ### Usage
 

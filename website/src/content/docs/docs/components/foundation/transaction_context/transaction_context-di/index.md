@@ -16,14 +16,17 @@ seo:
         - "Dependency injection"
 ---
 
-The `ProxyTransactionContextResolver` class provides an [`ITransactionContextResolver`](/docs/components/foundation/transaction_context/transaction_context_resolver/) whose underlying resolver is obtained through a caller-provided `get` callback. It is exported from `eridu-tech/transaction-context`, and its settings use `ProxyResolverSettings` (`{ get }`) from `eridu-tech/utilities/contracts`, so any container or resolution mechanism can supply the resolver.
+The `ProxyTransactionContextResolver` class provides an [`ITransactionContextResolver`](/docs/components/foundation/transaction_context/transaction_context_resolver/) whose underlying resolver is obtained through a caller-provided `get` callback. It is exported from `eridu-tech/transaction-context`, and its settings build on `ProxyResolverSettings` from `eridu-tech/utilities/contracts`, so any container or resolution mechanism can supply the resolver.
 
-The proxy supports the `ITransactionContextResolver` and `ITransactionHooks` operations:
+> [!NOTE]
+>
+> See the [`ProxyTransactionContextResolverSettings`](/api/transaction-context/type-aliases/proxytransactioncontextresolversettings/) API docs for the settings type signature.
 
-- `use(adapterName)` returns a transaction runner that resolves the resolver through the `get` callback for each operation.
-- `run(settings)` delegates to the default adapter's transaction runner.
-- `runStream(settings)` delegates to the default adapter's transaction runner and returns the resulting `ReadableStream`.
-- `beforeCommit(asyncInvocable, settings)`, `afterCommit(asyncInvocable, settings)`, `beforeAbort(asyncInvocable, settings)` and `afterAbort(asyncInvocable, settings)` resolve the resolver through the `get` callback and delegate the call to it.
+The proxy supports the `ITransactionContextResolver` and `ITransactionHooks` operations. `use` returns a transaction runner that resolves the resolver through the `get` callback for each operation. `run` and `runStream` delegate to the default adapter's transaction runner, with `runStream` returning the resulting `ReadableStream`. The hook methods (`beforeCommit`, `afterCommit`, `beforeAbort`, and `afterAbort`) resolve the resolver through the `get` callback and delegate the call to it.
+
+> [!NOTE]
+>
+> See the [`ITransactionContextResolver`](/api/transaction-context/contracts/type-aliases/itransactioncontextresolver/) and [`ITransactionHooks`](/api/transaction-context/contracts/type-aliases/itransactionhooks/) API docs for the complete list of operations and method signatures.
 
 The proxy resolves the resolver lazily on each operation, so initialize the resolver before using it.
 

@@ -13,9 +13,13 @@ Utility implementation exports are available from `eridu-tech/utilities`, while 
 
 The contracts and utility types in `eridu-tech/utilities/contracts` describe shared behavior across components.
 
-- [`IPrunable`](/api/utilities/contracts/type-aliases/iprunable/) - Synchronous pruning through `removeAllExpired(): void`.
-- [`IAsyncPrunable`](/api/utilities/contracts/type-aliases/iasyncprunable/) - Asynchronous pruning through `removeAllExpired(): Promise<void>`. Adapters whose storage access is asynchronous, such as the Memory and Kysely cache, lock, semaphore and shared-lock adapters and the Kysely rate-limiter adapter, implement `IAsyncPrunable`, while synchronous adapters such as `MemoryRateLimiterAdapter` implement `IPrunable`.
-- [`ProxyResolverSettings`](/api/utilities/contracts/type-aliases/proxyresolversettings/) - Settings shared by proxy resolvers, with a `get` callback typed as `InvocableFn<[], TResolver>`.
+- [`IPrunable`](/api/utilities/contracts/type-aliases/iprunable/) - Synchronous pruning through `removeAllExpired`.
+- [`IAsyncPrunable`](/api/utilities/contracts/type-aliases/iasyncprunable/) - Asynchronous pruning through `removeAllExpired`. Adapters whose storage access is asynchronous, such as the Memory and Kysely cache, lock, semaphore and shared-lock adapters and the Kysely rate-limiter adapter, implement `IAsyncPrunable`, while synchronous adapters such as `MemoryRateLimiterAdapter` implement `IPrunable`.
+- [`ProxyResolverSettings`](/api/utilities/contracts/type-aliases/proxyresolversettings/) - Settings shared by proxy resolvers through a `get` callback.
+
+> [!NOTE]
+>
+> See the linked API docs for the contract type signatures and method signatures.
 
 ```ts file=./samples/prunable.ts
 

@@ -47,7 +47,7 @@ To begin using the `CircuitBreakerFactory` class, you'll need to create and conf
 
 > [!NOTE]
 >
-> You can provide synchronous or asynchronous [`Invocable<[], TValue | Promise<TValue>>`](/docs/components/utilities/invocable/) as values for the `runOrFail` method.
+> You can provide synchronous or asynchronous [`Invocable`](/docs/components/utilities/invocable/) as values for the `runOrFail` method.
 
 ### Applying circuit-breaker on certiain errors
 

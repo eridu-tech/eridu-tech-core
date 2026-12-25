@@ -15,7 +15,7 @@ seo:
         - "AOP"
 ---
 
-EventBus middlewares let you dispatch events around a wrapped function without coupling the function itself to the event bus. Each factory takes a resolver whose `use(adapterName?)` returns an `IEventDispatcher`, and returns a middleware configured with a typed event `token` (`EventToken<TEvent>`) and a `payload` invocable. The payload returns `TEvent | null`; it is resolved from the wrapped function's arguments (and, where applicable, its return value or caught error) and dispatched with the token on the selected event bus, while the wrapped function's result (or thrown error) passes through unchanged. If the payload returns `null`, no event is dispatched.
+EventBus middlewares let you dispatch events around a wrapped function without coupling the function itself to the event bus. Each factory takes a resolver whose `use` returns an `IEventDispatcher`, and returns a middleware configured with a typed event `token` and a `payload` invocable. The payload returns the event payload or `null`; it is resolved from the wrapped function's arguments (and, where applicable, its return value or caught error) and dispatched with the token on the selected event bus, while the wrapped function's result (or thrown error) passes through unchanged. If the payload returns `null`, no event is dispatched.
 
 ## Initial configuration
 

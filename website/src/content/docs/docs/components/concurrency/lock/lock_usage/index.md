@@ -119,7 +119,7 @@ It calls `acquireOrFail` before invoking the function and calls `release` in a f
 
 > [!NOTE]
 >
-> You can provide synchronous or asynchronous [`Invocable<[], TValue | Promise<TValue>>`](/docs/components/utilities/invocable/) as values for the `runOrFail` method.
+> You can provide synchronous or asynchronous [`Invocable`](/docs/components/utilities/invocable/) as values for the `runOrFail` method.
 
 The `runStream` method keeps the lock acquired for the whole lifetime of a stream.
 It takes an `AsyncIterable` and returns a `ReadableStream` of its values that calls `acquireOrFail` when the stream is first read and calls `release` exactly once when the stream ends: after it is drained, when the consumer cancels or stops early (`break`, `reader.cancel()` or `iterator.return()`), or when the iterable throws. The release is awaited, so the lock is never given back midway through teardown.

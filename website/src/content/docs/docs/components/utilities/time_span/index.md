@@ -256,11 +256,11 @@ To integrate a new library, its duration objects must simply implement the `ITim
 >
 > Note `TimeSpan` class implements `ITimeSpan` contract.
 
-The `ITimeSpan` contract requires you to implement the `TO_MILLISECONDS` method on the duration object, which must return the duration in milliseconds.
+The `ITimeSpan` contract requires duration objects to express their duration in milliseconds through the `TO_MILLISECONDS` method.
 
-```ts file=./samples/implementing-itimespan.ts
-
-```
+> [!NOTE]
+>
+> See the [`ITimeSpan`](/api/time-span/contracts/type-aliases/itimespan/) API docs for the contract type signature and method signature.
 
 ### Narrowing ITimeSpan with `isTimeSpan`
 

@@ -22,13 +22,9 @@ In order to create an adapter you need to implement the [`ILogAdapter`](/api/log
 
 > [!NOTE]
 >
-> Each entry is a [`LogData`](/api/log/contracts/type-aliases/logdata/) record. See the [API docs](/api/log/contracts/type-aliases/logdata/) for the complete list of fields.
+> See the [`ILogAdapter`](/api/log/contracts/type-aliases/ilogadapter/) API docs for the contract type signature and method signatures, and [`LogData`](/api/log/contracts/type-aliases/logdata/) for the complete list of fields.
 
 Adapters may throw. When `log` fails, the `Log` wraps the error in `UnableToLogError`, preserving the original error as the `cause`.
-
-```ts file=./samples/custom-log-adapter.ts
-
-```
 
 ## Further information
 

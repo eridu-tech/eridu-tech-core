@@ -158,6 +158,10 @@ Groups can also be nested. Nesting accumulates prefixes, and middleware register
 
 Handlers receive an object with a single property, `req`.
 
+> [!NOTE]
+>
+> See the [`HttpHandlerArgs`](/api/http-router/contracts/type-aliases/httphandlerargs/) API docs for the handler argument type signature.
+
 #### `req` The incoming request
 
 The `req` object provides access to all request data:
@@ -168,7 +172,11 @@ The `req` object provides access to all request data:
 
 Body readers (`text()`, `json()`, `arrayBuffer()`, `bytes()`, `blob()`, `files()`, `fields()` and `formData()`) memoize their result, so calling the same reader more than once resolves with the same value, and with the same `Blob`, `ArrayBuffer`, or `Uint8Array` instance where applicable.
 
-`req.formData()` returns the raw, unparsed form data as `RawFormData`, mapping each field to a single `string` or `IHttpFile`, or an array of them when the field name repeats. It resolves with `{}` when the request has no form body.
+`req.formData()` returns the raw, unparsed form data. Each field maps to a single value or an array of values when the field name repeats, and the result resolves with `{}` when the request has no form body.
+
+> [!NOTE]
+>
+> See the [`RawFormData`](/api/http-router/contracts/type-aliases/rawformdata/) API docs for the form data type signature.
 
 #### `req.context`
 
@@ -240,18 +248,11 @@ Use `HttpRes.fromWebRes(response)` to wrap a Web API `Response` produced elsewhe
 
 ```
 
-Cookie settings include:
+Cookie settings control expiry, security, scope, priority, prefix, and partitioned storage.
 
-- `expires` Absolute `Date` or relative `ITimeSpan`
-- `maxAge` Lifetime in seconds (number or `ITimeSpan`)
-- `httpOnly` Restrict access to HTTP-only
-- `secure` Only send over HTTPS
-- `sameSite` `"Strict"`, `"Lax"` (default), or `"None"`
-- `domain` The domain scope
-- `path` The path scope
-- `priority` `"Low"`, `"Medium"`, or `"High"`
-- `prefix` `"secure"` (adds `__Secure-`) or `"host"` (adds `__Host-`)
-- `partitioned` Enable CHIPS partitioned storage
+> [!NOTE]
+>
+> See the [`CookieSetSettings`](/api/http-router/contracts/type-aliases/cookiesetsettings/) API docs for the settings type signature, fields, and defaults.
 
 #### Removing cookies
 
@@ -276,6 +277,10 @@ You can remove all cookies or a specific cookie from the response:
 ### Middleware
 
 Middleware receives `{ req, next }`. Calling `next()` passes control to the next middleware or the handler. A middleware can be a function or an invocable object (`IHttpMiddlewareObject`) — see [invocable objects](#using-invocable-objects-as-handlers-and-middleware).
+
+> [!NOTE]
+>
+> See the [`HttpMiddlewareArgs`](/api/http-router/contracts/type-aliases/httpmiddlewareargs/) and [`IHttpMiddlewareObject`](/api/http-router/contracts/type-aliases/ihttpmiddlewareobject/) API docs for the middleware type signatures.
 
 #### Shared middleware
 
@@ -367,16 +372,11 @@ Each field accepts a `FileDef`: a `StaticFileDef` (rules known ahead of time) or
 
 ```
 
-A `StaticFileDef` supports:
+`StaticFileDef` configures the accepted content type, file name, maximum file size, and optional, minimum, and maximum upload counts. `FileStringValidator` validates a string value and returns a `FileValidationResult`. `DynamicFileDef` receives the uploaded collection, or `null` when there are no uploads, and returns an error message or `null`.
 
-- `contentType` — a MIME type string, `RegExp`, or `FileStringValidator`.
-- `name` — a `RegExp` or `FileStringValidator`.
-- `maxFileSize` — an `IFileSize` limit; `null` means no limit.
-- `optional` — defaults to `false`.
-- `min` — defaults to `1` (`0` when `optional` is `true`).
-- `max` — defaults to `1`.
-
-A `FileStringValidator` receives the string value and returns a `FileValidationResult` (an error message or `null`). A `DynamicFileDef` receives the uploaded `IHttpFileCollection`, or `null` when there are no uploads, and returns an error message or `null`.
+> [!NOTE]
+>
+> See the [`FileDef`](/api/http-router/contracts/type-aliases/filedef/), [`StaticFileDef`](/api/http-router/contracts/type-aliases/staticfiledef/), [`DynamicFileDef`](/api/http-router/contracts/type-aliases/dynamicfiledef/), [`FileStringValidator`](/api/http-router/contracts/type-aliases/filestringvalidator/), and [`FileValidationResult`](/api/http-router/contracts/type-aliases/filevalidationresult/) API docs for their type signatures, fields, and defaults.
 
 > [!NOTE]
 >
@@ -405,6 +405,10 @@ You can also use `HttpReq.test()` to build a request through a chainable, immuta
 ```
 
 The builder starts as a `GET` request to the given path and offers `set*`, `add*` and `remove*` methods for the HTTP method, hostname, path params, search params, headers and cookies, plus `updateContext` for the request context and `setJson`, `setFormUrlEncoded`, `setFormData` and `setBody` for the body variants. It encodes the body, sets the matching `Content-Type`, builds the URL from the hostname and search params, and serializes cookies. Call `build()` to get the `IHttpReq`. `HttpReq.test(url)` returns a `TestHttpReqBuilder` whose hostname defaults to `https://test.local`. Every builder method returns a new builder, so partial setups can be shared safely.
+
+> [!NOTE]
+>
+> See the [`HttpReq`](/api/http-router/classes/httpreq/) and [`TestHttpReqBuilder`](/api/http-router/classes/testhttpreqbuilder/) API docs for the method signatures and properties.
 
 #### JSON body
 
@@ -464,7 +468,11 @@ Both handlers and middleware can be invocable objects (classes with an `invoke` 
 
 ```
 
-Winter TC middleware objects are invocable as well: `IWinterTcMiddlewareObject` exposes `invoke(request, next)` and can be passed to the `use()` helper and the router's `middlewares` setting alongside plain functions.
+Winter TC middleware objects are invocable as well: `IWinterTcMiddlewareObject` can be passed to the `use()` helper and the router's `middlewares` setting alongside plain functions.
+
+> [!NOTE]
+>
+> See the [`IWinterTcMiddlewareObject`](/api/http-router/contracts/type-aliases/iwintertcmiddlewareobject/) API docs for the contract type signature and method signature.
 
 > [!NOTE]
 >
@@ -472,7 +480,11 @@ Winter TC middleware objects are invocable as well: `IWinterTcMiddlewareObject` 
 
 ### Interoperability with Winter TC standard web request handlers
 
-A Winter TC handler is a function with the signature `(request: Request) => Promise<Response> | Response`. Since `HttpRouter` endpoints expect the richer `HttpHandlerArgs` interface, you can use the `HttpRouter.fromWinterTcHandler()` static method to bridge the two seamlessly:
+A Winter TC handler is a standard fetch handler function. Since `HttpRouter` endpoints expect the richer `HttpHandlerArgs` interface, you can use the `HttpRouter.fromWinterTcHandler()` static method to bridge the two seamlessly.
+
+> [!NOTE]
+>
+> See the [`HttpHandlerArgs`](/api/http-router/contracts/type-aliases/httphandlerargs/) and [`WinterTcRequestHandler`](/api/http-router/contracts/type-aliases/wintertcrequesthandler/) API docs for their type signatures.
 
 ```ts file=./samples/winter-tc-handler.ts
 
@@ -482,7 +494,11 @@ The method internally passes `req.webReq` (the underlying Web API `Request`) to 
 
 ### Resolving the request through a proxy
 
-`ProxyHttpReq` is an `IHttpReq` implementation that resolves the underlying request through a `get` callback on every access, forwarding every property, method and async iteration to the resolved request. Its `ProxyHttpReqSettings` builds on the reusable `ProxyResolverSettings<IHttpReq>` type, so any resolver works — such as a container or an execution context:
+`ProxyHttpReq` is an `IHttpReq` implementation that resolves the underlying request through a `get` callback on every access, forwarding every property, method and async iteration to the resolved request. Any resolver works, such as a container or an execution context:
+
+> [!NOTE]
+>
+> See the [`ProxyHttpReqSettings`](/api/http-router/type-aliases/proxyhttpreqsettings/) API docs for the settings type signature.
 
 ```ts file=./samples/proxy-http-req.ts
 

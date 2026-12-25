@@ -44,14 +44,13 @@ The `registerCustom` method offers control over serialization and deserializatio
 
 ### ProxySerde
 
-`ProxySerde<TSerializedValue>` is an `IFlexibleSerde` that delegates to a serde resolved through its settings. It is exported from `eridu-tech/serde` and `eridu-tech/serde/proxy-serde`.
+[`ProxySerde`](/api/serde/classes/proxyserde/) is an `IFlexibleSerde` that delegates to a serde resolved through its settings. It is exported from `eridu-tech/serde` and `eridu-tech/serde/proxy-serde`.
 
-`ProxySerdeSettings<TSerializedValue>` builds on the reusable `ProxyResolverSettings<IFlexibleSerde<TSerializedValue>>` type from `eridu-tech/utilities/contracts` and adds an `onAfterInit` callback:
+`serialize()` and `deserialize()` delegate to the serde returned by `get` on every call. `get` runs on each call and when a scheduled `registerCustom()` listener runs. `registerCustom()` schedules transformer registration through `onAfterInit`; registering a transformer after the container has been initialized throws `LateRegistrationDiError`. `registerCustom()` returns the proxy for chaining.
 
-- `get` — plain function from `ProxyResolverSettings`, called on every `serialize()` and `deserialize()` call, and when a scheduled `registerCustom()` listener runs, to obtain the underlying serde.
-- `onAfterInit` — callback that schedules a listener to run when the container initializes. `registerCustom()` uses it to defer transformer registration until the resolved serde is ready.
-
-`serialize()` and `deserialize()` delegate to the serde returned by `get` on every call. `registerCustom()` schedules transformer registration through `onAfterInit`; registering a transformer after the container has been initialized throws `LateRegistrationDiError`. `registerCustom()` returns the proxy for chaining.
+> [!NOTE]
+>
+> See the [`ProxySerdeSettings`](/api/serde/type-aliases/proxyserdesettings/) API docs for the settings type signature and the [`ProxyResolverSettings`](/api/utilities/contracts/type-aliases/proxyresolversettings/) type it builds on.
 
 ```ts file=./samples/proxy-serde.ts
 
@@ -59,10 +58,11 @@ The `registerCustom` method offers control over serialization and deserializatio
 
 ## Provider functions
 
-Every serde implementation has a provider function exported from its module entrypoint:
+Every serde implementation has a provider function exported from its module entrypoint. `superJsonSerdeProvider` registers a `SuperJsonSerde` under the `superJsonSerde` token and returns `SuperJsonSerdeExports`. `noOpSerdeProvider` registers a `NoOpSerde` under the `noOpSerde` token and returns `NoOpSerdeExports`.
 
-- `superJsonSerdeProvider(settings?)` — from `eridu-tech/serde/super-json-serde`. It accepts `SuperJsonSerdeProviderSettings` (with an optional `enhance` callback), registers a `SuperJsonSerde` under the `superJsonSerde` token, and returns `SuperJsonSerdeExports`.
-- `noOpSerdeProvider<TSerializedValue>()` — from `eridu-tech/serde/no-op-serde`. It takes no arguments, registers a `NoOpSerde<TSerializedValue>` under the `noOpSerde` token, and returns `NoOpSerdeExports<TSerializedValue>`.
+> [!NOTE]
+>
+> See the [`superJsonSerdeProvider`](/api/serde/super-json-serde/functions/superjsonserdeprovider/), [`SuperJsonSerdeProviderSettings`](/api/serde/super-json-serde/type-aliases/superjsonserdeprovidersettings/), and [`noOpSerdeProvider`](/api/serde/no-op-serde/functions/noopserdeprovider/) API docs for their signatures and settings.
 
 Pass a provider function to `container.registerProvider()` to register it and receive its tokens:
 
@@ -88,15 +88,15 @@ When using `Serde` class instance there is no need to call `serialize` and `dese
 
 The library includes 5 additional contracts:
 
-- `ISerializer` - Allows only for serialization.
+- [`ISerializer`](/api/serde/contracts/type-aliases/iserializer/) - Allows only for serialization.
 
-- `IDeserializer` - Allows only for deserialization.
+- [`IDeserializer`](/api/serde/contracts/type-aliases/ideserializer/) - Allows only for deserialization.
 
-- `ISerde` - Allows for both serialization and deserialization.
+- [`ISerde`](/api/serde/contracts/type-aliases/iserde/) - Allows for both serialization and deserialization.
 
-- `ISerdeRegister` - Allows only for registering custom serialization/deserialization logic.
+- [`ISerdeRegister`](/api/serde/contracts/interfaces/iserderegister/) - Allows only for registering custom serialization/deserialization logic.
 
-- `IFlexibleSerde` – Allows for both serialization, deserialization and for registering custom serialization/deserialization logic.
+- [`IFlexibleSerde`](/api/serde/contracts/type-aliases/iflexibleserde/) – Allows for both serialization, deserialization and for registering custom serialization/deserialization logic.
 
 This separation makes it easy to visually distinguish the contracts, making it immediately obvious that they serve different purposes.
 

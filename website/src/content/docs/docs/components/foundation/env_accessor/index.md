@@ -43,9 +43,9 @@ Will return default value if NODE_ENV enviroment field is missing:
 
 The `IEnvAccessor` contract defines the contract for environment variable access. It provides type-safe methods for retrieving environment variables.
 
-```ts file=./samples/contract.ts
-
-```
+> [!NOTE]
+>
+> See the [`IEnvAccessor`](/api/env-accessor/contracts/type-aliases/ienvaccessor/) API docs for the contract type signature and [`BaseEnvConfig`](/api/env-accessor/contracts/type-aliases/baseenvconfig/).
 
 ## Further information
 

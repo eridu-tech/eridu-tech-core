@@ -18,20 +18,27 @@ seo:
 
 The `ProxyExecutionContext` class provides an [`IExecutionContext`](/docs/components/foundation/execution_context/execution_context_usage/) whose underlying execution context is resolved from a [DI container](/docs/components/foundation/di/).
 
-The proxy is container-agnostic. Its `ProxyExecutionContextSettings` only requires a `get` callback (a plain function typed as `InvocableFn<[], IExecutionContext>`, using the reusable `ProxyResolverSettings<IExecutionContext>` type from `eridu-tech/utilities/contracts`) that returns the execution context to delegate to. `get` is called on every operation. `ProxyExecutionContext` is exported from `eridu-tech/execution-context`.
+The proxy is container-agnostic. Its settings only require a `get` callback that returns the execution context to delegate to. `get` is called on every operation. `ProxyExecutionContext` is exported from `eridu-tech/execution-context`.
 
-The proxy supports the `IExecutionContext` operations:
+> [!NOTE]
+>
+> See the [`ProxyExecutionContextSettings`](/api/execution-context/type-aliases/proxyexecutioncontextsettings/) API docs for the settings type signature and the [`ProxyResolverSettings`](/api/utilities/contracts/type-aliases/proxyresolversettings/) type it builds on.
 
-- `run(invocable)` and `bind(fn)` resolve the execution context and delegate to it.
-- `runStream(iterable)` resolves the execution context and wraps the `Iterable` or `AsyncIterable` so its own code runs inside that context's snapshot.
-- `isInScope()`, reads such as `get`, `exists`, `missing`, `contains`, `getOr` and `getOrFail`, and iteration through `keys()`, `values()` and `[Symbol.iterator]()` resolve the execution context for each operation.
-- Mutations such as `add`, `put`, `update`, `remove`, `clear`, the increment/decrement/push helpers and `when()` resolve the execution context for each operation, mutate it in place, and return `void`.
+The proxy supports the [`IExecutionContext`](/api/execution-context/contracts/type-aliases/iexecutioncontext/) operations. Execution boundary methods (`run`, `bind`, `runStream`) and `isInScope()` resolve the execution context and delegate to it, or wrap iterables so their own code runs inside that context's snapshot. Reads and iteration resolve the execution context for each operation. Mutations resolve it for each operation, mutate in place, and return `void`.
+
+> [!NOTE]
+>
+> See the [`IExecutionContext`](/api/execution-context/contracts/type-aliases/iexecutioncontext/) API docs for the complete list of operations and method signatures.
 
 Because `get` is invoked lazily for every operation, the container must be initialized before any proxy method is called. The examples create the proxy before `container.init()`; it can be created before or after initialization.
 
 ## Provider function
 
-`executionContextProvider` registers an `ExecutionContext` in the container. It accepts an `adapter` and an optional `enhance` callback, and returns an `executionContext` token. Import it from `eridu-tech/execution-context/execution-context-provider` (it is also re-exported from `eridu-tech/execution-context`). The provider registers a value, so all resolutions return the same execution context instance.
+`executionContextProvider` registers an `ExecutionContext` in the container and returns an `executionContext` token. Import it from `eridu-tech/execution-context/execution-context-provider` (it is also re-exported from `eridu-tech/execution-context`). The provider registers a value, so all resolutions return the same execution context instance.
+
+> [!NOTE]
+>
+> See the [`executionContextProvider`](/api/execution-context/functions/executioncontextprovider/) API docs for the function signature and settings.
 
 ## Initial configuration
 

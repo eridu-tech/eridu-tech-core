@@ -34,13 +34,13 @@ To begin using the `EventBus` class, you'll need to create and configure an inst
 
 ## Event tokens
 
-Events are identified by typed tokens created with `eventToken<TEvent>(eventName, settings?)` from `eridu-tech/event-bus/contracts`. A token carries the event name, the event payload type, and an optional `schema` used for validation.
+Events are identified by typed tokens created with `eventToken` from `eridu-tech/event-bus/contracts`. A token carries the event name, the event payload type, and an optional `schema` used for validation.
 
-- `EventToken<TEvent>` — typed event token accepted by `dispatch`, `listenOnce`, `asPromise`, `subscribeOnce`, and the single-event listener methods.
-- `EventTokenSettings<TEvent>` — optional `schema` used when creating a token.
-- `Events` — event name to payload map type.
-- `ToEventTokenDeps<TEvents>` — maps an event map to its token map. `addListener`, `removeListener`, and `subscribe` accept either a single `EventToken` or this token map.
-- `InferEvents<TEvents>` — union of the payloads in a token map, each tagged with its map key as `type`. Map listeners receive `InferEvents<TEvents>`, while single-token listeners receive the raw event payload.
+`ToEventTokenDeps` maps an event map to its token map. `addListener`, `removeListener`, and `subscribe` accept either a single event token or this token map. `InferEvents` produces the union of the payloads in a token map, each tagged with its map key as `type`. Map listeners receive `InferEvents`, while single-token listeners receive the raw event payload.
+
+> [!NOTE]
+>
+> See the [`eventToken`](/api/event-bus/contracts/functions/eventtoken/), [`EventToken`](/api/event-bus/contracts/type-aliases/eventtoken/), [`EventTokenSettings`](/api/event-bus/contracts/type-aliases/eventtokensettings/), [`Events`](/api/event-bus/contracts/type-aliases/events/), [`ToEventTokenDeps`](/api/event-bus/contracts/type-aliases/toeventtokendeps/), and [`InferEvents`](/api/event-bus/contracts/type-aliases/inferevents/) API docs for their type signatures.
 
 ## Event handling basics
 

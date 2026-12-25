@@ -48,6 +48,10 @@ If the configured adapter fails to log an entry, the level throws `UnableToLogEr
 
 Each level accepts an optional extra-info object next to the messages. `group` labels the entry, `metadata` attaches values to that entry only without opening a scope, and the failure levels (`warn`, `error`, `fatal`) also accept `error`.
 
+> [!NOTE]
+>
+> See the [`LogExtraInfo`](/api/log/contracts/type-aliases/logextrainfo/) and [`FailureLogExtraInfo`](/api/log/contracts/type-aliases/failurelogextrainfo/) API docs for their type signatures and fields.
+
 ```ts file=./samples/log-extra-info.ts
 
 ```

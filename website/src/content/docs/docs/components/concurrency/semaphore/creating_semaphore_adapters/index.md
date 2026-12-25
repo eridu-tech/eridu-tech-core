@@ -17,9 +17,11 @@ seo:
 
 In order to create an adapter you need to implement the [`ISemaphoreAdapter`](/api/semaphore/contracts/type-aliases/isemaphoreadapter/) contract.
 
-The contract includes `removeByPrefix(prefix: string): Promise<void>`, which must remove every entry whose key starts with the literal `prefix`; an empty prefix must remove every entry.
+The contract includes `removeByPrefix`, which must remove every entry whose key starts with the literal `prefix`; an empty prefix must remove every entry. If your adapter supports asynchronous cleanup of expired entries, also implement `IAsyncPrunable` from `eridu-tech/utilities/contracts`.
 
-If your adapter supports asynchronous cleanup of expired entries, also implement `IAsyncPrunable` from `eridu-tech/utilities/contracts`, whose `removeAllExpired(): Promise<void>` returns a promise.
+> [!NOTE]
+>
+> See the [`ISemaphoreAdapter`](/api/semaphore/contracts/type-aliases/isemaphoreadapter/) and [`IAsyncPrunable`](/api/utilities/contracts/type-aliases/iasyncprunable/) API docs for the contract type signatures and method signatures.
 
 ## Testing your custom ISemaphoreAdapter
 
@@ -39,7 +41,11 @@ Usage example:
 
 In some cases, you may need to implement a custom [`SemaphoreFactory`](/api/semaphore/classes/semaphorefactory/) class to optimize performance for your specific technology stack. You can then directly implement the [`ISemaphoreFactory`](/api/semaphore/contracts/type-aliases/isemaphorefactory/) contract.
 
-The `ISemaphoreFactory` contract also requires `clear(): Promise<void>`, which removes every entry managed by the factory's adapter.
+The `ISemaphoreFactory` contract also requires `clear`, which removes every entry managed by the factory's adapter.
+
+> [!NOTE]
+>
+> See the [`ISemaphoreFactory`](/api/semaphore/contracts/type-aliases/isemaphorefactory/) API docs for the contract type signature and method signatures.
 
 ## Testing your custom ISemaphoreFactory class
 

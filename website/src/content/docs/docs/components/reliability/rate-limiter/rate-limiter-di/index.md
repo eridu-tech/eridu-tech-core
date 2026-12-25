@@ -18,13 +18,17 @@ seo:
 
 The `ProxyRateLimiterFactoryResolver` class creates an [`IRateLimiterFactoryResolver`](/docs/components/reliability/rate-limiter/rate_limiter_factory_resolver/) whose underlying resolver is resolved from a [DI container](/docs/components/foundation/di/) through its `get` callback.
 
-Its settings type, `ProxyRateLimiterFactoryResolverSettings<TAdapters>`, builds on `ProxyResolverSettings<IRateLimiterFactoryResolver<TAdapters>>` from `eridu-tech/utilities/contracts`, so `get` must be a plain `InvocableFn<[], TResolver>` function.
+The `get` setting must be a plain function.
 
-The returned proxy implements both `IRateLimiterFactoryResolver` and `IRateLimiterFactory`:
+> [!NOTE]
+>
+> See the [`ProxyRateLimiterFactoryResolverSettings`](/api/rate-limiter/type-aliases/proxyratelimiterfactoryresolversettings/) API docs for the settings type signature and the [`ProxyResolverSettings`](/api/utilities/contracts/type-aliases/proxyresolversettings/) type it builds on.
 
-- `use(adapterName)` selects an adapter on the resolved `RateLimiterFactoryResolver`.
-- `create(key, settings)` creates a rate limiter through the resolver's default adapter.
-- `clear()` removes every entry through the resolved resolver's default adapter.
+The returned proxy implements both `IRateLimiterFactoryResolver` and `IRateLimiterFactory`. `use` selects an adapter on the resolved `RateLimiterFactoryResolver`, `create` creates a rate limiter through the resolver's default adapter, and `clear` removes every entry through the resolved resolver's default adapter.
+
+> [!NOTE]
+>
+> See the [`IRateLimiterFactoryResolver`](/api/rate-limiter/contracts/type-aliases/iratelimiterfactoryresolver/) and [`IRateLimiterFactory`](/api/rate-limiter/contracts/type-aliases/iratelimiterfactory/) API docs for the complete method signatures.
 
 The proxy is wired to the container during `container.init()`. Create it **before** calling `init()`; calling `use()`, `create()` or `clear()` before the container is initialized throws an error.
 
@@ -82,14 +86,18 @@ Because the proxy implements `IRateLimiterFactoryResolver`, it can be passed str
 
 Every rate-limiter adapter and the factory resolver have a DI provider function exported from their module entry point:
 
-- `kyselyRateLimiterProvider` — `eridu-tech/rate-limiter/kysely-rate-limiter-adapter` — exposes `kyselyRateLimiter`
-- `memoryRateLimiterProvider` — `eridu-tech/rate-limiter/memory-rate-limiter-adapter` — exposes `memoryRateLimiter`
-- `mongodbRateLimiterProvider` — `eridu-tech/rate-limiter/mongodb-rate-limiter-adapter` — exposes `mongodbRateLimiter`
-- `noOpRateLimiterProvider` — `eridu-tech/rate-limiter/no-op-rate-limiter-adapter` — exposes `noOpRateLimiter`
-- `redisRateLimiterProvider` — `eridu-tech/rate-limiter/redis-rate-limiter-adapter` — exposes `redisRateLimiter`
-- `rateLimiterFactoryResolverProvider` — `eridu-tech/rate-limiter` — exposes `rateLimiterFactoryResolver`
+- [`kyselyRateLimiterProvider`](/api/rate-limiter/kysely-rate-limiter-adapter/functions/kyselyratelimiterprovider/) — `eridu-tech/rate-limiter/kysely-rate-limiter-adapter` — exposes `kyselyRateLimiter`
+- [`memoryRateLimiterProvider`](/api/rate-limiter/memory-rate-limiter-adapter/functions/memoryratelimiterprovider/) — `eridu-tech/rate-limiter/memory-rate-limiter-adapter` — exposes `memoryRateLimiter`
+- [`mongodbRateLimiterProvider`](/api/rate-limiter/mongodb-rate-limiter-adapter/functions/mongodbratelimiterprovider/) — `eridu-tech/rate-limiter/mongodb-rate-limiter-adapter` — exposes `mongodbRateLimiter`
+- [`noOpRateLimiterProvider`](/api/rate-limiter/no-op-rate-limiter-adapter/functions/noopratelimiterprovider/) — `eridu-tech/rate-limiter/no-op-rate-limiter-adapter` — exposes `noOpRateLimiter`
+- [`redisRateLimiterProvider`](/api/rate-limiter/redis-rate-limiter-adapter/functions/redisratelimiterprovider/) — `eridu-tech/rate-limiter/redis-rate-limiter-adapter` — exposes `redisRateLimiter`
+- [`rateLimiterFactoryResolverProvider`](/api/rate-limiter/functions/ratelimiterfactoryresolverprovider/) — `eridu-tech/rate-limiter` — exposes `rateLimiterFactoryResolver`
 
 The database-backed providers (`kyselyRateLimiterProvider`, `mongodbRateLimiterProvider` and `redisRateLimiterProvider`) resolve `database` as a DI token, accept the remaining adapter settings, and call `init()` after `container.init()`. `memoryRateLimiterProvider` accepts the memory adapter settings and calls `deInit()` when the container deinitializes, while `noOpRateLimiterProvider` takes no settings. `rateLimiterFactoryResolverProvider` resolves each adapter alias from DI tokens and calls `resolver.init()` after `container.init()`.
+
+> [!NOTE]
+>
+> See the linked provider function API docs for their signatures and the [`RateLimiterFactoryResolverProviderSettings`](/api/rate-limiter/type-aliases/ratelimiterfactoryresolverprovidersettings/) API docs for the resolver provider settings type signature.
 
 ## Further information
 

@@ -17,7 +17,11 @@ seo:
 
 In order to create an adapter you need to implement the [`ISharedLockAdapter`](/api/shared-lock/contracts/type-aliases/isharedlockadapter/) contract.
 
-The contract requires `removeByPrefix(prefix: string): Promise<void>`, which removes every entry whose key starts with the literal `prefix`; an empty prefix removes every entry.
+The contract requires `removeByPrefix`, which removes every entry whose key starts with the literal `prefix`; an empty prefix removes every entry.
+
+> [!NOTE]
+>
+> See the [`ISharedLockAdapter`](/api/shared-lock/contracts/type-aliases/isharedlockadapter/) API docs for the contract type signature and method signatures.
 
 ## Testing your custom ISharedLockAdapter
 
@@ -37,7 +41,11 @@ Usage example:
 
 In some cases, you may need to implement a custom [`SharedLockFactory`](/api/shared-lock/classes/sharedlockfactory/) class to optimize performance for your specific technology stack. You can then directly implement the [`ISharedLockFactory`](/api/shared-lock/contracts/type-aliases/isharedlockfactory/) contract.
 
-The contract requires `clear(): Promise<void>`, which removes every entry managed by the factory's adapter.
+The contract requires `clear`, which removes every entry managed by the factory's adapter.
+
+> [!NOTE]
+>
+> See the [`ISharedLockFactory`](/api/shared-lock/contracts/type-aliases/isharedlockfactory/) API docs for the contract type signature and method signatures.
 
 ## Testing your custom ISharedLockFactory class
 

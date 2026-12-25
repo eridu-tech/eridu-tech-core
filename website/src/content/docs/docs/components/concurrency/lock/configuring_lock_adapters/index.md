@@ -54,7 +54,11 @@ You can also provide an `Map` that will be used for storing the data in memory:
 
 ### Settings
 
-`MemoryLockAdapter` implements `IAsyncPrunable` from `eridu-tech/utilities/contracts`, so `removeAllExpired()` returns a `Promise`.
+`MemoryLockAdapter` implements `IAsyncPrunable` from `eridu-tech/utilities/contracts`, so `removeAllExpired` is asynchronous.
+
+> [!NOTE]
+>
+> See the [`IAsyncPrunable`](/api/utilities/contracts/type-aliases/iasyncprunable/) API docs for the contract type signature and method signature.
 
 To clean up expired lock keys, call `removeAllExpired` at a regular interval (for example, using a cron job):
 
@@ -87,6 +91,10 @@ Connect to MongoDB:
 > [!NOTE]
 >
 > The `database` setting also accepts a [`TransactionContext`](/docs/components/foundation/transaction_context/transaction_context_usage/), which makes the adapter transaction aware. Adapters given the same instance share the same transaction when available.
+
+> [!NOTE]
+>
+> See the [`MongodbLockAdapterSettings`](/api/lock/mongodb-lock-adapter/type-aliases/mongodblockadaptersettings/) API docs for the settings type signature and fields.
 
 ### Usage
 
@@ -140,7 +148,11 @@ Connect to Redis:
 
 ### Usage
 
-Create the adapter with `RedisLockAdapterSettings`, passing the client as the `database` setting:
+Create the adapter, passing the client as the `database` setting:
+
+> [!NOTE]
+>
+> See the [`RedisLockAdapterSettings`](/api/lock/redis-lock-adapter/type-aliases/redislockadaptersettings/) API docs for the settings type signature and fields.
 
 ```ts file=./samples/redis-lock-adapter.ts
 
@@ -174,7 +186,11 @@ Pass a `Kysely` instance as the `database` setting. To make the adapter transact
 
 > [!NOTE]
 >
-> `KyselyLockAdapterSettings.database` takes either a `Kysely` instance or an `ITransactionContext`. A plain `Kysely` instance is wrapped in a no-op transaction context, and passing a `TransactionContext` makes the adapter join its active transaction.
+> The `database` setting takes either a `Kysely` instance or an `ITransactionContext`. A plain `Kysely` instance is wrapped in a no-op transaction context, and passing a `TransactionContext` makes the adapter join its active transaction.
+
+> [!NOTE]
+>
+> See the [`KyselyLockAdapterSettings`](/api/lock/kysely-lock-adapter/type-aliases/kyselylockadaptersettings/) API docs for the settings type signature and fields.
 
 ### With Sqlite
 
@@ -202,7 +218,7 @@ You will need to install [`pg`](https://www.npmjs.com/package/pg) package:
 
 ### Settings
 
-`KyselyLockAdapter` implements `IAsyncPrunable` from `eridu-tech/utilities/contracts`, so `removeAllExpired()` returns a `Promise`.
+`KyselyLockAdapter` implements `IAsyncPrunable` from `eridu-tech/utilities/contracts`, so `removeAllExpired` is asynchronous.
 
 `init()` creates the `lock` table and `lock_expiration` index with `IF NOT EXISTS`, and `deInit()` drops them with `IF EXISTS` (valid on `sqlite` and `postgres`). Repeated `init()` and `deInit()` calls are no-ops, while real failures (insufficient permissions, an unreachable database or invalid column types) reject the returned promise instead of being ignored.
 

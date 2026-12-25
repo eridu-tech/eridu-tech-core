@@ -18,15 +18,17 @@ seo:
 
 The `ProxyEventBusResolver` class provides an [`IEventBusResolver`](/docs/components/messaging/event_bus/event_bus_resolver/) whose underlying resolver is resolved from a [DI container](/docs/components/foundation/di/). It is exported from the `eridu-tech/event-bus` main entrypoint.
 
-The proxy supports the `IEventBusResolver` operations:
+The proxy supports the `IEventBusResolver` operations. `use` returns an `IEventDispatcher` that resolves the resolver from the container for each dispatch. This supports the resolver's configured lifetime; use scoped registrations inside `container.run()`. `addListener` accepts a single event token or an event-name-to-token map and registers the listener as a container initialization hook. Listeners must be registered before `container.init()`; you cannot add listeners dynamically after initialization.
 
-- `use(adapterName)` returns an `IEventDispatcher` that resolves the resolver from the container for each dispatch. This supports the resolver's configured lifetime; use scoped registrations inside `container.run()`.
-- `addListener(events, listener)` accepts a single `EventToken` or an event-name-to-token map and registers the listener as a container initialization hook. Listeners must be registered before `container.init()`; you cannot add listeners dynamically after initialization.
+> [!NOTE]
+>
+> See the [`IEventBusResolver`](/api/event-bus/contracts/type-aliases/ieventbusresolver/) API docs for the complete list of operations and method signatures.
 
-`ProxyEventBusResolverSettings<TAdapters>` builds on the reusable `ProxyResolverSettings<TResolver>` type from `eridu-tech/utilities` and accepts two callbacks:
+`get` returns the underlying resolver and is called for every dispatch and deferred listener registration. `onAfterInit` receives a listener registration function; `addListener` uses it to defer listener registration until the container has initialized.
 
-- `get` — an `InvocableFn<[], IEventBusResolver<TAdapters>>` (a plain function) that returns the underlying resolver. It is called for every dispatch and deferred listener registration.
-- `onAfterInit` — receives a listener registration function; `addListener()` uses it to defer listener registration until the container has initialized.
+> [!NOTE]
+>
+> See the [`ProxyEventBusResolverSettings`](/api/event-bus/type-aliases/proxyeventbusresolversettings/) API docs for the settings type signature, fields, and the [`ProxyResolverSettings`](/api/utilities/contracts/type-aliases/proxyresolversettings/) type it builds on.
 
 Create the proxy before calling `container.init()`. The resolver is initialized by the container, and listeners registered through the proxy are added during container initialization. In a multi-server deployment, register listeners during startup on each server so each server is configured to receive events.
 
@@ -34,7 +36,7 @@ Create the proxy before calling `container.init()`. The resolver is initialized 
 
 The following provider functions register event-bus components in the container:
 
-- `eventBusResolverProvider<TAdapters>({ adapters, defaultAdapter?, enhance? })` from `eridu-tech/event-bus` — each adapter is a DI token; registers the `eventBusResolver` token and initializes the resolver automatically after container initialization.
+- [`eventBusResolverProvider`](/api/event-bus/functions/eventbusresolverprovider/) from `eridu-tech/event-bus` — each adapter is a DI token; registers the `eventBusResolver` token and initializes the resolver automatically after container initialization.
 - `memoryEventBusProvider` from `eridu-tech/event-bus/memory-event-bus-adapter` — registers the `memoryEventBus` token; removes listeners when the container deinitializes.
 - `redisEventBusProvider` from `eridu-tech/event-bus/redis-event-bus-adapter` — requires `client` and `serde` DI tokens; registers the `redisEventBus` token and unsubscribes/closes its listener connection before container deinitialization.
 - `postgresEventBusProvider` from `eridu-tech/event-bus/postgres-event-bus-adapter` — requires `client` and `serde` DI tokens; registers the `postgresEventBus` token and stops listening before container deinitialization.
@@ -42,6 +44,10 @@ The following provider functions register event-bus components in the container:
 - `noOpEventBusProvider` from `eridu-tech/event-bus/no-op-event-bus-adapter` — registers the `noOpEventBus` token.
 
 Adapter providers accept `enhance` (except `noOpEventBusProvider`), forward adapter-specific settings such as `collectionName`, `channelName`, and `useShardingKey`, and accept optional `executionContext` and `transactionContext` DI tokens in place of direct execution context and transaction hooks settings. The adapter providers resolve `executionContext` and `transactionContext` optionally, so those tokens can be left unregistered.
+
+> [!NOTE]
+>
+> See the [`eventBusResolverProvider`](/api/event-bus/functions/eventbusresolverprovider/) and [`EventBusResolverProviderSettings`](/api/event-bus/type-aliases/eventbusresolverprovidersettings/) API docs for the function signature and settings.
 
 ## Initial configuration
 

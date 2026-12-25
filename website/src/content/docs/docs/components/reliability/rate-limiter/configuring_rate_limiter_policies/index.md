@@ -18,7 +18,11 @@ rateLimiter.create("key", { limit: 5 });
 
 ## FixedWindowLimiter
 
-The fixed-window policy counts attempts within a single fixed-length window. The `window` setting defaults to 1 second.
+The fixed-window policy counts attempts within a single fixed-length window.
+
+> [!NOTE]
+>
+> See the [`FixedWindowLimiterSettings`](/api/rate-limiter/contracts/type-aliases/fixedwindowlimitersettings/) API docs for the settings type signature, fields, and defaults.
 
 ```ts file=./samples/fixed-window-limiter.ts
 
@@ -26,7 +30,11 @@ The fixed-window policy counts attempts within a single fixed-length window. The
 
 ## SlidingWindowLimiter
 
-The sliding-window policy counts attempts per window and weights the previous one. The `window` setting defaults to 1 second and `margin` defaults to one quarter of `window` (`window / 4`).
+The sliding-window policy counts attempts per window and weights the previous one.
+
+> [!NOTE]
+>
+> See the [`SlidingWindowLimiterSettings`](/api/rate-limiter/contracts/type-aliases/slidingwindowlimitersettings/) API docs for the settings type signature, fields, and defaults.
 
 ```ts file=./samples/sliding-window-limiter.ts
 

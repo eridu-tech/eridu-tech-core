@@ -51,13 +51,17 @@ You can retrieve the key:
 
 ### Getting or storing a value
 
-`getOrPut` returns the cached value, or stores and returns the default when the key is missing. The default can be a value or a sync/async function; function defaults run under a lock for the key, so concurrent callers compute and store the value only once. Plain value defaults use the adapter's atomic `getOrPut` operation. Pass `ttl` and `lockTtl` through the `GetOrPutSettings` object (`null` means no expiration; omitted values use the cache defaults):
+`getOrPut` returns the cached value, or stores and returns the default when the key is missing. The default can be a value or a sync/async function; function defaults run under a lock for the key, so concurrent callers compute and store the value only once. Plain value defaults use the adapter's atomic `getOrPut` operation. Use `ttl` and `lockTtl` through `GetOrPutSettings` to control expiration for this call.
+
+> [!NOTE]
+>
+> See the [`GetOrPutSettings`](/api/cache/contracts/type-aliases/getorputsettings/) API docs for the settings type signature, fields, and defaults.
 
 ```ts file=./samples/cache-get-or-put.ts
 
 ```
 
-Locks are configured with `defaultLockTtl` (default `TimeSpan.fromSeconds(30)`) and `lockFactory` (default a `LockFactory` backed by `NoOpLockAdapter`). Pass a `LockFactory` with a shared lock adapter, such as Redis, to serialize `getOrPut` misses across processes:
+Locks are configured through the `defaultLockTtl` and `lockFactory` settings. Pass a `LockFactory` with a shared lock adapter, such as Redis, to serialize `getOrPut` misses across processes:
 
 ```ts file=./samples/cache-lock-config.ts
 
@@ -87,7 +91,7 @@ Use `getAndRemove` to read a value and remove it in one call. It returns the val
 
 ```
 
-Use `removeMany` to remove one key or an iterable of keys (`OneOrMore<CacheTokenAware<string>>`). Missing keys are ignored, and nothing is returned:
+Use `removeMany` to remove one key or an iterable of keys. Missing keys are ignored, and nothing is returned:
 
 ```ts file=./samples/cache-remove-many.ts
 
@@ -103,13 +107,17 @@ Use `clear` to remove every entry:
 
 ### Typed keys with `cacheToken`
 
-Cache keys can be plain strings or `CacheToken<TType>` values created with `cacheToken<TType>(key, settings?)` from `eridu-tech/cache/contracts`. A token carries the cached value type and an optional Standard Schema validator. Passing a token infers the value type on every cache method and rejects mismatched values at compile time:
+Cache keys can be plain strings or `CacheToken` values created with `cacheToken` from `eridu-tech/cache/contracts`. A token carries the cached value type and an optional Standard Schema validator. Passing a token infers the value type on every cache method and rejects mismatched values at compile time:
+
+> [!NOTE]
+>
+> See the [`cacheToken`](/api/cache/contracts/functions/cachetoken/), [`CacheToken`](/api/cache/contracts/type-aliases/cachetoken/), [`CacheTokenSettings`](/api/cache/contracts/type-aliases/cachetokensettings/), and [`CacheTokenAware`](/api/cache/contracts/type-aliases/cachetokenaware/) API docs for their type signatures.
 
 ```ts file=./samples/compile-time-type-safety.ts hide-suppressions
 
 ```
 
-The cache contracts expose `CacheToken<TType>` and `CacheTokenSettings<TType>`, and every key-accepting method accepts `CacheTokenAware<TType> = string | CacheToken<TType>`. Tokens are resolved to their plain key before reaching adapters, locks and plugins, so those always receive strings. Plain string keys remain supported.
+Tokens are resolved to their plain key before reaching adapters, locks and plugins, so those always receive strings. Plain string keys remain supported.
 
 If you have multiple types you can use algeberical enums:
 

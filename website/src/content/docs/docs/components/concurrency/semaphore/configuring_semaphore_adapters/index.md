@@ -52,7 +52,11 @@ You can also provide an `Map` that will be used for storing the data in memory:
 
 ### Settings
 
-`MemorySemaphoreAdapter` implements `IAsyncPrunable` from `eridu-tech/utilities/contracts`, so `removeAllExpired` returns a `Promise<void>`.
+`MemorySemaphoreAdapter` implements `IAsyncPrunable` from `eridu-tech/utilities/contracts`, so `removeAllExpired` is asynchronous.
+
+> [!NOTE]
+>
+> See the [`IAsyncPrunable`](/api/utilities/contracts/type-aliases/iasyncprunable/) API docs for the contract type signature and method signature.
 
 To clean up expired semaphore keys, call `removeAllExpired` at a regular interval (for example, using a cron job):
 
@@ -85,6 +89,10 @@ Connect to MongoDB:
 > [!NOTE]
 >
 > The `database` setting also accepts a [`TransactionContext`](/docs/components/foundation/transaction_context/transaction_context_usage/), which makes the adapter transaction aware. Adapters given the same instance share the same transaction when available.
+
+> [!NOTE]
+>
+> See the [`MongodbSemaphoreAdapterSettings`](/api/semaphore/mongodb-semaphore-adapter/type-aliases/mongodbsemaphoreadaptersettings/) API docs for the settings type signature and fields.
 
 ### Usage
 
@@ -146,6 +154,10 @@ The adapter implements `IInitizable`: call `init()` once to register its Redis c
 
 The adapter accepts either a standalone ioredis `Redis` client or an ioredis `Cluster` client. Keys are wrapped in a Redis hash tag by default, so the state is stored in `{key}` and `{key}__limit` and both keys share one hash slot in a cluster. Pass `useShardingKey: false` to store the plain keys; a key that already contains a hash tag is not wrapped again. `removeByPrefix` respects `useShardingKey`.
 
+> [!NOTE]
+>
+> See the [`RedisSemaphoreAdapterSettings`](/api/semaphore/redis-semaphore-adapter/type-aliases/redissemaphoreadaptersettings/) API docs for the settings type signature and fields.
+
 Expirations are stored as Unix timestamps in milliseconds and the key TTLs are relative, so clock drift between the application and the Redis server does not expire state early. The semaphore keys receive a TTL based on the latest slot expiration. Once every slot has been released or has expired, the next acquire resets the limit, matching `MemorySemaphoreAdapter`.
 
 > [!CAUTION]
@@ -161,7 +173,11 @@ To use the `KyselySemaphoreAdapter`, you'll need to:
 
 ### Setup
 
-The `database` setting takes either a `Kysely<KyselySemaphoreTables>` instance or an `ITransactionContext<Kysely<KyselySemaphoreTables>>`. A plain `Kysely` instance is wrapped in a no-op transaction context, so a single-database setup does not need to build a `TransactionContext`. Passing a `TransactionContext` makes the adapter join its active transaction.
+The `database` setting takes either a `Kysely` instance or an `ITransactionContext`. A plain `Kysely` instance is wrapped in a no-op transaction context, so a single-database setup does not need to build a `TransactionContext`. Passing a `TransactionContext` makes the adapter join its active transaction.
+
+> [!NOTE]
+>
+> See the [`KyselySemaphoreAdapterSettings`](/api/semaphore/kysely-semaphore-adapter/type-aliases/kyselysemaphoreadaptersettings/) API docs for the settings type signature and fields.
 
 To make the adapter transaction aware, create a [`TransactionContext`](/docs/components/foundation/transaction_context/transaction_context_usage/) by wrapping the `Kysely` instance in a [`KyselyTransactionAdapter`](/docs/components/foundation/transaction_context/configuring_transaction_context_adapters/#kysely_transaction_adapter):
 
@@ -201,7 +217,7 @@ Every adapter operation is a single atomic SQL statement (`INSERT ... ON CONFLIC
 
 ### Settings
 
-`KyselySemaphoreAdapter` implements `IAsyncPrunable` from `eridu-tech/utilities/contracts`, so `removeAllExpired` returns a `Promise<void>`.
+`KyselySemaphoreAdapter` implements `IAsyncPrunable` from `eridu-tech/utilities/contracts`, so `removeAllExpired` is asynchronous.
 
 To clean up expired semaphore keys, call `removeAllExpired` at a regular interval (for example, using a cron job):
 

@@ -49,7 +49,11 @@ To begin using the `ISharedLockFactoryResolver`, you will need to register all r
 
 ### 3. Calling factory methods directly
 
-`create(key, settings)` and `clear()` are part of `ISharedLockFactoryResolver` and delegate to `use()`, so they use the default adapter:
+`create` and `clear` are part of `ISharedLockFactoryResolver` and delegate to `use()`, so they use the default adapter:
+
+> [!NOTE]
+>
+> See the [`ISharedLockFactoryResolver`](/api/shared-lock/contracts/type-aliases/isharedlockfactoryresolver/) and [`ISharedLockFactory`](/api/shared-lock/contracts/type-aliases/isharedlockfactory/) API docs for the complete method signatures.
 
 ```ts file=./samples/shared-lock-factory-resolver-direct-factory.ts
 

@@ -58,7 +58,7 @@ To clean up expired cache keys, call `removeAllExpired` at a regular interval (f
 
 > [!NOTE]
 >
-> Note `removeAllExpired` must be called to remove expired data that is no longer being used. `MemoryCacheAdapter` implements `IAsyncPrunable` from `eridu-tech/utilities/contracts`, so `removeAllExpired()` returns a `Promise<void>`.
+> Note `removeAllExpired` must be called to remove expired data that is no longer being used. `MemoryCacheAdapter` implements `IAsyncPrunable` from `eridu-tech/utilities/contracts`, so `removeAllExpired` is asynchronous.
 
 > [!NOTE]
 >
@@ -86,6 +86,10 @@ Connect to MongoDB and create the string serializer:
 > [!NOTE]
 >
 > The `database` setting also accepts a [`TransactionContext`](/docs/components/foundation/transaction_context/transaction_context_usage/), which makes the adapter transaction aware. Adapters given the same instance share the same transaction when available.
+
+> [!NOTE]
+>
+> See the [`MongodbCacheAdapterSettings`](/api/cache/mongodb-cache-adapter/type-aliases/mongodbcacheadaptersettings/) API docs for the settings type signature and fields.
 
 ### Usage
 
@@ -144,6 +148,10 @@ Create the adapter and call `init()` once before using it. `init()` defines the 
 
 `RedisCacheAdapter` implements the optional atomic `getOrPut` and `getAndRemove` adapter methods natively through those Lua commands. Both the adapter class and its DI provider (`redisCacheProvider`) are exported from `eridu-tech/cache/redis-cache-adapter`.
 
+> [!NOTE]
+>
+> See the [`RedisCacheAdapterSettings`](/api/cache/redis-cache-adapter/type-aliases/rediscacheadaptersettings/) API docs for the settings type signature and fields.
+
 ## KyselyCacheAdapter
 
 To use the `KyselyCacheAdapter`, you'll need to:
@@ -163,6 +171,10 @@ Create the string serializer ([`ISerde`](/docs/components/foundation/serde/)) an
 > [!NOTE]
 >
 > When `database` is a `Kysely` instance the adapter is not transaction aware. Pass a `TransactionContext` instead to make the adapter join its ambient transaction.
+
+> [!NOTE]
+>
+> See the [`KyselyCacheAdapterSettings`](/api/cache/kysely-cache-adapter/type-aliases/kyselycacheadaptersettings/) API docs for the settings type signature and fields.
 
 ### Usage with Sqlite
 
@@ -198,7 +210,7 @@ To clean up expired cache keys, call `removeAllExpired` at a regular interval (f
 
 > [!NOTE]
 >
-> `KyselyCacheAdapter` implements `IAsyncPrunable` from `eridu-tech/utilities/contracts`, so `removeAllExpired()` returns a `Promise<void>`.
+> `KyselyCacheAdapter` implements `IAsyncPrunable` from `eridu-tech/utilities/contracts`, so `removeAllExpired` is asynchronous.
 >
 > To remove the cache table and all stored cache data, use `deInit` method:
 >
@@ -228,7 +240,11 @@ The `NoOpCacheAdapter` is a no-operation implementation, it performs no actions 
 
 ## Pruning contracts
 
-`MemoryCacheAdapter` and `KyselyCacheAdapter` implement `IAsyncPrunable` from `eridu-tech/utilities/contracts`, whose `removeAllExpired()` returns a `Promise<void>`. `IPrunable` is the synchronous variant with `removeAllExpired(): void` for adapters that prune synchronously. Contracts and types are imported from `eridu-tech/utilities/contracts`, while implementation exports (such as `ValidationError`, `delay` and helpers) are imported from `eridu-tech/utilities`.
+`MemoryCacheAdapter` and `KyselyCacheAdapter` implement `IAsyncPrunable` from `eridu-tech/utilities/contracts`. `IPrunable` is the synchronous variant for adapters that prune synchronously. Contracts and types are imported from `eridu-tech/utilities/contracts`, while implementation exports (such as `ValidationError`, `delay` and helpers) are imported from `eridu-tech/utilities`.
+
+> [!NOTE]
+>
+> See the [`IAsyncPrunable`](/api/utilities/contracts/type-aliases/iasyncprunable/) and [`IPrunable`](/api/utilities/contracts/type-aliases/iprunable/) API docs for their contract type signatures and method signatures.
 
 ## Further information
 

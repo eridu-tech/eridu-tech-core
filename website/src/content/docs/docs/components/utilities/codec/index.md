@@ -22,11 +22,15 @@ The `eridu-tech/codec` component provides seamless way to encode/decode data.
 
 The following contracts are exported from `eridu-tech/codec/contracts`:
 
-- `IEncoder` - Allows only for encoding.
+- [`IEncoder`](/api/codec/contracts/type-aliases/iencoder/) - Allows only for encoding.
 
-- `IDecoder` - Allows only for decoding.
+- [`IDecoder`](/api/codec/contracts/type-aliases/idecoder/) - Allows only for decoding.
 
-- `ICodec` - Allows for both encoding and decoding.
+- [`ICodec`](/api/codec/contracts/type-aliases/icodec/) - Allows for both encoding and decoding.
+
+> [!NOTE]
+>
+> See the linked API docs for the contract type signatures and method signatures.
 
 ## Existing Codec:s
 

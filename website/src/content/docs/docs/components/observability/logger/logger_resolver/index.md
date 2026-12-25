@@ -27,10 +27,7 @@ Like `Log`, `LogResolver` requires an `executionContext` in its settings. To beg
 >
 > Here is a complete list of settings for the [`LogResolver`](/api/log/type-aliases/logresolversettings/) class.
 
-`adapters` is a `LogAdapters<TAdapters>` registry mapping each alias to one adapter. Two settings control how multiple adapters behave:
-
-- `defaultAdapter` accepts a single alias or a list of aliases. When a list is configured, `use()` without arguments writes to every listed adapter.
-- `throwWhenAllFail` decides whether an adapter failure is surfaced. It defaults to `true`.
+`adapters` is a registry mapping each alias to one adapter. The `defaultAdapter` setting accepts a single alias or a list of aliases; when a list is configured, `use()` without arguments writes to every listed adapter. The `throwWhenAllFail` setting decides whether an adapter failure is surfaced.
 
 ## Usage
 

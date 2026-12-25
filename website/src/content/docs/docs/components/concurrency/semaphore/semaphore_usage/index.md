@@ -131,7 +131,7 @@ It calls `acquireOrFail` before invoking the function and calls `release` in a f
 
 > [!NOTE]
 >
-> You can provide synchronous or asynchronous [`Invocable<[], TValue | Promise<TValue>>`](/docs/components/utilities/invocable/) as values for the `runOrFail` method.
+> You can provide synchronous or asynchronous [`Invocable`](/docs/components/utilities/invocable/) as values for the `runOrFail` method.
 
 The `runStream` method keeps a semaphore slot acquired for the whole lifetime of a stream.
 It takes an `AsyncIterable` and returns a `ReadableStream` that calls `acquireOrFail` when the stream is first read and calls `release` exactly once when the stream finishes, whether it is drained, the consumer stops early (`break`, `reader.cancel()` or `iterator.return()`) or the stream throws.

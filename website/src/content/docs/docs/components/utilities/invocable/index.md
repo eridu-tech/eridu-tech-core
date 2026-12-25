@@ -17,25 +17,25 @@ An [`Invocable`](/api/utilities/type-aliases/invocable/) represents a callable e
 
 ## Types
 
-- `Invocable` - Union type of `InvocableFn` and `IInvocableObject`
-- `InvocableFn` - Function signature
-- `IInvocableObject` - Object with `invoke` method
+- [`Invocable`](/api/utilities/type-aliases/invocable/) - Union type of `InvocableFn` and `IInvocableObject`
+- [`InvocableFn`](/api/utilities/type-aliases/invocablefn/) - Function signature
+- [`IInvocableObject`](/api/utilities/type-aliases/iinvocableobject/) - Object with `invoke` method
 
 ## Function Invocable (`InvocableFn`)
 
 Represents a standard function with typed parameters and return value.
 
-```typescript file=./samples/fn.ts
-
-```
+> [!NOTE]
+>
+> See the [`InvocableFn`](/api/utilities/type-aliases/invocablefn/) API docs for the function type signature.
 
 ## Object Invocable (`IInvocableObject`)
 
 An object that implements a callable contract through an invoke method. This pattern is especially useful for dependency injection (DI) integration, as most DI frameworks are adapted for class-based resolution.
 
-```ts file=./samples/object.ts
-
-```
+> [!NOTE]
+>
+> See the [`IInvocableObject`](/api/utilities/type-aliases/iinvocableobject/) API docs for the contract type signature and method signature.
 
 ## Further information
 
