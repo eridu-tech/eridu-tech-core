@@ -50,7 +50,7 @@ export default defineConfig({
     },
     fmt: {
         tabWidth: 4,
-        endOfLine: "crlf",
+        endOfLine: "lf",
         experimentalSortImports: {
             groups: [
                 "builtin",
