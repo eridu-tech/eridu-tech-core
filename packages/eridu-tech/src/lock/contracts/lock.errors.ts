@@ -222,8 +222,6 @@ export class UnableToGetStateLockError extends Error {
 }
 
 /**
- *
- *
  */
 export const UNABLE_LOCK_ERRORS = {
     UnableToAcquire: UnableToAcquireLockError,
@@ -241,8 +239,6 @@ export type AllUnableLockErrors = InferInstance<
 >;
 
 /**
- *
- *
  */
 export function isUnableToLockError(value: unknown): value is AllUnableLockErrors {
     for (const errorClass of Object.values(UNABLE_LOCK_ERRORS)) {
@@ -254,8 +250,6 @@ export function isUnableToLockError(value: unknown): value is AllUnableLockError
 }
 
 /**
- *
- *
  */
 export const LOCK_ERRORS = {
     FailedAcquire: FailedAcquireLockError,
@@ -270,8 +264,6 @@ export const LOCK_ERRORS = {
 export type AllLockErrors = InferInstance<(typeof LOCK_ERRORS)[keyof typeof LOCK_ERRORS]>;
 
 /**
- *
- *
  */
 export function isLockError(value: unknown): value is AllLockErrors {
     for (const errorClass of Object.values(LOCK_ERRORS)) {

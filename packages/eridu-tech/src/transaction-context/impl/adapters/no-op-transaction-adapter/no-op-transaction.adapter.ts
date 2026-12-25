@@ -14,8 +14,6 @@ import type {
  *
  * @typeParam TClient - The type of the base (non-transactional) client.
  * @typeParam TTransactionClient - The type of the transaction-scoped client. Defaults to `TClient`.
- *
- *
  */
 export class NoOpTransactionAdapter<
     TClient = unknown,

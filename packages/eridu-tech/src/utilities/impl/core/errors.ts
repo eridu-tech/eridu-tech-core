@@ -66,8 +66,6 @@ export class UnregisteredAdapterError extends Error {
 }
 
 /**
- *
- *
  */
 export class UnexpectedError extends Error {
     static create(message: string, cause?: unknown): UnexpectedError {

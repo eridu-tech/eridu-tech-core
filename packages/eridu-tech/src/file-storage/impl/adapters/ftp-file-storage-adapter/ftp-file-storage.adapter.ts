@@ -22,8 +22,6 @@ import type { Client } from "basic-ftp";
 import type { StatsLike } from "etag";
 
 /**
- *
- *
  */
 export const PATH_TYPE = {
     POSIX: "posix",
@@ -164,8 +162,6 @@ class FtpRecursiveFileWalker implements AsyncIterable<string> {
 }
 
 /**
- *
- *
  */
 export class FtpFileStorageAdapter implements IFileStorageAdapter {
     readonly #keyPathMapper: FsKeyPathMapper;

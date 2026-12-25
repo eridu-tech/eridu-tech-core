@@ -61,8 +61,6 @@ export class EmptyCollectionError extends Error {
 }
 
 /**
- *
- *
  */
 export const COLLECTION_ERRORS = {
     ItemNotFound: ItemNotFoundCollectionError,
@@ -78,8 +76,6 @@ export type AllCollectionErrors = InferInstance<
 >;
 
 /**
- *
- *
  */
 export function isCollectionError(value: unknown): value is AllCollectionErrors {
     for (const errorClass of Object.values(COLLECTION_ERRORS)) {

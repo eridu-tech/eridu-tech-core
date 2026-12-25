@@ -1,8 +1,6 @@
 import type { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
 
 /**
- *
- *
  */
 export class TimeoutResilienceError extends Error {
     static create(waitTime: TimeSpan): TimeoutResilienceError {
@@ -28,8 +26,6 @@ export class TimeoutResilienceError extends Error {
 }
 
 /**
- *
- *
  */
 export class RetryResilienceError extends AggregateError {
     static create(allErrors: Array<unknown>, maxAttempts: number): RetryResilienceError {
@@ -55,8 +51,6 @@ export class RetryResilienceError extends AggregateError {
 }
 
 /**
- *
- *
  */
 export class RetryIntervalResilienceError extends AggregateError {
     static create(
@@ -92,8 +86,6 @@ export class RetryIntervalResilienceError extends AggregateError {
 }
 
 /**
- *
- *
  */
 export const RESILIENCE_ERRORS = {
     RetryInterval: RetryIntervalResilienceError,
@@ -110,8 +102,6 @@ export type AllResilienceErrors =
     | TimeoutResilienceError;
 
 /**
- *
- *
  */
 export function isResilienceError(value: unknown): value is AllResilienceErrors {
     for (const errorClass of Object.values(RESILIENCE_ERRORS)) {

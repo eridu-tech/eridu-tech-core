@@ -182,8 +182,6 @@ export class UnableToRefreshReaderSemaphoreError extends Error {
 }
 
 /**
- *
- *
  */
 export const UNABLE_READER_SEMAPHORE_ERRORS = {
     UnableToAcquireReader: UnableToAcquireReaderSemaphoreError,
@@ -200,8 +198,6 @@ export type AllUnableReaderSemaphoreErrors = InferInstance<
 >;
 
 /**
- *
- *
  */
 export function isUnableToReaderSemaphoreError(
     value: unknown,
@@ -215,8 +211,6 @@ export function isUnableToReaderSemaphoreError(
 }
 
 /**
- *
- *
  */
 export const READER_SEMAPHORE_ERRORS = {
     ReachedLimitReader: LimitReachedReaderSemaphoreError,
@@ -234,8 +228,6 @@ export type AllReaderSemaphoreErrors = InferInstance<
 >;
 
 /**
- *
- *
  */
 export function isReaderSemaphoreError(value: unknown): value is AllReaderSemaphoreErrors {
     for (const errorClass of Object.values(READER_SEMAPHORE_ERRORS)) {
@@ -418,8 +410,6 @@ export class UnableToRefreshWriterLockError extends Error {
 }
 
 /**
- *
- *
  */
 export const UNABLE_WRITER_LOCK_ERRORS = {
     UnableToAcquireWriter: UnableToAcquireWriterLockError,
@@ -436,8 +426,6 @@ export type AllUnableWriterLockErrors = InferInstance<
 >;
 
 /**
- *
- *
  */
 export function isUnableToWriterLockError(value: unknown): value is AllUnableWriterLockErrors {
     for (const errorClass of Object.values(UNABLE_WRITER_LOCK_ERRORS)) {
@@ -449,8 +437,6 @@ export function isUnableToWriterLockError(value: unknown): value is AllUnableWri
 }
 
 /**
- *
- *
  */
 export const WRITER_LOCK_ERRORS = {
     FailedAcquireWriter: FailedAcquireWriterLockError,
@@ -468,8 +454,6 @@ export type AllWriterLockErrors = InferInstance<
 >;
 
 /**
- *
- *
  */
 export function isWriterLockError(value: unknown): value is AllWriterLockErrors {
     for (const errorClass of Object.values(WRITER_LOCK_ERRORS)) {
@@ -537,8 +521,6 @@ export class UnableToGetStateSharedLockError extends Error {
 }
 
 /**
- *
- *
  */
 export const UNABLE_SHARED_LOCK_ERRORS = {
     ...UNABLE_READER_SEMAPHORE_ERRORS,
@@ -556,8 +538,6 @@ export type AllUnableSharedLockErrors = InferInstance<
 >;
 
 /**
- *
- *
  */
 export function isUnableToSharedLockError(value: unknown): value is AllUnableSharedLockErrors {
     return (
@@ -569,8 +549,6 @@ export function isUnableToSharedLockError(value: unknown): value is AllUnableSha
 }
 
 /**
- *
- *
  */
 export const SHARED_LOCK_ERRORS = {
     ...READER_SEMAPHORE_ERRORS,
@@ -587,8 +565,6 @@ export type AllSharedLockErrors = InferInstance<
 >;
 
 /**
- *
- *
  */
 export function isSharedLockError(value: unknown): value is AllSharedLockErrors {
     return (

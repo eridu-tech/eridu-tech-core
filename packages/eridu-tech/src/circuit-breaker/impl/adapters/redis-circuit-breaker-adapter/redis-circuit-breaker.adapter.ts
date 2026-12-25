@@ -125,8 +125,6 @@ declare module "ioredis" {
 }
 
 /**
- *
- *
  */
 export class RedisCircuitBreakerAdapter implements ICircuitBreakerAdapter, IInitizable {
     readonly #backoff: Required<BackoffSettingsEnum>;

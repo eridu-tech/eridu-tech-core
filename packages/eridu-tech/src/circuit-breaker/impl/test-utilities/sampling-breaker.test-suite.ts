@@ -76,8 +76,6 @@ const backoffPolicySettings: Required<ConstantBackoffSettingsEnum> = {
 /**
  * The policy does not evaluate the thresholds until the sampled calls reach
  * `timeSpan (in seconds) * minimumRps` calls.
- *
- *
  */
 const minimumCallCount = Math.ceil(
     TimeSpan.fromTimeSpan(circuitBreakerPolicySettings.timeSpan).toSeconds() *
@@ -87,8 +85,6 @@ const minimumCallCount = Math.ceil(
 /**
  * The number of failures the policy considers to be within
  * `failureThreshold` for `minimumCallCount` calls.
- *
- *
  */
 const failureThresholdCallCount = Math.ceil(
     circuitBreakerPolicySettings.failureThreshold * minimumCallCount,
@@ -97,16 +93,12 @@ const failureThresholdCallCount = Math.ceil(
 /**
  * The number of successes the policy considers to be within
  * `successThreshold` for `minimumCallCount` calls.
- *
- *
  */
 const successThresholdCallCount = Math.ceil(
     circuitBreakerPolicySettings.successThreshold * minimumCallCount,
 );
 
 /**
- *
- *
  */
 export function samplingBreakerTestSuite(settings: SamplingBreakerTestSuiteSettings): void {
     const {

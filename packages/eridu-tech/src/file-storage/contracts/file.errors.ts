@@ -411,8 +411,6 @@ export class UnableToRemoveByPrefixFileError extends Error {
 }
 
 /**
- *
- *
  */
 export const UNABLE_FILE_STORAGE_ERRORS = {
     UnableToGetPublicUrl: UnableToGetPublicUrlFileError,
@@ -439,8 +437,6 @@ export type AllUnableFileErrors = InferInstance<
 >;
 
 /**
- *
- *
  */
 export function isUnableToFileError(value: unknown): value is AllUnableFileErrors {
     for (const errorClass of Object.values(UNABLE_FILE_STORAGE_ERRORS)) {
@@ -452,8 +448,6 @@ export function isUnableToFileError(value: unknown): value is AllUnableFileError
 }
 
 /**
- *
- *
  */
 export const FILE_STORAGE_ERRORS = {
     KeyNotFound: KeyNotFoundFileError,
@@ -470,8 +464,6 @@ export type AllFileErrors = InferInstance<
 >;
 
 /**
- *
- *
  */
 export function isFileError(value: unknown): value is AllFileErrors {
     for (const errorClass of Object.values(FILE_STORAGE_ERRORS)) {

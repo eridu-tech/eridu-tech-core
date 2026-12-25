@@ -226,8 +226,6 @@ export class UnableToGetStateSemaphoreError extends Error {
 }
 
 /**
- *
- *
  */
 export const UNABLE_SEMAPHORE_ERRORS = {
     UnableToAcquire: UnableToAcquireSemaphoreError,
@@ -246,8 +244,6 @@ export type AllUnableSemaphoreErrors = InferInstance<
 >;
 
 /**
- *
- *
  */
 export function isUnableToSemaphoreError(value: unknown): value is AllUnableSemaphoreErrors {
     for (const errorClass of Object.values(UNABLE_SEMAPHORE_ERRORS)) {
@@ -259,8 +255,6 @@ export function isUnableToSemaphoreError(value: unknown): value is AllUnableSema
 }
 
 /**
- *
- *
  */
 export const SEMAPHORE_ERRORS = {
     ReachedLimit: LimitReachedSemaphoreError,
@@ -278,8 +272,6 @@ export type AllSemaphoreErrors = InferInstance<
 >;
 
 /**
- *
- *
  */
 export function isSemaphoreError(value: unknown): value is AllSemaphoreErrors {
     for (const errorClass of Object.values(SEMAPHORE_ERRORS)) {

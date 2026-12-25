@@ -39,8 +39,6 @@ export class UnableToDecodeCodecError extends Error {
 }
 
 /**
- *
- *
  */
 export const CODEC_ERRORS = {
     UnableToEncode: UnableToEncodeCodecError,
@@ -53,8 +51,6 @@ export const CODEC_ERRORS = {
 export type AllCodecErrors = InferInstance<(typeof CODEC_ERRORS)[keyof typeof CODEC_ERRORS]>;
 
 /**
- *
- *
  */
 export function isCodecError(value: unknown): value is AllCodecErrors {
     for (const errorClass of Object.values(CODEC_ERRORS)) {

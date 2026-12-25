@@ -38,8 +38,6 @@ export class Transaction<TDatabase = unknown> implements ITransaction<Kysely<TDa
 
 /**
  * Configuration for `KyselyTransactionAdapter`.
- *
- *
  */
 export type KyselyTransactionAdapterSettings<TDatabase = unknown> = {
     /**
@@ -67,8 +65,6 @@ export type KyselyTransactionAdapterSettings<TDatabase = unknown> = {
  * base `Kysely` client using a configured access mode and isolation level.
  *
  * The base `Kysely` client is exposed for use outside of any transaction.
- *
- *
  */
 export class KyselyTransactionAdapter<TDatabase = unknown> implements ITransactionAdapter<
     Kysely<TDatabase>

@@ -11,8 +11,6 @@ import type { Invocable } from "@/utilities/impl/core/_module-exports.js";
  * Constants that specify whether the middleware should acquire the shared lock
  * in **reader** mode (concurrent readers allowed) or **writer** mode
  * (exclusive access).
- *
- *
  */
 export const SHARED_LOCK_WHEN = {
     READER: "READER",

@@ -6,8 +6,6 @@ import {
 import type { ICodec } from "@/codec/contracts/_module-exports.js";
 
 /**
- *
- *
  */
 export class Base64UrlCodecAdapter implements ICodec<string, string> {
     encode(decodedValue: string): string {

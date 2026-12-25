@@ -214,8 +214,6 @@ export class MultipartParsingHttpError extends Error {
 }
 
 /**
- *
- *
  */
 export const HTTP_ERRORS = {
     Http: HttpError,

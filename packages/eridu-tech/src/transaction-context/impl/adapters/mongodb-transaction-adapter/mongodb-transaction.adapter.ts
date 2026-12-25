@@ -16,8 +16,6 @@ import type {
 
 /**
  * Configuration for `MongodbTransactionAdapter`.
- *
- *
  */
 export type MongodbTransactionAdapterSettings = {
     /**
@@ -114,8 +112,6 @@ export class MongodbTransaction implements ITransaction<ClientSession> {
  *
  * The configured `Db` instance is exposed as the base client used outside of any
  * transaction.
- *
- *
  */
 export class MongodbTransactionAdapter implements ITransactionAdapter<Db, ClientSession> {
     readonly #rawClient: MongoClient;

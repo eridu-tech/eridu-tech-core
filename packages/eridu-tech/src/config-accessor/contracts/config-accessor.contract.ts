@@ -49,8 +49,6 @@ export type PathValue<TConfig, TPath extends string> = UndefinedToNull<Get<TConf
 
 /**
  * `IConfigAccessor` provides type-safe access to configuration objects.
- *
- *
  */
 export type IConfigAccessor<TConfig extends BaseConfig = BaseConfig> = {
     /**

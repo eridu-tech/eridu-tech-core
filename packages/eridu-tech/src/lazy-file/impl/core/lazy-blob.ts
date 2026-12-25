@@ -4,8 +4,6 @@ import { resolveLazyableFileContent } from "@/lazy-file/impl/core/resolve-lazyab
 import type { LazyableFileContent } from "@/lazy-file/impl/core/types.js";
 
 /**
- *
- *
  */
 export class LazyBlob extends Blob {
     readonly #content: BlobContent;

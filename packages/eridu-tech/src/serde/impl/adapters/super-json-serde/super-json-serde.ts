@@ -17,8 +17,6 @@ import type {
  *
  * Supports standard structured data plus custom transformers for runtime-specific
  * values that need stable serialization across boundaries.
- *
- *
  */
 export class SuperJsonSerde implements IFlexibleSerde<string> {
     readonly #superJson = new SuperJson();

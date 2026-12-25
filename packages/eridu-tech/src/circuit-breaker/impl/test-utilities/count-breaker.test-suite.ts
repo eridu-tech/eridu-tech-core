@@ -73,8 +73,6 @@ const backoffPolicySettings: Required<ConstantBackoffSettingsEnum> = {
 };
 
 /**
- *
- *
  */
 export function countBreakerTestSuite(settings: CountBreakerTestSuiteSettings): void {
     const {

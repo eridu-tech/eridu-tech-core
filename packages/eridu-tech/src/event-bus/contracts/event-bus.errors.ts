@@ -85,8 +85,6 @@ export class UnableToRemoveListenerEventBusError extends Error {
 }
 
 /**
- *
- *
  */
 export const EVENT_BUS_ERRORS = {
     UnableToDispatch: UnableToDispatchEventBusError,
@@ -102,8 +100,6 @@ export type AllEventBusErrors = InferInstance<
 >;
 
 /**
- *
- *
  */
 export function isEventBusError(value: unknown): value is AllEventBusErrors {
     for (const errorClass of Object.values(EVENT_BUS_ERRORS)) {

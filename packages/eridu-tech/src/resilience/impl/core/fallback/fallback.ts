@@ -76,8 +76,6 @@ export type FallbackSettings<
     };
 
 /**
- *
- *
  */
 export function fallback<TParameters extends Array<unknown>, TReturn>(
     settings: NoInfer<FallbackSettings<TParameters, TReturn>>,

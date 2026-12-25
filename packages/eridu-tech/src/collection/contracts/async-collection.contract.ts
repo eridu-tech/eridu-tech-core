@@ -29,8 +29,6 @@ import type { StandardSchemaV1 } from "@standard-schema/spec";
  * the inner item type. Otherwise `TValue` is returned as-is.
  *
  * @template TValue - The value type to collapse.
- *
- *
  */
 export type AsyncCollapse<TValue> = TValue extends string
     ? string

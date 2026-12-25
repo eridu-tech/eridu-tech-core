@@ -3,8 +3,6 @@ import type { ITimeSpan } from "@/time-span/contracts/time-span.contract.js";
 import type { ErrorPolicySettings } from "@/utilities/impl/core/_module-exports.js";
 
 /**
- *
- *
  */
 export const CIRCUIT_BREAKER_TRIGGER = {
     ONLY_ERROR: "ONLY_ERROR",

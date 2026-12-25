@@ -92,8 +92,6 @@ export type S3FileStorageAdapterSettings = {
 };
 
 /**
- *
- *
  */
 export const defaultPublicUrlGenerator: S3FilePublicUrlGenerator = async ({
     key,
@@ -115,8 +113,6 @@ export const defaultPublicUrlGenerator: S3FilePublicUrlGenerator = async ({
 };
 
 /**
- *
- *
  */
 export class S3FileStorageAdapter
     implements ISignedFileStorageAdapter, IAsyncDeinitizable, IAsyncInitizable

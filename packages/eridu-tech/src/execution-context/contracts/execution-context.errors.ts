@@ -2,8 +2,6 @@ import type { ContextToken } from "@/execution-context/contracts/execution-conte
 
 /**
  * Error thrown when a context value is not found (e.g. by `getOrFail()`).
- *
- *
  */
 export class NotFoundExecutionContextError extends Error {
     /**

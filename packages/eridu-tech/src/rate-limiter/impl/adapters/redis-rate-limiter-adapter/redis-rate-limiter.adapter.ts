@@ -107,8 +107,6 @@ export type RedisRateLimiterAdapterSettings = {
 };
 
 /**
- *
- *
  */
 export class RedisRateLimiterAdapter implements IRateLimiterAdapter, IInitizable {
     readonly #backoff: Required<BackoffSettingsEnum>;

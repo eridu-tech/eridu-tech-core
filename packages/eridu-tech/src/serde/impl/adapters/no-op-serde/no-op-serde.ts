@@ -9,8 +9,6 @@ import type { OneOrMore } from "@/utilities/impl/core/_module-exports.js";
  * A serde implementation that returns values unchanged.
  *
  * Useful for tests or environments where serialization is intentionally disabled.
- *
- *
  */
 export class NoOpSerde<TSerializedValue> implements IFlexibleSerde<TSerializedValue> {
     serialize<TValue>(value: TValue): TSerializedValue {

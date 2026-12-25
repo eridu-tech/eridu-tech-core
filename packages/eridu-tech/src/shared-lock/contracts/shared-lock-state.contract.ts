@@ -1,8 +1,6 @@
 import type { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
 
 /**
- *
- *
  */
 export const SHARED_LOCK_WRITER_STATE = {
     WRITER_UNAVAILABLE: "WRITER_UNAVAILABLE",
@@ -16,8 +14,6 @@ export type SharedLockWriterStateLiterals =
     (typeof SHARED_LOCK_WRITER_STATE)[keyof typeof SHARED_LOCK_WRITER_STATE];
 
 /**
- *
- *
  */
 export const SHARED_LOCK_READER_STATE = {
     READER_LIMIT_REACHED: "READER_LIMIT_REACHED",
@@ -32,8 +28,6 @@ export type SharedLockReaderStateLiterals =
     (typeof SHARED_LOCK_READER_STATE)[keyof typeof SHARED_LOCK_READER_STATE];
 
 /**
- *
- *
  */
 export const SHARED_LOCK_STATE = {
     EXPIRED: "EXPIRED",

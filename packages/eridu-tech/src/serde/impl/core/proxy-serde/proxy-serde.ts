@@ -13,8 +13,6 @@ import type { InvocableFn, OneOrMore } from "@/utilities/impl/core/_module-expor
  * `onAfterInit` schedules work to run when the container initializes.
  *
  * @typeParam TSerializedValue - The type of the serialized values.
- *
- *
  */
 export type ProxySerdeSettings<TSerializedValue = unknown> = ProxyResolverSettings<
     IFlexibleSerde<TSerializedValue>
@@ -36,8 +34,6 @@ export type ProxySerdeSettings<TSerializedValue = unknown> = ProxyResolverSettin
  * registration.
  *
  * @typeParam TSerializedValue - The type of the serialized values.
- *
- *
  */
 export class ProxySerde<TSerializedValue = unknown> implements IFlexibleSerde<TSerializedValue> {
     readonly #settings: ProxySerdeSettings<TSerializedValue>;

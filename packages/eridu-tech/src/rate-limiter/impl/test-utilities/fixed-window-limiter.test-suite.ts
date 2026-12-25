@@ -67,8 +67,6 @@ const backoffPolicySettings: Required<ConstantBackoffSettingsEnum> = {
 };
 
 /**
- *
- *
  */
 export function fixedWindowLimiterTestSuite(settings: FixedWindowLimiterTestSuiteSettings): void {
     const {

@@ -68,8 +68,6 @@ const backoffPolicySettings: Required<ConstantBackoffSettingsEnum> = {
 };
 
 /**
- *
- *
  */
 export function slidingWindowLimiterTestSuite(
     settings: SlidingWindowLimiterTestSuiteSettings,

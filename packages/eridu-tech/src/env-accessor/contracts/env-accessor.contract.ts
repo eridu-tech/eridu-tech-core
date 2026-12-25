@@ -16,8 +16,6 @@ export type BaseEnvConfig = Partial<Record<string, string | number | boolean>>;
 
 /**
  * `IEnvAccessor` provides type-safe access to env variables.
- *
- *
  */
 export type IEnvAccessor<TEnvConfig extends BaseEnvConfig = BaseEnvConfig> = IAsyncInitizable & {
     /**

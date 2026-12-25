@@ -58,8 +58,6 @@ export type WebdavFileStorageAdapterSettings = {
 };
 
 /**
- *
- *
  */
 export class WebdavFileStorageAdapter implements IFileStorageAdapter {
     readonly #client: WebDAVClient;

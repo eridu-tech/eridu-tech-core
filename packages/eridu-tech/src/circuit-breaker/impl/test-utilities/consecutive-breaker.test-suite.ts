@@ -71,8 +71,6 @@ const backoffPolicySettings: Required<ConstantBackoffSettingsEnum> = {
 };
 
 /**
- *
- *
  */
 export function consecutiveBreakerTestSuite(settings: ConsecutiveBreakerTestSuiteSettings): void {
     const {

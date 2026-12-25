@@ -23,8 +23,6 @@ import type SftpClient from "ssh2-sftp-client";
 import type { FileStats } from "ssh2-sftp-client";
 
 /**
- *
- *
  */
 export const PATH_TYPE = {
     POSIX: "posix",
@@ -131,8 +129,6 @@ class SftpRecursiveFileWalker implements AsyncIterable<string> {
 }
 
 /**
- *
- *
  */
 export class SftpFileStorageAdapter implements IFileStorageAdapter {
     readonly #keyPathMapper: FsKeyPathMapper;

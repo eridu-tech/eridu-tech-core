@@ -87,8 +87,6 @@ export function defaultHttpRouterAdapter(): Router<RouterEntry> {
 }
 
 /**
- *
- *
  */
 export class HttpRouter implements IHttpRouter {
     readonly #router: Router<RouterEntry>;

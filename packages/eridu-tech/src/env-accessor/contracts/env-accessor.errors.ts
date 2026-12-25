@@ -2,8 +2,6 @@
  * Error thrown when a environment fields are not loaded into memory.
  *
  * This error is used to indicate that a environment fields are not loaded into memory.
- *
- *
  */
 export class UninitializedEnvAccessorError extends Error {
     /**

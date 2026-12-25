@@ -220,8 +220,6 @@ export class UnableToResetCircuitBreakerError extends Error {
 }
 
 /**
- *
- *
  */
 export const UNABLE_CIRCUIT_BREAKER_ERRORS = {
     UnableToGetState: UnableToGetStateCircuitBreakerError,
@@ -242,8 +240,6 @@ export type AllUnableCircuitBreakerErrors = InferInstance<
 >;
 
 /**
- *
- *
  */
 export function isUnableToCircuitBreakerError(
     value: unknown,
@@ -257,8 +253,6 @@ export function isUnableToCircuitBreakerError(
 }
 
 /**
- *
- *
  */
 export const CIRCUIT_BREAKER_ERRORS = {
     Open: OpenCircuitBreakerError,
@@ -276,8 +270,6 @@ export type AllCircuitBreakerErrors = InferInstance<
 >;
 
 /**
- *
- *
  */
 export function isCircuitBreakerError(value: unknown): value is AllCircuitBreakerErrors {
     for (const errorClass of Object.values(CIRCUIT_BREAKER_ERRORS)) {
