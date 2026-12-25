@@ -116,7 +116,7 @@ export interface ICollection<TInput = unknown> extends Iterable<TInput> {
      */
     reduce(
         reduceFn: Reduce<TInput, ICollection<TInput>, TInput>,
-        // oxlint-disable-next-line @typescript-eslint/unified-signatures
+
         initialValue: TInput,
     ): TInput;
     /**

@@ -191,7 +191,7 @@ export class IterableCollection<TInput = unknown> implements ICollection<TInput>
     reduce(reduceFn: Reduce<TInput, ICollection<TInput>, TInput>): TInput;
     reduce(
         reduceFn: Reduce<TInput, ICollection<TInput>, TInput>,
-        // oxlint-disable-next-line @typescript-eslint/unified-signatures
+
         initialValue: TInput,
     ): TInput;
     reduce<TOutput>(

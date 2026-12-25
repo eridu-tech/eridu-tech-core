@@ -105,7 +105,7 @@ export interface IAsyncCollection<TInput = unknown> extends AsyncIterable<TInput
      */
     reduce(
         reduceFn: AsyncReduce<TInput, IAsyncCollection<TInput>, TInput>,
-        // oxlint-disable-next-line @typescript-eslint/unified-signatures
+
         initialValue: TInput,
     ): Promise<TInput>;
     /**

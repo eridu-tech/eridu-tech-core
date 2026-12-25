@@ -181,7 +181,7 @@ export class AsyncIterableCollection<TInput = unknown> implements IAsyncCollecti
     reduce(reduce: AsyncReduce<TInput, IAsyncCollection<TInput>, TInput>): Promise<TInput>;
     reduce(
         reduce: AsyncReduce<TInput, IAsyncCollection<TInput>, TInput>,
-        // oxlint-disable-next-line @typescript-eslint/unified-signatures
+
         initialValue: TInput,
     ): Promise<TInput>;
     reduce<TOutput>(
