@@ -1,4 +1,5 @@
 import { MongodbLockAdapter } from "eridu-tech/lock/mongodb-lock-adapter";
+
 import { database } from "./mongodb-lock-adapter-setup.js";
 
 export const mongodbLockAdapter = new MongodbLockAdapter({

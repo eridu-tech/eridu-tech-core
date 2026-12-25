@@ -1,10 +1,11 @@
 import { getRawFields } from "@/http-router/impl/core/http-router/http-req/get-raw-fields.js";
 import { validateSync } from "@/utilities/impl/core/_module-exports.js";
-import type { StandardSchemaV1 } from "@standard-schema/spec";
+
 import type {
     CoercibleMultiStringInputs,
     MultiStringInputs,
 } from "@/http-router/contracts/_module-exports.js";
+import type { StandardSchemaV1 } from "@standard-schema/spec";
 
 /**
  * Reads the text fields of the given form data, validating them with the

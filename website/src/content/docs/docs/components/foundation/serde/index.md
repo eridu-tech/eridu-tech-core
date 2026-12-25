@@ -32,7 +32,7 @@ Here is an example of serializing and deserializing a value.
 
 ### Custom serialization and deserialization logic
 
-The `registerCustom` method offers control over serialization and deserialization behavior.
+The `registerCustom` method offers control over serialization and deserialization behavior. It accepts an optional transformer name prefix and returns the serde for chaining.
 
 ```ts file=./samples/register-custom.ts
 
@@ -40,7 +40,35 @@ The `registerCustom` method offers control over serialization and deserializatio
 
 > [!NOTE]
 >
-> Note the `ISerdeTranformer` object can be dynamically created.
+> Note the `ISerdeTransformer` object can be dynamically created.
+
+### ProxySerde
+
+[`ProxySerde`](/api/serde/core/classes/proxyserde/) is an `IFlexibleSerde` that delegates to a serde resolved through its settings. It is exported from `eridu-tech/serde` and `eridu-tech/serde/proxy-serde`.
+
+`serialize()` and `deserialize()` delegate to the serde returned by `get` on every call. `get` runs on each call and when a scheduled `registerCustom()` listener runs. `registerCustom()` schedules transformer registration through `onAfterInit`; registering a transformer after the container has been initialized throws `LateRegistrationDiError`. `registerCustom()` returns the proxy for chaining.
+
+> [!NOTE]
+>
+> See the [`ProxySerdeSettings`](/api/serde/core/type-aliases/proxyserdesettings/) API docs for the settings type signature and the [`ProxyResolverSettings`](/api/utilities/contracts/type-aliases/proxyresolversettings/) type it builds on.
+
+```ts file=./samples/proxy-serde.ts
+
+```
+
+## Provider functions
+
+Every serde implementation has a provider function exported from its module entrypoint. `superJsonSerdeProvider` registers a `SuperJsonSerde` under the `superJsonSerde` token and returns `SuperJsonSerdeExports`. `noOpSerdeProvider` registers a `NoOpSerde` under the `noOpSerde` token and returns `NoOpSerdeExports`.
+
+> [!NOTE]
+>
+> See the [`superJsonSerdeProvider`](/api/serde/super-json-serde/functions/superjsonserdeprovider/), [`SuperJsonSerdeProviderSettings`](/api/serde/super-json-serde/type-aliases/superjsonserdeprovidersettings/), and [`noOpSerdeProvider`](/api/serde/no-op-serde/functions/noopserdeprovider/) API docs for their signatures and settings.
+
+Pass a provider function to `container.registerProvider()` to register it and receive its tokens:
+
+```ts file=./samples/serde-providers.ts
+
+```
 
 ## Patterns
 
@@ -58,20 +86,20 @@ When using `Serde` class instance there is no need to call `serialize` and `dese
 
 ## Separating serialization, deserialization and registering custom serialization/deserialization logic
 
-The library includes 4 additional contracts:
+The library includes 5 additional contracts:
 
-- `ISerializer` - Allows only for serialization.
+- [`ISerializer`](/api/serde/contracts/type-aliases/iserializer/) - Allows only for serialization.
 
-- `IDeserializer` - Allows only for deserialization.
+- [`IDeserializer`](/api/serde/contracts/type-aliases/ideserializer/) - Allows only for deserialization.
 
-- `ISerde` - Allows for both serialization and deserialization.
+- [`ISerde`](/api/serde/contracts/type-aliases/iserde/) - Allows for both serialization and deserialization.
 
-- `ISerderRegister` - Allows only for registering custom serialization/deserialization logic.
+- [`ISerdeRegister`](/api/serde/contracts/interfaces/iserderegister/) - Allows only for registering custom serialization/deserialization logic.
 
-- `IFlexibleSerde` – Allows for both serialization, deserialization and for registering custom serialization/deserialization and deserialization logic.
+- [`IFlexibleSerde`](/api/serde/contracts/type-aliases/iflexibleserde/) – Allows for both serialization, deserialization and for registering custom serialization/deserialization logic.
 
-This separation makes it easy to visually distinguish the 4 contracts, making it immediately obvious that they serve different purposes.
+This separation makes it easy to visually distinguish the contracts, making it immediately obvious that they serve different purposes.
 
 ## Further information
 
-For further information refer to [`eridu-tech/serde`](/api/serde/) API docs.
+For further information refer to [`serde`](/api/serde/) API docs.

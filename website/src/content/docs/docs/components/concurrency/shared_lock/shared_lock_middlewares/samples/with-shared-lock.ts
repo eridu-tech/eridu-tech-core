@@ -1,5 +1,6 @@
-import { withSharedLockFactory, SHARED_LOCK_WHEN } from "eridu-tech/shared-lock/middlewares";
 import { use } from "eridu-tech/middleware";
+import { withSharedLockFactory, SHARED_LOCK_WHEN } from "eridu-tech/shared-lock/middlewares";
+
 import { sharedLockFactoryResolver } from "./shared-lock.js";
 
 const withSharedLock = withSharedLockFactory(sharedLockFactoryResolver);

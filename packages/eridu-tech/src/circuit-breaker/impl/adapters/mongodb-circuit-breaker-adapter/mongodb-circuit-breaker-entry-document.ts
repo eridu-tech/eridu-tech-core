@@ -1,5 +1,5 @@
-import type { ObjectId } from "mongodb";
 import type { CircuitBreakerStateEnum } from "@/circuit-breaker/contracts/_module-exports.js";
+import type { ObjectId } from "mongodb";
 
 /**
  * Stored circuit breaker document.

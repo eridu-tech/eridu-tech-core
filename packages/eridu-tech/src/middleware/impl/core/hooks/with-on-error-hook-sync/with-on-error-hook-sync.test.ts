@@ -1,6 +1,8 @@
 import { describe, expect, test, vi } from "vite-plus/test";
+
 import { use } from "@/middleware/impl/core/_module-exports.js";
 import { withOnErrorSync } from "@/middleware/impl/core/hooks/with-on-error-hook-sync/with-on-error-hook-sync.js";
+
 import type { InvocableFn } from "@/utilities/impl/core/_module-exports.js";
 
 describe("function: withOnErrorSync", { tags: ["Memory", "Impl", "Middleware"] }, () => {

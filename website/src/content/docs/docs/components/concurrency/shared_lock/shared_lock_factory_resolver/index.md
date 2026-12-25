@@ -15,6 +15,8 @@ seo:
 
 The `SharedLockFactoryResolver` class provides a flexible way to configure and switch between different shared-lock adapters at runtime.
 
+[`ISharedLockFactoryResolver`](/api/shared-lock/contracts/type-aliases/isharedlockfactoryresolver/) extends `ISharedLockFactory`, so the resolver can also be used directly as a factory.
+
 ## Initial configuration
 
 To begin using the `ISharedLockFactoryResolver`, you will need to register all required adapters during initialization.
@@ -45,6 +47,20 @@ To begin using the `ISharedLockFactoryResolver`, you will need to register all r
 >
 > Note that if you specify a non-existent adapter, an error will be thrown.
 
+### 3. Calling factory methods directly
+
+`create` and `clear` are part of `ISharedLockFactoryResolver` and delegate to `use()`, so they use the default adapter:
+
+> [!NOTE]
+>
+> See the [`ISharedLockFactoryResolver`](/api/shared-lock/contracts/type-aliases/isharedlockfactoryresolver/) and [`ISharedLockFactory`](/api/shared-lock/contracts/type-aliases/isharedlockfactory/) API docs for the complete method signatures.
+
+```ts file=./samples/shared-lock-factory-resolver-direct-factory.ts
+
+```
+
+`clear()` removes every shared-lock entry managed by the default adapter. `ProxySharedLockFactoryResolver` implements `ISharedLockFactoryResolver`, resolving the underlying resolver through its `get` callback on each operation.
+
 ## Further information
 
-For further information refer to [`eridu-tech/shared-lock`](/api/shared-lock/) API docs.
+For further information refer to [`shared-lock`](/api/shared-lock/) API docs.

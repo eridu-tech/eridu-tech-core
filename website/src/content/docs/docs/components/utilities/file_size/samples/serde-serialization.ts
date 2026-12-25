@@ -1,5 +1,5 @@
-import { SuperJsonSerde } from "eridu-tech/serde/super-json-serde";
 import { FileSize } from "eridu-tech/file-size";
+import { SuperJsonSerde } from "eridu-tech/serde/super-json-serde";
 
 const serde = new SuperJsonSerde();
 

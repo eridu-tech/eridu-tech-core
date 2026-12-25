@@ -28,6 +28,8 @@ seo:
         - "NoOp"
 ---
 
+All lock adapters implement `removeByPrefix(prefix)`, which removes every entry whose key starts with the literal `prefix`; an empty prefix removes every entry.
+
 ## MemoryLockAdapter
 
 To use the `MemoryLockAdapter` you only need to create instance of it:
@@ -51,6 +53,12 @@ You can also provide an `Map` that will be used for storing the data in memory:
 > Note the `MemoryLockAdapter` is limited to single process usage and cannot be shared across multiple servers or processes.
 
 ### Settings
+
+`MemoryLockAdapter` implements `IAsyncPrunable` from `eridu-tech/utilities/contracts`, so `removeAllExpired` is asynchronous.
+
+> [!NOTE]
+>
+> See the [`IAsyncPrunable`](/api/utilities/contracts/type-aliases/iasyncprunable/) API docs for the contract type signature and method signature.
 
 To clean up expired lock keys, call `removeAllExpired` at a regular interval (for example, using a cron job):
 
@@ -84,6 +92,10 @@ Connect to MongoDB:
 >
 > The `database` setting also accepts a [`TransactionContext`](/docs/components/foundation/transaction_context/transaction_context_usage/), which makes the adapter transaction aware. Adapters given the same instance share the same transaction when available.
 
+> [!NOTE]
+>
+> See the [`MongodbLockAdapterSettings`](/api/lock/mongodb-lock-adapter/type-aliases/mongodblockadaptersettings/) API docs for the settings type signature and fields.
+
 ### Usage
 
 Create the adapter:
@@ -104,6 +116,8 @@ You can change the collection settings:
 
 ```
 
+`init()` creates the unique `key` index and the `expiration` TTL index. `createIndex` is a no-op when the same index already exists, so `init()` can be called repeatedly; real failures (missing permissions, authentication errors or an existing index with conflicting options such as a different `unique` or `expireAfterSeconds` setting) reject the returned promise.
+
 > [!NOTE]
 >
 > To remove the lock collection and all stored lock data, use `deInit` method:
@@ -111,6 +125,8 @@ You can change the collection settings:
 > ```ts file=./samples/mongodb-lock-adapter-deinit.ts
 >
 > ```
+>
+> `deInit` drops the collection, which also removes its indexes, and still resolves when the collection was never created.
 
 > [!CAUTION]
 >
@@ -132,15 +148,23 @@ Connect to Redis:
 
 ### Usage
 
-Create the adapter:
+Create the adapter, passing the client as the `database` setting:
+
+> [!NOTE]
+>
+> See the [`RedisLockAdapterSettings`](/api/lock/redis-lock-adapter/type-aliases/redislockadaptersettings/) API docs for the settings type signature and fields.
 
 ```ts file=./samples/redis-lock-adapter.ts
 
 ```
 
-The adapter implements `IInitizable`: call `init()` once to register its Redis commands before the first operation.
+The adapter implements `IInitizable`: call `init()` once to register its Redis commands before the first operation. Calling `init()` more than once is a no-op.
 
 The adapter accepts either a standalone ioredis `Redis` client or an ioredis `Cluster` client. Keys are wrapped in a Redis hash tag by default, so `lock` is stored as `{lock}` and keys with the same name share one hash slot in a cluster. Pass `useShardingKey: false` to store the plain key; a key that already contains a hash tag is not wrapped again.
+
+Each lock is stored as JSON `{ owner, expiration }`, where `expiration` is a Unix timestamp in milliseconds. Expirations are compared as timestamps and the key TTL is relative, so clock drift between the application and the Redis server does not expire a lock early. Re-acquiring a lock you already own updates its stored expiration, and `getState` reads the expiration from the stored state.
+
+`removeByPrefix` removes keys with `removeRedisKeysByPrefix` and respects `useShardingKey`.
 
 > [!CAUTION]
 >
@@ -150,12 +174,11 @@ The adapter accepts either a standalone ioredis `Redis` client or an ioredis `Cl
 
 To use the `KyselyLockAdapter`, you'll need to:
 
-1. Use database provider that has support for transactions.
-2. Install the required dependency: [`kysely`](https://www.npmjs.com/package/kysely) package.
+1. Install the required dependency: [`kysely`](https://www.npmjs.com/package/kysely) package.
 
 ### Setup
 
-Create a function that creates the [`TransactionContext`](/docs/components/foundation/transaction_context/transaction_context_usage/) by wrapping a `Kysely` instance in a [`KyselyTransactionAdapter`](/docs/components/foundation/transaction_context/configuring_transaction_context_adapters/#kysely_transaction_adapter):
+Pass a `Kysely` instance as the `database` setting. To make the adapter transaction aware, wrap the `Kysely` instance in a [`TransactionContext`](/docs/components/foundation/transaction_context/transaction_context_usage/) using a [`KyselyTransactionAdapter`](/docs/components/foundation/transaction_context/configuring_transaction_context_adapters/#kysely_transaction_adapter):
 
 ```ts file=./samples/kysely-lock-adapter-setup.ts
 
@@ -164,6 +187,10 @@ Create a function that creates the [`TransactionContext`](/docs/components/found
 > [!NOTE]
 >
 > The `database` setting takes either a `Kysely` instance or an `ITransactionContext`. A plain `Kysely` instance is wrapped in a no-op transaction context, and passing a `TransactionContext` makes the adapter join its active transaction.
+
+> [!NOTE]
+>
+> See the [`KyselyLockAdapterSettings`](/api/lock/kysely-lock-adapter/type-aliases/kyselylockadaptersettings/) API docs for the settings type signature and fields.
 
 ### With Sqlite
 
@@ -191,6 +218,10 @@ You will need to install [`pg`](https://www.npmjs.com/package/pg) package:
 
 ### Settings
 
+`KyselyLockAdapter` implements `IAsyncPrunable` from `eridu-tech/utilities/contracts`, so `removeAllExpired` is asynchronous.
+
+`init()` creates the `lock` table and `lock_expiration` index with `IF NOT EXISTS`, and `deInit()` drops them with `IF EXISTS` (valid on `sqlite` and `postgres`). Repeated `init()` and `deInit()` calls are no-ops, while real failures (insufficient permissions, an unreachable database or invalid column types) reject the returned promise instead of being ignored.
+
 To clean up expired lock keys, call `removeAllExpired` at a regular interval (for example, using a cron job):
 
 ```ts file=./samples/kysely-lock-remove-all-expired.ts
@@ -215,7 +246,7 @@ The `NoOpLockAdapter` is a no-operation implementation, it performs no actions w
 
 > [!NOTE]
 >
-> The `NoOpLockAdapter` is useful when you want to mock out or disable your [`LockFactory`](/api/lock/classes/lockfactory/) instance.
+> The `NoOpLockAdapter` is useful when you want to mock out or disable your [`LockFactory`](/api/lock/core/classes/lockfactory/) instance. Its `removeByPrefix` method is a no-op like the rest of its methods.
 
 ## ToLockAdapter
 
@@ -228,6 +259,7 @@ The `ToLockAdapter` exposes a shared lock adapter as a lock adapter by using the
 - `acquire`, `release` and `refresh` map to `acquireWriter`, `releaseWriter` and `refreshWriter` of the wrapped [`ISharedLockAdapter`](/api/shared-lock/contracts/type-aliases/isharedlockadapter/).
 - `forceRelease` releases the entire shared lock.
 - `getState` reports the writer lock, so a shared lock held only by readers is reported as `null`.
+- `removeByPrefix` removes the matching entries from the wrapped shared lock adapter.
 
 > [!NOTE]
 >
@@ -235,4 +267,4 @@ The `ToLockAdapter` exposes a shared lock adapter as a lock adapter by using the
 
 ## Further information
 
-For further information refer to [`eridu-tech/lock`](/api/lock/) API docs.
+For further information refer to [`lock`](/api/lock/) API docs.

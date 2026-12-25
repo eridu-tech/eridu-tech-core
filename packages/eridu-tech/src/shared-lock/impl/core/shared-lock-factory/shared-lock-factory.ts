@@ -1,4 +1,5 @@
 import { v4 } from "uuid";
+
 import { withPlugin } from "@/middleware/impl/core/_module-exports.js";
 import { NoOpSerde } from "@/serde/impl/adapters/no-op-serde/_module-exports.js";
 import { handleUnexpectedSharedLockAdapterError } from "@/shared-lock/impl/core/shared-lock-factory/handle-unexpected-shared-lock-adapter-error.js";
@@ -11,6 +12,7 @@ import {
     resolveSerializationId,
     callInvocable,
 } from "@/utilities/impl/core/_module-exports.js";
+
 import type { ISerdeRegister } from "@/serde/contracts/_module-exports.js";
 import type {
     ISharedLock,

@@ -2,13 +2,15 @@ import { Cache } from "eridu-tech/cache";
 import { MemoryCacheAdapter } from "eridu-tech/cache/memory-cache-adapter";
 import { withCachePrefix } from "eridu-tech/cache/plugins";
 import { withPlugin } from "eridu-tech/middleware";
+
 import { container } from "./container.js";
 
 import type { ICacheAdapter } from "eridu-tech/cache/contracts";
 
-const adapterToken = container.registerValue({
+export const adapterToken = container.registerFactory({
     label: "CacheAdapter",
-    value: new MemoryCacheAdapter() as ICacheAdapter,
+    deps: {},
+    factory: () => new MemoryCacheAdapter() as ICacheAdapter,
     // Applied by the container; consumers receive the enhanced instance
     enhance: withPlugin<ICacheAdapter>(withCachePrefix("app:")),
 });

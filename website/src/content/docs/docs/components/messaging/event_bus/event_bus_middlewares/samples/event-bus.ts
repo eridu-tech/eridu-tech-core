@@ -1,6 +1,6 @@
 import { EventBusResolver } from "eridu-tech/event-bus";
-import { RedisEventBusAdapter } from "eridu-tech/event-bus/redis-event-bus-adapter";
 import { MemoryEventBusAdapter } from "eridu-tech/event-bus/memory-event-bus-adapter";
+import { RedisEventBusAdapter } from "eridu-tech/event-bus/redis-event-bus-adapter";
 import { SuperJsonSerde } from "eridu-tech/serde/super-json-serde";
 import { Redis } from "ioredis";
 

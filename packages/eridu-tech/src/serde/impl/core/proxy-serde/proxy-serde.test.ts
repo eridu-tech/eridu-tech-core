@@ -1,9 +1,11 @@
 import { beforeEach, describe, expect, test, vi } from "vite-plus/test";
+
 import { LateRegistrationDiError } from "@/di/contracts/_module-exports.js";
 import { EagerContainerAdapter } from "@/di/impl/adapters/eager-container-adapter/_module-exports.js";
 import { Container } from "@/di/impl/core/_module-exports.js";
 import { NoOpSerde } from "@/serde/impl/adapters/no-op-serde/_module-exports.js";
 import { ProxySerde } from "@/serde/impl/core/proxy-serde/_module.js";
+
 import type { ISerdeTransformer } from "@/serde/contracts/_module-exports.js";
 
 type SerializedMoney = {

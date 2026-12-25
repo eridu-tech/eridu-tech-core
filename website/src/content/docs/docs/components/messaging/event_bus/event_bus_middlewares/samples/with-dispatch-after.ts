@@ -1,6 +1,7 @@
 import { eventToken } from "eridu-tech/event-bus/contracts";
 import { withDispatchAfterFactory } from "eridu-tech/event-bus/middlewares";
 import { use } from "eridu-tech/middleware";
+
 import { eventBusResolver } from "./event-bus.js";
 
 const withDispatchAfter = withDispatchAfterFactory(eventBusResolver);

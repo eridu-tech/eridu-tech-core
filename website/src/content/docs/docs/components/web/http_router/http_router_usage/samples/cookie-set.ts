@@ -1,5 +1,5 @@
-import { TimeSpan } from "eridu-tech/time-span";
 import { HttpRes } from "eridu-tech/http-router";
+import { TimeSpan } from "eridu-tech/time-span";
 
 export const handler = async () => {
     const res = HttpRes.create();

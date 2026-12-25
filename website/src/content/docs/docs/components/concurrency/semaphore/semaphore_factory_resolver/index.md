@@ -45,6 +45,20 @@ To begin using the `ISemaphoreFactoryResolver`, you will need to register all re
 >
 > Note that if you specify a non-existent adapter, an error will be thrown.
 
+## Using the resolver as a factory
+
+`ISemaphoreFactoryResolver` extends `ISemaphoreFactory` with `use`, so a resolver can be used directly wherever an `ISemaphoreFactory` is expected. `SemaphoreFactoryResolver` delegates `create` and `clear` to `use()`, so they use the default adapter:
+
+> [!NOTE]
+>
+> See the [`ISemaphoreFactoryResolver`](/api/semaphore/contracts/type-aliases/isemaphorefactoryresolver/) and [`ISemaphoreFactory`](/api/semaphore/contracts/type-aliases/isemaphorefactory/) API docs for the complete method signatures.
+
+```ts file=./samples/semaphore-factory-resolver-direct-factory.ts
+
+```
+
+`ProxySemaphoreFactoryResolver` implements the same resolver contract; its `create()` and `clear()` delegate to `use().create()` and `use().clear()`.
+
 ## Further information
 
-For further information refer to [`eridu-tech/semaphore`](/api/semaphore/) API docs.
+For further information refer to [`semaphore`](/api/semaphore/) API docs.

@@ -13,7 +13,7 @@ seo:
         - "Plugins"
         - "withCachePrefix"
         - "withCacheJitter"
-        - "withCacheSchema"
+        - "cacheToken"
 ---
 
 ## withCachePrefix plugin
@@ -29,9 +29,9 @@ The Cache prefix plugin intercepts calls to a cache adapter and transparently pr
 
 ### How it works
 
-The `withCachePrefix` function returns a [`PluginFn`](/docs/components/foundation/middleware/) that calls `enhance` on each adapter method that accepts a cache key. When an enhanced method is invoked, the plugin intercepts the call, prepends the configured prefix to the key argument, and forwards the modified arguments to the original method.
+The `withCachePrefix` function returns a [`PluginFn`](/docs/components/foundation/middleware/) that uses `enhance` on the `get`, `getAndRemove`, `getOrPut`, `put`, `removeByPrefix` and `removeMany` adapter methods. When an enhanced method is invoked, the plugin intercepts the call, prepends the configured prefix to the key argument (for `removeMany`, to each key in the array; for `removeByPrefix`, to the prefix), and forwards the modified arguments to the original method.
 
-Methods that do not accept a key (`removeAll`) are unaffected.
+Cache tokens are resolved to their plain key by `Cache` before reaching adapters, plugins and locks, so prefixing works the same for `cacheToken` keys and plain string keys.
 
 ### Usage
 
@@ -81,9 +81,9 @@ The Cache jitter plugin adds random jitter to TTL values on cache `put` and `get
 
 ### How it works
 
-The `withCacheJitter` function returns a [`PluginFn`](/docs/components/foundation/middleware/) that calls `enhance` on the `put` and `getOrPut` methods of the adapter. When either method is invoked, the plugin intercepts the call, applies a random jitter factor to the TTL, and forwards the modified arguments to the original method.
+The `withCacheJitter` function returns a [`PluginFn`](/docs/components/foundation/middleware/) that calls `enhance` on the `put` and `getOrPut` methods of the adapter. When either method is invoked, the plugin intercepts the call, applies a random jitter factor to the TTL, and forwards the modified arguments to the original method. A `null` TTL is left unchanged.
 
-The jitter is calculated as a random percentage of the original TTL. For example, with the default `defaultJitter` of `0.2` (20 %), a TTL of 60 seconds will be randomly adjusted to somewhere between 48 and 72 seconds.
+The jitter is calculated as a random percentage of the original TTL. For example, with the default `defaultJitter` of `0.2` (20 %), a TTL of 60 seconds will be randomly adjusted to somewhere between 48 and 72 seconds. Set `defaultJitter` to `0` to disable jitter.
 
 > [!NOTE]
 >

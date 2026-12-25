@@ -4,7 +4,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { Converter, ReflectionKind } from "typedoc";
+import { Converter, DeclarationReflection, ReflectionKind } from "typedoc";
 
 /**
  * @typedef {{
@@ -66,7 +66,7 @@ function getTypesTarget(target) {
  * @returns {string}
  */
 function getModuleName(subpath, packageName) {
-    return subpath === "." ? packageName : subpath.replace(/^\.\//, "");
+    return subpath === "." ? packageName : `${packageName}/${subpath.replace(/^\.\//, "")}`;
 }
 
 /**
@@ -106,11 +106,25 @@ function buildModuleNamesBySource() {
 }
 
 /**
+ * @typedef {{
+ *     reflection: import("typedoc").DeclarationReflection;
+ *     fullName: string;
+ * }} PendingRestore
+ */
+
+/**
  * @param {import("typedoc").Context} context
  * @param {Map<string, string>} moduleNamesBySource
+ * @param {string} packageName
+ * @param {PendingRestore[]} pendingRestores
  */
-function renameModules(context, moduleNamesBySource) {
-    for (const reflection of context.project.getReflectionsByKind(ReflectionKind.Module)) {
+function groupModulesByComponent(context, moduleNamesBySource, packageName, pendingRestores) {
+    const project = context.project;
+    const packagePrefix = `${packageName}/`;
+    /** @type {Map<string, Array<{ reflection: import("typedoc").DeclarationReflection; fullName: string; routingName: string }>>} */
+    const components = new Map();
+
+    for (const reflection of project.getReflectionsByKind(ReflectionKind.Module)) {
         const symbol = context.getSymbolFromReflection(reflection);
         const sourceFile = symbol?.declarations?.[0]?.getSourceFile().fileName;
 
@@ -120,27 +134,117 @@ function renameModules(context, moduleNamesBySource) {
 
         const moduleName = moduleNamesBySource.get(normalizePath(sourceFile));
 
-        if (moduleName) {
-            reflection.name = moduleName;
+        if (!moduleName) {
+            continue;
         }
+
+        reflection.name = moduleName;
+
+        if (reflection.parent !== project) {
+            continue;
+        }
+
+        const declaration = /** @type {import("typedoc").DeclarationReflection} */ (reflection);
+        const subpath = moduleName.startsWith(packagePrefix)
+            ? moduleName.slice(packagePrefix.length)
+            : moduleName;
+        const [componentName, ...rest] = subpath.split("/");
+        const relativeName = rest.join("/");
+        const children = components.get(componentName) ?? [];
+
+        children.push({
+            reflection: declaration,
+            fullName: moduleName,
+            routingName: relativeName || "core",
+        });
+        components.set(componentName, children);
     }
+
+    for (const [componentName, children] of components) {
+        const parent = new DeclarationReflection(componentName, ReflectionKind.Module, project);
+        project.addChild(parent);
+        project.registerReflection(parent, undefined, undefined);
+
+        for (const child of children) {
+            const currentParent = child.reflection.parent;
+
+            if (currentParent && currentParent !== parent) {
+                /** @type {import("typedoc").ContainerReflection} */ (currentParent).removeChild(
+                    child.reflection,
+                );
+            }
+
+            if (child.reflection.parent !== parent) {
+                child.reflection.parent = parent;
+                parent.addChild(child.reflection);
+            }
+
+            // Routing composes module paths from parent and child aliases, so the
+            // child alias must not contain the package prefix. The full public
+            // import specifier is restored before pages render.
+            child.reflection.name = child.routingName;
+            pendingRestores.push({
+                reflection: child.reflection,
+                fullName: child.fullName,
+            });
+        }
+
+        delete parent.groups;
+        delete parent.categories;
+    }
+
+    delete project.groups;
+    delete project.categories;
 }
 
 /**
  * TypeDoc plugin entry point.
  *
- * Renames entry-point module reflections to their `package.json` export
- * subpath so the API reference groups modules by public import path instead
- * of internal source paths.
+ * Groups entry-point module reflections under their component so API pages
+ * mirror the package structure. Component overview pages list the public
+ * module import paths, while each module keeps its own API page.
  *
  * @param {import("typedoc").Application} app
  */
 export function load(app) {
     const moduleNamesBySource = buildModuleNamesBySource();
+    const { name: packageName } = /** @type {PackageManifest} */ (
+        JSON.parse(fs.readFileSync(path.join(PACKAGE_DIR, "package.json"), "utf8"))
+    );
+    /** @type {PendingRestore[]} */
+    let pendingRestores = [];
+
+    app.renderer.on("beginRender", () => {
+        /** @type {Set<import("typedoc").ContainerReflection>} */
+        const componentParents = new Set();
+
+        for (const { reflection, fullName } of pendingRestores) {
+            reflection.name = fullName;
+
+            if (reflection.parent) {
+                componentParents.add(
+                    /** @type {import("typedoc").ContainerReflection} */ (reflection.parent),
+                );
+            }
+        }
+
+        for (const parent of componentParents) {
+            for (const group of parent.groups ?? []) {
+                if (group.title === "Modules") {
+                    group.children.sort((a, b) => a.name.localeCompare(b.name));
+                }
+            }
+        }
+
+        pendingRestores = [];
+    });
 
     app.converter.on(
         Converter.EVENT_RESOLVE_BEGIN,
-        (context) => renameModules(context, moduleNamesBySource),
+        (context) => {
+            pendingRestores = [];
+            groupModulesByComponent(context, moduleNamesBySource, packageName, pendingRestores);
+        },
         10000,
     );
 }

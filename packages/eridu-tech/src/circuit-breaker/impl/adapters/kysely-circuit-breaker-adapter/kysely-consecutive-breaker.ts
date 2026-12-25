@@ -1,4 +1,5 @@
 import { sql } from "kysely";
+
 import {
     BREAKER_POLICIES,
     CIRCUIT_BREAKER_STATE,
@@ -13,7 +14,7 @@ import {
     resolveNumberLiteral,
 } from "@/circuit-breaker/impl/adapters/kysely-circuit-breaker-adapter/kysely-json-expression.js";
 import { UnexpectedError } from "@/utilities/impl/core/_module-exports.js";
-import type { Kysely, RawBuilder } from "kysely";
+
 import type { SerializedBackoffSettingsEnum } from "@/backoff-policies/impl/core/_module-exports.js";
 import type {
     CircuitBreakerState,
@@ -23,6 +24,7 @@ import type {
 } from "@/circuit-breaker/contracts/_module-exports.js";
 import type { KyselyCircuitBreakerTables } from "@/circuit-breaker/impl/adapters/kysely-circuit-breaker-adapter/kysely-circuit-breaker-tables.js";
 import type { ITransactionConnection } from "@/transaction-context/contracts/_module-exports.js";
+import type { Kysely, RawBuilder } from "kysely";
 
 /**
  * The consecutive breaker stored in a sql table: the breaker breaks after n failed

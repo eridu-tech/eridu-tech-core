@@ -40,6 +40,21 @@ The library includes predefined backoff policies:
 
 ```
 
+## Contracts
+
+The contracts are exported from `eridu-tech/backoff-policies/contracts`:
+
+- [`BackoffPolicy`](/api/backoff-policies/contracts/type-aliases/backoffpolicy/) - Computes the delay before the next retry attempt from the attempt index and error.
+- [`DynamicBackoffPolicy`](/api/backoff-policies/contracts/type-aliases/dynamicbackoffpolicy/) - Settings supplied directly or resolved from the error through an invocable.
+
+> [!NOTE]
+>
+> See the linked API docs for the contract type signatures and method signatures.
+
+```ts file=./samples/backoff-policy-contract.ts
+
+```
+
 ## Further information
 
-For further information refer to [`eridu-tech/backoff-policies`](/api/backoff-policies/) API docs.
+For further information refer to [`backoff-policies`](/api/backoff-policies/) API docs.

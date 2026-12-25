@@ -1,12 +1,14 @@
 import { describe, expect, test } from "vite-plus/test";
+
 import {
     isAsyncLazy,
     isLazy,
     resolveAsyncLazyable,
     resolveLazyable,
 } from "@/utilities/impl/core/functions/lazy.js";
-import type { IInvocableObject, InvocableFn } from "@/utilities/impl/core/functions/_module.js";
+
 import type { Promisable } from "@/utilities/contracts/_module-exports.js";
+import type { IInvocableObject, InvocableFn } from "@/utilities/impl/core/functions/_module.js";
 
 describe("file: lazy.ts", { tags: ["Impl", "Utilities"] }, () => {
     describe("function: isLazy", () => {

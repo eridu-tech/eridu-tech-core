@@ -1,9 +1,11 @@
 import { GenericContainer, Wait } from "testcontainers";
+
 import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
 import { UnexpectedError } from "@/utilities/impl/core/_module-exports.js";
+
+import type { ITestServer } from "@/test-utilities/impl/core/servers/_shared.js";
 import type { SftpConnectConfig } from "ssh2-sftp-client";
 import type { StartedTestContainer } from "testcontainers";
-import type { ITestServer } from "@/test-utilities/impl/core/servers/_shared.js";
 
 /**
  * @internal

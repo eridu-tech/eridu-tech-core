@@ -2,6 +2,7 @@ import {
     CIRCUIT_BREAKER_STATE,
     // oxlint-disable-next-line @typescript-eslint/no-unused-vars
 } from "@/circuit-breaker/contracts/_module-exports.js";
+
 import type {
     // oxlint-disable-next-line @typescript-eslint/no-unused-vars
     ICircuitBreakerFactory,

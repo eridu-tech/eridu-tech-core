@@ -1,13 +1,15 @@
 import { fileURLToPath } from "node:url";
+
 import { withSyncMetadataFactory } from "eridu-tech/log/middlewares";
 import { use } from "eridu-tech/middleware";
+
 import { logResolver } from "./log-resolver.js";
 
 const withSyncMetadata = withSyncMetadataFactory<"console" | "no-op">(logResolver);
 
 const parseConfig = (raw: string): string => raw.trim();
 
-// Scopes filePath, class and function metadata and uses the default transport
+// Scopes filePath, class and function metadata and uses the default adapter
 const wrappedParseConfig = use(
     parseConfig,
     withSyncMetadata({
@@ -20,7 +22,7 @@ const wrappedParseConfig = use(
     }),
 );
 
-// Bound to a specific transport (`no-op`)
+// Bound to a specific adapter (`no-op`)
 const wrappedParseConfigSilently = use(
     parseConfig,
     withSyncMetadata.use("no-op")({ className: "ConfigService" }),

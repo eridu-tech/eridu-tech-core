@@ -1,7 +1,7 @@
-import { Redis } from "ioredis";
-import { RedisSemaphoreAdapter } from "eridu-tech/semaphore/redis-semaphore-adapter";
 import { SemaphoreFactory } from "eridu-tech/semaphore";
+import { RedisSemaphoreAdapter } from "eridu-tech/semaphore/redis-semaphore-adapter";
 import { SuperJsonSerde } from "eridu-tech/serde/super-json-serde";
+import { Redis } from "ioredis";
 
 const serde = new SuperJsonSerde();
 

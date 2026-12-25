@@ -1,7 +1,7 @@
-import { Redis } from "ioredis";
-import { RedisSharedLockAdapter } from "eridu-tech/shared-lock/redis-shared-lock-adapter";
-import { SharedLockFactory } from "eridu-tech/shared-lock";
 import { SuperJsonSerde } from "eridu-tech/serde/super-json-serde";
+import { SharedLockFactory } from "eridu-tech/shared-lock";
+import { RedisSharedLockAdapter } from "eridu-tech/shared-lock/redis-shared-lock-adapter";
+import { Redis } from "ioredis";
 
 const serde = new SuperJsonSerde();
 

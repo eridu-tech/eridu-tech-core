@@ -1,6 +1,6 @@
-import { z } from "zod";
-import { fallback } from "eridu-tech/resilience";
 import { use } from "eridu-tech/middleware";
+import { fallback } from "eridu-tech/resilience";
+import { z } from "zod";
 
 const func = use(
     () => Promise.resolve("DATA"),

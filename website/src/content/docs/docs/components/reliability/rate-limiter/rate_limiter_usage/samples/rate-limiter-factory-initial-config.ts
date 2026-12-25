@@ -1,5 +1,5 @@
-import { MemoryRateLimiterAdapter } from "eridu-tech/rate-limiter/memory-rate-limiter-adapter";
 import { RateLimiterFactory } from "eridu-tech/rate-limiter";
+import { MemoryRateLimiterAdapter } from "eridu-tech/rate-limiter/memory-rate-limiter-adapter";
 
 export const rateLimiterFactory = new RateLimiterFactory({
     // You can provide default settings

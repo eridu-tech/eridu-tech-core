@@ -3,6 +3,7 @@ import { isEventToken } from "@/event-bus/impl/core/event-bus/is-event-token.js"
 import { ListenerStore } from "@/event-bus/impl/core/event-bus/listener-store.js";
 import { withPlugin } from "@/middleware/impl/core/_module-exports.js";
 import { resolveInvocable, validate } from "@/utilities/impl/core/_module-exports.js";
+
 import type {
     BaseEvent,
     EventListener,

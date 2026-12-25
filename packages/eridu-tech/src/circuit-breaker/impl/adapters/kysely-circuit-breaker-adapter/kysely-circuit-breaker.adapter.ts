@@ -1,4 +1,5 @@
 import { PostgresAdapter } from "kysely";
+
 import {
     BACKOFFS,
     serializeBackoffSettingsEnum,
@@ -9,7 +10,7 @@ import { KyselyConsecutiveBreaker } from "@/circuit-breaker/impl/adapters/kysely
 import { KyselyCountBreaker } from "@/circuit-breaker/impl/adapters/kysely-circuit-breaker-adapter/kysely-count-breaker.js";
 import { KyselySamplingBreaker } from "@/circuit-breaker/impl/adapters/kysely-circuit-breaker-adapter/kysely-sampling-breaker.js";
 import { resolveTransactionAware } from "@/transaction-context/impl/core/_module-exports.js";
-import type { Kysely } from "kysely";
+
 import type {
     BackoffSettingsEnum,
     SerializedBackoffSettingsEnum,
@@ -30,6 +31,7 @@ import type {
     IAsyncDeinitizable,
     IAsyncInitizable,
 } from "@/utilities/contracts/_module-exports.js";
+import type { Kysely } from "kysely";
 
 /**
  * Configuration for `KyselyCircuitBreakerAdapter`.

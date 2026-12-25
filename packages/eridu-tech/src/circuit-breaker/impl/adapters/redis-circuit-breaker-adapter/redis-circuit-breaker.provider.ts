@@ -1,4 +1,5 @@
 import { RedisCircuitBreakerAdapter } from "@/circuit-breaker/impl/adapters/redis-circuit-breaker-adapter/redis-circuit-breaker.adapter.js";
+
 import type { RedisCircuitBreakerAdapterSettings } from "@/circuit-breaker/impl/adapters/redis-circuit-breaker-adapter/redis-circuit-breaker.adapter.js";
 import type {
     EnhancerSetting,

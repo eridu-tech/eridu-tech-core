@@ -1,8 +1,10 @@
 import { describe, expect, test } from "vite-plus/test";
+
 import { resolveLazyableFileContent } from "@/lazy-file/impl/core/resolve-lazyable-file-content.js";
 import { collectAsync } from "@/test-utilities/impl/core/functions/_module.js";
-import type { BlobPart } from "node:buffer";
+
 import type { LazyFileContent } from "@/lazy-file/impl/core/types.js";
+import type { BlobPart } from "node:buffer";
 
 describe("function: resolveLazyableFileContent", { tags: ["Memory", "Impl", "LazyFile"] }, () => {
     test("Should return lazy file content unchanged", async () => {

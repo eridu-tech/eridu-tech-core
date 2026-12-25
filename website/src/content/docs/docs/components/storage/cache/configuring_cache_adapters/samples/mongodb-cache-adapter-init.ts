@@ -1,4 +1,5 @@
 import { MongodbCacheAdapter } from "eridu-tech/cache/mongodb-cache-adapter";
+
 import { database, serde } from "./mongodb-cache-adapter-setup.js";
 
 export const mongodbCacheAdapter = new MongodbCacheAdapter({

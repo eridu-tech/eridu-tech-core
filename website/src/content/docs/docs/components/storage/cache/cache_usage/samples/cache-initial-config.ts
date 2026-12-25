@@ -1,6 +1,6 @@
-import { TimeSpan } from "eridu-tech/time-span";
-import { MemoryCacheAdapter } from "eridu-tech/cache/memory-cache-adapter";
 import { Cache } from "eridu-tech/cache";
+import { MemoryCacheAdapter } from "eridu-tech/cache/memory-cache-adapter";
+import { TimeSpan } from "eridu-tech/time-span";
 
 export const cache = new Cache({
     // You can provide default TTL value

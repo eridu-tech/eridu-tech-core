@@ -1,14 +1,17 @@
 import { randomUUID } from "node:crypto";
+
 import { RedisContainer } from "@testcontainers/redis";
 import { Redis } from "ioredis";
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from "vite-plus/test";
+
 import { RedisLockAdapter } from "@/lock/impl/adapters/redis-lock-adapter/_module-exports.js";
 import { withLockPrefix } from "@/lock/impl/plugins/_module-exports.js";
 import { lockAdapterTestSuite } from "@/lock/impl/test-utilities/_module-exports.js";
 import { withPlugin } from "@/middleware/impl/core/_module-exports.js";
 import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
-import type { StartedRedisContainer } from "@testcontainers/redis";
+
 import type { ILockAdapter } from "@/lock/contracts/_module-exports.js";
+import type { StartedRedisContainer } from "@testcontainers/redis";
 
 const timeout = TimeSpan.fromMinutes(2);
 describe("class: RedisLockAdapter", { tags: ["Redis", "Adapters", "Impl", "Lock"] }, () => {

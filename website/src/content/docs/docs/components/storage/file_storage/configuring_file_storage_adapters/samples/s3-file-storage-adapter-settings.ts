@@ -1,8 +1,8 @@
+import { S3Client } from "@aws-sdk/client-s3";
 import {
     S3FileStorageAdapter,
     defaultPublicUrlGenerator,
 } from "eridu-tech/file-storage/s3-file-storage-adapter";
-import { S3Client } from "@aws-sdk/client-s3";
 
 const s3Client = new S3Client({
     credentials: {

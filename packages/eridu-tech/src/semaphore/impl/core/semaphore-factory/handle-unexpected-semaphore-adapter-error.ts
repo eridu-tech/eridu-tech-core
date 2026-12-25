@@ -5,6 +5,7 @@ import {
     UnableToRefreshSemaphoreError,
     UnableToReleaseSemaphoreError,
 } from "@/semaphore/contracts/_module-exports.js";
+
 import type { PluginFn } from "@/middleware/contracts/_module-exports.js";
 import type { ISemaphoreAdapter } from "@/semaphore/contracts/_module-exports.js";
 

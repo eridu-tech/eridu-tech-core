@@ -63,4 +63,4 @@ A `503` response means the rate-limiter adapter failed, so the same request can 
 
 ## Further information
 
-For further information refer to [`eridu-tech/rate-limiter`](/api/rate-limiter/) API docs.
+For further information refer to [`rate-limiter`](/api/rate-limiter/) API docs.

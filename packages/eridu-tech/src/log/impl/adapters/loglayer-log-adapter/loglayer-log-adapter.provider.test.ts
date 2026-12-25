@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, test, vi } from "vite-plus/test";
+
 import { EagerContainerAdapter } from "@/di/impl/adapters/eager-container-adapter/_module-exports.js";
 import { Container } from "@/di/impl/core/_module-exports.js";
 import { LOG_LEVEL } from "@/log/contracts/_module-exports.js";
@@ -6,6 +7,7 @@ import {
     LogLayerLogAdapter,
     loglayerLogAdapterProvider,
 } from "@/log/impl/adapters/loglayer-log-adapter/_module-exports.js";
+
 import type { LogLayer } from "loglayer";
 
 describe("function: loglayerLogAdapterProvider", { tags: ["Memory", "Impl", "Log"] }, () => {

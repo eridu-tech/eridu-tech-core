@@ -1,11 +1,12 @@
-import { Redis } from "ioredis";
-import { RedisSemaphoreAdapter } from "eridu-tech/semaphore/redis-semaphore-adapter";
-import type { ISemaphore } from "eridu-tech/semaphore/contracts";
-import { SemaphoreFactory } from "eridu-tech/semaphore";
-import { RedisEventBusAdapter } from "eridu-tech/event-bus/redis-event-bus-adapter";
 import { EventBus } from "eridu-tech/event-bus";
 import { eventToken } from "eridu-tech/event-bus/contracts";
+import { RedisEventBusAdapter } from "eridu-tech/event-bus/redis-event-bus-adapter";
+import { SemaphoreFactory } from "eridu-tech/semaphore";
+import { RedisSemaphoreAdapter } from "eridu-tech/semaphore/redis-semaphore-adapter";
 import { SuperJsonSerde } from "eridu-tech/serde/super-json-serde";
+import { Redis } from "ioredis";
+
+import type { ISemaphore } from "eridu-tech/semaphore/contracts";
 
 const serde = new SuperJsonSerde();
 const redis = new Redis("YOUR_REDIS_CONNECTION", {

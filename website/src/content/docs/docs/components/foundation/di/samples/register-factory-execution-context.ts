@@ -1,18 +1,19 @@
 import { container, executionContext as executionContextToken } from "./container.js";
 import { REQUEST_ID } from "./request-id.js";
 
+import type { IExecutionContext } from "eridu-tech/execution-context/contracts";
+
 class RequestService {
-    constructor(private requestId: string) {
-        /* ... */
+    constructor(private readonly executionContext: IExecutionContext) {}
+
+    getRequestId(): string {
+        // Read the per-request value when the service is used
+        return this.executionContext.get(REQUEST_ID) ?? "unknown";
     }
 }
 
 export const requestServiceToken = container.registerFactory({
     label: "RequestService",
     deps: { executionContext: executionContextToken },
-    factory: ({ executionContext }) => {
-        // Read a contextual value propagated through the resolution chain
-        const requestId = executionContext.get(REQUEST_ID) ?? "unknown";
-        return new RequestService(requestId);
-    },
+    factory: ({ executionContext }) => new RequestService(executionContext),
 });

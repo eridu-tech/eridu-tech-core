@@ -1,5 +1,6 @@
 import { container } from "./container.js";
 import { Database } from "./database.js";
+
 import type { IDatabase } from "./idatabase.js";
 
 const databaseToken = container.registerFactory({

@@ -1,5 +1,6 @@
 import { MongoClient } from "mongodb";
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from "vite-plus/test";
+
 import { CIRCUIT_BREAKER_STATE } from "@/circuit-breaker/contracts/_module-exports.js";
 import {
     MongodbCircuitBreakerAdapter,

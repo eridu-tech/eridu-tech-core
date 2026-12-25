@@ -1,6 +1,6 @@
-import { MemoryCacheAdapter } from "eridu-tech/cache/memory-cache-adapter";
 import { Cache } from "eridu-tech/cache";
 import { cacheToken } from "eridu-tech/cache/contracts";
+import { MemoryCacheAdapter } from "eridu-tech/cache/memory-cache-adapter";
 import { z } from "zod";
 
 const userSchema = z.object({
@@ -22,11 +22,13 @@ await cache.put(validUserToken, {
     age: 30,
 });
 
+// `put` does not validate, so the invalid value is stored as given
 await cache.put(invalidUserToken, {
     name: "Jane",
     email: "not-an-email",
     age: 25,
 });
 
-// Throws a ValidationError because the email is not valid
+// Reading through the token validates the value and throws a ValidationError
+// because the email is not valid
 await cache.get(invalidUserToken);

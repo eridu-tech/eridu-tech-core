@@ -4,6 +4,7 @@ import {
     type MiddlewareFn,
     type PluginArgs,
 } from "eridu-tech/middleware/contracts";
+
 import { UserService } from "./with-plugin-class.js";
 
 class MetricsClient {

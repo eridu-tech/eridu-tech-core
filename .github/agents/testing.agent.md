@@ -11,6 +11,7 @@ This repository runs Vitest through Vite+. Import test APIs and types from `vite
 
 ```ts
 import { beforeEach, describe, expect, test, vi } from "vite-plus/test";
+
 import type { ExpectStatic, SuiteAPI, TestAPI } from "vite-plus/test";
 ```
 

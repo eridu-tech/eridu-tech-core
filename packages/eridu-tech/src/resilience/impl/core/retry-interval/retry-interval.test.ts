@@ -1,7 +1,9 @@
 import { describe, expect, test, vi } from "vite-plus/test";
+
 import { RetryIntervalResilienceError } from "@/resilience/impl/core/resilience.errors.js";
 import { retryInterval } from "@/resilience/impl/core/retry-interval/retry-interval.js";
 import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
+
 import type { NextFn } from "@/middleware/contracts/_module-exports.js";
 import type { OnRetryAttemptData, OnRetryDelayData } from "@/resilience/impl/core/retry/retry.js";
 import type { InvocableFn } from "@/utilities/impl/core/_module-exports.js";

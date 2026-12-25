@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, test } from "vite-plus/test";
+
 import {
     IsolatedCircuitBreakerError,
     OpenCircuitBreakerError,
@@ -17,6 +18,7 @@ import {
     HttpRes,
     HttpRouter,
 } from "@/http-router/impl/core/_module-exports.js";
+
 import type { AllCircuitBreakerErrors } from "@/circuit-breaker/contracts/_module-exports.js";
 import type { IHttpRouter } from "@/http-router/contracts/_module-exports.js";
 

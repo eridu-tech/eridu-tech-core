@@ -16,44 +16,33 @@ seo:
         - "Dependency injection"
 ---
 
-The `ProxyEventBusResolver` class provides an [`IEventBusResolver`](/docs/components/messaging/event_bus/event_bus_resolver/) whose underlying resolver is resolved from a [DI container](/docs/components/foundation/di/).
-
-The proxy supports the `IEventBusResolver` operations:
-
-- `use(adapterName)` returns a dispatcher that resolves the resolver from the container for each dispatch. This supports the resolver's configured lifetime; use scoped registrations inside `container.run()`.
-- `addListener(eventNames, listener)` registers the listener as a container initialization hook. Listeners must be registered before `container.init()`; you cannot add listeners dynamically after initialization.
-
-Create the proxy before calling `container.init()`. The resolver is initialized by the container, and listeners registered through the proxy are added during container initialization. In a multi-server deployment, register listeners during startup on each server so each server is configured to receive events.
+The [`ProxyEventBusResolver`](/api/event-bus/core/classes/proxyeventbusresolver/) class creates an [`IEventBusResolver`](/docs/components/messaging/event_bus/event_bus_resolver/) whose underlying resolver is resolved from a [DI container](/docs/components/foundation/di/) through its `get` callback.
 
 ## Initial configuration
 
-Set up the memory and Redis adapters, then create the container and register the `EventBusResolver`. Wrap it with `ProxyEventBusResolver` and register listeners before initializing the container:
-
-#### 1. Set up the memory event-bus adapter
-
-```ts file=./samples/memory-event-bus-adapter.ts
-
-```
-
-#### 2. Set up the Redis event-bus adapter
-
-```ts file=./samples/redis-event-bus-adapter.ts
-
-```
-
-#### 3. Create the dependency injection container
+### 1. Create the dependency injection container
 
 ```ts file=./samples/container.ts
 
 ```
 
-#### 4. Register and initialize the event-bus resolver
+### 2. Register the provider
+
+[`eventBusResolverProvider`](/api/event-bus/core/functions/eventbusresolverprovider/) registers a [`EventBusResolver`](/api/event-bus/core/classes/eventbusresolver/) in the container and returns a `eventBusResolver` token. The provider registers the resolver and initializes it after container initialization.
+
+```ts file=./samples/register-event-bus-resolver-provider.ts
+
+```
+
+### 3. Create the proxy
 
 ```ts file=./samples/event-bus-resolver-di.ts
 
 ```
 
 ## Usage
+
+The examples below are minimal. For full behavior and validation rules, see the [EventBus usage guide](/docs/components/messaging/event_bus/event_bus_usage/).
 
 ### 1. Using the default adapter
 
@@ -69,4 +58,4 @@ Set up the memory and Redis adapters, then create the container and register the
 
 ## Further information
 
-For further information refer to [`eridu-tech/event-bus`](/api/event-bus/) API docs.
+For further information refer to [`event-bus`](/api/event-bus/) API docs.

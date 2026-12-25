@@ -1,4 +1,5 @@
 import { sql } from "kysely";
+
 import { LIMITER_POLICIES, RATE_LIMITER_STATE } from "@/rate-limiter/contracts/_module-exports.js";
 import {
     resolveSlidingWindowAdapterState,
@@ -17,7 +18,7 @@ import {
     toRateLimiterExpiration,
 } from "@/rate-limiter/impl/adapters/kysely-rate-limiter-adapter/kysely-rate-limiter-tables.js";
 import { UnexpectedError } from "@/utilities/impl/core/_module-exports.js";
-import type { Kysely, RawBuilder } from "kysely";
+
 import type { SerializedBackoffSettingsEnum } from "@/backoff-policies/impl/core/_module-exports.js";
 import type {
     IRateLimiterAdapter,
@@ -26,6 +27,7 @@ import type {
 import type { SerializedSlidingWindowLimiterSettings } from "@/rate-limiter/impl/adapters/_shared/_module.js";
 import type { KyselyRateLimiterTables } from "@/rate-limiter/impl/adapters/kysely-rate-limiter-adapter/kysely-rate-limiter-tables.js";
 import type { ITransactionConnection } from "@/transaction-context/contracts/_module-exports.js";
+import type { Kysely, RawBuilder } from "kysely";
 
 /**
  * SQL expressions that produce the state row columns written by the limiter.

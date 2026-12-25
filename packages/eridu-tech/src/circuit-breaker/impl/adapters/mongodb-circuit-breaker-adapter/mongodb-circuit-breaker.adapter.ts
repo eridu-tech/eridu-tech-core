@@ -8,7 +8,7 @@ import { MongodbConsecutiveBreaker } from "@/circuit-breaker/impl/adapters/mongo
 import { MongodbCountBreaker } from "@/circuit-breaker/impl/adapters/mongodb-circuit-breaker-adapter/mongodb-count-breaker.js";
 import { MongodbSamplingBreaker } from "@/circuit-breaker/impl/adapters/mongodb-circuit-breaker-adapter/mongodb-sampling-breaker.js";
 import { resolveTransactionAware } from "@/transaction-context/impl/core/_module-exports.js";
-import type { ClientSession, Collection, CollectionOptions, Db } from "mongodb";
+
 import type {
     BackoffSettingsEnum,
     SerializedBackoffSettingsEnum,
@@ -29,6 +29,7 @@ import type {
     IAsyncDeinitizable,
     IAsyncInitizable,
 } from "@/utilities/contracts/_module-exports.js";
+import type { ClientSession, Collection, CollectionOptions, Db } from "mongodb";
 
 /**
  * Configuration for `MongodbCircuitBreakerAdapter`.

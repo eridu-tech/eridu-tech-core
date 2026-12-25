@@ -25,7 +25,7 @@ To begin using the `FileStorage` class, you'll need to create and configure an i
 
 > [!NOTE]
 >
-> Here is a complete list of settings for the [`FileStorage`](/api/file-storage/type-aliases/filestoragesettingsbase/) class.
+> Here is a complete list of settings for the [`FileStorage`](/api/file-storage/core/type-aliases/filestoragesettingsbase/) class.
 
 ## FileStorage basics
 
@@ -41,12 +41,16 @@ To begin using the `FileStorage` class, you'll need to create and configure an i
 
 ### Flat key-based API
 
-Next to the `IFile` handle API, `IFileStorage` exposes the same operations directly by key:
+Next to the `IFile` handle API, `IFileStorage` exposes the same operations directly by key. `create(key)` still creates an `IFile` handle, while every other `IFileStorage` method takes a key:
 
-- **Read** — `getText`, `getTextOrFail`, `getBytes`, `getBytesOrFail`, `getArrayBuffer`, `getArrayBufferOrFail`, `getReadableStream`, `getReadableStreamOrFail`, `getMetadata`, `getMetadataOrFail`, `exists`, `missing`, `getPublicUrl` and `getSignedDownloadUrl(key, settings)`. The non-`OrFail` variants return `null` when the key is missing; the `OrFail` variants throw `KeyNotFoundFileError`.
-- **Write** — `put(key, content)`, `putStream(key, stream)`, `copy(source, destination)`, `copyOrFail`, `move`, `moveOrFail`, `getSignedUploadUrl(key, settings)`, `clear` and `removeMany(keys)`.
+- **Read** — key-based text, bytes, array buffer, readable stream, metadata, existence, public URL, and signed download URL operations. The non-`OrFail` content and metadata variants return `null` when the key is missing; the `OrFail` variants throw `KeyNotFoundFileError`.
+- **Write** — `put`, `putStream`, `copy`, `copyOrFail`, `move`, `moveOrFail`, `getSignedUploadUrl`, `clear` and `removeMany`. `clear` removes every file, and `removeMany` accepts a single key or an array of keys.
 
-Both APIs apply the same storage-level defaults and throw the same errors, so they behave identically:
+> [!NOTE]
+>
+> See the [`IReadableFileStorage`](/api/file-storage/contracts/type-aliases/ireadablefilestorage/), [`IWritableFileStorage`](/api/file-storage/contracts/type-aliases/iwritablefilestorage/), and [`IFileStorageBase`](/api/file-storage/contracts/type-aliases/ifilestoragebase/) API docs for the complete method signatures and parameter types.
+
+`put`, `putStream` and the URL methods apply the same storage-level defaults as their `IFile` counterparts and throw the same `UnableTo*FileError` errors, so both APIs behave identically: writes default the content type to `application/octet-stream` and forward the configured content disposition, content encoding, cache control and content language.
 
 ```ts file=./samples/file-storage-flat-api.ts
 
@@ -54,7 +58,11 @@ Both APIs apply the same storage-level defaults and throw the same errors, so th
 
 > [!NOTE]
 >
-> `removeMany()` takes only keys. Pass `file.key` when you have an `IFile` value.
+> `removeMany()` takes only keys. Pass `file.key` when you have an `IFile` value. `getSignedDownloadUrl` and `getSignedUploadUrl` accept settings types exported from `eridu-tech/file-storage/contracts`.
+
+> [!NOTE]
+>
+> See the [`FileDownloadUrlSettings`](/api/file-storage/contracts/type-aliases/filedownloadurlsettings/) and [`FileUploadUrlSettings`](/api/file-storage/contracts/type-aliases/fileuploadurlsettings/) API docs for their type signatures.
 
 ### Writing buffered files
 
@@ -66,25 +74,7 @@ You can put a file. It upserts, so an existing file is overwritten:
 
 > [!NOTE]
 >
-> Note you can pass the following types to the `put` method:
->
-> - `Buffer`
-> - `ArrayBuffer`
-> - `SharedArrayBuffer`
-> - `string`
-> - `Uint8Array`
-> - `Int8Array`
-> - `Uint16Array`
-> - `Int16Array`
-> - `Uint32Array`
-> - `Int32Array`
-> - `BigUint64Array`
-> - `BigInt64Array`
-> - `Float32Array`
-> - `Float64Array`
-> - `DataView`
->
-> But usually you would use `Uint8Array` because it represents data as bytes.
+> `put` accepts buffered binary and text data. See the [`IFile`](/api/file-storage/contracts/type-aliases/ifile/) API docs for the complete parameter type signature. `Uint8Array` is usually the best choice because it represents data as bytes.
 
 You can pass additional optional metadata information to the `put` method:
 
@@ -102,25 +92,7 @@ You can put a file stream. It upserts, so an existing file is overwritten:
 
 > [!NOTE]
 >
-> Note you can pass the following types to the `putStream` method:
->
-> - `AsyncIteralbe<Buffer>`
-> - `AsyncIteralbe<ArrayBuffer>`
-> - `AsyncIteralbe<SharedArrayBuffer>`
-> - `AsyncIteralbe<string>`
-> - `AsyncIteralbe<Uint8Array>`
-> - `AsyncIteralbe<Int8Array>`
-> - `AsyncIteralbe<Uint16Array>`
-> - `AsyncIteralbe<Int16Array>`
-> - `AsyncIteralbe<Uint32Array>`
-> - `AsyncIteralbe<Int32Array>`
-> - `AsyncIteralbe<BigUint64Array>`
-> - `AsyncIteralbe<BigInt64Array>`
-> - `AsyncIteralbe<Float32Array>`
-> - `AsyncIteralbe<Float64Array>`
-> - `AsyncIteralbe<DataView>`
->
-> But usually you would use `AsyncIterable<Uint8Array>` because it represents stream as bytes.
+> `putStream` accepts an `AsyncIterable` of buffered binary or text chunks. See the [`IFile`](/api/file-storage/contracts/type-aliases/ifile/) API docs for the complete parameter type signature. `AsyncIterable<Uint8Array>` is usually the best choice because it represents a stream as bytes.
 
 You can pass additional optional metadata information to `putStream`:
 
@@ -218,6 +190,8 @@ These variants are equivalent to the standard methods but throw an error if the 
 - `getReadableStreamOrFail`
 - `getMetadataOrFail`
 
+The same `OrFail` variants are available directly on `IFileStorage` and take a key.
+
 ### Copying files
 
 You can copy a file. True is returned if the source exists, and the destination is overwritten:
@@ -309,16 +283,26 @@ As long you pass the same `Serde` instances with all other components you dont n
 
 ### Separating file creation from manipulation
 
-The library includes 3 additional contracts:
+The storage and file contracts are split into focused pieces, all exported from `eridu-tech/file-storage/contracts`:
 
-- [`IReadableFile`](/api/file-storage/contracts/type-aliases/ireadablefile/) - Allows only for reading a file.
+- [`IReadableFile`](/api/file-storage/contracts/type-aliases/ireadablefile/) - Read-only view of a file handle, exposing its `key` and read methods.
 
-- [`IFile`](/api/file-storage/contracts/type-aliases/ifile/) - Allows for both reading and manipulating the file.
+- [`IWritableFile`](/api/file-storage/contracts/type-aliases/iwritablefile/) - Write-only view of a file handle, exposing `put`, `putStream`, `remove`, `copy`, `move` and `getSignedUploadUrl`.
 
-- [`IFileFactory`](/api/file-storage/contracts/type-aliases/ifilefactory/) - Allows only for creation of file.
+- [`IFile`](/api/file-storage/contracts/type-aliases/ifile/) - Intersection of `IReadableFile` and `IWritableFile`, allowing both reading and manipulating the file.
 
-- [`IFileStorage`](/api/file-storage/contracts/type-aliases/ifilestorage/) - Allows for creation and removal of files.
+- [`IFileFactory`](/api/file-storage/contracts/type-aliases/ifilefactory/) - Creates `IFile` handles with `create(key)`.
+
+- [`IReadableFileStorage`](/api/file-storage/contracts/type-aliases/ireadablefilestorage/) - Key-based read methods on the storage itself.
+
+- [`IWritableFileStorage`](/api/file-storage/contracts/type-aliases/iwritablefilestorage/) - Key-based write methods on the storage itself.
+
+- [`IFileStorageBase`](/api/file-storage/contracts/type-aliases/ifilestoragebase/) - Intersection of `IReadableFileStorage` and `IWritableFileStorage`.
+
+- [`IFileStorage`](/api/file-storage/contracts/type-aliases/ifilestorage/) - Combines `IFileStorageBase` and `IFileFactory`, exposing both the flat key-based operations and `create(key)`.
+
+`IFile` is a thin key-bound view over the flat `IFileStorageBase` implementation, so the handle and flat APIs cannot drift apart. Serde round-tripping through `FileSerdeTransformer` is unchanged.
 
 ## Further information
 
-For further information refer to [`eridu-tech/file-storage`](/api/file-storage/) API docs.
+For further information refer to [`file-storage`](/api/file-storage/) API docs.

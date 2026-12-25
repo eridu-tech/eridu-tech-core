@@ -1,11 +1,12 @@
 import { logs, SeverityNumber } from "@opentelemetry/api";
-import type { Logger } from "@opentelemetry/api";
+
 import type {
     AllLogLevels,
     ILogAdapter,
     LogData,
     LogSpans,
 } from "@/log/contracts/_module-exports.js";
+import type { Logger } from "@opentelemetry/api";
 
 /**
  * Configuration for `OtelLogAdapter`.

@@ -16,44 +16,33 @@ seo:
         - "Dependency injection"
 ---
 
-The `ProxySharedLockFactoryResolver` class creates an [`ISharedLockFactoryResolver`](/docs/components/concurrency/shared_lock/shared_lock_factory_resolver/) whose underlying resolver is resolved from a [DI container](/docs/components/foundation/di/) through its `get` callback.
-
-The returned proxy implements both `ISharedLockFactoryResolver` and `ISharedLockFactory`:
-
-- `use(adapterName)` selects an adapter on the resolved `SharedLockFactoryResolver`.
-- `create(key, settings)` creates a shared lock through the resolver's default adapter.
-
-The proxy is wired to the container during `container.init()`. Create it **before** calling `init()`; calling `use()` or `create()` before the container is initialized throws an error.
+The [`ProxySharedLockFactoryResolver`](/api/shared-lock/core/classes/proxysharedlockfactoryresolver/) class creates an [`ISharedLockFactoryResolver`](/docs/components/concurrency/shared_lock/shared_lock_factory_resolver/) whose underlying resolver is resolved from a [DI container](/docs/components/foundation/di/) through its `get` callback.
 
 ## Initial configuration
 
-Set up the memory and Redis shared-lock adapters, create the container, then register the `SharedLockFactoryResolver` and wrap it with `ProxySharedLockFactoryResolver`:
-
-#### 1. Set up the memory shared-lock adapter
-
-```ts file=./samples/memory-shared-lock-adapter.ts
-
-```
-
-#### 2. Set up the Redis shared-lock adapter
-
-```ts file=./samples/redis-shared-lock-adapter.ts
-
-```
-
-#### 3. Create the dependency injection container
+### 1. Create the dependency injection container
 
 ```ts file=./samples/container.ts
 
 ```
 
-#### 4. Register and initialize the shared-lock factory resolver
+### 2. Register the provider
+
+[`sharedLockFactoryResolverProvider`](/api/shared-lock/core/functions/sharedlockfactoryresolverprovider/) registers a [`SharedLockFactoryResolver`](/api/shared-lock/core/classes/sharedlockfactoryresolver/) in the container and returns a `sharedLockFactoryResolver` token. The provider registers the resolver and initializes it after container initialization.
+
+```ts file=./samples/register-shared-lock-factory-resolver-provider.ts
+
+```
+
+### 3. Create the proxy
 
 ```ts file=./samples/shared-lock-factory-resolver-di-factory.ts
 
 ```
 
 ## Usage
+
+The examples below are minimal. For full behavior and validation rules, see the [SharedLock usage guide](/docs/components/concurrency/shared_lock/shared_lock_usage/).
 
 ### 1. Using the default adapter
 
@@ -67,7 +56,7 @@ Set up the memory and Redis shared-lock adapters, create the container, then reg
 
 ```
 
-## Using it with the middlewares
+### 3. Using it with the middlewares
 
 Because the proxy implements `ISharedLockFactoryResolver`, it can be passed straight to the [shared-lock middleware factories](/docs/components/concurrency/shared_lock/shared_lock_middlewares/):
 
@@ -77,4 +66,4 @@ Because the proxy implements `ISharedLockFactoryResolver`, it can be passed stra
 
 ## Further information
 
-For further information refer to [`eridu-tech/shared-lock`](/api/shared-lock/) API docs.
+For further information refer to [`shared-lock`](/api/shared-lock/) API docs.

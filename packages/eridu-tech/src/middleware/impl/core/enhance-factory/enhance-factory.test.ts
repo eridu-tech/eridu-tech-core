@@ -1,6 +1,8 @@
 import { afterEach, describe, expect, test, vi } from "vite-plus/test";
+
 import { enhanceFactory } from "@/middleware/impl/core/enhance-factory/enhance-factory.js";
 import { useFactory } from "@/middleware/impl/core/use-factory/_module.js";
+
 import type { MiddlewareFn, NextFn, Use } from "@/middleware/contracts/_module-exports.js";
 
 describe("function: enhanceFactory", { tags: ["Memory", "Impl", "Middleware"] }, () => {

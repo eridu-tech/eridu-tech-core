@@ -1,7 +1,9 @@
 import { KyselyRateLimiterAdapter } from "eridu-tech/rate-limiter/kysely-rate-limiter-adapter";
-import { Pool } from "pg";
 import { Kysely, PostgresDialect } from "kysely";
+import { Pool } from "pg";
+
 import { createTransactionContext } from "./kysely-rate-limiter-adapter-setup.js";
+
 import type { KyselyRateLimiterTables } from "eridu-tech/rate-limiter/kysely-rate-limiter-adapter";
 
 const database = new Pool({

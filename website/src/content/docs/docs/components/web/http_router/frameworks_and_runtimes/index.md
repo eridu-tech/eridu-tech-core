@@ -30,5 +30,5 @@ seo:
 ## Further information
 
 - [Hono documentation](https://hono.dev/docs/) — Primary reference for runtime adapters and integration patterns.
-- [`HttpRouter` API docs](/api/http-router/classes/httprouter/)
+- [`HttpRouter` API docs](/api/http-router/)
 - [WinterTC fetch standard](https://wintertc.org/work)

@@ -1,7 +1,8 @@
 import { Kysely, PostgresDialect } from "kysely";
+
+import type { DiToken, ProviderFactory } from "@/di/contracts/_module-exports.js";
 import type { KyselyConfig, PostgresDialectConfig } from "kysely";
 import type { Pool } from "pg";
-import type { DiToken, ProviderFactory } from "@/di/contracts/_module-exports.js";
 
 /**
  * Settings for {@link postgresKysleyProvider}.

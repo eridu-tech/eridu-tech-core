@@ -1,6 +1,7 @@
-import { KyselyLockAdapter } from "eridu-tech/lock/kysely-lock-adapter";
 import Sqlite from "better-sqlite3";
+import { KyselyLockAdapter } from "eridu-tech/lock/kysely-lock-adapter";
 import { Kysely, SqliteDialect } from "kysely";
+
 import { createTransactionContext } from "./kysely-lock-adapter-setup.js";
 
 const database = new Sqlite("DATABASE_NAME.db");

@@ -17,7 +17,11 @@ The `CacheResolver` class provides a flexible way to configure and switch betwee
 
 ## Initial configuration
 
-To begin using the `CacheResolver`, you will need to register all required adapters during initialization.
+To begin using the `CacheResolver`, you will need to register all required adapters during initialization. `init()` creates one [`Cache`](/api/cache/core/classes/cache/) per registered adapter. The resolver also accepts the shared cache settings, which are passed to every cache it creates. Every created cache supports `cacheToken` typed keys and per-key Standard Schema validation.
+
+> [!NOTE]
+>
+> See the [`CacheSettingsBase`](/api/cache/core/type-aliases/cachesettingsbase/) API docs for the settings type signature, fields, and defaults.
 
 ```ts file=./samples/cache-resolver-initial-config.ts
 
@@ -45,6 +49,20 @@ To begin using the `CacheResolver`, you will need to register all required adapt
 >
 > Note that if you specify a non-existent adapter, an error will be thrown.
 
+### 3. Calling cache methods directly
+
+[`ICacheResolver`](/api/cache/contracts/type-aliases/icacheresolver/) extends `ICache`, so `CacheResolver` exposes every cache method directly. These methods delegate to the default adapter:
+
+> [!NOTE]
+>
+> See the [`ICacheResolver`](/api/cache/contracts/type-aliases/icacheresolver/) and [`ICache`](/api/cache/contracts/type-aliases/icache/) API docs for the complete method signatures.
+
+```ts file=./samples/cache-resolver-direct-cache-methods.ts
+
+```
+
+`ProxyCacheResolver` also implements `ICacheResolver`, resolving the underlying resolver through its `get` callback on each operation.
+
 ## Further information
 
-For further information refer to [`eridu-tech/cache`](/api/cache/) API docs.
+For further information refer to [`cache`](/api/cache/) API docs.

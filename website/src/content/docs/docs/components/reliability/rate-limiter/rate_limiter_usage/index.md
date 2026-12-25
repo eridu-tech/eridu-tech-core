@@ -25,7 +25,7 @@ To begin using the `RateLimiterFactory` class, you'll need to create and configu
 
 > [!NOTE]
 >
-> Here is a complete list of settings for the [`RateLimiterFactory`](/api/rate-limiter/type-aliases/ratelimiterfactorysettingsbase/) class.
+> Here is a complete list of settings for the [`RateLimiterFactory`](/api/rate-limiter/core/type-aliases/ratelimiterfactorysettingsbase/) class.
 
 ## RateLimiter basics
 
@@ -47,7 +47,7 @@ To begin using the `RateLimiterFactory` class, you'll need to create and configu
 
 > [!NOTE]
 >
-> You can provide synchronous or asynchronous [`Invocable<[], TValue | Promise<TValue>>`](/docs/components/utilities/invocable/) as values for the `runOrFail` method.
+> You can provide synchronous or asynchronous [`Invocable`](/docs/components/utilities/invocable/) as values for the `runOrFail` method.
 
 ### Applying rate-limiter on only erros
 
@@ -70,6 +70,16 @@ You can reset rate-limiter state to the allowed state manually.
 ```ts file=./samples/rate-limiter-reset.ts
 
 ```
+
+### Clearing all rate-limiters
+
+`RateLimiterFactory.clear()` removes every rate-limiter entry managed by its adapter:
+
+```ts file=./samples/rate-limiter-clear.ts
+
+```
+
+`clear()` delegates to the adapter's `removeByPrefix("")`, so every key becomes fresh.
 
 ### Checking rate-limiter state
 
@@ -121,8 +131,8 @@ The library includes 2 additional contracts:
 
 - [`IRateLimiter`](/api/rate-limiter/contracts/type-aliases/iratelimiter/) - Allows only for manipulating of the rate-limiter.
 
-- [`IRateLimiterFactory`](/api/rate-limiter/contracts/type-aliases/iratelimiterfactory/) - Allows only for creation of rate-limiters.
+- [`IRateLimiterFactory`](/api/rate-limiter/contracts/type-aliases/iratelimiterfactory/) - Allows only for creation and clearing of rate-limiters.
 
 ## Further information
 
-For further information refer to [`eridu-tech/rate-limiter`](/api/rate-limiter/) API docs.
+For further information refer to [`rate-limiter`](/api/rate-limiter/) API docs.

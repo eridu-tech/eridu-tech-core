@@ -1,4 +1,5 @@
 import { isAsyncIterable } from "@/utilities/impl/core/_module-exports.js";
+
 import type {
     ContainsPredicate,
     ContextEntry,

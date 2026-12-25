@@ -1003,4 +1003,4 @@ The returned collection has size of the shortest collection. The `zip` method is
 
 ## Further information
 
-For further information refer to [`eridu-tech/collection`](/api/collection/) API docs.
+For further information refer to [`collection`](/api/collection/) API docs.

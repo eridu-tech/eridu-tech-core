@@ -1,5 +1,7 @@
 import { describe, expect, test, vi } from "vite-plus/test";
+
 import { useFactory } from "@/middleware/impl/core/use-factory/use-factory.js";
+
 import type {
     MiddlewareArgs,
     MiddlewareFn,

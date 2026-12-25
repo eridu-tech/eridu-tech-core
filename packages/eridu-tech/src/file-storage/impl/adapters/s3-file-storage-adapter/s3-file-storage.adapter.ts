@@ -1,5 +1,6 @@
 import { Readable } from "node:stream";
 import { buffer } from "node:stream/consumers";
+
 import {
     CopyObjectCommand,
     DeleteObjectsCommand,
@@ -12,8 +13,9 @@ import {
     DeleteBucketCommand,
 } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
+
 import { callInvocable, UnexpectedError } from "@/utilities/impl/core/_module-exports.js";
-import type { S3Client, ServerSideEncryption } from "@aws-sdk/client-s3";
+
 import type {
     FileAdapterSignedUploadUrlSettings,
     FileAdapterSignedDownloadUrlSettings,
@@ -28,6 +30,7 @@ import type {
     IAsyncInitizable,
 } from "@/utilities/contracts/_module-exports.js";
 import type { Invocable } from "@/utilities/impl/core/_module-exports.js";
+import type { S3Client, ServerSideEncryption } from "@aws-sdk/client-s3";
 
 /**
  * Generates a public URL for a stored S3 object.

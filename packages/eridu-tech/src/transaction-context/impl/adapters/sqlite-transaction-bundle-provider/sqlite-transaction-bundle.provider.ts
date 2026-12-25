@@ -1,5 +1,6 @@
 import { sqliteKysleyProvider } from "@/infra/impl/adapters/sqlite-kysley-provider/_module-exports.js";
 import { kyselyTransactionProvider } from "@/transaction-context/impl/adapters/kysely-transaction-adapter/_module-exports.js";
+
 import type { ProviderFactory } from "@/di/contracts/_module-exports.js";
 import type {
     SqliteKysleyExports,

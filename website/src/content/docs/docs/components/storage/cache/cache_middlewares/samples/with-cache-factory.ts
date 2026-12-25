@@ -1,6 +1,7 @@
 import { withCacheFactory } from "eridu-tech/cache/middlewares";
 import { use } from "eridu-tech/middleware";
 import { TimeSpan } from "eridu-tech/time-span";
+
 import { cacheResolver } from "./cache.js";
 
 const withCache = withCacheFactory(cacheResolver);

@@ -1,5 +1,6 @@
-import type { BaseEvent } from "eridu-tech/event-bus/contracts";
 import { MemoryEventBusAdapter } from "eridu-tech/event-bus/memory-event-bus-adapter";
+
+import type { BaseEvent } from "eridu-tech/event-bus/contracts";
 
 const adapter = new MemoryEventBusAdapter();
 

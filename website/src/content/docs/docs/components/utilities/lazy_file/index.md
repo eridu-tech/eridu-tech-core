@@ -34,16 +34,17 @@ The second argument is the usual `BlobPropertyBag`:
 
 ## Providing lazy content
 
-Instead of a list of parts, both `LazyBlob` and `LazyFile` accept a lazy content object with two properties:
+Instead of a list of parts, both `LazyBlob` and `LazyFile` accept a lazy content object with `byteLength` and `stream` properties. `byteLength` is the total number of bytes the stream will yield, backing `size` and used by `slice()`. `stream` yields the bytes.
 
-- `byteLength` - the total number of bytes the stream will yield. It backs `size` and is used by `slice()`.
-- `stream` - an `AsyncIterable<Uint8Array<ArrayBuffer>>` that yields the bytes.
+> [!NOTE]
+>
+> See the [`LazyFileContent`](/api/lazy-file/core/type-aliases/lazyfilecontent/) API docs for the content type signature and field types.
 
 ```ts file=./samples/lazy-content.ts
 
 ```
 
-Nothing is read until the content is consumed through `bytes()`, `arrayBuffer()`, `text()`, `stream()`, or a slice of the blob/file.
+Nothing is read until the content is consumed through `bytes()`, `arrayBuffer()`, `text()`, `stream()`, or a slice of the blob/file. The lazy content shape is exported as `LazyFileContent`, and the accepted content union is exported as `LazyableFileContent`, both from `eridu-tech/lazy-file`.
 
 > [!WARNING]
 >
@@ -65,11 +66,11 @@ It also accepts lazy content:
 
 ## Reading content
 
-- `size` - the declared byte length of the content.
-- `bytes()` - resolves to a `Uint8Array<ArrayBuffer>`.
-- `arrayBuffer()` - resolves to an `ArrayBuffer`.
-- `text()` - resolves to the content decoded as UTF-8.
-- `stream()` - returns a `ReadableStream<Uint8Array<ArrayBuffer>>`.
+`LazyBlob` and `LazyFile` expose the same reading members as the native classes, so `size`, `type`, `bytes()`, `arrayBuffer()`, `text()` and `stream()` work as expected. `LazyFile` adds `name` and `lastModified`.
+
+> [!NOTE]
+>
+> See the [`LazyBlob`](/api/lazy-file/core/classes/lazyblob/) and [`LazyFile`](/api/lazy-file/core/classes/lazyfile/) API docs for the method and property signatures.
 
 ```ts file=./samples/reading-bytes.ts
 
@@ -103,4 +104,4 @@ The classes extend the platform classes, so `instanceof` keeps working:
 
 ## Further information
 
-For further information refer to [`eridu-tech/lazy-file`](/api/lazy-file/) API docs.
+For further information refer to [`lazy-file`](/api/lazy-file/) API docs.

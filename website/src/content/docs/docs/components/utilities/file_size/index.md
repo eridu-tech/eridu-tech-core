@@ -50,7 +50,7 @@ Creating `FileSize` from peta bytes:
 
 ```
 
-Creating a `FileSize` from another `IFileSize` implementation:
+Creating a `FileSize` from another `IFileSize` implementation with `FileSize.fromFileSize(fileSize)`:
 
 ```ts file=./samples/creating-from-file-size.ts
 
@@ -58,19 +58,19 @@ Creating a `FileSize` from another `IFileSize` implementation:
 
 ### Arithmetic
 
-You can add to a `FileSize`:
+You can add to a `FileSize` with `addBytes`, `addKiloBytes`, `addMegaBytes`, `addGigaBytes`, `addTeraBytes`, `addPetaBytes`, or `addFileSize`:
 
 ```ts file=./samples/arithmetic-add.ts
 
 ```
 
-You can subtract from a `FileSize`:
+You can subtract from a `FileSize` with `subtractBytes`, `subtractKiloBytes`, `subtractMegaBytes`, `subtractGigaBytes`, `subtractTeraBytes`, `subtractPetaBytes`, or `subtractFileSize`:
 
 ```ts file=./samples/arithmetic-subtract.ts
 
 ```
 
-You can multiply and divide a `FileSize`:
+You can multiply and divide a `FileSize` with `multiply(factor)` and `divide(divisor)`:
 
 ```ts file=./samples/arithmetic-scale.ts
 
@@ -78,7 +78,7 @@ You can multiply and divide a `FileSize`:
 
 > [!NOTE]
 >
-> Every arithmetic method returns a new `FileSize`. Results are never negative: sizes that would go below zero are clamped to `0`, matching the constructor.
+> Every arithmetic method returns a new `FileSize`. `multiply` and `divide` round the result to whole bytes. Results are never negative: sizes that would go below zero are clamped to `0`, matching the constructor.
 
 ### Comparing FileSize:s
 
@@ -165,15 +165,15 @@ To integrate a new library, its file-size objects must simply implement the `IFi
 >
 > Note `FileSize` class implements `IFileSize` contract.
 
-The `IFileSize` contract requires you to implement the `TO_BYTES` method on the file-size object, which must return the file-size in bytes.
+The `IFileSize` contract requires file-size objects to express their size in bytes through the `TO_BYTES` method.
 
-```ts file=./samples/implementing-ifile-size.ts
-
-```
+> [!NOTE]
+>
+> See the [`IFileSize`](/api/file-size/contracts/type-aliases/ifilesize/) API docs for the contract type signature and method signature.
 
 ### Narrowing IFileSize with `isFileSize`
 
-Use the `isFileSize` guard to narrow an unknown value to `IFileSize` without an `instanceof` check:
+Use the `isFileSize` guard to narrow an unknown value to `IFileSize` without an `instanceof` check. It returns `true` for a `FileSize` instance or any object that implements `IFileSize` with a `TO_BYTES` method. The guard is exported from `eridu-tech/file-size`.
 
 ```ts file=./samples/type-guard-is-file-size.ts
 
@@ -181,4 +181,4 @@ Use the `isFileSize` guard to narrow an unknown value to `IFileSize` without an 
 
 ## Further information
 
-For further information refer to [`eridu-tech/file-size`](/api/file-size/) API docs.
+For further information refer to [`file-size`](/api/file-size/) API docs.

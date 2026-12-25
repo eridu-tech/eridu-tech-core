@@ -15,7 +15,7 @@ seo:
         - "AOP"
 ---
 
-EventBus middlewares let you dispatch events around a wrapped function without coupling the function itself to the event bus. Each factory takes an `IEventBusResolver` and returns a middleware configured with an event `type` and a `payload` invocable. The payload is resolved from the wrapped function's arguments (and, where applicable, its return value or caught error) and dispatched on the selected event bus, while the wrapped function's result (or thrown error) passes through unchanged. If the payload resolves to `null` (i.e. it doesn't return a value), no event is dispatched.
+EventBus middlewares let you dispatch events around a wrapped function without coupling the function itself to the event bus. Each factory takes a resolver whose `use` returns an `IEventDispatcher`, and returns a middleware configured with a typed event `token` and a `payload` invocable. The payload returns the event payload or `null`; it is resolved from the wrapped function's arguments (and, where applicable, its return value or caught error) and dispatched with the token on the selected event bus, while the wrapped function's result (or thrown error) passes through unchanged. If the payload returns `null`, no event is dispatched.
 
 ## Initial configuration
 
@@ -97,4 +97,4 @@ Every event bus error is thrown when the underlying adapter fails, so they all m
 
 ## Further information
 
-For further information refer to [`eridu-tech/event-bus`](/api/event-bus/) API docs.
+For further information refer to [`event-bus`](/api/event-bus/) API docs.

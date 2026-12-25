@@ -1,6 +1,6 @@
-import { withPlugin } from "eridu-tech/middleware";
 import { MemoryCircuitBreakerAdapter } from "eridu-tech/circuit-breaker/memory-circuit-breaker-adapter";
 import { withCircuitBreakerPrefix } from "eridu-tech/circuit-breaker/plugins";
+import { withPlugin } from "eridu-tech/middleware";
 
 const adapter = new MemoryCircuitBreakerAdapter();
 

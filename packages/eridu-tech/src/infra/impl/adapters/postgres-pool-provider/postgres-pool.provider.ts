@@ -1,6 +1,7 @@
 import { Pool } from "pg";
-import type { PoolConfig } from "pg";
+
 import type { ProviderFactory } from "@/di/contracts/_module-exports.js";
+import type { PoolConfig } from "pg";
 
 /**
  * The tokens exposed by {@link postgresPoolProvider}.

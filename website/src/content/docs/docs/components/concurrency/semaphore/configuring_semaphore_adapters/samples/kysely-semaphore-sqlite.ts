@@ -1,6 +1,7 @@
-import { KyselySemaphoreAdapter } from "eridu-tech/semaphore/kysely-semaphore-adapter";
 import Sqlite from "better-sqlite3";
+import { KyselySemaphoreAdapter } from "eridu-tech/semaphore/kysely-semaphore-adapter";
 import { Kysely, SqliteDialect } from "kysely";
+
 import { createTransactionContext } from "./kysely-semaphore-adapter-setup.js";
 
 const database = new Sqlite("DATABASE_NAME.db");

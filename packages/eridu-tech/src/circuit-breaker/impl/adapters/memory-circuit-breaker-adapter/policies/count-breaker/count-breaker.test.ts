@@ -1,10 +1,12 @@
 import { describe, expect, test } from "vite-plus/test";
+
 import { CIRCUIT_BREAKER_STATE } from "@/circuit-breaker/contracts/_module-exports.js";
 import {
     CLOSED_TRANSITIONS,
     HALF_OPEN_TRANSITIONS,
 } from "@/circuit-breaker/impl/adapters/_shared/_module.js";
 import { CountBreaker } from "@/circuit-breaker/impl/adapters/memory-circuit-breaker-adapter/policies/count-breaker/count-breaker.js";
+
 import type { CountBreakerMetrics } from "@/circuit-breaker/contracts/_module-exports.js";
 
 describe("class: CountBreaker", { tags: ["Memory", "Impl", "CircuitBreaker"] }, () => {

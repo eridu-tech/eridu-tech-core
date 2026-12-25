@@ -1,8 +1,9 @@
-import type { IServiceRegister } from "eridu-tech/di/contracts";
 import { container } from "./container.js";
 import { Database } from "./database.js";
 import { FileLog, Log } from "./log.js";
 import { UserProvider } from "./user-provider.js";
+
+import type { IServiceRegister } from "eridu-tech/di/contracts";
 
 // A plain function that groups related registrations
 function registerLogging(register: IServiceRegister): void {

@@ -1,6 +1,7 @@
-import { lockFactory } from "./lock-factory-initial-config.js";
-import { retry } from "eridu-tech/resilience";
 import { use } from "eridu-tech/middleware";
+import { retry } from "eridu-tech/resilience";
+
+import { lockFactory } from "./lock-factory-initial-config.js";
 
 const lock = lockFactory.create("lock");
 

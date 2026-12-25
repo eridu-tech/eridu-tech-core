@@ -6,10 +6,11 @@ import {
     isBytesArrayEqualityTester,
     resolveStream,
 } from "@/test-utilities/impl/core/functions/_module.js";
-import type { beforeEach, ExpectStatic, SuiteAPI, TestAPI } from "vite-plus/test";
+
 import type { FileMetadata, IFileStorage } from "@/file-storage/contracts/_module-exports.js";
 import type { ISerde } from "@/serde/contracts/_module-exports.js";
 import type { Promisable } from "@/utilities/contracts/_module-exports.js";
+import type { beforeEach, ExpectStatic, SuiteAPI, TestAPI } from "vite-plus/test";
 
 /**
  * Settings used by {@link fileStorageTestSuite} to register the shared `vitest` tests for a custom {@link IFileStorage} implementation.

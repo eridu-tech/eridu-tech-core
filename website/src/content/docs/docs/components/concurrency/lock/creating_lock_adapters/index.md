@@ -15,7 +15,11 @@ seo:
 
 ## Implementing your custom ILockAdapter
 
-In order to create an adapter you need to implement the [`ILockAdapter`](/api/lock/contracts/type-aliases/ilockadapter/) contract.
+In order to create an adapter you need to implement the [`ILockAdapter`](/api/lock/contracts/type-aliases/ilockadapter/) contract. Besides the lock operations, the contract requires `removeByPrefix`, which removes every entry whose key starts with the literal `prefix`; an empty prefix removes every entry.
+
+> [!NOTE]
+>
+> See the [`ILockAdapter`](/api/lock/contracts/type-aliases/ilockadapter/) API docs for the contract type signature and method signatures.
 
 ## Testing your custom ILockAdapter
 
@@ -23,7 +27,7 @@ We provide a complete test suite to test your lock adapter implementation. Simpl
 
 The suite provides preconfigured Vitest test cases with common edge
 case coverage and standardized lock adapter contract conformance
-testing.
+testing, including `removeByPrefix`.
 
 Usage example:
 
@@ -33,7 +37,11 @@ Usage example:
 
 ## Implementing your custom ILockFactory class
 
-In some cases, you may need to implement a custom [`LockFactory`](/api/lock/classes/lockfactory/) class to optimize performance for your specific technology stack. You can then directly implement the [`ILockFactory`](/api/lock/contracts/type-aliases/ilockfactory/) contract.
+In some cases, you may need to implement a custom [`LockFactory`](/api/lock/core/classes/lockfactory/) class to optimize performance for your specific technology stack. You can then directly implement the [`ILockFactory`](/api/lock/contracts/type-aliases/ilockfactory/) contract. `clear` removes every entry managed by the factory's adapter.
+
+> [!NOTE]
+>
+> See the [`ILockFactory`](/api/lock/contracts/type-aliases/ilockfactory/) API docs for the contract type signature and method signatures.
 
 ## Testing your custom ILockFactory class
 
@@ -51,4 +59,4 @@ Usage example:
 
 ## Further information
 
-For further information refer to [`eridu-tech/lock`](/api/lock/) API docs.
+For further information refer to [`lock`](/api/lock/) API docs.

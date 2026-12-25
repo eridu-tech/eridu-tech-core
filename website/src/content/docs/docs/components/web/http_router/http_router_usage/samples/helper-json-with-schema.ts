@@ -1,5 +1,5 @@
-import { z } from "zod";
 import { HttpRes } from "eridu-tech/http-router";
+import { z } from "zod";
 
 const responseSchema = z.object({ name: z.string() });
 

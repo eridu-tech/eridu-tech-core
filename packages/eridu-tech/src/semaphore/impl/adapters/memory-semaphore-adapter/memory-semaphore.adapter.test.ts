@@ -1,6 +1,8 @@
 import { beforeEach, describe, expect, test } from "vite-plus/test";
+
 import { MemorySemaphoreAdapter } from "@/semaphore/impl/adapters/memory-semaphore-adapter/_module-exports.js";
 import { semaphoreAdapterTestSuite } from "@/semaphore/impl/test-utilities/_module-exports.js";
+
 import type { ISemaphoreAdapterState } from "@/semaphore/contracts/_module-exports.js";
 
 const EXPIRED_AT = (): Date => new Date(Date.now() - 1_000);

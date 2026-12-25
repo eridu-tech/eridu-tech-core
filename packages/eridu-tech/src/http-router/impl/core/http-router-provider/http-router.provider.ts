@@ -1,4 +1,5 @@
 import { HttpRouter } from "@/http-router/impl/core/http-router/http-router/http-router.js";
+
 import type { ProviderFactory, ToTokenDeps } from "@/di/contracts/_module-exports.js";
 import type { HttpRouterSettings } from "@/http-router/impl/core/http-router/http-router/http-router.js";
 

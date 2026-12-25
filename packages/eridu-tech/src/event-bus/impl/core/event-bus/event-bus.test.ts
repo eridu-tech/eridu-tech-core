@@ -1,6 +1,7 @@
 import { EventEmitter } from "eventemitter3";
 import { describe, test, beforeEach, expect, vi } from "vite-plus/test";
 import { z } from "zod";
+
 import {
     UnableToAddListenerEventBusError,
     UnableToDispatchEventBusError,

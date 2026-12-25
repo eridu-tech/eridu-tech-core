@@ -26,13 +26,17 @@ The router provides typed path parameters, a middleware chain with a request-sco
 
 To begin using the `HttpRouter` class, you'll need to create and configure an instance:
 
+### 1. Create the router
+
 ```ts file=./samples/http-router-initial-config.ts
 
 ```
 
 The `router` setting accepts any Hono-compatible router instance. For most use cases, the pre-configured `SmartRouter` with `RegExpRouter` and `TrieRouter` provides the best balance of performance and feature support.
 
-You can also use the bundled `defaultHttpRouterAdapter`:
+### 2. Use the bundled default adapter
+
+You can use the bundled `defaultHttpRouterAdapter`:
 
 ```ts file=./samples/default-adapter-http-router-initial-config.ts
 
@@ -42,7 +46,7 @@ The `executionContext` setting is required. The router uses it to carry the acti
 
 > [!NOTE]
 >
-> Here is a complete list of settings for the [`HttpRouter`](/api/http-router/type-aliases/httproutersettings/) class.
+> Here is a complete list of settings for the [`HttpRouter`](/api/http-router/core/type-aliases/httproutersettings/) class.
 
 ## HttpRouter basics
 
@@ -146,9 +150,9 @@ You can group routes under a common prefix using the `group` method. The callbac
 
 ```
 
-Routes defined inside the group are automatically prefixed. For example, `/users` becomes `/api/users`.
+Routes defined inside the group are automatically prefixed. For example, `/users` becomes `/api/users`. Both the `group(callback)` and `group(prefix, callback)` overloads register on the same router instance.
 
-Groups can also be nested. Nesting accumulates prefixes, and middleware registered inside a group stays inside it:
+Groups can also be nested. Nesting accumulates prefixes, and middleware registered with `use()` inside a group inherits the middleware registered before the group while staying confined to that group: it does not run for routes registered afterwards on the parent router or for later sibling groups.
 
 ```ts file=./samples/nested-group.ts
 
@@ -158,6 +162,10 @@ Groups can also be nested. Nesting accumulates prefixes, and middleware register
 
 Handlers receive an object with a single property, `req`.
 
+> [!NOTE]
+>
+> See the [`HttpHandlerArgs`](/api/http-router/contracts/type-aliases/httphandlerargs/) API docs for the handler argument type signature.
+
 #### `req` The incoming request
 
 The `req` object provides access to all request data:
@@ -165,6 +173,14 @@ The `req` object provides access to all request data:
 ```ts file=./samples/handler-req-access.ts
 
 ```
+
+Body readers (`text()`, `json()`, `arrayBuffer()`, `bytes()`, `blob()`, `files()`, `fields()` and `formData()`) memoize their result, so calling the same reader more than once resolves with the same value, and with the same `Blob`, `ArrayBuffer`, or `Uint8Array` instance where applicable.
+
+`req.formData()` returns the raw, unparsed form data. Each field maps to a single value or an array of values when the field name repeats, and the result resolves with `{}` when the request has no form body.
+
+> [!NOTE]
+>
+> See the [`RawFormData`](/api/http-router/contracts/type-aliases/rawformdata/) API docs for the form data type signature.
 
 #### `req.context`
 
@@ -236,18 +252,11 @@ Use `HttpRes.fromWebRes(response)` to wrap a Web API `Response` produced elsewhe
 
 ```
 
-Cookie settings include:
+Cookie settings control expiry, security, scope, priority, prefix, and partitioned storage.
 
-- `expires` Absolute `Date` or relative `ITimeSpan`
-- `maxAge` Lifetime in seconds (number or `ITimeSpan`)
-- `httpOnly` Restrict access to HTTP-only
-- `secure` Only send over HTTPS
-- `sameSite` `"Strict"`, `"Lax"` (default), or `"None"`
-- `domain` The domain scope
-- `path` The path scope
-- `priority` `"Low"`, `"Medium"`, or `"High"`
-- `prefix` `"secure"` (adds `__Secure-`) or `"host"` (adds `__Host-`)
-- `partitioned` Enable CHIPS partitioned storage
+> [!NOTE]
+>
+> See the [`CookieSetSettings`](/api/http-router/contracts/type-aliases/cookiesetsettings/) API docs for the settings type signature, fields, and defaults.
 
 #### Removing cookies
 
@@ -271,7 +280,11 @@ You can remove all cookies or a specific cookie from the response:
 
 ### Middleware
 
-Middleware receives `{ req, next }`. Calling `next()` passes control to the next middleware or the handler.
+Middleware receives `{ req, next }`. Calling `next()` passes control to the next middleware or the handler. A middleware can be a function or an invocable object (`IHttpMiddlewareObject`) — see [invocable objects](#using-invocable-objects-as-handlers-and-middleware).
+
+> [!NOTE]
+>
+> See the [`HttpMiddlewareArgs`](/api/http-router/contracts/type-aliases/httpmiddlewareargs/) and [`IHttpMiddlewareObject`](/api/http-router/contracts/type-aliases/ihttpmiddlewareobject/) API docs for the middleware type signatures.
 
 #### Shared middleware
 
@@ -309,7 +322,7 @@ Uploaded files are accessed through the `files()` method. It returns an [`IHttpR
 
 ```
 
-An `IHttpFileCollection` handles zero, one, or many files with the same API.
+An `IHttpFileCollection` handles zero, one, or many files with the same API. `IHttpReqFiles.get(field)` returns `null` when the field has no uploads and `getOrFail(field)` throws `NotFoundFileHttpError`. `IHttpFileCollection.get(index)` and `first()` return `null` when out of bounds or empty, while `getOrFail(index)` and `firstOrFail()` throw `IndexOutOfBoundFileHttpError`.
 
 > [!NOTE]
 >
@@ -320,6 +333,10 @@ Files are represented by [`IHttpFile`](/api/http-router/contracts/type-aliases/i
 > [!NOTE]
 >
 > Here is a complete list of methods and properties for the [`IHttpFile`](/api/http-router/contracts/type-aliases/ihttpfile/) type.
+
+> [!TIP]
+>
+> For large uploads, the `withTempFileStorage` middleware from `eridu-tech/http-router/middlewares` parses multipart requests into an `ITempFileStorageAdapter` (such as `ToTempFileStorageAdapter`) and exposes file parts as `LazyFile` values, so uploads are not buffered in memory. See the [middleware docs](/docs/components/web/http_router/middlewares/).
 
 ### Validating request data
 
@@ -359,9 +376,15 @@ Each field accepts a `FileDef`: a `StaticFileDef` (rules known ahead of time) or
 
 ```
 
+`StaticFileDef` configures the accepted content type, file name, maximum file size, and optional, minimum, and maximum upload counts. `FileStringValidator` validates a string value and returns a `FileValidationResult`. `DynamicFileDef` receives the uploaded collection, or `null` when there are no uploads, and returns an error message or `null`.
+
 > [!NOTE]
 >
-> Validation failures throw `ValidationFileHttpError` (with per-field messages in `results`), `NotFoundFileHttpError`, or `IndexOutOfBoundFileHttpError`. The router converts each into a `400 HttpError`, carrying the field results in `details` for validation failures.
+> See the [`FileDef`](/api/http-router/contracts/type-aliases/filedef/), [`StaticFileDef`](/api/http-router/contracts/type-aliases/staticfiledef/), [`DynamicFileDef`](/api/http-router/contracts/type-aliases/dynamicfiledef/), [`FileStringValidator`](/api/http-router/contracts/type-aliases/filestringvalidator/), and [`FileValidationResult`](/api/http-router/contracts/type-aliases/filevalidationresult/) API docs for their type signatures, fields, and defaults.
+
+> [!NOTE]
+>
+> Validation failures throw `ValidationFileHttpError` (with per-field messages in `results`), `NotFoundFileHttpError` (with `fieldName`), or `IndexOutOfBoundFileHttpError` (with `fieldName` and `index`). The router converts each into a `400 HttpError`, carrying the field results in `details` for validation failures.
 
 ### Error handling
 
@@ -385,7 +408,11 @@ You can also use `HttpReq.test()` to build a request through a chainable, immuta
 
 ```
 
-The builder starts as a `GET` request to the given path and offers `set*`, `add*` and `remove*` methods for the HTTP method, hostname, path params, search params, headers, cookies and context, plus `setJson`, `setFormUrlEncoded`, `setFormData` and `setBody` for the body variants. Call `build()` to get the `IHttpReq`. Every builder method returns a new builder, so partial setups can be shared safely.
+The builder starts as a `GET` request to the given path and offers `set*`, `add*` and `remove*` methods for the HTTP method, hostname, path params, search params, headers and cookies, plus `updateContext` for the request context and `setJson`, `setFormUrlEncoded`, `setFormData` and `setBody` for the body variants. It encodes the body, sets the matching `Content-Type`, builds the URL from the hostname and search params, and serializes cookies. Call `build()` to get the `IHttpReq`. `HttpReq.test(url)` returns a `TestHttpReqBuilder` whose hostname defaults to `https://test.local`. Every builder method returns a new builder, so partial setups can be shared safely.
+
+> [!NOTE]
+>
+> See the [`HttpReq`](/api/http-router/core/classes/httpreq/) and [`TestHttpReqBuilder`](/api/http-router/core/classes/testhttpreqbuilder/) API docs for the method signatures and properties.
 
 #### JSON body
 
@@ -445,13 +472,23 @@ Both handlers and middleware can be invocable objects (classes with an `invoke` 
 
 ```
 
+Winter TC middleware objects are invocable as well: `IWinterTcMiddlewareObject` can be passed to the `use()` helper and the router's `middlewares` setting alongside plain functions.
+
+> [!NOTE]
+>
+> See the [`IWinterTcMiddlewareObject`](/api/http-router/contracts/type-aliases/iwintertcmiddlewareobject/) API docs for the contract type signature and method signature.
+
 > [!NOTE]
 >
 > For further information about invocable objects, refer to the [`Invocable`](/docs/components/utilities/invocable/) documentation.
 
 ### Interoperability with Winter TC standard web request handlers
 
-A Winter TC handler is a function with the signature `(request: Request) => Promise<Response> | Response`. Since `HttpRouter` endpoints expect the richer `HttpHandlerArgs` interface, you can use the `HttpRouter.fromWinterTcHandler()` static method to bridge the two seamlessly:
+A Winter TC handler is a standard fetch handler function. Since `HttpRouter` endpoints expect the richer `HttpHandlerArgs` interface, you can use the `HttpRouter.fromWinterTcHandler()` static method to bridge the two seamlessly.
+
+> [!NOTE]
+>
+> See the [`HttpHandlerArgs`](/api/http-router/contracts/type-aliases/httphandlerargs/) and [`WinterTcRequestHandler`](/api/http-router/contracts/type-aliases/wintertcrequesthandler/) API docs for their type signatures.
 
 ```ts file=./samples/winter-tc-handler.ts
 
@@ -461,8 +498,14 @@ The method internally passes `req.webReq` (the underlying Web API `Request`) to 
 
 ### Resolving the request through a proxy
 
-`ProxyHttpReq` is an `IHttpReq` implementation that resolves the underlying request through a `get` callback on every access. It is useful when the request is stored in a container or an execution context:
+`ProxyHttpReq` is an `IHttpReq` implementation that resolves the underlying request through a `get` callback on every access, forwarding every property, method and async iteration to the resolved request. Any resolver works, such as a container or an execution context:
+
+> [!NOTE]
+>
+> See the [`ProxyHttpReqSettings`](/api/http-router/core/type-aliases/proxyhttpreqsettings/) API docs for the settings type signature.
 
 ```ts file=./samples/proxy-http-req.ts
 
 ```
+
+Pair it with `ProxyHttpRouter` to resolve the router the same way; see [DI integration](/docs/components/web/http_router/http_router-di/).

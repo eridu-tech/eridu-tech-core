@@ -5,7 +5,7 @@ import {
     callInvocable,
     validate,
 } from "@/utilities/impl/core/_module-exports.js";
-import type { StandardSchemaV1 } from "@standard-schema/spec";
+
 import type {
     BaseEnvConfig,
     IEnvAccessor,
@@ -13,6 +13,7 @@ import type {
 } from "@/env-accessor/contracts/_module-exports.js";
 import type { UndefinedToNull } from "@/utilities/contracts/_module-exports.js";
 import type { OneOrMore, AsyncLazyable, AsyncLazy } from "@/utilities/impl/core/_module-exports.js";
+import type { StandardSchemaV1 } from "@standard-schema/spec";
 
 /**
  * Settings for configuring an {@link  EnvAccessor | `EnvAccessor`} instance.

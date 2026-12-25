@@ -23,19 +23,23 @@ The `eridu-tech/transaction-context` component lets you run code inside a databa
 
 To begin using the `TransactionContext` class, you'll need to create and configure an instance:
 
-First, set up the Kysely database:
+### 1. Set up the Kysely database
 
 ```ts file=./samples/kysely-database.ts
 
 ```
 
-Next, set up the execution context that tracks the active transaction across asynchronous scopes:
+### 2. Set up the execution context
+
+Set up the execution context that tracks the active transaction across asynchronous scopes:
 
 ```ts file=./samples/execution-context.ts
 
 ```
 
-Then create a `TransactionContext` using the database and execution context:
+### 3. Create the TransactionContext
+
+Create a `TransactionContext` using the database and execution context:
 
 ```ts file=./samples/transaction-context-initial-config.ts
 
@@ -43,7 +47,7 @@ Then create a `TransactionContext` using the database and execution context:
 
 > [!NOTE]
 >
-> Here is a complete list of settings for the [`TransactionContext`](/api/transaction-context/type-aliases/itransactioncontextsettings/) class.
+> Here is a complete list of settings for the [`TransactionContext`](/api/transaction-context/core/type-aliases/itransactioncontextsettings/) class.
 
 ## Transaction basics
 
@@ -55,9 +59,21 @@ You can run an invocable inside a transaction scope with `run()`. It takes a set
 
 ```
 
+`run()` and `runStream()` share the settings from `TransactionSettings`, and `TransactionContext` implements the `ITransactionRunner` contract exported from `eridu-tech/transaction-context/contracts`.
+
+> [!NOTE]
+>
+> See the [`TransactionRunSettings`](/api/transaction-context/contracts/type-aliases/transactionrunsettings/), [`TransactionStreamSettings`](/api/transaction-context/contracts/type-aliases/transactionstreamsettings/), and [`TransactionSettings`](/api/transaction-context/contracts/type-aliases/transactionsettings/) API docs for their type signatures, fields, and defaults.
+
 ### Start hooks
 
 `run()` and `runStream()` accept `beforeStart` and `afterStart` hooks. They run only when `REQUIRED` propagation starts a new transaction; when an active transaction is reused, or another propagation mode is used, they are skipped. For `runStream()`, they run when the stream is consumed and starts its own transaction.
+
+Each `beforeStart` and `afterStart` setting accepts one or more hooks through `TransactionHooksInput`.
+
+> [!NOTE]
+>
+> See the [`TransactionHooksInput`](/api/transaction-context/contracts/type-aliases/transactionhooksinput/) and [`ITransactionHookObject`](/api/transaction-context/contracts/type-aliases/itransactionhookobject/) API docs for the hook input type signatures and fields.
 
 ```ts file=./samples/transaction-context-before-start.ts
 
@@ -120,11 +136,9 @@ Prefer it in application and repository code, so that code takes part in the cal
 
 > [!NOTE]
 >
-> `current` is typed as `TClient | TTransactionClient`, so what it can do depends on the two type parameters.
+> The type of `current` depends on the base client and transaction client types. When they are the same, as with `KyselyTransactionAdapter`, `current` is fully usable. When they differ, as with `MongodbTransactionAdapter`, only the members shared by both types are callable, so a MongoDB driver call cannot be made through `current`.
 >
-> When they are the same, as with `KyselyTransactionAdapter`, `current` is fully usable. When they differ, as with `MongodbTransactionAdapter` (an `ITransactionAdapter<Db, ClientSession>`), only the members shared by both types are callable, so a MongoDB driver call cannot be made through `current`.
->
-> In that case, read the `transaction` getter to obtain the `ClientSession` and pass it to the collection settings as `{ session }`.
+> In that case, read the `transaction` getter to obtain the `ClientSession` and pass it to the collection settings as `{ session }`. See the [`TransactionContext`](/api/transaction-context/core/classes/transactioncontext/) API docs for the `current` type signature.
 
 #### `isInTransaction`
 
@@ -193,19 +207,43 @@ The iterable runs while the stream is read, so it resolves the transaction throu
 >
 > Here is a complete list of propagation modes for the [`TRANSACTION_PROPAGATION`](/api/transaction-context/contracts/variables/transaction_propagation/) constant.
 
-### After commit hooks
+### Lifecycle hooks
 
-You can register an invocable that only runs once the active transaction commits. This is useful for side effects that must not happen when the transaction is rolled back, such as sending emails or publishing events:
+`TransactionContext` implements `ITransactionHooks`, exposing `beforeCommit()`, `afterCommit()`, `beforeAbort()` and `afterAbort()`. Each method registers an invocable to run at that phase and accepts optional `TransactionHookSettings`. Hooks registered for the same phase run in registration order, and they are attached to the transaction scope they were registered in.
+
+On the commit path, hooks run in the order `beforeStart -> afterStart -> beforeCommit -> afterCommit`. On the abort path, they run in the order `beforeStart -> afterStart -> beforeAbort -> afterAbort`. Hooks are attached to the transaction scope they were registered in, so commit hooks are discarded when it aborts and abort hooks are discarded when it commits.
+
+`afterCommit()` is useful for side effects that must not happen when the transaction is rolled back, such as sending emails or publishing events:
 
 ```ts file=./samples/transaction-context-after-commit.ts
 
 ```
 
-Hooks are attached to the transaction scope they were registered in, so they are discarded when that transaction aborts. When several hooks are registered, they run in registration order.
+`beforeCommit()` runs before the active transaction commits:
+
+```ts file=./samples/transaction-context-before-commit.ts
+
+```
+
+`beforeAbort()` runs before the active transaction aborts:
+
+```ts file=./samples/transaction-context-before-abort.ts
+
+```
+
+`afterAbort()` runs after the active transaction aborts:
+
+```ts file=./samples/transaction-context-after-abort.ts
+
+```
 
 ### Hooks without a transaction
 
-When no transaction is active, `afterCommit()` decides what to do based on the `runIfNoTransaction` setting:
+When no transaction is active, every hook method decides what to do based on the `runIfNoTransaction` setting:
+
+> [!NOTE]
+>
+> See the [`TransactionHookSettings`](/api/transaction-context/contracts/type-aliases/transactionhooksettings/) API docs for the setting type signature and default.
 
 ```ts file=./samples/transaction-context-after-commit-no-transaction.ts
 
@@ -221,11 +259,11 @@ You can create a context that never uses transactions with `TransactionContext.n
 
 > [!NOTE]
 >
-> With a no-op context, `run()` invokes its invocable directly and `runStream()` yields the values of the iterable without a transaction, `isInTransaction` is always `false`, `transaction` is always `null`, and `getTransactionOrFail()` always throws a `MandatoryPropagationError`.
+> With a no-op context, `run()` invokes its invocable directly and `runStream()` yields the values of the iterable without a transaction, `isInTransaction` is always `false`, `transaction` is always `null`, and `getTransactionOrFail()` always throws a `MandatoryPropagationError`. Hook methods follow the no-transaction behaviour: they run immediately unless `runIfNoTransaction` is `false`.
 
 ### Multiple databases
 
-You can fan out after-commit hooks to several transaction contexts with `MultiTransactionHooks`, so a single consumer stays transaction-aware across every database a project uses, for example PostgreSQL and SQLite at the same time:
+The transaction context resolver implements `ITransactionHooks` and uses `MultiTransactionHooks` to fan out `beforeCommit()`, `afterCommit()`, `beforeAbort()` and `afterAbort()` hooks to every configured transaction context, so a single consumer stays transaction-aware across every database a project uses, for example PostgreSQL and SQLite at the same time:
 
 ```ts file=./samples/multi-transaction-hooks.ts
 
@@ -233,8 +271,8 @@ You can fan out after-commit hooks to several transaction contexts with `MultiTr
 
 > [!NOTE]
 >
-> The hook is registered on every wrapped context that currently has an active transaction, and therefore runs once per transaction that commits. When none of the wrapped contexts is in a transaction, the hook runs immediately unless `runIfNoTransaction` is `false`.
+> The hook is registered on every wrapped context that currently has an active transaction, and therefore runs once per transaction that reaches the requested phase. When none of the wrapped contexts is in a transaction, the hook runs immediately unless `runIfNoTransaction` is `false`.
 
 ## Further information
 
-For further information refer to [`eridu-tech/transaction-context`](/api/transaction-context/) API docs.
+For further information refer to [`transaction-context`](/api/transaction-context/) API docs.

@@ -1,8 +1,9 @@
 import { beforeEach, describe, expect, test, vi } from "vite-plus/test";
+
 import { AlsExecutionContextAdapter } from "@/execution-context/impl/adapters/als-execution-context-adapter/_module-exports.js";
 import { ExecutionContext } from "@/execution-context/impl/core/_module-exports.js";
-import { Log } from "@/log/impl/core/_module-exports.js";
 import { NoOpLogAdapter } from "@/log/impl/adapters/no-op-log-adapter/_module-exports.js";
+import { Log } from "@/log/impl/core/_module-exports.js";
 import { withPlugin } from "@/middleware/impl/core/with-plugin-factory/_module.js";
 import { NoOpSemaphoreAdapter } from "@/semaphore/impl/adapters/no-op-semaphore-adapter/_module-exports.js";
 import { withSemaphoreLogging } from "@/semaphore/impl/plugins/with-semaphore-logging/with-semaphore-logging.js";

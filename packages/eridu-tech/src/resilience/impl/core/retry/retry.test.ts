@@ -1,12 +1,14 @@
 import { describe, expect, test, vi } from "vite-plus/test";
+
 import { RetryResilienceError } from "@/resilience/impl/core/resilience.errors.js";
 import { retry } from "@/resilience/impl/core/retry/retry.js";
 import { TO_MILLISECONDS } from "@/time-span/contracts/_module-exports.js";
 import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
+
 import type { NextFn } from "@/middleware/contracts/_module-exports.js";
+import type { OnRetryAttemptData, OnRetryDelayData } from "@/resilience/impl/core/retry/retry.js";
 import type { ITimeSpan } from "@/time-span/contracts/_module-exports.js";
 import type { InvocableFn } from "@/utilities/impl/core/_module-exports.js";
-import type { OnRetryAttemptData, OnRetryDelayData } from "@/resilience/impl/core/retry/retry.js";
 
 describe("function: retry", { tags: ["Memory", "Impl", "Resilience"] }, () => {
     describe("setting: maxAttempts", () => {

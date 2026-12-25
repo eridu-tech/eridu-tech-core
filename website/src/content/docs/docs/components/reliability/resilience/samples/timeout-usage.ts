@@ -1,5 +1,5 @@
-import { timeout } from "eridu-tech/resilience";
 import { use } from "eridu-tech/middleware";
+import { timeout } from "eridu-tech/resilience";
 import { TimeSpan } from "eridu-tech/time-span";
 
 async function fetchData(): Promise<Response> {

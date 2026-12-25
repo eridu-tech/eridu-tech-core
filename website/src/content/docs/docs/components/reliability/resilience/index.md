@@ -28,7 +28,7 @@ The `fallback` middleware adds fallback value when an error occurs:
 
 > [!NOTE]
 >
-> You can provide synchronous or asynchronous [`Invocable<[], TValue | Promise<TValue>>`](/docs/components/utilities/invocable/) as fallback value.
+> You can provide synchronous or asynchronous [`Invocable`](/docs/components/utilities/invocable/) as fallback value.
 
 ### Custom ErrorPolicy
 
@@ -79,6 +79,8 @@ By default, a `RetryResilienceError` is thrown when the time window expires. Thi
 ### Custom BackoffPolicy
 
 You can use custom [`BackoffPolicy`](/docs/components/utilities/backoff_policies/):
+
+Import backoff helpers and `BACKOFFS` from `eridu-tech/backoff-policies`. The backoff contract types `BackoffPolicy` and `DynamicBackoffPolicy` are exported from `eridu-tech/backoff-policies/contracts`.
 
 ```ts file=./samples/retry-backoff-policy.ts
 
@@ -178,4 +180,4 @@ You can add callback [`Invocable`](/docs/components/utilities/invocable/) that w
 
 ## Further information
 
-For further information refer to [`eridu-tech/resilience`](/api/resilience/) API docs.
+For further information refer to [`resilience`](/api/resilience/) API docs.

@@ -19,35 +19,41 @@ seo:
 
 Transaction-context middlewares wrap functions to run them within a transaction or defer them until a transaction commits. They let you apply transaction behavior without adding it to the function implementation.
 
+The hook middlewares delegate to the matching `ITransactionHooks` method (`beforeCommit`, `afterCommit`, `beforeAbort` or `afterAbort`). When no transaction is active the wrapped function runs immediately unless `runIfNoTransaction` is `false`, and hooks registered for the same phase run in registration order.
+
+> [!NOTE]
+>
+> See the [`TransactionHookSettings`](/api/transaction-context/contracts/type-aliases/transactionhooksettings/) API docs for the settings type signature and default.
+
 ## Initial configuration
 
 Set up the MongoDB and SQLite databases and their transaction adapters, then register them with the resolver and call `init()`. MongoDB is registered as the primary (default) adapter, while SQLite is registered as the secondary adapter:
 
-#### 1. Set up the MongoDB database
+### 1. Set up the MongoDB database
 
 ```ts file=./samples/mongodb-database.ts
 
 ```
 
-#### 2. Create the MongoDB transaction adapter
+### 2. Create the MongoDB transaction adapter
 
 ```ts file=./samples/mongodb-transaction-adapter.ts
 
 ```
 
-#### 3. Set up the SQLite database
+### 3. Set up the SQLite database
 
 ```ts file=./samples/sqlite-database.ts
 
 ```
 
-#### 4. Create the SQLite transaction adapter
+### 4. Create the SQLite transaction adapter
 
 ```ts file=./samples/sqlite-transaction-adapter.ts
 
 ```
 
-#### 5. Configure the transaction context resolver
+### 5. Configure the transaction context resolver
 
 ```ts file=./samples/transaction-context.ts
 
@@ -74,8 +80,6 @@ Calling `withTransaction()` uses the transaction resolver's default adapter (`pr
 ## withAfterCommitFactory middleware {#with_after_commit_factory_middleware}
 
 The after-commit middleware intercepts function calls and registers them to run once the active transaction commits. When the wrapped function is invoked, the middleware delegates to `transactionContext.afterCommit()`, so the wrapped function is registered as an after-commit invocable instead of running immediately. This is useful for side effects that must not happen when the transaction is rolled back, such as sending emails or publishing events.
-
-When no transaction is active, the wrapped function runs immediately, unless `runIfNoTransaction` is `false`, in which case it is discarded.
 
 When using a `TransactionContextResolver`, `afterCommit` can be called within a transaction started by any configured adapter, for example `resolver.use("primary").run({ scope })` or `resolver.use("secondary").run({ scope })`. The hook runs after the active transaction commits.
 
@@ -115,4 +119,4 @@ The after-abort middleware registers the wrapped function to run after the activ
 
 ## Further information
 
-For further information refer to [`eridu-tech/transaction-context`](/api/transaction-context/) API docs.
+For further information refer to [`transaction-context`](/api/transaction-context/) API docs.

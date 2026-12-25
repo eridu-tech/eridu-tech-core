@@ -1,4 +1,5 @@
 import { TO_MILLISECONDS } from "@/time-span/contracts/_module-exports.js";
+
 import type { ITimeSpan } from "@/time-span/contracts/_module-exports.js";
 
 /**

@@ -16,44 +16,33 @@ seo:
         - "Dependency injection"
 ---
 
-The `ProxyFileStorageResolver` class creates an [`IFileStorageResolver`](/docs/components/storage/file_storage/file_storage_resolver/) whose underlying resolver is resolved from a [DI container](/docs/components/foundation/di/) through its `get` callback.
-
-The returned proxy implements both `IFileStorageResolver` and `IFileStorage`:
-
-- `use(adapterName)` selects an adapter on the resolved `FileStorageResolver`.
-- `create(key)` creates a file through the resolver's default adapter; `clear()` and `removeMany()` delegate as well.
-
-The proxy is wired to the container during `container.init()`. Create it **before** calling `init()`; calling `use()` or `create()` before the container is initialized throws an error.
+The [`ProxyFileStorageResolver`](/api/file-storage/core/classes/proxyfilestorageresolver/) class creates an [`IFileStorageResolver`](/docs/components/storage/file_storage/file_storage_resolver/) whose underlying resolver is resolved from a [DI container](/docs/components/foundation/di/) through its `get` callback.
 
 ## Initial configuration
 
-Set up the memory and filesystem file-storage adapters, create the container, then register the `FileStorageResolver` and wrap it with `ProxyFileStorageResolver`:
-
-#### 1. Set up the memory file-storage adapter
-
-```ts file=./samples/memory-file-storage-adapter.ts
-
-```
-
-#### 2. Set up the filesystem file-storage adapter
-
-```ts file=./samples/fs-file-storage-adapter.ts
-
-```
-
-#### 3. Create the dependency injection container
+### 1. Create the dependency injection container
 
 ```ts file=./samples/container.ts
 
 ```
 
-#### 4. Register and initialize the file-storage resolver
+### 2. Register the provider
+
+[`fileStorageResolverProvider`](/api/file-storage/core/functions/filestorageresolverprovider/) registers a [`FileStorageResolver`](/api/file-storage/core/classes/filestorageresolver/) in the container and returns a `fileStorageResolver` token. The provider registers the resolver and initializes it after container initialization.
+
+```ts file=./samples/register-file-storage-resolver-provider.ts
+
+```
+
+### 3. Create the proxy
 
 ```ts file=./samples/file-storage-resolver-di-factory.ts
 
 ```
 
 ## Usage
+
+The examples below are minimal. For full behavior and validation rules, see the [FileStorage usage guide](/docs/components/storage/file_storage/file_storage_usage/).
 
 ### 1. Using the default adapter
 
@@ -69,4 +58,4 @@ Set up the memory and filesystem file-storage adapters, create the container, th
 
 ## Further information
 
-For further information refer to [`eridu-tech/file-storage`](/api/file-storage/) API docs.
+For further information refer to [`file-storage`](/api/file-storage/) API docs.

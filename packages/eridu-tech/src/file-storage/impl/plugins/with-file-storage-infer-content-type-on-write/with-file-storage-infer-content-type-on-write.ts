@@ -1,4 +1,5 @@
 import { lookup } from "mime-types";
+
 import type {
     IFileUrlAdapter,
     IFileStorageAdapter,

@@ -32,6 +32,16 @@ The `withHttpFileStorageError` middleware converts every file error thrown by th
 
 A `400` response means the file key is invalid. A `404` response means the file key does not exist. A `503` response means the file storage adapter failed, so the same request can be retried later. The original error is preserved as the `cause`, and no identifiers are exposed in the response body.
 
+## Using a FileStorage adapter as temp storage
+
+`ToTempFileStorageAdapter` from `eridu-tech/http-router/to-temp-file-storage-adapter` adapts any [`IFileStorageAdapter`](/api/file-storage/contracts/type-aliases/ifilestorageadapter/) to the `ITempFileStorageAdapter` contract used by the [`withTempFileStorage`](/docs/components/web/http_router/middlewares/) WinterTC middleware:
+
+```ts file=./samples/with-temp-file-storage-adapter.ts
+
+```
+
+`ITempFileStorageAdapter` is exported from `eridu-tech/http-router/contracts`, and `withTempFileStorage` from `eridu-tech/http-router/middlewares`. The adapter writes uploaded parts with `putStream`, defaulting an unknown content type to `application/octet-stream`, reads them with `getStream`, and removes every stored file with `clear()`. Files are stored under generated ids and exposed as `LazyFile` values; reading a file that has disappeared throws `TempFileNotFoundError`.
+
 ## Further information
 
-For further information refer to [`eridu-tech/file-storage`](/api/file-storage/) API docs.
+For further information refer to [`file-storage`](/api/file-storage/) API docs.

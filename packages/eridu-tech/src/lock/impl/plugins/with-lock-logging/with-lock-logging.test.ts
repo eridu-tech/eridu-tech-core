@@ -1,10 +1,11 @@
 import { beforeEach, describe, expect, test, vi } from "vite-plus/test";
+
 import { AlsExecutionContextAdapter } from "@/execution-context/impl/adapters/als-execution-context-adapter/_module-exports.js";
 import { ExecutionContext } from "@/execution-context/impl/core/_module-exports.js";
 import { NoOpLockAdapter } from "@/lock/impl/adapters/no-op-lock-adapter/_module-exports.js";
 import { withLockLogging } from "@/lock/impl/plugins/with-lock-logging/with-lock-logging.js";
-import { Log } from "@/log/impl/core/_module-exports.js";
 import { NoOpLogAdapter } from "@/log/impl/adapters/no-op-log-adapter/_module-exports.js";
+import { Log } from "@/log/impl/core/_module-exports.js";
 import { withPlugin } from "@/middleware/impl/core/with-plugin-factory/_module.js";
 
 describe("function: withLockLogging", { tags: ["Memory", "Plugins", "Impl", "Lock"] }, () => {

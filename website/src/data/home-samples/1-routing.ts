@@ -1,5 +1,5 @@
-import { router, bindHttp } from "./eridu/_module.js";
 import { userControllerToken } from "./5-di.js";
+import { router, bindHttp } from "./eridu/_module.js";
 
 router
     .endpoint({

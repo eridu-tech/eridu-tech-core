@@ -1,6 +1,7 @@
-import { lockFactory } from "./lock-factory-initial-config.js";
-import { delay } from "eridu-tech/utilities";
 import { TimeSpan } from "eridu-tech/time-span";
+import { delay } from "eridu-tech/utilities";
+
+import { lockFactory } from "./lock-factory-initial-config.js";
 
 const lock = lockFactory.create("resource", {
     ttl: TimeSpan.fromMinutes(1),

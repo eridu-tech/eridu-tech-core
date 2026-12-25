@@ -1,11 +1,13 @@
 import { beforeEach, describe, expect, test, vi } from "vite-plus/test";
+
 import { NoOpEventBusAdapter } from "@/event-bus/impl/adapters/no-op-event-bus-adapter/_module-exports.js";
 import { withEventBusLogging } from "@/event-bus/impl/plugins/with-event-bus-logging/with-event-bus-logging.js";
 import { AlsExecutionContextAdapter } from "@/execution-context/impl/adapters/als-execution-context-adapter/_module-exports.js";
 import { ExecutionContext } from "@/execution-context/impl/core/_module-exports.js";
-import { Log } from "@/log/impl/core/_module-exports.js";
 import { NoOpLogAdapter } from "@/log/impl/adapters/no-op-log-adapter/_module-exports.js";
+import { Log } from "@/log/impl/core/_module-exports.js";
 import { withPlugin } from "@/middleware/impl/core/with-plugin-factory/_module.js";
+
 import type { EventListenerFn } from "@/event-bus/contracts/_module-exports.js";
 
 describe(

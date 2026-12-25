@@ -25,7 +25,7 @@ To begin using the `SharedLockFactory` class, you'll need to create and configur
 
 > [!NOTE]
 >
-> Here is a complete list of settings for the [`SharedLockFactory`](/api/shared-lock/type-aliases/sharedlockfactorysettingsbase/) class.
+> Here is a complete list of settings for the [`SharedLockFactory`](/api/shared-lock/core/type-aliases/sharedlockfactorysettingsbase/) class.
 
 ## SharedLock basics
 
@@ -152,11 +152,11 @@ It takes an `AsyncIterable` and returns a `ReadableStream` that calls `acquireWr
 
 > [!NOTE]
 >
-> The writer lock is not acquired until the stream is read, so creating the stream does not lock anything yet.
+> The writer lock is not acquired until the first value is requested, so creating the stream does not lock anything yet.
 
 > [!NOTE]
 >
-> Note the stream errors, before yielding any value, when the shared-lock cannot be acquired as writer.
+> Note the stream errors, before yielding any value, when the shared-lock cannot be acquired as writer. No release is attempted when the acquire fails, and the release is awaited so the writer lock is not returned midway through teardown.
 
 ### Additional reader methods
 
@@ -200,17 +200,23 @@ It takes an `AsyncIterable` and returns a `ReadableStream` that calls `acquireRe
 
 > [!NOTE]
 >
-> A reader slot is not acquired until the stream is read, so creating the stream does not take a slot yet.
+> A reader slot is not acquired until the first value is requested, so creating the stream does not take a slot yet.
 
 > [!NOTE]
 >
-> Note the stream errors, before yielding any value, when the shared-lock cannot be acquired as reader.
+> Note the stream errors, before yielding any value, when the shared-lock cannot be acquired as reader. No release is attempted when the acquire fails, and the release is awaited so the reader slot is not returned midway through teardown.
 
 ### Additional methods
 
 The `forceRelease` method releases the shared-lock regardless it its in reader or writer mode:
 
 ```ts file=./samples/shared-lock-force-release.ts
+
+```
+
+The `clear` method on `SharedLockFactory` removes every shared-lock entry managed by the factory's adapter. It delegates to the adapter's `removeByPrefix("")`:
+
+```ts file=./samples/shared-lock-factory-clear.ts
 
 ```
 
@@ -374,4 +380,4 @@ The library includes 4 additional contracts:
 
 ## Further information
 
-For further information refer to [`eridu-tech/shared-lock`](/api/shared-lock/) API docs.
+For further information refer to [`shared-lock`](/api/shared-lock/) API docs.

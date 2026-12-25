@@ -1,5 +1,6 @@
-import type { ISerdeTransformer } from "eridu-tech/serde/contracts";
 import { serde } from "./serde-initial-config.js";
+
+import type { ISerdeTransformer } from "eridu-tech/serde/contracts";
 
 type ISerializedUser = {
     version: "1";

@@ -17,11 +17,11 @@ seo:
 
 ## Implementing your custom Router adapter
 
-In order to create an adapter you need to implement the [`Router`](https://github.com/honojs/hono/blob/main/src/router.ts) contract from Hono. The interface defines three members:
+In order to create an adapter you need to implement the [`Router`](https://github.com/honojs/hono/blob/main/src/router.ts) contract from Hono.
 
-```ts file=./samples/router-adapter-contract.ts
-
-```
+> [!NOTE]
+>
+> See the [Hono `Router` contract](https://github.com/honojs/hono/blob/main/src/router.ts) for the interface type signature and its members.
 
 ## Further information
 

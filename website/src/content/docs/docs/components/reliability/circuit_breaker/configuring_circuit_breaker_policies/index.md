@@ -32,6 +32,17 @@ The sampling policy breaks after a proportion of requests over a time period fai
 
 ```
 
+## Exported policy types
+
+`eridu-tech/circuit-breaker/contracts` also exports the policy settings and the stored metrics and state types applied by the adapters:
+
+- Settings: `ConsecutiveBreakerSettings`, `CountBreakerSettings` and `SamplingBreakerSettings`, their `ConsecutiveBreakerSettingsEnum`, `CountBreakerSettingsEnum` and `SamplingBreakerSettingsEnum` variants, and `CircuitBreakerPolicySettingsEnum`.
+- Metrics: `ConsecutiveBreakerMetrics`, `CountBreakerMetrics`, `Sample` and `SamplingBreakerMetrics`.
+- State: `ClosedState`, `HalfOpenState`, `OpenState`, `IsolatedState` and `AllCircuitBreakerState`.
+- Stored policy state: `ConsecutiveBreakerStateEnum`, `CountBreakerStateEnum`, `SamplingBreakerStateEnum` and `CircuitBreakerStateEnum`.
+
+Each adapter applies the selected policy internally, so these types describe the stored metrics and state rather than a public policy class.
+
 ## Further information
 
-For further information refer to [`eridu-tech/circuit-breaker`](/api/circuit-breaker/) API docs.
+For further information refer to [`circuit-breaker`](/api/circuit-breaker/) API docs.

@@ -1,11 +1,12 @@
-import type { AstroIntegration } from "astro";
 import { existsSync } from "node:fs";
 import { mkdir, readFile, readdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { ogGenerator as defaultOgGenerator } from "../../utilities/og-generator";
+
 import type { OgGenerator, PluginOptions } from "./types";
+import type { AstroIntegration } from "astro";
 
 const SKIP_DIRS = new Set(["_astro", "pagefind", "preview_images"]);
 

@@ -1,4 +1,5 @@
 import { describe, expect, test } from "vite-plus/test";
+
 import { getRawSearchParams } from "@/http-router/impl/core/http-router/http-req/get-raw-search-params.js";
 
 describe("function: getRawSearchParams", { tags: ["Memory", "Core", "Impl", "HttpRouter"] }, () => {

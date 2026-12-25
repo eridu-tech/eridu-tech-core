@@ -1,6 +1,8 @@
 import { describe, expect, test, vi } from "vite-plus/test";
+
 import { use } from "@/middleware/impl/core/_module-exports.js";
 import { withAfterHookSync } from "@/middleware/impl/core/hooks/with-after-hook-sync/with-after-hook-sync.js";
+
 import type { InvocableFn } from "@/utilities/impl/core/_module-exports.js";
 
 describe("function: withAfterHookSync", { tags: ["Memory", "Impl", "Middleware"] }, () => {

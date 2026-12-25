@@ -1,4 +1,5 @@
 import { EventEmitter } from "eventemitter3";
+
 import { NoOpExecutionContextAdapter } from "@/execution-context/impl/adapters/no-op-execution-context-adapter/_module-exports.js";
 import {
     ExecutionContext,
@@ -11,7 +12,7 @@ import {
 } from "@/serde/impl/adapters/super-json-serde/_module-exports.js";
 import { TransactionContext } from "@/transaction-context/impl/core/_module-exports.js";
 import { callInvocable, UnexpectedError } from "@/utilities/impl/core/_module-exports.js";
-import type { Client, Notification } from "pg";
+
 import type {
     BaseEvent,
     EventListenerFn,
@@ -23,6 +24,7 @@ import type { ISerde } from "@/serde/contracts/_module-exports.js";
 import type { ITransactionHooks } from "@/transaction-context/contracts/_module-exports.js";
 import type { IAsyncDeinitizable, Promisable } from "@/utilities/contracts/_module-exports.js";
 import type { Invocable } from "@/utilities/impl/core/_module-exports.js";
+import type { Client, Notification } from "pg";
 
 /**
  * Configuration for `PostgresEventBusAdapter`.

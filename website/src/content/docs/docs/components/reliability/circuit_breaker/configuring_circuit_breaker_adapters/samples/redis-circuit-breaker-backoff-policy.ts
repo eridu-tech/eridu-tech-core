@@ -1,7 +1,7 @@
 import { BACKOFFS } from "eridu-tech/backoff-policies";
 import { RedisCircuitBreakerAdapter } from "eridu-tech/circuit-breaker/redis-circuit-breaker-adapter";
-import { Redis } from "ioredis";
 import { TimeSpan } from "eridu-tech/time-span";
+import { Redis } from "ioredis";
 
 const database = new Redis("YOUR_REDIS_CONNECTION_STRING", {
     lazyConnect: true,

@@ -1,5 +1,5 @@
-import { retryInterval } from "eridu-tech/resilience";
 import { use } from "eridu-tech/middleware";
+import { retryInterval } from "eridu-tech/resilience";
 import { TimeSpan } from "eridu-tech/time-span";
 
 async function unstableFn(): Promise<number> {

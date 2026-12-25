@@ -5,12 +5,13 @@ import {
     isUint8ByteArrayEqualityTester,
     resolveStream,
 } from "@/test-utilities/impl/core/functions/_module.js";
-import type { beforeEach, ExpectStatic, SuiteAPI, TestAPI } from "vite-plus/test";
+
 import type {
     FileAdapterMetadata,
     IFileStorageAdapter,
 } from "@/file-storage/contracts/_module-exports.js";
 import type { Promisable } from "@/utilities/contracts/_module-exports.js";
+import type { beforeEach, ExpectStatic, SuiteAPI, TestAPI } from "vite-plus/test";
 
 /**
  * Settings used by {@link fileStorageAdapterTestSuite} to register the shared `vitest` tests for a custom {@link IFileStorageAdapter} implementation.

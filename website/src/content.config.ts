@@ -1,11 +1,11 @@
-import { defineCollection } from "astro:content";
 import { docsLoader } from "@astrojs/starlight/loaders";
 import { docsSchema } from "@astrojs/starlight/schema";
+import { defineCollection } from "astro:content";
 import { blogSchema } from "starlight-blog/schema";
+import { changelogsLoader } from "starlight-changelogs/loader";
 import { recipesSchema } from "starlight-recipes/schema";
 import { seoSchema } from "starlight-seo/schema";
 import { starlightTagsExtension } from "starlight-tags";
-import { changelogsLoader } from "starlight-changelogs/loader";
 
 export const collections = {
     docs: defineCollection({

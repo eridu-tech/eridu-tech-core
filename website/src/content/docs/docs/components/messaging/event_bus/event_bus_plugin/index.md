@@ -13,7 +13,6 @@ seo:
         - "Plugins"
         - "withEventBusPrefix"
         - "withEventBusLogging"
-        - "withEventBusSchema"
         - "withListenerTracking"
 ---
 

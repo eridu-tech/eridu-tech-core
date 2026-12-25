@@ -1,4 +1,3 @@
-import type { StandardSchemaV1 } from "@standard-schema/spec";
 import type { IContext } from "@/execution-context/contracts/execution-context.contract.js";
 import type {
     StringInputs,
@@ -11,6 +10,7 @@ import type {
 import type { IHttpReqFiles } from "@/http-router/contracts/http-req-files.contract.js";
 import type { HttpMethod, IHttpReq } from "@/http-router/contracts/http-req.contract.js";
 import type { ProxyResolverSettings } from "@/utilities/contracts/_module-exports.js";
+import type { StandardSchemaV1 } from "@standard-schema/spec";
 
 /**
  * Settings used to construct a {@link ProxyHttpReq}.

@@ -1,9 +1,11 @@
 import { describe, expect, test } from "vite-plus/test";
+
 import {
     UnableToDeserializeSerdeError,
     UnableToSerializeSerdeError,
 } from "@/serde/contracts/_module-exports.js";
 import { SuperJsonSerde } from "@/serde/impl/adapters/super-json-serde/_module-exports.js";
+
 import type { ISerdeTransformer } from "@/serde/contracts/_module-exports.js";
 
 class Money {

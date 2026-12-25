@@ -1,5 +1,6 @@
-import { lockFactory } from "./lock-factory-initial-config.js";
 import { TimeSpan } from "eridu-tech/time-span";
+
+import { lockFactory } from "./lock-factory-initial-config.js";
 
 const lock = lockFactory.create("shared-resource", {
     // Default TTL is 5min if not overrided

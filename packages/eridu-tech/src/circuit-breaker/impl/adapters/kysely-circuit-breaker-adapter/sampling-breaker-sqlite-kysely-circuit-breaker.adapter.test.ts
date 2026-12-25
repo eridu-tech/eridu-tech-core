@@ -1,7 +1,9 @@
 import { randomUUID } from "node:crypto";
+
 import Sqlite from "better-sqlite3";
 import { Kysely, SqliteDialect } from "kysely";
 import { afterEach, beforeEach, describe, expect, test } from "vite-plus/test";
+
 import {
     BREAKER_POLICIES,
     CIRCUIT_BREAKER_STATE,
@@ -14,11 +16,12 @@ import { ExecutionContext } from "@/execution-context/impl/core/_module-exports.
 import { WithKyselyTableName } from "@/test-utilities/impl/core/functions/_module.js";
 import { KyselyTransactionAdapter } from "@/transaction-context/impl/adapters/kysely-transaction-adapter/_module-exports.js";
 import { TransactionContext } from "@/transaction-context/impl/core/_module-exports.js";
-import type { Database } from "better-sqlite3";
-import type { ColumnMetadata, TableMetadata } from "kysely";
+
 import type { CircuitBreakerStateEnum } from "@/circuit-breaker/contracts/_module-exports.js";
 import type { KyselyCircuitBreakerTables } from "@/circuit-breaker/impl/adapters/kysely-circuit-breaker-adapter/_module-exports.js";
 import type { ITransactionContext } from "@/transaction-context/contracts/_module-exports.js";
+import type { Database } from "better-sqlite3";
+import type { ColumnMetadata, TableMetadata } from "kysely";
 
 describe(
     "sqlite sampling-breaker class: KyselyCircuitBreakerAdapter",

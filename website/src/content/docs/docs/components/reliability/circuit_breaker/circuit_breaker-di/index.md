@@ -16,44 +16,33 @@ seo:
         - "Dependency injection"
 ---
 
-The `ProxyCircuitBreakerFactoryResolver` class creates an [`ICircuitBreakerFactoryResolver`](/docs/components/reliability/circuit_breaker/circuit_breaker_factory_resolver/) whose underlying resolver is resolved from a [DI container](/docs/components/foundation/di/) through its `get` callback.
-
-The returned proxy implements both `ICircuitBreakerFactoryResolver` and `ICircuitBreakerFactory`:
-
-- `use(adapterName)` selects an adapter on the resolved `CircuitBreakerFactoryResolver`.
-- `create(key, settings)` creates a circuit breaker through the resolver's default adapter.
-
-The proxy is wired to the container during `container.init()`. Create it **before** calling `init()`; calling `use()` or `create()` before the container is initialized throws an error.
+The [`ProxyCircuitBreakerFactoryResolver`](/api/circuit-breaker/core/classes/proxycircuitbreakerfactoryresolver/) class creates an [`ICircuitBreakerFactoryResolver`](/docs/components/reliability/circuit_breaker/circuit_breaker_factory_resolver/) whose underlying resolver is resolved from a [DI container](/docs/components/foundation/di/) through its `get` callback.
 
 ## Initial configuration
 
-Set up the memory and Redis circuit-breaker adapters, create the container, then register the `CircuitBreakerFactoryResolver` and wrap it with `ProxyCircuitBreakerFactoryResolver`:
-
-#### 1. Set up the memory circuit-breaker adapter
-
-```ts file=./samples/memory-circuit-breaker-adapter.ts
-
-```
-
-#### 2. Set up the Redis circuit-breaker adapter
-
-```ts file=./samples/redis-circuit-breaker-adapter.ts
-
-```
-
-#### 3. Create the dependency injection container
+### 1. Create the dependency injection container
 
 ```ts file=./samples/container.ts
 
 ```
 
-#### 4. Register and initialize the circuit-breaker factory resolver
+### 2. Register the provider
+
+[`circuitBreakerFactoryResolverProvider`](/api/circuit-breaker/core/functions/circuitbreakerfactoryresolverprovider/) registers a [`CircuitBreakerFactoryResolver`](/api/circuit-breaker/core/classes/circuitbreakerfactoryresolver/) in the container and returns a `circuitBreakerFactoryResolver` token. The provider registers the resolver and initializes it after container initialization.
+
+```ts file=./samples/register-circuit-breaker-factory-resolver-provider.ts
+
+```
+
+### 3. Create the proxy
 
 ```ts file=./samples/circuit-breaker-factory-resolver-di-factory.ts
 
 ```
 
 ## Usage
+
+The examples below are minimal. For full behavior and validation rules, see the [CircuitBreaker usage guide](/docs/components/reliability/circuit_breaker/circuit_breaker_usage/).
 
 ### 1. Using the default adapter
 
@@ -67,7 +56,7 @@ Set up the memory and Redis circuit-breaker adapters, create the container, then
 
 ```
 
-## Using it with the middlewares
+### 3. Using it with the middlewares
 
 Because the proxy implements `ICircuitBreakerFactoryResolver`, it can be passed straight to the [circuit-breaker middleware factories](/docs/components/reliability/circuit_breaker/circuit_breaker_middlewares/):
 
@@ -77,4 +66,4 @@ Because the proxy implements `ICircuitBreakerFactoryResolver`, it can be passed 
 
 ## Further information
 
-For further information refer to [`eridu-tech/circuit-breaker`](/api/circuit-breaker/) API docs.
+For further information refer to [`circuit-breaker`](/api/circuit-breaker/) API docs.

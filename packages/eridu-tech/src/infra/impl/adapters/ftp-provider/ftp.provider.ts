@@ -1,9 +1,10 @@
 import { QueuePool } from "@/generic-pool/impl/core/_module-exports.js";
 import { ftpPool } from "@/infra/impl/adapters/ftp-pool/ftp-pool.js";
-import type { Client } from "basic-ftp";
+
 import type { ProviderFactory } from "@/di/contracts/_module-exports.js";
 import type { IGenericPool } from "@/generic-pool/contracts/_module-exports.js";
 import type { FtpPoolSettings } from "@/infra/impl/adapters/ftp-pool/ftp-pool.js";
+import type { Client } from "basic-ftp";
 
 /**
  * The tokens exposed by {@link ftpProvider}.

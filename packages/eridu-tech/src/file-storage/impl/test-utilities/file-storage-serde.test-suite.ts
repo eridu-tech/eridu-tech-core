@@ -2,10 +2,11 @@ import {
     encode,
     isBytesArrayEqualityTester,
 } from "@/test-utilities/impl/core/functions/_module.js";
-import type { beforeEach, ExpectStatic, SuiteAPI, TestAPI } from "vite-plus/test";
+
 import type { IFile, IFileStorage } from "@/file-storage/contracts/_module-exports.js";
 import type { ISerde } from "@/serde/contracts/_module-exports.js";
 import type { Promisable } from "@/utilities/contracts/_module-exports.js";
+import type { beforeEach, ExpectStatic, SuiteAPI, TestAPI } from "vite-plus/test";
 
 /**
  * Settings used by {@link fileStorageSerdeTestSuite} to register the shared `vitest` tests for the serde behavior of a custom {@link IFileStorage} implementation.

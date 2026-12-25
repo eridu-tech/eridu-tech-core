@@ -1,7 +1,7 @@
-import { Redis } from "ioredis";
-import { RedisCircuitBreakerAdapter } from "eridu-tech/circuit-breaker/redis-circuit-breaker-adapter";
 import { CircuitBreakerFactory } from "eridu-tech/circuit-breaker";
+import { RedisCircuitBreakerAdapter } from "eridu-tech/circuit-breaker/redis-circuit-breaker-adapter";
 import { SuperJsonSerde } from "eridu-tech/serde/super-json-serde";
+import { Redis } from "ioredis";
 
 const serde = new SuperJsonSerde();
 

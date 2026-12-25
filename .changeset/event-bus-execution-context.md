@@ -118,8 +118,8 @@ Before:
 
 ```ts
 import { EventBusResolver } from "eridu-tech/event-bus";
-import { withDispatchAfterFactory } from "eridu-tech/event-bus/middlewares";
 import { MemoryEventBusAdapter } from "eridu-tech/event-bus/memory-event-bus-adapter";
+import { withDispatchAfterFactory } from "eridu-tech/event-bus/middlewares";
 import { use } from "eridu-tech/middleware";
 
 type EventMap = {
@@ -149,8 +149,8 @@ After:
 ```ts
 import { EventBusResolver } from "eridu-tech/event-bus";
 import { eventToken } from "eridu-tech/event-bus/contracts";
-import { withDispatchAfterFactory } from "eridu-tech/event-bus/middlewares";
 import { MemoryEventBusAdapter } from "eridu-tech/event-bus/memory-event-bus-adapter";
+import { withDispatchAfterFactory } from "eridu-tech/event-bus/middlewares";
 import { use } from "eridu-tech/middleware";
 
 const userCreated = eventToken<{ userId: string; name: string }>("user.created");

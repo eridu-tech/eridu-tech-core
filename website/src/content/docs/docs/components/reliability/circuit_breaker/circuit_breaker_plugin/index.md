@@ -28,7 +28,7 @@ The CircuitBreaker prefix plugin intercepts calls to a circuit-breaker adapter a
 
 ### How it works
 
-The `withCircuitBreakerPrefix` function returns a [`PluginFn`](/docs/components/foundation/middleware/) that calls `enhance` on each adapter method that accepts a circuit key. When an enhanced method is invoked, the plugin intercepts the call, prepends the configured prefix to the key argument, and forwards the modified arguments to the original method.
+The `withCircuitBreakerPrefix` function returns a [`PluginFn`](/docs/components/foundation/middleware/) that calls `enhance` on each adapter method that accepts a circuit key. When an enhanced method is invoked, the plugin intercepts the call, prepends the configured prefix to the key argument, and forwards the modified arguments to the original method. `removeByPrefix` is enhanced the same way, so its prefix argument receives the configured prefix before the call reaches the adapter.
 
 ### Usage
 

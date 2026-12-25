@@ -16,44 +16,33 @@ seo:
         - "Dependency injection"
 ---
 
-The `ProxyLockFactoryResolver` class creates an [`ILockFactoryResolver`](/docs/components/concurrency/lock/lock_factory_resolver/) whose underlying resolver is resolved from a [DI container](/docs/components/foundation/di/) through its `get` callback.
-
-The returned proxy implements both `ILockFactoryResolver` and `ILockFactory`:
-
-- `use(adapterName)` selects an adapter on the resolved `LockFactoryResolver`.
-- `create(key, settings)` creates a lock through the resolver's default adapter.
-
-The proxy is wired to the container during `container.init()`. Create it **before** calling `init()`; calling `use()` or `create()` before the container is initialized throws an error.
+The [`ProxyLockFactoryResolver`](/api/lock/core/classes/proxylockfactoryresolver/) class creates an [`ILockFactoryResolver`](/docs/components/concurrency/lock/lock_factory_resolver/) whose underlying resolver is resolved from a [DI container](/docs/components/foundation/di/) through its `get` callback.
 
 ## Initial configuration
 
-Set up the memory and Redis lock adapters, create the container, then register the `LockFactoryResolver` and wrap it with `ProxyLockFactoryResolver`:
-
-#### 1. Set up the memory lock adapter
-
-```ts file=./samples/memory-lock-adapter.ts
-
-```
-
-#### 2. Set up the Redis lock adapter
-
-```ts file=./samples/redis-lock-adapter.ts
-
-```
-
-#### 3. Create the dependency injection container
+### 1. Create the dependency injection container
 
 ```ts file=./samples/container.ts
 
 ```
 
-#### 4. Register and initialize the lock factory resolver
+### 2. Register the provider
+
+[`lockFactoryResolverProvider`](/api/lock/core/functions/lockfactoryresolverprovider/) registers a [`LockFactoryResolver`](/api/lock/core/classes/lockfactoryresolver/) in the container and returns a `lockFactoryResolver` token. The provider registers the resolver and initializes it after container initialization.
+
+```ts file=./samples/register-lock-factory-resolver-provider.ts
+
+```
+
+### 3. Create the proxy
 
 ```ts file=./samples/lock-factory-resolver-di-factory.ts
 
 ```
 
 ## Usage
+
+The examples below are minimal. For full behavior and validation rules, see the [Lock usage guide](/docs/components/concurrency/lock/lock_usage/).
 
 ### 1. Using the default adapter
 
@@ -67,7 +56,7 @@ Set up the memory and Redis lock adapters, create the container, then register t
 
 ```
 
-## Using it with the middlewares
+### 3. Using it with the middlewares
 
 Because the proxy implements `ILockFactoryResolver`, it can be passed straight to the [lock middleware factories](/docs/components/concurrency/lock/lock_middlewares/):
 
@@ -77,4 +66,4 @@ Because the proxy implements `ILockFactoryResolver`, it can be passed straight t
 
 ## Further information
 
-For further information refer to [`eridu-tech/lock`](/api/lock/) API docs.
+For further information refer to [`lock`](/api/lock/) API docs.

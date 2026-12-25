@@ -1,4 +1,5 @@
 import { MemorySharedLockAdapter } from "@/shared-lock/impl/adapters/memory-shared-lock-adapter/memory-shared-lock.adapter.js";
+
 import type { EnhancerSetting, ProviderFactory } from "@/di/contracts/_module-exports.js";
 import type { MemorySharedLockData } from "@/shared-lock/impl/adapters/memory-shared-lock-adapter/memory-shared-lock.adapter.js";
 

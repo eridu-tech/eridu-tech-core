@@ -1,5 +1,6 @@
-import { executionContext } from "./execution-context-initial-config.js";
 import { contextToken } from "eridu-tech/execution-context/contracts";
+
+import { executionContext } from "./execution-context-initial-config.js";
 
 const userToken = contextToken<{ id: string; name: string }>("user");
 executionContext.put(userToken, { id: "123", name: "Alice" });

@@ -1,9 +1,10 @@
 import { validateSync } from "@/utilities/impl/core/_module-exports.js";
-import type { StandardSchemaV1 } from "@standard-schema/spec";
+
 import type {
     CoercibleStringInputs,
     StringInputs,
 } from "@/http-router/contracts/_module-exports.js";
+import type { StandardSchemaV1 } from "@standard-schema/spec";
 
 /**
  * Reads the request headers, validating them with the schema when one is

@@ -1,6 +1,8 @@
 import { randomUUID } from "node:crypto";
+
 import { MongoClient } from "mongodb";
 import { afterAll, beforeAll, beforeEach, describe, expect, test, vi } from "vite-plus/test";
+
 import {
     BREAKER_POLICIES,
     CIRCUIT_BREAKER_STATE,
@@ -14,9 +16,10 @@ import { MongodbServer } from "@/test-utilities/impl/core/_module.js";
 import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
 import { MongodbTransactionAdapter } from "@/transaction-context/impl/adapters/mongodb-transaction-adapter/_module-exports.js";
 import { TransactionContext } from "@/transaction-context/impl/core/_module-exports.js";
-import type { ClientSession, Db } from "mongodb";
+
 import type { MongodbCircuitBreakerEntryDocument } from "@/circuit-breaker/impl/adapters/mongodb-circuit-breaker-adapter/mongodb-circuit-breaker-entry-document.js";
 import type { ITransactionData } from "@/transaction-context/impl/core/_module-exports.js";
+import type { ClientSession, Db } from "mongodb";
 
 const timeout = TimeSpan.fromMinutes(2);
 

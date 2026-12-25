@@ -1,4 +1,5 @@
 import { TimeSpan } from "eridu-tech/time-span";
+
 import { cache } from "./cache-initial-config.js";
 
 // A plain value is stored on a miss.

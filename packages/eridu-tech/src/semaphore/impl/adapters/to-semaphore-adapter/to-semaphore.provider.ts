@@ -1,4 +1,5 @@
 import { ToSemaphoreAdapter } from "@/semaphore/impl/adapters/to-semaphore-adapter/to-semaphore.adapter.js";
+
 import type { DiToken, EnhancerSetting, ProviderFactory } from "@/di/contracts/_module-exports.js";
 import type { ISharedLockAdapter } from "@/shared-lock/contracts/_module-exports.js";
 

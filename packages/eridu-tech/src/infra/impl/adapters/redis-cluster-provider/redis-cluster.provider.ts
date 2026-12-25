@@ -1,6 +1,7 @@
 import { Cluster } from "ioredis";
-import type { ClusterNode, ClusterOptions } from "ioredis";
+
 import type { ProviderFactory } from "@/di/contracts/_module-exports.js";
+import type { ClusterNode, ClusterOptions } from "ioredis";
 
 /**
  * Settings for {@link redisClusterProvider}.

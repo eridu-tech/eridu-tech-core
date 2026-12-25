@@ -1,6 +1,7 @@
 import Sqlite from "better-sqlite3";
 import { Kysely, SqliteDialect } from "kysely";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vite-plus/test";
+
 import { contextToken } from "@/execution-context/contracts/_module-exports.js";
 import { AlsExecutionContextAdapter } from "@/execution-context/impl/adapters/als-execution-context-adapter/_module-exports.js";
 import { ExecutionContext } from "@/execution-context/impl/core/_module-exports.js";
@@ -13,8 +14,9 @@ import {
 } from "@/transaction-context/contracts/_module-exports.js";
 import { KyselyTransactionAdapter } from "@/transaction-context/impl/adapters/kysely-transaction-adapter/_module-exports.js";
 import { TransactionContext } from "@/transaction-context/impl/core/transaction-context/transaction-context.js";
-import type { Database as SqliteDatabase } from "better-sqlite3";
+
 import type { ITransactionData } from "@/transaction-context/impl/core/transaction-context/transaction-context.js";
+import type { Database as SqliteDatabase } from "better-sqlite3";
 
 type Database = {
     person: {

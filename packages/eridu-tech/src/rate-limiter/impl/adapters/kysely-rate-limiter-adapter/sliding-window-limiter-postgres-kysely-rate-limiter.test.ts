@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+
 import { PostgreSqlContainer } from "@testcontainers/postgresql";
 import { Kysely, PostgresDialect } from "kysely";
 import { Pool } from "pg";
@@ -12,6 +13,7 @@ import {
     test,
     vi,
 } from "vite-plus/test";
+
 import { AlsExecutionContextAdapter } from "@/execution-context/impl/adapters/als-execution-context-adapter/_module-exports.js";
 import { ExecutionContext } from "@/execution-context/impl/core/_module-exports.js";
 import { LIMITER_POLICIES, RATE_LIMITER_STATE } from "@/rate-limiter/contracts/_module-exports.js";
@@ -22,11 +24,12 @@ import { WithKyselyTableName } from "@/test-utilities/impl/core/functions/_modul
 import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
 import { KyselyTransactionAdapter } from "@/transaction-context/impl/adapters/kysely-transaction-adapter/_module-exports.js";
 import { TransactionContext } from "@/transaction-context/impl/core/_module-exports.js";
-import type { StartedPostgreSqlContainer } from "@testcontainers/postgresql";
-import type { TableMetadata } from "kysely";
+
 import type { RateLimiterStateEnum } from "@/rate-limiter/contracts/_module-exports.js";
 import type { KyselyRateLimiterTables } from "@/rate-limiter/impl/adapters/kysely-rate-limiter-adapter/_module-exports.js";
 import type { ITransactionContext } from "@/transaction-context/contracts/_module-exports.js";
+import type { StartedPostgreSqlContainer } from "@testcontainers/postgresql";
+import type { TableMetadata } from "kysely";
 
 const timeout = TimeSpan.fromMinutes(2);
 describe(

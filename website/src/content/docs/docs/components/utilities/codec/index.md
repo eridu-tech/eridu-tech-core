@@ -20,18 +20,29 @@ The `eridu-tech/codec` component provides seamless way to encode/decode data.
 
 ## Separating encoding and decoding
 
-The library includes 4 additional contracts:
+The following contracts are exported from `eridu-tech/codec/contracts`:
 
-- `IEncoder` - Allows only for encoding.
+- [`IEncoder`](/api/codec/contracts/type-aliases/iencoder/) - Allows only for encoding.
 
-- `IDecoder` - Allows only for decoding.
+- [`IDecoder`](/api/codec/contracts/type-aliases/idecoder/) - Allows only for decoding.
 
-- `ICodec` - Allows for both encoding and decoding.
+- [`ICodec`](/api/codec/contracts/type-aliases/icodec/) - Allows for both encoding and decoding.
+
+> [!NOTE]
+>
+> See the linked API docs for the contract type signatures and method signatures.
 
 ## Existing Codec:s
 
-Currently the library only included `Base64CodecAdapter` class.
+The library includes two codec adapters:
+
+- `Base64CodecAdapter` - Import from `eridu-tech/codec/base-64-codec-adapter` (used in the usage example above).
+- `Base64UrlCodecAdapter` - Import from `eridu-tech/codec/base-64-url-codec-adapter`.
+
+```ts file=./samples/base-64-url-codec.ts
+
+```
 
 ## Further information
 
-For further information refer to [`eridu-tech/codec`](/api/codec/contracts/) API docs.
+For further information refer to [`codec`](/api/codec/) API docs.

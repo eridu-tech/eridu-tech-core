@@ -1,5 +1,6 @@
-import { executionContext } from "./execution-context-initial-config.js";
 import { contextToken } from "eridu-tech/execution-context/contracts";
+
+import { executionContext } from "./execution-context-initial-config.js";
 
 const requestIdToken = contextToken<string>("requestId");
 const stepToken = contextToken<number>("step");
@@ -13,12 +14,13 @@ function* steps(): Iterable<string> {
     yield `step ${String(executionContext.get(stepToken))} of ${String(executionContext.get(requestIdToken))}`;
 }
 
-executionContext.run(() => {
+const stream = executionContext.run(() => {
     executionContext.put(requestIdToken, "req-456");
-
-    for (const line of executionContext.runStream(steps())) {
-        console.log(line);
-        // The loop body keeps its own context, so the stream's step is not visible.
-        console.log("step in consumer:", executionContext.get(stepToken)); // null
-    }
+    return executionContext.runStream(steps());
 });
+
+for (const line of stream) {
+    console.log(line);
+    // The loop body keeps its own context, so the stream's step is not visible.
+    console.log("step in consumer:", executionContext.get(stepToken)); // null
+}

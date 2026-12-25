@@ -1,5 +1,6 @@
 import { withInvalidationFactory } from "eridu-tech/cache/middlewares";
 import { use } from "eridu-tech/middleware";
+
 import { cacheResolver } from "./cache.js";
 
 const withInvalidation = withInvalidationFactory(cacheResolver);

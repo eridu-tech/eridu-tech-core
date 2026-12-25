@@ -1,6 +1,6 @@
-import { TimeSpan } from "eridu-tech/time-span";
-import { MemorySharedLockAdapter } from "eridu-tech/shared-lock/memory-shared-lock-adapter";
 import { SharedLockFactory } from "eridu-tech/shared-lock";
+import { MemorySharedLockAdapter } from "eridu-tech/shared-lock/memory-shared-lock-adapter";
+import { TimeSpan } from "eridu-tech/time-span";
 
 export const sharedLockFactory = new SharedLockFactory({
     // You can provide default TTL value

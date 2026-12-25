@@ -4,13 +4,14 @@ import {
     containsRedisClusterHashTag,
     UnexpectedError,
 } from "@/utilities/impl/core/_module-exports.js";
-import type { Cluster, Redis, Result } from "ioredis";
+
 import type {
     ISharedLockAdapter,
     ISharedLockAdapterState,
     SharedLockAcquireSettings,
 } from "@/shared-lock/contracts/_module-exports.js";
 import type { IInitizable } from "@/utilities/contracts/_module-exports.js";
+import type { Cluster, Redis, Result } from "ioredis";
 
 /**
  * @internal

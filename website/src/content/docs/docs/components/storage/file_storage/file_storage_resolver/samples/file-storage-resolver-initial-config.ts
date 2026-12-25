@@ -1,6 +1,6 @@
 import { FileStorageResolver } from "eridu-tech/file-storage";
-import { MemoryFileStorageAdapter } from "eridu-tech/file-storage/memory-file-storage-adapter";
 import { FsFileStorageAdapter } from "eridu-tech/file-storage/fs-file-storage-adapter";
+import { MemoryFileStorageAdapter } from "eridu-tech/file-storage/memory-file-storage-adapter";
 import { SignedFileStorageAdapter } from "eridu-tech/file-storage/signed-file-storage-adapter";
 
 export const fileStorageResolver = new FileStorageResolver({

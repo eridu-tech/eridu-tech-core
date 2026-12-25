@@ -1,12 +1,13 @@
 import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
 import { delay } from "@/utilities/impl/core/_module-exports.js";
-import type { TestAPI, SuiteAPI, ExpectStatic, beforeEach } from "vite-plus/test";
+
 import type {
     ISharedLockAdapter,
     ISharedLockAdapterState,
 } from "@/shared-lock/contracts/_module-exports.js";
 import type { ITimeSpan } from "@/time-span/contracts/_module-exports.js";
 import type { Promisable } from "@/utilities/contracts/_module-exports.js";
+import type { TestAPI, SuiteAPI, ExpectStatic, beforeEach } from "vite-plus/test";
 
 /**
  * Settings that {@link sharedLockAdapterTestSuite} uses to register and run the adapter tests.

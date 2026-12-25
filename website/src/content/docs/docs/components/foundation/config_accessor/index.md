@@ -44,10 +44,10 @@ Will return default value if path is missing:
 
 ## IConfigAccessor contract
 
-```ts file=./samples/contract.ts
-
-```
+> [!NOTE]
+>
+> See the [`IConfigAccessor`](/api/config-accessor/contracts/type-aliases/iconfigaccessor/) API docs for the contract type signature, [`BaseConfig`](/api/config-accessor/contracts/type-aliases/baseconfig/), and [`FieldConfigValue`](/api/config-accessor/contracts/type-aliases/fieldconfigvalue/).
 
 ## Further information
 
-For further information refer to [`eridu-tech/config-accessor`](/api/config-accessor/) API docs.
+For further information refer to [`config-accessor`](/api/config-accessor/) API docs.

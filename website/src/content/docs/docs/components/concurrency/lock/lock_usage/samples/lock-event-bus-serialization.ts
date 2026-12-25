@@ -1,11 +1,12 @@
-import { Redis } from "ioredis";
-import { RedisLockAdapter } from "eridu-tech/lock/redis-lock-adapter";
-import type { ILock } from "eridu-tech/lock/contracts";
-import { LockFactory } from "eridu-tech/lock";
-import { RedisEventBusAdapter } from "eridu-tech/event-bus/redis-event-bus-adapter";
 import { EventBus } from "eridu-tech/event-bus";
 import { eventToken } from "eridu-tech/event-bus/contracts";
+import { RedisEventBusAdapter } from "eridu-tech/event-bus/redis-event-bus-adapter";
+import { LockFactory } from "eridu-tech/lock";
+import { RedisLockAdapter } from "eridu-tech/lock/redis-lock-adapter";
 import { SuperJsonSerde } from "eridu-tech/serde/super-json-serde";
+import { Redis } from "ioredis";
+
+import type { ILock } from "eridu-tech/lock/contracts";
 
 const serde = new SuperJsonSerde();
 const redis = new Redis("YOUR_REDIS_CONNECTION", {

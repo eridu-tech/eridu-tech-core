@@ -1,6 +1,7 @@
 import { Redis } from "ioredis";
-import type { RedisOptions } from "ioredis";
+
 import type { ProviderFactory } from "@/di/contracts/_module-exports.js";
+import type { RedisOptions } from "ioredis";
 
 /**
  * The tokens exposed by {@link redisProvider}.

@@ -11,8 +11,8 @@ Add the `IWritableContext` contract and `ContextToken` schema validation to `eri
 - Add `makeSerializableFactory(serdes)` to `eridu-tech/execution-context`. It registers a context-token transformer with one or more serdes and returns a function that produces serializable copies of context tokens. Tokens created through it round-trip through the registered serde(s) by their `contextKey` label, so they can be serialized and restored across boundaries (for example, an event bus adapter carrying execution context across servers).
 
 ```ts
-import { contextToken } from "eridu-tech/execution-context/contracts";
 import { makeSerializableFactory } from "eridu-tech/execution-context";
+import { contextToken } from "eridu-tech/execution-context/contracts";
 import { SuperJsonSerde } from "eridu-tech/serde/super-json-serde";
 
 const serde = new SuperJsonSerde();

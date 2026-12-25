@@ -16,9 +16,13 @@ The `eridu-tech/generic-pool` component reuses expensive resources instead of cr
 
 The contracts are exported from `eridu-tech/generic-pool/contracts`:
 
-- `IResourceFactory` creates a resource, destroys it and optionally validates it before it is reused.
-- `IGenericPoolBase` borrows a client with `acquireOrFail()`, returns it with `release()`, runs a callback with a client through `run()`, and holds a client for the lifetime of a stream through `runStream()`. `runStream()` takes an `AsyncIterable` and returns a `ReadableStream`.
-- `IGenericPool` extends `IGenericPoolBase` with `close()`.
+- [`IResourceFactory`](/api/generic-pool/contracts/type-aliases/iresourcefactory/) creates a resource, destroys it and optionally validates it before it is reused.
+- [`IGenericPoolBase`](/api/generic-pool/contracts/type-aliases/igenericpoolbase/) borrows a client, returns it, runs a callback with a client, and holds a client for the lifetime of a stream. `runStream` works with an `AsyncIterable` and returns a `ReadableStream`.
+- [`IGenericPool`](/api/generic-pool/contracts/type-aliases/igenericpool/) extends `IGenericPoolBase` with `close`.
+
+> [!NOTE]
+>
+> See the [`IGenericPoolBase`](/api/generic-pool/contracts/type-aliases/igenericpoolbase/) and [`IGenericPool`](/api/generic-pool/contracts/type-aliases/igenericpool/) API docs for the complete method signatures.
 
 ## QueuePool
 
@@ -28,10 +32,11 @@ The contracts are exported from `eridu-tech/generic-pool/contracts`:
 
 ```
 
-The pool is configured with the following settings:
+The pool is configured with settings for the maximum number of resources and the maximum number of waiting callers.
 
-- `maxResources` - Maximum number of resources the pool can create. Default `10`.
-- `maxWaitSize` - Maximum number of callers that can wait for a resource, `null` means no limit. Default `null`.
+> [!NOTE]
+>
+> See the [`QueuePoolSettings`](/api/generic-pool/core/type-aliases/queuepoolsettings/) API docs for the settings type signature, fields, and defaults.
 
 ```ts file=./samples/queue-pool-settings.ts
 
@@ -43,13 +48,17 @@ Instead of `run()`, you can borrow a client manually. Always release it when you
 
 ```
 
-`run()` releases the client when the callback returns, which is too early for a stream that the caller keeps reading. `runStream()` keeps the client until the stream ends, whether it was read to the end, stopped early or failed, and releases it exactly once. The returned `ReadableStream` yields the same chunks as the stream you pass in:
+`run()` releases the client when the callback returns, which is too early for a stream that the caller keeps reading. `runStream()` keeps the client until the stream ends, whether it was read to the end, stopped early or failed, and releases it exactly once. The release is awaited after the wrapped stream has closed, so the client is never handed back midway through teardown. The returned `ReadableStream` yields the same chunks as the stream you pass in:
 
 ```ts file=./samples/queue-pool-run-stream.ts
 
 ```
 
-`runStream(stream, client)` takes the async iterable to bind and a client you already acquired, and returns a `ReadableStream` that can be read with `getReader()` or iterated with `for await … of`. The pool never acquires a client for you, and a stream that is never read does not release its client, so release it yourself in that case.
+`runStream` takes the async iterable to bind and a client you already acquired, and returns a `ReadableStream` that can be read with `getReader()` or iterated with `for await … of`. The pool never acquires a client for you, and a stream that is never read does not release its client, so release it yourself in that case.
+
+> [!NOTE]
+>
+> See the [`IGenericPoolBase`](/api/generic-pool/contracts/type-aliases/igenericpoolbase/) API docs for the `runStream` method signature.
 
 A recycled connection is checked with the optional `IResourceFactory.validate()`. When it returns `false` or throws, the connection is ended and replaced, and the caller goes back to the front of the queue. Here `cwd()` reports whether the connection still responds:
 
@@ -65,7 +74,7 @@ Closing the pool ends all idle connections and rejects every waiting caller. Con
 
 ## NoOpPool
 
-`NoOpPool` gives the same client to every caller and ignores releases. Use it when the connection is already exclusive, for example when your application opens one connection itself:
+`NoOpPool` gives the same client to every caller and ignores releases. Its `runStream()` returns `ReadableStream.from(stream)` without releasing the client. Use it when the connection is already exclusive, for example when your application opens one connection itself:
 
 ```ts file=./samples/no-op-pool.ts
 
@@ -85,4 +94,4 @@ The FTP and SFTP clients in `eridu-tech/infra/ftp-pool` and `eridu-tech/infra/sf
 
 ## Further information
 
-For further information refer to [`eridu-tech/generic-pool`](/api/generic-pool/) API docs.
+For further information refer to [`generic-pool`](/api/generic-pool/) API docs.

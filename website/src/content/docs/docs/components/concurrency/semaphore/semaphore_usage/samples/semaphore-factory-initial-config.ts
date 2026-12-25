@@ -1,6 +1,6 @@
-import { TimeSpan } from "eridu-tech/time-span";
-import { MemorySemaphoreAdapter } from "eridu-tech/semaphore/memory-semaphore-adapter";
 import { SemaphoreFactory } from "eridu-tech/semaphore";
+import { MemorySemaphoreAdapter } from "eridu-tech/semaphore/memory-semaphore-adapter";
+import { TimeSpan } from "eridu-tech/time-span";
 
 export const semaphoreFactory = new SemaphoreFactory({
     // You can provide default TTL value

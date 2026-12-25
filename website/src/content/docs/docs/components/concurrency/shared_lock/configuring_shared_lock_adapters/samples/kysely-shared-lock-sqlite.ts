@@ -1,6 +1,7 @@
-import { KyselySharedLockAdapter } from "eridu-tech/shared-lock/kysely-shared-lock-adapter";
 import Sqlite from "better-sqlite3";
+import { KyselySharedLockAdapter } from "eridu-tech/shared-lock/kysely-shared-lock-adapter";
 import { Kysely, SqliteDialect } from "kysely";
+
 import { createTransactionContext } from "./kysely-shared-lock-adapter-setup.js";
 
 const database = new Sqlite("DATABASE_NAME.db");

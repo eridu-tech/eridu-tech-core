@@ -256,15 +256,15 @@ To integrate a new library, its duration objects must simply implement the `ITim
 >
 > Note `TimeSpan` class implements `ITimeSpan` contract.
 
-The `ITimeSpan` contract requires you to implement the `TO_MILLISECONDS` method on the duration object, which must return the duration in milliseconds.
+The `ITimeSpan` contract requires duration objects to express their duration in milliseconds through the `TO_MILLISECONDS` method.
 
-```ts file=./samples/implementing-itimespan.ts
-
-```
+> [!NOTE]
+>
+> See the [`ITimeSpan`](/api/time-span/contracts/type-aliases/itimespan/) API docs for the contract type signature and method signature.
 
 ### Narrowing ITimeSpan with `isTimeSpan`
 
-Use the `isTimeSpan` guard to narrow an unknown value to `ITimeSpan` without an `instanceof` check:
+Use the `isTimeSpan` guard to narrow an unknown value to `ITimeSpan` without an `instanceof` check. It returns `true` for a `TimeSpan` instance or any object that implements `ITimeSpan` with a `TO_MILLISECONDS` method. The guard is exported from `eridu-tech/time-span`.
 
 ```ts file=./samples/type-guard-is-time-span.ts
 
@@ -272,4 +272,4 @@ Use the `isTimeSpan` guard to narrow an unknown value to `ITimeSpan` without an 
 
 ## Further information
 
-For further information refer to [`eridu-tech/time-span`](/api/time-span/) API docs.
+For further information refer to [`time-span`](/api/time-span/) API docs.

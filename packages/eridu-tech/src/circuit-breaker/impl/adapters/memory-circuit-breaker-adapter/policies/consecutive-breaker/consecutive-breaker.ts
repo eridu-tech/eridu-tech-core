@@ -4,6 +4,7 @@ import {
     HALF_OPEN_TRANSITIONS,
     resolveConsecutiveBreakerSettings,
 } from "@/circuit-breaker/impl/adapters/_shared/_module.js";
+
 import type {
     ConsecutiveBreakerMetrics,
     ConsecutiveBreakerSettings,

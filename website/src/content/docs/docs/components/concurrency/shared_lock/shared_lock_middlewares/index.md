@@ -59,4 +59,4 @@ A `429` response means the reader semaphore has no free slot left. A `409` respo
 
 ## Further information
 
-For further information refer to [`eridu-tech/shared-lock`](/api/shared-lock/) API docs.
+For further information refer to [`shared-lock`](/api/shared-lock/) API docs.

@@ -1,4 +1,5 @@
 import { vi } from "vite-plus/test";
+
 import {
     // oxlint-disable-next-line @typescript-eslint/no-unused-vars
 
@@ -15,7 +16,7 @@ import {
 import { TO_MILLISECONDS } from "@/time-span/contracts/_module-exports.js";
 import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
 import { delay } from "@/utilities/impl/core/_module-exports.js";
-import type { TestAPI, SuiteAPI, ExpectStatic, beforeEach } from "vite-plus/test";
+
 import type {
     ISemaphoreFactory,
     ISemaphoreExpiredState,
@@ -26,6 +27,7 @@ import type {
 import type { ISerde } from "@/serde/contracts/_module-exports.js";
 import type { ITimeSpan } from "@/time-span/contracts/_module-exports.js";
 import type { Promisable } from "@/utilities/contracts/_module-exports.js";
+import type { TestAPI, SuiteAPI, ExpectStatic, beforeEach } from "vite-plus/test";
 
 /**
  * Settings that {@link semaphoreFactoryTestSuite} uses to register and run the semaphore factory tests.

@@ -3,9 +3,10 @@ import {
     isInvocable,
     UnexpectedError,
 } from "@/utilities/impl/core/_module-exports.js";
-import type { ConditionalPick } from "type-fest";
+
 import type { DiToken, IContainer } from "@/di/contracts/_module-exports.js";
 import type { HttpHandlerFn, HttpHandler } from "@/http-router/contracts/_module-exports.js";
+import type { ConditionalPick } from "type-fest";
 
 /**
  * Creates a binder that turns a controller method into an {@link HttpHandlerFn}.

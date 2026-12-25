@@ -1,4 +1,5 @@
 import { diToken } from "eridu-tech/di/contracts";
+
 import type { IDatabase } from "./idatabase.js";
 
 // token created with diToken where

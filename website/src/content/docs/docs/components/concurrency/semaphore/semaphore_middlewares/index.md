@@ -59,4 +59,4 @@ A `429` response means the semaphore has no free slot left. A `409` response mea
 
 ## Further information
 
-For further information refer to [`eridu-tech/semaphore`](/api/semaphore/) API docs.
+For further information refer to [`semaphore`](/api/semaphore/) API docs.

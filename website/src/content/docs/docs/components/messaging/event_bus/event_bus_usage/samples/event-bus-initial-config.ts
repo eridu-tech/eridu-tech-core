@@ -1,7 +1,8 @@
-import { MemoryEventBusAdapter } from "eridu-tech/event-bus/memory-event-bus-adapter";
-import { eventToken } from "eridu-tech/event-bus/contracts";
-import type { IEventBus } from "eridu-tech/event-bus/contracts";
 import { EventBus } from "eridu-tech/event-bus";
+import { eventToken } from "eridu-tech/event-bus/contracts";
+import { MemoryEventBusAdapter } from "eridu-tech/event-bus/memory-event-bus-adapter";
+
+import type { IEventBus } from "eridu-tech/event-bus/contracts";
 
 export const eventBus: IEventBus = new EventBus({
     // You can choose the adapter to use

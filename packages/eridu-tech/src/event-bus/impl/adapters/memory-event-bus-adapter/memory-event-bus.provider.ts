@@ -1,5 +1,6 @@
 import { optionalDiToken } from "@/di/contracts/_module-exports.js";
 import { MemoryEventBusAdapter } from "@/event-bus/impl/adapters/memory-event-bus-adapter/memory-event-bus.adapter.js";
+
 import type {
     DiToken,
     EnhancerSetting,

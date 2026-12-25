@@ -1,11 +1,12 @@
-import { Redis } from "ioredis";
-import { RedisSharedLockAdapter } from "eridu-tech/shared-lock/redis-shared-lock-adapter";
-import type { ISharedLock } from "eridu-tech/shared-lock/contracts";
-import { SharedLockFactory } from "eridu-tech/shared-lock";
-import { RedisEventBusAdapter } from "eridu-tech/event-bus/redis-event-bus-adapter";
 import { EventBus } from "eridu-tech/event-bus";
 import { eventToken } from "eridu-tech/event-bus/contracts";
+import { RedisEventBusAdapter } from "eridu-tech/event-bus/redis-event-bus-adapter";
 import { SuperJsonSerde } from "eridu-tech/serde/super-json-serde";
+import { SharedLockFactory } from "eridu-tech/shared-lock";
+import { RedisSharedLockAdapter } from "eridu-tech/shared-lock/redis-shared-lock-adapter";
+import { Redis } from "ioredis";
+
+import type { ISharedLock } from "eridu-tech/shared-lock/contracts";
 
 const serde = new SuperJsonSerde();
 const redis = new Redis("YOUR_REDIS_CONNECTION", {

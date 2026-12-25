@@ -1,5 +1,3 @@
-import type { AstroIntegration } from "astro";
-
 import { existsSync } from "node:fs";
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
@@ -7,6 +5,8 @@ import { fileURLToPath } from "node:url";
 
 import { ogGenerator } from "../utilities/og-generator";
 import { PACKAGE_NAME, PACKAGE_VERSION } from "../utilities/package-json-data";
+
+import type { AstroIntegration } from "astro";
 
 const SOCIAL_CARD_FILENAME = "og-social-card.png";
 const SOCIAL_CARD_DESCRIPTION =

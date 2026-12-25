@@ -25,7 +25,7 @@ To begin using the `CircuitBreakerFactory` class, you'll need to create and conf
 
 > [!NOTE]
 >
-> Here is a complete list of settings for the [`CircuitBreakerFactory`](/api/circuit-breaker/type-aliases/circuitbreakerfactorysettingsbase/) class.
+> Here is a complete list of settings for the [`CircuitBreakerFactory`](/api/circuit-breaker/core/type-aliases/circuitbreakerfactorysettingsbase/) class.
 
 ## CircuitBreaker basics
 
@@ -47,7 +47,7 @@ To begin using the `CircuitBreakerFactory` class, you'll need to create and conf
 
 > [!NOTE]
 >
-> You can provide synchronous or asynchronous [`Invocable<[], TValue | Promise<TValue>>`](/docs/components/utilities/invocable/) as values for the `runOrFail` method.
+> You can provide synchronous or asynchronous [`Invocable`](/docs/components/utilities/invocable/) as values for the `runOrFail` method.
 
 ### Applying circuit-breaker on certiain errors
 
@@ -120,6 +120,18 @@ You can manually hold circuit-breaker in open state until reseted.
 
 ```
 
+### Clearing the circuit-breaker
+
+`clear()` removes every circuit-breaker entry managed by the factory's adapter.
+
+```ts file=./samples/circuit-breaker-clear.ts
+
+```
+
+> [!NOTE]
+>
+> To remove only entries whose key starts with a given prefix, call `removeByPrefix(prefix)` on the adapter. An empty prefix removes every entry.
+
 ### Checking circuit-breaker state
 
 You can get the circuit-breaker state by using the `getState` method, it returns [`CircuitBreakerState`](/api/circuit-breaker/contracts/type-aliases/circuitbreakerstate/).
@@ -166,4 +178,4 @@ As long you pass the same `Serde` instances with all other components you dont n
 
 ## Further information
 
-For further information refer to [`eridu-tech/circuit-breaker`](/api/circuit-breaker/) API docs.
+For further information refer to [`circuit-breaker`](/api/circuit-breaker/) API docs.

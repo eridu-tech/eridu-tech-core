@@ -16,58 +16,33 @@ seo:
         - "Dependency injection"
 ---
 
-The `ProxyTransactionContextResolver` class provides an [`ITransactionContextResolver`](/docs/components/foundation/transaction_context/transaction_context_resolver/) whose underlying resolver is obtained through a caller-provided `get` callback.
-
-The proxy supports the `ITransactionContextResolver` operations:
-
-- `use(adapterName)` returns a transaction runner that resolves the resolver through the `get` callback for each operation.
-- `run(...)` delegates to the default adapter's transaction runner.
-- `runStream(...)` delegates to the default adapter's transaction runner and returns the resulting `ReadableStream`.
-- `afterCommit(asyncInvocable, settings)` resolves the resolver through the `get` callback and delegates to it.
-
-The proxy resolves the resolver lazily on each operation, so initialize the resolver before using it.
+The [`ProxyTransactionContextResolver`](/api/transaction-context/core/classes/proxytransactioncontextresolver/) class creates an [`ITransactionContextResolver`](/docs/components/foundation/transaction_context/transaction_context_resolver/) whose underlying resolver is resolved from a [DI container](/docs/components/foundation/di/) through its `get` callback.
 
 ## Initial configuration
 
-Set up the MongoDB and SQLite databases and transaction adapters. Create the container, register the MongoDB adapter as primary (default) and the SQLite adapter as secondary, initialize the resolver from its `onAfterInit` hook, and wrap it with `ProxyTransactionContextResolver`:
-
-#### 1. Set up the MongoDB database
-
-```ts file=./samples/mongodb-database.ts
-
-```
-
-#### 2. Create the MongoDB transaction adapter
-
-```ts file=./samples/mongodb-transaction-adapter.ts
-
-```
-
-#### 3. Set up the SQLite database
-
-```ts file=./samples/sqlite-database.ts
-
-```
-
-#### 4. Create the SQLite transaction adapter
-
-```ts file=./samples/sqlite-transaction-adapter.ts
-
-```
-
-#### 5. Create the dependency injection container
+### 1. Create the dependency injection container
 
 ```ts file=./samples/container.ts
 
 ```
 
-#### 6. Register and initialize the transaction context resolver
+### 2. Register the provider
+
+[`transactionContextResolverProvider`](/api/transaction-context/core/functions/transactioncontextresolverprovider/) registers a [`TransactionContextResolver`](/api/transaction-context/core/classes/transactioncontextresolver/) in the container and returns a `transactionContextResolver` token. The provider registers the resolver and initializes it after container initialization.
+
+```ts file=./samples/register-transaction-context-resolver-provider.ts
+
+```
+
+### 3. Create the proxy
 
 ```ts file=./samples/transaction-context-resolver-di.ts
 
 ```
 
 ## Usage
+
+The examples below are minimal. For full behavior and validation rules, see the [TransactionContext usage guide](/docs/components/foundation/transaction_context/transaction_context_usage/).
 
 ### 1. Using the default adapter
 
@@ -83,4 +58,4 @@ Set up the MongoDB and SQLite databases and transaction adapters. Create the con
 
 ## Further information
 
-For further information refer to [`eridu-tech/transaction-context`](/api/transaction-context/) API docs.
+For further information refer to [`transaction-context`](/api/transaction-context/) API docs.

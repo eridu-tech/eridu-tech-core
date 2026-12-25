@@ -1,12 +1,13 @@
-import { Redis } from "ioredis";
-import { MemoryFileStorageAdapter } from "eridu-tech/file-storage/memory-file-storage-adapter";
-import { SignedFileStorageAdapter } from "eridu-tech/file-storage/signed-file-storage-adapter";
-import type { IFile } from "eridu-tech/file-storage/contracts";
-import { FileStorage } from "eridu-tech/file-storage";
-import { RedisEventBusAdapter } from "eridu-tech/event-bus/redis-event-bus-adapter";
 import { EventBus } from "eridu-tech/event-bus";
 import { eventToken } from "eridu-tech/event-bus/contracts";
+import { RedisEventBusAdapter } from "eridu-tech/event-bus/redis-event-bus-adapter";
+import { FileStorage } from "eridu-tech/file-storage";
+import { MemoryFileStorageAdapter } from "eridu-tech/file-storage/memory-file-storage-adapter";
+import { SignedFileStorageAdapter } from "eridu-tech/file-storage/signed-file-storage-adapter";
 import { SuperJsonSerde } from "eridu-tech/serde/super-json-serde";
+import { Redis } from "ioredis";
+
+import type { IFile } from "eridu-tech/file-storage/contracts";
 
 const serde = new SuperJsonSerde();
 const redis = new Redis("YOUR_REDIS_CONNECTION", {

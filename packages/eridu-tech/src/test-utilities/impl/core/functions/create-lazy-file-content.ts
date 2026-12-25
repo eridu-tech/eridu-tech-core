@@ -1,5 +1,6 @@
 import { createStream } from "@/test-utilities/impl/core/functions/create-stream.js";
 import { encode } from "@/test-utilities/impl/core/functions/encode.js";
+
 import type { LazyFileContent } from "@/lazy-file/impl/core/types.js";
 
 /**

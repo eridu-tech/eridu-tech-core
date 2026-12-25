@@ -1,6 +1,7 @@
 import { isInvocable, resolveInvocable } from "@/utilities/impl/core/functions/invocable.js";
-import type { Invocable } from "@/utilities/impl/core/functions/invocable.js";
+
 import type { Promisable } from "@/utilities/contracts/promisable.type.js";
+import type { Invocable } from "@/utilities/impl/core/functions/invocable.js";
 
 /**
  * A function that computes a value on demand with no arguments.

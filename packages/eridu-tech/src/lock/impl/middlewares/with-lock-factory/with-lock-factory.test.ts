@@ -1,10 +1,12 @@
 import { beforeEach, describe, expect, test, vi } from "vite-plus/test";
+
 import { NoOpLockAdapter } from "@/lock/impl/adapters/no-op-lock-adapter/_module-exports.js";
 import { LockFactory, LockFactoryResolver } from "@/lock/impl/core/_module-exports.js";
 import { Lock } from "@/lock/impl/core/lock-factory/lock.js";
 import { withLockFactory } from "@/lock/impl/middlewares/with-lock-factory/with-lock-factory.js";
 import { use } from "@/middleware/impl/core/_module-exports.js";
 import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
+
 import type { LockFactoryCreateSettings } from "@/lock/contracts/_module-exports.js";
 
 describe("function: withLockFactory", { tags: ["Memory", "Middlewares", "Impl", "Lock"] }, () => {

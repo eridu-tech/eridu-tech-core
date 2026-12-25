@@ -3,6 +3,7 @@
  * Renders a clean, centered card with @vercel/og — no brand assets required.
  */
 import { ImageResponse } from "@vercel/og";
+
 import {
     h,
     OG_WIDTH,
@@ -15,6 +16,7 @@ import {
     decodeHtmlEntities,
     backgroundLayers,
 } from "../../utilities/og-image.ts";
+
 import type { OgGeneratorParams } from "./types.ts";
 
 const rootStyle = {

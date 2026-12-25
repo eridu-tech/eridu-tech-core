@@ -11,13 +11,16 @@ const database = new Redis("YOUR_REDIS_CONNECTION_STRING", {
 });
 await database.connect();
 
+const redisCacheAdapter = new RedisCacheAdapter({
+    database,
+    serde,
+});
+redisCacheAdapter.init();
+
 export const cacheResolver = new CacheResolver({
     adapters: {
         memory: new MemoryCacheAdapter(),
-        redis: new RedisCacheAdapter({
-            database,
-            serde,
-        }),
+        redis: redisCacheAdapter,
     },
     defaultAdapter: "memory",
 });

@@ -1,11 +1,12 @@
 import { LOG_LEVEL } from "@/log/contracts/_module-exports.js";
-import type { LogLayer, LogLevelType } from "loglayer";
+
 import type {
     AllLogLevels,
     ILogAdapter,
     LogData,
     LogSpans,
 } from "@/log/contracts/_module-exports.js";
+import type { LogLayer, LogLevelType } from "loglayer";
 
 /**
  * Primitive values accepted by LogLayer's logging methods.

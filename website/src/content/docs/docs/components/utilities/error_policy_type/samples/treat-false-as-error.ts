@@ -1,5 +1,5 @@
-import { retry } from "eridu-tech/resilience";
 import { use } from "eridu-tech/middleware";
+import { retry } from "eridu-tech/resilience";
 
 const func = use(async (): Promise<boolean> => {
     // Will be

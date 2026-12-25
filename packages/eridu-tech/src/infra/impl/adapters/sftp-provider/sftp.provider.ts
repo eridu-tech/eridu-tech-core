@@ -1,9 +1,10 @@
 import { QueuePool } from "@/generic-pool/impl/core/_module-exports.js";
 import { sftpPool } from "@/infra/impl/adapters/sftp-pool/sftp-pool.js";
-import type SftpClient from "ssh2-sftp-client";
+
 import type { ProviderFactory } from "@/di/contracts/_module-exports.js";
 import type { IGenericPool } from "@/generic-pool/contracts/_module-exports.js";
 import type { SftpPoolSettings } from "@/infra/impl/adapters/sftp-pool/sftp-pool.js";
+import type SftpClient from "ssh2-sftp-client";
 
 /**
  * The tokens exposed by {@link sftpProvider}.

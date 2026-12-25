@@ -1,5 +1,5 @@
 import { resolveTransactionAware } from "@/transaction-context/impl/core/_module-exports.js";
-import type { Kysely } from "kysely";
+
 import type { ICacheAdapter } from "@/cache/contracts/_module-exports.js";
 import type { ISerde } from "@/serde/contracts/_module-exports.js";
 import type {
@@ -11,6 +11,7 @@ import type {
     IAsyncInitizable,
     IAsyncPrunable,
 } from "@/utilities/contracts/_module-exports.js";
+import type { Kysely } from "kysely";
 
 /**
  * Row shape of the Kysely cache table.

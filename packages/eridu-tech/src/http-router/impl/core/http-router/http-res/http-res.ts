@@ -5,7 +5,7 @@ import { putCookie } from "@/http-router/impl/core/http-router/http-res/put-cook
 import { removeCookie } from "@/http-router/impl/core/http-router/http-res/remove-cookie.js";
 import { withoutCookies } from "@/http-router/impl/core/http-router/http-res/without-cookies.js";
 import { validateSync } from "@/utilities/impl/core/_module-exports.js";
-import type { StandardSchemaV1 } from "@standard-schema/spec";
+
 import type { IFileSize } from "@/file-size/contracts/_module-exports.js";
 import type {
     HttpResContentType,
@@ -20,6 +20,7 @@ import type {
     CookieSetSettings,
     CookieScope,
 } from "@/http-router/contracts/_module-exports.js";
+import type { StandardSchemaV1 } from "@standard-schema/spec";
 
 /**
  * Settings used to create an {@link HttpRes} instance directly.

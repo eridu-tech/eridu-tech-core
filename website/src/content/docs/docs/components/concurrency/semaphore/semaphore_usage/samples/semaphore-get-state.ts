@@ -1,5 +1,6 @@
-import { semaphoreFactory } from "./semaphore-factory-initial-config.js";
 import { SEMAPHORE_STATE } from "eridu-tech/semaphore/contracts";
+
+import { semaphoreFactory } from "./semaphore-factory-initial-config.js";
 
 const semaphore = semaphoreFactory.create("shared-resource", {
     limit: 2,

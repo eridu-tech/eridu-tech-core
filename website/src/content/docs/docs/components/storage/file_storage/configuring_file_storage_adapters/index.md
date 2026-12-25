@@ -65,6 +65,10 @@ You can also provide an `Map` that will be used for storing the files in memory:
 
 To use the `FsFileStorageAdapter` you only need to create an instance of it, every setting is optional:
 
+> [!NOTE]
+>
+> See the [`FsFileStorageAdapterSettings`](/api/file-storage/fs-file-storage-adapter/type-aliases/fsfilestorageadaptersettings/) API docs for the settings type signature, fields, and defaults.
+
 ```ts file=./samples/fs-file-storage-adapter.ts
 
 ```
@@ -108,6 +112,10 @@ Other settings:
 
 > [!NOTE]
 >
+> See the [`S3FileStorageAdapterSettings`](/api/file-storage/s3-file-storage-adapter/type-aliases/s3filestorageadaptersettings/) API docs for the complete settings type signature, fields, and defaults.
+
+> [!NOTE]
+>
 > Note this adapter with object storage services that are compatible with aws s3 like:
 >
 > - Cloudflare r2
@@ -133,6 +141,10 @@ Other settings:
 
 ```
 
+> [!NOTE]
+>
+> See the [`SftpFileStorageAdapterSettings`](/api/file-storage/sftp-file-storage-adapter/type-aliases/sftpfilestorageadaptersettings/) API docs for the complete settings type signature, fields, and defaults.
+
 You can build the pool yourself, for example to change the pool size or to share it between adapters:
 
 ```ts file=./samples/sftp-file-storage-adapter-custom-pool.ts
@@ -141,7 +153,7 @@ You can build the pool yourself, for example to change the pool size or to share
 
 > [!NOTE]
 >
-> `SftpFactory` connects a new `SftpClient` in `create`, checks idle connections with `cwd()` in `validate`, and ends them in `destroy`. Any `IGenericPoolBase<SftpClient>` can be passed as the `pool` setting.
+> `SftpFactory` connects a new `SftpClient` in `create`, checks idle connections with `cwd()` in `validate`, and ends them in `destroy`. Any generic pool of SFTP clients can be passed as the `pool` setting.
 
 > [!WARNING]
 >
@@ -165,6 +177,10 @@ Other settings:
 
 ```
 
+> [!NOTE]
+>
+> See the [`FtpFileStorageAdapterSettings`](/api/file-storage/ftp-file-storage-adapter/type-aliases/ftpfilestorageadaptersettings/) API docs for the complete settings type signature, fields, and defaults.
+
 You can build the pool yourself, for example to change the pool size or to share it between adapters:
 
 ```ts file=./samples/ftp-file-storage-adapter-custom-pool.ts
@@ -173,7 +189,7 @@ You can build the pool yourself, for example to change the pool size or to share
 
 > [!NOTE]
 >
-> Set `secure` to `true` for explicit FTPS over TLS, or to `"implicit"` for legacy implicit FTPS. `FtpFactory` opens and logs in a `Client` in `create`, checks idle connections with `pwd()` in `validate`, and closes them in `destroy`, which resolves only after the control socket has emitted `close`, so a connection is fully shut down before the pool reuses its slot. Any `IGenericPoolBase<Client>` can be passed as the `pool` setting.
+> Set `secure` to `true` for explicit FTPS over TLS, or to `"implicit"` for legacy implicit FTPS. `FtpFactory` opens and logs in a `Client` in `create`, checks idle connections with `pwd()` in `validate`, and closes them in `destroy`. `FtpFactory.destroy` returns a promise that resolves only after the control socket has emitted `close`, so a connection is fully shut down before the pool frees its slot and hands out another one. Any generic pool of FTP clients can be passed as the `pool` setting.
 
 > [!WARNING]
 >
@@ -182,7 +198,7 @@ You can build the pool yourself, for example to change the pool size or to share
 
 ### Reading files
 
-`getStream` resolves as soon as the existence check completes and does not wait for the download to finish. Stopping early, for example with `break`, is a normal end of the read and leaves no unhandled rejection behind, a failed download throws from `for await` instead of handing back a truncated file, and the pooled client is returned exactly once after the stream ends.
+`getStream` resolves as soon as the existence check completes and does not wait for the download to finish. Stopping a download early, for example with `break`, is treated as a normal end of the read and leaves no unhandled rejection behind, so it cannot crash the server. When a download fails for any other reason, the consumer's `for await` throws instead of handing back a truncated file. The pooled client is returned exactly once when the stream ends, and the return completes before the read is reported as finished.
 
 ## WebdavFileStorageAdapter
 
@@ -203,6 +219,10 @@ Other settings:
 
 > [!NOTE]
 >
+> See the [`WebdavFileStorageAdapterSettings`](/api/file-storage/webdav-file-storage-adapter/type-aliases/webdavfilestorageadaptersettings/) API docs for the complete settings type signature, fields, and defaults.
+
+> [!NOTE]
+>
 > The adapter keeps the WebDAV client it is given, so a single client serves every operation. Configure authentication, headers and `remoteBasePath` on the client itself.
 
 > [!WARNING]
@@ -218,10 +238,11 @@ The `adapter` handles all file CRUD operations (create, read, update, delete, co
 
 This is useful for storage backends where file operations and signed URL generation are handled separately, for example a database-backed storage adapter combined with an S3 URL adapter. Since `S3FileStorageAdapter` already implements signed URL generation, you typically use `SignedFileStorageAdapter` when you need to pair a regular adapter (that does not generate URLs) with your own URL generation logic.
 
-To use the `SignedFileStorageAdapter` you need to provide:
+The `SignedFileStorageAdapter` combines an underlying file storage adapter that handles file operations with a partial URL adapter for generating public and signed URLs. The underlying adapter is not required to implement signed URL generation, and only the URL methods your storage backend supports need to be provided.
 
-- `adapter`: The underlying file storage adapter that handles file operations. It is not required to implement signed URL generation.
-- `urlAdapter`: A partial URL adapter for generating public and signed URLs. Only the URL methods your storage backend supports need to be provided.
+> [!NOTE]
+>
+> See the [`SignedFileStorageAdapterSettings`](/api/file-storage/signed-file-storage-adapter/type-aliases/signedfilestorageadaptersettings/) API docs for the settings type signature and fields.
 
 Basic usage:
 
@@ -257,4 +278,4 @@ The `NoOpFileStorageAdapter` is a no-operation implementation, it performs no ac
 
 ## Further information
 
-For further information refer to [`eridu-tech/file-storage`](/api/file-storage/) API docs.
+For further information refer to [`file-storage`](/api/file-storage/) API docs.

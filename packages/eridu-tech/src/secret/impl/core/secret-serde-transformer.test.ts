@@ -1,4 +1,5 @@
 import { describe, expect, test } from "vite-plus/test";
+
 import { SecretSerdeTransformer, secret } from "@/secret/impl/core/_module-exports.js";
 
 describe("class: SecretSerdeTransformer", { tags: ["Memory", "Impl", "Secret"] }, () => {

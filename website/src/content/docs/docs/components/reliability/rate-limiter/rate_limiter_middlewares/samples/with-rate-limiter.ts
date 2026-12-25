@@ -1,5 +1,6 @@
-import { withRateLimiterFactory } from "eridu-tech/rate-limiter/middlewares";
 import { use } from "eridu-tech/middleware";
+import { withRateLimiterFactory } from "eridu-tech/rate-limiter/middlewares";
+
 import { rateLimiterFactoryResolver } from "./rate-limiter.js";
 
 const withRateLimiter = withRateLimiterFactory(rateLimiterFactoryResolver);

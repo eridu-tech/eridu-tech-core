@@ -1,4 +1,5 @@
 import { PostgresAdapter } from "kysely";
+
 import {
     BACKOFFS,
     serializeBackoffSettingsEnum,
@@ -11,7 +12,7 @@ import {
 import { KyselyFixedWindowLimiter } from "@/rate-limiter/impl/adapters/kysely-rate-limiter-adapter/kysely-fixed-window-limiter.js";
 import { KyselySlidingWindowLimiter } from "@/rate-limiter/impl/adapters/kysely-rate-limiter-adapter/kysely-sliding-window-limiter.js";
 import { resolveTransactionAware } from "@/transaction-context/impl/core/_module-exports.js";
-import type { Kysely } from "kysely";
+
 import type {
     BackoffSettingsEnum,
     SerializedBackoffSettingsEnum,
@@ -31,6 +32,7 @@ import type {
     IAsyncInitizable,
     IAsyncPrunable,
 } from "@/utilities/contracts/_module-exports.js";
+import type { Kysely } from "kysely";
 
 /**
  * Configuration for `KyselyRateLimiterAdapter`.

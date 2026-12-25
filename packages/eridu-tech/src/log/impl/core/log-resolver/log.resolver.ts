@@ -1,10 +1,11 @@
-import { Log } from "@/log/impl/core/log/_module.js";
 import { ComposedLog } from "@/log/impl/core/log-resolver/composed-log.js";
+import { Log } from "@/log/impl/core/log/_module.js";
 import {
     DefaultAdapterNotDefinedError,
     resolveOneOrMore,
     UnregisteredAdapterError,
 } from "@/utilities/impl/core/_module-exports.js";
+
 import type {
     FailureLogExtraInfo,
     ILog,

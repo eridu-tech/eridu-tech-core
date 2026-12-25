@@ -53,25 +53,25 @@ You can apply multiple middlewares, which are executed in order of their priorit
 
 A function that receives middleware arguments and returns a result:
 
-```ts file=./samples/fn-type.ts
-
-```
+> [!NOTE]
+>
+> See the [`MiddlewareFn`](/api/middleware/contracts/type-aliases/middlewarefn/) API docs for the function type signature.
 
 ### IMiddlewareObject
 
 A middleware object with an optional priority property:
 
-```ts file=./samples/object-type.ts
-
-```
+> [!NOTE]
+>
+> See the [`IMiddlewareObject`](/api/middleware/contracts/type-aliases/imiddlewareobject/) API docs for the contract type signature.
 
 ### MiddlewareArgs
 
 The argument passed to each middleware:
 
-```ts file=./samples/args-type.ts
-
-```
+> [!NOTE]
+>
+> See the [`MiddlewareArgs`](/api/middleware/contracts/type-aliases/middlewareargs/) API docs for the argument type signature.
 
 ### defineMiddleware
 
@@ -224,18 +224,19 @@ Pass only the plugins to get back a function that takes the instance, so one plu
 
 ### Plugin arguments
 
-Every plugin receives a single object (typed as `PluginArgs`):
+Every plugin receives a single `PluginArgs` object containing the [`enhance`](#enhance) utility, the `instance` copy being configured, and the `className` of the configured class. Pass the `instance` copy to `enhance`: `enhance(instance, field, middlewares)` wraps one method, while `enhance(instance, middlewares)` wraps every method.
 
-- `enhance` — the [`enhance`](#enhance) utility. Pass the `instance` copy as its first argument: `enhance(instance, field, middlewares)` to wrap one method, or `enhance(instance, middlewares)` to wrap every method.
-- `instance` — the copy being configured; pass it to `enhance` and use it to read or set other members.
-- `className` — the name of the configured class.
+> [!NOTE]
+>
+> See the [`PluginArgs`](/api/middleware/contracts/type-aliases/pluginargs/) API docs for the argument type signature and field descriptions.
 
 ### How it Works
 
 - `withPlugin` **always** creates a copy of the target (whether a class instance or object literal), preserving the original unchanged.
-- Each plugin is invoked in order and receives a single argument object with `enhance`, `instance` (the copy being configured) and `className`.
+- Plugins run last-to-first, so the first listed plugin wraps the outermost layer. Each plugin receives a single argument object with `enhance`, `instance` (the copy being configured) and `className`.
 - Plugins pass the copy to `enhance`: `enhance(instance, field, middlewares)` wraps one method, and `enhance(instance, middlewares)` wraps every method.
 - The copy keeps the private (`#`) state of methods and accessors declared on the instance's own class, because they are rebound to the original instance. Members inherited from a parent class stay on the prototype chain, so an inherited method that relies on its declaring class's private (`#`) state cannot run against the copy — call `enhance` on the original instance in that case.
+- The copy does not expose non-writable `Function.prototype` members such as `Symbol.hasInstance` as own properties, so wrapping inherited static methods completes normally.
 - The enhanced copy is returned, leaving the original untouched.
 - Because every method is discovered through the prototype chain, methods and static methods inherited from parent classes are wrapped too.
 
@@ -283,4 +284,4 @@ The synchronous counterpart is `withOnErrorSync`, which takes a hook that must b
 
 ## Further information
 
-For further information refer to [`eridu-tech/middleware`](/api/middleware/) API docs.
+For further information refer to [`middleware`](/api/middleware/) API docs.

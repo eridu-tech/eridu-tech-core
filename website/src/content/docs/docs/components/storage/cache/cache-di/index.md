@@ -16,44 +16,33 @@ seo:
         - "Dependency injection"
 ---
 
-The `ProxyCacheResolver` class creates an [`ICacheResolver`](/docs/components/storage/cache/cache_resolver/) whose underlying resolver is resolved from a [DI container](/docs/components/foundation/di/) through its `get` callback.
-
-The returned proxy implements both `ICacheResolver` and `ICache`:
-
-- `use(adapterName)` selects an adapter on the resolved `CacheResolver`.
-- The `ICache` methods such as `get`, `put` and `getOrPut` delegate to the resolver's default adapter.
-
-The proxy is wired to the container during `container.init()`. Create it **before** calling `init()`; calling `use()` or a cache method before the container is initialized throws an error.
+The [`ProxyCacheResolver`](/api/cache/core/classes/proxycacheresolver/) class creates an [`ICacheResolver`](/docs/components/storage/cache/cache_resolver/) whose underlying resolver is resolved from a [DI container](/docs/components/foundation/di/) through its `get` callback.
 
 ## Initial configuration
 
-Set up the memory and Redis cache adapters, create the container, then register the `CacheResolver` and wrap it with `ProxyCacheResolver`:
-
-#### 1. Set up the memory cache adapter
-
-```ts file=./samples/memory-cache-adapter.ts
-
-```
-
-#### 2. Set up the Redis cache adapter
-
-```ts file=./samples/redis-cache-adapter.ts
-
-```
-
-#### 3. Create the dependency injection container
+### 1. Create the dependency injection container
 
 ```ts file=./samples/container.ts
 
 ```
 
-#### 4. Register and initialize the cache resolver
+### 2. Register the provider
+
+[`cacheResolverProvider`](/api/cache/core/functions/cacheresolverprovider/) registers a [`CacheResolver`](/api/cache/core/classes/cacheresolver/) in the container and returns a `cacheResolver` token. The provider registers the resolver and initializes it after container initialization.
+
+```ts file=./samples/register-cache-resolver-provider.ts
+
+```
+
+### 3. Create the proxy
 
 ```ts file=./samples/cache-resolver-di-factory.ts
 
 ```
 
 ## Usage
+
+The examples below are minimal. For full behavior and validation rules, see the [Cache usage guide](/docs/components/storage/cache/cache_usage/).
 
 ### 1. Using the default adapter
 
@@ -67,7 +56,7 @@ Set up the memory and Redis cache adapters, create the container, then register 
 
 ```
 
-## Using it with the middlewares
+### 3. Using it with the middlewares
 
 Because the proxy implements `ICacheResolver`, it can be passed straight to the [cache middleware factories](/docs/components/storage/cache/cache_middlewares/):
 
@@ -77,4 +66,4 @@ Because the proxy implements `ICacheResolver`, it can be passed straight to the 
 
 ## Further information
 
-For further information refer to [`eridu-tech/cache`](/api/cache/) API docs.
+For further information refer to [`cache`](/api/cache/) API docs.

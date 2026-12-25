@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+
 import { RedisContainer } from "@testcontainers/redis";
 import Sqlite from "better-sqlite3";
 import { Cluster, Redis } from "ioredis";
@@ -13,6 +14,7 @@ import {
     beforeAll,
     afterAll,
 } from "vite-plus/test";
+
 import { RedisEventBusAdapter } from "@/event-bus/impl/adapters/redis-event-bus-adapter/redis-event-bus.adapter.js";
 import { withEventBusPrefix } from "@/event-bus/impl/plugins/_module-exports.js";
 import {
@@ -29,12 +31,13 @@ import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
 import { KyselyTransactionAdapter } from "@/transaction-context/impl/adapters/kysely-transaction-adapter/kysely-transaction.adapter.js";
 import { TransactionContext } from "@/transaction-context/impl/core/_module-exports.js";
 import { delay } from "@/utilities/impl/core/_module-exports.js";
-import type { StartedRedisContainer } from "@testcontainers/redis";
-import type { ITransactionData } from "@/transaction-context/impl/core/_module-exports.js";
+
 import type {
     BaseEvent,
     EventListenerFn,
 } from "@/event-bus/contracts/event-bus-adapter.contract.js";
+import type { ITransactionData } from "@/transaction-context/impl/core/_module-exports.js";
+import type { StartedRedisContainer } from "@testcontainers/redis";
 
 const timeout = TimeSpan.fromMinutes(2);
 const dispatchDelay = TimeSpan.fromMilliseconds(500);

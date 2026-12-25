@@ -1,4 +1,5 @@
 import { describe, expect, test } from "vite-plus/test";
+
 import { isArrayLike } from "@/utilities/impl/core/functions/is-array-like.js";
 
 describe("function: isArrayLike", { tags: ["Impl", "Utilities"] }, () => {

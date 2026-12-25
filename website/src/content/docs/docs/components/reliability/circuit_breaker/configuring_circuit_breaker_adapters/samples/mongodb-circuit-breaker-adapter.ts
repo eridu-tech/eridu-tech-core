@@ -1,4 +1,5 @@
 import { MongodbCircuitBreakerAdapter } from "eridu-tech/circuit-breaker/mongodb-circuit-breaker-adapter";
+
 import { transactionContext } from "./mongodb-circuit-breaker-adapter-setup.js";
 
 export const mongodbCircuitBreakerAdapter = new MongodbCircuitBreakerAdapter({

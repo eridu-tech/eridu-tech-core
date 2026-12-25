@@ -1,4 +1,5 @@
 import { MongodbSharedLockAdapter } from "eridu-tech/shared-lock/mongodb-shared-lock-adapter";
+
 import { database } from "./mongodb-shared-lock-adapter-setup.js";
 
 export const mongodbSharedLockAdapter = new MongodbSharedLockAdapter({

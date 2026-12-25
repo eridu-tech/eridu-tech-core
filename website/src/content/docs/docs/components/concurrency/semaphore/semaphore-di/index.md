@@ -16,44 +16,33 @@ seo:
         - "Dependency injection"
 ---
 
-The `ProxySemaphoreFactoryResolver` class creates an [`ISemaphoreFactoryResolver`](/docs/components/concurrency/semaphore/semaphore_factory_resolver/) whose underlying resolver is resolved from a [DI container](/docs/components/foundation/di/) through its `get` callback.
-
-The returned proxy implements both `ISemaphoreFactoryResolver` and `ISemaphoreFactory`:
-
-- `use(adapterName)` selects an adapter on the resolved `SemaphoreFactoryResolver`.
-- `create(key, settings)` creates a semaphore through the resolver's default adapter.
-
-The proxy is wired to the container during `container.init()`. Create it **before** calling `init()`; calling `use()` or `create()` before the container is initialized throws an error.
+The [`ProxySemaphoreFactoryResolver`](/api/semaphore/core/classes/proxysemaphorefactoryresolver/) class creates an [`ISemaphoreFactoryResolver`](/docs/components/concurrency/semaphore/semaphore_factory_resolver/) whose underlying resolver is resolved from a [DI container](/docs/components/foundation/di/) through its `get` callback.
 
 ## Initial configuration
 
-Set up the memory and Redis semaphore adapters, create the container, then register the `SemaphoreFactoryResolver` and wrap it with `ProxySemaphoreFactoryResolver`:
-
-#### 1. Set up the memory semaphore adapter
-
-```ts file=./samples/memory-semaphore-adapter.ts
-
-```
-
-#### 2. Set up the Redis semaphore adapter
-
-```ts file=./samples/redis-semaphore-adapter.ts
-
-```
-
-#### 3. Create the dependency injection container
+### 1. Create the dependency injection container
 
 ```ts file=./samples/container.ts
 
 ```
 
-#### 4. Register and initialize the semaphore factory resolver
+### 2. Register the provider
+
+[`semaphoreFactoryResolverProvider`](/api/semaphore/core/functions/semaphorefactoryresolverprovider/) registers a [`SemaphoreFactoryResolver`](/api/semaphore/core/classes/semaphorefactoryresolver/) in the container and returns a `semaphoreFactoryResolver` token. The provider registers the resolver and initializes it after container initialization.
+
+```ts file=./samples/register-semaphore-factory-resolver-provider.ts
+
+```
+
+### 3. Create the proxy
 
 ```ts file=./samples/semaphore-factory-resolver-di-factory.ts
 
 ```
 
 ## Usage
+
+The examples below are minimal. For full behavior and validation rules, see the [Semaphore usage guide](/docs/components/concurrency/semaphore/semaphore_usage/).
 
 ### 1. Using the default adapter
 
@@ -67,7 +56,7 @@ Set up the memory and Redis semaphore adapters, create the container, then regis
 
 ```
 
-## Using it with the middlewares
+### 3. Using it with the middlewares
 
 Because the proxy implements `ISemaphoreFactoryResolver`, it can be passed straight to the [semaphore middleware factories](/docs/components/concurrency/semaphore/semaphore_middlewares/):
 
@@ -77,4 +66,4 @@ Because the proxy implements `ISemaphoreFactoryResolver`, it can be passed strai
 
 ## Further information
 
-For further information refer to [`eridu-tech/semaphore`](/api/semaphore/) API docs.
+For further information refer to [`semaphore`](/api/semaphore/) API docs.

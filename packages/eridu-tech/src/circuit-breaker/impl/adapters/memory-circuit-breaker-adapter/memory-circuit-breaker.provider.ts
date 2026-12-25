@@ -1,4 +1,5 @@
 import { MemoryCircuitBreakerAdapter } from "@/circuit-breaker/impl/adapters/memory-circuit-breaker-adapter/memory-circuit-breaker.adapter.js";
+
 import type { MemoryCircuitBreakerAdapterSettings } from "@/circuit-breaker/impl/adapters/memory-circuit-breaker-adapter/memory-circuit-breaker.adapter.js";
 import type { EnhancerSetting, ProviderFactory } from "@/di/contracts/_module-exports.js";
 

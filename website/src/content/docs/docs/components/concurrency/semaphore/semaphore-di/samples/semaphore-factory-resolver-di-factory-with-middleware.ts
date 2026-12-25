@@ -1,5 +1,6 @@
 import { use } from "eridu-tech/middleware";
 import { withSemaphoreFactory } from "eridu-tech/semaphore/middlewares";
+
 import { semaphoreFactory } from "./semaphore-factory-resolver-di-factory.js";
 
 const withSemaphore = withSemaphoreFactory(semaphoreFactory);

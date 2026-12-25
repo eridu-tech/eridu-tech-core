@@ -1,4 +1,5 @@
 import { use } from "eridu-tech/middleware";
+
 import type { MiddlewareFn } from "eridu-tech/middleware/contracts";
 
 const withTiming: MiddlewareFn<[name: string], string> = ({ args, next }) => {

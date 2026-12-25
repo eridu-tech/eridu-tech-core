@@ -1,5 +1,6 @@
 import { EventEmitter } from "eventemitter3";
 import { ObjectId } from "mongodb";
+
 import { NoOpExecutionContextAdapter } from "@/execution-context/impl/adapters/no-op-execution-context-adapter/_module-exports.js";
 import {
     ExecutionContext,
@@ -16,15 +17,7 @@ import {
     TransactionContext,
 } from "@/transaction-context/impl/core/_module-exports.js";
 import { UnexpectedError } from "@/utilities/impl/core/_module-exports.js";
-import type {
-    ChangeStream,
-    ChangeStreamDocument,
-    ChangeStreamOptions,
-    ClientSession,
-    Collection,
-    CollectionOptions,
-    Db,
-} from "mongodb";
+
 import type {
     BaseEvent,
     EventListenerFn,
@@ -43,6 +36,15 @@ import type {
     IAsyncDeinitizable,
     IAsyncInitizable,
 } from "@/utilities/contracts/_module-exports.js";
+import type {
+    ChangeStream,
+    ChangeStreamDocument,
+    ChangeStreamOptions,
+    ClientSession,
+    Collection,
+    CollectionOptions,
+    Db,
+} from "mongodb";
 
 /**
  * Configuration for `MongodbEventBusAdapter`.

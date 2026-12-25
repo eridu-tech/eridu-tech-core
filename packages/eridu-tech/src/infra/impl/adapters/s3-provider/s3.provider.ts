@@ -1,6 +1,7 @@
 import { S3Client } from "@aws-sdk/client-s3";
-import type { S3ClientConfig } from "@aws-sdk/client-s3";
+
 import type { ProviderFactory } from "@/di/contracts/_module-exports.js";
+import type { S3ClientConfig } from "@aws-sdk/client-s3";
 
 /**
  * Settings for {@link s3Provider}.

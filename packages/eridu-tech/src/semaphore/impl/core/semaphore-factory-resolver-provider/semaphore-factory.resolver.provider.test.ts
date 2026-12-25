@@ -1,9 +1,10 @@
 import { beforeEach, describe, expect, test } from "vite-plus/test";
+
 import { EagerContainerAdapter } from "@/di/impl/adapters/eager-container-adapter/_module-exports.js";
 import { Container } from "@/di/impl/core/_module-exports.js";
 import { NoOpSemaphoreAdapter } from "@/semaphore/impl/adapters/no-op-semaphore-adapter/_module-exports.js";
-import { SemaphoreFactoryResolver } from "@/semaphore/impl/core/semaphore-factory-resolver/_module.js";
 import { semaphoreFactoryResolverProvider } from "@/semaphore/impl/core/semaphore-factory-resolver-provider/semaphore-factory.resolver.provider.js";
+import { SemaphoreFactoryResolver } from "@/semaphore/impl/core/semaphore-factory-resolver/_module.js";
 
 describe(
     "function: semaphoreFactoryResolverProvider",

@@ -1,6 +1,7 @@
 import { SecretSerdeTransformer, secret } from "eridu-tech/secret";
-import type { ISecret } from "eridu-tech/secret/contracts";
 import { SuperJsonSerde } from "eridu-tech/serde/super-json-serde";
+
+import type { ISecret } from "eridu-tech/secret/contracts";
 
 const serde = new SuperJsonSerde();
 serde.registerCustom(new SecretSerdeTransformer<string>());

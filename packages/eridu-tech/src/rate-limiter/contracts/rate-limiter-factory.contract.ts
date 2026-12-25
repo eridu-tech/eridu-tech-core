@@ -1,5 +1,6 @@
 // oxlint-disable-next-line @typescript-eslint/no-unused-vars
 import { BlockedRateLimiterError } from "@/rate-limiter/contracts/rate-limiter.errors.js";
+
 import type { IRateLimiter } from "@/rate-limiter/contracts/rate-limiter.contract.js";
 import type { ErrorPolicySettings } from "@/utilities/impl/core/_module-exports.js";
 

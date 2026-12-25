@@ -1,5 +1,6 @@
-import { circuitBreaker } from "./circuit-breaker-create.js";
 import { CIRCUIT_BREAKER_STATE } from "eridu-tech/circuit-breaker/contracts";
+
+import { circuitBreaker } from "./circuit-breaker-create.js";
 
 const state = await circuitBreaker.getState();
 

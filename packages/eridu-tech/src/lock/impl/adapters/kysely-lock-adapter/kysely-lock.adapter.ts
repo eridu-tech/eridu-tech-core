@@ -1,5 +1,5 @@
 import { resolveTransactionAware } from "@/transaction-context/impl/core/_module-exports.js";
-import type { Kysely } from "kysely";
+
 import type { ILockAdapter, ILockAdapterState } from "@/lock/contracts/_module-exports.js";
 import type {
     ITransactionConnection,
@@ -10,6 +10,7 @@ import type {
     IAsyncInitizable,
     IAsyncPrunable,
 } from "@/utilities/contracts/_module-exports.js";
+import type { Kysely } from "kysely";
 
 /**
  * Row shape of the Kysely table that stores lock entries.
