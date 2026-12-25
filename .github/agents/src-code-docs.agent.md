@@ -9,7 +9,8 @@ description: Write and synchronize source-code documentation comments in package
 
 - Only update source-code documentation comments inside `packages/eridu-tech/src`.
 - Treat the source code as the source of truth: comments must describe the current behavior, signatures, defaults, and errors.
-- Document public contracts and implementations; use `@internal` for exports that should be excluded from generated documentation.
+- Document public contracts and implementations. Use `@internal` for exports that should be excluded from generated documentation. Also use `@internal` for any types, interfaces, classes, functions, values, variables, or constants that are not exported from a module or not ultimately exported through an `_module-exports.ts` file.
+- Do not document `@internal` declarations or their members because they are not user-facing.
 
 ## Conventions
 
@@ -35,5 +36,5 @@ description: Write and synchronize source-code documentation comments in package
 
 ## Validation
 
-- Run `vp check` after changes.
+- Run `vp check --fix` after changes.
 - Run `vp -C packages/eridu-tech run docs` to verify TypeDoc processes the updated comments without errors.
