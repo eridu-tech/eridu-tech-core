@@ -28,8 +28,18 @@ import type {
 } from "@/rate-limiter/impl/adapters/kysely-rate-limiter-adapter/kysely-rate-limiter-tables.js";
 import type { ITransactionConnection } from "@/transaction-context/contracts/_module-exports.js";
 
+/**
+ * SQL expressions that produce the state row columns written by the limiter.
+ */
 type LimiterStateExpression = {
+    /**
+     * SQL expression producing the serialized `RateLimiterStateEnum` JSON.
+     */
     data: RawBuilder<string>;
+
+    /**
+     * SQL expression producing the Unix timestamp in ms when the stored state expires.
+     */
     expiration: RawBuilder<number>;
 };
 

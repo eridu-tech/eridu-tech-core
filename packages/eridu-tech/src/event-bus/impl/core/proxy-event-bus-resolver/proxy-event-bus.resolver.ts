@@ -19,6 +19,12 @@ import type { InvocableFn } from "@/utilities/impl/core/_module-exports.js";
  */
 export type ProxyEventBusResolverSettings<TAdapters extends string = string> =
     ProxyResolverSettings<IEventBusResolver<TAdapters>> & {
+        /**
+         * Registers a listener that runs after the container is initialized.
+         *
+         * {@link ProxyEventBusResolver.addListener} uses it to defer listener
+         * registration until the resolver is available.
+         */
         onAfterInit: InvocableFn<[listener: InvocableFn<[], Promisable<void>>], void>;
     };
 

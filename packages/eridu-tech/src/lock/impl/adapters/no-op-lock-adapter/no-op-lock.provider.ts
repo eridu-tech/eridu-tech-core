@@ -5,6 +5,9 @@ import type { ProviderFactory } from "@/di/contracts/_module-exports.js";
  * The tokens exposed by {@link noOpLockProvider}.
  */
 export type NoOpLockExports = {
+    /**
+     * The registered {@link NoOpLockAdapter} instance.
+     */
     noOpLock: NoOpLockAdapter;
 };
 

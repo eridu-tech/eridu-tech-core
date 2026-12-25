@@ -99,11 +99,21 @@ export interface IAsyncCollection<TInput = unknown> extends AsyncIterable<TInput
      * The final result of running the reducer across all items of the array is a single value.
      */
     reduce(reduceFn: AsyncReduce<TInput, IAsyncCollection<TInput>, TInput>): Promise<TInput>;
+    /**
+     * The `reduce` method reduces the collection using `reduceFn` with `initialValue` as the starting accumulator and resolves to the accumulated value.
+     * `initialValue` is passed to the first call of `reduceFn`. When the collection is empty and `initialValue` is defined, `initialValue` is returned without calling `reduceFn`.
+     */
     reduce(
         reduceFn: AsyncReduce<TInput, IAsyncCollection<TInput>, TInput>,
         // oxlint-disable-next-line @typescript-eslint/unified-signatures
         initialValue: TInput,
     ): Promise<TInput>;
+    /**
+     * The `reduce` method reduces the collection using `reduceFn` with `initialValue` as the starting accumulator and resolves to the final accumulated value.
+     * This overload allows the accumulator type to differ from the item type.
+     *
+     * @template TOutput - The accumulator and result type.
+     */
     reduce<TOutput>(
         reduceFn: AsyncReduce<TInput, IAsyncCollection<TInput>, TOutput>,
         initialValue: TOutput,

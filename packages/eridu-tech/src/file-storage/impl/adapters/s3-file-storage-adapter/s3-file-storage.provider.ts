@@ -19,6 +19,7 @@ export type S3FileStorageProviderSettings = EnhancerSetting<S3FileStorageAdapter
  * The tokens exposed by {@link s3FileStorageProvider}.
  */
 export type S3FileStorageExports = {
+    /** The {@link S3FileStorageAdapter} registered under the `s3FileStorage` token. */
     s3FileStorage: S3FileStorageAdapter;
 };
 

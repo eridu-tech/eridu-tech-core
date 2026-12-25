@@ -10,6 +10,7 @@ export type SuperJsonSerdeProviderSettings = EnhancerSetting<SuperJsonSerde>;
  * The tokens exposed by {@link superJsonSerdeProvider}.
  */
 export type SuperJsonSerdeExports = {
+    /** The {@link SuperJsonSerde} registered under the `superJsonSerde` token. */
     superJsonSerde: SuperJsonSerde;
 };
 

@@ -2,14 +2,36 @@ import { getConstructorName } from "@/utilities/impl/core/functions/get-construc
 import { isClass } from "@/utilities/impl/core/functions/is-class.js";
 import { isNullable } from "@/utilities/impl/core/functions/is-nullable.js";
 
+/**
+ * A function that accepts the specified arguments and returns a result.
+ *
+ * @template TArgs - The argument tuple accepted by the function.
+ * @template TReturn - The value returned by the function.
+ */
 export type InvocableFn<TArgs extends Array<unknown> = Array<unknown>, TReturn = unknown> = (
     ...args: TArgs
 ) => TReturn;
 
+/**
+ * An object that exposes an `invoke` method accepting the specified arguments.
+ *
+ * @template TArgs - The argument tuple accepted by the method.
+ * @template TReturn - The value returned by the method.
+ */
 export type IInvocableObject<TArgs extends Array<unknown> = Array<unknown>, TReturn = unknown> = {
+    /**
+     * Calls the underlying operation with the given arguments and returns its result.
+     */
     invoke(...args: TArgs): TReturn;
 };
 
+/**
+ * A function or an object with an `invoke` method.
+ * Helpers such as `callInvocable` and `resolveInvocable` accept both shapes.
+ *
+ * @template TArgs - The argument tuple accepted by the callable.
+ * @template TReturn - The value returned by the callable.
+ */
 export type Invocable<TArgs extends Array<unknown> = Array<unknown>, TReturn = unknown> =
     | InvocableFn<TArgs, TReturn>
     | IInvocableObject<TArgs, TReturn>;

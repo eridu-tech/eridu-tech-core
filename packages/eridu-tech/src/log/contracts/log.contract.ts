@@ -3,8 +3,7 @@ import type { UnableToLogError } from "@/log/contracts/log.errors.js";
 import type { Lazy } from "@/utilities/impl/core/_module-exports.js";
 
 /**
- *
- *
+ * Metadata attached to a log entry, keyed by metadata name.
  */
 export type LogMetadata = Partial<Record<string, unknown>>;
 

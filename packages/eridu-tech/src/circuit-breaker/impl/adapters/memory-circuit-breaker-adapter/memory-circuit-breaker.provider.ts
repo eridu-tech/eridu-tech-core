@@ -18,6 +18,9 @@ export type MemoryCircuitBreakerProviderSettings<TMetrics = unknown> = EnhancerS
  * @typeParam TMetrics - The type of the metrics tracked by the adapter.
  */
 export type MemoryCircuitBreakerExports<TMetrics = unknown> = {
+    /**
+     * The registered {@link MemoryCircuitBreakerAdapter} instance.
+     */
     memoryCircuitBreaker: MemoryCircuitBreakerAdapter<TMetrics>;
 };
 

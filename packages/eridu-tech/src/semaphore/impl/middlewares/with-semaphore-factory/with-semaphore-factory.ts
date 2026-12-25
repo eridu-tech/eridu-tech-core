@@ -22,6 +22,11 @@ export type CreateSemaphoreResolver<TAdapters extends string = string> = {
      * @returns The resolved factory, limited to `create`.
      */
     use(adapterName?: TAdapters): {
+        /**
+         * Creates a semaphore for the given key and settings using the selected adapter.
+         *
+         * @returns A semaphore narrowed to `runOrFail`.
+         */
         create(...args: Parameters<ISemaphoreFactory["create"]>): Pick<ISemaphore, "runOrFail">;
     };
 };

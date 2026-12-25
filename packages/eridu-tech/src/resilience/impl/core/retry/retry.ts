@@ -21,36 +21,54 @@ import type {
 } from "@/utilities/impl/core/_module-exports.js";
 
 /**
- *
- *
+ * Information passed to the {@link OnExecutionAttempt} callback before each attempt.
  */
 export type OnRetryAttemptData<TParameters extends Array<unknown> = Array<unknown>> = {
+    /**
+     * The index of the attempt about to run, starting at `1`.
+     */
     attempt: number;
+    /**
+     * The arguments passed to the wrapped function.
+     */
     args: TParameters;
 };
 
 /**
+ * Callback invoked before each execution attempt of the wrapped function.
  *
- *
+ * The callback runs without blocking the attempt. Errors thrown by the callback are logged with `console.error`.
  */
 export type OnExecutionAttempt<TParameters extends Array<unknown> = Array<unknown>> = Invocable<
     [data: OnRetryAttemptData<TParameters>]
 >;
 
 /**
- *
- *
+ * Information passed to the {@link OnRetryDelay} callback after a failed attempt.
  */
 export type OnRetryDelayData<TParameters extends Array<unknown> = Array<unknown>> = {
+    /**
+     * The thrown error or the return value treated as an error by the error policy.
+     */
     error: unknown;
+    /**
+     * The index of the attempt that just failed, starting at `1`.
+     */
     attempt: number;
+    /**
+     * The delay computed before the next attempt.
+     */
     waitTime: TimeSpan;
+    /**
+     * The arguments passed to the wrapped function.
+     */
     args: TParameters;
 };
 
 /**
+ * Callback invoked with {@link OnRetryDelayData} after a failed attempt.
  *
- *
+ * The callback runs without blocking the retry. Errors thrown by the callback are logged with `console.error`.
  */
 export type OnRetryDelay<TParameters extends Array<unknown> = Array<unknown>> = Invocable<
     [data: OnRetryDelayData<TParameters>]
@@ -87,6 +105,8 @@ export type RetrySettings<TParameters extends Array<unknown> = Array<unknown>> =
             maxAttempts?: number;
 
             /**
+             * Computes the delay before each retry. The policy is called with the failed attempt number starting at `1` and the error or return value treated as an error by the error policy. The policy is only called when another attempt will run.
+             *
              * @default
              * ```ts
              * import { exponentialBackoff } from "eridu-tech/backoff-policies";

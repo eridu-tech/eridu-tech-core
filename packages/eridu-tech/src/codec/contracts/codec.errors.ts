@@ -48,8 +48,7 @@ export const CODEC_ERRORS = {
 } as const;
 
 /**
- *
- *
+ * Union of every error type listed in {@link CODEC_ERRORS}.
  */
 export type AllCodecErrors = InferInstance<(typeof CODEC_ERRORS)[keyof typeof CODEC_ERRORS]>;
 

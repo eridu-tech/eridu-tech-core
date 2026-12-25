@@ -19,6 +19,9 @@ export type RedisSemaphoreProviderSettings = EnhancerSetting<RedisSemaphoreAdapt
  * The tokens exposed by {@link redisSemaphoreProvider}.
  */
 export type RedisSemaphoreExports = {
+    /**
+     * The registered {@link RedisSemaphoreAdapter}.
+     */
     redisSemaphore: RedisSemaphoreAdapter;
 };
 

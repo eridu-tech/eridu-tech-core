@@ -12,21 +12,30 @@ import type {
 } from "@/utilities/impl/core/_module-exports.js";
 
 /**
- *
- *
+ * Information passed to the {@link OnFallback} callback when the fallback value is returned.
  */
 export type OnFallbackData<
     TParameters extends Array<unknown> = Array<unknown>,
     TFallbackValue = unknown,
 > = {
+    /**
+     * The thrown error or the return value treated as an error by the error policy.
+     */
     error: unknown;
+    /**
+     * The resolved fallback value that will be returned to the caller.
+     */
     fallbackValue: TFallbackValue;
+    /**
+     * The arguments passed to the wrapped function.
+     */
     args: TParameters;
 };
 
 /**
+ * Callback invoked with {@link OnFallbackData} when the fallback value is returned.
  *
- *
+ * The callback runs without blocking the fallback result. Errors thrown by the callback are logged with `console.error`.
  */
 export type OnFallback<
     TParameters extends Array<unknown> = Array<unknown>,
@@ -57,6 +66,11 @@ export type FallbackSettings<
     TReturn = unknown,
 > = FallbackCallbacks<TParameters, TReturn> &
     ErrorPolicySettings & {
+        /**
+         * The value returned when the wrapped function throws or fails the error policy.
+         *
+         * A function is invoked each time a fallback occurs, so each fallback can produce a fresh value.
+         */
         fallbackValue: AsyncLazyable<TReturn>;
     };
 

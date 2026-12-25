@@ -25,6 +25,12 @@ export type CreateCircuitBreakerResolver<TAdapters extends string = string> = {
      * @returns The resolved factory, limited to `create`.
      */
     use(adapterName?: TAdapters): {
+        /**
+         * Creates a circuit breaker for the given key with optional settings.
+         *
+         * @param args - The key and optional factory settings forwarded to {@link ICircuitBreakerFactory.create}.
+         * @returns A circuit breaker narrowed to the `runOrFail` method.
+         */
         create(
             ...args: Parameters<ICircuitBreakerFactory["create"]>
         ): Pick<ICircuitBreaker, "runOrFail">;

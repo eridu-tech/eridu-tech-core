@@ -2,8 +2,16 @@
 import type { UninitializedEnvAccessorError } from "@/env-accessor/contracts/env-accessor.errors.js";
 import type { IAsyncInitizable, UndefinedToNull } from "@/utilities/contracts/_module-exports.js";
 
+/**
+ * Raw environment values before schema validation. Each key maps to a string,
+ * number, or boolean.
+ */
 export type RawEnvConfig = Partial<Record<string, string | number | boolean>>;
 
+/**
+ * Shape of a validated environment config. Each key maps to a string, number,
+ * or boolean.
+ */
 export type BaseEnvConfig = Partial<Record<string, string | number | boolean>>;
 
 /**

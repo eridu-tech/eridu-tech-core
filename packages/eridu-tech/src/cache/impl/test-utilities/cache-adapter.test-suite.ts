@@ -6,14 +6,28 @@ import type { ITimeSpan } from "@/time-span/contracts/_module-exports.js";
 import type { Promisable } from "@/utilities/contracts/_module-exports.js";
 
 /**
- *
- *
+ * Settings used by {@link cacheAdapterTestSuite} to register the shared `vitest` tests for a custom {@link ICacheAdapter} implementation.
  */
 export type CacheAdapterTestSuiteSettings = {
+    /**
+     * Assertion function used by the generated tests.
+     */
     expect: ExpectStatic;
+    /**
+     * Test registration function used to declare individual test cases.
+     */
     test: TestAPI;
+    /**
+     * Suite registration function used to group related test cases.
+     */
     describe: SuiteAPI;
+    /**
+     * Hook registration function used to prepare the adapter before every test.
+     */
     beforeEach: typeof beforeEach;
+    /**
+     * Creates a fresh adapter instance before every test.
+     */
     createAdapter: () => Promisable<ICacheAdapter>;
 
     /**
@@ -35,6 +49,8 @@ export type CacheAdapterTestSuiteSettings = {
     includeGetOrPut?: boolean;
 
     /**
+     * Extra time added to TTL related delays so timing differences do not cause flaky failures.
+     *
      * @default
      * ```ts
      * import { TimeSpan } from "eridu-tech/time-span";

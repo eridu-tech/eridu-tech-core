@@ -25,9 +25,25 @@ import type {
  * Settings used to create an {@link HttpRes} instance directly.
  */
 export type IHttpResSettings = {
+    /**
+     * Response headers. Defaults to an empty `Headers` instance.
+     */
     headers?: Headers;
+
+    /**
+     * HTTP status code. Defaults to `null`, which lets the Web API `Response`
+     * default to `200`.
+     */
     status?: number;
+
+    /**
+     * HTTP status text. Defaults to `null`, which leaves the status text empty.
+     */
     statusText?: string;
+
+    /**
+     * Response body source. Defaults to `null`, which builds a response without a body.
+     */
     body?: ReadableStream | null;
 };
 

@@ -18,8 +18,10 @@ import type {
 import type { IInitizable } from "@/utilities/contracts/_module-exports.js";
 
 /**
+ * Named registry of event bus adapters. Each key is an adapter alias and each
+ * value is the adapter instance.
  *
- *
+ * @typeParam TAdapters - The adapter aliases.
  */
 export type EventBusAdapters<TAdapters extends string = string> = Partial<
     Record<TAdapters, IEventBusAdapter>

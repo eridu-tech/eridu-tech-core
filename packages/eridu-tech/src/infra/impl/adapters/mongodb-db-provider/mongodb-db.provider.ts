@@ -23,6 +23,9 @@ export type MongodbDbProviderSettings = {
  * The tokens exposed by {@link mongodbDbProvider}.
  */
 export type MongodbDbExports = {
+    /**
+     * MongoDB database resolved from the injected client for the configured database name.
+     */
     mongodbDb: Db;
 };
 

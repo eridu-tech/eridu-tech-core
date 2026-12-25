@@ -20,13 +20,20 @@ import type { ITimeSpan } from "@/time-span/contracts/_module-exports.js";
 import type { ErrorPolicy, ErrorPolicySettings } from "@/utilities/impl/core/_module-exports.js";
 
 /**
- *
- *
+ * Configuration for the `retryInterval` resilience middleware.
+ * Retries the wrapped function at a fixed interval until the total time limit is reached.
+ * Supports lifecycle callbacks and error policy filtering.
  */
 export type RetryIntervalSettings<TParameters extends Array<unknown> = Array<unknown>> =
     RetryCallbacks<TParameters> &
         ErrorPolicySettings & {
+            /**
+             * The total amount of time during which attempts are retried.
+             */
             time: ITimeSpan;
+            /**
+             * The delay between failed attempts.
+             */
             interval: ITimeSpan;
 
             /**

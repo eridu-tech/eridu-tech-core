@@ -6,6 +6,11 @@ import type { ProviderFactory } from "@/di/contracts/_module-exports.js";
  * The tokens exposed by {@link postgresPoolProvider}.
  */
 export type PostgresPoolExports = {
+    /**
+     * PostgreSQL pool created with the provided settings.
+     *
+     * The pool is ended before container deinitialization.
+     */
     postgresPool: Pool;
 };
 

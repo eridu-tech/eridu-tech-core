@@ -1,20 +1,19 @@
 import type { InvocableFn } from "@/utilities/impl/core/_module-exports.js";
 
 /**
- *
- *
+ * The base shape of an event payload. An event is a plain record of properties.
  */
 export type BaseEvent = Record<string, unknown>;
 
 /**
+ * Function form of an event listener. It is invoked with the event payload.
  *
- *
+ * @typeParam TEvent - The type of the event payload.
  */
 export type EventListenerFn<TEvent> = InvocableFn<[event: TEvent]>;
 
 /**
- *
- *
+ * Adapter contract for dispatching events.
  */
 export type IEventBusDispatcherAdapter = {
     /**
@@ -24,8 +23,7 @@ export type IEventBusDispatcherAdapter = {
 };
 
 /**
- *
- *
+ * Adapter contract for adding and removing event listeners.
  */
 export type IEventBusListenableAdapter = {
     /**

@@ -167,7 +167,14 @@ export type CircuitBreakerPolicySettingsEnum =
  * Metrics tracked by the consecutive policy.
  */
 export type ConsecutiveBreakerMetrics = {
+    /**
+     * Number of consecutive failed calls recorded since the last reset or success.
+     */
     failureCount: number;
+
+    /**
+     * Number of consecutive successful calls recorded while the circuit is half open.
+     */
     successCount: number;
 };
 
@@ -175,6 +182,11 @@ export type ConsecutiveBreakerMetrics = {
  * Metrics tracked by the count policy.
  */
 export type CountBreakerMetrics = {
+    /**
+     * Outcomes of recent calls in the sliding window.
+     *
+     * `true` records a success and `false` records a failure.
+     */
     samples: Array<boolean>;
 };
 
@@ -182,8 +194,19 @@ export type CountBreakerMetrics = {
  * A single time bucket of the sampling policy.
  */
 export type Sample = {
+    /**
+     * Unix timestamp in milliseconds at which the time bucket started.
+     */
     startedAt: number;
+
+    /**
+     * Number of failed calls recorded in this time bucket.
+     */
     failures: number;
+
+    /**
+     * Number of successful calls recorded in this time bucket.
+     */
     successes: number;
 };
 
@@ -191,6 +214,9 @@ export type Sample = {
  * Metrics tracked by the sampling policy.
  */
 export type SamplingBreakerMetrics = {
+    /**
+     * Time buckets that currently overlap the sampling window.
+     */
     samples: Array<Sample>;
 };
 
@@ -272,7 +298,14 @@ export type AllCircuitBreakerState<TMetrics = unknown> =
  * Stored state of the consecutive policy.
  */
 export type ConsecutiveBreakerStateEnum = {
+    /**
+     * Discriminant identifying the stored state as belonging to the consecutive policy.
+     */
     type: (typeof BREAKER_POLICIES)["CONSECUTIVE"];
+
+    /**
+     * Current circuit state together with the consecutive policy metrics.
+     */
     state: AllCircuitBreakerState<ConsecutiveBreakerMetrics>;
 };
 
@@ -280,7 +313,14 @@ export type ConsecutiveBreakerStateEnum = {
  * Stored state of the count policy.
  */
 export type CountBreakerStateEnum = {
+    /**
+     * Discriminant identifying the stored state as belonging to the count policy.
+     */
     type: (typeof BREAKER_POLICIES)["COUNT"];
+
+    /**
+     * Current circuit state together with the count policy metrics.
+     */
     state: AllCircuitBreakerState<CountBreakerMetrics>;
 };
 
@@ -288,7 +328,14 @@ export type CountBreakerStateEnum = {
  * Stored state of the sampling policy.
  */
 export type SamplingBreakerStateEnum = {
+    /**
+     * Discriminant identifying the stored state as belonging to the sampling policy.
+     */
     type: (typeof BREAKER_POLICIES)["SAMPLING"];
+
+    /**
+     * Current circuit state together with the sampling policy metrics.
+     */
     state: AllCircuitBreakerState<SamplingBreakerMetrics>;
 };
 

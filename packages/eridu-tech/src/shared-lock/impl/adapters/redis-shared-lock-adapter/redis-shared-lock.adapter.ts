@@ -46,14 +46,23 @@ type IRedisJsonSharedLockState = {
 };
 
 declare module "ioredis" {
+    /**
+     * ioredis commands registered by {@link RedisSharedLockAdapter}.
+     */
     // eslint-disable-next-line @typescript-eslint/naming-convention
     interface RedisCommander<Context> {
         /**
+         * Attempts to acquire the writer lock.
+         * Fails when an active reader semaphore exists or another owner holds an unexpired writer lock.
+         * Reacquiring by the same owner replaces the writer lock with the new expiration.
+         *
          * @param writerKey Key of the writer lock
          * @param readerKey Key of the reader semaphore
          * @param readerLimitKey Key of the reader semaphore limit
-         * @param expiration As unix timestamp in miliseconds, or `null` for an unexpireable lock
-         * @param currentDate As unix timestamp in miliseconds
+         * @param lockId Unique ID of the acquirer and new owner
+         * @param expiration As unix timestamp in milliseconds, or `null` for a lock that never expires
+         * @param currentDate As unix timestamp in milliseconds
+         * @returns `1` when the writer lock is acquired, otherwise `0`.
          */
         // eslint-disable-next-line @typescript-eslint/naming-convention
         eridu_shared_lock_acquire_writer(
@@ -66,10 +75,14 @@ declare module "ioredis" {
         ): Result<1 | 0, Context>;
 
         /**
+         * Releases the writer lock when it is owned by `lockId` and no active reader semaphore exists.
+         *
          * @param writerKey Key of the writer lock
          * @param readerKey Key of the reader semaphore
          * @param readerLimitKey Key of the reader semaphore limit
-         * @param currentDate As unix timestamp in miliseconds
+         * @param lockId Unique ID of the writer lock owner
+         * @param currentDate As unix timestamp in milliseconds
+         * @returns `1` when the writer lock is released, otherwise `0`.
          */
         // eslint-disable-next-line @typescript-eslint/naming-convention
         eridu_shared_lock_release_writer(
@@ -81,11 +94,16 @@ declare module "ioredis" {
         ): Result<1 | 0, Context>;
 
         /**
+         * Extends the expiration of an active writer lock owned by `lockId`.
+         * Fails when the writer lock is unexpirable or expired.
+         *
          * @param writerKey Key of the writer lock
          * @param readerKey Key of the reader semaphore
          * @param readerLimitKey Key of the reader semaphore limit
-         * @param expiration As unix timestamp in miliseconds
-         * @param currentDate As unix timestamp in miliseconds
+         * @param lockId Unique ID of the writer lock owner
+         * @param expiration As unix timestamp in milliseconds
+         * @param currentDate As unix timestamp in milliseconds
+         * @returns `1` when the writer lock is refreshed, otherwise `0`.
          */
         // eslint-disable-next-line @typescript-eslint/naming-convention
         eridu_shared_lock_refresh_writer(
@@ -98,11 +116,18 @@ declare module "ioredis" {
         ): Result<1 | 0, Context>;
 
         /**
+         * Attempts to acquire a reader slot for `lockId`.
+         * Fails when an active writer lock exists or the reader limit is reached.
+         * When `lockId` already holds an active slot, it succeeds without changing that slot.
+         *
          * @param writerKey Key of the writer lock
          * @param readerKey Key of the reader semaphore
          * @param readerLimitKey Key of the reader semaphore limit
-         * @param expiration As unix timestamp in miliseconds, or `null` for an unexpireable slot
-         * @param currentDate As unix timestamp in miliseconds
+         * @param lockId Unique ID of the acquirer and slot owner
+         * @param limit Maximum number of concurrent reader slots
+         * @param expiration As unix timestamp in milliseconds, or `null` for a slot that never expires
+         * @param currentDate As unix timestamp in milliseconds
+         * @returns `1` when the reader slot is acquired, otherwise `0`.
          */
         // eslint-disable-next-line @typescript-eslint/naming-convention
         eridu_shared_lock_acquire_reader(
@@ -116,10 +141,15 @@ declare module "ioredis" {
         ): Result<1 | 0, Context>;
 
         /**
+         * Releases the reader slot owned by `lockId`.
+         * Fails when an active writer lock exists or the slot does not exist.
+         *
          * @param writerKey Key of the writer lock
          * @param readerKey Key of the reader semaphore
          * @param readerLimitKey Key of the reader semaphore limit
-         * @param currentDate As unix timestamp in miliseconds
+         * @param lockId Unique ID of the reader slot owner
+         * @param currentDate As unix timestamp in milliseconds
+         * @returns `1` when the reader slot is released, otherwise `0`.
          */
         // eslint-disable-next-line @typescript-eslint/naming-convention
         eridu_shared_lock_release_reader(
@@ -131,11 +161,16 @@ declare module "ioredis" {
         ): Result<1 | 0, Context>;
 
         /**
+         * Extends the expiration of an active reader slot owned by `lockId`.
+         * Fails when the slot is missing, expired, or does not expire.
+         *
          * @param writerKey Key of the writer lock
          * @param readerKey Key of the reader semaphore
          * @param readerLimitKey Key of the reader semaphore limit
-         * @param expiration As unix timestamp in miliseconds
-         * @param currentDate As unix timestamp in miliseconds
+         * @param lockId Unique ID of the reader slot owner
+         * @param expiration As unix timestamp in milliseconds
+         * @param currentDate As unix timestamp in milliseconds
+         * @returns `1` when the reader slot is refreshed, otherwise `0`.
          */
         // eslint-disable-next-line @typescript-eslint/naming-convention
         eridu_shared_lock_refresh_reader(
@@ -148,10 +183,13 @@ declare module "ioredis" {
         ): Result<1 | 0, Context>;
 
         /**
+         * Removes the writer lock and reader semaphore for the given keys regardless of ownership.
+         *
          * @param writerKey Key of the writer lock
          * @param readerKey Key of the reader semaphore
          * @param readerLimitKey Key of the reader semaphore limit
-         * @param currentDate As unix timestamp in miliseconds
+         * @param currentDate As unix timestamp in milliseconds
+         * @returns `1` when an active shared lock existed, otherwise `0`.
          */
         // eslint-disable-next-line @typescript-eslint/naming-convention
         eridu_shared_lock_force_release(
@@ -162,10 +200,13 @@ declare module "ioredis" {
         ): Result<1 | 0, Context>;
 
         /**
+         * Reads the current writer lock and reader semaphore state.
+         * Expired entries are treated as missing.
+         *
          * @param writerKey Key of the writer lock
          * @param readerKey Key of the reader semaphore
          * @param readerLimitKey Key of the reader semaphore limit
-         * @param currentDate As unix timestamp in miliseconds
+         * @param currentDate As unix timestamp in milliseconds
          * @returns {@link IRedisJsonSharedLockState | `IRedisJsonSharedLockState`} or `null` as json string.
          */
         // eslint-disable-next-line @typescript-eslint/naming-convention

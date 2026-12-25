@@ -20,6 +20,7 @@ export type MongodbTransactionProviderSettings = EnhancerSetting<MongodbTransact
  * The tokens exposed by {@link mongodbTransactionProvider}.
  */
 export type MongodbTransactionExports = {
+    /** The {@link MongodbTransactionAdapter} registered under the `mongodbTransaction` token. */
     mongodbTransaction: MongodbTransactionAdapter;
 };
 

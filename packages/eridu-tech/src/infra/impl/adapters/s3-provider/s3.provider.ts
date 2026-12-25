@@ -18,6 +18,11 @@ export type S3ProviderSettings = S3ClientConfig & {
  * The tokens exposed by {@link s3Provider}.
  */
 export type S3Exports = {
+    /**
+     * S3 client created with the provided settings.
+     *
+     * The client is destroyed before deinitialization only when `destroyOnDeInit` is enabled.
+     */
     s3: S3Client;
 };
 

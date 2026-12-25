@@ -37,6 +37,9 @@ export type EventBusResolverProviderSettings<TAdapters extends string = string> 
  * @typeParam TEventMap - Event map used by the event bus.
  */
 export type EventBusResolverExports<TAdapters extends string = string> = {
+    /**
+     * The {@link EventBusResolver} registered by {@link eventBusResolverProvider}.
+     */
     eventBusResolver: EventBusResolver<TAdapters>;
 };
 

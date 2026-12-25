@@ -43,6 +43,10 @@ export type LogResolverSettings<TAdapters extends string = string> = LogSettings
     defaultAdapter?: NoInfer<OneOrMore<TAdapters>>;
 
     /**
+     * Whether logging throws only when every selected adapter fails. When
+     * `false`, any adapter failure throws. The thrown `UnableToLogError`
+     * aggregates the failure causes.
+     *
      * @default true
      */
     throwWhenAllFail?: boolean;

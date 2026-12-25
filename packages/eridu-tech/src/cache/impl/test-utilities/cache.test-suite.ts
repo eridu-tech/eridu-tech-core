@@ -8,17 +8,33 @@ import type { ITimeSpan } from "@/time-span/contracts/_module-exports.js";
 import type { Promisable } from "@/utilities/contracts/_module-exports.js";
 
 /**
- *
- *
+ * Settings used by {@link cacheTestSuite} to register the shared `vitest` tests for a custom {@link ICache} implementation.
  */
 export type CacheTestSuiteSettings = {
+    /**
+     * Assertion function used by the generated tests.
+     */
     expect: ExpectStatic;
+    /**
+     * Test registration function used to declare individual test cases.
+     */
     test: TestAPI;
+    /**
+     * Suite registration function used to group related test cases.
+     */
     describe: SuiteAPI;
+    /**
+     * Hook registration function used to prepare the cache before every test.
+     */
     beforeEach: typeof beforeEach;
+    /**
+     * Creates a fresh cache instance before every test.
+     */
     createCache: () => Promisable<ICache>;
 
     /**
+     * Extra time added to TTL related delays so timing differences do not cause flaky failures.
+     *
      * @default
      * ```ts
      * import { TimeSpan } from "eridu-tech/time-span";

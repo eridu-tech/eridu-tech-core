@@ -7,9 +7,15 @@ import type { ISerde } from "@/serde/contracts/_module-exports.js";
 import type { IInitizable } from "@/utilities/contracts/_module-exports.js";
 
 declare module "ioredis" {
+    /**
+     * Cache commands added to the `ioredis` `RedisCommander` interface by
+     * {@link RedisCacheAdapter} during initialization.
+     */
     // eslint-disable-next-line @typescript-eslint/naming-convention
     interface RedisCommander<Context> {
         /**
+         * Reads a serialized cache entry without removing it.
+         *
          * @param key - The cache key.
          * @param currentDate - The current time as a Unix timestamp in milliseconds.
          * @returns The serialized cache value or `null` when the entry is missing or expired.
@@ -18,6 +24,8 @@ declare module "ioredis" {
         eridu_cache_get(key: string, currentDate: number): Result<string | null, Context>;
 
         /**
+         * Reads a serialized cache entry and removes it in the same atomic Redis call.
+         *
          * @param key - The cache key.
          * @param currentDate - The current time as a Unix timestamp in milliseconds.
          * @returns The serialized cache value or `null` when the entry is missing or expired.
@@ -29,6 +37,8 @@ declare module "ioredis" {
         ): Result<string | null, Context>;
 
         /**
+         * Returns the existing serialized cache entry or stores the provided value when the entry is missing or expired.
+         *
          * @param key - The cache key.
          * @param value - The serialized value to store on a miss.
          * @param expiration - Expiration time as a Unix timestamp in milliseconds, or `null` for a non-expiring entry.
@@ -44,6 +54,9 @@ declare module "ioredis" {
         ): Result<string, Context>;
 
         /**
+         * Stores a serialized cache entry and replaces any existing value and expiration.
+         * An expiration that has already passed removes the entry instead of storing it.
+         *
          * @param key - The cache key.
          * @param value - The serialized value to store.
          * @param expiration - Expiration time as a Unix timestamp in milliseconds, or `null` for a non-expiring entry.

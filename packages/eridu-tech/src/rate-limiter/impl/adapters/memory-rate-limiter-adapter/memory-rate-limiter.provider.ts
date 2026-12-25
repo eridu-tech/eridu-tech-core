@@ -12,6 +12,9 @@ export type MemoryRateLimiterProviderSettings = EnhancerSetting<MemoryRateLimite
  * The tokens exposed by {@link memoryRateLimiterProvider}.
  */
 export type MemoryRateLimiterExports = {
+    /**
+     * The registered {@link MemoryRateLimiterAdapter} instance.
+     */
     memoryRateLimiter: MemoryRateLimiterAdapter;
 };
 

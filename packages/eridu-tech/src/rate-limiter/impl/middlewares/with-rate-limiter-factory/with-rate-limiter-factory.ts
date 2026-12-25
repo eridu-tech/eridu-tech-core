@@ -23,6 +23,11 @@ export type CreateRateLimiterResolver<TAdapters extends string = string> = {
      * @returns The resolved factory, limited to `create`.
      */
     use(adapterName?: TAdapters): {
+        /**
+         * Creates a rate limiter bound to the given key and settings.
+         *
+         * @returns The created rate limiter, narrowed to `runOrFail`.
+         */
         create(...args: Parameters<IRateLimiterFactory["create"]>): Pick<IRateLimiter, "runOrFail">;
     };
 };

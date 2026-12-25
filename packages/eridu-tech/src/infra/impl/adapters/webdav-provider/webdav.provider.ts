@@ -21,6 +21,9 @@ export type WebdavProviderSettings = {
  * The tokens exposed by {@link webdavProvider}.
  */
 export type WebdavExports = {
+    /**
+     * WebDAV client created for the configured URL and options.
+     */
     webdav: WebDAVClient;
 };
 

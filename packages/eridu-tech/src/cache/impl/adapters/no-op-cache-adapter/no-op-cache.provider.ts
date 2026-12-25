@@ -7,6 +7,9 @@ import type { ProviderFactory } from "@/di/contracts/_module-exports.js";
  * @typeParam TType - The type of the cached values.
  */
 export type NoOpCacheExports<TType = unknown> = {
+    /**
+     * The cache adapter instance registered by {@link noOpCacheProvider}.
+     */
     noOpCache: NoOpCacheAdapter<TType>;
 };
 

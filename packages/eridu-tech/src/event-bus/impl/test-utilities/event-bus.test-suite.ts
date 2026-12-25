@@ -8,14 +8,30 @@ import type { IEventBus } from "@/event-bus/contracts/_module-exports.js";
 import type { Promisable } from "@/utilities/contracts/_module-exports.js";
 
 /**
- *
- *
+ * Settings used by {@link eventBusTestSuite} to register the shared tests for
+ * an {@link IEventBus} implementation.
  */
 export type EventBusTestSuiteSettings = {
+    /**
+     * Assertion function used by the generated tests.
+     */
     expect: ExpectStatic;
+    /**
+     * Test registration function used to declare individual test cases.
+     */
     test: TestAPI;
+    /**
+     * Suite registration function used to group related test cases.
+     */
     describe: SuiteAPI;
+    /**
+     * Hook registration function used to prepare each test.
+     */
     beforeEach: typeof beforeEach;
+    /**
+     * Creates the event bus under test.
+     * Called once before every test, so each test starts with a fresh event bus.
+     */
     createEventBus: () => Promisable<IEventBus>;
 };
 
@@ -26,12 +42,30 @@ export function eventBusTestSuite(settings: EventBusTestSuiteSettings): void {
     const { expect, test, describe, createEventBus, beforeEach: beforeEach_ } = settings;
 
     const TTL = TimeSpan.fromMilliseconds(50);
+    /**
+     * Payload of the `add` event used by the generated tests.
+     */
     type AddEvent = {
+        /**
+         * First numeric field of the `add` event payload.
+         */
         a: number;
+        /**
+         * Second numeric field of the `add` event payload.
+         */
         b: number;
     };
+    /**
+     * Payload of the `subtract` event used by the generated tests.
+     */
     type SubtractEvent = {
+        /**
+         * First numeric field of the `subtract` event payload.
+         */
         c: number;
+        /**
+         * Second numeric field of the `subtract` event payload.
+         */
         d: number;
     };
 

@@ -42,6 +42,7 @@ export type LogResolverProviderSettings<TAdapters extends string = string> = Enh
  * @typeParam TAdapters - The adapter aliases.
  */
 export type LogResolverExports<TAdapters extends string = string> = {
+    /** The {@link LogResolver} registered under the `logResolver` token. */
     logResolver: LogResolver<TAdapters>;
 };
 

@@ -23,12 +23,19 @@ type IRedisJsonSemaphoreState = {
 };
 
 declare module "ioredis" {
+    /**
+     * Redis commands registered by {@link RedisSemaphoreAdapter}.
+     * Each command runs a Lua script that manages semaphore state.
+     */
     // eslint-disable-next-line @typescript-eslint/naming-convention
     interface RedisCommander<Context> {
         /**
+         * Acquires a slot for the semaphore key while the slot limit is not reached.
+         *
          * @param limitKey Key of the semaphore limit
          * @param expiration As unix timestamp in miliseconds, or `null` for an unexpireable slot
          * @param currentDate As unix timestamp in miliseconds
+         * @returns `1` when the slot is acquired or already held, otherwise `0`.
          */
         // eslint-disable-next-line @typescript-eslint/naming-convention
         eridu_semaphore_acquire(
@@ -41,8 +48,11 @@ declare module "ioredis" {
         ): Result<1 | 0, Context>;
 
         /**
+         * Releases a held slot from the semaphore key.
+         *
          * @param limitKey Key of the semaphore limit
          * @param currentDate As unix timestamp in miliseconds
+         * @returns `1` when the slot was released, otherwise `0`.
          */
         // eslint-disable-next-line @typescript-eslint/naming-convention
         eridu_semaphore_release(
@@ -53,8 +63,11 @@ declare module "ioredis" {
         ): Result<1 | 0, Context>;
 
         /**
+         * Removes every slot of the semaphore key regardless of ownership.
+         *
          * @param limitKey Key of the semaphore limit
          * @param currentDate As unix timestamp in miliseconds
+         * @returns `1` when the semaphore existed, otherwise `0`.
          */
         // eslint-disable-next-line @typescript-eslint/naming-convention
         eridu_semaphore_force_release_all(
@@ -64,9 +77,12 @@ declare module "ioredis" {
         ): Result<1 | 0, Context>;
 
         /**
+         * Updates the expiration of a held slot when the slot is expirable.
+         *
          * @param limitKey Key of the semaphore limit
          * @param newExpiration As unix timestamp in miliseconds
          * @param currentDate As unix timestamp in miliseconds
+         * @returns `1` when the slot was refreshed, otherwise `0`.
          */
         // eslint-disable-next-line @typescript-eslint/naming-convention
         eridu_semaphore_refresh(
@@ -78,6 +94,8 @@ declare module "ioredis" {
         ): Result<1 | 0, Context>;
 
         /**
+         * Returns the current state of the semaphore key as a json string.
+         *
          * @param limitKey Key of the semaphore limit
          * @param currentDate As unix timestamp in miliseconds
          * @returns {@link IRedisJsonSemaphoreState | `IRedisJsonSemaphoreState`} or `null` as json string.

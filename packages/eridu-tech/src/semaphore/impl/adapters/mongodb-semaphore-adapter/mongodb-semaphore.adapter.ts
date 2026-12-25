@@ -17,23 +17,42 @@ import type {
 } from "@/utilities/contracts/_module-exports.js";
 
 /**
- *
- *
+ * A single acquired slot stored inside a semaphore document.
  */
 export type MongodbSemaphoreSlotEntryDocument = {
+    /**
+     * Unique identifier of the slot holder.
+     */
     id: string;
+    /**
+     * Slot expiration date. `null` means the slot never expires.
+     */
     expiration: Date | null;
 };
 
 /**
- *
- *
+ * Shape of a document in the MongoDB collection used by {@link MongodbSemaphoreAdapter}.
  */
 export type MongodbSemaphoreEntryDocument = {
+    /**
+     * MongoDB document identifier assigned by the driver.
+     */
     _id: ObjectId;
+    /**
+     * Unique semaphore key.
+     */
     key: string;
+    /**
+     * Maximum number of slots that can be held at the same time.
+     */
     limit: number;
+    /**
+     * Acquired slots currently stored on the document.
+     */
     slots: Array<MongodbSemaphoreSlotEntryDocument>;
+    /**
+     * Document expiration used by the TTL index. `null` means the document never expires.
+     */
     expiration: Date | null;
 };
 

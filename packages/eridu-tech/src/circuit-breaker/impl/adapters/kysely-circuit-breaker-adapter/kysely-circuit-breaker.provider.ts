@@ -19,6 +19,9 @@ export type KyselyCircuitBreakerProviderSettings = EnhancerSetting<KyselyCircuit
  * The tokens exposed by {@link kyselyCircuitBreakerProvider}.
  */
 export type KyselyCircuitBreakerExports = {
+    /**
+     * The registered {@link KyselyCircuitBreakerAdapter} instance.
+     */
     kyselyCircuitBreaker: KyselyCircuitBreakerAdapter;
 };
 

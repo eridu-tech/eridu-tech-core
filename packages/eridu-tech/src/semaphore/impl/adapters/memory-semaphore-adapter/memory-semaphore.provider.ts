@@ -16,6 +16,9 @@ export type MemorySemaphoreProviderSettings = EnhancerSetting<MemorySemaphoreAda
  * The tokens exposed by {@link memorySemaphoreProvider}.
  */
 export type MemorySemaphoreExports = {
+    /**
+     * The registered {@link MemorySemaphoreAdapter}.
+     */
     memorySemaphore: MemorySemaphoreAdapter;
 };
 

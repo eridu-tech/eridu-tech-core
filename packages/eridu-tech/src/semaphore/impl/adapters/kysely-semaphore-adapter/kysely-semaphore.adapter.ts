@@ -25,12 +25,16 @@ import type {
 } from "@/utilities/contracts/_module-exports.js";
 
 /**
- *
- *
+ * A single acquired slot stored inside the semaphore table `slots` json column.
  */
 export type KyselySemaphoreSlotEntry = {
+    /**
+     * Unique identifier of the slot holder.
+     */
     id: string;
-    // In ms since unix epoch
+    /**
+     * Slot expiration as milliseconds since the Unix epoch. `null` means the slot never expires.
+     */
     expiration: number | null;
 };
 
@@ -41,23 +45,36 @@ export type KyselySemaphoreSlotEntry = {
 export type KyselySemaphoreSlots = Array<KyselySemaphoreSlotEntry> | string;
 
 /**
- *
- *
+ * Shape of a row in the Kysely semaphore table.
  */
 export type KyselySemaphoreEntryTable = {
+    /**
+     * Unique semaphore key.
+     */
     key: string;
+    /**
+     * Maximum number of slots that can be held at the same time.
+     */
     limit: number;
+    /**
+     * Acquired slots stored as a json array.
+     */
     slots: KyselySemaphoreSlots;
-    // In ms since unix epoch. The row can be pruned after this date.
-    // Stored as a 64 bit float, the closest sql type to a js number.
+    /**
+     * Row expiration as milliseconds since the Unix epoch. The row can be pruned after this date.
+     * `null` means at least one slot never expires so the row never expires.
+     * Stored as a 64 bit float, the closest sql type to a js number.
+     */
     expiration: number | null;
 };
 
 /**
- *
- *
+ * Kysely database schema used by {@link KyselySemaphoreAdapter}.
  */
 export type KyselySemaphoreTables = {
+    /**
+     * Table that stores semaphore entries by semaphore key.
+     */
     semaphore: KyselySemaphoreEntryTable;
 };
 

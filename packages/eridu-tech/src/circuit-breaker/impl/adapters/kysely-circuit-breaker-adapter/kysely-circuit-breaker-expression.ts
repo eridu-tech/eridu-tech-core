@@ -1,6 +1,9 @@
 import { sql } from "kysely";
 import type { RawBuilder } from "kysely";
 
+/**
+ * Ordered list of keys that identifies a nested JSON property.
+ */
 type JsonPath = ReadonlyArray<string>;
 
 /**

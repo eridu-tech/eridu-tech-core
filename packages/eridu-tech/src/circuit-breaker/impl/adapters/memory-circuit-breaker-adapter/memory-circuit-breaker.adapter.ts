@@ -51,6 +51,9 @@ export type MemoryCircuitBreakerAdapterSettings = {
     circuitBreakerPolicy?: CircuitBreakerPolicySettingsEnum;
 };
 
+/**
+ * Metrics tracked by any circuit breaker policy supported by the in memory adapter.
+ */
 type MemoryCircuitBreakerMetrics =
     | ConsecutiveBreakerMetrics
     | CountBreakerMetrics

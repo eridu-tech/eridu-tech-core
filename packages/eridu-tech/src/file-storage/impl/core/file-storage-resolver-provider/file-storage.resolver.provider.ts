@@ -34,6 +34,7 @@ export type FileStorageResolverProviderSettings<TAdapters extends string = strin
  * @typeParam TAdapters - The adapter aliases.
  */
 export type FileStorageResolverExports<TAdapters extends string = string> = {
+    /** The {@link FileStorageResolver} registered under the `fileStorageResolver` token. */
     fileStorageResolver: FileStorageResolver<TAdapters>;
 };
 

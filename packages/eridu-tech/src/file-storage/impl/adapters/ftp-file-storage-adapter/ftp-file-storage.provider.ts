@@ -19,6 +19,7 @@ export type FtpFileStorageProviderSettings = EnhancerSetting<FtpFileStorageAdapt
  * The tokens exposed by {@link ftpFileStorageProvider}.
  */
 export type FtpFileStorageExports = {
+    /** The {@link FtpFileStorageAdapter} registered under the `ftpFileStorage` token. */
     ftpFileStorage: FtpFileStorageAdapter;
 };
 

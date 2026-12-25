@@ -15,6 +15,9 @@ export type HttpRouterProviderSettings = ToTokenDeps<Pick<HttpRouterSettings, "e
  * Tokens exposed by {@link httpRouterProvider}.
  */
 export type HttpRouterExports = {
+    /**
+     * The registered {@link HttpRouter} instance.
+     */
     httpRouter: HttpRouter;
 };
 

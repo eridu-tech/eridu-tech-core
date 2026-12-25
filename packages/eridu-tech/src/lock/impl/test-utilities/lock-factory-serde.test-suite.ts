@@ -15,20 +15,45 @@ import type { ITimeSpan } from "@/time-span/contracts/_module-exports.js";
 import type { Promisable } from "@/utilities/contracts/_module-exports.js";
 
 /**
- *
- *
+ * Settings that {@link lockFactorySerdeTestSuite} uses to register and run the serde tests for a lock factory.
+ * The `expect`, `test`, `describe`, and `beforeEach` fields are the test runner APIs injected into the suite.
  */
 export type LockFactorySerdeTestSuiteSettings = {
+    /**
+     * Assertion API used by the test suite.
+     */
     expect: ExpectStatic;
+    /**
+     * Function used to register each test case.
+     */
     test: TestAPI;
+    /**
+     * Function used to register each test group.
+     */
     describe: SuiteAPI;
+    /**
+     * Hook function used to register the setup callback that calls {@link LockFactorySerdeTestSuiteSettings.createLockFactory} before each test.
+     */
     beforeEach: typeof beforeEach;
+    /**
+     * Creates the lock factory and serde pair that is tested.
+     * The function is called before each test and may return a promise.
+     */
     createLockFactory: () => Promisable<{
+        /**
+         * Factory that creates the lock instances whose serialized form is tested.
+         */
         lockFactory: ILockFactory;
+        /**
+         * Serde used to serialize and deserialize lock instances created by `lockFactory`.
+         */
         serde: ISerde;
     }>;
 
     /**
+     * Extra time added to every TTL based wait performed by the suite.
+     * The suite waits for a TTL plus this buffer so that expired locks are reliably observed before an assertion runs.
+     *
      * @default
      * ```ts
      * import { TimeSpan } from "eridu-tech/time-span";
@@ -39,6 +64,9 @@ export type LockFactorySerdeTestSuiteSettings = {
     delayBuffer?: ITimeSpan;
 
     /**
+     * Tolerance used when comparing {@link ITimeSpan} values with the equality tester that the suite registers.
+     * It absorbs small differences between the expected and actual remaining time of a lock.
+     *
      * @default
      * ```ts
      * import { TimeSpan } from "eridu-tech/time-span";

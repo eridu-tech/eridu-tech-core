@@ -34,6 +34,9 @@ export type CircuitBreakerFactoryResolverProviderSettings<TAdapters extends stri
  * @typeParam TAdapters - The adapter aliases.
  */
 export type CircuitBreakerFactoryResolverExports<TAdapters extends string = string> = {
+    /**
+     * The registered {@link CircuitBreakerFactoryResolver} instance.
+     */
     circuitBreakerFactoryResolver: CircuitBreakerFactoryResolver<TAdapters>;
 };
 

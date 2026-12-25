@@ -21,6 +21,7 @@ export type KyselyTransactionProviderSettings<TDatabase = unknown> = EnhancerSet
  * The tokens exposed by {@link kyselyTransactionProvider}.
  */
 export type KyselyTransactionExports<TDatabase = unknown> = {
+    /** The {@link KyselyTransactionAdapter} registered under the `kyselyTransaction` token. */
     kyselyTransaction: KyselyTransactionAdapter<TDatabase>;
 };
 

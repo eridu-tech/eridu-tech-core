@@ -45,6 +45,10 @@ export type TransactionContextResolverProviderSettings<TAdapters extends string 
  * @typeParam TAdapters - The adapter aliases.
  */
 export type TransactionContextResolverExports<TAdapters extends string = string> = {
+    /**
+     * The {@link TransactionContextResolver} registered under the
+     * `transactionContextResolver` token.
+     */
     transactionContextResolver: TransactionContextResolver<TAdapters>;
 };
 

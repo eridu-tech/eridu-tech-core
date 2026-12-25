@@ -30,9 +30,14 @@ type IRedisJsonRateLimiterState = {
 };
 
 declare module "ioredis" {
+    /**
+     * ioredis command interface extended with the rate limiter commands.
+     */
     // eslint-disable-next-line @typescript-eslint/naming-convention
     interface RedisCommander<Context> {
         /**
+         * Records an attempt for the key and returns the resulting rate limiter state.
+         *
          * @returns {string} {@link IRedisJsonRateLimiterState | `IRedisJsonRateLimiterState`} or `null` as json string.
          */
         // eslint-disable-next-line @typescript-eslint/naming-convention
@@ -45,6 +50,8 @@ declare module "ioredis" {
         ): Result<string, Context>;
 
         /**
+         * Reads the stored rate limiter state for the key without recording an attempt.
+         *
          * @returns {string} {@link IRedisJsonRateLimiterState | `IRedisJsonRateLimiterState`} or `null` as json string.
          */
         // eslint-disable-next-line @typescript-eslint/naming-convention

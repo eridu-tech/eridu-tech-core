@@ -19,6 +19,7 @@ export type LogLayerLogAdapterProviderSettings = EnhancerSetting<LogLayerLogAdap
  * The tokens exposed by {@link loglayerLogAdapterProvider}.
  */
 export type LogLayerLogAdapterExports = {
+    /** The {@link LogLayerLogAdapter} registered under the `loglayerLogAdapter` token. */
     loglayerLogAdapter: LogLayerLogAdapter;
 };
 

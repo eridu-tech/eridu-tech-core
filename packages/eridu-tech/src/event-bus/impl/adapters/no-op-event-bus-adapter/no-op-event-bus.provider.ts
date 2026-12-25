@@ -34,6 +34,9 @@ type NoOpEventBusProviderDeps = {
  * The tokens exposed by {@link noOpEventBusProvider}.
  */
 export type NoOpEventBusExports = {
+    /**
+     * The {@link NoOpEventBusAdapter} registered by {@link noOpEventBusProvider}.
+     */
     noOpEventBus: NoOpEventBusAdapter;
 };
 

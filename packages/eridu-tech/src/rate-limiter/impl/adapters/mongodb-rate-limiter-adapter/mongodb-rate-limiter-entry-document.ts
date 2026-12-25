@@ -5,6 +5,9 @@ import type { RateLimiterStateEnum } from "@/rate-limiter/contracts/_module-expo
  * Shape of a rate-limiter document stored in the MongoDB collection.
  */
 export type MongodbRateLimiterEntryDocument = {
+    /**
+     * MongoDB document identifier.
+     */
     _id: ObjectId;
     /**
      * Unique identifier for the rate limiter entry.

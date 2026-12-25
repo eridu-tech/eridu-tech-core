@@ -34,6 +34,9 @@ export type RateLimiterFactoryResolverProviderSettings<TAdapters extends string 
  * @typeParam TAdapters - The adapter aliases.
  */
 export type RateLimiterFactoryResolverExports<TAdapters extends string = string> = {
+    /**
+     * The registered {@link RateLimiterFactoryResolver} instance.
+     */
     rateLimiterFactoryResolver: RateLimiterFactoryResolver<TAdapters>;
 };
 

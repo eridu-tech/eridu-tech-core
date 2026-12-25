@@ -39,6 +39,9 @@ export type CacheResolverProviderSettings<
  * @typeParam TType - The type of the cached values.
  */
 export type CacheResolverExports<TAdapters extends string = string, TType = unknown> = {
+    /**
+     * The cache resolver registered by {@link cacheResolverProvider}.
+     */
     cacheResolver: CacheResolver<TAdapters, TType>;
 };
 

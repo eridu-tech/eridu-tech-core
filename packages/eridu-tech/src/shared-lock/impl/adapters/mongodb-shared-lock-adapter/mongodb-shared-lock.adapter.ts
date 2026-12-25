@@ -46,41 +46,71 @@ export type MongodbSharedLockAdapterSettings = {
 };
 
 /**
- *
- *
+ * Writer lock data stored in a MongoDB shared lock document.
  */
 export type MongodbWriterLockEntryDocument = {
+    /**
+     * The lock ID of the current writer lock owner.
+     */
     owner: string;
+    /**
+     * Expiration date of the writer lock. `null` when the lock does not expire.
+     */
     expiration: Date | null;
 };
 
 /**
- *
- *
+ * A single acquired reader slot stored in a MongoDB reader semaphore.
  */
 export type MongodbReaderSemaphoreSlotEntryDocument = {
+    /**
+     * The slot ID of the reader that acquired the slot.
+     */
     id: string;
+    /**
+     * Expiration date of the reader slot. `null` when the slot does not expire.
+     */
     expiration: Date | null;
 };
 
 /**
- *
- *
+ * Reader semaphore data stored in a MongoDB shared lock document.
  */
 export type MongodbReaderSemaphoreEntryDocument = {
+    /**
+     * Maximum number of concurrent reader slots.
+     */
     limit: number;
+    /**
+     * Currently acquired reader slots.
+     */
     slots: Array<MongodbReaderSemaphoreSlotEntryDocument>;
 };
 
 /**
- *
- *
+ * MongoDB document that stores the state of a single shared lock.
  */
 export type MongodbSharedLockEntryDocument = {
+    /**
+     * MongoDB document identifier.
+     */
     _id: ObjectId;
+    /**
+     * Unique key of the shared lock. A unique index is created on this field.
+     */
     key: string;
+    /**
+     * Date after which the document can be removed by the TTL index.
+     * `null` when the document must not expire automatically.
+     */
     expiration: Date | null;
+    /**
+     * Writer lock data, or `null` when no writer lock is held.
+     */
     writer: MongodbWriterLockEntryDocument | null;
+    /**
+     * Reader semaphore data, or `null` when no reader semaphore exists.
+     */
     reader: MongodbReaderSemaphoreEntryDocument | null;
 };
 

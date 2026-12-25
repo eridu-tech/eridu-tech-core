@@ -71,8 +71,7 @@ export const COLLECTION_ERRORS = {
 } as const;
 
 /**
- *
- *
+ * Union of all collection errors.
  */
 export type AllCollectionErrors = InferInstance<
     (typeof COLLECTION_ERRORS)[keyof typeof COLLECTION_ERRORS]

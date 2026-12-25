@@ -50,6 +50,9 @@ type MongodbEventBusProviderDeps = {
  * The tokens exposed by {@link mongodbEventBusProvider}.
  */
 export type MongodbEventBusExports = {
+    /**
+     * The {@link MongodbEventBusAdapter} registered by {@link mongodbEventBusProvider}.
+     */
     mongodbEventBus: MongodbEventBusAdapter;
 };
 

@@ -19,6 +19,9 @@ export type KyselySharedLockProviderSettings = EnhancerSetting<KyselySharedLockA
  * The tokens exposed by {@link kyselySharedLockProvider}.
  */
 export type KyselySharedLockExports = {
+    /**
+     * The registered {@link KyselySharedLockAdapter} instance.
+     */
     kyselySharedLock: KyselySharedLockAdapter;
 };
 

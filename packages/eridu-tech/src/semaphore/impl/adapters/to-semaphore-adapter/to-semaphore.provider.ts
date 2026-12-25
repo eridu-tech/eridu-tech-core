@@ -8,6 +8,9 @@ import type { ISharedLockAdapter } from "@/shared-lock/contracts/_module-exports
  * The `sharedLockAdapter` setting is a DI token resolved from the container.
  */
 export type ToSemaphoreProviderSettings = EnhancerSetting<ToSemaphoreAdapter> & {
+    /**
+     * The DI token that resolves to the {@link ISharedLockAdapter} that provides the semaphore slots.
+     */
     sharedLockAdapter: DiToken<ISharedLockAdapter>;
 };
 
@@ -15,6 +18,9 @@ export type ToSemaphoreProviderSettings = EnhancerSetting<ToSemaphoreAdapter> & 
  * The tokens exposed by {@link toSemaphoreProvider}.
  */
 export type ToSemaphoreExports = {
+    /**
+     * The registered {@link ToSemaphoreAdapter}.
+     */
     toSemaphore: ToSemaphoreAdapter;
 };
 

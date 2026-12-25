@@ -8,6 +8,9 @@ import type { ISharedLockAdapter } from "@/shared-lock/contracts/_module-exports
  * The `sharedLockAdapter` setting is a DI token resolved from the container.
  */
 export type ToLockProviderSettings = EnhancerSetting<ToLockAdapter> & {
+    /**
+     * DI token resolving the shared lock adapter wrapped by the created adapter.
+     */
     sharedLockAdapter: DiToken<ISharedLockAdapter>;
 };
 
@@ -15,6 +18,9 @@ export type ToLockProviderSettings = EnhancerSetting<ToLockAdapter> & {
  * The tokens exposed by {@link toLockProvider}.
  */
 export type ToLockExports = {
+    /**
+     * The registered {@link ToLockAdapter} instance.
+     */
     toLock: ToLockAdapter;
 };
 

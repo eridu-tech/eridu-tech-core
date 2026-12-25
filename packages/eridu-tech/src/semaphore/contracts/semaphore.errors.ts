@@ -238,8 +238,8 @@ export const UNABLE_SEMAPHORE_ERRORS = {
 } as const;
 
 /**
- *
- *
+ * Union of every semaphore error type caused by an unexpected adapter failure.
+ * Covers each constructor listed in {@link UNABLE_SEMAPHORE_ERRORS}.
  */
 export type AllUnableSemaphoreErrors = InferInstance<
     (typeof UNABLE_SEMAPHORE_ERRORS)[keyof typeof UNABLE_SEMAPHORE_ERRORS]
@@ -270,8 +270,8 @@ export const SEMAPHORE_ERRORS = {
 } as const;
 
 /**
- *
- *
+ * Union of every semaphore error type.
+ * Covers each constructor listed in {@link SEMAPHORE_ERRORS}.
  */
 export type AllSemaphoreErrors = InferInstance<
     (typeof SEMAPHORE_ERRORS)[keyof typeof SEMAPHORE_ERRORS]

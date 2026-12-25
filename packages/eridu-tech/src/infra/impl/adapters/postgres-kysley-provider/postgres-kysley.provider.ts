@@ -7,6 +7,9 @@ import type { DiToken, ProviderFactory } from "@/di/contracts/_module-exports.js
  * Settings for {@link postgresKysleyProvider}.
  */
 export type PostgresKysleyProviderSettings = Omit<KyselyConfig, "dialect"> & {
+    /**
+     * DI token that resolves the PostgreSQL pool used by the Kysely dialect.
+     */
     postgres: DiToken<Pool>;
 
     /**
@@ -19,6 +22,9 @@ export type PostgresKysleyProviderSettings = Omit<KyselyConfig, "dialect"> & {
  * The tokens exposed by {@link postgresKysleyProvider}.
  */
 export type PostgresKysleyExports<TDatabase = unknown> = {
+    /**
+     * Kysely client backed by the injected PostgreSQL pool.
+     */
     postgresKysley: Kysely<TDatabase>;
 };
 

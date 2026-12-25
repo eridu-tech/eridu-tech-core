@@ -43,10 +43,34 @@ export type LogSettings = LogSettingsBase & {
      */
     adapter: ILogAdapter;
 
+    /**
+     * Execution context token that stores the stack of open span frames.
+     *
+     * @default
+     * ```ts
+     * contextToken(`Log.${getConstructorName(adapter)}.spans`)
+     * ```
+     */
     spansToken?: ContextToken<Array<Frame>>;
 
+    /**
+     * Execution context token that stores the metadata of the active scope.
+     *
+     * @default
+     * ```ts
+     * contextToken(`Log.${getConstructorName(adapter)}.metadata`)
+     * ```
+     */
     metadataToken?: ContextToken<LogMetadata>;
 
+    /**
+     * Execution context token that stores the group name of the active scope.
+     *
+     * @default
+     * ```ts
+     * contextToken(`Log.${getConstructorName(adapter)}.groupName`)
+     * ```
+     */
     groupNameToken?: ContextToken<string>;
 };
 

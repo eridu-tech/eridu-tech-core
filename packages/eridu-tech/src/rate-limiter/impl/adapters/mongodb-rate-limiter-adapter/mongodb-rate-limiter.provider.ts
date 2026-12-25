@@ -19,6 +19,9 @@ export type MongodbRateLimiterProviderSettings = EnhancerSetting<MongdobRateLimi
  * The tokens exposed by {@link mongodbRateLimiterProvider}.
  */
 export type MongodbRateLimiterExports = {
+    /**
+     * The registered {@link MongdobRateLimiter} instance.
+     */
     mongodbRateLimiter: MongdobRateLimiter;
 };
 

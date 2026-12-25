@@ -18,8 +18,9 @@ import type { ISerdeRegister } from "@/serde/contracts/_module-exports.js";
 import type { OneOrMore } from "@/utilities/impl/core/_module-exports.js";
 
 /**
+ * Settings shared by file storage configurations.
  *
- *
+ * Controls serialization and the default content metadata forwarded to adapters.
  */
 export type FileStorageSettingsBase = {
     /**
@@ -74,14 +75,18 @@ export type FileStorageSettingsBase = {
 };
 
 /**
- *
- *
+ * Settings required to construct a {@link FileStorageBase} instance.
  */
 export type FileStorageSettings = {
+    /** Adapter that performs the underlying file operations. */
     adapter: ISignedFileStorageAdapter;
+    /** Default content disposition forwarded to the adapter when writing files. `null` leaves it unset. */
     defaultContentDisposition: string | null;
+    /** Default content encoding forwarded to the adapter when writing files. `null` leaves it unset. */
     defaultContentEncoding: string | null;
+    /** Default cache control value forwarded to the adapter when writing files. `null` leaves it unset. */
     defaultCacheControl: string | null;
+    /** Default content language forwarded to the adapter when writing files. `null` leaves it unset. */
     defaultContentLanguage: string | null;
 };
 

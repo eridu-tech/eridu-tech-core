@@ -6,14 +6,30 @@ import type { BaseEvent, IEventBusAdapter } from "@/event-bus/contracts/_module-
 import type { Promisable } from "@/utilities/contracts/_module-exports.js";
 
 /**
- *
- *
+ * Settings used by {@link eventBusAdapterTestSuite} to register the shared
+ * tests for a custom {@link IEventBusAdapter} implementation.
  */
 export type EventBusAdapterTestSuiteSettings = {
+    /**
+     * Assertion function used by the generated tests.
+     */
     expect: ExpectStatic;
+    /**
+     * Test registration function used to declare individual test cases.
+     */
     test: TestAPI;
+    /**
+     * Suite registration function used to group related test cases.
+     */
     describe: SuiteAPI;
+    /**
+     * Hook registration function used to prepare each test.
+     */
     beforeEach: typeof beforeEach;
+    /**
+     * Creates the adapter under test.
+     * Called once before every test, so each test starts with a fresh adapter.
+     */
     createAdapter: () => Promisable<IEventBusAdapter>;
     /**
      * Skips the tests that check events dispatched before a listener is added

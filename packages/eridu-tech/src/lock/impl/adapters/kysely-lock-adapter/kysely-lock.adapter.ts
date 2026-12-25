@@ -12,21 +12,31 @@ import type {
 } from "@/utilities/contracts/_module-exports.js";
 
 /**
- *
- *
+ * Row shape of the Kysely table that stores lock entries.
  */
 export type KyselyLockEntryTable = {
+    /**
+     * The lock key. It is the primary key of the lock table.
+     */
     key: string;
+    /**
+     * The identifier of the lock holder.
+     */
     owner: string;
     // Some sql database drivers (e.g. postgres) return bigint columns as strings or bigints.
+    /**
+     * Expiration timestamp in milliseconds since the Unix epoch. `null` means the lock never expires.
+     */
     expiration: number | bigint | string | null;
 };
 
 /**
- *
- *
+ * Table names used by {@link KyselyLockAdapter}.
  */
 export type KyselyLockTables = {
+    /**
+     * The table that stores lock entries.
+     */
     lock: KyselyLockEntryTable;
 };
 

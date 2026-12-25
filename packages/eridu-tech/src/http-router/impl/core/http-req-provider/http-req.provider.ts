@@ -11,7 +11,14 @@ import type { IHttpReq, IHttpRouter } from "@/http-router/contracts/_module-expo
  * request-binding middleware. Both are DI tokens.
  */
 export type HttpReqProviderSettings = {
+    /**
+     * DI token that resolves the execution context that stores the active request.
+     */
     executionContext: DiToken<IExecutionContext>;
+
+    /**
+     * DI token that resolves the HTTP router that receives the request binding middleware.
+     */
     httpRouter: DiToken<IHttpRouter>;
 };
 
@@ -19,6 +26,11 @@ export type HttpReqProviderSettings = {
  * Tokens exposed by {@link httpReqProvider}.
  */
 export type HttpReqExports = {
+    /**
+     * Request proxy that reads the active request from the execution context on each access.
+     *
+     * Accessing it while no request is active throws a `NotFoundExecutionContextError`.
+     */
     httpReq: IHttpReq;
 };
 

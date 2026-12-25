@@ -19,6 +19,7 @@ export type SftpFileStorageProviderSettings = EnhancerSetting<SftpFileStorageAda
  * The tokens exposed by {@link sftpFileStorageProvider}.
  */
 export type SftpFileStorageExports = {
+    /** The {@link SftpFileStorageAdapter} registered under the `sftpFileStorage` token. */
     sftpFileStorage: SftpFileStorageAdapter;
 };
 

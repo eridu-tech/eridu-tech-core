@@ -19,6 +19,7 @@ export type WebdavFileStorageProviderSettings = EnhancerSetting<WebdavFileStorag
  * The tokens exposed by {@link webdavFileStorageProvider}.
  */
 export type WebdavFileStorageExports = {
+    /** The {@link WebdavFileStorageAdapter} registered under the `webdavFileStorage` token. */
     webdavFileStorage: WebdavFileStorageAdapter;
 };
 

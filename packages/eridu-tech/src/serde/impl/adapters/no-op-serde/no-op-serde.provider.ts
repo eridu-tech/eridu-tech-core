@@ -7,6 +7,7 @@ import type { ProviderFactory } from "@/di/contracts/_module-exports.js";
  * @typeParam TSerializedValue - The type of the serialized values.
  */
 export type NoOpSerdeExports<TSerializedValue = unknown> = {
+    /** The {@link NoOpSerde} registered under the `noOpSerde` token. */
     noOpSerde: NoOpSerde<TSerializedValue>;
 };
 

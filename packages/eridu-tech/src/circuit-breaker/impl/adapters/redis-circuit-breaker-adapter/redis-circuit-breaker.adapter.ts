@@ -65,8 +65,20 @@ export type RedisCircuitBreakerAdapterSettings = {
 };
 
 declare module "ioredis" {
+    /**
+     * ioredis command interface extended with the circuit breaker commands.
+     */
     // eslint-disable-next-line @typescript-eslint/naming-convention
     interface RedisCommander<Context> {
+        /**
+         * Evaluates the circuit breaker for the key using the given serialized backoff and policy settings and returns the JSON encoded state transition.
+         *
+         * @param key - The Redis key holding the circuit breaker state.
+         * @param backoffSettings - JSON encoded backoff settings.
+         * @param policySettings - JSON encoded circuit breaker policy settings.
+         * @param currentDate - The current time as a Unix timestamp in milliseconds.
+         * @returns The JSON encoded {@link CircuitBreakerStateTransition}.
+         */
         // eslint-disable-next-line @typescript-eslint/naming-convention
         eridu_circuit_breaker_update_state(
             key: string,
@@ -75,6 +87,14 @@ declare module "ioredis" {
             currentDate: number,
         ): Result<string, Context>;
 
+        /**
+         * Records a failed call for the key using the given serialized backoff and policy settings.
+         *
+         * @param key - The Redis key holding the circuit breaker state.
+         * @param backoffSettings - JSON encoded backoff settings.
+         * @param policySettings - JSON encoded circuit breaker policy settings.
+         * @param currentDate - The current time as a Unix timestamp in milliseconds.
+         */
         // eslint-disable-next-line @typescript-eslint/naming-convention
         eridu_circuit_breaker_track_failure(
             key: string,
@@ -83,6 +103,14 @@ declare module "ioredis" {
             currentDate: number,
         ): Result<void, Context>;
 
+        /**
+         * Records a successful call for the key using the given serialized backoff and policy settings.
+         *
+         * @param key - The Redis key holding the circuit breaker state.
+         * @param backoffSettings - JSON encoded backoff settings.
+         * @param policySettings - JSON encoded circuit breaker policy settings.
+         * @param currentDate - The current time as a Unix timestamp in milliseconds.
+         */
         // eslint-disable-next-line @typescript-eslint/naming-convention
         eridu_circuit_breaker_track_success(
             key: string,

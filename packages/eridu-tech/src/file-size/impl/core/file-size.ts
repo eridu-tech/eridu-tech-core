@@ -4,11 +4,17 @@ import type { ISerdeTransformer } from "@/serde/contracts/_module-exports.js";
 import type { IComparable } from "@/utilities/contracts/_module-exports.js";
 
 /**
- *
- *
+ * Serialized form of a {@link FileSize}, holding its size in bytes plus a
+ * format version.
  */
 export type SerializedFileSize = {
+    /**
+     * Format version of the serialized data. Always `"1"`.
+     */
     version: "1";
+    /**
+     * File size in bytes.
+     */
     fileSizeInBytes: number;
 };
 

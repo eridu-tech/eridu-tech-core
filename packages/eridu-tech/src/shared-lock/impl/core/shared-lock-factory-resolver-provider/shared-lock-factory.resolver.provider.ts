@@ -34,6 +34,9 @@ export type SharedLockFactoryResolverProviderSettings<TAdapters extends string =
  * @typeParam TAdapters - The adapter aliases.
  */
 export type SharedLockFactoryResolverExports<TAdapters extends string = string> = {
+    /**
+     * The registered {@link SharedLockFactoryResolver} instance.
+     */
     sharedLockFactoryResolver: SharedLockFactoryResolver<TAdapters>;
 };
 

@@ -107,6 +107,10 @@ export type TransactionSettings = {
  * @typeParam TValue - The value returned by the invocable.
  */
 export type TransactionRunSettings<TValue = unknown> = TransactionSettings & {
+    /**
+     * Invocable executed inside the transaction scope. It may return a value
+     * or a promise.
+     */
     scope: AsyncLazy<TValue>;
 };
 
@@ -117,6 +121,9 @@ export type TransactionRunSettings<TValue = unknown> = TransactionSettings & {
  * @typeParam TValue - The type of the iterable's values.
  */
 export type TransactionStreamSettings<TValue = unknown> = TransactionSettings & {
+    /**
+     * Async iterable whose iteration is wrapped in a transaction.
+     */
     iterable: AsyncIterable<TValue>;
 };
 

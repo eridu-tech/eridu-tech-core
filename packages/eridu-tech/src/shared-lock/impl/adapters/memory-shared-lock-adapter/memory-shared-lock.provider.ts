@@ -16,6 +16,9 @@ export type MemorySharedLockProviderSettings = EnhancerSetting<MemorySharedLockA
  * The tokens exposed by {@link memorySharedLockProvider}.
  */
 export type MemorySharedLockExports = {
+    /**
+     * The registered {@link MemorySharedLockAdapter} instance.
+     */
     memorySharedLock: MemorySharedLockAdapter;
 };
 

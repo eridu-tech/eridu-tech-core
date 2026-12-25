@@ -431,8 +431,8 @@ export const UNABLE_FILE_STORAGE_ERRORS = {
 } as const;
 
 /**
- *
- *
+ * Union of every error type that represents an unexpected file storage adapter failure.
+ * Covers each constructor listed in {@link UNABLE_FILE_STORAGE_ERRORS}.
  */
 export type AllUnableFileErrors = InferInstance<
     (typeof UNABLE_FILE_STORAGE_ERRORS)[keyof typeof UNABLE_FILE_STORAGE_ERRORS]
@@ -462,8 +462,8 @@ export const FILE_STORAGE_ERRORS = {
 } as const;
 
 /**
- *
- *
+ * Union of every file storage error type.
+ * Covers each constructor listed in {@link FILE_STORAGE_ERRORS}, including {@link KeyNotFoundFileError} and {@link InvalidKeyFileError}.
  */
 export type AllFileErrors = InferInstance<
     (typeof FILE_STORAGE_ERRORS)[keyof typeof FILE_STORAGE_ERRORS]

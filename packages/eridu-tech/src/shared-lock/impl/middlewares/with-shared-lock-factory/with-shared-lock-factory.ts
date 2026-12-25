@@ -42,6 +42,12 @@ export type CreateSharedLockResolver<TAdapters extends string = string> = {
      * @returns The resolved factory, limited to `create`.
      */
     use(adapterName?: TAdapters): {
+        /**
+         * Creates a shared lock for the given key and settings.
+         *
+         * @param args - The key and settings passed to {@link ISharedLockFactory.create}.
+         * @returns The created lock limited to the reader and writer run methods.
+         */
         create(
             ...args: Parameters<ISharedLockFactory["create"]>
         ): Pick<ISharedLock, "runReaderOrFail" | "runWriterOrFail">;

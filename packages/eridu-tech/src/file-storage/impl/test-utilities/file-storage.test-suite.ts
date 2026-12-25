@@ -12,16 +12,38 @@ import type { ISerde } from "@/serde/contracts/_module-exports.js";
 import type { Promisable } from "@/utilities/contracts/_module-exports.js";
 
 /**
- *
- *
+ * Settings used by {@link fileStorageTestSuite} to register the shared `vitest` tests for a custom {@link IFileStorage} implementation.
  */
 export type FileStorageTestSuiteSettings = {
+    /**
+     * Assertion function used by the generated tests.
+     */
     expect: ExpectStatic;
+    /**
+     * Test registration function used to declare individual test cases.
+     */
     test: TestAPI;
+    /**
+     * Suite registration function used to group related test cases.
+     */
     describe: SuiteAPI;
+    /**
+     * Hook registration function used to prepare the file storage before every test.
+     */
     beforeEach: typeof beforeEach;
+    /**
+     * Creates a fresh file storage instance paired with its serde.
+     * Called once before every test, so each test starts with fresh instances.
+     */
     createFileStorage: () => Promisable<{
+        /**
+         * File storage under test.
+         */
         fileStorage: IFileStorage;
+        /**
+         * Serde paired with the file storage.
+         * This test suite does not use it directly, but it is returned so the same factory can be reused with {@link fileStorageSerdeTestSuite}.
+         */
         serde: ISerde;
     }>;
 };

@@ -5,6 +5,9 @@ import type { CircuitBreakerStateEnum } from "@/circuit-breaker/contracts/_modul
  * Stored circuit breaker document.
  */
 export type MongodbCircuitBreakerEntryDocument = {
+    /**
+     * The MongoDB document identifier assigned by the driver when an entry is inserted.
+     */
     _id?: ObjectId;
 
     /**

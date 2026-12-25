@@ -44,7 +44,13 @@ export type Collapse<TValue> = TValue extends string
  * @template TInput - The element type of the serialized collection.
  */
 export type SerializedCollection<TInput = unknown> = {
+    /**
+     * The schema version of the serialized format. This is always `"1"`.
+     */
     version: "1";
+    /**
+     * The collection items in their original order.
+     */
     items: Array<TInput>;
 };
 
@@ -104,11 +110,21 @@ export interface ICollection<TInput = unknown> extends Iterable<TInput> {
      * The final result of running the reducer across all items of the array is a single value.
      */
     reduce(reduceFn: Reduce<TInput, ICollection<TInput>, TInput>): TInput;
+    /**
+     * The `reduce` method reduces the collection using `reduceFn` with `initialValue` as the starting accumulator.
+     * `initialValue` is passed to the first call of `reduceFn`. When the collection is empty and `initialValue` is defined, `initialValue` is returned without calling `reduceFn`.
+     */
     reduce(
         reduceFn: Reduce<TInput, ICollection<TInput>, TInput>,
         // oxlint-disable-next-line @typescript-eslint/unified-signatures
         initialValue: TInput,
     ): TInput;
+    /**
+     * The `reduce` method reduces the collection using `reduceFn` with `initialValue` as the starting accumulator.
+     * This overload allows the accumulator type to differ from the item type.
+     *
+     * @template TOutput - The accumulator and result type.
+     */
     reduce<TOutput>(
         reduceFn: Reduce<TInput, ICollection<TInput>, TOutput>,
         initialValue: TOutput,

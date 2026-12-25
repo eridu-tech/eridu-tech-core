@@ -5,6 +5,9 @@ import type { ProviderFactory } from "@/di/contracts/_module-exports.js";
  * The tokens exposed by {@link noOpCircuitBreakerProvider}.
  */
 export type NoOpCircuitBreakerExports = {
+    /**
+     * The registered {@link NoOpCircuitBreakerAdapter} instance.
+     */
     noOpCircuitBreaker: NoOpCircuitBreakerAdapter;
 };
 

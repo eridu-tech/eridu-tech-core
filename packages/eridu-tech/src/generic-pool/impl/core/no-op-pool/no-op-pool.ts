@@ -7,6 +7,10 @@ import type { Invocable } from "@/utilities/impl/core/_module-exports.js";
  * Settings for a pool that always returns the same client.
  */
 export type NoOpPoolSettings<TClient = unknown> = {
+    /**
+     * The client that every acquire returns and every run receives. It is also
+     * passed to `destroy` when the pool closes.
+     */
     client: TClient;
 
     /**

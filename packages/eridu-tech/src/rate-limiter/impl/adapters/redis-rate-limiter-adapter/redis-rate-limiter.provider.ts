@@ -19,6 +19,9 @@ export type RedisRateLimiterProviderSettings = EnhancerSetting<RedisRateLimiterA
  * The tokens exposed by {@link redisRateLimiterProvider}.
  */
 export type RedisRateLimiterExports = {
+    /**
+     * The registered {@link RedisRateLimiterAdapter} instance.
+     */
     redisRateLimiter: RedisRateLimiterAdapter;
 };
 

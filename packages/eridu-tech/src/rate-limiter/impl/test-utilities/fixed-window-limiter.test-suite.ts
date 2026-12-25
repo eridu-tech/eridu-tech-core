@@ -13,17 +13,37 @@ import type { ITimeSpan } from "@/time-span/contracts/_module-exports.js";
 import type { Promisable } from "@/utilities/contracts/_module-exports.js";
 
 /**
+ * Settings for {@link fixedWindowLimiterTestSuite}.
  *
- *
+ * Supplies the test framework APIs and creates a fresh fixed window adapter
+ * for each test.
  */
 export type FixedWindowLimiterTestSuiteSettings = {
+    /**
+     * Assertion API from the test framework.
+     */
     expect: ExpectStatic;
+    /**
+     * Test registration API from the test framework.
+     */
     test: TestAPI;
+    /**
+     * Suite registration API from the test framework.
+     */
     describe: SuiteAPI;
+    /**
+     * Hook registration API from the test framework.
+     */
     beforeEach: typeof beforeEach;
+    /**
+     * Creates the rate limiter adapter under test. Called before each test.
+     */
     createAdapter: () => Promisable<IRateLimiterAdapter>;
 
     /**
+     * Extra wait time added after an elapsed timer so scheduling delays do not
+     * cause flaky assertions.
+     *
      * @default
      * ```ts
      * import { TimeSpan } from "eridu-tech/time-span";
