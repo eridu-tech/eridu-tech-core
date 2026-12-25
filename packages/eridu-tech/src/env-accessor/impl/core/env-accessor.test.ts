@@ -89,4 +89,23 @@ describe("class: EnvAccessor", { tags: ["Memory", "Impl", "EnvAccessor"] }, () =
             );
         });
     });
+    describe("method: getAll", () => {
+        test("Should return whole env config", async () => {
+            const schema = z.object({ FOO: z.string(), BAR: z.string() });
+            const accessor = new EnvAccessor({
+                schema,
+                sources: [{ FOO: "first" }, { BAR: "second" }],
+            });
+            await accessor.init();
+            expect(accessor.getAll()).toEqual({ FOO: "first", BAR: "second" });
+        });
+        test("Should throw UninitializedEnvAccessorError when init method is not called", () => {
+            const schema = z.object({ FOO: z.string() });
+            const accessor = new EnvAccessor({
+                schema,
+                sources: [{ FOO: "bar" }],
+            });
+            expect(() => accessor.getAll()).toThrow(UninitializedEnvAccessorError);
+        });
+    });
 });

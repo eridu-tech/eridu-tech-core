@@ -39,6 +39,14 @@ Will return default value if NODE_ENV enviroment field is missing:
 
 ```
 
+#### getAll
+
+Returns the whole validated environment config object after initialization:
+
+```ts file=./samples/get-all.ts
+
+```
+
 ## IEnvAccessor contract
 
 The `IEnvAccessor` contract defines the contract for environment variable access. It provides type-safe methods for retrieving environment variables.

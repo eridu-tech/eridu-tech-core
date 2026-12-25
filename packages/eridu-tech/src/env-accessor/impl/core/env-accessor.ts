@@ -99,4 +99,11 @@ export class EnvAccessor<TEnvConfig extends BaseEnvConfig> implements IEnvAccess
         }
         return value as unknown as NonNullable<TValue>;
     }
+
+    getAll(): TEnvConfig {
+        if (this.#envConfig === null) {
+            throw UninitializedEnvAccessorError.create();
+        }
+        return this.#envConfig;
+    }
 }

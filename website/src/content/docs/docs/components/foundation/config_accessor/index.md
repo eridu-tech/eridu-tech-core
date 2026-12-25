@@ -42,6 +42,14 @@ Will return default value if path is missing:
 
 ```
 
+#### getAll
+
+Returns the whole configuration object:
+
+```ts file=./samples/get-all.ts
+
+```
+
 ## IConfigAccessor contract
 
 > [!NOTE]

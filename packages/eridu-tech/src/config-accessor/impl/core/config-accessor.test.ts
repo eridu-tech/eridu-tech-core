@@ -427,5 +427,31 @@ describe("class: ConfigAccessor", { tags: ["Memory", "Impl", "ConfigAccessor"] }
                 expect(nestedConfig).toBe(config.app?.[0]);
             });
         });
+        describe("method: getAll", () => {
+            test("Should return whole config object", () => {
+                const config = {
+                    app: {
+                        foo: "bar",
+                    },
+                    timeout: 20,
+                };
+                const accessor = new ConfigAccessor({ config });
+
+                expect(accessor.getAll()).toEqual(config);
+            });
+            test("Should return validated config object when schema is provided", () => {
+                const schema = z.object({
+                    app: z.object({
+                        foo: z.string(),
+                    }),
+                });
+                const accessor = new ConfigAccessor({
+                    config: { app: { foo: "bar" } },
+                    schema,
+                });
+
+                expect(accessor.getAll()).toEqual({ app: { foo: "bar" } });
+            });
+        });
     });
 });

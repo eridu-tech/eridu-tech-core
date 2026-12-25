@@ -122,4 +122,8 @@ export class ConfigAccessor<
         }
         return value as NonNullable<PathValue<TOutputConfig, TPath>>;
     }
+
+    getAll(): TOutputConfig {
+        return this.#configObject;
+    }
 }

@@ -41,4 +41,12 @@ export type IEnvAccessor<TEnvConfig extends BaseEnvConfig = BaseEnvConfig> = IAs
         field: TField,
         defaultValue: NonNullable<TValue>,
     ): NonNullable<TValue>;
+
+    /**
+     * Get the whole environment config object.
+     *
+     * @returns The complete environment config object.
+     * @throws {UninitializedEnvAccessorError} If called before initialization.
+     */
+    getAll(): TEnvConfig;
 };

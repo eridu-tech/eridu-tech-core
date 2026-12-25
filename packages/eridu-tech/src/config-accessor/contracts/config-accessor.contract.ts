@@ -70,4 +70,11 @@ export type IConfigAccessor<TConfig extends BaseConfig = BaseConfig> = {
         path: TPath,
         defaultValue: NonNullable<Get<TConfig, TPath>>,
     ): NonNullable<PathValue<TConfig, TPath>>;
+
+    /**
+     * Get the whole configuration object.
+     *
+     * @returns The complete configuration object.
+     */
+    getAll(): TConfig;
 };
