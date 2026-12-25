@@ -1731,6 +1731,7 @@
         "ast-metrics": "^0.43.1",
         "basic-ftp": "^6.2.6",
         "better-sqlite3": "^13.0.2",
+        "bingo": "^0.17.0",
         "hono": "^5.0.4",
         "ioredis": "^6.2.0",
         "kysely": "^0.29.10",

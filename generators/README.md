@@ -76,8 +76,12 @@ vp check
   code.
 - `generators/eridu-*` are thin template packages, one per generator kind, with their own `bin`
   entry and `src/template.ts`.
-- `generators/tsconfig.json` type-checks the generator sources without emitting output:
+- `generators/tsconfig.json` type-checks the generator sources without emitting output.
+
+- `generators/vite.config.ts` configures the generator end-to-end tests, which use
+  `bingo-testers`:
 
     ```sh
+    vp -C generators test
     vpx tsc -p generators/tsconfig.json
     ```
