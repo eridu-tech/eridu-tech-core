@@ -39,4 +39,4 @@ An object that implements a callable contract through an invoke method. This pat
 
 ## Further information
 
-For further information refer to [`eridu-tech/utilities`](/api/utilities/core/type-aliases/invocable/) API docs.
+For further information refer to [`utilities`](/api/utilities/) API docs.

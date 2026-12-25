@@ -135,4 +135,4 @@ The library includes 2 additional contracts:
 
 ## Further information
 
-For further information refer to [`eridu-tech/rate-limiter`](/api/rate-limiter/core/) API docs.
+For further information refer to [`rate-limiter`](/api/rate-limiter/) API docs.

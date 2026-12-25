@@ -251,4 +251,4 @@ Every adapter implements `removeByPrefix(prefix)` from [`ISharedLockAdapter`](/a
 
 ## Further information
 
-For further information refer to [`eridu-tech/shared-lock`](/api/shared-lock/core/) API docs.
+For further information refer to [`shared-lock`](/api/shared-lock/) API docs.

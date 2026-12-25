@@ -248,4 +248,4 @@ The `NoOpCacheAdapter` is a no-operation implementation, it performs no actions 
 
 ## Further information
 
-For further information refer to [`eridu-tech/cache`](/api/cache/core/) API docs.
+For further information refer to [`cache`](/api/cache/) API docs.

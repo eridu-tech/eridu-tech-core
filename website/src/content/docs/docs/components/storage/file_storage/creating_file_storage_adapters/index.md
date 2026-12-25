@@ -27,4 +27,4 @@ In some cases, you may need to implement a custom [`FileStorage`](/api/file-stor
 
 ## Further information
 
-For further information refer to [`eridu-tech/file-storage`](/api/file-storage/core/) API docs.
+For further information refer to [`file-storage`](/api/file-storage/) API docs.

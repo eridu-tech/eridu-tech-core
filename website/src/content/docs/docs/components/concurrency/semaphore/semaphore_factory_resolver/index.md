@@ -61,4 +61,4 @@ To begin using the `ISemaphoreFactoryResolver`, you will need to register all re
 
 ## Further information
 
-For further information refer to [`eridu-tech/semaphore`](/api/semaphore/core/) API docs.
+For further information refer to [`semaphore`](/api/semaphore/) API docs.

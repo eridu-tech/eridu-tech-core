@@ -1,34 +1,9 @@
-import {
-    ProxySharedLockFactoryResolver,
-    sharedLockFactoryResolverProvider,
-} from "eridu-tech/shared-lock";
+import { ProxySharedLockFactoryResolver } from "eridu-tech/shared-lock";
 
 import { container } from "./container.js";
-import { memorySharedLockAdapter } from "./memory-shared-lock-adapter.js";
-import { redisSharedLockAdapter } from "./redis-shared-lock-adapter.js";
+import { sharedLockFactoryResolverToken } from "./register-shared-lock-factory-resolver-provider.js";
 
-type Adapters = "memory" | "redis";
-
-const memory = container.registerValue({
-    label: "memorySharedLockAdapter",
-    value: memorySharedLockAdapter,
-});
-
-const redis = container.registerValue({
-    label: "redisSharedLockAdapter",
-    value: redisSharedLockAdapter,
-});
-
-export const { sharedLockFactoryResolver: sharedLockFactoryResolverToken } =
-    container.registerProvider(
-        sharedLockFactoryResolverProvider<Adapters>({
-            adapters: {
-                memory,
-                redis,
-            },
-            defaultAdapter: "memory",
-        }),
-    );
+import type { Adapters } from "./register-shared-lock-factory-resolver-provider.js";
 
 export const sharedLockFactory = new ProxySharedLockFactoryResolver<Adapters>({
     get: () => {

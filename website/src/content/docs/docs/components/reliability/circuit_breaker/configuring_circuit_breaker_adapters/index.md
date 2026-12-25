@@ -27,7 +27,7 @@ seo:
         - "NoOp"
 ---
 
-Each adapter also provides a DI provider function; see [DI integration](/docs/components/reliability/circuit_breaker/circuit_breaker-di/#provider_functions). Every adapter implements `removeByPrefix(prefix)`; the Redis adapter respects `useShardingKey` when matching keys.
+Each adapter also provides a DI provider function; see [DI integration](/docs/components/reliability/circuit_breaker/circuit_breaker-di/). Every adapter implements `removeByPrefix(prefix)`; the Redis adapter respects `useShardingKey` when matching keys.
 
 ## RedisCircuitBreakerAdapter
 
@@ -191,4 +191,4 @@ The `NoOpCircuitBreakerAdapter` is a no-operation implementation, it performs no
 
 ## Further information
 
-For further information refer to [`eridu-tech/circuit-breaker`](/api/circuit-breaker/core/) API docs.
+For further information refer to [`circuit-breaker`](/api/circuit-breaker/) API docs.

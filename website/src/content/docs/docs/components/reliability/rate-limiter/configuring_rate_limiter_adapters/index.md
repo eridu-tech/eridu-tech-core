@@ -219,4 +219,4 @@ The `NoOpRateLimiterAdapter` is a no-operation implementation, it performs no ac
 
 ## Further information
 
-For further information refer to [`eridu-tech/rate-limiter`](/api/rate-limiter/core/) API docs.
+For further information refer to [`rate-limiter`](/api/rate-limiter/) API docs.

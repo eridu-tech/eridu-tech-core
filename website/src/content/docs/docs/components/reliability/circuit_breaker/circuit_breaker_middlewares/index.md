@@ -57,4 +57,4 @@ Every circuit-breaker error means the circuit is not accepting calls or the unde
 
 ## Further information
 
-For further information refer to [`eridu-tech/circuit-breaker`](/api/circuit-breaker/core/) API docs.
+For further information refer to [`circuit-breaker`](/api/circuit-breaker/) API docs.

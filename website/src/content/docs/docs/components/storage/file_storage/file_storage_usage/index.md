@@ -305,4 +305,4 @@ The storage and file contracts are split into focused pieces, all exported from 
 
 ## Further information
 
-For further information refer to [`eridu-tech/file-storage`](/api/file-storage/core/) API docs.
+For further information refer to [`file-storage`](/api/file-storage/) API docs.

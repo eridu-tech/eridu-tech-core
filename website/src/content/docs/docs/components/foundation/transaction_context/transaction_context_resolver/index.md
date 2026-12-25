@@ -19,31 +19,31 @@ The `TransactionContextResolver` creates a transaction context for each configur
 
 Set up the SQLite and MongoDB databases and their transaction adapters, then register them with the resolver and call `init()`. Initialization creates a transaction context for each configured adapter.
 
-#### 1. Set up the SQLite database
+### 1. Set up the SQLite database
 
 ```ts file=./samples/sqlite-database.ts
 
 ```
 
-#### 2. Create the SQLite transaction adapter
+### 2. Create the SQLite transaction adapter
 
 ```ts file=./samples/sqlite-transaction-adapter.ts
 
 ```
 
-#### 3. Set up the MongoDB database
+### 3. Set up the MongoDB database
 
 ```ts file=./samples/mongodb-database.ts
 
 ```
 
-#### 4. Create the MongoDB transaction adapter
+### 4. Create the MongoDB transaction adapter
 
 ```ts file=./samples/mongodb-transaction-adapter.ts
 
 ```
 
-#### 5. Configure the transaction context resolver
+### 5. Configure the transaction context resolver
 
 ```ts file=./samples/transaction-context-resolver-initial-config.ts
 
@@ -81,4 +81,4 @@ If none of the configured transaction contexts has an active transaction, the ho
 
 ## Further information
 
-For further information refer to [`eridu-tech/transaction-context`](/api/transaction-context/core/) API docs.
+For further information refer to [`transaction-context`](/api/transaction-context/) API docs.

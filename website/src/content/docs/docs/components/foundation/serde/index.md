@@ -102,4 +102,4 @@ This separation makes it easy to visually distinguish the contracts, making it i
 
 ## Further information
 
-For further information refer to [`eridu-tech/serde`](/api/serde/core/) API docs.
+For further information refer to [`serde`](/api/serde/) API docs.

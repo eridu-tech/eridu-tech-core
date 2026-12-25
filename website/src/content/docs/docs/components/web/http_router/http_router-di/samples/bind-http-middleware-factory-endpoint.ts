@@ -1,5 +1,5 @@
-import { bindHttp, bindHttpMiddleware, router } from "./container.js";
 import { requestLogToken } from "./middleware.js";
+import { bindHttp, bindHttpMiddleware, router } from "./proxy-http-router.js";
 import { usersControllerToken } from "./users-controller.js";
 
 router.endpoint({

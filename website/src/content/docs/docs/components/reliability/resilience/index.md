@@ -180,4 +180,4 @@ You can add callback [`Invocable`](/docs/components/utilities/invocable/) that w
 
 ## Further information
 
-For further information refer to [`eridu-tech/resilience`](/api/resilience/core/) API docs.
+For further information refer to [`resilience`](/api/resilience/) API docs.

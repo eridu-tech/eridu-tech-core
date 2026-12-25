@@ -23,4 +23,4 @@ In some cases, you may need to implement a custom [`TransactionContext`](/api/tr
 
 ## Further information
 
-For further information refer to [`eridu-tech/transaction-context`](/api/transaction-context/core/) API docs.
+For further information refer to [`transaction-context`](/api/transaction-context/) API docs.

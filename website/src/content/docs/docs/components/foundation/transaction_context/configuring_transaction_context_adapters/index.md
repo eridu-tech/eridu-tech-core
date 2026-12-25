@@ -119,4 +119,4 @@ MongoDB scopes a transaction to a `ClientSession`, so read `transaction` to get 
 
 ## Further information
 
-For further information refer to [`eridu-tech/transaction-context`](/api/transaction-context/core/) API docs.
+For further information refer to [`transaction-context`](/api/transaction-context/) API docs.

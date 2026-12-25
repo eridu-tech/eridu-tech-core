@@ -23,19 +23,23 @@ The `eridu-tech/transaction-context` component lets you run code inside a databa
 
 To begin using the `TransactionContext` class, you'll need to create and configure an instance:
 
-First, set up the Kysely database:
+### 1. Set up the Kysely database
 
 ```ts file=./samples/kysely-database.ts
 
 ```
 
-Next, set up the execution context that tracks the active transaction across asynchronous scopes:
+### 2. Set up the execution context
+
+Set up the execution context that tracks the active transaction across asynchronous scopes:
 
 ```ts file=./samples/execution-context.ts
 
 ```
 
-Then create a `TransactionContext` using the database and execution context:
+### 3. Create the TransactionContext
+
+Create a `TransactionContext` using the database and execution context:
 
 ```ts file=./samples/transaction-context-initial-config.ts
 
@@ -271,4 +275,4 @@ The transaction context resolver implements `ITransactionHooks` and uses `MultiT
 
 ## Further information
 
-For further information refer to [`eridu-tech/transaction-context`](/api/transaction-context/core/) API docs.
+For further information refer to [`transaction-context`](/api/transaction-context/) API docs.

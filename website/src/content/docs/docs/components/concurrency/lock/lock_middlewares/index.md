@@ -58,4 +58,4 @@ A `409` response means the lock is owned by another caller or is no longer valid
 
 ## Further information
 
-For further information refer to [`eridu-tech/lock`](/api/lock/core/) API docs.
+For further information refer to [`lock`](/api/lock/) API docs.

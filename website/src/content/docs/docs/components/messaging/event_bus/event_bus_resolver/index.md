@@ -57,4 +57,4 @@ Register listeners during application setup. `addListener` accepts a single `Eve
 
 ## Further information
 
-For further information refer to [`eridu-tech/event-bus`](/api/event-bus/core/) API docs.
+For further information refer to [`event-bus`](/api/event-bus/) API docs.

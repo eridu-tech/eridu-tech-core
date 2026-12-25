@@ -102,4 +102,4 @@ logResolver.run(
 
 ## Further information
 
-For further information refer to [`eridu-tech/log`](/api/log/core/) API docs.
+For further information refer to [`log`](/api/log/) API docs.

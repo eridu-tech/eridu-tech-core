@@ -380,4 +380,4 @@ The library includes 4 additional contracts:
 
 ## Further information
 
-For further information refer to [`eridu-tech/shared-lock`](/api/shared-lock/core/) API docs.
+For further information refer to [`shared-lock`](/api/shared-lock/) API docs.

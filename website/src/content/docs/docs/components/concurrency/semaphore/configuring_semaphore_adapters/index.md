@@ -274,6 +274,6 @@ Every `ISemaphoreAdapter` implements `removeByPrefix(prefix)`, which removes eve
 
 ## Further information
 
-Each adapter is also available as a DI provider function; see [DI integration](/docs/components/concurrency/semaphore/semaphore_di/#provider-functions).
+Each adapter is also available as a DI provider function; see [DI integration](/docs/components/concurrency/semaphore/semaphore-di/).
 
-For further information refer to [`eridu-tech/semaphore`](/api/semaphore/core/) API docs.
+For further information refer to [`semaphore`](/api/semaphore/) API docs.

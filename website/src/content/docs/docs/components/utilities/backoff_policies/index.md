@@ -57,4 +57,4 @@ The contracts are exported from `eridu-tech/backoff-policies/contracts`:
 
 ## Further information
 
-For further information refer to [`eridu-tech/backoff-policies`](/api/backoff-policies/core/) API docs.
+For further information refer to [`backoff-policies`](/api/backoff-policies/) API docs.

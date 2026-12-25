@@ -104,4 +104,4 @@ The classes extend the platform classes, so `instanceof` keeps working:
 
 ## Further information
 
-For further information refer to [`eridu-tech/lazy-file`](/api/lazy-file/core/) API docs.
+For further information refer to [`lazy-file`](/api/lazy-file/) API docs.

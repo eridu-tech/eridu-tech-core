@@ -430,4 +430,4 @@ The container exposes several contracts that separate concerns for different use
 
 ## Further information
 
-For further information refer to [`eridu-tech/di`](/api/di/core/) API docs.
+For further information refer to [`di`](/api/di/) API docs.

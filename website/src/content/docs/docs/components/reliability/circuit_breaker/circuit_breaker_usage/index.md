@@ -178,4 +178,4 @@ As long you pass the same `Serde` instances with all other components you dont n
 
 ## Further information
 
-For further information refer to [`eridu-tech/circuit-breaker`](/api/circuit-breaker/core/) API docs.
+For further information refer to [`circuit-breaker`](/api/circuit-breaker/) API docs.

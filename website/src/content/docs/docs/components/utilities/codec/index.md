@@ -45,4 +45,4 @@ The library includes two codec adapters:
 
 ## Further information
 
-For further information refer to [`eridu-tech/codec`](/api/codec/contracts/) API docs.
+For further information refer to [`codec`](/api/codec/) API docs.

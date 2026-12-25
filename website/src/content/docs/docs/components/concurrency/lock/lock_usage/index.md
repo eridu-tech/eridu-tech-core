@@ -268,4 +268,4 @@ The library includes 2 additional contracts:
 
 ## Further information
 
-For further information refer to [`eridu-tech/lock`](/api/lock/core/) API docs.
+For further information refer to [`lock`](/api/lock/) API docs.

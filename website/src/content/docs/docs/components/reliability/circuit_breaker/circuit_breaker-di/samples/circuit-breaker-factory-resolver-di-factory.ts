@@ -1,38 +1,9 @@
-import {
-    ProxyCircuitBreakerFactoryResolver,
-    circuitBreakerFactoryResolverProvider,
-} from "eridu-tech/circuit-breaker";
-import { SuperJsonSerde } from "eridu-tech/serde/super-json-serde";
+import { ProxyCircuitBreakerFactoryResolver } from "eridu-tech/circuit-breaker";
 
 import { container } from "./container.js";
-import { memoryCircuitBreakerAdapter } from "./memory-circuit-breaker-adapter.js";
-import { redisCircuitBreakerAdapter } from "./redis-circuit-breaker-adapter.js";
+import { circuitBreakerFactoryResolverToken } from "./register-circuit-breaker-factory-resolver-provider.js";
 
-type Adapters = "memory" | "redis";
-
-const serde = new SuperJsonSerde();
-
-const memory = container.registerValue({
-    label: "memoryCircuitBreakerAdapter",
-    value: memoryCircuitBreakerAdapter,
-});
-
-const redis = container.registerValue({
-    label: "redisCircuitBreakerAdapter",
-    value: redisCircuitBreakerAdapter,
-});
-
-export const { circuitBreakerFactoryResolver: circuitBreakerFactoryResolverToken } =
-    container.registerProvider(
-        circuitBreakerFactoryResolverProvider<Adapters>({
-            serde,
-            adapters: {
-                memory,
-                redis,
-            },
-            defaultAdapter: "memory",
-        }),
-    );
+import type { Adapters } from "./register-circuit-breaker-factory-resolver-provider.js";
 
 export const circuitBreakerFactory = new ProxyCircuitBreakerFactoryResolver<Adapters>({
     get: () => {

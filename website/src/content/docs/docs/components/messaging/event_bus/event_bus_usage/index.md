@@ -163,4 +163,4 @@ An event listener is `Invocable` meaning you can also pass in an object (class i
 
 ## Further information
 
-For further information refer to [`eridu-tech/event-bus`](/api/event-bus/core/) API docs.
+For further information refer to [`event-bus`](/api/event-bus/) API docs.

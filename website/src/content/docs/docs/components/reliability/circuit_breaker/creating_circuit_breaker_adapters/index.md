@@ -37,4 +37,4 @@ The factory contract requires `create` and `clear`. `clear` removes every entry 
 
 ## Further information
 
-For further information refer to [`eridu-tech/circuit-breaker`](/api/circuit-breaker/core/) API docs.
+For further information refer to [`circuit-breaker`](/api/circuit-breaker/) API docs.

@@ -181,4 +181,4 @@ Use the `isFileSize` guard to narrow an unknown value to `IFileSize` without an 
 
 ## Further information
 
-For further information refer to [`eridu-tech/file-size`](/api/file-size/core/) API docs.
+For further information refer to [`file-size`](/api/file-size/) API docs.

@@ -121,11 +121,7 @@ export function optionalDiToken<TService>(token: DiToken<TService>): DiToken<TSe
 }
 
 /**
- * Creates a required token identified by `label`.
- *
- * @typeParam TService - The type of the service the token resolves to.
- * @param label - Human-readable name used in error messages.
- * @returns A new token with `optional` set to `false`.
+ * @internal
  */
 export function diToken<TService>(label: string): DiToken<TService> {
     return {

@@ -1,34 +1,9 @@
-import {
-    ProxyTransactionContextResolver,
-    transactionContextResolverProvider,
-} from "eridu-tech/transaction-context";
+import { ProxyTransactionContextResolver } from "eridu-tech/transaction-context";
 
-import { container, executionContext } from "./container.js";
-import { mongodbTransactionAdapter } from "./mongodb-transaction-adapter.js";
-import { sqliteTransactionAdapter } from "./sqlite-transaction-adapter.js";
+import { container } from "./container.js";
+import { resolverToken } from "./register-transaction-context-resolver-provider.js";
 
-type Adapters = "primary" | "secondary";
-
-const primary = container.registerValue({
-    label: "mongodbTransactionAdapter",
-    value: mongodbTransactionAdapter,
-});
-
-const secondary = container.registerValue({
-    label: "sqliteTransactionAdapter",
-    value: sqliteTransactionAdapter,
-});
-
-export const { transactionContextResolver: resolverToken } = container.registerProvider(
-    transactionContextResolverProvider<Adapters>({
-        adapters: {
-            primary,
-            secondary,
-        },
-        defaultAdapter: "primary",
-        executionContext,
-    }),
-);
+import type { Adapters } from "./register-transaction-context-resolver-provider.js";
 
 export const transactionContext = new ProxyTransactionContextResolver<Adapters>({
     get: () => {

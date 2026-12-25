@@ -65,4 +65,4 @@ To begin using the `CacheResolver`, you will need to register all required adapt
 
 ## Further information
 
-For further information refer to [`eridu-tech/cache`](/api/cache/core/) API docs.
+For further information refer to [`cache`](/api/cache/) API docs.

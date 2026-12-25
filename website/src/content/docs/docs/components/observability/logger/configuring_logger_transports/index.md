@@ -93,4 +93,4 @@ See [creating adapters](/docs/components/observability/logger/creating_logger_ad
 
 ## Further information
 
-For further information refer to [`eridu-tech/log`](/api/log/core/) API docs.
+For further information refer to [`log`](/api/log/) API docs.

@@ -18,55 +18,41 @@ seo:
         - "bindHttpMiddlewareFactory"
 ---
 
-The `bindHttpFactory` function turns a controller method into an [`HttpHandlerFn`](/api/http-router/contracts/type-aliases/httphandlerfn/). This lets you keep HTTP handlers on injectable controller classes and resolve them from a [DI container](/docs/components/foundation/di/) for every request, instead of wiring handler functions to service instances manually.
-
-`bindHttpFactory(container)` returns a binder that accepts the token of the controller to resolve and the name of the handler method to invoke.
-
-> [!NOTE]
->
-> See the [`bindHttpFactory`](/api/http-router/core/functions/bindhttpfactory/) API docs for the function signature.
-
-For each request, the binder:
-
-1. Resolves the controller with [`container.resolveOrFail(token)`](/docs/components/foundation/di/#resolve_or_fail), so the controller follows the lifetime of its registration.
-2. Invokes the bound method with the [handler arguments](/docs/components/web/http_router/http_router_usage/#handler-arguments).
-3. Throws `UnexpectedError` when the resolved member is not invocable.
-
-> [!NOTE]
->
-> Declare handler methods as **arrow function properties** so `this` stays bound to the controller instance when the binder invokes them.
+The [`ProxyHttpRouter`](/api/http-router/core/classes/proxyhttprouter/) class provides an [`IHttpRouter`](/api/http-router/contracts/type-aliases/ihttprouter/) resolved from a [DI container](/docs/components/foundation/di/) through its `get` callback. [`bindHttpFactory`](/api/http-router/core/functions/bindhttpfactory/) and [`bindHttpMiddlewareFactory`](/api/http-router/core/functions/bindhttpmiddlewarefactory/) turn container-registered controllers and middlewares into request handlers.
 
 ## Initial configuration
 
-Set up the container, the router, and the binder created with `bindHttpFactory`:
+### 1. Create the dependency injection container
 
 ```ts file=./samples/container.ts
 
 ```
 
-Then define the controller and register it in the container:
+### 2. Register the provider
 
-```ts file=./samples/users-controller.ts
-
-```
-
-## Provider functions
-
-`eridu-tech/http-router` exports provider functions that register the router and a request-bound request in a container:
-
-| Provider function    | Registered tokens       | Notes                                                                                                                                                                                                                                                                                                                                                              |
-| -------------------- | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `httpRouterProvider` | `httpRouter`            | Registers an `HttpRouter`. `executionContext` is a DI token; the remaining settings match `HttpRouterSettings`.                                                                                                                                                                                                                                                    |
-| `httpReqProvider`    | `httpReq`               | Registers a `ProxyHttpReq` that reads the active request from the execution context on each access. After container init it registers middleware on the router that stores each incoming request in the execution context; reading the proxy while no request is active throws `NotFoundExecutionContextError`. `executionContext` and `httpRouter` are DI tokens. |
-| `httpBundleProvider` | `httpRouter`, `httpReq` | Registers both providers and wires the router token into the request provider.                                                                                                                                                                                                                                                                                     |
+[`httpBundleProvider`](/api/http-router/core/functions/httpbundleprovider/) registers the `httpRouter` and `httpReq` tokens in the container.
 
 ```ts file=./samples/http-providers.ts
 
 ```
 
+### 3. Create the proxy
+
+```ts file=./samples/proxy-http-router.ts
+
+```
+
 ## Usage
 
-### Registering endpoints
+The examples below are minimal. For full behavior and validation rules, see the [HttpRouter usage guide](/docs/components/web/http_router/http_router_usage/).
+
+### 1. Registering endpoints
+
+Register the controller in the container:
+
+```ts file=./samples/users-controller.ts
+
+```
 
 Pass `bindHttp(Controller, "methodName")` wherever a handler is accepted:
 
@@ -74,7 +60,7 @@ Pass `bindHttp(Controller, "methodName")` wherever a handler is accepted:
 
 ```
 
-### Inside route groups
+### 2. Inside route groups
 
 The bound handler is a regular handler, so it can be registered inside route groups:
 
@@ -82,7 +68,7 @@ The bound handler is a regular handler, so it can be registered inside route gro
 
 ```
 
-### Binding middlewares
+### 3. Binding middlewares
 
 The `bindHttpMiddlewareFactory` function turns a middleware registered in the container into an [`HttpMiddlewareFn`](/api/http-router/contracts/type-aliases/httpmiddlewarefn/), so middlewares can be classes or values with their own dependencies instead of hand-wired instances.
 
@@ -118,7 +104,7 @@ Or to the `middlewares` of a single endpoint:
 
 `bindHttpFactory` and `bindHttpMiddlewareFactory` are re-exported from `eridu-tech/http-router`. The `eridu-tech/http-router/di` entrypoint still works for them.
 
-## ProxyHttpRouter
+### 4. `ProxyHttpRouter`
 
 `ProxyHttpRouter` is an [`IHttpRouter`](/api/http-router/contracts/type-aliases/ihttprouter/) implementation that resolves the underlying router through a `get` callback on every operation, so it can be registered and used with the container's configured lifetimes:
 
@@ -134,7 +120,4 @@ Or to the `middlewares` of a single endpoint:
 
 ## Further information
 
-For further information refer to:
-
-- [`eridu-tech/http-router`](/api/http-router/core/) API docs.
-- [DI Container usage](/docs/components/foundation/di/) for the container lifecycle and registration methods.
+For further information refer to [`http-router`](/api/http-router/) API docs.

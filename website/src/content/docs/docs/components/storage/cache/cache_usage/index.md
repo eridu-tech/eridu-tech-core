@@ -199,4 +199,4 @@ This separation makes it easy to visually distinguish the contracts, making it i
 
 ## Further information
 
-For further information refer to [`eridu-tech/cache`](/api/cache/core/) API docs.
+For further information refer to [`cache`](/api/cache/) API docs.

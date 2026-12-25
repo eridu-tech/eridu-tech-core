@@ -26,13 +26,17 @@ The router provides typed path parameters, a middleware chain with a request-sco
 
 To begin using the `HttpRouter` class, you'll need to create and configure an instance:
 
+### 1. Create the router
+
 ```ts file=./samples/http-router-initial-config.ts
 
 ```
 
 The `router` setting accepts any Hono-compatible router instance. For most use cases, the pre-configured `SmartRouter` with `RegExpRouter` and `TrieRouter` provides the best balance of performance and feature support.
 
-You can also use the bundled `defaultHttpRouterAdapter`:
+### 2. Use the bundled default adapter
+
+You can use the bundled `defaultHttpRouterAdapter`:
 
 ```ts file=./samples/default-adapter-http-router-initial-config.ts
 

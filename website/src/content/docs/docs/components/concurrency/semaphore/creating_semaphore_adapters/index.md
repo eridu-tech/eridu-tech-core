@@ -63,4 +63,4 @@ Usage example:
 
 ## Further information
 
-For further information refer to [`eridu-tech/semaphore`](/api/semaphore/core/) API docs.
+For further information refer to [`semaphore`](/api/semaphore/) API docs.

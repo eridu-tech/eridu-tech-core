@@ -577,16 +577,6 @@
                 "default": "./dist/execution-context/impl/adapters/no-op-execution-context-adapter/_module-exports.cjs"
             }
         },
-        "./execution-context/execution-context-provider": {
-            "import": {
-                "types": "./dist/execution-context/impl/core/execution-context-provider/_module.d.ts",
-                "default": "./dist/execution-context/impl/core/execution-context-provider/_module.js"
-            },
-            "require": {
-                "types": "./dist/execution-context/impl/core/execution-context-provider/_module.d.cts",
-                "default": "./dist/execution-context/impl/core/execution-context-provider/_module.cjs"
-            }
-        },
         "./file-size": {
             "import": {
                 "types": "./dist/file-size/impl/core/_module-exports.d.ts",

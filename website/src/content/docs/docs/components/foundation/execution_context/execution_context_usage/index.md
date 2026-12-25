@@ -143,4 +143,4 @@ The library includes several contracts that separate concerns for different use 
 
 ## Further information
 
-For further information refer to [`eridu-tech/execution-context`](/api/execution-context/core/) API docs.
+For further information refer to [`execution-context`](/api/execution-context/) API docs.
