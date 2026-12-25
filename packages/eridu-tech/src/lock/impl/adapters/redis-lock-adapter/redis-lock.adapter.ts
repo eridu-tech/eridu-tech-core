@@ -20,6 +20,8 @@ type IRedisJsonLockState = {
 declare module "ioredis" {
     /**
      * Custom ioredis commands registered by {@link RedisLockAdapter} to run lock operations as Lua scripts.
+     *
+     * @internal
      */
     // eslint-disable-next-line @typescript-eslint/naming-convention
     interface RedisCommander<Context> {

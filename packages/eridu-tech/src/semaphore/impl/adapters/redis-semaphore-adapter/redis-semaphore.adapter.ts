@@ -26,6 +26,8 @@ declare module "ioredis" {
     /**
      * Redis commands registered by {@link RedisSemaphoreAdapter}.
      * Each command runs a Lua script that manages semaphore state.
+     *
+     * @internal
      */
     // eslint-disable-next-line @typescript-eslint/naming-convention
     interface RedisCommander<Context> {

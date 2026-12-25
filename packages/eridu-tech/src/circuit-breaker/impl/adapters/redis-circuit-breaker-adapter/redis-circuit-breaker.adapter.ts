@@ -67,6 +67,8 @@ export type RedisCircuitBreakerAdapterSettings = {
 declare module "ioredis" {
     /**
      * ioredis command interface extended with the circuit breaker commands.
+     *
+     * @internal
      */
     // eslint-disable-next-line @typescript-eslint/naming-convention
     interface RedisCommander<Context> {

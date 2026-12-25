@@ -48,6 +48,8 @@ type IRedisJsonSharedLockState = {
 declare module "ioredis" {
     /**
      * ioredis commands registered by {@link RedisSharedLockAdapter}.
+     *
+     * @internal
      */
     // eslint-disable-next-line @typescript-eslint/naming-convention
     interface RedisCommander<Context> {

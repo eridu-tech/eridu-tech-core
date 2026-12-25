@@ -32,6 +32,8 @@ type IRedisJsonRateLimiterState = {
 declare module "ioredis" {
     /**
      * ioredis command interface extended with the rate limiter commands.
+     *
+     * @internal
      */
     // eslint-disable-next-line @typescript-eslint/naming-convention
     interface RedisCommander<Context> {

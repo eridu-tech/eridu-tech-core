@@ -30,6 +30,8 @@ import type { ITransactionConnection } from "@/transaction-context/contracts/_mo
 
 /**
  * SQL expressions that produce the state row columns written by the limiter.
+ *
+ * @internal
  */
 type LimiterStateExpression = {
     /**

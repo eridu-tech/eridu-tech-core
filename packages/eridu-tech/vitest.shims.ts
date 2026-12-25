@@ -1,5 +1,8 @@
 import "vite-plus/test";
 
+/**
+ * @internal
+ */
 type Infra =
     | "Postgres"
     | "Mongodb"
@@ -46,6 +49,9 @@ type Infra =
     | "TransactionContext";
 
 declare module "vitest" {
+    /**
+     * @internal
+     */
     interface TestTags {
         tags: Infra;
     }

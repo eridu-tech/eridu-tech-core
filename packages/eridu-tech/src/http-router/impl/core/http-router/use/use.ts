@@ -16,6 +16,8 @@ import type { OneOrMore } from "@/utilities/impl/core/_module-exports.js";
  * A middleware may build a new `Request` and hand it to `next()`. The context
  * travels on the request as a symbol property, so without this the downstream
  * middleware and handlers would lose it.
+ *
+ * @internal
  */
 function withForwardedContext(
     request: Request,

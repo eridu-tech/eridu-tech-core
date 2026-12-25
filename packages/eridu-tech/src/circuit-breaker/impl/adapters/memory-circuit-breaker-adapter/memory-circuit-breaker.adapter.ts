@@ -53,6 +53,8 @@ export type MemoryCircuitBreakerAdapterSettings = {
 
 /**
  * Metrics tracked by any circuit breaker policy supported by the in memory adapter.
+ *
+ * @internal
  */
 type MemoryCircuitBreakerMetrics =
     | ConsecutiveBreakerMetrics

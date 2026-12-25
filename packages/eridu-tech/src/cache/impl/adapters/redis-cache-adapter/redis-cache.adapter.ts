@@ -10,6 +10,8 @@ declare module "ioredis" {
     /**
      * Cache commands added to the `ioredis` `RedisCommander` interface by
      * {@link RedisCacheAdapter} during initialization.
+     *
+     * @internal
      */
     // eslint-disable-next-line @typescript-eslint/naming-convention
     interface RedisCommander<Context> {
