@@ -87,6 +87,10 @@ export default defineConfig({
                 description: "All implementation tests",
             },
             {
+                name: "Flaky",
+                description: "All tests that may be flaky",
+            },
+            {
                 name: "Utilities",
                 description: "All utility tests",
             },

@@ -104,7 +104,7 @@ describe("class: RedisEventBusAdapter", { tags: ["Redis", "Adapters", "Impl", "E
             await prefixlessAdapter.deInit();
         });
 
-        test("Should support an empty event name", async () => {
+        test("Should support an empty event name", { tags: ["Flaky"] }, async () => {
             const listenerFn = vi.fn<EventListenerFn<BaseEvent>>();
 
             await prefixlessAdapter.addListener("", listenerFn);
@@ -123,16 +123,20 @@ describe("class: RedisEventBusAdapter", { tags: ["Redis", "Adapters", "Impl", "E
             await expect(adapter.deInit()).resolves.toBeUndefined();
         });
 
-        test("Should not call listeners when events are dispatched after deInit", async () => {
-            const listenerFn = vi.fn<EventListenerFn<BaseEvent>>();
-            await adapter.addListener("event", listenerFn);
+        test(
+            "Should not call listeners when events are dispatched after deInit",
+            { tags: ["Flaky"] },
+            async () => {
+                const listenerFn = vi.fn<EventListenerFn<BaseEvent>>();
+                await adapter.addListener("event", listenerFn);
 
-            await adapter.deInit();
-            await adapter.dispatch("event", { type: "event" });
+                await adapter.deInit();
+                await adapter.dispatch("event", { type: "event" });
 
-            await delay(dispatchDelay);
-            expect(listenerFn).not.toHaveBeenCalled();
-        });
+                await delay(dispatchDelay);
+                expect(listenerFn).not.toHaveBeenCalled();
+            },
+        );
     });
 
     describe("setting: useShardingKey", () => {
@@ -170,7 +174,7 @@ describe("class: RedisEventBusAdapter", { tags: ["Redis", "Adapters", "Impl", "E
             expect(await client.pubsub("CHANNELS")).toContain("plain:event");
         });
 
-        test("Should deliver events on the wrapped event name", async () => {
+        test("Should deliver events on the wrapped event name", { tags: ["Flaky"] }, async () => {
             shardedAdapter = new RedisEventBusAdapter({ client, serde });
             const listenerFn = vi.fn<EventListenerFn<BaseEvent>>();
 
@@ -198,7 +202,7 @@ describe("class: RedisEventBusAdapter", { tags: ["Redis", "Adapters", "Impl", "E
             await clusterServer.deInit();
         }, timeout.toMilliseconds());
 
-        test("Should deliver events through a cluster client", async () => {
+        test("Should deliver events through a cluster client", { tags: ["Flaky"] }, async () => {
             // Sharded pub/sub cannot be tested with the containerized
             // cluster, because the sharded subscriber connects to the node
             // address the cluster announces instead of the mapped one.
@@ -275,34 +279,42 @@ describe("class: RedisEventBusAdapter", { tags: ["Redis", "Adapters", "Impl", "E
             expect(listenerFn).not.toHaveBeenCalled();
         });
 
-        test("Should dispatch only after the transaction commits", async () => {
-            const listenerFn = vi.fn<EventListenerFn<BaseEvent>>();
-            await trxAwareAdapter.addListener("eventA", listenerFn);
+        test(
+            "Should dispatch only after the transaction commits",
+            { tags: ["Flaky"] },
+            async () => {
+                const listenerFn = vi.fn<EventListenerFn<BaseEvent>>();
+                await trxAwareAdapter.addListener("eventA", listenerFn);
 
-            const callsInsideScope: Array<number> = [];
+                const callsInsideScope: Array<number> = [];
 
-            await transactionContext.run({
-                scope: async () => {
-                    await trxAwareAdapter.dispatch("eventA", { data: "A" });
-                    callsInsideScope.push(listenerFn.mock.calls.length);
-                },
-            });
+                await transactionContext.run({
+                    scope: async () => {
+                        await trxAwareAdapter.dispatch("eventA", { data: "A" });
+                        callsInsideScope.push(listenerFn.mock.calls.length);
+                    },
+                });
 
-            expect(callsInsideScope).toEqual([0]);
-            await delay(dispatchDelay);
-            expect(listenerFn).toHaveBeenCalledTimes(1);
-            expect(listenerFn).toHaveBeenCalledWith({ data: "A" });
-        });
+                expect(callsInsideScope).toEqual([0]);
+                await delay(dispatchDelay);
+                expect(listenerFn).toHaveBeenCalledTimes(1);
+                expect(listenerFn).toHaveBeenCalledWith({ data: "A" });
+            },
+        );
 
-        test("Should dispatch immediately when there is no active transaction", async () => {
-            const listenerFn = vi.fn<EventListenerFn<BaseEvent>>();
-            await trxAwareAdapter.addListener("eventA", listenerFn);
+        test(
+            "Should dispatch immediately when there is no active transaction",
+            { tags: ["Flaky"] },
+            async () => {
+                const listenerFn = vi.fn<EventListenerFn<BaseEvent>>();
+                await trxAwareAdapter.addListener("eventA", listenerFn);
 
-            await trxAwareAdapter.dispatch("eventA", { data: "A" });
+                await trxAwareAdapter.dispatch("eventA", { data: "A" });
 
-            await delay(dispatchDelay);
-            expect(listenerFn).toHaveBeenCalledTimes(1);
-            expect(listenerFn).toHaveBeenCalledWith({ data: "A" });
-        });
+                await delay(dispatchDelay);
+                expect(listenerFn).toHaveBeenCalledTimes(1);
+                expect(listenerFn).toHaveBeenCalledWith({ data: "A" });
+            },
+        );
     });
 });

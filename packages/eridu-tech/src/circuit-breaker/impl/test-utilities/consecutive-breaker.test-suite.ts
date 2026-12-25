@@ -141,29 +141,33 @@ export function consecutiveBreakerTestSuite(settings: ConsecutiveBreakerTestSuit
 
                 expect(state).toBe(CIRCUIT_BREAKER_STATE.OPEN);
             });
-            test("Should return CIRCUIT_BREAKER_STATE.HALF_OPEN when in HalfOpenState", async () => {
-                await adapter.trackFailure(KEY);
-                await adapter.updateState(KEY);
+            test(
+                "Should return CIRCUIT_BREAKER_STATE.HALF_OPEN when in HalfOpenState",
+                { tags: ["Flaky"] },
+                async () => {
+                    await adapter.trackFailure(KEY);
+                    await adapter.updateState(KEY);
 
-                await adapter.trackFailure(KEY);
-                await adapter.updateState(KEY);
+                    await adapter.trackFailure(KEY);
+                    await adapter.updateState(KEY);
 
-                await adapter.trackFailure(KEY);
-                await adapter.updateState(KEY);
+                    await adapter.trackFailure(KEY);
+                    await adapter.updateState(KEY);
 
-                await adapter.trackFailure(KEY);
-                await adapter.updateState(KEY);
+                    await adapter.trackFailure(KEY);
+                    await adapter.updateState(KEY);
 
-                await adapter.trackFailure(KEY);
-                await adapter.updateState(KEY);
+                    await adapter.trackFailure(KEY);
+                    await adapter.updateState(KEY);
 
-                await delayWithBuffer(waitTime);
-                await adapter.updateState(KEY);
+                    await delayWithBuffer(waitTime);
+                    await adapter.updateState(KEY);
 
-                const state = await adapter.getState(KEY);
+                    const state = await adapter.getState(KEY);
 
-                expect(state).toBe(CIRCUIT_BREAKER_STATE.HALF_OPEN);
-            });
+                    expect(state).toBe(CIRCUIT_BREAKER_STATE.HALF_OPEN);
+                },
+            );
             test("Should return CIRCUIT_BREAKER_STATE.ISOLATED when in IsolatedState", async () => {
                 await adapter.isolate(KEY);
 
@@ -245,222 +249,250 @@ export function consecutiveBreakerTestSuite(settings: ConsecutiveBreakerTestSuit
                     to: CIRCUIT_BREAKER_STATE.CLOSED,
                 } satisfies CircuitBreakerStateTransition);
             });
-            test("Should transition ClosedState -> OpenState -> OpenState when 5 consecutive failures has occurred and wait time is not reached", async () => {
-                await adapter.trackFailure(KEY);
-                await adapter.updateState(KEY);
+            test(
+                "Should transition ClosedState -> OpenState -> OpenState when 5 consecutive failures has occurred and wait time is not reached",
+                { tags: ["Flaky"] },
+                async () => {
+                    await adapter.trackFailure(KEY);
+                    await adapter.updateState(KEY);
 
-                await adapter.trackFailure(KEY);
-                await adapter.updateState(KEY);
+                    await adapter.trackFailure(KEY);
+                    await adapter.updateState(KEY);
 
-                await adapter.trackFailure(KEY);
-                await adapter.updateState(KEY);
+                    await adapter.trackFailure(KEY);
+                    await adapter.updateState(KEY);
 
-                await adapter.trackFailure(KEY);
-                await adapter.updateState(KEY);
+                    await adapter.trackFailure(KEY);
+                    await adapter.updateState(KEY);
 
-                await adapter.trackFailure(KEY);
-                await adapter.updateState(KEY);
+                    await adapter.trackFailure(KEY);
+                    await adapter.updateState(KEY);
 
-                await delayWithBuffer(partialWaitTime);
-                const transition = await adapter.updateState(KEY);
+                    await delayWithBuffer(partialWaitTime);
+                    const transition = await adapter.updateState(KEY);
 
-                expect(transition).toEqual({
-                    from: CIRCUIT_BREAKER_STATE.OPEN,
-                    to: CIRCUIT_BREAKER_STATE.OPEN,
-                } satisfies CircuitBreakerStateTransition);
-            });
-            test("Should transition ClosedState -> OpenState -> HalfOpenState when 5 consecutive failures has occurred and wait time is reached", async () => {
-                await adapter.trackFailure(KEY);
-                await adapter.updateState(KEY);
+                    expect(transition).toEqual({
+                        from: CIRCUIT_BREAKER_STATE.OPEN,
+                        to: CIRCUIT_BREAKER_STATE.OPEN,
+                    } satisfies CircuitBreakerStateTransition);
+                },
+            );
+            test(
+                "Should transition ClosedState -> OpenState -> HalfOpenState when 5 consecutive failures has occurred and wait time is reached",
+                { tags: ["Flaky"] },
+                async () => {
+                    await adapter.trackFailure(KEY);
+                    await adapter.updateState(KEY);
 
-                await adapter.trackFailure(KEY);
-                await adapter.updateState(KEY);
+                    await adapter.trackFailure(KEY);
+                    await adapter.updateState(KEY);
 
-                await adapter.trackFailure(KEY);
-                await adapter.updateState(KEY);
+                    await adapter.trackFailure(KEY);
+                    await adapter.updateState(KEY);
 
-                await adapter.trackFailure(KEY);
-                await adapter.updateState(KEY);
+                    await adapter.trackFailure(KEY);
+                    await adapter.updateState(KEY);
 
-                await adapter.trackFailure(KEY);
-                await adapter.updateState(KEY);
+                    await adapter.trackFailure(KEY);
+                    await adapter.updateState(KEY);
 
-                await delayWithBuffer(waitTime);
-                const transition = await adapter.updateState(KEY);
+                    await delayWithBuffer(waitTime);
+                    const transition = await adapter.updateState(KEY);
 
-                expect(transition).toEqual({
-                    from: CIRCUIT_BREAKER_STATE.OPEN,
-                    to: CIRCUIT_BREAKER_STATE.HALF_OPEN,
-                } satisfies CircuitBreakerStateTransition);
-            });
-            test("Should transition ClosedState -> OpenState -> HalfOpenState -> HalfOpenState when 5 consecutive failures, wait time is reached and 1 consecutive successes has occurred", async () => {
-                await adapter.trackFailure(KEY);
-                await adapter.updateState(KEY);
+                    expect(transition).toEqual({
+                        from: CIRCUIT_BREAKER_STATE.OPEN,
+                        to: CIRCUIT_BREAKER_STATE.HALF_OPEN,
+                    } satisfies CircuitBreakerStateTransition);
+                },
+            );
+            test(
+                "Should transition ClosedState -> OpenState -> HalfOpenState -> HalfOpenState when 5 consecutive failures, wait time is reached and 1 consecutive successes has occurred",
+                { tags: ["Flaky"] },
+                async () => {
+                    await adapter.trackFailure(KEY);
+                    await adapter.updateState(KEY);
 
-                await adapter.trackFailure(KEY);
-                await adapter.updateState(KEY);
+                    await adapter.trackFailure(KEY);
+                    await adapter.updateState(KEY);
 
-                await adapter.trackFailure(KEY);
-                await adapter.updateState(KEY);
+                    await adapter.trackFailure(KEY);
+                    await adapter.updateState(KEY);
 
-                await adapter.trackFailure(KEY);
-                await adapter.updateState(KEY);
+                    await adapter.trackFailure(KEY);
+                    await adapter.updateState(KEY);
 
-                await adapter.trackFailure(KEY);
-                await adapter.updateState(KEY);
+                    await adapter.trackFailure(KEY);
+                    await adapter.updateState(KEY);
 
-                await delayWithBuffer(waitTime);
-                await adapter.updateState(KEY);
+                    await delayWithBuffer(waitTime);
+                    await adapter.updateState(KEY);
 
-                await adapter.trackSuccess(KEY);
-                const transition = await adapter.updateState(KEY);
+                    await adapter.trackSuccess(KEY);
+                    const transition = await adapter.updateState(KEY);
 
-                expect(transition).toEqual({
-                    from: CIRCUIT_BREAKER_STATE.HALF_OPEN,
-                    to: CIRCUIT_BREAKER_STATE.HALF_OPEN,
-                } satisfies CircuitBreakerStateTransition);
-            });
-            test("Should transition ClosedState -> OpenState -> HalfOpenState -> HalfOpenState when 5 consecutive failures, wait time is reached and 4 consecutive successes has occurred", async () => {
-                await adapter.trackFailure(KEY);
-                await adapter.updateState(KEY);
+                    expect(transition).toEqual({
+                        from: CIRCUIT_BREAKER_STATE.HALF_OPEN,
+                        to: CIRCUIT_BREAKER_STATE.HALF_OPEN,
+                    } satisfies CircuitBreakerStateTransition);
+                },
+            );
+            test(
+                "Should transition ClosedState -> OpenState -> HalfOpenState -> HalfOpenState when 5 consecutive failures, wait time is reached and 4 consecutive successes has occurred",
+                { tags: ["Flaky"] },
+                async () => {
+                    await adapter.trackFailure(KEY);
+                    await adapter.updateState(KEY);
 
-                await adapter.trackFailure(KEY);
-                await adapter.updateState(KEY);
+                    await adapter.trackFailure(KEY);
+                    await adapter.updateState(KEY);
 
-                await adapter.trackFailure(KEY);
-                await adapter.updateState(KEY);
+                    await adapter.trackFailure(KEY);
+                    await adapter.updateState(KEY);
 
-                await adapter.trackFailure(KEY);
-                await adapter.updateState(KEY);
+                    await adapter.trackFailure(KEY);
+                    await adapter.updateState(KEY);
 
-                await adapter.trackFailure(KEY);
-                await adapter.updateState(KEY);
+                    await adapter.trackFailure(KEY);
+                    await adapter.updateState(KEY);
 
-                await delayWithBuffer(waitTime);
-                await adapter.updateState(KEY);
+                    await delayWithBuffer(waitTime);
+                    await adapter.updateState(KEY);
 
-                await adapter.trackSuccess(KEY);
-                await adapter.updateState(KEY);
+                    await adapter.trackSuccess(KEY);
+                    await adapter.updateState(KEY);
 
-                await adapter.trackSuccess(KEY);
-                await adapter.updateState(KEY);
+                    await adapter.trackSuccess(KEY);
+                    await adapter.updateState(KEY);
 
-                await adapter.trackSuccess(KEY);
-                await adapter.updateState(KEY);
+                    await adapter.trackSuccess(KEY);
+                    await adapter.updateState(KEY);
 
-                await adapter.trackSuccess(KEY);
-                const transition = await adapter.updateState(KEY);
+                    await adapter.trackSuccess(KEY);
+                    const transition = await adapter.updateState(KEY);
 
-                expect(transition).toEqual({
-                    from: CIRCUIT_BREAKER_STATE.HALF_OPEN,
-                    to: CIRCUIT_BREAKER_STATE.HALF_OPEN,
-                } satisfies CircuitBreakerStateTransition);
-            });
-            test("Should transition ClosedState -> OpenState -> HalfOpenState -> ClosedState when 5 consecutive failures, wait time is reached and 5 consecutive successes has occurred", async () => {
-                await adapter.trackFailure(KEY);
-                await adapter.updateState(KEY);
+                    expect(transition).toEqual({
+                        from: CIRCUIT_BREAKER_STATE.HALF_OPEN,
+                        to: CIRCUIT_BREAKER_STATE.HALF_OPEN,
+                    } satisfies CircuitBreakerStateTransition);
+                },
+            );
+            test(
+                "Should transition ClosedState -> OpenState -> HalfOpenState -> ClosedState when 5 consecutive failures, wait time is reached and 5 consecutive successes has occurred",
+                { tags: ["Flaky"] },
+                async () => {
+                    await adapter.trackFailure(KEY);
+                    await adapter.updateState(KEY);
 
-                await adapter.trackFailure(KEY);
-                await adapter.updateState(KEY);
+                    await adapter.trackFailure(KEY);
+                    await adapter.updateState(KEY);
 
-                await adapter.trackFailure(KEY);
-                await adapter.updateState(KEY);
+                    await adapter.trackFailure(KEY);
+                    await adapter.updateState(KEY);
 
-                await adapter.trackFailure(KEY);
-                await adapter.updateState(KEY);
+                    await adapter.trackFailure(KEY);
+                    await adapter.updateState(KEY);
 
-                await adapter.trackFailure(KEY);
-                await adapter.updateState(KEY);
+                    await adapter.trackFailure(KEY);
+                    await adapter.updateState(KEY);
 
-                await delayWithBuffer(waitTime);
-                await adapter.updateState(KEY);
+                    await delayWithBuffer(waitTime);
+                    await adapter.updateState(KEY);
 
-                await adapter.trackSuccess(KEY);
-                await adapter.updateState(KEY);
+                    await adapter.trackSuccess(KEY);
+                    await adapter.updateState(KEY);
 
-                await adapter.trackSuccess(KEY);
-                await adapter.updateState(KEY);
+                    await adapter.trackSuccess(KEY);
+                    await adapter.updateState(KEY);
 
-                await adapter.trackSuccess(KEY);
-                await adapter.updateState(KEY);
+                    await adapter.trackSuccess(KEY);
+                    await adapter.updateState(KEY);
 
-                await adapter.trackSuccess(KEY);
-                await adapter.updateState(KEY);
+                    await adapter.trackSuccess(KEY);
+                    await adapter.updateState(KEY);
 
-                await adapter.trackSuccess(KEY);
-                const transition = await adapter.updateState(KEY);
+                    await adapter.trackSuccess(KEY);
+                    const transition = await adapter.updateState(KEY);
 
-                expect(transition).toEqual({
-                    from: CIRCUIT_BREAKER_STATE.HALF_OPEN,
-                    to: CIRCUIT_BREAKER_STATE.CLOSED,
-                } satisfies CircuitBreakerStateTransition);
-            });
-            test("Should transition ClosedState -> OpenState -> HalfOpenState -> OpenState when 5 consecutive failures, wait time is reached and 1 failure has occurred", async () => {
-                await adapter.trackFailure(KEY);
-                await adapter.updateState(KEY);
+                    expect(transition).toEqual({
+                        from: CIRCUIT_BREAKER_STATE.HALF_OPEN,
+                        to: CIRCUIT_BREAKER_STATE.CLOSED,
+                    } satisfies CircuitBreakerStateTransition);
+                },
+            );
+            test(
+                "Should transition ClosedState -> OpenState -> HalfOpenState -> OpenState when 5 consecutive failures, wait time is reached and 1 failure has occurred",
+                { tags: ["Flaky"] },
+                async () => {
+                    await adapter.trackFailure(KEY);
+                    await adapter.updateState(KEY);
 
-                await adapter.trackFailure(KEY);
-                await adapter.updateState(KEY);
+                    await adapter.trackFailure(KEY);
+                    await adapter.updateState(KEY);
 
-                await adapter.trackFailure(KEY);
-                await adapter.updateState(KEY);
+                    await adapter.trackFailure(KEY);
+                    await adapter.updateState(KEY);
 
-                await adapter.trackFailure(KEY);
-                await adapter.updateState(KEY);
+                    await adapter.trackFailure(KEY);
+                    await adapter.updateState(KEY);
 
-                await adapter.trackFailure(KEY);
-                await adapter.updateState(KEY);
+                    await adapter.trackFailure(KEY);
+                    await adapter.updateState(KEY);
 
-                await delayWithBuffer(waitTime);
-                await adapter.updateState(KEY);
+                    await delayWithBuffer(waitTime);
+                    await adapter.updateState(KEY);
 
-                await adapter.trackFailure(KEY);
-                const transition = await adapter.updateState(KEY);
+                    await adapter.trackFailure(KEY);
+                    const transition = await adapter.updateState(KEY);
 
-                expect(transition).toEqual({
-                    from: CIRCUIT_BREAKER_STATE.HALF_OPEN,
-                    to: CIRCUIT_BREAKER_STATE.OPEN,
-                } satisfies CircuitBreakerStateTransition);
-            });
-            test("Should transition ClosedState -> OpenState -> HalfOpenState -> OpenState when 5 consecutive failures, wait time is reached, 4 consecutive successes and 1 failure has occurred", async () => {
-                await adapter.trackFailure(KEY);
-                await adapter.updateState(KEY);
+                    expect(transition).toEqual({
+                        from: CIRCUIT_BREAKER_STATE.HALF_OPEN,
+                        to: CIRCUIT_BREAKER_STATE.OPEN,
+                    } satisfies CircuitBreakerStateTransition);
+                },
+            );
+            test(
+                "Should transition ClosedState -> OpenState -> HalfOpenState -> OpenState when 5 consecutive failures, wait time is reached, 4 consecutive successes and 1 failure has occurred",
+                { tags: ["Flaky"] },
+                async () => {
+                    await adapter.trackFailure(KEY);
+                    await adapter.updateState(KEY);
 
-                await adapter.trackFailure(KEY);
-                await adapter.updateState(KEY);
+                    await adapter.trackFailure(KEY);
+                    await adapter.updateState(KEY);
 
-                await adapter.trackFailure(KEY);
-                await adapter.updateState(KEY);
+                    await adapter.trackFailure(KEY);
+                    await adapter.updateState(KEY);
 
-                await adapter.trackFailure(KEY);
-                await adapter.updateState(KEY);
+                    await adapter.trackFailure(KEY);
+                    await adapter.updateState(KEY);
 
-                await adapter.trackFailure(KEY);
-                await adapter.updateState(KEY);
+                    await adapter.trackFailure(KEY);
+                    await adapter.updateState(KEY);
 
-                await delayWithBuffer(waitTime);
-                await adapter.updateState(KEY);
+                    await delayWithBuffer(waitTime);
+                    await adapter.updateState(KEY);
 
-                await adapter.trackSuccess(KEY);
-                await adapter.updateState(KEY);
+                    await adapter.trackSuccess(KEY);
+                    await adapter.updateState(KEY);
 
-                await adapter.trackSuccess(KEY);
-                await adapter.updateState(KEY);
+                    await adapter.trackSuccess(KEY);
+                    await adapter.updateState(KEY);
 
-                await adapter.trackSuccess(KEY);
-                await adapter.updateState(KEY);
+                    await adapter.trackSuccess(KEY);
+                    await adapter.updateState(KEY);
 
-                await adapter.trackSuccess(KEY);
-                await adapter.updateState(KEY);
+                    await adapter.trackSuccess(KEY);
+                    await adapter.updateState(KEY);
 
-                await adapter.trackFailure(KEY);
-                const transition = await adapter.updateState(KEY);
+                    await adapter.trackFailure(KEY);
+                    const transition = await adapter.updateState(KEY);
 
-                expect(transition).toEqual({
-                    from: CIRCUIT_BREAKER_STATE.HALF_OPEN,
-                    to: CIRCUIT_BREAKER_STATE.OPEN,
-                } satisfies CircuitBreakerStateTransition);
-            });
+                    expect(transition).toEqual({
+                        from: CIRCUIT_BREAKER_STATE.HALF_OPEN,
+                        to: CIRCUIT_BREAKER_STATE.OPEN,
+                    } satisfies CircuitBreakerStateTransition);
+                },
+            );
         });
         describe("method: updateState / trackFailure / isolate / getState", () => {
             test("Should transition to IsolatedState when in ClosedState", async () => {
@@ -503,31 +535,35 @@ export function consecutiveBreakerTestSuite(settings: ConsecutiveBreakerTestSuit
 
                 expect(state).toBe(CIRCUIT_BREAKER_STATE.ISOLATED);
             });
-            test("Should transition to IsolatedState when in HalfOpenState", async () => {
-                await adapter.trackFailure(KEY);
-                await adapter.updateState(KEY);
+            test(
+                "Should transition to IsolatedState when in HalfOpenState",
+                { tags: ["Flaky"] },
+                async () => {
+                    await adapter.trackFailure(KEY);
+                    await adapter.updateState(KEY);
 
-                await adapter.trackFailure(KEY);
-                await adapter.updateState(KEY);
+                    await adapter.trackFailure(KEY);
+                    await adapter.updateState(KEY);
 
-                await adapter.trackFailure(KEY);
-                await adapter.updateState(KEY);
+                    await adapter.trackFailure(KEY);
+                    await adapter.updateState(KEY);
 
-                await adapter.trackFailure(KEY);
-                await adapter.updateState(KEY);
+                    await adapter.trackFailure(KEY);
+                    await adapter.updateState(KEY);
 
-                await adapter.trackFailure(KEY);
-                await adapter.updateState(KEY);
+                    await adapter.trackFailure(KEY);
+                    await adapter.updateState(KEY);
 
-                await delayWithBuffer(waitTime);
-                await adapter.updateState(KEY);
+                    await delayWithBuffer(waitTime);
+                    await adapter.updateState(KEY);
 
-                await adapter.isolate(KEY);
+                    await adapter.isolate(KEY);
 
-                const state = await adapter.getState(KEY);
+                    const state = await adapter.getState(KEY);
 
-                expect(state).toBe(CIRCUIT_BREAKER_STATE.ISOLATED);
-            });
+                    expect(state).toBe(CIRCUIT_BREAKER_STATE.ISOLATED);
+                },
+            );
         });
         describe("method: updateState / trackFailure / reset", () => {
             test("Should reset when in ClosedState", async () => {
@@ -573,7 +609,7 @@ export function consecutiveBreakerTestSuite(settings: ConsecutiveBreakerTestSuit
 
                 expect(state).toBe(CIRCUIT_BREAKER_STATE.CLOSED);
             });
-            test("Should reset when in HalfOpenState", async () => {
+            test("Should reset when in HalfOpenState", { tags: ["Flaky"] }, async () => {
                 await adapter.trackFailure(KEY);
                 await adapter.updateState(KEY);
 

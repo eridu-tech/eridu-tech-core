@@ -17,6 +17,7 @@ type Infra =
     | "Contracts"
     | "Adapters"
     | "Core"
+    | "Flaky"
     | "Middlewares"
     | "Plugins"
     | "Impl"

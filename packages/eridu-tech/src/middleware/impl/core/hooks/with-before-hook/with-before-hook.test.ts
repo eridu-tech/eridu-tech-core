@@ -58,16 +58,20 @@ describe("function: withBeforeHook", { tags: ["Memory", "Impl", "Middleware"] },
         expect(wrappedFn).toHaveBeenCalledExactlyOnceWith("world");
         expect(hook).toHaveBeenCalledOnce();
     });
-    test("Should await an async hook before calling the wrapped function", async () => {
-        const fn = use(
-            (name: string): Promise<string> => Promise.resolve(`Hello ${name}`),
-            withBeforeHook<[string], string>(async ([name]: [string]): Promise<[string]> => {
-                await new Promise((resolve) => setTimeout(resolve, 0));
-                return [name.toUpperCase()];
-            }),
-        );
-        await expect(fn("world")).resolves.toBe("Hello WORLD");
-    });
+    test(
+        "Should await an async hook before calling the wrapped function",
+        { tags: ["Flaky"] },
+        async () => {
+            const fn = use(
+                (name: string): Promise<string> => Promise.resolve(`Hello ${name}`),
+                withBeforeHook<[string], string>(async ([name]: [string]): Promise<[string]> => {
+                    await new Promise((resolve) => setTimeout(resolve, 0));
+                    return [name.toUpperCase()];
+                }),
+            );
+            await expect(fn("world")).resolves.toBe("Hello WORLD");
+        },
+    );
     test("Should accept an invocable object as hook", async () => {
         const invoke = vi.fn<([name]: [string]) => [string]>(([name]: [string]): [string] => [
             name.trim(),

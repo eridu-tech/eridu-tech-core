@@ -79,7 +79,7 @@ export function lockAdapterTestSuite(settings: LockAdapterTestSuiteSettings): vo
 
                 expect(result).toBe(true);
             });
-            test("Should return true when key is expired", async () => {
+            test("Should return true when key is expired", { tags: ["Flaky"] }, async () => {
                 const key = "a";
                 const lockId = "b";
                 const ttl = TimeSpan.fromMilliseconds(50);
@@ -166,29 +166,37 @@ export function lockAdapterTestSuite(settings: LockAdapterTestSuiteSettings): vo
 
                 expect(result).toBe(false);
             });
-            test("Should return false when key is expired and released by different lock-id", async () => {
-                const key = "a";
-                const lockId1 = "b";
-                const ttl = TimeSpan.fromMilliseconds(50);
-                await adapter.acquire(key, lockId1, ttl.toEndDate());
-                await delayWithBuffer(ttl);
+            test(
+                "Should return false when key is expired and released by different lock-id",
+                { tags: ["Flaky"] },
+                async () => {
+                    const key = "a";
+                    const lockId1 = "b";
+                    const ttl = TimeSpan.fromMilliseconds(50);
+                    await adapter.acquire(key, lockId1, ttl.toEndDate());
+                    await delayWithBuffer(ttl);
 
-                const lockId2 = "c";
-                const result = await adapter.release(key, lockId2);
+                    const lockId2 = "c";
+                    const result = await adapter.release(key, lockId2);
 
-                expect(result).toBe(false);
-            });
-            test("Should return false when key is expired and released by same lock-id", async () => {
-                const key = "a";
-                const lockId = "b";
-                const ttl = TimeSpan.fromMilliseconds(50);
-                await adapter.acquire(key, lockId, ttl.toEndDate());
-                await delayWithBuffer(ttl);
+                    expect(result).toBe(false);
+                },
+            );
+            test(
+                "Should return false when key is expired and released by same lock-id",
+                { tags: ["Flaky"] },
+                async () => {
+                    const key = "a";
+                    const lockId = "b";
+                    const ttl = TimeSpan.fromMilliseconds(50);
+                    await adapter.acquire(key, lockId, ttl.toEndDate());
+                    await delayWithBuffer(ttl);
 
-                const result = await adapter.release(key, lockId);
+                    const result = await adapter.release(key, lockId);
 
-                expect(result).toBe(false);
-            });
+                    expect(result).toBe(false);
+                },
+            );
             test("Should return true when key is unexpireable and released by same lock-id", async () => {
                 const key = "a";
                 const lockId = "b";
@@ -270,7 +278,7 @@ export function lockAdapterTestSuite(settings: LockAdapterTestSuiteSettings): vo
 
                 expect(result).toBe(false);
             });
-            test("Should return false when key is expired", async () => {
+            test("Should return false when key is expired", { tags: ["Flaky"] }, async () => {
                 const key = "a";
                 const lockId = "b";
                 const ttl = TimeSpan.fromMilliseconds(50);
@@ -316,20 +324,24 @@ export function lockAdapterTestSuite(settings: LockAdapterTestSuiteSettings): vo
                 const result = await adapter.acquire(key, lockId2, ttl);
                 expect(result).toBe(true);
             });
-            test("Should return false when key expires exactly now", async () => {
-                const key = "a";
-                const lockId = "b";
+            test(
+                "Should return false when key expires exactly now",
+                { tags: ["Flaky"] },
+                async () => {
+                    const key = "a";
+                    const lockId = "b";
 
-                const ttl = TimeSpan.fromMilliseconds(50);
+                    const ttl = TimeSpan.fromMilliseconds(50);
 
-                await adapter.acquire(key, lockId, ttl.toEndDate());
+                    await adapter.acquire(key, lockId, ttl.toEndDate());
 
-                await delayWithBuffer(ttl);
+                    await delayWithBuffer(ttl);
 
-                const result = await adapter.forceRelease(key);
+                    const result = await adapter.forceRelease(key);
 
-                expect(result).toBe(false);
-            });
+                    expect(result).toBe(false);
+                },
+            );
         });
         describe("method: refresh", () => {
             test("Should return false when key doesnt exists", async () => {
@@ -367,35 +379,51 @@ export function lockAdapterTestSuite(settings: LockAdapterTestSuiteSettings): vo
 
                 expect(result).toBe(false);
             });
-            test("Should return false when key is expired and refreshed by different lock-id", async () => {
-                const key = "a";
-                const lockId1 = "b";
-                const ttl = TimeSpan.fromMilliseconds(50);
-                const currentDate = new Date();
+            test(
+                "Should return false when key is expired and refreshed by different lock-id",
+                { tags: ["Flaky"] },
+                async () => {
+                    const key = "a";
+                    const lockId1 = "b";
+                    const ttl = TimeSpan.fromMilliseconds(50);
+                    const currentDate = new Date();
 
-                await adapter.acquire(key, lockId1, ttl.toEndDate(currentDate));
-                await delayWithBuffer(ttl);
+                    await adapter.acquire(key, lockId1, ttl.toEndDate(currentDate));
+                    await delayWithBuffer(ttl);
 
-                const newTtl = TimeSpan.fromMinutes(1);
-                const lockId2 = "c";
-                const result = await adapter.refresh(key, lockId2, newTtl.toEndDate(currentDate));
+                    const newTtl = TimeSpan.fromMinutes(1);
+                    const lockId2 = "c";
+                    const result = await adapter.refresh(
+                        key,
+                        lockId2,
+                        newTtl.toEndDate(currentDate),
+                    );
 
-                expect(result).toBe(false);
-            });
-            test("Should return false when key is expired and refreshed by same lock-id", async () => {
-                const key = "a";
-                const lockId = "b";
-                const ttl = TimeSpan.fromMilliseconds(50);
-                const currentDate = new Date();
+                    expect(result).toBe(false);
+                },
+            );
+            test(
+                "Should return false when key is expired and refreshed by same lock-id",
+                { tags: ["Flaky"] },
+                async () => {
+                    const key = "a";
+                    const lockId = "b";
+                    const ttl = TimeSpan.fromMilliseconds(50);
+                    const currentDate = new Date();
 
-                await adapter.acquire(key, lockId, ttl.toEndDate(currentDate));
-                await delayWithBuffer(ttl);
+                    await adapter.acquire(key, lockId, ttl.toEndDate(currentDate));
+                    await delayWithBuffer(ttl);
 
-                const newTtl = TimeSpan.fromMinutes(1);
-                const result = await adapter.refresh(key, lockId, newTtl.toEndDate(currentDate));
+                    const newTtl = TimeSpan.fromMinutes(1);
+                    const result = await adapter.refresh(
+                        key,
+                        lockId,
+                        newTtl.toEndDate(currentDate),
+                    );
 
-                expect(result).toBe(false);
-            });
+                    expect(result).toBe(false);
+                },
+            );
             test("Should return false when key is unexpireable and refreshed by same lock-id", async () => {
                 const key = "a";
                 const lockId = "b";
@@ -420,40 +448,48 @@ export function lockAdapterTestSuite(settings: LockAdapterTestSuiteSettings): vo
 
                 expect(result).toBe(true);
             });
-            test("Should not update expiration when key is unexpireable and refreshed by same lock-id", async () => {
-                const key = "a";
-                const lockId1 = "b";
-                const ttl = null;
-                await adapter.acquire(key, lockId1, ttl);
+            test(
+                "Should not update expiration when key is unexpireable and refreshed by same lock-id",
+                { tags: ["Flaky"] },
+                async () => {
+                    const key = "a";
+                    const lockId1 = "b";
+                    const ttl = null;
+                    await adapter.acquire(key, lockId1, ttl);
 
-                const newTtl = TimeSpan.fromMilliseconds(50);
-                await adapter.refresh(key, lockId1, newTtl.toEndDate());
-                await delayWithBuffer(newTtl);
-                const lockId2 = "a";
-                const result = await adapter.acquire(key, lockId2, ttl);
+                    const newTtl = TimeSpan.fromMilliseconds(50);
+                    await adapter.refresh(key, lockId1, newTtl.toEndDate());
+                    await delayWithBuffer(newTtl);
+                    const lockId2 = "a";
+                    const result = await adapter.acquire(key, lockId2, ttl);
 
-                expect(result).toBe(false);
-            });
-            test("Should update expiration when key is unexpired and refreshed by same lock-id", async () => {
-                const key = "a";
-                const lockId1 = "b";
-                const ttl = TimeSpan.fromMilliseconds(50);
-                const currentDate = new Date();
+                    expect(result).toBe(false);
+                },
+            );
+            test(
+                "Should update expiration when key is unexpired and refreshed by same lock-id",
+                { tags: ["Flaky"] },
+                async () => {
+                    const key = "a";
+                    const lockId1 = "b";
+                    const ttl = TimeSpan.fromMilliseconds(50);
+                    const currentDate = new Date();
 
-                await adapter.acquire(key, lockId1, ttl.toEndDate(currentDate));
+                    await adapter.acquire(key, lockId1, ttl.toEndDate(currentDate));
 
-                const newTtl = TimeSpan.fromMilliseconds(100);
-                await adapter.refresh(key, lockId1, newTtl.toEndDate(currentDate));
-                await delayWithBuffer(newTtl.divide(2));
+                    const newTtl = TimeSpan.fromMilliseconds(100);
+                    await adapter.refresh(key, lockId1, newTtl.toEndDate(currentDate));
+                    await delayWithBuffer(newTtl.divide(2));
 
-                const lockId2 = "c";
-                const result1 = await adapter.acquire(key, lockId2, ttl.toEndDate(currentDate));
-                expect(result1).toBe(false);
+                    const lockId2 = "c";
+                    const result1 = await adapter.acquire(key, lockId2, ttl.toEndDate(currentDate));
+                    expect(result1).toBe(false);
 
-                await delayWithBuffer(newTtl.divide(2));
-                const result2 = await adapter.acquire(key, lockId2, ttl.toEndDate());
-                expect(result2).toBe(true);
-            });
+                    await delayWithBuffer(newTtl.divide(2));
+                    const result2 = await adapter.acquire(key, lockId2, ttl.toEndDate());
+                    expect(result2).toBe(true);
+                },
+            );
             test("Should not update expiration when key is unexpired and refreshed by different lock-id", async () => {
                 const key = "a";
                 const lockId1 = "b";
@@ -486,7 +522,7 @@ export function lockAdapterTestSuite(settings: LockAdapterTestSuiteSettings): vo
 
                 expect(lockData).toBeNull();
             });
-            test("Should return null when lock is expired", async () => {
+            test("Should return null when lock is expired", { tags: ["Flaky"] }, async () => {
                 const key = "a";
                 const lockId = "b";
                 const ttl = TimeSpan.fromMilliseconds(50);

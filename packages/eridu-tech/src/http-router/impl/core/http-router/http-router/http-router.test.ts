@@ -661,26 +661,30 @@ describe("class: HttpRouter", { tags: ["Memory", "Core", "Impl", "HttpRouter"] }
             await (await router.fetch(new Request("https://example.com/after"))).text();
             expect(seen).toEqual(["middleware"]);
         });
-        test("Await asynchronous shared middleware before invoking the next middleware or the endpoint handler", async () => {
-            const order: string[] = [];
-            router.use(async ({ next }) => {
-                await new Promise((resolve) => setTimeout(resolve, 5));
-                order.push("middleware-finished");
-                return await next();
-            });
-            router.endpoint({
-                url: "/async",
-                method: ["GET"],
-                handler: () => {
-                    order.push("handler");
-                    return HttpRes.text("async");
-                },
-            });
+        test(
+            "Await asynchronous shared middleware before invoking the next middleware or the endpoint handler",
+            { tags: ["Flaky"] },
+            async () => {
+                const order: string[] = [];
+                router.use(async ({ next }) => {
+                    await new Promise((resolve) => setTimeout(resolve, 5));
+                    order.push("middleware-finished");
+                    return await next();
+                });
+                router.endpoint({
+                    url: "/async",
+                    method: ["GET"],
+                    handler: () => {
+                        order.push("handler");
+                        return HttpRes.text("async");
+                    },
+                });
 
-            await (await router.fetch(new Request("https://example.com/async"))).text();
+                await (await router.fetch(new Request("https://example.com/async"))).text();
 
-            expect(order).toEqual(["middleware-finished", "handler"]);
-        });
+                expect(order).toEqual(["middleware-finished", "handler"]);
+            },
+        );
         test("Accept an invocable middleware object with an invoke method as shared middleware", async () => {
             const seen: string[] = [];
             router.use({
@@ -2629,27 +2633,33 @@ describe("class: HttpRouter", { tags: ["Memory", "Core", "Impl", "HttpRouter"] }
             expect(response.status).toBe(200);
             expect(order).toEqual(["object-middleware", "handler"]);
         });
-        test("Await asynchronous endpoint middleware before invoking the endpoint handler", async () => {
-            const order: string[] = [];
-            router.endpoint({
-                url: "/async-middleware",
-                method: ["GET"],
-                handler: () => {
-                    order.push("handler");
-                    return HttpRes.text("done");
-                },
-                middlewares: (builder) =>
-                    builder.use(async ({ next }) => {
-                        await new Promise((resolve) => setTimeout(resolve, 5));
-                        order.push("middleware-finished");
-                        return await next();
-                    }),
-            });
+        test(
+            "Await asynchronous endpoint middleware before invoking the endpoint handler",
+            { tags: ["Flaky"] },
+            async () => {
+                const order: string[] = [];
+                router.endpoint({
+                    url: "/async-middleware",
+                    method: ["GET"],
+                    handler: () => {
+                        order.push("handler");
+                        return HttpRes.text("done");
+                    },
+                    middlewares: (builder) =>
+                        builder.use(async ({ next }) => {
+                            await new Promise((resolve) => setTimeout(resolve, 5));
+                            order.push("middleware-finished");
+                            return await next();
+                        }),
+                });
 
-            await (await router.fetch(new Request("https://example.com/async-middleware"))).text();
+                await (
+                    await router.fetch(new Request("https://example.com/async-middleware"))
+                ).text();
 
-            expect(order).toEqual(["middleware-finished", "handler"]);
-        });
+                expect(order).toEqual(["middleware-finished", "handler"]);
+            },
+        );
         test("Expose a request-scoped context to middleware and handlers that persists values along the middleware chain and into the handler", async () => {
             router.use(async ({ req, next }) => {
                 req.context.put(REQUEST_ID, "req-1");
@@ -3147,23 +3157,27 @@ describe("class: HttpRouter", { tags: ["Memory", "Core", "Impl", "HttpRouter"] }
                 expect(response.headers.get("x-header")).toBe("value");
                 expect(await response.text()).toBe("details");
             });
-            test("Await the promise returned by an asynchronous handler before building the final Web API Response", async () => {
-                router.endpoint({
-                    url: "/async-handler",
-                    method: ["GET"],
-                    handler: async () => {
-                        await new Promise((resolve) => setTimeout(resolve, 5));
-                        return HttpRes.text("async-handler");
-                    },
-                });
+            test(
+                "Await the promise returned by an asynchronous handler before building the final Web API Response",
+                { tags: ["Flaky"] },
+                async () => {
+                    router.endpoint({
+                        url: "/async-handler",
+                        method: ["GET"],
+                        handler: async () => {
+                            await new Promise((resolve) => setTimeout(resolve, 5));
+                            return HttpRes.text("async-handler");
+                        },
+                    });
 
-                const response = await router.fetch(
-                    new Request("https://example.com/async-handler"),
-                );
+                    const response = await router.fetch(
+                        new Request("https://example.com/async-handler"),
+                    );
 
-                expect(response.status).toBe(200);
-                expect(await response.text()).toBe("async-handler");
-            });
+                    expect(response.status).toBe(200);
+                    expect(await response.text()).toBe("async-handler");
+                },
+            );
         });
         describe("Error handling:", () => {
             test("Return a 500 response whose body is 'Unexpected error occurred' when the matched handler throws a value that is not an HttpError", async () => {
@@ -3348,43 +3362,47 @@ describe("class: HttpRouter", { tags: ["Memory", "Core", "Impl", "HttpRouter"] }
                     before: null,
                 });
             });
-            test("Handle concurrent requests independently so that the response of one request is unaffected by another request still in flight", async () => {
-                router.endpoint({
-                    url: "/slow",
-                    method: ["GET"],
-                    handler: async () => {
-                        const res = HttpRes.create();
-                        res.setHeader("X-Request", "slow");
-                        await new Promise((resolve) => setTimeout(resolve, 10));
-                        return HttpRes.json({
-                            request: res.getHeader("X-Request"),
-                        });
-                    },
-                });
-                router.endpoint({
-                    url: "/fast",
-                    method: ["GET"],
-                    handler: () => {
-                        const res = HttpRes.create();
-                        res.setHeader("X-Request", "fast");
-                        return HttpRes.json({
-                            request: res.getHeader("X-Request"),
-                        });
-                    },
-                });
+            test(
+                "Handle concurrent requests independently so that the response of one request is unaffected by another request still in flight",
+                { tags: ["Flaky"] },
+                async () => {
+                    router.endpoint({
+                        url: "/slow",
+                        method: ["GET"],
+                        handler: async () => {
+                            const res = HttpRes.create();
+                            res.setHeader("X-Request", "slow");
+                            await new Promise((resolve) => setTimeout(resolve, 10));
+                            return HttpRes.json({
+                                request: res.getHeader("X-Request"),
+                            });
+                        },
+                    });
+                    router.endpoint({
+                        url: "/fast",
+                        method: ["GET"],
+                        handler: () => {
+                            const res = HttpRes.create();
+                            res.setHeader("X-Request", "fast");
+                            return HttpRes.json({
+                                request: res.getHeader("X-Request"),
+                            });
+                        },
+                    });
 
-                const [slow, fast] = await Promise.all([
-                    router.fetch(new Request("https://example.com/slow")),
-                    router.fetch(new Request("https://example.com/fast")),
-                ]);
+                    const [slow, fast] = await Promise.all([
+                        router.fetch(new Request("https://example.com/slow")),
+                        router.fetch(new Request("https://example.com/fast")),
+                    ]);
 
-                expect((await slow.json()) as { request: string }).toEqual({
-                    request: "slow",
-                });
-                expect((await fast.json()) as { request: string }).toEqual({
-                    request: "fast",
-                });
-            });
+                    expect((await slow.json()) as { request: string }).toEqual({
+                        request: "slow",
+                    });
+                    expect((await fast.json()) as { request: string }).toEqual({
+                        request: "fast",
+                    });
+                },
+            );
         });
         describe("Fetch binding:", () => {
             test("Expose the fetch function as a stable value that resolves routes correctly after it is detached from the router instance", async () => {

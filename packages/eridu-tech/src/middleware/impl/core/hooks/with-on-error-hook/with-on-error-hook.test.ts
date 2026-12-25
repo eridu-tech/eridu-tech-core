@@ -38,7 +38,7 @@ describe("function: withOnError", { tags: ["Memory", "Impl", "Middleware"] }, ()
         );
         await expect(fn("world")).resolves.toBe("world");
     });
-    test("Should await an async hook before re-throwing", async () => {
+    test("Should await an async hook before re-throwing", { tags: ["Flaky"] }, async () => {
         const order: Array<string> = [];
         const fn = use(
             (): Promise<string> => Promise.reject(new Error("fail")),

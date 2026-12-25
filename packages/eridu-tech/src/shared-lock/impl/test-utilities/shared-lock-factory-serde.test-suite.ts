@@ -129,27 +129,31 @@ export function sharedLockFactorySerdeTestSuite(
                 type: SHARED_LOCK_STATE.EXPIRED,
             } satisfies ISharedLockExpiredState);
         });
-        test("Should return ISharedLockExpiredState when acquired as writer, is derserialized and key is expired", async () => {
-            const key = "a";
-            const ttl = TimeSpan.fromMilliseconds(50);
-            const limit = 4;
+        test(
+            "Should return ISharedLockExpiredState when acquired as writer, is derserialized and key is expired",
+            { tags: ["Flaky"] },
+            async () => {
+                const key = "a";
+                const ttl = TimeSpan.fromMilliseconds(50);
+                const limit = 4;
 
-            const sharedLock = sharedLockFactory.create(key, {
-                ttl,
-                limit,
-            });
-            await sharedLock.acquireWriter();
-            await delayWithBuffer(ttl);
+                const sharedLock = sharedLockFactory.create(key, {
+                    ttl,
+                    limit,
+                });
+                await sharedLock.acquireWriter();
+                await delayWithBuffer(ttl);
 
-            const deserializedSharedLock = serde.deserialize<ISharedLock>(
-                serde.serialize(sharedLock),
-            );
-            const result = await deserializedSharedLock.getState();
+                const deserializedSharedLock = serde.deserialize<ISharedLock>(
+                    serde.serialize(sharedLock),
+                );
+                const result = await deserializedSharedLock.getState();
 
-            expect(result).toEqual({
-                type: SHARED_LOCK_STATE.EXPIRED,
-            } satisfies ISharedLockExpiredState);
-        });
+                expect(result).toEqual({
+                    type: SHARED_LOCK_STATE.EXPIRED,
+                } satisfies ISharedLockExpiredState);
+            },
+        );
         test("Should return ISharedLockExpiredState when acquired as writer, is derserialized and all key is released with forceRelease method", async () => {
             const key = "a";
             const limit = 4;
@@ -329,27 +333,31 @@ export function sharedLockFactorySerdeTestSuite(
                 type: SHARED_LOCK_STATE.EXPIRED,
             } satisfies ISharedLockExpiredState);
         });
-        test("Should return ISharedLockExpiredState when acquired as reader, is derserialized and key is expired", async () => {
-            const key = "a";
-            const ttl = TimeSpan.fromMilliseconds(50);
-            const limit = 2;
+        test(
+            "Should return ISharedLockExpiredState when acquired as reader, is derserialized and key is expired",
+            { tags: ["Flaky"] },
+            async () => {
+                const key = "a";
+                const ttl = TimeSpan.fromMilliseconds(50);
+                const limit = 2;
 
-            const sharedLock = sharedLockFactory.create(key, {
-                ttl,
-                limit,
-            });
-            const deserializedSemaphore = serde.deserialize<ISharedLock>(
-                serde.serialize(sharedLock),
-            );
-            await deserializedSemaphore.acquireReader();
-            await delayWithBuffer(ttl);
+                const sharedLock = sharedLockFactory.create(key, {
+                    ttl,
+                    limit,
+                });
+                const deserializedSemaphore = serde.deserialize<ISharedLock>(
+                    serde.serialize(sharedLock),
+                );
+                await deserializedSemaphore.acquireReader();
+                await delayWithBuffer(ttl);
 
-            const result = await sharedLock.getState();
+                const result = await sharedLock.getState();
 
-            expect(result).toEqual({
-                type: SHARED_LOCK_STATE.EXPIRED,
-            } satisfies ISharedLockExpiredState);
-        });
+                expect(result).toEqual({
+                    type: SHARED_LOCK_STATE.EXPIRED,
+                } satisfies ISharedLockExpiredState);
+            },
+        );
         test("Should return ISharedLockExpiredState when acquired as reader, is derserialized and all shared-lock-slots are released with forceRelease method", async () => {
             const key = "a";
             const limit = 2;
@@ -439,38 +447,42 @@ export function sharedLockFactorySerdeTestSuite(
                 acquiredSlots: [sharedLock1.id],
             } satisfies ISharedLockReaderUnacquiredState);
         });
-        test("Should return ISharedLockReaderUnacquiredState when acquired as reader, is derserialized and shared-lock-slot is expired", async () => {
-            const key = "a";
-            const limit = 3;
+        test(
+            "Should return ISharedLockReaderUnacquiredState when acquired as reader, is derserialized and shared-lock-slot is expired",
+            { tags: ["Flaky"] },
+            async () => {
+                const key = "a";
+                const limit = 3;
 
-            const ttl1 = null;
-            const sharedLock1 = sharedLockFactory.create(key, {
-                ttl: ttl1,
-                limit,
-            });
-            await sharedLock1.acquireReader();
+                const ttl1 = null;
+                const sharedLock1 = sharedLockFactory.create(key, {
+                    ttl: ttl1,
+                    limit,
+                });
+                await sharedLock1.acquireReader();
 
-            const ttl2 = TimeSpan.fromMilliseconds(50);
-            const sharedLock2 = sharedLockFactory.create(key, {
-                ttl: ttl2,
-                limit,
-            });
-            const deserializedSemaphore2 = serde.deserialize<ISharedLock>(
-                serde.serialize(sharedLock2),
-            );
-            await deserializedSemaphore2.acquireReader();
-            await delayWithBuffer(ttl2);
+                const ttl2 = TimeSpan.fromMilliseconds(50);
+                const sharedLock2 = sharedLockFactory.create(key, {
+                    ttl: ttl2,
+                    limit,
+                });
+                const deserializedSemaphore2 = serde.deserialize<ISharedLock>(
+                    serde.serialize(sharedLock2),
+                );
+                await deserializedSemaphore2.acquireReader();
+                await delayWithBuffer(ttl2);
 
-            const state = await deserializedSemaphore2.getState();
+                const state = await deserializedSemaphore2.getState();
 
-            expect(state).toEqual({
-                type: SHARED_LOCK_STATE.READER_UNACQUIRED,
-                limit,
-                freeSlotsCount: limit - 1,
-                acquiredSlotsCount: 1,
-                acquiredSlots: [sharedLock1.id],
-            } satisfies ISharedLockReaderUnacquiredState);
-        });
+                expect(state).toEqual({
+                    type: SHARED_LOCK_STATE.READER_UNACQUIRED,
+                    limit,
+                    freeSlotsCount: limit - 1,
+                    acquiredSlotsCount: 1,
+                    acquiredSlots: [sharedLock1.id],
+                } satisfies ISharedLockReaderUnacquiredState);
+            },
+        );
         test("Should return ISharedLockReaderAcquiredState when acquired as reader, is derserialized and shared-lock-slot is unexpired", async () => {
             expect.addEqualityTesters([createIsTimeSpanEqualityTester(timeSpanEqualityBuffer)]);
 
@@ -505,34 +517,38 @@ export function sharedLockFactorySerdeTestSuite(
                 remainingTime: ttl2,
             } satisfies ISharedLockReaderAcquiredState);
         });
-        test("Should return ISharedLockReaderLimitReachedState when acquired as reader, is derserialized and limit is reached", async () => {
-            const key = "a";
-            const limit = 1;
+        test(
+            "Should return ISharedLockReaderLimitReachedState when acquired as reader, is derserialized and limit is reached",
+            { tags: ["Flaky"] },
+            async () => {
+                const key = "a";
+                const limit = 1;
 
-            const ttl1 = null;
-            const sharedLock1 = sharedLockFactory.create(key, {
-                ttl: ttl1,
-                limit,
-            });
-            await sharedLock1.acquireReader();
+                const ttl1 = null;
+                const sharedLock1 = sharedLockFactory.create(key, {
+                    ttl: ttl1,
+                    limit,
+                });
+                await sharedLock1.acquireReader();
 
-            const ttl2 = TimeSpan.fromMilliseconds(50);
-            const sharedLock2 = sharedLockFactory.create(key, {
-                ttl: ttl2,
-                limit,
-            });
-            const deserializedSemaphore2 = serde.deserialize<ISharedLock>(
-                serde.serialize(sharedLock2),
-            );
-            await delayWithBuffer(ttl2);
+                const ttl2 = TimeSpan.fromMilliseconds(50);
+                const sharedLock2 = sharedLockFactory.create(key, {
+                    ttl: ttl2,
+                    limit,
+                });
+                const deserializedSemaphore2 = serde.deserialize<ISharedLock>(
+                    serde.serialize(sharedLock2),
+                );
+                await delayWithBuffer(ttl2);
 
-            const state = await deserializedSemaphore2.getState();
+                const state = await deserializedSemaphore2.getState();
 
-            expect(state).toEqual({
-                type: SHARED_LOCK_STATE.READER_LIMIT_REACHED,
-                limit,
-                acquiredSlots: [sharedLock1.id],
-            } satisfies ISharedLockReaderLimitReachedState);
-        });
+                expect(state).toEqual({
+                    type: SHARED_LOCK_STATE.READER_LIMIT_REACHED,
+                    limit,
+                    acquiredSlots: [sharedLock1.id],
+                } satisfies ISharedLockReaderLimitReachedState);
+            },
+        );
     });
 }

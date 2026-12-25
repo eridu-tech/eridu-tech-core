@@ -270,31 +270,35 @@ export function sharedLockFactoryTestSuite(settings: SharedLockFactoryTestSuiteS
 
                 expect(handlerFn).toHaveBeenCalledTimes(1);
             });
-            test("Should call handler function when key is expired", async () => {
-                const key = "a";
-                const limit = 4;
-                const ttl = TimeSpan.fromMilliseconds(50);
+            test(
+                "Should call handler function when key is expired",
+                { tags: ["Flaky"] },
+                async () => {
+                    const key = "a";
+                    const limit = 4;
+                    const ttl = TimeSpan.fromMilliseconds(50);
 
-                await sharedLockFactory
-                    .create(key, {
-                        ttl,
-                        limit,
-                    })
-                    .acquireWriter();
-                await delayWithBuffer(ttl);
+                    await sharedLockFactory
+                        .create(key, {
+                            ttl,
+                            limit,
+                        })
+                        .acquireWriter();
+                    await delayWithBuffer(ttl);
 
-                const handlerFn = vi.fn<() => Promise<string>>(() => {
-                    return Promise.resolve(RETURN_VALUE);
-                });
-                await sharedLockFactory
-                    .create(key, {
-                        ttl,
-                        limit,
-                    })
-                    .runWriterOrFail(handlerFn);
+                    const handlerFn = vi.fn<() => Promise<string>>(() => {
+                        return Promise.resolve(RETURN_VALUE);
+                    });
+                    await sharedLockFactory
+                        .create(key, {
+                            ttl,
+                            limit,
+                        })
+                        .runWriterOrFail(handlerFn);
 
-                expect(handlerFn).toHaveBeenCalledTimes(1);
-            });
+                    expect(handlerFn).toHaveBeenCalledTimes(1);
+                },
+            );
             test("Should call handler function when key is unexpireable and acquired by same shared-lock-id", async () => {
                 const key = "a";
                 const limit = 4;
@@ -329,66 +333,74 @@ export function sharedLockFactoryTestSuite(settings: SharedLockFactoryTestSuiteS
 
                 expect(handlerFn).toHaveBeenCalledTimes(1);
             });
-            test("Should not call handler function when key is unexpireable and acquired by different shared-lock-id", async () => {
-                const key = "a";
-                const limit = 4;
-                const ttl = null;
+            test(
+                "Should not call handler function when key is unexpireable and acquired by different shared-lock-id",
+                { tags: ["Flaky"] },
+                async () => {
+                    const key = "a";
+                    const limit = 4;
+                    const ttl = null;
 
-                await sharedLockFactory
-                    .create(key, {
-                        ttl,
-                        limit,
-                    })
-                    .acquireWriter();
-                const handlerFn = vi.fn<() => Promise<string>>(() => {
-                    return Promise.resolve(RETURN_VALUE);
-                });
-                try {
                     await sharedLockFactory
                         .create(key, {
                             ttl,
                             limit,
                         })
-                        .runWriterOrFail(handlerFn);
-                } catch (error: unknown) {
-                    if (!(error instanceof FailedAcquireWriterLockError)) {
-                        throw error;
+                        .acquireWriter();
+                    const handlerFn = vi.fn<() => Promise<string>>(() => {
+                        return Promise.resolve(RETURN_VALUE);
+                    });
+                    try {
+                        await sharedLockFactory
+                            .create(key, {
+                                ttl,
+                                limit,
+                            })
+                            .runWriterOrFail(handlerFn);
+                    } catch (error: unknown) {
+                        if (!(error instanceof FailedAcquireWriterLockError)) {
+                            throw error;
+                        }
                     }
-                }
 
-                await delay(delayBuffer);
-                expect(handlerFn).not.toHaveBeenCalled();
-            });
-            test("Should not call handler function when key is unexpired and acquired by different shared-lock-id", async () => {
-                const key = "a";
-                const limit = 4;
-                const ttl = TimeSpan.fromMilliseconds(50);
+                    await delay(delayBuffer);
+                    expect(handlerFn).not.toHaveBeenCalled();
+                },
+            );
+            test(
+                "Should not call handler function when key is unexpired and acquired by different shared-lock-id",
+                { tags: ["Flaky"] },
+                async () => {
+                    const key = "a";
+                    const limit = 4;
+                    const ttl = TimeSpan.fromMilliseconds(50);
 
-                await sharedLockFactory
-                    .create(key, {
-                        ttl,
-                        limit,
-                    })
-                    .acquireWriter();
-                const handlerFn = vi.fn<() => Promise<string>>(() => {
-                    return Promise.resolve(RETURN_VALUE);
-                });
-                try {
                     await sharedLockFactory
                         .create(key, {
                             ttl,
                             limit,
                         })
-                        .runWriterOrFail(handlerFn);
-                } catch (error: unknown) {
-                    if (!(error instanceof FailedAcquireWriterLockError)) {
-                        throw error;
+                        .acquireWriter();
+                    const handlerFn = vi.fn<() => Promise<string>>(() => {
+                        return Promise.resolve(RETURN_VALUE);
+                    });
+                    try {
+                        await sharedLockFactory
+                            .create(key, {
+                                ttl,
+                                limit,
+                            })
+                            .runWriterOrFail(handlerFn);
+                    } catch (error: unknown) {
+                        if (!(error instanceof FailedAcquireWriterLockError)) {
+                            throw error;
+                        }
                     }
-                }
 
-                await delay(delayBuffer);
-                expect(handlerFn).not.toHaveBeenCalled();
-            });
+                    await delay(delayBuffer);
+                    expect(handlerFn).not.toHaveBeenCalled();
+                },
+            );
             test("Should return value when key doesnt exists", async () => {
                 const key = "a";
                 const limit = 4;
@@ -405,7 +417,7 @@ export function sharedLockFactoryTestSuite(settings: SharedLockFactoryTestSuiteS
 
                 expect(result).toBe(RETURN_VALUE);
             });
-            test("Should return value when key is expired", async () => {
+            test("Should return value when key is expired", { tags: ["Flaky"] }, async () => {
                 const key = "a";
                 const limit = 4;
                 const ttl = TimeSpan.fromMilliseconds(50);
@@ -684,24 +696,28 @@ export function sharedLockFactoryTestSuite(settings: SharedLockFactoryTestSuiteS
 
                 await expect(consume()).rejects.toThrow(StreamError);
             });
-            test("Should call acquireWriterOrFail when key is expired", async () => {
-                const key = "a";
-                const ttl = TimeSpan.fromMilliseconds(50);
-                const limit = 4;
+            test(
+                "Should call acquireWriterOrFail when key is expired",
+                { tags: ["Flaky"] },
+                async () => {
+                    const key = "a";
+                    const ttl = TimeSpan.fromMilliseconds(50);
+                    const limit = 4;
 
-                await sharedLockFactory.create(key, { ttl, limit }).acquireWriter();
-                await delayWithBuffer(ttl);
+                    await sharedLockFactory.create(key, { ttl, limit }).acquireWriter();
+                    await delayWithBuffer(ttl);
 
-                const sharedLock = sharedLockFactory.create(key, {
-                    ttl,
-                    limit,
-                });
-                const acquireSpy = vi.spyOn(sharedLock, "acquireWriterOrFail");
+                    const sharedLock = sharedLockFactory.create(key, {
+                        ttl,
+                        limit,
+                    });
+                    const acquireSpy = vi.spyOn(sharedLock, "acquireWriterOrFail");
 
-                await collectAsync(sharedLock.runWriterStream(createStream(...VALUES)));
+                    await collectAsync(sharedLock.runWriterStream(createStream(...VALUES)));
 
-                expect(acquireSpy).toHaveBeenCalledTimes(1);
-            });
+                    expect(acquireSpy).toHaveBeenCalledTimes(1);
+                },
+            );
             test("Should throw FailedAcquireWriterLockError when key is unexpireable and acquired by different shared-lock-id", async () => {
                 const key = "a";
                 const ttl = null;
@@ -773,7 +789,7 @@ export function sharedLockFactoryTestSuite(settings: SharedLockFactoryTestSuiteS
 
                 expect(result).toBe(true);
             });
-            test("Should return true when key is expired", async () => {
+            test("Should return true when key is expired", { tags: ["Flaky"] }, async () => {
                 const key = "a";
                 const limit = 4;
                 const ttl = TimeSpan.fromMilliseconds(50);
@@ -908,7 +924,7 @@ export function sharedLockFactoryTestSuite(settings: SharedLockFactoryTestSuiteS
 
                 await expect(result).resolves.toBeUndefined();
             });
-            test("Should not throw error when key is expired", async () => {
+            test("Should not throw error when key is expired", { tags: ["Flaky"] }, async () => {
                 const key = "a";
                 const limit = 4;
                 const ttl = TimeSpan.fromMilliseconds(50);
@@ -1086,42 +1102,50 @@ export function sharedLockFactoryTestSuite(settings: SharedLockFactoryTestSuiteS
 
                 expect(result).toBe(false);
             });
-            test("Should return false when key is expired and released by different shared-lock-id", async () => {
-                const key = "a";
-                const ttl = TimeSpan.fromMilliseconds(50);
-                const limit = 4;
+            test(
+                "Should return false when key is expired and released by different shared-lock-id",
+                { tags: ["Flaky"] },
+                async () => {
+                    const key = "a";
+                    const ttl = TimeSpan.fromMilliseconds(50);
+                    const limit = 4;
 
-                const sharedLock1 = sharedLockFactory.create(key, {
-                    ttl,
-                    limit,
-                });
-                await sharedLock1.acquireWriter();
-                await delayWithBuffer(ttl);
+                    const sharedLock1 = sharedLockFactory.create(key, {
+                        ttl,
+                        limit,
+                    });
+                    await sharedLock1.acquireWriter();
+                    await delayWithBuffer(ttl);
 
-                const sharedLock2 = sharedLockFactory.create(key, {
-                    ttl,
-                    limit,
-                });
-                const result = await sharedLock2.releaseWriter();
+                    const sharedLock2 = sharedLockFactory.create(key, {
+                        ttl,
+                        limit,
+                    });
+                    const result = await sharedLock2.releaseWriter();
 
-                expect(result).toBe(false);
-            });
-            test("Should return false when key is expired and released by same shared-lock-id", async () => {
-                const key = "a";
-                const ttl = TimeSpan.fromMilliseconds(50);
-                const limit = 4;
+                    expect(result).toBe(false);
+                },
+            );
+            test(
+                "Should return false when key is expired and released by same shared-lock-id",
+                { tags: ["Flaky"] },
+                async () => {
+                    const key = "a";
+                    const ttl = TimeSpan.fromMilliseconds(50);
+                    const limit = 4;
 
-                const sharedLock = sharedLockFactory.create(key, {
-                    ttl,
-                    limit,
-                });
-                await sharedLock.acquireWriter();
-                await delayWithBuffer(ttl);
+                    const sharedLock = sharedLockFactory.create(key, {
+                        ttl,
+                        limit,
+                    });
+                    await sharedLock.acquireWriter();
+                    await delayWithBuffer(ttl);
 
-                const result = await sharedLock.releaseWriter();
+                    const result = await sharedLock.releaseWriter();
 
-                expect(result).toBe(false);
-            });
+                    expect(result).toBe(false);
+                },
+            );
             test("Should return true when key is unexpireable and released by same shared-lock-id", async () => {
                 const key = "a";
                 const ttl = null;
@@ -1322,42 +1346,50 @@ export function sharedLockFactoryTestSuite(settings: SharedLockFactoryTestSuiteS
 
                 await expect(result).rejects.toThrow(FailedReleaseWriterLockError);
             });
-            test("Should throw FailedReleaseWriterLockError when key is expired and released by different shared-lock-id", async () => {
-                const key = "a";
-                const ttl = TimeSpan.fromMilliseconds(50);
-                const limit = 4;
+            test(
+                "Should throw FailedReleaseWriterLockError when key is expired and released by different shared-lock-id",
+                { tags: ["Flaky"] },
+                async () => {
+                    const key = "a";
+                    const ttl = TimeSpan.fromMilliseconds(50);
+                    const limit = 4;
 
-                const sharedLock1 = sharedLockFactory.create(key, {
-                    ttl,
-                    limit,
-                });
-                await sharedLock1.acquireWriter();
-                await delayWithBuffer(ttl);
+                    const sharedLock1 = sharedLockFactory.create(key, {
+                        ttl,
+                        limit,
+                    });
+                    await sharedLock1.acquireWriter();
+                    await delayWithBuffer(ttl);
 
-                const sharedLock2 = sharedLockFactory.create(key, {
-                    ttl,
-                    limit,
-                });
-                const result = sharedLock2.releaseWriterOrFail();
+                    const sharedLock2 = sharedLockFactory.create(key, {
+                        ttl,
+                        limit,
+                    });
+                    const result = sharedLock2.releaseWriterOrFail();
 
-                await expect(result).rejects.toThrow(FailedReleaseWriterLockError);
-            });
-            test("Should throw FailedReleaseWriterLockError when key is expired and released by same shared-lock-id", async () => {
-                const key = "a";
-                const ttl = TimeSpan.fromMilliseconds(50);
-                const limit = 4;
+                    await expect(result).rejects.toThrow(FailedReleaseWriterLockError);
+                },
+            );
+            test(
+                "Should throw FailedReleaseWriterLockError when key is expired and released by same shared-lock-id",
+                { tags: ["Flaky"] },
+                async () => {
+                    const key = "a";
+                    const ttl = TimeSpan.fromMilliseconds(50);
+                    const limit = 4;
 
-                const sharedLock = sharedLockFactory.create(key, {
-                    ttl,
-                    limit,
-                });
-                await sharedLock.acquireWriter();
-                await delayWithBuffer(ttl);
+                    const sharedLock = sharedLockFactory.create(key, {
+                        ttl,
+                        limit,
+                    });
+                    await sharedLock.acquireWriter();
+                    await delayWithBuffer(ttl);
 
-                const result = sharedLock.releaseWriterOrFail();
+                    const result = sharedLock.releaseWriterOrFail();
 
-                await expect(result).rejects.toThrow(FailedReleaseWriterLockError);
-            });
+                    await expect(result).rejects.toThrow(FailedReleaseWriterLockError);
+                },
+            );
             test("Should not throw error when key is unexpireable and released by same shared-lock-id", async () => {
                 const key = "a";
                 const ttl = null;
@@ -1579,44 +1611,52 @@ export function sharedLockFactoryTestSuite(settings: SharedLockFactoryTestSuiteS
 
                 expect(result).toBe(false);
             });
-            test("Should return false when key is expired and refreshed by different shared-lock-id", async () => {
-                const key = "a";
-                const ttl = TimeSpan.fromMilliseconds(50);
-                const limit = 4;
+            test(
+                "Should return false when key is expired and refreshed by different shared-lock-id",
+                { tags: ["Flaky"] },
+                async () => {
+                    const key = "a";
+                    const ttl = TimeSpan.fromMilliseconds(50);
+                    const limit = 4;
 
-                const sharedLock1 = sharedLockFactory.create(key, {
-                    ttl,
-                    limit,
-                });
-                await sharedLock1.acquireWriter();
-                await delayWithBuffer(ttl);
+                    const sharedLock1 = sharedLockFactory.create(key, {
+                        ttl,
+                        limit,
+                    });
+                    await sharedLock1.acquireWriter();
+                    await delayWithBuffer(ttl);
 
-                const newTtl = TimeSpan.fromMinutes(1);
-                const sharedLock2 = sharedLockFactory.create(key, {
-                    ttl,
-                    limit,
-                });
-                const result = await sharedLock2.refreshWriter(newTtl);
+                    const newTtl = TimeSpan.fromMinutes(1);
+                    const sharedLock2 = sharedLockFactory.create(key, {
+                        ttl,
+                        limit,
+                    });
+                    const result = await sharedLock2.refreshWriter(newTtl);
 
-                expect(result).toBe(false);
-            });
-            test("Should return false when key is expired and refreshed by same shared-lock-id", async () => {
-                const key = "a";
-                const ttl = TimeSpan.fromMilliseconds(50);
-                const limit = 4;
+                    expect(result).toBe(false);
+                },
+            );
+            test(
+                "Should return false when key is expired and refreshed by same shared-lock-id",
+                { tags: ["Flaky"] },
+                async () => {
+                    const key = "a";
+                    const ttl = TimeSpan.fromMilliseconds(50);
+                    const limit = 4;
 
-                const sharedLock = sharedLockFactory.create(key, {
-                    ttl,
-                    limit,
-                });
-                await sharedLock.acquireWriter();
-                await delayWithBuffer(ttl);
+                    const sharedLock = sharedLockFactory.create(key, {
+                        ttl,
+                        limit,
+                    });
+                    await sharedLock.acquireWriter();
+                    await delayWithBuffer(ttl);
 
-                const newTtl = TimeSpan.fromMinutes(1);
-                const result = await sharedLock.refreshWriter(newTtl);
+                    const newTtl = TimeSpan.fromMinutes(1);
+                    const result = await sharedLock.refreshWriter(newTtl);
 
-                expect(result).toBe(false);
-            });
+                    expect(result).toBe(false);
+                },
+            );
             test("Should return false when key is unexpireable and refreshed by same shared-lock-id", async () => {
                 const key = "a";
                 const ttl = null;
@@ -1649,55 +1689,63 @@ export function sharedLockFactoryTestSuite(settings: SharedLockFactoryTestSuiteS
 
                 expect(result).toBe(true);
             });
-            test("Should not update expiration when key is unexpireable and refreshed by same shared-lock-id", async () => {
-                const key = "a";
-                const ttl = null;
-                const limit = 4;
+            test(
+                "Should not update expiration when key is unexpireable and refreshed by same shared-lock-id",
+                { tags: ["Flaky"] },
+                async () => {
+                    const key = "a";
+                    const ttl = null;
+                    const limit = 4;
 
-                const sharedLock1 = sharedLockFactory.create(key, {
-                    ttl,
-                    limit,
-                });
-                await sharedLock1.acquireWriter();
+                    const sharedLock1 = sharedLockFactory.create(key, {
+                        ttl,
+                        limit,
+                    });
+                    await sharedLock1.acquireWriter();
 
-                const newTtl = TimeSpan.fromMilliseconds(50);
-                await sharedLock1.refreshWriter(newTtl);
-                await delayWithBuffer(newTtl);
+                    const newTtl = TimeSpan.fromMilliseconds(50);
+                    await sharedLock1.refreshWriter(newTtl);
+                    await delayWithBuffer(newTtl);
 
-                const sharedLock2 = sharedLockFactory.create(key, {
-                    ttl,
-                    limit,
-                });
-                const result = await sharedLock2.acquireWriter();
+                    const sharedLock2 = sharedLockFactory.create(key, {
+                        ttl,
+                        limit,
+                    });
+                    const result = await sharedLock2.acquireWriter();
 
-                expect(result).toBe(false);
-            });
-            test("Should update expiration when key is unexpired and refreshed by same shared-lock-id", async () => {
-                const key = "a";
-                const ttl = TimeSpan.fromMilliseconds(50);
-                const limit = 4;
+                    expect(result).toBe(false);
+                },
+            );
+            test(
+                "Should update expiration when key is unexpired and refreshed by same shared-lock-id",
+                { tags: ["Flaky"] },
+                async () => {
+                    const key = "a";
+                    const ttl = TimeSpan.fromMilliseconds(50);
+                    const limit = 4;
 
-                const sharedLock1 = sharedLockFactory.create(key, {
-                    ttl,
-                    limit,
-                });
-                await sharedLock1.acquireWriter();
+                    const sharedLock1 = sharedLockFactory.create(key, {
+                        ttl,
+                        limit,
+                    });
+                    await sharedLock1.acquireWriter();
 
-                const newTtl = TimeSpan.fromMilliseconds(100);
-                await sharedLock1.refreshWriter(newTtl);
-                await delay(newTtl.divide(2));
+                    const newTtl = TimeSpan.fromMilliseconds(100);
+                    await sharedLock1.refreshWriter(newTtl);
+                    await delay(newTtl.divide(2));
 
-                const sharedLock2 = sharedLockFactory.create(key, {
-                    ttl,
-                    limit,
-                });
-                const result1 = await sharedLock2.acquireWriter();
-                expect(result1).toBe(false);
+                    const sharedLock2 = sharedLockFactory.create(key, {
+                        ttl,
+                        limit,
+                    });
+                    const result1 = await sharedLock2.acquireWriter();
+                    expect(result1).toBe(false);
 
-                await delay(newTtl.divide(2));
-                const result2 = await sharedLock2.acquireWriter();
-                expect(result2).toBe(true);
-            });
+                    await delay(newTtl.divide(2));
+                    const result2 = await sharedLock2.acquireWriter();
+                    expect(result2).toBe(true);
+                },
+            );
             test("Should return false when key is acquired as reader", async () => {
                 const key = "a";
                 const limit = 2;
@@ -1795,44 +1843,52 @@ export function sharedLockFactoryTestSuite(settings: SharedLockFactoryTestSuiteS
 
                 await expect(result).rejects.toThrow(FailedRefreshWriterLockError);
             });
-            test("Should throw FailedRefreshWriterLockError when key is expired and refreshed by different shared-lock-id", async () => {
-                const key = "a";
-                const ttl = TimeSpan.fromMilliseconds(50);
-                const limit = 4;
+            test(
+                "Should throw FailedRefreshWriterLockError when key is expired and refreshed by different shared-lock-id",
+                { tags: ["Flaky"] },
+                async () => {
+                    const key = "a";
+                    const ttl = TimeSpan.fromMilliseconds(50);
+                    const limit = 4;
 
-                const sharedLock1 = sharedLockFactory.create(key, {
-                    ttl,
-                    limit,
-                });
-                await sharedLock1.acquireWriter();
-                await delayWithBuffer(ttl);
+                    const sharedLock1 = sharedLockFactory.create(key, {
+                        ttl,
+                        limit,
+                    });
+                    await sharedLock1.acquireWriter();
+                    await delayWithBuffer(ttl);
 
-                const newTtl = TimeSpan.fromMinutes(1);
-                const sharedLock2 = sharedLockFactory.create(key, {
-                    ttl,
-                    limit,
-                });
-                const result = sharedLock2.refreshWriterOrFail(newTtl);
+                    const newTtl = TimeSpan.fromMinutes(1);
+                    const sharedLock2 = sharedLockFactory.create(key, {
+                        ttl,
+                        limit,
+                    });
+                    const result = sharedLock2.refreshWriterOrFail(newTtl);
 
-                await expect(result).rejects.toThrow(FailedRefreshWriterLockError);
-            });
-            test("Should throw FailedRefreshWriterLockError when key is expired and refreshed by same shared-lock-id", async () => {
-                const key = "a";
-                const ttl = TimeSpan.fromMilliseconds(50);
-                const limit = 4;
+                    await expect(result).rejects.toThrow(FailedRefreshWriterLockError);
+                },
+            );
+            test(
+                "Should throw FailedRefreshWriterLockError when key is expired and refreshed by same shared-lock-id",
+                { tags: ["Flaky"] },
+                async () => {
+                    const key = "a";
+                    const ttl = TimeSpan.fromMilliseconds(50);
+                    const limit = 4;
 
-                const sharedLock = sharedLockFactory.create(key, {
-                    ttl,
-                    limit,
-                });
-                await sharedLock.acquireWriter();
-                await delayWithBuffer(ttl);
+                    const sharedLock = sharedLockFactory.create(key, {
+                        ttl,
+                        limit,
+                    });
+                    await sharedLock.acquireWriter();
+                    await delayWithBuffer(ttl);
 
-                const newTtl = TimeSpan.fromMinutes(1);
-                const result = sharedLock.refreshWriterOrFail(newTtl);
+                    const newTtl = TimeSpan.fromMinutes(1);
+                    const result = sharedLock.refreshWriterOrFail(newTtl);
 
-                await expect(result).rejects.toThrow(FailedRefreshWriterLockError);
-            });
+                    await expect(result).rejects.toThrow(FailedRefreshWriterLockError);
+                },
+            );
             test("Should throw FailedRefreshWriterLockError when key is unexpireable and refreshed by same shared-lock-id", async () => {
                 const key = "a";
                 const ttl = null;
@@ -1865,67 +1921,75 @@ export function sharedLockFactoryTestSuite(settings: SharedLockFactoryTestSuiteS
 
                 await expect(result).resolves.toBeUndefined();
             });
-            test("Should not update expiration when key is unexpireable and refreshed by same shared-lock-id", async () => {
-                const key = "a";
-                const ttl = null;
-                const limit = 4;
+            test(
+                "Should not update expiration when key is unexpireable and refreshed by same shared-lock-id",
+                { tags: ["Flaky"] },
+                async () => {
+                    const key = "a";
+                    const ttl = null;
+                    const limit = 4;
 
-                const sharedLock1 = sharedLockFactory.create(key, {
-                    ttl,
-                    limit,
-                });
-                await sharedLock1.acquireWriter();
+                    const sharedLock1 = sharedLockFactory.create(key, {
+                        ttl,
+                        limit,
+                    });
+                    await sharedLock1.acquireWriter();
 
-                const newTtl = TimeSpan.fromMilliseconds(50);
-                try {
-                    await sharedLock1.refreshWriterOrFail(newTtl);
-                } catch (error: unknown) {
-                    if (!(error instanceof FailedRefreshWriterLockError)) {
-                        throw error;
+                    const newTtl = TimeSpan.fromMilliseconds(50);
+                    try {
+                        await sharedLock1.refreshWriterOrFail(newTtl);
+                    } catch (error: unknown) {
+                        if (!(error instanceof FailedRefreshWriterLockError)) {
+                            throw error;
+                        }
                     }
-                }
-                await delayWithBuffer(newTtl);
+                    await delayWithBuffer(newTtl);
 
-                const sharedLock2 = sharedLockFactory.create(key, {
-                    ttl,
-                    limit,
-                });
-                const result = await sharedLock2.acquireWriter();
+                    const sharedLock2 = sharedLockFactory.create(key, {
+                        ttl,
+                        limit,
+                    });
+                    const result = await sharedLock2.acquireWriter();
 
-                expect(result).toBe(false);
-            });
-            test("Should update expiration when key is unexpired and refreshed by same shared-lock-id", async () => {
-                const key = "a";
-                const ttl = TimeSpan.fromMilliseconds(50);
-                const limit = 4;
+                    expect(result).toBe(false);
+                },
+            );
+            test(
+                "Should update expiration when key is unexpired and refreshed by same shared-lock-id",
+                { tags: ["Flaky"] },
+                async () => {
+                    const key = "a";
+                    const ttl = TimeSpan.fromMilliseconds(50);
+                    const limit = 4;
 
-                const sharedLock1 = sharedLockFactory.create(key, {
-                    ttl,
-                    limit,
-                });
-                await sharedLock1.acquireWriter();
+                    const sharedLock1 = sharedLockFactory.create(key, {
+                        ttl,
+                        limit,
+                    });
+                    await sharedLock1.acquireWriter();
 
-                const newTtl = TimeSpan.fromMilliseconds(100);
-                try {
-                    await sharedLock1.refreshWriterOrFail(newTtl);
-                } catch (error: unknown) {
-                    if (!(error instanceof FailedRefreshWriterLockError)) {
-                        throw error;
+                    const newTtl = TimeSpan.fromMilliseconds(100);
+                    try {
+                        await sharedLock1.refreshWriterOrFail(newTtl);
+                    } catch (error: unknown) {
+                        if (!(error instanceof FailedRefreshWriterLockError)) {
+                            throw error;
+                        }
                     }
-                }
-                await delay(newTtl.divide(2));
+                    await delay(newTtl.divide(2));
 
-                const sharedLock2 = sharedLockFactory.create(key, {
-                    ttl,
-                    limit,
-                });
-                const result1 = await sharedLock2.acquireWriter();
-                expect(result1).toBe(false);
+                    const sharedLock2 = sharedLockFactory.create(key, {
+                        ttl,
+                        limit,
+                    });
+                    const result1 = await sharedLock2.acquireWriter();
+                    expect(result1).toBe(false);
 
-                await delay(newTtl.divide(2));
-                const result2 = await sharedLock2.acquireWriter();
-                expect(result2).toBe(true);
-            });
+                    await delay(newTtl.divide(2));
+                    const result2 = await sharedLock2.acquireWriter();
+                    expect(result2).toBe(true);
+                },
+            );
             test("Should throw FailedRefreshWriterLockError when key is acquired as reader", async () => {
                 const key = "a";
                 const limit = 2;
@@ -2100,139 +2164,159 @@ export function sharedLockFactoryTestSuite(settings: SharedLockFactoryTestSuiteS
 
                 expect(handlerFn).toHaveBeenCalledTimes(1);
             });
-            test("Should call handler function when shared-lock-slot is expired", async () => {
-                const key = "a";
-                const ttl = TimeSpan.fromMilliseconds(50);
-                const limit = 1;
+            test(
+                "Should call handler function when shared-lock-slot is expired",
+                { tags: ["Flaky"] },
+                async () => {
+                    const key = "a";
+                    const ttl = TimeSpan.fromMilliseconds(50);
+                    const limit = 1;
 
-                await sharedLockFactory
-                    .create(key, {
-                        ttl,
-                        limit,
-                    })
-                    .acquireReader();
-                await delayWithBuffer(ttl);
+                    await sharedLockFactory
+                        .create(key, {
+                            ttl,
+                            limit,
+                        })
+                        .acquireReader();
+                    await delayWithBuffer(ttl);
 
-                const handlerFn = vi.fn<() => Promise<string>>(() => {
-                    return Promise.resolve(RETURN_VALUE);
-                });
-                await sharedLockFactory
-                    .create(key, {
-                        ttl,
-                        limit,
-                    })
-                    .runReaderOrFail(handlerFn);
-
-                expect(handlerFn).toHaveBeenCalledTimes(1);
-            });
-            test("Should not call handler function when shared-lock-slot is unexpireable", async () => {
-                const key = "a";
-                const ttl = null;
-                const limit = 1;
-
-                const sharedLock = sharedLockFactory.create(key, {
-                    ttl,
-                    limit,
-                });
-                await sharedLock.acquireReader();
-                const handlerFn = vi.fn<() => Promise<string>>(() => {
-                    return Promise.resolve(RETURN_VALUE);
-                });
-                try {
-                    await sharedLock.runReaderOrFail(handlerFn);
-                } catch (error: unknown) {
-                    if (!(error instanceof LimitReachedReaderSemaphoreError)) {
-                        throw error;
-                    }
-                }
-
-                await delay(delayBuffer);
-                expect(handlerFn).not.toHaveBeenCalled();
-            });
-            test("Should not call handler function when shared-lock-slot is unexpired", async () => {
-                const key = "a";
-                const ttl = TimeSpan.fromMilliseconds(50);
-                const limit = 1;
-
-                const sharedLock = sharedLockFactory.create(key, {
-                    ttl,
-                    limit,
-                });
-                await sharedLock.acquireReader();
-                const handlerFn = vi.fn<() => Promise<string>>(() => {
-                    return Promise.resolve(RETURN_VALUE);
-                });
-                try {
-                    await sharedLock.runReaderOrFail(handlerFn);
-                } catch (error: unknown) {
-                    if (!(error instanceof LimitReachedReaderSemaphoreError)) {
-                        throw error;
-                    }
-                }
-
-                await delay(delayBuffer);
-                expect(handlerFn).not.toHaveBeenCalled();
-            });
-            test("Should not call handler function when shared-lock-slot is unexpireable", async () => {
-                const key = "a";
-                const ttl = null;
-                const limit = 1;
-
-                await sharedLockFactory
-                    .create(key, {
-                        ttl,
-                        limit,
-                    })
-                    .acquireReader();
-                const handlerFn = vi.fn<() => Promise<string>>(() => {
-                    return Promise.resolve(RETURN_VALUE);
-                });
-                try {
+                    const handlerFn = vi.fn<() => Promise<string>>(() => {
+                        return Promise.resolve(RETURN_VALUE);
+                    });
                     await sharedLockFactory
                         .create(key, {
                             ttl,
                             limit,
                         })
                         .runReaderOrFail(handlerFn);
-                } catch (error: unknown) {
-                    if (!(error instanceof LimitReachedReaderSemaphoreError)) {
-                        throw error;
-                    }
-                }
 
-                await delay(delayBuffer);
-                expect(handlerFn).not.toHaveBeenCalled();
-            });
-            test("Should not call handler function when shared-lock-slot is unexpired", async () => {
-                const key = "a";
-                const ttl = TimeSpan.fromMilliseconds(50);
-                const limit = 1;
+                    expect(handlerFn).toHaveBeenCalledTimes(1);
+                },
+            );
+            test(
+                "Should not call handler function when shared-lock-slot is unexpireable",
+                { tags: ["Flaky"] },
+                async () => {
+                    const key = "a";
+                    const ttl = null;
+                    const limit = 1;
 
-                await sharedLockFactory
-                    .create(key, {
+                    const sharedLock = sharedLockFactory.create(key, {
                         ttl,
                         limit,
-                    })
-                    .acquireReader();
-                const handlerFn = vi.fn<() => Promise<string>>(() => {
-                    return Promise.resolve(RETURN_VALUE);
-                });
-                try {
+                    });
+                    await sharedLock.acquireReader();
+                    const handlerFn = vi.fn<() => Promise<string>>(() => {
+                        return Promise.resolve(RETURN_VALUE);
+                    });
+                    try {
+                        await sharedLock.runReaderOrFail(handlerFn);
+                    } catch (error: unknown) {
+                        if (!(error instanceof LimitReachedReaderSemaphoreError)) {
+                            throw error;
+                        }
+                    }
+
+                    await delay(delayBuffer);
+                    expect(handlerFn).not.toHaveBeenCalled();
+                },
+            );
+            test(
+                "Should not call handler function when shared-lock-slot is unexpired",
+                { tags: ["Flaky"] },
+                async () => {
+                    const key = "a";
+                    const ttl = TimeSpan.fromMilliseconds(50);
+                    const limit = 1;
+
+                    const sharedLock = sharedLockFactory.create(key, {
+                        ttl,
+                        limit,
+                    });
+                    await sharedLock.acquireReader();
+                    const handlerFn = vi.fn<() => Promise<string>>(() => {
+                        return Promise.resolve(RETURN_VALUE);
+                    });
+                    try {
+                        await sharedLock.runReaderOrFail(handlerFn);
+                    } catch (error: unknown) {
+                        if (!(error instanceof LimitReachedReaderSemaphoreError)) {
+                            throw error;
+                        }
+                    }
+
+                    await delay(delayBuffer);
+                    expect(handlerFn).not.toHaveBeenCalled();
+                },
+            );
+            test(
+                "Should not call handler function when shared-lock-slot is unexpireable",
+                { tags: ["Flaky"] },
+                async () => {
+                    const key = "a";
+                    const ttl = null;
+                    const limit = 1;
+
                     await sharedLockFactory
                         .create(key, {
                             ttl,
                             limit,
                         })
-                        .runReaderOrFail(handlerFn);
-                } catch (error: unknown) {
-                    if (!(error instanceof LimitReachedReaderSemaphoreError)) {
-                        throw error;
+                        .acquireReader();
+                    const handlerFn = vi.fn<() => Promise<string>>(() => {
+                        return Promise.resolve(RETURN_VALUE);
+                    });
+                    try {
+                        await sharedLockFactory
+                            .create(key, {
+                                ttl,
+                                limit,
+                            })
+                            .runReaderOrFail(handlerFn);
+                    } catch (error: unknown) {
+                        if (!(error instanceof LimitReachedReaderSemaphoreError)) {
+                            throw error;
+                        }
                     }
-                }
 
-                await delay(delayBuffer);
-                expect(handlerFn).not.toHaveBeenCalled();
-            });
+                    await delay(delayBuffer);
+                    expect(handlerFn).not.toHaveBeenCalled();
+                },
+            );
+            test(
+                "Should not call handler function when shared-lock-slot is unexpired",
+                { tags: ["Flaky"] },
+                async () => {
+                    const key = "a";
+                    const ttl = TimeSpan.fromMilliseconds(50);
+                    const limit = 1;
+
+                    await sharedLockFactory
+                        .create(key, {
+                            ttl,
+                            limit,
+                        })
+                        .acquireReader();
+                    const handlerFn = vi.fn<() => Promise<string>>(() => {
+                        return Promise.resolve(RETURN_VALUE);
+                    });
+                    try {
+                        await sharedLockFactory
+                            .create(key, {
+                                ttl,
+                                limit,
+                            })
+                            .runReaderOrFail(handlerFn);
+                    } catch (error: unknown) {
+                        if (!(error instanceof LimitReachedReaderSemaphoreError)) {
+                            throw error;
+                        }
+                    }
+
+                    await delay(delayBuffer);
+                    expect(handlerFn).not.toHaveBeenCalled();
+                },
+            );
             test("Should return value when key doesnt exists", async () => {
                 const key = "a";
                 const ttl = null;
@@ -2249,30 +2333,34 @@ export function sharedLockFactoryTestSuite(settings: SharedLockFactoryTestSuiteS
 
                 expect(result).toBe(RETURN_VALUE);
             });
-            test("Should return value when shared-lock-slot is expired", async () => {
-                const key = "a";
-                const ttl = TimeSpan.fromMilliseconds(50);
-                const limit = 1;
+            test(
+                "Should return value when shared-lock-slot is expired",
+                { tags: ["Flaky"] },
+                async () => {
+                    const key = "a";
+                    const ttl = TimeSpan.fromMilliseconds(50);
+                    const limit = 1;
 
-                await sharedLockFactory
-                    .create(key, {
-                        ttl,
-                        limit,
-                    })
-                    .acquireReader();
-                await delayWithBuffer(ttl);
+                    await sharedLockFactory
+                        .create(key, {
+                            ttl,
+                            limit,
+                        })
+                        .acquireReader();
+                    await delayWithBuffer(ttl);
 
-                const result = await sharedLockFactory
-                    .create(key, {
-                        ttl,
-                        limit,
-                    })
-                    .runReaderOrFail(() => {
-                        return Promise.resolve(RETURN_VALUE);
-                    });
+                    const result = await sharedLockFactory
+                        .create(key, {
+                            ttl,
+                            limit,
+                        })
+                        .runReaderOrFail(() => {
+                            return Promise.resolve(RETURN_VALUE);
+                        });
 
-                expect(result).toBe(RETURN_VALUE);
-            });
+                    expect(result).toBe(RETURN_VALUE);
+                },
+            );
             test("Should throw LimitReachedReaderSemaphoreError when shared-lock-slot is unexpireable", async () => {
                 const key = "a";
                 const ttl = null;
@@ -2528,24 +2616,28 @@ export function sharedLockFactoryTestSuite(settings: SharedLockFactoryTestSuiteS
 
                 await expect(consume()).rejects.toThrow(StreamError);
             });
-            test("Should call acquireReaderOrFail when shared-lock-slot is expired", async () => {
-                const key = "a";
-                const ttl = TimeSpan.fromMilliseconds(50);
-                const limit = 2;
+            test(
+                "Should call acquireReaderOrFail when shared-lock-slot is expired",
+                { tags: ["Flaky"] },
+                async () => {
+                    const key = "a";
+                    const ttl = TimeSpan.fromMilliseconds(50);
+                    const limit = 2;
 
-                await sharedLockFactory.create(key, { ttl, limit }).acquireReader();
-                await delayWithBuffer(ttl);
+                    await sharedLockFactory.create(key, { ttl, limit }).acquireReader();
+                    await delayWithBuffer(ttl);
 
-                const sharedLock = sharedLockFactory.create(key, {
-                    ttl,
-                    limit,
-                });
-                const acquireSpy = vi.spyOn(sharedLock, "acquireReaderOrFail");
+                    const sharedLock = sharedLockFactory.create(key, {
+                        ttl,
+                        limit,
+                    });
+                    const acquireSpy = vi.spyOn(sharedLock, "acquireReaderOrFail");
 
-                await collectAsync(sharedLock.runReaderStream(createStream(...VALUES)));
+                    await collectAsync(sharedLock.runReaderStream(createStream(...VALUES)));
 
-                expect(acquireSpy).toHaveBeenCalledTimes(1);
-            });
+                    expect(acquireSpy).toHaveBeenCalledTimes(1);
+                },
+            );
             test("Should throw LimitReachedReaderSemaphoreError when shared-lock-slot is unexpireable", async () => {
                 const key = "a";
                 const ttl = null;
@@ -2624,22 +2716,26 @@ export function sharedLockFactoryTestSuite(settings: SharedLockFactoryTestSuiteS
 
                 expect(result).toBe(true);
             });
-            test("Should return true when key exists and shared-lock-slot is expired", async () => {
-                const key = "a";
-                const limit = 2;
-                const ttl = TimeSpan.fromMilliseconds(50);
+            test(
+                "Should return true when key exists and shared-lock-slot is expired",
+                { tags: ["Flaky"] },
+                async () => {
+                    const key = "a";
+                    const limit = 2;
+                    const ttl = TimeSpan.fromMilliseconds(50);
 
-                const sharedLock = sharedLockFactory.create(key, {
-                    ttl,
-                    limit,
-                });
-                await sharedLock.acquireReader();
-                await delayWithBuffer(ttl);
+                    const sharedLock = sharedLockFactory.create(key, {
+                        ttl,
+                        limit,
+                    });
+                    await sharedLock.acquireReader();
+                    await delayWithBuffer(ttl);
 
-                const result = await sharedLock.acquireReader();
+                    const result = await sharedLock.acquireReader();
 
-                expect(result).toBe(true);
-            });
+                    expect(result).toBe(true);
+                },
+            );
             test("Should return true when limit is not reached", async () => {
                 const key = "a";
                 const limit = 2;
@@ -2684,34 +2780,38 @@ export function sharedLockFactoryTestSuite(settings: SharedLockFactoryTestSuiteS
 
                 expect(result).toBe(false);
             });
-            test("Should return true when one shared-lock-slot is expired", async () => {
-                const key = "a";
-                const limit = 2;
+            test(
+                "Should return true when one shared-lock-slot is expired",
+                { tags: ["Flaky"] },
+                async () => {
+                    const key = "a";
+                    const limit = 2;
 
-                const ttl1 = null;
-                const sharedLock1 = sharedLockFactory.create(key, {
-                    ttl: ttl1,
-                    limit,
-                });
-                await sharedLock1.acquireReader();
+                    const ttl1 = null;
+                    const sharedLock1 = sharedLockFactory.create(key, {
+                        ttl: ttl1,
+                        limit,
+                    });
+                    await sharedLock1.acquireReader();
 
-                const ttl2 = TimeSpan.fromMilliseconds(50);
-                const sharedLock2 = sharedLockFactory.create(key, {
-                    ttl: ttl2,
-                    limit,
-                });
-                await sharedLock2.acquireReader();
-                await delayWithBuffer(ttl2);
+                    const ttl2 = TimeSpan.fromMilliseconds(50);
+                    const sharedLock2 = sharedLockFactory.create(key, {
+                        ttl: ttl2,
+                        limit,
+                    });
+                    await sharedLock2.acquireReader();
+                    await delayWithBuffer(ttl2);
 
-                const ttl3 = null;
-                const sharedLock3 = sharedLockFactory.create(key, {
-                    ttl: ttl3,
-                    limit,
-                });
-                const result = await sharedLock3.acquireReader();
+                    const ttl3 = null;
+                    const sharedLock3 = sharedLockFactory.create(key, {
+                        ttl: ttl3,
+                        limit,
+                    });
+                    const result = await sharedLock3.acquireReader();
 
-                expect(result).toBe(true);
-            });
+                    expect(result).toBe(true);
+                },
+            );
             test("Should return true when shared-lock-slot exists, is unexpireable and acquired multiple times", async () => {
                 const key = "a";
                 const limit = 2;
@@ -2863,22 +2963,26 @@ export function sharedLockFactoryTestSuite(settings: SharedLockFactoryTestSuiteS
 
                 await expect(result).resolves.toBeUndefined();
             });
-            test("Should not throw errror when key exists and shared-lock-slot is expired", async () => {
-                const key = "a";
-                const limit = 2;
-                const ttl = TimeSpan.fromMilliseconds(50);
+            test(
+                "Should not throw errror when key exists and shared-lock-slot is expired",
+                { tags: ["Flaky"] },
+                async () => {
+                    const key = "a";
+                    const limit = 2;
+                    const ttl = TimeSpan.fromMilliseconds(50);
 
-                const sharedLock = sharedLockFactory.create(key, {
-                    ttl,
-                    limit,
-                });
-                await sharedLock.acquireReaderOrFail();
-                await delayWithBuffer(ttl);
+                    const sharedLock = sharedLockFactory.create(key, {
+                        ttl,
+                        limit,
+                    });
+                    await sharedLock.acquireReaderOrFail();
+                    await delayWithBuffer(ttl);
 
-                const result = sharedLock.acquireReaderOrFail();
+                    const result = sharedLock.acquireReaderOrFail();
 
-                await expect(result).resolves.toBeUndefined();
-            });
+                    await expect(result).resolves.toBeUndefined();
+                },
+            );
             test("Should not throw errror when limit is not reached", async () => {
                 const key = "a";
                 const limit = 2;
@@ -2923,34 +3027,38 @@ export function sharedLockFactoryTestSuite(settings: SharedLockFactoryTestSuiteS
 
                 await expect(result).rejects.toThrow(LimitReachedReaderSemaphoreError);
             });
-            test("Should not throw errror when one shared-lock-slot is expired", async () => {
-                const key = "a";
-                const limit = 2;
+            test(
+                "Should not throw errror when one shared-lock-slot is expired",
+                { tags: ["Flaky"] },
+                async () => {
+                    const key = "a";
+                    const limit = 2;
 
-                const ttl1 = null;
-                const sharedLock1 = sharedLockFactory.create(key, {
-                    ttl: ttl1,
-                    limit,
-                });
-                await sharedLock1.acquireReaderOrFail();
+                    const ttl1 = null;
+                    const sharedLock1 = sharedLockFactory.create(key, {
+                        ttl: ttl1,
+                        limit,
+                    });
+                    await sharedLock1.acquireReaderOrFail();
 
-                const ttl2 = TimeSpan.fromMilliseconds(50);
-                const sharedLock2 = sharedLockFactory.create(key, {
-                    ttl: ttl2,
-                    limit,
-                });
-                await sharedLock2.acquireReaderOrFail();
-                await delayWithBuffer(ttl2);
+                    const ttl2 = TimeSpan.fromMilliseconds(50);
+                    const sharedLock2 = sharedLockFactory.create(key, {
+                        ttl: ttl2,
+                        limit,
+                    });
+                    await sharedLock2.acquireReaderOrFail();
+                    await delayWithBuffer(ttl2);
 
-                const ttl3 = null;
-                const sharedLock3 = sharedLockFactory.create(key, {
-                    ttl: ttl3,
-                    limit,
-                });
-                const result = sharedLock3.acquireReaderOrFail();
+                    const ttl3 = null;
+                    const sharedLock3 = sharedLockFactory.create(key, {
+                        ttl: ttl3,
+                        limit,
+                    });
+                    const result = sharedLock3.acquireReaderOrFail();
 
-                await expect(result).resolves.toBeUndefined();
-            });
+                    await expect(result).resolves.toBeUndefined();
+                },
+            );
             test("Should not throw errror when shared-lock-slot exists, is unexpireable and acquired multiple times", async () => {
                 const key = "a";
                 const limit = 2;
@@ -3136,26 +3244,30 @@ export function sharedLockFactoryTestSuite(settings: SharedLockFactoryTestSuiteS
 
                 expect(result).toBe(false);
             });
-            test("Should return false when shared-lock-slot is expired", async () => {
-                const key = "a";
-                const ttl = TimeSpan.fromMilliseconds(50);
-                const limit = 2;
+            test(
+                "Should return false when shared-lock-slot is expired",
+                { tags: ["Flaky"] },
+                async () => {
+                    const key = "a";
+                    const ttl = TimeSpan.fromMilliseconds(50);
+                    const limit = 2;
 
-                const sharedLock1 = sharedLockFactory.create(key, {
-                    ttl,
-                    limit,
-                });
-                await sharedLock1.acquireReader();
-                await delayWithBuffer(ttl);
+                    const sharedLock1 = sharedLockFactory.create(key, {
+                        ttl,
+                        limit,
+                    });
+                    await sharedLock1.acquireReader();
+                    await delayWithBuffer(ttl);
 
-                const sharedLock2 = sharedLockFactory.create(key, {
-                    ttl,
-                    limit,
-                });
-                const result = await sharedLock2.releaseReader();
+                    const sharedLock2 = sharedLockFactory.create(key, {
+                        ttl,
+                        limit,
+                    });
+                    const result = await sharedLock2.releaseReader();
 
-                expect(result).toBe(false);
-            });
+                    expect(result).toBe(false);
+                },
+            );
             test("Should return true when shared-lock-slot exists and is unexpired", async () => {
                 const key = "a";
                 const ttl = TimeSpan.fromMilliseconds(50);
@@ -3360,41 +3472,49 @@ export function sharedLockFactoryTestSuite(settings: SharedLockFactoryTestSuiteS
 
                 await expect(result).rejects.toThrow(FailedReleaseReaderSemaphoreError);
             });
-            test("Should throw FailedReleaseReaderSemaphoreError when shared-lock-slot is expired", async () => {
-                const key = "a";
-                const ttl = TimeSpan.fromMilliseconds(50);
-                const limit = 2;
+            test(
+                "Should throw FailedReleaseReaderSemaphoreError when shared-lock-slot is expired",
+                { tags: ["Flaky"] },
+                async () => {
+                    const key = "a";
+                    const ttl = TimeSpan.fromMilliseconds(50);
+                    const limit = 2;
 
-                const sharedLock1 = sharedLockFactory.create(key, {
-                    ttl,
-                    limit,
-                });
-                await sharedLock1.acquireReader();
-                await delayWithBuffer(ttl);
+                    const sharedLock1 = sharedLockFactory.create(key, {
+                        ttl,
+                        limit,
+                    });
+                    await sharedLock1.acquireReader();
+                    await delayWithBuffer(ttl);
 
-                const sharedLock2 = sharedLockFactory.create(key, {
-                    ttl,
-                    limit,
-                });
-                const result = sharedLock2.releaseReaderOrFail();
+                    const sharedLock2 = sharedLockFactory.create(key, {
+                        ttl,
+                        limit,
+                    });
+                    const result = sharedLock2.releaseReaderOrFail();
 
-                await expect(result).rejects.toThrow(FailedReleaseReaderSemaphoreError);
-            });
-            test("Should throw FailedReleaseReaderSemaphoreError when shared-lock-slot exists, is expired", async () => {
-                const key = "a";
-                const ttl = TimeSpan.fromMilliseconds(50);
-                const limit = 2;
+                    await expect(result).rejects.toThrow(FailedReleaseReaderSemaphoreError);
+                },
+            );
+            test(
+                "Should throw FailedReleaseReaderSemaphoreError when shared-lock-slot exists, is expired",
+                { tags: ["Flaky"] },
+                async () => {
+                    const key = "a";
+                    const ttl = TimeSpan.fromMilliseconds(50);
+                    const limit = 2;
 
-                const sharedLock = sharedLockFactory.create(key, {
-                    ttl,
-                    limit,
-                });
-                await sharedLock.acquireReader();
-                await delayWithBuffer(ttl);
-                const result = sharedLock.releaseReaderOrFail();
+                    const sharedLock = sharedLockFactory.create(key, {
+                        ttl,
+                        limit,
+                    });
+                    await sharedLock.acquireReader();
+                    await delayWithBuffer(ttl);
+                    const result = sharedLock.releaseReaderOrFail();
 
-                await expect(result).rejects.toThrow(FailedReleaseReaderSemaphoreError);
-            });
+                    await expect(result).rejects.toThrow(FailedReleaseReaderSemaphoreError);
+                },
+            );
             test("Should not throw error when shared-lock-slot exists and is unexpired", async () => {
                 const key = "a";
                 const ttl = TimeSpan.fromMilliseconds(50);
@@ -3605,23 +3725,27 @@ export function sharedLockFactoryTestSuite(settings: SharedLockFactoryTestSuiteS
 
                 expect(result).toBe(false);
             });
-            test("Should return false when shared-lock-slot is expired", async () => {
-                const key = "a";
-                const limit = 2;
-                const ttl = TimeSpan.fromMilliseconds(50);
+            test(
+                "Should return false when shared-lock-slot is expired",
+                { tags: ["Flaky"] },
+                async () => {
+                    const key = "a";
+                    const limit = 2;
+                    const ttl = TimeSpan.fromMilliseconds(50);
 
-                const sharedLock = sharedLockFactory.create(key, {
-                    ttl,
-                    limit,
-                });
-                await sharedLock.acquireReader();
-                await delayWithBuffer(ttl);
+                    const sharedLock = sharedLockFactory.create(key, {
+                        ttl,
+                        limit,
+                    });
+                    await sharedLock.acquireReader();
+                    await delayWithBuffer(ttl);
 
-                const newTtl = TimeSpan.fromMilliseconds(100);
-                const result = await sharedLock.refreshReader(newTtl);
+                    const newTtl = TimeSpan.fromMilliseconds(100);
+                    const result = await sharedLock.refreshReader(newTtl);
 
-                expect(result).toBe(false);
-            });
+                    expect(result).toBe(false);
+                },
+            );
             test("Should return false when shared-lock-slot exists and is unexpireable", async () => {
                 const key = "a";
                 const ttl = null;
@@ -3654,69 +3778,77 @@ export function sharedLockFactoryTestSuite(settings: SharedLockFactoryTestSuiteS
 
                 expect(result).toBe(true);
             });
-            test("Should not update expiration when shared-lock-slot exists and is unexpireable", async () => {
-                const key = "a";
-                const limit = 2;
+            test(
+                "Should not update expiration when shared-lock-slot exists and is unexpireable",
+                { tags: ["Flaky"] },
+                async () => {
+                    const key = "a";
+                    const limit = 2;
 
-                const ttl1 = null;
-                const sharedLock1 = sharedLockFactory.create(key, {
-                    ttl: ttl1,
-                    limit,
-                });
-                await sharedLock1.acquireReader();
+                    const ttl1 = null;
+                    const sharedLock1 = sharedLockFactory.create(key, {
+                        ttl: ttl1,
+                        limit,
+                    });
+                    await sharedLock1.acquireReader();
 
-                const ttl2 = null;
-                const sharedLock2 = sharedLockFactory.create(key, {
-                    ttl: ttl2,
-                    limit,
-                });
-                await sharedLock2.acquireReader();
+                    const ttl2 = null;
+                    const sharedLock2 = sharedLockFactory.create(key, {
+                        ttl: ttl2,
+                        limit,
+                    });
+                    await sharedLock2.acquireReader();
 
-                const newTtl = TimeSpan.fromMilliseconds(100);
-                await sharedLock2.refreshReader(newTtl);
-                await delayWithBuffer(newTtl);
+                    const newTtl = TimeSpan.fromMilliseconds(100);
+                    await sharedLock2.refreshReader(newTtl);
+                    await delayWithBuffer(newTtl);
 
-                const sharedLock3 = sharedLockFactory.create(key, {
-                    ttl: ttl2,
-                    limit,
-                });
-                const result1 = await sharedLock3.acquireReader();
-                expect(result1).toBe(false);
-            });
-            test("Should update expiration when shared-lock-slot exists and is unexpired", async () => {
-                const key = "a";
-                const limit = 2;
+                    const sharedLock3 = sharedLockFactory.create(key, {
+                        ttl: ttl2,
+                        limit,
+                    });
+                    const result1 = await sharedLock3.acquireReader();
+                    expect(result1).toBe(false);
+                },
+            );
+            test(
+                "Should update expiration when shared-lock-slot exists and is unexpired",
+                { tags: ["Flaky"] },
+                async () => {
+                    const key = "a";
+                    const limit = 2;
 
-                const ttl1 = null;
-                const sharedLock1 = sharedLockFactory.create(key, {
-                    ttl: ttl1,
-                    limit,
-                });
-                await sharedLock1.acquireReader();
+                    const ttl1 = null;
+                    const sharedLock1 = sharedLockFactory.create(key, {
+                        ttl: ttl1,
+                        limit,
+                    });
+                    await sharedLock1.acquireReader();
 
-                const ttl2 = TimeSpan.fromMilliseconds(50);
-                const sharedLock2 = sharedLockFactory.create(key, {
-                    ttl: ttl2,
-                    limit,
-                });
-                await sharedLock2.acquireReader();
+                    const ttl2 = TimeSpan.fromMilliseconds(50);
+                    const sharedLock2 = sharedLockFactory.create(key, {
+                        ttl: ttl2,
+                        limit,
+                    });
+                    await sharedLock2.acquireReader();
 
-                const newTtl = TimeSpan.fromMilliseconds(100);
-                await sharedLock2.refreshReader(newTtl);
-                await delay(newTtl.divide(2));
+                    const newTtl = TimeSpan.fromMilliseconds(100);
+                    await sharedLock2.refreshReader(newTtl);
+                    await delay(newTtl.divide(2));
 
-                const sharedLock3 = sharedLockFactory.create(key, {
-                    ttl: ttl2,
-                    limit,
-                });
-                const result1 = await sharedLock3.acquireReader();
-                expect(result1).toBe(false);
+                    const sharedLock3 = sharedLockFactory.create(key, {
+                        ttl: ttl2,
+                        limit,
+                    });
+                    const result1 = await sharedLock3.acquireReader();
+                    expect(result1).toBe(false);
 
-                await delay(newTtl.divide(2));
+                    await delay(newTtl.divide(2));
 
-                const result2 = await sharedLock3.acquireReader();
-                expect(result2).toBe(true);
-            });
+                    const result2 = await sharedLock3.acquireReader();
+                    expect(result2).toBe(true);
+                },
+            );
             test("Should return false when key is acquired as writer", async () => {
                 const key = "a";
                 const ttl = null;
@@ -3799,40 +3931,48 @@ export function sharedLockFactoryTestSuite(settings: SharedLockFactoryTestSuiteS
 
                 await expect(result).rejects.toThrow(FailedRefreshReaderSemaphoreError);
             });
-            test("Should throw FailedRefreshReaderSemaphoreError when shared-lock-slot is expired", async () => {
-                const key = "a";
-                const limit = 2;
-                const ttl = TimeSpan.fromMilliseconds(50);
+            test(
+                "Should throw FailedRefreshReaderSemaphoreError when shared-lock-slot is expired",
+                { tags: ["Flaky"] },
+                async () => {
+                    const key = "a";
+                    const limit = 2;
+                    const ttl = TimeSpan.fromMilliseconds(50);
 
-                const sharedLock = sharedLockFactory.create(key, {
-                    ttl,
-                    limit,
-                });
-                await sharedLock.acquireReader();
-                await delayWithBuffer(ttl);
+                    const sharedLock = sharedLockFactory.create(key, {
+                        ttl,
+                        limit,
+                    });
+                    await sharedLock.acquireReader();
+                    await delayWithBuffer(ttl);
 
-                const newTtl = TimeSpan.fromMilliseconds(100);
-                const result = sharedLock.refreshReaderOrFail(newTtl);
+                    const newTtl = TimeSpan.fromMilliseconds(100);
+                    const result = sharedLock.refreshReaderOrFail(newTtl);
 
-                await expect(result).rejects.toThrow(FailedRefreshReaderSemaphoreError);
-            });
-            test("Should throw FailedRefreshReaderSemaphoreError when shared-lock-slot exists, is expired", async () => {
-                const key = "a";
-                const ttl = TimeSpan.fromMilliseconds(50);
-                const limit = 2;
+                    await expect(result).rejects.toThrow(FailedRefreshReaderSemaphoreError);
+                },
+            );
+            test(
+                "Should throw FailedRefreshReaderSemaphoreError when shared-lock-slot exists, is expired",
+                { tags: ["Flaky"] },
+                async () => {
+                    const key = "a";
+                    const ttl = TimeSpan.fromMilliseconds(50);
+                    const limit = 2;
 
-                const sharedLock = sharedLockFactory.create(key, {
-                    ttl,
-                    limit,
-                });
-                await sharedLock.acquireReader();
-                await delayWithBuffer(ttl);
+                    const sharedLock = sharedLockFactory.create(key, {
+                        ttl,
+                        limit,
+                    });
+                    await sharedLock.acquireReader();
+                    await delayWithBuffer(ttl);
 
-                const newTtl = TimeSpan.fromMilliseconds(100);
-                const result = sharedLock.refreshReaderOrFail(newTtl);
+                    const newTtl = TimeSpan.fromMilliseconds(100);
+                    const result = sharedLock.refreshReaderOrFail(newTtl);
 
-                await expect(result).rejects.toThrow(FailedRefreshReaderSemaphoreError);
-            });
+                    await expect(result).rejects.toThrow(FailedRefreshReaderSemaphoreError);
+                },
+            );
             test("Should throw FailedRefreshReaderSemaphoreError when shared-lock-slot exists and is unexpireable", async () => {
                 const key = "a";
                 const ttl = null;
@@ -3865,75 +4005,83 @@ export function sharedLockFactoryTestSuite(settings: SharedLockFactoryTestSuiteS
 
                 await expect(result).resolves.toBeUndefined();
             });
-            test("Should not update expiration when shared-lock-slot exists and is unexpireable", async () => {
-                const key = "a";
-                const limit = 2;
+            test(
+                "Should not update expiration when shared-lock-slot exists and is unexpireable",
+                { tags: ["Flaky"] },
+                async () => {
+                    const key = "a";
+                    const limit = 2;
 
-                const ttl1 = null;
-                const sharedLock1 = sharedLockFactory.create(key, {
-                    ttl: ttl1,
-                    limit,
-                });
-                await sharedLock1.acquireReader();
+                    const ttl1 = null;
+                    const sharedLock1 = sharedLockFactory.create(key, {
+                        ttl: ttl1,
+                        limit,
+                    });
+                    await sharedLock1.acquireReader();
 
-                const ttl2 = null;
-                const sharedLock2 = sharedLockFactory.create(key, {
-                    ttl: ttl2,
-                    limit,
-                });
-                await sharedLock2.acquireReader();
+                    const ttl2 = null;
+                    const sharedLock2 = sharedLockFactory.create(key, {
+                        ttl: ttl2,
+                        limit,
+                    });
+                    await sharedLock2.acquireReader();
 
-                const newTtl = TimeSpan.fromMilliseconds(100);
-                try {
-                    await sharedLock2.refreshReaderOrFail(newTtl);
-                } catch (error: unknown) {
-                    if (!(error instanceof FailedRefreshReaderSemaphoreError)) {
-                        throw error;
+                    const newTtl = TimeSpan.fromMilliseconds(100);
+                    try {
+                        await sharedLock2.refreshReaderOrFail(newTtl);
+                    } catch (error: unknown) {
+                        if (!(error instanceof FailedRefreshReaderSemaphoreError)) {
+                            throw error;
+                        }
                     }
-                }
-                await delayWithBuffer(newTtl);
+                    await delayWithBuffer(newTtl);
 
-                const sharedLock3 = sharedLockFactory.create(key, {
-                    ttl: ttl2,
-                    limit,
-                });
-                const result1 = await sharedLock3.acquireReader();
-                expect(result1).toBe(false);
-            });
-            test("Should update expiration when shared-lock-slot exists and is unexpired", async () => {
-                const key = "a";
-                const limit = 2;
+                    const sharedLock3 = sharedLockFactory.create(key, {
+                        ttl: ttl2,
+                        limit,
+                    });
+                    const result1 = await sharedLock3.acquireReader();
+                    expect(result1).toBe(false);
+                },
+            );
+            test(
+                "Should update expiration when shared-lock-slot exists and is unexpired",
+                { tags: ["Flaky"] },
+                async () => {
+                    const key = "a";
+                    const limit = 2;
 
-                const ttl1 = null;
-                const sharedLock1 = sharedLockFactory.create(key, {
-                    ttl: ttl1,
-                    limit,
-                });
-                await sharedLock1.acquireReader();
+                    const ttl1 = null;
+                    const sharedLock1 = sharedLockFactory.create(key, {
+                        ttl: ttl1,
+                        limit,
+                    });
+                    await sharedLock1.acquireReader();
 
-                const ttl2 = TimeSpan.fromMilliseconds(50);
-                const sharedLock2 = sharedLockFactory.create(key, {
-                    ttl: ttl2,
-                    limit,
-                });
-                await sharedLock2.acquireReader();
+                    const ttl2 = TimeSpan.fromMilliseconds(50);
+                    const sharedLock2 = sharedLockFactory.create(key, {
+                        ttl: ttl2,
+                        limit,
+                    });
+                    await sharedLock2.acquireReader();
 
-                const newTtl = TimeSpan.fromMilliseconds(100);
-                await sharedLock2.refreshReaderOrFail(newTtl);
-                await delay(newTtl.divide(2));
+                    const newTtl = TimeSpan.fromMilliseconds(100);
+                    await sharedLock2.refreshReaderOrFail(newTtl);
+                    await delay(newTtl.divide(2));
 
-                const sharedLock3 = sharedLockFactory.create(key, {
-                    ttl: ttl2,
-                    limit,
-                });
-                const result1 = await sharedLock3.acquireReader();
-                expect(result1).toBe(false);
+                    const sharedLock3 = sharedLockFactory.create(key, {
+                        ttl: ttl2,
+                        limit,
+                    });
+                    const result1 = await sharedLock3.acquireReader();
+                    expect(result1).toBe(false);
 
-                await delay(newTtl.divide(2));
+                    await delay(newTtl.divide(2));
 
-                const result2 = await sharedLock3.acquireReader();
-                expect(result2).toBe(true);
-            });
+                    const result2 = await sharedLock3.acquireReader();
+                    expect(result2).toBe(true);
+                },
+            );
             test("Should throw FailedRefreshReaderSemaphoreError when key is acquired as writer", async () => {
                 const key = "a";
                 const ttl = null;
@@ -3992,22 +4140,26 @@ export function sharedLockFactoryTestSuite(settings: SharedLockFactoryTestSuiteS
 
                 expect(result).toBe(false);
             });
-            test("Should return false when key is acquired as writer mode and is expired", async () => {
-                const key = "a";
-                const ttl = TimeSpan.fromMilliseconds(50);
-                const limit = 4;
+            test(
+                "Should return false when key is acquired as writer mode and is expired",
+                { tags: ["Flaky"] },
+                async () => {
+                    const key = "a";
+                    const ttl = TimeSpan.fromMilliseconds(50);
+                    const limit = 4;
 
-                const sharedLock = sharedLockFactory.create(key, {
-                    ttl,
-                    limit,
-                });
-                await sharedLock.acquireWriter();
-                await delayWithBuffer(ttl);
+                    const sharedLock = sharedLockFactory.create(key, {
+                        ttl,
+                        limit,
+                    });
+                    await sharedLock.acquireWriter();
+                    await delayWithBuffer(ttl);
 
-                const result = await sharedLock.forceRelease();
+                    const result = await sharedLock.forceRelease();
 
-                expect(result).toBe(false);
-            });
+                    expect(result).toBe(false);
+                },
+            );
             test("Should return true when key is acquired as writer mode and is uenxpired", async () => {
                 const key = "a";
                 const ttl = TimeSpan.fromMilliseconds(50);
@@ -4058,22 +4210,26 @@ export function sharedLockFactoryTestSuite(settings: SharedLockFactoryTestSuiteS
                 const result = await sharedLock2.acquireWriter();
                 expect(result).toBe(true);
             });
-            test("Should return false when key is acquired as reader and shared-lock-slot is expired", async () => {
-                const key = "a";
-                const ttl = TimeSpan.fromMilliseconds(50);
-                const limit = 2;
+            test(
+                "Should return false when key is acquired as reader and shared-lock-slot is expired",
+                { tags: ["Flaky"] },
+                async () => {
+                    const key = "a";
+                    const ttl = TimeSpan.fromMilliseconds(50);
+                    const limit = 2;
 
-                const sharedLock = sharedLockFactory.create(key, {
-                    ttl,
-                    limit,
-                });
-                await sharedLock.acquireReader();
-                await delayWithBuffer(ttl);
+                    const sharedLock = sharedLockFactory.create(key, {
+                        ttl,
+                        limit,
+                    });
+                    await sharedLock.acquireReader();
+                    await delayWithBuffer(ttl);
 
-                const result = await sharedLock.forceRelease();
+                    const result = await sharedLock.forceRelease();
 
-                expect(result).toBe(false);
-            });
+                    expect(result).toBe(false);
+                },
+            );
             test("Should return false when key is acquired as reader and no shared-lock-slots are acquired", async () => {
                 const key = "a";
                 const ttl = null;
@@ -4219,24 +4375,28 @@ export function sharedLockFactoryTestSuite(settings: SharedLockFactoryTestSuiteS
                     type: SHARED_LOCK_STATE.EXPIRED,
                 } satisfies ISharedLockExpiredState);
             });
-            test("Should return ISharedLockExpiredState when writer is expired", async () => {
-                const key = "a";
-                const ttl = TimeSpan.fromMilliseconds(50);
-                const limit = 4;
+            test(
+                "Should return ISharedLockExpiredState when writer is expired",
+                { tags: ["Flaky"] },
+                async () => {
+                    const key = "a";
+                    const ttl = TimeSpan.fromMilliseconds(50);
+                    const limit = 4;
 
-                const sharedLock = sharedLockFactory.create(key, {
-                    ttl,
-                    limit,
-                });
-                await sharedLock.acquireWriter();
-                await delayWithBuffer(ttl);
+                    const sharedLock = sharedLockFactory.create(key, {
+                        ttl,
+                        limit,
+                    });
+                    await sharedLock.acquireWriter();
+                    await delayWithBuffer(ttl);
 
-                const result = await sharedLock.getState();
+                    const result = await sharedLock.getState();
 
-                expect(result).toEqual({
-                    type: SHARED_LOCK_STATE.EXPIRED,
-                } satisfies ISharedLockExpiredState);
-            });
+                    expect(result).toEqual({
+                        type: SHARED_LOCK_STATE.EXPIRED,
+                    } satisfies ISharedLockExpiredState);
+                },
+            );
             test("Should return ISharedLockExpiredState when writer is released with forceRelease method", async () => {
                 const key = "a";
                 const limit = 4;
@@ -4373,24 +4533,28 @@ export function sharedLockFactoryTestSuite(settings: SharedLockFactoryTestSuiteS
                     owner: sharedLock1.id,
                 } satisfies ISharedLockWriterUnavailableState);
             });
-            test("Should return ISharedLockExpiredState when reader is expired", async () => {
-                const key = "a";
-                const ttl = TimeSpan.fromMilliseconds(50);
-                const limit = 2;
+            test(
+                "Should return ISharedLockExpiredState when reader is expired",
+                { tags: ["Flaky"] },
+                async () => {
+                    const key = "a";
+                    const ttl = TimeSpan.fromMilliseconds(50);
+                    const limit = 2;
 
-                const sharedLock = sharedLockFactory.create(key, {
-                    ttl,
-                    limit,
-                });
-                await sharedLock.acquireReader();
-                await delayWithBuffer(ttl);
+                    const sharedLock = sharedLockFactory.create(key, {
+                        ttl,
+                        limit,
+                    });
+                    await sharedLock.acquireReader();
+                    await delayWithBuffer(ttl);
 
-                const result = await sharedLock.getState();
+                    const result = await sharedLock.getState();
 
-                expect(result).toEqual({
-                    type: SHARED_LOCK_STATE.EXPIRED,
-                } satisfies ISharedLockExpiredState);
-            });
+                    expect(result).toEqual({
+                        type: SHARED_LOCK_STATE.EXPIRED,
+                    } satisfies ISharedLockExpiredState);
+                },
+            );
             test("Should return ISharedLockExpiredState when all reader shared-lock-slots are released with forceRelease method", async () => {
                 const key = "a";
                 const limit = 2;
@@ -4497,35 +4661,39 @@ export function sharedLockFactoryTestSuite(settings: SharedLockFactoryTestSuiteS
                     acquiredSlots: [sharedLock1.id],
                 } satisfies ISharedLockReaderUnacquiredState);
             });
-            test("Should return ISharedLockReaderUnacquiredState when reader shared-lock-slot is expired", async () => {
-                const key = "a";
-                const limit = 3;
+            test(
+                "Should return ISharedLockReaderUnacquiredState when reader shared-lock-slot is expired",
+                { tags: ["Flaky"] },
+                async () => {
+                    const key = "a";
+                    const limit = 3;
 
-                const ttl1 = null;
-                const sharedLock1 = sharedLockFactory.create(key, {
-                    ttl: ttl1,
-                    limit,
-                });
-                await sharedLock1.acquireReader();
+                    const ttl1 = null;
+                    const sharedLock1 = sharedLockFactory.create(key, {
+                        ttl: ttl1,
+                        limit,
+                    });
+                    await sharedLock1.acquireReader();
 
-                const ttl2 = TimeSpan.fromMilliseconds(50);
-                const sharedLock2 = sharedLockFactory.create(key, {
-                    ttl: ttl2,
-                    limit,
-                });
-                await sharedLock2.acquireReader();
-                await delayWithBuffer(ttl2);
+                    const ttl2 = TimeSpan.fromMilliseconds(50);
+                    const sharedLock2 = sharedLockFactory.create(key, {
+                        ttl: ttl2,
+                        limit,
+                    });
+                    await sharedLock2.acquireReader();
+                    await delayWithBuffer(ttl2);
 
-                const state = await sharedLock2.getState();
+                    const state = await sharedLock2.getState();
 
-                expect(state).toEqual({
-                    type: SHARED_LOCK_STATE.READER_UNACQUIRED,
-                    limit,
-                    freeSlotsCount: limit - 1,
-                    acquiredSlotsCount: 1,
-                    acquiredSlots: [sharedLock1.id],
-                } satisfies ISharedLockReaderUnacquiredState);
-            });
+                    expect(state).toEqual({
+                        type: SHARED_LOCK_STATE.READER_UNACQUIRED,
+                        limit,
+                        freeSlotsCount: limit - 1,
+                        acquiredSlotsCount: 1,
+                        acquiredSlots: [sharedLock1.id],
+                    } satisfies ISharedLockReaderUnacquiredState);
+                },
+            );
             test("Should return ISharedLockReaderAcquiredState when reader shared-lock-slot is unexpired", async () => {
                 expect.addEqualityTesters([createIsTimeSpanEqualityTester(timeSpanEqualityBuffer)]);
 
@@ -4559,7 +4727,7 @@ export function sharedLockFactoryTestSuite(settings: SharedLockFactoryTestSuiteS
             });
             test(
                 "Should return ISharedLockReaderLimitReachedState when reader limit is reached",
-                { retry },
+                { retry, tags: ["Flaky"] },
                 async () => {
                     const key = "a";
                     const limit = 1;

@@ -77,7 +77,7 @@ describe("class: QueuePool", { tags: ["Impl", "GenericPool"] }, () => {
             expect(client).toBe(created[0]);
             expect(create).toHaveBeenCalledOnce();
         });
-        test("Should create at most maxResources clients", async () => {
+        test("Should create at most maxResources clients", { tags: ["Flaky"] }, async () => {
             const { create, destroy } = createFactorySpies();
             const pool = new QueuePool({ create, destroy }, { maxResources: 2 });
 
@@ -123,28 +123,32 @@ describe("class: QueuePool", { tags: ["Impl", "GenericPool"] }, () => {
             await expect(pool.acquireOrFail()).resolves.toBe(second);
             expect(create).toHaveBeenCalledTimes(2);
         });
-        test("Should serve waiting callers in a first-in-first-out order", async () => {
-            const { create, destroy } = createFactorySpies();
-            const pool = new QueuePool({ create, destroy }, { maxResources: 1 });
+        test(
+            "Should serve waiting callers in a first-in-first-out order",
+            { tags: ["Flaky"] },
+            async () => {
+                const { create, destroy } = createFactorySpies();
+                const pool = new QueuePool({ create, destroy }, { maxResources: 1 });
 
-            const client = await pool.acquireOrFail();
+                const client = await pool.acquireOrFail();
 
-            const onThirdResolved = vi.fn<() => void>();
-            const secondPromise = pool.acquireOrFail();
-            const thirdPromise = pool.acquireOrFail().finally(onThirdResolved);
+                const onThirdResolved = vi.fn<() => void>();
+                const secondPromise = pool.acquireOrFail();
+                const thirdPromise = pool.acquireOrFail().finally(onThirdResolved);
 
-            await flushTasks();
+                await flushTasks();
 
-            await pool.release(client);
+                await pool.release(client);
 
-            await expect(secondPromise).resolves.toBe(client);
-            await flushTasks();
-            expect(onThirdResolved).not.toHaveBeenCalled();
+                await expect(secondPromise).resolves.toBe(client);
+                await flushTasks();
+                expect(onThirdResolved).not.toHaveBeenCalled();
 
-            await pool.release(client);
+                await pool.release(client);
 
-            await expect(thirdPromise).resolves.toBe(client);
-        });
+                await expect(thirdPromise).resolves.toBe(client);
+            },
+        );
         test("Should fail when the wait queue is full", async () => {
             const { create, destroy } = createFactorySpies();
             const pool = new QueuePool({ create, destroy }, { maxResources: 1, maxWaitSize: 1 });
@@ -172,29 +176,36 @@ describe("class: QueuePool", { tags: ["Impl", "GenericPool"] }, () => {
             );
             await pool.release(client);
         });
-        test("Should queue callers without a limit when maxWaitSize is null", async () => {
-            const { create, destroy } = createFactorySpies();
-            const pool = new QueuePool({ create, destroy }, { maxResources: 1, maxWaitSize: null });
+        test(
+            "Should queue callers without a limit when maxWaitSize is null",
+            { tags: ["Flaky"] },
+            async () => {
+                const { create, destroy } = createFactorySpies();
+                const pool = new QueuePool(
+                    { create, destroy },
+                    { maxResources: 1, maxWaitSize: null },
+                );
 
-            const client = await pool.acquireOrFail();
-            const second = pool.acquireOrFail();
-            const third = pool.acquireOrFail();
-            const fourth = pool.acquireOrFail();
+                const client = await pool.acquireOrFail();
+                const second = pool.acquireOrFail();
+                const third = pool.acquireOrFail();
+                const fourth = pool.acquireOrFail();
 
-            await flushTasks();
-            expect(create).toHaveBeenCalledOnce();
+                await flushTasks();
+                expect(create).toHaveBeenCalledOnce();
 
-            await pool.release(client);
-            await expect(second).resolves.toBe(client);
+                await pool.release(client);
+                await expect(second).resolves.toBe(client);
 
-            await pool.release(client);
-            await expect(third).resolves.toBe(client);
+                await pool.release(client);
+                await expect(third).resolves.toBe(client);
 
-            await pool.release(client);
-            await expect(fourth).resolves.toBe(client);
+                await pool.release(client);
+                await expect(fourth).resolves.toBe(client);
 
-            expect(create).toHaveBeenCalledOnce();
-        });
+                expect(create).toHaveBeenCalledOnce();
+            },
+        );
         test("Should destroy invalid clients and create a replacement", async () => {
             const { create, destroy, created } = createFactorySpies();
             const validate = vi.fn<(client: TClient) => Promise<boolean>>((_client: TClient) =>
@@ -225,37 +236,41 @@ describe("class: QueuePool", { tags: ["Impl", "GenericPool"] }, () => {
             expect(destroy).toHaveBeenCalledExactlyOnceWith(first);
             expect(second).not.toBe(first);
         });
-        test("Should propagate creation failures and let a waiting caller retry", async () => {
-            const client: TClient = { id: 1 };
-            let rejectCreation: ((error: unknown) => void) | undefined;
-            const create = vi
-                .fn<() => Promise<TClient>>()
-                .mockImplementationOnce(
-                    () =>
-                        new Promise<TClient>((_resolve, reject) => {
-                            rejectCreation = reject;
-                        }),
-                )
-                .mockResolvedValue(client);
-            const destroy = vi.fn<(client: TClient) => Promise<void>>((_client: TClient) =>
-                Promise.resolve(),
-            );
-            const pool = new QueuePool({ create, destroy }, { maxResources: 1 });
+        test(
+            "Should propagate creation failures and let a waiting caller retry",
+            { tags: ["Flaky"] },
+            async () => {
+                const client: TClient = { id: 1 };
+                let rejectCreation: ((error: unknown) => void) | undefined;
+                const create = vi
+                    .fn<() => Promise<TClient>>()
+                    .mockImplementationOnce(
+                        () =>
+                            new Promise<TClient>((_resolve, reject) => {
+                                rejectCreation = reject;
+                            }),
+                    )
+                    .mockResolvedValue(client);
+                const destroy = vi.fn<(client: TClient) => Promise<void>>((_client: TClient) =>
+                    Promise.resolve(),
+                );
+                const pool = new QueuePool({ create, destroy }, { maxResources: 1 });
 
-            const failingAcquire = pool.acquireOrFail();
-            const waitingAcquire = pool.acquireOrFail();
-            const failingErrorPromise = failingAcquire.catch((error: unknown) => error);
+                const failingAcquire = pool.acquireOrFail();
+                const waitingAcquire = pool.acquireOrFail();
+                const failingErrorPromise = failingAcquire.catch((error: unknown) => error);
 
-            await flushTasks();
-            expect(rejectCreation).toBeTypeOf("function");
-            if (rejectCreation !== undefined) {
-                rejectCreation(new Error("Creation failed"));
-            }
+                await flushTasks();
+                expect(rejectCreation).toBeTypeOf("function");
+                if (rejectCreation !== undefined) {
+                    rejectCreation(new Error("Creation failed"));
+                }
 
-            expect(await failingErrorPromise).toBeInstanceOf(Error);
-            await expect(waitingAcquire).resolves.toBe(client);
-            expect(create).toHaveBeenCalledTimes(2);
-        });
+                expect(await failingErrorPromise).toBeInstanceOf(Error);
+                await expect(waitingAcquire).resolves.toBe(client);
+                expect(create).toHaveBeenCalledTimes(2);
+            },
+        );
         test("Should fail when the pool is closed", async () => {
             const { create, destroy } = createFactorySpies();
             const pool = new QueuePool({ create, destroy });
@@ -269,7 +284,7 @@ describe("class: QueuePool", { tags: ["Impl", "GenericPool"] }, () => {
         });
     });
     describe("method: release", () => {
-        test("Should hand the client to the next waiting caller", async () => {
+        test("Should hand the client to the next waiting caller", { tags: ["Flaky"] }, async () => {
             const { create, destroy } = createFactorySpies();
             const pool = new QueuePool({ create, destroy }, { maxResources: 1 });
 
@@ -303,7 +318,7 @@ describe("class: QueuePool", { tags: ["Impl", "GenericPool"] }, () => {
             expect(client).toBe(created[0]);
             expect(destroy).not.toHaveBeenCalled();
         });
-        test("Should ignore a repeated release", async () => {
+        test("Should ignore a repeated release", { tags: ["Flaky"] }, async () => {
             const { create, destroy } = createFactorySpies();
             const pool = new QueuePool({ create, destroy }, { maxResources: 1 });
 
@@ -317,25 +332,29 @@ describe("class: QueuePool", { tags: ["Impl", "GenericPool"] }, () => {
             await expect(waitingPromise).resolves.toBe(client);
             expect(create).toHaveBeenCalledOnce();
         });
-        test("Should validate the client that is handed to a waiting caller", async () => {
-            const { create, destroy, created } = createFactorySpies();
-            const validate = vi.fn<(client: TClient) => Promise<boolean>>((_client: TClient) =>
-                Promise.resolve(false),
-            );
-            const pool = new QueuePool({ create, destroy, validate }, { maxResources: 1 });
+        test(
+            "Should validate the client that is handed to a waiting caller",
+            { tags: ["Flaky"] },
+            async () => {
+                const { create, destroy, created } = createFactorySpies();
+                const validate = vi.fn<(client: TClient) => Promise<boolean>>((_client: TClient) =>
+                    Promise.resolve(false),
+                );
+                const pool = new QueuePool({ create, destroy, validate }, { maxResources: 1 });
 
-            const client = await pool.acquireOrFail();
-            const waitingPromise = pool.acquireOrFail();
+                const client = await pool.acquireOrFail();
+                const waitingPromise = pool.acquireOrFail();
 
-            await flushTasks();
-            await pool.release(client);
+                await flushTasks();
+                await pool.release(client);
 
-            const replacement = await waitingPromise;
-            expect(replacement).toBe(created[1]);
-            expect(replacement).not.toBe(client);
-            expect(validate).toHaveBeenCalledExactlyOnceWith(client);
-            expect(destroy).toHaveBeenCalledExactlyOnceWith(client);
-        });
+                const replacement = await waitingPromise;
+                expect(replacement).toBe(created[1]);
+                expect(replacement).not.toBe(client);
+                expect(validate).toHaveBeenCalledExactlyOnceWith(client);
+                expect(destroy).toHaveBeenCalledExactlyOnceWith(client);
+            },
+        );
     });
     describe("method: run", () => {
         test("Should return the invocable result and release the client", async () => {
@@ -420,24 +439,28 @@ describe("class: QueuePool", { tags: ["Impl", "GenericPool"] }, () => {
             expect(releasedClient).toBe(client);
             expect(create).toHaveBeenCalledOnce();
         });
-        test("Should not release the client when the stream is never iterated", async () => {
-            const { create, destroy } = createFactorySpies();
-            const pool = new QueuePool({ create, destroy }, { maxResources: 1 });
-            const client = await pool.acquireOrFail();
+        test(
+            "Should not release the client when the stream is never iterated",
+            { tags: ["Flaky"] },
+            async () => {
+                const { create, destroy } = createFactorySpies();
+                const pool = new QueuePool({ create, destroy }, { maxResources: 1 });
+                const client = await pool.acquireOrFail();
 
-            pool.runStream(iterableToAsyncIterable([1, 2, 3]), client);
+                pool.runStream(iterableToAsyncIterable([1, 2, 3]), client);
 
-            const onSecondResolved = vi.fn<() => void>();
-            const secondPromise = pool.acquireOrFail().finally(onSecondResolved);
+                const onSecondResolved = vi.fn<() => void>();
+                const secondPromise = pool.acquireOrFail().finally(onSecondResolved);
 
-            await flushTasks();
-            expect(onSecondResolved).not.toHaveBeenCalled();
+                await flushTasks();
+                expect(onSecondResolved).not.toHaveBeenCalled();
 
-            await pool.release(client);
+                await pool.release(client);
 
-            await expect(secondPromise).resolves.toBe(client);
-        });
-        test("Should not acquire a client", async () => {
+                await expect(secondPromise).resolves.toBe(client);
+            },
+        );
+        test("Should not acquire a client", { tags: ["Flaky"] }, async () => {
             const { create, destroy } = createFactorySpies();
             const pool = new QueuePool({ create, destroy }, { maxResources: 1 });
 
@@ -459,7 +482,7 @@ describe("class: QueuePool", { tags: ["Impl", "GenericPool"] }, () => {
 
             expect(destroy).toHaveBeenCalledExactlyOnceWith(client);
         });
-        test("Should reject waiting callers", async () => {
+        test("Should reject waiting callers", { tags: ["Flaky"] }, async () => {
             const { create, destroy } = createFactorySpies();
             const pool = new QueuePool({ create, destroy }, { maxResources: 1 });
 
@@ -497,30 +520,36 @@ describe("class: QueuePool", { tags: ["Impl", "GenericPool"] }, () => {
                 "Cannot acquire a client from a closed pool",
             );
         });
-        test("Should destroy a client that finishes creating after closing", async () => {
-            const client: TClient = { id: 1 };
-            let resolveCreation: ((createdClient: TClient) => void) | undefined;
-            const create = vi.fn<() => Promise<TClient>>().mockImplementationOnce(
-                () =>
-                    new Promise<TClient>((resolve) => {
-                        resolveCreation = resolve;
-                    }),
-            );
-            const destroy = vi.fn<(client: TClient) => Promise<void>>((_client: TClient) =>
-                Promise.resolve(),
-            );
-            const pool = new QueuePool({ create, destroy });
+        test(
+            "Should destroy a client that finishes creating after closing",
+            { tags: ["Flaky"] },
+            async () => {
+                const client: TClient = { id: 1 };
+                let resolveCreation: ((createdClient: TClient) => void) | undefined;
+                const create = vi.fn<() => Promise<TClient>>().mockImplementationOnce(
+                    () =>
+                        new Promise<TClient>((resolve) => {
+                            resolveCreation = resolve;
+                        }),
+                );
+                const destroy = vi.fn<(client: TClient) => Promise<void>>((_client: TClient) =>
+                    Promise.resolve(),
+                );
+                const pool = new QueuePool({ create, destroy });
 
-            const acquireError = captureError(pool.acquireOrFail());
+                const acquireError = captureError(pool.acquireOrFail());
 
-            await flushTasks();
-            await pool.close();
-            if (resolveCreation !== undefined) {
-                resolveCreation(client);
-            }
+                await flushTasks();
+                await pool.close();
+                if (resolveCreation !== undefined) {
+                    resolveCreation(client);
+                }
 
-            expect((await acquireError).message).toBe("Cannot acquire a client from a closed pool");
-            expect(destroy).toHaveBeenCalledExactlyOnceWith(client);
-        });
+                expect((await acquireError).message).toBe(
+                    "Cannot acquire a client from a closed pool",
+                );
+                expect(destroy).toHaveBeenCalledExactlyOnceWith(client);
+            },
+        );
     });
 });

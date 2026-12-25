@@ -82,7 +82,7 @@ export function sharedLockAdapterTestSuite(settings: SharedLockAdapterTestSuiteS
 
                 expect(result).toBe(true);
             });
-            test("Should return true when key is expired", async () => {
+            test("Should return true when key is expired", { tags: ["Flaky"] }, async () => {
                 const key = "a";
                 const sharedLockId = "b";
                 const ttl = TimeSpan.fromMilliseconds(50);
@@ -230,29 +230,37 @@ export function sharedLockAdapterTestSuite(settings: SharedLockAdapterTestSuiteS
 
                 expect(result).toBe(false);
             });
-            test("Should return false when key is expired and released by different shared-lock-id", async () => {
-                const key = "a";
-                const sharedLockId1 = "b";
-                const ttl = TimeSpan.fromMilliseconds(50);
-                await adapter.acquireWriter(key, sharedLockId1, ttl.toEndDate());
-                await delayWithBuffer(ttl);
+            test(
+                "Should return false when key is expired and released by different shared-lock-id",
+                { tags: ["Flaky"] },
+                async () => {
+                    const key = "a";
+                    const sharedLockId1 = "b";
+                    const ttl = TimeSpan.fromMilliseconds(50);
+                    await adapter.acquireWriter(key, sharedLockId1, ttl.toEndDate());
+                    await delayWithBuffer(ttl);
 
-                const sharedLockId2 = "c";
-                const result = await adapter.releaseWriter(key, sharedLockId2);
+                    const sharedLockId2 = "c";
+                    const result = await adapter.releaseWriter(key, sharedLockId2);
 
-                expect(result).toBe(false);
-            });
-            test("Should return false when key is expired and released by same shared-lock-id", async () => {
-                const key = "a";
-                const sharedLockId = "b";
-                const ttl = TimeSpan.fromMilliseconds(50);
-                await adapter.acquireWriter(key, sharedLockId, ttl.toEndDate());
-                await delayWithBuffer(ttl);
+                    expect(result).toBe(false);
+                },
+            );
+            test(
+                "Should return false when key is expired and released by same shared-lock-id",
+                { tags: ["Flaky"] },
+                async () => {
+                    const key = "a";
+                    const sharedLockId = "b";
+                    const ttl = TimeSpan.fromMilliseconds(50);
+                    await adapter.acquireWriter(key, sharedLockId, ttl.toEndDate());
+                    await delayWithBuffer(ttl);
 
-                const result = await adapter.releaseWriter(key, sharedLockId);
+                    const result = await adapter.releaseWriter(key, sharedLockId);
 
-                expect(result).toBe(false);
-            });
+                    expect(result).toBe(false);
+                },
+            );
             test("Should return true when key is unexpireable and released by same shared-lock-id", async () => {
                 const key = "a";
                 const sharedLockId = "b";
@@ -428,43 +436,51 @@ export function sharedLockAdapterTestSuite(settings: SharedLockAdapterTestSuiteS
 
                 expect(result).toBe(false);
             });
-            test("Should return false when key is expired and refreshed by different shared-lock-id", async () => {
-                const key = "a";
-                const sharedLockId1 = "b";
-                const ttl = TimeSpan.fromMilliseconds(50);
-                const currentDate = new Date();
+            test(
+                "Should return false when key is expired and refreshed by different shared-lock-id",
+                { tags: ["Flaky"] },
+                async () => {
+                    const key = "a";
+                    const sharedLockId1 = "b";
+                    const ttl = TimeSpan.fromMilliseconds(50);
+                    const currentDate = new Date();
 
-                await adapter.acquireWriter(key, sharedLockId1, ttl.toEndDate(currentDate));
-                await delayWithBuffer(ttl);
+                    await adapter.acquireWriter(key, sharedLockId1, ttl.toEndDate(currentDate));
+                    await delayWithBuffer(ttl);
 
-                const newTtl = TimeSpan.fromMinutes(1);
-                const sharedLockId2 = "c";
-                const result = await adapter.refreshWriter(
-                    key,
-                    sharedLockId2,
-                    newTtl.toEndDate(currentDate),
-                );
+                    const newTtl = TimeSpan.fromMinutes(1);
+                    const sharedLockId2 = "c";
+                    const result = await adapter.refreshWriter(
+                        key,
+                        sharedLockId2,
+                        newTtl.toEndDate(currentDate),
+                    );
 
-                expect(result).toBe(false);
-            });
-            test("Should return false when key is expired and refreshed by same shared-lock-id", async () => {
-                const key = "a";
-                const sharedLockId = "b";
-                const ttl = TimeSpan.fromMilliseconds(50);
-                const currentDate = new Date();
+                    expect(result).toBe(false);
+                },
+            );
+            test(
+                "Should return false when key is expired and refreshed by same shared-lock-id",
+                { tags: ["Flaky"] },
+                async () => {
+                    const key = "a";
+                    const sharedLockId = "b";
+                    const ttl = TimeSpan.fromMilliseconds(50);
+                    const currentDate = new Date();
 
-                await adapter.acquireWriter(key, sharedLockId, ttl.toEndDate(currentDate));
-                await delayWithBuffer(ttl);
+                    await adapter.acquireWriter(key, sharedLockId, ttl.toEndDate(currentDate));
+                    await delayWithBuffer(ttl);
 
-                const newTtl = TimeSpan.fromMinutes(1);
-                const result = await adapter.refreshWriter(
-                    key,
-                    sharedLockId,
-                    newTtl.toEndDate(currentDate),
-                );
+                    const newTtl = TimeSpan.fromMinutes(1);
+                    const result = await adapter.refreshWriter(
+                        key,
+                        sharedLockId,
+                        newTtl.toEndDate(currentDate),
+                    );
 
-                expect(result).toBe(false);
-            });
+                    expect(result).toBe(false);
+                },
+            );
             test("Should return false when key is unexpireable and refreshed by same shared-lock-id", async () => {
                 const key = "a";
                 const sharedLockId = "b";
@@ -493,48 +509,56 @@ export function sharedLockAdapterTestSuite(settings: SharedLockAdapterTestSuiteS
 
                 expect(result).toBe(true);
             });
-            test("Should not update expiration when key is unexpireable and refreshed by same shared-lock-id", async () => {
-                const key = "a";
-                const sharedLockId1 = "1";
-                const ttl = null;
-                await adapter.acquireWriter(key, sharedLockId1, ttl);
+            test(
+                "Should not update expiration when key is unexpireable and refreshed by same shared-lock-id",
+                { tags: ["Flaky"] },
+                async () => {
+                    const key = "a";
+                    const sharedLockId1 = "1";
+                    const ttl = null;
+                    await adapter.acquireWriter(key, sharedLockId1, ttl);
 
-                const newTtl = TimeSpan.fromMilliseconds(50);
-                await adapter.refreshWriter(key, sharedLockId1, newTtl.toEndDate());
-                await delayWithBuffer(newTtl);
-                const sharedLockId2 = "2";
-                const result = await adapter.acquireWriter(key, sharedLockId2, ttl);
+                    const newTtl = TimeSpan.fromMilliseconds(50);
+                    await adapter.refreshWriter(key, sharedLockId1, newTtl.toEndDate());
+                    await delayWithBuffer(newTtl);
+                    const sharedLockId2 = "2";
+                    const result = await adapter.acquireWriter(key, sharedLockId2, ttl);
 
-                expect(result).toBe(false);
-            });
-            test("Should update expiration when key is unexpired and refreshed by same shared-lock-id", async () => {
-                const key = "a";
-                const sharedLockId1 = "b";
-                const ttl = TimeSpan.fromMilliseconds(50);
-                const currentDate = new Date();
+                    expect(result).toBe(false);
+                },
+            );
+            test(
+                "Should update expiration when key is unexpired and refreshed by same shared-lock-id",
+                { tags: ["Flaky"] },
+                async () => {
+                    const key = "a";
+                    const sharedLockId1 = "b";
+                    const ttl = TimeSpan.fromMilliseconds(50);
+                    const currentDate = new Date();
 
-                await adapter.acquireWriter(key, sharedLockId1, ttl.toEndDate(currentDate));
+                    await adapter.acquireWriter(key, sharedLockId1, ttl.toEndDate(currentDate));
 
-                const newTtl = TimeSpan.fromMilliseconds(100);
-                await adapter.refreshWriter(key, sharedLockId1, newTtl.toEndDate(currentDate));
-                await delayWithBuffer(newTtl.divide(2));
+                    const newTtl = TimeSpan.fromMilliseconds(100);
+                    await adapter.refreshWriter(key, sharedLockId1, newTtl.toEndDate(currentDate));
+                    await delayWithBuffer(newTtl.divide(2));
 
-                const sharedLockId2 = "c";
-                const result1 = await adapter.acquireWriter(
-                    key,
-                    sharedLockId2,
-                    ttl.toEndDate(currentDate),
-                );
-                expect(result1).toBe(false);
+                    const sharedLockId2 = "c";
+                    const result1 = await adapter.acquireWriter(
+                        key,
+                        sharedLockId2,
+                        ttl.toEndDate(currentDate),
+                    );
+                    expect(result1).toBe(false);
 
-                await delayWithBuffer(newTtl.divide(2));
-                const result2 = await adapter.acquireWriter(
-                    key,
-                    sharedLockId2,
-                    ttl.toEndDate(currentDate),
-                );
-                expect(result2).toBe(true);
-            });
+                    await delayWithBuffer(newTtl.divide(2));
+                    const result2 = await adapter.acquireWriter(
+                        key,
+                        sharedLockId2,
+                        ttl.toEndDate(currentDate),
+                    );
+                    expect(result2).toBe(true);
+                },
+            );
             test("Should return false when key is acquired as reader", async () => {
                 const key = "a";
                 const lockId = "1";
@@ -637,32 +661,36 @@ export function sharedLockAdapterTestSuite(settings: SharedLockAdapterTestSuiteS
 
                 expect(result).toBe(true);
             });
-            test("Should return true when key exists and shared-lock-slot is expired", async () => {
-                const key = "a";
-                const lockId = "b";
-                const limit = 2;
-                const ttl = TimeSpan.fromMilliseconds(50);
-                const currentDate = new Date();
+            test(
+                "Should return true when key exists and shared-lock-slot is expired",
+                { tags: ["Flaky"] },
+                async () => {
+                    const key = "a";
+                    const lockId = "b";
+                    const limit = 2;
+                    const ttl = TimeSpan.fromMilliseconds(50);
+                    const currentDate = new Date();
 
-                await adapter.acquireReader({
-                    key,
+                    await adapter.acquireReader({
+                        key,
 
-                    lockId,
-                    limit,
-                    ttl: ttl.toEndDate(currentDate),
-                });
-                await delayWithBuffer(ttl);
+                        lockId,
+                        limit,
+                        ttl: ttl.toEndDate(currentDate),
+                    });
+                    await delayWithBuffer(ttl);
 
-                const result = await adapter.acquireReader({
-                    key,
+                    const result = await adapter.acquireReader({
+                        key,
 
-                    lockId,
-                    limit,
-                    ttl: ttl.toEndDate(currentDate),
-                });
+                        lockId,
+                        limit,
+                        ttl: ttl.toEndDate(currentDate),
+                    });
 
-                expect(result).toBe(true);
-            });
+                    expect(result).toBe(true);
+                },
+            );
             test("Should return true when limit is not reached", async () => {
                 const key = "a";
                 const limit = 2;
@@ -719,42 +747,46 @@ export function sharedLockAdapterTestSuite(settings: SharedLockAdapterTestSuiteS
 
                 expect(result).toBe(false);
             });
-            test("Should return true when one shared-lock-slot is expired", async () => {
-                const key = "a";
-                const limit = 2;
+            test(
+                "Should return true when one shared-lock-slot is expired",
+                { tags: ["Flaky"] },
+                async () => {
+                    const key = "a";
+                    const limit = 2;
 
-                const lockId1 = "1";
-                const ttl1 = null;
-                await adapter.acquireReader({
-                    key,
+                    const lockId1 = "1";
+                    const ttl1 = null;
+                    await adapter.acquireReader({
+                        key,
 
-                    lockId: lockId1,
-                    limit,
-                    ttl: ttl1,
-                });
-                const lockId2 = "2";
-                const ttl2 = TimeSpan.fromMilliseconds(50);
-                await adapter.acquireReader({
-                    key,
+                        lockId: lockId1,
+                        limit,
+                        ttl: ttl1,
+                    });
+                    const lockId2 = "2";
+                    const ttl2 = TimeSpan.fromMilliseconds(50);
+                    await adapter.acquireReader({
+                        key,
 
-                    lockId: lockId2,
-                    limit,
-                    ttl: ttl2.toEndDate(),
-                });
-                await delayWithBuffer(ttl2);
+                        lockId: lockId2,
+                        limit,
+                        ttl: ttl2.toEndDate(),
+                    });
+                    await delayWithBuffer(ttl2);
 
-                const lockId3 = "3";
-                const ttl3 = null;
-                const result = await adapter.acquireReader({
-                    key,
+                    const lockId3 = "3";
+                    const ttl3 = null;
+                    const result = await adapter.acquireReader({
+                        key,
 
-                    lockId: lockId3,
-                    limit,
-                    ttl: ttl3,
-                });
+                        lockId: lockId3,
+                        limit,
+                        ttl: ttl3,
+                    });
 
-                expect(result).toBe(true);
-            });
+                    expect(result).toBe(true);
+                },
+            );
             test("Should return true when shared-lock-slot exists, is unexpireable and acquired multiple times", async () => {
                 const key = "a";
                 const lockId = "b";
@@ -984,25 +1016,29 @@ export function sharedLockAdapterTestSuite(settings: SharedLockAdapterTestSuiteS
 
                 expect(result).toBe(false);
             });
-            test("Should return false when shared-lock-slot is expired", async () => {
-                const key = "a";
-                const ttl = TimeSpan.fromMilliseconds(50);
-                const limit = 2;
+            test(
+                "Should return false when shared-lock-slot is expired",
+                { tags: ["Flaky"] },
+                async () => {
+                    const key = "a";
+                    const ttl = TimeSpan.fromMilliseconds(50);
+                    const limit = 2;
 
-                const lockId = "1";
-                await adapter.acquireReader({
-                    key,
+                    const lockId = "1";
+                    await adapter.acquireReader({
+                        key,
 
-                    lockId,
-                    ttl: ttl.toEndDate(),
-                    limit,
-                });
-                await delayWithBuffer(ttl);
+                        lockId,
+                        ttl: ttl.toEndDate(),
+                        limit,
+                    });
+                    await delayWithBuffer(ttl);
 
-                const result = await adapter.releaseReader(key, lockId);
+                    const result = await adapter.releaseReader(key, lockId);
 
-                expect(result).toBe(false);
-            });
+                    expect(result).toBe(false);
+                },
+            );
             test("Should return true when shared-lock-slot exists and is unexpired", async () => {
                 const key = "a";
                 const lockId = "b";
@@ -1228,31 +1264,35 @@ export function sharedLockAdapterTestSuite(settings: SharedLockAdapterTestSuiteS
 
                 expect(result).toBe(false);
             });
-            test("Should return false when shared-lock-slot is expired", async () => {
-                const key = "a";
-                const lockId = "b";
-                const limit = 2;
-                const ttl = TimeSpan.fromMilliseconds(50);
-                const currentDate = new Date();
+            test(
+                "Should return false when shared-lock-slot is expired",
+                { tags: ["Flaky"] },
+                async () => {
+                    const key = "a";
+                    const lockId = "b";
+                    const limit = 2;
+                    const ttl = TimeSpan.fromMilliseconds(50);
+                    const currentDate = new Date();
 
-                await adapter.acquireReader({
-                    key,
+                    await adapter.acquireReader({
+                        key,
 
-                    lockId,
-                    limit,
-                    ttl: ttl.toEndDate(currentDate),
-                });
-                await delayWithBuffer(ttl);
+                        lockId,
+                        limit,
+                        ttl: ttl.toEndDate(currentDate),
+                    });
+                    await delayWithBuffer(ttl);
 
-                const newTtl = TimeSpan.fromMilliseconds(100);
-                const result = await adapter.refreshReader(
-                    key,
-                    lockId,
-                    newTtl.toEndDate(currentDate),
-                );
+                    const newTtl = TimeSpan.fromMilliseconds(100);
+                    const result = await adapter.refreshReader(
+                        key,
+                        lockId,
+                        newTtl.toEndDate(currentDate),
+                    );
 
-                expect(result).toBe(false);
-            });
+                    expect(result).toBe(false);
+                },
+            );
             test("Should return false when shared-lock-slot exists and is unexpireable", async () => {
                 const key = "a";
                 const lockId = "b";
@@ -1294,93 +1334,101 @@ export function sharedLockAdapterTestSuite(settings: SharedLockAdapterTestSuiteS
 
                 expect(result).toBe(true);
             });
-            test("Should not update expiration when shared-lock-slot exists and is unexpireable", async () => {
-                const key = "a";
-                const limit = 2;
+            test(
+                "Should not update expiration when shared-lock-slot exists and is unexpireable",
+                { tags: ["Flaky"] },
+                async () => {
+                    const key = "a";
+                    const limit = 2;
 
-                const ttl1 = null;
-                const lockId1 = "1";
-                await adapter.acquireReader({
-                    key,
+                    const ttl1 = null;
+                    const lockId1 = "1";
+                    await adapter.acquireReader({
+                        key,
 
-                    lockId: lockId1,
-                    ttl: ttl1,
-                    limit,
-                });
+                        lockId: lockId1,
+                        ttl: ttl1,
+                        limit,
+                    });
 
-                const ttl2 = null;
-                const lockId2 = "2";
-                await adapter.acquireReader({
-                    key,
+                    const ttl2 = null;
+                    const lockId2 = "2";
+                    await adapter.acquireReader({
+                        key,
 
-                    lockId: lockId2,
-                    ttl: ttl2,
-                    limit,
-                });
+                        lockId: lockId2,
+                        ttl: ttl2,
+                        limit,
+                    });
 
-                const newTtl = TimeSpan.fromMilliseconds(100);
-                await adapter.refreshReader(key, lockId2, newTtl.toEndDate());
-                await delayWithBuffer(newTtl);
+                    const newTtl = TimeSpan.fromMilliseconds(100);
+                    await adapter.refreshReader(key, lockId2, newTtl.toEndDate());
+                    await delayWithBuffer(newTtl);
 
-                const lockId3 = "3";
-                const result1 = await adapter.acquireReader({
-                    key,
+                    const lockId3 = "3";
+                    const result1 = await adapter.acquireReader({
+                        key,
 
-                    lockId: lockId3,
-                    ttl: ttl2,
-                    limit,
-                });
-                expect(result1).toBe(false);
-            });
-            test("Should update expiration when shared-lock-slot exists and is unexpired", async () => {
-                const key = "a";
-                const limit = 2;
+                        lockId: lockId3,
+                        ttl: ttl2,
+                        limit,
+                    });
+                    expect(result1).toBe(false);
+                },
+            );
+            test(
+                "Should update expiration when shared-lock-slot exists and is unexpired",
+                { tags: ["Flaky"] },
+                async () => {
+                    const key = "a";
+                    const limit = 2;
 
-                const ttl1 = null;
-                const lockId1 = "1";
-                await adapter.acquireReader({
-                    key,
+                    const ttl1 = null;
+                    const lockId1 = "1";
+                    await adapter.acquireReader({
+                        key,
 
-                    lockId: lockId1,
-                    ttl: ttl1,
-                    limit,
-                });
+                        lockId: lockId1,
+                        ttl: ttl1,
+                        limit,
+                    });
 
-                const ttl2 = TimeSpan.fromMilliseconds(50);
-                const currentDate = new Date();
-                const lockId2 = "2";
-                await adapter.acquireReader({
-                    key,
+                    const ttl2 = TimeSpan.fromMilliseconds(50);
+                    const currentDate = new Date();
+                    const lockId2 = "2";
+                    await adapter.acquireReader({
+                        key,
 
-                    lockId: lockId2,
-                    ttl: ttl2.toEndDate(currentDate),
-                    limit,
-                });
+                        lockId: lockId2,
+                        ttl: ttl2.toEndDate(currentDate),
+                        limit,
+                    });
 
-                const newTtl = TimeSpan.fromMilliseconds(100);
-                await adapter.refreshReader(key, lockId2, newTtl.toEndDate(currentDate));
-                await delayWithBuffer(newTtl.divide(2));
+                    const newTtl = TimeSpan.fromMilliseconds(100);
+                    await adapter.refreshReader(key, lockId2, newTtl.toEndDate(currentDate));
+                    await delayWithBuffer(newTtl.divide(2));
 
-                const lockId3 = "3";
-                const result1 = await adapter.acquireReader({
-                    key,
+                    const lockId3 = "3";
+                    const result1 = await adapter.acquireReader({
+                        key,
 
-                    lockId: lockId3,
-                    ttl: ttl2.toEndDate(currentDate),
-                    limit,
-                });
-                expect(result1).toBe(false);
+                        lockId: lockId3,
+                        ttl: ttl2.toEndDate(currentDate),
+                        limit,
+                    });
+                    expect(result1).toBe(false);
 
-                await delayWithBuffer(newTtl.divide(2));
-                const result2 = await adapter.acquireReader({
-                    key,
+                    await delayWithBuffer(newTtl.divide(2));
+                    const result2 = await adapter.acquireReader({
+                        key,
 
-                    lockId: lockId3,
-                    ttl: ttl2.toEndDate(currentDate),
-                    limit,
-                });
-                expect(result2).toBe(true);
-            });
+                        lockId: lockId3,
+                        ttl: ttl2.toEndDate(currentDate),
+                        limit,
+                    });
+                    expect(result2).toBe(true);
+                },
+            );
             test("Should return false when key is acquired as writer", async () => {
                 const key = "a";
                 const lockId = "1";
@@ -1420,18 +1468,22 @@ export function sharedLockAdapterTestSuite(settings: SharedLockAdapterTestSuiteS
 
                 expect(result).toBe(false);
             });
-            test("Should return false when key is acquired as writer and is expired", async () => {
-                const key = "a";
-                const sharedLockId = "b";
-                const ttl = TimeSpan.fromMilliseconds(50);
+            test(
+                "Should return false when key is acquired as writer and is expired",
+                { tags: ["Flaky"] },
+                async () => {
+                    const key = "a";
+                    const sharedLockId = "b";
+                    const ttl = TimeSpan.fromMilliseconds(50);
 
-                await adapter.acquireWriter(key, sharedLockId, ttl.toEndDate());
-                await delayWithBuffer(ttl);
+                    await adapter.acquireWriter(key, sharedLockId, ttl.toEndDate());
+                    await delayWithBuffer(ttl);
 
-                const result = await adapter.forceRelease(key);
+                    const result = await adapter.forceRelease(key);
 
-                expect(result).toBe(false);
-            });
+                    expect(result).toBe(false);
+                },
+            );
             test("Should return true when key is acquired as writer and is uenxpired", async () => {
                 const key = "a";
                 const sharedLockId = "b";
@@ -1466,25 +1518,29 @@ export function sharedLockAdapterTestSuite(settings: SharedLockAdapterTestSuiteS
                 const result = await adapter.acquireWriter(key, sharedLockId2, ttl);
                 expect(result).toBe(true);
             });
-            test("Should return false when key is acquired as reader and shared-lock-slot is expired", async () => {
-                const key = "a";
-                const ttl = TimeSpan.fromMilliseconds(50);
-                const limit = 2;
-                const lockId = "1";
+            test(
+                "Should return false when key is acquired as reader and shared-lock-slot is expired",
+                { tags: ["Flaky"] },
+                async () => {
+                    const key = "a";
+                    const ttl = TimeSpan.fromMilliseconds(50);
+                    const limit = 2;
+                    const lockId = "1";
 
-                await adapter.acquireReader({
-                    key,
+                    await adapter.acquireReader({
+                        key,
 
-                    lockId,
-                    limit,
-                    ttl: ttl.toEndDate(),
-                });
-                await delayWithBuffer(ttl);
+                        lockId,
+                        limit,
+                        ttl: ttl.toEndDate(),
+                    });
+                    await delayWithBuffer(ttl);
 
-                const result = await adapter.forceRelease(key);
+                    const result = await adapter.forceRelease(key);
 
-                expect(result).toBe(false);
-            });
+                    expect(result).toBe(false);
+                },
+            );
             test("Should return false when key is acquired as reader and no shared-lock-slots are acquired", async () => {
                 const key = "a";
                 const ttl = null;
@@ -1651,17 +1707,21 @@ export function sharedLockAdapterTestSuite(settings: SharedLockAdapterTestSuiteS
                 expect(sharedLockData).toBeNull();
             });
             describe("Writer state:", () => {
-                test("Should return null when writer lock is expired", async () => {
-                    const key = "a";
-                    const sharedLockId = "b";
-                    const ttl = TimeSpan.fromMilliseconds(50);
-                    await adapter.acquireWriter(key, sharedLockId, ttl.toEndDate());
-                    await delayWithBuffer(ttl);
+                test(
+                    "Should return null when writer lock is expired",
+                    { tags: ["Flaky"] },
+                    async () => {
+                        const key = "a";
+                        const sharedLockId = "b";
+                        const ttl = TimeSpan.fromMilliseconds(50);
+                        await adapter.acquireWriter(key, sharedLockId, ttl.toEndDate());
+                        await delayWithBuffer(ttl);
 
-                    const sharedLockData = await adapter.getState(key);
+                        const sharedLockData = await adapter.getState(key);
 
-                    expect(sharedLockData).toBeNull();
-                });
+                        expect(sharedLockData).toBeNull();
+                    },
+                );
                 test("Should return null when writer lock is released with forceRelease method", async () => {
                     const key = "a";
                     const ttl = null;
@@ -1770,23 +1830,27 @@ export function sharedLockAdapterTestSuite(settings: SharedLockAdapterTestSuiteS
                 });
             });
             describe("Reader state:", () => {
-                test("Should return null when shared-lock-slot is expired", async () => {
-                    const key = "a";
-                    const lockId = "b";
-                    const ttl = TimeSpan.fromMilliseconds(50);
-                    const limit = 2;
-                    await adapter.acquireReader({
-                        key,
-                        limit,
-                        lockId,
-                        ttl: ttl.toEndDate(),
-                    });
-                    await delayWithBuffer(ttl);
+                test(
+                    "Should return null when shared-lock-slot is expired",
+                    { tags: ["Flaky"] },
+                    async () => {
+                        const key = "a";
+                        const lockId = "b";
+                        const ttl = TimeSpan.fromMilliseconds(50);
+                        const limit = 2;
+                        await adapter.acquireReader({
+                            key,
+                            limit,
+                            lockId,
+                            ttl: ttl.toEndDate(),
+                        });
+                        await delayWithBuffer(ttl);
 
-                    const result = await adapter.getState(key);
+                        const result = await adapter.getState(key);
 
-                    expect(result).toBeNull();
-                });
+                        expect(result).toBeNull();
+                    },
+                );
                 test("Should return null when all shared-lock-slots are released with forceRelease method", async () => {
                     const key = "a";
                     const limit = 2;

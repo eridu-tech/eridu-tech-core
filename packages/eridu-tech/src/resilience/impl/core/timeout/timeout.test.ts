@@ -21,26 +21,34 @@ describe("function: timeout", { tags: ["Memory", "Impl", "Resilience"] }, () => 
             expect(await fn()).toBe("success");
         });
 
-        test("Should throw TimeoutResilienceError when function exceeds wait time", async () => {
-            const fn = use(async (): Promise<string> => {
-                await delay(TimeSpan.fromMilliseconds(200));
-                return "late";
-            }, [timeout({ waitTime: TimeSpan.fromMilliseconds(50) })]);
-            await expect(fn()).rejects.toThrow(TimeoutResilienceError);
-        });
+        test(
+            "Should throw TimeoutResilienceError when function exceeds wait time",
+            { tags: ["Flaky"] },
+            async () => {
+                const fn = use(async (): Promise<string> => {
+                    await delay(TimeSpan.fromMilliseconds(200));
+                    return "late";
+                }, [timeout({ waitTime: TimeSpan.fromMilliseconds(50) })]);
+                await expect(fn()).rejects.toThrow(TimeoutResilienceError);
+            },
+        );
 
-        test("Should include the configured waitTime in TimeoutResilienceError", async () => {
-            const waitTime = TimeSpan.fromMilliseconds(50);
-            const fn = use(async (): Promise<string> => {
-                await delay(TimeSpan.fromMilliseconds(200));
-                return "late";
-            }, [timeout({ waitTime })]);
-            const error = await fn().catch((reason: unknown) => reason);
+        test(
+            "Should include the configured waitTime in TimeoutResilienceError",
+            { tags: ["Flaky"] },
+            async () => {
+                const waitTime = TimeSpan.fromMilliseconds(50);
+                const fn = use(async (): Promise<string> => {
+                    await delay(TimeSpan.fromMilliseconds(200));
+                    return "late";
+                }, [timeout({ waitTime })]);
+                const error = await fn().catch((reason: unknown) => reason);
 
-            expect(error).toBeInstanceOf(TimeoutResilienceError);
-            const timeoutError = error as TimeoutResilienceError;
-            expect(timeoutError.waitTime.toMilliseconds()).toBe(waitTime.toMilliseconds());
-        });
+                expect(error).toBeInstanceOf(TimeoutResilienceError);
+                const timeoutError = error as TimeoutResilienceError;
+                expect(timeoutError.waitTime.toMilliseconds()).toBe(waitTime.toMilliseconds());
+            },
+        );
 
         test("Should rethrow non-timeout errors from the function", async () => {
             const originalError = new Error("original failure");
@@ -59,17 +67,21 @@ describe("function: timeout", { tags: ["Memory", "Impl", "Resilience"] }, () => 
             expect(await fn(2, 3)).toBe(5);
         });
 
-        test("Should use default waitTime of 2 seconds when not specified", async () => {
-            const fn = use(async (): Promise<string> => {
-                await delay(TimeSpan.fromSeconds(3));
-                return "late";
-            }, [timeout()]);
-            await expect(fn()).rejects.toThrow(TimeoutResilienceError);
-        }, 5000);
+        test(
+            "Should use default waitTime of 2 seconds when not specified",
+            { tags: ["Flaky"], timeout: 5000 },
+            async () => {
+                const fn = use(async (): Promise<string> => {
+                    await delay(TimeSpan.fromSeconds(3));
+                    return "late";
+                }, [timeout()]);
+                await expect(fn()).rejects.toThrow(TimeoutResilienceError);
+            },
+        );
     });
 
     describe("setting: onTimeout callback", () => {
-        test("Should call onTimeout when timeout occurs", async () => {
+        test("Should call onTimeout when timeout occurs", { tags: ["Flaky"] }, async () => {
             const onTimeoutFn = vi.fn<InvocableFn<[data: OnTimeoutData<[]>]>>();
             const fn = use(async (): Promise<string> => {
                 await delay(TimeSpan.fromMilliseconds(200));
@@ -99,40 +111,44 @@ describe("function: timeout", { tags: ["Memory", "Impl", "Resilience"] }, () => 
             expect(onTimeoutFn).not.toHaveBeenCalled();
         });
 
-        test("Should call onTimeout with correct waitTime and args", async () => {
-            const onTimeoutFn =
-                vi.fn<InvocableFn<[data: OnTimeoutData<[_a: number, _b: string]>]>>();
-            const fn = use(
-                async (_a: number, _b: string): Promise<string> => {
-                    await delay(TimeSpan.fromMilliseconds(200));
-                    return "late";
-                },
-                [
-                    timeout({
-                        waitTime: TimeSpan.fromMilliseconds(50),
-                        onTimeout: onTimeoutFn,
+        test(
+            "Should call onTimeout with correct waitTime and args",
+            { tags: ["Flaky"] },
+            async () => {
+                const onTimeoutFn =
+                    vi.fn<InvocableFn<[data: OnTimeoutData<[_a: number, _b: string]>]>>();
+                const fn = use(
+                    async (_a: number, _b: string): Promise<string> => {
+                        await delay(TimeSpan.fromMilliseconds(200));
+                        return "late";
+                    },
+                    [
+                        timeout({
+                            waitTime: TimeSpan.fromMilliseconds(50),
+                            onTimeout: onTimeoutFn,
+                        }),
+                    ],
+                );
+                await expect(fn(42, "hello")).rejects.toThrow(TimeoutResilienceError);
+                expect(onTimeoutFn).toHaveBeenCalledWith(
+                    expect.objectContaining({
+                        args: [42, "hello"],
+                        waitTime: expect.objectContaining({
+                            [TO_MILLISECONDS]: expect.any(
+                                Function,
+                            ) as ITimeSpan[typeof TO_MILLISECONDS],
+                        }) as ITimeSpan,
                     }),
-                ],
-            );
-            await expect(fn(42, "hello")).rejects.toThrow(TimeoutResilienceError);
-            expect(onTimeoutFn).toHaveBeenCalledWith(
-                expect.objectContaining({
-                    args: [42, "hello"],
-                    waitTime: expect.objectContaining({
-                        [TO_MILLISECONDS]: expect.any(
-                            Function,
-                        ) as ITimeSpan[typeof TO_MILLISECONDS],
-                    }) as ITimeSpan,
-                }),
-            );
-            const callArg = onTimeoutFn.mock.calls[0]?.[0];
-            if (callArg === undefined) {
-                throw new Error("Expected onTimeoutFn to have been called");
-            }
-            expect(callArg.waitTime.toMilliseconds()).toBe(50);
-        });
+                );
+                const callArg = onTimeoutFn.mock.calls[0]?.[0];
+                if (callArg === undefined) {
+                    throw new Error("Expected onTimeoutFn to have been called");
+                }
+                expect(callArg.waitTime.toMilliseconds()).toBe(50);
+            },
+        );
 
-        test("Should not throw when onTimeout callback throws", async () => {
+        test("Should not throw when onTimeout callback throws", { tags: ["Flaky"] }, async () => {
             const fn = use(async (): Promise<string> => {
                 await delay(TimeSpan.fromMilliseconds(200));
                 return "late";
