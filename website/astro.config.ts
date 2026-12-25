@@ -24,7 +24,7 @@ import ogImagesPlugin from "./plugins/og-plugin";
 import ogSocialCardPlugin from "./plugins/og-social-card";
 import satteriCodeImport from "./plugins/satteri-code-import";
 import { componentsSidebar, docsSidebar } from "./src/sidebar";
-import viteConfig from "./vite.config";
+import { viteConfig } from "./vite.config";
 import packageJson from "../packages/eridu-tech/package.json" with { type: "json" };
 
 const SITE_URL = "https://www.eridu-tech.dev";
